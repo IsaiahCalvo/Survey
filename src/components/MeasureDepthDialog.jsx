@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MEASURE_UNITS, parseMeasureDepth } from '../utils/measure/measureScale.js';
+import { MEASURE_UNITS, measureDepthText, parseMeasureDepth } from '../utils/measure/measureScale.js';
 import { lengthHint } from '../utils/measure/realLength.js';
 import { Icon } from '../home/HubShell';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -21,7 +21,7 @@ export default function MeasureDepthDialog({ kind, initialDepth = 1, scale = nul
   // #2409: its caller unmounts it, so MotionPresence never plays the exit.
   const scrimRef = useRef(null);
   useDialogExit(scrimRef);
-  const [value, setValue] = useState(String(initialDepth ?? ''));
+  const [value, setValue] = useState(measureDepthText(initialDepth));
   const unitLabel = scale?.unit && MEASURE_UNITS[scale.unit] ? MEASURE_UNITS[scale.unit].label : 'in';
   const depth = parseMeasureDepth(value, scale);
   const hint = depth ? null : lengthHint(value, unitLabel);

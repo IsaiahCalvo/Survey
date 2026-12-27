@@ -97,6 +97,7 @@ import { getViewportScrollbarAxis } from '../utils/pdfViewportScrollbar';
 import { computeDetailTileBox, resolveDetailTileStyle } from '../utils/pdfDetailTileGeometry.js';
 import { LIVE_ZOOM_EVENT } from '../utils/liveZoomEvents.js';
 import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from '../utils/zoomGlide.js';
+import { dropSwipe } from '../utils/wheelTail.js';
 import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
 import { pairedLeft } from '../utils/pageScrollGlide.js';
 import { pairedTiming } from '../utils/pageScrollGlide.js';
@@ -164,6 +165,7 @@ import {
   shouldRefitForBand,
   subscribeViewerSideOccluders,
 } from '../utils/viewerSideOverlay.js';
+import { NO_BAND_RETURN, bandReturnStep } from '../utils/bandReturn.js';
 import { applyUniformLineWeight, isIgnoreLineWeightOn, uniformLineWeightKeySuffix, useIgnoreLineWeight } from '../utils/pdfLineWeight';
 import { rasterDocBasePrefix, rasterDocKey as buildRasterDocKey, rasterPageId } from '../utils/pdfRasterDocKey.js';
 
@@ -1934,6 +1936,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // shouldAutoRefit). Cleared when a new document loads.
   const lastFitRef = useRef(null);
   const autoFitModeRef = useRef(null);
+  // Where the page was before a side panel re-fitted it (utils/bandReturn.js).
+  const bandReturnRef = useRef(NO_BAND_RETURN);
   // zoomToScale is declared further down; the side-panel measurer reaches it
   // through this ref.
   const zoomToScaleRef = useRef(null);
@@ -6239,6 +6243,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // open) — see refitAfterLayoutChange below. Only a fit YOU pick (menu,
     // button, space jump, first open) lands the current page.
     const auto = isFit && options?.auto === true;
+    // KAL-1022: a trackpad swipe still running must not drag the page off a fit you ask for.
+    if (isFit && !auto) dropSwipe(el);
     // A re-fit to the band between the side panels (refitForBand above): it
     // re-sizes even though the viewer itself did not change, and centres the
     // page in the band, keeping the vertical position.
@@ -6322,8 +6328,17 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const untouched = el.scrollTop === 0 && !pendingAnchorRef.current;
     const atLastLanding = lastFit?.landedTop != null && !pendingAnchorRef.current
       && Math.abs(el.scrollTop - Math.min(lastFit.landedTop, el.scrollHeight - el.clientHeight)) < 2;
+    const topBefore = el.scrollTop;
     applyAnchoredScale(newScale, side.left + bandW / 2, inset + (el.clientHeight - inset) / 2);
     if (isFit && lastFitRef.current) lastFitRef.current.scale = scaleRef.current;
+    // A panel that closes again puts the page back where it was before it
+    // opened, unless somebody moved it since (utils/bandReturn.js).
+    if (band && pendingAnchorRef.current && Math.abs(scaleRef.current - before) > 1e-4) {
+      const step = bandReturnStep(bandReturnRef.current, { fromScale: before, toScale: scaleRef.current, scrollTop: topBefore });
+      bandReturnRef.current = step.next;
+      if (step.top != null) pendingAnchorRef.current = { ...pendingAnchorRef.current, top: step.top, pageIndex };
+      requestAnimationFrame(() => requestAnimationFrame(() => { step.next.rest = el.scrollTop; }));
+    }
     // An automatic re-fit stops here: the visible middle stays put. The first
     // fit since the document opened still lands across: a panel open at load
     // can be measured before it, so no band re-fit follows to move the page
@@ -7327,6 +7342,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         zoomTo: (pct, options) => {
           const s = Number(pct) / 100;
           if (!Number.isFinite(s)) return;
+          if (options?.animate) dropSwipe(scrollerRef.current);
           if (options?.animate && glideZoomTo(s)) return;
           zoomToScale(s);
         },
