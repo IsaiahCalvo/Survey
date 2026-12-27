@@ -51,6 +51,8 @@ test('the colour group reads the same whether a text box or callout is open, pic
 test('the rule after the colour group follows every colour control, and nothing else', () => {
   // Dot tools: dots + rule.
   assert.equal(showsColourRule(api('pen')), true);
+  // A Note's row is colours only: a rule there would have nothing after it.
+  assert.equal(showsColourRule(api('note')), false);
   // Swatch tools with no resolved paint draw no swatch and so no rule.
   assert.equal(showsColourRule(api('rect', { richTextEditor: editorBridge }), false), false);
   // The eraser has no colour at all.
