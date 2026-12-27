@@ -53,3 +53,16 @@ test('a locked document keeps its name and project and cannot be deleted (KAL-10
   // Someone who can't manage it at all hears that first.
   assert.equal(manageSelectionBlock([{ ...sharedViewer, locked_at: locked.locked_at }], 'u1', 'delete'), 'Only the owner can delete this');
 });
+
+test('only the owner moves a document, and a copy of one shared on its own goes to no project', async () => {
+  assert.equal(manageSelectionBlock([sharedViewer], 'u1', 'move'), 'Only the owner can move this');
+  const { readFileSync } = await import('node:fs');
+  const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  const body = dashboard.match(/const homeOfCopy = \(doc\) => \{([\s\S]*?)\n  \};/)[1];
+  const home = new Function('doc', 'user', 'projects', body);
+  const me = { id: 'u1' };
+  assert.equal(home({ user_id: 'u2', project_id: 'theirs' }, me, []), null);
+  assert.equal(home({ user_id: 'u2', project_id: 'ours' }, me, [{ id: 'ours' }]), 'ours');
+  assert.equal(home({ user_id: 'u1', project_id: 'mine' }, me, []), 'mine');
+  assert.equal(home({ user_id: 'u1' }, me, []), null);
+});

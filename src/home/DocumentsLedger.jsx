@@ -827,7 +827,9 @@ export default function DocumentsLedger({
     window.addEventListener('pointermove', onMove);
     return () => window.removeEventListener('pointermove', onMove);
   }, [docDrag]);
-  const moveBlock = (raws) => cloudDocumentSelectionBlock(raws, user?.id) || lockedBlock(raws, 'move');
+  // Moving is owner-only on the server too, so it is off like Rename and
+  // Delete instead of failing after a project was picked.
+  const moveBlock = (raws) => cloudDocumentSelectionBlock(raws, user?.id) || manageSelectionBlock(raws, user?.id, 'move');
   const dropDocumentsOnProject = async (ids, project) => {
     setDocDrag(null);
     if (!project?.id || !onMoveCopy) return;
@@ -1495,7 +1497,7 @@ export default function DocumentsLedger({
       can: {
         share: manageSelectionBlock([d.raw], user?.id, 'share') || true,
         delete: manageSelectionBlock([d.raw], user?.id, 'delete') || true,
-        move: lockedBlock([d.raw], 'move') || true,
+        move: manageSelectionBlock([d.raw], user?.id, 'move') || true,
       },
     });
   };
@@ -2242,8 +2244,8 @@ export default function DocumentsLedger({
       onConfirm={async (destId, mode) => {
         const files = confirmedTransferFiles(transferFiles, docOrder);
         // The dialog can turn a Copy into a Move.
-        const locked = mode === 'move' ? lockedBlock(files, 'move') : null;
-        if (locked) throw new Error(locked);
+        const blocked = mode === 'move' ? moveBlock(files) : null;
+        if (blocked) throw new Error(blocked);
         await onMoveCopy?.(files, destId, mode);
         clearSel();
       }}
