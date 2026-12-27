@@ -39,6 +39,7 @@
     { "source": "/tools", "destination": "/tools/index.html" },
     { "source": "/tools/:tool", "destination": "/tools/:tool/index.html" },
     { "source": "/(.*)/assets/(.*)", "destination": "/assets/$2" },
+    { "source": "/(.*)/(boot-page\\.js|rail-paint\\.js|favicon\\.svg|favicon\\.ico|apple-touch-icon\\.png)", "destination": "/$2" },
     { "source": "/((?!assets/|api/).*)", "destination": "/index.html" }
   ],
   "headers": [
