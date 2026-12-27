@@ -122,3 +122,9 @@ test('Shift+arrows still step after a press on Single, List or Grid; the open pi
   const shell = readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
   assert.match(shell, /isTypingTarget\(event\.target\) && !onSheetBarButton\(event\.target\)/);
 });
+
+test('the sheet bar keeps one width and the picker\'s names stay inside it', () => {
+  const css = readFileSync(new URL('../src/sheets/sheetSet.css', import.meta.url), 'utf8');
+  assert.match(css, /\.sheet-set-bar:not\(\.is-phone\) \.sheet-set-bar__picker \{ width: 320px; \}/);
+  assert.match(css, /\.sheet-set-picker__list \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+});
