@@ -493,8 +493,11 @@ export const LAYOUT_TESTS = [
       const field = await where.boundingBox();
       const card = await panel.boundingBox();
       expect(field.width, 'link box spans the card').toBeGreaterThan(card.width * 0.8);
-      if (layout.use.hasTouch) expect(field.height, 'link box finger-sized').toBeGreaterThanOrEqual(40);
-      expect(await spills(page), 'panel, find the moved workbook').toEqual([]);
+      // The panel may still be lifted for a keyboard here, as above. A lifted box
+      // measures 39.99998 on screen, so read its own height, then wait for the panel.
+      const fieldHeight = await where.evaluate((el) => el.offsetHeight);
+      if (layout.use.hasTouch) expect(fieldHeight, 'link box finger-sized').toBeGreaterThanOrEqual(40);
+      await expect.poll(() => spills(page), { message: 'panel, find the moved workbook' }).toEqual([]);
       await shot('9-relink');
       await press(layout, panel.getByRole('button', { name: 'Sync this workbook' }));
       await expect(panel.getByText('Live in Excel')).toBeVisible({ timeout: 30_000 });
