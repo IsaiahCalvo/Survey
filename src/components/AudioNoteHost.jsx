@@ -130,8 +130,10 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
         </>
       )}
     >
+      {/* One height for ready, recording and recorded: the window never jumps. */}
+      <div className="audio-note-dialog__body">
       {recording ? (
-        <SurveyAudioRecorderBar recorder={recorder} />
+        <SurveyAudioRecorderBar recorder={recorder} ownCancel={false} />
       ) : (
         <div className="audio-note-dialog__actions">
           <button type="button" className="hub-btn dialog-touch-pad" data-audio-note-record="" disabled={reading} onClick={() => { setError(''); recorder.start(); }}>
@@ -168,6 +170,7 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
         <p className="audio-note-dialog__hint">Record up to 2 minutes, or choose an audio file.</p>
       )}
       {error && <div role="alert" className="audio-note-dialog__error">{error}</div>}
+      </div>
     </DialogCard>
   );
 }
