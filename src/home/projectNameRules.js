@@ -34,6 +34,13 @@ export function projectNameProblem(value) {
   return null;
 }
 
+/** True when another project in `rows` already has this name. Create and
+    Restore refuse it, and so do both ways to rename (KAL-1017). */
+export function projectNameTaken(value, rows, ownId) {
+  const key = projectNameKey(value);
+  return Boolean(key) && (rows || []).some((row) => row?.id !== ownId && projectNameKey(row?.name) === key);
+}
+
 /**
  * What is wrong with renaming a project's document to `name`, or null. Two
  * live files of one project never share a name (#2626); `rows` is every

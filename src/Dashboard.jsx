@@ -29,7 +29,7 @@ import SuiteSendDialog from './components/SuiteSendDialog.jsx';
 import CreateProjectModal from './home/CreateProjectModal';
 import { failureWords } from './utils/failureWords.js';
 import { DOCUMENT_NAME_MAX, DOCUMENT_NAME_TOO_LONG, renamedDocumentName } from './home/documentNameRules.js';
-import { cleanProjectName, documentRenameProblem, freeCopyName, isNameTooLongError, projectNameProblem, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
+import { cleanProjectName, documentRenameProblem, freeCopyName, isNameTooLongError, projectNameProblem, projectNameTaken, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
 import { preloadedComponent } from './utils/preloadedComponent';
 import BodyPortal from './components/BodyPortal';
 
@@ -4145,7 +4145,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (!user) { showToast('Please sign in to rename projects', 'warn'); return false; }
     // #2487: the same length rule as Create, in plain words. The list had
     // already shown the new name, so read the saved one back.
-    const nameProblem = projectNameProblem(name);
+    const nameProblem = projectNameProblem(name)
+      || (projectNameTaken(name, supabaseProjects, project.id) ? PROJECT_NAME_TAKEN : null);
     if (nameProblem) {
       showToast(nameProblem, 'warn');
       await refetchProjects().catch(() => null);

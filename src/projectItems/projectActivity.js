@@ -79,6 +79,19 @@ export function describeProjectEvent(event, { memberName = () => '' } = {}) {
   }
 }
 
+/* Id -> name for the people the team events name, so everything someone did
+   keeps their name after they leave ("Teammate left the project" said nothing).
+   Never an email: everyone on the project reads the feed. */
+export function namesInEvents(events) {
+  const names = new Map();
+  for (const event of events || []) {
+    const name = String(event?.subject_name || '').trim();
+    if (!String(event?.action || '').startsWith('member_') || !event.subject_id) continue;
+    if (name && name !== 'Teammate' && !name.includes('@') && !names.has(event.subject_id)) names.set(event.subject_id, name);
+  }
+  return names;
+}
+
 /* Drawboard groups the feed in 15-minute slots: the slot's start. */
 export function activityBucket(iso) {
   const at = Date.parse(iso || '');

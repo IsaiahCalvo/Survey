@@ -27,6 +27,7 @@ import {
   freeProjectName,
   isNameTooLongError,
   projectNameProblem,
+  projectNameTaken,
   projectNameWithSuffix,
   renameRestoredProjectIfTaken,
   restoredRenameNote,
@@ -141,6 +142,12 @@ test('#2487: names up to 255 characters are fine; longer ones get plain words', 
   assert.equal(projectNameProblem(`Chain-1210-G ${'L'.repeat(243)}`), 'Project names can be up to 255 characters. This one has 256.');
   assert.equal(projectNameProblem('   '), 'Please enter a project name.');
   assert.doesNotMatch(projectNameProblem('x'.repeat(300)), /connection|varying/i);
+  // A rename follows the same rule as Create: never another project's name.
+  const rows = [{ id: 'a', name: 'Oak Street' }, { id: 'b', name: 'Elm' }];
+  assert.equal(projectNameTaken(' oak  street ', rows, 'b'), true);
+  assert.equal(projectNameTaken('OAK STREET', rows, 'a'), false, 'its own name');
+  assert.equal(projectNameTaken('Pine', rows, 'a'), false);
+  assert.equal(projectNameTaken('', [{ id: 'c', name: '' }], 'a'), false);
 });
 
 test('#2487: the database\'s own length error is recognised', () => {

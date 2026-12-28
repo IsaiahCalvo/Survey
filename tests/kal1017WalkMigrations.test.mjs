@@ -2,6 +2,7 @@
 // Postgres: all skip cleanly without schema walkthru and can run twice. Marks
 // and invites send row notes with keys alone; every Category with no library
 // entry gets one, by its owner and exact name, and no existing link changes.
+// Walkthru Pro on its own is not held to one Project.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -14,6 +15,7 @@ const read = (file) => readFileSync(join(root, 'supabase/migrations', file), 'ut
 const notes = read('20261228210000_kal_1017_walk_mark_notes.sql');
 const links = read('20261228210100_kal_1017_link_walk_categories.sql');
 const guests = read('20261228220000_kal_1017_guest_names.sql');
+const projects = read('20261228220100_kal_1017_walkthru_pro_projects.sql');
 const pgBinDirs = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin']
   .filter((dir) => existsSync(join(dir, 'initdb')));
 const env = { ...process.env, LC_ALL: 'C', LANG: 'C', PATH: [...pgBinDirs, process.env.PATH].join(':') };
@@ -135,4 +137,25 @@ test('walk marks and invites send notes, and Categories get their library entry'
     `${CAL}|cal|`,
   ]);
   assert.equal(sql(`select * from walkthru.annotation_comment_people('${removed}')`), '');
+
+  // Walkthru Pro on its own is not held to one Project, and may invite.
+  sql(`do $f$ declare r text; begin foreach r in array array['anon', 'authenticated', 'service_role'] loop
+      if not exists (select 1 from pg_roles where rolname = r) then execute 'create role ' || r; end if; end loop; end $f$;
+    create function get_user_tier(p uuid) returns text language sql as $f$ select 'free' $f$;
+    create table public.project_invites (id uuid, project_id uuid);
+    alter table public.project_invites enable row level security;
+    create policy owner_insert on public.project_invites for insert to authenticated with check (true);
+    create policy project_invites_need_paid_plan on public.project_invites as restrictive for insert to authenticated
+      with check (get_user_tier(auth.uid()) <> 'free');
+    grant usage on schema public, auth to authenticated; grant insert on public.project_invites to authenticated;
+    alter table auth.users add raw_app_meta_data jsonb;`);
+  sql(projects);
+  sql(projects);
+  const limit = () => sql(`select get_project_limit('${ANN}')`);
+  const invite = () => psql(`set role authenticated; insert into public.project_invites values ('${kept}', '${kept}');`).status === 0;
+  for (const plan of [null, '{"account_plan":"free"}', '{"account_plan":"pro"}']) {
+    sql(`update auth.users set raw_app_meta_data = ${plan ? `'${plan}'` : 'null'} where id = '${ANN}'`);
+    const paid = Boolean(plan?.includes('pro'));
+    assert.deepEqual([limit(), invite()], paid ? ['999999', true] : ['1', false], String(plan));
+  }
 });
