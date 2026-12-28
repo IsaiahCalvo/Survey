@@ -16167,7 +16167,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // normal backup writes, but a hard reopen immediately after the action sees
     // the transformed graph rather than racing a later effect.
     if (pdfId) {
-      saveAnnotationsByPage(pdfId, next.annotationsByPage);
+      saveAnnotationsByPage(pdfId, next.annotationsByPage, { duplicate: annotationDocHoldsWorkRef.current() });
       pageChangeBackedUpMarksRef.current = next.annotationsByPage;
       saveSurveyMarkers(pdfId, next.surveyMarkers);
       try {
@@ -25913,13 +25913,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     savePDFData(pdfId, items, annotations);
   }, [pdfId, items, annotations]);
 
-  // Save surveyMarkers to localStorage when they change
+  // Save surveyMarkers to localStorage when they change. Local files only: a
+  // cloud document never reads this copy, and its photos filled the store
+  // (KAL-1028).
   useEffect(() => {
-    if (!pdfId) {
+    if (!pdfId || pdfFile?.id) {
       return;
     }
     saveSurveyMarkers(pdfId, surveyMarkers);
-  }, [pdfId, surveyMarkers]);
+  }, [pdfId, pdfFile?.id, surveyMarkers]);
 
   // Track unsaved annotation changes
   const [hasUnsavedAnnotations, setHasUnsavedAnnotations] = useState(false);
@@ -26107,6 +26109,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Cloud docs still need an instant first paint on refresh. This cache is
   // display-only: Y.Doc/Supabase remains authoritative and replaces it after
   // hydrate, so we avoid the blank-PDF wait without pushing stale rows back up.
+  // `settled`: that store has opened and holds these marks. Until then the copy
+  // may be the only place with a mark just drawn, and is never cleared for room.
+  const renderCopySettled = Boolean(normalAnnotationHydration?.ready === true
+    && normalAnnotationHydration?.documentId === pdfFile?.id && annotationDocHoldsWorkRef.current());
   useEffect(() => {
     if (!pdfId || !pdfFile?.id) return;
     // Empty before the store has opened is just "not loaded yet". Empty after
@@ -26118,11 +26124,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       pdfId,
       {
         documentId: pdfFile.id,
-        cutoverTs: pdfFile.cutoverCompletedAt || null
+        cutoverTs: pdfFile.cutoverCompletedAt || null,
+        settled: renderCopySettled
       },
       annotationsByPage
     );
-  }, [pdfId, pdfFile?.id, pdfFile?.cutoverCompletedAt, annotationsByPage, normalAnnotationHydration]);
+  }, [pdfId, pdfFile?.id, pdfFile?.cutoverCompletedAt, annotationsByPage, normalAnnotationHydration, renderCopySettled]);
 
   // Survey data (marks, spaces, callouts) persists through the Y.Doc
   // (cloudSyncForceFlush); only the document row's view metadata is saved here.
@@ -26984,7 +26991,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         embeddedPdfNativeAnnotationHandling: 'not-applicable-app-state-only',
         silent
       }));
-      const localBackupSaved = saveAnnotationsByPage(pdfId, annotationsByPage);
+      const localBackupSaved = saveAnnotationsByPage(pdfId, annotationsByPage, { duplicate: annotationDocHoldsWorkRef.current() });
       if (localBackupSaved) {
         savedAnnotationsByPageRef.current = { ...annotationsByPage };
         setHasUnsavedAnnotations(false);

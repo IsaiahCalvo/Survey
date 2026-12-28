@@ -17,6 +17,9 @@ const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.conca
 const UNSENT = {
   'annotationsByPage_Unsent.pdf-1': JSON.stringify({ 1: { objects: [{ id: 'unsent-mark', type: 'Line' }] } }),
   'surveyMarkers_Unsent.pdf-1': JSON.stringify({ m1: { id: 'm1', note: { text: 'not sent yet' } } }),
+  // Drawn before that document's own store opened: older than every other copy.
+  'cloudRenderAnnotationsByPage_Early.pdf-1': JSON.stringify({ version: 2, savedAt: '2025-01-01T00:00:00.000Z', documentId: 'e2e00000-0000-4000-8000-00000000ea71', cutoverTs: null, pages: { 1: 'g1' } }),
+  'cloudRenderAnnotationsByPage_Early.pdf-1#1': 'g1 9.a.b\n{"objects":[{"id":"early-mark"}]}',
 };
 
 /** Fills localStorage to the last few characters with old display copies. */
@@ -28,7 +31,7 @@ const fillStore = (page) => page.evaluate((unsent) => {
     for (;;) {
       const savedAt = new Date(Date.UTC(2026, 0, 1) + n * 60_000).toISOString();
       try {
-        localStorage.setItem(`${prefix}${String(n).padStart(5, '0')}.pdf-1`, `{"version":2,"savedAt":"${savedAt}","pages":{}}${' '.repeat(size)}`);
+        localStorage.setItem(`${prefix}${String(n).padStart(5, '0')}.pdf-1`, `{"version":2,"savedAt":"${savedAt}","settled":true,"pages":{}}${' '.repeat(size)}`);
         n += 1;
       } catch { break; }
     }
@@ -36,7 +39,9 @@ const fillStore = (page) => page.evaluate((unsent) => {
   const used = Object.entries(localStorage).reduce((sum, [key, value]) => sum + key.length + value.length, 0);
   return { used, copies: n };
 }, UNSENT);
-const stored = (page, prefix) => page.evaluate((start) => Object.keys(localStorage).filter((key) => key.startsWith(start)), prefix);
+// Keys that hold something: a cleared copy leaves a note of itself behind.
+const stored = (page, prefix) => page.evaluate((start) => Object.keys(localStorage)
+  .filter((key) => key.startsWith(start) && !localStorage.getItem(key).includes('"cleared":true')), prefix);
 const expectUnsentKept = async (page) => {
   expect(await page.evaluate((keys) => Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)])), Object.keys(UNSENT))).toEqual(UNSENT);
 };
@@ -142,12 +147,14 @@ test('signed in: uploads, several open documents and offline marks all save on a
     await expect.poll(() => pageLines(page)).toHaveLength(2);
     await page.waitForTimeout(3000);
     await fillStore(page);
-    await page.evaluate(() => {
-      const work = 'w'.repeat(5_100_000);
-      localStorage.setItem('e2e.other-work', work);
-      if (localStorage.getItem('e2e.other-work') !== work) throw new Error('the other work was not kept');
+    const size = await page.evaluate(() => {
+      for (let n = 5_240_000; n > 0; n -= 1000) {
+        try { localStorage.setItem('e2e.other-work', 'w'.repeat(n)); return localStorage.getItem('e2e.other-work').length; } catch { /* a little less */ }
+      }
+      return 0;
     });
-    expect(await stored(page, 'cloudRenderAnnotationsByPage_')).toEqual([]);
+    expect(size, 'the other work was kept').toBeGreaterThan(4_900_000);
+    expect(await stored(page, `cloudRenderAnnotationsByPage_${pdfId(files[1])}`)).toEqual([]);
     await expectUnsentKept(page);
     await page.evaluate(() => localStorage.removeItem('e2e.other-work'));
     await page.reload({ waitUntil: 'domcontentloaded' });
