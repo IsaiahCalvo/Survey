@@ -394,7 +394,11 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
  * come back untouched when nobody typed anything.
  */
 export async function withFormAnswers(bytes, annotationsByPage) {
-  const answers = collectFormFieldValues(annotationsByPage);
+  return fillFormFields(bytes, collectFormFieldValues(annotationsByPage));
+}
+
+/** The PDF with these answers in its form boxes, or the bytes untouched when none fits. */
+export async function fillFormFields(bytes, answers) {
   if (!answers.length) return bytes;
   const { plainPdfBytes } = await import('./plainPdf.js');
   const pdfDoc = await PDFDocument.load(await plainPdfBytes(new Uint8Array(bytes)), { updateMetadata: false });

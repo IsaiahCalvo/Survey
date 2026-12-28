@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 // The module reads the app's Supabase client; the pure rules don't need it.
-const source = readFileSync(new URL('../src/home/sharedProjectWatch.js', import.meta.url), 'utf8')
+const source = `import { inIdChunks } from '${new URL('../src/utils/inIdChunks.js', import.meta.url).href}';\n` + readFileSync(new URL('../src/home/sharedProjectWatch.js', import.meta.url), 'utf8')
   .replace(/^import .*$/gm, '')
   .replace('client = defaultClient', 'client');
 const { sharedProjects, readMyProjectIds, findEndedProjects, endedProjectMessage } = await import(

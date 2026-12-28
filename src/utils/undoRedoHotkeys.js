@@ -48,6 +48,9 @@ export const isUndoRedoBlocked = (doc) => {
   if (!doc) return false;
   if (doc.body?.getAttribute('data-readonly') === 'true') return true;
   if (typeof doc.querySelector === 'function' && doc.querySelector('[data-region-selection-ui="true"]')) return true;
+  // The shortcuts window records the keys you press: Ctrl+Z there took back a
+  // mark on the page behind it, unseen.
+  if (typeof doc.querySelector === 'function' && doc.querySelector('[data-keyboard-shortcuts-modal="true"]')) return true;
   const active = doc.activeElement;
   return Boolean(active && (
     (active.tagName === 'INPUT' && !INPUTS_WITHOUT_TEXT.has(active.type))

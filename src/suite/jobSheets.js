@@ -148,6 +148,13 @@ export async function sameDrawing(a, b, loadPdfLib) {
   return Boolean(pagesOne && pagesTwo) && pagesOne.length === pagesTwo.length && pagesOne.every((page, index) => page === pagesTwo[index]);
 }
 
+/** The same pages, whatever sits on top of them: a form with another answer typed in it (KAL-1033). */
+export async function sameUnderTheForm(a, b, loadPdfLib) {
+  const drawn = PAGE_KEYS.filter((key) => key !== 'Annots');
+  const [was, now] = await Promise.all([a, b].map((bytes) => pdfPageDrawings(bytes, loadPdfLib, drawn)));
+  return Boolean(was && now) && was.length === now.length && was.every((page, index) => page === now[index]);
+}
+
 /**
  * The document one of Survey's own job files was made from, when it is still
  * here with the same pages: the file's page names it. The marks inside the PDF
@@ -158,9 +165,7 @@ export async function ownDocumentOf({ floor, blob, documents, projectId = null, 
   const own = id && documents.find((doc) => doc.id === id && !doc.archived && !doc.user_archived_at && !doc.superseded_by && (!projectId || doc.project_id === projectId));
   const stored = own?.file_path && await Promise.resolve(readFile(own.file_path)).catch(() => null);
   if (!stored) return null;
-  const drawn = PAGE_KEYS.filter((key) => key !== 'Annots');
-  const [was, now] = await Promise.all([stored, blob].map(async (file) => pdfPageDrawings(await bytesOf(file), loadPdfLib, drawn)));
-  return was && now && was.length === now.length && was.every((page, index) => page === now[index]) ? own : null;
+  return await sameUnderTheForm(await bytesOf(stored), await bytesOf(blob), loadPdfLib) ? own : null;
 }
 
 /** The Project's current files (not archived, not an older version), newest first. */

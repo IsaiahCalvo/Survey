@@ -26,6 +26,14 @@ test('each linked account shows one state and one button', async () => {
   assert.equal(onlyWay[1].unlinkBlocked, true);
   assert.equal(linkedAccountRows({ user: {}, identities: [email], ms: {} })[1].status, 'Not linked');
   assert.equal(linkedAccountRows({ user: {}, identities: [email], ms: {}, showGoogle: false }).length, 2);
+  // Offline, the saved link can't be read: that is not "Not linked".
+  for (const identities of [[email], [email, azure]]) {
+    const unread = linkedAccountRows({ user: {}, identities, ms: { linkUnknown: true } })[1];
+    assert.deepEqual([unread.state, unread.action], ['unknown', 'retry']);
+    assert.doesNotMatch(unread.status, /Not linked/);
+    const reading = linkedAccountRows({ user: {}, identities, ms: { checking: true } })[1];
+    assert.deepEqual([reading.state, reading.action], ['checking', null]);
+  }
 });
 
 test('Settings draws the rows from the one model; only Reconnect is the accent button', () => {

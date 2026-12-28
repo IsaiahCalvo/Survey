@@ -104,12 +104,13 @@ script's `SOURCES`, and the font file here — but **throw-test the shaper first
 @pdf-lib/fontkit@1.1.1 is a stale partially-transpiled build and its
 USE/Indic-style shapers can throw rather than degrade (see below).
 
-**RTL renders single-direction only.** fontkit reverses a pure Hebrew or Arabic
-run correctly, so a line in one direction is right. A line that MIXES directions
-(a Latin label beside Hebrew, European digits inside Arabic) comes out in the
-wrong visual order, because run splitting is per code point in logical order and
-the drawer advances left to right. The fix is a real Unicode Bidi Algorithm pass
-before the font split. Do not claim RTL support beyond this.
+**Right to left is done after the font split.** `buildTextFontRuns` puts the runs
+of a line in the order the page draws them (`bidi-js`, the Unicode reading-order
+rules), with the line starting from the left as it does on screen; fontkit turns
+the letters inside a Hebrew or Arabic run. Draw a run with `drawTextRun`, never
+`page.drawText`: pdf-lib writes the glyphs one after another and ignores where the
+font puts them, which left Arabic dots, Hebrew points and Thai tones beside their
+letter.
 
 **Line wrapping is per character in logical order.** That is wrong for Thai,
 which has no inter-word spaces and needs dictionary or ICU line breaking, so a

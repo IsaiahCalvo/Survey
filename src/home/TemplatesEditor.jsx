@@ -119,7 +119,7 @@ import { moveItemById } from '../reorder/flatReorderUtils.js';
 import { CALM_STRIP_AUTO_SCROLL } from '../reorder/dragAutoScroll.js';
 import { restrictToHorizontalAxis } from '../reorder/axisLock.js';
 import useTabOverflow from '../reorder/useTabOverflow.js';
-import { countPickedBefore, pickByIds, removeByIds, duplicateAfterByIds } from './selectionById.js';
+import { copyNameFor, countPickedBefore, pickByIds, removeByIds, duplicateAfterByIds, namesTaken } from './selectionById.js';
 import { countLabel } from './countLabel.js';
 import { flagRequiredInput, isBlank } from '../components/requiredInput';
 import AnswerSetPicker, { AnswerChips } from './AnswerSetPicker.jsx';
@@ -1661,6 +1661,7 @@ export default function TemplatesEditor({
     const list = [];
     const copyIds = new Set();
     const clonedEntities = [];
+    const taken = namesTaken(rich);
     rich.forEach((t) => {
       list.push(t);
       if (ids.has(t.id)) {
@@ -1669,7 +1670,7 @@ export default function TemplatesEditor({
         list.push({
           ...t,
           id: copyId,
-          name: `${t.name} copy`,
+          name: copyNameFor(t.name, taken),
           modules: t.modules.map((m) => ({
             ...m, id: newId('m'),
             categories: m.categories.map((c) => ({
@@ -1957,17 +1958,17 @@ export default function TemplatesEditor({
   const duplicateModules = (ids) => {
     if (!tpl || !ids.size) return;
     if (pickByIds(tpl.modules, ids).length === 0) return;
-    mutateTpl(tpl.id, (t) => ({
-      ...t,
-      modules: duplicateAfterByIds(t.modules, ids, (m) => ({
-        ...m, id: newId('m'), name: `${m.name} copy`,
+    mutateTpl(tpl.id, (t) => {
+      const taken = namesTaken(t.modules);
+      return { ...t, modules: duplicateAfterByIds(t.modules, ids, (m) => ({
+        ...m, id: newId('m'), name: copyNameFor(m.name, taken),
         categories: m.categories.map((c) => ({
           ...c, id: newId('c'),
           items: copyLines(c.items, () => newId('i')),
           ...(c.types?.length ? { types: c.types.map((type) => ({ ...type, id: newId('ct') })) } : {}),
         })),
-      })),
-    }));
+      })) };
+    });
     setOpenMod(openMod + countPickedBefore(tpl.modules, ids, openMod));
     setSelMods(new Set());
   };
@@ -2054,11 +2055,12 @@ export default function TemplatesEditor({
     setOpenCat(openCat + countPickedBefore(orderedMods[openMod]?.categories, ids, openCat));
     mutateOpenModule((m) => {
       const out = [];
+      const taken = namesTaken(m.categories);
       m.categories.forEach((c) => {
         out.push(c);
         if (ids.has(c.id)) {
           out.push({
-            ...c, id: newId('c'), name: `${c.name} copy`,
+            ...c, id: newId('c'), name: copyNameFor(c.name, taken),
             items: copyLines(c.items, () => newId('i')),
             ...(c.types?.length ? { types: c.types.map((type) => ({ ...type, id: newId('ct') })) } : {}),
           });
@@ -2398,11 +2400,12 @@ export default function TemplatesEditor({
     if (!tpl || !ids.size) return;
     const clonesBySource = new Map();
     const clonedEntities = [];
+    const taken = namesTaken(tpl.roster, 'role');
     tpl.roster.forEach((entity) => {
       if (!ids.has(entity.id)) return;
       const id = newId('e');
       const style = liveEntityStyle(entity);
-      const clone = { ...entity, ...style, id, role: `${entity.role} copy` };
+      const clone = { ...entity, ...style, id, role: copyNameFor(entity.role, taken) };
       clonesBySource.set(entity.id, clone);
       clonedEntities.push({ id, style });
     });

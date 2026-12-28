@@ -66,7 +66,7 @@ test('project writes a viewer can reach ask for their rows back and check them',
   assert.match(items, /from '\.\.\/lib\/writeRefused\.js'/);
   // Issue and task edits, archive, and comment delete.
   assert.match(items, /const err = writeRefusedError\(answer\);/);
-  assert.match(items, /update\(\{ archived_at: stamp \}\)\.in\('id', ids\)\.select\('id'\)/);
+  assert.match(items, /update\(\{ archived_at: stamp \}\)\.in\('id', chunk\)\.select\('id'\)/);
   assert.match(items, /writeRefusedError\(answer, \{ expected: ids\.length \}\)/);
   assert.match(items, /project_item_comments'\)\.delete\(\)\.eq\('id', commentId\)\.select\('id'\)/);
 

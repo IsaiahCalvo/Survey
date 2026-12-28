@@ -118,15 +118,18 @@ export function parseItemTags(text) {
 
 /** The people an assignee list offers. Two people with one name each get
     their email as a second line, or nobody can tell them apart (#2605). */
-export function assigneeOptions(members, userId = null) {
+export function assigneeOptions(members, userId = null, assigneeId = null) {
   const key = (m) => String(m.name || 'Teammate').trim().toLowerCase();
   const count = new Map();
   for (const m of members) count.set(key(m), (count.get(key(m)) || 0) + 1);
-  return members.map((m) => ({
+  const list = members.map((m) => ({
     value: m.id,
     label: `${m.name || 'Teammate'}${m.id === userId ? ' (you)' : ''}`,
     ...(count.get(key(m)) > 1 && m.email ? { detail: m.email } : {}),
   }));
+  // Someone who has since left the project keeps their place, as on a Survey Marker.
+  if (assigneeId && members.length && !members.some((m) => m.id === assigneeId)) list.push({ value: assigneeId, label: 'Former member' });
+  return list;
 }
 
 export const QUICK_FILTERS = Object.freeze([

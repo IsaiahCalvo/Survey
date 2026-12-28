@@ -92,7 +92,7 @@ const UsageIndicator = () => {
   if (error) return (
     <div role="alert" className="account-error">
       Could not load usage.{' '}
-      <button type="button" className="account-btn-secondary" onClick={refetch}>Retry</button>
+      <button type="button" className="account-btn-secondary" onClick={refetch}>Try again</button>
     </div>
   );
 

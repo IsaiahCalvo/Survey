@@ -126,7 +126,7 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
           <button type="button" className="hub-btn dialog-touch-pad" onClick={cancel}>{omissions.length ? 'Close' : 'Cancel'}</button>
           <button type="button" data-autofocus="" className="hub-btn hub-btn--primary dialog-touch-pad xpdf-go" onClick={run} disabled={busy || files === 0}>
             <Icon name="download" size={14} />
-            <span>{omissions.length ? 'Retry export' : 'Export'}</span>
+            <span>{omissions.length ? 'Try again' : 'Export'}</span>
           </button>
         </>
       )}

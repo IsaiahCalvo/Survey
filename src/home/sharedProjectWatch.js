@@ -6,6 +6,7 @@
    question is one small read, asked only by someone who has a shared project.
    A project that is gone is asked about twice before it counts, and an
    answer that failed changes nothing. */
+import { inIdChunks } from '../utils/inIdChunks.js';
 import { useEffect, useRef } from 'react';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 
@@ -23,12 +24,12 @@ export async function readMyProjectIds(client, userId, ids) {
   try {
     const { data: { session } } = await client.auth.getSession();
     if (session?.user?.id !== userId) return null;
-    const { data, error } = await client
+    const { data, error } = await inIdChunks(ids, (chunk) => client
       .from('project_collaborators')
       .select('project_id')
       .eq('user_id', userId)
       .eq('status', 'active')
-      .in('project_id', ids);
+      .in('project_id', chunk));
     return error || !Array.isArray(data) ? null : new Set(data.map((row) => row.project_id));
   } catch {
     return null;

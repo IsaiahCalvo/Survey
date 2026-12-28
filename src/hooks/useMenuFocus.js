@@ -24,11 +24,17 @@
  *      opened a dialog, that dialog's trap captures this opener too, and hands
  *      focus back to it when the dialog closes.
  *
+ *   4. While it is open the page behind takes no keys (modalKeyGuard.js). The
+ *      menus of a picked mark, which show that mark's own keys, pass
+ *      `pageKeys: true` to leave them working.
+ *
  * Mouse and touch users see no change: steps 1 and 3 only run when the last
  * input was a key press (src/utils/keyboardModality.js).
  */
 import { useEffect, useRef } from 'react';
 import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
+import { openMenuStack } from './modalStack.js';
+import './modalKeyGuard.js';
 
 const ITEM_SELECTOR = [
   '[role="menuitem"]',
@@ -57,7 +63,7 @@ export const menuItemsWithin = (menu) => (
   menu ? Array.from(menu.querySelectorAll(ITEM_SELECTOR)).filter(isFocusableItem) : []
 );
 
-export function useMenuFocus(menuRef, isOpen, { arrows = true, opener: givenOpener = null } = {}) {
+export function useMenuFocus(menuRef, isOpen, { arrows = true, opener: givenOpener = null, pageKeys = false } = {}) {
   // Callers may pass a fresh ref-like object each render; read it at use time.
   const refHolder = useRef(menuRef);
   refHolder.current = menuRef;
@@ -84,6 +90,7 @@ export function useMenuFocus(menuRef, isOpen, { arrows = true, opener: givenOpen
       return nodes[0] || null;
     };
     const menu = currentMenu();
+    if (!pageKeys) openMenuStack.push(currentMenu);
     let retry = 0;
     const focusIn = () => {
       const node = currentMenu();
@@ -139,6 +146,8 @@ export function useMenuFocus(menuRef, isOpen, { arrows = true, opener: givenOpen
     document.addEventListener('keydown', onDocKeyDown, true);
 
     return () => {
+      const at = openMenuStack.indexOf(currentMenu);
+      if (at >= 0) openMenuStack.splice(at, 1);
       if (retry) clearTimeout(retry);
       document.removeEventListener('keydown', onDocKeyDown, true);
       if (!opener || opener.isConnected === false || !lastInputWasKeyboard()) return;
@@ -147,7 +156,7 @@ export function useMenuFocus(menuRef, isOpen, { arrows = true, opener: givenOpen
         || Boolean(menu && menu !== opener && !menu.contains(opener) && menu.contains(active));
       if (lost) opener.focus?.({ preventScroll: true });
     };
-  }, [isOpen, arrows]);
+  }, [isOpen, arrows, pageKeys]);
 }
 
 export default useMenuFocus;

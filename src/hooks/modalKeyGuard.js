@@ -4,7 +4,7 @@
 // or moved a picked mark from under a "New hyperlink" card (KAL-975). This one
 // listener is set when the module loads, so it hears a key before all of them,
 // and holds back every key the dialog itself has no use for.
-import { openModalStack } from './modalStack.js';
+import { openMenuStack, openModalStack } from './modalStack.js';
 import { TYPING_SELECTOR } from '../components/dismissRules.js';
 import { isAppKey } from '../utils/appKeys.js';
 
@@ -52,10 +52,26 @@ function topModal() {
   return !dialog || dialog.closest('[data-keyboard-shortcuts-modal]') ? null : dialog;
 }
 
+/**
+ * The same for an open menu (Share, your picture, a row's menu): R picked the
+ * Rectangle and Ctrl+Z took back a mark behind it. Up, Down, Enter and Space
+ * also work from the button that opened it.
+ */
+export function menuKeyVerdict({ key, mod = false, typing = false, focused = false, inMenu = false }) {
+  if (!typing && !inMenu && (key.startsWith('Page') || ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key))) return 'hold';
+  return modalKeyVerdict({ key, mod, typing, focused: focused || key === 'ArrowDown' || key === 'ArrowUp' });
+}
+
+const menuIsOpen = () => openMenuStack.some((menu) => {
+  const node = menu();
+  return Boolean(node?.isConnected && node.getClientRects().length && !node.closest(LEAVING));
+});
+
 export function onModalKeyDown(event) {
-  if (!openModalStack.length || !topModal()) return;
+  const modal = openModalStack.length ? topModal() : null;
+  if (!modal && !menuIsOpen()) return;
   const target = event.target?.nodeType === 1 ? event.target : null;
-  const verdict = modalKeyVerdict({
+  const verdict = (modal ? modalKeyVerdict : menuKeyVerdict)({
     key: event.key,
     mod: Boolean(event.metaKey || event.ctrlKey),
     typing: Boolean(event.isComposing || target?.closest(`${TYPING_SELECTOR}, select`)),

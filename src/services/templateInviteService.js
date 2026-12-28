@@ -121,7 +121,7 @@ export async function createTemplateInvite({ templateId, role, email = null, cur
         retryable: emailResult?.retryable !== false,
         error: inviteEmailFailureMessage(emailResult, {
           completedAction: 'The template invite was created',
-          retryInstruction: 'Retry it from sharing.',
+          retryInstruction: 'Try again from sharing.',
         }),
       };
     }

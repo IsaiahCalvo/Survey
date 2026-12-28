@@ -56,6 +56,7 @@ import { copyHomeDetails } from './home/copyHomeDetails.js';
 import { moveOrCopyDocumentsAtomically, parseDocumentBatchRecovery } from './home/documentBatchOperations.js';
 import { isTemplatePlanError, mapAuthoritativeTemplateRows, persistTemplateSnapshot, templatePlanError } from './home/templatePersistence.js';
 import { recordDocumentOpened } from './home/homeLibraryData.js';
+import { readLibraryRows } from './home/homeLibrary.js';
 import { sameTemplateContent } from './services/templateMerge.js';
 import { ownerDisplayName, parkForeignLocalExcelPath, sharedFromRow, splitTemplatesForSave, stripSharedFields } from './services/sharedTemplates.js';
 import { useAuth } from './contexts/AuthContext';
@@ -533,10 +534,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         setUploadCheck({ rows, review: true, existing: [], allowSplit, allowRemove });
         readReviewRows(session, rows);
         if (projectId !== undefined && user?.id) {
-          let q = supabase.from('documents').select('id, name, sheet_number, sheet_revision')
-            .eq('archived', false).is('superseded_by', null).not('sheet_number', 'is', null).limit(2000);
-          q = projectId ? q.eq('project_id', projectId) : q.is('project_id', null).eq('user_id', user.id);
-          q.then(({ data, error }) => {
+          readLibraryRows(() => {
+            const q = supabase.from('documents').select('id, name, sheet_number, sheet_revision')
+              .eq('archived', false).is('superseded_by', null).not('sheet_number', 'is', null).order('id');
+            return projectId ? q.eq('project_id', projectId) : q.is('project_id', null).eq('user_id', user.id);
+          }).then(({ data, error }) => {
             if (error || uploadCheckRef.current !== session) return;
             setUploadCheck((current) => (current ? { ...current, existing: data || [], rows: current.rows.map((row) => review.withEarlierSheet(row, data)) } : current));
           }, () => {});
@@ -2576,17 +2578,19 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendWalkthruWalk = async ({ walk, template, categoryFor, links = [], project = walkthruTargetProject, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import from Walkthru.');
-    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importJobMarkups }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importJobMarkups }, { readFormAnswers, walkFormFiller }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./utils/pdfWorkerConfig.js'),
       import('./suite/walkSheets.js'),
       import('./suite/handoffPhotos.js'),
       import('./suite/walkDrawnMarks.js'),
       import('./suite/jobMarkupImport.js'),
+      import('./suite/walkFormAnswers.js'),
     ]);
     await makeRoomForJob(walk, here);
     // Before anything is added: a page with a redaction must not come in without it.
     const drawn = walkDrawnMarks(await readDrawnMarks(supabase, walk.walk?.id));
+    const answers = await readFormAnswers(supabase, walk.walk?.id);
     await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
       projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), recordings: walkVideos(walk), fromWalk: true, files: here?.files,
@@ -2600,6 +2604,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // New drawings only: one that was here already is not "added".
     const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
     let drawings = 0;
+    let changed = 0;
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2611,6 +2616,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       place: here ? openWalkSheets({ files: here.files, readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       drawnMarks: drawn,
+      fillForm: walkFormFiller(answers),
       importMarkups: importJobMarkups,
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
@@ -2629,13 +2635,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
         if (!replaced && file.createdNew === false) alreadyHere.push(doc.name || file.name);
-        if (!replaced && !knownIds.has(doc.id)) drawings += 1;
+        if (replaced) changed += 1;
+        else if (!knownIds.has(doc.id)) drawings += 1;
         return doc;
       },
       openDoc: openMarks,
       linkTemplate: await linkArrivalTemplate(template, here),
     });
-    const result = await finishArrival({ result: { ...sent, drawings }, walk, template, here, isWalk: true, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings, changed }, walk, template, here, isWalk: true, links, project });
     // KAL-596: the Category links the user kept go to the library, so the
     // next walk matches them on its own. The markers are already in.
     let linkOutcome = null;
@@ -2748,6 +2755,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // New drawings only: one that was here already is not "added".
     const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
     let drawings = 0;
+    let changed = 0;
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2787,7 +2795,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
         // The very same PDF is already here: that document is used, not a second copy.
         if (!replaced && file.createdNew === false) alreadyHere.push(doc.name || file.name);
-        if (!replaced && !knownIds.has(doc.id)) drawings += 1;
+        if (replaced) changed += 1;
+        else if (!knownIds.has(doc.id)) drawings += 1;
         saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
@@ -2795,7 +2804,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       linkTemplate: await linkArrivalTemplate(template, here),
     });
     await Promise.all(kinds);
-    const result = await finishArrival({ result: { ...sent, drawings }, walk, template, here, isWalk, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings, changed }, walk, template, here, isWalk, links, project });
     let linkOutcome = null;
     for (const [moduleId, own] of linksByModule(links)) {
       const outcome = saveJobCategoryLinks(template?.id, moduleId, own);
@@ -3118,7 +3127,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       receivedTransfer.current = null;
       showToast(failureWords('Could not import the shared job.', error), 'error', {
         id: SHARED_JOB_FAILED,
-        action: { label: 'Retry', onClick: () => setTransferRetry((attempt) => attempt + 1) },
+        action: { label: 'Try again', onClick: () => setTransferRetry((attempt) => attempt + 1) },
       });
     });
     // Wait for the signed-in project and template lists before consuming the link.
@@ -3524,7 +3533,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       console.error('Error opening document:', error);
 
       // Check if file no longer exists in storage
-      if (isStorageFileNotFoundError(error)) {
+      if (doc?.device_file) {
+        // Nothing here comes over a connection.
+        showToast(`The PDF of “${doc.name}” is no longer on this device. Add it again from your copy.`, 'error');
+      } else if (isStorageFileNotFoundError(error)) {
         // A failed read is not permission to erase the document or its marks.
         // The upload may still be pending, or the object may need recovery.
         showToast('The PDF file is unavailable. Your document and annotations were kept. Try again, or re-upload the original PDF to the same project.', 'error');
@@ -4006,7 +4018,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const first = retry[0].name || 'this file';
       const subject = retry.length === 1 ? first : `${retry.length} files including ${first}`;
       showToast(`Could not archive ${subject}. ${failure || 'Try again.'}`, 'error', {
-        action: { id: 'archive-' + JSON.stringify(retry.map((doc) => doc.id).sort()), label: 'Retry', onClick: () => {
+        action: { id: 'archive-' + JSON.stringify(retry.map((doc) => doc.id).sort()), label: 'Try again', onClick: () => {
           const current = new Map(archiveScope.current?.documents?.map((doc) => [doc.id, doc]));
           if (!sameLibrary() || retry.some((doc) => !current.has(doc.id))) {
             showToast('The document list changed. Select the files again.', 'info');

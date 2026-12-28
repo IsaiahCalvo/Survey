@@ -67,6 +67,7 @@ export function handoffSummary(result) {
     updated ? `${plural(updated, 'marker')} updated` : '',
     result.marks ? `${plural(result.marks, 'annotation')} added` : '',
     result.scales ? `${plural(result.scales, 'page scale')} added` : '',
+    result.changed ? `${plural(result.changed, 'drawing')} updated` : '',
   ].filter(Boolean);
   parts.push(did.length ? did.join(', ') : result.drawings === 0 ? 'Nothing new: all of it was already here' : 'No markers added');
   if (result.answersLeft) parts.push(`${plural(result.answersLeft, 'checklist answer')} had no matching item in the template`);

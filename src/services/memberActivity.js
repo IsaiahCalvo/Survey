@@ -3,8 +3,12 @@
 // app writes for every markup change; the database only returns rows for
 // documents the viewer can open.
 import { supabase } from '../supabaseClient.js';
+import { readLibraryRows } from '../home/homeLibrary.js';
 
-const EVENT_SCAN_LIMIT = 2000;
+// The server hands back at most 1,000 rows a read, and the ids travel in the
+// address, so a big project is asked about a part at a time.
+const DOCS_A_READ = 100;
+const EVENTS_A_READ = 1000;
 
 // rows: [{ document_id, occurred_at }], names: Map(document id -> file name).
 // One entry per file: its newest edit and how many edits were seen.
@@ -26,18 +30,21 @@ export function groupEditsByFile(rows, names) {
 
 export async function listMemberProjectEdits(projectId, userId) {
   if (!supabase || !projectId || !userId) return [];
-  const { data: docs, error: docError } = await supabase
-    .from('documents').select('id, name').eq('project_id', projectId);
+  const { data: docs, error: docError } = await readLibraryRows(() => supabase
+    .from('documents').select('id, name').eq('project_id', projectId).order('id'));
   if (docError) throw docError;
   if (!docs?.length) return [];
   const names = new Map(docs.map((d) => [d.id, d.name]));
-  const { data: rows, error } = await supabase
+  const parts = [];
+  for (let at = 0; at < docs.length; at += DOCS_A_READ) parts.push(docs.slice(at, at + DOCS_A_READ).map((d) => d.id));
+  const reads = await Promise.all(parts.map((ids) => supabase
     .from('document_history_events')
     .select('document_id, occurred_at')
     .eq('user_id', userId)
-    .in('document_id', docs.map((d) => d.id))
+    .in('document_id', ids)
     .order('occurred_at', { ascending: false })
-    .limit(EVENT_SCAN_LIMIT);
-  if (error) throw error;
-  return groupEditsByFile(rows, names);
+    .limit(EVENTS_A_READ)));
+  const failed = reads.find((read) => read.error);
+  if (failed) throw failed.error;
+  return groupEditsByFile(reads.flatMap((read) => read.data || []), names);
 }

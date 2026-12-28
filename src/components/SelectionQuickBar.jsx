@@ -703,10 +703,10 @@ export default function SelectionQuickBar({
   // The Line popover's dismiss rules (outside press, Escape) are the app's.
   // KAL-66: opened from a keyboard, focus goes into it and Up / Down move
   // through its buttons; closing hands focus back to the Line button.
-  useMenuFocus(linePopoverRef, lineOpen && visible);
+  useMenuFocus(linePopoverRef, lineOpen && visible, { pageKeys: true });
   // The alignment card moves its own focus with all four arrows; this hands
   // focus back to its button when it closes.
-  useMenuFocus(kindPopoverRef, kindOpen === 'align' && visible, { arrows: false });
+  useMenuFocus(kindPopoverRef, kindOpen === 'align' && visible, { arrows: false, pageKeys: true });
   useEffect(() => {
     if (!lineOpen) return undefined;
     return watchLightPopover({

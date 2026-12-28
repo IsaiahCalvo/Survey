@@ -41,3 +41,13 @@ export const duplicateAfterByIds = (list, ids, clone) => {
    position, moves when those items are removed (minus) or copied (plus).
    0 when nothing is open (-1). */
 export const countPickedBefore = (list, ids, index) => pickByIds((list || []).slice(0, Math.max(0, index)), ids).length;
+
+/* "Cameras copy", then "Cameras copy 2": a copy never takes a name its list
+   already has. `taken` is a Set of lower-case names and learns each new one. */
+export const copyNameFor = (name, taken) => {
+  let label = `${name} copy`;
+  for (let n = 2; taken.has(label.toLowerCase()); n += 1) label = `${name} copy ${n}`;
+  taken.add(label.toLowerCase());
+  return label;
+};
+export const namesTaken = (list, field = 'name') => new Set((list || []).map((item) => String(item?.[field] || '').toLowerCase()));

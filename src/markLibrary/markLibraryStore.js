@@ -18,6 +18,7 @@
  *
  * Rules (names, tags, rows, who may change what) are markLibraryModel.js.
  */
+import { inIdChunks } from '../utils/inIdChunks.js';
 import { useEffect, useSyncExternalStore } from 'react';
 import { supabase as defaultSupabase, isSupabaseAvailable } from '../supabaseClient.js';
 import {
@@ -385,10 +386,10 @@ export function createMarkLibraryStore({
         return removed;
       }
       const removed = list.map(findItem).filter(Boolean);
-      const { data, error } = await supabase.from('mark_library_items').delete().in('id', list).select('id');
-      if (error) throw error;
+      const { data, error } = await inIdChunks(list, (chunk) => supabase.from('mark_library_items').delete().in('id', chunk).select('id'));
       const gone = (data || []).map((row) => row.id);
       dropIds(gone);
+      if (error) throw error;
       return removed.filter((it) => gone.includes(it.id));
     },
     /** Copies of `ids` in `library` (default: where each one is). */
