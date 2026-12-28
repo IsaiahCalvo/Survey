@@ -1099,7 +1099,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                   <div role="alert" style={{ textAlign: 'center', padding: '20px', color: 'var(--text-3)', fontSize: '13px' }}>
                     <div>{subscriptionError}</div>
                     <button type="button" className="account-btn-secondary" onClick={fetchSubscription} style={{ marginTop: 10 }}>
-                      Retry
+                      Try again
                     </button>
                   </div>
                 ) : (
@@ -1591,7 +1591,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                   </div>
                 )}
                 {!guest && !identitiesLoaded && (identityError
-                  ? <button type="button" className="account-btn-secondary" onClick={() => setIdentityRetry(n => n + 1)}>Retry</button>
+                  ? <button type="button" className="account-btn-secondary" onClick={() => setIdentityRetry(n => n + 1)}>Try again</button>
                   : <p role="status" className="account-panel-note">Loading sign-in methods…</p>)}
                 {identitiesLoaded && linkedAccountRows({
                   user,

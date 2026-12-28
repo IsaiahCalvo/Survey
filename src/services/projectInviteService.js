@@ -14,6 +14,7 @@
  *   - Free invitees accepted as viewer; intended_role preserved for upgrade.
  *   - Invites expire after 7 days; resend refreshes the window.
  */
+import { inIdChunks } from '../utils/inIdChunks.js';
 import { supabase } from '../supabaseClient';
 import { ALREADY_INVITED_WORDS, hasPendingInvite } from './pendingInviteCheck.js';
 import { withTimeout } from '../utils/accountPlatform.js';
@@ -130,7 +131,7 @@ export async function createProjectInvite({ projectId, role, email = null, curre
         retryable: emailResult?.retryable !== false,
         error: inviteEmailFailureMessage(emailResult, {
           completedAction: 'The project invite was created',
-          retryInstruction: 'Retry it from Manage Team.',
+          retryInstruction: 'Try again from Manage Team.',
         }),
       };
     }
@@ -342,11 +343,11 @@ export async function listProjectCollaboratorsForProjects(projectIds) {
   const ids = (Array.isArray(projectIds) ? projectIds : []).filter(Boolean);
   if (!ids.length) return { data: [], error: null };
 
-  const { data, error } = await supabase
+  const { data, error } = await inIdChunks(ids, (chunk) => supabase
     .from('project_collaborators')
     .select('*')
-    .in('project_id', ids)
-    .eq('status', 'active');
+    .in('project_id', chunk)
+    .eq('status', 'active'));
 
   if (error) {
     console.error('[KAL-31] Error fetching collaborators for projects:', error);

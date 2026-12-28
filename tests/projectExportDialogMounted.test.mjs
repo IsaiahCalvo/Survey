@@ -57,7 +57,7 @@ test('no saved files means no download, no success notice and a working retry', 
   assert.equal(fx.closed, 0);
   assert.match(document.querySelector('[role="alert"]').textContent, /No ZIP was saved/);
   assert.match(document.querySelector('li').textContent, /Plan.pdf.*marks/);
-  assert.match(document.querySelector('.xpdf-go').textContent, /Retry/);
+  assert.match(document.querySelector('.xpdf-go').textContent, /Try again/);
   fx.result = ok;
   await fx.export();
   assert.equal(fx.saved.length, 1);

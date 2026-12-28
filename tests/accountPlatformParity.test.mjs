@@ -76,7 +76,7 @@ test('account settings wires real deletion, unlink, truthful email status, retry
   assert.match(settings, /await unlinkIdentityAccount\(identity\)/);
   assert.doesNotMatch(settings, /\? signOut : signInWithGoogle/);
   assert.match(settings, /notificationSent[\s\S]*A confirmation email has been sent/);
-  assert.match(settings, /subscriptionError[\s\S]*Retry/);
+  assert.match(settings, /subscriptionError[\s\S]*Try again/);
   assert.match(settings, /buildBillingReturnUrl\(\)/);
   assert.match(checkout, /returnUrl: buildBillingReturnUrl\(\)/);
   // 2026-08-20: checkout/portal now claim the tab at click time and steer it

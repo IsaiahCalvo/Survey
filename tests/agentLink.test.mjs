@@ -78,3 +78,10 @@ test('connected agent rows render approved app badges', () => {
   assert.match(panel, /className="account-agent-app"\>\{AGENT_APP_LABELS\[app\]\}/);
   assert.match(panel, /onClick=\{\(\) => revoke\(agent\.id\)\}/);
 });
+
+test('work by an agent that was let in by a code shows that agent\'s name, not "Removed agent"', () => {
+  const page = readFileSync(new URL('../src/home/AgentLinkPage.jsx', import.meta.url), 'utf8');
+  const exchange = readFileSync(new URL('../supabase/functions/_shared/surveyDeviceToken.ts', import.meta.url), 'utf8');
+  assert.match(exchange, /const clientId = `sat:\$\{link\.id\}`/);
+  assert.match(page, /links\.find\(\(l\) => `sat:\$\{l\.id\}` === clientId\)\?\.agent_name/);
+});

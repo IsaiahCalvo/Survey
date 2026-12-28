@@ -36,7 +36,11 @@ test('only the page image is inverted, and never in print', () => {
   const css = readFileSync(new URL('../src/styles/darkPages.css', import.meta.url), 'utf8');
   assert.match(css, /html\[data-dark-pages="on"\] :is\(\.survey-pdfjs-page-canvas, \.survey-pdfjs-detail-tile\) \{\s*filter: invert/);
   assert.match(css, /@media print/);
-  assert.doesNotMatch(css, /svg|annotation|text-layer/i);
+  // A mark is never inverted: a black one alone is shown in soft white.
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').filter((rule) => /data-svg-annotation-layer/.test(rule));
+  assert.equal(rules.length, 3);
+  for (const rule of rules) assert.doesNotMatch(rule, /filter/);
+  assert.match(css, /@media screen \{[\s\S]*data-svg-annotation-layer/);
 });
 
 test('the switch sits on the desktop rail and in the phone zoom menu, behind the flag', () => {

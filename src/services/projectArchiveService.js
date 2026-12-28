@@ -16,6 +16,7 @@
  * collaborator whose role is 'owner' still cannot archive, restore or delete.
  */
 
+import { inIdChunks } from '../utils/inIdChunks.js';
 import { supabase } from '../supabaseClient';
 import { pdfByteCache } from './pdfByteCache.js';
 import { purgeAnnotationDoc } from './annotationDocPurge.js';
@@ -164,7 +165,7 @@ export async function listArchivedProjects(userId, { documentRows = null, now = 
     const groupIds = projects.map((project) => project.archive_group_id).filter(Boolean);
     if (groupIds.length === 0) children = [];
     else {
-      const { data: childData, error: childError } = await supabase
+      const { data: childData, error: childError } = await inIdChunks(groupIds, (chunk) => supabase
         .from('documents')
         // Keep in step with the documents select in archiveService.loadArchive —
         // that query duplicates this column list. file_path is what lets an
@@ -172,7 +173,7 @@ export async function listArchivedProjects(userId, { documentRows = null, now = 
         // the two user_archive_* columns fill their Archived / Days remaining
         // cells; drop either and the child row silently shows a placeholder.
         .select('id, name, project_id, file_path, file_size, archive_group_id, user_archived_at, user_archive_expires_at')
-        .in('archive_group_id', groupIds);
+        .in('archive_group_id', chunk));
       if (childError) {
         console.error('[KAL-429] archived project children failed:', childError);
         return { data: [], error: childError };

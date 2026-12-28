@@ -23494,9 +23494,23 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     && (!deviceOnline || /failed to fetch|network|offline|internet|connection may have dropped/i.test(String(pdfLoadError.message || '')));
   const offlineNoticeShown = !deviceOnline && isActive && !!cloudSyncEnabled
     && !!pdfFile?.id && !isDeviceDocumentId(pdfFile?.id) && !annotationOfflineCopy && !pdfLoadFailedOffline;
+  const retryPdfLoad = () => {
+    setPdfLoadError(null);
+    setIsLoadingPDF(true);
+    setPdfjsPageContainers({});
+    setPdfjsCommittedPageScales({});
+    setLoadRetryToken((t) => t + 1);
+  };
+  // A file that could not open with no signal opens by itself once it is back.
+  const reopenWhenOnlineRef = useRef(null);
+  reopenWhenOnlineRef.current = pdfLoadError && !['pdfjs', 'locked'].includes(pdfLoadError.kind) ? retryPdfLoad : null;
   useEffect(() => {
     const cameBack = !deviceOnlineRef.current && deviceOnline;
     deviceOnlineRef.current = deviceOnline;
+    if (cameBack && reopenWhenOnlineRef.current) {
+      reopenWhenOnlineRef.current();
+      return undefined;
+    }
     if (offlineNoticeShown) {
       showToast('You are offline. Keep working: your changes are saved on this device and sync when you are back online.', 'info', { id: 'device-offline-notice', duration: Infinity });
       return () => dismissToast('device-offline-notice');
@@ -41088,7 +41102,7 @@ ${pageBlocks}
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-3)', marginBottom: '24px', lineHeight: 1.5 }}>
               {pdfLoadFailedOffline
-                ? `This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.${!isFeatureOn('offline-docs') ? '' : window.electronAPI ? ' Once you’ve opened it on this computer, it opens with no signal too.' : ' Next time, use Make available offline to open it with no signal.'}`
+                ? `This document isn’t kept on this device, so it needs a connection to open. It opens by itself when you’re back online.${!isFeatureOn('offline-docs') ? '' : window.electronAPI ? ' Once you’ve opened it on this computer, it opens with no signal too.' : ' Next time, use Make available offline to open it with no signal.'}`
                 : pdfLoadError.kind === 'locked'
                   ? 'Type its password to open it. The file keeps its password unless you change its pages.'
                 : pdfLoadError.kind === 'missing'
@@ -41101,13 +41115,7 @@ ${pageBlocks}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}>
               <button
                 type="button"
-                onClick={() => {
-                  setPdfLoadError(null);
-                  setIsLoadingPDF(true);
-                  setPdfjsPageContainers({});
-                  setPdfjsCommittedPageScales({});
-                  setLoadRetryToken((t) => t + 1);
-                }}
+                onClick={retryPdfLoad}
                 style={{
                   background: 'var(--accent)',
                   color: 'var(--accent-text)',

@@ -134,7 +134,7 @@ export default function ProjectActivityPanel({ project, lookupMember, documents 
             {data.error === 'more' ? 'Could not load older activity.' : 'Could not load activity.'}
             <button type="button" className="btn" data-activity-more
               disabled={data.loading} onClick={data.error === 'reload' ? data.reload : data.loadMore}>
-              Retry
+              Try again
             </button>
           </div>
         ) : data.more ? (

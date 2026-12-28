@@ -6,7 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { countPickedBefore, pickByIds, removeByIds, duplicateAfterByIds } from '../src/home/selectionById.js';
+import { copyNameFor, countPickedBefore, namesTaken, pickByIds, removeByIds, duplicateAfterByIds } from '../src/home/selectionById.js';
 
 const item = (id) => ({ id, name: `item-${id}` });
 const ids = (list) => list.map((x) => x.id);
@@ -104,4 +104,11 @@ test('the open row stays the same row when rows before it are copied or removed'
   assert.equal(left[open - countPickedBefore(list, new Set(['a']), open)].id, 'c');
   assert.equal(countPickedBefore(list, sel, -1), 0);
   assert.equal(countPickedBefore(undefined, sel, 1), 0);
+});
+
+test('copies of one thing never share a name', () => {
+  const taken = namesTaken([{ name: 'Cameras' }, { name: 'cameras copy' }]);
+  assert.equal(copyNameFor('Cameras', taken), 'Cameras copy 2');
+  assert.equal(copyNameFor('Cameras', taken), 'Cameras copy 3');
+  assert.equal(copyNameFor('Doors', taken), 'Doors copy');
 });

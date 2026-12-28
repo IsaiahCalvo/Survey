@@ -3104,7 +3104,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       receivedTransfer.current = null;
       showToast(failureWords('Could not import the shared job.', error), 'error', {
         id: SHARED_JOB_FAILED,
-        action: { label: 'Retry', onClick: () => setTransferRetry((attempt) => attempt + 1) },
+        action: { label: 'Try again', onClick: () => setTransferRetry((attempt) => attempt + 1) },
       });
     });
     // Wait for the signed-in project and template lists before consuming the link.
@@ -3995,7 +3995,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const first = retry[0].name || 'this file';
       const subject = retry.length === 1 ? first : `${retry.length} files including ${first}`;
       showToast(`Could not archive ${subject}. ${failure || 'Try again.'}`, 'error', {
-        action: { id: 'archive-' + JSON.stringify(retry.map((doc) => doc.id).sort()), label: 'Retry', onClick: () => {
+        action: { id: 'archive-' + JSON.stringify(retry.map((doc) => doc.id).sort()), label: 'Try again', onClick: () => {
           const current = new Map(archiveScope.current?.documents?.map((doc) => [doc.id, doc]));
           if (!sameLibrary() || retry.some((doc) => !current.has(doc.id))) {
             showToast('The document list changed. Select the files again.', 'info');

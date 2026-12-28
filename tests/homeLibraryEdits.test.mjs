@@ -11,7 +11,8 @@ const source = readFileSync(url, 'utf8')
   .replace(/import .* from '..\/hooks\/libraryChangeBus.js';/, 'const subscribeLibraryChange = () => () => {};')
   .replace(/import .* from '..\/featureFlags.js';/, 'const isFeatureOn = () => true;')
   .replace("from 'react'", "from '" + import.meta.resolve('react') + "'")
-  .replace("from './homeLibrary.js'", "from '" + new URL('./homeLibrary.js', url).href + "'");
+  .replace("from './homeLibrary.js'", "from '" + new URL('./homeLibrary.js', url).href + "'")
+  .replace("from '../utils/inIdChunks.js'", "from '" + new URL('../utils/inIdChunks.js', url).href + "'");
 const { useHomeExtras, loadHomeExtras, recordDocumentOpened } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
 function database() {

@@ -84,7 +84,7 @@ export function identityNote(id) {
   return `AgentID ${agent}${owner}`;
 }
 
-const ghost = { ...btn, background: 'transparent', color: C.dangerText, border: `1px solid ${C.rule}`, padding: '4px 10px', fontSize: 12, fontWeight: 400 };
+const ghost = { ...btn, background: 'transparent', color: C.dangerText, border: `1px solid ${C.ruleStrong}`, padding: '4px 10px', fontSize: 12, fontWeight: 400, minHeight: 32 };
 const undoBtn = { ...btn, background: 'transparent', color: C.ink, border: `1px solid ${C.ruleStrong}`, padding: '4px 10px', fontSize: 12, fontWeight: 400, minHeight: 32 };
 
 function Consent({ authorizationId }) {
@@ -394,7 +394,9 @@ function AgentLinkScreen() {
     })),
     ...links.map((l) => ({ key: `l:${l.id}`, name: l.agent_name, remove: () => revoke(l.id), note: l.approved_at ? `allowed ${when(l.approved_at)}, ${l.scopes?.includes('write') ? 'read and write' : 'read only'}` : 'pending' })),
   ];
-  const agentName = (clientId) => grants.find((g) => g.client?.id === clientId)?.client?.name || 'Removed agent';
+  // An agent let in by a code signs its work as `sat:<its link>`.
+  const agentName = (clientId) => grants.find((g) => g.client?.id === clientId)?.client?.name
+    || links.find((l) => `sat:${l.id}` === clientId)?.agent_name || 'Removed agent';
 
   return (
     <div style={card}>
@@ -420,15 +422,17 @@ function AgentLinkScreen() {
             <button style={btn} disabled={busy} onClick={review}>Review request</button>
           </div>
           {request && (
-            <div>
-              <p>{request.agent_name} requests access to {request.requested_apps.map((app) => AGENT_APP_LABELS[app]).join(', ')}.</p>
-              <button style={btn} disabled={busy} onClick={() => approve(false)}>Allow reading</button>
-              {request.requested_write && (
-                <button style={btn} disabled={busy} onClick={() => approve(true)}>Allow workspace changes</button>
-              )}
+            <div style={{ marginTop: 16 }}>
+              <p style={{ fontSize: 14, margin: '0 0 12px' }}>{request.agent_name} requests access to {request.requested_apps.map((app) => AGENT_APP_LABELS[app]).join(', ')}.</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <button style={btn} disabled={busy} onClick={() => approve(false)}>Allow reading</button>
+                {request.requested_write && (
+                  <button style={plain} disabled={busy} onClick={() => approve(true)}>Allow workspace changes</button>
+                )}
+              </div>
             </div>
           )}
-          {message && <p style={{ fontSize: 14 }}>{message}</p>}
+          {message && <p role="status" style={{ fontSize: 14, margin: '12px 0 0' }}>{message}</p>}
         </>
       )}
       {agents.length > 0 && (

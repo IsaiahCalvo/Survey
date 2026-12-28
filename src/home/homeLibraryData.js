@@ -3,6 +3,7 @@
    yours alone (migration 20261110171000_home_library.sql). A copy is kept on
    the device so the list paints with them at once, then the server's answer
    replaces it. */
+import { inIdChunks } from '../utils/inIdChunks.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { subscribeLibraryChange } from '../hooks/libraryChangeBus.js';
@@ -209,7 +210,7 @@ export function useHomeExtras({ userId, tags = false, opened = false, shared = f
         const op = ops[0];
         const { error } = op.op === 'add'
           ? await client.from('document_tags').upsert(op.rows.map((row) => ({ user_id: userId, ...row })), { onConflict: 'user_id,document_id,tag', ignoreDuplicates: true })
-          : await client.from('document_tags').delete().eq('user_id', userId).in('document_id', op.docIds).in('tag', op.tags);
+          : await inIdChunks(op.docIds, (ids) => client.from('document_tags').delete().eq('user_id', userId).in('document_id', ids).in('tag', op.tags));
         if (error && isOfflineWriteError(error)) break;
         if (error) console.warn('[home] a saved label change was refused:', error.message);
         // A new instance may already have sent this label. Never remove
@@ -377,8 +378,8 @@ export function useHomeExtras({ userId, tags = false, opened = false, shared = f
       for (const t of list) if (t.toLowerCase() === key) exact.add(t);
     }
     const removeOp = { op: 'remove', docIds: [...docIds], tags: [...exact].length ? [...exact] : [tag] };
-    return saveTags(removeOp, () => client.from('document_tags').delete()
-      .eq('user_id', userId).in('document_id', docIds).in('tag', removeOp.tags), cur.tags);
+    return saveTags(removeOp, () => inIdChunks(docIds, (ids) => client.from('document_tags').delete()
+      .eq('user_id', userId).in('document_id', ids).in('tag', removeOp.tags)), cur.tags);
   }, [client, enabled, saveTags, scope, userId]);
 
   return { enabled, tagsKnown: Boolean(state.tagsKnown), tagsByDoc: state.tags, openedByDoc: state.opened, sharedByMeIds: state.sharedByMe, addTags, removeTag, reload };

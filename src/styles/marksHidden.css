@@ -1,6 +1,7 @@
 /* "Hide all marks" (src/utils/marksHidden.js, Nightly flag 'hide-marks'). */
 html[data-marks-hidden] [data-svg-annotation-layer],
-html[data-marks-hidden] [data-lightweight-annotation-overlay] {
+html[data-marks-hidden] [data-lightweight-annotation-overlay],
+html[data-marks-hidden] [data-page-pins-layer] {
   visibility: hidden !important;
 }
 

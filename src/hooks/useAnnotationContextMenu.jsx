@@ -187,7 +187,7 @@ export function useAnnotationContextMenu({ getPageObjects = null, isActive = tru
   // under it (R5). Still capture phase, so descendants cannot stop it.
   // KAL-66: keyboard focus goes into the annotation menu as it opens, Up/Down move,
   // and focus returns to its button when it closes (mouse/touch unchanged).
-  useMenuFocus(ANNOTATION_MENU_REF, Boolean(annotationContextMenu));
+  useMenuFocus(ANNOTATION_MENU_REF, Boolean(annotationContextMenu), { pageKeys: true });
   useEffect(() => {
     if (!annotationContextMenu) return undefined;
     let stop = null;
