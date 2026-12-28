@@ -25896,11 +25896,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // non-callout objects preserved by reference, no-op on callout-free docs.
   // Runs only when pageSizes (reactive state) changes — rare (page
   // measurement), same trigger cadence as the old effect's pageSizes dep.
+  // preserveUnmeasured: an open first empties pageSizes, then fills it a few
+  // pages at a time. Without it, every callout on a page not measured yet was
+  // redrawn as if the page were US Letter, and that was saved (KAL-1031).
   useEffect(() => {
     setAnnotationsByPage((prev) => {
       const derived = deriveCalloutsFromByPage(prev);
       if (derived.length === 0) return prev;
-      return projectCalloutsIntoByPage(prev, derived, pageSizesRef.current || {});
+      return projectCalloutsIntoByPage(prev, derived, pageSizesRef.current || {}, { preserveUnmeasured: true });
     });
     // pageSizes intentionally the sole dep so a late measurement re-projects
     // (BLOCKER 2); pageSizesRef.current supplies the freshest dims.
