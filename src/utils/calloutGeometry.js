@@ -742,15 +742,18 @@ export function placeResizedCalloutBox({
   // Stay on the page (a box already hanging off it may stay where it was).
   const W = Number(page?.width);
   const H = Number(page?.height);
+  // Hanging off is judged by the stored box. A new box set down at the page's
+  // foot has only its descender strip past the edge; taken for one that hangs
+  // off, it grew down out of the page and its words were cut (KAL-1018).
   const range = (oldPos, oldSize, size, pageSize) => {
     if (!(pageSize > 0)) return [-Infinity, Infinity];
     const lo = Math.min(0, oldPos);
     let hi = Math.max(lo, pageSize - size);
-    if (oldPos + oldSize > pageSize) hi = Math.max(hi, oldPos);
+    if (oldPos + oldSize > pageSize + 0.5) hi = Math.max(hi, oldPos);
     return [lo, hi];
   };
   const [loX, hiX] = range(oldLeft, oldW, newW, W);
-  const [loY, hiY] = range(oldTop, oldH, newH, H);
+  const [loY, hiY] = range(oldTop, Number(box?.height) || 0, newH, H);
   const clampPos = (pos) => ({
     left: Math.max(loX, Math.min(hiX, pos.left)),
     top: Math.max(loY, Math.min(hiY, pos.top)),

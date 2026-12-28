@@ -4022,7 +4022,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         ? { ...(current.data || {}), ...patch.data }
         : current.data,
     };
-    const nextObj = typeof refit === 'function' ? (refit(mergedObj, current) || mergedObj) : mergedObj;
+    const nextObj = typeof refit === 'function' ? (refit(mergedObj, current, sel.pageNumber) || mergedObj) : mergedObj;
     const nextPage = {
       ...pageJSON,
       objects: pageJSON.objects.map((o, i) => (i === currentIndex ? nextObj : o)),
@@ -10061,7 +10061,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const fields = changed && typeof changed === 'object' ? changed : next;
         const inDrag = phase === 'preview' || phase === 'settle' || phase === 'commit';
         applyGroupUpdate({
-          annotationPage: (pageJSON, members) => {
+          annotationPage: (pageJSON, members, page) => {
             let objects = null;
             members.forEach(({ index, annotation }) => {
               if (!isFormattableTextObject(annotation)) return;
@@ -10071,7 +10071,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
               if (!patch) return;
               let nextObj = { ...annotation, ...patch };
               if (patchCanReflowText('textbox', patch)) {
-                nextObj = refitTextboxToText(nextObj, measureTextLayoutHeight, { before: annotation }) || nextObj;
+                nextObj = refitTextboxToText(nextObj, measureTextLayoutHeight, { before: annotation, page: pageSizesRef.current?.[page] }) || nextObj;
               }
               if (!objects) objects = pageJSON.objects.slice();
               objects[index] = nextObj;
@@ -10122,7 +10122,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           : null);
       } else {
         handlePatchSelectedAnnotation(write.patch, write.reflows
-          ? (annotation, before) => refitTextboxToText(annotation, measureTextLayoutHeight, { before })
+          ? (annotation, before, page) => refitTextboxToText(annotation, measureTextLayoutHeight, { before, page: pageSizesRef.current?.[page] })
           : null);
       }
     });
@@ -37297,7 +37297,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           ...annotationScope(page),
         });
         if (!obj) return { ok: false, reason: 'empty' };
-        obj = refitTextboxToText(obj, measureTextLayoutHeight) || obj;
+        obj = refitTextboxToText(obj, measureTextLayoutHeight, { page: size }) || obj;
         if (viewerId) obj = { ...obj, meta: { ...(obj.meta || {}), authorId: viewerId } };
         const pageJson = getAnnotationsByPage()[page] || { objects: [] };
         recordAnnotationCommit({ surface: 'webmcp', source: 'text-note:create', action: 'text-note-agent-create', pageNumber: page });

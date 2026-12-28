@@ -465,7 +465,11 @@ export const LAYOUT_TESTS = [
       await box.fill('https://contoso.sharepoint.example/nope');
       await press(layout, panel.getByRole('button', { name: 'Add Survey’s sheets' }));
       await expect(panel.getByRole('alert')).toHaveText(/could not open that link/);
-      expect(await spills(page), 'panel, pasted link refused').toEqual([]);
+      // A tap into the box lifts the panel for a phone keyboard, title off the
+      // top if it must, so the box and its button stay in sight. No keyboard
+      // comes in this browser: the app gives up on it after 1.2 s and the panel
+      // comes back. Look at it there.
+      await expect.poll(() => spills(page), { message: 'panel, pasted link refused' }).toEqual([]);
       await shot('7-existing-refused');
       await box.fill(book.link);
       await press(layout, panel.getByRole('button', { name: 'Add Survey’s sheets' }));

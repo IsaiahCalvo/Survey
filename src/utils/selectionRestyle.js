@@ -923,7 +923,7 @@ export function resolveGroupPaintWrite(kind, value, previous, phase) {
  *  - selection: { pageNumber, indices, ids } - the picked marks (callouts
  *    excluded; they come through calloutIds),
  *  - calloutIds + calloutPageOf(id): the picked callouts and their pages,
- *  - annotationPage(pageJSON, members) -> new page or null,
+ *  - annotationPage(pageJSON, members, page) -> new page or null,
  *  - calloutStyle(callout, page) -> style patch or null, calloutRefit
  *    optional (callout, page, stylePatch, before) -> callout (`before` is the
  *    callout as it was before the style patch),
@@ -956,7 +956,7 @@ export function planGroupUpdate({
       groupPages.add(page);
       const members = resolvePickedMembers(pageJSON.objects, selection.indices, selection.ids)
         .filter(({ annotation }) => annotation?.data?.type !== 'callout');
-      const next = annotationPage(pageJSON, members);
+      const next = annotationPage(pageJSON, members, page);
       if (next) nextPages.set(page, next);
     }
   }
