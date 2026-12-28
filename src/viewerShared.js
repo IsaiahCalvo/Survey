@@ -50,6 +50,14 @@ import { normalizePageRegions } from './utils/annotationVisibilityRules.js';
 import { getRegionOutlineCoordinates } from './utils/regionOutline.js';
 import { coercePageNumber } from './utils/bookmarkPageIds.js';
 import { getMarkLockedBy } from './lib/collab/permissionScope.js';
+import {
+  RENDER_COPIES_MAX_CHARS,
+  STORE_MAX_CHARS,
+  isStorageFullError,
+  onRenderCopyCleared,
+  trimRenderCopies,
+  writeWithRoom,
+} from './utils/renderCopyRoom.js';
 export { coercePageNumber, normalizeBookmarkPageIds } from './utils/bookmarkPageIds.js';
 export { escapeCSVValue } from './utils/csvValue.js';
 
@@ -2188,7 +2196,29 @@ let cloudRenderIdleQueued = false;
 let cloudRenderFlushListening = false;
 
 const cloudRenderPageKey = (pdfId, pageKey) => `${cloudRenderCacheKey(pdfId)}#${pageKey}`;
-const isQuotaError = (e) => e?.name === 'QuotaExceededError' || e?.code === 22;
+
+// KAL-1028: a copy was cleared to make room (utils/renderCopyRoom.js), so what
+// this tab knew of it no longer holds. A small one is written again on its next
+// change. A big one is not, until its document is opened again: two big
+// documents open at once would otherwise clear each other after every edit.
+const startCloudRenderJobOver = (job) => { job.next = 0; job.index = {}; job.chars = 0; job.seen = 0; };
+const forgetCloudRenderCopy = (pdfId, clearedChars = 0) => {
+  const known = cloudRenderStored.delete(pdfId);
+  const job = cloudRenderJobs.get(pdfId);
+  if (job) startCloudRenderJobOver(job);
+  if (known && clearedChars > RENDER_COPIES_MAX_CHARS / 2) cloudRenderCacheTooLarge.set(pdfId, 0);
+};
+onRenderCopyCleared(({ pdfId, chars }) => forgetCloudRenderCopy(pdfId, chars));
+
+// A document's copy goes in at the cost of older documents' copies, unless it
+// looks too big for the whole store (judged once a fair part is written): then
+// clearing the others would gain nothing.
+const setCloudRenderItem = (pdfId, job, key, value) => {
+  const write = () => localStorage.setItem(key, value);
+  const fullSize = job.seen ? job.chars * (job.objectCount / job.seen) : job.chars;
+  if (job.chars > 500_000 && fullSize > STORE_MAX_CHARS) write();
+  else writeWithRoom(localStorage, write, pdfId);
+};
 
 // Length plus two 32-bit string hashes (FNV-1a and djb2).
 const cloudRenderPageHash = (json) => {
@@ -2232,6 +2262,8 @@ const startCloudRenderJob = (pdfId, metadata, annotationsByPage) => ({
   objectCount: countAnnotationPageObjects(annotationsByPage),
   pages: Object.entries(annotationsByPage || {}),
   next: 0,
+  chars: 0, // written so far, and the marks they hold
+  seen: 0,
   gen: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
   index: {},
 });
@@ -2248,6 +2280,8 @@ const stepCloudRenderJob = (pdfId, job, until) => {
       const [pageKey, page] = job.pages[job.next];
       job.next += 1;
       const json = JSON.stringify(page ?? null);
+      job.chars += json.length;
+      job.seen += Array.isArray(page?.objects) ? page.objects.length : 0;
       const hash = cloudRenderPageHash(json);
       const known = stored.get(pageKey);
       if (known?.hash === hash && known.gen) {
@@ -2255,11 +2289,11 @@ const stepCloudRenderJob = (pdfId, job, until) => {
         continue;
       }
       // `<gen> <hash>` on the first line, then the page JSON.
-      localStorage.setItem(cloudRenderPageKey(pdfId, pageKey), `${job.gen} ${hash}\n${json}`);
+      setCloudRenderItem(pdfId, job, cloudRenderPageKey(pdfId, pageKey), `${job.gen} ${hash}\n${json}`);
       stored.set(pageKey, { hash, gen: job.gen });
       job.index[pageKey] = job.gen;
     }
-    localStorage.setItem(cloudRenderCacheKey(pdfId), JSON.stringify({
+    setCloudRenderItem(pdfId, job, cloudRenderCacheKey(pdfId), JSON.stringify({
       version: 2,
       savedAt: new Date().toISOString(),
       documentId: job.metadata?.documentId || null,
@@ -2272,8 +2306,9 @@ const stepCloudRenderJob = (pdfId, job, until) => {
       stored.delete(pageKey);
     }
     cloudRenderCacheTooLarge.delete(pdfId);
+    trimRenderCopies(localStorage, pdfId);
   } catch (e) {
-    if (!isQuotaError(e)) {
+    if (!isStorageFullError(e)) {
       console.warn('[Cloud render cache] save failed:', e);
       return true;
     }
@@ -2343,9 +2378,11 @@ const listenForCloudRenderFlush = () => {
     for (const pdfId of new Set([...cloudRenderStored.keys(), ...cloudRenderJobs.keys()])) {
       const key = cloudRenderCacheKey(pdfId);
       if (event.key != null && event.key !== key && !event.key.startsWith(`${key}#`)) continue;
-      cloudRenderStored.delete(pdfId);
-      const job = cloudRenderJobs.get(pdfId);
-      if (job) { job.next = 0; job.index = {}; }
+      // The index goes first when a copy is cleared; a page's hash opens with its length.
+      const cleared = event.key === key && event.newValue === null;
+      const chars = cleared ? [...(cloudRenderStored.get(pdfId)?.values() || [])]
+        .reduce((sum, { hash }) => sum + (Number.parseInt(hash, 10) || 0), 0) : 0;
+      forgetCloudRenderCopy(pdfId, chars);
     }
   });
 };
@@ -2364,6 +2401,8 @@ export const saveCloudRenderAnnotationsByPage = (pdfId, metadata, annotationsByP
 export const loadCloudRenderAnnotationsByPage = (pdfId, metadata) => {
   if (!pdfId) return null;
   flushCloudRenderAnnotationsSaves(pdfId);
+  // Cleared for room earlier in this visit: opened again, it is kept again.
+  if (cloudRenderCacheTooLarge.get(pdfId) === 0) cloudRenderCacheTooLarge.delete(pdfId);
   try {
     const raw = localStorage.getItem(cloudRenderCacheKey(pdfId));
     if (!raw) return null;

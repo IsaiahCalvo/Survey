@@ -1,3 +1,9 @@
+import { installStorageRoom } from './utils/renderCopyRoom.js';
+
+// Before anything else writes: a full browser store clears old display copies
+// instead of refusing the write (KAL-1028).
+installStorageRoom();
+
 async function installDevReactScanIfRequested() {
   if (!import.meta.env.DEV) return;
 

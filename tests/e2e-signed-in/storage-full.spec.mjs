@@ -1,0 +1,201 @@
+// KAL-1028 (GitHub #2801): the browser gives a site about 10 MB of
+// localStorage. Survey's display copies of cloud documents' marks filled it,
+// and a new upload, a mark on a device file and offline work then failed to
+// save there. A full store now clears the oldest display copies and nothing
+// else. These walks start each step from a store that is really full.
+import fs from 'node:fs';
+import { E2E_ACCOUNTS } from './accounts.mjs';
+import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { chooseFileFromHome } from './homeNewImport.mjs';
+
+const SERVER = new URL(process.env.E2E_SUPABASE_URL || 'http://127.0.0.1:54421');
+const PAGE = '.survey-pdfjs-page-div[data-page-number="1"]';
+const PDF = fs.readFileSync('debug/fixtures/clickable-link-test.pdf');
+const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.concat([PDF, Buffer.from(`\n%${name}\n`)]) });
+
+// Work of other documents that only this browser holds.
+const UNSENT = {
+  'annotationsByPage_Unsent.pdf-1': JSON.stringify({ 1: { objects: [{ id: 'unsent-mark', type: 'Line' }] } }),
+  'surveyMarkers_Unsent.pdf-1': JSON.stringify({ m1: { id: 'm1', note: { text: 'not sent yet' } } }),
+};
+
+/** Fills localStorage to the last few characters with old display copies. */
+const fillStore = (page) => page.evaluate((unsent) => {
+  for (const [key, value] of Object.entries(unsent)) if (localStorage.getItem(key) == null) localStorage.setItem(key, value);
+  const prefix = 'cloudRenderAnnotationsByPage_Old ';
+  let n = Object.keys(localStorage).filter((key) => key.startsWith(prefix)).length;
+  for (const size of [200_000, 20_000, 1_000, 40]) {
+    for (;;) {
+      const savedAt = new Date(Date.UTC(2026, 0, 1) + n * 60_000).toISOString();
+      try {
+        localStorage.setItem(`${prefix}${String(n).padStart(5, '0')}.pdf-1`, `{"version":2,"savedAt":"${savedAt}","pages":{}}${' '.repeat(size)}`);
+        n += 1;
+      } catch { break; }
+    }
+  }
+  const used = Object.entries(localStorage).reduce((sum, [key, value]) => sum + key.length + value.length, 0);
+  return { used, copies: n };
+}, UNSENT);
+const stored = (page, prefix) => page.evaluate((start) => Object.keys(localStorage).filter((key) => key.startsWith(start)), prefix);
+const expectUnsentKept = async (page) => {
+  expect(await page.evaluate((keys) => Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)])), Object.keys(UNSENT))).toEqual(UNSENT);
+};
+function watchFull(page) {
+  const seen = [];
+  page.on('console', (message) => { if (/quota/i.test(message.text())) seen.push(message.text()); });
+  page.on('pageerror', (error) => { if (/quota/i.test(String(error))) seen.push(String(error)); });
+  return seen;
+}
+
+const visible = (page, role, name) => page.getByRole(role, { name }).filter({ visible: true }).first();
+const pageLines = (page) => page.evaluate((selector) => {
+  const shown = [...document.querySelectorAll(selector)].filter((el) => el.checkVisibility?.() !== false && el.getClientRects().length);
+  const layers = shown.flatMap((el) => [...(el.parentElement?.querySelectorAll('[data-overlay-page="1"] [data-annotation-id] line') || [])]);
+  const lines = layers.length ? layers : [...document.querySelectorAll('[data-overlay-page="1"] [data-annotation-id] line')];
+  return [...new Set(lines.filter((l) => l.getClientRects().length)
+    .map((l) => ['x1', 'y1', 'x2', 'y2'].map((k) => Number(l.getAttribute(k)).toFixed(1)).join(',')))];
+}, PAGE);
+async function drawLine(page, row) {
+  const box = await page.locator(PAGE).filter({ visible: true }).first().boundingBox();
+  const from = { x: box.x + box.width * 0.1, y: box.y + box.height * (0.7 + row * 0.07) };
+  await page.keyboard.press('l');
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + box.width * 0.35, from.y, { steps: 10 });
+  await page.mouse.up();
+  await page.keyboard.press('Escape');
+}
+const pageShown = (page) => expect(page.locator(`${PAGE} canvas`).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
+
+test('signed in: uploads, several open documents and offline marks all save on a full store', async ({ page }) => {
+  test.setTimeout(300_000);
+  const admin = adminClient();
+  const { data: users } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  const uid = users.users.find((u) => u.email === E2E_ACCOUNTS.pro.email).id;
+  const tag = `Full${Date.now()}`;
+  const files = [pdf(`${tag}-A.pdf`), pdf(`${tag}-B.pdf`)];
+  const pdfId = (file) => `${file.name}-${file.buffer.length}`;
+  const saves = async (name) => {
+    const { data } = await admin.from('documents').select('id').eq('name', name);
+    const { count } = await admin.from('annotation_updates').select('*', { count: 'exact', head: true }).eq('document_id', data[0].id);
+    return count || 0;
+  };
+  const openFile = async (name) => {
+    await page.getByText(name).filter({ visible: true }).first().dblclick();
+    const open = page.getByRole('button', { name: 'Open file' });
+    if (await open.isVisible({ timeout: 2000 }).catch(() => false)) await open.click();
+    await pageShown(page);
+    await page.waitForTimeout(1500);
+  };
+  try {
+    await signIn(page, E2E_ACCOUNTS.pro);
+    const full = watchFull(page);
+    const filled = await fillStore(page);
+    expect(filled.used).toBeGreaterThan(5_200_000);
+
+    // A new project with two PDFs, the first opened and marked.
+    await visible(page, 'button', /^Projects( \d+)?$/).click();
+    await visible(page, 'button', /New project/).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Project name').fill(tag);
+    await dialog.locator('input[type="file"]').setInputFiles(files);
+    await expect(dialog.getByText(files[1].name)).toBeVisible();
+    await dialog.getByRole('button', { name: /^Create/ }).click();
+    await expect(dialog).toBeHidden({ timeout: 60_000 });
+    const home = page.url();
+    await expect(page.getByText(files[0].name).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
+    await fillStore(page);
+    await openFile(files[0].name);
+    await drawLine(page, 0);
+    await expect.poll(() => pageLines(page)).toHaveLength(1);
+    await expect.poll(() => stored(page, `pdfData_${pdfId(files[0])}`)).toHaveLength(1);
+    await expect.poll(() => saves(files[0].name), { timeout: 30_000 }).toBeGreaterThan(0);
+    // Its own display copy goes in too, at the cost of the oldest.
+    await expect.poll(() => stored(page, `cloudRenderAnnotationsByPage_${pdfId(files[0])}#`), { timeout: 20_000 }).not.toHaveLength(0);
+    const old = await stored(page, 'cloudRenderAnnotationsByPage_Old ');
+    expect(old).not.toContain('cloudRenderAnnotationsByPage_Old 00000.pdf-1');
+    expect(old.length, 'recent copies stay').toBeGreaterThan(5);
+    await expectUnsentKept(page);
+
+    // Full again, then a reload: the mark is there.
+    await fillStore(page);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await pageShown(page);
+    await expect.poll(() => pageLines(page), { timeout: 60_000 }).toHaveLength(1);
+
+    // The second document beside it.
+    await fillStore(page);
+    await visible(page, 'button', /^Home/).or(visible(page, 'tab', /^Home/)).first().click();
+    await openFile(files[1].name);
+    await drawLine(page, 1);
+    await expect.poll(() => pageLines(page)).toHaveLength(1);
+    await expect.poll(() => saves(files[1].name), { timeout: 30_000 }).toBeGreaterThan(0);
+    await page.waitForTimeout(3000);
+
+    // No connection: a mark not sent yet, and then every display copy cleared
+    // for other work, its own copy too. The mark is kept and sent later.
+    const before = await saves(files[1].name);
+    const match = (url) => url.host === SERVER.host;
+    const block = (route) => route.abort('internetdisconnected');
+    await page.context().route(match, block);
+    await drawLine(page, 2);
+    await expect.poll(() => pageLines(page)).toHaveLength(2);
+    await page.waitForTimeout(3000);
+    await fillStore(page);
+    await page.evaluate(() => {
+      const work = 'w'.repeat(5_100_000);
+      localStorage.setItem('e2e.other-work', work);
+      if (localStorage.getItem('e2e.other-work') !== work) throw new Error('the other work was not kept');
+    });
+    expect(await stored(page, 'cloudRenderAnnotationsByPage_')).toEqual([]);
+    await expectUnsentKept(page);
+    await page.evaluate(() => localStorage.removeItem('e2e.other-work'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(3000);
+    expect(await saves(files[1].name), 'still not sent').toBe(before);
+    await page.context().unroute(match, block);
+    await page.goto(home, { waitUntil: 'domcontentloaded' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await pageShown(page);
+    await expect.poll(() => pageLines(page), { timeout: 60_000 }).toHaveLength(2);
+    await expect.poll(() => saves(files[1].name), { timeout: 60_000 }).toBeGreaterThan(before);
+    await expectUnsentKept(page);
+    expect(full, 'no write was refused for room').toEqual([]);
+  } finally {
+    const { data: projects } = await admin.from('projects').select('id').eq('user_id', uid).like('name', `${tag}%`);
+    const ids = projects.map(({ id }) => id);
+    const { data: docs } = await admin.from('documents').select('id, file_path').in('project_id', ids);
+    if (docs.length) await admin.storage.from('documents').remove(docs.map((d) => d.file_path));
+    await admin.from('documents').delete().in('project_id', ids);
+    await admin.from('projects').delete().in('id', ids);
+  }
+});
+
+test('signed out: a device file and its marks save on a full store', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.addInitScript(() => { try { localStorage.setItem('survey.flag.device-files', '1'); } catch { /* set already */ } });
+  const file = pdf(`E2E full device ${Date.now()}.pdf`);
+  const full = watchFull(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.getByText('Continue without an account').click({ timeout: 60_000 });
+  await fillStore(page);
+  await chooseFileFromHome(page, file);
+  await pageShown(page);
+  await page.waitForTimeout(1000);
+  await fillStore(page);
+  await drawLine(page, 0);
+  await expect.poll(() => pageLines(page)).toHaveLength(1);
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key) || '', `annotationsByPage_${file.name}-${file.buffer.length}`)).toContain('"objects":[{');
+  await fillStore(page);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  const row = page.getByText(file.name, { exact: true }).filter({ visible: true }).first();
+  if (!await page.locator(`${PAGE} canvas`).first().isVisible({ timeout: 5000 }).catch(() => false)) {
+    await row.click({ timeout: 60_000 });
+    const open = page.getByRole('button', { name: 'Open file' });
+    if (await open.isVisible({ timeout: 2000 }).catch(() => false)) await open.click();
+  }
+  await pageShown(page);
+  await expect.poll(() => pageLines(page), { timeout: 20_000 }).toHaveLength(1);
+  await expectUnsentKept(page);
+  expect(full, 'no write was refused for room').toEqual([]);
+});
