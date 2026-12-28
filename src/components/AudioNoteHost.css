@@ -1,4 +1,6 @@
 /* Nightly 'audio-note': components/AudioNoteHost.jsx. */
+/* The recorded state's height: a 28px button row, 12px, the 36px player, 8px. */
+.audio-note-dialog__body { min-height: 84px; }
 .audio-note-dialog__actions { display: flex; gap: 8px; margin-bottom: 12px; }
 .audio-note-dialog__actions .hub-btn { display: inline-flex; align-items: center; gap: 6px; }
 .audio-note-dialog__clip { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }

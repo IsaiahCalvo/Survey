@@ -199,15 +199,16 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
   return { state, elapsedMs, start, stop, cancel };
 }
 
-/** The recorder's line: a red dot, the timer, Cancel and Stop. */
-export function SurveyAudioRecorderBar({ recorder }) {
+/** The recorder's line: a red dot, the timer, Cancel and Stop. A window that
+ * has its own Cancel (New audio note) takes `ownCancel={false}`: one Cancel. */
+export function SurveyAudioRecorderBar({ recorder, ownCancel = true }) {
   if (recorder.state === 'idle') return null;
   return (
     <div className="survey-media-recorder" role="group" aria-label="Recording audio" data-testid="survey-media-recorder">
       <span className={`survey-media-recorder__dot${recorder.state === 'recording' ? ' is-live' : ''}`} aria-hidden="true" />
       <span className="survey-media-recorder__time" aria-live="off">{formatMediaDuration(recorder.elapsedMs)}</span>
       <span className="survey-media-recorder__label">{recorder.state === 'recording' ? 'Recording' : 'Starting microphone'}</span>
-      <button type="button" className="survey-media-recorder__cancel" onClick={recorder.cancel}>Cancel</button>
+      {ownCancel && <button type="button" className="survey-media-recorder__cancel" onClick={recorder.cancel}>Cancel</button>}
       <button
         type="button"
         className="survey-media-recorder__stop"
