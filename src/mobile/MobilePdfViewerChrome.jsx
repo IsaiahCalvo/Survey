@@ -3377,20 +3377,21 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // that now sits in Measure or Insert (the Counter, a Note): railToolToGroup.
   // A Measure arm that holds the row open (a last Wall area or Volume, Nightly
   // 'suite-match') keeps the 'measure' dropdown the viewer set: clearing it
-  // ends the hold and shuts the strip at once. The effect below clears it
-  // once a measure is armed, as for every other phone pick.
+  // ends the hold and shuts the strip at once. The same goes for Insert with
+  // no tool that stays armed (only Stamp, say). The effect below clears it
+  // once a tool is armed, as for every other phone pick.
   const armFiveGroup = (groupId) => {
     if (activeGroup === groupId) return;
     bottomToolbarApi?.armToolGroup?.(groupId);
-    if (groupId !== 'measure') bottomToolbarApi?.setActiveCategoryDropdown?.(null);
+    if (groupId !== 'measure' && groupId !== 'insert') bottomToolbarApi?.setActiveCategoryDropdown?.(null);
   };
-  const measureDropdownLeft = toolGroupsFiveOn
-    && bottomToolbarApi?.activeCategoryDropdown === 'measure'
+  const heldDropdownLeft = toolGroupsFiveOn
+    && ['measure', 'insert'].includes(bottomToolbarApi?.activeCategoryDropdown)
     && !bottomToolbarApi?.toolRowHold;
   const setCategoryDropdown = bottomToolbarApi?.setActiveCategoryDropdown;
   useEffect(() => {
-    if (measureDropdownLeft) setCategoryDropdown?.(null);
-  }, [measureDropdownLeft, setCategoryDropdown]);
+    if (heldDropdownLeft) setCategoryDropdown?.(null);
+  }, [heldDropdownLeft, setCategoryDropdown]);
 
   const toggleCategory = (groupId) => {
     const group = railGroupsBase[groupId];
