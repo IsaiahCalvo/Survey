@@ -1550,7 +1550,7 @@ export default function App({ devPreviewReturnTab = null }) {
   const [guestChoseSignIn, setGuestChoseSignIn] = useState(false);
   const guestJoinPending = Boolean(guestLinksEnabled && guestLinkToken && !user && !guestChoseSignIn);
   const proLocked = useProLock();
-  const { showAuthModal, setShowAuthModal, handleDismiss, authPromptDismissed } = useOptionalAuth();
+  const { showAuthModal, setShowAuthModal, handleDismiss } = useOptionalAuth();
   const docAccountChrome = useMemo(() => ({
     user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
     onSettings: () => setDocSettingsOpen(true),
@@ -7096,7 +7096,9 @@ export default function App({ devPreviewReturnTab = null }) {
         isOpen={showAuthModal && !guestJoinPending && !(guestFlagWait && !user)}
         initialMode={startsInSignUp() ? 'signup' : 'login'}
         onClose={() => setShowAuthModal(false)}
-        onDismiss={!authPromptDismissed ? handleDismiss : null}
+        /* Every signed-out opening offers "Continue without an account", also
+           from Guest > Sign in after the first card was closed (#2797). */
+        onDismiss={!user ? handleDismiss : null}
       />
 
       {/* Drawboard canvas audit, chunk 4: the floating quick bar over a
