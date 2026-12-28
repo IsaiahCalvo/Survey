@@ -107,7 +107,6 @@ test('signed in: uploads, several open documents and offline marks all save on a
     await expect(dialog.getByText(files[1].name)).toBeVisible();
     await dialog.getByRole('button', { name: /^Create/ }).click();
     await expect(dialog).toBeHidden({ timeout: 60_000 });
-    const home = page.url();
     await expect(page.getByText(files[0].name).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
     await fillStore(page);
     await openFile(files[0].name);
@@ -137,8 +136,8 @@ test('signed in: uploads, several open documents and offline marks all save on a
     await expect.poll(() => saves(files[1].name), { timeout: 30_000 }).toBeGreaterThan(0);
     await page.waitForTimeout(3000);
 
-    // No connection: a mark not sent yet, and then every display copy cleared
-    // for other work, its own copy too. The mark is kept and sent later.
+    // No connection: a mark not sent yet, then other work takes all the room
+    // there is. The copies of sent marks go; the one with the unsent mark stays.
     const before = await saves(files[1].name);
     const match = (url) => url.host === SERVER.host;
     const block = (route) => route.abort('internetdisconnected');
@@ -149,21 +148,37 @@ test('signed in: uploads, several open documents and offline marks all save on a
     await fillStore(page);
     const size = await page.evaluate(() => {
       for (let n = 5_240_000; n > 0; n -= 1000) {
-        try { localStorage.setItem('e2e.other-work', 'w'.repeat(n)); return localStorage.getItem('e2e.other-work').length; } catch { /* a little less */ }
+        try { localStorage.setItem('e2e.other-work', 'w'.repeat(n)); break; } catch { /* a little less */ }
       }
-      return 0;
+      for (const size of [1000, 100, 1]) {
+        for (let i = 0; ; i += 1) { try { localStorage.setItem(`e2e.other-work ${size} ${i}`, 'w'.repeat(size)); } catch { break; } }
+      }
+      return localStorage.getItem('e2e.other-work').length;
     });
     expect(size, 'the other work was kept').toBeGreaterThan(4_900_000);
-    expect(await stored(page, `cloudRenderAnnotationsByPage_${pdfId(files[1])}`)).toEqual([]);
+    expect(await stored(page, `cloudRenderAnnotationsByPage_${pdfId(files[0])}`)).toEqual([]);
+    expect(await stored(page, 'cloudRenderAnnotationsByPage_Old ')).toEqual([]);
+    expect((await stored(page, `cloudRenderAnnotationsByPage_${pdfId(files[1])}`)).length).toBeGreaterThan(0);
     await expectUnsentKept(page);
-    await page.evaluate(() => localStorage.removeItem('e2e.other-work'));
+    // Even with that copy gone too, the document's own store has the mark.
+    await page.evaluate((copy) => {
+      for (const key of Object.keys(localStorage)) if (key.startsWith('e2e.other-work') || key.startsWith(copy)) localStorage.removeItem(key);
+    }, `cloudRenderAnnotationsByPage_${pdfId(files[1])}`);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(3000);
     expect(await saves(files[1].name), 'still not sent').toBe(before);
     await page.context().unroute(match, block);
-    await page.goto(home, { waitUntil: 'domcontentloaded' });
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await pageShown(page);
+    // Its tab comes back; a tab that failed offline is opened from the Project.
+    const canvas = page.locator(`${PAGE} canvas`).filter({ visible: true }).first();
+    if (!await canvas.waitFor({ timeout: 20_000 }).then(() => true, () => false)) {
+      await visible(page, 'button', /^Home/).or(visible(page, 'tab', /^Home/)).first().click();
+      if (!await page.getByText(files[1].name).filter({ visible: true }).first().isVisible()) {
+        await visible(page, 'button', /^Projects( \d+)?$/).click();
+        await page.getByText(tag, { exact: true }).filter({ visible: true }).first().click();
+      }
+      await openFile(files[1].name);
+    }
     await expect.poll(() => pageLines(page), { timeout: 60_000 }).toHaveLength(2);
     await expect.poll(() => saves(files[1].name), { timeout: 60_000 }).toBeGreaterThan(before);
     await expectUnsentKept(page);
