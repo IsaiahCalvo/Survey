@@ -8,6 +8,7 @@ import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { jobToWalk } from '../src/suite/jobPackage.js';
 import { walkFromJobFile } from '../src/suite/walkSheets.js';
 import { isAudioNote } from '../src/utils/audioNote.js';
+import { quadTurn } from '../src/utils/textMarkupTurn.js';
 
 const PAGE = { width: 1000, height: 500, rotation: 0 };
 const at = (x, y) => ({ xPct: x / 1000, yPct: y / 500 });
@@ -144,6 +145,32 @@ test('a callout keeps its box, leader, head and colours', () => {
 });
 
 const quad = (l, t, r, b) => [at(l, t), at(r, t), at(l, b), at(r, b)];
+test('an underline on words up or down the side of a page goes along the words', () => {
+  const stroke = (kind, rotationDeg) => line(box(100, 100, 120, 300), {
+    rotationDeg, color: '#0000ff', textMarkup: { kind, text: 'STAIR 2', quads: [[at(100, 100), at(120, 100), at(100, 300), at(120, 300)]] },
+  });
+  // The words' own corners, from their top left: 270 reads up the page, 90 down it.
+  const ends = { 0: [100, 100, 120, 100], 90: [120, 100, 120, 300], 180: [120, 300, 100, 300], 270: [100, 300, 100, 100] };
+  for (const [turn, [x1, y1, x2, y2]] of Object.entries(ends)) {
+    const { markups: [sent], marks: [mark] } = send(stroke('underline', Number(turn) || undefined));
+    // Plot reads the way the words run off the points.
+    near(sent.points[0].x * 1000, x1); near(sent.points[0].y * 500, y1); near(sent.points[1].x * 1000, x2); near(sent.points[1].y * 500, y2);
+    assert.equal(sent.quads?.length, turn === '0' ? undefined : 1);
+    assert.equal(sent.rotationDeg, undefined, 'the box itself is upright');
+    const [quad] = mark.data.quads;
+    near(quad.x1, x1, turn); near(quad.y1, y1, turn); near(quad.x2, x2, turn); near(quad.y2, y2, turn);
+    assert.equal(quadTurn(quad), Number(turn));
+  }
+  // A turn that is no quarter turn, or a redaction's, says nothing about words.
+  assert.equal(send(stroke('underline', 30)).markups[0].quads, undefined);
+  const [cut] = walkMarkups({ id: 'r', kind: 'highlighter', stroke: stroke('redact', 270) }, { pageId: 'P01' });
+  assert.equal(cut.quads, undefined);
+  // On a page saved sideways the corners turn with the page, as every other spot does.
+  const [turned] = walkMarkups({ id: 'u', kind: 'highlighter', stroke: stroke('underline', 270) }, { pageId: 'P01', turnOf: () => 90 });
+  assert.deepEqual(turned.quads[0], turned.points);
+  near(turned.points[0].x, 0.6); near(turned.points[0].y, 0.9); near(turned.points[1].x, 0.2); near(turned.points[1].y, 0.9);
+});
+
 test('a highlight on words is one here too, never a pen line; a redaction never comes as a mark', () => {
   for (const kind of ['highlight', 'underline', 'strikeout', 'squiggly']) {
     const { markups: [sent], marks: [mark] } = send(line(box(100, 100, 300, 140), {

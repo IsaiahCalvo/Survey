@@ -42,18 +42,25 @@ function uprightBox({ x, y, width, height }, turn) {
 
 function uprightMarkup(markup, turn, linkTurn) {
   const spots = (list) => list.map((spot) => uprightSpot(spot, turn));
-  const { points, box, boxes, rings, style, counter, link } = markup;
+  const { points, box, boxes, quads, rings, style, counter, link } = markup;
   return {
     ...markup,
     points: spots(points),
     ...(box ? { box: spots(box) } : {}),
     ...(boxes ? { boxes: boxes.map((each) => uprightBox(each, turn)) } : {}),
+    ...(quads ? { quads: quads.map(spots) } : {}),
     ...(rings ? { rings: rings.map(spots) } : {}),
     ...(style?.midpoint ? { style: { ...style, midpoint: uprightSpot(style.midpoint, turn) } } : {}),
     ...(counter ? { counter: { ...counter, pointerAngle: ((Number(counter.pointerAngle) || 0) - turn + 360) % 360 } } : {}),
     ...(link?.rect ? { link: { ...link, rect: uprightBox(link.rect, linkTurn) } } : {}),
   };
 }
+
+/** A box's four corners from the words' own top left round, for words that read `turn` degrees clockwise of level. */
+const cornersAlong = ({ x, y, width, height }, turn) => {
+  const ring = [{ x, y }, { x: x + width, y }, { x: x + width, y: y + height }, { x, y: y + height }];
+  return ring.map((_, index) => ring[(index + turn / 90) % 4]);
+};
 
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
 const pt = (px) => Math.round(px * PT_PER_PX * 1000) / 1000;
@@ -220,12 +227,17 @@ function markupsOf(mark, { pageId, pageIdOf = () => undefined }) {
     const top = Math.min(...boxes.map((box) => box.y));
     const right = Math.max(...boxes.map((box) => box.x + box.width));
     const bottom = Math.max(...boxes.map((box) => box.y + box.height));
+    // Words up or down the side of the page: Walkthru says which way they read. The points start at the words' own
+    // top left, as Plot reads them, and each line's corners go along for Survey.
+    const turn = kind !== 'redact' && [90, 180, 270].includes(stroke.rotationDeg) ? stroke.rotationDeg : 0;
     return [base({
       shape: kind,
-      points: [{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }],
+      points: cornersAlong({ x: left, y: top, width: right - left, height: bottom - top }, turn),
+      rotationDeg: undefined,
       // The words under a redaction are what it hides.
       ...(kind === 'redact' ? { text: undefined } : {}),
       boxes,
+      ...(turn ? { quads: boxes.map((box) => cornersAlong(box, turn)) } : {}),
       style: only({ opacity: solidness(stroke.color, stroke.opacity), blend: overlapMode }),
     })];
   }
