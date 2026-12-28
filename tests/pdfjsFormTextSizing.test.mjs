@@ -28,8 +28,20 @@ test('multiline widget auto-sizes only when DA font size is zero', () => {
     defaultAppearanceData: { fontSize: 0 },
   });
 
-  assert.equal(sizing.fontSize, 20);
+  assert.equal(sizing.fontSize, 12, 'a short note stays at 12 pt, as in Acrobat');
   assert.equal(sizing.autoSized, true);
+});
+
+test('an auto-sized multiline widget starts smaller when its own lines need it', () => {
+  const sizing = getPdfjsFormTextSizing({
+    fieldType: 'Tx',
+    multiLine: true,
+    rect: [0, 0, 200, 56],
+    fieldValue: 'One\nTwo\nThree\nFour\nFive',
+    defaultAppearanceData: { fontSize: 0 },
+  });
+
+  assert.equal(sizing.fontSize, 8);
 });
 
 test('missing or invalid DA font size does not trigger auto-size', () => {

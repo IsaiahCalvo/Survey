@@ -44,6 +44,7 @@ import {
   PDFRef,
   PDFTextField,
   PDFBool,
+  PDFString,
   layoutMultilineText,
 } from 'pdf-lib';
 import { autoMultilineFontSize } from '../components/pdfjsFormTextSizing.js';
@@ -189,11 +190,14 @@ const writeRawFieldValue = (pdfDoc, widgetDict, entry) => {
  * rest of what was typed was missing from the exported page, on paper and in
  * every viewer that shows the drawn field. When the text runs over, draw it
  * smaller, as the field does on screen.
+ *
+ * @returns a function that gives the field its own size back, for whoever
+ *   fills it in next
  */
-const fitMultilineText = (form, field) => {
+const fitMultilineText = (field, font) => {
+  let restore = () => {};
   try {
-    if (!field.isMultiline()) return;
-    const font = form.getDefaultFont();
+    if (!(field instanceof PDFTextField) || !field.isMultiline()) return restore;
     const text = field.getText() || '';
     let fits = Infinity;
     let set = 0;
@@ -213,8 +217,17 @@ const fitMultilineText = (form, field) => {
       while (size > 4 && runsOver()) size = Math.max(4, size - 0.5);
       fits = Math.min(fits, size);
     });
-    if (fits < set) field.setFontSize(fits);
+    if (fits < set) {
+      const DA = PDFName.of('DA');
+      const kept = [field.acroField.dict, ...field.acroField.getWidgets().map((widget) => widget.dict)]
+        .map((dict) => [dict, dict.get(DA)]).filter(([, look]) => look);
+      restore = () => kept.forEach(([dict, look]) => dict.set(DA, look));
+      kept.forEach(([dict, look]) => dict.set(DA, PDFString.of(
+        decodeTextValue(look).replace(/(\/\S+\s+)-?[\d.]+(\s+Tf)/, `$1${fits}$2`),
+      )));
+    }
   } catch { /* a letter the font lacks: the flattened copy draws that field itself */ }
+  return restore;
 };
 
 /** The size in a widget's or field's /DA ("/Helv 12 Tf"), if it has one. */
@@ -237,7 +250,11 @@ export const drawAsShown = (form, field, font) => {
   const autos = !textual ? [] : field.acroField.getWidgets().filter((widget) => (
     !(Number(widgetFontSize(widget) ?? widgetFontSize(field.acroField) ?? /\/\S+\s+(-?[\d.]+)\s+Tf/.exec(formLook || '')?.[1] ?? 0) > 0)
   ));
-  if (!autos.length) { field.defaultUpdateAppearances(font); return; }
+  if (!autos.length) {
+    const restore = fitMultilineText(field, font);
+    try { field.defaultUpdateAppearances(font); } finally { restore(); }
+    return;
+  }
   const text = field instanceof PDFTextField ? field.getText() || '' : field.getSelected().join(', ');
   const multiline = field instanceof PDFTextField && field.isMultiline();
   const before = autos.map((widget) => {
@@ -310,7 +327,6 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
     try {
       if (field instanceof PDFTextField) {
         field.setText(entry.value == null ? '' : String(entry.value));
-        if (form) fitMultilineText(form, field);
       } else if (field instanceof PDFCheckBox) {
         if (isTruthyCheckValue(entry.value)) field.check();
         else field.uncheck();

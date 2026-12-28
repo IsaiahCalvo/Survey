@@ -52,7 +52,7 @@ test('the stale five-tab comment is gone', () => {
 test('Settings brings the chosen tab into the strip', () => {
   assert.match(jsx, /import \{ scrollTabIntoStrip \} from '\.\/settingsTabStrip\.js';/);
   assert.match(jsx, /className="account-settings-sidebar" ref=\{tabStripRef\}/);
-  assert.match(jsx, /scrollTabIntoStrip\(strip, chosen\);\s*\}, \[activeTab\]\);/);
+  assert.match(jsx, /scrollTabIntoStrip\(strip, chosen, undefined, \{ glide \}\);\s*\}, \[activeTab\]\);/);
 });
 
 const strip = { scrollLeft: 0, clientWidth: 390, scrollWidth: 665 };

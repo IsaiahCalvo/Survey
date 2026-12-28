@@ -3695,6 +3695,10 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   .survey-hub .templates-mobile-inline-input::placeholder {
     color: var(--ink-300);
     font-style: italic;
+    /* The hint keeps the row's size: at the field's own 16px "Add checklist
+       item" lost its last letter beside the answer picker (KAL-1018). */
+    font-size: 13px;
+    text-overflow: ellipsis;
   }
 
   /* Cancel / Save sit at the right end of ROW 2, in the same place the gold
@@ -6407,6 +6411,7 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
   height: 32px; padding: 0 8px; min-width: 104px; font: inherit; font-size: 12px;
   background: var(--surface-1); color: var(--text-1); border: 1px solid var(--border-strong); border-radius: 6px;
 }
+@media (pointer: coarse) { .access-sort-native { height: 44px; } }
 /* The list under them keeps room for three rows (50px + 2px gap each, plus
    its 18px padding), so the dialog opens at the size it keeps: it used to
    open short with "Loading…", then grow ~100px and jump up (it is centred)
@@ -6450,7 +6455,7 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
 /* The phone header has no space under it, so the Library's first card
    would touch its hairline. */
 @media (max-width: 860px), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
-  .survey-hub.hub-tab-library .library-body { --library-body-top: 8px; }
+  .survey-hub.hub-tab-library .library-body { --library-body-top: 8px; --library-field-height: 44px; }
 }
 
 /* One look, phone: the "< Projects" / "< Templates" back buttons rested on

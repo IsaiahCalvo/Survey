@@ -30,7 +30,7 @@ export default function ApplyRedactionsModal({
         <>
           <button type="button" className="hub-btn dialog-touch-pad" onClick={onCancel} disabled={busy}>Cancel</button>
           <button type="button" className="hub-btn hub-btn--primary is-danger dialog-touch-pad" onClick={onConfirm} disabled={busy}>
-            {busy ? 'Redacting…' : 'Redact & download'}
+            {busy ? 'Redacting…' : 'Redact & export'}
           </button>
         </>
       )}

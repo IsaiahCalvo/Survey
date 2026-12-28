@@ -1,0 +1,39 @@
+# Share, Export PDF: the file reaches the phone's share sheet under its own
+# name, and Save to Files opens with it. The run then opens the file itself.
+appId: host.exp.Exponent
+name: 1-export
+---
+- runFlow: parts/open.yaml
+- takeScreenshot: 1-document
+- tapOn: "Share or export"
+- extendedWaitUntil:
+    visible: "Export PDF.*"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 1-share-menu
+- tapOn: "Export PDF.*"
+- extendedWaitUntil:
+    visible: "Restrict editing"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 1-export-window
+- tapOn:
+    text: "^Export$"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*(Save to Files|AirDrop|Copy|Print|Options).*"
+    timeout: 90000
+# The share sheet is drawn by another program. On a slow Mac its words are
+# there seconds before it is on the screen, and their places are counted from
+# the sheet's own corner, not the screen's: so wait, then press where the
+# button is. The save window is another program too and shows no words here:
+# 1-files.png is the proof of it.
+- runScript: parts/wait.js
+- takeScreenshot: 1-share-sheet
+- assertVisible: ".*clickable-link-test.*"
+- tapOn:
+    point: "83%,86%"
+- runScript: parts/wait.js
+- takeScreenshot: 1-files

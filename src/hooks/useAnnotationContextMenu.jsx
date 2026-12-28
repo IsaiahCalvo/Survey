@@ -757,8 +757,9 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
       ? [item('Save to library', 'saveToLibrary', () => saveFamilyToLibrary(ctx.pageNumber, selection))]
       : []);
     // Nightly 'toolbar-settings' (VT-52): dock the picked bar to the bottom of
-    // the page area, or float it by the mark again.
-    const barItems = () => (barDockOn
+    // the page area, or float it by the mark again. Not on a phone, where the
+    // bar always sits at the bottom.
+    const barItems = () => (barDockOn && !mobileMode
       ? [isSelectionBarDocked()
         ? item('Float bar by mark', 'floatSelectionBar', () => setSelectionBarDocked(false))
         : item('Dock bar to bottom', 'dockSelectionBar', () => setSelectionBarDocked(true))]

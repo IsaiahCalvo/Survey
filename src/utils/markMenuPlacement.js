@@ -43,14 +43,34 @@ export function clearMarkMenu(el, ctx, bounds, extra = []) {
   const size = { width: el.offsetWidth, height: el.offsetHeight };
   const desired = { left: parseFloat(el.style.left), top: parseFloat(el.style.top) };
   const clear = clearPosition(bounds, size, desired, avoid, true);
-  el.style.visibility = clear ? 'visible' : 'hidden';
-  if (!clear) return;
-  el.style.left = clear.left + 'px';
-  el.style.top = clear.top + 'px';
-  if (clear.height < size.height) {
-    el.style.maxHeight = clear.height + 'px';
-    el.style.overflowY = 'auto';
+  // A big mark leaves no clear spot, or a strip a few rows tall (3 of 18 on a
+  // phone; none at all once the mark filled the screen, so More did nothing).
+  // A menu you can use then wins over a mark you can see.
+  if (clear && clear.height >= Math.min(size.height, MIN_CLEAR_MENU)) {
+    el.style.left = clear.left + 'px';
+    el.style.top = clear.top + 'px';
+    if (clear.height < size.height) {
+      el.style.maxHeight = clear.height + 'px';
+      el.style.overflowY = 'auto';
+    }
   }
+  el.style.visibility = 'visible';
+  cutMidRow(el);
+}
+
+const MIN_CLEAR_MENU = 264;
+
+/** A menu that scrolls ends part way through a row: cut between two rows, it
+ * looked like the whole menu. */
+export function cutMidRow(el) {
+  if (el.scrollHeight <= el.clientHeight + 1 || el.scrollTop) return;
+  const foot = el.getBoundingClientRect().bottom;
+  const row = [...el.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]')]
+    .map((node) => node.getBoundingClientRect())
+    .filter((r) => r.height && r.top + r.height * 0.55 <= foot).at(-1);
+  if (!row) return;
+  const over = foot - (row.top + row.height * 0.55);
+  if (over > 0) el.style.maxHeight = `${Math.floor(el.offsetHeight - over)}px`;
 }
 
 /** The closest clear position lies on a viewport or obstacle edge, or at the requested point. */

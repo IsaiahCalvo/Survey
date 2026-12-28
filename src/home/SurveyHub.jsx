@@ -33,6 +33,7 @@ import { HubChromeContext, HubShell } from './HubShell';
 import HubLoading from './HubLoading';
 import MotionPresence from '../components/MotionPresence.jsx';
 import { useRailDocumentsNav } from './DocumentsRailNav.jsx';
+import { HOME_TAB_AGAIN_EVENT } from './useMobileEdgeSwipeBack.js';
 import useAutoRetryLoad from './useAutoRetryLoad';
 import { endedProjectMessage, useSharedProjectWatch } from './sharedProjectWatch.js';
 import { showToast } from '../utils/toast';
@@ -270,7 +271,10 @@ export default function SurveyHub({
   // features. Keep their code eager and retain the current frame while React
   // prepares the next tab so a first visit can never expose a blank shell.
   const navigateToTab = (nextTab) => {
-    if (nextTab === tab) return;
+    if (nextTab === tab) {
+      window.dispatchEvent(new Event(HOME_TAB_AGAIN_EVENT));
+      return;
+    }
     startTransition(() => setTab(nextTab));
   };
 

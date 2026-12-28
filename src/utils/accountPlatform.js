@@ -50,7 +50,9 @@ export const openExternalDestination = async (url, windowObject = window) => {
     return 'electron';
   }
   if (isNativeShellLocation(windowObject.location)) {
-    windowObject.location.assign(url);
+    // A new window opens over the app (the phone's browser), so the drawing
+    // stays where it was. Paying stays in place: openDeferredExternalDestination.
+    windowObject.open(url, '_blank');
     return 'native-shell';
   }
   const popup = windowObject.open(url, '_blank', 'noopener,noreferrer');
@@ -67,9 +69,18 @@ export const openExternalDestination = async (url, windowObject = window) => {
 // it when the URL arrives, close it if the fetch fails. Electron and native
 // shells have no popup rules, so they keep the simple path.
 export const openDeferredExternalDestination = (windowObject = window) => {
-  if (windowObject.electronAPI?.openExternal || isNativeShellLocation(windowObject.location)) {
+  if (windowObject.electronAPI?.openExternal) {
     return {
       navigate: (url) => openExternalDestination(url, windowObject),
+      cancel: () => {},
+    };
+  }
+  if (isNativeShellLocation(windowObject.location)) {
+    return {
+      navigate: async (url) => {
+        windowObject.location.assign(url);
+        return 'native-shell';
+      },
       cancel: () => {},
     };
   }
@@ -204,7 +215,11 @@ export const getNativeAppPlatform = (windowObject = (typeof window === 'undefine
   return platform === 'ios' || platform === 'android' ? platform : null;
 };
 
-export const isPurchaseUiHidden = (windowObject) => getNativeAppPlatform(windowObject) !== null;
+// The Expo phone app hides it too, as Walkthru's phone app does: a phone app
+// shows your plan, never a price.
+export const isPurchaseUiHidden = (windowObject = (typeof window === 'undefined' ? null : window)) => (
+  getNativeAppPlatform(windowObject) !== null || isNativeShellLocation(windowObject?.location || null)
+);
 
 // A plan-limit message with its "upgrade" nudge. The native apps drop the
 // nudge: store rules forbid pointing people at purchases made outside the app.

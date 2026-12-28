@@ -6,6 +6,7 @@
 // references in `note.media`. Every write goes through `onUpdateNote`, a
 // functional patch of the marker's `note`, so sync, localStorage and the
 // Excel row see the same marker change the old dialogs made.
+import { endTypingAfterPress } from '../utils/endTypingAfterPress.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
@@ -29,6 +30,8 @@ import { isWaitForSignalError, listQueuedSurveyMedia, onSurveyMediaQueueChange, 
 import SurveyMediaStrip, { mediaKindLabel } from './SurveyMediaStrip';
 import { SurveyAudioRecorderBar, SurveyMediaUploadTile, useAudioRecorder } from './SurveyMediaCapture';
 import { useTooltip } from './Tooltip';
+import { revealInSheet } from '../mobile/useMobileSheetMotion.js';
+import { revealInOwnScroller } from '../utils/revealInOwnScroller.js';
 import './surveyMarkerNotes.css';
 
 const SAVED_TICK_MS = 1600;
@@ -153,14 +156,15 @@ function SurveyNoteField({ text, onSave, variant, autoFocus, onAutoFocused, read
 
   // iOS WKWebView does not blur a field when you tap plain content outside
   // it, so the keyboard would stay up and the note unsaved: any press outside
-  // the field ends the typing (and still does what it was aimed at).
+  // the field ends the typing (and still does what it was aimed at, see
+  // endTypingAfterPress).
   useEffect(() => {
     const onDown = (event) => {
       const el = fieldRef.current;
       if (!el || document.activeElement !== el) return;
       const target = event.target;
       if (target === el || (target?.nodeType === 1 && el.contains(target))) return;
-      el.blur();
+      endTypingAfterPress(event, el);
     };
     document.addEventListener('pointerdown', onDown, true);
     return () => document.removeEventListener('pointerdown', onDown, true);
@@ -419,8 +423,21 @@ export default function SurveyMarkerNotes({
   const shownPending = waiting.length ? [...pending, ...waiting] : pending;
   const hasMedia = items.length > 0 || shownPending.length > 0;
 
+  // The recorder's Stop button and a file just added open under the note, which
+  // can be the last line on screen: bring them into view.
+  const notesRef = useRef(null);
+  const recording = recorder.state !== 'idle';
+  const adding = pending.length > 0;
+  useEffect(() => {
+    if (!recording && !adding) return;
+    const block = notesRef.current;
+    if (variant === 'desktop') revealInOwnScroller(block);
+    else revealInSheet(block);
+  }, [recording, adding, variant]);
+
   return (
     <div
+      ref={notesRef}
       className={`survey-marker-notes survey-marker-notes--${variant}${dragOver ? ' is-drag-over' : ''}`}
       data-testid="survey-marker-notes"
       {...dropHandlers}

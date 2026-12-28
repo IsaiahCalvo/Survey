@@ -12,6 +12,9 @@
 //   oauthRedirectTo the return address Supabase must send the code to
 //   googleIdToken   true when the shell's native Google client works here
 //                   (an installed build; false in Expo Go)
+//   consentPages    true when the shell also takes Google's and Microsoft's own
+//                   pages (linking an account, Google Drive, OneDrive)
+//   files           see src/mobile/expoShellFiles.js
 // An older shell sets none of this and keeps its old behaviour.
 
 export const NATIVE_OAUTH_REQUEST = 'survey:oauth-session';
@@ -29,6 +32,7 @@ export function nativeShellAuth(win = defaultWindow()) {
     oauthSession: caps.oauthSession === true && Boolean(redirectTo),
     oauthRedirectTo: redirectTo,
     googleIdToken: caps.googleIdToken === true,
+    consentPages: caps.consentPages === true,
   };
 }
 

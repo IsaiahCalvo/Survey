@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { applyRegionMaskToCanvasContext } from '../src/viewerShared.js';
+import { spacePdfPageScale } from '../src/utils/spacePdfPageRender.js';
 
 // KAL-445 (2026-08-19): "exporting a space appears to hang the app".
 //
@@ -42,7 +44,7 @@ test('space PDF export goes through the off-screen page renderer', () => {
   );
   assert.match(
     VIEWER_SOURCE,
-    /import \{ renderPdfPageForExport \} from '\.\/utils\/spacePdfPageRender\.js';/
+    /import \{ renderPdfPageForExport[^}]*\} from '\.\/utils\/spacePdfPageRender\.js';/
   );
 });
 
@@ -61,7 +63,7 @@ test('space PDF export tells the user it started, finished, or failed', () => {
   const body = spacePdfExportBody();
 
   assert.match(body, /showToast\('Preparing the space PDF/, 'the user must see the export start');
-  assert.match(body, /showToast\('Space exported to PDF[^']*', 'success'\)/, 'the user must see the export finish');
+  assert.match(body, /showToast\(`Exported \$\{link\.download\}`, 'success'\)/, 'the user must see the export finish');
   assert.match(body, /showToast\('Unable to export this space to PDF[^']*', 'error'\)/, 'a failure must be visible, never silent');
   assert.match(body, /\} finally \{\s*\n\s*spacePdfExportInFlightRef\.current = false;/, 'the in-flight guard must always be released');
 });
@@ -69,6 +71,51 @@ test('space PDF export tells the user it started, finished, or failed', () => {
 test('space CSV export reports success and failure instead of finishing in silence', () => {
   const body = spaceCsvExportBody();
 
-  assert.match(body, /showToast\('Space exported to CSV[^']*', 'success'\)/);
+  assert.match(body, /showToast\(`Exported \$\{link\.download\}`, 'success'\)/);
   assert.match(body, /showToast\('Unable to export this space to CSV[^']*', 'error'\)/);
+});
+
+test('a space PDF page is drawn sharp, and never over what an iPhone can draw', () => {
+  assert.equal(spacePdfPageScale(612, 792), 3);
+  for (const [w, h] of [[1224, 792], [2592, 1728], [3456, 2592], [14400, 14400]]) {
+    const scale = spacePdfPageScale(w, h);
+    assert.ok(w * scale * h * scale <= 16_700_000, `${w} by ${h}`);
+  }
+  assert.ok(spacePdfPageScale(2592, 1728) > 1.8);
+});
+
+test('greying out a page never cuts the drawing out of the picked area (KAL-1018)', () => {
+  const makeContext = (canvas) => {
+    const calls = [];
+    const target = { canvas, calls };
+    return new Proxy(target, {
+      get: (t, key) => (key in t ? t[key] : (...args) => {
+        calls.push([key, t.globalCompositeOperation || 'source-over', ...args]);
+        return key === 'createPattern' ? {} : undefined;
+      }),
+      set: (t, key, value) => { t[key] = value; return true; },
+    });
+  };
+  const before = globalThis.document;
+  const made = [];
+  globalThis.document = {
+    createElement: () => {
+      const canvas = {};
+      const context = makeContext(canvas);
+      canvas.getContext = () => context;
+      made.push(context);
+      return canvas;
+    },
+  };
+  try {
+    const page = makeContext({ width: 300, height: 300 });
+    applyRegionMaskToCanvasContext(page, [{ regionId: 'a', regionType: 'rectangular', coordinates: [10, 10, 50, 10, 50, 50, 10, 50] }], 3);
+    assert.ok(page.calls.some(([name]) => name === 'drawImage'), 'the cover is laid over the page');
+    assert.ok(!page.calls.some(([, mode]) => mode === 'destination-out'), 'nothing is cut out of the page');
+    const cut = made[0].calls.filter(([name, mode]) => name === 'fill' && mode === 'destination-out');
+    assert.equal(cut.length, 1, 'the area is cut out of the cover');
+    assert.deepEqual(made[0].calls.find(([name]) => name === 'moveTo').slice(2), [30, 30]);
+  } finally {
+    globalThis.document = before;
+  }
 });

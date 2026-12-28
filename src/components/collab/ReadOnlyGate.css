@@ -85,3 +85,9 @@ body[data-readonly="true"] .readonly-allowed {
 body[data-readonly="true"] .survey-pdfjs-page-div svg[style*="pointer-events: auto"] {
   pointer-events: none !important;
 }
+
+/* A mark can still be picked to look at or copy, but it can't be moved,
+ * resized or turned, so it shows its frame with no grabbers. */
+body[data-readonly="true"] .survey-pdfjs-page-div :is([data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-callout-handle-overlay], [data-counter-rotate-grabber], [data-add-vertex], [data-poly-vertex]) {
+  display: none;
+}

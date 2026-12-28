@@ -79,8 +79,9 @@ test('on the phone a held Measure row uses the Measure strip when five groups ar
   assert.equal(phoneGroupForHeldRow('measure', true), 'measure');
   assert.equal(phoneGroupForHeldRow('measure'), 'shape');
   assert.equal(phoneGroupForHeldRow('shape'), 'shape');
+  assert.equal(phoneGroupForHeldRow('insert', true), 'insert');
   assert.equal(phoneGroupForHeldRow(null), null);
-  assert.equal(phoneGroupForHeldRow('insert'), null);
+  assert.equal(phoneGroupForHeldRow('survey'), null);
 });
 
 // A small model of the viewer's measure state (PDFViewer.jsx: handleArmToolGroup,
@@ -170,10 +171,13 @@ test('the viewer and the bar are wired to the helpers (source)', () => {
   // Every tool press ends a hold; the hold is published to the bar.
   const logged = viewer.slice(viewer.indexOf('const setActiveToolLogged = useCallback('), viewer.indexOf('const spaceTapSavedToolRef'));
   assert.match(logged, /setToolRowHold\(null\);/);
+  // The phone keeps the row name for both groups that can be held with nothing
+  // armed: clearing it ended the hold and shut Insert at once (only Stamp on).
+  const phone = read('src/mobile/MobilePdfViewerChrome.jsx');
+  assert.match(phone, /groupId !== 'measure' && groupId !== 'insert'\) bottomToolbarApi\?\.setActiveCategoryDropdown\?\.\(null\)/);
   assert.match(viewer, /armToolGroup: handleArmToolGroup,\n\s*\/\/[^\n]*\n\s*toolRowHold,/);
   const shell = read('src/AppShell.jsx');
   assert.match(shell, /\|\| isGroupButtonLit\(\{ group, toolRowHold: bottomToolbarApi\.toolRowHold, toolBarGroup \}\);/);
-  const phone = read('src/mobile/MobilePdfViewerChrome.jsx');
   assert.match(phone, /const heldRailGroup = phoneGroupForHeldRow\(bottomToolbarApi\?\.toolRowHold, toolGroupsFiveOn && Boolean\(railGroupsBase\.measure\)\);/);
   assert.match(phone, /\} else if \(heldRailGroup\) \{\s*setOpenCategory\(heldRailGroup\);\s*\} else \{\s*setOpenCategory\(null\);/);
 });

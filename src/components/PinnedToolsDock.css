@@ -190,7 +190,8 @@
 .pinned-dock__pin[aria-pressed='true'] .pinned-dock__badge,
 .pinned-dock__pin[aria-current='true'] .pinned-dock__badge { color: var(--text-1); }
 
-/* Over the pin's width figure, and inside the pin: the list clips past it. */
+/* In the pin's own corner, over its width figure: the figure showed through
+   it, and hung out of the corner it was cut off by the row it scrolls in. */
 .pinned-dock__remove {
   position: absolute;
   z-index: 2;
@@ -487,6 +488,13 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
   min-height: 44px;
 }
 .pinned-dock-shell.is-phone .pinned-dock__pins { touch-action: pan-x; }
+/* A finger needs more than the small cross that is drawn. */
+.pinned-dock-shell.is-phone .pinned-dock__remove { width: 18px; height: 18px; }
+.pinned-dock-shell.is-phone .pinned-dock__remove::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -10px -10px;
+}
 @media (prefers-reduced-motion: reduce) {
   .pinned-dock-shell.is-phone,
   .pinned-dock-shell.is-phone.is-survey-set,

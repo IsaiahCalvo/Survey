@@ -104,9 +104,29 @@
 }
 
 @media (max-width: 560px) {
-  .guest-links__make,
-  .guest-links__row {
+  .guest-links__make {
     grid-template-columns: 1fr;
+  }
+  /* What the link is on the left, Turn off beside it. */
+  .guest-links__list {
+    gap: 16px;
+  }
+  .guest-links__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+  .guest-links__row > button {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+}
+
+/* A finger needs 44px, and iPhone zooms the page into a field under 16px. */
+@media (pointer: coarse) {
+  .guest-links__password,
+  .guest-links__url {
+    height: 44px;
+    font-size: 16px;
   }
 }
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clampNewTextBoxToPage } from '../src/utils/textEditCommit.js';
+import { clampNewTextBoxToPage, textBoxTopOnPage } from '../src/utils/textEditCommit.js';
 
 test('new text box near right/bottom edge is pulled fully onto the page', () => {
   assert.deepEqual(
@@ -38,4 +38,14 @@ test('a new text box starts plain black and a new callout takes its own Aa row, 
   // On a computer too: the row used to be read in mobileMode only.
   assert.doesNotMatch(viewer, /\.\.\.\(mobileMode \? \{\s*fontColor: textStyleDefaultsByTool/);
   assert.match(viewer, /setTextStyleDefaultsByTool\(\(prev\) => \(\{ \.\.\.prev, \[textStyleTool\]: write\.defaults \}\)\)/);
+});
+
+test('a text box moves up, not off the page, as its words grow (KAL-1018)', () => {
+  const at = { top: 760, startHeight: 30, pageHeight: 792 };
+  assert.equal(textBoxTopOnPage({ ...at, height: 100 }), 692);
+  assert.equal(textBoxTopOnPage({ ...at, height: 30 }), 760, 'back where it was when the words go');
+  assert.equal(textBoxTopOnPage({ ...at, height: 900 }), 0);
+  assert.equal(textBoxTopOnPage({ ...at, top: 780, height: 100 }), 780, 'one that hung off stays');
+  assert.equal(textBoxTopOnPage({ ...at, angle: 90, height: 100 }), 760, 'a tilted one stays');
+  assert.equal(textBoxTopOnPage({ ...at, height: 100, pageHeight: undefined }), 760);
 });

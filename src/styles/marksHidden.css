@@ -50,29 +50,26 @@ html[data-marks-hidden] [data-lightweight-annotation-overlay] {
   .marks-hidden-chip { animation: none; }
 }
 
-/* Phones: clear of the bottom tool bar. The chip is a direct child of #root,
-   whose phone frame rule (home/hub.css) makes every such child full height. */
+/* Phones: clear of the bottom tool bar. The chip renders into <body>
+   (MarksHiddenChip.jsx): the phone's frame rules (hub.css, mobilePdfViewer.css)
+   stretch every child of #root to the full screen, and one of them won here:
+   the chip became a slab over the drawing (KAL-1018). */
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
-  #root.survey-hub-mobile-scroll-root > div.marks-hidden-chip[data-marks-hidden-chip],
-  #root > .marks-hidden-chip {
+  .marks-hidden-chip {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
-    height: auto !important;
   }
   /* The pinned tools row (bar + 8px, 38px pins) covered it: 8px above the row,
      as the scale chip below. */
-  body:has(.pinned-dock-shell.is-phone) #root.survey-hub-mobile-scroll-root > div.marks-hidden-chip[data-marks-hidden-chip],
-  body:has(.pinned-dock-shell.is-phone) #root > .marks-hidden-chip {
+  body:has(.pinned-dock-shell.is-phone) .marks-hidden-chip {
     bottom: calc(var(--mobile-dock-bar-height, 46px) + 54px);
   }
   /* #1954: the phone sheet bar (sheetSet.css: 52px tall, dock bar + 8px, or
      + 64px over the pinned row) stood over the chip and took the tap on
      Show. The chip stands 8px above the bar instead. */
-  body:has(.sheet-set-bar.is-phone) #root.survey-hub-mobile-scroll-root > div.marks-hidden-chip[data-marks-hidden-chip],
-  body:has(.sheet-set-bar.is-phone) #root > .marks-hidden-chip {
+  body:has(.sheet-set-bar.is-phone) .marks-hidden-chip {
     bottom: calc(var(--mobile-dock-bar-height, 46px) + 68px);
   }
-  body:has(.sheet-set-bar.is-phone):has(.pinned-dock-shell.is-phone) #root.survey-hub-mobile-scroll-root > div.marks-hidden-chip[data-marks-hidden-chip],
-  body:has(.sheet-set-bar.is-phone):has(.pinned-dock-shell.is-phone) #root > .marks-hidden-chip {
+  body:has(.sheet-set-bar.is-phone):has(.pinned-dock-shell.is-phone) .marks-hidden-chip {
     bottom: calc(var(--mobile-dock-bar-height, 46px) + 124px);
   }
 }
@@ -133,6 +130,13 @@ html[data-marks-hidden] [data-lightweight-annotation-overlay] {
   html[data-marks-hidden] body:has(.pinned-dock-shell.is-phone):has(.sheet-set-bar.is-phone) .measure-no-scale-chip {
     bottom: calc(var(--mobile-dock-bar-height, 46px) + 176px);
   }
+}
+
+/* On a phone the bar for a picked mark often stands where the chip does: the
+   chip steps up to 8px over it (utils/phoneBarChip.js says where that is).
+   !important: it wins over every resting place above. */
+body:has(.selection-quick-bar[data-visible='true'][data-over-chip='true']) .measure-no-scale-chip {
+  bottom: var(--over-phone-bar) !important;
 }
 
 .measure-no-scale-chip button {

@@ -876,6 +876,9 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
     const pageDiv = el?.parentElement || null;
     return () => {
       releaseRasterCanvas(el);
+      // Development's StrictMode runs this once on a page that stays mounted:
+      // forget the bitmap too, or the page keeps an empty (black) canvas.
+      shownRef.current = null;
       // Unmounted (left the mount window): the page shows its blank sheet
       // again, so its marks wait for the next bitmap too.
       pageDiv?.removeAttribute('data-raster-shown');

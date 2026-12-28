@@ -4,6 +4,7 @@
 // page area, measured like the toast stack does (ToastHost.jsx). Phones keep
 // their CSS placement (marksHidden.css).
 import { useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { setMarksHidden } from '../utils/marksHidden.js';
 import { MARKS_HIDDEN_BOTTOM_CHROME, MARKS_HIDDEN_PHONE_QUERY, marksHiddenChipBottom } from '../utils/marksHiddenPlacement.js';
 
@@ -43,10 +44,11 @@ export default function MarksHiddenChip() {
     };
   }, []);
 
-  return (
+  return createPortal(
     <div className="marks-hidden-chip" role="status" data-marks-hidden-chip="" style={bottom != null ? { bottom } : undefined}>
       <span>Marks hidden</span>
       <button type="button" onClick={() => setMarksHidden(false)}>Show</button>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -458,15 +458,25 @@ export function buildPartialEraseHistoryRow({
 export async function recordDocumentHistoryEvent(rawRow) {
   if (!rawRow?.document_id || !rawRow?.client_event_id) return { data: null, error: null };
   const row = historyRowForStorage(rawRow);
-  cacheLocalHistoryRow(row);
+  const cloudRow = Boolean(supabase) && !isDeviceDocumentId(row.document_id);
+  // Unsent until the server says it has it: the app can be closed, or the
+  // signal lost, before the answer comes (see sendUnsentHistoryRows).
+  cacheLocalHistoryRow(cloudRow ? { ...row, __unsent: true } : row);
   // A file kept on this device keeps its history on this device.
-  if (!supabase || isDeviceDocumentId(row.document_id)) return { data: null, error: null };
+  if (!cloudRow) return { data: null, error: null };
+  const { error, retry } = await uploadHistoryRow(row);
+  if (!retry) markLocalHistoryRowSent(row);
+  if (!error) void sendUnsentHistoryRows();
+  return { data: null, error };
+}
+
+async function uploadHistoryRow(row) {
   // w55: created_at is left to the server (column default NOW()) so it is the
   // time the row ARRIVED; the panel's refresh asks for rows by arrival time,
   // which catches late uploads (offline work, retries, a slow clock) that an
   // occurred_at filter would miss. occurred_at stays the time of the action.
-  const { id: _localId, __local: _localOnly, created_at: _clientCreatedAt, ...dbRow } = row;
-  const { error } = await supabase
+  const { id: _localId, __local: _localOnly, __unsent: _unsent, created_at: _clientCreatedAt, ...dbRow } = row;
+  const { error, status } = await supabase
     .from('document_history_events')
     .upsert(dbRow, { onConflict: 'document_id,client_event_id', ignoreDuplicates: true });
   if (error) {
@@ -475,11 +485,74 @@ export async function recordDocumentHistoryEvent(rawRow) {
         warnedMissingTable = true;
         console.warn('[DocumentHistory] document_history_events table is not available yet; activity history disabled until migrations run.');
       }
-      return { data: null, error: null };
+      return { error: null, retry: false };
+    }
+    // No answer from the server (no signal, or it is down): send it later.
+    if (status === 0 || status >= 500 || (!error.code && status == null)) {
+      return { error, retry: true };
     }
     console.error('[DocumentHistory] record failed:', error);
   }
-  return { data: null, error };
+  return { error: error || null, retry: false };
+}
+
+function markLocalHistoryRowSent(row) {
+  const store = getLocalHistoryStore();
+  const rows = store[row.document_id];
+  const at = Array.isArray(rows) ? rows.findIndex((entry) => entry?.client_event_id === row.client_event_id) : -1;
+  if (at < 0 || !rows[at].__unsent) return;
+  const { __unsent: _sent, ...rest } = rows[at];
+  rows[at] = rest;
+  writeLocalHistoryStore(store);
+}
+
+let sendingUnsent = null;
+
+/**
+ * Work done with no signal used to leave no line in History for anyone else,
+ * and a deleted item's restore data stayed on the one phone (KAL-1018). Its
+ * rows wait in the device copy and go out here: when the signal is back, soon
+ * after the app starts, and after any row that does get through. The server
+ * keeps one row per client_event_id, so sending twice is safe. Oldest first;
+ * stops at the first one the server doesn't answer.
+ */
+export function sendUnsentHistoryRows() {
+  if (!supabase || typeof window === 'undefined') return Promise.resolve(0);
+  if (sendingUnsent) return sendingUnsent;
+  const waiting = Object.values(getLocalHistoryStore()).flat()
+    .filter((row) => row?.__unsent)
+    .sort((a, b) => rowTimeMs(a) - rowTimeMs(b));
+  if (waiting.length === 0) return Promise.resolve(0);
+  sendingUnsent = (async () => {
+    let sent = 0;
+    try {
+      const { data } = (await supabase.auth?.getSession?.()) || {};
+      const userId = data?.session?.user?.id;
+      if (!userId) return 0;
+      for (const row of waiting) {
+        // Another person's rows on a shared device wait for that person.
+        if (row.user_id && row.user_id !== userId) continue;
+        const { retry } = await uploadHistoryRow(row);
+        if (retry) break;
+        markLocalHistoryRowSent(row);
+        sent += 1;
+      }
+    } catch (_err) {
+      // They stay in the device copy for the next try.
+    } finally {
+      sendingUnsent = null;
+    }
+    return sent;
+  })();
+  return sendingUnsent;
+}
+
+const UNSENT_AFTER_ONLINE_MS = 3000;
+const UNSENT_AFTER_START_MS = 10000;
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  const later = (ms) => { setTimeout(() => { void sendUnsentHistoryRows(); }, ms)?.unref?.(); };
+  window.addEventListener('online', () => later(UNSENT_AFTER_ONLINE_MS));
+  later(UNSENT_AFTER_START_MS);
 }
 
 // History-audit P2 (2026-06-11): unified write path for DIRECT history rows
