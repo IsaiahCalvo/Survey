@@ -159,6 +159,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
     [added || updated ? 0 : result.drawings ?? (result.updated ? 0 : result.documents?.length ?? 0), 'drawing'], [marks, 'annotation'], [scales, 'page scale'],
   ].filter(([n]) => n).map(([n, one]) => count(n, one));
   if (more.length) said.push(`${more.length > 1 ? `${more.slice(0, -1).join(', ')} and ${more.at(-1)}` : more[0]} added.`);
+  if (result.changed) said.push(`${count(result.changed, 'drawing')} updated.`);
   if (!said.length) said.push('Nothing new: all of it was already here.');
   if (result.answersLeft) said.push(`${count(result.answersLeft, 'checklist answer')} had no matching item in the template.`);
   if (waiting) said.push(`${count(waiting, 'device waits', 'devices wait')} for a Category.`);

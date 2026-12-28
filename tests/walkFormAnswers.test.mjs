@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { sendWalkToProject } from '../src/suite/walkthruHandoffRun.js';
+import { openWalkSheets } from '../src/suite/walkSheets.js';
 import { readFormAnswers, walkFormFiller } from '../src/suite/walkFormAnswers.js';
 
 const FORM = readFileSync(new URL('../debug/fixtures/kal441-form-fields.pdf', import.meta.url));
@@ -73,4 +74,19 @@ test('all answers are read past 1,000; a database with no such table has none; a
   assert.equal((await readFormAnswers(table(many), 'w1')).get('a1').length, 1500);
   assert.equal((await readFormAnswers(table([], { code: 'PGRST205' }), 'w1')).size, 0);
   await assert.rejects(readFormAnswers(table([], { code: '500', message: 'down' }), 'w1'), /typed into the walk's forms/);
+});
+
+test('another answer later makes a new version of the same file, not a second file', async () => {
+  const name = await named('surveyor.name');
+  const first = await arrive({ rows: [answer(name, 'A. Tester')] });
+  const later = await arrive({ rows: [answer(name, 'B. Tester')] });
+  const file = { id: 'd1', name: 'Walk - Form.pdf', file_path: 'one', markers: {}, plotJob: null };
+  const place = openWalkSheets({ files: [file], readFile: async () => new Blob([first]) });
+  const land = (bytes) => place({ floor: { id: 'f1' }, name: file.name, blob: new Blob([bytes]), nodes: [], pageLocations: [] });
+  const [same] = await land(first);
+  assert.equal(same.document, file);
+  assert.equal(same.same, true);
+  const [changed] = await land(later);
+  assert.equal(changed.document, file);
+  assert.ok(!changed.same);
 });

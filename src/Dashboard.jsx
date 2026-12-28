@@ -2603,6 +2603,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // New drawings only: one that was here already is not "added".
     const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
     let drawings = 0;
+    let changed = 0;
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2631,13 +2632,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
-        if (!replaced && !knownIds.has(doc.id)) drawings += 1;
+        if (replaced) changed += 1;
+        else if (!knownIds.has(doc.id)) drawings += 1;
         return doc;
       },
       openDoc: openMarks,
       linkTemplate: await linkArrivalTemplate(template, here),
     });
-    const result = await finishArrival({ result: { ...sent, drawings }, walk, template, here, isWalk: true, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings, changed }, walk, template, here, isWalk: true, links, project });
     // KAL-596: the Category links the user kept go to the library, so the
     // next walk matches them on its own. The markers are already in.
     let linkOutcome = null;
@@ -2749,6 +2751,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // New drawings only: one that was here already is not "added".
     const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
     let drawings = 0;
+    let changed = 0;
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2784,7 +2787,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
-        if (!replaced && !knownIds.has(doc.id)) drawings += 1;
+        if (replaced) changed += 1;
+        else if (!knownIds.has(doc.id)) drawings += 1;
         saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
@@ -2792,7 +2796,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       linkTemplate: await linkArrivalTemplate(template, here),
     });
     await Promise.all(kinds);
-    const result = await finishArrival({ result: { ...sent, drawings }, walk, template, here, isWalk, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings, changed }, walk, template, here, isWalk, links, project });
     let linkOutcome = null;
     for (const [moduleId, own] of linksByModule(links)) {
       const outcome = saveJobCategoryLinks(template?.id, moduleId, own);

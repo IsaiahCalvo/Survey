@@ -11,7 +11,7 @@
 //     a Plot sheet. An unchanged drawing is reused, a changed one becomes the
 //     new version of its file, and only a new one is added.
 import { plainPdfBytes } from '../utils/plainPdf.js';
-import { pdfPageDrawings, sameDrawing } from './jobSheets.js';
+import { pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
 
 const PAGE_FILE = 'walk:';
@@ -160,7 +160,10 @@ export function openWalkSheets({ files, readFile, loadPdfLib = () => import('pdf
     const homes = homesOf(nodes, files);
     const reused = async (part) => {
       const file = files.find((entry) => entry.name === part.name && !entry.plotJob);
-      return file && await isSame(part.blob, file) ? { ...part, document: file, same: true } : part;
+      if (!file) return part;
+      if (await isSame(part.blob, file)) return { ...part, document: file, same: true };
+      // Only its form boxes changed: a new version of that file, not a second one.
+      return await sameUnderTheForm(await bytesOf(await read(file)), await bytesOf(part.blob), loadPdfLib) ? { ...part, document: file } : part;
     };
     const pageMarkups = (index) => (floor.markups || []).filter((markup) => markup.pageNumber === index + 1).map((markup) => alone(markup, 1));
     if (!homes.size) {
