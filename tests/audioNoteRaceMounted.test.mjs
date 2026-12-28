@@ -187,3 +187,12 @@ test('Insert places the chosen clip once when the viewer stays active', async t 
   assert.equal(window.placed.length, 1);
   assert.equal(window.placed[0].payload.items[0].object.data.audio.src, audio);
 });
+
+test('while recording, New audio note has one Cancel', async (t) => {
+  const f = await fixture(t);
+  await f.render(AudioNoteDialog, { open: true, onSubmit() {}, onCancel() {} });
+  await act(async () => document.querySelector('[data-audio-note-record]').click());
+  const names = [...document.querySelectorAll('button')].map((button) => button.textContent);
+  assert.ok(names.includes('Stop'));
+  assert.equal(names.filter((name) => name === 'Cancel').length, 1);
+});
