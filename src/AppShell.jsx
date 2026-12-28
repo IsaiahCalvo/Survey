@@ -1642,6 +1642,17 @@ export default function App({ devPreviewReturnTab = null }) {
     };
   }, [signedInUserId]);
 
+  // Old display copies of marks that filled the browser's store (KAL-1028).
+  useEffect(() => {
+    if (!signedInUserId || !isSupabaseAvailable()) return undefined;
+    const timer = setTimeout(() => {
+      import('./services/renderCopyCheck')
+        .then(({ checkOldRenderCopies }) => checkOldRenderCopies({ client: supabase }))
+        .catch(() => { /* asked again at the next start */ });
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [signedInUserId]);
+
   // Clean up any old localStorage data that might be causing issues
   useEffect(() => {
     // Remove old document data to prevent quota issues
