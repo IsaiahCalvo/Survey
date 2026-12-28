@@ -59,6 +59,8 @@ export const listRenderCopies = (storage) => {
     copy.cutoverTs = head.match(/"cutoverTs":"([^"]+)"/)?.[1] || null;
     copy.settled = head.includes('"settled":true');
     copy.cleared = head.includes('"cleared":true');
+    // Written before copies said so: ask (services/renderCopyCheck.js).
+    copy.unknown = Boolean(copy.documentId) && !copy.settled && !copy.cleared && !head.includes('"chars":');
     copy.chars = Number(head.match(/"chars":(\d+)/)?.[1]) || copy.pageKeys.reduce(
       (sum, key) => sum + key.length + (storage.getItem(key)?.length || 0),
       (copy.indexKey?.length || 0) + index.length,
@@ -137,7 +139,7 @@ export const writeWithRoom = (storage, write, { keepPdfId = null, need = 0 } = {
 /** Copies of these documents hold nothing their store lacks (renderCopyCheck.js). */
 export const markRenderCopiesSettled = (storage, documentIds) => {
   for (const copy of listRenderCopies(storage)) {
-    if (copy.settled || copy.cleared || copy.open || !documentIds.has(copy.documentId)) continue;
+    if (!copy.unknown || copy.open || !documentIds.has(copy.documentId)) continue;
     const index = storage.getItem(copy.indexKey);
     const marked = index.replace('{', `{"settled":true,"chars":${copy.chars},`);
     try {

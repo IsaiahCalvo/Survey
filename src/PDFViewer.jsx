@@ -16169,7 +16169,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (pdfId) {
       saveAnnotationsByPage(pdfId, next.annotationsByPage, { duplicate: annotationDocHoldsWorkRef.current() });
       pageChangeBackedUpMarksRef.current = next.annotationsByPage;
-      saveSurveyMarkers(pdfId, next.surveyMarkers);
+      if (!pdfFile?.id) saveSurveyMarkers(pdfId, next.surveyMarkers);
       try {
         localStorage.setItem(`pdfSidebar_${pdfId}`, JSON.stringify({
           pageNames: next.pageNames,
@@ -26111,9 +26111,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // hydrate, so we avoid the blank-PDF wait without pushing stale rows back up.
   // `settled`: that store has opened and holds these marks. Until then the copy
   // may be the only place with a mark just drawn, and is never cleared for room.
+  // With no copy on this device, only an empty queue to the server counts.
   const renderCopySettled = Boolean(normalAnnotationHydration?.ready === true
     && normalAnnotationHydration?.documentId === pdfFile?.id
-    && cloudSyncStatus?.healthy && (annotationDocHasLocalStore() || cloudSyncQueueSize === 0));
+    && cloudSyncEnabled && annotationActorId && cloudSyncStatus?.healthy
+    && (annotationDocHasLocalStore()
+      || (cloudSyncQueueSize === 0 && !['device-only', 'offline-copy'].includes(cloudSyncStatus.stage))));
   useEffect(() => {
     if (!pdfId || !pdfFile?.id) return;
     // Empty before the store has opened is just "not loaded yet". Empty after

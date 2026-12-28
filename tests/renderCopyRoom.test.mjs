@@ -302,25 +302,29 @@ test('copies from before this change are cleared only once the server says it ho
   nativeSetItem.call(store, 'filler', 'z'.repeat(store.max - store.used() - 26));
   const before = store.snapshot();
   assert.throws(() => store.setItem('new', 'x'.repeat(1000)), { name: 'QuotaExceededError' });
-  const asked = [];
-  const client = (held, error = null) => ({
-    from: (table) => ({ select: () => ({ in: (_column, ids) => ({
-      limit: async () => { asked.push(table); return error ? { data: null, error } : { data: table === 'annotation_updates' ? ids.filter((id) => held(id)).map((document_id) => ({ document_id })) : [], error: null }; },
-    }) }) }),
-  });
-  await checkOldRenderCopies({ client: client(() => true, new Error('offline')), storage: store });
+  const check = (countMarks) => checkOldRenderCopies({ client: null, storage: store, countMarks });
+  await check(async () => { throw new Error('offline'); });
   assert.deepEqual(store.snapshot(), before, 'no answer clears nothing');
-  // The server knows all but the two oldest.
-  await checkOldRenderCopies({ client: client((id) => { assert.doesNotMatch(id, /^device-/); return !/Old [12]\./.test(id); }), storage: store });
-  assert.deepEqual(new Set(copyIds()), new Set(['Device.pdf-1', ...[1, 2, 5, 6, 7].map((i) => `Old ${i}.pdf-${i}`)]), 'under the limit, the unknown two untouched');
-  for (const i of [1, 2]) for (const [key, value] of Object.entries(before)) if (key.includes(`Old ${i}.`)) assert.equal(store.getItem(key), value);
+  // The two oldest have rows on the server but no marks in them.
+  const asked = [];
+  await check(async (_client, id) => { asked.push(id); return /Old [12]\./.test(id) ? 0 : 3; });
+  assert.ok(asked.every((id) => !id.startsWith('device-')));
+  assert.ok(asked.length < 8, `${asked.length} read: it stops once few unknown ones are left`);
   store.setItem('new', 'x'.repeat(1000));
-  assert.deepEqual(work(), { ...Object.fromEntries(Object.entries(before).filter(([key]) => !isCopy(key))), new: 'x'.repeat(1000) });
-  store.removeItem('filler');
-  for (const { pdfId } of listRenderCopies(store).filter((c) => /Old [3-7]\./.test(c.pdfId))) for (const key of Object.keys(store.snapshot(isCopy))) if (key.includes(pdfId)) store.removeItem(key);
+  store.setItem('more', 'x'.repeat(1_000_000));
+  for (const [key, value] of Object.entries(before)) {
+    if (!isCopy(key) || /Old [12]\.|Device/.test(key)) assert.equal(store.getItem(key), value, key);
+  }
   asked.length = 0;
-  await checkOldRenderCopies({ client: client(() => true), storage: store });
-  assert.deepEqual(asked, [], 'few old copies: the server is not asked');
+  await check(async (_client, id) => { asked.push(id); return 3; });
+  assert.deepEqual(asked, [], 'few unknown copies: the server is not asked');
+
+  // A copy saved as not settled since this change is never asked about.
+  store.clear();
+  for (let i = 1; i <= 6; i += 1) oldCopy(`Early ${i}.pdf-1`, 10, 700_000, { chars: 700_000 });
+  await check(async (_client, id) => { asked.push(id); return 3; });
+  assert.deepEqual(asked, []);
+  assert.equal(copyIds().length, 6);
 });
 
 test('two tabs: a copy another tab cleared is left alone, one it wrote again is kept up', () => {
