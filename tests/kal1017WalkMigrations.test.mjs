@@ -1,0 +1,106 @@
+// The two Walkthru migrations of KAL-1017 (Dec 28), in a disposable local
+// Postgres: both skip cleanly without schema walkthru and can run twice. Marks
+// and invites send row notes with keys alone; every Category with no library
+// entry gets one, by its owner and exact name, and no existing link changes.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const root = resolve(import.meta.dirname, '..');
+const read = (file) => readFileSync(join(root, 'supabase/migrations', file), 'utf8');
+const notes = read('20261228210000_kal_1017_walk_mark_notes.sql');
+const links = read('20261228210100_kal_1017_link_walk_categories.sql');
+const pgBinDirs = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin']
+  .filter((dir) => existsSync(join(dir, 'initdb')));
+const env = { ...process.env, LC_ALL: 'C', LANG: 'C', PATH: [...pgBinDirs, process.env.PATH].join(':') };
+const hasPostgres = ['initdb', 'pg_ctl', 'psql'].every((bin) => spawnSync('which', [bin], { env }).status === 0);
+
+const ANN = '11111111-1111-4111-8111-111111111111';
+const BEN = '22222222-2222-4222-8222-222222222222';
+const TABLES = `
+  create schema auth; create table auth.users (id uuid primary key);
+  insert into auth.users values ('${ANN}'), ('${BEN}');
+  create schema walkthru;
+  create table walkthru.annotations (id text, walkthrough_id text, version int, body text);
+  create table walkthru.walkthrough_shares (id text, walkthrough_id text, invitee_email text);
+  create table sent (words text);
+  create function public.send_row_notes() returns trigger language plpgsql as $f$
+    begin insert into sent values (tg_table_name || ' ' || tg_op || ' ' || array_to_string(tg_argv, ',')); return null; end $f$;
+  create table public.library_entries (id uuid primary key, kind text, scope text, name text, created_by uuid,
+    removed_at timestamptz, created_at timestamptz default now());
+  create table walkthru.node_types (id text primary key, owner_id uuid, walkthrough_id text, name text,
+    library_entry_id uuid, deleted_at timestamptz);
+  create function refuse() returns trigger language plpgsql as $f$ begin raise exception 'nobody is signed in'; end $f$;`;
+
+test('walk marks and invites send notes, and Categories get their library entry', { skip: !hasPostgres && 'no local Postgres' }, (t) => {
+  const temp = mkdtempSync(join(tmpdir(), 'survey-kal1017-'));
+  const data = join(temp, 'data');
+  const socket = join(temp, 's');
+  const port = 59000 + Math.floor(Math.random() * 3000);
+  mkdirSync(socket);
+  const made = spawnSync('initdb', ['-D', data, '-U', 'postgres', '--auth=trust', '--no-locale', '-E', 'UTF8'], { encoding: 'utf8', env });
+  if (made.status !== 0) {
+    rmSync(temp, { recursive: true, force: true });
+    t.skip(`initdb would not run here: ${String(made.stderr).slice(-200)}`);
+    return;
+  }
+  chmodSync(temp, 0o755);
+  const started = spawnSync('pg_ctl', ['-D', data, '-l', join(temp, 'pg.log'), '-o', `-F -p ${port} -k ${socket}`, '-w', 'start'], { encoding: 'utf8', timeout: 15000, env });
+  t.after(() => {
+    spawnSync('pg_ctl', ['-D', data, '-m', 'immediate', 'stop'], { env });
+    rmSync(temp, { recursive: true, force: true });
+  });
+  assert.equal(started.status, 0, started.stderr);
+
+  const psql = (source) => spawnSync('psql', ['-h', socket, '-p', String(port), '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-Atq'], { encoding: 'utf8', env, input: source });
+  const sql = (source) => {
+    const result = psql(source);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+
+  // No schema walkthru: both skip, neither fails.
+  sql(notes);
+  sql(links);
+
+  sql(TABLES);
+  sql(notes);
+  sql(notes);
+  sql(`insert into walkthru.annotations values ('m', 'w', 1, 'secret');
+    update walkthru.annotations set version = 2;
+    insert into walkthru.walkthrough_shares values ('s', 'w', 'ann@example.com');
+    update walkthru.walkthrough_shares set walkthrough_id = 'w';
+    delete from walkthru.walkthrough_shares;`);
+  assert.deepEqual(sql('select words from sent').split('\n'), [
+    'annotations INSERT walkthrough,walkthrough_id,id,version',
+    'annotations UPDATE walkthrough,walkthrough_id,id,version',
+    'walkthrough_shares UPDATE walkthrough,walkthrough_id,id',
+    'walkthrough_shares DELETE walkthrough,walkthrough_id,id',
+  ]);
+
+  const kept = '33333333-3333-4333-8333-333333333333';
+  const removed = '44444444-4444-4444-8444-444444444444';
+  sql(`insert into public.library_entries (id, kind, scope, name, created_by, removed_at) values
+      ('${kept}', 'category', 'mine', 'Camera', '${ANN}', null),
+      ('${removed}', 'category', 'mine', 'Door', '${ANN}', now());
+    insert into walkthru.node_types values
+      ('has', '${ANN}', null, 'Old name', '${kept}', null),
+      ('same', '${ANN}', 'w', 'Camera ', null, null),
+      ('door1', '${ANN}', 'w', 'Door', null, null), ('door2', '${ANN}', null, 'Door', null, null),
+      ('bens', '${BEN}', null, 'Camera', null, null),
+      ('gone', '${BEN}', null, 'Speaker', null, now()), ('blank', '${BEN}', null, ' ', null, null);
+    create trigger enforce_row_owner_can_write_walkthrough before update on walkthru.node_types
+      for each row execute function refuse();`);
+  sql(links);
+  sql(links);
+  assert.equal(sql(`select string_agg(t.id || '=' || coalesce(case when e.id = '${kept}' then 'kept' else e.name end, 'none'), ' ' order by t.id)
+    from walkthru.node_types t left join public.library_entries e on e.id = t.library_entry_id and e.created_by = t.owner_id and e.removed_at is null`),
+    'bens=Camera blank=none door1=Door door2=Door gone=none has=kept same=kept');
+  // One new Door for Ann and one Camera for Ben, however often it runs.
+  assert.equal(sql('select count(*) from public.library_entries'), '4');
+  // The rule it stepped round is back.
+  assert.notEqual(psql(`update walkthru.node_types set name = 'x' where id = 'has'`).status, 0);
+});
