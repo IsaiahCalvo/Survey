@@ -2,6 +2,8 @@
 // store holds their marks (utils/renderCopyRoom.js). Only a document whose store
 // is empty is ever filled from its copy, so a document with saved marks on the
 // server does not need it. Asked once, and only when the old copies are many.
+// The server knows nothing of a file kept on this device: its old copy stays.
+import { isDeviceDocumentId } from './deviceFiles.js';
 import {
   RENDER_COPIES_MAX_CHARS, listRenderCopies, markRenderCopiesSettled, trimRenderCopies,
 } from '../utils/renderCopyRoom.js';
@@ -12,7 +14,7 @@ export async function checkOldRenderCopies({ client, storage = globalThis.localS
   const copies = listRenderCopies(storage);
   if (copies.reduce((sum, { chars }) => sum + chars, 0) < RENDER_COPIES_MAX_CHARS / 2) return;
   const ids = [...new Set(copies
-    .filter((copy) => copy.documentId && !copy.settled && !copy.cleared)
+    .filter((copy) => copy.documentId && !isDeviceDocumentId(copy.documentId) && !copy.settled && !copy.cleared)
     .map(({ documentId }) => documentId))];
   const saved = new Set();
   for (let at = 0; at < ids.length; at += BATCH) {

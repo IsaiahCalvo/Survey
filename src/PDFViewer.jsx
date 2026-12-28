@@ -26112,7 +26112,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // `settled`: that store has opened and holds these marks. Until then the copy
   // may be the only place with a mark just drawn, and is never cleared for room.
   const renderCopySettled = Boolean(normalAnnotationHydration?.ready === true
-    && normalAnnotationHydration?.documentId === pdfFile?.id && annotationDocHoldsWorkRef.current());
+    && normalAnnotationHydration?.documentId === pdfFile?.id
+    && cloudSyncStatus?.healthy && (annotationDocHasLocalStore() || cloudSyncQueueSize === 0));
   useEffect(() => {
     if (!pdfId || !pdfFile?.id) return;
     // Empty before the store has opened is just "not loaded yet". Empty after

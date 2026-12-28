@@ -192,7 +192,9 @@ test('signed out: a device file and its marks save on a full store', async ({ pa
   await fillStore(page);
   await drawLine(page, 0);
   await expect.poll(() => pageLines(page)).toHaveLength(1);
-  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key) || '', `annotationsByPage_${file.name}-${file.buffer.length}`)).toContain('"objects":[{');
+  // Its display copy says the device's own store has the mark, so it can be
+  // cleared for room in its turn.
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key) || '', `cloudRenderAnnotationsByPage_${file.name}-${file.buffer.length}`), { timeout: 20_000 }).toContain('"settled":true');
   await fillStore(page);
   await page.reload({ waitUntil: 'domcontentloaded' });
   const row = page.getByText(file.name, { exact: true }).filter({ visible: true }).first();
