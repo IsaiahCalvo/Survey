@@ -4,7 +4,16 @@ on:
   push:
     tags:
       - 'v*'
+  # GitHub drops the Mac job after about 15 minutes with no free Mac. On
+  # 2026-12-28 macos-26 had none for an hour while macos-15 was free (KAL-1028).
+  # Start the release again with the other kind of Mac when that happens.
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Kind of Mac
+        type: choice
+        options: [macos-15, macos-26]
+        default: macos-15
   # A change to how the installers are made builds and starts them, and
   # publishes nothing.
   pull_request:
@@ -26,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, windows-latest]
+        os: ['${{ inputs.mac || ''macos-15'' }}', windows-latest]
     runs-on: ${{ matrix.os }}
 
     steps:
