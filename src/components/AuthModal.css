@@ -774,3 +774,35 @@ html[data-focus-ring='keyboard'] .auth-form-group input:focus-visible {
   .auth-footer { margin-top: 4px; padding-top: 4px; }
   .auth-dismiss { margin-top: 0; }
 }
+/* #2797: the bot check adds about 90px, so with it on the card needs its gaps
+   closed on taller windows too. At 1366x768 the card ended after "Create an
+   account", with "Continue without an account" hidden below it. */
+@media (min-width: 768px) and (max-height: 860px) and (pointer: fine) {
+  .auth-modal:has(.turnstile-widget) {
+    padding: 20px 28px;
+    max-height: calc(100dvh - 16px);
+  }
+  .auth-modal:has(.turnstile-widget) .auth-modal-header { margin-bottom: 14px; }
+  .auth-modal:has(.turnstile-widget) .auth-form { gap: 10px; }
+  .auth-modal:has(.turnstile-widget) .auth-divider { margin: 12px 0; }
+  .auth-modal:has(.turnstile-widget) .auth-sso-link { margin-top: 0; }
+  .auth-modal:has(.turnstile-widget) .auth-footer { margin-top: 8px; padding-top: 8px; }
+  .auth-modal:has(.turnstile-widget) .auth-dismiss { margin-top: 4px; }
+}
+@media (min-width: 768px) and (max-height: 690px) and (pointer: fine) {
+  .auth-modal:has(.turnstile-widget) { padding-block: 12px; }
+  .auth-modal:has(.turnstile-widget) .auth-modal-header { margin-bottom: 10px; }
+  .auth-modal:has(.turnstile-widget) .auth-divider { margin: 8px 0; }
+  .auth-modal:has(.turnstile-widget) .auth-google-btn:has(+ .auth-google-btn),
+  .auth-modal:has(.turnstile-widget) .auth-google-btn + .auth-google-btn {
+    display: inline-flex;
+    width: calc(50% - 4px);
+    padding: 0;
+    gap: 6px;
+    white-space: nowrap;
+    vertical-align: top;
+  }
+  .auth-modal:has(.turnstile-widget) .auth-google-btn + .auth-google-btn { margin: 0 0 0 8px; }
+  .auth-modal:has(.turnstile-widget) .auth-footer { margin-top: 4px; padding-top: 4px; }
+  .auth-modal:has(.turnstile-widget) .auth-dismiss { margin-top: 0; }
+}
