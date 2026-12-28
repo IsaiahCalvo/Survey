@@ -328,3 +328,15 @@ export function clampNewTextBoxToPage({ left, top, width, height, pageWidth, pag
     top: clampAxis(top, height, pageHeight),
   };
 }
+
+/**
+ * Where a box's top edge goes as its height changes: it stays, but a box that
+ * would run past the foot of its page moves up, or the page's edge cuts its
+ * words (KAL-1018). `startHeight`: the box before the change. One that hung
+ * off the page already, or is tilted, keeps its place.
+ */
+export function textBoxTopOnPage({ top, startHeight, height, angle = 0, pageHeight }) {
+  const max = Number(pageHeight);
+  if (!(max > 0) || Number(angle) || !(top >= 0) || top + startHeight > max + 0.5) return top;
+  return Math.max(0, Math.min(top, max - height));
+}

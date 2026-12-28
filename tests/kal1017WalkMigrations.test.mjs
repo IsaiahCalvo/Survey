@@ -1,5 +1,5 @@
-// The two Walkthru migrations of KAL-1017 (Dec 28), in a disposable local
-// Postgres: both skip cleanly without schema walkthru and can run twice. Marks
+// The Walkthru migrations of KAL-1017 (Dec 28), in a disposable local
+// Postgres: all skip cleanly without schema walkthru and can run twice. Marks
 // and invites send row notes with keys alone; every Category with no library
 // entry gets one, by its owner and exact name, and no existing link changes.
 import test from 'node:test';
@@ -13,6 +13,7 @@ const root = resolve(import.meta.dirname, '..');
 const read = (file) => readFileSync(join(root, 'supabase/migrations', file), 'utf8');
 const notes = read('20261228210000_kal_1017_walk_mark_notes.sql');
 const links = read('20261228210100_kal_1017_link_walk_categories.sql');
+const guests = read('20261228220000_kal_1017_guest_names.sql');
 const pgBinDirs = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin']
   .filter((dir) => existsSync(join(dir, 'initdb')));
 const env = { ...process.env, LC_ALL: 'C', LANG: 'C', PATH: [...pgBinDirs, process.env.PATH].join(':') };
@@ -20,6 +21,7 @@ const hasPostgres = ['initdb', 'pg_ctl', 'psql'].every((bin) => spawnSync('which
 
 const ANN = '11111111-1111-4111-8111-111111111111';
 const BEN = '22222222-2222-4222-8222-222222222222';
+const CAL = '55555555-5555-4555-8555-555555555555';
 const TABLES = `
   create schema auth; create table auth.users (id uuid primary key);
   insert into auth.users values ('${ANN}'), ('${BEN}');
@@ -65,6 +67,7 @@ test('walk marks and invites send notes, and Categories get their library entry'
   // No schema walkthru: both skip, neither fails.
   sql(notes);
   sql(links);
+  sql(guests);
 
   sql(TABLES);
   sql(notes);
@@ -103,4 +106,33 @@ test('walk marks and invites send notes, and Categories get their library entry'
   assert.equal(sql('select count(*) from public.library_entries'), '4');
   // The rule it stepped round is back.
   assert.notEqual(psql(`update walkthru.node_types set name = 'x' where id = 'has'`).status, 0);
+
+  // A guest comes back with the name they typed, once, a removed person with
+  // their own, both with no email, and only to a reader.
+  sql(`create schema walkthru_private;
+    create function auth.uid() returns uuid language sql as $f$ select '${ANN}'::uuid $f$;
+    create function walkthru_private.current_user_can_read_walkthrough(p uuid) returns boolean language sql as $f$ select p = '${kept}'::uuid $f$;
+    alter table auth.users add email text, add raw_user_meta_data jsonb;
+    update auth.users set email = 'ann@example.com', raw_user_meta_data = '{"name":"Ann"}' where id = '${ANN}';
+    create table walkthru.walkthroughs (id uuid, owner_id uuid, organization_id uuid);
+    create table walkthru.organization_members (user_id uuid, organization_id uuid, status text);
+    create table walkthru.profiles (id uuid, display_name text);
+    create table walkthru.walkthrough_guests (user_id uuid, walkthrough_id uuid, display_name text, joined_at timestamptz);
+    drop table walkthru.walkthrough_shares;
+    create table walkthru.walkthrough_shares (walkthrough_id uuid, invitee_user_id uuid, revoked_at timestamptz);
+    insert into auth.users values ('${CAL}', 'cal@example.com', '{}');
+    insert into walkthru.walkthrough_shares values ('${kept}', '${CAL}', now());
+    insert into walkthru.walkthroughs values ('${kept}', '${ANN}', null), ('${removed}', '${ANN}', null);
+    insert into walkthru.walkthrough_guests values
+      ('${BEN}', '${kept}', 'Gus', '2026-12-01'), ('${BEN}', '${kept}', 'Gus Guest', '2026-12-02'), ('${ANN}', '${kept}', 'Me again', '2026-12-02');
+    create function walkthru.annotation_comment_people(p_walkthrough_id uuid) returns table(user_id uuid, name text, email text)
+      language sql as $f$ select null::uuid, null, null $f$;`);
+  sql(guests);
+  sql(guests);
+  assert.deepEqual(sql(`select * from walkthru.annotation_comment_people('${kept}')`).split('\n'), [
+    `${ANN}|Ann|ann@example.com`,
+    `${BEN}|Gus Guest|`,
+    `${CAL}|cal|`,
+  ]);
+  assert.equal(sql(`select * from walkthru.annotation_comment_people('${removed}')`), '');
 });

@@ -22,6 +22,7 @@ import { isTextColorValue } from './textColorOpacity.js';
 import { placeResizedCalloutBox } from './calloutGeometry.js';
 import { textWrapsWords, wrapTextCss } from './textWrapMode.js';
 import { hasTextAlignRoom } from './textAlignGrid.js';
+import { textBoxTopOnPage } from './textEditCommit.js';
 
 const CALLOUT_FALLBACK = Object.freeze({
   fontColor: '#1e293b',
@@ -411,10 +412,11 @@ export function groupTextAlignState(styles, rooms) {
  * and a tilted box keeps its rotated top-left corner in place (the same shift
  * textEditCommit applies after an edit).
  *
- * @param {{ before?: object }} [options] `before`: the box as it was before
- *   the change; one that stood taller than its words only grows
+ * @param {{ before?: object, page?: {height:number} }} [options] `before`: the
+ *   box as it was before the change; one that stood taller than its words only
+ *   grows. `page`: its size; a box at the foot moves up as it grows.
  */
-export function refitTextboxToText(annotation, measure, { before = null } = {}) {
+export function refitTextboxToText(annotation, measure, { before = null, page = null } = {}) {
   if (!annotation) return annotation;
   const scaleY = Math.abs(Number(annotation.scaleY) || 1);
   const layout = textboxTextLayout(annotation, measure);
@@ -432,6 +434,10 @@ export function refitTextboxToText(annotation, measure, { before = null } = {}) 
     const rad = (angle * Math.PI) / 180;
     next.left = (Number(annotation.left) || 0) - (dh / 2) * Math.sin(rad);
     next.top = (Number(annotation.top) || 0) - (dh / 2) * (1 - Math.cos(rad));
+  } else if (page) {
+    next.top = textBoxTopOnPage({
+      top: Number(annotation.top) || 0, startHeight: height, height: needed, pageHeight: page.height,
+    });
   }
   return next;
 }

@@ -159,11 +159,14 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   // (Subscription or Company when Settings opens on it, or Privacy once picked) may sit past
   // the edge. Bring it into view; on desktop nothing scrolls, so this is a no-op.
   const tabStripRef = useRef(null);
+  const tabStripShownRef = useRef(null);
   useEffect(() => {
     const strip = tabStripRef.current;
+    const glide = tabStripShownRef.current !== null && tabStripShownRef.current !== activeTab;
+    tabStripShownRef.current = activeTab;
     const chosen = strip?.querySelector('[aria-selected="true"]');
     if (!chosen || strip.scrollWidth <= strip.clientWidth) return;
-    scrollTabIntoStrip(strip, chosen);
+    scrollTabIntoStrip(strip, chosen, undefined, { glide });
   }, [activeTab]);
   const [deletionDialogOpen, setDeletionDialogOpen] = useState(false);
   // KAL-397 — Annotations tab. This device's setting (localStorage), read on

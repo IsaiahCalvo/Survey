@@ -109,8 +109,8 @@ function PageGrid({ thumbs, error, order, setOrder, rotateOnly }) {
           <span className="pdft-pnum">Page {p.index + 1}</span>
           <div className="pdft-pbtns">
             {!rotateOnly && <button type="button" onClick={() => move(k, -1)} disabled={k === 0} aria-label={`Move page ${p.index + 1} earlier`}><Icon name="arrowLeft" size={15} /></button>}
-            <button type="button" onClick={() => turn(k)} aria-label={`Turn page ${p.index + 1}`}><Icon name="rotateCw" size={15} /></button>
             {!rotateOnly && <button type="button" onClick={() => move(k, 1)} disabled={k === order.length - 1} aria-label={`Move page ${p.index + 1} later`}><Icon name="arrowRight" size={15} /></button>}
+            <button type="button" onClick={() => turn(k)} aria-label={`Turn page ${p.index + 1}`}><Icon name="rotateCw" size={15} /></button>
             {!rotateOnly && <button type="button" onClick={() => remove(k)} disabled={order.length === 1} aria-label={`Remove page ${p.index + 1}`}><Icon name="close" size={14} /></button>}
           </div>
         </li>

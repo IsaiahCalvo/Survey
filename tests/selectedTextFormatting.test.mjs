@@ -163,7 +163,7 @@ test('PDFViewer publishes the selection as the text bar source and writes back t
   // Owner Test 44: the refit also gets the callout as it was (its old font
   // size sets the old drawn box edge it anchors to).
   assert.match(viewer, /return typeof refit === 'function' \? \(refit\(patched, pageNumber, c\) \|\| patched\) : patched;/);
-  assert.match(viewer, /const nextObj = typeof refit === 'function' \? \(refit\(mergedObj, current\) \|\| mergedObj\) : mergedObj;/);
+  assert.match(viewer, /const nextObj = typeof refit === 'function' \? \(refit\(mergedObj, current, sel\.pageNumber\) \|\| mergedObj\) : mergedObj;/);
 });
 
 const calloutTarget = (style = {}) => ({
@@ -494,6 +494,12 @@ test('typing into a callout: the growing box keeps the edge that faces the leade
     box: { left: 100, top: 300, width: 120, height: ONE_LINE_12 }, knee: { x: 160, y: 200 }, tip: { x: 160, y: 100 },
   });
   assert.deepEqual(placeCalloutEditBox(above, PAGE, { width: 120, height: 3 * ONE_LINE_12, fontSize: 12 }), { left: 100, top: 300 });
+  // KAL-1018: a new box set down at the page's foot moves up as its words grow.
+  const atFoot = makeCallout({
+    box: { left: 100, top: PAGE.height - 32, width: 120, height: 32 }, knee: { x: 160, y: 400 }, tip: { x: 160, y: 300 },
+  });
+  const grown = placeCalloutEditBox(atFoot, PAGE, { width: 120, height: 4 * ONE_LINE_12, fontSize: 12 });
+  near(grown.top + calloutDrawnBoxHeight(4 * ONE_LINE_12, 12), PAGE.height, 'all of it stays on the page');
   // The overlay places the box on every broadcast and commits that spot.
   const overlay = read('src/components/TextEditOverlay.jsx');
   assert.match(overlay, /const pos = placeCalloutBoxRef\.current\(\{ width: g\.outerW, height: outerH, fontSize: s\.fontSize \}\);/);
@@ -514,6 +520,10 @@ test('a picked text box (no leader) fits both ways with its top edge fixed (widt
   const dh = expected - 34;
   assert.ok(Math.abs(tilted.left - (50 - dh / 2)) < 1e-6);
   assert.ok(Math.abs(tilted.top - (60 - dh / 2)) < 1e-6);
+  // KAL-1018: at the foot of the page it moves up, or the page's edge cuts its words.
+  const foot = refitTextboxToText({ ...box, top: PAGE.height - 34, fontSize: 48 }, fakeMeasure, { page: PAGE });
+  assert.ok(Math.abs(foot.top + expected - PAGE.height) < 1e-6);
+  assert.equal(refitTextboxToText({ ...box, fontSize: 48 }, fakeMeasure, { page: PAGE }).top, 60);
   // Now also shrinks: back to 10px is one line (10 x 1.16 x 1.13 + 12).
   const small = refitTextboxToText({ ...refit, fontSize: 10 }, fakeMeasure);
   assert.ok(Math.abs(small.height - (10 * 1.16 * 1.13 + 12)) < 1e-6, `shrunk ${small.height}`);

@@ -84,7 +84,9 @@
     .mobile-pdf-tools__popover.is-share,
     .mobile-pdf-tools__popover.is-more,
     .mobile-pdf-lasso-controls,
-    [data-presence-list]
+    [data-presence-list],
+    [data-pin-card],
+    [data-pin-composer]
   ) {
     animation: sv-menu-in var(--motion-menu) var(--ease-out);
   }

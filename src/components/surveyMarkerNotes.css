@@ -590,7 +590,8 @@
 .survey-media-viewer__bar {
   flex: 0 0 auto;
   min-height: 52px;
-  padding: calc(6px + var(--native-safe-area-top, env(safe-area-inset-top, 0px))) 8px 6px 16px;
+  /* env() only: the Expo shell already sits its web view under the status bar. */
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px 16px;
   display: flex;
   align-items: center;
   gap: 4px;

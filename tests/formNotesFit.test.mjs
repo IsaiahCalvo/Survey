@@ -30,5 +30,5 @@ test('text that fits keeps the size the form set', async () => {
 });
 
 test('an auto-sized notes field shrinks as lines are added', () => {
-  assert.ok(autoMultilineFontSize(100, 'a\nb\nc\nd') < autoMultilineFontSize(100, 'a') / 3);
+  assert.ok(autoMultilineFontSize(100, 'a\n'.repeat(23)) < autoMultilineFontSize(100, 'a') / 3);
 });

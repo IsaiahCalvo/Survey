@@ -69,3 +69,8 @@ test('flag, button, placement and migration', () => {
   const migration = readFileSync(new URL('../supabase/migrations/20261112092000_signature_tool_flag.sql', import.meta.url), 'utf8');
   assert.match(migration, /'signature-tool', 'off'/);
 });
+
+test('Add signature starts on its tab, not in the Title, so a phone keyboard stays down (KAL-1018)', () => {
+  const card = readFileSync(new URL('../src/components/SignatureCard.jsx', import.meta.url), 'utf8');
+  assert.match(card, /data-autofocus=\{tab === id \? 'true' : undefined\}/);
+});

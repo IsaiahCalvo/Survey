@@ -62,3 +62,15 @@ test('KAL-975: the playing note is known, so its button reads Stop until it ends
   assert.equal(told, 2);
   off();
 });
+
+test('someone who can only look plays a note with a tap, and sees no live controls', () => {
+  const viewer = read('src/PDFViewer.jsx');
+  assert.match(viewer, /getAttribute\('data-readonly'\) === 'true'[\s\S]{0,220}playAudioNoteAt\(resolveAnnotationAt\(e\)\)/);
+  assert.match(viewer, /new CustomEvent\(AUDIO_NOTE_PLAY_EVENT, \{ detail: audio \}\)/);
+  assert.match(read('src/components/AudioNoteHost.jsx'), /event\.detail \|\| selectedRef\.current/);
+  // The grabbers go, the phone's settings strip dims, and Rename is not offered.
+  assert.match(read('src/components/collab/ReadOnlyGate.css'), /\[data-resize-handle\], \[data-handle-hit-pad\][^{]*\{\s*display: none;/);
+  const phone = read('src/mobile/MobilePdfViewerChrome.jsx');
+  assert.match(phone, /data-readonly-disabled="true" role="toolbar" aria-label=\{`\$\{tool \|\| 'Annotation'\} settings`\}/);
+  assert.match(phone, /!bottomToolbarApi\?\.viewOnly && \(\s*<button[\s\S]{0,120}data-mobile-rename-document/);
+});

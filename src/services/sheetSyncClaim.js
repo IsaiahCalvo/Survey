@@ -58,6 +58,6 @@ export function readClaimResult(provider, since, storage = globalThis.localStora
   } catch { return null; }
 }
 
-export function tellClaimResult(provider, ok, storage = globalThis.localStorage) {
-  try { storage.setItem(CLAIM_RESULT_KEY, JSON.stringify({ provider, ok: Boolean(ok), at: Date.now() })); } catch { /* the page falls back to "go back to Survey" */ }
+export function tellClaimResult(provider, ok, storage = globalThis.localStorage, result = undefined) {
+  try { storage.setItem(CLAIM_RESULT_KEY, JSON.stringify({ provider, ok: Boolean(ok), at: Date.now(), result })); } catch { /* the page falls back to "go back to Survey" */ }
 }

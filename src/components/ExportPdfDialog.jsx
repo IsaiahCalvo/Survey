@@ -397,7 +397,7 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
                     type="button"
                     role="radio"
                     aria-checked={pages === c.id}
-                    aria-label={c.id === 'all' && numPages ? `All ${numPages} pages` : c.id === 'current' && info?.currentPage ? `This page (${info.currentPage})` : c.id === 'marked' && info ? `Pages with marks (${marked.length})` : c.label}
+                    aria-label={c.id === 'all' && numPages > 1 ? `All ${numPages} pages` : c.id === 'current' && info?.currentPage ? `This page (${info.currentPage})` : c.id === 'marked' && info ? `Pages with marks (${marked.length})` : c.label}
                     disabled={c.disabled}
                     className={`xpdf-page${pages === c.id ? ' is-on' : ''}`}
                     onClick={() => { setPages(c.id); setError(''); }}

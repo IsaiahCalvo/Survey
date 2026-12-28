@@ -86,7 +86,7 @@ import { documentCreateFailure, jobRoomText } from './utils/documentCreateFailur
 import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
 import { showTemplatesProNote } from './home/useTemplatesNeedPro.js';
 import DriveFilePicker, { DriveConnectDialog } from './components/DriveFilePicker.jsx';
-import WalkthruHandoffDialog from './home/WalkthruHandoffDialog.jsx';
+import WalkthruHandoffDialog, { addingWords, drawingCount } from './home/WalkthruHandoffDialog.jsx';
 import { openWithSurvey, rememberLastSurveyTemplate } from './utils/surveyLastTemplate.js';
 import { announceDriveLinkChanged, chooseGoogleDrivePdf, driveCall, fetchDrivePdf, googlePickerApiKey } from './services/driveFilesClient.js';
 import { findLinkedDocument } from './services/driveLinkedDocument.js';
@@ -2576,7 +2576,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     showToast(text, 'info', { duration: 10000, ...seePlansAction() });
     throw new Error(text);
   };
-  const sendWalkthruWalk = async ({ walk, template, categoryFor, links = [], project = walkthruTargetProject, here = null }) => {
+  const sendWalkthruWalk = async ({ walk, template, categoryFor, links = [], project = walkthruTargetProject, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import from Walkthru.');
     const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importJobMarkups }, { readFormAnswers, walkFormFiller }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
@@ -2600,6 +2600,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return error ? null : data;
       },
     });
+    const alreadyHere = [];
     // New drawings only: one that was here already is not "added".
     const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
     let drawings = 0;
@@ -2612,7 +2613,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       keepWaiting: true,
       goneCategories: here?.gone,
       unseenCategories: here?.unseen,
-      place: here ? openWalkSheets({ files: here.files, readFile: downloadFromStorage }) : null,
+      place: here ? openWalkSheets({ files: here.files, readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       drawnMarks: drawn,
       fillForm: walkFormFiller(answers),
@@ -2620,6 +2621,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       addPdfToProject: async (sentFile, _name, _floor, replaced) => {
+        onStep?.();
         let doc = null;
         let why = '';
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
@@ -2632,6 +2634,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
+        if (!replaced && file.createdNew === false) alreadyHere.push(doc.name || file.name);
         if (replaced) changed += 1;
         else if (!knownIds.has(doc.id)) drawings += 1;
         return doc;
@@ -2676,7 +2679,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         console.warn('[suite] could not save the Category links', error);
       }
     }
-    return { ...result, ...(media.photos ? { photos: media.photos } : {}), ...(linkOutcome ? { links: linkOutcome } : {}) };
+    return { ...result, alreadyHere, ...(media.photos ? { photos: media.photos } : {}), ...(linkOutcome ? { links: linkOutcome } : {}) };
   };
   // KAL-617 (Nightly 'suite'): a job file (.kvjob, from Plot before it joins
   // the shared database) into a Project. Same arrival rule as a walk; each
@@ -2708,9 +2711,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const results = [];
     if (user?.id && !user.is_anonymous) await makeRoomForJob(walk, pick.here);
     for (const part of walk.parts) results.push(await sendOneJob({ walk: part, ...pick }));
-    return joinJobResults(results);
+    return { ...joinJobResults(results), alreadyHere: results.flatMap((result) => result.alreadyHere || []) };
   };
-  const sendOneJob = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null }) => {
+  const sendOneJob = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
     const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { openWalkSheets }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
@@ -2744,6 +2747,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       read: walk.readPhoto,
     });
     // Plot's own sheet kinds, not the ones its letters mean elsewhere (B01 is a floor plan).
+    const alreadyHere = [];
     const kinds = [];
     const saveKind = (documentId, floor, replacedId = null) => {
       if (walk.source === 'Plot') kinds.push(savePlotSheetKind(supabase, { documentId, replacedId, label: floor.name }).catch(() => {}));
@@ -2760,7 +2764,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       keepWaiting: true,
       goneCategories: here?.gone,
       unseenCategories: here?.unseen,
-      place: here && isWalk ? openWalkSheets({ files: here.files, readFile: downloadFromStorage }) : null,
+      place: here && isWalk ? openWalkSheets({ files: here.files, readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       download: walk.download,
       importMarkups: importJobMarkups,
@@ -2768,6 +2772,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       outlines: (blob, nodes) => readJobOutlines(blob, nodes, loadPdfjs),
       addPdfToProject: async (sentFile, _name, floor, known) => {
+        onStep?.();
         let doc = null;
         let why = '';
         const own = walk.source === 'Survey' ? await ownDocumentOf({
@@ -2776,6 +2781,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (own) return own;
         const { document: replaced, same } = findSheet ? await findSheet(floor, sentFile) : { document: known };
         if (same) saveKind(replaced.id, floor);
+        if (same) alreadyHere.push(replaced.name);
         if (same) return replaced;
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
         const file = replaced || !project ? sentFile : await withFreeProjectName(sentFile, { supabase, projectId: project.id });
@@ -2787,6 +2793,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         });
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
+        // The very same PDF is already here: that document is used, not a second copy.
+        if (!replaced && file.createdNew === false) alreadyHere.push(doc.name || file.name);
         if (replaced) changed += 1;
         else if (!knownIds.has(doc.id)) drawings += 1;
         saveKind(doc.id, floor, replaced?.id);
@@ -2806,6 +2814,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     return {
       ...result,
       source: walk.source || null,
+      alreadyHere,
       ...(media.photos ? { photos: media.photos } : {}),
       ...(linkOutcome ? { links: linkOutcome } : {}),
     };
@@ -2819,12 +2828,26 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // can; else the "Add from Walkthru / a job file" dialog opens, filled in, and
   // nothing is imported until the person goes on. Null when they cancel.
   const [arrivalAsk, setArrivalAsk] = useState(null);
+  // A walk or job is many uploads: New / Import says "Uploading…" from the
+  // first to the last, not on and off between them.
+  const asOneUpload = (send) => async (pick) => {
+    setActiveUploads((count) => count + 1);
+    try {
+      return await send(pick);
+    } finally {
+      setActiveUploads((count) => Math.max(0, count - 1));
+    }
+  };
+  const [arrivingWords, setArrivingWords] = useState('');
   const arrive = async (walk, project) => {
     const arrival = await readArrival(walk, project);
-    const send = (answer) => (walk.download ? sendJobFile : sendWalkthruWalk)({ walk, project, here: arrival.here, ...(walk.download ? { direct: true } : {}), ...answer });
+    const drawings = drawingCount(walk);
+    let step = 0;
+    const onStep = () => { step += 1; setArrivingWords(addingWords({ step, drawings, job: Boolean(walk.download) })); };
+    const send = (answer) => asOneUpload(walk.download ? sendJobFile : sendWalkthruWalk)({ walk, project, here: arrival.here, ...(walk.download ? { direct: true } : {}), ...answer });
     const result = arrival.plan.waiting.length
       ? await new Promise((resolve) => { setArrivalAsk({ ...arrival, send, resolve }); })
-      : await send({ template: arrival.plan.template, categoryFor: arrival.plan.categoryFor });
+      : await send({ template: arrival.plan.template, categoryFor: arrival.plan.categoryFor, onStep }).finally(() => setArrivingWords(''));
     if (!result) return null;
     if (!result.documents.length) throw new Error('No PDF drawings could be imported.');
     const { arrivalWords } = await import('./suite/suiteArrival.js');
@@ -4691,6 +4714,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onSignIn={onShowAuthModal}
           loadAccount={loadSuiteAccount}
           loadDrives={loadSuiteDrives}
+          progress={arrivingWords}
           onWalk={importSuiteWalk}
           onPlot={importSuitePlot}
           onTransfer={importSuiteLink}
@@ -4734,7 +4758,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           listWalks={listWalkthruWalks}
           readWalk={readWalkthruWalk}
           readArrival={readArrival}
-          onSend={sendWalkthruWalk}
+          onSend={asOneUpload(sendWalkthruWalk)}
           onAddCategory={addWalkCategoryToModule}
           onMakeTemplate={makeTemplateFromJob}
           canSaveTemplates={planEditsTemplates(subscriptionTier)}
@@ -4749,7 +4773,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           supabase={supabase}
           openJob={openJobFile}
           readArrival={readArrival}
-          onSend={sendJobFile}
+          onSend={asOneUpload(sendJobFile)}
           onAddCategory={addWalkCategoryToModule}
           onMakeTemplate={makeTemplateFromJob}
           canSaveTemplates={planEditsTemplates(subscriptionTier)}

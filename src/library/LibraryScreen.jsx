@@ -256,7 +256,7 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
               maxLength={120}
               // A field, not an inline rename: it had no edge or fill and read
               // as a plain row. 28px, the height of Add beside it.
-              style={{ ...DIALOG_FIELD_STYLE, flex: 1, minWidth: 0, width: 'auto', height: 28 }}
+              style={{ ...DIALOG_FIELD_STYLE, flex: 1, minWidth: 0, width: 'auto', height: 'var(--library-field-height, 28px)' }}
             />
             <button type="submit" className="btn primary" disabled={!newName.trim()}>Add</button>
           </form>

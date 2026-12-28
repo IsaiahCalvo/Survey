@@ -6,6 +6,7 @@ import {
   buildAppDestination,
   buildBillingReturnUrl,
   canUnlinkProvider,
+  openDeferredExternalDestination,
   openExternalDestination,
   withTimeout,
 } from '../src/utils/accountPlatform.js';
@@ -26,16 +27,21 @@ test('mobile app destinations preserve tabs/native-shell routing', () => {
   assert.equal(buildAppDestination({ location: web, params: { docId: 'd 1' } }), '/?docId=d+1');
 });
 
-test('external navigation stays in native WebView but opens web and Electron safely', async () => {
+test('the phone app pays in place, opens other sites over itself; web and Electron open safely', async () => {
   const nativeAssignments = [];
+  const nativeOpened = [];
   const nativeWindow = {
     location: {
       search: '?nativeShell=expo', pathname: '/mobile', protocol: 'https:', origin: 'https://surveytool.app',
       assign: (url) => nativeAssignments.push(url),
     },
+    open: (url) => { nativeOpened.push(url); return null; },
   };
-  assert.equal(await openExternalDestination('https://checkout.stripe.com/a', nativeWindow), 'native-shell');
+  assert.equal(await openDeferredExternalDestination(nativeWindow).navigate('https://checkout.stripe.com/a'), 'native-shell');
   assert.deepEqual(nativeAssignments, ['https://checkout.stripe.com/a']);
+  assert.equal(await openExternalDestination('https://example.com/spec', nativeWindow), 'native-shell');
+  assert.deepEqual(nativeOpened, ['https://example.com/spec']);
+  assert.equal(nativeAssignments.length, 1);
 
   const electronUrls = [];
   const electronWindow = {

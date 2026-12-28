@@ -1,4 +1,6 @@
-export function createLinkedIdentityActions(auth, redirectTo) {
+import { nativeShellAuth, openNativeOAuthSession } from './nativeOAuthSession.js';
+
+export function createLinkedIdentityActions(auth, redirectTo, { shellAuth = nativeShellAuth, openSession = openNativeOAuthSession } = {}) {
   async function getLinkedIdentities() {
     const { data, error } = await auth.getUserIdentities();
     if (error) throw error;
@@ -6,16 +8,41 @@ export function createLinkedIdentityActions(auth, redirectTo) {
   }
 
   async function link(provider) {
+    // The Expo phone app: Google refuses to sign anyone in inside its web
+    // view, so the phone's sign-in sheet opens the page and brings back the
+    // new session.
+    const shell = shellAuth();
+    const inSheet = Boolean(shell?.oauthSession && shell.consentPages);
     const { data, error } = await auth.linkIdentity({
       provider,
       options: {
-        redirectTo: redirectTo(),
+        redirectTo: inSheet ? shell.oauthRedirectTo : redirectTo(),
+        ...(inSheet ? { skipBrowserRedirect: true } : {}),
         scopes: provider === 'azure' ? 'email' : 'openid email profile',
         queryParams: { prompt: 'select_account' },
       },
     });
     if (error) throw error;
+    if (inSheet) await finishInSheet(data?.url);
     return data;
+  }
+
+  async function finishInSheet(url) {
+    if (!url) throw new Error('Could not open the sign-in page. Try again.');
+    const opened = await openSession(url);
+    if (opened.cancelled) return;
+    const back = new URL(opened.url);
+    const answer = new URLSearchParams(`${back.search.slice(1)}&${back.hash.slice(1)}`);
+    const refused = answer.get('error_description') || answer.get('error');
+    if (refused) throw new Error(refused);
+    const code = answer.get('code');
+    const access_token = answer.get('access_token');
+    const refresh_token = answer.get('refresh_token');
+    const done = code
+      ? await auth.exchangeCodeForSession(code)
+      : access_token && refresh_token ? await auth.setSession({ access_token, refresh_token }) : null;
+    if (!done) throw new Error('Sign-in did not come back to Survey. Try again.');
+    if (done.error) throw done.error;
   }
 
   return {

@@ -156,10 +156,14 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   else if (added) said.push(`${count(added, 'device')} added${withTemplate}.`);
   else if (updated) said.push(`${count(updated, 'device')} updated${withTemplate}.`);
   const more = [
-    [added || updated ? 0 : result.drawings ?? (result.updated ? 0 : result.documents?.length ?? 0), 'drawing'], [marks, 'annotation'], [scales, 'page scale'],
+    [added || updated ? 0 : result.drawings ?? (result.updated ? 0 : Math.max(0, (result.documents?.length ?? 0) - (result.alreadyHere?.length || 0))), 'drawing'], [marks, 'annotation'], [scales, 'page scale'],
   ].filter(([n]) => n).map(([n, one]) => count(n, one));
   if (more.length) said.push(`${more.length > 1 ? `${more.slice(0, -1).join(', ')} and ${more.at(-1)}` : more[0]} added.`);
   if (result.changed) said.push(`${count(result.changed, 'drawing')} updated.`);
+  // The same PDF is not put in twice. Said by name, or the person looks for a
+  // new document that was never made. One drawing can be several pages.
+  const here = added || updated ? [] : [...new Set(result.alreadyHere || [])];
+  if (here.length) said.push(here.length === 1 ? `${here[0]} is already in Survey.` : `${here.length} drawings are already in Survey.`);
   if (!said.length) said.push('Nothing new: all of it was already here.');
   if (result.answersLeft) said.push(`${count(result.answersLeft, 'checklist answer')} had no matching item in the template.`);
   if (waiting) said.push(`${count(waiting, 'device waits', 'devices wait')} for a Category.`);

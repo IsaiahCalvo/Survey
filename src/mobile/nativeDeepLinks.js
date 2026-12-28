@@ -11,7 +11,7 @@
 //
 // A file:// or content:// url is a PDF opened from another app ("Open in
 // Survey"); src/mobile/nativeOpenFile.js reads it for the home screen.
-import { forgetClaim, rememberClaim } from '../services/sheetSyncClaim.js';
+import { forgetClaim, rememberClaim, tellClaimResult } from '../services/sheetSyncClaim.js';
 import { nativeBackAction } from '../utils/backNavigation.js';
 import { isFeatureOn } from '../featureFlags.js';
 
@@ -73,7 +73,18 @@ export async function finishSignInNow(claim, call = null) {
   }
 }
 
+/** Sent by the Expo shell when its sign-in sheet closes: { url } or { cancelled: provider }. */
+export const CONSENT_RETURN_EVENT = 'survey-native-consent-return';
+
 export function installNativeDeepLinks(win = typeof window !== 'undefined' ? window : null) {
+  if (typeof win?.ReactNativeWebView?.postMessage === 'function') {
+    win.addEventListener(CONSENT_RETURN_EVENT, (event) => {
+      const claim = sheetSyncClaimFromUrl(event.detail?.url);
+      if (claim) rememberClaim(claim.provider, claim.code);
+      else if (event.detail?.cancelled) tellClaimResult(event.detail.cancelled, false, undefined, 'cancelled');
+    });
+    return true;
+  }
   if (!win?.Capacitor?.isNativePlatform?.()) return false;
   import('@capacitor/app').then(({ App }) => {
     // A PDF opened from Files, Mail or Teams (src/mobile/nativeOpenFile.js).

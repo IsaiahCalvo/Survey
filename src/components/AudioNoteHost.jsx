@@ -4,7 +4,8 @@
  *     Choose file, listen back, then Insert pins a speaker badge mid-page in
  *     view (one save, one Undo step, picked). Clips stop at 2 minutes.
  *   - Play on the picked bar (AUDIO_NOTE_PLAY_EVENT) plays the picked note;
- *     the button reads Stop while it plays, and stops it.
+ *     the button reads Stop while it plays, and stops it. Someone who can
+ *     only look has no bar: a tap on the badge itself plays and stops it.
  * The mark and its rules: utils/audioNote.js. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import DialogCard from './DialogCard.jsx';
@@ -201,8 +202,8 @@ export default function AudioNoteHost({
   selectedRef.current = selectedAudio;
   useEffect(() => {
     if (!isActive) return undefined;
-    const onPlay = () => {
-      const picked = selectedRef.current;
+    const onPlay = (event) => {
+      const picked = event.detail || selectedRef.current; // a view-only tap names its note
       if (!picked) return;
       const same = playingRef.current?.id === picked.id;
       stopPlaying();

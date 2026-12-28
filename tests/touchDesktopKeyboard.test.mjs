@@ -246,6 +246,34 @@ test('a dialog still covered stands on the keyboard, and goes back down with it'
   controller.dispose();
 });
 
+test('a phone raises a window that is no bottom sheet too; a sheet is left alone (KAL-1018)', () => {
+  for (const inSheet of [false, true]) {
+    const t = createFakeTablet({ height: 800 });
+    const dialog = {
+      style: { translate: '' },
+      getBoundingClientRect: () => ({ top: 200, bottom: 600, height: 400 }),
+      closest: (selector) => (inSheet && selector.includes('data-mobile-sheet') ? {} : null),
+    };
+    const field = fakeInput({
+      getBoundingClientRect: () => ({ top: 350, bottom: 394, height: 44 }),
+      closest: (selector) => {
+        if (selector.includes('role="dialog"')) return dialog;
+        return inSheet && selector.includes('data-mobile-sheet') ? {} : null;
+      },
+      parentElement: null,
+    });
+    field.ownerDocument = t.win.document;
+    t.win.document.activeElement = field;
+    const controller = createKeyboardViewportController({ window: t.win, root: t.root, preventFocusPan: false });
+    t.keyboard(336);
+    // Whole, with its buttons: 600 + 8 - (800 - 336) = 144.
+    assert.equal(dialog.style.translate, inSheet ? '' : '0 -144px');
+    t.keyboard(0);
+    assert.equal(dialog.style.translate, '');
+    controller.dispose();
+  }
+});
+
 test('a panel-sized holder never moves', () => {
   const t = createFakeTablet({ height: 1024 });
   const panel = {

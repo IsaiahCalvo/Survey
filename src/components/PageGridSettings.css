@@ -124,3 +124,8 @@
 .snapping-card__sub { color: var(--text-3); font: 400 12px/16px var(--font-ui); }
 .snapping-card .page-grid-settings__hint { margin-top: 4px; }
 .page-grid-settings__card .page-grid-settings__hint { font-size: 12px; line-height: 16px; }
+
+/* No Alt key on a finger-only screen. */
+@media (hover: none) and (pointer: coarse) {
+  .snapping-card__key-hint { display: none; }
+}
