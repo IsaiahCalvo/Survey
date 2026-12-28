@@ -2578,17 +2578,19 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendWalkthruWalk = async ({ walk, template, categoryFor, links = [], project = walkthruTargetProject, here = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import from Walkthru.');
-    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importJobMarkups }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importJobMarkups }, { readFormAnswers, walkFormFiller }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./utils/pdfWorkerConfig.js'),
       import('./suite/walkSheets.js'),
       import('./suite/handoffPhotos.js'),
       import('./suite/walkDrawnMarks.js'),
       import('./suite/jobMarkupImport.js'),
+      import('./suite/walkFormAnswers.js'),
     ]);
     await makeRoomForJob(walk, here);
     // Before anything is added: a page with a redaction must not come in without it.
     const drawn = walkDrawnMarks(await readDrawnMarks(supabase, walk.walk?.id));
+    const answers = await readFormAnswers(supabase, walk.walk?.id);
     await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
       projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), recordings: walkVideos(walk), fromWalk: true, files: here?.files,
@@ -2612,6 +2614,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       place: here ? openWalkSheets({ files: here.files, readFile: downloadFromStorage }) : null,
       attachMedia: media.attach,
       drawnMarks: drawn,
+      fillForm: walkFormFiller(answers),
       importMarkups: importJobMarkups,
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),

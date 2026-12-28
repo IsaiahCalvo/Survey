@@ -804,6 +804,8 @@ export async function sendWalkToProject({
   // drawnMarks({floor, blob, nodes, turnOf, pagesOf}): a live walk's drawing with its
   // redactions cut out, and the marks drawn on it (walkDrawnMarks.js).
   drawnMarks = null,
+  // fillForm({assetId, blob}): the drawing with what people typed into its form boxes (walkFormAnswers.js).
+  fillForm = null,
   // Which file and page in the Project each drawing already is (walkSheets.js).
   place = null,
   // Devices with no Category in the Template come in and wait for one.
@@ -879,7 +881,7 @@ export async function sendWalkToProject({
       hasCustomDownload,
       downloadAsset,
     });
-    const blob = fetched.data ?? null;
+    let blob = fetched.data ?? null;
     const downloadError = fetched.error ?? null;
     if (!downloadError && blob && !fetched.cachedEntry && clientCache && hasConfirmedAsset && fetched.validator && fetched.dbKey) {
       writeCachedPdf(clientCache, asset.storage_path, {
@@ -901,6 +903,7 @@ export async function sendWalkToProject({
       ? floor.pageLocations
       : walkPageLocations.filter((loc) => loc?.floor_id === floor.id);
     const assetId = asset.id ?? floor.active_asset_id ?? null;
+    if (fillForm && !hasCustomDownload) blob = await fillForm({ assetId, blob });
     const marks = (!hasCustomDownload && drawnMarks?.rowsOf(floor.id)) || [];
     const ordered = await applyWalkFloorPageOrder({
       blob,
