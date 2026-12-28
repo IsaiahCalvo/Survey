@@ -32,7 +32,7 @@ import MotionPresence from '../components/MotionPresence.jsx';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
 import { visibleOpenInvites } from './accessRows';
-import { mergeRetryResult, summarizeInviteSend } from './inviteSendSummary';
+import { badInviteEmailsText, mergeRetryResult, ownInviteEmailText, splitInviteEmails, summarizeInviteSend } from './inviteSendSummary';
 import InviteSendNotice from './InviteSendNotice';
 import useVisibleViewportBox from './useVisibleViewportBox';
 import { C } from '../uiPalette';
@@ -41,7 +41,7 @@ import ValueSelect from '../components/ValueSelect.jsx';
 import { listMemberProjectEdits } from '../services/memberActivity.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { saveFile } from '../tools/browser.js';
-import { freeInviteNote, roleNamesHighToLow } from '../utils/collaboratorRoles.js';
+import { COMMENTER_ROLE_FLAG, freeInviteNote, roleNamesHighToLow } from '../utils/collaboratorRoles.js';
 import {
   INVITE_CSV_EXAMPLE, INVITE_NOTE_MAX, csvRoleSummary, parseInviteCsv, teamCsv, teamCsvFileName,
 } from '../teamPlus/teamCsv.js';
@@ -76,7 +76,6 @@ const INK_500 = C.rule;
    field, the checkbox, and the buttons that have no resting fill of their own
    (Close, Copy link, All/None, the icon button). */
 const INK_500_FIELD = C.ruleStrong;
-const INK_300 = C.disabled;
 const INK_200 = C.muted;
 const BONE_100 = C.ink;
 const BONE_200 = C.inkSoft;
@@ -113,14 +112,6 @@ const activityDate = (ms) => new Date(ms).toLocaleDateString(undefined, { month:
 const fmtDate = (iso) => (iso
   ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
   : '');
-
-function parseEmails(raw) {
-  return (raw || '')
-    .split(/[\s,;]+/)
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean)
-    .filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
-}
 
 /* ============ Activity sub-modal ============ */
 const ActivityModal = ({ member, projectId, onClose }) => {
@@ -274,10 +265,18 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
   const sendInvites = async () => {
     setError(""); setSuccess("");
     if (blockedReason) { setError(blockedReason); return; }
-    const people = csv?.rows?.length
-      ? csv.rows
-      : parseEmails(emails).map((email) => ({ email, role: emailRole }));
+    const typed = splitInviteEmails(emails);
+    const notEmails = badInviteEmailsText(typed.bad);
+    if (notEmails) { setError(notEmails); return; }
+    // The file's people and the typed ones go out together.
+    const fromFile = csv?.rows || [];
+    const people = [
+      ...fromFile,
+      ...typed.emails.filter((email) => !fromFile.some((r) => r.email === email)).map((email) => ({ email, role: emailRole })),
+    ];
     if (!people.length) { setError('Enter at least one valid email.'); return; }
+    const own = ownInviteEmailText(people.map((r) => r.email), currentUser?.email);
+    if (own) { setError(own); return; }
     setSendEntries(null);
     setBusy(true);
     const message = teamPlusOn ? note.trim().slice(0, INVITE_NOTE_MAX) : '';
@@ -296,6 +295,11 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
     onChanged?.();
   };
 
+  // With a file, the button counts everyone the press invites.
+  const sendCount = csv?.rows?.length
+    ? new Set([...csv.rows.map((r) => r.email), ...splitInviteEmails(emails).emails]).size
+    : 0;
+
   const pickCsv = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -303,7 +307,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
     setError(""); setSuccess("");
     let text = '';
     try { text = await file.text(); } catch { setError('That file could not be read.'); return; }
-    const parsed = parseInviteCsv(text, { fallbackRole: emailRole });
+    const parsed = parseInviteCsv(text, { fallbackRole: emailRole, commenterOn: isFeatureOn(COMMENTER_ROLE_FLAG) });
     if (!parsed.rows.length) { setCsv(null); setError(parsed.problems[0] || 'No email addresses in that file.'); return; }
     setCsv({ name: file.name, ...parsed });
   };
@@ -315,7 +319,8 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
   /* inviteFix: one plain summary (inviteSendSummary.js) instead of
      the old "Sent X of Y" + raw error line, with Copy link / Try again. */
   const showSendOutcome = (entries) => {
-    const summary = summarizeInviteSend(entries, { roleLabel: emailRole });
+    // A file's people can have different roles, so no one role is named.
+    const summary = summarizeInviteSend(entries, { roleLabel: csv?.rows?.length ? '' : emailRole });
     if (summary.tone === 'success') {
       setSendEntries(null);
       setSuccess(summary.message);
@@ -434,7 +439,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
           {/* UX (KAL-73): invite sends are a network round-trip over 500ms, so the
               button takes the shared loading treatment — 14px ring on the left,
               present-participle label, disabled until the request resolves. */}
-          <button disabled={busy || (!emails.trim() && !csv?.rows?.length) || !!blockedReason} onClick={sendInvites} className="hub-btn hub-btn--primary share-dialog-touch-pad" data-invite-send>{busy && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}{busy ? "Sending invite…" : (csv?.rows?.length ? `Send ${csv.rows.length} ${csv.rows.length === 1 ? 'invite' : 'invites'}` : `Send ${emailRole} invite`)}</button>
+          <button disabled={busy || (!emails.trim() && !csv?.rows?.length) || !!blockedReason} onClick={sendInvites} className="hub-btn hub-btn--primary share-dialog-touch-pad" data-invite-send>{busy && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}{busy ? "Sending invite…" : (sendCount ? `Send ${sendCount} ${sendCount === 1 ? 'invite' : 'invites'}` : `Send ${emailRole} invite`)}</button>
         </div>
       </div>
     </div>
@@ -448,6 +453,26 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
 const TeamMenuIcon = ({ label }) => {
   const name = menuIconFor(label);
   return name ? <Icon name={name} size={14} color="currentColor" /> : <span className="hub-menu__icon-gap" aria-hidden="true" />;
+};
+
+// The list of roles under a role button, in the same card as the More menu.
+// Fixed to the window at its button (its parent), since the team list scrolls:
+// it used to be cut off at the last row, its lower roles out of sight.
+const ROLE_CARD_WIDTH = 140;
+const RoleCard = ({ align = 'left', children, ...rest }) => {
+  const ref = React.useRef(null);
+  const [pos, setPos] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const at = ref.current.parentElement.getBoundingClientRect();
+    const right = align === 'left' ? at.left + ROLE_CARD_WIDTH : at.right;
+    setPos(menuAtButton({ top: at.top, bottom: at.bottom, right }, { width: ROLE_CARD_WIDTH, height: React.Children.count(children) * menuRowHeight() + 10, viewport: { width: window.innerWidth, height: window.innerHeight } }));
+  // Placed once, where it opened.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div ref={ref} data-manage-team-dismiss-surface="true" className="hub-menu" onClick={(e) => e.stopPropagation()} {...rest}
+      style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? undefined : 'hidden', width: ROLE_CARD_WIDTH, zIndex: 1400 }}>{children}</div>
+  );
 };
 
 // #2365: the dialog vanished in one frame on close. MotionPresence keeps the
@@ -605,7 +630,7 @@ function ManageTeamModalCard({
       ...memberList.map((m) => ({ name: m.name, email: m.email, role: m.isCreator ? 'Owner' : m.role, status: 'Active', access: m.isCreator ? 'Owner' : (m.access || 'Invited'), added: m.added || '' })),
       ...pendingInvites.filter((i) => i.target_email).map((i) => ({ name: '', email: i.target_email, role: roleLabel(i.intended_role || i.role), status: 'Invited', access: 'Invited', added: fmtDate(i.created_at) })),
     ];
-    void saveFile(new Blob([teamCsv(rows)], { type: 'text/csv' }), teamCsvFileName(projectName));
+    void saveFile(new Blob(['\ufeff', teamCsv(rows)], { type: 'text/csv' }), teamCsvFileName(projectName));
   };
 
   if (!open) return null;
@@ -827,11 +852,11 @@ function ManageTeamModalCard({
                     !someSel || busy
                   )}
                   {bulkRoleOpen && someSel && (
-                    <div data-manage-team-dismiss-surface="true" onClick={(e) => e.stopPropagation()} style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", zIndex: 200, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: 6, padding: 4, minWidth: 130, boxShadow: "var(--shadow-popover)" }}>
+                    <RoleCard align="right">
                       {ROLES_NOW().map(r => (
-                        <button key={r} onClick={() => setRoleBulk(r)} style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: 0, color: BONE_100, padding: "6px 10px", fontSize: 12, borderRadius: 4, cursor: "pointer", fontFamily: "inherit" }}>{r}</button>
+                        <button key={r} className="hub-menu__item" onClick={() => setRoleBulk(r)}>{r}</button>
                       ))}
-                    </div>
+                    </RoleCard>
                   )}
                 </div>
                 {ICON_BTN(
@@ -907,11 +932,11 @@ function ManageTeamModalCard({
                         <button data-kal31-role-trigger="true" onClick={(e) => { e.stopPropagation(); setOpenRoleSel(openRoleSel === m.id ? null : m.id); }}
                           className="hub-btn hub-btn--field" style={{ maxWidth: "100%" }}>{m.role}<Icon name="chevronDown" size={14} color="var(--text-3)" style={{ display: "block", flex: "none" }} /></button>
                         {openRoleSel === m.id && (
-                          <div data-kal31-role-menu="true" data-manage-team-dismiss-surface="true" onClick={(e) => e.stopPropagation()} style={{ position: "absolute", left: 0, top: "calc(100% + 4px)", zIndex: 50, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: 6, padding: 4, minWidth: 110, boxShadow: "var(--shadow-popover)" }}>
+                          <RoleCard data-kal31-role-menu="true">
                             {ROLES_NOW().map(r => (
-                              <button key={r} data-kal31-role-option={r.toLowerCase()} disabled={busy || (lastOwnerLocked && r !== 'Owner')} onClick={() => { setRole(m.id, r); setOpenRoleSel(null); }} style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: 0, color: r === m.role ? GOLD : (lastOwnerLocked && r !== 'Owner' ? INK_300 : BONE_100), padding: "6px 10px", fontSize: 12, borderRadius: 4, cursor: busy || (lastOwnerLocked && r !== 'Owner') ? "not-allowed" : "pointer", fontFamily: "inherit" }}>{r}</button>
+                              <button key={r} data-kal31-role-option={r.toLowerCase()} className="hub-menu__item" disabled={busy || (lastOwnerLocked && r !== 'Owner')} onClick={() => { setRole(m.id, r); setOpenRoleSel(null); }} style={r === m.role ? { color: GOLD } : undefined}>{r}</button>
                             ))}
-                          </div>
+                          </RoleCard>
                         )}
                       </div>
                     ) : (

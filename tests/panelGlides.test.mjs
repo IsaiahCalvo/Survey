@@ -53,10 +53,10 @@ test('the floating card and the docked panel each have a presence, so one can le
 
 test('the card slides 8px and fades; the dock slides from under the rail; transform and opacity only', () => {
   const frames = [...panelCss.matchAll(/@keyframes (props-[\w-]+) \{([^\n]*)\}/g)];
-  assert.deepEqual(frames.map((f) => f[1]).sort(), ['props-dock-in', 'props-dock-out', 'props-panel-in', 'props-panel-out']);
+  assert.deepEqual(frames.map((f) => f[1]).sort(), ['props-dock-aside', 'props-dock-home', 'props-dock-in', 'props-dock-out', 'props-panel-in', 'props-panel-out']);
   for (const [, name, body] of frames) {
     const props = [...body.matchAll(/([a-z-]+):/g)].map((m) => m[1]);
-    for (const prop of props) assert.ok(['opacity', 'translate'].includes(prop), `${name} animates ${prop}`);
+    for (const prop of props) assert.ok(['opacity', 'translate', 'transform'].includes(prop), `${name} animates ${prop}`);
   }
   assert.match(panelCss, /@keyframes props-panel-in \{ from \{ opacity: 0; translate: 8px 0; \} \}/);
   assert.match(panelCss, /@keyframes props-dock-in \{ from \{ translate: 100% 0; \} \}/);

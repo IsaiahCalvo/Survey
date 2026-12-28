@@ -84,7 +84,7 @@ main img,main video{max-width:100%;height:auto;display:block}
 .plan{display:flex;flex-direction:column;background:var(--sheet);border-radius:var(--r-card);padding:26px;position:relative}
 .plan.best{outline:2px solid var(--ink);outline-offset:-2px}
 .plan h3{margin:0;font-size:20px;padding-right:92px}
-.flag{position:absolute;top:22px;right:20px;margin:0;font:600 12px/1 var(--body);background:var(--ink);color:var(--paper);padding:6px 10px;border-radius:999px}
+.flag{position:absolute;top:-13px;right:20px;margin:0;font:600 12px/1 var(--body);background:var(--ink);color:var(--paper);padding:6px 10px;border-radius:999px}
 .amt{font:600 40px/1 var(--display);letter-spacing:-.03em;margin:20px 0 8px}
 .amt small{font:500 15px var(--body);letter-spacing:0;color:var(--soft);margin-left:4px}
 .note{color:var(--soft);font-size:14px;min-height:24px}

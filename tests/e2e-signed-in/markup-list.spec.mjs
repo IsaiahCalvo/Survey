@@ -94,7 +94,7 @@ test('the Markups list shows, opens, follows and saves the marks', async ({ page
       page.waitForEvent('download'),
       panel.getByRole('button', { name: 'Save this list as CSV' }).click(),
     ]);
-    expect(download.suggestedFilename()).toMatch(/_markups\.csv$/);
+    expect(download.suggestedFilename()).toMatch(/_annotations\.csv$/);
     const text = await (await download.createReadStream()).toArray().then((parts) => Buffer.concat(parts).toString('utf8'));
     const lines = text.trim().split(/\r\n/);
     expect(lines[0]).toBe('Page,Kind,Text,Note,Color,Author,Created,Quantity,Unit,Layer');

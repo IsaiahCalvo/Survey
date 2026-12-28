@@ -177,7 +177,8 @@ export function answerSetProblem(draft) {
   if (values.some((v) => !v)) return 'Every answer needs a name.';
   if (values.some((v) => /[",]/.test(v))) return 'Answers can\'t have commas or quotes (Excel lists break on them).';
   if (values.some((v) => v.length > 20)) return 'Keep each answer to 20 characters.';
-  if (new Set(values).size !== values.length) return 'Two answers have the same name.';
+  // Upper and lower case are one name: a Pick many answer is matched that way.
+  if (new Set(values.map((v) => v.toLowerCase())).size !== values.length) return 'Two answers have the same name.';
   if (draft.some((a) => String(a?.means ?? '').trim().length > ANSWER_MEANS_MAX)) return `Keep each meaning to ${ANSWER_MEANS_MAX} characters.`;
   return cleanAnswerSet(draft) ? '' : 'This list can\'t be used.';
 }

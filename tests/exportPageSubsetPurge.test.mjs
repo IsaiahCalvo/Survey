@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFRef, PDFString, PDFNumber } from 'pdf-lib';
-import { keepOnlyPages } from '../src/utils/exportPdfBytes.js';
+import { keepOnlyPages, withoutDeletedPages } from '../src/utils/exportPdfBytes.js';
 
 const marker = (n) => `SECRET-PAGE-${n}`;
 
@@ -153,4 +153,21 @@ test('keeping every page changes nothing structural', async () => {
   assert.equal(outlineTitles(out).length, 6);
   assert.equal(out.catalog.has(PDFName.of('StructTreeRoot')), true);
   assert.equal(out.catalog.has(PDFName.of('OpenAction')), true);
+});
+
+// Deleting a page in Survey only unhooks it, so every export of the file used
+// to carry its drawing, and the PDF's bookmark to it opened nothing.
+test('a page deleted in Survey is not in the exported file', async () => {
+  const { mutatePdfPages } = await import('../src/utils/pdfPageMutation.js');
+  const deleted = await mutatePdfPages(await richPdf(), { type: 'delete', page: 2 });
+  assert.match(allText(await PDFDocument.load(deleted)), new RegExp(marker(2)), 'the page edit alone keeps it');
+  const out = await PDFDocument.load(await withoutDeletedPages(deleted));
+  assert.equal(out.getPageCount(), 3);
+  assert.doesNotMatch(allText(out), new RegExp(marker(2)));
+  for (const n of [1, 3, 4]) assert.match(allText(out), new RegExp(marker(n)));
+  assert.equal(outlineTitles(out).includes(`Bookmark ${marker(2)}`), false);
+  // Picking pages of such a file leaves it out too, and a file with no deleted page is untouched.
+  assert.doesNotMatch(allText(await PDFDocument.load(await keepOnlyPages(deleted, [1, 2]))), new RegExp(marker(2)));
+  const whole = await richPdf();
+  assert.equal(await withoutDeletedPages(whole), whole);
 });

@@ -31,7 +31,8 @@ import {
   measureShownFields,
   normalizeMeasureCaptionSize,
   normalizeMeasureDepth,
-  parseMeasureDepth,
+  measureDepthText,
+  readMeasureDepthText,
   normalizeMeasureLabelText,
   SEGMENT_CAPTION_KINDS,
   SEGMENT_CAPTION_PLACES,
@@ -130,7 +131,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
   };
 
   const [labelDraft, setLabelDraft] = useState(savedLabel);
-  const [depthDraft, setDepthDraft] = useState(depthText(savedDepth));
+  const [depthDraft, setDepthDraft] = useState(measureDepthText(savedDepth));
   const [leaderDraft, setLeaderDraft] = useState(depthText(savedLeader));
   const [ptDraft, setPtDraft] = useState(depthText(savedPt));
   const labelRef = useRef(null);
@@ -145,7 +146,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
     if (document.activeElement !== labelRef.current) setLabelDraft(savedLabel);
   }, [savedLabel]);
   useEffect(() => {
-    if (document.activeElement !== depthRef.current) setDepthDraft(depthText(savedDepth));
+    if (document.activeElement !== depthRef.current) setDepthDraft(measureDepthText(savedDepth));
   }, [savedDepth]);
   useEffect(() => {
     if (document.activeElement !== leaderRef.current) setLeaderDraft(depthText(savedLeader));
@@ -179,15 +180,15 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
   const commitDepth = useCallback(() => {
     if (discardRef.current) return;
     const drafts = draftsRef.current;
-    const next = parseMeasureDepth(drafts.depthDraft, drafts.readScale);
+    const shown = writtenRef.current.depth !== undefined ? writtenRef.current.depth : drafts.savedDepth;
+    const next = readMeasureDepthText(drafts.depthDraft, drafts.readScale, shown);
     if (!next) {
       // Not a depth: the field goes back to the mark's.
-      setDepthDraft(depthText(drafts.savedDepth));
+      setDepthDraft(measureDepthText(drafts.savedDepth));
       return;
     }
-    setDepthDraft(depthText(next));
-    const current = writtenRef.current.depth !== undefined ? writtenRef.current.depth : drafts.savedDepth;
-    if (next === current) return;
+    setDepthDraft(measureDepthText(next));
+    if (next === shown) return;
     writtenRef.current.depth = next;
     onPatch?.({ depth: next });
   }, [onPatch]);
@@ -290,11 +291,11 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
   const preview = useMemo(() => {
     if (!mark) return null;
     const changes = { label: labelDraft };
-    const depth = parseMeasureDepth(depthDraft, readScale);
+    const depth = readMeasureDepthText(depthDraft, readScale, savedDepth);
     if (usesDepth && depth) changes.depth = depth;
     const label = buildMeasureLabel(applyMeasureEdit(mark, changes), scale);
     return label ? (label.lines || [label.text]) : null;
-  }, [depthDraft, labelDraft, mark, readScale, scale, usesDepth]);
+  }, [depthDraft, labelDraft, mark, readScale, savedDepth, scale, usesDepth]);
 
   // Keep the whole card on screen: slide it sideways, flip it to the other
   // side of the bar when it does not fit, and scroll it when neither side does.
@@ -377,7 +378,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
               aria-label={`Depth (${unit})`}
               onChange={(event) => setDepthDraft(event.target.value)}
               onBlur={commitDepth}
-              onKeyDown={(event) => fieldKeyDown(event, commitDepth, () => setDepthDraft(depthText(savedDepth)))}
+              onKeyDown={(event) => fieldKeyDown(event, commitDepth, () => setDepthDraft(measureDepthText(savedDepth)))}
             />
             <span className="measure-edit__unit" aria-hidden="true">{unit}</span>
           </span>

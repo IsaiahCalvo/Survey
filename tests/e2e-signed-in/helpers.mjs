@@ -58,7 +58,7 @@ export function documentsTab(page) {
     .first();
 }
 
-/** The bottom-left profile chip ("<name>" + "Synced · <plan>"). */
+/** The bottom-left profile chip ("<name>" + "Up to date · <plan>"). */
 export function profileChip(page, account) {
   // The hub renders the chip once per shell; only one is on screen.
   return page.getByRole('button', { name: 'Open account menu' })

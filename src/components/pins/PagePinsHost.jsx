@@ -15,6 +15,7 @@ import { supabase } from '../../supabaseClient';
 import { useMarkComments } from '../../hooks/useMarkComments.js';
 import { useConfirmDialog } from '../dialogPrompts';
 import { useTooltip } from '../Tooltip';
+import MenuRows from '../MenuRows.jsx';
 import { showToast } from '../../utils/toast';
 import { isTypingTarget } from '../../utils/typingTarget.js';
 import { requestMarkCommentsFocus } from '../../services/markCommentsFocus.js';
@@ -212,7 +213,8 @@ function PinTextBox({ people, placeholder, initial = '', initialMentions = [], e
         data-pin-input="true"
         onChange={(e) => { setText(e.target.value); read(e.target.value, e.target.selectionStart); }}
         onKeyDown={(e) => {
-          e.stopPropagation();
+          // Esc goes on to the card around this box, which closes on it.
+          if (e.key !== 'Escape' || matches.length) e.stopPropagation();
           if (matches.length) {
             if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => (i + 1) % matches.length); return; }
             if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => (i - 1 + matches.length) % matches.length); return; }
@@ -263,16 +265,20 @@ function StatusPill({ kind, status, onChange, disabled = false }) {
   const listRef = useRef(null);
   useOutsideClose(open, setOpen, [listRef]);
   const color = pinStatusColor(kind, status);
+  // Someone who can only view reads the status: a label, since a disabled
+  // button's faint ink can't be read on the status colour.
+  const Pill = disabled ? 'span' : 'button';
   return (
     <span ref={listRef} style={{ position: 'relative', display: 'inline-flex' }}>
-      <button
-        type="button"
+      <Pill
         data-pin-status-pill={status}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={`Status: ${PIN_STATUS_LABELS[status]}`}
-        disabled={disabled}
-        onClick={() => setOpen((o) => !o)}
+        {...(disabled ? {} : {
+          type: 'button',
+          'aria-haspopup': 'listbox',
+          'aria-expanded': open,
+          'aria-label': `Status: ${PIN_STATUS_LABELS[status]}`,
+          onClick: () => setOpen((o) => !o),
+        })}
         style={{
           border: 'none',
           borderRadius: 999,
@@ -289,7 +295,7 @@ function StatusPill({ kind, status, onChange, disabled = false }) {
       >
         {PIN_STATUS_LABELS[status]}
         {!disabled && <span aria-hidden="true" style={{ fontSize: 10 }}>▾</span>}
-      </button>
+      </Pill>
       {open && (
         <div role="listbox" aria-label="Status" style={{ ...cardStyle(150), position: 'absolute', right: 0, top: 'calc(100% + 4px)', padding: 4 }}>
           {(PIN_STATUSES[kind] || []).map((s) => (
@@ -366,6 +372,8 @@ function PinComposer({ draft, people, coarse, onSave, onDiscard }) {
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, []);
+  // The words stay when the pin gets another spot or type: keep typing there.
+  useEffect(() => { boxRef.current?.focus(); }, [kind, draft.pageNumber, draft.x, draft.y]);
   const save = async (body, mentions) => {
     if (busyRef.current) return false;
     busyRef.current = true;
@@ -395,7 +403,6 @@ function PinComposer({ draft, people, coarse, onSave, onDiscard }) {
         </div>
       )}
       <PinTextBox
-        key={kind}
         boxRef={boxRef}
         people={people}
         placeholder={kind === 'comment' ? 'Add a comment' : 'Add a short summary...'}
@@ -457,7 +464,7 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
       data-pin-card={pin.kind}
       data-pin-card-id={pin.id}
       onPointerDown={(e) => e.stopPropagation()}
-      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); if (menuOpen) setMenuOpen(false); else onClose(); } }}
       style={{ ...cardStyle(pos?.width ?? 360), left: pos?.left ?? -9999, top: pos?.top ?? -9999 }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -479,17 +486,17 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
         <span ref={menuRef} style={{ position: 'relative' }}>
           <button type="button" style={iconBtn} aria-label="More" aria-haspopup="menu" aria-expanded={menuOpen} data-pin-card-menu="true" {...tip('More', 'below')} onClick={() => setMenuOpen((o) => !o)}>⋮</button>
           {menuOpen && (
-            <div role="menu" style={{ ...cardStyle(150), position: 'absolute', right: 0, top: 'calc(100% + 4px)', padding: 4 }}>
-              {mine && canWrite && (
-                <button type="button" role="menuitem" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--text-1)' }} onClick={() => { setMenuOpen(false); setEditing(true); }}>Edit</button>
-              )}
-              {pin.kind === 'comment' && canWrite && onResolve && (
-                <button type="button" role="menuitem" data-pin-card-resolve="true" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--text-1)' }} onClick={() => { setMenuOpen(false); onResolve(!resolvedAt); }}>{resolvedAt ? 'Reopen' : 'Resolve'}</button>
-              )}
-              <button type="button" role="menuitem" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--text-1)' }} onClick={() => copyLink(pin.id)}>Copy Link</button>
-              {canWrite && (mine || !pin.authorId) && (
-                <button type="button" role="menuitem" style={{ ...textBtn, display: 'block', width: '100%', textAlign: 'left', color: 'var(--danger, #d14343)' }} onClick={() => { setMenuOpen(false); onDelete(); }}>Delete</button>
-              )}
+            <div role="menu" className="hub-menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', minWidth: 150, whiteSpace: 'nowrap' }}>
+              <MenuRows
+                tip={tip}
+                onClose={() => setMenuOpen(false)}
+                items={[
+                  { label: 'Copy link', onClick: () => copyLink(pin.id) },
+                  pin.kind === 'comment' && canWrite && onResolve && { label: resolvedAt ? 'Reopen' : 'Resolve', onClick: () => onResolve(!resolvedAt) },
+                  mine && canWrite && { label: 'Edit', icon: 'edit', onClick: () => setEditing(true) },
+                  canWrite && (mine || !pin.authorId) && { label: 'Delete', danger: true, onClick: () => onDelete() },
+                ].filter(Boolean)}
+              />
             </div>
           )}
         </span>
@@ -683,7 +690,6 @@ export default function PagePinsHost({
     <>
       {draft && (
         <PinComposer
-          key={`${draft.pageNumber}:${draft.x}:${draft.y}`}
           draft={draft}
           people={people}
           coarse={coarse}
@@ -760,7 +766,11 @@ export default function PagePinsHost({
             const noun = PIN_KIND_LABELS[openPin.kind];
             askConfirm({
               title: `Delete this ${noun}?`,
-              message: 'This is a permanent action and cannot be undone.',
+              // Deleting the pin leaves the project's own row (migration
+              // 20261224080000: only the project owner removes rows), so say so.
+              message: openPin.kind === 'comment'
+                ? 'This is a permanent action and cannot be undone.'
+                : `The pin is removed for good. In a project, the ${noun} stays in the project’s ${noun}s list.`,
               confirmLabel: `Delete ${noun.toLowerCase()}`,
               danger: true,
             }).then(async (confirmed) => {

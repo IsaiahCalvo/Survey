@@ -159,6 +159,14 @@ export const UNICODE_FALLBACK_FONTS = [
     assetUrl: () => new URL('../assets/fonts/NotoSansSymbols-Regular.ttf', import.meta.url),
   },
   {
+    // ≤ ≥ ≠ ≈ ∑ ∞ ∠ ⊥: a note's maths signs, which no other tier has.
+    id: 'math',
+    label: 'Noto Sans Math',
+    file: 'NotoSansMath-Regular.ttf',
+    mayCover: makeMayCover('math'),
+    assetUrl: () => new URL('../assets/fonts/NotoSansMath-Regular.ttf', import.meta.url),
+  },
+  {
     id: 'hebrew',
     label: 'Noto Sans Hebrew',
     file: 'NotoSansHebrew-Regular.ttf',

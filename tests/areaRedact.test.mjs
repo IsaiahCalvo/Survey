@@ -33,7 +33,7 @@ test('the host maps the box through the page layer and wires into the Text row',
   assert.match(viewer, /areaRedactEnabled \? \[\{ id: 'area-redact', label: 'Redact area', iconName: 'areaRedactTool' \}\]/);
   const handler = viewer.slice(viewer.indexOf('const handleRedactArea'), viewer.indexOf('const textDragKind'));
   assert.match(handler, /applied: false/);
-  assert.match(handler, /commitTextMarkupDocumentTransaction\(transaction,[\s\S]*queuePermanentRedactionConfirmation\(transaction\)/);
+  assert.match(handler, /commitTextMarkupDocumentTransaction\(transaction,[\s\S]*queuePermanentRedactionConfirmation\(transaction, mark\.data\.id\)/);
   assert.match(viewer, /selectedTextMarkupActionSelection\?\.pendingRedaction && selectedMarkup/);
   assert.match(src('featureFlags.js'), /'area-redact': Object\.freeze\(\{[^}]*stage: 'rollout'/);
   assert.equal(resolveToolBarGroup({ activeTool: 'area-redact' }), 'review');
@@ -87,4 +87,15 @@ test('area redactions export safely and retain their interior only in the Apply 
   const ink = streams.map((ref) => Buffer.from(decodePDFRawStream(printed.context.lookup(ref)).decode()).toString()).join('');
   // The print pass may add an empty graphics-state wrapper.
   assert.doesNotMatch(ink, /(?:^|\s)(?:S|s|f\*?|B\*?)(?:\s|$)/);
+});
+
+test('every shown box is redacted; Cancel takes only its own box away', async () => {
+  const { buildTextMarkupIdRemoveTransaction, shownRedactionEntries } = await import('../src/utils/textMarkupGroupTransactions.js');
+  const box = (id, extra = {}) => ({ type: 'text-markup', data: { type: 'text-markup', markupType: 'redact', id, selectionGroupId: id, quads: [{}] }, ...extra });
+  const byPage = { 1: { objects: [box('a'), { type: 'rect', data: { id: 'r' } }] }, 2: { objects: [box('b'), box('hidden', { off: true })] } };
+  assert.deepEqual(shownRedactionEntries(byPage, (mark) => !mark.off).map((e) => e.annotation.data.id), ['a', 'b']);
+  const { nextByPage } = buildTextMarkupIdRemoveTransaction(byPage, 'b');
+  assert.deepEqual(nextByPage[2].objects.map((o) => o.data.id), ['hidden']);
+  assert.equal(nextByPage[1], byPage[1]);
+  assert.equal(buildTextMarkupIdRemoveTransaction(byPage, 'none'), null);
 });

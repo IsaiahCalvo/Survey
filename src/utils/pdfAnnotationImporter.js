@@ -11,7 +11,9 @@
  * Part of the separate callout pipeline — see docs/ANNOTATION-CONTRACT.md.
  */
 import { makeInternalPenPathSpec } from './nativeShapeFactory.js';
+import { plainPdfBytes } from './plainPdf.js';
 import { createTextMarkupAnnotation } from './pdfTextMarkup.js';
+import { orientBoxQuad, quadPageBox, quarterTurn, turnBox, turnFromRuns } from './textMarkupTurn.js';
 import { readPdfjsTextContent } from './pdfjsTextContent.js';
 // KAL-405 — single-tap ink dots. The detection rule and the circle geometry
 // live in one shared module so import and export cannot drift apart.
@@ -34,6 +36,7 @@ import {
   styledStrokeCommandsToPolygonSet,
   translatePolygonSet,
 } from './paperAnnotationGeometry.js';
+import { union } from './polygonBooleans.js';
 import {
   normalizePdfLineEndings,
   normalizePdfNameToken,
@@ -1065,6 +1068,29 @@ function parseRichContentFirstColor(rcValue) {
   if (textAlign) result.textAlign = textAlign;
 
   return Object.keys(result).length > 0 ? result : null;
+}
+
+const IMPORTED_FONT_FAMILIES = [
+  [/^(helv|hebo$|heob$)/i, 'Helvetica'],
+  [/^arial/i, 'Arial'],
+  [/^(times|ti(ro|bo|it|bi)$)/i, 'Times New Roman'],
+  [/^(cour|co(bo|ob|bi)$)/i, 'Courier New'],
+  [/^georgia/i, 'Georgia'],
+  [/^verdana/i, 'Verdana'],
+];
+
+/**
+ * The one font name an imported text box draws with. /DA holds the file's own
+ * short name for a font ("Helv", "TiRo", "F1"), which no browser knows, so the
+ * box fell back to a serif; /DS holds a real family, or a list of them.
+ */
+function importedFontFamily(annotation) {
+  const known = (name) => IMPORTED_FONT_FAMILIES.find(([pattern]) => pattern.test(name))?.[1];
+  const first = (value) => String(value || '').split(',')[0].replace(/["']/g, '').trim();
+  const daName = first(annotation?.defaultAppearanceData?.fontName);
+  const dsName = first(parseDefaultStyleString(annotation?.defaultStyleString)?.fontName);
+  return known(daName) || known(dsName) || dsName
+    || (/^[a-z]{0,3}\d+$/i.test(daName) ? '' : daName) || 'Helvetica';
 }
 
 function parseDefaultStyleString(dsValue) {
@@ -3287,6 +3313,11 @@ function createFilledAppearanceLayer({
   };
 }
 
+function layerBoxesOverlap(a, b) {
+  return a.left < b.left + b.width && b.left < a.left + a.width
+    && a.top < b.top + b.height && b.top < a.top + a.height;
+}
+
 function mergeCompatibleAppearanceLayers(layers) {
   if (!Array.isArray(layers) || layers.length < 2) return null;
   const signature = (layer) => JSON.stringify({
@@ -3299,11 +3330,29 @@ function mergeCompatibleAppearanceLayers(layers) {
   const expected = signature(layers[0]);
   if (!layers.every((layer) => signature(layer) === expected)) return null;
 
-  const worldPath = [];
-  const worldPolygons = [];
+  let worldPath = [];
+  let worldPolygons = [];
   for (const layer of layers) {
     worldPath.push(...translatePathCommands(layer.path, layer.left, layer.top));
     worldPolygons.push(...translatePolygonSet(layer.polygons, layer.left, layer.top));
+  }
+  // Drawn even-odd, two pen strokes that cross would cut a hole in each other:
+  // join their outlines into one shape first.
+  if (layers[0].fillRule === 'evenodd' && layers.some((layer, index) => (
+    layers.slice(index + 1).some((other) => layerBoxesOverlap(layer, other))
+  ))) {
+    let joined = layers.map((layer) => translatePolygonSet(layer.polygons, layer.left, layer.top));
+    while (joined.length > 1) {
+      const next = [];
+      for (let index = 0; index < joined.length; index += 2) {
+        next.push(index + 1 < joined.length
+          ? normalizeMultiPolygon(union(joined[index], joined[index + 1]))
+          : joined[index]);
+      }
+      joined = next;
+    }
+    [worldPolygons] = joined;
+    worldPath = polygonSetToCommands(worldPolygons);
   }
   const bounds = polygonSetBounds(worldPolygons);
   if (!bounds) return null;
@@ -4363,6 +4412,11 @@ function buildPdfTextRangeModel(textContent, viewport, scale = 1) {
     ));
     const xs = viewportPoints.map((point) => point.x);
     const ys = viewportPoints.map((point) => point.y);
+    // The way the words read on the page as it is shown.
+    const turn = quarterTurn(Math.atan2(
+      viewportPoints[1].y - viewportPoints[0].y,
+      viewportPoints[1].x - viewportPoints[0].x,
+    ) * 180 / Math.PI);
     const start = text.length;
     text += value;
     runs.push({
@@ -4373,6 +4427,7 @@ function buildPdfTextRangeModel(textContent, viewport, scale = 1) {
       right: roundTextMarkupCoordinate(Math.max(...xs)),
       bottom: roundTextMarkupCoordinate(Math.max(...ys)),
       rtl: String(item.dir || '').toLowerCase() === 'rtl',
+      ...(turn ? { turn } : {}),
     });
     if (item.hasEOL) text += '\n';
   }
@@ -4383,15 +4438,19 @@ function matchMarkupQuadsToTextRange(quads, model) {
   if (!quads.length || !model?.runs?.length) return null;
   let start = Infinity;
   let end = -Infinity;
-  for (const run of model.runs) {
+  for (const pageRun of model.runs) {
+    // Letters are counted along the words, so turned words are laid level first.
+    const back = quarterTurn(-(pageRun.turn || 0));
+    const run = turnBox(pageRun, back);
     const runWidth = run.right - run.left;
     const runHeight = run.bottom - run.top;
     if (runWidth <= 0 || runHeight <= 0 || run.end <= run.start) continue;
     for (const quad of quads) {
-      const left = Math.max(run.left, Math.min(quad.x1, quad.x3));
-      const right = Math.min(run.right, Math.max(quad.x2, quad.x4));
-      const top = Math.max(run.top, Math.min(quad.y1, quad.y2));
-      const bottom = Math.min(run.bottom, Math.max(quad.y3, quad.y4));
+      const box = turnBox(quadPageBox(quad), back);
+      const left = Math.max(run.left, box.left);
+      const right = Math.min(run.right, box.right);
+      const top = Math.max(run.top, box.top);
+      const bottom = Math.min(run.bottom, box.bottom);
       if (right - left <= 0.01 || bottom - top <= 0.01) continue;
       const length = run.end - run.start;
       let first = Math.floor(((left - run.left) / runWidth) * length);
@@ -4409,9 +4468,10 @@ function matchMarkupQuadsToTextRange(quads, model) {
 function convertPdfTextMarkupToNative(annotation, viewport, scale = 1, context = {}) {
   const markupType = PDF_TEXT_MARKUP_TYPES[annotation?.subtype];
   if (!markupType) return null;
-  const quads = pdfMarkupQuadsToPageQuads(annotation, viewport, scale);
-  if (!quads.length) return null;
+  const boxes = pdfMarkupQuadsToPageQuads(annotation, viewport, scale);
+  if (!boxes.length) return null;
   const textRangeModel = buildPdfTextRangeModel(context.textContent, viewport, scale);
+  const quads = boxes.map((quad) => orientBoxQuad(quad, turnFromRuns(quad, textRangeModel?.runs)));
   const textRange = matchMarkupQuadsToTextRange(quads, textRangeModel);
   const id = String(annotation.id || annotation.name || `pdf-${markupType}-${context.pageNumber || 1}`);
   const isHighlight = markupType === 'highlight';
@@ -4728,7 +4788,7 @@ function convertFreeTextToFabricTextbox(annotation, viewport, scale = 1) {
       ...(dashArray ? { strokeDashArray: dashArray.map((value) => value * scale) } : {}),
       backgroundColor,
       fontSize: fontSize * scale,
-      fontFamily: annotation.defaultAppearanceData?.fontName || 'Helvetica',
+      fontFamily: importedFontFamily(annotation),
       ...(Object.keys(data).length > 0 ? { data } : {}),
       selectable: true,
       evented: true,
@@ -4754,7 +4814,7 @@ function convertFreeTextToFabricTextbox(annotation, viewport, scale = 1) {
     ...(dashArray ? { strokeDashArray: dashArray.map((value) => value * scale) } : {}),
     backgroundColor,
     fontSize: fontSize * scale,
-    fontFamily: annotation.defaultAppearanceData?.fontName || 'Helvetica',
+    fontFamily: importedFontFamily(annotation),
     ...(Object.keys(data).length > 0 ? { data } : {}),
     // Required Fabric.js properties for proper interaction
     selectable: true,
@@ -5996,12 +6056,17 @@ function normalizeImportedAppCallout(metadata) {
 export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
   const annotationsByPage = {};
   const calloutsByPage = {};
+  const calloutStackByPage = {};
   const unsupportedTypes = new Set();
   const unsupportedCounts = {};
   const numPages = pdfDoc.numPages;
+  // A file its maker locked against changes keeps its words encrypted.
+  const rawBytes = options.rawPdfBytes
+    ? plainPdfBytes(options.rawPdfBytes).catch(() => options.rawPdfBytes)
+    : Promise.resolve(options.rawPdfBytes);
   const [rawAnnotationIndex, appLayerState] = await Promise.all([
-    buildRawAnnotationMetadataById(options.rawPdfBytes),
-    readAppLayerStateFromPdf(options.rawPdfBytes),
+    rawBytes.then(buildRawAnnotationMetadataById),
+    rawBytes.then(readAppLayerStateFromPdf),
   ]);
   const rawMetadataById = rawAnnotationIndex?.metadataById || null;
   const rawDirectCandidatesByPage =
@@ -6150,6 +6215,8 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
       // Convert supported annotations to Fabric.js objects
       const fabricObjects = [];
       const appCalloutsById = new Map();
+      // How many marks of the page lie under each of the file's Survey callouts.
+      const calloutStack = {};
       const importedDiag = [];
       unreadableRawAnnotations.forEach((raw) => {
         localUnsupported.add(raw.subtype);
@@ -6224,7 +6291,9 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
           ) {
             const appCallout = normalizeImportedAppCallout(normalized.calloutMetadata);
             if (appCallout) {
-              appCalloutsById.set(appCallout.id, appCallout);
+              const authorName = appCallout.authorName || getAnnotationTitle(annotation) || String(rawMetadata?.title || '').trim();
+              appCalloutsById.set(appCallout.id, authorName ? { ...appCallout, authorName } : appCallout);
+              calloutStack[appCallout.id] ??= fabricObjects.length;
               counts.appCalloutPiecesSkipped++;
               importedDiag.push({
                 status: 'app-callout-piece-grouped',
@@ -6416,7 +6485,7 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
         counts.appCalloutAnnotationsImported += calloutEntries.length;
       }
 
-      return { pageNum, annot, callouts, diag, policy, unsupported: localUnsupported, unsupportedCounts: localUnsupportedCounts, counts };
+      return { pageNum, annot, callouts, calloutStack, diag, policy, unsupported: localUnsupported, unsupportedCounts: localUnsupportedCounts, counts };
     } catch (error) {
       console.error(
         `Error importing annotations from page ${pageNum}:`,
@@ -6503,7 +6572,10 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
   for (const r of pageResults) {
     if (!r) continue;
     if (r.annot) annotationsByPage[r.pageNum] = r.annot;
-    if (r.callouts) calloutsByPage[r.pageNum] = r.callouts;
+    if (r.callouts) {
+      calloutsByPage[r.pageNum] = r.callouts;
+      calloutStackByPage[r.pageNum] = r.calloutStack;
+    }
     diagnosticsByPage[r.pageNum] = r.diag;
     nativeLayerPolicyByPage[r.pageNum] = r.policy;
     r.unsupported.forEach((t) => unsupportedTypes.add(t));
@@ -6564,6 +6636,7 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
   return {
     annotationsByPage,
     calloutsByPage,
+    calloutStackByPage,
     appLayerState,
     unsupportedTypes: Array.from(unsupportedTypes),
     // Per-subtype counts of genuinely-invisible native annotations

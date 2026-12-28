@@ -110,10 +110,10 @@ test('mention email: only the author, once, soon after posting; never the author
   assert.equal(commentExcerpt('a\n\n b', 280), 'a b');
   assert.equal(commentExcerpt('x'.repeat(300), 10), `${'x'.repeat(9)}…`);
   assert.equal(commentLink('https://surveytool-nightly.vercel.app', 'd1', 'c1'), 'https://surveytool-nightly.vercel.app/?docId=d1&comment=c1');
-  assert.equal(commentLink('https://surveytool.app', 'd1', 'c1'), 'https://surveytool.app/?docId=d1&comment=c1');
+  assert.equal(commentLink('https://surveytool.app', 'd1', 'c1'), 'https://survey.kalvoe.com/?docId=d1&comment=c1');
   // Comments are on surveytool.app: an unknown origin (desktop, phone app) gets the stable link.
-  assert.equal(commentLink('https://evil.test', 'd1', 'c1'), 'https://surveytool.app/?docId=d1&comment=c1');
-  assert.equal(commentLink('capacitor://localhost', 'd1', 'c1'), 'https://surveytool.app/?docId=d1&comment=c1');
+  assert.equal(commentLink('https://evil.test', 'd1', 'c1'), 'https://survey.kalvoe.com/?docId=d1&comment=c1');
+  assert.equal(commentLink('capacitor://localhost', 'd1', 'c1'), 'https://survey.kalvoe.com/?docId=d1&comment=c1');
 });
 
 test('comments are a rollout flag with a server row, a rail panel id, and a mention function', () => {
@@ -212,7 +212,7 @@ test('resolve (KAL-415): migration, list read and panel wiring', () => {
   assert.match(sql, /CREATE TRIGGER mark_comment_reply_reopens[\s\S]*WHEN \(NEW\.thread_id IS NOT NULL AND NEW\.carried_from IS NULL\)/);
 
   const service = readFileSync(new URL('../src/services/markComments.js', import.meta.url), 'utf8');
-  assert.match(service, /pin_number, resolved_at, resolved_by'\)/);
+  assert.match(service, /pin_number, resolved_at, resolved_by';/);
 
   const panel = readFileSync(new URL('../src/sidebar/CommentsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /data-comment-filter=\{key\}/);

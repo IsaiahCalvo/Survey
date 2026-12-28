@@ -442,7 +442,7 @@ const TAB_MENU_ITEMS = [
   { action: 'rename', label: 'Rename document' },
 ];
 
-function TabContextMenu({ menu, tab, documentTabCount, signedIn, onAction, onClose }) {
+function TabContextMenu({ menu, tab, documentTabCount, signedIn, notMine, onAction, onClose }) {
   const ref = useRef(null);
   const [pos, setPos] = useState(null);
 
@@ -465,7 +465,7 @@ function TabContextMenu({ menu, tab, documentTabCount, signedIn, onAction, onClo
 
   const disabledFor = (action) => {
     if (action === 'closeOthers') return documentTabCount < 2;
-    if (action === 'rename') return !canRenameTab(tab, signedIn);
+    if (action === 'rename') return !canRenameTab(tab, signedIn, notMine);
     return false;
   };
 
@@ -612,7 +612,7 @@ function TabListPanel({ anchor, documentTabs, activeTabId, onPick, onCloseTab, o
   );
 }
 
-const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTabMenuAction, signedIn = false }) => {
+const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTabMenuAction, signedIn = false, notMine = null }) => {
   const scrollerRef = useRef(null);
   const overflowButtonRef = useRef(null);
   const [menu, setMenu] = useState(null);
@@ -682,6 +682,7 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
       setCompactHome(pdfTabs.length > 2 && scroller.clientWidth < HOME_TAB_WIDTH + pdfTabs.length * 180);
       const next = scroller.scrollWidth > scroller.clientWidth + 1;
       setOverflowing((prev) => (prev === next ? prev : next));
+      setStripWidth(scroller.clientWidth); // a narrower window must not hide the active tab
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return undefined;
@@ -692,8 +693,9 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
   }, [tabs.length]);
 
   // The active tab is always in view: picking one from the list, opening a
-  // document or closing a neighbour scrolls the strip to it. Before paint, and
+  // document, closing a neighbour or resizing the window scrolls the strip to it. Before paint, and
   // before the glide below measures, so the scroll is part of that one glide.
+  const [stripWidth, setStripWidth] = useState(0);
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller || !activeTabId) return;
@@ -704,7 +706,7 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
     const end = start + node.offsetWidth;
     if (start < scroller.scrollLeft) scroller.scrollLeft = start;
     else if (end > scroller.scrollLeft + scroller.clientWidth) scroller.scrollLeft = end - scroller.clientWidth;
-  }, [activeTabId, tabs.length, overflowing]);
+  }, [activeTabId, tabs.length, overflowing, stripWidth]);
 
   const menuTab = menu ? pdfTabs.find((tab) => tab.id === menu.tabId) : null;
 
@@ -761,6 +763,11 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
       <div
         ref={scrollerRef}
         data-tab-strip-scroller=""
+        // A mouse wheel only turns up and down; over the tabs it goes along them.
+        onWheel={(event) => {
+          if (event.shiftKey || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+          event.currentTarget.scrollLeft += event.deltaY;
+        }}
         style={{
           position: 'relative',
           flex: '1 1 auto',
@@ -820,7 +827,7 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
                       onTabClick={onTabClick}
                       onTabClose={onTabClose}
                       onOpenMenu={openMenu}
-                      onRename={canRenameTab(tab, signedIn) ? (tabId) => onTabMenuAction?.('rename', tabId) : undefined}
+                      onRename={canRenameTab(tab, signedIn, notMine) ? (tabId) => onTabMenuAction?.('rename', tabId) : undefined}
                     />
                   );
                 })}
@@ -872,6 +879,7 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
           tab={menuTab}
           documentTabCount={pdfTabs.length}
           signedIn={signedIn}
+          notMine={notMine}
           onAction={(action, tabId) => onTabMenuAction?.(action, tabId)}
           onClose={closeMenu}
         />

@@ -16,6 +16,8 @@
 .counter-series-menu__new { width: 100%; text-align: left; padding: 5px 16px; }
 .counter-series-menu__empty { margin: 8px 16px; color: var(--text-3); font-size: 12px; }
 .counter-series-picker--mobile .chrome-pill { width: var(--chrome-pill-w, 100%); max-width: 160px; }
+/* A long count name ends in "…", it is not cut in the middle of a letter. */
+[data-counter-series-menu] .chrome-pill__label { text-overflow: ellipsis; }
 @media (pointer: coarse) { .counter-series-menu button { min-height: 44px; } }
 
 /* The counts list (beta 'counter-list'; CounterSeriesList). The app's list

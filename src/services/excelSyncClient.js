@@ -407,8 +407,11 @@ export async function materializeAcceptedOps({
     // 1) CONFLICT-REVIEW (server- or client-recorded) → this marker waits. Never
     //    materialize; pin the frontier at the prior revision so this marker's later
     //    ops are not applied on top.
-    if (status === 'client_conflict_review'
-        || (prior && prior.status === 'client_conflict_review')) {
+    //    Unless the marker was deleted in Survey since: there is no longer a question
+    //    to answer, and waiting for one would hold the frontier for good.
+    const open = status === 'client_conflict_review' || prior?.status === 'client_conflict_review';
+    const markers = open && op.opType === 'apply' && markersReady() ? (getMarkers() || {}) : null;
+    if (open && !(markers && !markers[op.markerAnnotationId])) {
       waitingMarkers.add(op.markerAnnotationId);
       halted = true;
       continue;

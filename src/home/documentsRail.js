@@ -26,6 +26,7 @@ export function publishDocumentsRail(next) {
     counts: next.counts || {},
     tags: next.tags ?? null,
     tagsKnown: next.tagsKnown !== false,
+    ...(next.hubCounts ? { hubCounts: next.hubCounts } : {}),
   } : null;
   if (sameRail(snapshot, value)) return;
   snapshot = value;
@@ -36,8 +37,8 @@ function sameRail(a, b) {
   if (a === b) return true;
   if (!a || !b) return false;
   if (a.userId !== b.userId || a.tagsKnown !== b.tagsKnown || a.views.join('|') !== b.views.join('|')) return false;
-  const keys = new Set([...Object.keys(a.counts), ...Object.keys(b.counts)]);
-  for (const key of keys) if (a.counts[key] !== b.counts[key]) return false;
+  const sameCounts = (x = {}, y = {}) => [...new Set([...Object.keys(x), ...Object.keys(y)])].every((key) => x[key] === y[key]);
+  if (!sameCounts(a.counts, b.counts) || !sameCounts(a.hubCounts, b.hubCounts)) return false;
   const tagKey = (tags) => (tags ? tags.map((row) => `${row.tag}:${row.count}`).join('|') : '\u0000');
   return tagKey(a.tags) === tagKey(b.tags);
 }
@@ -64,6 +65,21 @@ export function fallbackDocumentsRail({ documents = [], userId = null, views = [
     ? (extras?.tags ? tagCounts(extras.tags, documents.map((d) => d.id)) : [])
     : null;
   return { views, counts, tags, tagsKnown: Boolean(extras?.tagsKnown) && !loading };
+}
+
+/* The published copy, moved on by what the hub's list gained or lost since
+   Documents was last on screen (a project duplicated, a file deleted or
+   shared), so the count never waits for a visit to Documents. `hubCounts` is
+   the hub's own list at that time; rows only Documents lists stay counted. */
+export function currentDocumentsRail(published, { documents = [], loading = false } = {}) {
+  const base = published?.hubCounts;
+  if (!base || loading) return published;
+  const now = homeViewCounts(documents, { userId: published.userId });
+  const counts = { ...published.counts };
+  for (const key of ['all', 'shared-with-me']) {
+    if (counts[key] != null) counts[key] = Math.max(0, counts[key] + now[key] - (base[key] ?? now[key]));
+  }
+  return { ...published, counts };
 }
 
 /* A view or label picked from the rail on another page. */

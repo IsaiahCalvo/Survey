@@ -12,9 +12,9 @@ const html = read('index.html');
 const paint = read('public/rail-paint.js');
 const bootPage = read('public/boot-page.js');
 const REGIONS = JSON.stringify([
-  { page: 'home', name: 'side', at: '.home-rail', only: true },
+  { page: 'home', name: 'side', at: '.home-rail', only: true, live: '.status' },
   { page: 'home', name: 'list', at: '.list-card', bars: true, busy: '.filling' },
-  { page: 'doc', name: 'left', at: '.left-rail', only: true, foot: '.foot', skip: '.panel' },
+  { page: 'doc', name: 'left', at: '.left-rail', only: true, foot: '.foot', skip: '.panel', live: '.save-dot' },
   { page: 'doc', name: 'right', at: '.right-rail', mute: true },
 ]);
 const KEY = 'kalvoe.railPaint.v1:survey:doc:dark';
@@ -209,6 +209,32 @@ test('a tab that glides open is covered until it stands', async () => {
   state = 'finished';
   await settle(300);
   assert.equal(b.drawn(), null);
+});
+
+test('an error takes the drawing away at once, and is never kept as the good one', async () => {
+  const b = browser({ page: 'doc', stored: { [KEY]: kept() } });
+  b.document.getElementById('root').innerHTML = '<p role="alert" data-box="0 0 0 0"></p>';
+  await settle();
+  assert.deepEqual(b.parts(), ['left', 'right'], 'an empty live region is no error');
+  b.document.getElementById('root').innerHTML = '<div role="alert" data-box="400 300 600 200">Survey ran into a problem</div>';
+  await settle();
+  assert.equal(b.drawn(), null);
+  assert.equal(b.window.railPaint.keep('doc'), false);
+  assert.match(read('src/components/ErrorBoundary.jsx'), /role="alert"/);
+});
+
+test('last time\'s save state is never drawn: its words are a grey bar, its dot is left out', () => {
+  const home = browser({ body: HOME.replace('</aside>', '<small class="status" data-box="60 700 80 14">Synced</small></aside>') });
+  assert.equal(home.window.railPaint.keep('home'), true);
+  const text = home.window.localStorage.getItem(KEY.replace(':doc:', ':home:'));
+  assert.ok(!text.includes('Synced'));
+  assert.ok(JSON.parse(text).regions[0].items.some((item) => item.r === '3px' && item.w === 80));
+  const dot = '<div class="save-dot" data-box="30 820 8 8" style="background-color: rgb(1, 200, 3)"><i data-box="30 820 8 8" style="background-color: rgb(1, 200, 3)"></i></div>';
+  const doc = browser({ body: DOC.replace('<div class="foot"', `${dot}<div class="foot"`) });
+  assert.equal(doc.window.railPaint.keep('doc'), true);
+  assert.ok(!doc.window.localStorage.getItem(KEY).includes('200, 3'));
+  assert.match(html, /"live": "\.who-meta"/);
+  assert.match(html, /"live": "\[data-sync-badge\]"/);
 });
 
 test('a sign-in takes the drawing away', async () => {

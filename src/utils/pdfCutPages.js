@@ -241,6 +241,18 @@ export function dropUnreachableObjects(doc) {
   return dropped;
 }
 
+// Pages the file still holds but no longer shows: ones deleted earlier by an
+// app that only unhooked them.
+const orphanPageRefs = (doc) => {
+  const shown = new Set(doc.getPages().map((page) => page.ref.toString()));
+  return doc.context.enumerateIndirectObjects()
+    .filter(([ref, obj]) => obj instanceof PDFDict && obj.get(PDFName.of('Type')) === PDFName.of('Page') && !shown.has(ref.toString()))
+    .map(([ref]) => ref.toString());
+};
+
+/** True when the file still holds a page that was deleted from it. */
+export const holdsDeletedPages = (doc) => orphanPageRefs(doc).length > 0;
+
 /**
  * Takes out every pointer to a page that is not in `kept` (pdf-lib pages of
  * this document): bookmarks, links, named destinations, form fields, the tag
@@ -249,7 +261,7 @@ export function dropUnreachableObjects(doc) {
  */
 export function dropPointersToCutPages(doc, kept) {
   const keep = new Set(kept.map((page) => page.ref.toString()));
-  const cut = new Set(doc.getPages().map((page) => page.ref.toString()).filter((ref) => !keep.has(ref)));
+  const cut = new Set([...doc.getPages().map((page) => page.ref.toString()).filter((ref) => !keep.has(ref)), ...orphanPageRefs(doc)]);
   if (!cut.size) return null;
   const isCut = (ref) => ref instanceof PDFRef && cut.has(ref.toString());
   const namedDests = collectNamedDests(doc);

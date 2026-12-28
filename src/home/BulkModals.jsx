@@ -101,7 +101,9 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
             onChange={setMode}
           />
           <div style={{ fontSize: 11, color: C.muted, lineHeight: 1.4 }}>
-            {mode === 'move' ? 'Moves the documents into the chosen project.' : 'Copies the documents into the chosen project; originals stay where they are.'}
+            {mode === 'move'
+              ? `Moves the ${count === 1 ? 'document' : 'documents'} into the chosen project.`
+              : `Copies the ${count === 1 ? 'document' : 'documents'} into the chosen project; ${count === 1 ? 'the original stays where it is' : 'originals stay where they are'}.`}
           </div>
           <input
             type="text"

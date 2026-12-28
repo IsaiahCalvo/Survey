@@ -122,7 +122,7 @@ test('the CSV quotes, never runs formulas, and uses CRLF', () => {
     editedMs: 0, version: 2,
   }]);
   const lines = text.split('\r\n');
-  assert.equal(lines[0], 'Sheet number,Name,Revision,Discipline,Status,Assignee,Markups,Open items,Tags,Project,Uploaded,Uploaded by,Last edited,Version');
+  assert.equal(lines[0], 'Sheet number,Name,Revision,Discipline,Status,Assignee,Annotations,Open items,Labels,Project,Uploaded,Uploaded by,Last edited,Version');
   assert.match(lines[1], /^A-101,"Plan, level 1",B,Architectural,Approved,Eddie,2,1,site; ground,Job,2026-11-1\d,Olive,,2$/);
   assert.equal(lines[2], '');
   assert.match(registerCsvName(Date.UTC(2026, 10, 12, 15)), /^Documents 2026-11-1\d\.csv$/);

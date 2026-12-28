@@ -133,8 +133,25 @@ test('the same walk gives the same drawing on every send', async () => {
 });
 
 test('marks that cannot be read stop the import', async () => {
-  const query = { select: () => query, eq: () => query, is: () => query, order: () => query, range: async () => ({ data: null, error: { message: 'offline' } }) };
+  const query = { select: () => query, eq: () => query, is: () => query, order: () => query, maybeSingle: async () => ({ data: null }), range: async () => ({ data: null, error: { message: 'offline' } }) };
   await assert.rejects(readDrawnMarks({ schema: () => ({ from: () => query }) }, 'w1'), /Could not read the walk's marks: offline/);
+});
+
+test('marks on a layer switched off in Walkthru stay out, but a redaction and the plan scale do not', async () => {
+  const layers = [{ id: 'default', name: 'Default layer', visible: true }, { id: 'off', name: 'Draft', visible: false }];
+  const pin = (id, layerId) => ({ id, floor_id: 'f1', page_index: 0, stroke: { layerId, counter: { seriesId: 's', displayNumber: 1 } } });
+  const data = [
+    pin('pin1', 'off'), pin('pin2', 'default'),
+    { id: 'seen', floor_id: 'f1', page_index: 0, stroke: { layerId: 'gone' } },
+    { id: 'box', floor_id: 'f1', page_index: 0, stroke: { layerId: 'off', textMarkup: { kind: 'redact' } } },
+    { id: 'scale', floor_id: 'f1', page_index: 0, stroke: { layerId: 'off', pageScale: {} } },
+  ];
+  const query = { select: () => query, eq: () => query, is: () => query, order: () => query, maybeSingle: async () => ({ data: { annotation_layers: { layers } } }), range: async () => ({ data }) };
+  const rows = walkDrawnMarks(await readDrawnMarks({ schema: () => ({ from: () => query }) }, 'w1')).rowsOf('f1');
+  assert.deepEqual(rows.map(({ id }) => id), ['pin2', 'seen', 'box', 'scale']);
+  const failing = { ...query, maybeSingle: async () => ({ error: { message: 'offline' } }) };
+  for (const key of ['select', 'eq']) failing[key] = () => failing;
+  await assert.rejects(readDrawnMarks({ schema: () => ({ from: () => failing }) }, 'w1'), /layers: offline/);
 });
 
 test('a spot on a turned page and back', () => {

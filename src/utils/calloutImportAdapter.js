@@ -217,24 +217,27 @@ export function splitImportedCalloutsFromPage(objects, pageNumber, pageWidth, pa
 /**
  * One page of the once-only PDF import, with its callouts as Survey callouts.
  * A callout from another app takes its text box's place in the stack; the
- * file's own Survey callouts (`appCallouts`) go on top. Without this the
- * leaders were gone from the screen and from the Flattened export.
+ * file's own Survey callouts (`appCallouts`) go back where they were among the
+ * marks: `stack` says how many marks lie under each, by callout id. Without
+ * this the leaders were gone from the screen and from the Flattened export.
  */
-export function importedObjectsWithCallouts(objects, appCallouts, pageNumber, pageSize) {
+export function importedObjectsWithCallouts(objects, appCallouts, pageNumber, pageSize, stack = {}) {
   const source = Array.isArray(objects) ? objects : [];
   const width = Number(pageSize?.width);
   const height = Number(pageSize?.height);
   if (!(width > 0) || !(height > 0)) return source;
   const toObject = (callout) => calloutToAnnotationObject(callout, { width, height });
-  const out = source.map((obj) => {
+  const marks = source.map((obj) => {
     const callout = convertImportedCalloutToCalloutState(obj, pageNumber, width, height);
     return callout ? toObject(callout) : obj;
   });
-  for (const callout of appCallouts || []) {
-    const entry = { ...callout, pageNumber: Number(pageNumber) };
-    out.push(toObject({ ...entry, pdfImportSignature: calloutImportSignature(entry) }));
-  }
-  return out;
+  const above = (index) => (appCallouts || [])
+    .filter((callout) => Math.min(stack?.[callout.id] ?? marks.length, marks.length) === index)
+    .map((callout) => {
+      const entry = { ...callout, pageNumber: Number(pageNumber) };
+      return toObject({ ...entry, pdfImportSignature: calloutImportSignature(entry) });
+    });
+  return [...marks.flatMap((mark, index) => [...above(index), mark]), ...above(marks.length)];
 }
 
 /** True when a page of the import has a callout to convert. */

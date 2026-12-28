@@ -57,15 +57,19 @@ export const menuItemsWithin = (menu) => (
   menu ? Array.from(menu.querySelectorAll(ITEM_SELECTOR)).filter(isFocusableItem) : []
 );
 
-export function useMenuFocus(menuRef, isOpen, { arrows = true } = {}) {
+export function useMenuFocus(menuRef, isOpen, { arrows = true, opener: givenOpener = null } = {}) {
   // Callers may pass a fresh ref-like object each render; read it at use time.
   const refHolder = useRef(menuRef);
   refHolder.current = menuRef;
+  // For a menu whose own field takes focus as it mounts: by the time this runs
+  // the button that opened it is no longer the focused thing.
+  const openerHolder = useRef(givenOpener);
+  openerHolder.current = givenOpener;
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return undefined;
-    const opener = document.activeElement && document.activeElement !== document.body
+    const opener = openerHolder.current || (document.activeElement && document.activeElement !== document.body
       ? document.activeElement
-      : null;
+      : null);
     // A ref, a DOM node, or a list of either (DismissBarrier's insideRefs):
     // the first one holding a menu that is on screen wins.
     const currentMenu = () => {

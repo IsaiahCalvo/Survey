@@ -34,6 +34,17 @@ import {
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const scroller = { top: 69, bottom: 800, left: 48, right: 1232 };
 
+test('the pinned Properties beside the open Survey panel counts with it, in either order', () => {
+  const survey = { left: 912, right: 1232, top: 69, bottom: 800 };
+  const dock = { left: 652, right: 912, top: 69, bottom: 800 };
+  assert.deepEqual(computeSideOverlayInsets(scroller, [survey, dock]), { left: 0, right: 580 });
+  assert.deepEqual(computeSideOverlayInsets(scroller, [dock, survey]), { left: 0, right: 580 });
+  // On its own away from the edge it is no side panel.
+  assert.deepEqual(computeSideOverlayInsets(scroller, [dock]), { left: 0, right: 0 });
+  // It was hidden under the Survey panel: in a wide window it stands beside it.
+  assert.match(read('../src/components/SelectionPropertiesPanel.css'), /#root:has\(#survey-rail-panel:not\(\.is-collapsed\)\) \.props-panel-dock \{\s*right: 368px;/);
+});
+
 test('side panels: the open Survey and Pages panels are measured as side insets', () => {
   // Survey panel: 960..1280, full height; the scroller ends at 1232.
   assert.deepEqual(computeSideOverlayInsets(scroller, [{ left: 960, right: 1280, top: 69, bottom: 800 }]), { left: 0, right: 272 });

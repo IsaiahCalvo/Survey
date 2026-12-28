@@ -272,6 +272,12 @@ const PagesPanel = ({
   });
   const activeTasksRef = useRef(new Map()); // Map<pageNumber, { cancel: () => void, type: 'fast'|'crisp' }>
   const runningWorkersRef = useRef(0);
+  // The document on screen now. A worker still drawing for the document
+  // before it must not take jobs from the queue, which is the new one's: it
+  // drew them from the old pages (a deleted page came back in the strip after
+  // a reload, its page list arriving while the first images were drawn).
+  const latestDocRef = useRef(pdfDoc);
+  latestDocRef.current = pdfDoc;
   const pendingRequestsRef = useRef(new Set()); // Track pages currently in queue or running
 
   // thumbnailsRef is written wherever thumbnails change (a finished image in
@@ -743,6 +749,7 @@ const PagesPanel = ({
   }, []);
 
   const processQueue = useCallback(async () => {
+    if (latestDocRef.current !== pdfDoc) return;
     if (runningWorkersRef.current >= CONCURRENCY_LIMIT) return;
 
     // LIFO, on-screen pages first. FAST (first image) always before CRISP.
@@ -809,6 +816,7 @@ const PagesPanel = ({
         let normalized = normalizeThumbnailResult(thumbnailResult);
         // Decoded before it is shown: the swap never paints an empty box.
         if (normalized?.src) await predecodeImage(normalized.src);
+        if (cancelled || latestDocRef.current !== pdfDoc) return;
 
         applyThumbnailResult(pageNumber, normalized);
 
@@ -828,11 +836,13 @@ const PagesPanel = ({
         console.error(`Error processing thumbnail ${pageNumber} (${type}):`, error);
       }
     } finally {
-      runningWorkersRef.current--;
+      // The queue was reset for a new document: its count is not this one's.
+      const current = latestDocRef.current === pdfDoc;
+      if (current) runningWorkersRef.current--;
       // Only its own entry: a newer job for this page may have taken it.
       if (activeTasksRef.current.get(pageNumber)?.cancel === cancelAuth) activeTasksRef.current.delete(pageNumber);
-      pendingRequestsRef.current.delete(pageNumber); // Only remove from pending once fully done or cancelled
-      if (isMountedRef.current) {
+      if (current) pendingRequestsRef.current.delete(pageNumber); // Only remove from pending once fully done or cancelled
+      if (current && isMountedRef.current) {
         processQueue(); // Loop
       }
     }

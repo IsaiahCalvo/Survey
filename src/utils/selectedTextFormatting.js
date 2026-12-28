@@ -558,6 +558,38 @@ export function resolveTextStyleWrite({
   };
 }
 
+const SAVED_TEXT_STYLE_CHECKS = {
+  fontColor: (v) => typeof v === 'string' && v !== '',
+  fontFamily: (v) => typeof v === 'string' && v !== '' && !v.includes(','),
+  fontSize: (v) => Number.isFinite(v) && v >= 6 && v <= 200,
+  bold: (v) => typeof v === 'boolean',
+  italic: (v) => typeof v === 'boolean',
+  underline: (v) => typeof v === 'boolean',
+  strike: (v) => typeof v === 'boolean',
+  textAlign: (v) => ['left', 'center', 'right', 'justify'].includes(v),
+  verticalAlign: (v) => ['top', 'middle', 'bottom'].includes(v),
+};
+
+/**
+ * The Text and Callout tools' Aa rows with the style saved in the document's
+ * tool settings (`textStyle`, beside the tool's border and fill) laid over
+ * them, so the font, size and colour are still there after a reload. A field
+ * that was never saved, or makes no sense, keeps its value. Returns `rows`
+ * itself when nothing differs.
+ */
+export function withSavedTextStyles(rows, toolPreferences) {
+  let next = rows;
+  for (const tool of Object.keys(rows)) {
+    const saved = toolPreferences?.[tool]?.textStyle;
+    if (!saved || typeof saved !== 'object') continue;
+    const fields = Object.entries(SAVED_TEXT_STYLE_CHECKS)
+      .filter(([key, ok]) => ok(saved[key]) && saved[key] !== rows[tool][key]);
+    if (!fields.length) continue;
+    next = { ...next, [tool]: { ...rows[tool], ...Object.fromEntries(fields.map(([key]) => [key, saved[key]])) } };
+  }
+  return next;
+}
+
 /**
  * The phone "Text size" field's pending draft as the size to save, or null
  * when there is nothing to save (no draft, not a number, or the size it

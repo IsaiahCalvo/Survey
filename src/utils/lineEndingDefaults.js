@@ -124,3 +124,18 @@ export function parsePickedLineEnds(key) {
   if (!start || !end || !Number.isFinite(pageNumber)) return null;
   return { start, end, pageNumber };
 }
+
+// The Callout tool's arrowhead, kept on the device as the last line style is.
+export const LAST_ARROWHEAD_KEY = 'calloutArrowhead';
+
+export function readLastArrowhead(store = globalThis.localStorage) {
+  try {
+    const saved = store.getItem(LAST_ARROWHEAD_KEY);
+    return Object.values(ARROWHEAD_STYLES).includes(saved) ? saved : ARROWHEAD_STYLES.SOLID_TRIANGLE;
+  } catch { return ARROWHEAD_STYLES.SOLID_TRIANGLE; }
+}
+
+export function writeLastArrowhead(style, store = globalThis.localStorage) {
+  if (!Object.values(ARROWHEAD_STYLES).includes(style)) return;
+  try { store.setItem(LAST_ARROWHEAD_KEY, style); } catch { /* blocked storage */ }
+}

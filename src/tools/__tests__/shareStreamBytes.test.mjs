@@ -32,7 +32,8 @@ test('shared streams point into the file read, and the tools still work', async 
 
   const merged = await PDFDocument.load(await mergePdfs([bytes, bytes]));
   assert.equal(merged.getPageCount(), 6);
-  assert.deepEqual(pictures(merged).map((p) => p.contents[0]).sort(), [1, 1, 2, 2, 3, 3]);
+  // A picture both files hold is in the joined file once.
+  assert.deepEqual(pictures(merged).map((p) => p.contents[0]).sort(), [1, 2, 3]);
 
   const fewer = await PDFDocument.load(await deletePages(bytes, [1]));
   assert.deepEqual(pictures(fewer).map((p) => p.contents[0]).sort(), [1, 3]);

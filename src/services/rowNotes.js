@@ -55,11 +55,23 @@ function leave(client, entry) {
     .finally(() => { entry.leaving = null; });
 }
 
-function join(client, topic, entry) {
+function join(client, topic, entry, asked = false) {
   if (entry.channel || !entry.listeners.size) return;
   // supabase.channel(topic) hands back the channel that is still leaving.
   if (entry.leaving) {
     void entry.leaving.then(() => join(client, topic, entry));
+    return;
+  }
+  // A page that has just loaded can get here before Realtime has read the saved
+  // sign-in. That join goes out as a stranger's, is refused after seconds, and
+  // the document shows "Sync error" until the next ask.
+  const { realtime } = client;
+  if (!asked && realtime && !realtime.accessTokenValue && typeof realtime.setAuth === 'function') {
+    entry.asking ||= Promise.resolve()
+      .then(() => realtime.setAuth())
+      .catch(() => {})
+      .then(() => { entry.asking = null; join(client, topic, entry, true); })
+      .catch((error) => { leave(client, entry); console.warn('[rowNotes] could not join', error?.message); });
     return;
   }
   const channel = client.channel(topic, {

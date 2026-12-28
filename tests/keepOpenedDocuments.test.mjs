@@ -1,4 +1,5 @@
 /* The desktop app keeps every document you open on that computer (KAL-993). */
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
@@ -73,4 +74,12 @@ test('a refresh keeps the mark that a copy was kept by itself', async () => {
   assert.equal(s.pinnedPathEntry('a', 'a/1.pdf').auto, true);
   await s.pin({ actorId: 'a', row: row(1), bytes: pdf(120), stamp: 'v2', auto: false });
   assert.equal(s.pinnedPathEntry('a', 'a/1.pdf').auto, false);
+});
+
+test('a file opened from this computer is kept after its upload, as a downloaded one is', () => {
+  const read = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+  const hook = read('hooks/useDatabase.js');
+  assert.match(hook, /if \(opened\) keepOnThisComputer\(user\.id, filePath, file\);\s*return filePath;/);
+  assert.match(hook, /if \(opened\) keepOnThisComputer\(actorId, filePath, blob\);/);
+  assert.equal(read('Dashboard.jsx').match(/objectPath: resolvedDoc\.file_path, opened: open(AfterUpload|edBeforeStored) \}/g)?.length, 2);
 });

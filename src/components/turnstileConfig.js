@@ -11,6 +11,11 @@ export function resolveTurnstileSiteKey(env = {}) {
 // The web addresses Cloudflare has on file for the site key above. Anywhere
 // else (survey.kalvoe.com, a desktop build's file://) the check can only draw a
 // red "Unable to connect to website" box (error 110200) over a form that works.
+// The form works because the sign-in server does not ask for the check: its
+// security_captcha_enabled was false on 2026-12-28 (run the "Supabase auth
+// settings" action in check mode to see it). Before that is ever turned on,
+// every place people sign in must be able to pass the check. Desktop (file://),
+// Nightly (a test key) and Walkthru's phone app can't, and would be locked out.
 const DEFAULT_KEY_HOSTS = ['surveytool.app', 'localhost', '127.0.0.1'];
 
 export function isTurnstileEnabled(siteKey, hostname) {

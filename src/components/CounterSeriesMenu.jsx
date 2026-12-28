@@ -321,7 +321,7 @@ function CounterSeriesList({ api, onClose }) {
                       showOpacity={false}
                       firstPreset="none"
                       chrome={false}
-                      dismissInsideSelector="[data-counter-color-panel], [data-counter-color-trigger]"
+                      dismissInsideSelector="[data-counter-list]"
                       tabs={{
                         items: [{ id: 'fill', label: 'Pin' }, { id: 'number', label: 'Number' }],
                         active: layer,

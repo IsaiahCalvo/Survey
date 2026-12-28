@@ -248,9 +248,14 @@ export function libraryHasLoaded(documents) {
 /** The phone viewer's More menu asks AppShell to rename the open document. */
 export const RENAME_OPEN_DOCUMENT_EVENT = 'survey-rename-open-document';
 
-/** A document its tab can rename: the signed-in user's cloud one, or a file kept on this device. */
-export function canRenameTab(tab, signedIn) {
+/**
+ * A document its tab can rename: the signed-in user's cloud one, or a file kept
+ * on this device. `notMine` holds the ids Home won't let this person rename
+ * (someone else's, or locked), so the tab never offers a rename that fails.
+ */
+export function canRenameTab(tab, signedIn, notMine = null) {
   const id = persistableDocumentId(tab);
+  if (notMine?.has?.(String(id))) return false;
   return id !== null && (Boolean(signedIn) || isDeviceDocumentId(id));
 }
 

@@ -24,7 +24,7 @@ export async function checkOfficeDestination(graph, { folder, fileName }) {
 export async function saveOfficeExport(graph, { folder, fileName }, { bytes, contentType }, { existing, copy = false } = {}) {
   if (existing) {
     if (!existing.isFile || !existing.fileId || !existing.eTag) {
-      throw new Error('Survey could not safely overwrite that item. Choose Save as copy.');
+      throw new Error('Survey could not safely overwrite that item. Choose Save a copy.');
     }
     return uploadFileContentById(graph, existing.fileId, bytes, {
       driveId: folder.driveId,

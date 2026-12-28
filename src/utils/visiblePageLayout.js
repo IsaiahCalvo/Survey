@@ -61,7 +61,10 @@ export function pagedRowIndex(rows, page) {
  * included), a lone page in the view's own mode so it keeps its slot (Cover's
  * page 1 on the right, a last odd page on the left).
  */
-export function pagedRowSpread(row, spread) {
+export function pagedRowSpread(row, spread, rowIndex = 0) {
   if (spread === 'single') return 'single';
+  // On its own a row is always the first one, so Cover would put a last odd
+  // page on the right, where page 1 goes. Double keeps it on the left.
+  if (spread === 'cover' && rowIndex > 0) return 'double';
   return row.length === 2 ? 'double' : spread;
 }

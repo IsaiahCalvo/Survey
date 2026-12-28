@@ -118,7 +118,8 @@ export default function SuiteSendDialog({ appName, fileName, projects, projectId
           />
         </label>
       )}
-      {problem && <p role="alert" style={{ margin: '12px 0 0', color: 'var(--danger-text)' }}>{problem}</p>}
+      {/* Room for two lines from the start, so the window never grows. */}
+      <p role="alert" style={{ margin: '12px 0 0', minHeight: 36, color: 'var(--danger-text)' }}>{problem}</p>
     </DialogCard>
   );
 }

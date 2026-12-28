@@ -33,7 +33,7 @@ async function decode(file) {
   }
 }
 
-/** The picture as a PNG (kept for PNGs, which may be see-through) or JPEG data URL within the size caps. */
+/** The picture as a PNG (kept for PNGs, GIFs, WebPs and SVGs, which may be see-through) or JPEG data URL within the size caps. */
 export async function imageFileToDataUrl(file, { maxPx = INSERTED_IMAGE_MAX_PX, maxBytes = INSERTED_IMAGE_MAX_BYTES } = {}) {
   const bitmap = await decode(file);
   const natural = { width: bitmap.width || bitmap.naturalWidth, height: bitmap.height || bitmap.naturalHeight };
@@ -47,7 +47,7 @@ export async function imageFileToDataUrl(file, { maxPx = INSERTED_IMAGE_MAX_PX, 
     ctx.drawImage(bitmap, 0, 0, size.width, size.height);
   };
   try {
-    if (/png|gif|webp/i.test(file.type || '')) {
+    if (/png|gif|webp|svg/i.test(file.type || '')) {
       draw(false);
       const png = canvas.toDataURL('image/png');
       if (png.length <= maxBytes) return { src: png, ...natural };
@@ -121,9 +121,10 @@ export default function InsertImagePasteHost({ enabled = false }) {
       const file = [...(e.clipboardData?.files || [])].find((f) => /^image\//i.test(f.type || ''));
       if (!file) return;
       e.preventDefault();
-      insertImageFile(file, pointer || { center: true }).then((done) => {
+      imageItemFromFile(file).then((item) => {
+        if (!item || placeLibraryItem(item, pointer || { center: true })) return;
         // Not over a page: drop it in the middle of the page in view instead.
-        if (!done && pointer) insertImageFile(file, { center: true });
+        if (pointer) placeLibraryItem(item, { center: true });
       });
     };
     window.addEventListener('pointermove', onMove, true);

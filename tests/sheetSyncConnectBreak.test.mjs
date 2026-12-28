@@ -571,6 +571,8 @@ test('"Synced … ago" uses the server\'s clock: a phone 3 h slow or fast still 
   }
   // Before: the device clock alone was used.
   assert.equal(syncedAgo(link.lastRoundAt, serverNow + 3 * 3600_000), '3 h ago');
+  // A file last saved a month ago reads in days, not "769 h ago".
+  assert.equal(syncedAgo(link.lastRoundAt, serverNow + 769 * 3600_000), '32 days ago');
   // An old server answer without the age falls back to the device clock.
   assert.equal(linkSyncedAgo({ lastRoundAt: link.lastRoundAt }, serverNow + 10_000), '12 s ago');
   assert.equal(linkSyncedAgo({}), '');

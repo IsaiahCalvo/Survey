@@ -9,7 +9,7 @@ import { useMemo } from 'react';
 import { HomeNavSection } from './HomeLibraryBits.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import { homeExtrasAvailable, readCachedHomeExtras } from './homeLibraryData.js';
-import { fallbackDocumentsRail, requestDocumentsView, useDocumentsRail } from './documentsRail.js';
+import { currentDocumentsRail, fallbackDocumentsRail, requestDocumentsView, useDocumentsRail } from './documentsRail.js';
 
 const SHARED_VIEWS = ['all', 'shared-by-me', 'shared-with-me'];
 
@@ -21,7 +21,8 @@ export function useRailDocumentsNav({ user = null, documents = [], loading = fal
   const tagsOn = flags.tags && extrasOn;
   const on = flags.shared || tagsOn;
   const published = useDocumentsRail();
-  const mine = published && published.userId === userId ? published : null;
+  const last = published && published.userId === userId ? published : null;
+  const mine = useMemo(() => currentDocumentsRail(last, { documents, loading }), [last, documents, loading]);
   const fallback = useMemo(() => {
     if (!on || mine) return null;
     return fallbackDocumentsRail({

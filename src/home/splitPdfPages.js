@@ -8,8 +8,9 @@ async function sourceOf(file) {
   if (!loaded.has(file)) {
     loaded.set(file, (async () => {
       const { PDFDocument } = await import('pdf-lib');
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      return PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+      const { plainPdfBytes } = await import('../utils/plainPdf.js');
+      const bytes = await plainPdfBytes(await file.arrayBuffer());
+      return PDFDocument.load(bytes, { updateMetadata: false });
     })());
   }
   return loaded.get(file);

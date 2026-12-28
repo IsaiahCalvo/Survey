@@ -179,16 +179,17 @@ const CreateCategoryModal = ({
             }}
             autoFocus
           />
-          {categoryError && (
-            <div style={{
-              marginTop: '6px',
-              fontSize: TYPOGRAPHY.fontSize.sm,
-              color: 'var(--danger-text)',
-              fontFamily: TYPOGRAPHY.fontFamily.default,
-            }}>
-              {categoryError}
-            </div>
-          )}
+          {/* The line is kept empty, so the window does not grow as the words come. */}
+          <div role="status" style={{
+            marginTop: '6px',
+            minHeight: '1.4em',
+            lineHeight: 1.4,
+            fontSize: TYPOGRAPHY.fontSize.sm,
+            color: 'var(--danger-text)',
+            fontFamily: TYPOGRAPHY.fontFamily.default,
+          }}>
+            {categoryError}
+          </div>
         </div>
 
         {/* Option selection */}
@@ -367,16 +368,17 @@ const CreateCategoryModal = ({
                   }}
                   autoFocus
                 />
-                {nameError && (
-                  <div style={{
-                    marginTop: '6px',
-                    fontSize: TYPOGRAPHY.fontSize.sm,
-                    color: 'var(--danger-text)',
-                    fontFamily: TYPOGRAPHY.fontFamily.default,
-                  }}>
-                    {nameError}
-                  </div>
-                )}
+                {/* The line is kept empty, so the window does not grow as the words come. */}
+                <div role="status" style={{
+                  marginTop: '6px',
+                  minHeight: '1.4em',
+                  lineHeight: 1.4,
+                  fontSize: TYPOGRAPHY.fontSize.sm,
+                  color: 'var(--danger-text)',
+                  fontFamily: TYPOGRAPHY.fontFamily.default,
+                }}>
+                  {nameError}
+                </div>
               </div>
             )}
           </div>

@@ -3,6 +3,7 @@
 // who may change an item.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   LIBRARY_EXPORT_FORMAT,
   buildLibraryExportFile,
@@ -196,4 +197,19 @@ test('Place is greyed out with a reason on a drawing you cannot change (#2617)',
   const { readFileSync } = await import('node:fs');
   const panel = readFileSync(new URL('../src/markLibrary/MarkLibraryPanel.jsx', import.meta.url), 'utf8');
   assert.equal(panel.match(/label: 'Place in the middle of the page', icon: 'plus', disabled: Boolean\(noPlacing\), reason: noPlacing/g).length, 2);
+});
+
+test('the Library panel: grey tiles while loading, Try again when it failed, long names stay inside', () => {
+  const panel = readFileSync(new URL('../src/markLibrary/MarkLibraryPanel.jsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/markLibrary/MarkLibraryPanel.css', import.meta.url), 'utf8');
+  assert.match(panel, /libraryLoading \? \(\s*<Skeleton label="Loading the library…"/);
+  assert.match(panel, /status === 'error' && <button[^>]*onClick=\{\(\) => void markLibraryStore\.refresh\(\)\}>Try again</);
+  assert.match(css, /\.mark-library__grid--list \{ grid-template-columns: minmax\(0, 1fr\);/);
+});
+
+test('Save to library > Replace keeps the replaced item\'s name unless one was typed', async () => {
+  const { readFileSync } = await import('node:fs');
+  const dialog = readFileSync(new URL('../src/markLibrary/MarkLibrarySaveDialog.jsx', import.meta.url), 'utf8');
+  assert.match(dialog, /if \(name === nameFor\(target\)\) setName\(nameFor\(value\)\);/);
+  assert.match(dialog, /options=\{targetOptions\} onChange=\{pickTarget\}/);
 });

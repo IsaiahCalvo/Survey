@@ -111,6 +111,9 @@ export async function openDeviceMedia({
       for (const item of own) {
         const known = refs.get(item.key);
         if (known) { brought.push(known); continue; }
+        // Its own photo coming back in its own job: already here, so nothing to upload.
+        const held = list(marker.note?.media).find((media) => media?.id === item.key || media?.sourceId === item.key);
+        if (held) { brought.push({ ...held, sourceId: item.key }); continue; }
         if (list(marker.suiteWalkBaseline?.media).includes(item.key) || !upload) continue;
         try {
           const blob = await read(item.file);

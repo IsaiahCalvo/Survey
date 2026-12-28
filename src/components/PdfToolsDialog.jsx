@@ -236,7 +236,8 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
   const options = () => {
     switch (tool) {
       case 'merge':
-        if (sources.length > 1) return <p className="pdft-note">{sources.length} documents will be joined in the order they are listed.</p>;
+        // Home opens this step directly, past the list of tools that says so.
+        if (sources.length > 1) return <p className="pdft-note">{sources.length} documents will be joined in the order they are listed. Annotations you added in Survey aren’t included.</p>;
         return (
           <fieldset className="pdft-field pdft-pick">
             <legend className="pdft-label">Add documents after “{main.name}”</legend>
@@ -289,7 +290,7 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
           <>
             <label className="pdft-field"><span className="pdft-label">Password</span><input className="pdft-input" type="password" autoComplete="new-password" value={opts.password || ''} onChange={(e) => set('password', e.target.value)} /></label>
             <label className="pdft-field"><span className="pdft-label">Type it again</span><input className="pdft-input" type="password" autoComplete="new-password" value={opts.again || ''} onChange={(e) => set('again', e.target.value)} /></label>
-            <p className="pdft-help">The locked copy downloads to this device. Survey can't show locked documents, so it isn't added to the project.</p>
+            <p className="pdft-help">The locked copy downloads to this device. It isn't added to your documents.</p>
           </>
         );
       default:

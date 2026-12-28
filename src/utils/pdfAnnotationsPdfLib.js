@@ -5,6 +5,7 @@
  */
 
 import { markCreatedAt } from './markupList.js';
+import { getSurveyMarkerAuthorId } from '../lib/collab/permissionScope.js';
 import { HATCH_LINE_WIDTH, hatchColor, hatchPaint, hatchPatternOf, hatchSegments } from './hatchFill.js';
 import {
   BlendMode,
@@ -98,10 +99,13 @@ import {
   readableMarkSubject,
 } from './pdfOutsideEdits.js';
 import { markSubjectOf } from './markSubject.js';
+import { markKindOf, markKindTitle } from './markKind.js';
 import { markNoteOf } from './markNote.js';
+import { decodePdfLibText } from './pdfLibValueReaders.js';
 import {
   applyFormFieldValuesToPdfDoc,
   collectFormFieldValues,
+  drawAsShown,
   isFormFieldObject,
 } from './pdfFormFieldExport.js';
 import { isSurveyMarkerType } from './surveyMarkerType.js';
@@ -129,7 +133,7 @@ import { createInkPathAffine } from './inkGeometryTransform.js';
 // (buildArrowheadRenderSpec in lineRenderHelpers.js). Pure JS, Node-safe.
 import { ARROWHEAD_STYLES, DRAWBOARD_HEAD_REACH, LINE_ENDING_SET_DRAWBOARD, arrowheadShapePathD, buildArrowheadRenderSpec, buildCurvedLineBody, calloutLineDashArray, insetOpenPolylinePoints, lineEndingBodyInset, resolveLineEndingStyles } from './lineRenderHelpers.js';
 import { polySplineStep, smoothPolylinePoints, trimPointsByLength } from './polySpline.js';
-import { drawnDashArray } from './lineStyleOptions.js';
+import { drawnDashArray, growDash } from './lineStyleOptions.js';
 import { getCounterLabelLayout } from './counterGeometry.js';
 import {
   adaptHighlight,
@@ -171,7 +175,7 @@ import {
   textboxCloudIntensity,
   textboxCloudStandIn,
 } from './textCloudBorder.js';
-import { calculateCalloutConnection } from './calloutGeometry.js';
+import { CALLOUT_DESCENDER_RATIO, calculateCalloutConnection } from './calloutGeometry.js';
 import { computeLineBboxCenter, getLineEndpoints } from './svgBoundingBox.js';
 import { isPdfStampProxy, pngDataUrlToBytes } from './pdfStampProxy.js';
 import { jpegDataUrlToBytes } from './insertedImage.js';
@@ -181,6 +185,7 @@ import {
   getSymbol, isSymbolStamp, symbolStampBox, symbolStampStrokeWidth, transformSymbolPath,
 } from './symbolLibrary.js';
 import { isNoSpaceCluster } from './textWrapMode.js';
+import { quadPageBox, quadTurn, quarterTurn, turnBox, turnPoint } from './textMarkupTurn.js';
 
 // ---------------------------------------------------------------------------
 // Linear operator append (2026-09-10).
@@ -486,13 +491,13 @@ const applyAppAnnotationMetadataToDict = (annotationDict, options = {}) => {
  *     /M as written here, plus `snap`, the hash of the mark in Survey.
  * Returns true when the dict carried Survey's blob.
  */
-const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = null, author = null, snap = null } = {}) => {
+const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = null, author = null, snap = null, replaced = null } = {}) => {
   const dict = lookupPdfValue(pdfDoc, ref);
   if (!(dict instanceof PDFDict)) return false;
   const metadataKey = PDFName.of(PDF_APP_ANNOTATION_METADATA_KEY);
   let metadata = null;
   try {
-    metadata = parsePdfAppAnnotationMetadata(lookupPdfValue(pdfDoc, dict.get(metadataKey))?.decodeText?.());
+    metadata = parsePdfAppAnnotationMetadata(decodePdfLibText(lookupPdfValue(pdfDoc, dict.get(metadataKey))));
   } catch {
     metadata = null;
   }
@@ -521,7 +526,7 @@ const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = nu
   }
   // A mark's own subject (Nightly 'mark-subject') wins over its kind's name.
   const ownSubject = markSubjectOf({ data: metadata.data });
-  dict.set(PDFName.of('Subj'), pdfTextString(ownSubject || readableMarkSubject({
+  dict.set(PDFName.of('Subj'), pdfTextString(ownSubject || replaced?.subject || readableMarkSubject({
     subtype,
     appType: metadata.appType,
     hasCloudBorder,
@@ -532,7 +537,8 @@ const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = nu
   // A mark's note (Nightly 'mark-note') is its comment in other apps, when
   // the mark has no words of its own (a text box's words, a measure's
   // reading). Set before the fingerprint, so it never reads as an outside edit.
-  const ownNote = markNoteOf({ data: metadata.data });
+  // An edited mark from another app keeps the comment and subject it came with.
+  const ownNote = markNoteOf({ data: metadata.data }) || replaced?.contents;
   if (ownNote && !String(lookupPdfValue(pdfDoc, dict.get(PDFName.of('Contents')))?.decodeText?.() || '').trim()) {
     dict.set(PDFName.of('Contents'), pdfTextString(ownNote));
   }
@@ -548,6 +554,62 @@ const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = nu
   });
   dict.set(metadataKey, pdfTextString(JSON.stringify(metadata)));
   return true;
+};
+
+// The border dash and the opacity of a plain shape, in the dict's own words.
+// Its picture already shows them; an app that redraws the mark (Bluebeam and
+// Acrobat do, once someone edits it) reads only these.
+const PLAIN_PAINT_SUBTYPES = new Set(['Square', 'Circle', 'Polygon', 'PolyLine', 'Line']);
+const describePlainPaint = (pdfDoc, ref, obj) => {
+  const dict = lookupPdfValue(pdfDoc, ref);
+  if (!(dict instanceof PDFDict)) return;
+  const subtype = String(dict.get(PDFName.of('Subtype'))?.toString?.() || '').replace(/^\//, '');
+  if (!PLAIN_PAINT_SUBTYPES.has(subtype) || dict.get(PDFName.of('BE')) !== undefined) return;
+  const dash = drawnDashArray(obj);
+  if (dash && dict.get(PDFName.of('BS')) === undefined) {
+    dict.set(PDFName.of('BS'), pdfDoc.context.obj({
+      Type: 'Border', W: Number(obj.strokeWidth) || 1, S: 'D', D: dash,
+    }));
+  }
+  const alpha = paintAlpha(obj?.stroke, obj?.opacity);
+  if (alpha > 0 && alpha < 1 && dict.get(PDFName.of('CA')) === undefined) {
+    dict.set(PDFName.of('CA'), PDFNumber.of(alpha));
+  }
+};
+
+// Counters, callout parts and text markups hold no app metadata blob, so
+// stampExportedAppAnnotation skips them. Another app still lists a mark by its
+// subject and date.
+const stampPlainExportedAnnotation = (pdfDoc, ref, { subject, modified, created }) => {
+  const dict = lookupPdfValue(pdfDoc, ref);
+  if (!(dict instanceof PDFDict)) return;
+  const current = lookupPdfValue(pdfDoc, dict.get(PDFName.of('Subj')))?.decodeText?.() || '';
+  if (!current || current === PDF_COUNTER_SUBJECT || current === PDF_CALLOUT_SUBJECT) {
+    dict.set(PDFName.of('Subj'), pdfTextString(subject));
+  }
+  if (modified && dict.get(PDFName.of('M')) === undefined) dict.set(PDFName.of('M'), pdfTextString(modified));
+  if (dict.get(PDFName.of('CreationDate')) === undefined && (created || modified)) {
+    dict.set(PDFName.of('CreationDate'), pdfTextString(created || modified));
+  }
+};
+
+/**
+ * The comment and subject another app gave a mark that Survey has since
+ * edited. Survey doesn't show them, so it must not lose them. A note written
+ * in Survey is Survey's own to change or clear.
+ */
+const outsideWordsOf = (pdfDoc, pageNumber, obj) => {
+  const pageIndex = Number(pageNumber) - 1;
+  const matches = nativeAnnotationMatchesForObject(pdfDoc, pageIndex, obj);
+  if (matches.length !== 1) return null;
+  const native = lookupPdfValue(pdfDoc, pdfDoc.getPage(pageIndex).node.lookup(PDFName.of('Annots')).get(matches[0]));
+  if (!(native instanceof PDFDict)) return null;
+  const surveyNote = obj?.data?.type === 'note' || markNoteOf({ data: obj?.data?.appAnnotationMetadata?.data });
+  const subject = decodePdfDictText(pdfDoc, native, 'Subj');
+  return {
+    contents: surveyNote ? null : decodePdfDictText(pdfDoc, native, 'Contents'),
+    subject: subject === PDF_APP_ANNOTATION_SUBJECT ? null : subject,
+  };
 };
 
 const markAuthorName = (obj, fallback = null) => {
@@ -667,6 +729,8 @@ const surveyMarkerToFabricRect = (surveyMarker, annotationId) => {
     moduleId: surveyMarker?.moduleId ?? surveyMarker?.spaceId ?? null,
     spaceId: surveyMarker?.spaceId ?? null,
     regionId: surveyMarker?.regionId ?? null,
+    // Who placed it, for the PDF's Author (/T).
+    authorId: getSurveyMarkerAuthorId(surveyMarker),
     // What a PDF viewer's comment list and XFDF show for it (#1712).
     markerLabel: formatSurveyMarkerContents(surveyMarker),
   };
@@ -4400,7 +4464,7 @@ const createCalloutAnnotations = (pdfDoc, page, calloutObj, pageHeight, options 
     // strikethrough have no /DA representation — see createFreeTextAnnotation.
     fontWeight: style.bold ? 'bold' : 'normal',
     fontStyle: style.italic ? 'italic' : 'normal',
-    backgroundColor: style.backgroundColor || null,
+    backgroundColor: style.fillColor || style.backgroundColor || null,
   }, pageHeight, buildCalloutOptions('text'));
   if (textRef) {
     attachPartAppearance(textRef, partsByName.get('text'));
@@ -4910,12 +4974,37 @@ const findMatchingNativePdfAnnotationIndices = (
   return reference === null && matches.length !== 1 ? [] : matches;
 };
 
+/**
+ * A deleted mark is remembered by the page it was deleted on. Pages added,
+ * moved or deleted since then put it on another page, so it is looked for on
+ * all of them. -> the page index it is on now, null when it is nowhere to be
+ * taken from (its page is gone, or it is a live mark that only moved with its
+ * page), or undefined when that can't be told.
+ */
+const findDeletedNativePdfAnnotationPage = (pdfDoc, request, liveIds) => {
+  const annotationId = String(request.pdfAnnotationId).trim();
+  if (parsePdfJsSyntheticAnnotationId(annotationId)) return undefined;
+  if (liveIds.has(annotationId)) return null;
+  const pages = pdfDoc.getPages().flatMap((page, pageIndex) => (
+    findMatchingNativePdfAnnotationIndices(pdfDoc, page.node.lookup(PDFName.of('Annots')), annotationId, {
+      pageIndex, pdfAnnotationType: request.pdfAnnotationType,
+    }).length ? [pageIndex] : []
+  ));
+  if (pages.length) return pages.length === 1 ? pages[0] : undefined;
+  const reference = parsePdfAnnotationReference(annotationId);
+  const gone = reference && !pdfDoc.context.lookup(PDFRef.of(reference.objectNumber, reference.generationNumber));
+  return gone ? null : undefined;
+};
+
 const applyNativePdfAnnotationRemovalPlan = ({
   pdfDoc,
   requests,
+  annotationsByPage = {},
   exportDiagnostics,
 }) => {
   const removalsByPage = new Map();
+  const liveIds = new Set(Object.values(annotationsByPage || {}).flatMap((entry) => (entry?.objects || [])
+    .map((obj) => String(obj?.pdfAnnotationId || obj?.data?.pdfAnnotationId || '').trim()).filter(Boolean)));
   const fieldsForKind = (kind) => (
     kind === 'deleted'
       ? {
@@ -4930,27 +5019,32 @@ const applyNativePdfAnnotationRemovalPlan = ({
 
   for (const request of requests || []) {
     const fields = fieldsForKind(request.kind);
-    const pageIndex = Number(request.pageNumber) - 1;
-    if (
-      !Number.isInteger(pageIndex)
-      || pageIndex < 0
-      || pageIndex >= pdfDoc.getPageCount()
-    ) {
-      exportDiagnostics[fields.misses] += 1;
-      continue;
+    let pageIndex = Number(request.pageNumber) - 1;
+    const onPage = (index) => Number.isInteger(index) && index >= 0 && index < pdfDoc.getPageCount();
+    let annots = null;
+    const find = () => {
+      if (!onPage(pageIndex)) return [];
+      annots = pdfDoc.getPage(pageIndex).node.lookup(PDFName.of('Annots'));
+      return findMatchingNativePdfAnnotationIndices(
+        pdfDoc,
+        annots,
+        request.pdfAnnotationId,
+        {
+          pageIndex,
+          pdfAnnotationType: request.pdfAnnotationType,
+          pdfNativeAnnotationIdentity: request.pdfNativeAnnotationIdentity,
+        },
+      );
+    };
+    let indices = find();
+    if (indices.length === 0 && request.kind === 'deleted') {
+      const now = findDeletedNativePdfAnnotationPage(pdfDoc, request, liveIds);
+      if (now === null) continue;
+      if (now !== undefined) {
+        pageIndex = now;
+        indices = find();
+      }
     }
-    const page = pdfDoc.getPage(pageIndex);
-    const annots = page.node.lookup(PDFName.of('Annots'));
-    let indices = findMatchingNativePdfAnnotationIndices(
-      pdfDoc,
-      annots,
-      request.pdfAnnotationId,
-      {
-        pageIndex,
-        pdfAnnotationType: request.pdfAnnotationType,
-        pdfNativeAnnotationIdentity: request.pdfNativeAnnotationIdentity,
-      },
-    );
     if (indices.length === 0 && request.allowUniqueSubtypeFallback === true) {
       const subtype = normalizePdfAnnotationSubtype(request.pdfAnnotationType);
       const matches = [];
@@ -5004,6 +5098,32 @@ const applyNativePdfAnnotationRemovalPlan = ({
     }
   }
 };
+
+/**
+ * The PDF without the marks Survey reads out of it: the ones it shows as its
+ * own (`annotationsByPage`, hidden layers too) and the ones deleted here. For a
+ * job file, where each mark travels beside the PDF and would come in twice.
+ * Links and form fields stay the PDF's. The same bytes when there are none.
+ */
+export async function withoutNativeCopies(bytes, { annotationsByPage = {}, deletedPdfAnnotations = [] } = {}) {
+  const requestOf = (kind, pageNumber, mark) => ({
+    kind, pageNumber: Number(pageNumber),
+    pdfAnnotationId: mark.pdfAnnotationId || mark.data?.pdfAnnotationId,
+    pdfAnnotationType: mark.pdfAnnotationType || mark.data?.pdfAnnotationType,
+    pdfNativeAnnotationIdentity: mark.data?.pdfNativeAnnotationIdentity || mark.pdfNativeAnnotationIdentity || null,
+  });
+  const requests = [
+    ...Object.entries(annotationsByPage || {}).flatMap(([page, entry]) => (entry?.objects || [])
+      .filter((mark) => isPdfImportedObject(mark) && !isFormFieldObject(mark))
+      .map((mark) => requestOf('edited', page, mark)).filter(({ pdfAnnotationType }) => normalizePdfAnnotationSubtype(pdfAnnotationType) !== 'link')),
+    ...(deletedPdfAnnotations || []).map((entry) => requestOf('deleted', entry.pageNumber, entry)),
+  ].filter(({ pdfAnnotationId }) => pdfAnnotationId);
+  if (!requests.length) return bytes;
+  const pdfDoc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const found = { editedImportedNativeCopiesRemoved: 0, editedImportedNativeCopiesRemoveMisses: 0, deletedImportedNativeCopiesRemoved: 0, deletedImportedNativeCopiesRemoveMisses: 0 };
+  applyNativePdfAnnotationRemovalPlan({ pdfDoc, requests, annotationsByPage, exportDiagnostics: found });
+  return found.editedImportedNativeCopiesRemoved || found.deletedImportedNativeCopiesRemoved ? pdfDoc.save({ addDefaultPage: false }) : bytes;
+}
 
 const PDF_ANNOTATION_FLAG_INVISIBLE = 1;
 const PDF_ANNOTATION_FLAG_HIDDEN = 2;
@@ -7100,10 +7220,13 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     if (pending && !isPdfImportedObject(obj)) return 1;
     let count = 0;
     obj.data.quads.forEach((quad) => {
-      const left = Math.min(Number(quad.x1), Number(quad.x2), Number(quad.x3), Number(quad.x4));
-      const right = Math.max(Number(quad.x1), Number(quad.x2), Number(quad.x3), Number(quad.x4));
-      const top = Math.min(Number(quad.y1), Number(quad.y2), Number(quad.y3), Number(quad.y4));
-      const bottom = Math.max(Number(quad.y1), Number(quad.y2), Number(quad.y3), Number(quad.y4));
+      // Lines are laid out as if the words were level, then turned with them.
+      const turn = quadTurn(quad);
+      const { left, right, top, bottom } = turnBox(quadPageBox(quad), quarterTurn(-turn));
+      const at = (x, y) => {
+        const point = turnPoint(x, y, turn);
+        return { x: point.x, y: getPdfY(pageHeight, point.y) };
+      };
       if (![left, right, top, bottom].every(Number.isFinite) || right <= left || bottom <= top) return;
       if (markupType === 'redact' || markupType === 'highlight') {
         const points = [
@@ -7129,12 +7252,12 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
         const y = bottom - Math.max(0.6, (bottom - top) * 0.08);
         const step = Math.max(1.5, (bottom - top) * 0.2);
         for (let x = left; x < right; x += step) {
-          const start = { x, y: getPdfY(pageHeight, y) };
+          const start = at(x, y);
           const nextPoint = {
             x: Math.min(right, x + step),
             y: y + (Math.floor((x - left) / step) % 2 === 0 ? -step * 0.35 : step * 0.35),
           };
-          const end = { x: nextPoint.x, y: getPdfY(pageHeight, nextPoint.y) };
+          const end = at(nextPoint.x, nextPoint.y);
           page.drawLine({
             start,
             end,
@@ -7146,8 +7269,8 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
       } else {
         const y = markupType === 'strikeout' ? (top + bottom) / 2 : bottom - Math.max(0.6, (bottom - top) * 0.08);
         page.drawLine({
-          start: { x: left, y: getPdfY(pageHeight, y) },
-          end: { x: right, y: getPdfY(pageHeight, y) },
+          start: at(left, y),
+          end: at(right, y),
           thickness: authoredLineWidth ?? Math.max(0.6, (bottom - top) * 0.06),
           color: color.color,
           opacity,
@@ -7542,7 +7665,10 @@ const drawUniformHighlightMask = (page, objects, pageHeight) => {
 const calloutFlattenParts = (calloutObj, fonts = null) => {
   if (!calloutObj) return null;
   const style = calloutObj.style || {};
-  const stroke = style.borderColor || style.lineColor || '#1e293b';
+  // The whole callout takes its opacity (renderCallout's <g opacity>).
+  const calloutOpacity = Math.max(0.2, Math.min(1, Number(style.borderOpacity ?? 1)));
+  const solidStroke = style.borderColor || style.lineColor || '#1e293b';
+  const stroke = calloutOpacity < 1 ? colorWithAlpha(solidStroke, calloutOpacity) : solidStroke;
   const strokeWidth = Math.max(1, Number(style.lineThickness || 2));
   const arrowTip = calloutObj.arrowTip;
   const knee = calloutObj.knee;
@@ -7553,15 +7679,19 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
   // the arrowhead stays solid (same as the arrow tool). Absent → solid.
   const leaderDash = calloutLineDashArray(style.lineStyle);
   const leaderDashProps = leaderDash ? { strokeDashArray: leaderDash } : {};
-  // The box is drawn as tall as the screen draws it, with 0.35em under the
-  // stored height for descenders. Without it the words ran over the border.
+  // The box the page shows is taller than the stored one by its descender
+  // room, so the leader meets the bottom edge where the screen draws it.
   const screenFontSize = Number(style.fontSize || 12) || 12;
-  const drawnBoxHeight = textBox.height + screenFontSize * 0.35;
+  const boxHeight = textBox.height + screenFontSize * CALLOUT_DESCENDER_RATIO;
+  const boxBorderWidth = Math.max(1, strokeWidth * 0.7);
+  const boxFill = style.fillColor
+    ? colorWithAlpha(style.fillColor, Math.max(0.08, Math.min(1, Number(style.fillOpacity ?? 0.4))))
+    : (style.backgroundColor || 'transparent');
   // Print anchors line 1 exactly where the screen does: the box-edge point
   // nearest the knee (calculateCalloutConnection), with the same bad-geometry
   // rescue — not a fixed left-middle anchor, which flattened the knee away.
   const connection = calculateCalloutConnection(
-    textBox.left, textBox.top, textBox.width, drawnBoxHeight, knee, arrowTip, strokeWidth,
+    textBox.left, textBox.top, textBox.width, boxHeight, knee, arrowTip, 0,
   );
   const line1Start = connection.line1Start;
   const effectiveKnee = connection.effectiveKnee || knee;
@@ -7600,11 +7730,12 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
     left: textBox.left,
     top: textBox.top,
     width: textBox.width,
-    height: drawnBoxHeight,
-    stroke,
-    strokeWidth,
-    ...leaderDashProps,
-    fill: style.backgroundColor || '#ffffff',
+    height: boxHeight,
+    stroke: solidStroke,
+    strokeWidth: boxBorderWidth,
+    ...(leaderDash ? { strokeDashArray: growDash(leaderDash, strokeWidth) } : {}),
+    fill: boxFill,
+    opacity: calloutOpacity,
   };
   // w43: line style Cloud clouds ONLY the text box (the leaders above get no
   // dash for 'cloud' and stay straight). The cloud is built from exactly the
@@ -7616,15 +7747,12 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
     x: textBox.left,
     y: textBox.top,
     width: textBox.width,
-    height: drawnBoxHeight,
+    height: boxHeight,
   }, {
-    stroke,
-    strokeWidth: Math.max(1, strokeWidth * 0.7),
-    fill: colorWithAlpha(
-      style.fillColor || 'transparent',
-      Math.max(0.08, Math.min(1, Number(style.fillOpacity ?? 0.4))),
-    ),
-    opacity: Math.max(0.2, Math.min(1, Number(style.borderOpacity ?? 1))),
+    stroke: solidStroke,
+    strokeWidth: boxBorderWidth,
+    fill: boxFill,
+    opacity: calloutOpacity,
   });
   const fontSize = style.fontSize || 14;
   // The text is laid out the way the screen lays it out (renderCallout): the
@@ -7644,6 +7772,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
     splitByGrapheme: style.wrapWords !== true,
     text: calloutObj.text || '',
     fill: style.fontColor || '#1e293b',
+    opacity: calloutOpacity,
     fontSize,
     // UX 2026-07-17: thread the callout text-style booleans through so the
     // printed callout text matches the on-screen bold/italic/underline/
@@ -7693,7 +7822,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
         minX: textBox.left,
         minY: textBox.top,
         maxX: textBox.left + textBox.width,
-        maxY: textBox.top + textBox.height,
+        maxY: textBox.top + boxHeight,
       },
       // Grown to hold the glyphs the label really paints, exactly as a plain
       // text box's appearance box is - a callout narrow enough to clip one
@@ -7704,7 +7833,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
             minX: textBox.left,
             minY: textBox.top,
             maxX: textBox.left + textBox.width,
-            maxY: textBox.top + drawnBoxHeight,
+            maxY: textBox.top + boxHeight,
           },
           strokeWidth / 2 + PLAIN_APPEARANCE_EXTRA_PAD + fontSize * 0.35 + 1,
         ),
@@ -7755,12 +7884,10 @@ const applyTextMarkupAppearanceToRef = (pdfDoc, page, ref, fabricObj, pageHeight
   let bounds = null;
   let pad = 0;
   for (const quad of quads) {
-    const xs = [quad.x1, quad.x2, quad.x3, quad.x4].map(Number);
-    const ys = [quad.y1, quad.y2, quad.y3, quad.y4].map(Number);
-    if (![...xs, ...ys].every(Number.isFinite)) continue;
-    const left = Math.min(...xs); const right = Math.max(...xs);
-    const top = Math.min(...ys); const bottom = Math.max(...ys);
-    if (right <= left || bottom <= top) continue;
+    const { left, right, top, bottom } = quadPageBox(quad);
+    if (![left, right, top, bottom].every(Number.isFinite) || right <= left || bottom <= top) continue;
+    const turn = quadTurn(quad);
+    const lineHeight = turn === 90 || turn === 270 ? right - left : bottom - top;
     bounds = bounds ? {
       minX: Math.min(bounds.minX, left),
       minY: Math.min(bounds.minY, top),
@@ -7772,9 +7899,9 @@ const applyTextMarkupAppearanceToRef = (pdfDoc, page, ref, fabricObj, pageHeight
     // How far this kind's ink can reach outside the quad: half the line's
     // thickness, and for a squiggly the amplitude of the zigzag on top of it
     // (the same numbers drawFlattenedObject uses for the markup below).
-    const thickness = authoredLineWidth ?? Math.max(0.6, (bottom - top) * 0.06);
+    const thickness = authoredLineWidth ?? Math.max(0.6, lineHeight * 0.06);
     const amplitude = markupKind === 'squiggly'
-      ? Math.max(1.5, (bottom - top) * 0.2) * 0.35
+      ? Math.max(1.5, lineHeight * 0.2) * 0.35
       : 0;
     pad = Math.max(pad, thickness / 2 + amplitude);
   }
@@ -7804,7 +7931,7 @@ const drawFlattenedCallout = (page, calloutObj, pageHeight, fonts) => {
 
 const decodedPdfText = (value) => {
   try {
-    if (typeof value?.decodeText === 'function') return value.decodeText();
+    if (typeof value?.decodeText === 'function') return decodePdfLibText(value);
     if (typeof value?.asString === 'function') return String(value.asString()).replace(/^\//, '');
   } catch { /* malformed form value */ }
   return '';
@@ -7922,7 +8049,7 @@ const refreshFormAppearances = (pdfDoc) => {
   fields.forEach((field) => {
     const answerable = field instanceof PDFTextField || field instanceof PDFDropdown || field instanceof PDFOptionList;
     try {
-      if ((stale && answerable) || field.needsAppearancesUpdate()) field.defaultUpdateAppearances(font);
+      if ((stale && answerable) || field.needsAppearancesUpdate()) drawAsShown(pdfDoc.getForm(), field, font);
     } catch {
       field.acroField.getWidgets().forEach((widget) => undrawn.add(widget.dict));
     }
@@ -8502,6 +8629,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
         .filter((tracker) => tracker.drawn > 0 && tracker.drawn === tracker.expected)
         .map((tracker) => tracker.request),
     ],
+    annotationsByPage: screenAnnotationsByPage,
     exportDiagnostics: editedImportDiagnostics,
   });
 
@@ -8868,17 +8996,20 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
         const dict = pdfDoc.context.lookup(ref);
         if (dict instanceof PDFDict && dict.get(PDFName.of('F')) === undefined) dict.set(PDFName.of('F'), PDFNumber.of(4));
       });
+      const created = markCreatedDate(obj.originalCallout || obj);
+      // An exported PDF takes one /M for all its marks, so edits made in
+      // another app stand out when it comes back (pdfOutsideEdits.js). An
+      // XFDF file never comes back that way: it says when each was made.
+      const modified = (actionType === 'xfdf-export' && created) || exportModifiedDate;
+      if (objType !== 'callout') refsToPush.forEach((ref) => describePlainPaint(pdfDoc, ref, obj));
       if (appAnnotationMetadataJson && refsToPush.length > 0) {
         const snap = markSnapshotHash(obj);
-        const created = markCreatedDate(obj);
         const stampOptions = {
-          // An exported PDF takes one /M for all its marks, so edits made in
-          // another app stand out when it comes back (pdfOutsideEdits.js). An
-          // XFDF file never comes back that way: it says when each was made.
-          modified: (actionType === 'xfdf-export' && created) || exportModifiedDate,
+          modified,
           created,
           author: markAuthorName(obj, options?.authorNameFor?.(obj) || options?.authorName || null),
           snap,
+          replaced: item.editedImportedReplacement ? outsideWordsOf(pdfDoc, item.pageNumber, obj) : null,
         };
         const stamped = refsToPush
           .map((ref) => stampExportedAppAnnotation(pdfDoc, ref, stampOptions))
@@ -8888,15 +9019,11 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
           : null;
         if (entry) exportedMarkEntriesByItem.set(item, entry);
       }
-      if (actionType === 'xfdf-export') {
-        // Counters and callout parts are not stamped above.
-        const created = markCreatedDate(obj);
-        refsToPush.forEach((ref) => {
-          const dict = pdfDoc.context.lookup(ref);
-          if (!created || !(dict instanceof PDFDict) || dict.get(PDFName.of('M')) !== undefined) return;
-          dict.set(PDFName.of('M'), pdfTextString(created));
-          dict.set(PDFName.of('CreationDate'), pdfTextString(created));
-        });
+      if (!appAnnotationMetadataJson || objType === 'callout' || writesPageFrameDirectly) {
+        // Counters, callout parts and text markups are not stamped above.
+        const subject = markSubjectOf(obj.originalCallout || obj)
+          || markKindTitle(objType === 'callout' ? 'callout' : markKindOf(obj));
+        refsToPush.forEach((ref) => stampPlainExportedAnnotation(pdfDoc, ref, { subject, modified, created }));
       }
       if (refsToPush.length > 0) {
         // Counters and callout parts are not stamped above (their dicts hold
@@ -8982,6 +9109,7 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
         ...nativeDeletionRemovalRequests,
         ...successfulEditedNativeRemovalRequests,
       ],
+      annotationsByPage,
       exportDiagnostics,
     });
     const attachedAnnotationEntries = [];
@@ -9039,7 +9167,6 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
       if (exportDiagnostics.deletedImportedNativeCopiesRemoveMisses
         || exportDiagnostics.editedImportedNativeCopiesRemoveMisses
         || formFieldDiagnostics.formFieldValuesSkipped
-        || formFieldDiagnostics.formFieldAppearanceError
         || Object.keys(exportDiagnostics.skippedByReason).some(reason => !expectedSkips.has(reason))) {
         throw new Error('Could not apply every saved change to the PDF.');
       }

@@ -281,3 +281,17 @@ test('KAL-975: one swatch per colour, a line has no fill colour, a callout stand
   assert.equal(callout.r, 0);
   assert.equal(callout.rMixed, false);
 });
+
+// A typed X or Y is held on the page like a drag, and a box shows what the
+// mark took, not what was typed (W -5 used to stay in the box).
+test('typed X / Y stay on the page and the box reads back', async () => {
+  const { readFileSync } = await import('node:fs');
+  const hook = readFileSync(new URL('../src/hooks/useSVGInteraction.js', import.meta.url), 'utf8');
+  const arrange = hook.slice(hook.indexOf('const onArrange'), hook.indexOf('ARRANGE_SELECTION_EVENT, onArrange'));
+  assert.match(arrange, /detail\.op === 'move'[\s\S]{0,120}clampMoveDelta\(boxes/);
+  const { clampMoveDelta } = await import('../src/utils/moveCommit.js');
+  const step = clampMoveDelta([{ left: 100, top: 250, width: 120, height: 80 }], 99899, -300, 612, 792);
+  assert.deepEqual([step.dx, step.dy], [392, -250]);
+  const panel = readFileSync(new URL('../src/components/SelectionPropertiesPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /onCommit\(typed\);\s*readBack\(\);/);
+});

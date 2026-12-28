@@ -79,7 +79,12 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
       atRoot
     >
       {!graph ? (
-        <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={() => run(connect)}>Connect Microsoft</button>
+        // This list reads the drive from the browser itself, so it needs its own
+        // Microsoft sign-in, even when the account's OneDrive link is on.
+        <div className="sheet-sync-body">
+          <p>Sign in to Microsoft once in this browser to see your files here.</p>
+          <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={() => run(connect)}>Sign in to Microsoft</button>
+        </div>
       ) : (
         <div className="sheet-sync-body">
           <div className="sheet-sync-row" style={{ flexWrap: 'wrap' }} role="group" aria-label="Microsoft file source">
@@ -113,7 +118,7 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
               </button>
             ))}
           </div>
-          <form className="sheet-sync-code" onSubmit={openLink}>
+          <form className="sheet-sync-code" noValidate onSubmit={openLink}>
             <label htmlFor="office-drive-link">Shared file or folder link</label>
             <div className="sheet-sync-code__row">
               <input id="office-drive-link" type="url" value={link} onChange={(e) => setLink(e.target.value)} disabled={busy} />
@@ -122,7 +127,7 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
           </form>
         </div>
       )}
-      {error && <p className="sheet-sync-paste-error" role="alert">{error}</p>}
+      <p className="sheet-sync-paste-error is-steady" style={{ margin: '6px 12px 0' }} role="alert">{error}</p>
     </DialogCard>
   );
 }

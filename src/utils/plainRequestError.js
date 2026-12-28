@@ -4,7 +4,7 @@ import { failureReason } from './failureWords.js';
 // string in JSON at position 10", a raw response body, "duplicate key value
 // violates unique constraint ...". Our own sentences pass through as they are.
 const RAW = [
-  /^\s*[{[<"]/, // a raw body
+  /^\s*[{[<]|^\s*"[^"]*"?\s*$/, // a raw body (our own sentences may start with a "file name")
   /\bJSON\b|unexpected (token|end)|unterminated/i,
   /violates|duplicate key|constraint|syntax error|does not exist|schema cache|invalid input|PGRST/i,
   /permission denied for|row-level security/i,

@@ -57,7 +57,11 @@ export default function SurveyMarkerPlacementDialog({ marker, template, category
   // opens with no focus, so no keyboard jumps up. Escape with the module list
   // open only closes the list (one thing per Escape).
   useFocusTrap(ref, true, {
-    onEscape: () => (choosingModule ? setChoosingModule(false) : onCancel()),
+    onEscape: () => {
+      if (!choosingModule) { onCancel(); return; }
+      setChoosingModule(false);
+      if (!mobile) nameRef.current?.focus({ preventScroll: true });
+    },
     autoFocus: false,
     returnFocus: false,
   });
@@ -107,7 +111,17 @@ export default function SurveyMarkerPlacementDialog({ marker, template, category
     nameRef.current?.select();
   }, [mobile, position]);
 
+  // Desktop: a pick hands the keyboard back to the name, so "Enter places it"
+  // stays true (the picked row is gone, or Enter would press the swatch again).
+  const focusName = () => { if (!mobile) nameRef.current?.focus({ preventScroll: true }); };
+
+  // A name nobody typed changes with the module: keep it ready to type over.
+  useEffect(() => {
+    if (!mobile && name === null && document.activeElement === nameRef.current) nameRef.current?.select();
+  }, [mobile, name, defaultName]);
+
   const pickEntity = (entry) => {
+    focusName();
     if (entry.id === entityId) return;
     setEntityId(entry.id);
     onEntityChange?.(entry);
@@ -228,6 +242,7 @@ export default function SurveyMarkerPlacementDialog({ marker, template, category
             onPick={(item) => {
               setModuleId(item.id);
               setChoosingModule(false);
+              focusName();
             }}
           />
         ) : (

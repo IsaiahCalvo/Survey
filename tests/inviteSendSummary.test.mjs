@@ -150,3 +150,20 @@ test('a refusal by the access rules reads as plain words, never database text', 
   const item = describeInviteSendResult('a@example.com', { success: false, error: 'new row violates row-level security policy for table "project_invites"' });
   assert.equal(item.text, "Couldn't invite a@example.com. Only the project owner can invite people.");
 });
+
+test('typed addresses: each once, and the ones that are not addresses are named', async () => {
+  const { splitInviteEmails, badInviteEmailsText } = await import('../src/home/inviteSendSummary.js');
+  const { emails, bad } = splitInviteEmails('A@x.io, a@x.io; notanemail\nb@x.io');
+  assert.deepEqual(emails, ['a@x.io', 'b@x.io']);
+  assert.deepEqual(bad, ['notanemail']);
+  assert.equal(badInviteEmailsText(bad), '"notanemail" is not an email address. Fix or remove it.');
+  assert.equal(badInviteEmailsText(['a', 'b']), '"a" and "b" are not email addresses. Fix or remove them.');
+  assert.equal(badInviteEmailsText([]), '');
+});
+
+test('an invite to your own address is stopped, in any letter case', async () => {
+  const { ownInviteEmailText } = await import('../src/home/inviteSendSummary.js');
+  assert.equal(ownInviteEmailText(['b@x.io', 'me@x.io'], 'Me@X.io'), 'me@x.io is your own address. Take it out.');
+  assert.equal(ownInviteEmailText(['b@x.io'], 'me@x.io'), '');
+  assert.equal(ownInviteEmailText(['b@x.io'], undefined), '');
+});

@@ -65,8 +65,8 @@ const StripeCheckout = (props) => {
                 {loading ? 'Processing...' : (props.children || 'Subscribe now')}
             </button>
             {error && (
-                <div style={{ color: 'red', marginTop: '8px', fontSize: '13px' }}>
-                    Error: {error}
+                <div role="alert" style={{ color: 'var(--danger-text)', marginTop: '8px', fontSize: '13px' }}>
+                    {error}
                 </div>
             )}
         </>

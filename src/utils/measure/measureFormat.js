@@ -223,6 +223,20 @@ export function displayForScaleUnit(unit) {
   return ['mm', 'cm', 'm', 'yd'].includes(unit) ? (unit === 'm' ? 'mm' : unit) : 'ftin';
 }
 
+const METRIC_UNITS = new Set(['mm', 'cm', 'm', 'km']);
+
+/**
+ * The units to switch to when a scale in `toUnit` is picked over one in
+ * `fromUnit`, or null to leave them: only from metric to imperial or back, and
+ * never when they already were the other kind (somebody chose that).
+ */
+export function displayFollowingUnit(display, fromUnit, toUnit) {
+  if (!toUnit) return null;
+  const metric = METRIC_UNITS.has(display);
+  if (metric !== METRIC_UNITS.has(fromUnit) || metric === METRIC_UNITS.has(toUnit)) return null;
+  return displayForScaleUnit(toUnit);
+}
+
 // --- Set as default (this device, this person) ---------------------------
 
 const DEFAULT_SCALE_KEY = 'survey.measure.defaultScale';

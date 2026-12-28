@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import {
   customMeasureScale,
   defaultMeasurePrecision,
+  displayFollowingUnit,
   displayForScaleUnit,
   formatDisplayArea,
   formatDisplayDepth,
@@ -18,7 +19,7 @@ import {
   scaleUsesDisplay,
   withDefaultMeasureScale,
 } from '../src/utils/measure/measureFormat.js';
-import { formatMeasureArea, formatMeasureLength } from '../src/utils/measure/measureScale.js';
+import { formatMeasureArea, formatMeasureLength, measureDepthText, measureOnLandingScale, readMeasureDepthText, scaleFromPreset } from '../src/utils/measure/measureScale.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -323,7 +324,8 @@ test('a custom scale reopens with its typed row filled, so Apply keeps it', asyn
 test('a library drop lands in the scale on screen, default included', () => {
   const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   assert.match(viewer, /measureScaleMetaWithDefaultRef\.current = measureScaleMeta;/);
-  assert.match(viewer, /metaScaleForPage\(measureScaleMetaWithDefaultRef\.current, drop\.pageNumber\)/);
+  assert.match(viewer, /metaScaleForPage\(measureScaleMetaWithDefaultRef\.current, pageNumber\)/);
+  assert.match(viewer, /landingScale: landingMeasureScale\(drop\.pageNumber\)/);
 });
 
 test('dimension line: the PDF export draws it (/AP and print), reading included', async () => {
@@ -726,4 +728,41 @@ test('measure-plus: a Polylength prints its total pill and each side\'s caption 
   assert.ok(on.texts.some((t) => /28'/.test(t)), `the total pill: ${on.texts.join(' | ')}`);
   // The appearance box grows to hold the readings.
   assert.ok(on.rect[2] - on.rect[0] >= off.rect[2] - off.rect[0], 'the /Rect holds the captions');
+});
+
+test('the units follow the scale picked, unless somebody chose them', () => {
+  assert.equal(displayFollowingUnit('ftin', 'ft', 'm'), 'mm', '1:100 or a line in metres reads in metric');
+  assert.equal(displayFollowingUnit('mm', 'm', 'ft'), 'ftin');
+  assert.equal(displayFollowingUnit('ft', 'ft', 'in'), null, 'imperial to imperial keeps decimal feet');
+  assert.equal(displayFollowingUnit('m', 'ft', 'ft'), null, 'metres chosen on a feet scale stay');
+  assert.equal(displayFollowingUnit('ftin', 'm', 'mm'), null, 'feet chosen on a metric scale stay');
+});
+
+test('a depth box shows no long decimals and keeps the exact depth', () => {
+  const scale = scaleFromPreset('1/4');
+  assert.equal(measureDepthText(1 / 12), '0.0833');
+  assert.equal(measureDepthText(8), '8');
+  assert.equal(readMeasureDepthText('0.0833', scale, 1 / 12), 1 / 12, 'left as shown');
+  assert.equal(readMeasureDepthText("8' 6\"", scale, 1 / 12), 8.5);
+  assert.equal(readMeasureDepthText('x', scale, 1 / 12), null);
+});
+
+test('the reading of a run being drawn sits over its line, not under it', () => {
+  const layer = read('src/components/SVGAnnotationLayer.jsx');
+  assert.ok(layer.indexOf('`measure-draft-${measureMode}`') > layer.indexOf("renderPolyline(runJson, 'creation-preview')"));
+});
+
+test('a measurement pasted on another page reads in that page\'s scale', () => {
+  const quarter = scaleFromPreset('1/4');
+  const metric = scaleFromPreset('1:100');
+  const wall = { type: 'polygon', data: { measure: { kind: 'wallArea', scale: quarter, depth: 10 } } };
+  const landed = measureOnLandingScale(wall, metric);
+  assert.equal(landed.data.measure.scale.label, '1:100');
+  assert.ok(Math.abs(landed.data.measure.depth - 3.048) < 1e-6, 'the wall keeps its real height');
+  assert.equal(wall.data.measure.scale, quarter, 'the copied mark is untouched');
+  const own = { type: 'polygon', data: { measure: { kind: 'area', scale: quarter, ownScale: true } } };
+  assert.equal(measureOnLandingScale(own, metric), own);
+  assert.equal(measureOnLandingScale(wall, null), wall);
+  const viewer = read('src/PDFViewer.jsx');
+  assert.equal(viewer.match(/measureOnLandingScale\(/g).length, 4, 'both pastes, the family paste and copy to pages');
 });

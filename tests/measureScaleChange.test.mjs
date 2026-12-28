@@ -110,6 +110,6 @@ test('the height the tools use next: a typed one keeps its size, the start value
   assert.equal(carryMeasureDepth(1, null, feet, storage), 1, 'not 0.083333333');
   rememberMeasureDepth(96, storage);
   assert.equal(carryMeasureDepth(96, null, feet, storage), 8);
-  assert.equal(measureDepthText(0.083333333), '0.0833333');
+  assert.equal(measureDepthText(0.083333333), '0.0833');
   assert.equal(measureDepthText(2.43840001), '2.4384');
 });

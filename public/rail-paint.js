@@ -12,13 +12,16 @@
    One file for all three apps. Survey holds the source; Walkthru and Plot carry
    it byte for byte (docs/suite/SUITE-RULES.md, "Show the frame at once"). What
    differs is in the tag: data-app, and data-regions, a JSON list of
-     { page, name, at, only?, foot?, skip?, mute?, bars?, busy? }
+     { page, name, at, only?, foot?, skip?, mute?, live?, bars?, busy? }
    page  the screen it belongs to ("home", "doc")
    at    a CSS selector for the real thing
    only  true on the one that tells which screen is up
    foot  a CSS selector for the parts that hang from its bottom edge
    skip  a CSS selector for parts drawn empty (an open panel's list)
    mute  true to leave out its words (a page number, a zoom)
+   live  a CSS selector for what tells how things stand now (the save state):
+         its words are drawn as a grey bar, its dot is left out. "Synced" from
+         last time is not known to be true at this start
    bars  true for a list: every word is drawn as a grey bar of its size, and no
          word of it is kept on the device
    busy  a CSS selector that is on the page while the app still fills this
@@ -44,6 +47,8 @@
   var LONGEST_SHOW = 10000;
   // A sign-in took the screen's place: the rails are not what comes next.
   var SIGN_IN = 'input[type="password"], input[type="email"]';
+  // An error took the screen's place, or a part of it: nothing drawn stands over it.
+  var TROUBLE = '[role="alert"]';
   // Another screen may flash by before the one this start leads to.
   var PASSING = 1500;
   // A real region that is there but still filling: the drawing covers it this long at most.
@@ -134,6 +139,7 @@
     if (frame.width < 8 || frame.height < 8) return null;
     var items = [];
     var feet = region.foot ? Array.prototype.slice.call(el.querySelectorAll(region.foot)) : [];
+    function live(node) { return Boolean(region.live && (node.nodeType === 1 ? node : node.parentElement).closest(region.live)); }
     function low(node) { return feet.some(function (foot) { return foot.contains(node); }); }
     function inside(box) {
       return box.width > 0 && box.height > 0 && box.left >= frame.left - 1 && box.right <= frame.right + 1 && box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1;
@@ -150,7 +156,7 @@
       items.push(made);
     }
     function write(words, line, ink, color, dim, node, cut) {
-      if (region.bars) { bar(line, color, dim, node); return; }
+      if (region.bars || live(node)) { bar(line, color, dim, node); return; }
       var word = placeOf(line, frame, low(node));
       word.k = 'w';
       word.v = words.slice(0, 120);
@@ -200,6 +206,7 @@
         return;
       }
       if (node.nodeType !== 1) return;
+      if (live(node) && !node.textContent.trim()) return;
       var look = window.getComputedStyle(node);
       if (look.display === 'none' || look.visibility === 'hidden') return;
       dim = round(dim * Number(look.opacity));
@@ -294,7 +301,7 @@
 
   function keep(page) {
     var box = store();
-    if (!box || shown || !desk() || document.querySelector('[aria-modal="true"]')) return false;
+    if (!box || shown || !desk() || inTrouble() || document.querySelector('[aria-modal="true"]')) return false;
     var made = [];
     try {
       // Half filled is not how it looks.
@@ -421,10 +428,18 @@
 
   function idle(run) { if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 2000 }); else window.setTimeout(run, 0); }
 
+  function inTrouble() {
+    return Array.prototype.some.call(document.querySelectorAll(TROUBLE), function (el) {
+      var box = el.getBoundingClientRect();
+      return box.width >= 8 && box.height >= 8 && el.textContent.trim() !== '' && window.getComputedStyle(el).visibility !== 'hidden';
+    });
+  }
+
   /* Runs in the same task as the change that brings a real region in, so there
      is no frame with neither and none with both. */
   function check() {
     if (!shown) return;
+    if (inTrouble()) { hide(); return; }
     // A start stays whole until its own screen is up.
     if (shown.whole && regionsOf(shown.page).some(function (each) { return each.only && liveOf(each); })) { shown.whole = false; arrived(); }
     var filling = regionsOf(shown.page).some(busy);

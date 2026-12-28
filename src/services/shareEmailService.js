@@ -154,7 +154,7 @@ export async function sendPermissionChangedEmail({
   changedByName,
   newRole,
   oldRole,
-  documentUrl,
+  documentId,
 }) {
   if (!email) return { success: false, error: 'no recipient' };
   const subject = `Your access to ${documentName || 'a document'} changed`;
@@ -167,7 +167,8 @@ export async function sendPermissionChangedEmail({
       changedByName: changedByName || 'An owner',
       newRole: newRole || 'Viewer',
       oldRole: oldRole || null,
-      documentUrl: documentUrl || appOrigin(),
+      // The button opens the document itself, not Home.
+      documentUrl: documentId ? `${appOrigin()}/?docId=${encodeURIComponent(documentId)}` : appOrigin(),
       appUrl: appOrigin(),
     },
   });

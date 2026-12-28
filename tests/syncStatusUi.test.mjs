@@ -35,7 +35,7 @@ test('sync status view model exposes pending debounce as visible saving state', 
     getSyncStatusViewModel({ stage: 'syncing' }, 0),
     {
       state: 'syncing',
-      label: 'Syncing...',
+      label: 'Saving...',
       detail: 'Survey is loading and backing up this document’s cloud changes.',
       retryLabel: 'Keep this document open while backup finishes.',
     },
@@ -45,7 +45,7 @@ test('sync status view model exposes pending debounce as visible saving state', 
     getSyncStatusViewModel({ stage: 'hydrating' }, 0),
     {
       state: 'syncing',
-      label: 'Syncing...',
+      label: 'Saving...',
       detail: 'Survey is loading and backing up this document’s cloud changes.',
       retryLabel: 'Keep this document open while backup finishes.',
     },
@@ -54,7 +54,7 @@ test('sync status view model exposes pending debounce as visible saving state', 
     getSyncStatusViewModel({ stage: 'migrating' }, 0),
     {
       state: 'syncing',
-      label: 'Syncing...',
+      label: 'Saving...',
       detail: 'Survey is loading and backing up this document’s cloud changes.',
       retryLabel: 'Keep this document open while backup finishes.',
     },
@@ -81,7 +81,7 @@ test('sync status view model exposes pending debounce as visible saving state', 
     getSyncStatusViewModel({ stage: 'idle' }, 0, true),
     {
       state: 'syncing',
-      label: 'Syncing now...',
+      label: 'Saving...',
       detail: 'Survey is backing up your locally saved changes now.',
       retryLabel: 'Keep this document open while backup finishes.',
     },
@@ -111,7 +111,7 @@ test('sync status view model keeps queued and error states visible', () => {
     getSyncStatusViewModel({ stage: 'error', error: new Error('boom') }, 0),
     {
       state: 'offline',
-      label: 'Sync error',
+      label: 'Not saved',
       detail: 'Cloud backup could not finish. Your changes are safe on this device.',
       retryLabel: 'Backup is retrying automatically.',
     },
@@ -289,9 +289,9 @@ test('losing the signal turns the sync light to Offline at once, not after a fai
   assert.equal(offline.label, 'Offline');
   assert.match(offline.detail, /saved on this device/);
   assert.equal(getSyncStatusViewModel({ stage: 'idle' }, 0, false, { offline: false }).state, 'synced');
-  // A save error while offline says "Offline", not "Sync error".
+  // A save error while offline says "Offline", not "Not saved".
   assert.equal(getSyncStatusViewModel({ stage: 'error', error: 'Failed to fetch' }, 0, false, { offline: true }).label, 'Offline');
-  assert.equal(getSyncStatusViewModel({ stage: 'error', error: 'Failed to fetch' }, 0, false, { offline: false }).label, 'Sync error');
+  assert.equal(getSyncStatusViewModel({ stage: 'error', error: 'Failed to fetch' }, 0, false, { offline: false }).label, 'Not saved');
   assert.equal(getSyncStatusViewModel({ stage: 'error' }, 2, false, { offline: true }).label, 'Offline · 2 saved locally');
   assert.match(getCompactSyncStatusMessage({ stage: 'idle' }, 0, { offline: true }), /offline/i);
   // The offline copy and device-file labels are unchanged.

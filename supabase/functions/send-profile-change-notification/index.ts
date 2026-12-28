@@ -121,8 +121,8 @@ Deno.serve(async (req) => {
 
     // Create field list for email
     const fieldList = changedFields.map((field: string) => {
-      if (field === 'name') return 'Name (First/Last)'
-      if (field === 'password') return 'Password'
+      if (field === 'name') return 'name'
+      if (field === 'password') return 'password'
       return field
     }).join(' and ')
 
@@ -131,11 +131,11 @@ Deno.serve(async (req) => {
     const emailHtml = renderEmailLayout({
       heading: 'Your account was updated',
       headingColor: EMAIL_DANGER,
-      preheader: `Changed: ${fieldList}. If this wasn't you, act now.`,
+      preheader: `Your ${fieldList} was changed. If this wasn't you, act now.`,
       footerReason: `You're receiving this because your Survey account details changed.`,
       bodyHtml:
         `<p style="${P}">Hello ${escapeHtml(userName)},</p>` +
-        `<p style="${P}">This email confirms that the following information on your Survey account was recently changed: <strong>${escapeHtml(fieldList)}</strong>. If you made this change, no action is needed.</p>` +
+        `<p style="${P}">The <strong>${escapeHtml(fieldList)}</strong> on your Survey account was just changed. If you made this change, no action is needed.</p>` +
         `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="em-tile em-lead" ` +
         `style="margin:20px 0 0;background-color:${EMAIL_TILE};border:1px solid ${EMAIL_FRAME};border-left:4px solid ${EMAIL_CORAL};border-radius:8px;">` +
         `<tr><td style="padding:14px 16px;font-family:-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:1.5;">` +
@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         sender: { name: 'Kal Voe — Survey', email: 'no-reply@surveytool.app' },
         to: [{ email: userEmail }],
-        subject: `Security Alert: Your ${fieldList} Was Changed`,
+        subject: `Security alert: your ${fieldList} was changed`,
         htmlContent: emailHtml,
         textContent: emailPlainText(emailHtml),
       }),

@@ -2271,7 +2271,11 @@ async function settleAcceptedRecord(
     }
     clearEraseOutboxRetry(state);
     state.outboxReplayRetryAttempt = 0;
+    const wasHealthy = state.syncHealthy;
     markSyncHealth(state, true);
+    // A live save reports its own end (enqueueAppend). Queued edits sent again
+    // by replayOutbox don't, so say it here or the dot stays on "Saving...".
+    if (wasHealthy && state.pendingAppends === 0) notifySyncStatus(state);
   }
   // Core acceptance is the authorization boundary for irreversible erase
   // effects. Wake the worker from every receipt path, including snapshot
@@ -3348,7 +3352,11 @@ function subscribeHistoryQuarantine(state, cb) {
 // Notify sync-health listeners when the durable-append path flips between
 // healthy and failing, deduped so we only emit on an actual transition (BL-24).
 function markSyncHealth(state, healthy, error) {
-  if (healthy && state.appendRecords?.size > 0) healthy = false;
+  // A save that lands while others still wait proves nothing about those, so
+  // health stays as it was. It used to turn a fine document into 'error', and
+  // the dot said "Offline · N saved locally" during a normal save (KAL-1027).
+  // After a real failure it stays red until nothing is waiting.
+  if (healthy && state.appendRecords?.size > 0) return;
   const changed = state.syncHealthy !== healthy;
   state.syncHealthy = healthy;
   state.lastSyncError = healthy ? null : (error?.message || String(error || 'sync failed'));

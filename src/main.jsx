@@ -497,9 +497,11 @@ import { installInputModalityTracking } from './utils/inputModality.js';
 // or hover). Selection grabbers size their hit pads from it (touch audit T3).
 if (typeof window !== 'undefined') installInputModalityTracking(window);
 import { installFocusRingSource } from './utils/focusRingSource.js';
+import { installAppKeys } from './utils/appKeys.js';
 // <html data-focus-ring="pointer|keyboard">: focus rings only while the
 // keyboard is moving focus (owner 2026-10-26, the stray "white border").
 if (typeof window !== 'undefined') installFocusRingSource(window);
+if (typeof window !== 'undefined') installAppKeys(window);
 import { installKeepOnScreen } from './utils/keepOnScreen.js';
 import { installMenuExit } from './utils/menuExitWatcher.js';
 // Every floating menu and list stays inside the window, capped and scrolling

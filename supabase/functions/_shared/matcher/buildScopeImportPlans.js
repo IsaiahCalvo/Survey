@@ -17,7 +17,7 @@
 
 import { buildImportPlan } from './rowImportMatcher.js';
 import { buildMarkerIdentityRecord } from './excelIdentityRecord.js';
-import { computeRowFingerprints } from './rowFingerprint.js';
+import { computeRowFingerprints, diffRowFields } from './rowFingerprint.js';
 import { detectFieldConflicts } from './excelConflictDetect.js';
 import { parseRowIdToken } from './rowIdToken.js';
 
@@ -265,6 +265,14 @@ export const buildScopeImportPlans = async ({
           if (d.decision === 'copy-new') {
             d.identityRecord.copyOfMarkerId = d.copyOfMarkerId;
             d.identityRecord.copyOrdinal = d.copyOrdinal;
+          }
+
+          // A row found again without its Row ID, or a known copy, comes with no list of
+          // changed cells. The server path writes only listed cells, so an edit to such a
+          // row was marked as read and lost.
+          const known = d.action === 'apply' && d.markerId ? surveyMarkers[d.markerId]?.excelSync?.fieldFingerprints : null;
+          if (known && !Array.isArray(d.changedFields)) {
+            d.changedFields = diffRowFields(known, d.identityRecord.fieldFingerprints);
           }
 
           if (d.action === 'apply' && d.markerId) {

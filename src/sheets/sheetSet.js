@@ -93,6 +93,16 @@ export function sheetStepForKey(event) {
   return 0;
 }
 
+/**
+ * Whether focus rests on one of the sheet bar's own buttons. A press on
+ * Single, List or Grid leaves it there, and those are radios, which otherwise
+ * keep the arrow keys: Shift+arrows then did nothing until a press elsewhere.
+ * The open picker (its search field and rows) keeps its keys.
+ */
+export function onSheetBarButton(target) {
+  return Boolean(target?.closest?.('[data-sheet-set-bar]') && !target.closest('[data-sheet-picker]'));
+}
+
 /** A picker row: the number in bold, the name under it ({ number, name }). */
 export function sheetRowParts(doc) {
   const number = sheetNumber(doc);

@@ -5,6 +5,10 @@
 /* Side bar: views and Tags sit indented under Documents, their text in line
    with the word "Documents". */
 .survey-hub .home-nav-section { display: flex; flex-direction: column; gap: 1px; margin: 0 0 6px; min-width: 0; }
+/* The fold's inner box is a plain block, where a button is only as wide as its
+   words: the label rows need the same column as the rows above them, so the
+   fill runs edge to edge, the counts line up and a long label ends in "…". */
+.survey-hub .home-nav-tags > .expander__inner { display: flex; flex-direction: column; gap: 1px; }
 .survey-hub .nav .home-nav-item { padding-left: 30px; gap: 6px; font-size: 12px; }
 .survey-hub .nav .home-nav-item.is-tag { padding-left: 30px; gap: 6px; }
 .survey-hub .home-nav-item__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -30,6 +34,14 @@
   transition: none;
 }
 
+/* A row's focus ring is drawn inside it, over its cells: outside, the list
+   clipped its two sides and the next row's File cell covered its lower edge. */
+html:not([data-focus-ring='pointer']) .documents-ledger-row:focus-visible { outline: none !important; position: relative; }
+html:not([data-focus-ring='pointer']) .documents-ledger-row:focus-visible::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--text-2); /* styles.css, the ring's own grey */
+}
+
 /* Tag chips. */
 .home-tag-chip {
   display: inline-flex; align-items: center; max-width: 100%;
@@ -38,7 +50,15 @@
   border: 1px solid var(--border);
   font: 500 11px/1 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.home-tag-chip.is-more { color: var(--text-3); }
+/* A picked row wears the chip's own fill: there the chip takes the panel's. */
+.documents-ledger-row.is-selected .home-tag-chip { background: var(--surface-2); }
+/* The chip is a flex box, where text-overflow does nothing: the words need a
+   box of their own to end in "…" instead of being cut mid-letter. */
+.home-tag-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+/* Two chips share the room evenly, each no wider than its words, so one long
+   label can't squeeze the other to a letter. */
+.home-tag-cell .home-tag-chip:not(:only-child):not(.is-more) { flex: 1 1 0; max-width: max-content; }
+.home-tag-chip.is-more { flex: none; color: var(--text-3); }
 .home-tag-chip.is-toggle { cursor: pointer; height: 26px; padding: 0 10px; font-size: 12px; }
 .home-tag-chip.is-toggle.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 /* #2397: a picked chip is a coloured control with its own three steps, so a

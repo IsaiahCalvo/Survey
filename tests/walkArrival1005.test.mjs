@@ -184,6 +184,16 @@ test('a job from a computer stores a voice note on its marker, once', async () =
   assert.equal(markers.a.note.media[0].sourceId, 'v1');
 });
 
+test('a photo that comes back in its own job is not stored a second time', async () => {
+  const markers = { m: { suiteId: 'm', note: { text: '', media: [{ id: 'p1', kind: 'photo', bucket: 'survey-media', path: 'doc/m/p1.jpg' }] } } };
+  const media = await openDeviceMedia({
+    photos: [{ key: 'p1', file: 'media/p1.jpg', suiteId: 'm' }], read: async () => new Blob(['x']), upload: async () => assert.fail('no second copy'),
+  });
+  await media.attach({ documentId: 'doc', markers });
+  assert.deepEqual(markers.m.note.media.map((item) => item.id), ['p1']);
+  assert.deepEqual(markers.m.suiteWalkBaseline.media, ['p1']);
+});
+
 test('a device\'s video is on the device, by reference to the walk\'s own file', async () => {
   const [video] = walkVideos({
     floors: [{ nodes: [{ id: 'n1', suite_device_id: 'd1', node_type_id: 't', title: 'Camera 2' }] }],

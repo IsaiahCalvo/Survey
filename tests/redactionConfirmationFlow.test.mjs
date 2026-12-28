@@ -10,8 +10,8 @@ const permanentRedaction = readFileSync(new URL('../src/utils/permanentPdfRedact
 
 test('Redact opens confirmation from the new selection before any transaction is committed', () => {
   assert.match(viewer, /if \(markupType === 'redact'\) \{\s*queuePermanentRedactionConfirmation\(transaction\);\s*return;\s*\}/);
-  assert.match(viewer, /const queuePermanentRedactionConfirmation = useCallback\(\(transaction\) =>/);
-  assert.match(viewer, /setPendingRedactionRequest\(\{[\s\S]{0,260}annotationsByPage: buildRequestedRedactionSnapshot\(transaction\.nextByPage, transaction\.created\)/);
+  assert.match(viewer, /const queuePermanentRedactionConfirmation = useCallback\(\(transaction, newBoxId = null\) =>/);
+  assert.match(viewer, /setPendingRedactionRequest\(\{[\s\S]{0,260}annotationsByPage: buildRequestedRedactionSnapshot\(transaction\.nextByPage, requested\)/);
 });
 
 test('cancelling permanent redaction clears the pending request', () => {

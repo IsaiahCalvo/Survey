@@ -23,9 +23,10 @@ name: android-signed-in
     id: "password"
 - inputText: "E2e-local-only-123!"
 - hideKeyboard
+# Only the form's own button says "Sign in": Home behind it shows the Guest
+# picture with no account (KAL-1001).
 - tapOn:
     text: "Sign in"
-    index: 1
 - extendedWaitUntil:
     visible: ".*E2E Sample Drawing.*"
     timeout: 60000
@@ -50,11 +51,12 @@ name: android-signed-in
 - tapOn: "Share or export"
 - takeScreenshot: 04-share-menu
 # Export PDF went stable on 2026-12-07 (#2267, flag 'export-modes'): the
-# menu row opens the Export PDF dialog (Annotated, All pages, Download PDF by
-# default) instead of exporting at once.
+# menu row opens the Export PDF dialog (Annotated, All pages by default)
+# instead of exporting at once. KAL-1001 (2026-12-24) took its "Export as"
+# file type row away; "Choose pages" is only ever in the dialog.
 - tapOn: "Export PDF.*"
 - extendedWaitUntil:
-    visible: "Export as"
+    visible: "Choose pages"
     timeout: 30000
 - takeScreenshot: 04b-export-dialog
 - tapOn:

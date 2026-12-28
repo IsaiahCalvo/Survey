@@ -14,7 +14,7 @@ import { openKeyboardShortcuts } from '../utils/keyboardShortcuts.js';
 import { offersDesktopApp } from '../utils/desktopAppOffer.js';
 import HelpSupportDialog from '../help/HelpSupportDialog.jsx';
 import { useTooltip } from '../components/Tooltip';
-import useBrowserOnline from '../hooks/useBrowserOnline.js';
+import useServerReached from '../hooks/useServerReached.js';
 import { isDocumentDrag, readDocumentDragIds } from './documentSelection.js';
 import { isFeatureOn, releaseChannel } from '../featureFlags.js';
 import { NIGHTLY_COLOR } from '../nightlyBrand.js';
@@ -165,7 +165,7 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
         active={focused}
         mode="typing"
         insideRefs={[rootRef]}
-        passthroughSelector={dismissActionSelector}
+        passthroughSelector={['[data-clear-search]', dismissActionSelector].filter(Boolean).join(', ')}
         onDismiss={() => {
           inputRef.current?.blur();
           setFocused(false);
@@ -286,10 +286,11 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
   // otherwise we read from AuthContext so free users no longer see "Pro".
   const auth = useAuth();
   // "Synced" stayed up the whole time a device was offline, the only steady
-  // place Home says how its saves are going.
-  const online = useBrowserOnline();
+  // place Home says how its saves are going. The same while the server does
+  // not answer.
+  const online = useServerReached();
   const saving = useWaitingLibrary(user?.id) !== NOTHING_WAITING;
-  const resolvedMeta = userMeta || `${!online ? 'Offline' : saving ? 'Saving…' : 'Synced'} · ${tierLabelFromAuth(auth?.tier)}`;
+  const resolvedMeta = userMeta || `${!online ? 'Offline' : saving ? 'Saving...' : 'Up to date'} · ${tierLabelFromAuth(auth?.tier)}`;
   // Whether the menu is open lives in SurveyHub when it provides it: the
   // loading screen and the loaded list are two different shells, so a menu
   // opened while the list was still loading closed the moment it arrived.

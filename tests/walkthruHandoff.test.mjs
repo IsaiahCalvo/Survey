@@ -121,6 +121,17 @@ test('sending again updates by shared id and keeps the field\'s answers, Entity 
   assert.equal(m.bounds.x, 1);
 });
 
+test('a marker made in Survey is known again when its own job file comes back', () => {
+  const own = { id: 'surveyMarker-1', name: 'Front door', categoryId: 'c-door', moduleId: 'm1', pageNumber: 1, bounds: { x: 100, y: 70, width: 80, height: 60 }, checklistResponses: { a: 'yes' } };
+  const back = buildWalkMarkers({
+    nodes: [{ id: 'x', page_index: 0, x_pct: 0.1, y_pct: 0.1, node_type_id: 'nt-door', title: 'Front door', suite_device_id: 'surveyMarker-1' }],
+    nodeTypes, template, moduleId: 'm1', pageSize: page, existingMarkers: { 'surveyMarker-1': own }, newId: ids(),
+  });
+  assert.deepEqual([back.added, back.updated, Object.keys(back.markers)], [0, 1, ['surveyMarker-1']]);
+  const kept = back.markers['surveyMarker-1'];
+  assert.deepEqual([kept.name, kept.bounds, kept.checklistResponses], ['Front door', own.bounds, { a: 'yes' }]);
+});
+
 test('two nodes sharing one shared id each keep their own marker on resend', () => {
   const twins = [
     { id: 'a', page_index: 0, x_pct: 0.1, y_pct: 0.1, node_type_id: 'nt-cam', title: 'C-1', suite_device_id: 'same' },

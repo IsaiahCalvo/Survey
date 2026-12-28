@@ -20,8 +20,9 @@ test('#1964: marker-copy writes wait for the one before, and stop if a newer edi
 });
 
 test('#1964: the effect-cleanup flush joins the same line', () => {
-  const flush = src.slice(src.indexOf("appDebug('[DocumentSync] unmount flush"), src.indexOf("appDebug('[DocumentSync] unmount flush") + 700);
-  assert.match(flush, /Promise\.resolve\(priorWrite\)\s*\.then\(\(\) => syncAnnotationsToSupabase/);
+  const flush = src.slice(src.indexOf("appDebug('[DocumentSync] unmount flush"), src.indexOf("appDebug('[DocumentSync] unmount flush") + 1100);
+  assert.match(flush, /Promise\.resolve\(priorWrite\)\s*\.then\(\(\) => \{[\s\S]*syncAnnotationsToSupabase/);
+  assert.match(flush, /filter\(\(\[id\]\) => live\[id\]\)/, 'a marker the edit removed is not written back');
   assert.match(flush, /surveySyncChainRef\.current = flushWrite;/);
 });
 

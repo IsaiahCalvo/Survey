@@ -131,19 +131,27 @@ function loadPickerScript() {
   return pickerLoad;
 }
 
+// What "Import from OneDrive / SharePoint" lists too (officeImportKind).
+export const DRIVE_IMPORT_TYPES = [
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-excel.sheet.macroEnabled.12',
+  'application/vnd.ms-visio.drawing.main+xml', 'application/vnd.ms-visio.drawing', 'application/vnd.visio',
+].join(',');
+
 /**
- * Show Google's Picker for one PDF. Resolves { itemId, name }, or null when
+ * Show Google's Picker for one file. Resolves { itemId, name }, or null when
  * the person closes it. `accessToken` and `appId` come from drivePickerToken.
  */
 export async function pickFromGoogleDrive({ accessToken, appId, developerKey = googlePickerApiKey() }) {
   await loadPickerScript();
   const { picker } = window.google;
   return new Promise((resolve) => {
-    const view = new picker.DocsView(picker.ViewId.DOCS).setMimeTypes('application/pdf').setIncludeFolders(true).setSelectFolderEnabled(false);
+    const view = new picker.DocsView(picker.ViewId.DOCS).setMimeTypes(DRIVE_IMPORT_TYPES).setIncludeFolders(true).setSelectFolderEnabled(false);
     let builder = new picker.PickerBuilder()
       .addView(view)
       .setOAuthToken(accessToken)
-      .setTitle('Open a PDF from Google Drive')
+      .setTitle('Import from Google Drive')
       .setCallback((data) => {
         const action = data?.[picker.Response.ACTION];
         if (action === picker.Action.PICKED) {
@@ -159,11 +167,15 @@ export async function pickFromGoogleDrive({ accessToken, appId, developerKey = g
   });
 }
 
+const officeToPdf = async (file) => (await import('./officeDriveImport.js')).officeImportPdf(file);
+
 /**
- * Pick a PDF in Google Drive, connecting Google first when needed.
+ * Pick a file in Google Drive, connecting Google first when needed.
  * Resolves { itemId, name, provider: 'google' }, null (closed), or { error }.
+ * An Excel workbook or a Visio drawing also carries `file`, its pages as a PDF:
+ * it comes in as a copy, so nothing is ever saved back over the workbook.
  */
-export async function chooseGoogleDrivePdf({ call = driveCall, connect = connectForDrive, pick = pickFromGoogleDrive } = {}) {
+export async function chooseGoogleDrivePdf({ call = driveCall, connect = connectForDrive, pick = pickFromGoogleDrive, fetchImpl = globalThis.fetch, toPdf = officeToPdf } = {}) {
   let token = await call('drivePickerToken', { provider: 'google' });
   if (token?.code === 'not_connected' || token?.code === 'reconnect') {
     const connected = await connect('google');
@@ -174,7 +186,15 @@ export async function chooseGoogleDrivePdf({ call = driveCall, connect = connect
   if (!token || token.error || !token.accessToken) return { error: token?.error || 'Could not reach Google Drive.' };
   try {
     const picked = await pick({ accessToken: token.accessToken, appId: token.appId || null });
-    return picked ? { ...picked, provider: 'google' } : null;
+    if (!picked) return null;
+    if (/\.(xlsx|xlsm|vsdx)$/i.test(picked.name)) {
+      const file = await downloadDriveFile({
+        downloadUrl: `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(picked.itemId)}?alt=media&supportsAllDrives=true`,
+        accessToken: token.accessToken, name: picked.name, provider: 'google',
+      }, fetchImpl);
+      return { ...picked, provider: 'google', file: await toPdf(file) };
+    }
+    return { ...picked, provider: 'google' };
   } catch (err) {
     return { error: err?.message || 'Google’s picker did not open.' };
   }
