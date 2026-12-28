@@ -212,6 +212,9 @@
       dim = round(dim * Number(look.opacity));
       if (dim <= 0) return;
       var box = node.getBoundingClientRect();
+      // Rows scrolled out of sight draw nothing. Asking after each thing in
+      // them makes the browser lay every one out: seconds, on a long list.
+      if (box.width > 0 && box.height > 0 && (box.bottom <= frame.top || box.top >= frame.bottom || box.right <= frame.left || box.left >= frame.right)) return;
       if (node.tagName.toLowerCase() === 'svg') {
         if (!inside(box)) return;
         var icon = iconOf(node);
