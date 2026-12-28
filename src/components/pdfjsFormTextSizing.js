@@ -6,7 +6,7 @@ const PDF_WIDGET_BORDER_SIZE = 2;
  * as Acrobat does. Filling the box instead drew a short note at 46 pt on screen
  * and cut its last word off in the exported PDF (KAL-1018).
  */
-export const AUTO_MULTILINE_MAX_FONT_SIZE = 12;
+const AUTO_MULTILINE_MAX_FONT_SIZE = 12;
 
 const explicitLineCount = (widget) => {
   if (Array.isArray(widget?.textContent) && widget.textContent.length > 0) {
@@ -14,6 +14,16 @@ const explicitLineCount = (widget) => {
   }
   return Math.max(1, String(widget?.fieldValue || '').split('\n').length);
 };
+
+const autoFontSize = (boxHeight, lines) => Math.min(
+  AUTO_MULTILINE_MAX_FONT_SIZE,
+  Math.round(((Math.max(0, boxHeight - PDF_WIDGET_BORDER_SIZE) / lines) / PDF_LINE_FACTOR) * 10) / 10,
+);
+
+/** The size an auto-sized field starts from for the text it holds now (page units). */
+export function autoMultilineFontSize(boxHeight, value) {
+  return Math.max(1, autoFontSize(boxHeight, Math.max(1, String(value || '').split('\n').length)));
+}
 
 export function getPdfjsFormTextSizing(widget) {
   if (widget?.fieldType !== 'Tx' || widget?.multiLine !== true) return null;
@@ -23,17 +33,9 @@ export function getPdfjsFormTextSizing(widget) {
   if (daFontSize === 0) {
     const rect = widget.rect;
     if (!Array.isArray(rect) || rect.length < 4) return null;
-    const height = Math.max(0, Math.abs(Number(rect[3]) - Number(rect[1])) - PDF_WIDGET_BORDER_SIZE);
-    if (!Number.isFinite(height) || height <= 0) return null;
-    const contentLines = explicitLineCount(widget);
-    const lineHeight = height / contentLines;
-    return {
-      fontSize: Math.min(
-        AUTO_MULTILINE_MAX_FONT_SIZE,
-        Math.round((lineHeight / PDF_LINE_FACTOR) * 10) / 10,
-      ),
-      autoSized: true,
-    };
+    const height = Math.abs(Number(rect[3]) - Number(rect[1]));
+    if (!Number.isFinite(height) || height <= PDF_WIDGET_BORDER_SIZE) return null;
+    return { fontSize: autoFontSize(height, explicitLineCount(widget)), autoSized: true };
   }
 
   return {

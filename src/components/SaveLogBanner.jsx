@@ -131,7 +131,8 @@ export default function SaveLogBanner() {
       payloadLength: payload?.length || 0
     }));
 
-    // Desktop path — Electron handler pushes to GitHub via the `gh` CLI.
+    // Desktop path — the installed app saves the log on this computer; a
+    // developer's run pushes it to GitHub via the `gh` CLI.
     // SECURITY 2026-06-17: no GitHub token is embedded in the renderer
     // bundle. A baked write-token (VITE_GITHUB_LOG_TOKEN) would ship inside
     // every local build; CI release builds already strip it. The main
@@ -142,7 +143,9 @@ export default function SaveLogBanner() {
         if (push?.ok) {
           console.log('[SaveLogBanner] GitHub push OK', { url: push.url, filename: push.filename });
           setResult({
-            message: trimmed ? 'Log + description saved to GitHub' : 'Log saved to GitHub',
+            message: push.local
+              ? 'Log saved on this computer'
+              : trimmed ? 'Log + description saved to GitHub' : 'Log saved to GitHub',
             url: push.url || null
           });
           setState('success');
@@ -428,14 +431,14 @@ export default function SaveLogBanner() {
                     lineHeight: 1,
                     touchAction: 'manipulation'
                   }}
-                  {...withOwnHandlers(tip("Cancel — don't send to GitHub", 'below'), {
+                  {...withOwnHandlers(tip("Cancel", 'below'), {
                     onMouseEnter: (e) => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.background = 'var(--hover)'; },
                     onMouseLeave: (e) => { e.currentTarget.style.opacity = '0.8'; e.currentTarget.style.background = 'transparent'; },
                   })}
                 >
                   <Icon name="close" size={14} />
                 </button>
-                <span>Submitting log to GitHub</span>
+                <span>Saving log</span>
               </div>
               <button
                 type="button"

@@ -46,3 +46,12 @@ test('the job file is the package a send uploads', () => {
   assert.equal((dash.match(/await packJobFile\(/g) || []).length, 2);
   assert.equal((dash.match(/exportSurveyJob\(/g) || []).length, 1);
 });
+
+test('someone who can only view gets no Share, Send or job file', () => {
+  const shell = read('src/AppShell.jsx');
+  assert.match(shell, /const shareViewOnly = bottomToolbarApi\?\.viewOnly === true;/);
+  for (const start of ['share: !shareViewOnly &&', 'sendWalkthru: shareViewOnly ? null :', 'sendPlot: shareViewOnly ? null :', 'jobFile: !shareViewOnly &&']) {
+    assert.ok(shell.includes(start), start);
+  }
+  assert.match(read('src/PDFViewer.jsx'), /const viewOnly = Boolean\(pdfFile\?\.id\) && yjsDocRole === 'viewer'/);
+});

@@ -818,7 +818,7 @@ test('mobile viewer sync presentation consumes the structured sync state', () =>
     getMobileSyncPresentation({ stage: 'syncing' }, 0, true),
     {
       state: 'syncing',
-      label: 'Syncing...',
+      label: 'Saving...',
       detail: 'Survey is loading and backing up this document’s cloud changes.',
       retryLabel: 'Keep this document open while backup finishes.',
       compactMessage: 'Loading and backing up this document.',

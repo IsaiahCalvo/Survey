@@ -35,6 +35,7 @@
 import {
   PDFCheckBox,
   PDFDict,
+  PDFDocument,
   PDFDropdown,
   PDFHexString,
   PDFName,
@@ -44,10 +45,9 @@ import {
   PDFTextField,
   PDFBool,
   PDFString,
-  TextAlignment,
   layoutMultilineText,
 } from 'pdf-lib';
-import { AUTO_MULTILINE_MAX_FONT_SIZE } from '../components/pdfjsFormTextSizing.js';
+import { autoMultilineFontSize } from '../components/pdfjsFormTextSizing.js';
 
 export const FORM_FIELD_OBJECT_TYPE = 'form-field';
 
@@ -185,54 +185,107 @@ const writeRawFieldValue = (pdfDoc, widgetDict, entry) => {
   return true;
 };
 
-const DA_FONT_SIZE = /(\/\S+\s+)(\d*\.?\d+)(\s+Tf)/;
-const MIN_FITTED_FONT_SIZE = 4;
-// pdf-lib insets multi-line text by the border plus its own padding, both sides.
-const MULTILINE_INSET = 6;
-
 /**
- * Draw multi-line fields as the screen does (pdfjsFormTextSizing.js): the
- * field's own size, or 12 pt when it is "auto", and smaller only when the words
- * need it. Left alone, pdf-lib keeps a size that is too big and drops the words
- * that no longer fit, and blows an "auto" note up to fill its box. The field's
- * own setting goes back afterwards, so it behaves as before when edited.
+ * A notes field with a set text size draws only the lines that fit its box: the
+ * rest of what was typed was missing from the exported page, on paper and in
+ * every viewer that shows the drawn field. When the text runs over, draw it
+ * smaller, as the field does on screen.
  *
- * @returns a function that puts the fields' own sizes back
+ * @returns a function that gives the field its own size back, for whoever
+ *   fills it in next
  */
-const fitMultilineFields = (form, fields) => {
-  const undo = [];
-  fields.forEach((field) => {
-    try {
-      const text = field.getText() || '';
-      if (!text || !field.isMultiline()) return;
-      const widgets = field.acroField.getWidgets();
-      const da = widgets[0]?.getDefaultAppearance() || field.acroField.getDefaultAppearance();
-      const own = Number(DA_FONT_SIZE.exec(da || '')?.[2] ?? NaN);
-      if (!Number.isFinite(own)) return;
-      const font = form.getDefaultFont();
-      const boxes = widgets.map((widget) => widget.getRectangle());
-      const width = Math.max(1, Math.min(...boxes.map((box) => box.width)) - MULTILINE_INSET);
-      const height = Math.max(1, Math.min(...boxes.map((box) => box.height)) - MULTILINE_INSET);
-      let size = own || AUTO_MULTILINE_MAX_FONT_SIZE;
-      while (size > MIN_FITTED_FONT_SIZE) {
-        const layout = layoutMultilineText(text, {
-          alignment: TextAlignment.Left, fontSize: size, font, bounds: { x: 0, y: 0, width, height },
-        });
-        if (layout.lines.length * layout.lineHeight <= height) break;
-        size -= 0.5;
-      }
-      if (size === own) return;
-      const dicts = [field.acroField.dict, ...widgets.map((widget) => widget.dict)];
-      const before = dicts.map((dict) => dict.get(PDFName.of('DA')));
-      const sized = PDFString.of(da.replace(DA_FONT_SIZE, `$1${size}$3`));
-      dicts.forEach((dict) => dict.set(PDFName.of('DA'), sized));
-      undo.push(() => dicts.forEach((dict, index) => {
-        if (before[index]) dict.set(PDFName.of('DA'), before[index]);
-        else dict.delete(PDFName.of('DA'));
-      }));
-    } catch { /* one odd field keeps pdf-lib's own size */ }
+const fitMultilineText = (field, font) => {
+  let restore = () => {};
+  try {
+    if (!(field instanceof PDFTextField) || !field.isMultiline()) return restore;
+    const text = field.getText() || '';
+    let fits = Infinity;
+    let set = 0;
+    field.acroField.getWidgets().forEach((widget) => {
+      let size = Number(widgetFontSize(widget) ?? widgetFontSize(field.acroField));
+      if (!(size > 0)) return;
+      set = Math.max(set, size);
+      const { width, height } = widget.getRectangle();
+      const turned = (widget.getAppearanceCharacteristics()?.getRotation() || 0) % 180 !== 0;
+      const inset = ((widget.getBorderStyle()?.getWidth() ?? 0) + 1) * 2;
+      const bounds = { x: 0, y: 0, width: (turned ? height : width) - inset, height: (turned ? width : height) - inset };
+      const runsOver = () => {
+        const layout = layoutMultilineText(text, { alignment: 0, fontSize: size, font, bounds });
+        // The tails of the last line (g, y) hang under the lines counted here.
+        return layout.lines.length * layout.lineHeight + size * 0.25 > bounds.height;
+      };
+      while (size > 4 && runsOver()) size = Math.max(4, size - 0.5);
+      fits = Math.min(fits, size);
+    });
+    if (fits < set) {
+      const DA = PDFName.of('DA');
+      const kept = [field.acroField.dict, ...field.acroField.getWidgets().map((widget) => widget.dict)]
+        .map((dict) => [dict, dict.get(DA)]).filter(([, look]) => look);
+      restore = () => kept.forEach(([dict, look]) => dict.set(DA, look));
+      kept.forEach(([dict, look]) => dict.set(DA, PDFString.of(
+        decodeTextValue(look).replace(/(\/\S+\s+)-?[\d.]+(\s+Tf)/, `$1${fits}$2`),
+      )));
+    }
+  } catch { /* a letter the font lacks: the flattened copy draws that field itself */ }
+  return restore;
+};
+
+/** The size in a widget's or field's /DA ("/Helv 12 Tf"), if it has one. */
+const widgetFontSize = (node) => {
+  const match = /\/\S+\s+(-?[\d.]+)\s+Tf/.exec(node.getDefaultAppearance?.() || '');
+  return match ? match[1] : undefined;
+};
+
+// pdf.js draws one line with automatic text size at 9 points, or smaller in a
+// low box (_setTextStyle); pdf-lib fills the box, so the same answer printed
+// up to three times larger than it showed on screen.
+const SHOWN_AUTO_SIZE = 9;
+const LINE_FACTOR = 1.35;
+
+/** Draws the field's answer, at the size it shows on screen when that is automatic. */
+export const drawAsShown = (form, field, font) => {
+  const textual = field instanceof PDFTextField || field instanceof PDFDropdown;
+  const fieldLook = field.acroField.getDefaultAppearance();
+  const formLook = decodeTextValue(form.acroForm.dict.lookup(PDFName.of('DA')));
+  const autos = !textual ? [] : field.acroField.getWidgets().filter((widget) => (
+    !(Number(widgetFontSize(widget) ?? widgetFontSize(field.acroField) ?? /\/\S+\s+(-?[\d.]+)\s+Tf/.exec(formLook || '')?.[1] ?? 0) > 0)
+  ));
+  if (!autos.length) {
+    const restore = fitMultilineText(field, font);
+    try { field.defaultUpdateAppearances(font); } finally { restore(); }
+    return;
+  }
+  const text = field instanceof PDFTextField ? field.getText() || '' : field.getSelected().join(', ');
+  const multiline = field instanceof PDFTextField && field.isMultiline();
+  const before = autos.map((widget) => {
+    const own = widget.getDefaultAppearance();
+    const { width, height } = widget.getRectangle();
+    const turned = (widget.getAppearanceCharacteristics()?.getRotation() || 0) % 180 !== 0;
+    const [w, h] = turned ? [height, width] : [width, height];
+    // Notes fill their box from the lines they hold (PdfjsFormLayer), one line stays small.
+    let size = multiline ? autoMultilineFontSize(h, text.replace(/\r\n?/g, '\n')) : Math.min(SHOWN_AUTO_SIZE, Math.round(((h - 2) / LINE_FACTOR) * 10) / 10);
+    const bounds = { x: 0, y: 0, width: w - 4, height: h - 4 };
+    const runsOver = () => {
+      if (!multiline) return font.widthOfTextAtSize(text, size) > bounds.width;
+      const layout = layoutMultilineText(text, { alignment: 0, fontSize: size, font, bounds });
+      return layout.lines.length * layout.lineHeight + size * 0.25 > bounds.height;
+    };
+    while (size > 4 && runsOver()) size -= 0.5;
+    const look = own || fieldLook || formLook || '/Helv 0 Tf 0 g';
+    const sized = /Tf/.test(look) ? look.replace(/(\/\S+\s+)-?[\d.]+(\s+Tf)/, `$1${size}$2`) : `/Helv ${size} Tf ${look}`;
+    widget.setDefaultAppearance(sized);
+    return { widget, own };
   });
-  return () => undo.forEach((run) => run());
+  try {
+    field.defaultUpdateAppearances(font);
+  } finally {
+    // The field itself stays automatic for whoever fills it in next.
+    before.forEach(({ widget, own }) => {
+      if (own) widget.setDefaultAppearance(own);
+      else widget.dict.delete(PDFName.of('DA'));
+    });
+    if (fieldLook) field.acroField.setDefaultAppearance(fieldLook);
+  }
 };
 
 /**
@@ -257,7 +310,6 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
   }
 
   const context = pdfDoc.context;
-  const textFields = new Set();
   values.forEach((entry) => {
     diagnostics.formFieldValuesConsidered += 1;
     const ref = parseWidgetRef(entry.fieldId);
@@ -275,7 +327,6 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
     try {
       if (field instanceof PDFTextField) {
         field.setText(entry.value == null ? '' : String(entry.value));
-        textFields.add(field);
       } else if (field instanceof PDFCheckBox) {
         if (isTruthyCheckValue(entry.value)) field.check();
         else field.uncheck();
@@ -312,21 +363,41 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = []) => {
   });
 
   if (form && diagnostics.formFieldValuesWritten > 0) {
-    const restoreFieldSizes = fitMultilineFields(form, textFields);
-    try {
-      form.updateFieldAppearances();
-      diagnostics.formFieldAppearancesUpdated = true;
-    } catch (error) {
-      // Values are already in /V; without a generated appearance a viewer that
-      // honours NeedAppearances still shows them, so keep the export alive.
-      diagnostics.formFieldAppearanceError = error?.message || 'unknown';
+    // One field at a time: a letter the font lacks (Chinese in a Helvetica
+    // box) must not leave the answers after it blank.
+    let font = null;
+    form.getFields().forEach((field) => {
+      try {
+        if (!field.needsAppearancesUpdate()) return;
+        font ??= form.getDefaultFont();
+        drawAsShown(form, field, font);
+      } catch (error) {
+        diagnostics.formFieldAppearanceError ??= error?.message || 'unknown';
+      }
+    });
+    diagnostics.formFieldAppearancesUpdated = !diagnostics.formFieldAppearanceError;
+    if (diagnostics.formFieldAppearanceError) {
+      // The value is already in /V; without a generated appearance a viewer that
+      // honours NeedAppearances still shows it, so keep the export alive.
       try {
         pdfDoc.catalog.getOrCreateAcroForm().dict.set(PDFName.of('NeedAppearances'), PDFBool.True);
       } catch { /* noop */ }
-    } finally {
-      restoreFieldSizes();
     }
   }
 
   return diagnostics;
 };
+
+/**
+ * The PDF with what people typed into its form fields. The job file sends this,
+ * so a hand-off to Plot or Walkthru carries the answers (KAL-1025). The bytes
+ * come back untouched when nobody typed anything.
+ */
+export async function withFormAnswers(bytes, annotationsByPage) {
+  const answers = collectFormFieldValues(annotationsByPage);
+  if (!answers.length) return bytes;
+  const { plainPdfBytes } = await import('./plainPdf.js');
+  const pdfDoc = await PDFDocument.load(await plainPdfBytes(new Uint8Array(bytes)), { updateMetadata: false });
+  const { formFieldValuesWritten } = applyFormFieldValuesToPdfDoc(pdfDoc, answers);
+  return formFieldValuesWritten ? pdfDoc.save({ addDefaultPage: false, updateFieldAppearances: false }) : bytes;
+}

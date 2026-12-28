@@ -172,6 +172,8 @@ test('Continuous off: the rows it turns through, the row a page sits in, and how
   assert.equal(pagedRowIndex([], 1), -1);
   assert.equal(pagedRowSpread([2, 3], 'cover'), 'double');
   assert.equal(pagedRowSpread([1], 'cover'), 'cover');
+  // A last odd page read on its own stays on the left, as in the scrolled view.
+  assert.equal(pagedRowSpread([8], 'cover', 4), 'double');
   assert.equal(pagedRowSpread([3], 'single'), 'single');
   // Cover's later pair laid out alone stays a pair.
   const pair = buildVisiblePageStack({ pageSizes, visiblePageNumbers: [2, 3], gap: 10, spread: pagedRowSpread([2, 3], 'cover') });

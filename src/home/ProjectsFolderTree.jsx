@@ -25,7 +25,7 @@ import ProjectAppFiles from '../projectItems/ProjectAppFiles.jsx';
 import ClearSearch from '../components/ClearSearch.jsx';
 import { isJobProject } from '../suite/jobProjects.js';
 import { splitFileNameLines } from './fileNameDisplay.js';
-import { canManageProject, canManageProjectFile, projectSelectionCan, VIEWER_CANNOT_COPY } from './projectFilePermissions.js';
+import { canManageProject, canManageProjectFile, projectSelectionCan, COMMENTER_CANNOT_COPY, VIEWER_CANNOT_COPY } from './projectFilePermissions.js';
 import { useStorage } from '../hooks/useDatabase';
 import { useOfflineDocumentActions } from './offlineDocumentActions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
@@ -49,6 +49,7 @@ import { listProjectCollaboratorsForProjects, listProjectPeopleNames } from '../
 import { MoveCopyModal, RenameModal } from './BulkModals';
 import { PROJECT_NAME_MAX } from './projectNameRules.js';
 import { lockedBlock, manageSelectionBlock } from './documentPermissions.js';
+import { LockedBadge, OfflineBadge } from './DocumentsLedger';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
 import { pickByIds } from './selectionById';
@@ -65,6 +66,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { closedCount, leaveBlock, projectsForList } from '../projectAccess/projectAccess.js';
 import '../projectAccess/projectAccessList.css';
 import { dismissToast, showToast } from '../utils/toast';
+import { afterUndoWindow } from '../utils/undoWindow.js';
 import ProjectItemsPanel, { ProjectItemsTabs } from '../projectItems/ProjectItemsPanel.jsx';
 import ProjectExportDialog from './ProjectExportDialog.jsx';
 import ProjectActivityPanel from '../projectItems/ProjectActivityPanel.jsx';
@@ -169,7 +171,7 @@ const orderByStoredIds = (rows, storedIds = []) => {
 const manageCan = (files, project, userId) => {
   const ok = files.every((f) => canManageProjectFile(f, project, userId));
   const reason = ok ? true : 'Only the uploader or project owner can do this';
-  return { delete: ok ? lockedBlock(files, 'delete') || true : reason, move: lockedBlock(files, 'move') || true, share: files.length > 1 ? 'Share one document at a time' : reason };
+  return { delete: ok ? lockedBlock(files, 'delete') || true : reason, move: ok ? lockedBlock(files, 'move') || true : reason, share: files.length > 1 ? 'Share one document at a time' : reason };
 };
 
 // A line between groups of rows in a long desktop menu (the project and file
@@ -270,7 +272,10 @@ export default function ProjectsFolderTree({
   onSendBackToPlot = null,
   onSendProjectTransfer = null,
   walkthruTabOn = false,
+  filesUnread = false,
 }) {
+  // A file list that could not be read is not an empty project.
+  const noFilesLine = filesUnread ? 'Couldn’t load the files in this project.' : 'No files in this project yet.';
   // Nightly offline-docs: "Make available offline" in the file menu.
   const { downloadDocument: downloadForOffline, fileStamp } = useStorage();
   const offline = useOfflineDocumentActions({ userId: user?.id, downloadDocument: downloadForOffline, fileStamp });
@@ -1252,11 +1257,14 @@ export default function ProjectsFolderTree({
       onEvict: undo,
       duration: 5000,
     });
-    setTimeout(async () => {
+    // Loaded now, so a window that closes meanwhile can still send it.
+    const settings = loadProjectSettings();
+    settings.catch(() => {});
+    afterUndoWindow(async () => {
       dismissToast(toastId);
       if (undone) return;
       try {
-        const { leaveProject } = await loadProjectSettings();
+        const { leaveProject } = await settings;
         const res = await leaveProject(proj.id, user?.id);
         if (res.error) { showToast(failureWords('Could not save that change', res.error), 'error'); return; }
         await onProjectsChanged?.();
@@ -1293,7 +1301,7 @@ export default function ProjectsFolderTree({
       onCopy: canTransfer ? () => openMoveCopy([f], 'copy') : undefined,
       onShare: onShareDocument ? () => onShareDocument([f]) : undefined,
       onDelete: inOpen ? () => deleteFiles([f.id]) : (onDeleteDocuments ? () => onDeleteDocuments([f]) : undefined),
-      can: { share: manage, delete: manage === true ? lockedBlock([f], 'delete') || true : manage, move: lockedBlock([f], 'move') || true },
+      can: { share: manage, delete: manage === true ? lockedBlock([f], 'delete') || true : manage, move: manage === true ? lockedBlock([f], 'move') || true : manage },
     });
   };
   const renderMobileFileRow = (f, keyPrefix = 'mobile-file', dragHandle = null, siblingNames = null) => {
@@ -1696,9 +1704,9 @@ export default function ProjectsFolderTree({
                   {openFiles.length === 0 ? (
                     <EmptyState
                       icon="doc"
-                      line="No files in this project yet."
-                      description={projectRoleFor(open) !== 'viewer' ? 'Make a new document, or bring in a PDF.' : 'Files people add here show up in this list.'}
-                      actionLabel={projectRoleFor(open) !== 'viewer' ? (onSuiteImport ? 'New / Import' : 'Add files') : null}
+                      line={noFilesLine}
+                      description={filesUnread ? undefined : projectRoleFor(open) !== 'viewer' ? 'Make a new document, or bring in a PDF.' : 'Files people add here show up in this list.'}
+                      actionLabel={filesUnread ? null : projectRoleFor(open) !== 'viewer' ? (onSuiteImport ? 'New / Import' : 'Add files') : null}
                       onAction={() => addFiles(open)}
                     />
                   ) : shownFiles.length === 0 ? (
@@ -1768,7 +1776,7 @@ export default function ProjectsFolderTree({
                             />
                             {/* First page, as on Documents: fixed height, true
                                 shape, a wide sheet shrinks to its column. */}
-                            <span className="projects-file-thumb">
+                            <span className="projects-file-thumb" data-drag-keep-fill="">
                               <PdfPageThumb
                                 doc={f}
                                 downloadDocument={downloadForOffline}
@@ -1778,7 +1786,12 @@ export default function ProjectsFolderTree({
                                 fallback={<span style={{ width: 20, height: 26, flex: 'none' }}><PdfThumb height={26} stamp="" /></span>}
                               />
                             </span>
-                            <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: '16px' }}>{f.name}</div>
+                            <div style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+                              <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: '16px' }}>{f.name}</span>
+                              {/* The same marks as in Documents. */}
+                              {f.locked_at != null && <LockedBadge note={f.locked_label || ''} />}
+                              {offline.isKept(f.id) && <OfflineBadge />}
+                            </div>
                             {/* Owner — resolved against
                                 the member directory: avatar + first name. */}
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
@@ -1999,7 +2012,7 @@ export default function ProjectsFolderTree({
                     {mobileDrillFiles.length === 0 ? (
                       <div className="projects-mobile-empty-card">
                         <Icon name="doc" size={18} contentType="document" />
-                        <span>{mobileDrillAllFiles.length === 0 ? 'No files in this project yet.' : 'No files match your search.'}</span>
+                        <span>{mobileDrillAllFiles.length === 0 ? noFilesLine : 'No files match your search.'}</span>
                         {mobileDrillAllFiles.length > 0 && <ClearSearch query={fileSearch} onClear={() => setFileSearch('')} center />}
                         {!onSuiteImport && mobileDrillAllFiles.length === 0 && projectRoleFor(mobileDrillProject) !== 'viewer' ? (
                           <button type="button" onClick={() => addFiles(mobileDrillProject)}>Add files</button>
@@ -2127,7 +2140,7 @@ export default function ProjectsFolderTree({
             {mobileFileActions}
             <div className="projects-mobile-file-list">
               {openFiles.length === 0 ? (
-                <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div>
+                <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>{noFilesLine}</div>
               ) : openFiles.map((f) => renderMobileFileRow(f, 'rail-file', null, openFileNames))}
             </div>
             {mobileRailOpen && (
@@ -2200,7 +2213,7 @@ export default function ProjectsFolderTree({
                     <div className="projects-mobile-folder-files">
                       <div className="projects-mobile-browser-label">Files</div>
                       {openFiles.length === 0 ? (
-                        <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div>
+                        <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>{noFilesLine}</div>
                       ) : openFiles.map((f) => renderMobileFileRow(f, 'teams-file', null, openFileNames))}
                       {mobileFileActions}
                     </div>
@@ -2236,7 +2249,7 @@ export default function ProjectsFolderTree({
                 </div>
                 <div className="projects-mobile-file-list">
                   {openFiles.length === 0 ? (
-                    <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div>
+                    <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>{noFilesLine}</div>
                   ) : openFiles.map((f) => renderMobileFileRow(f, 'drive-file', null, openFileNames))}
                 </div>
               </>
@@ -2272,7 +2285,7 @@ export default function ProjectsFolderTree({
                   <button type="button" onClick={() => setTeamModalProject(open)}>Team</button>
                 </div>
                 {openFiles.map((f) => renderMobileFileRow(f, 'browse-file', null, openFileNames))}
-                {openFiles.length === 0 ? <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div> : null}
+                {openFiles.length === 0 ? <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>{noFilesLine}</div> : null}
               </div>
             )}
           </div>
@@ -2499,7 +2512,7 @@ export default function ProjectsFolderTree({
             <div className="mobile-section-title" style={{ marginBottom: 8 }}>Files</div>
             <div style={{ display: 'grid', gap: 6 }}>
               {openFiles.length === 0 ? (
-                <div className="meta" style={{ fontSize: 12, padding: '4px 0 10px' }}>No files in this project yet.</div>
+                <div className="meta" style={{ fontSize: 12, padding: '4px 0 10px' }}>{noFilesLine}</div>
               ) : openFiles.map((f) => {
                 const isChecked = selFiles.has(f.id);
                 const ownerId = f.user_id ?? f.owner ?? projectTeam(open)[0] ?? null;
@@ -2524,6 +2537,8 @@ export default function ProjectsFolderTree({
                     <div style={{ minWidth: 0 }}>
                       <div className="mobile-card-title" style={{ fontSize: 13 }}>{f.name}</div>
                       <div className="mobile-card-meta">
+                        {f.locked_at != null && <LockedBadge note={f.locked_label || ''} leading />}
+                        {offline.isKept(f.id) && <OfflineBadge leading />}
                         {[owner?.name?.split(' ')[0], shortWhen(f)].filter(Boolean).join(' · ')}
                       </div>
                     </div>
@@ -2577,7 +2592,7 @@ export default function ProjectsFolderTree({
             {mobileFileActions}
             <div className="projects-mobile-file-mini-list">
               {openFiles.length === 0 ? (
-                <div className="meta" style={{ fontSize: 12, padding: '4px 0' }}>No files in this project yet.</div>
+                <div className="meta" style={{ fontSize: 12, padding: '4px 0' }}>{noFilesLine}</div>
               ) : openFiles.slice(0, 5).map((f) => (
                 <button key={`compact-file-${f.id}`} type="button" onClick={() => onOpenDocument && onOpenDocument(f)}>
                   <span>{f.name}</span>
@@ -2631,10 +2646,11 @@ export default function ProjectsFolderTree({
         if (!proj) return null;
         const projPinned = pinnedIds.has(proj.id);
         const ownerOnly = canManageProject(proj, user?.id) ? null : 'Only the project owner can do this';
-        // A viewer can't rename the project or add files (the server refuses
-        // them); editors and owners can.
+        // A viewer or a commenter can't rename the project or add files (the
+        // server refuses them); editors and owners can.
         const myRole = String(proj.my_role || memberRoleIn(proj, user?.id)).toLowerCase();
-        const viewerBlocked = myRole === 'viewer' ? 'Viewers can look but not change this project' : null;
+        const viewerBlocked = myRole === 'viewer' ? 'Viewers can look but not change this project'
+          : myRole === 'commenter' ? 'Commenters can comment but not change this project' : null;
         return (
           <PopupMenu
             anchorRect={teamMenu.rect}
@@ -2647,7 +2663,7 @@ export default function ProjectsFolderTree({
               { label: 'Open', onClick: () => { setOpenId(proj.id); if (isPhoneLayout()) setMobileDrillOpenId(proj.id); } },
               { label: 'Rename', reason: viewerBlocked, onClick: () => setRenameTarget({ kind: 'project', id: proj.id, name: proj.name || '' }) },
               ...(accessOn ? [{ label: 'Project settings', onClick: () => setSettingsProject(proj) }] : []),
-              { label: 'Duplicate', reason: myRole === 'viewer' ? VIEWER_CANNOT_COPY : null, onClick: () => duplicateProjects([proj.id]) },
+              { label: 'Duplicate', reason: viewerBlocked ? (myRole === 'commenter' ? COMMENTER_CANNOT_COPY : VIEWER_CANNOT_COPY) : null, onClick: () => duplicateProjects([proj.id]) },
               menuGroupLine('send'),
               ...(onSendProjectTransfer && !viewerBlocked ? [
                 { label: 'Send to Walkthru', onClick: () => onSendProjectTransfer(proj, 'walkthru') },
@@ -2724,7 +2740,7 @@ export default function ProjectsFolderTree({
               ] : []),
               ...(onShareDocument ? [{ label: 'Share', reason: canManage ? null : noManageTitle, onClick: () => onShareDocument([f]) }] : []),
               ...(canTransferOpenFiles ? [
-                { label: 'Move to project…', reason: lockedBlock([f], 'move'), onClick: () => openMoveCopy([f], 'move') },
+                { label: 'Move to project…', reason: canManage ? lockedBlock([f], 'move') : noManageTitle, onClick: () => openMoveCopy([f], 'move') },
                 { label: 'Copy to project…', onClick: () => openMoveCopy([f], 'copy') },
               ] : []),
               {

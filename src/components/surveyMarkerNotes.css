@@ -638,6 +638,9 @@
   min-height: 0;
   padding: 0 0 calc(12px + var(--native-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
   display: grid;
+  /* One cell of the stage's own size: with an auto row, max-height 100% below
+     measured the picture itself, so a tall photo ran off the screen. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
 }
 

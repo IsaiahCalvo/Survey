@@ -171,6 +171,8 @@ export function SheetDetailsDialog({ name, info, renameBlock = null, canEdit = t
 /* One pick for every selected document: `choices` = [{ value, label }]. */
 export function BulkChoiceDialog({ title, count, choices, onPick, onClose, kind }) {
   const [busy, setBusy] = useState(false);
+  // The 24 disciplines in one column ran off the bottom of the window.
+  const twoColumns = choices.length > 12;
   const pick = async (value) => {
     if (busy) return;
     setBusy(true);
@@ -186,11 +188,11 @@ export function BulkChoiceDialog({ title, count, choices, onPick, onClose, kind 
       message={`For ${countLabel(count, 'document')}.`}
       onClose={onClose}
       busy={busy}
-      width={320}
+      width={twoColumns ? 420 : 320}
       atRoot
       cardProps={{ 'data-sheet-bulk-dialog': kind }}
     >
-      <div role="menu" aria-label={title} style={{ display: 'grid', gap: 4 }}>
+      <div role="menu" aria-label={title} style={{ display: 'grid', gap: 4, gridTemplateColumns: twoColumns ? 'repeat(2, minmax(0, 1fr))' : undefined }}>
         {choices.map((c) => (
           <button
             key={c.value}

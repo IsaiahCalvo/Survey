@@ -88,6 +88,7 @@ import ActiveSpaceChip from './sidebar/ActiveSpaceChip';
 import SurveyModeChip from './components/SurveyModeChip';
 import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
+import { manageSelectionBlock } from './home/documentPermissions.js';
 import { RenameModal } from './home/BulkModals';
 import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
 import { HubChromeContext } from './home/HubShell.jsx';
@@ -102,6 +103,7 @@ import {
 import { createKeyboardViewportController } from './mobile/keyboardViewport';
 import { SheetPreview } from './mobile/MobileToolSheetControls';
 import { toolStylePreview } from './utils/toolStylePreview.js';
+import { getLineEndingDefaults, parsePickedLineEnds } from './utils/lineEndingDefaults.js';
 import { ARROWHEAD_MENU_ORDER, ARROWHEAD_SHORT_LABELS } from './components/Callout/types';
 import { AuthModal } from './components/AuthModal';
 import { guestTokenFrom } from './services/guestLinkToken.js';
@@ -140,6 +142,7 @@ import { useMSGraph } from './contexts/MSGraphContext';
 import { startsInSignUp, useOptionalAuth } from './components/OptionalAuthPrompt';
 import { FREE_TOOL_RESULT_PARAM, noteFreeToolResultFromLink } from './tools/funnel.js';
 import { useStorage, useTemplates } from './hooks/useDatabase';
+import { markDeviceTemplatesAsked, readDeviceTemplates } from './services/deviceTemplates.js';
 import { composeTextColor, splitTextColor } from './utils/textColorOpacity';
 
 import { CHROME_GLYPH, FONT_FAMILY, RAIL_CARET, RAIL_CONTROL, RAIL_CONTROL_GLYPH, RAIL_SPLIT_CONTROL_W, REVIEW_TOOL_IDS, ZOOM_MODE_OPTIONS, appDebug, coerceScrollMode, ensureRgbaOpacity, getWindowTrackpadInteractionDebugSavePayload, hexToRgba, writeSaveLogExtraFiles } from './viewerShared';
@@ -205,10 +208,10 @@ import SheetSetView from './sheets/SheetSetView.jsx';
 import SpotlightOverlay from './spotlight/SpotlightOverlay.jsx';
 import useSpotlight from './spotlight/useSpotlight.js';
 import { clearSpotlightGo, setSpotlightDocument, setSpotlightIdentity } from './services/annotationSpotlight.js';
-import { SHEET_VIEW_EVENT, narrowSheets, parseGridColumns, projectSheets, sheetStepForKey, steppedSheet, storedProjectOrder } from './sheets/sheetSet.js';
-import { renameDeviceFile } from './home/deviceFileActions.js';
+import { SHEET_VIEW_EVENT, narrowSheets, onSheetBarButton, parseGridColumns, projectSheets, sheetStepForKey, steppedSheet, storedProjectOrder } from './sheets/sheetSet.js';
+import { renameDeviceFile, replaceDeviceFilePages } from './home/deviceFileActions.js';
 import { DOCUMENT_GONE_EVENT } from './services/documentGone.js';
-import { DEVICE_ACTOR_ID, DEVICE_FILE_LEAVE_EVENT, deviceFiles, isDeviceDocumentId } from './services/deviceFiles.js';
+import { DEVICE_ACTOR_ID, DEVICE_FILE_LEAVE_EVENT, isDeviceDocumentId } from './services/deviceFiles.js';
 import { canReachServer } from './utils/serverReachable.js';
 
 // Nightly 'page-spreads': Drawboard's View settings names (pageSpreads.js).
@@ -1547,7 +1550,7 @@ export default function App({ devPreviewReturnTab = null }) {
   const [guestChoseSignIn, setGuestChoseSignIn] = useState(false);
   const guestJoinPending = Boolean(guestLinksEnabled && guestLinkToken && !user && !guestChoseSignIn);
   const proLocked = useProLock();
-  const { showAuthModal, setShowAuthModal, handleDismiss, authPromptDismissed } = useOptionalAuth();
+  const { showAuthModal, setShowAuthModal, handleDismiss } = useOptionalAuth();
   const docAccountChrome = useMemo(() => ({
     user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
     onSettings: () => setDocSettingsOpen(true),
@@ -1639,6 +1642,17 @@ export default function App({ devPreviewReturnTab = null }) {
     };
   }, [signedInUserId]);
 
+  // Old display copies of marks that filled the browser's store (KAL-1028).
+  useEffect(() => {
+    if (!signedInUserId || !isSupabaseAvailable()) return undefined;
+    const timer = setTimeout(() => {
+      import('./services/renderCopyCheck')
+        .then(({ checkOldRenderCopies }) => checkOldRenderCopies({ client: supabase }))
+        .catch(() => { /* asked again at the next start */ });
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [signedInUserId]);
+
   // Clean up any old localStorage data that might be causing issues
   useEffect(() => {
     // Remove old document data to prevent quota issues
@@ -1657,6 +1671,13 @@ export default function App({ devPreviewReturnTab = null }) {
       // Note: We keep PDF-specific data (pdfData_*, surveyMarkers_*, pdfSidebar_*)
       // as they're needed for the current session, but they won't persist across sessions
       // for non-authenticated users since they're tied to specific PDF files
+      // Templates made here with no account come back; the next sign-in may ask about them.
+      setAppTemplates(readDeviceTemplates());
+      markDeviceTemplatesAsked(null);
+    } else if (!authLoading) {
+      // An account's list never holds them until it takes them in (Dashboard).
+      const onDevice = new Set(readDeviceTemplates().map((t) => t.id));
+      if (onDevice.size) setAppTemplates((list) => list.filter((t) => t?.supabaseId || !onDevice.has(t?.id)));
     }
   }, [authLoading, isAuthenticated]);
 
@@ -2015,7 +2036,7 @@ export default function App({ devPreviewReturnTab = null }) {
       // A file opened with no account: the page change is kept in this
       // browser's copy. Its marks already follow the new pages, so a copy
       // that could not be written must undo the change (the throw does).
-      if (!await deviceFiles().replaceBytes(newFile.id, newFile)) {
+      if (!await replaceDeviceFilePages(newFile)) {
         throw new Error('This page change could not be kept on this device.');
       }
     } else if (newFile?.id && durablePath) {
@@ -2605,14 +2626,18 @@ export default function App({ devPreviewReturnTab = null }) {
   // The phone viewer has no tab strip, so its More menu asks to rename the
   // open document with an event; the same dialog the tab menu opens.
   const signedInForRename = Boolean(user?.id);
+  // Home's own rule for Rename (documentPermissions.js), for the open tabs.
+  const notMineToRename = useMemo(() => new Set((documents || [])
+    .filter((row) => row?.id && user?.id && manageSelectionBlock([row], user.id, 'rename'))
+    .map((row) => String(row.id))), [documents, user?.id]);
   useEffect(() => {
     const rename = () => {
       const tab = tabsRef.current.find((t) => t.id === activeTabIdRef.current);
-      if (tab && !tab.isHome && canRenameTab(tab, signedInForRename)) setRenameTabId(tab.id);
+      if (tab && !tab.isHome && canRenameTab(tab, signedInForRename, notMineToRename)) setRenameTabId(tab.id);
     };
     window.addEventListener(RENAME_OPEN_DOCUMENT_EVENT, rename);
     return () => window.removeEventListener(RENAME_OPEN_DOCUMENT_EVENT, rename);
-  }, [signedInForRename]);
+  }, [signedInForRename, notMineToRename]);
   const isViewerVisible = activeTab && !activeTab.isHome && selectedPDF && currentView === 'viewer';
   // The rails stand from the first frame a document opens in: how they last
   // looked, until the viewer's own are there (public/rail-paint.js, KAL-999).
@@ -2797,7 +2822,7 @@ export default function App({ devPreviewReturnTab = null }) {
     if (!sheetSetShown) return undefined;
     const onKey = (event) => {
       const step = sheetStepForKey(event);
-      if (!step || isTypingTarget(event.target) || event.target?.closest?.('[role="dialog"]')) return;
+      if (!step || (isTypingTarget(event.target) && !onSheetBarButton(event.target)) || event.target?.closest?.('[role="dialog"]')) return;
       // Shift+arrows also nudge a picked mark by 10; that handler claims the
       // key (preventDefault), so the sheet only changes when nothing else did.
       setTimeout(() => { if (!event.defaultPrevented) stableStepSheet(step); }, 0);
@@ -3000,11 +3025,14 @@ export default function App({ devPreviewReturnTab = null }) {
     const moduleIds = new Set((template?.modules || template?.spaces || []).map((module) => module.id));
     return moduleIds.size > 0 && Object.values(rightRailApi?.surveyMarkers || {}).some((marker) => moduleIds.has(marker?.moduleId));
   })();
+  // A person who can only view gets the exports and Print, not Share, Send or
+  // the job file (SUITE-RULES, "The Share menu").
+  const shareViewOnly = bottomToolbarApi?.viewOnly === true;
   const exportReady = typeof bottomToolbarApi?.exportPdfWithOptions === 'function';
   const shareRows = shareMenuRows({
-    share: viewerShareEnabled && (activeShareDocId || !user?.id) ? withAccount(openViewerShare) : null,
-    sendWalkthru: withAccount(() => sendOpenDocument('walkthru')),
-    sendPlot: withAccount(() => sendOpenDocument('plot')),
+    share: !shareViewOnly && viewerShareEnabled && (activeShareDocId || !user?.id) ? withAccount(openViewerShare) : null,
+    sendWalkthru: shareViewOnly ? null : withAccount(() => sendOpenDocument('walkthru')),
+    sendPlot: shareViewOnly ? null : withAccount(() => sendOpenDocument('plot')),
     exportPdf: exportReady ? () => setExportPdfDialogKind('pdf') : null,
     // The phone apps have no print window.
     print: isNativeApp() ? null : () => window.dispatchEvent(new CustomEvent(PRINT_DOCUMENT_EVENT)),
@@ -3017,7 +3045,7 @@ export default function App({ devPreviewReturnTab = null }) {
     saveOneDrive: exportReady ? withAccount(() => setExportPdfDialogKind('onedrive')) : null,
     saveGoogle: exportReady ? withAccount(() => setExportPdfDialogKind('google')) : null,
     driveSync: driveSync.enabled && driveSync.link ? () => setDriveSyncCardOpen(true) : null,
-    jobFile: typeof bottomToolbarApi?.readForJobFile === 'function' ? () => dashboardRef.current?.downloadJobFile?.({
+    jobFile: !shareViewOnly && typeof bottomToolbarApi?.readForJobFile === 'function' ? () => dashboardRef.current?.downloadJobFile?.({
       id: persistableDocumentId(activeTab) || activeTab?.file?.id || activeTab?.id,
       name: activeTab?.name || activeTab?.file?.name || '',
       projectId: activeTab?.file?.projectId ?? null,
@@ -4468,6 +4496,7 @@ export default function App({ devPreviewReturnTab = null }) {
             onTabReorder={stableTabReorder}
             onTabMenuAction={stableTabMenuAction}
             signedIn={Boolean(user?.id)}
+            notMine={notMineToRename}
           />
           </TooltipProvider>
         )}
@@ -5829,7 +5858,8 @@ export default function App({ devPreviewReturnTab = null }) {
                           (colour, width and line style together), redrawn as
                           the colour changes. */}
                       {toolStylePreviewOn && !isTextMarkupPalette && (() => {
-                        const preview = toolStylePreview(bottomToolbarApi);
+                        const preview = toolStylePreview(bottomToolbarApi, lineEndingsInBar
+                          ? (parsePickedLineEnds(bottomToolbarApi.selectedLineEnds) || getLineEndingDefaults(bottomToolbarApi.contextTool)) : null);
                         return preview ? (
                           <div className="tool-style-preview" data-tool-style-preview={preview.kind}>
                             <SheetPreview {...preview} />
@@ -6622,7 +6652,10 @@ export default function App({ devPreviewReturnTab = null }) {
             />
             </TooltipProvider>
             </div>
-            {tabs.map(tab => {
+            {/* One fixed order, not the tab strip's: moving a tab in the strip must
+                not move its page in the DOM, which throws its scroll away and
+                lands the open document on page 1. They all fill the same box. */}
+            {[...tabs].sort((a, b) => (String(a.id) < String(b.id) ? -1 : 1)).map(tab => {
               if (tab.isHome) return null;
               // A restored tab loads the first time it comes to the front.
               if (tab.restorePending && tab.id !== activeTabId) return null;
@@ -7063,7 +7096,9 @@ export default function App({ devPreviewReturnTab = null }) {
         isOpen={showAuthModal && !guestJoinPending && !(guestFlagWait && !user)}
         initialMode={startsInSignUp() ? 'signup' : 'login'}
         onClose={() => setShowAuthModal(false)}
-        onDismiss={!authPromptDismissed ? handleDismiss : null}
+        /* Every signed-out opening offers "Continue without an account", also
+           from Guest > Sign in after the first card was closed (#2797). */
+        onDismiss={!user ? handleDismiss : null}
       />
 
       {/* Drawboard canvas audit, chunk 4: the floating quick bar over a
@@ -7112,7 +7147,7 @@ export default function App({ devPreviewReturnTab = null }) {
       />
       {/* Nightly 'stamp-tool': Drawboard's Stamp card (the Text group's Stamp button opens it). */}
       <StampPickerCard enabled={Boolean(isViewerVisible && isFeatureOn('stamp-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} />
-      <SignatureCard enabled={Boolean(isViewerVisible && isFeatureOn('signature-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} />
+      <SignatureCard enabled={Boolean(isViewerVisible && isFeatureOn('signature-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} userId={user?.id || null} />
       {/* Nightly 'insert-image': a picture pasted from the clipboard becomes an image mark. */}
       <InsertImagePasteHost enabled={Boolean(isViewerVisible && isFeatureOn('insert-image'))} />
 

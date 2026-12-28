@@ -19,7 +19,7 @@ import PageGridToggle from '../components/PageGridToggle';
 import DarkPagesToggle from '../components/DarkPagesToggle';
 import { PageGridSettingsPanel } from '../components/PageGridSettings';
 import { isFeatureOn } from '../featureFlags.js';
-import { LineEndingsPanel } from '../components/LineEndingsPicker.jsx';
+import { LineEndingsPanel, useLineEndingsControl } from '../components/LineEndingsPicker.jsx';
 import PenTypeTiles from '../components/PenTypePicker.jsx';
 import { setStampPickerOpen, useStampPickerOpen } from '../components/StampPickerCard.jsx';
 import { setSignatureCardOpen, useSignatureCardOpen } from '../components/SignatureCard.jsx';
@@ -1706,6 +1706,12 @@ function MobileSurveyProperties({ survey, onOpenSurveyList }) {
   );
 }
 
+// The sheet's preview; a Line or Arrow shows its own Start and End heads.
+function ToolSheetPreview({ api, tool, endsOn, preview }) {
+  const ends = useLineEndingsControl(api, tool);
+  return <SheetPreview {...preview} ends={endsOn && ends && preview.kind === 'line' ? { start: ends.start, end: ends.end } : null} />;
+}
+
 function MobileActiveToolProperties({ api, showSurveyPlacement }) {
   const tip = useTooltip();
   const polylineCurve = usePolylineCurve();
@@ -2043,6 +2049,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
         <div
           className="mobile-pdf-properties mobile-pdf-properties--text-markup"
           data-mobile-tool-properties="true"
+          data-readonly-disabled="true"
           data-mobile-text-markup-controls={textMarkup.editingSelection ? 'edit' : 'create'}
           role="toolbar"
           aria-label={textMarkup.editingSelection ? 'Edit text annotation' : 'Text annotation defaults'}
@@ -2466,7 +2473,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
         board 5 text box           combined swatch | width | line style | Aa
         board 6 eraser             Partial/Whole | size
         board 7 select             Box/Lasso/Text            */}
-    <div className="mobile-pdf-properties" data-mobile-tool-properties="true" role="toolbar" aria-label={`${tool || 'Annotation'} settings`} ref={topOverlayRef}>
+    <div className="mobile-pdf-properties" data-mobile-tool-properties="true" data-readonly-disabled="true" role="toolbar" aria-label={`${tool || 'Annotation'} settings`} ref={topOverlayRef}>
       {/* BOARD 6 — the eraser leads with its Partial/Whole toggle. It was a
           104px "Partial Erase / Full Stroke" dropdown, which is two taps and a
           menu to flip a two-state switch. */}
@@ -2685,7 +2692,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
             />
           )}
           <div className="mobile-pdf-text-defaults__scroll">
-            <SheetPreview {...sheetPreview} />
+            <ToolSheetPreview api={api} tool={tool} endsOn={lineEndingsOn} preview={sheetPreview} />
             {isEraser ? (
               <SheetSection>
                 <SheetRow label="Mode">
@@ -3895,20 +3902,23 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                 {/* The phone has no tab strip to right-click, so the open
                     document is renamed from here (owner 2026-10-29: everything
                     with a name can be renamed). AppShell opens the same dialog
-                    the tab menu does. */}
-                <button
-                  type="button"
-                  role="menuitem"
-                  data-mobile-rename-document="true"
-                  disabled={!leftRailApi?.documentId}
-                  onClick={() => {
-                    setMoreOpen(false);
-                    window.dispatchEvent(new CustomEvent(RENAME_OPEN_DOCUMENT_EVENT));
-                  }}
-                >
-                  <Icon name="edit" size={16} color="currentColor" />
-                  Rename document…
-                </button>
+                    the tab menu does. Someone who can only look or comment has
+                    no such row, as in Walkthru. */}
+                {!bottomToolbarApi?.viewOnly && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-mobile-rename-document="true"
+                    disabled={!leftRailApi?.documentId}
+                    onClick={() => {
+                      setMoreOpen(false);
+                      window.dispatchEvent(new CustomEvent(RENAME_OPEN_DOCUMENT_EVENT));
+                    }}
+                  >
+                    <Icon name="edit" size={16} color="currentColor" />
+                    Rename document…
+                  </button>
+                )}
                 {/* Version history (Nightly, flag 'document-versions'): the
                     desktop's "v3" button, for the phone. Opens the same list,
                     and from there an older version or the overlay compare. */}

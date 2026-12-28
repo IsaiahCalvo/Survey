@@ -83,5 +83,5 @@ test('ProjectPhotosPanel shows a loading spinner on photo tiles before image rea
 
 test('ProjectItemsPanel closes the item dialog before opening a linked document (#1753)', () => {
   const src = fs.readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
-  assert.match(src, /if \(d\) \{ onClose\?\.\(\); onOpenDocument\?\.\(d\); \}/);
+  assert.match(src, /if \(d\) \{ onClose\?\.\(\); onOpenDocument\?\.\(d\);/);
 });

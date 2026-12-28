@@ -77,3 +77,13 @@ test('the viewer lets those presses through and keeps the rest for panning', () 
   // Text fields were already left alone, and still are.
   assert.match(keydown, /if \(isEditableTarget\(event\.target\) \|\| isEditableTarget\(document\.activeElement\)\) return;/);
 });
+
+test('a document tab reached with Tab gets Space, so the keyboard can move it', () => {
+  const tab = document.createElement('div');
+  tab.setAttribute('role', 'button');
+  tab.dataset.pdfTabId = 'a';
+  document.body.append(tab);
+  assert.equal(spaceBelongsToFocusedControl(tab, { tabbedTo: true }), true);
+  assert.equal(spaceBelongsToFocusedControl(tab), false, 'after a click Space still pans');
+  tab.remove();
+});

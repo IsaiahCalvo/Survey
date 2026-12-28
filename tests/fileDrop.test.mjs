@@ -62,8 +62,8 @@ test('a typeless PDF is re-wrapped with the PDF type (same name and bytes)', asy
 
 test('non-PDF note is short and names the file when there is one', () => {
   assert.equal(rejectedFilesMessage([]), null);
-  assert.equal(rejectedFilesMessage([file('photo.png')]), 'Only PDFs can be added. “photo.png” was skipped.');
-  assert.equal(rejectedFilesMessage([file('a.png'), file('b.doc')]), 'Only PDFs can be added. 2 files were skipped.');
+  assert.equal(rejectedFilesMessage([file('notes.txt')]), 'Survey can add PDFs, photos, Excel and Visio files. “notes.txt” was skipped.');
+  assert.equal(rejectedFilesMessage([file('a.png'), file('b.doc')]), 'Survey can add PDFs, photos, Excel and Visio files. 2 files were skipped.');
 });
 
 test('project success note counts PDFs', () => {
@@ -119,10 +119,10 @@ test('a project you can only view never takes a drop, and says so (#2573)', () =
 });
 
 test('overlay words say what the drop will do', () => {
-  assert.deepEqual(dropOverlayCopy({ kind: 'documents' }), { label: 'Drop PDFs to upload', hint: 'They’ll be added to Documents', accept: true });
+  assert.deepEqual(dropOverlayCopy({ kind: 'documents' }), { label: 'Drop files to upload', hint: 'PDFs, photos, Excel or Visio files', accept: true });
   assert.equal(dropOverlayCopy({ kind: 'project-row', projectName: 'Roof' }).label, 'Drop to add to Roof');
   assert.equal(dropOverlayCopy({ kind: 'project-open', projectName: 'Lobby' }).label, 'Drop to add to Lobby');
-  assert.equal(dropOverlayCopy({ kind: 'viewer' }).label, 'Drop PDFs to open');
+  assert.equal(dropOverlayCopy({ kind: 'viewer' }).label, 'Drop files to open');
   assert.equal(dropOverlayCopy(null).accept, false);
 });
 
@@ -191,7 +191,7 @@ test('wiring: drops reuse the Upload button path, never a second one', () => {
   assert.match(core, /createSupabaseDocument\(/);
   // Row first, at its own object <user>/<row id>.pdf (#812), then the bytes go there.
   assert.match(core, /file_path: ownDocumentObjectPath\(user\.id, newDocId\)/);
-  assert.match(core, /uploadToStorage\(file, projectId \|\| 'general', undefined, contentSha, \{ objectPath: resolvedDoc\.file_path \}\)/);
+  assert.match(core, /uploadToStorage\(file, projectId \|\| 'general', undefined, contentSha, \{ objectPath: resolvedDoc\.file_path, opened: openedBeforeStored \}\)/);
 
   const appShell = read('src/AppShell.jsx');
   assert.match(appShell, /enabled: Boolean\(isViewerVisible && !isNarrowShell\)/, 'viewer drop is desktop only');
@@ -222,4 +222,11 @@ test('wiring: PDF tools on an open document use the bytes in the tab, so they wo
   assert.match(source, /if \(doc\.blob\) return new Uint8Array\(await doc\.blob\.arrayBuffer\(\)\);/);
   assert.match(source, /navigator\?\.onLine === false/, 'offline gets its own message');
   assert.match(dashboard, /\.filter\(\(doc\) => doc\?\.file_path \|\| doc\?\.blob\)/);
+});
+
+test('Open existing opens the document and closes New / Import', () => {
+  const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dashboard, /return \{ proceed: false, opened: true \};/);
+  assert.match(dashboard, /return duplicateGate\.opened \? 'opened' : 'skipped';/);
+  assert.match(dashboard, /if \(result\.added \|\| result\.opened\) return true;/);
 });

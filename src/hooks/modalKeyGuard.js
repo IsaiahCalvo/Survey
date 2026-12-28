@@ -6,6 +6,7 @@
 // and holds back every key the dialog itself has no use for.
 import { openModalStack } from './modalStack.js';
 import { TYPING_SELECTOR } from '../components/dismissRules.js';
+import { isAppKey } from '../utils/appKeys.js';
 
 // Keys a focused control in the dialog works with (buttons, option groups).
 const CONTROL_KEYS = new Set([
@@ -14,7 +15,7 @@ const CONTROL_KEYS = new Set([
 ]);
 // The app's own Cmd/Ctrl keys: held back here, the browser must not answer
 // them either (its Save page, Print, Find, page zoom).
-const APP_COMBOS = new Set(['s', 'p', 'f', 'g', 'd', 'o', '=', '+', '-', '0']);
+const APP_COMBOS = new Set(['s', 'p', 'f', 'g', 'd', 'o', '=', '+', '-', '0', '1', '2', 'k']);
 
 /**
  * What to do with a key while a modal dialog is open.
@@ -25,7 +26,7 @@ const APP_COMBOS = new Set(['s', 'p', 'f', 'g', 'd', 'o', '=', '+', '-', '0']);
 export function modalKeyVerdict({ key, mod = false, typing = false, focused = false, inMenu = false }) {
   // The focus trap answers these two itself.
   if (key === 'Tab' || key === 'Escape') return 'pass';
-  if (typing) return 'pass';
+  if (typing) return mod && isAppKey({ key, ctrlKey: true }) ? 'block' : 'pass';
   if (focused && !mod && (inMenu || CONTROL_KEYS.has(key))) return 'pass';
   return mod && APP_COMBOS.has(String(key).toLowerCase()) ? 'block' : 'hold';
 }

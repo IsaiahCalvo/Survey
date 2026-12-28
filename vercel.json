@@ -39,6 +39,7 @@
     { "source": "/tools", "destination": "/tools/index.html" },
     { "source": "/tools/:tool", "destination": "/tools/:tool/index.html" },
     { "source": "/(.*)/assets/(.*)", "destination": "/assets/$2" },
+    { "source": "/(.*)/(boot-page\\.js|rail-paint\\.js|favicon\\.svg|favicon\\.ico|apple-touch-icon\\.png)", "destination": "/$2" },
     { "source": "/((?!assets/|api/).*)", "destination": "/index.html" }
   ],
   "headers": [
@@ -62,7 +63,7 @@
     {
       "source": "/((?:welcome|features|devices|pricing|faq|status|delete-account|whats-new|use-with-ai|kal-voe|use-cases|compare|tools)(?:/.*)?|(?:privacy|terms|404|google-connected|get-app|desktop-app)\\.html)",
       "headers": [
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'sha256-wsmnxD6kqdZZ/V2wQ85d92sMux2lvh7NN1y5/Y5SS5c=' 'sha256-WHLZ/YELHqy+opU9IqvqRd2140XchvBrOUUNPpZayho=' 'sha256-/V96EHsk6LjgJpIcB4lKj2+/S57YuwxvGiB0kfWxW58=' 'sha256-LD/KC18ObHl/LVNmg9OM7PRajdnDlaAvYMdx/t9v2Qk=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://cvamwtpsuvxvjdnotbeg.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'sha256-wsmnxD6kqdZZ/V2wQ85d92sMux2lvh7NN1y5/Y5SS5c=' 'sha256-WHLZ/YELHqy+opU9IqvqRd2140XchvBrOUUNPpZayho=' 'sha256-/V96EHsk6LjgJpIcB4lKj2+/S57YuwxvGiB0kfWxW58=' 'sha256-vSkDH13bnwgUx3Z+IKpmjWKtyMTH96ENF4OVUVuxT0k=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://cvamwtpsuvxvjdnotbeg.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" }
       ]
     },
     {

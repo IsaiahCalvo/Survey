@@ -31,6 +31,14 @@ test('a row the server held says why, from the opId it echoes', () => {
   assert.equal(serverOutcomeReason({ outcome: 'stale', opId: 'm1:c1#3#match' }), 'stale');
 });
 
+test('every reason the matcher holds a row for has its own words', () => {
+  const matcher = readFileSync(new URL('../supabase/functions/_shared/matcher/rowImportMatcher.js', import.meta.url), 'utf8');
+  const names = new Set([...matcher.matchAll(/reviewDecision\([^,]+, '([a-z-]+)'/g)].map((m) => m[1]));
+  names.delete('rowid-key-unavailable'); // our side's key, nothing a person can act on
+  assert.ok(names.size >= 5);
+  for (const name of names) assert.notEqual(reviewReasonMessage(name), DEFAULT_REVIEW_MESSAGE, name);
+});
+
 test('the toast counts rows in words a person would use', () => {
   assert.equal(rowsNeedYourChoice(1), '1 row needs your choice.');
   assert.equal(rowsNeedYourChoice(2), '2 rows need your choice.');

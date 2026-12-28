@@ -301,3 +301,20 @@ test('w64: picking A then B selects B\'s newest line; a shrinking pick keeps you
   // page in this DOM): let those retries run out.
   for (let i = 0; i < 12 && timeouts.size > 0; i += 1) await flush(timeouts);
 });
+
+test('a first read that never answers says so, and a later answer clears it', async (t) => {
+  const { timeouts, intervals, render, flush } = await mountPanel(t);
+  globalThis.__historyRows = new Promise(() => {});
+  t.after(() => { delete globalThis.__historyRows; });
+  await render({ isActive: true });
+  const list = () => document.querySelector('[data-testid="document-history-list"]').textContent;
+  assert.match(list(), /Loading/);
+  assert.equal(document.querySelector('[data-testid="document-history-count"]').textContent, '', 'no "0 entries" before the list has loaded');
+  await flush(timeouts);
+  assert.match(list(), /Couldn’t reach the server/);
+  assert.doesNotMatch(list(), /Loading/);
+  globalThis.__historyRows = [];
+  await flush(intervals);
+  assert.doesNotMatch(list(), /Couldn’t reach|Loading/);
+  assert.equal(document.querySelector('[data-testid="document-history-count"]').textContent, '0 entries');
+});

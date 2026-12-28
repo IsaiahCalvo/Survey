@@ -27,7 +27,8 @@ export function previewPaint(color, opacity, fallback) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 }
 
-export function toolStylePreview(api) {
+/** `ends`: the { start, end } heads a Line or Arrow will have, when it has its own. */
+export function toolStylePreview(api, ends = null) {
   if (!api) return null;
   const tool = api.contextTool || api.activeTool;
   if (!FILL_SHAPES.has(tool) && !STROKES.has(tool) && tool !== 'counter') return null;
@@ -43,5 +44,6 @@ export function toolStylePreview(api) {
     width,
     lineStyle: tool === 'pen' || tool === 'highlighter' ? 'solid' : lineStyle,
     arrowhead: tool === 'arrow' ? (api.arrowheadStyle || 'solidTriangle') : 'none',
+    ...(ends && (tool === 'line' || tool === 'arrow') ? { ends } : {}),
   };
 }

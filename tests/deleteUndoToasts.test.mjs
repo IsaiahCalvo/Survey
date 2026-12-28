@@ -14,9 +14,12 @@ test('page delete: no confirm, the viewer enqueues an Undo toast wired to the ti
   assert.doesNotMatch(viewer, /askPageDelete/);
   const start = viewer.indexOf('const deletePageWithUndo = useCallback');
   assert.ok(start > 0);
-  const body = viewer.slice(start, viewer.indexOf('}, [handleDeletePage, enqueueUndoToast]);', start));
+  const body = viewer.slice(start, viewer.indexOf('}, [handleDeletePage, enqueueUndoToast, undoTimelineStep]);', start));
   assert.match(body, /await handleDeletePage\(page\)/);
-  assert.match(body, /enqueueUndoToast\(\{[\s\S]*onUndo: \(\) => \{ handleUndoRef\.current\?\.\(\); \}/);
+  assert.match(body, /enqueueUndoToast\(\{[\s\S]*onUndo: undoTimelineStep/);
+  assert.match(viewer, /const undoTimelineStep = useCallback\(\(\) => \{ handleUndoRef\.current\?\.\(\); \}, \[\]\);/);
+  // The toast closes once another step is made or undone, so its Undo never takes back the wrong one.
+  assert.match(viewer, /if \(undoToast\?\.onUndo !== undoTimelineStep\) return;[\s\S]{0,300}timelineToastRef\.current\.key !== key\) dismissUndoToast\(\);/);
   assert.match(viewer, /onDeletePage: deletePageWithUndo,/);
   assert.match(viewer, /delete: deletePageWithUndo,/);
 });

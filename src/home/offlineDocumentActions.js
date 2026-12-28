@@ -27,11 +27,20 @@ async function warmMarksCopy(documentId, actorUserId) {
   await handle.destroy();
 }
 
+/* The PDF reader's worker loads with the first sheet a browser opens. A file
+   kept before that had its bytes here and nothing to read them with, and said
+   it wasn't on this device. Asked for once now, it is here with no signal. */
+async function warmPdfReader() {
+  const { default: workerUrl } = await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url');
+  await import(/* @vite-ignore */ workerUrl);
+}
+
 export async function makeDocumentAvailableOffline({ row, actorId, downloadDocument, fileStamp }) {
   const path = row?.file_path || row?.filePath;
   if (!row?.id || !path || !actorId || typeof downloadDocument !== 'function') return false;
   const blob = await downloadDocument(path);
   const stamp = typeof fileStamp === 'function' ? await fileStamp(path).catch(() => null) : null;
+  await warmPdfReader();
   const kept = await offlineDocuments().pin({ actorId, row, bytes: blob, stamp, auto: false });
   if (!kept) return false;
   try {

@@ -52,7 +52,8 @@ test('a walk sent again after its Template was deleted moves to the next Templat
   const waited = await send(here.files, here, other);
   assert.ok(isWaitingMarker(waited.stored.a));
   assert.equal(waited.stored.a.checklistResponses.mounted.selection, 'Y');
-  assert.equal(waited.words, '2 devices updated. 2 devices wait for a Category.');
+  // The stand-in's file had them waiting before the send, so it changed neither.
+  assert.equal(waited.words, 'Nothing new: all of it was already here. 2 devices wait for a Category.');
 });
 
 test('without proof nothing stored changes, and the message does not claim the Template', async () => {
@@ -62,7 +63,7 @@ test('without proof nothing stored changes, and the message does not claim the T
     assert.deepEqual([[...here.gone], [...here.unseen]], [[], ['Old-Camera']]);
     const { stored, words } = await send(here.files, here, templates);
     assert.deepEqual([stored.a.categoryId, stored.a.moduleId], ['Old-Camera', 'Old-m']);
-    assert.equal(words, '2 devices updated. 2 devices wait for a Category.');
+    assert.equal(words, 'Nothing new: all of it was already here. 2 devices wait for a Category.');
   }
 });
 

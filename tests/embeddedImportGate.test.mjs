@@ -30,7 +30,9 @@ const embedded = () => [
 test('only a writable role imports, a known marker skips, an unknown role waits', () => {
   assert.equal(embeddedImportDecision({ role: 'owner', marker: undefined }), 'import');
   assert.equal(embeddedImportDecision({ role: 'editor', marker: null }), 'import');
-  assert.equal(embeddedImportDecision({ role: 'viewer', marker: undefined }), 'skip');
+  assert.equal(embeddedImportDecision({ role: 'viewer', marker: undefined }), 'show');
+  assert.equal(embeddedImportDecision({ role: 'viewer', marker: { at: 'x' } }), 'skip');
+  assert.equal(embeddedImportDecision({ role: 'owner', marker: undefined, locked: true }), 'show');
   assert.equal(embeddedImportDecision({ role: null, marker: undefined }), 'wait');
   assert.equal(embeddedImportDecision({ role: 'owner', marker: { at: 'x' } }), 'skip');
   assert.equal(embeddedImportDecision({ role: null, marker: { at: 'x' } }), 'skip');

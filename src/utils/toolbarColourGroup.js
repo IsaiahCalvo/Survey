@@ -66,7 +66,8 @@ export const showsPaintSwatch = (api) => {
  * typing (the swatch stays there, only the dots go), so opening or closing the
  * editor from the Aa slid every setting to its right sideways by one rule.
  * `hasPaint` is whether a resolved paint exists for the swatch to show.
+ * A Note has a colour and nothing after it, so there is no group to part from.
  */
-export const showsColourRule = (api, hasPaint = true) => (
+export const showsColourRule = (api, hasPaint = true) => api?.contextTool !== 'note' && (
   showsColorSwatch(api) || (showsPaintSwatch(api) && !!hasPaint)
 );

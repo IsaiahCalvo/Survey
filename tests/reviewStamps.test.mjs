@@ -58,3 +58,20 @@ test('flag is rollout (KAL-853) with a migration row', () => {
   const migration = fs.readFileSync('supabase/migrations/20261110130000_review_stamps_flag.sql', 'utf8');
   assert.match(migration, /'review-stamps', 'off'/);
 });
+
+test('a long name puts the date on its own line, whole', () => {
+  const approved = reviewStampItems()[0];
+  const plan = planLibraryPlacement(approved.payload, {
+    tokens: { authorName: 'Alexander Montgomery', now: new Date(2026, 11, 27, 9, 0) },
+  });
+  const object = plan.clipboard.items[0].object;
+  assert.equal(object.text, 'APPROVED\nAlexander Montgomery\nDec 27, 2026');
+  assert.ok(object.height > approved.payload.items[0].object.height + 15);
+});
+
+test('a very long name breaks between its words', () => {
+  const plan = planLibraryPlacement(reviewStampItems()[0].payload, {
+    tokens: { authorName: 'Alexander Montgomery Tester', now: new Date(2026, 11, 27, 9, 0) },
+  });
+  assert.equal(plan.clipboard.items[0].object.text, 'APPROVED\nAlexander Montgomery\nTester\nDec 27, 2026');
+});

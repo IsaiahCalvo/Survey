@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   isUndoKeyEvent,
+  isUndoRedoBlocked,
   isRedoKeyEvent,
 } from '../src/utils/undoRedoHotkeys.js';
 
@@ -30,4 +31,11 @@ test('isRedoKeyEvent accepts Shift+Z and Y variants', () => {
   assert.equal(isRedoKeyEvent(key({ metaKey: true, key: 'y' })), true);
   assert.equal(isRedoKeyEvent(key({ ctrlKey: true, code: 'KeyY' })), true);
   assert.equal(isRedoKeyEvent(key({ ctrlKey: true, key: 'y', altKey: true })), false);
+});
+
+test('a slider or a tick box leaves Cmd+Z to the page; a typed-in field keeps it', () => {
+  const doc = (activeElement) => ({ activeElement });
+  for (const type of ['range', 'checkbox', 'radio']) assert.equal(isUndoRedoBlocked(doc({ tagName: 'INPUT', type })), false, type);
+  for (const type of ['text', 'number', 'search']) assert.equal(isUndoRedoBlocked(doc({ tagName: 'INPUT', type })), true, type);
+  assert.equal(isUndoRedoBlocked(doc({ tagName: 'TEXTAREA' })), true);
 });

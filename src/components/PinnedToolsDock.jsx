@@ -34,6 +34,7 @@ import { watchLightPopover } from './dismissRules.js';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import { withOwnHandlers } from './Tooltip.jsx';
 import { isTypingTarget } from '../utils/typingTarget.js';
+import { isTextField } from '../utils/appKeys.js';
 import {
   CARRIED_DOCK_SLOTS,
   COMPACT_DOCK_SLOTS,
@@ -324,10 +325,12 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
         event.target?.matches?.('[data-pin-search="true"]')
         || document.activeElement?.matches?.('[data-pin-search="true"]'),
       );
-      if (!inSearch && (isTypingTarget(event.target) || isTypingTarget(document.activeElement))) {
+      const inText = isTextField(event.target);
+      // On a Mac Ctrl+K in a field cuts to the end of the line, so that one stays.
+      if (inText && !inSearch && !event.metaKey && /Mac/.test(navigator.platform)) return;
+      if (!inSearch && !inText && (isTypingTarget(event.target) || isTypingTarget(document.activeElement))) {
         // Not the browser's either: Ctrl+K there jumps out to the address bar.
-        // On a Mac Ctrl+K cuts to the end of the line, so that one stays.
-        if (event.metaKey || !/Mac/.test(navigator.platform)) event.preventDefault();
+        event.preventDefault();
         return;
       }
       event.preventDefault();
@@ -483,7 +486,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
 
   // --- menus ---------------------------------------------------------------
   const closeMenu = useCallback(() => setMenu(null), []);
-  useMenuFocus(menuRef, Boolean(menu));
+  useMenuFocus(menuRef, Boolean(menu), { opener: menu?.opener || null });
   useEffect(() => {
     if (!menu) return undefined;
     return watchLightPopover({
@@ -492,7 +495,11 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
         || menu.opener?.contains?.(target)
         || target.closest?.('.pinned-dock-presets__menu'),
       ),
-      close: () => setMenu(null),
+      close: (event) => {
+        // Its Find field had the focus and goes with it, also when a click opened it.
+        if (event?.type === 'keydown') menu.opener?.focus?.({ preventScroll: true });
+        setMenu(null);
+      },
     });
   }, [menu]);
 
@@ -761,6 +768,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancel);
+      window.removeEventListener('keydown', onEscape, true);
       window.cancelAnimationFrame(drag.frame);
       dockDragRef.current = null;
       if (!drag.activated) return;
@@ -783,9 +791,16 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     };
     const up = (ev) => finish(ev, true);
     const cancel = (ev) => finish(ev, false);
+    const onEscape = (ev) => {
+      if (ev.key !== 'Escape' || !drag.activated) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      finish(drag, false);
+    };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
+    window.addEventListener('keydown', onEscape, true);
   };
 
   // The carried box takes its new size: the dock's natural size in the shape
@@ -1093,10 +1108,20 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onCancel);
       window.removeEventListener('touchmove', blockScroll);
+      window.removeEventListener('keydown', onEscape, true);
       if (!handlers) return;
       suppressClickRef.current = true;
-      window.setTimeout(() => { suppressClickRef.current = false; touchDragRef.current = false; }, 0);
+      const settle = () => window.setTimeout(() => { suppressClickRef.current = false; touchDragRef.current = false; }, 0);
+      // After Escape the button is still down: its release is no click either.
+      if (ev) settle();
+      else window.addEventListener('pointerup', settle, { once: true });
       handlers.up(cancelled);
+    };
+    const onEscape = (ev) => {
+      if (ev.key !== 'Escape' || !handlers) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      end(null, true);
     };
     const move = (ev) => {
       if (ev.pointerId !== pointerId) return;
@@ -1128,6 +1153,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('keydown', onEscape, true);
   };
 
   // A pin on the dock: it slides along the dock to its new slot.

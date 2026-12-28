@@ -1141,10 +1141,27 @@ export async function getOtherSurveysUsingTemplate(templateId, currentSurveyId) 
 // STORAGE HOOKS
 // ============================================
 
+// The desktop app keeps a cloud document this person opened here, whether its
+// bytes came from the server or went up from this computer.
+function keepOnThisComputer(actorId, filePath, blob) {
+  if (!isDesktopApp() || !isFeatureOn('offline-docs')) return;
+  void keepOpenedDocument({
+    actorId,
+    path: filePath,
+    blob,
+    fetchRow: async () => (await supabase.from('documents').select('*').eq('file_path', filePath)
+      .is('superseded_by', null).limit(1).maybeSingle()).data,
+    fetchStamp: async () => {
+      const { data, error } = await fetchStoredPdfInfo(filePath);
+      return error ? null : pdfCacheStamp(data);
+    },
+  });
+}
+
 export const useStorage = () => {
   const { user } = useAuth();
 
-  const uploadDocument = useCallback(async (file, projectId, onProgress, contentSha = null, { objectPath = null } = {}) => {
+  const uploadDocument = useCallback(async (file, projectId, onProgress, contentSha = null, { objectPath = null, opened = false } = {}) => {
     if (!user || !isSupabaseAvailable()) {
       throw new Error('User not authenticated or Supabase not available');
     }
@@ -1199,6 +1216,7 @@ export const useStorage = () => {
         fetchInfo: () => fetchStoredPdfInfo(filePath),
       });
     })().catch(() => { /* cache only: the upload itself succeeded */ }), 2_000);
+    if (opened) keepOnThisComputer(user.id, filePath, file);
     return filePath;
   }, [user]);
 
@@ -1282,19 +1300,7 @@ export const useStorage = () => {
         check: (timeoutMs) => canReachServer(import.meta.env.VITE_SUPABASE_URL, { timeoutMs }),
         ...(kept ? { checksMs: [4000] } : {}),
       });
-      if (opened && isDesktopApp() && isFeatureOn('offline-docs')) {
-        void keepOpenedDocument({
-          actorId,
-          path: filePath,
-          blob,
-          fetchRow: async () => (await supabase.from('documents').select('*').eq('file_path', filePath)
-            .is('superseded_by', null).limit(1).maybeSingle()).data,
-          fetchStamp: async () => {
-            const { data, error } = await fetchStoredPdfInfo(filePath);
-            return error ? null : pdfCacheStamp(data);
-          },
-        });
-      }
+      if (opened) keepOnThisComputer(actorId, filePath, blob);
       return blob;
     };
     // Nightly offline-docs: a document the user made available offline opens

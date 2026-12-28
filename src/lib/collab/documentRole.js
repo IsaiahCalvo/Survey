@@ -45,6 +45,33 @@ export async function fetchMyDocumentRole(supabaseClient, docId) {
   }
 }
 
+/** The server's plain "you have no role here", as opposed to a failed read. */
+export const NO_DOCUMENT_ROLE = 'none';
+
+/**
+ * fetchMyDocumentRole for an open document: says NO_DOCUMENT_ROLE when a
+ * signed-in person's read worked and the server gave them no role (removed
+ * from the project, or the file moved out of it). A failed read, or a read
+ * with nobody signed in, is still null.
+ */
+export async function readMyDocumentRole(supabaseClient, docId) {
+  let empty = false;
+  const role = await fetchMyDocumentRole({
+    rpc: async (...args) => {
+      const result = await supabaseClient.rpc(...args);
+      empty = !result?.error && result?.data === null;
+      return result;
+    },
+  }, docId);
+  if (role || !empty) return role;
+  try {
+    const { data } = await supabaseClient.auth.getSession();
+    return data?.session?.user ? NO_DOCUMENT_ROLE : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Decide whether (and why) the read-only presentation should be active.
  * Precedence: the Phase 28 revoked-access path wins over the viewer-role path —
@@ -78,9 +105,12 @@ export function resolveReadOnlyReason({ accessRevoked, docRole } = {}) {
  * @param {(role: string) => void} onRoleChange
  * @param {(settled: { request: number, reason: string, token: unknown, startedAt: number, answer: string|null, role: string|null, current: boolean }) => void} [onSettled]
  * @param {() => number} [now]
+ * @param {(lost: boolean) => void} [onAccess] told true when someone who had a
+ *   role is refused twice in a row (NO_DOCUMENT_ROLE), false when it is back.
  */
-export function createDocumentRoleRefresh(readRole, onRoleChange, onSettled, now = () => Date.now()) {
+export function createDocumentRoleRefresh(readRole, onRoleChange, onSettled, now = () => Date.now(), onAccess = () => {}) {
   let currentRole = null;
+  let refusals = 0;
   let generation = 0;
   let disposed = false;
   return {
@@ -88,9 +118,18 @@ export function createDocumentRoleRefresh(readRole, onRoleChange, onSettled, now
     async refresh(reason = 'call', token = null) {
       const request = ++generation;
       const startedAt = now();
-      const answer = await readRole();
+      const read = await readRole();
       if (disposed) return;
+      const answer = read === NO_DOCUMENT_ROLE ? null : read;
       const current = request === generation;
+      if (current && read === NO_DOCUMENT_ROLE && currentRole) {
+        refusals += 1;
+        if (refusals === 2) onAccess(true);
+      } else if (current && answer) {
+        const wasLost = refusals >= 2;
+        refusals = 0;
+        if (wasLost) onAccess(false);
+      }
       if (current && answer && answer !== currentRole) {
         currentRole = answer;
         onRoleChange(answer);

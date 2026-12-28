@@ -216,7 +216,9 @@ export function buildMarkupRows(byPage, { layerState = null, surveyView = null, 
         // A mark brought in from a PDF has no member id, only the name the
         // PDF gave (/T): it lists under that name.
         authorId: markAuthorId(obj, viewerId)
-          || (typeof obj?.data?.authorName === 'string' && obj.data.authorName.trim() ? `${PDF_AUTHOR_PREFIX}${obj.data.authorName.trim()}` : null),
+          || (pdfAuthorNameOf(obj) ? `${PDF_AUTHOR_PREFIX}${pdfAuthorNameOf(obj)}` : null),
+        // The name the PDF gave, for a member id this document doesn't know.
+        pdfAuthorName: pdfAuthorNameOf(obj),
         createdAt: createdAtOf(obj),
         calloutId: obj?.data?.type === 'callout' && obj?.data?.id != null ? String(obj.data.id) : null,
         measure: kind === 'measure' ? measureQuantity(obj, pageScale) : null,
@@ -260,8 +262,18 @@ export function markAuthorId(obj, viewerId = null) {
   return obj && viewerId === DEVICE_ACTOR_ID && !imported ? DEVICE_ACTOR_ID : null;
 }
 
-/** Who made a mark, in words: "You", a member's name, or "Someone". */
-export function authorLabel(authorId, { viewerId = null, peopleById = null } = {}) {
+/** The name a mark's PDF gave for its maker (/T), or null. */
+export function pdfAuthorNameOf(obj) {
+  const name = obj?.data?.authorName || obj?.data?.legacyCallout?.authorName;
+  return typeof name === 'string' && name.trim() ? name.trim() : null;
+}
+
+/**
+ * Who made a mark, in words: "You", a member's name, the name its PDF gave
+ * (`pdfName`: a mark exported from another document keeps its maker's id,
+ * which means nothing here), or "Someone".
+ */
+export function authorLabel(authorId, { viewerId = null, peopleById = null, pdfName = null } = {}) {
   if (!authorId) return 'Unknown';
   if (String(authorId).startsWith(PDF_AUTHOR_PREFIX)) return String(authorId).slice(PDF_AUTHOR_PREFIX.length);
   // A mark made with no account was made by whoever is on this device.
@@ -269,7 +281,7 @@ export function authorLabel(authorId, { viewerId = null, peopleById = null } = {
   if (viewerId && String(authorId) === String(viewerId)) return 'You';
   const person = peopleById?.get?.(String(authorId)) || peopleById?.[String(authorId)];
   if (person) return person.name || (person.email ? String(person.email).split('@')[0] : 'Someone');
-  return 'Someone';
+  return pdfName || 'Someone';
 }
 
 /**

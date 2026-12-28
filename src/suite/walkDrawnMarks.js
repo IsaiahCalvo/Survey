@@ -3,21 +3,37 @@
 // itself and used to leave them all behind, a redaction box too: the page came
 // in with what the box hides in plain sight.
 import { renumberCounters } from '../utils/counterNumbering.js';
-import { takeRedactions, walkMarkups } from './walkMarkup.js';
+import { isRedactionStroke, takeRedactions, walkMarkups } from './walkMarkup.js';
 
 const PAGE = 500;
+
+/**
+ * A layer switched off in Walkthru stays out, as in Walkthru's own
+ * PDF. A mark whose layer is gone is on the default one. What a redaction hides stays hidden, and
+ * the plan scale is no drawing.
+ */
+function onHiddenLayer(state) {
+  const layers = Array.isArray(state?.layers) ? state.layers : [];
+  const known = new Set(layers.map((layer) => layer?.id));
+  const hidden = new Set(layers.filter((layer) => layer?.visible === false).map((layer) => layer.id));
+  return ({ stroke }) => hidden.has(known.has(stroke?.layerId) ? stroke.layerId : 'default')
+    && !isRedactionStroke(stroke) && !stroke?.pageScale;
+}
 
 /** Every mark of a walk. Throws when they can't be read: a redaction may be among them. */
 export async function readDrawnMarks(supabase, walkthroughId) {
   const db = supabase.schema('walkthru');
   const marks = [];
+  const walk = await db.from('walkthroughs').select('annotation_layers').eq('id', walkthroughId).maybeSingle();
+  if (walk.error) throw new Error(`Could not read the walk's layers: ${walk.error.message || walk.error}`);
+  const off = onHiddenLayer(walk.data?.annotation_layers);
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await db.from('annotations')
       .select('id, floor_id, page_index, kind, stroke, created_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null)
       .order('created_at').order('id').range(from, from + PAGE - 1);
     if (error) throw new Error(`Could not read the walk's marks: ${error.message || error}`);
-    marks.push(...(data || []));
+    marks.push(...(data || []).map((mark) => (off(mark) ? { ...mark, off: true } : mark)));
     if ((data || []).length < PAGE) return marks;
   }
 }
@@ -39,7 +55,8 @@ function counted(marks) {
 /** `drawnMarks` for sendWalkToProject. */
 export function walkDrawnMarks(rows, { cut } = {}) {
   // As Walkthru stacks them: a mark never moved keeps the order it was made in.
-  const marks = counted(rows || []).sort((a, b) => (a.stroke?.stackOrder ?? 0) - (b.stroke?.stackOrder ?? 0));
+  // A pin on a hidden layer still counts, so the others keep their numbers.
+  const marks = counted(rows || []).filter((mark) => !mark.off).sort((a, b) => (a.stroke?.stackOrder ?? 0) - (b.stroke?.stackOrder ?? 0));
   return {
     rowsOf(floorId) {
       const own = marks.filter((mark) => mark.floor_id === floorId);
@@ -58,6 +75,8 @@ export function walkDrawnMarks(rows, { cut } = {}) {
       const pageNumbers = new Map();
       const found = placed.filter((mark) => Number.isInteger(mark.page_index)).flatMap((mark) => {
         pageNumbers.set(pageName(floorId, was.get(mark.id)), mark.page_index + 1);
+        // The page's plan scale is kept as a mark in Walkthru.
+        if (mark.stroke?.pageScale) return [{ mark: { shape: 'pageScale', pageId: pageName(floorId, was.get(mark.id)), points: [], scale: mark.stroke.pageScale }, pageNumber: mark.page_index + 1 }];
         return walkMarkups(mark, { pageId: pageName(floorId, was.get(mark.id)), pageIdOf: pageName, turnOf: turnOfPage })
           .map((markup) => ({ mark: markup, pageNumber: mark.page_index + 1 }));
       });

@@ -118,6 +118,7 @@ test('a typed-in list is saved only when usable, with a plain reason when not', 
   assert.match(answerSetProblem([{ value: 'a,b', tone: 'good' }]), /commas/);
   assert.match(answerSetProblem([{ value: 'x'.repeat(21), tone: 'good' }]), /20 characters/);
   assert.equal(answerSetProblem([{ value: 'A', tone: 'good' }, { value: 'A ', tone: 'bad' }]), 'Two answers have the same name.');
+  assert.equal(answerSetProblem([{ value: 'Closer', tone: 'good' }, { value: 'closer', tone: 'bad' }]), 'Two answers have the same name.');
   assert.equal(answerSetProblem([{ value: 'A', tone: 'good' }]), '');
   assert.equal(sameAnswerSet([{ value: 'A', tone: 'good' }], [{ value: 'A', tone: 'good' }]), true);
   assert.equal(sameAnswerSet([{ value: 'A', tone: 'good' }], [{ value: 'A', tone: 'bad' }]), false);

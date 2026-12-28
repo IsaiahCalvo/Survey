@@ -82,7 +82,7 @@ test('create a company, invite, join, change role, and read the log', async ({ p
   await expect(page.getByText(editor.label, { exact: false }).first()).toBeVisible();
   await page.getByRole('button', { name: `Role for ${editor.email}` }).click();
   await page.getByRole('option', { name: 'Admin' }).click();
-  await expect(page.getByText(`${owner.email} changed the role of ${editor.email} Member to Admin`)).toBeVisible();
+  await expect(page.getByText(`${owner.email} changed the role of ${editor.email} from Member to Admin`)).toBeVisible();
 
   const log = page.getByRole('list', { name: 'Activity' });
   await expect(log.getByText(`${owner.email} created the company`)).toBeVisible();

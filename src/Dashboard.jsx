@@ -41,16 +41,18 @@ import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensat
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
 import { carryUnlocked, fileToOpen, isUnlocked, readableBytes } from './home/lockedPdfUpload.js';
 import { checkPickedPdfs, createProjectOutcomeNote, hasPdfHeader, isDamagedPdfError, isPasswordError, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
+import { SHEET_DETAILS_SAVED_EVENT } from './home/sheetRegisterData.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { uploadUntilStored } from './services/uploadUntilStored.js';
-import { isModuleLoadFailure } from './utils/exportFailureMessage.js';
+import { exportFailureMessage, isModuleLoadFailure } from './utils/exportFailureMessage.js';
 import { isNoEditAccessError } from './lib/writeRefused.js';
 import { isFeatureOn, releaseChannel } from './featureFlags.js';
 import { linkTemplatesForSave, suiteLibraryStore } from './library/suiteLibrary.js';
 import { OPEN_FILE_EVENT, takeOpenedFiles } from './mobile/nativeOpenFile.js';
 import { PHOTO_ACCEPT, isPhotoFile, photoToPdfFile, photosAsPdfs } from './home/photoToPdf.js';
 import { deviceFilesOn, keepFileOnDevice, openDeviceFile, saveDeviceFileToAccount } from './home/deviceFileActions.js';
+import { copyHomeDetails } from './home/copyHomeDetails.js';
 import { moveOrCopyDocumentsAtomically, parseDocumentBatchRecovery } from './home/documentBatchOperations.js';
 import { isTemplatePlanError, mapAuthoritativeTemplateRows, persistTemplateSnapshot, templatePlanError } from './home/templatePersistence.js';
 import { recordDocumentOpened } from './home/homeLibraryData.js';
@@ -94,6 +96,7 @@ import { UndoToast } from './components/collab/UndoToast.jsx';
 import { archivedMessage } from './home/documentSelection.js';
 import { notifyLibraryChanged, notifyLibraryChangedInOtherTabs } from './hooks/libraryChangeBus';
 import { readAgainOnReturn } from './utils/readAgainOnReturn.js';
+import { deviceTemplatesToOffer, keepDeviceTemplates, markDeviceTemplatesAsked, readDeviceTemplates } from './services/deviceTemplates.js';
 import { useConfirmDialog, usePromptDialog } from './components/dialogPrompts';
 import { readBlobAsArrayBuffer } from './utils/blobArrayBuffer.js';
 import { addedToProjectMessage, asPdfFile, isUploadableProjectId, rejectedFilesMessage, splitDroppedFiles } from './utils/fileDrop.js';
@@ -176,7 +179,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     dismiss: dismissArchiveUndo,
   } = useUndoToast();
   // Auth state and user dropdown menu
-  const { user, isAuthenticated, signOut, signInWithGoogle, features, loading: authLoading } = useAuth();
+  const { user, isAuthenticated, signOut, signInWithGoogle, features, tierUserId, loading: authLoading } = useAuth();
   const { graphClient, ensureFreshToken, isAuthenticated: isMSAuthenticated, login: msLogin, logout: msLogout, account: msAccount, needsReconnect: msNeedsReconnect } = useMSGraph();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showAccountSettings, setShowAccountSettings] = useState(false);
@@ -285,7 +288,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // The plans link on a plan-limit toast (none where store rules hide purchases).
   const seePlansAction = () => (isPurchaseUiHidden() ? {} : {
-    action: { label: 'See plans', onClick: () => window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } })) },
+    action: {
+      label: 'See plans',
+      onClick: () => {
+        setSuiteImport(null); // New / Import would cover Settings
+        window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } }));
+      },
+    },
   });
   // A refused document row at the plan's limit says so, with the plans link,
   // like the project limit; never the server's row-rule text (r4d #11).
@@ -407,6 +416,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     setTimeout(() => onTemplatesChange?.(next), 0);
   }, [onTemplatesChange]);
 
+  const listShownForRef = useRef(null); // whose list (and which project's) has shown rows
   const [createdProjectId, setCreatedProjectId] = useState(null);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
 
@@ -603,7 +613,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   //                                       new row is created (never before,
   //                                       so a failed create can't hide the
   //                                       old document)
-  //   { proceed: false }                — handled here (opened existing) or canceled
+  //   { proceed: false, opened? }       — handled here (opened existing) or canceled
   // Sheet revisions (Nightly): no same-name copy, but the title block (or
   // the file name) reads the same sheet number as an open document in the
   // same place -> offer it as that sheet's new version. Never throws and never
@@ -669,17 +679,25 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (data?.sheet_number) sheet = { sheetNumber: data.sheet_number, revision: null };
     }
     // Upload review: a discipline picked there (sheet register's column).
+    const writes = [];
     if (documentId && sheet?.discipline) {
-      supabase.rpc('set_document_discipline', { p_document_id: documentId, p_discipline: sheet.discipline })
-        .then(({ error }) => { if (error) console.warn('[upload-review] could not save the discipline:', error.message); }, () => {});
+      writes.push(supabase.rpc('set_document_discipline', { p_document_id: documentId, p_discipline: sheet.discipline })
+        .then(({ error }) => { if (error) console.warn('[upload-review] could not save the discipline:', error.message); }, () => {}));
     }
     // A revision typed without a sheet number is saved too (upload check).
-    if (!documentId || !(sheet?.sheetNumber || sheet?.revision)) return;
-    supabase
-      .from('documents')
-      .update({ sheet_number: sheet.sheetNumber ? sheet.sheetNumber.slice(0, 40) : null, sheet_revision: sheet.revision ? String(sheet.revision).slice(0, 12) : null })
-      .eq('id', documentId)
-      .then(({ error }) => { if (error) console.warn('[sheet-revisions] could not save the sheet number:', error.message); }, () => {});
+    if (documentId && (sheet?.sheetNumber || sheet?.revision)) {
+      writes.push(supabase
+        .from('documents')
+        .update({ sheet_number: sheet.sheetNumber ? sheet.sheetNumber.slice(0, 40) : null, sheet_revision: sheet.revision ? String(sheet.revision).slice(0, 12) : null })
+        .eq('id', documentId)
+        .then(({ error }) => { if (error) console.warn('[sheet-revisions] could not save the sheet number:', error.message); }, () => {}));
+    }
+    if (!writes.length) return;
+    // The new row was listed before these were saved: show them now, not after a reload.
+    Promise.all(writes).then(() => {
+      window.dispatchEvent(new Event(SHEET_DETAILS_SAVED_EVENT));
+      return refetchDocuments();
+    }).catch(() => {});
   };
 
   const confirmSameNameDifferentContent = async ({ fileName, contentSha, projectId, bytes = null, checkedSheet = null, diskPath = null, onError = null }) => {
@@ -711,7 +729,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (diskPath && isFeatureOn('outside-edits')) linkPickedFile(decision.doc.id, diskPath, { userId: user?.id });
         // They pressed Open existing, so it opens, also from a project (#2450).
         await handleDocumentClick(decision.doc);
-        return { proceed: false };
+        return { proceed: false, opened: true };
       }
       if (choice !== 'new-version') return { proceed: false }; // Escape/backdrop = cancel
       return { proceed: true, archiveDocId: decision.doc.id, sheet: checkedSheet };
@@ -788,6 +806,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       try {
         if (await supersedeDocument(supabase, archiveDocId, replacementId) === 'superseded') {
           setDocuments((current) => current.filter((d) => d.id !== archiveDocId));
+          refetchDocuments().catch(() => {}); // the server's list still held the old copy
           return;
         }
       } catch (err) {
@@ -934,12 +953,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return undefined;
     }
     const unsubscribe = window.electronAPI.onOpenPdfMenu(() => {
-      handleUploadClick();
+      // Through the ref: this listener lives as long as Home, and the first
+      // draw has nobody signed in yet, so the plain function kept the file as
+      // a guest's, on this device only.
+      handleUploadClickRef.current?.();
     });
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // An open document's file changed in another app and the person chose to
@@ -1188,7 +1209,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           setActiveUploads((count) => count + 1);
           try {
             perfUpload.mark(file.name, 'Starting cloud upload');
-            await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path }), { keepTrying: openAfterUpload });
+            await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path, opened: openAfterUpload }), { keepTrying: openAfterUpload });
             perfUpload.mark(file.name, 'Cloud upload complete');
 
             // "Upload as new version": archive the replaced copy only now that
@@ -1291,7 +1312,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // dedupe ask, same errors, same background store as before; only the
   // file-input bookkeeping stays in handleFileUpload. Resolves to what
   // happened: 'added' | 'existing' (deduped to a document already there) |
-  // 'skipped' (the user canceled the duplicate ask) | 'failed'.
+  // 'opened' (they chose Open existing, so nothing was added) | 'skipped'
+  // (the user canceled the duplicate ask) | 'failed'.
   const uploadBrowserPdf = async (file, { projectId = null, openAfterUpload = true, waitForStorage = false, askDuplicates = true, checkedSheet = null, onDocument = null, onError = null, replaceDocId = null } = {}) => {
     const report = onError || setDashboardError;
     if (!user) {
@@ -1352,7 +1374,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       checkedSheet,
       onError,
     });
-    if (!duplicateGate.proceed) return 'skipped';
+    if (!duplicateGate.proceed) return duplicateGate.opened ? 'opened' : 'skipped';
 
     let resolvedDoc;
     const newDocId = crypto.randomUUID();
@@ -1456,7 +1478,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const stored = (async () => {
       setActiveUploads((count) => count + 1);
       try {
-        await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path }), { keepTrying: openedBeforeStored });
+        await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path, opened: openedBeforeStored }), { keepTrying: openedBeforeStored });
 
         // "Upload as new version": archive the replaced copy only now that
         // the new bytes are DURABLE in storage — a failed upload must never
@@ -1483,6 +1505,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           } catch (cleanupErr) {
             console.warn('[upload] could not take back the empty row after a cut upload', cleanupErr?.message || cleanupErr);
           }
+          refetchDocuments().catch(() => {});
           refetchAllDocuments();
           report(`${failureWords('Couldn’t save the document to the cloud, so it was not added', err, { alwaysSay: true })} Your file is still on this device.`);
           return false;
@@ -1582,7 +1605,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         files.push(officeImportKind(file.name) ? await officeImportPdf(file) : file);
       } catch (error) {
         failed += 1;
-        report(failureWords('Could not import a document.', error));
+        report(failureWords(`Couldn’t turn “${file.name}” into a PDF`, error));
       }
     }
     if (photoUploadOn) {
@@ -1654,6 +1677,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // handed back, in its order.
     const queue = checked || pdfs.map((pdf) => ({ file: asPdfFile(pdf), sheet: null }));
     let added = 0;
+    let opened = 0;
     let cancelled = 0;
     // Shows 'Uploading…' on the Upload button for the whole batch.
     setActiveUploads((count) => count + 1);
@@ -1670,13 +1694,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           askDuplicates: !newDocument,
         });
         if (status === 'added' || status === 'existing') added += 1;
+        if (status === 'opened') opened += 1;
         if (status === 'skipped') cancelled += 1;
       }
     } finally {
       setActiveUploads((count) => count - 1);
     }
     if (targetProjectId && added > 0) showToast(addedToProjectMessage(added, projectName), 'success');
-    return { added, skipped: failed + rejected.length, cancelled: queue.length > 0 && cancelled === queue.length };
+    return { added, opened, skipped: failed + rejected.length, cancelled: queue.length > 0 && cancelled === queue.length };
   };
 
   // "Open in Survey" (flag 'open-in-survey'): a PDF opened from Files, Mail or
@@ -1846,8 +1871,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
 
     // Check file upload limits for each file
+    // (none for an empty project: a full document count must not stop it).
     const totalFileSize = files.reduce((sum, file) => sum + file.size, 0);
-    const documentCheck = canUploadDocument(totalFileSize);
+    const documentCheck = files.length ? canUploadDocument(totalFileSize, { adding: files.length }) : { allowed: true };
     if (!documentCheck.allowed) {
       const error = new Error(documentCheck.reason);
       error.code = 'UPLOAD_LIMIT_REACHED';
@@ -2571,6 +2597,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       },
     });
     const alreadyHere = [];
+    // New drawings only: one that was here already is not "added".
+    const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
+    let drawings = 0;
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2600,12 +2629,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
         if (!replaced && file.createdNew === false) alreadyHere.push(doc.name || file.name);
+        if (!replaced && !knownIds.has(doc.id)) drawings += 1;
         return doc;
       },
       openDoc: openMarks,
       linkTemplate: await linkArrivalTemplate(template, here),
     });
-    const result = await finishArrival({ result: sent, walk, template, here, isWalk: true, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings }, walk, template, here, isWalk: true, links, project });
     // KAL-596: the Category links the user kept go to the library, so the
     // next walk matches them on its own. The markers are already in.
     let linkOutcome = null;
@@ -2678,7 +2708,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendOneJob = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
-    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets, savePlotSheetKind }, { openWalkSheets }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { openWalkSheets }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/jobOutlines.js'),
       import('./utils/pdfWorkerConfig.js'),
@@ -2715,6 +2745,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const saveKind = (documentId, floor, replacedId = null) => {
       if (walk.source === 'Plot') kinds.push(savePlotSheetKind(supabase, { documentId, replacedId, label: floor.name }).catch(() => {}));
     };
+    // New drawings only: one that was here already is not "added".
+    const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
+    let drawings = 0;
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2734,6 +2767,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         onStep?.();
         let doc = null;
         let why = '';
+        const own = walk.source === 'Survey' ? await ownDocumentOf({
+          floor, blob: sentFile, documents: allDocuments || [], projectId: project?.id, readFile: downloadFromStorage,
+        }) : null;
+        if (own) return own;
         const { document: replaced, same } = findSheet ? await findSheet(floor, sentFile) : { document: known };
         if (same) saveKind(replaced.id, floor);
         if (same) alreadyHere.push(replaced.name);
@@ -2750,6 +2787,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
         // The very same PDF is already here: that document is used, not a second copy.
         if (!replaced && file.createdNew === false) alreadyHere.push(doc.name || file.name);
+        if (!replaced && !knownIds.has(doc.id)) drawings += 1;
         saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
@@ -2757,7 +2795,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       linkTemplate: await linkArrivalTemplate(template, here),
     });
     await Promise.all(kinds);
-    const result = await finishArrival({ result: sent, walk, template, here, isWalk, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings }, walk, template, here, isWalk, links, project });
     let linkOutcome = null;
     for (const [moduleId, own] of linksByModule(links)) {
       const outcome = saveJobCategoryLinks(template?.id, moduleId, own);
@@ -2897,14 +2935,16 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // file" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
   const packJobFile = async ({ project, documents: rows, readDocument = null }) => {
-    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }] = await Promise.all([
+    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }] = await Promise.all([
       import('./suite/surveyJobExport.js'),
       import('./suite/jobReturn.js'),
       import('./services/surveyMediaService.js'),
       import('./services/annotationDocSync.js'),
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/walkthruHandoff.js'),
+      import('./home/projectExportRun.js'),
     ]);
+    const [{ MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }] = await Promise.all([import('./utils/measure/measureScale.js'), import('./utils/layers.js')]);
     return exportSurveyJob({
       project, documents: rows, categoryOf: transferCategory,
       pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
@@ -2916,7 +2956,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (!pdf) throw new Error(`Could not download ${row.name}.`);
         const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
         try {
-          return { pdf, markers: handle.getSurveyMarkers(), annotationsByPage: handle.getByPage(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) };
+          return {
+            ...(await shownForExport(handle, pdf)),
+            markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
+            measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY),
+            native: { annotationsByPage: handle.getByPage(), deletedPdfAnnotations: handle.getDeletedPdfAnnotations() },
+          };
         } finally {
           await handle.destroy?.();
         }
@@ -2966,7 +3011,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     } catch (error) {
       dismissToast(making);
       console.error('[JobFile] download failed', error);
-      showToast(isModuleLoadFailure(error) ? 'Part of Survey could not load. Reload the page and try again.'
+      showToast(isModuleLoadFailure(error) ? exportFailureMessage(error)
         : error.message || 'Could not make the job file.', 'error');
     } finally {
       jobFileMaking.current = false;
@@ -3108,11 +3153,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const importOfficeFile = async (item) => {
     // A sign-in that ended or a lost connection is told by the calls below.
     await ensureFreshToken?.();
-    const file = await openOfficeDriveFile(graphClient, item);
-    const projectId = driveTargetProject?.id;
+    await addDriveCopy(await openOfficeDriveFile(graphClient, item), driveTargetProject);
+  };
+  const addDriveCopy = async (file, project) => {
+    const projectId = project?.id;
     const outcome = await uploadBrowserPdf(file, {
       projectId: isUploadableProjectId(projectId) ? projectId : null,
-      openAfterUpload: !driveTargetProject,
+      openAfterUpload: !project,
       waitForStorage: true,
       askDuplicates: false,
     });
@@ -3217,6 +3264,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const picked = await chooseGoogleDrivePdf({ connect: askGoogleConnect });
       if (!picked) return false;
       if (picked.error) throw new Error(picked.error);
+      if (picked.file) { await addDriveCopy(picked.file, project); return true; }
       let failure;
       const opened = await openFromDrive(picked, { project, onError: (message) => { failure = message; } });
       if (!opened) throw new Error(failure || 'Survey could not import this Google Drive file.');
@@ -3307,7 +3355,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       projectId: project?.id, projectName: project?.name, open: !project,
       onError: (message) => { failure = message; },
     });
-    if (result.added) return true;
+    if (result.added || result.opened) return true;
     if (result.cancelled && !failure) return false;
     throw new Error(failure || 'Survey could not import this file. Try again.');
   };
@@ -3322,16 +3370,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Answers true (kept), 'refused' (said why), or false (nothing kept).
   const openOnDevice = async (file, { open = true, filePath = null, report = (message) => showToast(message, 'error') } = {}) => {
     const bytes = await readBlobAsArrayBuffer(file).then((data) => new Uint8Array(data)).catch(() => null);
+    let readable = null; // the page count, or true when only its password stops the read
     if (bytes) {
       let openError = null;
-      const readable = hasPdfHeader(bytes) && await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
+      readable = hasPdfHeader(bytes) && await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs })
         .catch((error) => { openError = error; return !isDamagedPdfError(error) || isPasswordError(error); });
       if (!readable) {
         report(unreadablePdfReason(bytes, openError));
         return 'refused';
       }
     }
-    const kept = await keepFileOnDevice(file);
+    const kept = await keepFileOnDevice(file, { pageCount: Number.isInteger(readable) ? readable : null });
     if (!kept) return false;
     if (open) onDocumentSelect(kept, filePath || undefined);
     return true;
@@ -3731,7 +3780,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const sharedIds = new Set(sharedSelected.map((entry) => entry.id));
     const ids = selection.filter((entry) => !sharedIds.has(entry.id)).map((entry) => entry.id);
     if (ids.length === 0) return false;
-    if (!user) { showToast('Please sign in to archive templates', 'warn'); return false; }
+    if (!user) {
+      // No account, no Archive: it goes from this device, and Undo brings it back.
+      const before = readDeviceTemplates();
+      const gone = before.filter((t) => ids.includes(t.id));
+      const left = before.filter((t) => !ids.includes(t.id));
+      keepDeviceTemplates(left);
+      updateTemplates(left);
+      if (gone.length) {
+        enqueueArchiveUndo({
+          kind: gone.length > 1 ? 'bulk' : 'single',
+          message: gone.length === 1 ? `${gone[0].name || 'Template'} deleted from this device` : `${gone.length} templates deleted from this device`,
+          count: gone.length,
+          onUndo: () => { keepDeviceTemplates(before); updateTemplates(before); },
+        });
+      }
+      return ids;
+    }
     // Owner 2026-10-27 (act first, then Undo): Archive keeps a template for 30
     // days, so this no longer asks first - the rows go and the Undo toast
     // brings them back, the same as documents and projects.
@@ -3828,7 +3893,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         }), editBases);
         updateTemplates(mapAuthoritativeTemplateRows(freshRows));
       } else {
-        localStorage.setItem('templates', JSON.stringify(nextTemplates));
+        keepDeviceTemplates(nextTemplates);
         updateTemplates(nextTemplates);
       }
     } catch (e) {
@@ -3840,6 +3905,39 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       throw e;
     }
   };
+
+  // Templates made here with no account: ask once per sign-in whether to bring
+  // them along. A "not now" leaves them on this device for the next time.
+  const offeredTemplatesTo = useRef(null);
+  useEffect(() => {
+    if (!user?.id || user.is_anonymous || templatesInitialLoading || tierUserId !== user.id) return;
+    if (offeredTemplatesTo.current === user.id) return;
+    offeredTemplatesTo.current = user.id;
+    const waiting = deviceTemplatesToOffer(user.id);
+    if (!waiting.length) return;
+    markDeviceTemplatesAsked(user.id);
+    const one = waiting.length === 1;
+    if (!canCreateTemplate().allowed) {
+      showToast(`${one ? 'The template' : `The ${waiting.length} templates`} you made here ${one ? 'stays' : 'stay'} on this device. ${canCreateTemplate().reason}`, 'info', { duration: 10000 });
+      return;
+    }
+    void (async () => {
+      const yes = await askConfirm({
+        title: one ? 'Bring your template along?' : 'Bring your templates along?',
+        message: `${one ? `“${waiting[0].name || 'Untitled Template'}” is` : `${waiting.length} templates are`} only on this device. Save ${one ? 'it' : 'them'} to your account?`,
+        confirmLabel: 'Save to my account',
+      });
+      if (!yes) return;
+      try {
+        await hubSaveTemplates([...waiting, ...(templatesRef.current || []).filter((t) => !waiting.some((w) => w.id === t.id))]);
+        keepDeviceTemplates([]);
+        showToast(one ? `${waiting[0].name || 'Your template'} is saved to your account` : `${waiting.length} templates are saved to your account`, 'success');
+      } catch {
+        // hubSaveTemplates said why; they are still on this device.
+        markDeviceTemplatesAsked(null);
+      }
+    })();
+  }, [user?.id, user?.is_anonymous, templatesInitialLoading, tierUserId]);
 
   const hubReloadTemplates = async () => {
     const freshRows = await refetchTemplates();
@@ -4199,7 +4297,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // `takenNames` and `copiedShas` are shared by the copies of one batch.
   const cloneDocumentToProject = async (doc, projectId = null, operation = null, { takenNames = documentNamesIn(projectId), copiedShas = null } = {}) => {
     const actualDoc = (allDocuments || []).find((candidate) => candidate.id === doc?.id) || doc;
-    return cloneDocumentIntoProject({
+    const copy = await cloneDocumentIntoProject({
       source: actualDoc,
       projectId,
       operationId: operation?.operationId || null,
@@ -4216,6 +4314,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return carryMarksToNewVersion({ client: supabase, fromDocumentId, toDocumentId });
       },
     });
+    if (!isReusedCopy(copy)) {
+      await copyHomeDetails(supabase, user?.id, actualDoc.id, copy.id);
+      // The lists read the labels, status and discipline again.
+      notifyLibraryChanged();
+      window.dispatchEvent(new Event(SHEET_DETAILS_SAVED_EVENT));
+    }
+    return copy;
   };
 
   const rollbackClonedDocument = async (created) => {
@@ -4240,6 +4345,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     return cleanupErrors;
   };
 
+  // A copy sits beside its original. A document shared on its own lives in a
+  // project this person can't see, so their copy goes to no project instead:
+  // the database refused it there and nobody could copy a shared document.
+  const homeOfCopy = (doc) => {
+    const projectId = doc?.project_id ?? null;
+    const theirs = Boolean(user?.id && doc?.user_id && doc.user_id !== user.id);
+    return theirs && !(projects || []).some((project) => project.id === projectId) ? null : projectId;
+  };
+
   const hubDuplicateDocuments = async (docs, targetProjectId = undefined) => {
     const list = Array.isArray(docs) ? docs.filter(Boolean) : [];
     if (list.length === 0) return false;
@@ -4260,13 +4374,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const copies = await runCompensatingBatch(
         list,
         (doc) => {
-          const destination = targetProjectId === undefined ? (doc.project_id ?? null) : targetProjectId;
+          const destination = targetProjectId === undefined ? homeOfCopy(doc) : targetProjectId;
           if (!namesByProject.has(destination)) namesByProject.set(destination, documentNamesIn(destination));
           return cloneDocumentToProject(doc, destination, null, { takenNames: namesByProject.get(destination) });
         },
         rollbackClonedDocument,
       );
-      const duplicateDestination = targetProjectId === undefined ? (list[0]?.project_id ?? null) : targetProjectId;
+      const duplicateDestination = targetProjectId === undefined ? homeOfCopy(list[0]) : targetProjectId;
       const alreadyThere = describeReusedCopies(copies, {
         projectName: (projects || []).find((p) => p.id === duplicateDestination)?.name || null,
       });
@@ -4286,7 +4400,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (err.cleanupErrors?.length > 0) {
         console.error('[DocumentDuplicate] rollback:error', err.cleanupErrors.map(serializeError));
       }
-      showToast(failureWords('Couldn’t duplicate the documents', err, { alwaysSay: true }), 'error');
+      showToast(failureWords(`Couldn’t duplicate the ${list.length === 1 ? 'document' : 'documents'}`, err, { alwaysSay: true }), 'error');
       await refetchDocuments();
       await refetchAllDocuments();
       return false;
@@ -4467,7 +4581,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return true;
     } catch (err) {
       console.error('[DocumentMoveCopy] survey-hub:error', serializeError(err));
-      showToast(failureWords(`Couldn’t ${mode} the documents`, err, { alwaysSay: true }), 'error');
+      showToast(failureWords(`Couldn’t ${mode} the ${list.length === 1 ? 'document' : 'documents'}`, err, { alwaysSay: true }), 'error');
       await refetchDocuments();
       await refetchAllDocuments();
       throw err;
@@ -4544,13 +4658,18 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // the server read refreshes it in place. (documentsInitialLoading itself
   // still waits for the server, so the saved-tab restore above never runs
   // against the cached copy.)
+  // First load only: a row taken back later (a cut upload) empties the home's
+  // copy while the server's list still holds it, and that is not loading.
+  const listScope = `${user?.id || ''}:${selectedProjectId || ''}`;
+  if (documents?.length) listShownForRef.current = listScope;
   const hubInitialLoading = resolveHubInitialLoading({
     documentsInitialLoading: documentsInitialLoading && !documentsShowingCached,
     projectsInitialLoading: projectsInitialLoading && !projectsShowingCached,
     templatesInitialLoading: templatesInitialLoading && !templatesShowingCached,
     authLoading,
     hasCachedDocuments: documentsShowingCached && documents.length > 0,
-    documentsAwaitingSync: (supabaseDocuments?.length || 0) > 0 && (documents?.length || 0) === 0,
+    documentsAwaitingSync: listShownForRef.current !== listScope
+      && (supabaseDocuments?.length || 0) > 0 && (documents?.length || 0) === 0,
   });
 
   return (

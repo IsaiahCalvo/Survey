@@ -253,3 +253,17 @@ test('both Electron save entry points use the packaged writer and preserve the p
   assert.match(saveDialog, /await writeFileAtomic\(filePath, data\)/);
   assert.match(atomicHandler, /assertAllowedPath\(filePath, \{ forWrite: true \}\);\s*return writeFileAtomic\(filePath, data\)/);
 });
+
+test('a new export gets the usual file rights, not owner-only', { skip: process.platform === 'win32' }, async () => {
+  const { mkdtemp, stat, rm, writeFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { createRequire } = await import('node:module');
+  const { createAtomicFileWriter } = createRequire(import.meta.url)('../src/electron/atomicFileWriter.cjs');
+  const dir = await mkdtemp(join(tmpdir(), 'survey-rights-'));
+  try {
+    await writeFile(join(dir, 'plain.pdf'), 'x');
+    await createAtomicFileWriter()(join(dir, 'export.pdf'), Buffer.from('x'));
+    assert.equal((await stat(join(dir, 'export.pdf'))).mode, (await stat(join(dir, 'plain.pdf'))).mode);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

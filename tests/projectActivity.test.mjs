@@ -44,6 +44,7 @@ test('each kind of event reads as one plain line', () => {
   assert.equal(line({ action: 'issue_assignee', subject_name: 'ISS-1 Leak', to_value: null }), 'removed the assignee of ISS-1 Leak');
   assert.equal(line({ action: 'issue_deleted', subject_name: 'ISS-1 Leak' }), 'deleted the issue ISS-1 Leak');
   assert.equal(line({ action: 'member_added', subject_id: 'u2', subject_name: 'e@x.com', to_value: 'editor' }), 'added Eddie as editor');
+  assert.equal(line({ action: 'member_added', actor_id: 'u2', subject_id: 'u2', subject_name: 'e@x.com', to_value: 'viewer' }), 'joined as viewer');
   assert.equal(line({ action: 'member_role', subject_id: 'u2', subject_name: 'e@x.com', from_value: 'viewer', to_value: 'editor' }), 'changed Eddie from viewer to editor');
   assert.equal(line({ action: 'something_new' }), 'made a change');
 });

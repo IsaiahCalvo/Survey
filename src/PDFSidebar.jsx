@@ -143,7 +143,8 @@ const LEFT_RAIL_W = 48;
 // The foot stack (a line, 10px, History 28, 10px, your picture 24, 8px) is
 // taller than the band that takes its place under an open panel (41px). The
 // rail keeps the difference, so no icon over it moves as a panel opens or
-// closes (SUITE-RULES, "The sizes of the bars and rails"; KAL-1023).
+// closes: RailFootFlip measures it, and these stand in until it has
+// (SUITE-RULES, "The sizes of the bars and rails"; KAL-1023).
 const RAIL_FOOT_KEEPS = 40;
 const RAIL_FOOT_KEEPS_NO_HISTORY = 2;
 // Owner 2026-10-14: every panel is one fixed width (260px, chosen so all the
@@ -645,7 +646,11 @@ const PDFSidebar = React.forwardRef(({
   ];
 
   const toggleHistoryPanel = useCallback(() => {
+    // The stack's button leaves with the stack and the band's comes (and back):
+    // focus goes with it.
+    const hadFocus = document.activeElement?.closest?.('[data-rail-flip=history]');
     togglePanel('history');
+    if (hadFocus) window.requestAnimationFrame(() => railRootRef.current?.querySelector('[data-rail-flip=history] button')?.focus({ preventScroll: true }));
   }, [togglePanel]);
 
   // The selection bar's Comment button, or a link to a comment, opens the
@@ -888,7 +893,6 @@ const PDFSidebar = React.forwardRef(({
           flex: `0 0 ${LEFT_RAIL_W}px`,
           minWidth: 0,
           boxSizing: 'border-box',
-          paddingBottom: showFooter && !isCollapsed ? `${documentId ? RAIL_FOOT_KEEPS : RAIL_FOOT_KEEPS_NO_HISTORY}px` : 0,
           display: 'flex',
           flexDirection: 'column',
           background: 'var(--panel-bg)',
@@ -996,7 +1000,7 @@ const PDFSidebar = React.forwardRef(({
             enough to learn it. */}
         {/* With a panel open the footer below is one row, not a stack: the rail
             keeps the stack's room (RailFootFlip), so these buttons hold still. */}
-        <div data-chrome-rail="true" style={{ padding: `0 8px ${showFooter && !isCollapsed ? 'calc(8px + var(--rail-foot-hold, 40px))' : '8px'}`, background: 'var(--panel-bg)' }}>
+        <div data-chrome-rail="true" style={{ padding: `0 8px ${showFooter && !isCollapsed ? `calc(8px + var(--rail-foot-hold, ${documentId ? RAIL_FOOT_KEEPS : RAIL_FOOT_KEEPS_NO_HISTORY}px))` : '8px'}`, background: 'var(--panel-bg)' }}>
           {/* Nightly 'toolbar-settings' (Drawboard VT-33): Show/hide
               toolbars, above the shortcuts button like Drawboard's. */}
           {toolbarSettingsOn && (
@@ -1094,7 +1098,6 @@ const PDFSidebar = React.forwardRef(({
             </button>
           )}
         </div>
-
         {/* 2026-04-25 — Collaboration footer (sync chip, History, presence)
             anchored at the bottom of the rail. Lives here so it stays on
             screen for every page. Hidden entirely when cloud sync is disabled
@@ -1341,7 +1344,7 @@ const PDFSidebar = React.forwardRef(({
                       onSearchResultsChange={onSearchResultsChange}
                       onCurrentMatchIndexChange={onCurrentMatchIndexChange}
                       isActive={activeTab === 'search'}
-                      focusRequestToken={searchFocusRequestToken}
+                      focusRequestToken={isCollapsed ? 0 : searchFocusRequestToken}
                       selectOnFocus={searchSelectOnFocus}
                       mobileMode={mobileMode}
                       onRequestSheetClose={mobileMode ? requestSheetClose : undefined}
@@ -1539,7 +1542,9 @@ const PDFSidebar = React.forwardRef(({
           flex: '0 0 auto',
           pointerEvents: 'auto',
           borderTop: '1px solid var(--border)',
-          padding: '8px 12px',
+          // The picture stays where the closed rail has it (it sat 2px lower
+          // with a panel open): same 8px foot, same left edge.
+          padding: '8px 12px 8px 11.5px',
           display: 'grid',
           // The side columns never go narrower than what they hold, so the
           // faces never run under the sync pill; the pill's label trims.

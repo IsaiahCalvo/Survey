@@ -125,6 +125,39 @@ async function exportBytes(pdfFile, objects, options = {}) {
   }
 }
 
+test('an edited mark from another app keeps the comment and subject it came with', async () => {
+  const source = await PDFDocument.create();
+  const page = source.addPage([PAGE_W, PAGE_H]);
+  const words = { contents: 'Beam clashes here', subject: 'Cloud+' };
+  const shape = source.context.register(source.context.obj({
+    Type: 'Annot', Subtype: 'Square', Rect: [20, 160, 40, 180], Border: [0, 0, 1],
+    Contents: PDFString.of(words.contents), Subj: PDFString.of(words.subject), P: page.ref,
+  }));
+  page.node.set(PDFName.of('Annots'), source.context.obj([shape]));
+  const sourceBytes = await source.save();
+  const pdfFile = {
+    name: 'native-comment.pdf',
+    async arrayBuffer() { return sourceBytes.buffer.slice(sourceBytes.byteOffset, sourceBytes.byteOffset + sourceBytes.byteLength); },
+  };
+  const edited = (data = {}) => ({
+    type: 'rect', id: 'edited', left: 60, top: 20, width: 20, height: 20, stroke: '#ff0000', strokeWidth: 1, fill: 'transparent',
+    isPdfImported: true, pdfImportedEditState: 'edited', pdfAnnotationId: `${shape.objectNumber}R`, pdfAnnotationType: 'Square',
+    data: {
+      ...data,
+      id: 'edited',
+    },
+  });
+  const read = async (object) => {
+    const { dicts } = await getAnnotationDicts(await exportBytes(pdfFile, [object]));
+    assert.equal(dicts.length, 1);
+    return [dicts[0].get(PDFName.of('Contents')).decodeText(), dicts[0].get(PDFName.of('Subj')).decodeText()];
+  };
+  assert.deepEqual(await read(edited()), ['Beam clashes here', 'Cloud+']);
+  assert.deepEqual(await read(edited({ note: 'Fixed on site' })), ['Fixed on site', 'Cloud+']);
+  // A note written in Survey and then cleared stays cleared.
+  assert.deepEqual(await read(edited({ appAnnotationMetadata: { data: { note: 'Beam clashes here' } } })), ['', 'Cloud+']);
+});
+
 test('durable full-delete tombstones remove imported shape and text-markup native dictionaries', async () => {
   const source = await PDFDocument.create();
   const page = source.addPage([PAGE_W, PAGE_H]);
@@ -930,7 +963,7 @@ test('async-imported native ink partial erase is stamped, exported, and replaces
   const { dicts } = await getAnnotationDicts(bytes);
   assert.equal(dicts.length, 1, 'old native Ink is removed and carved app Ink is written once');
   assert.equal(dicts[0].get(PDFName.of('Subtype')).decodeText(), 'Ink');
-  assert.notEqual(dicts[0].get(PDFName.of('Contents'))?.decodeText?.(), 'stale native shape');
+  assert.ok(dicts[0].get(PDFName.of('SurveyAppAnnotation')), 'the newly written mark, not the native one');
 });
 
 // ---------------------------------------------------------------------------
@@ -974,7 +1007,7 @@ test('edited imported rotated ellipse is written as /Circle with appearance-matr
   assert.equal(dicts.length, 1, 'stale native copy must be removed, edited copy written');
   const dict = dicts[0];
   assert.equal(dict.get(PDFName.of('Subtype')).decodeText(), 'Circle');
-  assert.notEqual(dict.get(PDFName.of('Contents'))?.decodeText?.(), 'stale native shape');
+  assert.ok(dict.get(PDFName.of('SurveyAppAnnotation')), 'the newly written mark, not the native one');
 
   // CONTRACT CHANGE (2026-09-09): the appearance box is the ellipse box PLUS
   // the outer half of the stroke. It used to be the exact ellipse box, so the
@@ -1054,10 +1087,7 @@ test('edited imported annotation replaces a nonzero-generation native reference'
 
   assert.equal(dicts.length, 1, 'stale generation-2 copy must be replaced, not duplicated');
   assert.equal(dicts[0].get(PDFName.of('Subtype')).decodeText(), 'Circle');
-  assert.notEqual(
-    dicts[0].get(PDFName.of('Contents'))?.decodeText?.(),
-    'stale generation two native shape',
-  );
+  assert.ok(dicts[0].get(PDFName.of('SurveyAppAnnotation')), 'the newly written mark, not the native one');
 });
 
 test('edited imported annotation replaces its direct native dictionary by durable identity', async () => {
@@ -1095,10 +1125,7 @@ test('edited imported annotation replaces its direct native dictionary by durabl
 
   assert.equal(dicts.length, 1, 'stale direct copy must be replaced, not duplicated');
   assert.equal(dicts[0].get(PDFName.of('Subtype')).decodeText(), 'Circle');
-  assert.notEqual(
-    dicts[0].get(PDFName.of('Contents'))?.decodeText?.(),
-    'stale direct native shape',
-  );
+  assert.ok(dicts[0].get(PDFName.of('SurveyAppAnnotation')), 'the newly written mark, not the native one');
 });
 
 test('direct delete + edited removals use original indices in either tombstone order', async () => {
@@ -1178,10 +1205,7 @@ test('direct delete + edited removals use original indices in either tombstone o
     const { dicts } = await getAnnotationDicts(bytes);
     assert.equal(dicts.length, 1, 'only the newly written edited circle remains');
     assert.equal(dicts[0].get(PDFName.of('Subtype')).decodeText(), 'Circle');
-    assert.notEqual(
-      dicts[0].get(PDFName.of('Contents'))?.decodeText?.(),
-      'replace original index two',
-    );
+    assert.ok(dicts[0].get(PDFName.of('SurveyAppAnnotation')), 'the newly written mark, not the native one');
   }
 });
 

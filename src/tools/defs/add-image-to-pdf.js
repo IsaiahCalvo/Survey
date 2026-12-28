@@ -35,7 +35,10 @@ export default {
     const pages = pickPages(file, opts);
     progress('Placing the image');
     const { addImageToPdf } = await import('../addImage.js');
-    const bytes = await addImageToPdf(file.bytes, image.bytes, {
+    // A phone photo taken sideways carries its turn beside the picture: turned here.
+    const { jpegOrientation, prepareImage } = await import('../browser.js');
+    const picture = jpegOrientation(image.bytes) === 1 ? image.bytes : (await prepareImage(image.bytes, image.mime))[0].bytes;
+    const bytes = await addImageToPdf(file.bytes, picture, {
       pages, position: opts.position, widthPct: width, opacity: Number(opts.opacity),
     });
     const out = pdfOut(`${base(file.name)}-with-image.pdf`, bytes);

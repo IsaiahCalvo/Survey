@@ -203,7 +203,9 @@ test('open from Google Drive, draw, Sync now writes the marked-up PDF back; a Go
     await expect(page.getByText(`${name} opened from Google Drive`, { exact: false })).toBeVisible({ timeout: 60_000 });
     await expect(page.locator(PAGE).first()).toBeVisible({ timeout: 60_000 });
     const picker = await page.evaluate(() => window.__picker);
-    expect(picker).toMatchObject({ shown: 1, token: 'gtok-e2e', appId: '123456789012', key: 'e2e-fake-picker-key', mime: 'application/pdf' });
+    expect(picker).toMatchObject({ shown: 1, token: 'gtok-e2e', appId: '123456789012', key: 'e2e-fake-picker-key' });
+    // Excel and Visio files come in too, as the OneDrive window offers them.
+    expect(picker.mime.split(',')).toEqual(expect.arrayContaining(['application/pdf', 'application/vnd.ms-visio.drawing']));
     expect(drive.downloadsWithToken).toBe(1);
     const { data: docs } = await adminClient().from('documents').select('id').eq('name', name);
     expect(docs?.length).toBe(1);

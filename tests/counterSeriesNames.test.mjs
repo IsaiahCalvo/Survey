@@ -55,3 +55,10 @@ test('whole-count authority checks current identity and current lock state on ev
   delete pages[1].objects[0].data.lockedBy;
   assert.deepEqual(checkCounterSeriesEdit(pages,'doors',{viewerId:null,documentOwnerId:'owner'}),{ok:false,reason:'forbidden'});
 });
+
+test('a press on New count or another count works at once while a count\'s colours are open', async () => {
+  const { readFileSync: readSource } = await import('node:fs');
+  const menu = readSource(new URL('../src/components/CounterSeriesMenu.jsx', import.meta.url), 'utf8');
+  // The palette used to fold on the press, the button slid away and the click was lost.
+  assert.match(menu, /dismissInsideSelector="\[data-counter-list\]"/);
+});

@@ -1,5 +1,6 @@
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
 import { dismissToast, showToast } from '../utils/toast.js';
+import { afterUndoWindow } from '../utils/undoWindow.js';
 
 const DELETE_UNDO_MS = 6_000;
 
@@ -13,7 +14,7 @@ export function createDeviceFileDelete({ remove, announce, show = showToast, dis
     const ids = [...new Set(rows.map((row) => row?.id))];
     if (!ids.length || ids.some((id) => !isDeviceDocumentId(id) || hiddenIds.has(id))) return false;
     if (pending) {
-      clearTimeout(pending.timer);
+      pending.callOff();
       dismiss(pending.toast);
     }
     const batch = { ids: [...(pending?.ids || []), ...ids] };
@@ -28,7 +29,7 @@ export function createDeviceFileDelete({ remove, announce, show = showToast, dis
     const undo = () => {
       if (pending !== batch) return;
       pending = null;
-      clearTimeout(batch.timer);
+      batch.callOff?.();
       reveal();
     };
     const subject = batch.ids.length === 1 ? rows[0].name || 'Document' : `${batch.ids.length} files`;
@@ -39,7 +40,7 @@ export function createDeviceFileDelete({ remove, announce, show = showToast, dis
     });
     // A duplicate or a full queue may drop Undo before show() returns.
     if (!batch.toast || pending !== batch) { undo(); return false; }
-    batch.timer = setTimeout(async () => {
+    batch.callOff = afterUndoWindow(async () => {
       if (pending !== batch) return;
       pending = null;
       dismiss(batch.toast);

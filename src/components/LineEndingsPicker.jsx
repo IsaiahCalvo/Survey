@@ -56,7 +56,7 @@ function headShapes(spec, color, keyPrefix) {
 }
 
 /** A short line with its two heads, drawn with Drawboard's sizes. */
-export function LineEndsSample({ start = 'none', end = 'none', width = 32, height = 20, w = 1.4, color = 'currentColor' }) {
+export function LineEndsSample({ start = 'none', end = 'none', width = 32, height = 20, w = 1.4, color = 'currentColor', dash = null, cap = 'round' }) {
   const y = height / 2;
   // Slash crosses the endpoint by 3.59 stroke widths plus its round cap.
   const inset = style => style === 'slash' ? Math.ceil(4.1 * w) : 3;
@@ -70,7 +70,7 @@ export function LineEndsSample({ start = 'none', end = 'none', width = 32, heigh
       <line
         x1={left + lineEndingBodyInset(start, w, geometry)} y1={y}
         x2={right - lineEndingBodyInset(end, w, geometry)} y2={y}
-        stroke={color} strokeWidth={w} strokeLinecap="round"
+        stroke={color} strokeWidth={w} strokeLinecap={cap} strokeDasharray={dash || undefined}
       />
       {headShapes(startSpec, color, 's')}
       {headShapes(endSpec, color, 'e')}

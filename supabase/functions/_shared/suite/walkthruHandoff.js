@@ -623,6 +623,12 @@ function untouchedMarkerText(marker) {
     ? Object.fromEntries(Object.keys(value).sort().map((name) => [name, value[name]])) : value));
 }
 
+/** What a person sees of a marker: not its dates, nor what the last import left to compare with. */
+export function markerWords({ changedDate: _date, suiteWalkBaseline: _baseline, suiteCategory: _category, suiteOrigin: _origin, ...marker }) {
+  return JSON.stringify(marker, (_key, value) => (value === null ? undefined : value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.keys(value).sort().map((name) => [name, value[name]])) : value));
+}
+
 /** An id made from these words: the same words always give the same id. */
 export async function stableId(...words) {
   const bytes = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(words.join('\u001f'))));
@@ -822,6 +828,28 @@ function landingOf(landing) {
   return Object.keys(out).length ? out : null;
 }
 
+/**
+ * The checklist answers a job file brings for a device, under the ids of its
+ * Category's own checklist here: the same id, else the same words. An answer
+ * already given in Survey is never changed. A device that waits for a Category
+ * keeps its answers as they came.
+ */
+function withAnswers(kept, node, category, waiting) {
+  const checklistResponses = { ...kept };
+  const items = (category?.checklist || category?.items || []).filter((item) => item && typeof item === 'object');
+  const words = (value) => (clean(value) || '').toLowerCase();
+  let left = 0;
+  for (const answer of Array.isArray(node.checklist_answers) ? node.checklist_answers : []) {
+    if (!answer || !['string', 'number', 'boolean'].includes(typeof answer.selection) || answer.selection === '') continue;
+    const own = items.find((item) => String(item.id) === String(answer.id))
+      || items.find((item) => words(answer.label) && words(item.text ?? item.name) === words(answer.label));
+    const id = own?.id ?? (waiting ? clean(answer.id) : null);
+    if (id == null) { left += 1; continue; }
+    if (checklistResponses[id]?.selection == null) checklistResponses[id] = { ...checklistResponses[id], selection: answer.selection };
+  }
+  return { checklistResponses, left };
+}
+
 export function buildWalkMarkers(input) {
   const {
     nodes = [], nodeTypes = [], template, moduleId, categoryFor = {},
@@ -871,10 +899,13 @@ export function buildWalkMarkers(input) {
   // each node takes the next unused marker with its id, in order.
   const bySuiteId = new Map();
   for (const [key, marker] of Object.entries(existingMarkers || {})) {
-    if (!marker || !nonEmpty(marker.suiteId)) continue;
-    const list = bySuiteId.get(marker.suiteId) || [];
+    if (!marker) continue;
+    // A marker made in Survey goes out under its own id (suiteIdOf), so it
+    // comes back under it too.
+    const suiteId = nonEmpty(marker.suiteId) ? marker.suiteId : key;
+    const list = bySuiteId.get(suiteId) || [];
     list.push({ key, marker });
-    bySuiteId.set(marker.suiteId, list);
+    bySuiteId.set(suiteId, list);
   }
 
   // Two imports at the same moment once put every device in twice. The second
@@ -893,6 +924,7 @@ export function buildWalkMarkers(input) {
   let updated = 0;
   let defaultNodes = 0;
   let unplaced = 0;
+  let answersLeft = 0;
 
   for (const node of nodes || []) {
     if (!node) continue;
@@ -967,6 +999,11 @@ export function buildWalkMarkers(input) {
       // last send brought drops it (KAL-958). A note changed in Survey stays.
       const clearedByJob = !incomingNoteText && Boolean(clean(node.origin_page_id))
         && Boolean(baselineNote) && noteTextOf(prior.marker.note) === baselineNote;
+      // Its own Category's checklist takes the answers, also when that isn't the one the job names.
+      const settledIn = clean(prior.marker.categoryId) && !isWaitingMarker(prior.marker)
+        ? categoriesOf(moduleOf(template, prior.marker.moduleId ?? moduleId)).find((c) => c.id === prior.marker.categoryId) : null;
+      const answers = withAnswers(prior.marker.checklistResponses, node, settledIn || category, !settledIn && !target);
+      answersLeft += answers.left;
       const nextNote = (incomingNoteText || incomingAudioRefs.length)
         ? mergeIncomingMarkerNote(prior.marker.note, incomingNoteText, incomingAudioRefs, baselineNote)
         : clearedByJob ? withoutNoteText(prior.marker.note) : prior.marker.note;
@@ -987,7 +1024,7 @@ export function buildWalkMarkers(input) {
           // The photos and voice notes already brought (deviceMedia.js).
           ...(Array.isArray(priorBaseline?.media) ? { media: priorBaseline.media } : {}),
         },
-        checklistResponses: prior.marker.checklistResponses || {},
+        checklistResponses: answers.checklistResponses,
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
         bounds: keepSpot ? prior.marker.bounds : (bounds || prior.marker.bounds || null),
         ...(movedByJob ? { suiteOrigin: originOf(node, page, bounds) } : renumberedOrigin(prior.marker, node, pageNumber)),
@@ -996,6 +1033,8 @@ export function buildWalkMarkers(input) {
       continue;
     }
 
+    const answers = withAnswers({}, node, category, !target);
+    answersLeft += answers.left;
     const id = markerIds?.get(suiteId)?.find((own) => !existingMarkers?.[own] && !markers[own]) || newId();
     if (!bounds) unplaced += 1;
     const note = {};
@@ -1005,7 +1044,7 @@ export function buildWalkMarkers(input) {
       id,
       ...fromWalk,
       suiteWalkBaseline: walkBaselineOf(fromWalk, incomingNoteText),
-      checklistResponses: {},
+      checklistResponses: answers.checklistResponses,
       entityId: entity?.id ?? null,
       entityName: entity?.name ?? null,
       entityColor: entity?.color ?? null,
@@ -1025,6 +1064,7 @@ export function buildWalkMarkers(input) {
     updated,
     defaultNodes,
     unplaced,
+    answersLeft,
     notInModule: [...missing.values()],
     doubles,
   };

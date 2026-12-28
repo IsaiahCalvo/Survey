@@ -68,4 +68,35 @@ test('macOS puts Quit in the application menu and keeps the app running on windo
   assert.deepEqual(data.file.at(-1), { label: 'Close Document', accelerator: 'CmdOrCtrl+W' });
   assert.deepEqual(data['closeDocument:sent'], ['menu:close-document']);
   assert.deepEqual(data['close:first'], { prevented: false, hidden: 0, quits: 0 });
+  // A key press goes to what is typed in, the Save window's name box included.
+  assert.deepEqual(data['edit:inTextBox'], { edits: ['paste', 'undo:'], keys: 0 });
+});
+
+test('Edit menu rows reach the drawing first, then the text box', () => {
+  assert.deepEqual(r.edit.map((i) => i.label), ['Undo', 'Redo', 'Cut', 'Copy', 'Paste', 'Select All']);
+  assert.ok(r.edit.every((i) => i.registerAccelerator === false && !i.role));
+  assert.deepEqual(r['edit:onDrawing'].keys.map((k) => [k.key, k.ctrlKey]), [['z', true], ['c', true]]);
+  assert.deepEqual(r['edit:onDrawing'].edits, [], 'the drawing took the key');
+  assert.deepEqual(r['edit:inTextBox'], { edits: ['paste', 'undo'], keys: 0 }, 'a key press is never sent to the page twice');
+});
+
+test('a second copy hands over to the open window; the Mac Dock icon opens a closed one', () => {
+  assert.deepEqual(r.secondCopy, { windows: 1 });
+  const source = readFileSync(path.join(repo, 'src', 'electron-main.js'), 'utf8');
+  assert.match(source, /if \(!isFirstCopy\) app\.exit\(0\);/);
+  const mac = spawnSync(process.execPath, [path.join(repo, 'tests', 'helpers', 'electronMenuWindowHarness.cjs'), repo, base, 'darwin'], { encoding: 'utf8', env, timeout: 60_000 });
+  assert.match(mac.stdout, /\{"name":"dockIcon","value":\{"windows":2\}\}/);
+});
+
+test('Open PDF opens for whoever is signed in now, not for the first draw', () => {
+  const home = readFileSync(path.join(repo, 'src', 'Dashboard.jsx'), 'utf8');
+  const wired = home.slice(home.indexOf('electronAPI.onOpenPdfMenu(() => {')).slice(0, 500);
+  assert.match(wired, /handleUploadClickRef\.current\?\.\(\);/);
+});
+
+test('a sign-in page that cannot be reached brings the app back and says why', () => {
+  const source = readFileSync(path.join(repo, 'src', 'electron-main.js'), 'utf8');
+  const handler = source.slice(source.indexOf("win.webContents.on('did-fail-load'")).slice(0, 1200);
+  assert.match(handler, /!isMainFrame \|\| errorCode === -3 \|\| !\/\^https:\/\.test\(validatedURL/);
+  assert.match(handler, /win\.loadFile\(distPath\)\.then\(\(\) => dialog\.showMessageBox\(win/);
 });

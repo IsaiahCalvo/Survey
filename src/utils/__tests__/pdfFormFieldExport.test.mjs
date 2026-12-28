@@ -145,3 +145,16 @@ test('an auto-sized box draws a short note at 12 pt and shrinks a long one until
   assert.ok(long.size < 12 && long.size >= 4, `size ${long.size}`);
   assert.ok(long.lowest >= 0, `last line at ${long.lowest}`);
 });
+
+test('a letter the font lacks does not blank the answers after it', async () => {
+  const doc = await PDFDocument.load(FIXTURE_BYTES);
+  const diagnostics = applyFormFieldValuesToPdfDoc(doc, collectFormFieldValues({
+    1: { objects: [carrier(WIDGET.name, 'Jane \u4f60'), carrier(WIDGET.date, '2026-12-27'), carrier(WIDGET.discipline, 'Structural')] },
+  }));
+  assert.equal(diagnostics.formFieldValuesWritten, 3);
+  assert.match(diagnostics.formFieldAppearanceError, /WinAnsi/);
+  const form = doc.getForm();
+  assert.equal(form.getTextField('surveyor.name').getText(), 'Jane \u4f60');
+  assert.equal(form.getDropdown('discipline').needsAppearancesUpdate(), false);
+  assert.equal(String(doc.catalog.getOrCreateAcroForm().dict.get(PDFName.of('NeedAppearances'))), 'true');
+});

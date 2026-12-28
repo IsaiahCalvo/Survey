@@ -174,7 +174,7 @@
   color: var(--text-2);
 }
 
-.guest-join__field input[type="text"] {
+.guest-join__field input {
   height: 36px;
   padding: 0 10px;
   font: inherit;
@@ -218,7 +218,7 @@
 }
 
 @media (pointer: coarse) {
-  .guest-join__field input[type="text"] {
+  .guest-join__field input {
     height: 44px;
     font-size: 16px;
   }

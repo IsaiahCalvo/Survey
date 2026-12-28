@@ -6,9 +6,11 @@
 // Multiple mounts for the same document (e.g. CommentsPanel + PagePinsHost)
 // share one visibility-gated listener to avoid duplicate
 // Realtime subscriptions and pause while the browser tab is hidden.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../supabaseClient.js';
-import { listCommentPeople, listMarkComments, mapCommentRow, mergeComment } from '../services/markComments.js';
+import { listCommentPeople, listMarkComments, mapCommentRow, mergeComment, saveCommentSheets } from '../services/markComments.js';
+import { commentMoves, seenCommentSheets, setCommentRows, useCommentSheets } from '../services/commentSheets.js';
+import { commentSheetChanges, noteCommentSheets, placeComments } from '../utils/commentSheets.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
 import { listenToRows } from '../services/rowNotes.js';
 import { createVisibilityGatedSubscription } from '../utils/realtimePolicy.js';
@@ -108,5 +110,26 @@ export function useMarkComments(documentId, { enabled = true } = {}) {
     if (comment?.id) setComments((current) => mergeComment(current, comment));
   }, []);
 
-  return { comments, people, status, applyLocal };
+  // Each comment shows on the page its sheet has now (utils/commentSheets.js).
+  const sheets = useCommentSheets(documentId);
+  const placed = useMemo(() => {
+    const seen = seenCommentSheets(documentId);
+    if (sheets.settled) noteCommentSheets(comments, sheets.keys, seen);
+    return placeComments(comments, sheets.keys, seen, commentMoves(documentId));
+  }, [comments, sheets, documentId]);
+  useEffect(() => { if (status === 'ready') setCommentRows(documentId, comments); }, [documentId, comments, status]);
+  // Once the pages have settled, say so in the database, for everything that
+  // reads a page number there. Someone else's save comes back as new rows.
+  useEffect(() => {
+    if (status !== 'ready' || !sheets.settled || !sheets.keys || !sheets.canComment) return undefined;
+    const timer = setTimeout(() => {
+      const change = commentSheetChanges(comments, sheets.keys, seenCommentSheets(documentId));
+      if (Object.keys(change.keys).length || (change.moved && sheets.canEdit)) {
+        saveCommentSheets(supabase, documentId, { sheets: sheets.keys, keys: change.keys });
+      }
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [documentId, comments, status, sheets]);
+
+  return { comments: placed, people, status, applyLocal };
 }

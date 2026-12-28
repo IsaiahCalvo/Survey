@@ -1,6 +1,6 @@
 {
   "name": "survey",
-  "version": "0.1.53",
+  "version": "0.1.56",
   "private": true,
   "main": "src/electron-main.js",
   "scripts": {
@@ -157,6 +157,7 @@
       "src/electron/oauthWindowPolicy.cjs",
       "src/electron/sheetSyncConsent.cjs",
       "src/electron/trustedIpc.cjs",
+      "src/electron/windowState.cjs",
       "src/preload.js",
       "package.json",
       "build/icon.icns",

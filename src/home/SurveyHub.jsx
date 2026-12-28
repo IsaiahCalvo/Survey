@@ -20,7 +20,7 @@ import { slideScreens } from '../mobile/screenSlide.js';
 import { OPEN_SETTINGS_EVENT } from './openSettings.js';
 import { ITEM_LINK_EVENT, readItemLink, requestItemLink, withoutItemLink } from '../projectItems/itemLink.js';
 import { isFeatureOn } from '../featureFlags.js';
-import { notifyLibraryChanged } from '../hooks/libraryChangeBus.js';
+import { notifyLibraryChanged, readLibraryOnReturn } from '../hooks/libraryChangeBus.js';
 import DocumentsLedger from './DocumentsLedger';
 import ProjectsFolderTree from './ProjectsFolderTree';
 import TemplatesEditor from './TemplatesEditor';
@@ -226,6 +226,14 @@ export default function SurveyHub({
     },
   });
 
+  // Teammates' files, names and invites, read when the window comes back.
+  // Not while a document covers Home (AppShell makes it inert), nor on
+  // Templates, whose editor may hold changes on their way out.
+  useEffect(() => {
+    if (tab !== 'documents' && tab !== 'projects') return undefined;
+    return readLibraryOnReturn({ onScreen: () => Boolean(document.querySelector('.survey-hub')) && !document.querySelector('.survey-hub').closest('[inert]') });
+  }, [tab]);
+
   // The account menu's open state, held here so it survives the loading shell
   // being swapped for the loaded list (HubShell ProfileMenu). A tab switch or
   // a different user still closes it, as a fresh shell used to.
@@ -254,7 +262,8 @@ export default function SurveyHub({
 
   // A list that could not load tries again by itself (connection back, app back
   // in front, widening timer) instead of waiting on its Try again button.
-  useAutoRetryLoad(Boolean(documentsLoadError) && documents.length === 0, onRetryDocuments);
+  // Documents too while it shows only the list this device kept.
+  useAutoRetryLoad(Boolean(documentsLoadError), onRetryDocuments);
   useAutoRetryLoad(Boolean(projectsLoadError) && projects.length === 0, onRetryProjects);
   useAutoRetryLoad(Boolean(templatesLoadError) && templates.length === 0, onRetryTemplates);
 
@@ -271,7 +280,9 @@ export default function SurveyHub({
 
   // KAL-907 round 5 (audit S1): the rail's Documents fold for the pages that
   // draw none of their own, so the Documents row is the same on every page.
-  const documentsRail = useRailDocumentsNav({ user, documents, loading: documentsInitialLoading, onNav: navigateToTab });
+  // A list that could not load is not an empty one: its count stays unknown.
+  const documentsUnknown = documentsInitialLoading || Boolean(documentsLoadError && documents.length === 0);
+  const documentsRail = useRailDocumentsNav({ user, documents, loading: documentsUnknown, onNav: navigateToTab });
 
   const shareDocuments = (docs) => {
     if (!docs || !docs.length) return;
@@ -393,6 +404,7 @@ export default function SurveyHub({
             {...common}
             projects={projects}
             documents={documents}
+            filesUnread={Boolean(documentsLoadError)}
             members={members}
             initialMobileOpen={initialMobileDetailOpen}
             onOpenDocument={(document) => slideScreens('push', () => onOpenDocument?.(document, 'projects'))}

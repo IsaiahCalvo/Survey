@@ -44,7 +44,11 @@ export function parsePageList(text, numPages) {
   return { pages: [...set].sort((x, y) => x - y) };
 }
 
-const hasObjects = (pageData) => Array.isArray(pageData?.objects) && pageData.objects.length > 0;
+/** Part of the drawing, nobody's mark: a link the PDF came with, or an answer in one of its form fields. */
+export const isDrawingsOwn = (object) => object?.data?.type === 'form-field' || (Boolean(object?.isPdfImported)
+  && (object.pdfAnnotationType === 'Link' || object.data?.pdfAnnotationType === 'Link' || object.data?.markupType === 'link'));
+
+const hasObjects = (pageData) => Array.isArray(pageData?.objects) && pageData.objects.some((object) => !isDrawingsOwn(object));
 
 /** Pages (1-based) that carry any Survey mark: shapes, callouts or Survey Markers. */
 export function pagesWithMarks({ annotationsByPage = {}, callouts = [], surveyMarkers = {} } = {}) {
@@ -92,4 +96,12 @@ export function exportFileName(name, mode, pages = null) {
     range = pages.length === 1 ? `-p${pages[0]}` : `-p${pages[0]}-${pages[pages.length - 1]}`;
   }
   return `${base}${mode === 'plain' ? '' : '-annotated'}${range}.pdf`;
+}
+
+/** The toast after an export whose redaction marks could only go out as outlines. */
+export function redactionOutlinesToast(count, fileName) {
+  const words = count === 1
+    ? '1 redaction mark was exported as an outline without its replacement text.'
+    : `${count} redaction marks were exported as outlines without their replacement text.`;
+  return fileName ? `Exported ${fileName}. ${words}` : words;
 }

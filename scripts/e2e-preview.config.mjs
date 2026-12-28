@@ -1,7 +1,8 @@
 // Vite preview config for the signed-in E2E suite when it opens a production
 // build (E2E_SERVE=build, playwright.e2e-signed-in.config.mjs). Same config as
-// vite.config.js, plus the one rewrite Vercel does in front of the live site
-// (vercel.json: "/(.*)/assets/(.*)" -> "/assets/$2").
+// vite.config.js, plus the two rewrites Vercel does in front of the live site
+// (vercel.json: "/(.*)/assets/(.*)" -> "/assets/$2", and the
+// page's own small files the same way).
 //
 // Why: the app is built with base './' (Electron opens it from file://), so a
 // page at a nested path such as /oauth/consent or /sign/<token> asks for
@@ -18,7 +19,7 @@ function nestedAssetsLikeVercel(outDir) {
     configurePreviewServer(server) {
       server.middlewares.use((req, _res, next) => {
         const [pathname, query = ''] = String(req.url || '').split('?');
-        const match = /^\/.+?\/(assets\/[^/].*)$/.exec(pathname);
+        const match = /^\/.+?\/(assets\/[^/].*|boot-page\.js|rail-paint\.js|favicon\.svg|favicon\.ico|apple-touch-icon\.png)$/.exec(pathname);
         // Like Vercel, a real file at the asked path wins over the rewrite.
         if (match && !fs.existsSync(path.join(outDir, pathname))) {
           req.url = `/${match[1]}${query ? `?${query}` : ''}`;

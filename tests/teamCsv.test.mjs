@@ -43,6 +43,19 @@ test('bad lines are named, repeats dropped, unknown roles fall back with a note'
   assert.deepEqual(parseInviteCsv('  \n').problems, ['The file is empty.']);
 });
 
+test('a Commenter line stays a Commenter, and is never made an Editor', () => {
+  const text = 'Email,Role\nc@x.io,Commenter\n';
+  assert.deepEqual(parseInviteCsv(text, { commenterOn: true }), { rows: [{ email: 'c@x.io', role: 'Commenter' }], problems: [] });
+  const off = parseInviteCsv(text);
+  assert.deepEqual(off.rows, [{ email: 'c@x.io', role: 'Viewer' }]);
+  assert.match(off.problems[0], /role "Commenter" is not Viewer or Editor, so c@x.io gets Viewer/);
+  assert.equal(csvRoleSummary([{ role: 'Editor' }, { role: 'Commenter' }, { role: 'Viewer' }]), '1 Editor, 1 Commenter and 1 Viewer');
+});
+
+test('a name that looks like a formula never runs in Excel', () => {
+  assert.match(teamCsv([{ name: '=1+1', email: 'a@x.io' }]), /\r\n'=1\+1,a@x\.io/);
+});
+
 test('at most INVITE_CSV_MAX people at once', () => {
   const lines = Array.from({ length: INVITE_CSV_MAX + 5 }, (_, i) => `p${i}@x.io`).join('\n');
   const { rows, problems } = parseInviteCsv(lines);

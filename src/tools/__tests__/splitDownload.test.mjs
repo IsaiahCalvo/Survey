@@ -20,7 +20,7 @@ test('in-app split names each requested output separately before save, open or d
   source.addPage([200, 500]);
   source.addPage([300, 500]);
   const files = await runInAppTool('split', [{ name: 'A.pdf', bytes: await source.save() }], { ranges: '1,1,2' });
-  assert.deepEqual(files.map((f) => f.name), ['A (pages 1).pdf', 'A (pages 1) 2.pdf', 'A (pages 2).pdf']);
+  assert.deepEqual(files.map((f) => f.name), ['A (page 1).pdf', 'A (page 1) 2.pdf', 'A (page 2).pdf']);
   assert.deepEqual(await Promise.all(files.map(async (f) => (await PDFDocument.load(f.bytes)).getPage(0).getWidth())), [200, 200, 300]);
 });
 

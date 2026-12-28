@@ -8605,6 +8605,10 @@ const SVGAnnotationLayerBody = memo(({
         // the page edge and stay grabbable. The marks themselves are clipped
         // to the page by pageClipPath below, not by this box.
         overflow: 'visible',
+        // A double-click picks marks, not words: the browser would paint its own
+        // text selection over the words of a stamp or text box nearby.
+        userSelect: activeTool === 'text-select' ? undefined : 'none',
+        WebkitUserSelect: activeTool === 'text-select' ? undefined : 'none',
         // One-finger creation strokes must not scroll the page on touch
         // devices — the fabric upper canvas used to set this implicitly.
         touchAction: (isCreationTool || (activeTool === 'select' && selectionMode === 'lasso')) ? 'none' : undefined,
@@ -9313,11 +9317,6 @@ const SVGAnnotationLayerBody = memo(({
             </g>
           ) : null;
         })()}
-      {polyDraft && isPolyMeasureFor(polyDraft.tool, measureMode) && polyDraft.points.length >= (polyDraft.tool === 'polyline' ? 1 : 2)
-        && renderMeasureLabel(buildMeasureLabel(stampMeasure({
-          type: polyDraft.tool,
-          points: polyDraftMeasurePoints(polyDraft, polylineCurve && measureMode === 'polylength'),
-        }, measureMode, null, { depth: measureDepth }), effectiveMeasureScale), `measure-draft-${measureMode}`, clampInverseScale(inverseScale))}
       {measureMode && measureMode !== 'calibrate' && effectiveMeasureScale
         && renderMeasureScaleBar(effectiveMeasureScale, height, clampInverseScale(inverseScale))}
       {polyDraft && polyDraft.points.length > 0 && (() => {
@@ -9396,6 +9395,12 @@ const SVGAnnotationLayerBody = memo(({
                   : renderPolyline(runJson, 'creation-preview')}
               </g>
             )}
+            {/* Over the run, so the line never strikes the reading through. */}
+            {isPolyMeasureFor(polyDraft.tool, measureMode) && polyDraft.points.length >= (polyDraft.tool === 'polyline' ? 1 : 2)
+              && renderMeasureLabel(buildMeasureLabel(stampMeasure({
+                type: polyDraft.tool,
+                points: polyDraftMeasurePoints(polyDraft, polylineCurve && measureMode === 'polylength'),
+              }, measureMode, null, { depth: measureDepth }), effectiveMeasureScale), `measure-draft-${measureMode}`, clampInverseScale(inverseScale))}
             {polyDraft.points.map((p, i) => (
               <circle
                 key={`poly-draft-vertex-${i}`}

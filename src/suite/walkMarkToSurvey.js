@@ -1,7 +1,7 @@
 // A mark from a Walkthru walk's job file as Survey's own mark (KAL-1000).
 //
-// The job file says how the mark was painted (walkMarkup.js: `style`, in
-// points). Each kind is built by the same code that builds it when a person
+// The job file says how the mark was painted (walkMarkup.js and Survey's own
+// surveyMarkup.js: `style`, in points). Each kind is built by the same code that builds it when a person
 // draws it here, so it picks, edits, prints and exports like any other mark.
 // Red lines from Plot carry no `style` and keep their own, plainer way in
 // (jobMarkupImport.js).
@@ -21,6 +21,7 @@ import { dashForLineStyle } from '../utils/lineStyleOptions.js';
 import { LINE_ENDING_SET_DRAWBOARD } from '../utils/lineRenderHelpers.js';
 import { buildLinkMark } from '../utils/linkTool.js';
 import { insertedImageItem } from '../utils/insertedImage.js';
+import { stickyNoteItem } from '../utils/stickyNote.js';
 import { withMarkLock } from '../utils/markLock.js';
 import { withMarkNote } from '../utils/markNote.js';
 import { pageToPoint } from './walkthruHandoff.js';
@@ -30,11 +31,17 @@ const percent = (value, fallback = 1) => Math.round((Number.isFinite(value) ? va
 const hex = (value, fallback) => (HEX.test(value || '') ? value : fallback);
 const FONT_NAMES = { Times: 'Times New Roman', Courier: 'Courier New' };
 
-const onPage = (points, page) => (Array.isArray(points) ? points : [])
-  .filter((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y))
-  .map((p) => pageToPoint(p.x, p.y, page))
-  .filter(Boolean)
-  .map(([x, y]) => ({ x, y }));
+// A mark may run off the page (`bleed`, a bend); pageToPoint keeps a spot on it.
+const onPage = (points, page) => {
+  const [from, along, down] = [[0, 0], [1, 0], [0, 1]].map(([x, y]) => pageToPoint(x, y, page));
+  if (!from) return [];
+  return (Array.isArray(points) ? points : [])
+    .filter((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y))
+    .map((p) => ({
+      x: from[0] + p.x * (along[0] - from[0]) + p.y * (down[0] - from[0]),
+      y: from[1] + p.x * (along[1] - from[1]) + p.y * (down[1] - from[1]),
+    }));
+};
 
 /** Four corners (top left first, clockwise) as an upright box and its turn. */
 function framed([topLeft, topRight, bottomRight, bottomLeft]) {
@@ -88,6 +95,9 @@ function boundaryMark(mark, points, look, tool) {
   return object && { ...object, strokeWidth: look.strokeWidth, angle: mark.rotationDeg || 0 };
 }
 
+// A Survey mark from before the endings were a choice draws smaller heads.
+const headSizes = ({ style }) => (style.headSize === 'classic' ? {} : { lineEndingSet: LINE_ENDING_SET_DRAWBOARD });
+
 function polyMark(mark, points, look, tool) {
   const closed = tool === 'polygon' && points.length > 3
     && Math.hypot(points[0].x - points.at(-1).x, points[0].y - points.at(-1).y) < 0.01;
@@ -95,8 +105,7 @@ function polyMark(mark, points, look, tool) {
   if (!object || tool !== 'polyline') return object;
   const { startHead, endHead, splineStep } = mark.style;
   return withData(object, {
-    ...(startHead || endHead
-      ? { startArrowheadStyle: startHead || 'none', arrowheadStyle: endHead || 'none', lineEndingSet: LINE_ENDING_SET_DRAWBOARD } : {}),
+    ...(startHead || endHead ? { startArrowheadStyle: startHead || 'none', arrowheadStyle: endHead || 'none', ...headSizes(mark) } : {}),
     ...(splineStep ? { spline: { step: splineStep } } : {}),
   });
 }
@@ -105,12 +114,11 @@ function lineMark(mark, points, look, page) {
   const [start, end] = points;
   if (!end) return null;
   const { startHead, endHead, midpoint } = mark.style;
-  const object = buildLineCommitJSON({
-    ...look, tool: mark.shape, start, end, minimumLength: 0,
-    arrowStartStyle: startHead || 'none', arrowheadStyle: endHead || 'none', endingSet: LINE_ENDING_SET_DRAWBOARD,
-  });
+  const object = buildLineCommitJSON({ ...look, tool: mark.style.tool === 'line' ? 'line' : mark.shape, start, end, minimumLength: 0 });
   const [bend] = midpoint ? onPage([midpoint], page) : [];
-  return object && bend ? withData(object, { midpoint: bend }) : object;
+  return object && withData(object, {
+    arrowheadStyle: endHead || 'none', startArrowheadStyle: startHead || 'none', ...headSizes(mark), ...(bend ? { midpoint: bend } : {}),
+  });
 }
 
 function inkMark(mark, points, look, page) {
@@ -125,12 +133,17 @@ function inkMark(mark, points, look, page) {
     points: widths ? points.map((p, i) => ({ ...p, f: widths[i] })) : points,
     color,
     width: look.strokeWidth,
-    data: { id: look.id, ...(widths && style.penType ? { penType: style.penType } : {}) },
+    data: {
+      id: look.id, ...(widths && style.penType ? { penType: style.penType } : {}),
+      ...(style.tape ? { tape: true, ...(style.tape === 'revealed' ? { tapeRevealed: true } : {}) } : {}),
+    },
   });
   if (!ink || !style.ink) return ink;
   // What the eraser left: the edge of the ink with its holes, not a line.
-  const polygons = [mark.rings.map((ring) => onPage(ring, page).map(({ x, y }) => [x, y])).filter((ring) => ring.length > 2)];
-  if (!polygons[0].length) return null;
+  const polygons = [mark.rings, ...(mark.pieces || [])]
+    .map((rings) => rings.map((ring) => onPage(ring, page).map(({ x, y }) => [x, y])).filter((ring) => ring.length > 2))
+    .filter((rings) => rings.length);
+  if (!polygons.length) return null;
   const path = polygonSetToCommands(polygons);
   const bounds = boundsOfCommands(path);
   const { paperCenterline: _line, paperInkGeometry: _version, ...shape } = ink;
@@ -148,14 +161,18 @@ function textBoxLook(style, color) {
     textAlign: style.align || 'left',
     verticalAlign: style.valign || 'top',
     fill: color,
-    // Walkthru breaks lines at spaces.
-    wrapWords: true,
+    // Walkthru breaks lines at spaces, an older Survey box anywhere.
+    wrapWords: style.wrap !== 'anywhere',
   };
 }
 
 function textMark(mark, points, look, page) {
   const { style, text } = mark;
   const corners = onPage(mark.box, page);
+  if (style.sticky && corners.length === 4) {
+    const note = stickyNoteItem({ text, color: style.sticky, id: look.id }).payload.items[0].object;
+    return { ...note, ...framed(corners) };
+  }
   if (!text) return null;
   const box = corners.length === 4 ? framed(corners)
     : { left: points[0].x, top: points[0].y, width: Math.max(48, text.length * style.fontSize * 0.6), height: style.fontSize * 1.4, angle: 0 };
@@ -176,7 +193,7 @@ function textMark(mark, points, look, page) {
     cloudIntensity: style.cloud ?? null,
   });
   return object && {
-    ...object, width, height, angle: box.angle, fontSize: style.fontSize,
+    ...(style.fit ? withData(object, { textAutoFit: true }) : object), width, height, angle: box.angle, fontSize: style.fontSize,
     // Survey's line step is the font size x lineHeight x 1.13.
     lineHeight: (style.lineStep || 1.16 * 1.13) / 1.13,
   };
@@ -185,7 +202,7 @@ function textMark(mark, points, look, page) {
 function calloutMark(mark, points, look, page, pageNumber) {
   const { style, text } = mark;
   const corners = onPage(mark.box, page);
-  if (points.length < 3 || !text) return null;
+  if (points.length < 3 || typeof text !== 'string') return null;
   const box = corners.length === 4 ? framed(corners) : { left: points[2].x, top: points[2].y, width: 120, height: 24 };
   const fraction = ({ x, y }) => ({ x: x / page.width, y: y / page.height });
   const border = hex(style.border, look.strokeColor);
@@ -202,13 +219,16 @@ function calloutMark(mark, points, look, page, pageNumber) {
       fillColor: hex(style.fill, 'transparent'), fillOpacity: style.fillOpacity ?? 1,
       fontColor: look.strokeColor, fontSize: style.fontSize, fontFamily: FONT_NAMES[style.fontFamily] || style.fontFamily || 'Helvetica',
       bold: Boolean(style.bold), italic: Boolean(style.italic), underline: Boolean(style.underline), strikethrough: Boolean(style.strike),
-      textAlign: style.align || 'left', ...(style.valign ? { verticalAlign: style.valign } : {}), wrapWords: true,
+      textAlign: style.align || 'left', ...(style.valign ? { verticalAlign: style.valign } : {}), wrapWords: style.wrap !== 'anywhere',
+      ...(style.lineStep && Math.abs(style.lineStep - 1.13) > 0.001 ? { lineHeight: style.lineStep / 1.13 } : {}),
     },
   }, page);
 }
 
 function textMarkupMark(mark, look, page, pageNumber) {
-  const quads = (mark.boxes || []).flatMap(({ x, y, width, height }) => {
+  const turned = (mark.quads || []).map((quad) => onPage(quad, page)).filter((quad) => quad.length === 4)
+    .map(([a, b, c, d]) => ({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: d.x, y3: d.y, x4: c.x, y4: c.y }));
+  const quads = turned.length ? turned : (mark.boxes || []).flatMap(({ x, y, width, height }) => {
     const ends = onPage([{ x, y }, { x: x + width, y: y + height }], page);
     if (ends.length !== 2) return [];
     const [left, right] = [ends[0].x, ends[1].x].sort((a, b) => a - b);
@@ -221,6 +241,8 @@ function textMarkupMark(mark, look, page, pageNumber) {
   });
 }
 
+const solidOr = (look) => (look.strokeOpacity >= 100 ? look.strokeColor : composeAnnotationColor(look.strokeColor, look.strokeOpacity));
+
 function counterMark(mark, points, look, page) {
   const { start, end } = uprightBox(points);
   const radius = (end.x - start.x + end.y - start.y) / 4;
@@ -232,7 +254,7 @@ function counterMark(mark, points, look, page) {
     left: (start.x + end.x) / 2 - radius,
     top: (start.y + end.y) / 2 - radius,
     radius,
-    fill: look.strokeOpacity >= 100 ? look.strokeColor : composeAnnotationColor(look.strokeColor, look.strokeOpacity),
+    fill: solidOr(look),
     stroke: '#ffffff',
     strokeWidth: 1.5,
     strokeUniform: true,
@@ -240,7 +262,7 @@ function counterMark(mark, points, look, page) {
     lockScalingX: true,
     lockScalingY: true,
     lockRotation: true,
-    data: { ...counter, type: 'counter', id: look.id, displayNumber, pointerAngle: (Number(pointerAngle) || 0) + (Number(page.rotation) || 0) },
+    data: { ...counter, type: 'counter', id: look.id, displayNumber, pointerAngle: ((Number(pointerAngle) || 0) + (Number(page.rotation) || 0)) % 360 },
   };
 }
 
@@ -260,7 +282,7 @@ function linkMark(mark, points, look, { linkPage, pageSize }) {
     }
   }
   const object = buildLinkMark({
-    id: look.id, link, color: composeAnnotationColor(look.strokeColor, look.strokeOpacity), style: mark.style.link, width: look.strokeWidth,
+    id: look.id, link, color: solidOr(look), style: mark.style.link, width: look.strokeWidth,
     box: { x: box.left, y: box.top, width: box.width, height: box.height },
   });
   return object ? { ...object, angle: box.angle } : plain();
@@ -282,7 +304,7 @@ function imageMark(mark, points, look) {
  */
 export function walkMarkToSurvey(mark, where) {
   const { page, pageNumber, id } = where;
-  const points = onPage(mark.points, page);
+  const points = onPage(mark.bleed || mark.points, page);
   if (!points.length) return null;
   const look = paint(mark, id);
   const corners = points.length >= 4 ? points.slice(0, 4) : null;

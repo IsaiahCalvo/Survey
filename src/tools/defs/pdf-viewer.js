@@ -84,7 +84,9 @@ function makeViewer(file, h) {
   slots.forEach((s) => observer.observe(s));
 
   function layout(next, keepFit = false) {
-    // Keep the same spot of the document in the middle while zooming.
+    // Keep the same spot of the document in the middle while zooming. At the
+    // top, stay there: a file just opened has no height yet, and began halfway.
+    const atTop = scroller.scrollTop <= 0;
     const mid = scroller.scrollHeight ? (scroller.scrollTop + scroller.clientHeight / 2) / scroller.scrollHeight : 0;
     fit = keepFit;
     zoom = Math.min(4, Math.max(0.05, next));
@@ -92,7 +94,7 @@ function makeViewer(file, h) {
       slot.style.width = `${Math.round(sizes[i].width * zoom)}px`;
       slot.style.height = `${Math.round(sizes[i].height * zoom)}px`;
     });
-    scroller.scrollTop = mid * scroller.scrollHeight - scroller.clientHeight / 2;
+    scroller.scrollTop = atTop ? 0 : mid * scroller.scrollHeight - scroller.clientHeight / 2;
     label.textContent = `${Math.round(zoom * 100)}%`;
     gen += 1;
     want.forEach(draw);

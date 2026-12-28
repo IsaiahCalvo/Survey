@@ -17,8 +17,8 @@
   border-bottom: 1px solid var(--border);
   transition: background-color var(--motion-state, 150ms) var(--ease-state, cubic-bezier(0.33, 1, 0.68, 1));
 }
-.library-card .library-list > li:last-child > .library-row:last-child,
-.library-card .library-list > li:last-child > .library-list > li:last-child > .library-row { border-bottom: 0; }
+.library-card > .library-list > li:last-child > .library-row:last-child,
+.library-card > .library-list > li:last-child > .library-list > li:last-child > .library-row { border-bottom: 0; }
 .library-row__name { flex: 1; min-width: 0; font-weight: 500; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .library-row.is-type { padding-left: 34px; }
 .library-row.is-type .library-row__name { font-weight: 400; color: var(--text-2); }

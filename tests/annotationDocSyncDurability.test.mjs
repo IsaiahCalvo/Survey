@@ -4,6 +4,7 @@ import * as Y from 'yjs';
 
 import { openAnnotationDoc } from '../src/services/annotationDocSync.js';
 import { createMemoryAnnotationOutbox } from '../src/services/annotationDocOutbox.js';
+import { getSyncStatusViewModel } from '../src/utils/syncStatusViewModel.js';
 
 // A minimal Supabase test double for the annotation op-log / snapshot path.
 // `insertBehavior` decides what annotation_updates.insert resolves to, so a test
@@ -393,4 +394,134 @@ test('BL-24: fresh clients recover missing predecessors only after a full repair
   assert.deepEqual(ids(afterRepair), ['A', 'B'], 'accepted full snapshot repairs fresh-client replay');
 
   await Promise.all([beforeRepair.destroy(), afterRepair.destroy(), writer.destroy()]);
+});
+
+// KAL-1027: with several saves queued, each one that landed marked the
+// document failed, so the dot flashed "Offline · N saved locally" while online.
+const statusLabels = (statuses) => statuses.map((status) => (
+  getSyncStatusViewModel(status, status.queueSize, false, { offline: false }).label
+));
+const rect = (id) => ({ type: 'rect', data: { id }, pageNumber: 1 });
+
+test('KAL-1027: queued saves say "Saving..." until the last one lands, never "Offline"', async () => {
+  let seq = 0;
+  const supabase = makeSupabase({
+    insertBehavior: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      seq += 1;
+      return { data: { seq }, error: null };
+    },
+  });
+  const handle = await openAnnotationDoc({ actorUserId: 'test-actor',
+    documentId: 'doc-kal1027-queue', supabase, clientId: 'clientQueue',
+    enableLocal: false, enableRealtime: false, doc: new Y.Doc(),
+    outboxStore: createMemoryAnnotationOutbox(),
+  });
+  const statuses = [];
+  handle.onSyncStatus((status) => statuses.push(status));
+
+  handle.applyByPage({ 1: { objects: [rect('a')] } });
+  handle.applyByPage({ 1: { objects: [rect('a'), rect('b')] } });
+  handle.applyByPage({ 1: { objects: [rect('a'), rect('b'), rect('c')] } });
+  await handle.drain();
+  await new Promise((resolve) => setTimeout(resolve, 30));
+
+  assert.ok(Math.max(...statuses.map((status) => status.queueSize)) >= 2, 'several saves were queued at once');
+  assert.deepEqual([...new Set(statusLabels(statuses))], ['Saving...', 'Up to date']);
+  assert.equal(statusLabels(statuses).at(-1), 'Up to date');
+  await handle.destroy();
+});
+
+test('KAL-1027: a lost connection still says "Offline" until it is back and every edit is sent', async () => {
+  let connected = true;
+  let calls = 0;
+  const lost = { message: 'Failed to fetch', code: 'XX000' };
+  const supabase = makeSupabase({
+    insertBehavior: async () => {
+      calls += 1;
+      if (calls === 2) connected = false; // drops while two edits wait
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return connected ? { data: { seq: calls }, error: null } : { data: null, error: lost };
+    },
+  });
+  const origFrom = supabase.from.bind(supabase);
+  supabase.from = (table) => (table === 'annotation_snapshots'
+    ? {
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }),
+      upsert: async () => ({ error: connected ? null : lost }),
+    }
+    : origFrom(table));
+  const handle = await openAnnotationDoc({ actorUserId: 'test-actor',
+    documentId: 'doc-kal1027-lost', supabase, clientId: 'clientLost',
+    enableLocal: false, enableRealtime: false, doc: new Y.Doc(),
+    outboxStore: createMemoryAnnotationOutbox(),
+  });
+  const statuses = [];
+  handle.onSyncStatus((status) => statuses.push(status));
+
+  handle.applyByPage({ 1: { objects: [rect('a')] } });
+  handle.applyByPage({ 1: { objects: [rect('a'), rect('b')] } });
+  handle.applyByPage({ 1: { objects: [rect('a'), rect('b'), rect('c')] } });
+  await handle.drain();
+
+  const failedAt = statuses.findIndex((status) => status.healthy === false);
+  assert.ok(failedAt >= 0, 'the lost connection was reported');
+  assert.deepEqual([...new Set(statusLabels(statuses.slice(0, failedAt)))], ['Saving...']);
+  assert.ok(statuses.slice(failedAt).every((status) => status.healthy === false), 'red for as long as it is down');
+  const status = handle.getSyncStatus();
+  assert.match(
+    getSyncStatusViewModel(status, status.queueSize, false, { offline: true }).label,
+    /^Offline · \d+ saved locally$/,
+  );
+
+  connected = true;
+  await handle.flushSnapshot();
+  for (let tries = 0; tries < 100 && handle.getSyncStatus().stage !== 'idle'; tries += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  assert.equal(statusLabels([handle.getSyncStatus()])[0], 'Up to date', 'back online, all sent');
+  assert.equal(statusLabels(statuses).at(-1), 'Up to date', 'and the screen is told');
+  await handle.destroy();
+});
+
+test('KAL-1027: edits left from an earlier visit are sent on opening, and the dot ends on "Up to date"', async () => {
+  const outboxStore = createMemoryAnnotationOutbox();
+  const options = {
+    actorUserId: 'test-actor', documentId: 'doc-kal1027-replay',
+    enableLocal: false, enableRealtime: false, outboxStore,
+  };
+  const offline = makeSupabase({
+    insertBehavior: () => ({ data: null, error: { message: 'Failed to fetch', code: 'XX000' } }),
+  });
+  const origFrom = offline.from.bind(offline);
+  offline.from = (table) => (table === 'annotation_snapshots'
+    ? {
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }),
+      upsert: async () => ({ error: { message: 'Failed to fetch' } }),
+    }
+    : origFrom(table));
+  const first = await openAnnotationDoc({ ...options, supabase: offline, clientId: 'clientFirst', doc: new Y.Doc() });
+  first.applyByPage({ 1: { objects: [rect('a')] } });
+  first.applyByPage({ 1: { objects: [rect('a'), rect('b')] } });
+  await first.drain();
+  await first.destroy();
+  const left = await outboxStore.list(options.documentId, options.actorUserId);
+  assert.ok(left.length >= 2, 'the unsent edits are kept');
+
+  let seq = 0;
+  const online = makeSupabase({
+    insertBehavior: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      seq += 1;
+      return { data: { seq }, error: null };
+    },
+  });
+  const second = await openAnnotationDoc({ ...options, supabase: online, clientId: 'clientSecond', doc: new Y.Doc() });
+  const statuses = [second.getSyncStatus()];
+  second.onSyncStatus((status) => statuses.push(status));
+  await new Promise((resolve) => setTimeout(resolve, 300));
+
+  assert.ok(!statusLabels(statuses).some((label) => /Offline|Not saved/.test(label)), statusLabels(statuses).join(', '));
+  assert.equal(statusLabels(statuses).at(-1), 'Up to date', 'the last word the screen gets');
+  await second.destroy();
 });

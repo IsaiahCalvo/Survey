@@ -151,3 +151,8 @@ test('the drop never flicks: tab rows keep the new order at once, bookmarks move
   assert.equal(bookmarks.match(/data-bookmark-drag-row=\{/g)?.length, 2);
   assert.match(bookmarks, /useDropSettle\('data-bookmark-drag-row'\)/);
 });
+
+test('a file row picked up in a project keeps its thumbnail', () => {
+  // The placeholder thumbnail is all fills: without the mark it went blank.
+  assert.match(read('src/home/ProjectsFolderTree.jsx'), /className="projects-file-thumb" data-drag-keep-fill=""/);
+});

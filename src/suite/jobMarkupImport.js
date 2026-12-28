@@ -9,6 +9,12 @@ import { calloutToAnnotationObject } from '../utils/calloutAnnotationBridge.js';
 import { pageToPoint } from './walkthruHandoff.js';
 import { JOB_MARKUPS_META, jobMarkupKey } from './jobReturn.js';
 import { walkMarkToSurvey } from './walkMarkToSurvey.js';
+import { sameSpot } from './surveyMarkup.js';
+import {
+  MEASURE_PRESETS, MEASURE_SCALES_META_KEY, isValidMeasureScale, metaScaleForPage, nextMeasureScaleMeta,
+  normalizeMeasureScaleMeta, pageScaleFromObjects, scaleFromPreset,
+} from '../utils/measure/measureScale.js';
+import { LAYERS_META_KEY, addLayer, normalizeLayerState } from '../utils/layers.js';
 
 function editableMark(mark, page, pageNumber, id) {
   const points = (Array.isArray(mark.points) ? mark.points : [])
@@ -96,13 +102,85 @@ function countersAsNumbered(entries) {
   return changed.size ? entries.map((entry) => changed.get(entry) || entry) : entries;
 }
 
-export function importJobMarkups({ handle, floor, pageSize, jobId, newId }) {
+/** Ink the eraser left in pieces is one mark: its other pieces ride on the first. */
+function inkInOnePiece(entries) {
+  const first = new Map(entries.filter(({ mark }) => mark?.style?.ink && mark.id).map((entry) => [`${entry.pageNumber}:${entry.mark.id}`, entry]));
+  const more = new Map();
+  const rest = entries.filter((entry) => {
+    const [, id] = String(entry.mark?.id || '').match(/^(.*):outline:\d+$/) || [];
+    const whole = id && entry.mark.style?.ink && first.get(`${entry.pageNumber}:${id}`);
+    if (whole) more.set(whole, [...(more.get(whole) || []), entry.mark.rings]);
+    return !whole;
+  });
+  return more.size ? rest.map((entry) => (more.has(entry) ? { ...entry, mark: { ...entry.mark, pieces: more.get(entry) } } : entry)) : rest;
+}
+
+/** 1/4" = 1' from paper inches to a real inch, under the name Survey has for it. */
+function scaleFromPaperInches(perRealInch) {
+  const paperIn = Number(perRealInch) * 12;
+  if (!(paperIn > 0) || !Number.isFinite(paperIn)) return null;
+  const preset = MEASURE_PRESETS.find((one) => one.unit === 'ft' && Math.abs(one.paperIn / paperIn - 1) < 0.001);
+  if (preset) return scaleFromPreset(preset.id);
+  const feet = 1 / paperIn;
+  const whole = Math.round(feet);
+  const step = [2, 4, 8, 16, 32, 64].find((parts) => Math.abs(Math.round(paperIn * parts) / (paperIn * parts) - 1) < 0.001);
+  const label = whole > 1 && !step && Math.abs(whole / feet - 1) < 0.001 ? `1" = ${whole}'`
+    : step && paperIn < 1 ? `${Math.round(paperIn * step)}/${step}" = 1'` : `${Math.round(paperIn * 1e4) / 1e4}" = 1'`;
+  return { ptPerUnit: paperIn * 72, unit: 'ft', label };
+}
+
+/** Each page's plan scale, on a page that has none here. Returns how many were set. */
+function importScales(handle, entries) {
+  let meta = handle.getMeta(MEASURE_SCALES_META_KEY);
+  let count = 0;
+  for (const { mark, pageNumber } of entries) {
+    const scale = isValidMeasureScale(mark.scale) ? mark.scale : scaleFromPaperInches(mark.inPerRealIn);
+    if (!scale || metaScaleForPage(normalizeMeasureScaleMeta(meta), pageNumber)
+      || pageScaleFromObjects(handle.getByPage()?.[pageNumber]?.objects)) continue;
+    meta = nextMeasureScaleMeta(meta, pageNumber, scale);
+    count += 1;
+  }
+  if (count) handle.setMeta(MEASURE_SCALES_META_KEY, meta);
+  return count;
+}
+
+/** @returns {{marks:number, scales:number}} how many of each were added */
+export function importJobMarkups({ floor, ...rest }) {
+  const isScale = ({ mark }) => mark?.shape === 'pageScale';
+  const scales = importScales(rest.handle, floor.markups.filter(isScale));
+  return { marks: importMarks({ ...rest, floor: { ...floor, markups: floor.markups.filter((entry) => !isScale(entry)) } }), scales };
+}
+
+function importMarks({ handle, floor, pageSize, jobId, newId }) {
   const byPage = { ...handle.getByPage() };
   const imported = [...(handle.getMeta(JOB_MARKUPS_META) || [])];
   const seen = new Set(imported.filter((entry) => entry.jobId === jobId).map((entry) => entry.key));
+  // A job file made here and opened again: its marks are still on this very file,
+  // on a hidden layer too, and a second copy would lie on top of each. One that
+  // sits somewhere else in the job still comes in beside it.
+  const here = new Map(Object.values(byPage).flatMap((entry) => (entry?.objects || [])
+    .flatMap((object) => [object?.data?.id, object?.id, object?.annotationId].filter(Boolean).map((id) => [String(id), object]))));
+  const near = (a, b) => !Number.isFinite(a) || !Number.isFinite(b) || Math.abs(a - b) < 0.5;
+  const isHere = (mark, object, page) => {
+    const id = String(mark.id || '');
+    if (/:(run|outline):\d+$/.test(id)) return here.has(id.replace(/:(run|outline):\d+$/, ''));
+    const own = here.get(id);
+    return Boolean(own) && ((near(own.left, object.left) && near(own.top, object.top)) || sameSpot(own, mark, page));
+  };
+  // A mark goes on the layer it was on, by name.
+  let layers = handle.getMeta(LAYERS_META_KEY);
+  const layerFor = (name) => {
+    const wanted = String(name).trim().toLowerCase();
+    const found = normalizeLayerState(layers).layers.find((layer) => layer.name.toLowerCase() === wanted);
+    if (found) return found.id;
+    const added = addLayer(layers, { name });
+    layers = added.state;
+    return added.layer.id;
+  };
   const target = new Set();
+  let count = 0;
   let renumbered = false;
-  for (const { mark, pageNumber, linkPage } of countersAsNumbered(floor.markups)) {
+  for (const { mark, pageNumber, linkPage } of countersAsNumbered(inkInOnePiece(floor.markups))) {
     const key = jobMarkupKey(mark);
     if (seen.has(key)) continue;
     // The same red line on a sheet Plot renumbered: only its page id is new.
@@ -120,17 +198,21 @@ export function importJobMarkups({ handle, floor, pageSize, jobId, newId }) {
     // Walkthru says how each mark was painted; Plot's red lines are plain.
     const painted = Boolean(mark.style && typeof mark.style === 'object');
     const object = painted ? walkMarkToSurvey(mark, { page, pageNumber, id, linkPage, pageSize }) : editableMark(mark, page, pageNumber, id);
-    if (!object) continue;
+    if (!object || isHere(mark, object, page)) continue;
     if (!painted && ['rectangle', 'ellipse', 'cloud'].includes(mark.shape)) object.strokeWidth = 1;
     object.id = id;
     object.data = { ...object.data, id };
+    if (typeof mark.layer === 'string' && mark.layer.trim()) object.layerId = layerFor(mark.layer);
+    count += 1;
     const entry = byPage[pageNumber] || {};
     byPage[pageNumber] = { ...entry, objects: [...(entry.objects || []), object] };
     imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id });
     seen.add(key);
     target.add(String(pageNumber));
   }
-  if (!target.size && !renumbered) return;
+  if (!target.size && !renumbered) return 0;
+  if (layers !== handle.getMeta(LAYERS_META_KEY)) handle.setMeta(LAYERS_META_KEY, layers);
   if (target.size) handle.applyByPage(byPage, { onlyPages: [...target] });
   handle.setMeta(JOB_MARKUPS_META, imported);
+  return count;
 }

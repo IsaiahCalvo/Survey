@@ -9,6 +9,11 @@
   color: transparent;
 }
 
+/* A ticked box wears the accent, as Walkthru's, never the browser's blue. */
+input:is([type='checkbox'], [type='radio']) {
+  accent-color: var(--accent);
+}
+
 /* ============================================================================
    Survey — HOVER, PRESSED and FOCUS. One file, every control.
    ============================================================================

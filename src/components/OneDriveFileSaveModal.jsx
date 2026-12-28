@@ -14,6 +14,7 @@ const OneDriveFileSaveModal = ({
   extension = '.xlsx',
   busy = false,
   atRoot = false,
+  taken = null, // { canOverwrite, onOverwrite, onCopy, onBack }: a file with this name is there
 }) => {
   const [fileName, setFileName] = useState(defaultFileName);
   const [selectedFolder, setSelectedFolder] = useState(MY_FILES);
@@ -50,16 +51,18 @@ const OneDriveFileSaveModal = ({
 
   const handleFileNameChange = (e) => {
     const value = e.target.value;
+    taken?.onBack();
     setFileName(value);
     setFileNameError(validateFileName(value.trim()));
   };
 
   const handleFolderSelect = (folder) => {
+    taken?.onBack();
     setSelectedFolder(folder);
   };
 
   const handleSave = () => {
-    if (busy) return;
+    if (busy || taken) return;
     // Validate filename
     const error = validateFileName(fileName.trim());
     if (error) {
@@ -106,13 +109,16 @@ const OneDriveFileSaveModal = ({
       zIndex={10000}
       footer={(
         <>
-          <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>Cancel</button>
-          <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={handleSave} disabled={busy || !selectedFolder || !fileName.trim() || fileNameError}>Save</button>
+          <button type="button" className="hub-btn dialog-touch-pad" onClick={taken ? taken.onBack : onClose} disabled={busy}>{taken ? 'Back' : 'Cancel'}</button>
+          {taken && <button type="button" className="hub-btn dialog-touch-pad" onClick={taken.onOverwrite} disabled={busy || !taken.canOverwrite}>Overwrite</button>}
+          {taken
+            ? <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={taken.onCopy} disabled={busy}>Save a copy</button>
+            : <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={handleSave} disabled={busy || !selectedFolder || !fileName.trim() || fileNameError}>Save</button>}
         </>
       )}
     >
         {/* File name input */}
-        <div style={{ marginBottom: '16px' }}>
+        <div style={{ marginBottom: '4px' }}>
           <div style={{
             fontSize: TYPOGRAPHY.fontSize.sm,
             fontWeight: TYPOGRAPHY.fontWeight.medium,
@@ -148,16 +154,17 @@ const OneDriveFileSaveModal = ({
               boxSizing: 'border-box',
             }}
           />
-          {fileNameError && (
-            <div style={{
-              marginTop: '6px',
-              fontSize: TYPOGRAPHY.fontSize.sm,
-              color: 'var(--danger-text)',
-              fontFamily: TYPOGRAPHY.fontFamily.default,
-            }}>
-              {fileNameError}
-            </div>
-          )}
+          {/* Its line is there from the start, so the window never grows. */}
+          <div role="alert" style={{
+            marginTop: '4px',
+            height: '18px',
+            lineHeight: '18px',
+            fontSize: TYPOGRAPHY.fontSize.sm,
+            color: 'var(--danger-text)',
+            fontFamily: TYPOGRAPHY.fontFamily.default,
+          }}>
+            {fileNameError || (taken ? 'A file with this name already exists.' : '')}
+          </div>
         </div>
 
         {/* Folder selection label */}
@@ -200,7 +207,9 @@ const OneDriveFileSaveModal = ({
             fontSize: TYPOGRAPHY.fontSize.md,
             color: selectedFolder ? COLORS.text.secondary : COLORS.text.muted,
             fontFamily: TYPOGRAPHY.fontFamily.mono,
-            wordBreak: 'break-all',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
           }}>
             {getDisplayPath()}
           </div>

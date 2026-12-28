@@ -473,3 +473,16 @@ test('the unpin cross covers the width figure and stays whole (KAL-1018)', () =>
   assert.match(rule, /top: 0;\s*right: 0;/);
   assert.match(css, /\.is-phone \.pinned-dock__remove \{ width: 18px; height: 18px; \}/);
 });
+
+test('Escape puts a carried pin, or the carried bar, back where it was', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const dock = await readFile(new URL('../src/components/PinnedToolsDock.jsx', import.meta.url), 'utf8');
+  assert.match(dock, /ev\.key !== 'Escape' \|\| !handlers\) return;[\s\S]{0,120}end\(null, true\);/);
+  assert.match(dock, /ev\.key !== 'Escape' \|\| !drag\.activated\) return;[\s\S]{0,120}finish\(drag, false\);/);
+});
+
+test('Enter in Find a tool pins the tool with that name', () => {
+  assert.equal(matchPinKinds('line')[0].id, 'line');
+  assert.equal(matchPinKinds('Poly').map((kind) => kind.id).join(), 'polygon,polyline');
+  assert.equal(matchPinKinds('circle')[0].id, 'ellipse');
+});

@@ -114,7 +114,7 @@ import {
 // surface (per checker W5: ship an actual surface, not paper-over).
 import { auditResidue } from '../../lib/collab/cleanupResidueAudit.js';
 import { isOwner } from '../../lib/collab/permissionScope.js';
-import { createDocumentRoleRefresh, DOCUMENT_ROLE_SETTLED_EVENT, fetchMyDocumentRole, focusEventRoleToken } from '../../lib/collab/documentRole.js';
+import { createDocumentRoleRefresh, DOCUMENT_ROLE_SETTLED_EVENT, fetchMyDocumentRole, focusEventRoleToken, readMyDocumentRole } from '../../lib/collab/documentRole.js';
 import { canCommentRole, drawingRole } from '../../utils/collaboratorRoles.js';
 import { createBackoffState } from '../../utils/pollingBackoff.js';
 import { CleanupResidueReviewPanel } from './CleanupResidueReviewPanel.jsx';
@@ -1685,7 +1685,7 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
     setDocRole(null);
     setViewerBannerDismissed(false);
     if (!supabase || !docId || String(docId).startsWith('device-')) return undefined;
-    const roleRefresh = createDocumentRoleRefresh(() => fetchMyDocumentRole(supabase, docId), (role) => {
+    const roleRefresh = createDocumentRoleRefresh(() => readMyDocumentRole(supabase, docId), (role) => {
       setDocRole(role);
       setViewerBannerDismissed(false);
     }, (settled) => {
@@ -1694,7 +1694,15 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
       try {
         window.dispatchEvent(new CustomEvent(DOCUMENT_ROLE_SETTLED_EVENT, { detail: { docId, ...settled } }));
       } catch { /* no window events: nothing to tell */ }
-    }, () => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
+    }, () => (typeof performance !== 'undefined' ? performance.now() : Date.now()), (lost) => {
+      // Removed from the project, or the file moved out of it: nothing they do
+      // here is kept, so say so instead of waiting for a refused save.
+      setAccessRevoked(lost);
+      setStorageState((current) => {
+        if (lost) return { code: 'permission_revoked', role: 'unknown' };
+        return current?.code === 'permission_revoked' ? { code: 'ok', role: 'unknown' } : current;
+      });
+    });
     const refreshVisible = (reason, token = null) => {
       if (isActiveRef.current && document.visibilityState !== 'hidden' && roleRefresh.role !== 'owner') {
         void roleRefresh.refresh(reason, token);

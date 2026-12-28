@@ -92,7 +92,7 @@ function pinLabel(pin) {
   return `${pinCode(pin) || PIN_KIND_LABELS[pin.kind]}, ${PIN_STATUS_LABELS[pin.status] || ''}`.trim();
 }
 
-function Pin({ pin, anchor, people, open, faded, pageWidth, pageHeight, canMove, onPress, passThrough = false }) {
+function Pin({ pin, anchor, people, open, faded, pageWidth, pageHeight, canMove, moving = false, onPress, passThrough = false }) {
   const place = pinPlacement(pin, pageWidth, pageHeight);
   return (
     <button
@@ -124,7 +124,7 @@ function Pin({ pin, anchor, people, open, faded, pageWidth, pageHeight, canMove,
         background: PIN_BODY,
         boxShadow: open ? '0 0 0 2px #87ABF8, 0 1px 3px rgba(0, 0, 0, 0.35)' : '0 1px 3px rgba(0, 0, 0, 0.35)',
         opacity: faded ? 0.5 : 1,
-        cursor: canMove ? 'grab' : 'pointer',
+        cursor: moving ? 'grabbing' : canMove ? 'grab' : 'pointer',
         pointerEvents: passThrough ? 'none' : 'auto',
         touchAction: passThrough ? undefined : 'none',
         display: 'flex',
@@ -188,6 +188,10 @@ export default function PagePinsLayer({ documentId, pageNumber, pageWidth, pageH
     e.preventDefault();
     const el = e.currentTarget;
     const start = { x: e.clientX, y: e.clientY };
+    // The pin stands on its tip (bottom left). Keep the tip as far from the
+    // pointer as it was, or the pin jumps by half its size when a drag starts.
+    const box = el.getBoundingClientRect();
+    const grab = { x: box.left - e.clientX, y: box.bottom - e.clientY };
     let dragging = false;
     const mayMove = canWrite && Boolean(pin.id);
     try { el.setPointerCapture?.(e.pointerId); } catch { /* fine */ }
@@ -195,7 +199,7 @@ export default function PagePinsLayer({ documentId, pageNumber, pageWidth, pageH
       if (ev.pointerId !== e.pointerId || !mayMove) return;
       if (!dragging && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < DRAG_SLOP) return;
       dragging = true;
-      const point = pointAt(ev.clientX, ev.clientY);
+      const point = pointAt(ev.clientX + grab.x, ev.clientY + grab.y);
       if (point) setPagePinsState({ moving: { id: pin.id, pageNumber, x: point.x, y: point.y } });
     };
     const finish = (ev) => {
@@ -260,6 +264,7 @@ export default function PagePinsLayer({ documentId, pageNumber, pageWidth, pageH
           pageWidth={pageWidth}
           pageHeight={pageHeight}
           canMove={canWrite}
+          moving={moving?.id === pin.id}
           passThrough={passThrough}
           onPress={pressPin(pin)}
         />

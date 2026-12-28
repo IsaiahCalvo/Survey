@@ -25,7 +25,7 @@ import { AuthContext } from '../contexts/AuthContext';
 import { createDocumentInvite, buildInviteUrl, resendDocumentInvite } from '../services/documentInviteService';
 import { createProjectInvite, resendProjectInvite } from '../services/projectInviteService';
 import { createTemplateInvite, resendTemplateInvite } from '../services/templateInviteService';
-import { mergeRetryResult, summarizeInviteSend } from './inviteSendSummary';
+import { badInviteEmailsText, mergeRetryResult, ownInviteEmailText, splitInviteEmails, summarizeInviteSend } from './inviteSendSummary';
 import InviteSendNotice from './InviteSendNotice';
 import { grantRememberedDocumentTemplates } from '../services/sharedTemplates.js';
 import { supabase } from '../supabaseClient';
@@ -51,14 +51,6 @@ const KIND_LABEL = { document: 'document', project: 'project', template: 'templa
 const roleOptionsNow = () => roleNamesHighToLow().slice().reverse();
 
 const PAID_TIERS = new Set(['pro', 'enterprise', 'developer']);
-
-function parseEmails(raw) {
-  return (raw || '')
-    .split(/[\s,;]+/)
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean)
-    .filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
-}
 
 export default function ShareModal({
   open,
@@ -210,8 +202,12 @@ export default function ShareModal({
   const sendInvite = async () => {
     setError(''); setSuccess('');
     if (blockedReason) { setError(blockedReason); return; }
-    const list = parseEmails(emails);
+    const { emails: list, bad } = splitInviteEmails(emails);
+    const notEmails = badInviteEmailsText(bad);
+    if (notEmails) { setError(notEmails); return; }
     if (!list.length) { setError('Enter at least one valid email.'); return; }
+    const own = ownInviteEmailText(list, currentUser?.email);
+    if (own) { setError(own); return; }
     setSendEntries(null);
     setBusy(true);
     const results = await Promise.all(list.map((addr) => mintInvite(addr)));
@@ -366,29 +362,33 @@ export default function ShareModal({
             </div>
           )}
 
-          {blockedReason && (
-            <div style={{ background: 'var(--alert-danger-bg)', border: 'var(--alert-danger-border)', borderRadius: 'var(--alert-radius)', padding: '8px 10px', color: C.ink, fontSize: 12 }}>
-              {blockedReason}
-            </div>
-          )}
-          {error && !blockedReason && (
-            <div style={{ background: 'var(--alert-danger-bg)', border: 'var(--alert-danger-border)', borderRadius: 'var(--alert-radius)', padding: '8px 10px', color: C.ink, fontSize: 12 }}>
-              {error}
-            </div>
-          )}
-          {sendEntries && !blockedReason && (
-            <InviteSendNotice
-              summary={summarizeInviteSend(sendEntries, { roleLabel: role })}
-              busy={busy}
-              onCopyLink={copyFailedInviteLink}
-              onRetry={retrySend}
-            />
-          )}
-          {success && (
-            <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 10px', color: 'var(--success-text)', fontSize: 12 }}>
-              {success}
-            </div>
-          )}
+          {/* One line is kept for the message, so the window does not grow and
+              shift under the pointer as it comes. */}
+          <div data-share-notice="" style={{ minHeight: 35, display: 'flex', flexDirection: 'column', gap: 18 }}>
+            {blockedReason && (
+              <div style={{ background: 'var(--alert-danger-bg)', border: 'var(--alert-danger-border)', borderRadius: 'var(--alert-radius)', padding: '8px 10px', color: C.ink, fontSize: 12 }}>
+                {blockedReason}
+              </div>
+            )}
+            {error && !blockedReason && (
+              <div style={{ background: 'var(--alert-danger-bg)', border: 'var(--alert-danger-border)', borderRadius: 'var(--alert-radius)', padding: '8px 10px', color: C.ink, fontSize: 12 }}>
+                {error}
+              </div>
+            )}
+            {sendEntries && !blockedReason && (
+              <InviteSendNotice
+                summary={summarizeInviteSend(sendEntries, { roleLabel: role })}
+                busy={busy}
+                onCopyLink={copyFailedInviteLink}
+                onRetry={retrySend}
+              />
+            )}
+            {success && (
+              <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 10px', color: 'var(--success-text)', fontSize: 12 }}>
+                {success}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Footer */}

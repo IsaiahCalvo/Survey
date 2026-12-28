@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  projectSheets, steppedSheet, sheetPosition, sheetStepForKey, sheetLabel, sheetTitle,
+  projectSheets, steppedSheet, sheetPosition, sheetStepForKey, onSheetBarButton, sheetLabel, sheetTitle,
   filterSheets, storedProjectOrder, GRID_AUTO, parseGridColumns, gridColumnsFor,
   sheetCardLabel, sheetRowParts, openAllChoice, narrowSheets,
 } from '../src/sheets/sheetSet.js';
@@ -111,4 +111,25 @@ test('KAL-971: on a phone the sheet bar steps aside for a picked mark\'s bar, wh
   const rule = css.match(/body:has\(\.selection-quick-bar\[data-phone='true'\]\[data-visible='true'\]\) \.sheet-set-bar\.is-phone \{([^}]*)\}/);
   assert.ok(rule);
   assert.match(rule[1], /visibility: hidden/);
+});
+
+test('Shift+arrows still step after a press on Single, List or Grid; the open picker keeps its keys', () => {
+  const on = (...marks) => ({ closest: (sel) => (marks.some((m) => sel === `[${m}]`) ? {} : null) });
+  assert.equal(onSheetBarButton(on('data-sheet-set-bar')), true);
+  assert.equal(onSheetBarButton(on('data-sheet-set-bar', 'data-sheet-picker')), false);
+  assert.equal(onSheetBarButton(on()), false);
+  assert.equal(onSheetBarButton(null), false);
+  const shell = readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
+  assert.match(shell, /isTypingTarget\(event\.target\) && !onSheetBarButton\(event\.target\)/);
+});
+
+test('the sheet bar keeps one width and the picker\'s names stay inside it', () => {
+  const css = readFileSync(new URL('../src/sheets/sheetSet.css', import.meta.url), 'utf8');
+  // As wide as the longest name in the set, never a flat 320px: that covered
+  // the page and the spot under a low mark's rotate grabber.
+  assert.doesNotMatch(css, /\.sheet-set-bar__picker \{ width: \d/);
+  assert.match(css, /\.sheet-set-bar__name-sizer::before \{ content: attr\(data-name\); \}/);
+  const bar = readFileSync(new URL('../src/sheets/SheetSetBar.jsx', import.meta.url), 'utf8');
+  assert.match(bar, /data-name=\{longestLabel\}/);
+  assert.match(css, /\.sheet-set-picker__list \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
 });

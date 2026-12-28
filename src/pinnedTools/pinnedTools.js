@@ -87,10 +87,14 @@ export function matchPinKinds(query, { includeImage = false } = {}) {
   const pool = includeImage ? [...offeredKinds, INSERT_IMAGE_PIN_KIND] : offeredKinds;
   const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return pool;
-  return pool.filter((kind) => {
+  const found = pool.filter((kind) => {
     const hay = `${kind.label} ${kind.group} ${kind.words || PIN_KIND_WORDS[kind.id] || ''}`.toLowerCase();
     return words.every((word) => hay.includes(word));
   });
+  // Enter pins the first one, so a tool with that name leads: "line" is Line,
+  // not Polygon for its "outline".
+  const named = (kind) => kind.label.toLowerCase().startsWith(words.join(' '));
+  return [...found.filter(named), ...found.filter((kind) => !named(kind))];
 }
 
 // One rule for every pin (owner 2026-10-27, "they all follow the same

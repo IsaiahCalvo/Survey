@@ -101,8 +101,10 @@ export function DriveConnectDialog({ provider = 'google', purpose = 'open', onDo
             {waiting ? (<><Spinner size={14} color="currentColor" />Waiting for {who}…</>) : (<><Icon name={provider === 'google' ? 'google' : 'microsoft'} size={14} />Connect {who}</>)}
           </button>
         </div>
-        {waiting && <ConnectWaiting who={who} page={page} />}
-        {error && <p className="sheet-sync-paste-error" role="alert">{error}</p>}
+        <div className="drive-connect-words">
+          {waiting && <ConnectWaiting who={who} page={page} />}
+          {error && <p className="sheet-sync-paste-error" role="alert">{error}</p>}
+        </div>
         <ClaimCodeBox provider={provider} onClaim={claimCode} />
       </div>
     </DialogCard>
@@ -286,10 +288,12 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
               {busy === 'connect' ? (<><Spinner size={14} color="currentColor" />Waiting for Microsoft…</>) : (<><Icon name="microsoft" size={14} />Connect Microsoft</>)}
             </button>
           </div>
-          {busy === 'connect' && <ConnectWaiting who="Microsoft" page={page} />}
-          {busy !== 'connect' && problem.error && problem.code === 'not_connected' && !/^Connect Microsoft first/i.test(problem.error) && (
-            <p className="sheet-sync-paste-error" role="alert">{problem.error}</p>
-          )}
+          <div className="drive-connect-words">
+            {busy === 'connect' && <ConnectWaiting who="Microsoft" page={page} />}
+            {busy !== 'connect' && problem.error && problem.code === 'not_connected' && !/^Connect Microsoft first/i.test(problem.error) && (
+              <p className="sheet-sync-paste-error" role="alert">{problem.error}</p>
+            )}
+          </div>
           <ClaimCodeBox provider="msgraph" onClaim={claimCode} />
         </div>
       ) : (
@@ -306,6 +310,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
               onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.stopPropagation(); setQuery(''); } }}
             />
           </div>
+          <div className="drive-picker-lists">
           {searchBody ? (
             <>
               {noDrive && !searchText && found?.files?.length ? (
@@ -367,6 +372,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
             )}
           </div>
           </>)}
+          </div>
           <form className="sheet-sync-code" onSubmit={openLink}>
             <label htmlFor="drive-picker-link">File or folder in SharePoint or Teams? Paste its link.</label>
             <div className="sheet-sync-code__row">
@@ -385,7 +391,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
               </button>
             </div>
           </form>
-          {pasteError && <p className="sheet-sync-paste-error" role="alert">{pasteError}</p>}
+          <p className="sheet-sync-paste-error is-steady" role="alert">{pasteError}</p>
         </div>
       )}
     </DialogCard>

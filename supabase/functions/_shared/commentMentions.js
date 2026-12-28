@@ -4,9 +4,10 @@
 export const MENTION_EMAIL_WINDOW_MS = 15 * 60 * 1000;
 export const MENTION_EXCERPT_CHARS = 280;
 // The app the link opens: Survey Nightly (where comments live while in beta)
-// or the stable site. Anything else falls back to the stable site.
+// or the live site. Anything else, the old surveytool.app address included, goes
+// to the live site, as in the sharing emails (send-email/policy.js).
 export const MENTION_LINK_ORIGINS = Object.freeze([
-  'https://surveytool.app',
+  'https://survey.kalvoe.com',
   'https://surveytool-nightly.vercel.app',
 ]);
 

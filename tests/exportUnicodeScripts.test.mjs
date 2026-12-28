@@ -312,6 +312,7 @@ const SCRIPT_CASES = [
   ['typographic punctuation', '“Spalling” • €120 ± 5° — noted…'],
   ['survey symbols', '☑ done ✓ ok ✗ fail ★ ● ■ ⚠ ☐'],
   ['arrows and circled numbers', '① → ⌀ 12mm'],
+  ['maths signs', 'gap ≤ 5 mm, slope ≥ 2 %, ≈ 3 m, x ≠ y ∠ ⊥ ⇒ ∞ ∑'],
   ['Hebrew', 'בדיקת קורה'],
   ['Thai', 'ตรวจสอบคาน'],
   ['Arabic', 'فحص العارضة'],
