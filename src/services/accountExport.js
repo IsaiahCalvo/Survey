@@ -75,8 +75,19 @@ function uniquePath(taken, path) {
 }
 
 /**
+ * A Walkthru file's walk and what follows it. A plan and its page pictures sit
+ * at <user>/<walk>/…, a photo or recording at <user>/walkthroughs/<walk>/…
+ */
+function walkFileParts(path, walks) {
+  const [, first, ...rest] = path.split('/');
+  if (first === 'walkthroughs' && rest.length > 1) return { walkId: rest[0], rest: rest.slice(1) };
+  if (walks.has(first) && rest.length) return { walkId: first, rest };
+  return null;
+}
+
+/**
  * Where each stored file goes in the zip: PDFs by project and name, media by
- * document, Plot jobs by Project and job name.
+ * document, Walkthru's files by walk, Plot jobs by Project and job name.
  */
 export function planExportPaths(manifest) {
   const documents = manifest.tables?.documents || [];
@@ -86,6 +97,21 @@ export function planExportPaths(manifest) {
   const plotJobs = manifest.tables?.plot?.jobs || [];
   const plotJobByKey = new Map(plotJobs.filter((j) => j.file_key).map((j) => [j.file_key, j]));
   const taken = new Set();
+  const walks = new Map((manifest.tables?.walkthru?.walkthroughs || []).map((w) => [String(w.id), w]));
+  const walkFolders = new Map();
+  const folderNames = new Set();
+  // Two walks may share a name; each keeps a folder of its own.
+  const walkFolder = (id) => {
+    let folder = walkFolders.get(id);
+    if (!folder) {
+      const name = safeName(String(walks.get(id)?.name ?? '').replace(/(\.pdf)?[.\s]*$/i, ''), id);
+      folder = name;
+      for (let n = 2; folderNames.has(folder.toLowerCase()); n += 1) folder = `${name} (${n})`;
+      folderNames.add(folder.toLowerCase());
+      walkFolders.set(id, folder);
+    }
+    return folder;
+  };
 
   return manifest.files.map((file) => {
     const plotJob = file.bucket === 'plot-files' ? plotJobByKey.get(file.path) : null;
@@ -106,26 +132,34 @@ export function planExportPaths(manifest) {
       const docName = safeName(docById.get(docId)?.name?.replace(/\.pdf$/i, ''), docId);
       return { ...file, zipPath: uniquePath(taken, `Survey media/${docName}/${safeName(marker, 'marker')}/${safeName(leaf, 'file')}`) };
     }
+    if (file.bucket === 'walkthrough-assets') {
+      const walk = walkFileParts(file.path, walks);
+      const parts = walk ? [walkFolder(walk.walkId), ...walk.rest] : file.path.split('/').slice(1);
+      const leaf = parts.map((part) => safeName(part, 'file')).join('/') || safeName(file.path, 'file');
+      return { ...file, zipPath: uniquePath(taken, `Walkthru files/${leaf}`) };
+    }
     return { ...file, zipPath: uniquePath(taken, `Other files/${file.bucket}/${file.path}`) };
   });
 }
 
 const README = (manifest) => `Your Survey data, exported ${manifest.exported_at}.
 
-data.json      Every record of yours: account, plan, projects, templates,
-               documents, markups (document_annotations), spaces, survey
-               sessions and items, issues (project_items) and their comments,
-               the Walkthru walks linked to your projects
-               (project_walkthroughs), files sent between the apps
-               (suite_transfers), sharing, connected services, agents and
-               usage. Your Walkthru walks, pages, notes and recordings are
-               under "walkthru", and your Plot jobs, labels and opens under
-               "plot", by table. Sign-in tokens are left out.
-Documents/     Your PDFs, in folders by project.
-Survey media/  Photos, video and audio from survey markers, by document.
-Plot jobs/     The Plot job files (.plt) in your projects, in folders by
-               project.
-Other files/   Anything else stored for your account.
+data.json        Every record of yours: account, plan, projects, templates,
+                 documents, markups (document_annotations), spaces, survey
+                 sessions and items, issues (project_items) and their
+                 comments, the Walkthru walks linked to your projects
+                 (project_walkthroughs), files sent between the apps
+                 (suite_transfers), sharing, connected services, agents and
+                 usage. Your Walkthru walks, pages, notes, comments, form
+                 answers and recordings are under "walkthru", and
+                 your Plot jobs, labels and opens under "plot", by table.
+                 Sign-in tokens are left out.
+Documents/       Your PDFs, in folders by project.
+Survey media/    Photos, video and audio from survey markers, by document.
+Walkthru files/  Your Walkthru plans, photos and audio, in folders by walk.
+Plot jobs/       The Plot job files (.plt) in your projects, in folders by
+                 project.
+Other files/     Anything else stored for your account.
 `;
 
 // Each zip is built in memory before it is saved, so big accounts are split

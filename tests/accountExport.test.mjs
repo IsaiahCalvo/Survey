@@ -43,6 +43,26 @@ test('export paths: PDFs by project and name, media by document, the rest kept',
   ]);
 });
 
+test('export paths: a walk\'s plans and photos share its folder, and two walks of one name keep two', () => {
+  const paths = planExportPaths({
+    tables: { walkthru: { walkthroughs: [{ id: 'w1', name: 'Level 1.pdf' }, { id: 'w2', name: 'level 1' }] } },
+    files: [
+      { bucket: 'walkthrough-assets', path: 'u1/w1/source/a1/v1/plan.pdf' },
+      { bucket: 'walkthrough-assets', path: 'u1/walkthroughs/w1/photos/p1.jpg' },
+      { bucket: 'walkthrough-assets', path: 'u1/w2/source/a2/v1/plan.pdf' },
+      { bucket: 'walkthrough-assets', path: 'u1/walkthroughs/gone/photos/p2.jpg' },
+      { bucket: 'walkthrough-assets', path: 'u1/avatar.png' },
+    ],
+  }).map((f) => f.zipPath);
+  assert.deepEqual(paths, [
+    'Walkthru files/Level 1/source/a1/v1/plan.pdf',
+    'Walkthru files/Level 1/photos/p1.jpg',
+    'Walkthru files/level 1 (2)/source/a2/v1/plan.pdf',
+    'Walkthru files/gone/photos/p2.jpg',
+    'Walkthru files/avatar.png',
+  ]);
+});
+
 test('the zip holds data.json, the files, and lists what failed', async () => {
   const fetched = [];
   const fetchImpl = async (url) => {
