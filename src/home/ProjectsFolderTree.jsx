@@ -2769,6 +2769,7 @@ export default function ProjectsFolderTree({
         <Suspense fallback={null}>
           <ProjectSettingsLazy
             project={localProjects.find((p) => p.id === settingsProject.id) || settingsProject}
+            projects={localProjects}
             role={projectRoleFor(settingsProject)}
             isOwner={Boolean(canManageProject(settingsProject, user?.id))}
             onClose={() => setSettingsProject(null)}

@@ -4,9 +4,10 @@
 -- every rule about them read the Survey plan alone. A person with Walkthru Pro
 -- and Survey Free was refused a second Project ("Your plan allows 1 active
 -- project."), could not invite anyone to a Project ("You don't have permission
--- to do this.") or have the invite emailed, and came in as a Viewer when invited as an Editor, while each
--- app can be bought and used alone. Walkthru's plan is `account_plan` in the
--- account's app metadata, which only the server writes.
+-- to do this.") or have the invite emailed, and came in as a Viewer when
+-- invited as an Editor, while each app can be bought and used alone.
+-- Walkthru's plan is `account_plan` in the account's app metadata, which only
+-- the server writes.
 --
 -- Nothing else changes: Survey's own limits (documents, storage, templates)
 -- still read the Survey plan. The file can run twice.
