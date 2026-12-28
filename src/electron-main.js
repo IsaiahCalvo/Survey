@@ -66,6 +66,19 @@ function isTrustedAppIpcEvent(event) {
     platform: process.platform,
   });
 }
+// The camera, microphone and location are for the app's own page. Electron says
+// yes to any page that asks, a sign-in page in the same window included.
+const DEVICE_PERMISSIONS = new Set(['media', 'geolocation', 'midi', 'midiSysex', 'display-capture', 'idle-detection']);
+function guardDevicePermissions(session) {
+  if (!session?.setPermissionRequestHandler) return;
+  const allowed = (sender, permission, url) => !DEVICE_PERMISSIONS.has(permission)
+    || isTrustedAppIpcEvent({ sender, senderFrame: { url: url || sender?.getURL?.() } });
+  session.setPermissionRequestHandler((sender, permission, answer, details) => {
+    answer(allowed(sender, permission, details?.isMainFrame === false ? 'about:blank' : details?.requestingUrl));
+  });
+  session.setPermissionCheckHandler?.((sender, permission, _origin, details) => (
+    allowed(sender, permission, details?.isMainFrame === false ? 'about:blank' : details?.requestingUrl)));
+}
 const ipcMain = createTrustedIpcMain(electronIpcMain, isTrustedAppIpcEvent);
 
 // 2026-06-04 — Continuous main-process renderer console capture.
@@ -520,6 +533,7 @@ function createWindow() {
     },
   });
   surveyMainWindow = win;
+  guardDevicePermissions(win.webContents.session);
   if (windowState.maximized === true) win.maximize();
   keepWindowPlace(win);
 
@@ -991,7 +1005,8 @@ function createAppMenu() {
     {
       label: 'Window',
       submenu: [
-        { role: 'minimize' },
+        // Off the Mac, Ctrl+M is the page's own key (Keep this zoom).
+        isMac ? { role: 'minimize' } : { label: 'Minimize', click: () => getTargetWindow()?.minimize() },
         { role: 'zoom' },
         ...(isMac
           ? [

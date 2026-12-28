@@ -7,7 +7,8 @@
 //   - a second column with the same header,
 //   - a row with no Item name, in a survey kept only on this computer,
 //   - a survey sheet that belongs to no category (a copy, say),
-//   - an answer its line does not take ("Maybe" on a Y / N / N/A line).
+//   - an answer its line does not take ("Maybe" on a Y / N / N/A line),
+//   - a Building, Wing, Floor or Location typed over the one on the drawing.
 // Pure: PDFViewer collects the notes while it reads the sheets and shows them once.
 
 import { itemKind, sameAnswer, typedAnswer, APP_ONLY_KINDS } from './answerSets.js';
@@ -172,6 +173,35 @@ export const oddAnswerNotes = ({ sheetName, headerRow = [], jsonData = [], check
   return notes;
 };
 
+/**
+ * Building, Wing, Floor and Location belong to the drawing, so a sheet's import never reads
+ * them and the next push writes Survey's back over what was typed. Say so for each row whose
+ * place in Excel is not the one Survey holds.
+ * @param {{ sheetName:string, named:string[], headerRow:string[], jsonData:Array, markers:object }} args
+ *   `named` is the header row as the sheet has it, `headerRow` the same row once
+ *   blankPlaceHeaders has emptied its place columns.
+ */
+export const changedPlaceNotes = ({ sheetName, named = [], headerRow = [], jsonData = [], markers = {} }) => {
+  const columns = named
+    .map((header, index) => ({ index, label: text(header).replace(/ \(device\)$/, '') }))
+    .filter(({ index, label }) => label && !text(headerRow[index]));
+  const rowIdAt = headerRow.indexOf('Row ID');
+  if (!columns.length || rowIdAt === -1) return [];
+  return jsonData.slice(1).flatMap((row) => {
+    const token = parseRowIdToken(row[rowIdAt]);
+    const marker = token.ok ? markers?.[token.markerId] : null;
+    if (!marker) return [];
+    return columns.flatMap(({ index, label }) => {
+      const typed = text(row[index]);
+      if (!typed || typed === text(marker[label.toLowerCase()])) return [];
+      return [{
+        key: `place|${token.markerId}|${label}|${typed}`,
+        place: { typed, label, row: text(marker.name) || text(row[headerRow.indexOf('Item')]) || `a row of ${sheetName}` },
+      }];
+    });
+  });
+};
+
 const joinUnread = (notes) => {
   const shown = notes.slice(0, 2).map((note) => note.text).join(' ');
   const more = notes.length - 2;
@@ -195,6 +225,12 @@ export const importNotesMessage = (notes = [], told = new Set()) => {
     parts.push(`“${odd[0].value}” on ${odd[0].row} doesn’t fit the line “${odd[0].item}”. It was kept as typed.`);
   } else if (odd.length > 1) {
     parts.push(`${odd.length} answers from Excel don’t fit their line, such as “${odd[0].value}” on ${odd[0].row}. They were kept as typed.`);
+  }
+  const places = fresh.filter((note) => note.place).map((note) => note.place);
+  if (places.length) {
+    const [first] = places;
+    const more = places.length > 1 ? ` and ${places.length - 1} more` : '';
+    parts.push(`${first.label} “${first.typed}” on ${first.row}${more} wasn’t read: a place is set on the drawing, not in Excel.`);
   }
   return parts.join(' ');
 };

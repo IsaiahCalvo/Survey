@@ -56,6 +56,7 @@ import { copyHomeDetails } from './home/copyHomeDetails.js';
 import { moveOrCopyDocumentsAtomically, parseDocumentBatchRecovery } from './home/documentBatchOperations.js';
 import { isTemplatePlanError, mapAuthoritativeTemplateRows, persistTemplateSnapshot, templatePlanError } from './home/templatePersistence.js';
 import { recordDocumentOpened } from './home/homeLibraryData.js';
+import { readLibraryRows } from './home/homeLibrary.js';
 import { sameTemplateContent } from './services/templateMerge.js';
 import { ownerDisplayName, parkForeignLocalExcelPath, sharedFromRow, splitTemplatesForSave, stripSharedFields } from './services/sharedTemplates.js';
 import { useAuth } from './contexts/AuthContext';
@@ -533,10 +534,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         setUploadCheck({ rows, review: true, existing: [], allowSplit, allowRemove });
         readReviewRows(session, rows);
         if (projectId !== undefined && user?.id) {
-          let q = supabase.from('documents').select('id, name, sheet_number, sheet_revision')
-            .eq('archived', false).is('superseded_by', null).not('sheet_number', 'is', null).limit(2000);
-          q = projectId ? q.eq('project_id', projectId) : q.is('project_id', null).eq('user_id', user.id);
-          q.then(({ data, error }) => {
+          readLibraryRows(() => {
+            const q = supabase.from('documents').select('id, name, sheet_number, sheet_revision')
+              .eq('archived', false).is('superseded_by', null).not('sheet_number', 'is', null).order('id');
+            return projectId ? q.eq('project_id', projectId) : q.is('project_id', null).eq('user_id', user.id);
+          }).then(({ data, error }) => {
             if (error || uploadCheckRef.current !== session) return;
             setUploadCheck((current) => (current ? { ...current, existing: data || [], rows: current.rows.map((row) => review.withEarlierSheet(row, data)) } : current));
           }, () => {});

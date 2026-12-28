@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  columnLetter, importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, takeHeaderRow, unmatchedSheetNote, unreadColumnNotes,
+  changedPlaceNotes, columnLetter, importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, takeHeaderRow, unmatchedSheetNote, unreadColumnNotes,
 } from '../excelImportNotes.js';
 import { DEFAULT_ANSWER_SET } from '../answerSets.js';
 import { generateRowIdToken } from '../rowIdToken.js';
@@ -123,4 +123,23 @@ test('a title above the header row is not read as the header', () => {
   const other = [['Name', 'Phone'], ['Ann', '1']];
   assert.deepEqual(takeHeaderRow(other, null, null), ['Name', 'Phone']);
   assert.equal(other.length, 2);
+});
+
+test('a place typed over in Excel is named; the same place, an empty cell and a stranger row are not', async () => {
+  const named = ['Row ID', 'Item', 'Floor', 'Location (device)'];
+  const args = {
+    sheetName: 'Cameras', named, headerRow: ['Row ID', 'Item', '', ''],
+    jsonData: [named, [await tokenFor('m1:c2', 'a'), 'Cam 1', '3', 'Lobby'], [await tokenFor('m1:c2', 'b'), 'Cam 2', '', 'Roof'], ['', 'New', '9', 'x']],
+    markers: { a: { name: 'Cam 1', floor: '2', location: 'Lobby' }, b: { name: 'Cam 2', floor: '1', location: 'Yard' } },
+  };
+  const notes = changedPlaceNotes(args);
+  assert.deepEqual(notes.map((note) => note.place), [
+    { typed: '3', label: 'Floor', row: 'Cam 1' }, { typed: 'Roof', label: 'Location', row: 'Cam 2' },
+  ]);
+  const told = new Set();
+  assert.equal(importNotesMessage(notes, told), 'Floor “3” on Cam 1 and 1 more wasn’t read: a place is set on the drawing, not in Excel.');
+  assert.equal(importNotesMessage(notes, told), '');
+  assert.equal(pushHoldMessage(notes), '');
+  // A sheet with no place columns has nothing to say.
+  assert.deepEqual(changedPlaceNotes({ ...args, headerRow: named }), []);
 });

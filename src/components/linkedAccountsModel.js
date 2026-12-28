@@ -6,6 +6,8 @@
 // States, in the order they win:
 //   reconnect  the OneDrive sign-in ran out; the one thing to do is Reconnect
 //   linked     linked for sign-in, OneDrive or both; the button is Unlink
+//   checking   still being read; no button yet
+//   unknown    whether OneDrive is linked could not be read; the button is Try again
 //   none       not linked; the button is Link
 // The Kal Voe account row is the account itself: it has no button.
 
@@ -32,7 +34,7 @@ export function linkedAccountRows({ user, identities = [], ms = {}, showGoogle =
       status: 'Sign-in ran out. Reconnect to keep OneDrive syncing.',
       action: 'reconnect',
     });
-  } else if (ms.isAuthenticated || azure.length) {
+  } else if (ms.isAuthenticated || (azure.length && !ms.linkUnknown && !ms.checking)) {
     const uses = [azure.length ? 'sign-in' : null, ms.isAuthenticated ? 'OneDrive' : null].filter(Boolean).join(' and ');
     rows.push({
       key: 'microsoft',
@@ -47,6 +49,10 @@ export function linkedAccountRows({ user, identities = [], ms = {}, showGoogle =
       usesOneDrive: Boolean(ms.isAuthenticated),
       usedToSignIn: azure.length > 0 && !onlySignIn,
     });
+  } else if (ms.checking) {
+    rows.push({ key: 'microsoft', label: 'Microsoft', state: 'checking', status: 'Checking\u2026', action: null });
+  } else if (ms.linkUnknown) {
+    rows.push({ key: 'microsoft', label: 'Microsoft', state: 'unknown', status: 'We couldn\u2019t check this link. Check your connection.', action: 'retry' });
   } else {
     rows.push({ key: 'microsoft', label: 'Microsoft', state: 'none', status: 'Not linked', action: 'link' });
   }

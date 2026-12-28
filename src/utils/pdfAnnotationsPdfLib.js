@@ -52,6 +52,7 @@ import { renderPathToSvgAttrs } from './svgPathAttrs.js';
 // for why all three exist.
 import {
   buildTextFontRuns,
+  drawTextRun,
   collectDrawnTextSamples,
   embedEmojiRasters,
   embedUnicodeFallbackFonts,
@@ -6581,11 +6582,10 @@ const drawFlattenedText = (page, obj, pageHeight, fonts) => {
         return;
       }
       const origin = rotatePoint({ x: textX + runAdvance, y: appBaseline });
-      page.drawText(run.text, {
+      drawTextRun(page, run, {
         x: origin.x,
         y: getPdfY(pageHeight, origin.y),
         size: fontSize,
-        font: run.font,
         color: fill.color,
         opacity: fill.opacity * objectOpacity,
         ...(angle ? { rotate: degrees(pdfAngle) } : {}),
@@ -8182,11 +8182,10 @@ const flattenFormWidgetsForPrint = (pdfDoc, fonts, onScreen = false) => {
                 advance += side;
                 return;
               }
-              page.drawText(run.text, {
+              drawTextRun(page, run, {
                 x: x + 2 + advance,
                 y: baselineY,
                 size,
-                font: run.font,
                 color: black,
               });
               advance += widthOfTextRunsAtSize([run], size);

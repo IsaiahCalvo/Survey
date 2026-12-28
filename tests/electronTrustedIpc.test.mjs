@@ -109,3 +109,25 @@ test('electron-main: allowlist follows links and clearDir only clears TestLogs',
   assert.ok(clearDir.indexOf('isClearableDirectory') < clearDir.indexOf('rmSync'));
   assert.match(source, /const DIAGNOSTICS_CLEARABLE_DIRS = \(\) => \[path\.join\(app\.getAppPath\(\), 'TestLogs'\)\];/);
 });
+
+test('the camera, microphone and location are only for the app page in the main window', () => {
+  const main = readFileSync(new URL('../src/electron-main.js', import.meta.url), 'utf8');
+  const start = main.indexOf('const DEVICE_PERMISSIONS');
+  const end = main.indexOf('const ipcMain = createTrustedIpcMain(');
+  const app = { getURL: () => 'file:///app/dist/index.html' };
+  const trusted = ({ sender, senderFrame }) => sender === app && senderFrame.url === 'file:///app/dist/index.html';
+  const guard = Function('isTrustedAppIpcEvent', `${main.slice(start, end)}\nreturn guardDevicePermissions;`)(trusted);
+  let ask; let check;
+  guard({ setPermissionRequestHandler: (fn) => { ask = fn; }, setPermissionCheckHandler: (fn) => { check = fn; } });
+  const answer = (...args) => { let out; ask(args[0], args[1], (yes) => { out = yes; }, args[2]); return out; };
+  const own = { requestingUrl: 'file:///app/dist/index.html', isMainFrame: true };
+  assert.equal(answer(app, 'media', own), true);
+  assert.equal(check(app, 'media', 'file:///', own), true);
+  assert.equal(answer(app, 'media', { ...own, isMainFrame: false }), false);
+  assert.equal(answer(app, 'media', { requestingUrl: 'https://accounts.google.com/x', isMainFrame: true }), false);
+  assert.equal(answer({ getURL: () => 'https://login.live.com' }, 'geolocation', undefined), false);
+  assert.equal(check(null, 'media', 'https://login.live.com', undefined), false);
+  assert.equal(answer(app, 'fullscreen', own), true);
+  assert.equal(answer(app, 'clipboard-sanitized-write', undefined), true);
+  assert.match(main, /surveyMainWindow = win;\n  guardDevicePermissions\(win\.webContents\.session\);/);
+});

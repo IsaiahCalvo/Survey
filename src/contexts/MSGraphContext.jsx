@@ -107,6 +107,12 @@ export const MSGraphProvider = ({ children }) => {
     const [error, setError] = useState(null);
     const [connectionRestored, setConnectionRestored] = useState(false);
     const [needsReconnect, setNeedsReconnect] = useState(false);
+    // The saved link could not be read (offline, a blip): linked or not is not
+    // known, which is not the same as not linked.
+    const [linkUnknown, setLinkUnknown] = useState(false);
+    const [restoreTry, setRestoreTry] = useState(0);
+    const linkReadFailedRef = useRef(false);
+    const recheckLink = useCallback(() => setRestoreTry((n) => n + 1), []);
     const tokenRef = useRef(null);
     // In-memory cache of the connected_services token metadata + account fields.
     // Populated once on restore (and on each refresh/store success) so that
@@ -233,6 +239,7 @@ export const MSGraphProvider = ({ children }) => {
 
     // The linked row, with this device's tokens for it (if any) in metadata.
     const fetchStoredTokens = useCallback(async () => {
+        linkReadFailedRef.current = false;
         if (!user || !isSupabaseAvailable()) return null;
 
         try {
@@ -243,7 +250,7 @@ export const MSGraphProvider = ({ children }) => {
                 .eq('service_name', 'microsoft')
                 .maybeSingle();
 
-            if (error) return null;
+            if (error) throw error;
             if (!data) {
                 clearBrowserTokens(); // unlinked, here or on another device
                 return null;
@@ -262,6 +269,7 @@ export const MSGraphProvider = ({ children }) => {
             }
             return { ...data, metadata: { ...metadata, ...readBrowserTokens(user.id, data.account_id) } };
         } catch (err) {
+            linkReadFailedRef.current = true;
             return null;
         }
     }, [user]);
@@ -442,6 +450,7 @@ export const MSGraphProvider = ({ children }) => {
                 }
 
                 const storedData = await fetchStoredTokens();
+                if (isMounted) setLinkUnknown(linkReadFailedRef.current);
 
                 if (!storedData?.is_connected || !storedData?.metadata?.refresh_token) {
                     if (isMounted) {
@@ -548,7 +557,14 @@ export const MSGraphProvider = ({ children }) => {
 
         restoreConnection();
         return () => { isMounted = false; };
-    }, [user, fetchStoredTokens, storeTokens, refreshAccessToken, initializeGraphClient, setTokenMetadataCache, adoptMainAuthResult]);
+    }, [user, restoreTry, fetchStoredTokens, storeTokens, refreshAccessToken, initializeGraphClient, setTokenMetadataCache, adoptMainAuthResult]);
+
+    // Back online: read the link again.
+    useEffect(() => {
+        if (!linkUnknown) return undefined;
+        window.addEventListener('online', recheckLink);
+        return () => window.removeEventListener('online', recheckLink);
+    }, [linkUnknown, recheckLink]);
 
     // Periodic token refresh - refresh every 10 minutes to stay ahead of expiry
     // Microsoft access tokens typically last 60-90 minutes, but can be revoked anytime
@@ -986,6 +1002,8 @@ export const MSGraphProvider = ({ children }) => {
         updateLastUsed,
         connectionRestored,
         needsReconnect,
+        linkUnknown: linkUnknown && !isAuthenticated && !needsReconnect,
+        recheckLink,
         handleOAuthCallback,
         ensureFreshToken, // Call this before Graph API operations to ensure valid token
         getAuthSignals, // tenant id + token custody, sampled at call time (capability gating)

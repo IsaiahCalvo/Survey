@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { subscribeLibraryChange } from '../hooks/libraryChangeBus.js';
-import { hasTag } from './homeLibrary.js';
+import { hasTag, readLibraryRows } from './homeLibrary.js';
 import { isFeatureOn } from '../featureFlags.js';
 
 const OPENED_EVENT = 'survey:document-opened';
@@ -150,26 +150,12 @@ export function recordDocumentOpened(documentId, { client = defaultClient, enabl
     .catch(() => { if (pendingOpens.get(documentId) === at) pendingOpens.delete(documentId); });
 }
 
-// The server caps each response. Break ties with the rest of each table's
-// primary key so adjacent pages cannot shuffle documents with the same date.
-async function readLibraryRows(query) {
-  const data = [];
-  const size = 500;
-  for (;;) {
-    const result = await query().range(data.length, data.length + size - 1);
-    if (result.error) return result;
-    const rows = result.data || [];
-    data.push(...rows);
-    if (rows.length < size) return { data };
-  }
-}
-
 export async function loadHomeExtras(client, { tags, opened, shared }) {
   const [tagRes, openRes, sharedRes] = await Promise.all([
     tags ? readLibraryRows(() => client.from('document_tags').select('document_id, tag')
       .order('created_at', { ascending: true }).order('document_id').order('tag')) : null,
     opened ? readLibraryRows(() => client.from('document_opens').select('document_id, opened_at').order('document_id')) : null,
-    shared ? client.rpc('my_shared_document_ids') : null,
+    shared ? readLibraryRows(() => client.rpc('my_shared_document_ids')) : null,
   ]);
   const out = {};
   if (tagRes && !tagRes.error) {

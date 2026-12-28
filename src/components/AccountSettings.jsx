@@ -96,7 +96,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
     resetPassword,
     refreshSubscriptionTier,
   } = useAuth();
-  const { isAuthenticated: isMSAuthenticated, login: msLogin, logout: msLogout, account: msAccount, needsReconnect: msNeedsReconnect } = useMSGraph();
+  const { isAuthenticated: isMSAuthenticated, login: msLogin, logout: msLogout, account: msAccount, needsReconnect: msNeedsReconnect, linkUnknown: msLinkUnknown, isLoading: msLoading, recheckLink: recheckMsLink } = useMSGraph();
   const proLocked = useProLock();
   const [loading, setLoading] = useState(false);
   const [exportProgress, setExportProgress] = useState(null); // null, or { done, total }
@@ -1596,11 +1596,12 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                 {identitiesLoaded && linkedAccountRows({
                   user,
                   identities,
-                  ms: { isAuthenticated: isMSAuthenticated, needsReconnect: msNeedsReconnect, account: msAccount },
+                  ms: { isAuthenticated: isMSAuthenticated, needsReconnect: msNeedsReconnect, linkUnknown: msLinkUnknown, checking: msLoading, account: msAccount },
                   showGoogle: (!isGoogleSignInHidden() || user?.app_metadata?.provider === 'google'),
                 }).map((row) => {
                   const busy = loading || identityBusy;
                   const run = async () => {
+                    if (row.action === 'retry') { recheckMsLink(); return; }
                     if (row.action === 'unlink') {
                       setDeletionDialogOpen(true); // the confirm owns the keyboard, as Delete account's does
                       try {
@@ -1659,7 +1660,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                             {...(row.unlinkBlocked ? tip('This is how you sign in. Link another account first.', 'below') : {})}
                             onClick={run}
                           >
-                            {row.action === 'reconnect' ? 'Reconnect' : row.action === 'unlink' ? 'Unlink' : `Link ${row.label}`}
+                            {row.action === 'reconnect' ? 'Reconnect' : row.action === 'unlink' ? 'Unlink' : row.action === 'retry' ? 'Try again' : `Link ${row.label}`}
                           </button>
                         </div>
                       )}

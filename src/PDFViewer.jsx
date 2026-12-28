@@ -390,7 +390,7 @@ import {
 import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromMetaSheet, bindWorkbookLocation, workbookLinkDriveFields, exportCapabilityTier, workbookLocationFromDriveItem } from './services/workbookRegistration';
 import { EXPORT_REGISTRATION, resolveExportRegistration } from './services/excelExportRegistration';
 import { excelNameList, excelText, sheetNamer } from './services/excelSafeNames';
-import { importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
+import { changedPlaceNotes, importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
 import { blankPlaceHeaders, matchSheetToCategory, placeColumnsFor, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
 import { belongsToAnotherSurvey, readWorkbookSurvey, workbookTemplateId, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
 import { PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, refusedImportHoldsPush, uploadIfMatch, workbookChangedSincePull } from './services/excelPushGate';
@@ -21201,7 +21201,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
           }));
           // Last, so the notes above still see these columns' names.
+          const namedHeaders = [...headerRow];
           blankPlaceHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, workbook });
+          importMeta.notes.push(...changedPlaceNotes({ sheetName, named: namedHeaders, headerRow, jsonData, markers: surveyMarkersRef.current }));
 
           // Detect column changes: new columns, removed columns, and reordering
           const checklistItems = matchedCategory.checklist || [];
@@ -21499,7 +21501,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
           }));
           // Last, so the notes above still see these columns' names.
+          const namedHeaders = [...headerRow];
           blankPlaceHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, workbook });
+          importMeta.notes.push(...changedPlaceNotes({ sheetName, named: namedHeaders, headerRow, jsonData, markers: surveyMarkersRef.current }));
 
           // Detect column changes: new columns, removed columns, and reordering
           const checklistItems = matchedCategory.checklist || [];
