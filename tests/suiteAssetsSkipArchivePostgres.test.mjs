@@ -62,19 +62,24 @@ test('only open documents come back', { skip: !hasPostgres && 'no local Postgres
 
   // KAL-1017: a teammate's walk brings its owner, date and first page along,
   // and one its owner archived stays out.
-  const [OWNER, WALK, OLD, FLOOR, PDF] = ['2', '3', '4', '5', '6'].map((n) => n.repeat(8) + '-0000-4000-8000-000000000000');
+  const [OWNER, WALK, OLD, FLOOR, PDF, PHOTO, SPOT, PICTURE] = ['2', '3', '4', '5', '6', '7', '8', '9'].map((n) => n.repeat(8) + '-0000-4000-8000-000000000000');
   run('psql', [...psqlArgs, '-c', `
     create schema walkthru;
     create function public.project_event_person_name(uuid) returns text language sql as $$ select 'Ana Reyes'::text $$;
-    create table walkthru.walkthroughs (id uuid, name text, owner_id uuid, updated_at timestamptz, archived_at timestamptz, deleted_at timestamptz);
+    create table walkthru.walkthroughs (id uuid, name text, owner_id uuid, updated_at timestamptz, archived_at timestamptz, deleted_at timestamptz, page_order jsonb);
     create table walkthru.floors (id uuid, walkthrough_id uuid, active_asset_id uuid, level_index int, created_at timestamptz, deleted_at timestamptz);
-    create table walkthru.floor_assets (walkthrough_id uuid, source_asset_id uuid, kind text, format text, original_filename text,
+    create table walkthru.floor_assets (id uuid default gen_random_uuid(), walkthrough_id uuid, source_asset_id uuid, kind text, format text, original_filename text,
       storage_path text, width int, height int, created_at timestamptz default now(), deleted_at timestamptz);
     create table public.project_walkthroughs (project_id uuid, walkthrough_id uuid);
     insert into walkthru.walkthroughs values ('${WALK}', 'Level 1', '${OWNER}', '2026-12-28T10:00:00Z', null, null),
-      ('${OLD}', 'Put away', '${OWNER}', now(), now(), null);
-    insert into public.project_walkthroughs values ('${PROJECT}', '${WALK}'), ('${PROJECT}', '${OLD}');
-    insert into walkthru.floors values ('${FLOOR}', '${WALK}', '${PDF}', 0, now(), null);
+      ('${OLD}', 'Put away', '${OWNER}', now(), now(), null),
+      ('${PHOTO}', 'Lobby photo', '${OWNER}', '2026-12-28T11:00:00Z', null, null);
+    insert into public.project_walkthroughs values ('${PROJECT}', '${WALK}'), ('${PROJECT}', '${OLD}'), ('${PROJECT}', '${PHOTO}');
+    insert into walkthru.floors values ('${FLOOR}', '${WALK}', '${PDF}', 0, now(), null),
+      ('${SPOT}', '${PHOTO}', '${PICTURE}', 0, now(), null);
+    insert into walkthru.floor_assets (id, walkthrough_id, kind, format, original_filename, storage_path, width, height) values
+      ('${PICTURE}', '${PHOTO}', 'source', 'png', 'lobby.png', 'a/lobby.png', 800, 600);
+    update walkthru.walkthroughs set page_order = '[{"assetId":"${PICTURE}","pageIndex":0,"rotation":90}]' where id = '${PHOTO}';
     insert into walkthru.floor_assets (walkthrough_id, source_asset_id, kind, format, original_filename, storage_path, width, height) values
       ('${WALK}', null, 'source', 'pdf', 'plan.pdf', 'a/plan.pdf', null, null),
       ('${WALK}', '${PDF}', 'raster', 'jpeg', 'page-2.jpg', 'a/page-2.jpg', 1280, 828),
@@ -85,6 +90,10 @@ test('only open documents come back', { skip: !hasPostgres && 'no local Postgres
   assert.deepEqual(next.documents.map(({ name }) => name), ['never marked.pdf', 'open.pdf']);
   assert.deepEqual(next.walkthroughs, [{
     id: WALK, name: 'Level 1', owner_id: OWNER, owner_name: 'Ana Reyes', updated_at: '2026-12-28T10:00:00+00:00',
-    preview: { path: 'a/first-page.jpg', width: 1280, height: 828 },
+    preview: { path: 'a/first-page.jpg', format: 'jpeg', width: 1280, height: 828, rotation: null },
+  }, {
+    // A picture plan has no page pictures made from it: it is the page.
+    id: PHOTO, name: 'Lobby photo', owner_id: OWNER, owner_name: 'Ana Reyes', updated_at: '2026-12-28T11:00:00+00:00',
+    preview: { path: 'a/lobby.png', format: 'png', width: 800, height: 600, rotation: 90 },
   }]);
 });

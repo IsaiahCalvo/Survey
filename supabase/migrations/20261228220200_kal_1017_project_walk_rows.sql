@@ -42,7 +42,13 @@ begin
         'owner_name', public.project_event_person_name(w.owner_id),
         'updated_at', w.updated_at,
         'preview', (
-          select jsonb_build_object('path', page.storage_path, 'width', page.width, 'height', page.height)
+          select jsonb_build_object('path', page.storage_path, 'format', page.format, 'width', page.width, 'height', page.height,
+            -- The turn someone gave the page in the walk.
+            'rotation', (
+              select e.entry -> 'rotation'
+              from jsonb_array_elements(case when jsonb_typeof(w.page_order) = 'array' then w.page_order else '[]'::jsonb end) e(entry)
+              where e.entry ->> 'pageIndex' = '0' and e.entry ->> 'assetId' = plan.active_asset_id::text
+              limit 1))
           from (
             select f.active_asset_id
             from walkthru.floors f
@@ -52,10 +58,14 @@ begin
           join walkthru.floor_assets page
             on page.deleted_at is null
            and page.walkthrough_id = w.id
-           and page.kind = 'raster' and page.format = 'jpeg'
-           and page.original_filename = 'first-page.jpg'
-           and page.source_asset_id = plan.active_asset_id
-          order by page.created_at desc limit 1
+           and (
+             (page.kind = 'raster' and page.format = 'jpeg'
+               and page.original_filename = 'first-page.jpg'
+               and page.source_asset_id = plan.active_asset_id)
+             -- A photo or a picture plan is its own first page.
+             or (page.id = plan.active_asset_id and page.format in ('jpeg', 'png', 'webp'))
+           )
+          order by (page.kind = 'raster') desc, page.created_at desc limit 1
         )
       ) order by w.name, w.id), '[]'::jsonb)
       from public.project_walkthroughs pw join walkthru.walkthroughs w on w.id = pw.walkthrough_id
