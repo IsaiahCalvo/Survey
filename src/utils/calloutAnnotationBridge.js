@@ -780,6 +780,32 @@ export function deriveCalloutsFromByPage(byPage) {
 }
 
 /**
+ * A write to one callout projects the whole list. On a page with no measured
+ * size that would redraw the others at the US-Letter fallback, and save it
+ * (KAL-1031), so a callout the write left alone keeps its stored object.
+ */
+function keepUntouchedOnUnmeasuredPages(src, next, sizes) {
+  if (next === src) return next;
+  for (const key of Object.keys(next)) {
+    const size = sizes[key];
+    if (Number.isFinite(size?.width) && Number.isFinite(size?.height)) continue;
+    const stored = new Map((src[key]?.objects || [])
+      .filter((o) => o?.data?.type === 'callout' && o.data.id != null)
+      .map((o) => [String(o.data.id), o]));
+    if (stored.size === 0) continue;
+    const print = (o) => getCalloutSyncFingerprint([deriveOneCalloutFromObject(o, Number(key))]);
+    next[key] = {
+      ...next[key],
+      objects: next[key].objects.map((o) => {
+        const before = o?.data?.type === 'callout' ? stored.get(String(o.data.id)) : null;
+        return before && print(before) === print(o) ? before : o;
+      }),
+    };
+  }
+  return next;
+}
+
+/**
  * Write a full callout list INTO an annotationsByPage map — the write half of
  * the R2.2 derive-model pivot (Slice 2 turns setCallouts/
  * setCalloutsIfPersistedChanged into adapters over this).
@@ -823,7 +849,7 @@ export function applyCalloutListToByPage(byPage, nextList, pageSizes) {
   }
 
   if (next.length > 0) {
-    return projectCalloutsIntoByPage(src, next, pageSizes || {});
+    return keepUntouchedOnUnmeasuredPages(src, projectCalloutsIntoByPage(src, next, pageSizes || {}), pageSizes || {});
   }
 
   // Empty list (e.g. the last callout was just deleted): strip ghosts, touching
