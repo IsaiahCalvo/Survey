@@ -3503,7 +3503,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       console.error('Error opening document:', error);
 
       // Check if file no longer exists in storage
-      if (isStorageFileNotFoundError(error)) {
+      if (doc?.device_file) {
+        // Nothing here comes over a connection.
+        showToast(`The PDF of “${doc.name}” is no longer on this device. Add it again from your copy.`, 'error');
+      } else if (isStorageFileNotFoundError(error)) {
         // A failed read is not permission to erase the document or its marks.
         // The upload may still be pending, or the object may need recovery.
         showToast('The PDF file is unavailable. Your document and annotations were kept. Try again, or re-upload the original PDF to the same project.', 'error');

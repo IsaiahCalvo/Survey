@@ -223,3 +223,10 @@ test('the picked order of an items list is remembered on this device (#2611)', a
     assert.deepEqual(readItemsSort(storage), { key: 'number', dir: 'desc' });
   }
 });
+
+test('an assignee who has left the project stays on the item as Former member', () => {
+  const members = [{ id: ME, name: 'Me' }];
+  assert.deepEqual(assigneeOptions(members, ME, OTHER).at(-1), { value: OTHER, label: 'Former member' });
+  assert.equal(assigneeOptions(members, ME, ME).length, 1);
+  assert.equal(assigneeOptions([], ME, OTHER).length, 0, 'nothing is claimed before the team is read');
+});

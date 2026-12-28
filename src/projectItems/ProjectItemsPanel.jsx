@@ -383,7 +383,7 @@ function ItemDetail({
             testId="item-assignee-select"
             value={item.assignee_id || ''}
             disabled={!canEdit}
-            options={[{ value: '', label: 'Unassigned' }, ...assigneeOptions(safeMembers, userId)]}
+            options={[{ value: '', label: 'Unassigned' }, ...assigneeOptions(safeMembers, userId, item.assignee_id)]}
             onChange={(id) => assign(id || null)}
           />
           <span className="item-field-label">Due date</span>
