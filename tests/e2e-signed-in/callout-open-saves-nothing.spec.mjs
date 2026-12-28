@@ -25,6 +25,11 @@ test('opening a file with a Callout saves nothing, and the Callout stays where i
     if (error) throw new Error(`[E2E_SIGNED_IN] annotation_updates: ${error.message}`);
     return data.map((row) => row.seq);
   };
+  // What an unwanted save holds, readable: the update's own words and keys.
+  const savedAfter = async (seqs) => {
+    const { data } = await admin.from('annotation_updates').select('seq, data').eq('document_id', sheet.id).gt('seq', seqs.at(-1)).order('seq');
+    return (data || []).map((row) => `${row.seq}: ${Buffer.from(String(row.data).replace(/^\\x/, ''), 'hex').toString('latin1').replace(/[^\x20-\x7e]+/g, ' ')}`).join('\n');
+  };
   const shown = async () => {
     await expect(page.locator(`${PAGE} canvas`).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
     await expect.poll(() => calloutBox(page), { timeout: 30_000 }).not.toBeNull();
@@ -54,7 +59,7 @@ test('opening a file with a Callout saves nothing, and the Callout stays where i
       await page.reload();
       await shown();
       await page.waitForTimeout(6_000);
-      expect(await savedRows(), `open ${open} saved something`).toEqual(before);
+      expect(await savedAfter(before), `open ${open} saved something`).toBe('');
       const now = await calloutBox(page);
       expect(Math.abs(now.left - drawn.left), `open ${open}: left ${drawn.left} -> ${now.left}`).toBeLessThan(0.01);
       expect(Math.abs(now.width - drawn.width), `open ${open}: width ${drawn.width} -> ${now.width}`).toBeLessThan(0.01);

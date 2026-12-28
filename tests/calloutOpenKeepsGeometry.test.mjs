@@ -43,6 +43,14 @@ test('an open on an 11x17 sheet leaves every Callout as it was stored, at each s
   }
 });
 
+test('an open adds no selection keys to a Callout whose last edit saved none', () => {
+  const opened = stored(callout('a', 1), callout('b', 1));
+  const box = at(opened, 1, 'a').objects.find((o) => o.data.calloutPart === 'textBox');
+  delete box.hasBorders;
+  delete box.hasControls;
+  assert.deepEqual(onPageSizes(opened, { 1: TABLOID }), opened);
+});
+
 test('a Callout saved at the wrong width by the old code is put right once its page is measured', () => {
   const c = callout('a', 1);
   const wrong = { 1: { objects: [calloutToAnnotationObject(c, { width: 612, height: 792 })] } };

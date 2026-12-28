@@ -376,6 +376,23 @@ export function calloutToAnnotationObject(callout, pageSize) {
   return annotationObject;
 }
 
+// Selection chrome of the text box child. It draws nothing, and an edit saves
+// the child without it (historyNormalization.js strips it).
+const SELECTION_KEYS = ['hasBorders', 'hasControls'];
+
+/**
+ * A redraw puts the selection keys on every text box. Where the stored one has
+ * none, that alone made the next open save the callout again (KAL-1031), so
+ * the redraw leaves them out too. `projected` is this call's own new object.
+ */
+function leaveOutWhatStoredLeavesOut(stored, projected) {
+  const part = (o) => (Array.isArray(o?.objects) ? o.objects.find((c) => c?.data?.calloutPart === 'textBox') : null);
+  const before = part(stored);
+  const after = part(projected);
+  if (before && after) for (const key of SELECTION_KEYS) if (!(key in before)) delete after[key];
+  return projected;
+}
+
 /**
  * Rebuild the callout layer of an `annotationsByPage` map FROM the authoritative
  * `callouts[]` list (Phase 5 keystone shared projector).
@@ -500,7 +517,7 @@ export function projectCalloutsIntoByPage(byPage, calloutsList, pageSizes, { pre
         }
         const id = o?.data?.id;
         if (projected && id != null && projected.has(String(id))) {
-          placed.push(projected.get(String(id)));
+          placed.push(leaveOutWhatStoredLeavesOut(o, projected.get(String(id))));
           projected.delete(String(id));
         }
       }
