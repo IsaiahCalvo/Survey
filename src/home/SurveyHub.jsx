@@ -45,6 +45,7 @@ import { isTeamsConfig } from '../teams/teamsHost.js';
 const TeamsPinPanel = lazy(() => import('../teams/TeamsPinPanel.jsx'));
 import './hub.css';
 import { failureWords } from '../utils/failureWords.js';
+import { keptListStands } from './keptListStands.js';
 
 // The share dialogs render closed on every Home visit, so they need not be on
 // the first load: their chunk is fetched once the hub mounts, well before
@@ -367,7 +368,7 @@ export default function SurveyHub({
       {tab === 'documents' && (
         documentsInitialLoading ? (
           <HubLoading {...common} tab="documents" primaryAction={documentsPrimaryAction} />
-        ) : documentsLoadError && documents.length === 0 ? (
+        ) : documentsLoadError && documents.length === 0 && !keptListStands(userId, 'documents:all', documentsLoadError) ? (
           <HubLoadError tabName="documents" error={documentsLoadError} onRetry={onRetryDocuments} />
         ) : (
           <DocumentsLedger
@@ -397,7 +398,7 @@ export default function SurveyHub({
       {tab === 'projects' && !guest && (
         projectsInitialLoading ? (
           <HubLoading {...common} tab="projects" />
-        ) : projectsLoadError && projects.length === 0 ? (
+        ) : projectsLoadError && projects.length === 0 && !keptListStands(userId, 'projects', projectsLoadError) ? (
           <HubLoadError tabName="projects" error={projectsLoadError} onRetry={onRetryProjects} />
         ) : (
           <ProjectsFolderTree
@@ -443,7 +444,7 @@ export default function SurveyHub({
       {tab === 'templates' && !guest && (
         templatesInitialLoading ? (
           <HubLoading {...common} tab="templates" />
-        ) : templatesLoadError && templates.length === 0 ? (
+        ) : templatesLoadError && templates.length === 0 && !keptListStands(userId, 'templates', templatesLoadError) ? (
           <HubLoadError tabName="templates" error={templatesLoadError} onRetry={onRetryTemplates} />
         ) : (
           <TemplatesEditor

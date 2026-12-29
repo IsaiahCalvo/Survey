@@ -232,7 +232,7 @@ export const useProjects = ({ listCache = false } = {}) => {
   const [error, setError] = useState(null);
   const showingCached = useLibraryListCache({
     enabled: listCache, userId: user?.id, kind: 'projects', scopeKey: projectScopeKey,
-    loadedScopeKey: loadedProjectScopeKey, rows: projects, setRows: setProjects,
+    loadedScopeKey: loadedProjectScopeKey, rows: projects, setRows: setProjects, failed: Boolean(error),
   });
   // `projects` is what the server gave; what still waits to be sent is laid
   // over it (KAL-997).
@@ -454,7 +454,7 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
   const showingCached = useLibraryListCache({
     enabled: enabled && listCache, userId: user?.id, kind: `documents:${projectId ?? 'all'}`,
     scopeKey: documentScopeKey, loadedScopeKey: loadedDocumentScopeKey,
-    rows: documents, setRows: setDocuments,
+    rows: documents, setRows: setDocuments, failed: Boolean(error),
   });
 
   useEffect(() => {
@@ -841,7 +841,7 @@ export const useTemplates = ({ listCache = false } = {}) => {
   const [error, setError] = useState(null);
   const showingCached = useLibraryListCache({
     enabled: listCache, userId: user?.id, kind: 'templates', scopeKey: templateScopeKey,
-    loadedScopeKey: loadedTemplateScopeKey, rows: templates, setRows: setTemplates,
+    loadedScopeKey: loadedTemplateScopeKey, rows: templates, setRows: setTemplates, failed: Boolean(error),
   });
   const waiting = useWaitingLibrary(user?.id);
   const visibleTemplates = useMemo(() => withWaitingTemplates(templates, waiting, user?.id), [templates, waiting, user?.id]);
