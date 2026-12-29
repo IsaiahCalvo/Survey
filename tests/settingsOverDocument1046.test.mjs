@@ -9,15 +9,17 @@ import { buildBillingReturnUrl } from '../src/utils/accountPlatform.js';
 const shell = readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
 const dash = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
 
-test('over a document, the document takes the event before Home does', () => {
+const hub = readFileSync(new URL('../src/home/SurveyHub.jsx', import.meta.url), 'utf8');
+
+test('over a document, the document opens Settings and Home does not', () => {
   const at = shell.indexOf('const isDocumentOpen = Boolean(isViewerVisible);');
   assert.ok(at > 0);
   const code = shell.slice(at, at + 700);
   assert.match(code, /if \(!isDocumentOpen\) return undefined;/);
-  assert.match(code, /event\.stopImmediatePropagation\(\);/);
-  assert.match(code, /addEventListener\(OPEN_SETTINGS_EVENT, onOpen, true\)/);
-  assert.match(code, /removeEventListener\(OPEN_SETTINGS_EVENT, onOpen, true\)/);
+  assert.match(code, /addEventListener\(OPEN_SETTINGS_EVENT, onOpen\);\s*setDocumentShown\(true\);/, 'it listens before it says it is up');
+  assert.match(code, /setDocumentShown\(false\);/);
   assert.match(shell, /<AccountSettings isOpen initialTab=\{docSettingsTab\}/);
+  assert.match(hub, /if \(!user \|\| isDocumentShown\(\)\) return;/);
 });
 
 test('a job that did not fit keeps its link for the way back from checkout', () => {
@@ -41,4 +43,19 @@ test('a job that arrives brings Home forward, over a drawing left open', () => {
   const at = dash.indexOf('const showImported = (project, documentId) => {');
   assert.ok(at > 0);
   assert.match(dash.slice(at, at + 520), /onBack\?\.\(\);/);
+});
+
+test('a drawing that comes back over an open Settings takes it over', async () => {
+  assert.match(hub, /const handOver = \(\) => \{\s*setSettingsOpen\(false\);[\s\S]{0,120}OPEN_SETTINGS_EVENT, \{ detail: \{ tab: settingsTab \} \}/);
+  const sent = [];
+  globalThis.window = { dispatchEvent: (event) => sent.push(event.type) };
+  try {
+    const { DOCUMENT_SHOWN_EVENT, isDocumentShown, setDocumentShown } = await import('../src/home/openSettings.js');
+    setDocumentShown(true);
+    assert.equal(isDocumentShown(), true);
+    assert.deepEqual(sent, [DOCUMENT_SHOWN_EVENT]);
+    setDocumentShown(false);
+    assert.equal(isDocumentShown(), false);
+    assert.equal(sent.length, 1);
+  } finally { delete globalThis.window; }
 });

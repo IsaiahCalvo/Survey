@@ -17,7 +17,7 @@
 import { useState, useEffect, useRef, lazy, Suspense, startTransition } from 'react';
 // KAL-963: on a phone, an opened document slides in over the list.
 import { slideScreens } from '../mobile/screenSlide.js';
-import { OPEN_SETTINGS_EVENT } from './openSettings.js';
+import { DOCUMENT_SHOWN_EVENT, isDocumentShown, OPEN_SETTINGS_EVENT } from './openSettings.js';
 import { ITEM_LINK_EVENT, readItemLink, requestItemLink, withoutItemLink } from '../projectItems/itemLink.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { notifyLibraryChanged, readLibraryOnReturn } from '../hooks/libraryChangeBus.js';
@@ -174,13 +174,25 @@ export default function SurveyHub({
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const onOpen = (event) => {
-      if (!user) return;
+      if (!user || isDocumentShown()) return;
       setSettingsTab(event?.detail?.tab || null);
       setSettingsOpen(true);
     };
     window.addEventListener(OPEN_SETTINGS_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen);
   }, [user]);
+
+  // A drawing that comes back over an open Settings takes it over (openSettings.js).
+  useEffect(() => {
+    if (!settingsOpen || typeof window === 'undefined') return undefined;
+    const handOver = () => {
+      setSettingsOpen(false);
+      setSettingsTab(null);
+      window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: settingsTab } }));
+    };
+    window.addEventListener(DOCUMENT_SHOWN_EVENT, handOver);
+    return () => window.removeEventListener(DOCUMENT_SHOWN_EVENT, handOver);
+  }, [settingsOpen, settingsTab]);
 
   useEffect(() => {
     if (!user) return undefined;

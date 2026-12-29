@@ -89,7 +89,7 @@ import SurveyModeChip from './components/SurveyModeChip';
 import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
 import { manageSelectionBlock } from './home/documentPermissions.js';
-import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
+import { OPEN_SETTINGS_EVENT, setDocumentShown } from './home/openSettings.js';
 import { RenameModal } from './home/BulkModals';
 import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
 import { HubChromeContext } from './home/HubShell.jsx';
@@ -2643,18 +2643,21 @@ export default function App({ devPreviewReturnTab = null }) {
   }, [signedInForRename, notMineToRename]);
   const isViewerVisible = activeTab && !activeTab.isHome && selectedPDF && currentView === 'viewer';
   // A See plans button over an open document (KAL-1046): Home is inert there,
-  // so its own Settings would show but take no click. This one opens instead;
-  // capture runs before Home's listener.
+  // so its own Settings would show but take no click. This one opens instead
+  // (home/openSettings.js).
   const isDocumentOpen = Boolean(isViewerVisible);
   useEffect(() => {
     if (!isDocumentOpen) return undefined;
     const onOpen = (event) => {
-      event.stopImmediatePropagation();
       setDocSettingsTab(event.detail?.tab || null);
       setDocSettingsOpen(true);
     };
-    window.addEventListener(OPEN_SETTINGS_EVENT, onOpen, true);
-    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen, true);
+    window.addEventListener(OPEN_SETTINGS_EVENT, onOpen);
+    setDocumentShown(true);
+    return () => {
+      setDocumentShown(false);
+      window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen);
+    };
   }, [isDocumentOpen]);
   // The rails stand from the first frame a document opens in: how they last
   // looked, until the viewer's own are there (public/rail-paint.js, KAL-999).
