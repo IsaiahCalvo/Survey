@@ -2835,6 +2835,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     });
     await Promise.all(kinds);
     const result = await finishArrival({ result: { ...sent, drawings, changed }, walk, template, here, isWalk, links, project });
+    // The list read the last sheet before its kind was saved, and showed B01 as Geotechnical.
+    if (kinds.length) window.dispatchEvent(new Event(SHEET_DETAILS_SAVED_EVENT));
     let linkOutcome = null;
     for (const [moduleId, own] of linksByModule(links)) {
       const outcome = saveJobCategoryLinks(template?.id, moduleId, own);

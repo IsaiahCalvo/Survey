@@ -45,6 +45,7 @@ test('a job import saves the kind of every Plot sheet, new or sent again', () =>
   assert.match(job, /if \(same\) saveKind\(replaced\.id, floor\);/);
   assert.match(job, /saveKind\(doc\.id, floor, replaced\?\.id\);\s*return doc;/);
   assert.match(job, /await Promise\.all\(kinds\);\s*const result/);
+  assert.match(job, /if \(kinds\.length\) window\.dispatchEvent\(new Event\(SHEET_DETAILS_SAVED_EVENT\)\)/, 'the list reads the kinds once they are saved');
   assert.doesNotMatch(dashboard.slice(0, start), /saveKind/);
 });
 
