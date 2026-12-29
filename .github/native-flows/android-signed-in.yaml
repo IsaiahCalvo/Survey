@@ -112,21 +112,11 @@ name: android-signed-in
     notVisible: "Create space"
     timeout: 30000
 - runFlow: android-open-agent-drawing.yaml
-# Android 16's web engine can leave the top and bottom bars out of the list of
-# controls a test reads until something on the page changes (they are on screen
-# and take taps). A menu opened and shut brings them in.
 - runFlow:
-    when:
-      notVisible: "Open survey"
-    commands:
-      - tapOn: "More document options"
-      - waitForAnimationToEnd:
-          timeout: 3000
-      - tapOn: "More document options"
-      - extendedWaitUntil:
-          visible: "Open survey"
-          timeout: 30000
-- tapOn: "Open survey"
+    file: android-tap-bar.yaml
+    env:
+      NAME: "Open survey"
+      PLACE: "91%,92%"
 - tapOn:
     text: "E2E Doors.*"
     optional: true
@@ -154,7 +144,11 @@ name: android-signed-in
 - extendedWaitUntil:
     notVisible: "Export data"
     timeout: 30000
-- tapOn: "Back to documents"
+- runFlow:
+    file: android-tap-bar.yaml
+    env:
+      NAME: "Back to documents"
+      PLACE: "6%,8%"
 - extendedWaitUntil:
     visible: ".*E2E Sample Drawing.*"
     timeout: 60000
