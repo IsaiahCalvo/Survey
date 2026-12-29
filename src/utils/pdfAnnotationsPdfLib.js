@@ -186,6 +186,7 @@ import {
   getSymbol, isSymbolStamp, symbolStampBox, symbolStampStrokeWidth, transformSymbolPath,
 } from './symbolLibrary.js';
 import { isNoSpaceCluster } from './textWrapMode.js';
+import { trueQuadratics } from './pdfTrueQuadratics.js';
 import { quadPageBox, quadTurn, quarterTurn, turnBox, turnPoint } from './textMarkupTurn.js';
 
 // ---------------------------------------------------------------------------
@@ -227,7 +228,8 @@ const pushPdfOperators = (page, operators) => {
 };
 
 /**
- * pdf-lib's PDFPage#drawSvgPath, operator for operator (same graphics-state
+ * pdf-lib's PDFPage#drawSvgPath, operator for operator but for its "Q", which it
+ * draws as another curve (pdfTrueQuadratics.js) (same graphics-state
  * embed, same default black border when the caller names neither colour), but
  * the operators reach the content stream through pushPdfOperators - so the
  * path length no longer bounds what can be drawn.
@@ -245,7 +247,7 @@ const drawSvgPathLinear = (page, path, options = {}) => {
   const borderColor = (!('color' in options) && !('borderColor' in options))
     ? rgb(0, 0, 0)
     : options.borderColor;
-  pushPdfOperators(page, buildSvgPathOperators(path, {
+  pushPdfOperators(page, trueQuadratics(buildSvgPathOperators(path, {
     x: options.x ?? page.getX(),
     y: options.y ?? page.getY(),
     scale: options.scale,
@@ -257,7 +259,7 @@ const drawSvgPathLinear = (page, path, options = {}) => {
     borderDashPhase: options.borderDashPhase ?? undefined,
     borderLineCap: options.borderLineCap ?? undefined,
     graphicsState,
-  }));
+  })));
 };
 
 const pdfExportDebug = (...args) => {
@@ -5730,7 +5732,7 @@ const fabricPathToOperators = (pathData) => {
     else if (command === 'C') ops.push(appendBezierCurve(num(cmd[1]), num(cmd[2]), num(cmd[3]), num(cmd[4]), num(cmd[5]), num(cmd[6])));
     else if (command === 'Z' || command === 'z') ops.push(closePathOperator());
   });
-  return ops;
+  return trueQuadratics(ops);
 };
 
 const drawFilledOutlineInk = (page, pathData, pageHeight, attrs) => {

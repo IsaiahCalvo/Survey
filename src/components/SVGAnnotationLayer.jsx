@@ -247,6 +247,7 @@ import { BOX_DRAG_MOVE_FLAG, BOX_MOVE_GRIP_PHONE_ICON_PX, BOX_MOVE_GRIP_PHONE_PX
 import moveIconSvg from '../assets/move-icon.svg';
 import { getPdfStampProxySvgProps, isPdfStampProxy } from '../utils/pdfStampProxy.js';
 import { isSymbolStamp } from '../utils/symbolLibrary.js';
+import { useLightInkPictures } from '../utils/lightInkPictures.js';
 import { isInsertedImage } from '../utils/insertedImage.js';
 import { canGroupResizeMember } from '../utils/groupResize.js';
 import {
@@ -1763,6 +1764,7 @@ const SVGAnnotationLayerBody = memo(({
   const [polyDraft, setPolyDraft] = useState(null);
   const polyDraftRef = useRef(null);
   const { on: polylineCurve } = usePolylineCurve();
+  const lightInkPicture = useLightInkPictures();
   useEffect(() => { polyDraftRef.current = polyDraft; }, [polyDraft]);
 
   // Coalesced page-space sampling with the fabric canvas's exact 0.2-page-px
@@ -4994,7 +4996,7 @@ const SVGAnnotationLayerBody = memo(({
       } else if (objectType === 'path' && Array.isArray(obj.path) && obj.path.length > 0) {
         element = renderPath(obj, i);
       } else if (isPdfStampProxy(obj)) {
-        element = <image {...getPdfStampProxySvgProps(obj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(obj) ? obj.data.symbolStamp.id : undefined} />;
+        element = <image {...getPdfStampProxySvgProps(obj)} {...lightInkPicture(obj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(obj) ? obj.data.symbolStamp.id : undefined} />;
       } else if (objectType === 'rect') {
         element = renderRect(obj, i);
       } else if (objectType === 'line') {
@@ -5097,6 +5099,7 @@ const SVGAnnotationLayerBody = memo(({
     isPageInRenderWindow,
     width,
     height,
+    lightInkPicture,
   ]);
 
   useLayoutEffect(() => {
@@ -6923,7 +6926,7 @@ const SVGAnnotationLayerBody = memo(({
       } else if (previewType === 'path' && Array.isArray(renderObj.path) && renderObj.path.length > 0) {
         renderElement = renderPath(renderObj, i);
       } else if (isPdfStampProxy(renderObj)) {
-        renderElement = <image {...getPdfStampProxySvgProps(renderObj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(renderObj) ? renderObj.data.symbolStamp.id : undefined} />;
+        renderElement = <image {...getPdfStampProxySvgProps(renderObj)} {...lightInkPicture(renderObj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(renderObj) ? renderObj.data.symbolStamp.id : undefined} />;
       } else if (previewType === 'rect') {
         renderElement = renderRect(renderObj, i);
       } else if (previewType === 'line') {
@@ -7085,7 +7088,7 @@ const SVGAnnotationLayerBody = memo(({
       } else if (isPdfStampProxy(renderObj)) {
         // A stamp follows the grabber too; it is drawn the right way round
         // even when a grabber has passed the opposite side.
-        renderElement = <image {...getPdfStampProxySvgProps(renderObj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(renderObj) ? renderObj.data.symbolStamp.id : undefined} />;
+        renderElement = <image {...getPdfStampProxySvgProps(renderObj)} {...lightInkPicture(renderObj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(renderObj) ? renderObj.data.symbolStamp.id : undefined} />;
       } else if (objectType === 'rect') {
         renderElement = renderRect(renderObj, i);
       } else if (objectType === 'line') {
@@ -8220,6 +8223,7 @@ const SVGAnnotationLayerBody = memo(({
       effectiveMeasureScale, inverseScale, inputKind, pageNumber, applyLineEditPreview,
       handleAnnotationPointerDown, handleAnnotationPointerEnter, handleAnnotationPointerLeave,
       handleAnnotationDoubleClick, handlePointerMove, handlePointerUp,
+      lightInkPicture,
     ],
     stagedAnnotations,
     (entry) => (markWrapperIsLive(entry.index, markWrapperLiveState)
