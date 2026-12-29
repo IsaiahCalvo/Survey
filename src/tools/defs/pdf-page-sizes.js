@@ -69,7 +69,7 @@ export default {
     const summary = summarize(rows);
     return [{
       name: `${base(file.name)}-page-sizes.csv`,
-      bytes: new TextEncoder().encode(toCsv(facts, rows)),
+      bytes: new TextEncoder().encode(`\ufeff${toCsv(facts, rows)}`),
       type: 'text/csv;charset=utf-8',
       title: 'Page sizes',
       saveLabel: 'Download as CSV',

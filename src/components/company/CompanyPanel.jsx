@@ -328,7 +328,7 @@ function Activity({ company, members, version, setError }) {
       }
       const slug = company.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'company';
       await deliverGeneratedFile({
-        data: activityToCsv(all),
+        data: `\ufeff${activityToCsv(all)}`,
         fileName: `${slug}-activity-${new Date().toISOString().slice(0, 10)}.csv`,
         mimeType: 'text/csv',
         title: 'Save activity log',
