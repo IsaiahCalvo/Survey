@@ -39,7 +39,10 @@ html[data-dark-pages="on"] .survey-pdfjs-page-canvas {
     html[data-dark-pages="on"] [data-svg-annotation-layer] :is(path[stroke="none"], path:not([stroke]), polygon):is([fill="#000"], [fill="#000000" i], [fill="black"], [fill="rgb(0, 0, 0)"], [fill="rgba(0, 0, 0, 1)"]):not(mask *, clipPath *) {
         fill: #e6e6e6;
     }
-    html[data-dark-pages="on"] [data-svg-annotation-layer] g:has(> rect:is([fill="none"], [fill="transparent"])) > foreignObject > div[style*="color: rgb(0, 0, 0)"] {
+    /* data-words-on-paper: svgAnnotationRenderers. Never `g:has(> rect) ...
+       [style*=]` here: a :has() rule that ends in [style] makes the browser work
+       out every styled thing in the app again as each sheet comes into view. */
+    html[data-dark-pages="on"] [data-svg-annotation-layer] [data-words-on-paper][style*="color: rgb(0, 0, 0)"] {
         color: #e6e6e6 !important;
     }
     /* The PDF's own form boxes are page, not marks: dark like the page. */

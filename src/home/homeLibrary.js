@@ -211,7 +211,9 @@ const DROP_ORDER = ['size', 'project', 'edited', 'tags', 'opened', 'created'];
 // only the thumb left the grid 24 px wider than the list, so More hid
 // under the preview pane at 1440 px.
 const FIXED = 32 + 36 + 2;
-const NAME_MIN = 220;
+// The name can be 160 px at the least; a column only shows once the name has 220.
+const NAME_MIN = 160;
+const NAME_ROOM = 220;
 
 export function homeLedgerColumns({ width = 0, opened = false, created = false, tags = false, thumb = 54, show = null } = {}) {
   // KAL-907 round 4: `show` is the Filter popover's Columns choice (a Set of
@@ -225,7 +227,7 @@ export function homeLedgerColumns({ width = 0, opened = false, created = false, 
   if (on('size')) keys.push('size');
   if (tags && on('tags')) keys.push('tags');
   const shown = new Set(keys);
-  const need = () => FIXED + thumb + 24 + NAME_MIN + [...shown].reduce((sum, key) => sum + COLUMN_WIDTH[key], 0);
+  const need = () => FIXED + thumb + 24 + NAME_ROOM + [...shown].reduce((sum, key) => sum + COLUMN_WIDTH[key], 0);
   if (width > 0) {
     for (const key of DROP_ORDER) {
       if (need() <= width) break;

@@ -25,6 +25,9 @@ const env = Object.fromEntries(fs.readFileSync(path.join(ROOT, '.env.e2e'), 'utf
 if (!/^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(env.VITE_SUPABASE_URL || '')) {
   throw new Error('The evals run on the local database only. Check .env.e2e.');
 }
+for (const place of [BASE, WEB]) {
+  if (!/^http:\/\/(127\.0\.0\.1|localhost|[a-z0-9-]+\.localhost)(:\d+)?\/?$/.test(place)) throw new Error('The evals open the app on this machine only. Check EVAL_BASE.');
+}
 const PASSWORD = 'E2e-local-only-123!';
 export const admin = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 export const FIX = path.join(ROOT, 'debug/fixtures');
