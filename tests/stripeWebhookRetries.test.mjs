@@ -41,7 +41,10 @@ describe('stripe-webhook retries', () => {
 
 describe('a canceled trial and a plan bought outside Survey (KAL-1046)', () => {
   it('the cancellation mail never says a trial was paid for', () => {
-    assert.match(src, /trial: subscription\.status === 'trialing',\s+portalUrl: 'https:\/\/survey\.kalvoe\.com'/);
+    assert.match(src, /trial: subscription\.status === 'trialing',\s+\.\.\.plan,/);
+    // Under the plan's own name: a Suite buyer is not told about Survey Pro.
+    assert.match(src, /const plan = planForMail\(subscription\);\s+await sendEmail\(\s+'subscription-cancel-scheduled',/);
+    assert.doesNotMatch(src, /Cancellation confirmed — Pro until/);
     const mail = readFileSync(new URL('../supabase/functions/send-email/index.ts', import.meta.url), 'utf8');
     assert.match(mail, /\$\{data\.trial \? '' : ' — you already paid for it'\}/);
   });

@@ -95,6 +95,21 @@ export const SUITE_TEMPLATES: Record<string, (data: Data) => string> = {
       `<p style="${FINE}" class="em-mut">If you weren't expecting this invite, you can safely ignore this email.</p>`,
   }),
 
+  // A Project shared from Walkthru. Accepted on Survey's invite page, as
+  // Plot's is; that page then opens the project in Walkthru.
+  'walkthru-project-invite': (data) => renderEmailLayout({
+    brand: WALKTHRU_BRAND,
+    heading: `${who(data, 'Someone')} shared a project with you`,
+    preheader: `Accept to open ${data.projectName || 'the project'} in Walkthru.`,
+    footerReason: `You're receiving this because ${who(data, 'a Walkthru user')} invited this address to a project.`,
+    bodyHtml:
+      `<p style="${P}"><strong>${who(data, 'Someone')}</strong> invited you to <strong>${data.projectName || 'a project'}</strong> on Walkthru as <strong>${data.role || 'Viewer'}</strong>.</p>` +
+      emailQuote(who(data, 'Someone'), data.message) +
+      emailButton('Accept invite', data.inviteUrl, true, WALKTHRU_EMAIL_ACCENT) +
+      `<p style="${MUTED}" class="em-mut">Sign in or make a free account with this email address to accept.${emailDate(data.expiresAt) ? ` This invite expires on ${emailDate(data.expiresAt)}.` : ''}</p>` +
+      `<p style="${FINE}" class="em-mut">If you weren't expecting this invite, you can safely ignore this email.</p>`,
+  }),
+
   // A Plot job's Project shared by email. Accepting happens on Survey's
   // invite page (the suite's sign-in server); Plot then lists the job.
   'plot-invite': (data) => renderEmailLayout({

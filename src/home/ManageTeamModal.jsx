@@ -18,6 +18,7 @@
      --bone-100 #f4f1ea --bone-200 #e8e2d4 --gold #d8a84e
 */
 import { withUpgradeHint } from '../utils/accountPlatform.js';
+import SeePlansLink from './SeePlansLink.jsx';
 import React from 'react';
 import ClearSearch from '../components/ClearSearch.jsx';
 import { presenceInitials } from '../components/presenceIdentity.js';
@@ -26,6 +27,7 @@ import { Icon } from './HubShell';
 import { AuthContext } from '../contexts/AuthContext';
 import Spinner from '../components/Spinner';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useWalkthruPlan } from '../hooks/useWalkthruPlan.js';
 import { checkboxProps } from '../utils/keyActivate';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import DismissBarrier from '../components/DismissBarrier';
@@ -418,7 +420,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
           </div>
           {(blockedReason || error) && (
             <div style={{ background: "var(--alert-danger-bg)", border: "var(--alert-danger-border)", borderRadius: "var(--alert-radius)", padding: "8px 10px", color: BONE_100, fontSize: 12 }}>
-              {blockedReason || error}
+              {blockedReason || error}{!canInvite && <SeePlansLink />}
             </div>
           )}
           {sendEntries && !blockedReason && (
@@ -498,7 +500,8 @@ function ManageTeamModalCard({
   const auth = React.useContext(AuthContext) || {};
   const currentUser = auth?.user || null;
   const tier = (auth?.tier || auth?.plan || 'free').toLowerCase();
-  const canInvite = PAID_TIERS.has(tier);
+  const walkthruPlan = useWalkthruPlan(currentUser?.id, tier);
+  const canInvite = PAID_TIERS.has(tier) || walkthruPlan;
 
   const projectId = project?.id || null;
   const projectName = project?.name || 'Untitled';

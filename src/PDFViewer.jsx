@@ -75,7 +75,7 @@ import { isDeviceDocumentId, DEVICE_ACTOR_ID } from './services/deviceFiles.js';
 import { saveDocumentPageCount } from './services/documentPageCount.js';
 import { heldOfflineCopy, openedFromUnverifiedCopy } from './services/offlineDocuments.js';
 import { openExternalDestination, withUpgradeHint } from './utils/accountPlatform.js';
-import { showSurveyNeedsPro } from './utils/surveyNeedsPro.js';
+import { showNeedsPro, showSurveyNeedsPro } from './utils/surveyNeedsPro.js';
 // ExcelJS (~1MB) is loaded on demand inside the three async export/sync handlers
 // below — see `await import('exceljs')` — so it stays out of the main viewer chunk.
 import ExcelLockedModal from './components/ExcelLockedModal';
@@ -17239,7 +17239,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const handleExportSurveyToExcel = useCallback(async (targetPath = null, options = {}) => {
     const { silent = false, afterPull = false, pulledVersion = null, retried = false } = options;
     if (!features?.excelExport) {
-      if (!silent) showToast(withUpgradeHint('Excel export is part of the Pro plan.', 'Please upgrade to use this tool.'), 'warn');
+      if (!silent) showNeedsPro(withUpgradeHint('Excel export is part of the Pro plan.', 'Please upgrade to use this tool.'));
       return;
     }
     // If called from event handler, targetPath will be the event object
@@ -24522,7 +24522,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   const handleExportSpaceToCSV = useCallback((spaceId) => {
     if (!features?.excelExport) {
-      showToast(withUpgradeHint('CSV/Excel export is part of the Pro plan.', 'Please upgrade to use this tool.'), 'warn');
+      showNeedsPro(withUpgradeHint('CSV/Excel export is part of the Pro plan.', 'Please upgrade to use this tool.'));
       return;
     }
     const space = spaces.find(s => s.id === spaceId);
@@ -24567,7 +24567,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   const handleExportSpaceToPDF = useCallback(async (spaceId) => {
     if (!features?.excelExport) {
-      showToast(withUpgradeHint('Space PDF export is part of the Pro plan.', 'Please upgrade.'), 'warn');
+      showNeedsPro(withUpgradeHint('Space PDF export is part of the Pro plan.', 'Please upgrade.'));
       return;
     }
     const space = spaces.find(s => s.id === spaceId);
@@ -25398,7 +25398,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       setActiveTool(REGION_EDIT_TOOL);
       setShowRegionSelection(true);
     } else {
-      showToast(withUpgradeHint('The region selection tool is part of the Pro plan.', 'Please upgrade to use this tool.'), 'warn');
+      showNeedsPro(withUpgradeHint('The region selection tool is part of the Pro plan.', 'Please upgrade to use this tool.'));
     }
     goToPage(pageId, { fallback: 'nearest' });
   }, [spaces, goToPage, canManageSpaces, getRegionEditReturnTool, showSurveyPanel, selectedModuleId, activeRegionId, clearAnnotationSelectionForContextChange]);
@@ -46876,7 +46876,7 @@ ${pageBlocks}
                 <button
                   onClick={async () => {
                     if (!features?.oneDrive) {
-                      showToast(withUpgradeHint('OneDrive is part of the Pro plan.', 'Please upgrade.'), 'warn');
+                      showNeedsPro(withUpgradeHint('OneDrive is part of the Pro plan.', 'Please upgrade.'));
                       return;
                     }
                     try {

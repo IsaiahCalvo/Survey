@@ -327,7 +327,7 @@ Deno.serve(async (req) => {
                 preheader: data.trialEndDate
                     ? `Your ${data.planName || 'Survey Pro'} trial runs until ${data.trialEndDate}.`
                     : `Your ${data.planName || 'Survey Pro'} subscription is active.`,
-                footerReason: `You're receiving this because you started a ${planApp(data).name} subscription.`,
+                footerReason: `You're receiving this because you started a ${data.planName || planApp(data).name} subscription.`,
                 brand: planApp(data).brand,
                 bodyHtml:
                     `<p style="${P}">Hi${data.firstName ? ' ' + data.firstName : ''},</p>` +

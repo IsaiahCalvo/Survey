@@ -131,6 +131,11 @@ export const supabase = {
   );
   source = replaceOrThrow(
     source,
+    "import { useWalkthruPlan } from './useWalkthruPlan.js';",
+    'const useWalkthruPlan = () => false;',
+  );
+  source = replaceOrThrow(
+    source,
     "import { withUpgradeHint } from '../utils/accountPlatform';",
     `import { withUpgradeHint } from ${JSON.stringify(pathToFileURL(path.join(repoRoot, 'src/utils/accountPlatform.js')).href)};`,
   );
