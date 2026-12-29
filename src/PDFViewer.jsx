@@ -176,6 +176,7 @@ import { planSurveyMarkerTransfer } from './utils/surveyMarkerTransfer.js';
 import { notifyTemplatesChanged } from './hooks/libraryChangeBus.js';
 import { moveSurveyCategories } from './utils/surveyCategoryMove';
 import SurveyMarkerPlacementDialog from './components/SurveyMarkerPlacementDialog';
+import { useDistinctMarkerNames } from './survey/distinctMarkerNames.js';
 import { resolveNextSurveyEntity } from './survey/nextSurveyEntity.js';
 import TemplateOverwriteWarningModal from './components/TemplateOverwriteWarningModal';
 import TextLayer from './TextLayer';
@@ -12799,6 +12800,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     return () => { if (idleId != null) cancelIdleCallback(idleId); };
   }, [pdfjsMountedPages, annotationsByPage]);
   const surveyMarkersRef = useRef(surveyMarkers);
+  // Two people can each be given "Camera 4" (survey/distinctMarkerNames.js).
+  const noteAutoMarkerName = useDistinctMarkerNames(surveyMarkers, generateDefaultSurveyMarkerName, ({ id, itemId, from, to }) => {
+    setSurveyMarkers((prev) => (prev[id]?.name === from ? { ...prev, [id]: { ...prev[id], name: to } } : prev));
+    if (itemId) setItems((prev) => (prev[itemId] ? { ...prev, [itemId]: { ...prev[itemId], name: to } } : prev));
+    showToast(`Someone else also added “${from}”, so yours is now “${to}”.`, 'info');
+  });
   // w53: the canvas lists of Survey Markers (with their stack) as last
   // rendered — the family restack reads the page's markers from here.
   const newSurveyMarkersByPageRef = useRef({});
@@ -35983,6 +35990,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       checkpointPolicy: 'normal',
       ...(Object.keys(familyPatch).length > 0 ? { surveyMarkerFamily: familyPatch } : {}),
     });
+    plan.markers.forEach((record) => noteAutoMarkerName(record.id, record.name));
     // The pasted items become the selection (Cmd+D again duplicates them).
     const newIds = new Set(plan.newMarkIds.filter(Boolean));
     const annotationIndices = [];
@@ -36853,6 +36861,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       [surveyMarker.id]: surveyMarkerData
     }));
 
+    let madeItemId;
     // If an entity was pre-selected (mobile entity strip), mirror the desktop
     // name-prompt save path: store it on the item's module-specific data too.
     if (surveyMarkerData.entityId && moduleId) {
@@ -36881,6 +36890,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
       } else {
         const newItem = createItem(selectedTemplate, moduleId, categoryId, defaultName, 1);
+        madeItemId = newItem.itemId;
         if (entity) {
           newItem[dataKey] = {
             entityId: entity.id,
@@ -36904,6 +36914,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }));
       }
     }
+
+    if (defaultName === generateDefaultSurveyMarkerName(categoryName, existingSurveyMarkers)) noteAutoMarkerName(surveyMarker.id, defaultName, madeItemId);
 
     // Replace the pending page preview with the committed one (colored, or
     // needs-Entity dashed) — same as the desktop save paths.
@@ -36929,7 +36941,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setExpandedSurveyMarkers({ [surveyMarker.id]: true });
     setShowSurveyPanel(true);
     requestRightRailExpand();
-  }, [selectedTemplate, selectedModuleId, surveyMarkers, items, selectedSpaceId, normalizeSurveyMarkerColor, buildSurveyMarkerPreview, requestRightRailExpand, storeSurveyTemplateBinding, readSurveyTemplateBinding]);
+  }, [selectedTemplate, selectedModuleId, surveyMarkers, items, selectedSpaceId, normalizeSurveyMarkerColor, buildSurveyMarkerPreview, requestRightRailExpand, storeSurveyTemplateBinding, readSurveyTemplateBinding, noteAutoMarkerName]);
 
   // Handle surveyMarker creation from annotation tool
   const handleSurveyMarkerCreated = useCallback((pageNumber, bounds, createOptions = null) => {

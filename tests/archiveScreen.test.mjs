@@ -977,7 +977,7 @@ test('on MOBILE, Archive leaves navigation and lives behind the profile avatar',
 });
 
 test('the hub routes the archive tab to the data container, lazily', () => {
-  assert.match(SURVEY_HUB, /const ArchiveScreenContainer = lazy\(\(\) => import\('\.\/ArchiveScreenContainer'\)\)/);
+  assert.match(SURVEY_HUB, /const ArchiveScreenContainer = latePanel\(\(\) => import\('\.\/ArchiveScreenContainer'\), 'Archive'\)/);
   assert.match(SURVEY_HUB, /tab === 'archive' &&[\s\S]*?<ArchiveScreenContainer \{\.\.\.common\} \/>/);
 });
 

@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { nextCounterSeriesLabel } from '../utils/counterNumbering.js';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { latePanel } from '../utils/lateWindow.js';
 import AnnotationDropdown from './AnnotationDropdown.jsx';
 import Icon from '../Icons.jsx';
 import { useTooltip } from './Tooltip.jsx';
@@ -10,7 +12,7 @@ import { getCounterRenderGeometry } from '../utils/counterGeometry.js';
 import { revealInOwnScroller } from '../utils/revealInOwnScroller.js';
 import './CounterSeriesMenu.css';
 
-const CompactColorPicker = lazy(() => import('./CompactColorPicker.jsx'));
+const CompactColorPicker = latePanel(() => import('./CompactColorPicker.jsx'), 'the color picker');
 
 const pinsLabel = (count) => `${count} ${count === 1 ? 'pin' : 'pins'}`;
 const RENAME_ERROR = {
@@ -394,7 +396,7 @@ export function CounterSeriesPicker({ api, width }) {
   const [open, setOpen] = useState(false);
   const rows = api.counterSeriesList || [];
   useEffect(() => setOpen(false), [api.__ownerToken]);
-  const label = rows.find(series => series.seriesId === api.activeCounterSeriesId)?.label || `Count ${rows.length + 1}`;
+  const label = rows.find(series => series.seriesId === api.activeCounterSeriesId)?.label || nextCounterSeriesLabel(rows);
   return <AnnotationDropdown open={open} onOpenChange={setOpen} label="Counter series" triggerContent={label} width={width} contentWidth="min(300px, calc(100vw - 24px))" dataMarker="data-counter-series-menu" className="counter-series-picker--mobile">
     {open && <CounterSeriesMenu api={api} onClose={() => setOpen(false)} />}
   </AnnotationDropdown>;

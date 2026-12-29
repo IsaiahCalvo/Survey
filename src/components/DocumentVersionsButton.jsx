@@ -5,7 +5,8 @@
 // from there an older version or the overlay compare. The dialogs render at
 // the app shell's root (DocumentVersionsDialogs) through BodyPortal on the
 // modal layer, like the viewer's other dialogs.
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lateDialog } from '../utils/lateWindow.js';
 import { supabase } from '../supabaseClient';
 import {
   DOCUMENT_VERSIONS_CHANGED_EVENT, listDocumentVersions, openCopyInArchive, removeDocumentVersion, restoreDocumentVersion, versionDeletedText,
@@ -19,8 +20,8 @@ import { showToast } from '../utils/toast';
 import BodyPortal from './BodyPortal';
 import { failureWords } from '../utils/failureWords.js';
 
-const DocumentVersionsDialog = lazy(() => import('./DocumentVersionsDialog.jsx'));
-const VersionCompareDialog = lazy(() => import('./VersionCompareDialog.jsx'));
+const DocumentVersionsDialog = lateDialog(() => import('./DocumentVersionsDialog.jsx'), 'Versions').Component;
+const VersionCompareDialog = lateDialog(() => import('./VersionCompareDialog.jsx'), 'Compare').Component;
 
 const VERSION_RECHECK_MS = 20_000;
 // While the database's notes reach this screen, the recheck only covers a lost

@@ -180,10 +180,21 @@ export function getCounterSeriesList(annotationsByPage) {
     return a.firstCreatedAt - b.firstCreatedAt;
   });
 
-  return sorted.map((entry, i) => ({
-    ...entry,
-    label: entry.name || `Count ${i + 1}`,
-  }));
+  // A count with no name of its own goes by its place, past any name in use.
+  const labels = sorted.filter((entry) => entry.name).map((entry) => ({ label: entry.name }));
+  return sorted.map((entry, i) => {
+    const label = entry.name || nextCounterSeriesLabel(labels, i + 1);
+    if (!entry.name) labels.push({ label });
+    return { ...entry, label };
+  });
+}
+
+/** The name the next new count gets: "Count 3" after two, never one already in the list. */
+export function nextCounterSeriesLabel(list, from = list.length + 1) {
+  const taken = new Set(list.map(({ label }) => label.toLowerCase()));
+  let number = from;
+  while (taken.has(`count ${number}`)) number += 1;
+  return `Count ${number}`;
 }
 
 /**

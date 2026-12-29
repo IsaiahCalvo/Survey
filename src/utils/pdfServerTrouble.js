@@ -6,7 +6,7 @@ export const CANT_REACH_SERVER = 'We can’t reach the server. Check your connec
 export const SERVER_TROUBLE = 'The problem is on our side, not yours. Try again in a minute.';
 
 // Safari says "Load failed" where Chrome says "Failed to fetch".
-const UNREACHED = /failed to fetch|load failed|network|offline|internet|connection may have dropped|server response \(0\)/i;
+const UNREACHED = /failed to fetch|load failed|importing a module script|dynamically imported module|fake worker|network|offline|internet|connection may have dropped|server response \(0\)/i;
 const OURS = /server response \(5\d\d\)|internal server error|bad gateway|service (temporarily )?unavailable|gateway time-?out|statement timeout/i;
 
 export function pdfServerTrouble(message) {

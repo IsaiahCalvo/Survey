@@ -1,5 +1,6 @@
 import CloudBumpInput from './components/CloudBumpInput.jsx';
 import CounterSeriesMenu, { counterSeriesMenuWidth } from './components/CounterSeriesMenu.jsx';
+import { nextCounterSeriesLabel } from './utils/counterNumbering.js';
 // AppShell — application root: tab management, auth/entity state, chrome host
 // divs, the top-right zoom/page pill (reads bottomToolbarApi), and the router
 // between Dashboard (home) and PDFViewer (open document).
@@ -131,6 +132,7 @@ import { pdfByteCache } from './services/pdfByteCache.js';
 import { remotePdfFileDescriptor } from './utils/pageOpSync.js';
 import { renameRows, subscribeDocumentNames } from './hooks/documentNameBus.js';
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lateDialog, latePanel, warmLater } from './utils/lateWindow.js';
 import useStableHandler from './hooks/useStableHandler.js';
 import useFileDropZone from './hooks/useFileDropZone.js';
 import useViewerReturnQuiet from './hooks/useViewerReturnQuiet.js';
@@ -287,12 +289,14 @@ const footerSlotFieldStyle = { position: 'absolute', inset: 0, width: '100%', bo
 // on (see the effect beside pinnedToolsEnabled), well before it is needed.
 const PinnedToolsDockChunk = preloadedComponent(() => import('./components/PinnedToolsDock.jsx'));
 const PinnedToolsDock = PinnedToolsDockChunk.Component;
-const ExportPdfDialogChunk = preloadedComponent(() => import('./components/ExportPdfDialog'));
+const ExportPdfDialogChunk = lateDialog(() => import('./components/ExportPdfDialog'), 'Export PDF');
 const ExportPdfDialog = ExportPdfDialogChunk.Component;
+// What an export runs, so a PDF can also be exported with no internet.
+warmLater(() => import('./utils/exportPdfModes.js'), () => import('./utils/exportPdfBytes.js'), () => import('./utils/exportFilters.js'), () => import('./utils/pdfAnnotationsPdfLib'), () => import('./utils/pdfOutline.js'), () => import('./utils/exportMarkAuthors.js'));
 // Share from inside a document (Nightly 'viewer-share'): the Home share dialogs.
-const ShareModalChunk = preloadedComponent(() => import('./home/ShareModal'));
+const ShareModalChunk = lateDialog(() => import('./home/ShareModal'), 'Share');
 const ShareModal = ShareModalChunk.Component;
-const AccessManagementModalChunk = preloadedComponent(() => import('./home/AccessManagementModal'));
+const AccessManagementModalChunk = lateDialog(() => import('./home/AccessManagementModal'), 'Share');
 const AccessManagementModal = AccessManagementModalChunk.Component;
 
 // Lazy boundary: the dashboard paints without pulling in the viewer (and its
@@ -400,11 +404,11 @@ const YDocProvider = retryingLazy(
 );
 // Lazy boundary: the compact color picker only renders deep inside the bottom
 // toolbar when a rich-text or annotation color picker is explicitly opened.
-const CompactColorPicker = lazy(() => import('./components/CompactColorPicker'));
+const CompactColorPicker = latePanel(() => import('./components/CompactColorPicker'), 'the color picker');
 // Guest links (Nightly): the join card and badge load only for a guest link
 // or a guest session, never on a normal first load.
 const GuestLinkGate = lazy(() => import('./guest/GuestLinkGate.jsx'));
-const AccountSettings = lazy(() => import('./components/AccountSettings').then((m) => ({ default: m.AccountSettings })));
+const AccountSettings = lateDialog(() => import('./components/AccountSettings'), 'Settings', (m) => m.AccountSettings).Component;
 const GuestBadge = lazy(() => import('./guest/GuestLinkGate.jsx').then((m) => ({ default: m.GuestBadge })));
 
 /* Dev build stamp (git hash · dev-server start time, injected by vite.config's
@@ -5787,7 +5791,7 @@ export default function App({ devPreviewReturnTab = null }) {
                        so before the first pin (and right after "New") there is
                        no entry to read. The next count's number is the one the
                        next pin will carry: one past however many exist. */
-                    const seriesLabel = activeSeries?.label || `Count ${seriesList.length + 1}`;
+                    const seriesLabel = activeSeries?.label || nextCounterSeriesLabel(seriesList);
                     return toolbarSlot('series', () => (
                       <AnnotationDropdown
                         open={showCounterSeriesMenu}

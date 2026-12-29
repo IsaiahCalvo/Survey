@@ -7,6 +7,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { isFeatureOn, FLAGS_CHANGED_EVENT } from '../featureFlags.js';
 import { offlineDocuments, heldOfflineCopy, OFFLINE_DOCS_CHANGED_EVENT } from '../services/offlineDocuments.js';
 import { supabase } from '../supabaseClient';
+import { loadPdfjs } from '../utils/pdfWorkerConfig.js';
+import { pdfjsAssetOptions } from '../utils/pdfjsAssets.js';
 import { showToast } from '../utils/toast';
 
 /* Open the marks once with no live channel and close again: the store writes
@@ -29,10 +31,13 @@ async function warmMarksCopy(documentId, actorUserId) {
 
 /* The PDF reader's worker loads with the first sheet a browser opens. A file
    kept before that had its bytes here and nothing to read them with, and said
-   it wasn't on this device. Asked for once now, it is here with no signal. */
+   it wasn't on this device. loadPdfjs brings the worker's file down. It is
+   never import()ed here: pdf.js then reads every PDF on the main thread until
+   a reload (KAL-1051). A scanned page also needs what reads its pictures. */
 async function warmPdfReader() {
-  const { default: workerUrl } = await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url');
-  await import(/* @vite-ignore */ workerUrl);
+  const { wasmUrl } = pdfjsAssetOptions(await loadPdfjs());
+  if (!wasmUrl) return;
+  await Promise.allSettled(['jbig2.wasm', 'openjpeg.wasm', 'qcms_bg.wasm'].map(async (name) => (await fetch(`${wasmUrl}${name}`)).arrayBuffer()));
 }
 
 export async function makeDocumentAvailableOffline({ row, actorId, downloadDocument, fileStamp }) {

@@ -49,6 +49,9 @@ import {
   sortStackEntries,
   viewerChangedStackOrder,
 } from './annotationStackOrder.js';
+import { readSharedList, sharedListWrites } from './sharedMetaLists.js';
+
+export { metaKeyChanged } from './sharedMetaLists.js';
 
 export {
   ANNOTATION_STORE_VERSION,
@@ -622,7 +625,9 @@ function deriveCounterPresentationNumbers(byPage) {
 
 /** Read a document-level meta value (e.g. the callouts list). */
 export function getMetaValue(doc, key) {
-  return doc.getMap(META_MAP).get(key);
+  const map = doc.getMap(META_MAP);
+  // Layers, scales, page turns and spaces: one entry per item (sharedMetaLists.js).
+  return readSharedList(map, key) ?? map.get(key);
 }
 
 /**
@@ -631,8 +636,14 @@ export function getMetaValue(doc, key) {
  */
 export function setMetaValue(doc, key, value, origin = 'local') {
   const map = doc.getMap(META_MAP);
-  const prev = map.get(key);
-  if (stableStringify(prev) === stableStringify(value)) return false;
+  const same = (a, b) => stableStringify(a) === stableStringify(b);
+  if (same(getMetaValue(doc, key), value)) return false;
+  const writes = sharedListWrites(map, key, value, same);
+  if (writes) {
+    const changed = Object.entries(writes);
+    if (changed.length) doc.transact(() => changed.forEach(([itemKey, entry]) => map.set(itemKey, entry)), origin);
+    return changed.length > 0;
+  }
   doc.transact(() => { map.set(key, value); }, origin);
   return true;
 }

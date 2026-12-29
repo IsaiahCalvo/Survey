@@ -19,7 +19,7 @@ import {
 
 async function decode(file) {
   if (typeof createImageBitmap === 'function') {
-    try { return await decodePicture(file); } catch { /* fall back to <img> */ }
+    try { return await decodePicture(file); } catch (error) { if (error?.readerMissing) throw error; /* fall back to <img> */ }
   }
   const url = URL.createObjectURL(file);
   try {
@@ -69,9 +69,13 @@ export async function imageFileToDataUrl(file, { maxPx = INSERTED_IMAGE_MAX_PX, 
 async function imageItemFromFile(file) {
   if (!file || !(/^image\//i.test(file.type || '') || isHeicFile(file))) return null;
   let picture = null;
-  try { picture = await imageFileToDataUrl(file); } catch (error) { console.warn('[insert-image] could not read the picture', error); }
+  let noReader = null;
+  try { picture = await imageFileToDataUrl(file); } catch (error) {
+    if (error?.readerMissing) noReader = error.message;
+    console.warn('[insert-image] could not read the picture', error);
+  }
   if (!picture) {
-    showToast(`Survey can't read ${file.name ? `“${file.name}”` : 'that picture'}. Try a JPG or PNG.`, 'error');
+    showToast(noReader || `Survey can't read ${file.name ? `“${file.name}”` : 'that picture'}. Try a JPG or PNG.`, 'error');
     return null;
   }
   return insertedImageItem({

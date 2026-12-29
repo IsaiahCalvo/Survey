@@ -29,6 +29,7 @@ import MotionPresence from './MotionPresence.jsx';
 import { C } from '../uiPalette';
 import { IN_APP_TOOLS, runInAppTool } from '../tools/inApp.js';
 import { ToolError } from '../tools/errors.js';
+import { PDF_READER_ERROR, readerDidNotLoad } from '../home/pdfPickCheck.js';
 import { trackSurveyAnalyticsEvent } from '../utils/surveyAnalytics';
 import './PdfToolsDialog.css';
 import { failureWords } from '../utils/failureWords.js';
@@ -75,7 +76,7 @@ function usePageThumbs(getBytes, wanted) {
         if (!dead) setDone(true);
       } catch (err) {
         console.error('[PdfTools] page pictures failed', err);
-        if (!dead) setError({ text: 'The pages could not be shown. The file may be damaged.', detail: String(err?.message || err) });
+        if (!dead) setError({ text: readerDidNotLoad(err) ? PDF_READER_ERROR : 'The pages could not be shown. The file may be damaged.', detail: String(err?.message || err) });
       } finally {
         (pdf?.loadingTask || pdf)?.destroy?.();
       }
@@ -193,7 +194,8 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
     } catch (err) {
       trackSurveyAnalyticsEvent('pdf_tool_run', { tool, where: 'app', ok: false, expected: err instanceof ToolError });
       console.error('[PdfTools] run failed', err);
-      setError(err instanceof ToolError ? err.message : 'Something went wrong. The file may be damaged or locked. Try again.');
+      setError(err instanceof ToolError ? err.message
+        : readerDidNotLoad(err) ? failureWords('Could not run this tool', err, { alwaysSay: true }) : 'Something went wrong. The file may be damaged or locked. Try again.');
     } finally {
       setBusy('');
     }

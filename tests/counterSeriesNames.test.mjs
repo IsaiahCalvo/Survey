@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getCounterSeriesList, renumberCounters, buildCounterSeriesDeletionUpdates } from '../src/utils/counterNumbering.js';
+import { getCounterSeriesList, nextCounterSeriesLabel, renumberCounters, buildCounterSeriesDeletionUpdates } from '../src/utils/counterNumbering.js';
 import { serializePdfCounterMetadata, parsePdfCounterMetadata } from '../src/utils/pdfCounterMetadata.js';
 const pin=(id,seriesId,createdAt,seriesName)=>({type:'circle',id,fill:'#ef4444',radius:14,left:20,top:30,data:{type:'counter',id,seriesId,createdAt,seriesName,seriesStart:5}});
 
@@ -61,4 +61,13 @@ test('a press on New count or another count works at once while a count\'s colou
   const menu = readSource(new URL('../src/components/CounterSeriesMenu.jsx', import.meta.url), 'utf8');
   // The palette used to fold on the press, the button slid away and the click was lost.
   assert.match(menu, /dismissInsideSelector="\[data-counter-list\]"/);
+});
+
+test('a count never takes a name another count kept after a reorder and a delete (KAL-1051)', () => {
+  const pin = (seriesId, createdAt, data = {}) => ({ fill: '#ff0000', data: { type: 'counter', seriesId, createdAt, ...data } });
+  const list = getCounterSeriesList({ 1: { objects: [pin('b', 2, { seriesName: 'Count 2' }), pin('c', 3)] } });
+  assert.deepEqual(list.map((s) => s.label), ['Count 2', 'Count 3']);
+  const kept = getCounterSeriesList({ 1: { objects: [pin('a', 1, { seriesOrder: 0, seriesName: 'Count 2' }), pin('b', 2)] } });
+  assert.deepEqual(kept.map((s) => s.label), ['Count 2', 'Count 3']);
+  assert.equal(nextCounterSeriesLabel(kept), 'Count 4');
 });

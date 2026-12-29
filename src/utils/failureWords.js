@@ -5,7 +5,7 @@
 //
 // Imports nothing: Walkthru and Plot carry this file byte for byte.
 
-const NETWORK = /failed to fetch|load failed|networkerror|network request failed|network error|err_(internet|network|connection|name)|econn|etimedout|enotfound|failed to send a request to the edge function|fetch failed|connection (closed|lost|refused|reset)/i;
+const NETWORK = /failed to fetch|load failed|dynamically imported module|importing a module script|networkerror|network request failed|network error|err_(internet|network|connection|name)|econn|etimedout|enotfound|failed to send a request to the edge function|fetch failed|connection (closed|lost|refused|reset)/i;
 const OURS = /statement timeout|too many connections|internal server error|bad gateway|service (temporarily )?unavailable|gateway time-?out|remaining connection slots|deadlock detected/i;
 const SIGN_IN = /\bjwt\b|token (is|has) expired|invalid (refresh )?token|refresh token|auth session missing|not authenticated|session (has )?expired/i;
 const REFUSED = /permission denied|row-level security|insufficient privilege|not authorized|access denied/i;

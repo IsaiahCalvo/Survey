@@ -140,6 +140,7 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
   let picture = null;
   let readable = false;
   let openError = null;
+  let ranOutOfTime = false; // slow is not damaged: the upload itself reads the file again
   if (bytes?.byteLength && bytes.byteLength <= UPLOAD_REVIEW_MAX_BYTES && loadPdfjs) {
     let task;
     let timer;
@@ -170,7 +171,7 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
       work.catch(() => {}); // a late failure after the time limit says nothing
       await Promise.race([
         work,
-        new Promise((resolve) => { timer = setTimeout(resolve, TIME_LIMIT_MS + (crop ? CROP_TIME_LIMIT_MS : 0)); }),
+        new Promise((resolve) => { timer = setTimeout(() => { ranOutOfTime = true; resolve(); }, TIME_LIMIT_MS + (crop ? CROP_TIME_LIMIT_MS : 0)); }),
       ]);
     } catch (err) {
       openError = err;
@@ -188,6 +189,6 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
     source: fromPage.sheetNumber ? 'title-block' : (fromName.sheetNumber ? 'file-name' : null),
     pageCount,
     crop: picture,
-    ...(readable ? {} : { error: bytes?.byteLength > UPLOAD_REVIEW_MAX_BYTES ? UPLOAD_REVIEW_SIZE_ERROR : unreadablePdfReason(bytes, openError) }),
+    ...(readable || ranOutOfTime ? {} : { error: bytes?.byteLength > UPLOAD_REVIEW_MAX_BYTES ? UPLOAD_REVIEW_SIZE_ERROR : unreadablePdfReason(bytes, openError) }),
   };
 }

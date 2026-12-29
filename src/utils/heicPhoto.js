@@ -21,10 +21,17 @@ let idle = null;
 let nextRequestId = 1;
 const pending = new Map();
 
+// The reader itself did not come down (no internet the first time): nothing is
+// wrong with the photo, and the message says so (KAL-1051).
+function readerError(message) {
+  if (!/failed to fetch|load failed|networkerror/i.test(message)) return new Error(message);
+  return Object.assign(new Error('Survey couldn’t load what it reads iPhone photos (HEIC) with. Check your connection and try again.'), { readerMissing: true });
+}
+
 function retire(message) {
   worker?.terminate();
   worker = null;
-  for (const entry of pending.values()) entry.reject(new Error(message));
+  for (const entry of pending.values()) entry.reject(readerError(message));
   pending.clear();
 }
 
@@ -36,11 +43,11 @@ function askWorker(bytes) {
       const entry = pending.get(data?.requestId);
       if (!entry) return;
       pending.delete(data.requestId);
-      if (data.error) entry.reject(new Error(data.error)); else entry.resolve(data.bitmap);
+      if (data.error) entry.reject(readerError(data.error)); else entry.resolve(data.bitmap);
       // The reader keeps a photo's worth of memory: give it back when done.
       if (!pending.size) idle = setTimeout(() => retire('stopped'), 20_000);
     };
-    worker.onerror = () => retire('The photo reader could not start.');
+    worker.onerror = () => retire('Failed to fetch the photo reader');
   }
   return new Promise((resolve, reject) => {
     const requestId = nextRequestId;

@@ -1,0 +1,66 @@
+// KAL-1051: Share or Settings opened for the first time with no internet took
+// the whole page down. A window that can't load says why and closes.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+
+const dom = new JSDOM('<div id="root"></div>', { url: 'https://app.example/' });
+let online = false;
+Object.defineProperty(dom.window.navigator, 'onLine', { get: () => online });
+for (const key of ['window', 'document', 'HTMLElement', 'Node', 'CustomEvent', 'Event']) globalThis[key] = key === 'window' ? dom.window : dom.window[key];
+Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true });
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+const { act, createElement, Suspense } = await import('react');
+const { createRoot } = await import('react-dom/client');
+const { lateDialog, latePanel } = await import('../src/utils/lateWindow.js');
+const settle = () => act(async () => { for (let i = 0; i < 5; i += 1) await new Promise((done) => { setImmediate(done); }); });
+
+async function shown(element) {
+  const host = dom.window.document.createElement('div');
+  const root = createRoot(host);
+  await act(async () => { root.render(createElement(Suspense, { fallback: 'loading' }, element)); });
+  await settle();
+  return { host, root };
+}
+
+test('a window asked for offline is not fetched, and closes itself; online it opens', async () => {
+  online = false;
+  let fetches = 0; let closed = 0;
+  const { Component } = lateDialog(async () => { fetches += 1; return { default: () => 'the window' }; }, 'Share');
+  const shut = await shown(createElement(Component, { open: false, onClose: () => { closed += 1; } }));
+  assert.equal(closed, 0, 'one that is mounted shut has nothing to close');
+  await act(async () => { shut.root.render(createElement(Suspense, { fallback: 'loading' }, createElement(Component, { open: true, onClose: () => { closed += 1; } }))); });
+  assert.deepEqual([fetches, closed, shut.host.textContent], [0, 1, '']);
+  online = true;
+  await act(async () => { dom.window.dispatchEvent(new dom.window.Event('online')); });
+  await settle();
+  assert.equal(shut.host.textContent, 'the window');
+});
+
+test('a panel says why in its place, and fills in when the connection is back', async () => {
+  online = false;
+  const Panel = latePanel(async () => ({ default: () => 'the panel' }), 'Search');
+  const { host } = await shown(createElement(Panel));
+  assert.match(host.textContent, /offline, and Search needs a connection the first time/);
+  online = true;
+  await act(async () => { dom.window.dispatchEvent(new dom.window.Event('online')); });
+  await settle();
+  assert.equal(host.textContent, 'the panel');
+});
+
+test('a fetch that fails while online never throws to the page', async () => {
+  online = true;
+  let closed = 0;
+  const { Component } = lateDialog(async () => { throw new TypeError('Failed to fetch dynamically imported module'); }, 'Settings');
+  const { host } = await shown(createElement(Component, { isOpen: true, onClose: () => { closed += 1; } }));
+  assert.deepEqual([closed, host.textContent], [1, '']);
+});
+
+test('no window goes back to a bare React.lazy', () => {
+  const bare = /\blazy\(\(\) => import\(/;
+  for (const file of ['components/MeasureEditPopover.jsx', 'components/CounterSeriesMenu.jsx', 'components/DocumentVersionsButton.jsx', 'home/TemplatesEditor.jsx', 'home/AccessManagementModal.jsx', 'home/ProjectsFolderTree.jsx']) {
+    assert.doesNotMatch(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'), bare, file);
+  }
+});

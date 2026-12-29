@@ -103,7 +103,8 @@ const shrinkPhoto = async (blob) => {
   let bitmap;
   try {
     bitmap = await decodePicture(blob);
-  } catch {
+  } catch (error) {
+    if (error?.readerMissing) throw error;
     throw new Error('That photo type cannot be read here.');
   }
   const scale = Math.min(1, PHOTO_QUESTION_MAX_SIDE / Math.max(bitmap.width, bitmap.height));

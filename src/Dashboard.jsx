@@ -22,6 +22,7 @@ import UploadReviewModal from './components/UploadReviewModal.jsx';
 import Icon from './Icons';
 import DismissBarrier from './components/DismissBarrier';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lateDialog, warmLater } from './utils/lateWindow.js';
 import SurveyHub from './home/SurveyHub';
 import SuiteImportModal from './home/SuiteImportModal.jsx';
 import NewDocumentDialog from './home/NewDocumentDialog.jsx';
@@ -30,17 +31,18 @@ import CreateProjectModal from './home/CreateProjectModal';
 import { failureWords } from './utils/failureWords.js';
 import { DOCUMENT_NAME_MAX, DOCUMENT_NAME_TOO_LONG, renamedDocumentName } from './home/documentNameRules.js';
 import { cleanProjectName, documentRenameProblem, freeCopyName, isNameTooLongError, projectNameProblem, projectNameTaken, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
-import { preloadedComponent } from './utils/preloadedComponent';
 import BodyPortal from './components/BodyPortal';
 
 // Renders closed until someone opens a PDF tool, so it stays off the first
 // load; the chunk is fetched once the dashboard mounts.
-const PdfToolsDialog = preloadedComponent(() => import('./components/PdfToolsDialog')).Component;
+// Picking a PDF needs these; with them here it also works with no internet.
+warmLater(() => import('./home/uploadCheck.js'), () => import('./home/uploadReview.js'), () => import('./home/readUploadTitleBlock.js'), loadPdfjs);
+const PdfToolsDialog = lateDialog(() => import('./components/PdfToolsDialog'), 'PDF tools').Component;
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
 import { carryUnlocked, fileToOpen, isUnlocked, readableBytes } from './home/lockedPdfUpload.js';
-import { checkPickedPdfs, createProjectOutcomeNote, hasPdfHeader, isDamagedPdfError, isPasswordError, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
+import { checkPickedPdfs, createProjectOutcomeNote, hasPdfHeader, PDF_READER_ERROR, isDamagedPdfError, isPasswordError, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
 import { SHEET_DETAILS_SAVED_EVENT } from './home/sheetRegisterData.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
@@ -542,13 +544,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     .catch(() => {
       if (uploadCheckRef.current !== session) return;
       const keys = new Set(targets.map((t) => t.key));
-      setUploadCheck((current) => (current ? { ...current, rows: current.rows.map((row) => (keys.has(row.key) && row.reading ? session.review.withReviewReading(row, null) : row)) } : current));
+      setUploadCheck((current) => (current ? { ...current, rows: current.rows.map((row) => (keys.has(row.key) && row.reading ? session.review.withReviewReading(row, { error: PDF_READER_ERROR }) : row)) } : current));
     });
   const askUploadCheck = async (files, { projectId, allowSplit = true, allowRemove = true } = {}) => {
-    const kit = await import('./home/uploadCheck.js');
+    // Its code can't come down (no internet yet): go on without the review.
+    const [kit, review] = await Promise.all([import('./home/uploadCheck.js'), import('./home/uploadReview.js')]).catch(() => []);
+    if (!kit) return files.map((file) => ({ file }));
     uploadCheckRef.current?.resolve?.(null);
     if (isFeatureOn('upload-review')) {
-      const review = await import('./home/uploadReview.js');
       return new Promise((resolve) => {
         const session = { files, resolve, kit, review, bytes: new Map() };
         uploadCheckRef.current = session;

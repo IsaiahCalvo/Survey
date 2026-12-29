@@ -224,6 +224,8 @@ test('keeping a file also loads the PDF reader it needs, the same file the viewe
   const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
   const worker = /import pdfWorker from '([^']+)'/.exec(read('components/PdfjsViewerContainer.jsx'))[1];
   const actions = read('home/offlineDocumentActions.js');
-  assert.ok(actions.includes(`import('${worker}')`));
-  assert.ok(actions.indexOf('await warmPdfReader()') < actions.indexOf('offlineDocuments().pin({'));
+  assert.ok(read('utils/pdfWorkerConfig.js').includes(`import('${worker}')`));
+  // import()ed on the page, it makes pdf.js read every PDF on the main thread (KAL-1051).
+  assert.ok(!actions.includes('pdf.worker'));
+  assert.ok(actions.includes('await loadPdfjs()') && actions.indexOf('  await warmPdfReader()') < actions.indexOf('offlineDocuments().pin({'));
 });
