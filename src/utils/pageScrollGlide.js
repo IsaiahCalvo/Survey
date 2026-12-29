@@ -270,6 +270,14 @@ export function pairedTiming(animation) {
   };
 }
 
+/** A re-fit's ride home: the page's old size and place, then its own. */
+export function refitKeyframes({ z0 = 1, tx0 = 0, ty0 = 0, easing = 'linear' } = {}) {
+  return [
+    { scale: `${Math.max(1e-4, z0 || 1)}`, translate: `${tx0 || 0}px ${ty0 || 0}px`, easing },
+    { scale: '1', translate: '0px 0px' },
+  ];
+}
+
 const NAMED_EASINGS = {
   linear: [0, 0, 1, 1],
   ease: [0.25, 0.1, 0.25, 1],

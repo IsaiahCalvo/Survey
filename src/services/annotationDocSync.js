@@ -5112,7 +5112,8 @@ function persistOutboxRecord(state, record) {
     }
     return value;
   }, (error) => {
-    if (!record.notOnDevice && !state.destroyed && !state.deleted) {
+    // A deleted file refuses the edit on purpose: that is not a full device.
+    if (error?.code !== 'ANNOTATION_DOCUMENT_DELETED' && !record.notOnDevice && !state.destroyed && !state.deleted) {
       record.notOnDevice = true;
       notifySyncStatus(state);
       retryNotOnDevice(state);

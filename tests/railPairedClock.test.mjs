@@ -7,7 +7,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { startPageGlide, pairedTiming, readShift, pairedLeft, cssEasing } from '../src/utils/pageScrollGlide.js';
+import { startPageGlide, pairedTiming, readShift, pairedLeft, cssEasing, refitKeyframes } from '../src/utils/pageScrollGlide.js';
+
+import { resolveRefitLift } from '../src/utils/viewerSideOverlay.js';
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
@@ -277,7 +279,7 @@ test('the band re-fit beside a slide is a Web Animation started with the slide, 
   const src = read('../src/components/PdfjsViewerContainer.jsx');
   const start = src.slice(src.indexOf('const startRefitAnim = useCallback'), src.indexOf('const stopElastic = useCallback'));
   assert.match(start, /const \{ duration, delay, keyEasing, easing \} = pairedTiming\(a\.slide\);/);
-  assert.match(start, /\{ scale: `\$\{z0\}`, translate: `\$\{a\.tx0 \|\| 0\}px \$\{a\.ty0 \|\| 0\}px`, easing: keyEasing \},\s*\{ scale: '1', translate: '0px 0px' \},/);
+  assert.match(start, /refitKeyframes\(\{ z0: a\.z0, tx0: a\.tx0, ty0: a\.ty0, easing: keyEasing \}\),/);
   assert.match(start, /\{ duration, delay, easing, fill: 'backwards' \}/);
   // Held on its first frame until the slide's clock starts, then the same start time.
   assert.match(start, /if \(a\.slide\?\.startTime != null\) anim\.startTime = a\.slide\.startTime;\s*else anim\.pause\(\);/);
@@ -315,4 +317,33 @@ test('a key or a press on a button stops the ride and says so, so the page can s
     assert.deepEqual(ends, [reason]);
     assert.equal(el.scrollLeft, 390, 'the page stays where it is shown');
   }
+});
+
+// KAL-1054: one landscape sheet, Fit page, a left panel opened. The page got
+// smaller than the view, so the scroll the re-fit asked for was clamped to 0.
+// The clamp went into the leftover but not into the animation that was
+// already riding the panel: the page leapt 48 px up and came back.
+test('a scroll clamp after the re-fit began goes into the animation that is riding', () => {
+  assert.deepEqual(refitKeyframes({ z0: 1.2, tx0: 0, ty0: 64, easing: 'ease-out' }), [
+    { scale: '1.2', translate: '0px 64px', easing: 'ease-out' },
+    { scale: '1', translate: '0px 0px' },
+  ]);
+  assert.equal(refitKeyframes()[0].scale, '1');
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(src, /elastic\.anim\.ty0 \+= shiftY; \}[\s\S]{0,400}elastic\.waapi\.effect\?\.setKeyframes\?\.\(refitKeyframes\(/);
+});
+
+// KAL-1054: closing the panel puts the page back where it stood before it
+// opened (bandReturn), not about the middle of the view. The ride pivoted on
+// the middle and showed the page 60 px too low on its first frame.
+test('the ride starts at the height the page was drawn at, wherever it lands', () => {
+  const pivotY = 408;
+  const drawnTop = (toTop, z, lift) => pivotY + (toTop - pivotY) * z + lift;
+  const z = 984 / 1181;
+  const lift = resolveRefitLift({ fromTop: 34, toTop: 36, pivotY, z });
+  assert.ok(Math.abs(drawnTop(36, z, lift) - 34) < 1e-9);
+  // A page that grows about the middle needs no lift at all.
+  assert.equal(resolveRefitLift({ fromTop: pivotY + (36 - pivotY) * z, toTop: 36, pivotY, z }), 0);
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(src, /toTop: topAt\(pageIndex, s\) - anchor\.top,/);
 });
