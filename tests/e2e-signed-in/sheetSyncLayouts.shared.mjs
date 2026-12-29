@@ -127,12 +127,14 @@ const spills = (page) => page.evaluate(() => {
   return out;
 });
 
-/** Buttons a finger can hit: at least 32px tall on touch screens. */
+/** Buttons a finger can hit: at least 32px tall on touch screens. Reads each
+ *  button's own height: while the panel is lifted for a keyboard, a 32px button
+ *  measures 31.99998 on screen. */
 const smallButtons = (page) => page.evaluate(() => {
   const panel = [...document.querySelectorAll('[role="dialog"]')].find((d) => d.getAttribute('aria-label') === 'Live sync');
   return [...(panel?.querySelectorAll('button') || [])]
-    .filter((b) => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 32)
-    .map((b) => `"${(b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 30)}" ${Math.round(b.getBoundingClientRect().height)}px`);
+    .filter((b) => b.offsetHeight > 0 && b.offsetHeight < 32)
+    .map((b) => `"${(b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 30)}" ${b.offsetHeight}px`);
 });
 
 // Connect Microsoft without the panel (the first test covers the panel's
