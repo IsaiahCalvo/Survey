@@ -17,7 +17,7 @@
  * the bytes they are actually storing. See
  * supabase/migrations/20260819010000_kal390_usage_meter_ground_truth.sql.
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase, isSupabaseAvailable } from '../supabaseClient';
 import { useAuth } from '../contexts/AuthContext';
 import { coalesceRead } from './requestCoalescer.js';
@@ -53,7 +53,7 @@ export const TIER_LIMITS = {
   enterprise: {
     projects: 999999, // Unlimited
     documents: 999999, // Unlimited
-    storage: 1024 * 1024 * 1024 * 1024, // 1 TB in bytes
+    storage: 100 * 1024 * 1024 * 1024, // 100 GB in bytes, for each person
     features: [
       'basic_annotations', 'pdf_viewer', 'layers',
       'survey_tools', 'templates', 'regions', 'excel_export',
@@ -86,7 +86,13 @@ export const useSubscriptionLimits = () => {
     documents: 0,
     storage: 0,
   });
-  const limits = TIER_LIMITS[userTier] || TIER_LIMITS.free;
+  // The Kal Voe Suite turns on Pro with 100 GB, not Survey Pro's 10: only the
+  // server knows which one was paid for (KAL-1047).
+  const [proStorage, setProStorage] = useState(null);
+  const limits = useMemo(() => {
+    const own = TIER_LIMITS[userTier] || TIER_LIMITS.free;
+    return userTier === 'pro' && proStorage > own.storage ? { ...own, storage: proStorage } : own;
+  }, [userTier, proStorage]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -164,6 +170,16 @@ export const useSubscriptionLimits = () => {
   useEffect(() => {
     fetchUsage({ coalesce: true });
   }, [fetchUsage]);
+
+  useEffect(() => {
+    setProStorage(null);
+    if (!userId || userTier !== 'pro' || !isSupabaseAvailable()) return undefined;
+    let live = true;
+    coalesceRead(`storage-limit:${userId}`, async () => supabase.rpc('get_storage_limit', { p_user_id: userId }))
+      .then((res) => { if (live && !res?.error) setProStorage(Number(res?.data) || null); })
+      .catch(() => {}); // Survey Pro's own limit stands
+    return () => { live = false; };
+  }, [userId, userTier]);
 
   /**
    * Check if user can create a new project

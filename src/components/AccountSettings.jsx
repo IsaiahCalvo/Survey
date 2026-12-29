@@ -1367,17 +1367,17 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                         <div className="account-subscription-header">
                           <div className="account-plan-name">Enterprise</div>
                           <div className="account-subscription-price">
-                            <span className="price-amount">$20</span>
-                            <span className="price-period">/user/mo</span>
-                            <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '4px', whiteSpace: 'nowrap' }}>
-                              Minimum 3 users
+                            <span className="price-amount">$30</span>
+                            <span className="price-period">/person/mo</span>
+                            <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '4px' }}>
+                              Or $25 a month, paid yearly. At least 3 people.
                             </div>
                           </div>
                         </div>
                         <div className="account-subscription-features">
                           <ul>
-                            <li>Everything in Pro for every user</li>
-                            <li>1 TB storage</li>
+                            <li>Everything in Pro for every person</li>
+                            <li>100 GB of storage a person, shared</li>
                             <li>Priority support</li>
                             <li>Company single sign-on (SSO)</li>
                             <li>Admin console: coming soon</li>

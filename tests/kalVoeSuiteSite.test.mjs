@@ -68,6 +68,9 @@ test('Each app page shows the free tiers, then sells that app alone and in the s
   const pricing = read('pricing/index.html');
   assert.ok(pricing.includes(`$${SUITE.monthly}`));
   assert.ok(pricing.includes(`$${ENTERPRISE.monthly}`));
+  assert.ok(pricing.includes('data-monthly="$24" data-yearly="$20">$20</strong>'), 'the suite leads with $20 a month');
+  assert.ok(pricing.includes('Paid yearly, $240 a person.'), 'and says what is paid at once');
+  assert.ok(pricing.includes('data-monthly="$30" data-yearly="$25">$25</strong>'), 'Enterprise leads with $25');
   assert.ok(pricing.includes(`${TRIAL_DAYS}-day free trial`));
   assert.ok(!/no yearly/i.test(pricing), 'every paid plan has a yearly price now');
   const buy = read('buy/index.html');
@@ -273,16 +276,16 @@ test('Muse audit: no leaked ${...} templates, honest Suite math & 100GB storage,
       ? text.replaceAll('Bearer ${KALVOE_SAT}', 'Bearer ENV_TOKEN')
       : text;
     assert.ok(!/\$\{[A-Za-z0-9_]+\}/.test(checked), `${rel} contains uninterpolated template literal`);
-    assert.ok(!/50GB/i.test(text), `${rel} still contains contradicted 50GB storage claim`);
+    assert.ok(!/1TB|50 hours/i.test(text), `${rel} still promises an old limit`);
     assert.ok(!/so all three would be \$36\. The suite is \$24, so you/i.test(text), `${rel} still makes false immediate $12 savings claim`);
   }
 
   const kvPricing = read('pricing/index.html');
   assert.ok(kvPricing.includes('7-day free trial'), 'pricing FAQ renders real trial days');
-  assert.ok(kvPricing.includes('100GB across all three apps'), 'Suite storage is at least Walkthru Pro 100GB');
+  assert.ok(kvPricing.includes('100GB across all three apps'), 'Suite storage');
   // One suite subscription covers one person: checkout sends quantity 1 and
   // the plan follows the email that paid (KAL-1045).
-  assert.ok(kvPricing.includes('data-monthly="per person / month" data-yearly="per person / year"'), 'suite card says per person');
+  assert.ok(kvPricing.includes('<span>per person / month</span>'), 'suite card says per person');
   for (const rel of [...filesToCheck, 'public/features/index.html']) {
     const text = fs.readFileSync(path.join(root, rel), 'utf8');
     assert.ok(!/flat price|not per user|\/(?:mo|yr)\)?,? flat|a (?:month|year),? flat|<\/b> flat/i.test(text), `${rel} calls the suite price flat`);

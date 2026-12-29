@@ -18,7 +18,7 @@ export function accountGuide(apps) {
     title: 'Accounts, plans and billing',
     desc: 'Sign in once for the suite, see what each plan includes, and manage, cancel or delete your account.',
     sections: [
-      ['one-account', 'One Kal Voe account', p(`Survey, Walkthru and Plot share one Kal Voe account. Sign in to Survey with your email and password, Google, or your company’s single sign-on. In Walkthru, choose <strong>Continue with Kal Voe account</strong>. In Plot, open <strong>Settings</strong> and choose <strong>Sign in</strong> with the same account.`) +
+      ['one-account', 'One Kal Voe account', p(`Survey, Walkthru and Plot share one Kal Voe account. Sign in to Survey with your email and password, Google, or your company’s single sign-on. Walkthru has the same sign-in, with email, Google or Microsoft. In Plot, open <strong>Settings</strong> and choose <strong>Sign in</strong> with the same account.`) +
         p('New passwords need at least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol, and no spaces. They can’t contain your name or email address.') +
         note('Two-factor sign-in isn’t available yet.'), 'sign in login Google Microsoft SSO password single sign-on'],
       ['without-an-account', 'Use the apps without an account', list([
@@ -30,7 +30,7 @@ export function accountGuide(apps) {
         ['Survey Free', '1 project, 5 documents and 100MB of storage. Every markup tool.'],
         ['Survey Pro', 'Unlimited projects and documents, 10GB of storage, survey templates and Excel export.'],
         ['Walkthru Free', '2 active walkthroughs (archived ones don’t count), 1 template, 60 minutes of cloud transcription a month, recordings up to 30 minutes and 2GB of storage.'],
-        ['Walkthru Pro', '50 hours of cloud transcription a month, recordings up to 2 hours and 100GB of storage.'],
+        ['Walkthru Pro', '20 hours of cloud transcription a month, recordings up to 2 hours and 50GB of storage.'],
         ['Plot', 'Free in full while Plot is in early access.'],
         [link('/pricing', 'Kal Voe Suite'), 'All three apps, with each app’s Pro features.'],
       ]) + p(`See ${link('/pricing', 'pricing')} for prices.`), 'free pro limits storage projects documents transcription minutes quota'],
