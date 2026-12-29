@@ -78,6 +78,9 @@ class MockElement {
     if (selector.includes('data-path-hit-target') || selector.includes('data-shape-hit-target')) {
       return this.descendants().find((el) => el.matches(selector)) || null;
     }
+    if (selector === '[data-text-hit-target]') {
+      return this.descendants().find((el) => el.attrs['data-text-hit-target'] != null) || null;
+    }
     return null;
   }
 
@@ -372,6 +375,26 @@ test("a text box right beside a callout wins over the callout's outer band; the 
   const onBand = runResolve(env, 295, 334);
   assert.equal(onBand.kind, 'callout');
   assert.equal(onBand.calloutId, 'callout-below');
+});
+
+test("a press just outside a text box's border picks it, but a mark under the press wins over that band", () => {
+  const rect = (left, top, width, height) => ({ left, top, right: left + width, bottom: top + height, width, height });
+  const textBox = new MockElement({ 'data-annotation-index': '4' }, rect(300, 300, 100, 40));
+  // The band is the hit rect's own stroke: 4 px a side.
+  const band = new MockElement(
+    { 'data-text-hit-target': 'true', fill: 'transparent', 'stroke-width': '8' },
+    rect(300, 300, 100, 40),
+    { stroke: () => true },
+  );
+  band.getScreenCTM = () => ({ a: 1, b: 0, c: 0, d: 1, inverse: () => ({}) });
+  band.parent = textBox;
+  textBox.children.push(band);
+  const neighbour = new MockElement({ 'data-annotation-index': '2' }, rect(402, 300, 60, 40));
+
+  assert.equal(runResolve(makeEnv({ wrapperChildren: [textBox] }), 403, 320).annotationIndex, 4);
+  // The text box is drawn above its neighbour, yet the press is on the neighbour itself.
+  assert.equal(runResolve(makeEnv({ wrapperChildren: [neighbour, textBox] }), 403, 320).annotationIndex, 2);
+  assert.equal(runResolve(makeEnv({ wrapperChildren: [textBox] }), 460, 320).kind, 'page');
 });
 
 test('counter tool overlay: right-click on a placed mark resolves the mark, bare page stays counter (w52)', () => {

@@ -483,6 +483,30 @@ test('same-install realtime applies another live handle delete', async () => {
   await handle.destroy();
 });
 
+test('a row heard of while a catch-up covers the row before it is still read (KAL-1050)', async () => {
+  const supabase = makeSupabase();
+  const doc = new Y.Doc();
+  const handle = await openAnnotationDoc({ actorUserId: 'test-actor',
+    documentId: 'doc-noted-behind-catchup', supabase, clientId: 'me',
+    enableLocal: false, enableRealtime: true, doc,
+  });
+  const has = (id) => doc.getMap('marks').has(id);
+  const row = (seq, id) => ({ seq, data: makeRemoteOpHex(id), client_id: 'other' });
+
+  // The first note is read at once; the next ones wait and are read together.
+  await supabase.fireRealtime(row(1, 'first'));
+  await supabase.fireRealtime(row(2, 'second'));
+  assert.ok(has('first'));
+  // Meanwhile the channel joins again and its catch-up takes row 2 in.
+  await supabase.fireSubscribed();
+  assert.ok(has('second'));
+  // Row 3 comes before the waiting read runs.
+  await supabase.fireRealtime(row(3, 'third'));
+  for (let i = 0; i < 40 && !has('third'); i += 1) await noteRead();
+  assert.ok(has('third'), 'row 3 is not dropped with the covered row 2');
+  await handle.destroy();
+});
+
 test('an out-of-order realtime row cannot make a snapshot skip an unseen earlier delete', async () => {
   const supabase = makeSupabase();
   const doc = new Y.Doc();
