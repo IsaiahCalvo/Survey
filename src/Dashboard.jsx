@@ -2578,7 +2578,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
   const finishArrival = async ({ result, walk, template, here, isWalk, links, project }) => {
-    const [{ devicesGone, markDevicesGone }, { linksToKeep, saveProjectLinks }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js')]);
+    const [{ devicesGone, markDevicesGone }, { linksToKeep, saveProjectLinks }, { walkNoteOf }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js'), import('./suite/suiteArrival.js')]);
     saveProjectLinks(project?.id, linksToKeep(links, walk));
     if (template?.id) for (const doc of result.documents) rememberLastSurveyTemplate(doc.documentId, template.id);
     const arrived = { walk, files: here?.files || [], touchedIds: result.documents.map((doc) => doc.documentId), isWalk };
@@ -2590,6 +2590,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       template: template || null,
       isWalk,
       gone: devicesGone(arrived),
+      closets: isWalk ? walk.extras?.closets || 0 : 0,
+      note: walkNoteOf(walk),
     };
   };
   const linksByModule = (links) => [...new Set(links.map((link) => link.moduleId))].map((moduleId) => [moduleId, links.filter((link) => link.moduleId === moduleId)]);
@@ -2749,7 +2751,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendOneJob = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
-    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { openWalkSheets }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { deletedJobDevices, openWalkSheets }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/jobOutlines.js'),
       import('./utils/pdfWorkerConfig.js'),
@@ -2798,6 +2800,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       keepWaiting: true,
       goneCategories: here?.gone,
       unseenCategories: here?.unseen,
+      deletedHere: isWalk ? null : deletedJobDevices(here?.files, walk.walk?.id),
       place: here && isWalk ? openWalkSheets({ files: here.files, readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       download: walk.download,
@@ -2888,7 +2891,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (!result.documents.length) throw new Error('No PDF drawings could be imported.');
     const { arrivalWords } = await import('./suite/suiteArrival.js');
     const { text, tone } = arrivalWords(result, result);
-    showToast(text, tone, tone === 'warn' ? { duration: 10000 } : undefined);
+    showToast(text, tone, tone === 'warn' || text.length > 90 ? { duration: 10000 } : undefined);
     return result;
   };
   const closeArrivalAsk = (result = null) => {

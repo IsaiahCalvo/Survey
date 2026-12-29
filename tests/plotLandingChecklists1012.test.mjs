@@ -39,7 +39,7 @@ test('"Make a Template from this job": a Category for each door type, with its c
   assert.deepEqual(mod.categories.map((category) => [category.name, category.checklist.map(({ text }) => text)]), [
     ['A7 Card Reader Door', ['Is the cable pulled?', 'Is the card reader installed?']],
     ['A2 Contact Only Door', ['Is the cable pulled?', 'Is the door contact installed?']],
-    ['Card reader', []],
+    ['Card reader', ['Is the device installed?']],
     ['Camera', ['Is the cable pulled?', 'Is the device installed?', 'Is the camera online?']],
   ]);
   const itemIds = mod.categories.flatMap(({ checklist }) => checklist.map(({ id }) => id));

@@ -798,6 +798,20 @@ async function refreshWalkAssets(supabase, walk) {
 }
 
 /**
+ * The job's devices this file got, by shared id: [Tag, page]. One that was here
+ * before stays listed while the job has it, so a device deleted in Survey is
+ * known from one that never came in (KAL-1055).
+ */
+function jobDevices({ before, nodes, markers, jobIds }) {
+  const here = new Set(Object.values(markers || {}).map((marker) => marker?.suiteId));
+  const devices = Object.fromEntries([
+    ...Object.entries(before || {}).filter(([id]) => jobIds.has(id)),
+    ...nodes.filter((node) => node?.suite_device_id && here.has(node.suite_device_id)).map((node) => [node.suite_device_id, [node.title || '', node.origin_page_id || '']]),
+  ]);
+  return Object.keys(devices).length ? { devices } : {};
+}
+
+/**
  * Send one walk into one Survey Project.
  * @returns {Promise<{documents: Array<{floorId:string, documentId:string, added:number, updated:number}>,
  *   added:number, updated:number, defaultNodes:number, unplaced:number,
@@ -824,6 +838,8 @@ export async function sendWalkToProject({
   goneCategories = null,
   // Categories this person can't see: their devices are left as they are, and counted as waiting.
   unseenCategories = null,
+  // Shared ids of the job's devices that were deleted here (walkSheets.js deletedJobDevices): they stay out.
+  deletedHere = null,
   now = new Date().toISOString(),
 }) {
   const hasCustomDownload = typeof download === 'function';
@@ -831,6 +847,7 @@ export async function sendWalkToProject({
     ? download
     : (path) => downloadWalkthruAsset(supabase, path);
   const clientCache = hasCustomDownload ? null : getClientPdfCache(supabase);
+  const jobIds = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map((node) => node?.suite_device_id)));
   const totals = {
     documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0, marks: 0, scales: 0, answersLeft: 0, unchanged: 0,
     notInModule: [], skippedFloors: [],
@@ -969,7 +986,7 @@ export async function sendWalkToProject({
             const stored = handle.getSurveyMarkers() || {};
             const existing = withWaitingFor(stored, goneCategories);
             const out = buildWalkMarkers({
-              nodes: floorNodes, nodeTypes: walk.nodeTypes, template, moduleId, categoryFor,
+              nodes: deletedHere?.size ? floorNodes.filter((node) => !deletedHere.has(node?.suite_device_id)) : floorNodes, nodeTypes: walk.nodeTypes, template, moduleId, categoryFor,
               pageSize: part.keepSpots ? null : pageSize, existingMarkers: existing, newId, markerIds, entityId, now, outlineFor,
               notes: walkNotes,
               mediaAssets: walkMediaAssets,
@@ -1002,10 +1019,12 @@ export async function sendWalkToProject({
             totals.scales += brought?.scales || 0;
           }
           if (plotPages.length && typeof handle.setMeta === 'function') {
+            const before = handle.getMeta?.(PLOT_JOB_META);
             handle.setMeta(PLOT_JOB_META, {
               jobId: walk.walk.id,
               name: walk.walk.name || '',
               pages: plotPages.map((page) => ({ ...page, page: pageSize(page.pageNumber) })).filter((page) => page.page),
+              ...jobDevices({ before: before?.jobId === walk.walk.id ? before.devices : null, nodes: floorNodes, markers: handle.getSurveyMarkers?.(), jobIds }),
             });
           }
           if (hasPageLocations && typeof handle.setMeta === 'function') {
@@ -1034,6 +1053,7 @@ export async function sendWalkToProject({
   }
 
   totals.notInModule = [...missing.values()];
+  totals.deletedHere = floors.flatMap((floor) => floor.nodes || []).filter((node) => deletedHere?.has(node?.suite_device_id)).map((node) => node.title || 'No Tag');
   return totals;
 }
 
