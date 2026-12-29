@@ -43,8 +43,8 @@ export default [
     async run(t) {
       const { page, doc } = await start(t, 'others'); await t.draw(page, 'r', [0.1, 0.1, 0.25, 0.25]); await t.idle(page); await t.settled(doc); const checks = {};
       const zip = (b) => { const f = `/tmp/eval-${process.pid}.zip`; fs.writeFileSync(f, b); try { return execFileSync('unzip', ['-Z1', f]).toString().split('\n').filter(Boolean); } finally { fs.rmSync(f); } };
-      const x = await menuFile(page, t, /XFDF/).catch((e) => ({ bytes: Buffer.from(e.message) })); checks.XFDF = /<square /.test(x.bytes.toString()); const get = async (label, item, test) => { try { const f = await menuFile(page, t, item); checks[label] = test(zip(f.bytes)); } catch { checks[label] = false; await page.keyboard.press('Escape'); } };
-      await get('review package', /review package/, (n) => n.some((f) => /\.pdf$/.test(f)) && n.length > 1); await get('PowerPoint', /PowerPoint/, (n) => n.filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f)).length === 4); await get('job file', /job file/, (n) => n.includes('package.json') && n.some((f) => /^pages\/.*\.pdf$/.test(f))); return t.share(checks);
+      const x = await menuFile(page, t, /XFDF/).catch((e) => ({ bytes: Buffer.from(e.message) })); checks.XFDF = /<square /.test(x.bytes.toString()); const get = async (label, item, test, act = null) => { try { const f = await menuFile(page, t, item, act); checks[label] = test(zip(f.bytes)); } catch { checks[label] = false; await page.keyboard.press('Escape'); } };
+      await get('review package', /review package/, (n) => ['manifest.json', 'annotations.xfdf', 'audit-log.json', 'thumbnails/page-001.png'].every((f) => n.includes(f))); await get('PowerPoint', /PowerPoint/, (n) => n.filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f)).length === 4, (d) => d.getByRole('button', { name: 'Export', exact: true }).click()); await get('job file', /job file/, (n) => n.includes('package.json') && n.some((f) => /^pages\/.*\.pdf$/.test(f))); return t.share(checks);
     },
   },
   {
@@ -53,7 +53,7 @@ export default [
       const user = await t.makeUser('files-in'); await t.admin.from('documents').delete().eq('user_id', user.id); const page = await t.openWindow({ user }); const checks = {}; const png = new t.PNG({ width: 300, height: 200 }); png.data.fill(180);
       const pick = async (name, buffer, mimeType) => { const sheet = page.locator('[data-home-new-sheet]:not([inert] *)'); if (!await sheet.isVisible().catch(() => false)) await t.button(page, 'New / Import').click(); const [c] = await Promise.all([page.waitForEvent('filechooser'), sheet.getByRole('button', { name: 'Choose a file', exact: true }).click()]); await c.setFiles({ name, buffer, mimeType }); };
       const listed = async (name) => (await t.until(async () => { const go = page.getByRole('button', { name: /^(Import|Add|Create|Upload)\b/ }).filter({ visible: true }); if (await go.count()) await go.last().click({ timeout: 800 }).catch(() => {}); return !!((await t.admin.from('documents').select('id').eq('user_id', user.id).ilike('name', `${name}%`)).data || []).length; }, 14000, 400)) != null;
-      const home = async () => { await page.goto('/'); await t.homeReady(page); await t.wait(600); };
+      const home = async () => { await page.goto('/'); await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click(); await t.homeReady(page); await t.wait(600); };
       await pick('Eval plan.pdf', await t.plainPdf(2), 'application/pdf'); checks.PDF = await listed('Eval plan'); await home(); await pick('Eval photo.png', t.PNG.sync.write(png), 'image/png'); checks.picture = await listed('Eval photo'); await home();
       await pick('Eval broken.pdf', Buffer.from('%PDF-1.7\nnot a pdf at all'), 'application/pdf'); checks['broken: says so'] = (await t.until(async () => /damaged|couldn.t|can.t|isn.t a|not a PDF|broken/i.test(await t.said(page)), 9000)) != null; return t.share(checks);
     },
