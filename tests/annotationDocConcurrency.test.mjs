@@ -1226,6 +1226,7 @@ test('authoritative WAL identity settles only the exact actor outbox receipt', a
     error: null,
     stage: 'idle',
     queueSize: 0,
+    notOnDevice: 0,
   });
   await handle.destroy();
 });
@@ -1319,6 +1320,7 @@ test('authoritative receipt recovers health after accepted-journal settlement fa
     error: null,
     stage: 'hydrating',
     queueSize: 0,
+    notOnDevice: 0,
   }, 'realtime was never confirmed SUBSCRIBED, so status cannot be Up to date');
   snapshotAvailable = true;
   await handle.destroy();
@@ -1458,6 +1460,7 @@ test('unresolved causal predecessors block later WAL submission', async () => {
       error: handle.getSyncStatus().error,
       stage: 'error',
       queueSize: 2,
+      notOnDevice: 0,
     });
   } finally {
     snapshotAvailable = true;
@@ -1547,6 +1550,7 @@ test('authoritative predecessor receipt pumps one newly unblocked dependent', as
       error: null,
       stage: 'hydrating',
       queueSize: 0,
+      notOnDevice: 0,
     }, 'realtime was never confirmed SUBSCRIBED, so status cannot be Up to date');
   } finally {
     snapshotAvailable = true;
@@ -2617,6 +2621,7 @@ test('settlement retry is delayed, bounded, and recovers without Realtime', asyn
       error: null,
       stage: 'idle',
       queueSize: 0,
+      notOnDevice: 0,
     });
   } finally {
     snapshotAvailable = true;
@@ -4404,7 +4409,7 @@ test('42501 drains skipped causal dependents and a fresh authorized edit returns
   await handle.drain();
   assert.deepEqual(
     handle.getSyncStatus(),
-    { healthy: true, error: null, stage: 'idle', queueSize: 0 },
+    { healthy: true, error: null, stage: 'idle', queueSize: 0, notOnDevice: 0 },
   );
 
   await new Promise((resolve) => setTimeout(resolve, 1350));
@@ -4675,7 +4680,7 @@ test('scheduled staged-prefix repair returns sync health to idle', async () => {
 
   assert.deepEqual(
     handle.getSyncStatus(),
-    { healthy: true, error: null, stage: 'idle', queueSize: 0 },
+    { healthy: true, error: null, stage: 'idle', queueSize: 0, notOnDevice: 0 },
     'debounced staged checkpoint explicitly repairs the gap',
   );
   // w33 (checkpoint policy ruled 2026-09-25): no checkpoint per edit, so B
@@ -6469,7 +6474,7 @@ test('a failed eager checkpoint repairs autonomously after HTTP recovery', async
 
   assert.deepEqual(
     handle.getSyncStatus(),
-    { healthy: true, error: null, stage: 'idle', queueSize: 0 },
+    { healthy: true, error: null, stage: 'idle', queueSize: 0, notOnDevice: 0 },
   );
   assert.ok(
     backend.rows.length > 0 || backend.snapshots.length > 0,
