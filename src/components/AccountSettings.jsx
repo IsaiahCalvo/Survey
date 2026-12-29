@@ -256,6 +256,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
 
   // Subscription state
   const [subscription, setSubscription] = useState(null);
+  const [trialUsed, setTrialUsed] = useState(false);
   // A paid company seat lifts the plan to Enterprise without touching the
   // person's own subscription row: { name, paid } or null.
   const [companySeat, setCompanySeat] = useState(null);
@@ -323,13 +324,18 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
           .maybeSingle();
       // Best effort: no company (or an older database) just means no line.
       const companyRequest = getMyCompany().catch(() => null);
+      // One trial per person: with a plan now or before, checkout gives none,
+      // so the button must not offer one.
+      const pastPlanRequest = Promise.resolve(supabase.rpc('had_suite_plan'))
+        .then(({ data: had }) => had === true, () => false);
       const data = await resolveSubscriptionQuery(
         request,
         SUBSCRIPTION_TIMEOUT_MS,
       );
-      const company = await companyRequest;
+      const [company, hadPlan] = await Promise.all([companyRequest, pastPlanRequest]);
       if (requestId !== subscriptionRequestRef.current) return;
       setSubscription(data);
+      setTrialUsed(hadPlan || data?.status === 'canceled');
       setCompanySeat(company ? { name: company.name, paid: company.my_seat_paid === true } : null);
     } catch (err) {
       if (requestId !== subscriptionRequestRef.current) return;
@@ -1135,20 +1141,22 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                         }
                       } else if (subscription.tier === 'developer') {
                         text = 'Developer account — unlimited access for testing.';
+                      } else if (subscription.status === 'trialing' && subscription.metadata?.cancel_at) {
+                        text = `Your Pro trial is canceled. You keep Pro until ${fmt(subscription.metadata.cancel_at)} and won't be charged.`;
                       } else if (subscription.status === 'trialing' && subscription.trial_ends_at) {
-                        text = `Pro trial — you won't be charged if you cancel before ${fmt(subscription.trial_ends_at)}.`;
+                        text = `Pro trial. You won't be charged if you cancel before ${fmt(subscription.trial_ends_at)}.`;
                       } else if (subscription.status === 'past_due') {
                         text = isPurchaseUiHidden()
                           ? 'Your last payment failed.'
-                          : 'Your last payment failed — update your card in Manage Billing & Payments.';
+                          : 'Your last payment failed. Update your card in Manage Billing & Payments.';
                       } else if (subscription.status === 'active' && subscription.metadata?.cancel_at) {
                         // Cancellation scheduled: saying "renews" here would be
                         // false — the user cancelled (owner-hit 2026-08-30).
                         const tierName = subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1);
-                        text = `${tierName} plan — ends ${fmt(subscription.metadata.cancel_at)} and won't renew.`;
+                        text = `${tierName} plan. Ends ${fmt(subscription.metadata.cancel_at)} and won't renew.`;
                       } else if (subscription.status === 'active' && subscription.current_period_end) {
                         const tierName = subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1);
-                        text = `${tierName} plan — renews ${fmt(subscription.current_period_end)}.`;
+                        text = `${tierName} plan. Renews ${fmt(subscription.current_period_end)}.`;
                       }
                       if (!text) return null;
                       return (
@@ -1353,7 +1361,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                               billingPeriod={billingPeriod}
                               className="account-btn-purple"
                             >
-                              {billingPeriod === 'annual' ? 'Start annual trial' : 'Start 7-day trial'}
+                              {trialUsed ? 'Upgrade to Pro' : billingPeriod === 'annual' ? 'Start annual trial' : 'Start 7-day trial'}
                             </StripeCheckout>
                           )}
                         </div>

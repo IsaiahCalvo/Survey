@@ -254,7 +254,8 @@ export function plotSheetKind(label) {
   if (!number) return '';
   const section = PLOT_SECTIONS[number.replace(/[\d.]+$/, '').toUpperCase()];
   if (section) return section;
-  const last = /(schedule|detail|plan)s?$/.exec(title)?.[1];
+  // A list too long for one sheet goes on: "Cable Schedule 1 of 2".
+  const last = /(schedule|detail|plan)s?(?: \d+ of \d+)?$/.exec(title)?.[1];
   return { schedule: 'Schedules', detail: 'Details', plan: 'Floor plans' }[last] || 'Other';
 }
 

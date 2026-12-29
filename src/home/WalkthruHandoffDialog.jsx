@@ -98,6 +98,10 @@ export default function WalkthruHandoffDialog({
   // that needs the template saved is then used for this walk only, and the
   // dialog says so before Add walk instead of failing after it.
   canSaveTemplates = true,
+  // checkRoom(walk, here, { before }) -> why the plan can't hold it, or null.
+  // Asked as soon as the walk or job is read, so nobody matches Categories for
+  // a job that can't come in.
+  checkRoom = null, onSeePlans = null,
 }) {
   const fromJob = source === 'job';
   const [walks, setWalks] = useState(fromJob || arrival ? [] : null);
@@ -175,6 +179,19 @@ export default function WalkthruHandoffDialog({
       if (alive.current) { setJobName(''); setError(failureWords('Could not open that job file', err)); }
     }
   };
+
+  const [noRoom, setNoRoom] = useState(null);
+  const checkRoomRef = useRef(checkRoom);
+  checkRoomRef.current = checkRoom;
+  useEffect(() => {
+    setNoRoom(null);
+    if (!planned?.walk || !checkRoomRef.current) return undefined;
+    let current = true;
+    checkRoomRef.current(planned.walk, planned.here, { before: true })
+      .then((text) => { if (current) setNoRoom(text || null); })
+      .catch(() => {}); // Add asks again
+    return () => { current = false; };
+  }, [planned]);
 
   const nodeCount = useMemo(() => deviceCounts(walk), [walk]);
   const usedTypes = useMemo(() => (walk?.nodeTypes || []).filter((t) => nodeCount.has(t.id)), [walk, nodeCount]);
@@ -289,7 +306,7 @@ export default function WalkthruHandoffDialog({
   // A walk sent from Walkthru travels as a job file, but the person sent a walk.
   const jobWords = fromJob && !(arrival && walk?.source === 'Walkthru');
   const thing = jobWords ? 'job' : 'walk';
-  const ready = Boolean(walk && !busy && !adding);
+  const ready = Boolean(walk && !busy && !adding && !noRoom);
 
   return (
     <DialogCard
@@ -399,7 +416,13 @@ export default function WalkthruHandoffDialog({
             </div>
             )}
             {!arrival && walkId && !walk && !error && !fromJob && <span role="status"><Spinner size={14} color="currentColor" /> Reading the walk…</span>}
-            {walk && (
+            {walk && noRoom && (
+              <div className="wt-none" role="status" data-walkthru-no-room="">
+                <span>{noRoom}</span>
+                {onSeePlans && <button type="button" className="hub-btn wt-link__add" onClick={onSeePlans}>See plans</button>}
+              </div>
+            )}
+            {walk && !noRoom && (
               <div className="xpdf-section">
                 <span className="xpdf-label">Template</span>
                 {templateOptions.length > 0 && <ValueSelect label="Template" value={templateId} placeholder="No Template" options={templateOptions} onChange={setTemplateId} disabled={busy || Boolean(adding)} />}
@@ -472,7 +495,7 @@ export default function WalkthruHandoffDialog({
                 </div>
               );
             })()}
-            {walk && (template || usedTypes.length === 0) && (
+            {walk && !noRoom && (template || usedTypes.length === 0) && (
               <div className="xpdf-section" data-walkthru-handoff-match="">
                 <span className="xpdf-label">Categories</span>
                 {usedTypes.length === 0 && <span>{fromJob ? 'This job file has no devices with a Category.' : 'This walk has no nodes with a Category.'}</span>}

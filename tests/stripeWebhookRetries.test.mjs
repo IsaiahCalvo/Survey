@@ -38,3 +38,26 @@ describe('stripe-webhook retries', () => {
     assert.match(src, /retryable = response\.status === 429 \|\| response\.status >= 500;/);
   });
 });
+
+describe('a canceled trial and a plan bought outside Survey (KAL-1046)', () => {
+  it('the cancellation mail never says a trial was paid for', () => {
+    assert.match(src, /trial: subscription\.status === 'trialing',\s+portalUrl: 'https:\/\/survey\.kalvoe\.com'/);
+    const mail = readFileSync(new URL('../supabase/functions/send-email/index.ts', import.meta.url), 'utf8');
+    assert.match(mail, /\$\{data\.trial \? '' : ' — you already paid for it'\}/);
+  });
+
+  it('a buyer with no Survey account row hears that the cancellation went through, once', () => {
+    assert.match(src, /await sendSuitePlanCancelScheduled\(supabase, subscription, event\.data\.previous_attributes\);/);
+    assert.match(src, /if \(surveyRow\) return;/);
+  });
+
+  it('a plan that ends is mailed once, whichever app it was for, under its own name', () => {
+    assert.match(src, /await sendSuitePlanEnded\(supabase, subscription\);\s*await handleSubscriptionDeleted\(supabase, subscription\);/);
+    assert.doesNotMatch(src, /planName: 'Pro Monthly'/);
+  });
+
+  it('the receipt names the next billing date, not the end of the period before', () => {
+    assert.doesNotMatch(src, /invoice\.period_end \?/);
+    assert.match(src, /longDate\(subscriptionPeriod\(subscription\)\.end\)/);
+  });
+});

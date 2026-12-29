@@ -24,6 +24,7 @@
 // consumer would fall back to its null/default path — the same graceful
 // degradation each read already handles individually.
 import { supabase as defaultClient } from '../supabaseClient.js';
+import { isDeviceDocumentId } from './deviceFiles.js';
 
 const TTL_MS = 5000;
 const META_COLUMNS =
@@ -89,7 +90,8 @@ function nullMetadata() {
  * @returns {Promise<{ userId, lockedAt, lockedBy, lockedLabel, toolPreferences, cutoverCompletedAt, annotationsChangedAt }>}
  */
 export async function resolveDocumentMetadata(documentId, { supabase: client = defaultClient } = {}) {
-  if (!documentId || !client) return nullMetadata();
+  // A file kept only on this device has no row to ask for.
+  if (!documentId || !client || isDeviceDocumentId(documentId)) return nullMetadata();
 
   const scope = scopeForClient(client);
   const key = JSON.stringify([scope.id, documentId]);

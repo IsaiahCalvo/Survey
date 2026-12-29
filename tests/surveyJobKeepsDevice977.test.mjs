@@ -50,7 +50,7 @@ test('checklist answers go out with their words, not the line ids', async () => 
     { a: marker('a', { moduleId: 'm', categoryId: 'k', checklistResponses: { q1: { selection: 'Y' } } }) },
     { checklistLabelOf: checklistLabelsFrom(templates) },
   );
-  assert.equal(items[0].checklist, 'Is it mounted?: Y');
+  assert.equal(items[0].checklist, 'Is it mounted? Y');
   assert.deepEqual(items[0].checklistAnswers, [{ id: 'q1', label: 'Is it mounted?', selection: 'Y' }]);
 });
 

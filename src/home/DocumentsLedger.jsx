@@ -343,6 +343,7 @@ export default function DocumentsLedger({
 
   // Nightly device-files: PDFs opened with no account, kept on this device.
   const deviceFileRows = useDeviceFileRows();
+  const [savingDeviceFiles, setSavingDeviceFiles] = useState(false);
   // offline-docs: with no signal, documents kept on this device are listed
   // even when the saved list (library cache) missed them. Online, the server's
   // list wins (a kept document it no longer lists is not shown).
@@ -1579,6 +1580,15 @@ export default function DocumentsLedger({
     );
   };
 
+  // One after the other, and no further once one is refused: at the plan's
+  // limit each next one would only say the same.
+  const saveAllDeviceFiles = async () => {
+    setSavingDeviceFiles(true);
+    try {
+      for (const row of deviceFileRows.rows) if (!(await onSaveDeviceFile(row))) break;
+    } finally { setSavingDeviceFiles(false); }
+  };
+
   // device-files: say plainly where these files live, with one way to keep them.
   const deviceNotice = deviceFileRows.enabled && deviceFileRows.rows.length > 0 ? (
     <div className="device-files-notice" role="note" style={{ display: 'flex', alignItems: 'center', gap: 10, margin: 8, padding: '8px 12px', borderRadius: 8, background: 'var(--ink-700, rgba(255,255,255,0.04))', border: '1px solid var(--ink-500, rgba(255,255,255,0.12))', fontSize: 12, lineHeight: 1.4 }}>
@@ -1590,6 +1600,12 @@ export default function DocumentsLedger({
       </span>
       {!user?.id && onSaveDeviceFile && (
         <button type="button" className="btn" onClick={() => onSaveDeviceFile(null)}>Sign in</button>
+      )}
+      {user?.id && onSaveDeviceFile && (
+        <button type="button" className="btn" disabled={savingDeviceFiles} aria-busy={savingDeviceFiles} onClick={saveAllDeviceFiles} style={{ flexShrink: 0, position: 'relative' }}>
+          {savingDeviceFiles && <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}><Spinner size={14} color="currentColor" /></span>}
+          <span style={{ opacity: savingDeviceFiles ? 0 : 1 }}>{deviceFileRows.rows.length === 1 ? 'Save to my account' : 'Save all to my account'}</span>
+        </button>
       )}
     </div>
   ) : null;

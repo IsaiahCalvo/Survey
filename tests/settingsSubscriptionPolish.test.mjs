@@ -29,3 +29,9 @@ test('the Free nudge names the limit that set it off', async () => {
   assert.equal(freeNudgeTitle({ storagePercentage: 100, projectsPercentage: 100, documentsPercentage: 0 }), 'Your storage is full');
   assert.ok(!/>\s*Running low on space\?/.test(usage), 'the old fixed heading is gone');
 });
+
+test('someone who had a plan or a trial is offered Pro, never a second trial (KAL-1046)', () => {
+  assert.match(jsx, /supabase\.rpc\('had_suite_plan'\)/);
+  assert.match(jsx, /setTrialUsed\(hadPlan \|\| data\?\.status === 'canceled'\)/);
+  assert.match(jsx, /trialUsed \? 'Upgrade to Pro' : billingPeriod === 'annual'/);
+});

@@ -94,7 +94,7 @@ export function fieldEvidence(marker, labelOf = () => null) {
     if (checklistAnswers.length === MAX_CHECKLIST_ANSWERS) break;
   }
   const checklist = clean(marker.checklist) || clean(marker.checklist?.summary)
-    || checklistAnswers.map(({ label, selection }) => `${label}: ${selection}`).join('; ');
+    || checklistAnswers.map(({ label, selection }) => `${label}${/[?:]$/.test(label) ? '' : ':'} ${selection}`).join('; ');
   return {
     ...(notes ? { notes } : {}),
     ...(description ? { description } : {}),

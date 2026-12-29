@@ -94,7 +94,7 @@ test('Buy page posts to the checkout function and returns to /buy/thanks', () =>
   assert.match(js, /returnUrl: location\.origin \+ '\/buy\/thanks'/);
   assert.match(js, /startsWith\('https:\/\/checkout\.stripe\.com\/'\)/);
   const thanks = read('buy/thanks/index.html');
-  assert.ok(thanks.includes('Sign in to each app with the email you paid with and your plan is on.'));
+  assert.ok(thanks.includes('Open an app in your plan and sign in with the email you paid with. Your plan is on.'));
   assert.match(thanks, /<meta name="robots" content="noindex" \/>/);
   assert.ok(!read('sitemap.xml').includes('/buy/thanks'), 'thanks page stays out of the sitemap');
   const csp = fs.readFileSync(path.join(root, 'functions/_lib/securityHeaders.js'), 'utf8');

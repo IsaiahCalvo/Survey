@@ -13,7 +13,7 @@ import {
     EMAIL_LIST_STYLE as LIST,
 } from '../_shared/emailLayout.ts';
 import { resolveBrevoApiKey } from './config.ts';
-import { SUITE_TEMPLATES, emailSenderFor } from './suiteTemplates.ts';
+import { SUITE_TEMPLATES, WALKTHRU_BRAND, emailSenderFor } from './suiteTemplates.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
 import { inviteMessage } from '../_shared/inviteMessage.js';
 import { emailPlainText } from '../_shared/emailPlainText.js';
@@ -311,6 +311,11 @@ Deno.serve(async (req) => {
         const fileCard = (data: any, meta: string) => sharedThing(data.documentName).word === 'document'
             ? emailFileCard(data.documentName || 'Shared document', meta)
             : '';
+        // The plan mails name the app the buyer pays for (KAL-1046): a Walkthru
+        // buyer was told to open Survey to cancel.
+        const planApp = (data: any) => data.app === 'walkthru'
+            ? { name: 'Walkthru', brand: WALKTHRU_BRAND, accent: WALKTHRU_BRAND.accent }
+            : { name: 'Survey', brand: undefined, accent: undefined };
         const templates = {
             // Walkthru and Plot invites: same frame, each app's own name.
             ...SUITE_TEMPLATES,
@@ -322,7 +327,8 @@ Deno.serve(async (req) => {
                 preheader: data.trialEndDate
                     ? `Your ${data.planName || 'Survey Pro'} trial runs until ${data.trialEndDate}.`
                     : `Your ${data.planName || 'Survey Pro'} subscription is active.`,
-                footerReason: `You're receiving this because you started a Survey subscription.`,
+                footerReason: `You're receiving this because you started a ${planApp(data).name} subscription.`,
+                brand: planApp(data).brand,
                 bodyHtml:
                     `<p style="${P}">Hi${data.firstName ? ' ' + data.firstName : ''},</p>` +
                     (data.trialEndDate
@@ -333,39 +339,41 @@ Deno.serve(async (req) => {
                         ['Price', data.amount ? `${data.amount} per ${data.interval || 'month'}` : 'As shown at checkout'],
                         ...(data.trialEndDate ? [['First charge', String(data.trialEndDate)] as [string, string]] : []),
                     ]) +
-                    `<p style="${P}"><strong>To cancel:</strong> open Survey and go to Settings, then Subscription. You keep the plan until the end of the period you paid for and are not charged again.</p>` +
-                    emailButton('Open Survey', data.portalUrl) +
+                    `<p style="${P}"><strong>To cancel:</strong> open ${planApp(data).name} and go to Settings, then Subscription. You keep the plan until the end of the period you paid for and are not charged again.</p>` +
+                    emailButton(`Open ${planApp(data).name}`, data.portalUrl, true, planApp(data).accent) +
                     `<p style="${MUTED}" class="em-mut">Questions? Reply to this email for support.</p>`,
             }),
 
             'trial-ending': (data: any) => renderEmailLayout({
                 heading: 'Your trial is ending soon',
-                preheader: `Your Pro trial ends on ${data.trialEndDate}.`,
-                footerReason: `You're receiving this because you have a Survey Pro trial.`,
+                preheader: `Your ${data.planName || 'Pro'} trial ends on ${data.trialEndDate}.`,
+                footerReason: `You're receiving this because you have a ${data.planName || 'Survey Pro'} trial.`,
+                brand: planApp(data).brand,
                 bodyHtml:
                     `<p style="${P}">Hi${data.firstName ? ' ' + data.firstName : ''},</p>` +
-                    `<p style="${P}">Your Pro trial will end in <strong>${data.daysLeft} days</strong> on ${data.trialEndDate}.</p>` +
+                    `<p style="${P}">Your ${data.planName || 'Pro'} trial will end in <strong>${data.daysLeft} days</strong> on ${data.trialEndDate}.</p>` +
                     `<p style="${P}">To continue enjoying all Pro features, no action is needed — your subscription will automatically start at the plan price you chose.</p>` +
                     `<p style="${P}"><strong>Want to cancel?</strong> You can do so anytime before ${data.trialEndDate} with no charge.</p>` +
-                    emailButton('Manage subscription', data.portalUrl) +
+                    emailButton('Manage subscription', data.portalUrl, true, planApp(data).accent) +
                     `<p style="${MUTED}" class="em-mut">Questions? Reply to this email for support.</p>`,
             }),
 
             'payment-failed': (data: any) => renderEmailLayout({
                 heading: 'Payment failed',
                 headingColor: EMAIL_DANGER,
-                preheader: `We couldn't process your Pro subscription payment.`,
-                footerReason: `You're receiving this because a payment on your Survey subscription failed.`,
+                preheader: `We couldn't process your ${data.planName || 'Pro'} payment.`,
+                footerReason: `You're receiving this because a payment on your ${data.planName || 'Survey'} subscription failed.`,
+                brand: planApp(data).brand,
                 bodyHtml:
                     `<p style="${P}">Hi${data.firstName ? ' ' + data.firstName : ''},</p>` +
-                    `<p style="${P}">We were unable to process your payment for your Pro subscription.</p>` +
+                    `<p style="${P}">We were unable to process your payment for ${data.planName || 'your Pro subscription'}.</p>` +
                     `<p style="${P}"><strong>What happens now?</strong></p>` +
                     `<ul style="${LIST}">` +
                     `<li>Your subscription is currently <strong>past due</strong></li>` +
                     `<li>We'll retry the payment in a few days</li>` +
                     `<li>If payment fails again, your subscription may be canceled</li>` +
                     `</ul>` +
-                    emailButton('Update payment method', data.portalUrl) +
+                    emailButton('Update payment method', data.portalUrl, true, planApp(data).accent) +
                     `<p style="${MUTED}" class="em-mut">Questions? Reply to this email for support.</p>`,
             }),
 
@@ -375,50 +383,54 @@ Deno.serve(async (req) => {
             // 'subscription-canceled', which fires when the plan really ends.
             'subscription-cancel-scheduled': (data: any) => renderEmailLayout({
                 heading: 'Cancellation confirmed',
-                preheader: `Your Pro plan stays active until ${data.endDate || 'the end of your billing period'}.`,
-                footerReason: `You're receiving this because you canceled your Survey subscription.`,
+                preheader: `Your ${data.planName || 'Pro'} ${data.trial ? 'trial' : 'plan'} stays active until ${data.endDate || 'the end of your billing period'}.`,
+                footerReason: `You're receiving this because you canceled your ${data.planName || 'Survey'} subscription.`,
+                brand: planApp(data).brand,
                 bodyHtml:
                     `<p style="${P}">Hi${data.firstName ? ' ' + data.firstName : ''},</p>` +
-                    `<p style="${P}">Your cancellation went through. No further charges will be made.</p>` +
+                    `<p style="${P}">Your cancellation went through. ${data.trial ? 'You won\'t be charged.' : 'No further charges will be made.'}</p>` +
                     `<ul style="${LIST}">` +
-                    `<li>You keep <strong>Pro</strong> until <strong>${data.endDate || 'the end of your current billing period'}</strong> — you already paid for it</li>` +
+                    `<li>You keep <strong>${data.planName || 'Pro'}</strong> until <strong>${data.endDate || 'the end of your current billing period'}</strong>${data.trial ? '' : ' — you already paid for it'}</li>` +
                     `<li>After that you move to the Free plan automatically</li>` +
                     `<li>Your documents and data stay exactly where they are</li>` +
                     `</ul>` +
-                    emailButton('Manage subscription', data.portalUrl) +
-                    `<p style="${MUTED}" class="em-mut">Changed your mind? You can resume your plan any time before ${data.endDate || 'it ends'} from Account Settings.</p>`,
+                    emailButton('Manage subscription', data.portalUrl, true, planApp(data).accent) +
+                    `<p style="${MUTED}" class="em-mut">Changed your mind? You can resume your plan any time before ${data.endDate || 'it ends'} from ${data.planName ? 'Settings, under Subscription' : 'Account Settings'}.</p>`,
             }),
 
+            // The day the plan really ends: canceled earlier, or a payment that
+            // never went through, so it doesn't say which.
             'subscription-canceled': (data: any) => renderEmailLayout({
-                heading: 'Subscription canceled',
-                preheader: `You've been moved to the Free plan.`,
-                footerReason: `You're receiving this because your Survey subscription changed.`,
+                heading: 'Your plan has ended',
+                preheader: `You're on the Free plan now. Nothing was deleted.`,
+                footerReason: `You're receiving this because your ${data.planName || 'Survey'} subscription ended.`,
+                brand: planApp(data).brand,
                 bodyHtml:
                     `<p style="${P}">Hi${data.firstName ? ' ' + data.firstName : ''},</p>` +
-                    `<p style="${P}">Your Pro subscription has been canceled as requested.</p>` +
-                    `<p style="${P}"><strong>What's next?</strong></p>` +
+                    `<p style="${P}">Your <strong>${data.planName || 'Survey Pro'}</strong> plan has ended, and you're on the Free plan now.</p>` +
                     `<ul style="${LIST}">` +
-                    `<li>You've been moved to the Free plan</li>` +
-                    `<li>Your data is safe and secure</li>` +
-                    `<li>You can reactivate anytime from Account Settings in the app</li>` +
+                    `<li>Nothing was deleted. Everything you made is still in your account</li>` +
+                    `<li>If you have more than the Free plan allows, it stays, but you can't add more</li>` +
+                    `<li>To get your plan back, open ${planApp(data).name}, then Settings, then Subscription</li>` +
                     `</ul>` +
-                    `<p style="${P}">We're sorry to see you go! If there's anything we could have done better, please let us know by replying to this email.</p>` +
-                    `<p style="${MUTED}">Want to come back? Open Survey and go to Account Settings → Manage Subscription to reactivate.</p>`,
+                    emailButton(`Open ${planApp(data).name}`, data.portalUrl || 'https://survey.kalvoe.com', true, planApp(data).accent) +
+                    `<p style="${MUTED}" class="em-mut">Is there something we could have done better? Reply to this email and tell us.</p>`,
             }),
 
             'payment-succeeded': (data: any) => renderEmailLayout({
                 heading: 'Thanks — payment received',
                 preheader: `Your ${data.planName || 'Survey'} subscription is active.`,
-                footerReason: `You're receiving this because a payment was made on your Survey subscription.`,
+                footerReason: `You're receiving this because a payment was made on your ${data.planName || 'Survey'} subscription.`,
+                brand: planApp(data).brand,
                 bodyHtml:
                     `<p style="${P}">Hi${data.firstName ? ' ' + data.firstName : ''},</p>` +
                     `<p style="${P}">Your subscription is active. Here's your receipt.</p>` +
                     emailDetailRows([
                         ['Plan', String(data.planName || 'Survey Pro')],
                         ['Amount', `$${data.amount}`],
-                        ['Next billing date', String(data.nextBillingDate || '—')],
+                        ...(data.nextBillingDate ? [['Next billing date', String(data.nextBillingDate)] as [string, string]] : []),
                     ]) +
-                    emailButton('View billing', data.portalUrl) +
+                    emailButton('View billing', data.portalUrl, true, planApp(data).accent) +
                     `<p style="${MUTED}" class="em-mut">Questions about your billing? Reply to this email for support.</p>`,
             }),
 
@@ -534,8 +546,11 @@ Deno.serve(async (req) => {
                 'accept': 'application/json',
             },
             body: JSON.stringify({
-                sender: emailSenderFor(String(template), EMAIL_FROM),
+                sender: emailSenderFor(String(template), EMAIL_FROM, data?.app),
                 to: [{ email: recipient }],
+                // Mail goes out from a no-reply address, so one that asks for a
+                // reply says where a person reads it.
+                ...(/reply to this email/i.test(html) ? { replyTo: { email: 'support@kalvoe.com', name: 'Kal Voe' } } : {}),
                 subject: safeSubject,
                 htmlContent: html,
                 textContent: emailPlainText(html),
