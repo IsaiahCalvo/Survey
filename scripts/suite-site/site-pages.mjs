@@ -142,7 +142,7 @@ ${prose('common', 'Common requests', ul([
     `<a href="/docs/requirements">Check devices, browsers and file limits</a>`,
     `<a href="/security#report">Report a security problem</a>`,
   ]))}
-${prose('teams', 'Buying for a team', `<p>The suite is one flat price. For seat management, shared storage and an audit log, <a href="${MAIL}?subject=Kal%20Voe%20Enterprise">ask about Enterprise</a>.</p>`)}
+${prose('teams', 'Buying for a team', `<p>The suite is priced per person, so each person has their own plan, bought with the email they sign in with. For one bill with seat management, shared storage and an audit log, <a href="${MAIL}?subject=Kal%20Voe%20Enterprise">ask about Enterprise</a>.</p>`)}
 <div class="support-apps">${ORDER.map((k) => `<a class="btn ghost" href="${APPS[k].url}">${appIcon(k, 22)}${APPS[k].open}</a>`).join('')}</div>
 </div></section>`;
   return {
