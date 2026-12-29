@@ -182,5 +182,5 @@ test('review fixes: reversing mid-glide starts from where things are drawn', () 
   assert.match(flip, /inset\(-\$\{BAND_CLIP_REACH\}px/);
   const viewer = read('../src/components/PdfjsViewerContainer.jsx');
   assert.match(viewer, /const toWidth = flipFrom\.width \* \(s \/ \(before \* flipShownZ\)\);/);
-  assert.match(viewer, /z: \(before \* flipShownZ\) \/ s,/);
+  assert.match(viewer, /const z = \(before \* flipShownZ\) \/ s;/);
 });

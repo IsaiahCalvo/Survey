@@ -11,6 +11,7 @@
 
 import { presenceInitials } from '../components/presenceIdentity.js';
 import { searchKey } from '../utils/searchText.js';
+import { dateWords } from '../utils/dateWords.js';
 import { formatSize } from './homeLibrary.js';
 
 /* Filter chips, in display order. 'all' is first and is the default because
@@ -438,7 +439,7 @@ export function collaboratorColorId(person) {
 export function archivedDateLabel(iso) {
   const ms = Date.parse(iso || '') || 0;
   if (!ms) return '—';
-  return new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  return dateWords(new Date(ms), undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 const pluralItems = (n) => `${n} ${n === 1 ? 'item' : 'items'}`;

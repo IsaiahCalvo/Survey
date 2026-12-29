@@ -226,3 +226,13 @@ export function shouldRefitForBand({
   if (left < bandLeft - tolerance || right > bandRight + tolerance) return true;
   return bandDriven === true && bandW > finite(lastBandW) + tolerance;
 }
+
+/**
+ * How far up or down a re-fit's ride must start so the page is first drawn
+ * where it was: its new top, sized by `z` about `pivotY`, against its old top.
+ * All in px from the top of the scroll area.
+ */
+export function resolveRefitLift({ fromTop, toTop, pivotY = 0, z = 1 } = {}) {
+  const lift = finite(fromTop) - (pivotY + (finite(toTop) - pivotY) * z);
+  return Math.abs(lift) < 0.5 ? 0 : lift;
+}
