@@ -34,6 +34,7 @@ import {
   editMarkComment,
   groupThreads,
   insertMention,
+  listMarkComments,
   matchPeople,
   mentionQueryAt,
   mentionsInText,
@@ -41,6 +42,7 @@ import {
   personLabel,
   setMarkCommentResolved,
   splitResolvedThreads,
+  threadShows,
 } from '../services/markComments.js';
 import { historyGlyphFor, historyTypeKey } from '../utils/historyFeed.js';
 import { presenceInitials } from '../components/presenceIdentity.js';
@@ -399,6 +401,21 @@ export default function CommentsPanel({
     turnedForRef.current = focusRequest;
     setTurnTo({ page: Number(root.pageNumber) || 1 });
   }, [focusRequest, comments]);
+  // The comment a link names can be deleted since. Read the list afresh (a
+  // comment made a moment ago may not be here yet), then say so.
+  const lookedForRef = useRef(null);
+  useEffect(() => {
+    const id = focusRequest?.commentId;
+    if (!id || status !== 'ready' || lookedForRef.current === focusRequest) return;
+    lookedForRef.current = focusRequest;
+    if (threadShows(threads, id)) return;
+    listMarkComments(supabase, documentId).then((list) => {
+      if (lookedForRef.current !== focusRequest) return;
+      if (threadShows(groupThreads(list), id)) { list.forEach(applyLocal); return; }
+      setHighlightId((current) => (current === id ? null : current));
+      showToast("That comment isn't in this document any more.", 'info');
+    }).catch(() => {});
+  }, [focusRequest, status, threads, documentId, applyLocal]);
   useEffect(() => {
     if (!turnTo) return undefined;
     if (turnTo.page === pageNum || turnTo.tries > 12) { setTurnTo(null); return undefined; }
@@ -497,7 +514,7 @@ export default function CommentsPanel({
   const remove = (comment) => {
     askConfirm({
       title: 'Delete this comment?',
-      message: 'It is removed for everyone. Replies stay.',
+      message: `It is removed for everyone.${comments.some((c) => c.threadId === comment.id && !c.deletedAt) ? ' Replies stay.' : ''}`,
       confirmLabel: 'Delete',
       danger: true,
     }).then(async (confirmed) => {
