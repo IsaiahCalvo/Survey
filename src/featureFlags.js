@@ -69,6 +69,10 @@ export const FEATURE_FLAGS = Object.freeze({
   // 2026-12-08: recheck batch 4 (survey-report, own-excel-layouts,
   // drive-sync-back, sheet-team-sync, survey-connector-writes, suite-match)
   // and team-plus passed on main and move to rollout with their /flags rows on.
+  // 2026-12-29 (KAL-978): outside-edits and open-in-survey move to rollout with
+  // their /flags rows on. Still beta: the Survey agent and its parts (with
+  // testers, owner 2026-12-23), onedrive-file-handler (needs a Microsoft admin
+  // step first), and what the owner asked to keep hidden.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
   // "Beta" tag under its tool icon).
   'smart-fill': Object.freeze({
@@ -347,7 +351,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard phone apps (2026-11-10): PDFs opened from Files, Mail or Teams.
   'open-in-survey': Object.freeze({
     label: 'Open in Survey: PDFs opened from Files, Mail, Outlook or Teams on a phone upload and open',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard phone apps (2026-11-10): a photo or camera shot becomes a PDF.
   'photo-upload': Object.freeze({
@@ -908,7 +913,8 @@ export const FEATURE_FLAGS = Object.freeze({
     // Desktop too: Cmd/Ctrl+S saves back to the opened file only while no
     // other app changed it, and a change there is said at once.
     label: 'Edits made in Adobe (or any PDF app): new-version uploads bring them across; desktop saves back to the opened file and notices changes',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Kal Voe suite groundwork (spec KAL-584): the shared library (KAL-585) and
   // the shared id and places on Survey Markers (KAL-588). On for

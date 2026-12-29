@@ -136,7 +136,7 @@ const serializeError = (error) => {
 // #2425: shown while an open document's upload waits for the signal.
 const UPLOAD_WAITING_TEXT = 'The connection dropped, so this document isn’t in the cloud yet. Keep Survey open: it uploads by itself when the connection is back.';
 
-const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOpenStart, onDocumentOpenEnd, onBack, documents, setDocuments, onLibraryUserChange = null, templates: externalTemplates = [], onTemplatesChange, onShowAuthModal, entities, setEntities }, ref) {
+const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOpenStart, onDocumentOpenEnd, onBack, documents, setDocuments, onLibraryUserChange = null, templates: externalTemplates = [], onTemplatesChange, onShowAuthModal, onContinueWithoutAccount = null, entities, setEntities }, ref) {
   const fileInputRef = useRef();
   const projectFileInputRef = useRef();
   // Destination project for the next browser-input upload. The browser file
@@ -1707,13 +1707,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   // "Open in Survey" (flag 'open-in-survey'): a PDF opened from Files, Mail or
-  // Teams on a phone is parked by src/mobile/nativeOpenFile.js until someone
-  // is signed in here, then uploaded like a dropped PDF and opened.
+  // Teams on a phone is parked by src/mobile/nativeOpenFile.js until this
+  // screen knows who is here, then uploaded like a dropped PDF and opened. With
+  // no account it opens as a file kept on this phone, and the sign-in card
+  // that covers a first start steps aside for it.
   const droppedFilesRef = useRef(handleDroppedFiles);
   droppedFilesRef.current = handleDroppedFiles;
   useEffect(() => {
     // Only the phone apps fill the queue (src/mobile/nativeDeepLinks.js).
-    if (!user || typeof window === 'undefined') return undefined;
+    if (authLoading || typeof window === 'undefined') return undefined;
     const drain = async () => {
       const entries = takeOpenedFiles();
       if (entries.length === 0) return;
@@ -1724,7 +1726,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       for (const entry of entries) {
         if (entry.disabled) continue;
         if (entry.error) showToast(entry.error, 'error');
-        else await droppedFilesRef.current([entry.file], { open: true, skipCheck: true });
+        else {
+          const { added = 0 } = await droppedFilesRef.current([entry.file], { open: true, skipCheck: true }) || {};
+          if (!user && added > 0) onContinueWithoutAccount?.();
+        }
       }
     };
     const onOpened = () => { drain().catch((err) => console.warn('[Dashboard] open file failed', err)); };
@@ -1732,7 +1737,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     window.addEventListener(OPEN_FILE_EVENT, onOpened);
     return () => window.removeEventListener(OPEN_FILE_EVENT, onOpened);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
+  }, [user?.id, authLoading]);
 
   // Create Project flow
   const handleCreateProjectClick = () => {

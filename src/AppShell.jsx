@@ -2509,6 +2509,7 @@ export default function App({ devPreviewReturnTab = null }) {
   const stableDocumentOpenEnd = useStableHandler(() => setPendingDocumentOpen(null));
   const stableBack = useStableHandler(handleBack);
   const stableShowAuthModal = useCallback(() => setShowAuthModal(true), [setShowAuthModal]);
+  const stableContinueWithoutAccount = useStableHandler(handleDismiss);
   // A "Sign in" pressed far from here (a toast on a tool that needs an
   // account, the Comments or History panel of a file kept on this device).
   useEffect(() => {
@@ -6647,6 +6648,7 @@ export default function App({ devPreviewReturnTab = null }) {
               templates={appTemplates}
               onTemplatesChange={handleTemplatesChange}
               onShowAuthModal={stableShowAuthModal}
+              onContinueWithoutAccount={stableContinueWithoutAccount}
               entities={entities}
               setEntities={setEntities}
             />

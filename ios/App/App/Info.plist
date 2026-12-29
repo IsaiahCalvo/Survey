@@ -77,14 +77,25 @@
 			</array>
 		</dict>
 	</array>
-	<!-- "Open in Survey" (beta flag 'open-in-survey') is NOT registered here
-	     yet: the stable app never turns a beta flag on, so a PDF document type
-	     would put Survey in every Open in list only to refuse the file (and
-	     iOS would leave a copy in Documents/Inbox). When the flag moves to
-	     'rollout', add back: CFBundleDocumentTypes with one dict
-	     (CFBundleTypeName "PDF document", CFBundleTypeRole Viewer,
-	     LSHandlerRank Alternate, LSItemContentTypes [com.adobe.pdf]) and
-	     LSSupportsOpeningDocumentsInPlace false, so Survey never edits the
-	     sender's file. (tests/nativeOpenFile.test.mjs checks this follows the flag.) -->
+	<!-- "Open in Survey" (flag 'open-in-survey'): a PDF opened from Files,
+	     Mail or Teams (src/mobile/nativeOpenFile.js). iOS hands over a copy, so
+	     Survey never edits the sender's file. -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>PDF document</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.adobe.pdf</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
 </dict>
 </plist>

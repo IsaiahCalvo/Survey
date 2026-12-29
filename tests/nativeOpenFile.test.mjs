@@ -130,6 +130,21 @@ test('the Survey Nightly Android app registers for PDFs while open-in-survey is 
   }
 });
 
+test('an Android url that ends in a bare id takes the name the phone gives', async () => {
+  resetOpenedFilesForTest();
+  const win = fakeWin();
+  const Filesystem = {
+    readFile: async () => ({ data: PDF_B64 }),
+    stat: async ({ path }) => {
+      if (path.endsWith('/33')) return { name: 'Level 2 plan.pdf' };
+      if (path.endsWith('/34')) return { name: '../../etc/x' };
+      throw new Error('no name');
+    },
+  };
+  for (const id of [33, 34, 35]) await receiveOpenedFile(`content://downloads/document/${id}`, { Filesystem, win });
+  assert.deepEqual(takeOpenedFiles().map((entry) => entry.file.name), ['Level 2 plan.pdf', 'Shared PDF.pdf', 'Shared PDF.pdf']);
+});
+
 test('with the flag off an opened file is neither read nor deleted', async () => {
   resetOpenedFilesForTest();
   const win = fakeWin();
