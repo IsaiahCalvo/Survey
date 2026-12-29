@@ -78,3 +78,16 @@ test('words outside plain Latin are written, not question marks', async () => {
   assert.doesNotMatch(ink, /3F/);
   assert.ok([...ink.matchAll(/ Tj/g)].length > 1);
 });
+
+test('a picture that a PDF can’t hold leaves a box with words, never a silent gap (KAL-1016)', async () => {
+  const shape = `<Shape>${cell('Width', 3)}${cell('Height', 2)}${cell('PinX', 4)}${cell('PinY', 5)}${cell('LocPinX', 1)}${cell('LocPinY', 0.5)}<ForeignData><Rel r:id="rId1"/></ForeignData></Shape>`;
+  // An old Windows drawing (EMF): no browser can draw it.
+  const emf = Uint8Array.of(1, 0, 0, 0, 108, 0, 0, 0);
+  const ink = await operators(page(shape, undefined, { image: () => emf }));
+  assert.match(ink, /216 324 m\s+432 324 l\s+432 468 l\s+216 468 l\s+h\s+S/);
+  assert.ok(ink.includes(Buffer.from('Picture not shown').toString('hex').toUpperCase()));
+  const png = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGxoAAAAASUVORK5CYII=', 'base64'));
+  const drawn = await operators(page(shape, undefined, { image: () => png }));
+  assert.match(drawn, / Do/);
+  assert.ok(!drawn.includes(Buffer.from('Picture not shown').toString('hex').toUpperCase()));
+});
