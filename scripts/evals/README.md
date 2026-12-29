@@ -33,6 +33,7 @@ nothing else running on the machine.
 | `together` | two people in one file |
 | `access` | roles, access taken away, a sign-in that ends, a full device |
 | `handoff` | Send to Plot and Walkthru, a job from Plot coming in |
+| `much` | long lists: 300 projects, 400 issues, 2,000 history lines, eight plan sets in tabs |
 
 `handoff` also needs the server functions on port 8000, started with
 `SUITE_TRANSFER_R2_ENDPOINT=https://qa-eval.r2.cloudflarestorage.com`,

@@ -51,4 +51,14 @@ export default [
     checks.Documents = !(await wide(page)); await t.button(page, /^Projects/).first().click(); await t.wait(1200); await page.getByText(LONG, { exact: true }).filter({ visible: true }).last().click(); await t.wait(800); checks.Projects = !(await wide(page)); await t.picture(page, 'much-long-project');
     await t.openDoc(page, doc); await t.wait(800); checks['the document'] = !(await wide(page)); await t.picture(page, 'much-long-doc'); return t.share(checks);
   } },
+  { name: 'eight plan sets open in tabs: the eighth opens like the first', kind: 'speed', async run(t) {
+    const user = await t.makeUser('much-tabs'); let docs = (await t.admin.from('documents').select('id,name').eq('user_id', user.id).order('name')).data || [];
+    if (docs.length < 8) { for (let i = docs.length + 1; i <= 8; i += 1) await t.makeDoc(user, { name: `Tab ${String(i).padStart(2, '0')}.pdf`, pdf: `${t.FIX}/package2-rev4.pdf` }); docs = (await t.admin.from('documents').select('id,name').eq('user_id', user.id).order('name')).data; }
+    const page = await t.openWindow({ user }); await t.homeReady(page); const took = [];
+    for (const doc of docs.slice(0, 8)) {
+      await page.mouse.click(16, 16); await t.until(() => page.evaluate(() => !document.querySelector('[data-viewer-tab]:not([data-tab-behind])')), 6000, 20); await t.wait(400);
+      took.push(await timed(t, () => page.getByText(doc.name, { exact: true }).filter({ visible: true }).first().dblclick(), () => page.evaluate(() => Boolean(document.querySelector('[data-viewer-tab]:not([data-tab-behind])')?.querySelector('.survey-pdfjs-page-div canvas'))), 20000) ?? 20000); await t.wait(900);
+    }
+    await t.picture(page, 'much-tabs'); if (page.faults.length) return { score: 0, note: page.faults[0].slice(0, 160) }; return t.fast(t.middle(took.slice(5)), 2500, 9000);
+  } },
 ];
