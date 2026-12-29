@@ -19,7 +19,9 @@
  * their focus look either way (states.css).
  *
  * Published as `<html data-focus-ring="pointer|keyboard">`; no attribute until
- * the first input, so the browser's own rule applies at start.
+ * the first input, so the browser's own rule applies at start. A phone or
+ * tablet starts at "pointer": a comment link opens a drawer before any touch,
+ * and its first tab wore the ring and a tooltip nobody asked for (KAL-1018).
  */
 
 const ROOT_ATTRIBUTE = 'data-focus-ring';
@@ -58,6 +60,7 @@ export function installFocusRingSource(win = typeof window !== 'undefined' ? win
   installed = true;
   const doc = win.document;
   const options = { capture: true, passive: true };
+  if (win.matchMedia?.('(pointer: coarse)')?.matches) setSource(doc, 'pointer');
   const keyMovedFocus = () => {
     pending = null;
     setSource(doc, 'keyboard');

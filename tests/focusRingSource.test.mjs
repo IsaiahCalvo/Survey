@@ -58,6 +58,18 @@ test('a press turns rings off; a shortcut keeps them off; Tab turns them on', ()
   assert.equal(win.attrs['data-focus-ring'], 'keyboard');
 });
 
+test('a touch device starts with rings off, before any touch; Tab turns them on', () => {
+  for (const [coarse, start] of [[true, 'pointer'], [false, undefined]]) {
+    resetFocusRingSourceForTests();
+    const win = fakeWindow();
+    win.matchMedia = (query) => ({ matches: coarse && query === '(pointer: coarse)' });
+    installFocusRingSource(win);
+    assert.equal(win.attrs['data-focus-ring'], start);
+    win.fire('keydown', { key: 'Tab' });
+    assert.equal(win.attrs['data-focus-ring'], 'keyboard');
+  }
+});
+
 test('the stylesheet hides rings in pointer mode, never on text fields, and the app installs it', () => {
   const states = read('src/styles/states.css');
   assert.match(states, /html\[data-focus-ring='pointer'\] :focus-visible:not\(textarea, select, \[contenteditable\], \[contenteditable\] \*, input:not\(/);

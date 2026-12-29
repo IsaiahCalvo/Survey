@@ -215,6 +215,11 @@ test('mobile shells lock page zoom without disabling app-controlled PDF pinch', 
     INDEX_HTML_SOURCE,
     /html\[data-mobile-viewport="locked"\][\s\S]{0,420}input:not\(\[type="hidden"\]\)[\s\S]{0,300}font-size: max\(16px, 1em\) !important/,
   );
+  // A PDF's own form fields keep the file's size (KAL-1018): at 16 page units
+  // every answer looked wrong beside the exported file.
+  for (const field of ['input:not\\(\\[type="hidden"\\]\\)', 'textarea', 'select']) {
+    assert.match(INDEX_HTML_SOURCE, new RegExp(`html\\[data-mobile-viewport="locked"\\] ${field}:not\\(\\.pdfjsFormLayer \\*\\)`));
+  }
   assert.match(INDEX_HTML_SOURCE, /addEventListener\('gesturestart', preventPageZoom, \{ passive: false \}\)/);
   assert.match(INDEX_HTML_SOURCE, /addEventListener\('gesturechange', preventPageZoom, \{ passive: false \}\)/);
   assert.match(INDEX_HTML_SOURCE, /addEventListener\('gestureend', preventPageZoom, \{ passive: false \}\)/);
