@@ -31,6 +31,24 @@ name: android-signed-in
     visible: ".*E2E Sample Drawing.*"
     timeout: 60000
 - takeScreenshot: 02-documents
+# The phone's own clock and bars take the app's Light or Dark (KAL-1018).
+- tapOn: "Open account menu"
+- tapOn: ".*Settings.*"
+- extendedWaitUntil:
+    visible: "Match system"
+    timeout: 30000
+- tapOn: "Light"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 02b-light
+- tapOn: "Dark"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 02c-dark
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: ".*E2E Sample Drawing.*"
+    timeout: 30000
 - tapOn: ".*E2E Sample Drawing.*"
 # On a phone, tapping the row opens the document straight away.
 - tapOn:

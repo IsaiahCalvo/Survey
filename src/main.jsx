@@ -14,6 +14,7 @@ import { isTeamsTab, startTeamsTab } from './teams/teamsHost';
 import { readTeamsMicrosoftPopup, runTeamsMicrosoftPopup } from './teams/teamsMicrosoftAuth';
 import { installDialogDragGuard } from './utils/dialogDragGuard';
 import { installSuiteLook } from './suiteLook';
+import { installPhoneAppearance } from './mobile/phoneAppearance.js';
 import { moveToNewAddressIfSafe } from './utils/addressMove';
 import { EXPIRED_EMAIL_LINK_PATH, expiredEmailLinkIn } from './components/authFlow';
 import { canReachServer } from './utils/serverReachable.js';
@@ -26,6 +27,7 @@ const addressMove = moveToNewAddressIfSafe().catch(() => false);
 // The suite look (dark grey and gold; Nightly flag 'one-look'):
 // set before anything renders, so no screen shows the old colours first.
 installSuiteLook();
+installPhoneAppearance();
 
 // The number font comes from Google. It is asked for here, not by a stylesheet
 // link in index.html: that link holds the first paint and every script until
