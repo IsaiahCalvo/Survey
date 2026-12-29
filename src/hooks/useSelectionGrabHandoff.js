@@ -44,7 +44,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { isPalmContact } from '../utils/touchContact.js';
 import { isCopyDragEvent } from '../utils/moveModifier.js';
-import { isPressOnOverhangingGrip } from '../utils/toolPressRouting.js';
+import { isPressOnOverhangingGrip, selectionUnderPress } from '../utils/toolPressRouting.js';
 
 // The pointer currently held by a selection grab, if any. Viewer-level press
 // listeners (Pan quick-click, tool overlays) skip a press that belongs to it.
@@ -120,7 +120,7 @@ export function useSelectionGrabHandoff({ svgRef, enabled, isSelectionTarget, on
         stack = (document.elementsFromPoint(event.clientX, event.clientY) || []).filter((el) => svg.contains(el));
       } catch (_) { stack = []; }
       let hit = stack[0] || null;
-      let info = hit && enabled ? latestRef.current.isSelectionTarget(hit) : null;
+      let info = enabled ? selectionUnderPress(stack, latestRef.current.isSelectionTarget) : null;
       if (!info && copying) {
         // Copy-drag: any mark takes the press; bare page starts a box select
         // on the layer (Ctrl+Shift there is the viewer's zoom to area).

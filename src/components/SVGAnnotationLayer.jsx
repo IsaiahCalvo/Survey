@@ -8229,7 +8229,11 @@ const SVGAnnotationLayerBody = memo(({
                 width={Math.max(bbox.width, 10)}
                 height={Math.max(bbox.height, 10)}
                 fill="transparent"
-                stroke="none"
+                // A text box takes a press near its border like every other
+                // mark; without the band the border's outer half was dead.
+                stroke={TEXT_EDIT_TYPES.has(objTypeLower) ? 'transparent' : 'none'}
+                strokeWidth={TEXT_EDIT_TYPES.has(objTypeLower) ? markHitBand(Number(renderObj.strokeWidth) || 0) : undefined}
+                data-text-hit-target={TEXT_EDIT_TYPES.has(objTypeLower) ? 'true' : undefined}
                 // UX: Plan 14-02 UX-01 — generic annotation hit-area gated on
                 // isSelectTool so creation tools (line/arrow/callout) don't
                 // re-select existing annotations mid-drag. See the isSelectTool
