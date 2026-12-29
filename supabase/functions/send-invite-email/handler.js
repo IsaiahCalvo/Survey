@@ -182,33 +182,33 @@ export async function handleSendInviteEmail(input, deps) {
   // Canonical, server-built — the only allowlisted origin; never client input.
   const inviteUrl = `${CANONICAL_ORIGIN}/invite/${encodeURIComponent(row.token)}`;
 
-  // A Plot job's Project invite, sent from Plot. Plot has no web sign-in of
-  // its own, so the person accepts on Survey's invite page (?app=plot tells
-  // that page to point them back to Plot) and the email says Plot, not
-  // Survey. It always goes through send-email with the caller's own token,
+  // A Project invite sent from Plot or Walkthru. The person accepts on
+  // Survey's invite page (?app= tells that page to point them back to the app
+  // they were asked into) and the email says that app, not Survey. It always goes through send-email with the caller's own token,
   // which binds the recipient to this open invite and charges the plan gate
   // and hourly cap, so nothing is charged here; the auth mailer's Invite
   // email would say Survey.
-  if (kind === 'project' && input.body?.app === 'plot') {
-    const plotResult = await deps.sendFallbackEmail({
+  const app = input.body?.app;
+  if (kind === 'project' && (app === 'plot' || app === 'walkthru')) {
+    const suiteResult = await deps.sendFallbackEmail({
       to: row.target_email,
-      subject: `${inviterName} shared ${displayName} with you on Plot`,
-      template: 'plot-invite',
+      subject: `${inviterName} shared ${displayName} with you on ${app === 'plot' ? 'Plot' : 'Walkthru'}`,
+      template: app === 'plot' ? 'plot-invite' : 'walkthru-project-invite',
       data: {
         projectName: displayName,
         inviterName,
         role: capitalize(row.intended_role || row.role || 'viewer'),
-        inviteUrl: `${inviteUrl}?app=plot`,
+        inviteUrl: `${inviteUrl}?app=${app}`,
         expiresAt: row.expires_at ? String(row.expires_at).slice(0, 10) : null,
         ...(message ? { message } : null),
       },
     });
-    const plotOutcome = typeof plotResult === 'object'
-      ? plotResult?.outcome
-      : (plotResult ? 'confirmed' : 'definite-failure');
-    if (plotOutcome === 'uncertain') return retainUncertainClaim('fallback');
-    if (plotOutcome !== 'confirmed') {
-      if (typeof plotResult === 'object' && plotResult?.status === 403) {
+    const suiteOutcome = typeof suiteResult === 'object'
+      ? suiteResult?.outcome
+      : (suiteResult ? 'confirmed' : 'definite-failure');
+    if (suiteOutcome === 'uncertain') return retainUncertainClaim('fallback');
+    if (suiteOutcome !== 'confirmed') {
+      if (typeof suiteResult === 'object' && suiteResult?.status === 403) {
         try { await deps.releaseInviteDelivery(claimId); } catch (releaseError) {
           console.error('[send-invite-email] delivery claim release failed:', releaseError);
         }
@@ -216,7 +216,7 @@ export async function handleSendInviteEmail(input, deps) {
       }
       return releaseFailedClaim();
     }
-    return completeConfirmedDelivery({ sent: true, app: 'plot' });
+    return completeConfirmedDelivery({ sent: true, app });
   }
 
   // The auth mailer sends with the service role, so it skips send-email's

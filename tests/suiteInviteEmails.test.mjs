@@ -90,6 +90,31 @@ test('a Plot project invite goes through plot-invite with a ?app=plot link, neve
   equal(calls.completed, 1);
 });
 
+test('a project shared from Walkthru says Walkthru and links back to it', async () => {
+  const { deps, calls } = makeDeps();
+  const out = await handleSendInviteEmail(
+    post({ token: 'ptok', app: 'walkthru', displayName: 'Pine School', inviterName: 'Dana' }),
+    deps,
+  );
+  equal(out.status, 200);
+  equal(calls.invite.length, 0, 'the auth mailer would say Survey');
+  const sent = calls.fallback[0];
+  equal(sent.template, 'walkthru-project-invite');
+  equal(sent.data.inviteUrl, `${CANONICAL_ORIGIN}/invite/ptok?app=walkthru`);
+  equal(sent.subject, 'Dana shared Pine School with you on Walkthru');
+  ok(INVITE_TEMPLATES.includes('walkthru-project-invite'), 'the plan gate still holds');
+
+  const { SUITE_TEMPLATES, senderNameFor } = await import(
+    new URL('../supabase/functions/send-email/suiteTemplates.ts', import.meta.url).href
+  );
+  const { pinLinkToApp } = await import('../supabase/functions/send-email/policy.js');
+  equal(pinLinkToApp(sent.data.inviteUrl, sent.template), sent.data.inviteUrl, 'the link stays on the invite page');
+  equal(senderNameFor(sent.template), 'Kal Voe — Walkthru');
+  const html = SUITE_TEMPLATES[sent.template](sent.data);
+  ok(html.includes('WALKTHRU') && !html.includes('SURVEY'));
+  ok(html.includes('/invite/ptok?app=walkthru'));
+});
+
 test('a Plot invite refused by the plan gate says so and frees the claim', async () => {
   const { deps, calls } = makeDeps({
     sendFallbackEmail: async () => ({ outcome: 'definite-failure', status: 403 }),

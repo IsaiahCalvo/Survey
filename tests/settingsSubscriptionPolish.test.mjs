@@ -35,3 +35,9 @@ test('someone who had a plan or a trial is offered Pro, never a second trial (KA
   assert.match(jsx, /setTrialUsed\(hadPlan \|\| data\?\.status === 'canceled'\)/);
   assert.match(jsx, /trialUsed \? 'Upgrade to Pro' : billingPeriod === 'annual'/);
 });
+
+test('whoever bought the whole Suite reads its name, not "Pro" alone (KAL-1046)', () => {
+  assert.match(jsx, /supabase\.rpc\('holds_suite_plan'\)/);
+  assert.match(jsx, /const proName = holdsSuite \? 'Kal Voe Suite' : 'Pro';/);
+  assert.match(jsx, /\$\{proName\} trial\. You won't be charged/);
+});

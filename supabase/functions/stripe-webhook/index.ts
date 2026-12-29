@@ -475,16 +475,17 @@ async function handleSubscriptionUpdate(supabase: any, subscription: Stripe.Subs
             const { data: user } = await supabase.auth.admin.getUserById(actorId);
             if (user?.user?.email) {
                 const endDate = new Date(cancelAtTs * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+                const plan = planForMail(subscription);
                 await sendEmail(
                     'subscription-cancel-scheduled',
                     user.user.email,
-                    `Cancellation confirmed — Pro until ${endDate}`,
+                    `Cancellation confirmed — ${plan.planName} until ${endDate}`,
                     {
                         firstName: user.user.user_metadata?.firstName || user.user.user_metadata?.first_name,
                         endDate,
                         // Nothing was paid yet: the mail must not say it was.
                         trial: subscription.status === 'trialing',
-                        portalUrl: 'https://survey.kalvoe.com',
+                        ...plan,
                     }
                 );
             }

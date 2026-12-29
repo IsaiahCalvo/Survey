@@ -19,8 +19,10 @@
  * UI structure is preserved from the approved design — do not redesign.
  */
 import { withUpgradeHint } from '../utils/accountPlatform.js';
+import SeePlansLink from './SeePlansLink.jsx';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useDialogExit } from '../hooks/useMenuExit.js';
+import { useWalkthruPlan } from '../hooks/useWalkthruPlan.js';
 import { AuthContext } from '../contexts/AuthContext';
 import { createDocumentInvite, buildInviteUrl, resendDocumentInvite } from '../services/documentInviteService';
 import { createProjectInvite, resendProjectInvite } from '../services/projectInviteService';
@@ -68,7 +70,8 @@ export default function ShareModal({
   const auth = useContext(AuthContext) || {};
   const currentUser = auth?.user || null;
   const tier = (auth?.tier || auth?.plan || 'free').toLowerCase();
-  const canInvite = PAID_TIERS.has(tier);
+  const walkthruPlan = useWalkthruPlan(kind === 'project' ? currentUser?.id : null, tier);
+  const canInvite = PAID_TIERS.has(tier) || walkthruPlan;
 
   // Locked spec: single role selector, default Viewer.
   const [role, setRole] = useState('Viewer');
@@ -367,7 +370,7 @@ export default function ShareModal({
           <div data-share-notice="" style={{ minHeight: 35, display: 'flex', flexDirection: 'column', gap: 18 }}>
             {blockedReason && (
               <div style={{ background: 'var(--alert-danger-bg)', border: 'var(--alert-danger-border)', borderRadius: 'var(--alert-radius)', padding: '8px 10px', color: C.ink, fontSize: 12 }}>
-                {blockedReason}
+                {blockedReason}{!canInvite && <SeePlansLink />}
               </div>
             )}
             {error && !blockedReason && (

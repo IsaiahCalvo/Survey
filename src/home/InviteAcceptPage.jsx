@@ -58,6 +58,22 @@ function inviteFromPlot(token) {
   }
 }
 
+// The same for a Project shared from Walkthru: what the link opens is
+// Walkthru, not Survey.
+const WALKTHRU_INVITE_STORE = 'survey.invite.fromWalkthru.v1';
+function inviteFromWalkthru(token) {
+  if (typeof window === 'undefined' || !token) return false;
+  try {
+    if (new URLSearchParams(window.location.search).get('app') === 'walkthru') {
+      window.localStorage.setItem(WALKTHRU_INVITE_STORE, token);
+      return true;
+    }
+    return window.localStorage.getItem(WALKTHRU_INVITE_STORE) === token;
+  } catch (_e) {
+    return false;
+  }
+}
+
 function goHome() {
   if (typeof window !== 'undefined') {
     try { window.localStorage.removeItem(PENDING_KEY); } catch (_e) { /* ignore */ }
@@ -105,6 +121,7 @@ export default function InviteAcceptPage() {
   const authPending = auth.loading || auth.restoringStoredSession;
   const [token] = useState(getTokenFromPath);
   const [fromPlot] = useState(() => inviteFromPlot(token));
+  const [fromWalkthru] = useState(() => !fromPlot && inviteFromWalkthru(token));
   const [phase, setPhase] = useState('loading'); // loading | needs-auth | result
   const [result, setResult] = useState(null); // { status, effectiveRole, intendedRole, upgradeRequired, documentId }
   const [invitedName, setInvitedName] = useState('');
@@ -236,6 +253,10 @@ export default function InviteAcceptPage() {
       window.location.assign(`https://plot.kalvoe.com/${result?.projectId ? `?project=${encodeURIComponent(result.projectId)}` : ''}`);
       return;
     }
+    if (fromWalkthru && kindNoun === 'project') {
+      window.location.assign(`https://walkthru.kalvoe.com/${result?.projectId ? `?project=${encodeURIComponent(result.projectId)}` : ''}`);
+      return;
+    }
     if (kindNoun === 'document' && result?.documentId) {
       window.location.assign(buildAppDestination({ params: { docId: result.documentId } }));
     } else if (kindNoun === 'project' && result?.projectId) {
@@ -245,7 +266,7 @@ export default function InviteAcceptPage() {
     }
   };
 
-  const openLabel = fromPlot && kindNoun === 'project' ? 'Open Plot' : kindNoun === 'document' ? 'Open document'
+  const openLabel = fromPlot && kindNoun === 'project' ? 'Open Plot' : fromWalkthru && kindNoun === 'project' ? 'Open Walkthru' : kindNoun === 'document' ? 'Open document'
     : kindNoun === 'project' ? 'Open project' : 'Go to Survey';
 
   const switchAccount = async () => {
@@ -290,7 +311,7 @@ export default function InviteAcceptPage() {
         <div style={{ padding: '20px 22px 14px', borderBottom: `1px solid ${C.rule}`, display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ width: 4, height: 32, background: accent, borderRadius: 2, flex: 'none' }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fromPlot ? 'Plot' : 'Survey'} · Invite{invitedName ? ` · ${invitedName}` : ''}</div>
+            <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fromPlot ? 'Plot' : fromWalkthru ? 'Walkthru' : 'Survey'} · Invite{invitedName ? ` · ${invitedName}` : ''}</div>
             <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', marginTop: 4 }}>{heading}</div>
           </div>
         </div>
@@ -334,7 +355,7 @@ export default function InviteAcceptPage() {
             )}
             {phase === 'result' && !fromPlot && (
               <>
-                <button onClick={goHome} style={btnGhost()}>Back to Survey</button>
+                {!(fromWalkthru && accepted) && <button onClick={goHome} style={btnGhost()}>Back to Survey</button>}
                 {result?.status === 'accepted' && (
                   <button onClick={openTarget} style={btnPrimary(accent)}>{openLabel}</button>
                 )}
