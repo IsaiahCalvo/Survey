@@ -1,4 +1,4 @@
-// "Open in Survey" (Drawboard gap, Nightly flag 'open-in-survey'): a PDF opened
+// "Open in Survey" (Drawboard gap, flag 'open-in-survey'): a PDF opened
 // from Files, Mail, Teams or Outlook on a phone starts the app with a file:// url
 // (iOS copies it into Documents/Inbox) or a content:// url (Android). The url
 // arrives as an `appUrlOpen` event (src/mobile/nativeDeepLinks.js); the bytes
@@ -32,6 +32,21 @@ export function openedFileName(url) {
   last = last.split(/[:/\\]/).pop().replace(/[\u0000-\u001f]/g, '').trim();
   if (!/\.pdf$/i.test(last)) return FALLBACK_NAME;
   return last.length > 200 ? `${last.slice(0, 196)}.pdf` : last;
+}
+
+/**
+ * The name the sending app shows. An Android content:// url often ends in a
+ * bare id (Downloads, Gmail), so the phone is asked for the name.
+ */
+async function sentFileName(url, Filesystem) {
+  const fromUrl = openedFileName(url);
+  if (fromUrl !== FALLBACK_NAME || typeof Filesystem.stat !== 'function') return fromUrl;
+  try {
+    const { name } = await Filesystem.stat({ path: url });
+    return name ? openedFileName(`file:///${encodeURIComponent(name)}`) : fromUrl;
+  } catch {
+    return fromUrl;
+  }
 }
 
 /** Base64 text from Filesystem.readFile -> bytes. */
@@ -76,7 +91,7 @@ export async function receiveOpenedFile(url, { Filesystem, win = typeof window !
     queueOpenedFile({ disabled: true }, win);
     return true;
   }
-  const name = openedFileName(url);
+  const name = await sentFileName(url, Filesystem);
   try {
     const { data } = await Filesystem.readFile({ path: url });
     const bytes = typeof data === 'string' ? base64ToBytes(data) : new Uint8Array(await data.arrayBuffer());

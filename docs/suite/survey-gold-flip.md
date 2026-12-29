@@ -1,5 +1,7 @@
 # Survey goes gold for everyone
 
+**Done 2026-12-03 (PR 1994): the look is on for everyone.** Kept as a record.
+
 Survey's accent is gold (owner 2026-11-24) (docs/suite/SUITE-RULES.md, "One colour set").
 Today it shows only under the Nightly flag `one-look`. The parts everyone
 sees, and that can't sit behind a flag, still wear coral: the tab icon, the

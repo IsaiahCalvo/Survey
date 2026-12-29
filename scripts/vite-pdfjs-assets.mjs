@@ -33,6 +33,27 @@ export const PROMISE_WITH_RESOLVERS_POLYFILL = `if (typeof Promise.withResolvers
 }
 `;
 
+// Every page's words go to the page through ArrayBuffer.transferToFixedLength
+// (Chrome 114, Safari 17.4), and pdf.js has no stand-in for it. Without it the
+// worker gives up on the page at the first font and says nothing: the page
+// opens with its words, and all that is drawn after them, missing. A copy is
+// enough here, as pdf.js drops the old buffer. KAL-978, 2026-12-29.
+export const TRANSFER_TO_FIXED_LENGTH_POLYFILL = `if (typeof ArrayBuffer.prototype.transferToFixedLength !== 'function') {
+  Object.defineProperty(ArrayBuffer.prototype, 'transferToFixedLength', {
+    configurable: true,
+    writable: true,
+    value: function transferToFixedLength(newLength) {
+      const length = newLength === undefined ? this.byteLength : Number(newLength);
+      const copy = new Uint8Array(length);
+      copy.set(new Uint8Array(this, 0, Math.min(length, this.byteLength)));
+      return copy.buffer;
+    },
+  });
+}
+`;
+
+export const PDFJS_POLYFILLS = PROMISE_WITH_RESOLVERS_POLYFILL + TRANSFER_TO_FIXED_LENGTH_POLYFILL;
+
 const PDFJS_MODULE = /[\\/]pdfjs-dist[\\/](legacy[\\/])?build[\\/]pdf(\.worker)?(\.min)?\.mjs$/;
 const PDFJS_WORKER_ASSET = /(^|\/)pdf\.worker(\.min)?-[^/]*\.m?js$/;
 
@@ -41,13 +62,13 @@ export function pdfjsPolyfillPlugin() {
     name: 'pdfjs-promise-with-resolvers',
     transform(code, id) {
       if (!PDFJS_MODULE.test(id.split('?')[0])) return null;
-      return { code: PROMISE_WITH_RESOLVERS_POLYFILL + code, map: null };
+      return { code: PDFJS_POLYFILLS + code, map: null };
     },
     generateBundle(_options, bundle) {
       for (const file of Object.values(bundle)) {
         if (file.type !== 'asset' || !PDFJS_WORKER_ASSET.test(file.fileName)) continue;
         const source = typeof file.source === 'string' ? file.source : Buffer.from(file.source).toString('utf8');
-        if (!source.startsWith(PROMISE_WITH_RESOLVERS_POLYFILL)) file.source = PROMISE_WITH_RESOLVERS_POLYFILL + source;
+        if (!source.startsWith(PDFJS_POLYFILLS)) file.source = PDFJS_POLYFILLS + source;
       }
     },
   };
