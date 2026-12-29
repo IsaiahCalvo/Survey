@@ -1,6 +1,6 @@
 import Stripe from 'npm:stripe@20.4.1';
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
-import { deleteStripeCustomer, runAccountDeletionStages } from '../_shared/accountDeletion.ts';
+import { COMPANY_OWNER_MESSAGE, deleteStripeCustomer, planOwnedCompanies, runAccountDeletionStages } from '../_shared/accountDeletion.ts';
 import { isAgentSession, AGENT_REFUSED_MESSAGE } from '../_shared/agentSession.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
 import { plotR2Env } from '../_shared/plotJobFile.js';
@@ -129,6 +129,32 @@ async function deleteOwnedRows(admin: AdminClient, userId: string) {
   if (error) throw new Error(`Could not remove account data: ${error.message}`);
 }
 
+async function ownedCompanies(admin: AdminClient, userId: string) {
+  const { data: mine, error } = await admin
+    .from('organization_members')
+    .select('organization_id, organizations(billing_status)')
+    .eq('user_id', userId)
+    .eq('role', 'owner');
+  if (error) throw new Error(`Could not read the person's companies: ${error.message}`);
+  return Promise.all((mine ?? []).map(async (row: { organization_id: string; organizations: { billing_status: string | null } | null }) => {
+    const others = (role?: string) => {
+      const query = admin.from('organization_members')
+        .select('user_id', { count: 'exact', head: true })
+        .eq('organization_id', row.organization_id)
+        .neq('user_id', userId);
+      return role ? query.eq('role', role) : query;
+    };
+    const [people, owners] = await Promise.all([others(), others('owner')]);
+    if (people.error || owners.error) throw new Error('Could not count the people in a company');
+    return {
+      id: row.organization_id,
+      billingStatus: row.organizations?.billing_status ?? null,
+      otherOwners: owners.count ?? 0,
+      otherPeople: people.count ?? 0,
+    };
+  }));
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -180,6 +206,10 @@ Deno.serve(async (req) => {
       return json(503, { error: 'Account deletion cannot remove your Plot files right now. Please try again later.' });
     }
 
+    // Asked before billing is cancelled, so a refusal leaves everything as it was.
+    const companies = planOwnedCompanies(await ownedCompanies(admin, user.id));
+    if (companies.refuse) return json(409, { error: COMPANY_OWNER_MESSAGE });
+
     let storedObjects: StoredObject[] = [];
     let sidecarMoves: SidecarMove[] = [];
     await runAccountDeletionStages({
@@ -209,6 +239,10 @@ Deno.serve(async (req) => {
         // Walks the person owns cascade from the auth user.
         const { error: projectsError } = await admin.from('projects').delete().eq('user_id', user.id);
         if (projectsError) throw new Error(`Could not remove projects: ${projectsError.message}`);
+        if (companies.remove.length) {
+          const { error: companyError } = await admin.from('organizations').delete().in('id', companies.remove);
+          if (companyError) throw new Error(`Could not remove an empty company: ${companyError.message}`);
+        }
         const { error } = await admin.auth.admin.deleteUser(user.id);
         if (error) throw error;
       },

@@ -21,7 +21,7 @@ import {
   cancelCompanyInvite, createCompany, declineCompanyInvite, deleteCompany, formatBytesShort,
   getMyCompany, inviteToCompany, leaveCompany, listCompanyActivity, listCompanyInvites,
   listCompanyMembers, myCompanyInvites, removeFromCompany, renameCompany, roleLabel, setCompanyRole,
-  companyBillingUrl, companyCheckoutUrl, minSeatsFor, seatsCost, emailCompanyInvite, inviteEmailSummary,
+  companyBillingUrl, companyCheckoutUrl, minSeatsFor, seatsCost, emailCompanyInvite, inviteEmailSummary, companyFileSlug,
 } from '../../services/companyService.js';
 import { buildBillingReturnUrl, isPurchaseUiHidden, openDeferredExternalDestination } from '../../utils/accountPlatform';
 import CompanySignOn from './CompanySignOn.jsx';
@@ -42,7 +42,7 @@ const when = (iso) => {
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 };
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Never');
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 
 function parseEmails(raw) {
   return [...new Set((raw || '').split(/[\s,;]+/).map((s) => s.trim().toLowerCase()).filter(Boolean))];
@@ -213,7 +213,7 @@ function People({ company, members, invites, isAdmin, isOwner, me, user, reload,
                 {m.full_name || m.email}{m.user_id === me ? <span className="company-tag">You</span> : null}
               </div>
               <div className="company-row-sub">
-                {m.full_name ? `${m.email} · ` : ''}Last signed in {day(m.last_sign_in_at)} · {formatBytesShort(m.storage_bytes)}
+                {m.full_name ? `${m.email} · ` : ''}{m.last_sign_in_at ? `Last signed in ${day(m.last_sign_in_at)}` : 'Never signed in'} · {formatBytesShort(m.storage_bytes)}
               </div>
               {removing === m.user_id && (
                 <div className="company-remove-box">
@@ -280,7 +280,8 @@ function People({ company, members, invites, isAdmin, isOwner, me, user, reload,
                     setBusy(false);
                     if (how === 'sent') setMessage(`Emailed ${inv.email} again.`);
                     else if (how === 'needs-plan') setError('Invite emails need Pro or a paid company plan.');
-                    else setError(`Could not email ${inv.email} right now. An invite can be emailed again 10 minutes after the last one.`);
+                    else if (how === 'recent') setError(`We emailed ${inv.email} a few minutes ago. You can email them again 10 minutes after the last one.`);
+                    else setError(`Could not email ${inv.email} right now. Try again in a minute.`);
                   }}>Email again</button>
                 <button type="button" className="account-btn-secondary" disabled={busy}
                   onClick={() => act(() => cancelCompanyInvite(inv.id), `Invite for ${inv.email} canceled.`)}>Cancel invite</button>
@@ -302,14 +303,26 @@ function Activity({ company, members, version, setError }) {
   const [loading, setLoading] = useState(false);
   const [more, setMore] = useState(false);
   const [note, setNote] = useState('');
+  const [failed, setFailed] = useState(false);
+  const chipsRef = useRef(null);
+  // The latest read. A slow answer to an earlier pick must not land over it.
+  const readRef = useRef(0);
 
   const load = useCallback(async (beforeId = null) => {
+    const read = ++readRef.current;
     setLoading(true);
+    setFailed(false);
     try {
       const page = await listCompanyActivity(company.id, { beforeId, actorId: actor || null, kind });
+      if (read !== readRef.current) return;
       setRows((prev) => (beforeId ? [...prev, ...page] : page));
       setMore(page.length === ACTIVITY_PAGE_SIZE);
-    } catch (err) { setError(failureWords('Could not load the activity log', err)); } finally { setLoading(false); }
+    } catch (err) {
+      if (read !== readRef.current) return;
+      if (!beforeId) setRows([]);
+      setFailed(true);
+      setError(failureWords('Could not load the activity log', err));
+    } finally { if (read === readRef.current) setLoading(false); }
   }, [company.id, actor, kind, setError]);
 
   // version moves on every change made on this page, so the log shows it.
@@ -326,7 +339,7 @@ function Activity({ company, members, version, setError }) {
         if (page.length < 1000) break;
         before = page[page.length - 1].id;
       }
-      const slug = company.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'company';
+      const slug = companyFileSlug(company.name);
       await deliverGeneratedFile({
         data: activityToCsv(all),
         fileName: `${slug}-activity-${new Date().toISOString().slice(0, 10)}.csv`,
@@ -350,7 +363,7 @@ function Activity({ company, members, version, setError }) {
         Survey writes it on the server, so it cannot be skipped or edited. Only owners and admins see it.
       </p>
       <div className="company-filters">
-        <div className="company-chips" role="group" aria-label="What to show">
+        <div className="company-chips" role="group" aria-label="What to show" ref={chipsRef}>
           {ACTIVITY_KINDS.map((k) => (
             <button key={k.id} type="button" className={`company-chip${kind === k.id ? ' is-on' : ''}`} aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>
           ))}
@@ -359,8 +372,19 @@ function Activity({ company, members, version, setError }) {
         <button type="button" className="account-btn-secondary" onClick={download} disabled={rows.length === 0}>Download CSV</button>
         <span className="company-note" role="status" aria-live="polite">{note}</span>
       </div>
-      {rows.length === 0 && !loading ? (
-        <p className="company-note">Nothing here yet.</p>
+      {rows.length === 0 ? (
+        loading ? <p className="company-note">Loading…</p>
+          : failed ? (
+            <div className="company-log-none">
+              <span className="company-note">The activity log didn't load.</span>
+              <button type="button" className="account-btn-secondary" onClick={() => { setError(''); load(null); chipsRef.current?.querySelector('[aria-pressed="true"]')?.focus(); }}>Try again</button>
+            </div>
+          ) : kind !== 'all' || actor ? (
+            <div className="company-log-none">
+              <span className="company-note">Nothing matches what you picked.</span>
+              <button type="button" className="account-btn-secondary" onClick={() => { setKind('all'); setActor(''); chipsRef.current?.querySelector('button')?.focus(); }}>Show everything</button>
+            </div>
+          ) : <p className="company-note">Nothing here yet.</p>
       ) : (
         <ul className="company-log" aria-label="Activity">
           {rows.map((r) => (
@@ -579,6 +603,7 @@ export default function CompanyPanel() {
               }}>Delete company</button>
           )}
         </div>
+        {isOwner && paid && <p className="company-note company-held">Cancel the company plan before you delete the company.</p>}
       </section>
       {confirmDialog}
     </>

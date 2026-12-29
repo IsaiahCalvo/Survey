@@ -158,12 +158,13 @@ export const unlinkOAuthProvider = async ({ auth, user, provider }) => {
 };
 
 // delete-account contract (owned by the backend): 200 {deleted:true}; 400
-// missing confirmation; 401 signed out; 403 agent token; 503 billing could not
+// missing confirmation; 401 signed out; 403 agent token; 409 only owner of a company (nothing deleted); 503 billing could not
 // be cancelled safely (nothing deleted); 500 otherwise.
 export const ACCOUNT_DELETION_ERROR_TEXT = {
   400: "Account deletion wasn't confirmed, so nothing was deleted. Try again.",
   401: 'You were signed out. Sign in again, then delete your account.',
   403: "Your account can't be deleted from a connected agent. Sign in yourself to delete it.",
+  409: "You're the only owner of a company. Make someone else an owner, or cancel its plan and delete it, then delete your account. Nothing was deleted.",
   503: "We couldn't cancel your subscription safely, so nothing was deleted. Try again or contact support.",
   500: "Your account couldn't be fully deleted. Try again or contact support.",
 };
