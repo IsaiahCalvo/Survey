@@ -1135,20 +1135,22 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                         }
                       } else if (subscription.tier === 'developer') {
                         text = 'Developer account — unlimited access for testing.';
+                      } else if (subscription.status === 'trialing' && subscription.metadata?.cancel_at) {
+                        text = `Your Pro trial is canceled. You keep Pro until ${fmt(subscription.metadata.cancel_at)} and won't be charged.`;
                       } else if (subscription.status === 'trialing' && subscription.trial_ends_at) {
-                        text = `Pro trial — you won't be charged if you cancel before ${fmt(subscription.trial_ends_at)}.`;
+                        text = `Pro trial. You won't be charged if you cancel before ${fmt(subscription.trial_ends_at)}.`;
                       } else if (subscription.status === 'past_due') {
                         text = isPurchaseUiHidden()
                           ? 'Your last payment failed.'
-                          : 'Your last payment failed — update your card in Manage Billing & Payments.';
+                          : 'Your last payment failed. Update your card in Manage Billing & Payments.';
                       } else if (subscription.status === 'active' && subscription.metadata?.cancel_at) {
                         // Cancellation scheduled: saying "renews" here would be
                         // false — the user cancelled (owner-hit 2026-08-30).
                         const tierName = subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1);
-                        text = `${tierName} plan — ends ${fmt(subscription.metadata.cancel_at)} and won't renew.`;
+                        text = `${tierName} plan. Ends ${fmt(subscription.metadata.cancel_at)} and won't renew.`;
                       } else if (subscription.status === 'active' && subscription.current_period_end) {
                         const tierName = subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1);
-                        text = `${tierName} plan — renews ${fmt(subscription.current_period_end)}.`;
+                        text = `${tierName} plan. Renews ${fmt(subscription.current_period_end)}.`;
                       }
                       if (!text) return null;
                       return (

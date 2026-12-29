@@ -59,9 +59,10 @@ export async function documentCreateFailure(err, { client = null, userId = null,
  * room for them all, say so before the first one goes in, so half a job never
  * arrives (KAL-1005). Null when it fits, or when the limit can't be read: the
  * server still has the last word on each document.
+ * `before`: the person has not pressed Add yet.
  * @returns {Promise<string|null>}
  */
-export async function jobRoomText(adding, { client, userId, tier = 'free' }) {
+export async function jobRoomText(adding, { client, userId, tier = 'free', before = false }) {
   if (!(adding > 0)) return null;
   try {
     const [limitRes, countRes] = await Promise.all([
@@ -73,7 +74,7 @@ export async function jobRoomText(adding, { client, userId, tier = 'free' }) {
     if (limitRes?.error || countRes?.error || !(limit > 0) || limit >= 999999 || countRes?.count == null || count + adding <= limit) return null;
     const docs = (n) => `${n} document${n === 1 ? '' : 's'}`;
     return withUpgradeHint(
-      `This adds ${docs(adding)}. The ${planName(tier)} plan holds ${limit}, and you own ${count}, so nothing was added.`,
+      `This adds ${docs(adding)}. The ${planName(tier)} plan holds ${limit}, and you own ${count}, so ${before ? 'they don’t all fit' : 'nothing was added'}.`,
       'Upgrade to Pro for unlimited documents.',
     );
   } catch {

@@ -25,7 +25,7 @@ import { acceptDocumentInvite } from '../services/documentInviteService';
 import { acceptProjectInvite } from '../services/projectInviteService';
 import { acceptTemplateInvite } from '../services/templateInviteService';
 import { supabase } from '../supabaseClient';
-import { buildAppDestination, isPurchaseUiHidden, withUpgradeHint } from '../utils/accountPlatform';
+import { buildAppDestination, withUpgradeHint } from '../utils/accountPlatform';
 import { PENDING_INVITE_KEY as PENDING_KEY } from '../utils/pendingInvite';
 import { C } from '../uiPalette';
 import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';
@@ -41,8 +41,8 @@ function getTokenFromPath() {
   return m ? decodeURIComponent(m[1]) : null;
 }
 
-// A Plot job's invite links here with ?app=plot (Plot has no web sign-in of
-// its own). Kept per token through the sign-in round trip, which drops the
+// A Plot job's invite links here with ?app=plot: the apps share one sign-in,
+// and this page is where invites are accepted. Kept per token through the sign-in round trip, which drops the
 // query.
 const PLOT_INVITE_STORE = 'survey.invite.fromPlot.v1';
 function inviteFromPlot(token) {
@@ -80,6 +80,25 @@ async function acceptAnyInvite(token) {
   return { ...doc, status: 'invalid', kind: 'document' };
 }
 
+// What the invite is for, by its own name. Readable only once accepted; a name
+// that can't be read just leaves the words "this project".
+const NAMED_IN = { document: ['documents', 'documentId'], project: ['projects', 'projectId'], template: ['templates', 'templateId'] };
+async function readInvitedName(result) {
+  const [table, key] = NAMED_IN[result?.kind] || [];
+  if (!table || !result[key]) return '';
+  try {
+    const { data } = await supabase.from(table).select('name').eq('id', result[key]).maybeSingle();
+    return data?.name?.trim() || '';
+  } catch (_e) {
+    return '';
+  }
+}
+
+const roleWord = (role) => {
+  const word = String(role || 'viewer').toLowerCase();
+  return word.charAt(0).toUpperCase() + word.slice(1);
+};
+
 export default function InviteAcceptPage() {
   const auth = useContext(AuthContext) || {};
   const user = auth.user?.is_anonymous ? null : auth.user;
@@ -88,6 +107,7 @@ export default function InviteAcceptPage() {
   const [fromPlot] = useState(() => inviteFromPlot(token));
   const [phase, setPhase] = useState('loading'); // loading | needs-auth | result
   const [result, setResult] = useState(null); // { status, effectiveRole, intendedRole, upgradeRequired, documentId }
+  const [invitedName, setInvitedName] = useState('');
   const [attempt, setAttempt] = useState(0);
   // Joined from an invite email: no name or password yet (finishAccount.js).
   const [finished, setFinished] = useState(false);
@@ -138,6 +158,14 @@ export default function InviteAcceptPage() {
     return () => { cancelled = true; };
   }, [token, authPending, user?.id, attempt]);
 
+  const accepted = result?.status === 'accepted' || result?.status === 'already_accepted';
+  useEffect(() => {
+    if (!accepted) return undefined;
+    let cancelled = false;
+    void readInvitedName(result).then((name) => { if (!cancelled) setInvitedName(name); });
+    return () => { cancelled = true; };
+  }, [accepted, result]);
+
   const heading = (() => {
     if (phase === 'loading') return 'Checking invite…';
     if (phase === 'needs-auth') return 'Sign in to accept this invite';
@@ -158,6 +186,8 @@ export default function InviteAcceptPage() {
   // and decides what "Open" does. Defaults to 'document' pre-resolution.
   const kindNoun = result?.kind || 'document';
 
+  const what = invitedName ? `“${invitedName}”` : `this ${fromPlot && kindNoun === 'project' ? 'Plot job' : kindNoun}`;
+
   const description = (() => {
     if (phase === 'loading') return 'Validating your invite. One moment…';
     if (phase === 'needs-auth') return `Sign in or create a free ${SUITE_ACCOUNT_NAME} to accept this invite.`;
@@ -169,18 +199,19 @@ export default function InviteAcceptPage() {
         if (fromPlot && kindNoun === 'project') {
           const plotStep = `Open Plot on your computer and sign in with ${user?.email || 'this email'}: the job shows on Plot's Projects page.`;
           if (result.upgradeRequired) return `You have Viewer access to this Plot job for now. ${plotStep}`;
-          return `You now have ${(result.effectiveRole || 'viewer')} access to this Plot job. ${plotStep}`;
+          return `You now have ${(result.effectiveRole || 'viewer')} access to ${what}. ${plotStep}`;
         }
         if (result.upgradeRequired) {
-          const intended = (result.intendedRole || 'editor').toLowerCase();
-          return withUpgradeHint('You have Viewer access for now.', `Upgrade to Pro or higher to unlock ${intended.charAt(0).toUpperCase() + intended.slice(1)} access.`);
+          return withUpgradeHint(`You have Viewer access to ${what} for now.`, `Upgrade to Pro or higher to unlock ${roleWord(result.intendedRole || 'editor')} access.`);
         }
-        return `You now have ${(result.effectiveRole || 'viewer')} access to this ${kindNoun}.`;
+        return invitedName
+          ? `You now have ${(result.effectiveRole || 'viewer')} access to ${what}.`
+          : `You now have ${(result.effectiveRole || 'viewer')} access to this ${kindNoun}.`;
       case 'already_accepted':
         if (fromPlot && kindNoun === 'project') {
           return `Your access is still active. Open Plot on your computer and sign in with ${user?.email || 'this email'} to see the job.`;
         }
-        return 'This invite was used previously. Your access is still active.';
+        return `Your access to ${what} is still active.`;
       case 'wrong_account':
         return 'This invite was sent to a different email address. Sign out and sign back in with the invited email to accept.';
       case 'expired':
@@ -203,16 +234,20 @@ export default function InviteAcceptPage() {
   })();
 
   const openTarget = () => {
+    if (fromPlot && kindNoun === 'project') {
+      window.location.assign(`https://plot.kalvoe.com/${result?.projectId ? `?project=${encodeURIComponent(result.projectId)}` : ''}`);
+      return;
+    }
     if (kindNoun === 'document' && result?.documentId) {
       window.location.assign(buildAppDestination({ params: { docId: result.documentId } }));
-    } else if (!fromPlot && kindNoun === 'project' && result?.projectId) {
+    } else if (kindNoun === 'project' && result?.projectId) {
       window.location.assign(buildAppDestination({ params: { project: result.projectId } }));
     } else {
       goHome();
     }
   };
 
-  const openLabel = kindNoun === 'document' ? 'Open document'
+  const openLabel = fromPlot && kindNoun === 'project' ? 'Open Plot' : kindNoun === 'document' ? 'Open document'
     : kindNoun === 'project' ? 'Open project' : 'Go to Survey';
 
   const switchAccount = async () => {
@@ -267,9 +302,7 @@ export default function InviteAcceptPage() {
 
           {result?.status === 'accepted' && result.upgradeRequired && (
             <div style={{ background: 'var(--accent-soft)', border: `1px solid ${C.gold}`, borderRadius: 8, padding: '10px 12px', color: C.gold, fontSize: 13, lineHeight: 1.45 }}>
-              {isPurchaseUiHidden()
-                ? `Your ${result.intendedRole || 'editor'} role is saved and turns on when your plan includes it.`
-                : `Upgrade to use ${result.intendedRole || 'editor'} permissions. Your original role (${result.intendedRole}) is preserved and activates automatically after upgrade.`}
+              {`Your ${roleWord(result.intendedRole || 'editor')} role is saved and turns on when your plan includes it.`}
             </div>
           )}
 
@@ -292,7 +325,7 @@ export default function InviteAcceptPage() {
                 <button onClick={signUp} style={btnPrimary(accent)}>Create free account</button>
               </>
             )}
-            {phase === 'result' && fromPlot && result?.status !== 'wrong_account' && result?.status !== 'failed' && (
+            {phase === 'result' && fromPlot && !accepted && result?.status !== 'wrong_account' && result?.status !== 'failed' && (
               <span style={{ color: C.muted, fontSize: 12 }}>You can close this tab.</span>
             )}
             {phase === 'result' && fromPlot && result?.status === 'wrong_account' && (
@@ -314,6 +347,9 @@ export default function InviteAcceptPage() {
                   <button onClick={switchAccount} style={btnPrimary(accent)}>Sign out and switch</button>
                 )}
               </>
+            )}
+            {phase === 'result' && fromPlot && accepted && (
+              <button onClick={openTarget} style={btnPrimary(accent)}>{openLabel}</button>
             )}
             {phase === 'loading' && (
               <span style={{ color: C.muted, fontSize: 12 }}>Loading…</span>

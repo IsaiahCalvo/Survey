@@ -82,6 +82,7 @@ import { dismissToast, showToast } from './utils/toast';
 import { isNativeApp } from './utils/proLock.js';
 import { isElectronApp } from './utils/layoutMode.js';
 import { isPurchaseUiHidden } from './utils/accountPlatform';
+import { announcePlan, takeCheckoutReturn } from './utils/checkoutReturn.js';
 import { documentCreateFailure, jobRoomText } from './utils/documentCreateFailure.js';
 import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
 import { showTemplatesProNote } from './home/useTemplatesNeedPro.js';
@@ -180,7 +181,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     dismiss: dismissArchiveUndo,
   } = useUndoToast();
   // Auth state and user dropdown menu
-  const { user, isAuthenticated, signOut, signInWithGoogle, features, tierUserId, loading: authLoading } = useAuth();
+  const { user, isAuthenticated, signOut, signInWithGoogle, features, tierUserId, refreshSubscriptionTier, loading: authLoading } = useAuth();
   const { graphClient, ensureFreshToken, isAuthenticated: isMSAuthenticated, login: msLogin, logout: msLogout, account: msAccount, needsReconnect: msNeedsReconnect } = useMSGraph();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showAccountSettings, setShowAccountSettings] = useState(false);
@@ -286,6 +287,27 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     refetch: refetchUsage,
     tier: subscriptionTier,
   } = useSubscriptionLimits();
+
+  // Back from Stripe's checkout: say that the trial or the plan has started.
+  const checkoutReturnRef = useRef(undefined);
+  useEffect(() => {
+    const userId = user?.is_anonymous ? null : user?.id;
+    if (!userId) return undefined;
+    if (checkoutReturnRef.current === undefined) checkoutReturnRef.current = takeCheckoutReturn();
+    if (checkoutReturnRef.current !== 'success') return undefined;
+    let left = false;
+    void announcePlan({
+      readPlan: async () => {
+        const { data } = await supabase.from('user_subscriptions').select('tier, status').eq('user_id', userId).maybeSingle();
+        return data;
+      },
+      refreshTier: () => refreshSubscriptionTier(),
+      say: (text, kind) => { checkoutReturnRef.current = null; showToast(text, kind, { duration: 10000 }); },
+      isCancelled: () => left,
+    });
+    return () => { left = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once per account, not per refresh function
+  }, [user?.id, user?.is_anonymous]);
 
   // The plans link on a plan-limit toast (none where store rules hide purchases).
   const seePlansAction = () => (isPurchaseUiHidden() ? {} : {
@@ -2569,14 +2591,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const linksByModule = (links) => [...new Set(links.map((link) => link.moduleId))].map((moduleId) => [moduleId, links.filter((link) => link.moduleId === moduleId)]);
   // A drawing new to Survey is a new document: check the plan has room for all of a job's before the first one.
   // One that came in before keeps its document, so it needs no room.
-  const makeRoomForJob = async (walk, here) => {
-    if (here?.files?.length || limits.documents >= 999999) return;
+  const roomForJob = async (walk, here, { before = false } = {}) => {
+    if (!user?.id || user.is_anonymous || here?.files?.length || limits.documents >= 999999) return null;
     const { pdfName } = await import('./suite/walkthruHandoffRun.js');
     const mine = new Set((allDocuments || []).map((doc) => doc.name));
     const adding = (walk.parts || [walk])
       .flatMap(({ walk: job, floors }) => floors.map((floor) => pdfName(job?.name, floor, floors.length)))
       .filter((name) => !mine.has(name)).length;
-    const text = await jobRoomText(adding, { client: supabase, userId: user.id, tier: subscriptionTier });
+    return jobRoomText(adding, { client: supabase, userId: user.id, tier: subscriptionTier, before });
+  };
+  const makeRoomForJob = async (walk, here) => {
+    const text = await roomForJob(walk, here);
     if (!text) return;
     showToast(text, 'info', { duration: 10000, ...seePlansAction() });
     throw new Error(text);
@@ -4776,6 +4801,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onAddCategory={addWalkCategoryToModule}
           onMakeTemplate={makeTemplateFromJob}
           canSaveTemplates={planEditsTemplates(subscriptionTier)}
+          checkRoom={roomForJob}
+          onSeePlans={isPurchaseUiHidden() ? null : () => { setWalkthruTargetProject(null); seePlansAction().action.onClick(); }}
           onClose={() => setWalkthruTargetProject(null)}
         />
       )}
@@ -4791,6 +4818,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onAddCategory={addWalkCategoryToModule}
           onMakeTemplate={makeTemplateFromJob}
           canSaveTemplates={planEditsTemplates(subscriptionTier)}
+          checkRoom={roomForJob}
+          onSeePlans={isPurchaseUiHidden() ? null : () => { setJobTargetProject(null); seePlansAction().action.onClick(); }}
           onClose={() => setJobTargetProject(null)}
         />
       )}
@@ -4806,6 +4835,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onAddCategory={addWalkCategoryToModule}
           onMakeTemplate={makeTemplateFromJob}
           canSaveTemplates={planEditsTemplates(subscriptionTier)}
+          checkRoom={roomForJob}
+          onSeePlans={isPurchaseUiHidden() ? null : () => { closeArrivalAsk(null); seePlansAction().action.onClick(); }}
           onClose={() => closeArrivalAsk(null)}
         />
       )}
