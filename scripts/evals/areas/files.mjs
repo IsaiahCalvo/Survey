@@ -48,7 +48,7 @@ export default [
     },
   },
   {
-    name: 'a file brought in: PDF, picture, a broken one, one with a password', kind: 'works',
+    name: 'a file brought in: PDF, picture, a broken one', kind: 'works',
     async run(t) {
       const user = await t.makeUser('files-in'); await t.admin.from('documents').delete().eq('user_id', user.id); const page = await t.openWindow({ user }); const checks = {}; const png = new t.PNG({ width: 300, height: 200 }); png.data.fill(180);
       const pick = async (name, buffer, mimeType) => { const sheet = page.locator('[data-home-new-sheet]:not([inert] *)'); if (!await sheet.isVisible().catch(() => false)) await t.button(page, 'New / Import').click(); const [c] = await Promise.all([page.waitForEvent('filechooser'), sheet.getByRole('button', { name: 'Choose a file', exact: true }).click()]); await c.setFiles({ name, buffer, mimeType }); };
@@ -56,6 +56,18 @@ export default [
       const home = async () => { await page.goto('/'); await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click(); await t.homeReady(page); await t.wait(600); };
       await pick('Eval plan.pdf', await t.plainPdf(2), 'application/pdf'); checks.PDF = await listed('Eval plan'); await home(); await pick('Eval photo.png', t.PNG.sync.write(png), 'image/png'); checks.picture = await listed('Eval photo'); await home();
       await pick('Eval broken.pdf', Buffer.from('%PDF-1.7\nnot a pdf at all'), 'application/pdf'); checks['broken: says so'] = (await t.until(async () => /damaged|couldn.t|can.t|isn.t a|not a PDF|broken/i.test(await t.said(page)), 9000)) != null; return t.share(checks);
+    },
+  },
+  {
+    name: 'a file with a password: skipped, a wrong password, the right one', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('files-in'); await t.admin.from('documents').delete().eq('user_id', user.id); const page = await t.openWindow({ user }); const checks = {}; const f = `/tmp/eval-lock-${process.pid}.pdf`; fs.writeFileSync(f, await t.plainPdf(2)); execFileSync('python3', ['-c', "import sys,pypdf;w=pypdf.PdfWriter(clone_from=sys.argv[1]);w.encrypt('open sesame');w.write(sys.argv[1])", f]); const locked = { name: 'Eval locked.pdf', buffer: fs.readFileSync(f), mimeType: 'application/pdf' }; fs.unlinkSync(f);
+      const pick = async (files) => { await page.goto('/'); await t.homeReady(page); await t.wait(500); const dt = await page.evaluateHandle((list) => { const d = new DataTransfer(); for (const x of list) d.items.add(new File([Uint8Array.from(atob(x.data), (c) => c.charCodeAt(0))], x.name, { type: x.type })); return d; }, files.map((x) => ({ name: x.name, type: x.mimeType, data: Buffer.from(x.buffer).toString('base64') }))); const main = page.locator('main').filter({ visible: true }).first(); for (const type of ['dragenter', 'dragover', 'drop']) await main.dispatchEvent(type, { dataTransfer: dt }); };
+      const has = async (name) => !!((await t.admin.from('documents').select('id').eq('user_id', user.id).ilike('name', `${name}%`)).data || []).length;
+      const go = async () => { const b = page.getByRole('button', { name: /^(Import|Add|Create|Upload)\b/ }).filter({ visible: true }); if (await b.count()) await b.last().click({ timeout: 800 }).catch(() => {}); };
+      const skip = page.getByRole('button', { name: 'Skip this file', exact: true }).filter({ visible: true }); const asked = async () => (await t.until(async () => { if (await skip.count()) return true; await go(); return false; }, 12000, 400)) != null;
+      await pick([locked, { name: 'Eval beside.pdf', buffer: await t.plainPdf(1), mimeType: 'application/pdf' }]); checks['asks for the password'] = await asked(); await t.picture(page, 'locked-file'); await skip.click().catch(() => {}); checks['the other file still comes in'] = (await t.until(async () => { await go(); return has('Eval beside'); }, 12000, 400)) != null; checks['the skipped one does not'] = !(await has('Eval locked'));
+      await pick([locked]); checks['asks again'] = await asked(); const word = page.locator('input[type=password]').filter({ visible: true }).last(); await word.fill('wrong'); await word.press('Enter'); checks['says the password is wrong'] = (await t.until(async () => /wrong|didn.t|doesn.t|incorrect|not right|try again/i.test((await t.said(page)).toString()), 6000)) != null; await word.fill('open sesame'); await word.press('Enter'); checks['opens with the right one'] = (await t.until(async () => { if (!await word.isVisible().catch(() => false)) await go(); return has('Eval locked'); }, 15000, 400)) != null; return t.share(checks);
     },
   },
   {

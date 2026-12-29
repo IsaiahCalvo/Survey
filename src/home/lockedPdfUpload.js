@@ -18,6 +18,9 @@ export function carryUnlocked(from, to) {
 
 export const isUnlocked = (file) => Boolean(unlocked.get(file));
 
+/** The person pressed "Skip this file" when asked for its password. */
+export const isSkipped = (file) => unlocked.has(file) && !unlocked.get(file);
+
 /**
  * The bytes to read `file` with: its own, or an unlocked copy.
  * `countPages(bytes)` rejects when the PDF needs a password; `ask(file, bytes)`
