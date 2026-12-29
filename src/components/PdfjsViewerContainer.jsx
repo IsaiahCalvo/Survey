@@ -98,6 +98,7 @@ import { computeDetailTileBox, resolveDetailTileStyle } from '../utils/pdfDetail
 import { LIVE_ZOOM_EVENT } from '../utils/liveZoomEvents.js';
 import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from '../utils/zoomGlide.js';
 import { dropSwipe } from '../utils/wheelTail.js';
+import { endTypingOnPlanPress } from '../utils/endTypingAfterPress.js';
 import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
 import { pairedLeft } from '../utils/pageScrollGlide.js';
 import { pairedTiming } from '../utils/pageScrollGlide.js';
@@ -2071,6 +2072,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     scheduleRasterQuietPump();
   }, [scheduleRasterQuietPump]);
   useEffect(() => () => { if (rasterQuietTimerRef.current) clearTimeout(rasterQuietTimerRef.current); }, []);
+  // A press on the plan takes the keys back from a panel's field.
+  useEffect(() => (scrollerRef.current ? endTypingOnPlanPress(scrollerRef.current) : undefined), []);
   // Drawing a page ahead of need (its far-zoom thumbnail) waits while a
   // pointer is pressed in the viewer: dragging, resizing or drawing a mark
   // keeps the page still, yet each pdf.js slice of that draw is a frame's

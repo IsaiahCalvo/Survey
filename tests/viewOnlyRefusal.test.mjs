@@ -28,7 +28,7 @@ test('the sync chip shows the cloud state, not "Not saved", for a Viewer', () =>
 
 test('the viewer keeps tools read-only but shows no lasting error for view-only', () => {
   const src = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
-  assert.match(src, /claimBodyReadOnly\('annotation-edit-blocked'\);\s*\/\/[^\n]*\n\s*if \(editBlockedReason === 'view-only'\) return release;/);
+  assert.match(src, /claimBodyReadOnly\('annotation-edit-blocked'\);\s*(?:\/\/[^\n]*\n\s*)+if \(editBlockedReason === 'view-only' \|\| \(editBlockedReason === 'gone' && yjsAccessRevoked\)\) return release;/);
   const hook = readFileSync(new URL('../src/hooks/useAnnotationDoc.js', import.meta.url), 'utf8');
   assert.match(hook, /presentEditBlocked\(\{ editBlocked, syncStatus, docRole \}\)/);
 });
