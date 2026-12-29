@@ -258,7 +258,7 @@ test('the Photos screens show a waiting photo and keep it on the device', () => 
   const data = readFileSync(new URL('../src/projectPhotos/projectPhotosData.js', import.meta.url), 'utf8');
   assert.match(panel, /Waiting to upload/);
   assert.match(panel, /data-photo-waiting/);
-  assert.match(panel, /else if \(res\.queued\) waiting \+= 1;/);
+  assert.match(panel, /else if \(res\.queued\) \{ waiting \+= 1;/);
   assert.match(panel, /!already\.has\(p\.id\) && !p\.pending/, 'a waiting photo cannot be linked from the gallery yet');
   assert.match(data, /queueProjectPhoto\(/);
   assert.match(data, /window\.addEventListener\('online', onOnline\)/);

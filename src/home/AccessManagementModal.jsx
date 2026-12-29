@@ -166,6 +166,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
   const [extrasOn] = useState(() => isFeatureOn('share-extras'));
   const [sortKey, setSortKey] = useState('role');
   const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
@@ -205,6 +206,11 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
           ? Promise.resolve(supabase.from('projects').select('name').eq('id', projectId).maybeSingle()).catch(() => null)
           : null,
       ]);
+      // The two lists answer with an error, they never throw: without this a
+      // read that failed showed as "No collaborators yet".
+      const unread = colRes?.error || invRes?.error;
+      if (unread) throw unread;
+      setLoadFailed('');
       const docMembers = Array.isArray(colRes?.data) ? colRes.data : [];
       setList({
         documentId,
@@ -223,7 +229,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
       });
     } catch (err) {
       console.error('[KAL-31] AccessManagementModal load failed:', err);
-      setError(failureWords('Could not load access list.', err));
+      setLoadFailed(failureWords('Could not load who has access', err));
     } finally {
       setLoading(false);
     }
@@ -231,7 +237,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
 
   useEffect(() => {
     if (!open) return;
-    setStatus(''); setError('');
+    setStatus(''); setError(''); setLoadFailed('');
     refresh();
   }, [open, refresh]);
 
@@ -374,7 +380,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
 
           {extrasOn && (
             <div data-access-sort="" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '8px 18px', borderBottom: `1px solid ${C.rule}` }}>
-              <span style={{ fontSize: 12, fontWeight: 600 }}>People ({peopleCount})</span>
+              <span style={{ fontSize: 12, fontWeight: 600 }}>People{fresh ? ` (${peopleCount})` : ''}</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: C.muted }}>
                 Sort by
                 <AccessSortSelect value={sortKey} onChange={setSortKey} />
@@ -394,7 +400,13 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
           <div className="slim-scroll access-list" style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: '6px 8px 12px', display: 'flex', flexDirection: 'column', gap: 2 }}>
             {/* Only before this document's rows first arrive: a refresh (on
                 reopen, or after a change) keeps the rows where they are. */}
-            {loading && !fresh && <div style={{ padding: '20px 12px', color: C.muted, fontSize: 12 }}>Loading collaborators…</div>}
+            {loadFailed ? (
+              <div role="alert" className="list-load-error" style={{ padding: '10px 12px', color: C.muted, fontSize: 12 }}>
+                {loadFailed}
+                <button type="button" className="hub-btn dialog-touch-pad" disabled={loading} onClick={refresh}>Try again</button>
+              </div>
+            ) : null}
+            {loading && !fresh && !loadFailed && <div style={{ padding: '20px 12px', color: C.muted, fontSize: 12 }}>Loading collaborators…</div>}
 
             {fresh && shownMembers.length === 0 && viaProject.length === 0 && emailPending.length === 0 && activeLinks.length === 0 && (
               <div style={{ padding: '20px 12px', color: C.muted, fontSize: 12 }}>No collaborators yet. Use Invite to add one.</div>
@@ -560,7 +572,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
 
           <div style={{ padding: '12px 16px', borderTop: `1px solid ${C.rule}`, background: C.deep, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 11, color: C.muted, letterSpacing: 0, fontWeight: 600 }}>
-              {peopleCount} member{peopleCount === 1 ? '' : 's'} · {emailPending.length} pending · {linkCount} share link{linkCount === 1 ? '' : 's'}
+              {fresh ? <>{peopleCount} member{peopleCount === 1 ? '' : 's'} · {emailPending.length} pending · {linkCount} share link{linkCount === 1 ? '' : 's'}</> : null}
             </span>
             <button onClick={onClose} className="hub-btn dialog-touch-pad">Done</button>
           </div>

@@ -22,6 +22,9 @@ function dropToken() {
   window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
 }
 
+// The server's words for a link that no try can open.
+const LINK_IS_OVER = /ended or was turned off/i;
+
 export default function GuestLinkGate({ client, token, user, authReady, onSignIn }) {
   const [name, setName] = useState('');
   const [agreed, setAgreed] = useState(false);
@@ -35,11 +38,13 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
   const [needsPassword, setNeedsPassword] = useState(false);
   const [password, setPassword] = useState('');
   const redeemed = useRef(false);
+  const [attempt, setAttempt] = useState(0);
 
   // Already signed in (an account, or a guest from before): open it straight away.
   useEffect(() => {
     if (!token || !authReady || !user || redeemed.current) return;
     redeemed.current = true;
+    setBusy(true);
     const label = cleanGuestName(user.user_metadata?.full_name || user.user_metadata?.name || (user.email || '').split('@')[0] || 'Guest') || 'Guest';
     redeemGuestLink(client, { token, name: label })
       .then((row) => {
@@ -47,8 +52,9 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
         setNeedsPassword(true);
         setError(row?.status === 'password' ? '' : failureWords('Could not open the guest link', row));
       })
-      .catch((err) => { redeemed.current = false; setError(failureWords('Could not open the guest link', err)); setDismissed(false); });
-  }, [client, token, user, authReady]);
+      .catch((err) => { redeemed.current = false; setError(failureWords('Could not open the guest link', err)); setDismissed(false); })
+      .finally(() => setBusy(false));
+  }, [client, token, user, authReady, attempt]);
 
   if (!token || dismissed || !authReady || (user && !error && !needsPassword)) return null;
 
@@ -169,6 +175,12 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
               {busy ? 'Opening…' : 'Join as guest'}
             </button>
           )}
+          {/* Close drops the link for good, so a lost connection needs its own way on. */}
+          {user && !LINK_IS_OVER.test(error) ? (
+            <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={() => setAttempt((n) => n + 1)} data-guest-retry>
+              {busy ? 'Opening…' : 'Try again'}
+            </button>
+          ) : null}
         </div>
       </form>
     </div>

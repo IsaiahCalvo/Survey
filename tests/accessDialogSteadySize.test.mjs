@@ -28,7 +28,7 @@ test('Document access shows only rows loaded for this document, and "Loading" on
   assert.match(access, /const members = fresh \? list\.members : NO_LIST\.members;/);
   assert.match(access, /const invites = fresh \? list\.invites : NO_LIST\.invites;/);
   assert.match(access, /setList\(\{\s*documentId,/);
-  assert.match(access, /\{loading && !fresh && <div[^>]*>Loading collaborators…<\/div>\}/);
+  assert.match(access, /\{loading && !fresh && !loadFailed && <div[^>]*>Loading collaborators…<\/div>\}/);
   assert.doesNotMatch(access, /\{loading && <div/);
   assert.doesNotMatch(access, /setMembers|setInvites|setOwnerProfile/);
 });

@@ -139,6 +139,7 @@ export default function VersionCompareDialog({ older, newer, versions = [], onCl
   const [finePointer] = useState(() => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(pointer: fine)').matches);
   const [pdfs, setPdfs] = useState({}); // version id -> pdf.js document
   const [failed, setFailed] = useState(null);
+  const [readAgain, setReadAgain] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [zoom, setZoom] = useState(null); // null = fit
   // The scale the page was last drawn at (the fitted one while zoom is null),
@@ -173,11 +174,11 @@ export default function VersionCompareDialog({ older, newer, versions = [], onCl
           for (const [, pdf] of opened) pdf?.destroy?.();
           return;
         }
-        if (failure) setFailed(failure.reason?.message || 'Could not open the versions');
+        if (failure) setFailed(failureWords('Could not open the versions', failure.reason));
         setPdfs((current) => ({ ...current, ...Object.fromEntries(opened) }));
       });
     return () => { cancelled = true; };
-  }, [wantedKey]);
+  }, [wantedKey, readAgain]);
   const pdfsRef = useRef(pdfs);
   pdfsRef.current = pdfs;
   useEffect(() => () => {
@@ -435,7 +436,10 @@ export default function VersionCompareDialog({ older, newer, versions = [], onCl
         }}
       >
         {failed ? (
-          <div role="alert" style={{ color: C.muted, padding: 24 }}>{failed}</div>
+          <div role="alert" style={{ color: C.muted, padding: 24, textAlign: 'center' }}>
+            {failed}
+            <div style={{ marginTop: 10 }}><button type="button" className="hub-btn dialog-touch-pad" onClick={() => setReadAgain((n) => n + 1)}>Try again</button></div>
+          </div>
         ) : (
           <canvas ref={canvasRef} data-compare-canvas="true" aria-busy={busy} style={{ margin: 8, boxShadow: 'var(--shadow-dialog)', background: 'rgb(255, 255, 255)' }} />
         )}

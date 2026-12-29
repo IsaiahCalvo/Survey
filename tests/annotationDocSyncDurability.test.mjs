@@ -525,3 +525,139 @@ test('KAL-1027: edits left from an earlier visit are sent on opening, and the do
   assert.equal(statusLabels(statuses).at(-1), 'Up to date', 'the last word the screen gets');
   await second.destroy();
 });
+
+test('KAL-1052: a mark made offline in one tab shows in the other tab that sends it', async () => {
+  const lost = { message: 'Failed to fetch', code: 'XX000' };
+  let connected = false;
+  let seq = 0;
+  const supabase = makeSupabase({
+    insertBehavior: async () => {
+      if (!connected) return { data: null, error: lost };
+      seq += 1;
+      return { data: { seq }, error: null };
+    },
+  });
+  const origFrom = supabase.from.bind(supabase);
+  supabase.from = (table) => (table === 'annotation_snapshots'
+    ? {
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }),
+      upsert: async () => ({ error: connected ? null : lost }),
+    }
+    : origFrom(table));
+  // Two tabs of one person: one shared store of waiting edits, a screen each.
+  const options = {
+    actorUserId: 'test-actor', documentId: 'doc-kal1052-tabs', supabase, clientId: 'same-install',
+    enableLocal: false, enableRealtime: false, outboxStore: createMemoryAnnotationOutbox(),
+  };
+  const tabA = await openAnnotationDoc({ ...options, doc: new Y.Doc() });
+  const tabB = await openAnnotationDoc({ ...options, doc: new Y.Doc() });
+  const ids = (byPage) => (byPage?.[1]?.objects || []).map((object) => object.data.id).sort();
+  let shownInA = [];
+  tabA.onChange((byPage) => { shownInA = ids(byPage); });
+  tabA.applyByPage({ 1: { objects: [rect('a')] } });
+  tabB.applyByPage({ 1: { objects: [rect('b')] } });
+  await Promise.all([tabA.drain(), tabB.drain()]);
+
+  connected = true;
+  for (let tries = 0; tries < 100 && !ids(tabA.getByPage()).includes('b'); tries += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  assert.deepEqual(ids(tabA.getByPage()), ['a', 'b'], 'the first tab holds both marks');
+  assert.deepEqual(shownInA, ['a', 'b'], 'and its screen was told');
+  await Promise.all([tabA.destroy(), tabB.destroy()]);
+});
+
+test('KAL-1052: marks waiting from one person are not sent while someone else is signed in', async () => {
+  const kept = globalThis.localStorage;
+  const items = new Map();
+  globalThis.localStorage = { getItem: (k) => items.get(k) ?? null, setItem: (k, v) => items.set(k, v), removeItem: (k) => items.delete(k) };
+  const signIn = (id) => items.set('sign-in', JSON.stringify({ access_token: 't', refresh_token: 'r', user: { id } }));
+  let sent = 0;
+  let snapshots = 0;
+  const supabase = makeSupabase({ insertBehavior: async () => { sent += 1; return { data: { seq: sent }, error: null }; } });
+  supabase.auth = { storageKey: 'sign-in' };
+  const origFrom = supabase.from.bind(supabase);
+  supabase.from = (table) => (table === 'annotation_snapshots'
+    ? {
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }),
+      upsert: async () => { snapshots += 1; return { error: null }; },
+    }
+    : origFrom(table));
+  const outboxStore = createMemoryAnnotationOutbox();
+  try {
+    signIn('someone-else');
+    const handle = await openAnnotationDoc({
+      actorUserId: 'test-actor', documentId: 'doc-kal1052-two', supabase, clientId: 'c',
+      enableLocal: false, enableRealtime: false, outboxStore, doc: new Y.Doc(),
+    });
+    handle.applyByPage({ 1: { objects: [rect('a')] } });
+    await handle.drain();
+    assert.deepEqual([sent, snapshots], [0, 0]);
+    assert.equal((await outboxStore.list('doc-kal1052-two', 'test-actor')).length, 1, 'the mark is kept');
+    signIn('test-actor');
+    for (let tries = 0; tries < 100 && !(sent + snapshots); tries += 1) await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.ok(sent + snapshots > 0, 'and goes when its owner is back');
+    await handle.destroy();
+  } finally {
+    globalThis.localStorage = kept;
+  }
+});
+
+test('KAL-1052: marks a full device could not keep are counted, kept once there is room, and sent', async () => {
+  let online = false;
+  let sent = 0;
+  const supabase = makeSupabase({ insertBehavior: async () => {
+    if (!online) throw new Error('offline');
+    sent += 1;
+    return { data: { seq: sent }, error: null };
+  } });
+  const origFrom = supabase.from.bind(supabase);
+  supabase.from = (table) => (table === 'annotation_snapshots'
+    ? {
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }),
+      upsert: async () => ({ error: new Error('offline') }),
+    }
+    : origFrom(table));
+  const outboxStore = createMemoryAnnotationOutbox();
+  let full = true;
+  for (const name of ['put', 'settleAccepted']) {
+    const real = outboxStore[name].bind(outboxStore);
+    outboxStore[name] = async (record) => {
+      if (name === 'put') assert.equal('notOnDevice' in record, false);
+      if (full) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' });
+      return real(record);
+    };
+  }
+  const handle = await openAnnotationDoc({
+    actorUserId: 'test-actor', documentId: 'doc-kal1052-full', supabase, clientId: 'c',
+    enableLocal: false, enableRealtime: false, outboxStore, doc: new Y.Doc(), repairRetryDelayMs: 20,
+  });
+  const until = async (ready) => {
+    for (let tries = 0; tries < 200 && !(await ready()); tries += 1) await new Promise((resolve) => setTimeout(resolve, 20));
+  };
+  handle.applyByPage({ 1: { objects: [rect('a')] } });
+  await handle.drain();
+  assert.equal(handle.getSyncStatus().notOnDevice, 1);
+  full = false;
+  await until(() => !handle.getSyncStatus().notOnDevice);
+  assert.equal(handle.getSyncStatus().notOnDevice, 0);
+  assert.equal((await outboxStore.list('doc-kal1052-full', 'test-actor')).length, 1);
+  await handle.destroy();
+
+  // With the internet on, a full device holds nothing up.
+  full = true;
+  online = true;
+  const second = await openAnnotationDoc({
+    actorUserId: 'test-actor', documentId: 'doc-kal1052-full-online', supabase, clientId: 'c',
+    enableLocal: false, enableRealtime: false, outboxStore, doc: new Y.Doc(), repairRetryDelayMs: 20,
+  });
+  sent = 0;
+  second.applyByPage({ 1: { objects: [rect('b')] } });
+  await second.drain();
+  assert.equal(sent, 1);
+  assert.deepEqual(
+    [second.getSyncStatus().healthy, second.getSyncStatus().notOnDevice, second.getSyncStatus().queueSize],
+    [true, 0, 0],
+  );
+  await second.destroy();
+});

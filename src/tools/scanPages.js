@@ -3,6 +3,7 @@
 // set of big scans is many times quicker than having pdf.js draw it. Anything
 // less plain (more drawing, a turned or flipped picture, masks, markups) is
 // left to pdf.js. Pure pdf-lib, no DOM, so Node tests cover it.
+import { shownPageBox } from '../../supabase/functions/_shared/suite/pdfShownBox.js';
 import { PDFDict, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import {
   N, look, nameOf, numOf, listOf, filtersOf, describeSpace,
@@ -129,13 +130,7 @@ export function findScan(doc, page) {
   // The picture must stand upright and fill the visible page.
   const [a, b, c, d, e, f] = drawn.ctm;
   if (Math.abs(b) > 1e-6 || Math.abs(c) > 1e-6 || a <= 0 || d <= 0) return null;
-  const crop = page.getCropBox();
-  const media = page.getMediaBox();
-  const x0 = Math.max(crop.x, media.x);
-  const y0 = Math.max(crop.y, media.y);
-  const x1 = Math.min(crop.x + crop.width, media.x + media.width);
-  const y1 = Math.min(crop.y + crop.height, media.y + media.height);
-  if (!(x1 > x0 && y1 > y0)) return null;
+  const { left: x0, bottom: y0, right: x1, top: y1 } = shownPageBox(page);
   const tx = Math.max(1, (x1 - x0) * 0.005);
   const ty = Math.max(1, (y1 - y0) * 0.005);
   if (Math.abs(e - x0) > tx || Math.abs(e + a - x1) > tx || Math.abs(f - y0) > ty || Math.abs(f + d - y1) > ty) return null;

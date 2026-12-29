@@ -151,6 +151,7 @@ export function pendingPhotoRow(projectId, item) {
     pending: true,
     pendingItemId: item.markerId || null,
     _blob: item.blob || null,
+    _onlyHere: item.onDevice === false || item.stored === false,
   };
 }
 

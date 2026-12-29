@@ -58,6 +58,7 @@ import { PinKindGlyph, PinSendGlyph } from './PinGlyphs.jsx';
 import { keyboardClockValue } from '../../mobile/keyboardViewport.js';
 import { failureWords } from '../../utils/failureWords.js';
 import { marksHidden, setMarksHidden } from '../../utils/marksHidden.js';
+import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from '../../utils/keptWords.js';
 
 const GUTTER = 12;
 const CARD_LAYER = ':is([data-pin-card], [data-pin-composer]) :is([role="menu"], [role="listbox"])';
@@ -161,15 +162,23 @@ function useBesideAnchor(anchor, width, open) {
 }
 
 /** A text box that offers people after "@". Enter: new line (or save, for a reply). */
-function PinTextBox({ people, placeholder, initial = '', initialMentions = [], enterSaves = false, autoFocus = false, onSubmit, onChange, boxRef, minHeight = 36 }) {
-  const [text, setText] = useState(initial);
-  const [picked, setPicked] = useState(() => (people || []).filter((p) => initialMentions.includes(p.id)));
+function PinTextBox({ people, placeholder, initial = '', initialMentions = [], enterSaves = false, autoFocus = false, onSubmit, onChange, boxRef, minHeight = 36, keepKey = null, keepPlace = null }) {
+  // Words left here by a reload or a closed tab (keptWords.js).
+  const [kept] = useState(() => readKeptWords(keepKey));
+  const [text, setText] = useState(kept?.text ?? initial);
+  const [picked, setPicked] = useState(() => (people || []).filter((p) => (kept?.mentions || initialMentions).includes(p.id)));
   const [mention, setMention] = useState(null);
   const [active, setActive] = useState(0);
   const areaRef = useRef(null);
   const matches = mention ? matchPeople(people, mention.query) : [];
+  // The list of people can load after the words came back.
+  const mentioned = () => [...picked, ...(people || []).filter((p) => kept?.mentions?.includes(p.id) && !picked.some((x) => x.id === p.id))];
+  const mentionedIds = () => [...new Set([...picked.map((p) => p.id), ...(kept?.mentions || [])])];
 
   useEffect(() => { onChange?.(text); }, [text, onChange]);
+  useLayoutEffect(() => {
+    if (keepKey) keepWords(keepKey, { text: text === initial ? '' : text, mentions: mentionedIds(), ...keepPlace });
+  }, [text, picked, keepKey, initial, keepPlace?.kind, keepPlace?.pageNumber, keepPlace?.x, keepPlace?.y]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const area = areaRef.current;
     if (!area) return;
@@ -195,8 +204,8 @@ function PinTextBox({ people, placeholder, initial = '', initialMentions = [], e
   const submit = async () => {
     const body = text.trim();
     if (!body) return;
-    const ok = await onSubmit?.(body, mentionsInText(body, picked));
-    if (ok !== false) { setText(''); setPicked([]); setMention(null); }
+    const ok = await onSubmit?.(body, mentionsInText(body, mentioned()));
+    if (ok !== false) { dropKeptWords(keepKey); setText(''); setPicked([]); setMention(null); }
   };
   if (boxRef) {
     boxRef.current = {
@@ -359,7 +368,7 @@ function KindSwitch({ kind, onKind }) {
   );
 }
 
-function PinComposer({ draft, people, coarse, onSave, onDiscard }) {
+function PinComposer({ draft, people, coarse, keepKey, onSave, onDiscard: onClosed }) {
   const tip = useTooltip();
   const [status, setStatus] = useState('draft');
   const [text, setText] = useState('');
@@ -370,6 +379,7 @@ function PinComposer({ draft, people, coarse, onSave, onDiscard }) {
   const boxRef = useRef(null);
   const [pos, cardRef] = useBesideAnchor('draft', 320, true);
   const kind = draft.kind;
+  const onDiscard = () => { dropKeptWords(keepKey); onClosed(); };
   const noun = PIN_KIND_LABELS[kind];
   // A status picked for one kind may not exist for the next (M cycles kinds):
   // fall back to that kind's first status rather than save one it refuses.
@@ -427,6 +437,8 @@ function PinComposer({ draft, people, coarse, onSave, onDiscard }) {
         people={people}
         placeholder={kind === 'comment' ? 'Add a comment' : 'Add a short summary...'}
         autoFocus
+        keepKey={keepKey}
+        keepPlace={{ kind, pageNumber: draft.pageNumber, x: draft.x, y: draft.y }}
         onChange={setText}
         onSubmit={save}
       />
@@ -452,7 +464,7 @@ function PinComposer({ draft, people, coarse, onSave, onDiscard }) {
 }
 
 /** "Add a reply". Enter sends it; a phone also gets the new comment's round send button. */
-function ReplyBox({ people, coarse, onReply }) {
+function ReplyBox({ people, coarse, keepKey, onReply }) {
   const tip = useTooltip();
   const boxRef = useRef(null);
   const [text, setText] = useState('');
@@ -465,7 +477,7 @@ function ReplyBox({ people, coarse, onReply }) {
     try { return await onReply(body, mentions); } finally { busyRef.current = false; setBusy(false); }
   };
   const ready = Boolean(text.trim()) && !busy;
-  const box = <PinTextBox boxRef={boxRef} people={people} placeholder="Add a reply" enterSaves onChange={setText} onSubmit={send} minHeight={32} />;
+  const box = <PinTextBox boxRef={boxRef} people={people} placeholder="Add a reply" keepKey={keepKey} enterSaves onChange={setText} onSubmit={send} minHeight={32} />;
   if (!coarse) return box;
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
@@ -493,6 +505,7 @@ function PinCard({ coarse, pin, replies, people, userId, canWrite, panelOn, docu
   useOutsideClose(menuOpen, setMenuOpen, [menuRef]);
   const [editing, setEditing] = useState(false);
   const editRef = useRef(null);
+  const editKey = keptWordsKey(userId, documentId, `edit-${pin.id}`);
   const author = people.find((p) => p.id === pin.authorId);
   const mine = Boolean(userId && pin.authorId === userId);
   const title = pin.kind === 'comment' ? 'Comment' : pinCode(pin);
@@ -557,9 +570,9 @@ function PinCard({ coarse, pin, replies, people, userId, canWrite, panelOn, docu
       </div>
       {editing ? (
         <div style={{ marginTop: 6 }}>
-          <PinTextBox boxRef={editRef} people={people} placeholder="Edit" initial={pin.body} initialMentions={pin.comment?.mentions || []} autoFocus onSubmit={async (body, mentions) => { const ok = await onEditBody(body, mentions); if (ok !== false) setEditing(false); return ok; }} />
+          <PinTextBox boxRef={editRef} people={people} placeholder="Edit" keepKey={editKey} initial={pin.body} initialMentions={pin.comment?.mentions || []} autoFocus onSubmit={async (body, mentions) => { const ok = await onEditBody(body, mentions); if (ok !== false) setEditing(false); return ok; }} />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 4, marginTop: 6 }}>
-            <button type="button" style={textBtn} onClick={() => setEditing(false)}>Cancel</button>
+            <button type="button" style={textBtn} onClick={() => { dropKeptWords(editKey); setEditing(false); }}>Cancel</button>
             <button type="button" style={{ ...textBtn, color: 'var(--text-1)', fontWeight: 600 }} data-pin-edit-save="true" onClick={() => editRef.current?.submit()}>Save</button>
           </div>
         </div>
@@ -597,7 +610,7 @@ function PinCard({ coarse, pin, replies, people, userId, canWrite, panelOn, docu
         </div>
       )}
       {canWrite && !resolvedAt && (
-        <ReplyBox people={people} coarse={coarse} onReply={onReply} />
+        <ReplyBox people={people} coarse={coarse} keepKey={keptWordsKey(userId, documentId, `reply-${pin.id}`)} onReply={onReply} />
       )}
     </div>,
     document.body,
@@ -629,19 +642,24 @@ export default function PagePinsHost({
   }, [live, documentId, userId, canWrite, comments, people]);
   useEffect(() => {
     if (!live) return undefined;
-    setPagePinsState({ filter: readPinFilter(userId), draft: null, openId: null, moving: null });
+    // A comment that was being typed when the page went comes back in its box.
+    const kept = canWrite ? readKeptWords(keptWordsKey(userId, documentId, 'new')) : null;
+    const draft = kept?.pageNumber ? { kind: kept.kind, pageNumber: kept.pageNumber, x: kept.x, y: kept.y, returned: true } : null;
+    setPagePinsState({ filter: readPinFilter(userId), draft, openId: null, moving: null });
     return () => {
       if (getPagePinsState().documentId === documentId) {
         setPagePinsState({ enabled: false, draft: null, openId: null, moving: null });
       }
     };
-  }, [live, documentId, userId]);
+  }, [live, documentId, userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Putting the tool down drops an unsaved pin.
+  // Putting the tool down drops an unsaved pin (one that came back stays: the
+  // tool was never picked up).
   useEffect(() => {
     if (!live || activeTool === PIN_TOOL_ID) return;
     setPageCommentHint(null);
-    if (getPagePinsState().draft) setPagePinsState({ draft: null });
+    const { draft: unsaved } = getPagePinsState();
+    if (unsaved && !unsaved.returned) setPagePinsState({ draft: null });
   }, [activeTool, live]);
 
   // #1988: a press outside an open pin's card closes it, like every other
@@ -743,11 +761,28 @@ export default function PagePinsHost({
     }
   }, [documentId, applyLocal, linkOrigin]);
 
+  // A comment that came back waits for its page to be on screen: its box takes
+  // the keys, so it never opens over another page.
+  const [returnedSeen, setReturnedSeen] = useState(false);
+  const waitsForPage = Boolean(draft?.returned) && !returnedSeen;
+  useEffect(() => {
+    if (!draft?.returned) { setReturnedSeen(false); return undefined; }
+    if (!waitsForPage) return undefined;
+    const look = () => {
+      const r = document.querySelector('[data-page-pin-anchor="draft"]')?.getBoundingClientRect();
+      if (r && r.top > 0 && r.bottom < window.innerHeight && r.right > 0 && r.left < window.innerWidth) setReturnedSeen(true);
+    };
+    const timer = window.setInterval(look, 250);
+    return () => window.clearInterval(timer);
+  }, [draft, waitsForPage]);
+  const draftShown = !waitsForPage;
+
   if (!live) return confirmDialog;
   return (
     <>
-      {draft && (
+      {draft && draftShown && (
         <PinComposer
+          keepKey={keptWordsKey(userId, documentId, 'new')}
           draft={draft}
           people={people}
           coarse={coarse}

@@ -4,6 +4,7 @@ import Icon from '../Icons';
 import { registerLightPopover } from './dismissRules.js';
 import { focusMovedElsewhere } from './AnnotationDropdown';
 import './AnnotationDropdown.css';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 /**
  * The desktop tool bar's More (⋯) menu (w42, 2026-09-26).
@@ -27,6 +28,7 @@ import './AnnotationDropdown.css';
  */
 export default function ToolbarOverflowMenu({ items, tooltip }) {
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
 
   useEffect(() => {
     if (!open) return undefined;

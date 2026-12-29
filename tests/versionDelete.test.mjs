@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  DOCUMENT_VERSIONS_CHANGED_EVENT, chainLinksAfter, DELETED_VERSION, isFileSuperseded, removeDocumentVersion, withChainLinks, restoreDocumentVersion, versionDeleteErrorText, versionDeletedText,
+  DOCUMENT_VERSIONS_CHANGED_EVENT, chainLinksAfter, DELETED_VERSION, UNREACHABLE_VERSION, isFileSuperseded, isFileUnreachable, removeDocumentVersion, withChainLinks, restoreDocumentVersion, versionDeleteErrorText, versionDeletedText,
 } from '../src/services/documentVersionService.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
@@ -165,8 +165,20 @@ test('sharing follows the latest copy, and a deleted copy is never current (Bugb
   assert.match(follow, /n\.depth = 0 AND n\.live/);
   // Another viewer whose open copy is gone (no access any more) keeps it read-only, once it was seen in a chain.
   const hook = readFileSync(new URL('../src/components/DocumentVersionsButton.jsx', import.meta.url), 'utf8');
-  assert.match(hook, /mine === ask && wasCurrent != null && err\?\.code === '42501'\) onSupersededRef\.current\?\.\(documentId, true\);/);
+  assert.match(hook, /mine === ask && wasCurrent != null && err\?\.code === '42501'\) onSupersededRef\.current\?\.\(documentId, UNREACHABLE_VERSION\);/);
   // A delete or Undo made here shows no "newer version was uploaded" notice.
   assert.match(hook, /quietNext = Boolean\(removed \|\| restored\);/);
   assert.match(hook, /wasCurrent === true && isCurrent === false && !quiet/);
+});
+
+test('KAL-1052: a copy this person lost access to is read-only, and is not called an older version', () => {
+  const file = { id: 'v1' };
+  const chain = withChainLinks({ v1: false }, { v1: UNREACHABLE_VERSION }, { fromList: true });
+  assert.equal(isFileSuperseded(file, chain), true, 'read-only');
+  assert.equal(isFileUnreachable(file, chain), true, 'the older-version bar stays away');
+  // Access given back: the next list says this copy is the current one.
+  const back = withChainLinks(chain, { v1: false }, { fromList: true });
+  assert.equal(isFileSuperseded(file, back), false);
+  assert.equal(isFileUnreachable(file, back), false);
+  assert.equal(isFileUnreachable(file, { v1: true }), false);
 });

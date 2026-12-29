@@ -265,6 +265,18 @@ export function watchLightPopover({ contains, close, escape = true }) {
 
 export const hasOpenLightPopover = () => openPopovers.length > 0;
 
+/** Close the newest open menu or card, as the browser's Back does before it
+ *  leaves a document. A search field you type in is not one. True when it
+ *  closed one. */
+export function closeTopLightPopover() {
+  const top = openPopovers.filter((entry) => entry.kind !== 'typing').pop();
+  if (!top) return false;
+  // What was typed in it is kept, as on a press outside it.
+  top.typingField?.()?.blur?.();
+  top.close?.(undefined, 'back');
+  return true;
+}
+
 // The control the latest primary press landed on. A popover that opens right
 // after it treats that control as its OPENER: pressing it again only closes
 // the popover (a toggle), instead of closing it and reopening it on the click.

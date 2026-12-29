@@ -19,6 +19,7 @@ import {
     loadThinLines,
     setThinLines,
 } from '../utils/thinLines';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 export const useThinLines = () => {
     const [value, setValue] = useState(() => loadThinLines());
@@ -59,6 +60,7 @@ export function ThinLinesMenu({ renderButton, glyphSize = 14 }) {
     const [value, pick] = useThinLines();
     const [uniform, setUniform] = useIgnoreLineWeight();
     const [open, setOpen] = useState(false);
+    useBackLayer(open, () => setOpen(false));
     const buttonRef = useRef(null);
     const cardRef = useRef(null);
     useEffect(() => {

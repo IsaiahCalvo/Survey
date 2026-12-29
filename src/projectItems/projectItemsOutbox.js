@@ -191,7 +191,9 @@ async function run(promiseLike) {
 
 /**
  * Sends the waiting work in order. Stops at the first save that fails for
- * want of a signal and keeps it and everything after it.
+ * want of a signal and keeps it and everything after it. A "no" counts only
+ * while there is a sign-in: with it gone the server answers a stranger, to
+ * whom every item is "not there" (KAL-1052).
  *
  * Returns { remaining, sent: [{ op, item, written? }], conflicts: [{ op, item, fields: [{ field, mine, theirs }], written }],
  * refused: [{ op, error }], waiting }.
@@ -200,6 +202,11 @@ export async function flushOutbox({ client, ops, columns, online }) {
   const out = { remaining: [], sent: [], conflicts: [], refused: [], waiting: false };
   const list = [...(ops || [])];
   const wait = (error) => isWaitForSignalError(error, online === undefined ? {} : { online });
+  const signInGone = async () => {
+    const answer = await client.auth?.getSession?.();
+    return Boolean(answer) && !answer.data?.session;
+  };
+  if (list.length && await signInGone()) { out.waiting = true; out.remaining = list; return out; }
   for (let i = 0; i < list.length; i += 1) {
     const op = list[i];
     if (op.type === 'create') {
@@ -212,6 +219,7 @@ export async function flushOutbox({ client, ops, columns, online }) {
         if (got.error && wait(got.error)) { out.waiting = true; out.remaining = list.slice(i); return out; }
         if (got.data) { out.sent.push({ op, item: got.data }); continue; }
       }
+      if (await signInGone()) { out.waiting = true; out.remaining = list.slice(i); return out; }
       out.refused.push({ op, error: ins.error });
       continue;
     }
@@ -219,10 +227,12 @@ export async function flushOutbox({ client, ops, columns, online }) {
     const got = await run(client.from('project_items').select(columns).eq('id', op.id).maybeSingle());
     if (got.error) {
       if (wait(got.error)) { out.waiting = true; out.remaining = list.slice(i); return out; }
+      if (await signInGone()) { out.waiting = true; out.remaining = list.slice(i); return out; }
       out.refused.push({ op, error: got.error });
       continue;
     }
     if (!got.data) {
+      if (await signInGone()) { out.waiting = true; out.remaining = list.slice(i); return out; }
       out.refused.push({ op, error: { message: 'It was deleted, or you no longer have access to it.' } });
       continue;
     }
@@ -240,6 +250,7 @@ export async function flushOutbox({ client, ops, columns, online }) {
       const upd = await run(client.from('project_items').update(clean).eq('id', op.id).select(columns).single());
       if (upd.error) {
         if (wait(upd.error)) { out.waiting = true; out.remaining = list.slice(i); return out; }
+        if (await signInGone()) { out.waiting = true; out.remaining = list.slice(i); return out; }
         out.refused.push({ op, error: upd.error });
         continue;
       }

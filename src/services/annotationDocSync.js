@@ -158,6 +158,8 @@ import {
   releaseCheckpointBody,
 } from './checkpointBodyFetch.js';
 import { setRealtimeCatchupRetry } from './realtimeCatchupWake.js';
+import { readStoredAuthUser } from '../utils/storedAuthUser.js';
+import { commitNow, pageIsLeaving } from '../utils/leavingPage.js';
 
 // The flat annotation store gets its OWN registry-managed Y.Doc, keyed apart
 // from the legacy CRDT doc so the two never share a map. (The applyUpdate-only
@@ -862,6 +864,8 @@ export async function openAnnotationDoc({
           try { persistenceDoc.destroy(); } catch { /* */ }
           state.localPersistenceDoc = null;
           console.warn('[annotationDocSync] indexeddb initial load timed out');
+        } else if (!supabase) {
+          watchLocalStore(state);
         }
       } catch (err) {
         destroyLocalPersistence(state);
@@ -1118,6 +1122,54 @@ export async function openAnnotationDoc({
   }
 
   return enableRealtime ? makeHandle(state) : showWritesOnOpenScreens(state, makeHandle(state));
+}
+
+// Opened with no server (a visitor's file, an offline copy), this store is the
+// only place the marks are kept. y-indexeddb writes without looking at the
+// answer, so a full device lost them in silence (KAL-1052). An aborted write
+// reaches the database as an event: count it, and try to store the whole
+// document until there is room.
+function watchLocalStore(state) {
+  const provider = state.idbProvider;
+  const database = provider?.db;
+  if (typeof database?.addEventListener !== 'function') return;
+  // The last edit before a reload or a closed tab: end its write by hand, or
+  // the browser undoes it (leavingPage.js).
+  const begin = database.transaction.bind(database);
+  database.transaction = (...args) => {
+    const transaction = begin(...args);
+    if (pageIsLeaving()) queueMicrotask(() => commitNow(transaction));
+    return transaction;
+  };
+  const gone = () => state.destroyed || state.deleted || state.idbProvider !== provider;
+  const retry = () => {
+    if (state.localStoreTimer) return;
+    state.localStoreTimer = setTimeout(() => {
+      state.localStoreTimer = null;
+      if (gone()) return;
+      try {
+        const transaction = database.transaction(['updates'], 'readwrite');
+        transaction.surveyRetry = true;
+        transaction.objectStore('updates').add(Y.encodeStateAsUpdate(state.doc));
+        const refusedBefore = state.localStoreRefused;
+        transaction.oncomplete = () => {
+          // Edits refused since this write began still wait for the next one.
+          state.localStoreRefused -= refusedBefore;
+          notifySyncStatus(state);
+          if (state.localStoreRefused > 0) retry();
+        };
+        transaction.onabort = retry;
+        transaction.commit?.();
+      } catch { retry(); }
+    }, Math.max(1, Number(state.repairRetryDelayMs) || GAP_REPAIR_RETRY_MS) * 5);
+    state.localStoreTimer?.unref?.();
+  };
+  database.addEventListener('abort', (event) => {
+    if (gone() || event.target?.surveyRetry) return;
+    state.localStoreRefused = (state.localStoreRefused || 0) + 1;
+    notifySyncStatus(state);
+    retry();
+  });
 }
 
 function destroyLocalPersistence(state) {
@@ -2218,8 +2270,12 @@ async function settleAcceptedRecord(
     try {
       await state.outbox.settleAccepted({ ...record, status: 'accepted' });
     } catch (error) {
-      record.status = previousStatus;
-      throw error;
+      // A full device never held this one (KAL-1052): the server has it now,
+      // and the next open reads it from there.
+      if (!record.notOnDevice) {
+        record.status = previousStatus;
+        throw error;
+      }
     }
   } else {
     await state.outbox?.delete(record.key, state.documentIncarnation);
@@ -3326,7 +3382,14 @@ function currentSyncStatus(state) {
       )
       : 'error',
     queueSize,
+    notOnDevice: marksNotOnDevice(state).length + (state.localStoreRefused || 0),
   };
+}
+
+// Waiting edits this device refused to write down (its storage is full):
+// they are only in the open document until they are sent (KAL-1052).
+function marksNotOnDevice(state) {
+  return [...(state.appendRecords?.values() || [])].filter((record) => record.notOnDevice);
 }
 
 function notifySyncStatus(state) {
@@ -4076,10 +4139,25 @@ function reconcilePersistedLocalState(state) {
   });
 }
 
+// The waiting updates are shared by every tab of this account, so a replay can
+// bring in another tab's edit. The row's own note changes nothing after that
+// (the doc already holds it), so the screen is told here (KAL-1052: a marker
+// made offline in one tab stayed missing from the other until a reload).
+function showReplayedUpdate(state, update) {
+  const changed = applyToLiveDoc(state, update, HYDRATE_ORIGIN);
+  if (changed && state.changeListeners.size > 0) notifyChange(state);
+}
+
 async function replayOutbox(state) {
-  const records = await (
+  const stored = await (
     state.outbox?.list(state.documentId, state.actorUserId) ?? []
   );
+  // Those this device had no room to write down are only here (KAL-1052).
+  const storedKeys = new Set(stored.map((record) => record.key));
+  const onlyHere = marksNotOnDevice(state).filter((record) => !storedKeys.has(record.key));
+  const records = onlyHere.length
+    ? [...stored, ...onlyHere].sort((a, b) => (a.ordinal || 0) - (b.ordinal || 0))
+    : stored;
   if (!records.length) return;
   for (const rawRecord of records) {
     const existingRecord = state.appendRecords.get(rawRecord.key);
@@ -4129,9 +4207,7 @@ async function replayOutbox(state) {
       );
       continue;
     }
-    if (!record.publishAfterAcceptance) {
-      Y.applyUpdate(state.doc, record.update, HYDRATE_ORIGIN);
-    }
+    if (!record.publishAfterAcceptance) showReplayedUpdate(state, record.update);
     applyToStaged(state, record.update);
     // w30: no whole-staged checkpoint here. stagedDoc already holds every
     // later local edit (live records no longer carry a per-edit checkpoint),
@@ -4167,9 +4243,7 @@ async function replayOutbox(state) {
       // overtake the unresolved exact idempotency key.
       for (const laterRaw of records) {
         if ((laterRaw.ordinal || 0) <= (record.ordinal || 0)) continue;
-        if (!laterRaw.publishAfterAcceptance) {
-          Y.applyUpdate(state.doc, new Uint8Array(laterRaw.update), HYDRATE_ORIGIN);
-        }
+        if (!laterRaw.publishAfterAcceptance) showReplayedUpdate(state, new Uint8Array(laterRaw.update));
         applyToStaged(state, new Uint8Array(laterRaw.update));
       }
       scheduleGapRepair(state);
@@ -4899,7 +4973,9 @@ function enqueueAppendRecord(
   state.flushQueue = state.flushQueue.then(async () => {
     try {
       syncTrace('queue-start', { writer: state.writerId, clientSeq });
-      await persisted;
+      // Nowhere to write it down on this device: sending it at once is the
+      // best it can get (KAL-1052).
+      await persisted.catch((error) => { if (!record.notOnDevice) throw error; });
       syncTrace('outbox-persisted', { writer: state.writerId, clientSeq });
       if (bulkWait) {
         syncTrace('bulk-wait', { writer: state.writerId, clientSeq });
@@ -5026,13 +5102,61 @@ function persistOutboxRecord(state, record) {
   const {
     checkpointUpdate: _checkpointUpdate,
     historyTag: _historyTag,
+    notOnDevice: _notOnDevice,
     ...durableRecord
   } = record;
-  return state.outbox.put(durableRecord);
+  return state.outbox.put(durableRecord).then((value) => {
+    if (record.notOnDevice) {
+      record.notOnDevice = false;
+      notifySyncStatus(state);
+    }
+    return value;
+  }, (error) => {
+    if (!record.notOnDevice && !state.destroyed && !state.deleted) {
+      record.notOnDevice = true;
+      notifySyncStatus(state);
+      retryNotOnDevice(state);
+    }
+    throw error;
+  });
+}
+
+// Room can come back (another file removed, another site cleared) while the
+// document is still open and offline: try the write again.
+function retryNotOnDevice(state) {
+  if (state.notOnDeviceTimer) return;
+  state.notOnDeviceTimer = setTimeout(async () => {
+    state.notOnDeviceTimer = null;
+    if (state.destroyed || state.deleted) return;
+    for (const record of marksNotOnDevice(state)) {
+      try {
+        await persistOutboxRecord(state, record);
+      } catch { break; }
+      // Sent while this was being written: it is no longer waiting.
+      if (!state.appendRecords.has(record.key)) {
+        await state.outbox?.delete?.(record.key, state.documentIncarnation)?.catch?.(() => {});
+      }
+    }
+    if (marksNotOnDevice(state).length) retryNotOnDevice(state);
+  }, Math.max(1, Number(state.repairRetryDelayMs) || GAP_REPAIR_RETRY_MS) * 4);
+  state.notOnDeviceTimer?.unref?.();
+}
+
+// Every save goes out under whoever is signed in on this browser at that
+// moment. After someone else signs in (another tab, the "sign-in expired"
+// notice) the marks still waiting here would be saved as theirs, or refused
+// and set aside for good (KAL-1052). They wait for the person who drew them:
+// no error code, so it reads as "not sent yet".
+function assertOwnSignIn(state) {
+  const signedIn = readStoredAuthUser(state.supabase?.auth?.storageKey)?.id;
+  if (signedIn && signedIn !== state.actorUserId) {
+    throw new Error('someone else is signed in on this browser: these marks wait for the person who drew them');
+  }
 }
 
 // One WAL row (exact bytes, writer/seq idempotency key). Throws on error.
 async function requestWalAppend(state, { writerId, clientSeq, update }) {
+  assertOwnSignIn(state);
   const row = {
     document_id: state.documentId,
     client_id: writerId,
@@ -5762,6 +5886,7 @@ async function writeSnapshotOnce(state, {
       };
     }
     try {
+      assertOwnSignIn(state);
       let error;
       let accepted = true;
       if (typeof state.supabase.rpc === 'function') {

@@ -143,6 +143,12 @@ export function versionDeletedText(versions, receipt) {
 export const DELETED_VERSION = 'deleted';
 
 /**
+ * Stands for "this person can't reach the copy any more" (access removed, or
+ * it went to the Archive or was deleted): read-only, but no newer copy to open.
+ */
+export const UNREACHABLE_VERSION = 'unreachable';
+
+/**
  * Where each copy points after a version change, from the changed-event
  * detail: { [documentId]: supersededBy | null }. A delete, its Undo and an
  * upload as a new version all say. An open tab keeps the superseded_by its
@@ -176,9 +182,9 @@ export function chainLinksAfter(detail) {
 export function withChainLinks(chain, links, { fromList = false } = {}) {
   let next = chain;
   for (const [id, supersededBy] of Object.entries(links || {})) {
-    const value = supersededBy === DELETED_VERSION ? DELETED_VERSION : Boolean(supersededBy);
+    const value = supersededBy === DELETED_VERSION || supersededBy === UNREACHABLE_VERSION ? supersededBy : Boolean(supersededBy);
     // A versions list can't bring a deleted copy back; only its Undo can.
-    if (fromList && next[id] === DELETED_VERSION && value === false) continue;
+    if (fromList && next[id] === DELETED_VERSION && value !== true) continue;
     if (next[id] === value) continue;
     if (next === chain) next = { ...chain };
     next[id] = value;
@@ -190,6 +196,11 @@ export function withChainLinks(chain, links, { fromList = false } = {}) {
 export function isFileSuperseded(file, chain) {
   const id = file?.id;
   if (!id) return false;
-  if (chain && Object.prototype.hasOwnProperty.call(chain, id)) return chain[id] === true || chain[id] === DELETED_VERSION;
+  if (chain && Object.prototype.hasOwnProperty.call(chain, id)) return Boolean(chain[id]);
   return Boolean(file.superseded_by);
+}
+
+/** Read-only because this person can't reach it: the Access removed notice says so, not the older-version bar. */
+export function isFileUnreachable(file, chain) {
+  return Boolean(file?.id) && chain?.[file.id] === UNREACHABLE_VERSION;
 }

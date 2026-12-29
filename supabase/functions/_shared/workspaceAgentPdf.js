@@ -1,3 +1,4 @@
+import { shownPageBox } from './suite/pdfShownBox.js';
 import { WorkspaceToolError } from './workspaceAgentInputs.js';
 
 const MAX_PDF_PAGES = 200;
@@ -225,7 +226,10 @@ export async function pdfPageInfo(bytes, budget = pdfStreamBudget()) {
         for (let i = 0; i < kids.size(); i++) visit(kids.lookup(i, PDFPageTree, PDFPageLeaf), node, level + 1);
       } else {
         if (pages.length >= MAX_PDF_PAGES) throw new WorkspaceToolError('The PDF exceeds 200 pages.');
-        const { width, height } = (node.CropBox() ?? node.MediaBox()).asRectangle();
+        const { width, height } = shownPageBox({
+          getMediaBox: () => node.MediaBox().asRectangle(),
+          getCropBox: () => (node.CropBox() ?? node.MediaBox()).asRectangle(),
+        });
         const rotation = ((node.Rotate()?.asNumber() ?? 0) % 360 + 360) % 360;
         if (![width, height].every((value) => Number.isFinite(value) && value > 0)) throw new Error('Invalid PDF page size');
         pages.push(rotation === 90 || rotation === 270

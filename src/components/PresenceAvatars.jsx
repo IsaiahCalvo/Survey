@@ -14,6 +14,7 @@ import {
   presenceRowForUser,
   presenceState,
 } from './presenceIdentity.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 /**
  * Who is on this document — the people token in the desktop sidebar footer.
@@ -94,6 +95,7 @@ export default function PresenceAvatars({
   const coarsePointer = useCoarsePointer();
   const [hoverOpen, setHoverOpen] = useState(false);
   const [pinnedOpen, setPinnedOpen] = useState(false);
+  useBackLayer(pinnedOpen, () => { setPinnedOpen(false); setHoverOpen(false); });
   const [now, setNow] = useState(() => Date.now());
   const rootRef = useRef(null);
 

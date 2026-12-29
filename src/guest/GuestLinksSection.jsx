@@ -41,17 +41,19 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
   useEffect(() => { if (made?.id) madeRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [made?.id]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [loadFailed, setLoadFailed] = useState('');
 
   const refresh = useCallback(async () => {
     if (!documentId) return;
     try {
       setLinks(await listGuestLinks(client, documentId));
+      setLoadFailed('');
     } catch (err) {
-      setError(failureWords('Could not load the guest links', err));
+      setLoadFailed(failureWords('Could not load the guest links', err));
     }
   }, [client, documentId]);
 
-  useEffect(() => { setMade(null); setError(''); refresh(); }, [refresh]);
+  useEffect(() => { setMade(null); setError(''); setLoadFailed(''); refresh(); }, [refresh]);
 
   const make = async () => {
     const pw = password.trim() ? password : '';
@@ -129,6 +131,12 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
         </div>
       ) : null}
       {error ? <div className="guest-links__error" role="alert">{error}</div> : null}
+      {loadFailed ? (
+        <div className="guest-links__error list-load-error" role="alert">
+          {loadFailed}
+          <button type="button" className="hub-btn dialog-touch-pad" onClick={refresh}>Try again</button>
+        </div>
+      ) : null}
       {live.length ? (
         <ul className="guest-links__list">
           {live.map((l) => (

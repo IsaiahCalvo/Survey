@@ -16,6 +16,7 @@ import MenuGlide from './MenuGlide.jsx';
 import { exitMs } from '../utils/motion.js';
 import { pickImageToInsert } from './InsertImage.jsx';
 import { IMAGE_CAMERA_OPEN_EVENT } from './ImageCameraHost.jsx';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 /** The menu's rows, in order. Pure, so tests can read it. */
 export const IMAGE_MENU_ITEMS = Object.freeze([
@@ -43,6 +44,7 @@ export function runImageMenuChoice(id, win = typeof window !== 'undefined' ? win
  */
 export function useImageInsertMenu({ camera = false, onBeforeOpen = null } = {}) {
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   const anchorRef = useRef(null);
   const menuRef = useRef(null);
   const getAnchor = useCallback(() => anchorRef.current, []);

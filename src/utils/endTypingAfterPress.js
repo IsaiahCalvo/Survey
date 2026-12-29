@@ -22,3 +22,22 @@ export function endTypingAfterPress(event, field, win = window) {
   win.addEventListener('pointercancel', finish, true);
   win.addEventListener('pointerup', onUp, true);
 }
+
+// What keeps the keys once it has focus: letters, Delete and the arrows go to
+// it and not to the marks (typingTarget.js).
+const KEEPS_KEYS = 'input, textarea, select, [contenteditable="true"], [role="slider"]';
+
+/* A press on the plan ends the typing in a field beside it (a panel's search,
+ * a note, a setting). The tools take the press for themselves, so the browser
+ * never moved focus: Delete then took letters out of the field and not the
+ * mark just picked, and V or P was typed (KAL-1052). An editor on the page
+ * ends itself. Returns the way to stop. */
+export function endTypingOnPlanPress(plan, win = window) {
+  const onDown = (event) => {
+    const field = plan.ownerDocument.activeElement;
+    if (!field?.matches?.(KEEPS_KEYS) || plan.contains(field) || field.closest('.fabric-hidden-textarea')) return;
+    endTypingAfterPress(event, field, win);
+  };
+  plan.addEventListener('pointerdown', onDown, { capture: true, passive: true });
+  return () => plan.removeEventListener('pointerdown', onDown, true);
+}

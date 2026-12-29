@@ -11,6 +11,7 @@ import {
 import Icon from '../Icons';
 import { useTooltip } from './Tooltip';
 import './AnnotationSizeControl.css';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 export const ANNOTATION_SIZE_PRESETS = Object.freeze({
   width: [1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 32, 50],
@@ -111,6 +112,7 @@ export default function AnnotationSizeControl({
     if (controlledOpen === undefined) setUncontrolledOpen(nextOpen);
     onOpenChange?.(nextOpen);
   };
+  useBackLayer(Boolean(open), () => handleOpenChange(false));
 
   const updateDraft = (next) => {
     const raw = sanitizeAnnotationSizeDraft(next, decimals);

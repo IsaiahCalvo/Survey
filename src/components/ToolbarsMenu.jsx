@@ -16,6 +16,7 @@ import { useToolBarCompact, useToolBarHidden } from '../utils/toolBarVisibility'
 import { getPinnedToolsStore, usePinnedTools } from '../pinnedTools/pinnedToolsShared.jsx';
 import Icon from '../Icons';
 import { WORKSPACE_NAME_MAX, applyLayout, captureLayout, deleteWorkspace, saveWorkspace, useWorkspaces } from '../utils/workspaces';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 /** A window with its top bar (Lucide-style, 24 grid, 1.5 stroke). */
 export const ToolbarsGlyph = ({ size = 16 }) => (
@@ -139,6 +140,7 @@ export function ToolbarsMenu({ renderButton, pinnedToolsOn = false, panelState =
     const [compact, setCompact] = useToolBarCompact();
     const pinned = usePinnedTools();
     const [open, setOpen] = useState(false);
+    useBackLayer(open, () => setOpen(false));
     const buttonRef = useRef(null);
     const cardRef = useRef(null);
     useEffect(() => {

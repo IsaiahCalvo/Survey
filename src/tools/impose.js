@@ -2,6 +2,7 @@
 // pages per sheet (N-up) and booklets. Pages are embedded as vector drawings
 // (pdf-lib embedPages / drawPage), never turned into pictures. Pure pdf-lib,
 // no DOM, so Node tests run it.
+import { shownPageRect } from './pageBox.js';
 import {
   PDFArray, PDFBool, PDFDict, PDFDocument, PDFName, degrees, rgb,
 } from 'pdf-lib';
@@ -32,7 +33,7 @@ export const saveDoc = (doc) => doc.save({ useObjectStreams: true });
 
 // The page as people see it: crop box size with its /Rotate applied.
 export function visualSize(page) {
-  const box = page.getCropBox();
+  const box = shownPageRect(page);
   const r = ((page.getRotation().angle % 360) + 360) % 360;
   const sideways = r === 90 || r === 270;
   return { width: sideways ? box.height : box.width, height: sideways ? box.width : box.height, rotation: r, box };

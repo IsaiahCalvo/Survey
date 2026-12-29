@@ -1110,7 +1110,15 @@ export default function TextEditOverlay({
     // braces second path; commitAndClose is idempotent via committedRef.
     document.addEventListener('pointerdown', onDocPointerDown, true);
     document.addEventListener('mousedown', onDocPointerDown, true);
+    // A reload or a closed tab never unmounts this editor, so the words typed
+    // were lost (KAL-1052). beforeunload comes first and leaves the save the
+    // most time; an iPhone sends only pagehide.
+    const onLeave = () => commitRef.current({ flush: true });
+    window.addEventListener('beforeunload', onLeave, true);
+    window.addEventListener('pagehide', onLeave, true);
     return () => {
+      window.removeEventListener('beforeunload', onLeave, true);
+      window.removeEventListener('pagehide', onLeave, true);
       document.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('pointerdown', onDocPointerDown, true);
       document.removeEventListener('mousedown', onDocPointerDown, true);

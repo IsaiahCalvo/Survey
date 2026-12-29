@@ -465,3 +465,19 @@ test('a new item edited by someone else between its insert and its assignment st
   assert.equal(server.table.get('n5').title, 'theirs', 'their summary is kept, not overwritten');
   assert.equal(server.table.get('n5').assignee_id, 'u3');
 });
+
+test('KAL-1052: with the sign-in gone, "not there" is no answer and the work keeps waiting', async () => {
+  const ops = queueUpdate([], { id: 'a', patch: { title: 'New' }, before: { id: 'a', title: 'Old', updated_at: 't1' } });
+  assert.equal(ops.length, 1);
+  const server = fakeServer([]); // what a stranger is shown
+  // It ends while the list is being sent: signed in at the start, gone after.
+  for (const answers of [[null], [{}, null]]) {
+    const left = [...answers];
+    server.auth = { getSession: async () => ({ data: { session: left.length > 1 ? left.shift() : left[0] } }) };
+    const result = await flushOutbox({ client: server, ops, columns: COLS, online: true });
+    assert.deepEqual([result.waiting, result.refused.length, result.remaining.length], [true, 0, 1]);
+    assert.equal(settleOutbox(ops, result).length, 1);
+  }
+  server.auth = { getSession: async () => ({ data: { session: {} } }) };
+  assert.equal((await flushOutbox({ client: server, ops, columns: COLS, online: true })).refused.length, 1, 'signed in, it really is gone');
+});

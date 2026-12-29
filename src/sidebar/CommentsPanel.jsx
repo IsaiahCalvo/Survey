@@ -56,6 +56,7 @@ import { requestPageCommentPin, setPageCommentHint, setPagePinsState } from '../
 import { PIN_KIND_LABELS, pinCode } from '../utils/pagePins.js';
 import { failureWords } from '../utils/failureWords.js';
 import { marksHidden, setMarksHidden } from '../utils/marksHidden.js';
+import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from '../utils/keptWords.js';
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -76,13 +77,22 @@ function timeLabel(iso) {
  * own type, so the words stay where they were; the comment's head carries
  * Cancel / Save, which call submit() / onCancel through the ref.
  */
-const CommentBox = forwardRef(function CommentBox({ people, placeholder, initial = '', initialMentions = [], submitLabel, onSubmit, onCancel, autoFocus = false, busy = false, inline = false, onDirtyChange = null }, ref) {
-  const [text, setText] = useState(initial);
-  const [picked, setPicked] = useState(() => people.filter((p) => initialMentions.includes(p.id)));
+const CommentBox = forwardRef(function CommentBox({ people, placeholder, initial = '', initialMentions = [], submitLabel, onSubmit, onCancel, autoFocus = false, busy = false, inline = false, onDirtyChange = null, keepKey = null }, ref) {
+  // Words left here by a reload or a closed tab (keptWords.js).
+  const [kept] = useState(() => readKeptWords(keepKey));
+  const [text, setText] = useState(kept?.text ?? initial);
+  const [picked, setPicked] = useState(() => people.filter((p) => (kept?.mentions || initialMentions).includes(p.id)));
   const [mention, setMention] = useState(null);
   const [active, setActive] = useState(0);
   const areaRef = useRef(null);
   const matches = mention ? matchPeople(people, mention.query) : [];
+
+  // The list of people can load after the words came back.
+  const mentioned = () => [...picked, ...people.filter((p) => kept?.mentions?.includes(p.id) && !picked.some((x) => x.id === p.id))];
+  useLayoutEffect(() => {
+    if (keepKey) keepWords(keepKey, { text: text === initial ? '' : text, mentions: [...new Set([...picked.map((p) => p.id), ...(kept?.mentions || [])])] });
+  }, [text, picked, keepKey, initial, kept]);
+  const cancel = onCancel ? () => { dropKeptWords(keepKey); onCancel(); } : null;
 
   const readMention = (value, caret) => {
     const next = mentionQueryAt(value, caret);
@@ -105,14 +115,15 @@ const CommentBox = forwardRef(function CommentBox({ people, placeholder, initial
   const submit = async () => {
     const body = text.trim();
     if (!body || busy) return;
-    const ok = await onSubmit(body, mentionsInText(body, picked));
+    const ok = await onSubmit(body, mentionsInText(body, mentioned()));
     if (ok !== false) {
+      dropKeptWords(keepKey);
       setText('');
       setPicked([]);
       setMention(null);
     }
   };
-  useImperativeHandle(ref, () => ({ submit }));
+  useImperativeHandle(ref, () => ({ submit, cancel }));
   const canSubmit = Boolean(text.trim()) && !busy;
   useEffect(() => { onDirtyChange?.(canSubmit); }, [canSubmit, onDirtyChange]);
 
@@ -152,7 +163,7 @@ const CommentBox = forwardRef(function CommentBox({ people, placeholder, initial
             if (e.key === 'Escape') { e.preventDefault(); setMention(null); return; }
           }
           if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); return; }
-          if (e.key === 'Escape' && onCancel) { e.preventDefault(); onCancel(); }
+          if (e.key === 'Escape' && cancel) { e.preventDefault(); cancel(); }
         }}
       />
       {matches.length > 0 && (
@@ -175,7 +186,7 @@ const CommentBox = forwardRef(function CommentBox({ people, placeholder, initial
       )}
       {!inline && (
         <div className="comments-box__actions">
-          {onCancel && <button type="button" className="comments-text-btn" onClick={onCancel}>Cancel</button>}
+          {cancel && <button type="button" className="comments-text-btn" onClick={cancel}>Cancel</button>}
           <button type="button" className="comments-text-btn comments-text-btn--primary" data-comment-submit="true" disabled={!canSubmit} onClick={submit}>
             {submitLabel}
           </button>
@@ -185,7 +196,7 @@ const CommentBox = forwardRef(function CommentBox({ people, placeholder, initial
   );
 });
 
-function CommentItem({ comment, peopleById, mine, canWrite, onEdit, onDelete, onCopyLink, onReply, onResolve = null, editing, setEditing, people, tip }) {
+function CommentItem({ comment, peopleById, mine, canWrite, onEdit, onDelete, onCopyLink, onReply, onResolve = null, editing, setEditing, people, tip, keepKey = null }) {
   const author = peopleById.get(comment.authorId);
   const boxRef = useRef(null);
   const bodyRef = useRef(null);
@@ -259,7 +270,7 @@ function CommentItem({ comment, peopleById, mine, canWrite, onEdit, onDelete, on
             nothing below moves (owner 2026-11-09: "it shifts things around"). */}
         {editing ? (
           <span className="comments-item__tools">
-            <button type="button" className="comments-text-btn" onClick={() => setEditing(null)}>Cancel</button>
+            <button type="button" className="comments-text-btn" onClick={() => boxRef.current?.cancel()}>Cancel</button>
             <button type="button" className="comments-text-btn comments-text-btn--primary" data-comment-submit="true" disabled={!canSave} onClick={() => boxRef.current?.submit()}>Save</button>
           </span>
         ) : (
@@ -285,6 +296,7 @@ function CommentItem({ comment, peopleById, mine, canWrite, onEdit, onDelete, on
           ref={boxRef}
           inline
           people={people}
+          keepKey={keepKey}
           initial={comment.body}
           initialMentions={comment.mentions}
           placeholder="Edit comment"
@@ -650,6 +662,7 @@ export default function CommentsPanel({
           </div>
           <CommentBox
             people={people}
+            keepKey={keptWordsKey(userId, documentId, `panel-${draft.markId || 'page'}`)}
             placeholder="Add a comment. Type @ to mention someone."
             submitLabel="Post"
             autoFocus
@@ -709,10 +722,10 @@ export default function CommentsPanel({
               </span>
             </div>
           )}
-          <CommentItem comment={thread.root} mine={thread.root.authorId === userId} editing={editing === thread.root.id} onReply={thread.root.resolvedAt ? null : () => setReplyingTo(thread.id)} onResolve={() => setResolved(thread, !thread.root.resolvedAt)} {...itemProps} />
+          <CommentItem comment={thread.root} keepKey={keptWordsKey(userId, documentId, `edit-${thread.root.id}`)} mine={thread.root.authorId === userId} editing={editing === thread.root.id} onReply={thread.root.resolvedAt ? null : () => setReplyingTo(thread.id)} onResolve={() => setResolved(thread, !thread.root.resolvedAt)} {...itemProps} />
           {thread.replies.map((reply) => (
             <div key={reply.id} className="comments-reply">
-              <CommentItem comment={reply} mine={reply.authorId === userId} editing={editing === reply.id} onReply={thread.root.resolvedAt ? null : () => setReplyingTo(thread.id)} {...itemProps} />
+              <CommentItem comment={reply} keepKey={keptWordsKey(userId, documentId, `edit-${reply.id}`)} mine={reply.authorId === userId} editing={editing === reply.id} onReply={thread.root.resolvedAt ? null : () => setReplyingTo(thread.id)} {...itemProps} />
             </div>
           ))}
           {canWrite && thread.root.resolvedAt && (
@@ -726,6 +739,7 @@ export default function CommentsPanel({
             <div className="comments-reply">
               <CommentBox
                 people={people}
+                keepKey={keptWordsKey(userId, documentId, `reply-${thread.id}`)}
                 placeholder="Reply. Type @ to mention someone."
                 submitLabel="Reply"
                 autoFocus

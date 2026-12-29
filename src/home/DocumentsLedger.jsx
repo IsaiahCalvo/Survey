@@ -692,7 +692,8 @@ export default function DocumentsLedger({
       getDocumentCollaborators(teamDocId),
       teamOwnerIsMe ? null : getDocumentOwnerProfile(teamDocId).catch(() => null),
     ])
-      .then(([res, owner]) => { if (live) setTeamCollab({ id: teamDocId, rows: res?.data || [], owner }); })
+      // A read that failed is not a team of one: what was there stays.
+      .then(([res, owner]) => { if (live && !res?.error) setTeamCollab({ id: teamDocId, rows: res?.data || [], owner }); })
       .catch(() => {});
     return () => { live = false; };
   }, [teamDocId, teamOwnerIsMe, teamDocRaw?.device_file, teamReadCount]);

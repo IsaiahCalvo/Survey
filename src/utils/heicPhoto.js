@@ -58,15 +58,55 @@ function askWorker(bytes) {
 }
 
 /**
+ * True for a JPEG or PNG whose end is missing (a download that stopped).
+ * Chrome refuses one. Safari and Firefox hand back a picture with nothing in
+ * the missing part, so a new document from it was a blank page with no word
+ * about it (KAL-1052).
+ */
+export function isCutOffPicture(bytes) {
+  if (!bytes || bytes.length < 12) return false;
+  if (bytes[0] === 0xFF && bytes[1] === 0xD8) {
+    // Past the headers first: the small preview inside them has an end too.
+    let at = 2;
+    while (at + 4 <= bytes.length && bytes[at] === 0xFF && bytes[at + 1] !== 0xDA) {
+      if (bytes[at + 1] === 0xFF) { at += 1; continue; }
+      at += 2 + ((bytes[at + 2] << 8) | bytes[at + 3]);
+    }
+    if (at + 4 > bytes.length) return true;
+    if (bytes[at] !== 0xFF) return false; // not laid out as expected: let the browser say
+    for (let i = bytes.indexOf(0xFF, at + 2); i >= 0; i = bytes.indexOf(0xFF, i + 1)) {
+      if (bytes[i + 1] === 0xD9) return false;
+    }
+    return true;
+  }
+  if (bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) {
+    for (let i = bytes.lastIndexOf(0x49); i >= 0; i = i ? bytes.lastIndexOf(0x49, i - 1) : -1) {
+      if (bytes[i + 1] === 0x45 && bytes[i + 2] === 0x4E && bytes[i + 3] === 0x44) return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+const cutOffError = () => Object.assign(new Error('The picture is cut off'), { cutOff: true });
+
+/**
  * Any picture this browser or Survey can read -> an ImageBitmap, upright.
- * Rejects when neither can.
+ * Rejects when neither can, and when the picture's end is missing.
  */
 export async function decodePicture(blob, options) {
+  let bitmap;
   try {
-    return await createImageBitmap(blob, options);
+    bitmap = await createImageBitmap(blob, options);
   } catch (error) {
-    const head = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
-    if (!isHeicBytes(head) || typeof Worker === 'undefined') throw error;
-    return askWorker(new Uint8Array(await blob.arrayBuffer()));
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    if (isCutOffPicture(bytes)) throw cutOffError();
+    if (!isHeicBytes(bytes) || typeof Worker === 'undefined') throw error;
+    return askWorker(bytes);
   }
+  if (isCutOffPicture(new Uint8Array(await blob.arrayBuffer()))) {
+    bitmap.close?.();
+    throw cutOffError();
+  }
+  return bitmap;
 }

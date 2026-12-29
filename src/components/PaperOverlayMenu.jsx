@@ -16,6 +16,7 @@ import {
     paperOverlayVars,
     setPaperOverlay,
 } from '../utils/paperOverlays';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 // The swatch shows the paper's top-left corner a bit under a third of its size,
 // so the lines still read in a 61 x 79 px page.
@@ -63,6 +64,7 @@ function Swatch({ kind, checked, onPick }) {
 export function PaperOverlayMenu({ renderButton }) {
     const [value, pick] = usePaperOverlay();
     const [open, setOpen] = useState(false);
+    useBackLayer(open, () => setOpen(false));
     const buttonRef = useRef(null);
     const cardRef = useRef(null);
     useEffect(() => {

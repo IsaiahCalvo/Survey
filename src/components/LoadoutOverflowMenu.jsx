@@ -4,6 +4,7 @@ import Icon from '../Icons';
 import { registerLightPopover } from './dismissRules.js';
 import { focusMovedElsewhere } from './AnnotationDropdown';
 import './AnnotationDropdown.css';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 /**
  * The More (⋯) button at the end of the tool bar's loadout (KAL-667).
@@ -20,6 +21,7 @@ import './AnnotationDropdown.css';
  */
 export default function LoadoutOverflowMenu({ items, onPick, tooltip }) {
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
 
   useEffect(() => {
     if (!open) return undefined;

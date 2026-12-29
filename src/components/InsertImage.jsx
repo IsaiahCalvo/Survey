@@ -19,7 +19,7 @@ import {
 
 async function decode(file) {
   if (typeof createImageBitmap === 'function') {
-    try { return await decodePicture(file); } catch (error) { if (error?.readerMissing) throw error; /* fall back to <img> */ }
+    try { return await decodePicture(file); } catch (error) { if (error?.readerMissing || error?.cutOff) throw error; /* fall back to <img> */ }
   }
   const url = URL.createObjectURL(file);
   try {

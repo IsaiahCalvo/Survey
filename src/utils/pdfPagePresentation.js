@@ -1,3 +1,4 @@
+import { shownPageBox } from '../../supabase/functions/_shared/suite/pdfShownBox.js';
 import { normalizePagePresentations } from './pagePresentation.js';
 const TAG = 'SurveyPagePresentation';
 const markerBytes = [...`/${TAG}`].map(character => character.charCodeAt(0));
@@ -11,11 +12,11 @@ const hasTag = bytes => {
 };
 
 export function pageReflectionMatrix(page, state) {
-  const box = page.getCropBox();
+  const { left, bottom, width, height } = shownPageBox(page);
   const turned = ((page.getRotation().angle % 180) + 180) % 180 !== 0;
   const flipX = turned ? state.mirrorV : state.mirrorH;
   const flipY = turned ? state.mirrorH : state.mirrorV;
-  return [flipX ? -1 : 1, 0, 0, flipY ? -1 : 1, flipX ? 2 * box.x + box.width : 0, flipY ? 2 * box.y + box.height : 0];
+  return [flipX ? -1 : 1, 0, 0, flipY ? -1 : 1, flipX ? 2 * left + width : 0, flipY ? 2 * bottom + height : 0];
 }
 const multiply = (a, b) => [a[0]*b[0]+a[2]*b[1], a[1]*b[0]+a[3]*b[1], a[0]*b[2]+a[2]*b[3], a[1]*b[2]+a[3]*b[3], a[0]*b[4]+a[2]*b[5]+a[4], a[1]*b[4]+a[3]*b[5]+a[5]];
 const point = (matrix, x, y) => [matrix[0]*x+matrix[2]*y+matrix[4], matrix[1]*x+matrix[3]*y+matrix[5]];

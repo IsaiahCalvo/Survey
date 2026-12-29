@@ -13,7 +13,7 @@ test('back online with a held or unchecked copy does not say changes are syncing
   const src = read('../src/PDFViewer.jsx');
   assert.match(src, /import \{ heldOfflineCopy, openedFromUnverifiedCopy \} from '\.\/services\/offlineDocuments\.js';/);
   const start = src.indexOf('const cameBack = !deviceOnlineRef.current && deviceOnline;');
-  const block = src.slice(start, src.indexOf('}, [offlineNoticeShown, deviceOnline', start));
+  const block = src.slice(start, src.indexOf('}, [offlineNoticeShown, notOnDeviceCount, deviceOnline', start));
   assert.ok(start > -1 && block.length < 2000);
   assert.match(block, /const checkingCopy = heldOfflineCopy\(pdfFile\.id\) \|\| openedFromUnverifiedCopy\(pdfFile\.id\);/);
   assert.match(block, /checkingCopy\n\s+\? 'You are back online\. Checking this copy against the server before anything is sent\.'\n\s+: 'You are back online\. Your changes are syncing\.'/);

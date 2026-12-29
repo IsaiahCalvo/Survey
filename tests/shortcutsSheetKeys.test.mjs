@@ -25,6 +25,6 @@ test('listening shows a 2px accent edge, and a press still shows over it', () =>
 });
 
 test('plain words: rows read as body text, and the hint says what to do', () => {
-  assert.match(jsx, /To change a shortcut, click it, then press the new keys\./);
+  assert.match(jsx, /To change a shortcut, click it or press Enter on it, then press the new keys\./);
   assert.match(jsx, /className="shortcut-row-label"\s*style=\{\{\s*fontSize: TYPOGRAPHY\.fontSize\.md,\s*color: 'var\(--text-2\)',/);
 });

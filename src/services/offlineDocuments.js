@@ -23,6 +23,7 @@
 
 import { readAuthStorageItem } from '../utils/kalvoeSharedAuthStorage.js';
 import { SERVER_UNREACHABLE } from '../utils/serverReachable.js';
+import { readStoredBytes, storableBytes, storeTimeFor } from '../utils/storedBytes.js';
 
 const DB_NAME = 'survey-offline-docs-v1';
 const DB_VERSION = 1;
@@ -277,9 +278,10 @@ export function createOfflineDocuments({
     };
     try {
       const tx = database.transaction([DOC_STORE, FILE_STORE], 'readwrite');
-      const done = transactionResult(tx, timeoutMs);
+      const done = transactionResult(tx, storeTimeFor(timeoutMs, buffer.byteLength));
+      // The bytes first: refused, nothing is written, not a row without a file.
+      tx.objectStore(FILE_STORE).put({ key, bytes: storableBytes(buffer) });
       tx.objectStore(DOC_STORE).put(record);
-      tx.objectStore(FILE_STORE).put({ key, bytes: buffer });
       await done;
     } catch (error) {
       console.warn('[offlineDocuments] keep failed:', error?.message || error);
@@ -381,7 +383,7 @@ export function createOfflineDocuments({
       const tx = database.transaction(FILE_STORE, 'readonly');
       const record = await requestResult(tx.objectStore(FILE_STORE).get(offlineDocKey(actorId, meta.documentId)), tx, timeoutMs);
       if (!record?.bytes) return null;
-      return { bytes: record.bytes, stamp: meta.stamp, documentId: meta.documentId };
+      return { bytes: await readStoredBytes(record.bytes), stamp: meta.stamp, documentId: meta.documentId };
     } catch {
       return null;
     }

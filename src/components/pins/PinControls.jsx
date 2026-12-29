@@ -20,8 +20,10 @@ import {
   savePinFilter,
   togglePinFilterMaster,
 } from '../../utils/pagePins.js';
+import { useBackLayer } from '../../utils/backNavigation.js';
 
 export function useOutsideClose(open, setOpen, refs) {
+  useBackLayer(Boolean(open), () => setOpen(false));
   useEffect(() => {
     if (!open) return undefined;
     const onDown = (event) => {

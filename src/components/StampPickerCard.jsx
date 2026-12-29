@@ -36,6 +36,7 @@ import {
 import './SelectionPropertiesPanel.css';
 import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
 import './StampPickerCard.css';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 const listeners = new Set();
 let open = false;
@@ -115,6 +116,7 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
     return () => window.removeEventListener('keydown', onKey);
   }, [active, armedId]);
 
+  useBackLayer(active, closeCard);
   useCloseCardOnPressOutside(active && phone, closeCard, PRESS_OUTSIDE);
 
   useEffect(() => () => setStampPickerOpen(false), []);

@@ -8,6 +8,7 @@ import Spinner from './Spinner';
 import MotionPresence from './MotionPresence.jsx';
 import './SurveyReportMenu.css';
 import { useTooltip } from './Tooltip';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 export const REPORT_FORMATS = Object.freeze([
   { id: 'pptx', label: 'PowerPoint (.pptx)' },
@@ -19,6 +20,7 @@ export const REPORT_FORMATS = Object.freeze([
 export default function SurveyReportMenu({ className, phone = false, disabled, busy, hint, onPick }) {
   const tip = useTooltip();
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   const wrapRef = useRef(null);
   const firstRef = useRef(null);
   const triggerRef = useRef(null);

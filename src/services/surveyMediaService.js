@@ -19,7 +19,7 @@
  */
 import { supabase } from '../supabaseClient.js';
 import { withUpgradeHint } from '../utils/accountPlatform.js';
-import { decodePicture } from '../utils/heicPhoto.js';
+import { decodePicture, isHeicBytes } from '../utils/heicPhoto.js';
 import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { forgetSurveyMediaCopies, keepSurveyMediaCopy, keepsMediaCopies, readSurveyMediaCopy } from './surveyMediaCopies.js';
 
@@ -381,7 +381,10 @@ const browserImageTools = {
     if (typeof createImageBitmap === 'function') {
       try {
         return await decodePicture(blob, { imageOrientation: 'from-image' });
-      } catch { /* fall through to <img> */ }
+      } catch (error) {
+        // <img> can do no better with these two.
+        if (error?.readerMissing || error?.cutOff) throw error;
+      }
     }
     if (typeof Image === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return null;
     const url = URL.createObjectURL(blob);
@@ -481,6 +484,17 @@ export function stripJpegMetadata(bytes) {
   return out;
 }
 
+// What the bytes are, whatever the name says: an iPhone often sends a JPEG
+// still called .HEIC, and pictures from the web can be a HEIC called .jpg.
+// Going by the name kept a JPEG called .png with its GPS place in it, and a
+// HEIC called .jpg that nobody on Chrome could see (KAL-1052).
+const pictureTypeOf = (bytes) => {
+  if (!bytes) return null;
+  if (bytes[0] === 0xFF && bytes[1] === 0xD8) return 'image/jpeg';
+  if (ascii(bytes, 1, 3) === 'PNG') return 'image/png';
+  if (ascii(bytes, 0, 4) === 'RIFF' && ascii(bytes, 8, 4) === 'WEBP') return 'image/webp';
+  return isHeicBytes(bytes) ? 'image/heic' : null;
+};
 // The first bytes of a JPEG, PNG, GIF, BMP, WebP or HEIC/HEIF/AVIF file.
 const looksLikePicture = (bytes) => (bytes[0] === 0xFF && bytes[1] === 0xD8)
   || ascii(bytes, 1, 3) === 'PNG' || ascii(bytes, 0, 3) === 'GIF' || ascii(bytes, 0, 2) === 'BM'
@@ -503,19 +517,22 @@ const readBytes = async (file) => {
  * byte-level APP1/APP13 strip when this device cannot re-encode).
  * -> { blob, mime, width?, height? }
  */
-export async function preparePhotoForUpload(file, mime) {
+export async function preparePhotoForUpload(file, namedMime) {
   const tools = imageToolsOverride || browserImageTools;
   let image = null;
   let noReader = null;
+  let cutOff = false;
   try {
     image = await tools.decode(file);
   } catch (error) {
+    cutOff = error?.cutOff === true;
     if (error?.readerMissing) noReader = error.message;
   }
   const { width, height } = imageSize(image);
   const longest = Math.max(width, height);
   const maxEdge = SURVEY_MEDIA_LIMITS.photoMaxEdge;
   const bytes = await readBytes(file);
+  const mime = pictureTypeOf(bytes) || namedMime;
   // Small photos skip re-encoding only when they carry no EXIF/XMP/IPTC, so a
   // phone photo's GPS location never reaches storage at any size.
   const hasMetadata = !bytes || imageHasEmbeddedMetadata(bytes, mime);
@@ -536,7 +553,7 @@ export async function preparePhotoForUpload(file, mime) {
   // Some other file under a picture's name (a .jpg that holds text) would be
   // saved and then show as a broken picture. A real photo this device can't
   // decode is still kept.
-  if (!image && bytes && KEEP_AS_IS_PHOTO_TYPES.has(mime) && !looksLikePicture(bytes)) {
+  if (cutOff || (!image && bytes && KEEP_AS_IS_PHOTO_TYPES.has(mime) && !looksLikePicture(bytes))) {
     throw new SurveyMediaError(`"${file?.name || 'This photo'}" is not a picture, or the file is damaged.`, 'unsupported-type');
   }
   if (!ALLOWED.has(mime)) {

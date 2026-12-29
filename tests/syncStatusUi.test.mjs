@@ -339,3 +339,20 @@ test('a file only on this device: amber dot, no retry, the whole sentence shows'
   assert.match(mobile, /cloudSyncOnRetry === 'function' && sync\.canRetry !== false/);
 });
 
+
+test('KAL-1052: marks a full device could not keep are never called saved on it', () => {
+  for (const status of [
+    { stage: 'error', healthy: false, error: 'offline', notOnDevice: 2 },
+    { stage: 'offline-copy', healthy: true, notOnDevice: 2 },
+    { stage: 'device-only', healthy: true, notOnDevice: 2 },
+    { stage: 'pending', healthy: true, notOnDevice: 2 },
+  ]) {
+    const view = getSyncStatusViewModel(status, 2, false, { offline: true });
+    assert.equal(view.label, 'Not saved · 2');
+    for (const words of [view.detail, getCompactSyncStatusMessage(status, 2, { offline: true })]) {
+      assert.match(words, /no room left\. Your last 2 changes are not saved on it\. Keep this document open/);
+      assert.doesNotMatch(words, /safe|saved on this device/);
+    }
+    assert.equal(combineCollaborationSyncStatus({ annotationStatus: status, transportState: 'offline', isSharedDocument: true }), status);
+  }
+});

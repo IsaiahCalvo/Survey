@@ -19,6 +19,7 @@ import { isElectronApp } from '../utils/layoutMode.js';
 import './SheetSyncButton.css';
 import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';
 import { failureWords } from '../utils/failureWords.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 // While the survey is open. An Excel workbook's version moves within a
 // second or two of an edit, and checking it is one cheap read, so Excel is
@@ -519,6 +520,7 @@ function FolderPicker({ start, startName, load, onPick, onCancel }) {
   const [list, setList] = useState(null);
   const [places, setPlaces] = useState([]);
   const [failed, setFailed] = useState(false);
+  const [readAgain, setReadAgain] = useState(0);
   const [pasted, setPasted] = useState('');
   const [pasteError, setPasteError] = useState('');
   const [opening, setOpening] = useState(false);
@@ -538,7 +540,7 @@ function FolderPicker({ start, startName, load, onPick, onCancel }) {
       setNote(res.gone ? 'gone' : res.noDrive ? 'noDrive' : res.more ? 'more' : null);
     });
     return () => { live = false; };
-  }, [at, load]);
+  }, [at, load, readAgain]);
   const openLink = async (e) => {
     e.preventDefault();
     const url = pasted.trim();
@@ -588,7 +590,10 @@ function FolderPicker({ start, startName, load, onPick, onCancel }) {
         ) : note === 'noDrive' ? (
           <p className="sheet-sync-empty">Your Microsoft account has no OneDrive. Paste a SharePoint or Teams folder link below.</p>
         ) : empty ? (
-          <p className="sheet-sync-empty">{failed ? 'Could not open this folder.' : 'No folders here.'}</p>
+          <p className="sheet-sync-empty">
+            {failed ? 'Could not open this folder.' : 'No folders here.'}
+            {failed ? <>{' '}<button type="button" className="sheet-sync-link" onClick={() => setReadAgain((n) => n + 1)}>Try again</button></> : null}
+          </p>
         ) : (
           <>
             {places.map((p) => (
@@ -639,6 +644,7 @@ export default function SheetSyncButton(props) {
 function ScopedSheetSyncButton({ className, phone = false, documentId, template, markers, documentName }) {
   const tip = useTooltip();
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   // 'main' | 'menu' (the ⋯ list) | 'stop' (confirm) | 'folders' (Save in)
   const [view, setView] = useState('main');
   const [folder, setFolder] = useState(() => {

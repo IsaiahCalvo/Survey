@@ -556,6 +556,14 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
           setLoginExpired(true);
           setStorageState({ code: 'login_expiry_failure', role: 'unknown' });
         },
+        // Signed in again, in whichever window: this notice has nothing left
+        // to say. Any other notice stays.
+        onSignedIn: () => {
+          setLoginExpired(false);
+          if (storageStateRef.current?.code !== 'login_expiry_failure') return;
+          setReSignInModalOpen(false);
+          setStorageState({ code: 'ok', role: 'unknown' });
+        },
       });
       bridgeRef.current = bridge;
     } catch (err) {

@@ -25,7 +25,7 @@ import { applyThinLines, ensureThinLinesFilters, loadThinLines } from './utils/t
 import './styles/thinLines.css';
 import './styles/darkPages.css';
 import DocumentVersionsButton, { DocumentVersionsDialogs, useDocumentVersions } from './components/DocumentVersionsButton.jsx';
-import { DOCUMENT_VERSIONS_CHANGED_EVENT, chainLinksAfter, isFileSuperseded, openCopyInArchive, withChainLinks } from './services/documentVersionService.js';
+import { DOCUMENT_VERSIONS_CHANGED_EVENT, chainLinksAfter, isFileSuperseded, isFileUnreachable, openCopyInArchive, withChainLinks } from './services/documentVersionService.js';
 import DriveSyncButton, { DriveSyncDialogs } from './components/DriveSyncButton.jsx';
 import { useDriveSyncBack } from './hooks/useDriveSyncBack.js';
 import OlderVersionBar from './components/OlderVersionBar.jsx';
@@ -95,7 +95,7 @@ import { RenameModal } from './home/BulkModals';
 import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
 import { HubChromeContext } from './home/HubShell.jsx';
 import { useConfirmDialog } from './components/dialogPrompts';
-import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, hasMarksOnlyInOpenTab, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
 import {
   MobilePdfViewerDock,
@@ -2016,7 +2016,7 @@ export default function App({ devPreviewReturnTab = null }) {
     if (typeof window === 'undefined') return undefined;
     const handler = (event) => {
       const activeTab = tabs.find((t) => t.id === activeTabId);
-      if (!shouldWarnBeforeUnloadForTab(activeTab)) return undefined;
+      if (!shouldWarnBeforeUnloadForTab(activeTab) && !tabs.some(hasMarksOnlyInOpenTab)) return undefined;
       // Modern browsers ignore the returned string and show their own
       // generic message; the truthy returnValue is what triggers the
       // confirm dialog.
@@ -2257,8 +2257,19 @@ export default function App({ devPreviewReturnTab = null }) {
         ? prev.map((tab) => (tab.id === tabId ? { ...tab, localFileBehind: behind === true } : tab))
         : prev));
     };
+    // KAL-1052: the same for marks this device had no room to keep.
+    const onOnlyOpen = (event) => {
+      const { tabId, onlyOpen } = event?.detail || {};
+      setTabs((prev) => (prev.some((tab) => tab.id === tabId && hasMarksOnlyInOpenTab(tab) !== (onlyOpen === true))
+        ? prev.map((tab) => (tab.id === tabId ? { ...tab, marksOnlyInOpenTab: onlyOpen === true } : tab))
+        : prev));
+    };
     window.addEventListener(LOCAL_FILE_BEHIND_EVENT, onBehind);
-    return () => window.removeEventListener(LOCAL_FILE_BEHIND_EVENT, onBehind);
+    window.addEventListener(MARKS_ONLY_IN_TAB_EVENT, onOnlyOpen);
+    return () => {
+      window.removeEventListener(LOCAL_FILE_BEHIND_EVENT, onBehind);
+      window.removeEventListener(MARKS_ONLY_IN_TAB_EVENT, onOnlyOpen);
+    };
   }, []);
 
   // #2351: the desktop app asks before quitting with unsaved local files.
@@ -7224,7 +7235,7 @@ export default function App({ devPreviewReturnTab = null }) {
       )}
       <DocumentVersionsDialogs state={documentVersions} />
       <DriveSyncDialogs state={driveSync} cardOpen={driveSyncCardOpen} onCloseCard={() => setDriveSyncCardOpen(false)} />
-      {isViewerVisible && (olderVersionOpen || fileSuperseded(activeTab?.file)) && (
+      {isViewerVisible && !isFileUnreachable(activeTab?.file, versionChain) && (olderVersionOpen || fileSuperseded(activeTab?.file)) && (
         <OlderVersionBar
           versionNumber={olderVersionOpen?.versionNumber || null}
           inArchive={openCopyInArchive(documentVersions.versions, activeTab?.file?.id)}

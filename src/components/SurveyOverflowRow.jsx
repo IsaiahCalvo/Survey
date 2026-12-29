@@ -5,6 +5,7 @@ import { focusMovedElsewhere } from './AnnotationDropdown';
 import SurveyPickList from './SurveyPickList';
 import { pickSurveyRowItems } from '../utils/surveyPickLists.js';
 import './AnnotationDropdown.css';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 /**
  * How a survey bar row handles a long list - the ONE place that decides it,
@@ -47,6 +48,7 @@ export default function SurveyOverflowRow({
   const contextTip = useTooltip();
   const chromeTip = tip || contextTip;
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   const { shown, overflow, total } = pickSurveyRowItems(items, { currentId, recentIds, ...(max ? { max } : {}) });
   return (
     <div className={className} data-survey-row-overflow={overflow ? 'true' : undefined} {...rest}>

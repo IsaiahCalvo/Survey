@@ -179,3 +179,43 @@ test('#2261: the account menu is a back layer, on Home and in a document', () =>
   const menu = hub.slice(hub.indexOf('export const ProfileMenu'), hub.indexOf('const closing = !open'));
   assert.match(menu, /useBackLayer\(open, \(\) => \{ setOpen\(false\); setConfirmSignOut\(false\); \}\);/);
 });
+
+test('document: back closes an open menu first, then leaves', async () => {
+  resetBackNavigationForTests();
+  const { installViewerBack } = await import('../src/utils/backNavigation.js');
+  const { registerLightPopover } = await import('../src/components/dismissRules.js');
+  const win = fakeWindow();
+  const did = [];
+  let removeMenu = null;
+  removeMenu = registerLightPopover({ close: () => { did.push('menu'); removeMenu(); }, contains: () => false });
+  const removeViewer = installViewerBack(win, () => did.push('left'));
+  win.history.back();
+  await settle();
+  assert.deepEqual(did, ['menu']);
+  assert.equal(win.depth, 1, 'the document has its entry again');
+  win.history.back();
+  await settle();
+  assert.deepEqual(did, ['menu', 'left']);
+  removeViewer();
+});
+
+test('back closes a dialog that opened over a card before the card', async () => {
+  resetBackNavigationForTests();
+  const { openModalStack } = await import('../src/hooks/modalStack.js');
+  const did = [];
+  const doc = { activeElement: null, documentElement: null, body: { dispatchEvent: () => did.push('dialog') } };
+  const had = globalThis.KeyboardEvent;
+  globalThis.KeyboardEvent = class {};
+  try {
+    const removeCard = pushBackLayer(() => did.push('card'));
+    openModalStack.push({});
+    closeTopBackLayer(doc);
+    const removeMenu = pushBackLayer(() => did.push('menu in the dialog'));
+    closeTopBackLayer(doc);
+    removeMenu();
+    openModalStack.pop();
+    closeTopBackLayer(doc);
+    removeCard();
+  } finally { globalThis.KeyboardEvent = had; openModalStack.length = 0; }
+  assert.deepEqual(did, ['dialog', 'menu in the dialog', 'card']);
+});

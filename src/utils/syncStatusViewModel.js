@@ -27,6 +27,18 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
     };
   }
 
+  // This device had no room for the marks that wait (KAL-1052): they are only
+  // in the open document, so nothing here may say "saved on this device".
+  if (status?.notOnDevice > 0 && stage !== 'blocked') {
+    const sending = stage === 'pending' && !offline;
+    return {
+      state: sending ? 'syncing' : 'offline',
+      label: sending ? 'Saving...' : `Not saved · ${status.notOnDevice}`,
+      detail: notOnDeviceWords(status.notOnDevice, stage === 'device-only'),
+      retryLabel: '',
+    };
+  }
+
   // device-files: a PDF opened with no account lives only on this device.
   // Its changes ARE saved, so the dot is amber (take care), not red
   // (broken), and there is no cloud backup to retry.
@@ -177,6 +189,7 @@ export function getCompactSyncStatusMessage(status, queueSize = 0, { offline = b
   const pendingCount = Math.max(0, Number(queueSize) || Number(status?.queueSize) || 0);
   const errorText = String(status?.error?.message || status?.error || '').toLowerCase();
 
+  if (status?.notOnDevice > 0 && stage !== 'blocked') return notOnDeviceWords(status.notOnDevice, stage === 'device-only');
   if (stage === 'device-only') return 'Only on this device: sign in and save it to your account to keep it safe.';
   if (stage === 'try-out') return 'Try-out: your marks are not saved. Sign in to keep them.';
   if (stage === 'blocked') return BLOCKED_DETAIL[status?.reason] || BLOCKED_DETAIL.denied;
@@ -215,6 +228,13 @@ export function getCompactSyncStatusMessage(status, queueSize = 0, { offline = b
   }
   if (offline) return 'You are offline; new changes are saved on this device and sync when you are back.';
   return 'Everything is backed up to the cloud.';
+}
+
+// One change or many that this device had no room to keep.
+export function notOnDeviceWords(count, deviceOnly = false) {
+  const what = count === 1 ? 'Your last change is' : `Your last ${count} changes are`;
+  const until = deviceOnly ? 'until you free up space' : 'until they are sent, or free up space';
+  return `This device has no room left. ${what} not saved on it. Keep this document open ${count === 1 ? until.replace('they are', 'it is') : until}.`;
 }
 
 function browserReportsOffline() {
