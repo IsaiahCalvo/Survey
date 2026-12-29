@@ -74,6 +74,7 @@ import {
   formatSize,
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
+import { useRowsInTurn } from './rowsInTurn.js';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
 import { clearDocumentsViewRequest, peekDocumentsViewRequest, publishDocumentsRail } from './documentsRail.js';
 import { HOME_VIEW_LABEL, HomeFilterButton, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
@@ -648,6 +649,9 @@ export default function DocumentsLedger({
   const sampleAction = onDropFiles
     ? { secondaryLabel: sampleBusy ? 'Opening sample…' : 'Try a sample drawing', onSecondary: trySample }
     : {};
+  // The first rows now, the rest a moment later (rowsInTurn.js).
+  const drawnCount = useRowsInTurn(docs.length);
+  const drawnDocs = drawnCount < docs.length ? docs.slice(0, drawnCount) : docs;
   const backfillDocs = useMemo(() => docs.map((d) => d.raw), [docs]);
   useThumbnailBackfill(backfillDocs, { downloadDocument, hostRef: backfillHostRef });
 
@@ -1840,7 +1844,7 @@ export default function DocumentsLedger({
               )}
               {showTiles && docs.length > 0 ? (
                 <HomeTiles
-                  docs={docs}
+                  docs={drawnDocs}
                   selectedIds={selDocs}
                   previewId={!bulkSelected && previewDoc ? previewDoc.id : null}
                   downloadDocument={downloadDocument}
@@ -1852,7 +1856,7 @@ export default function DocumentsLedger({
                   onContextMenu={(event, d) => onDesktopRowContextMenu(event, d)}
                   onMore={(event, d) => openDocMenu(event, d)}
                 />
-              ) : docs.map((d) => {
+              ) : drawnDocs.map((d) => {
                 const isChecked = selDocs.has(d.id);
                 // The previewed row wears the gold edge; selected rows the
                 // selected fill. With nothing picked yet the previewed row
@@ -1999,6 +2003,10 @@ export default function DocumentsLedger({
                   </SwipeActionsRow>
                 );
               })}
+              {/* The rows still to come hold their room, so the scroll bar stays put. */}
+              {!showTiles && drawnCount < docs.length && (
+                <div aria-hidden="true" style={{ height: (docs.length - drawnCount) * (homeCols ? ledgerRowHeight(densityRow) : 50) }} />
+              )}
             </div>
           </div>
           {previewPaneShown && bulkSelected && (
@@ -2193,7 +2201,7 @@ export default function DocumentsLedger({
             // wait for them under the loading rows, so a card never grows by
             // a label row and pushes the ones under it down.
             ? <DocumentsSkeleton rows={Math.min(8, docs.length)} label="Loading labels…" />
-            : docs.map(renderMobileCard)))}
+            : drawnDocs.map(renderMobileCard)))}
         </div>
         {/* The sheet leaves on the dialog exit (120 ms fade, card to 0.98),
             as it came in, instead of vanishing in one frame. */}

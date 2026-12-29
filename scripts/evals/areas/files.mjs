@@ -6,9 +6,9 @@ const start = async (t, name, pdf = null) => { const user = await t.makeUser('fi
 async function menuFile(page, t, item, act = null) {
   await t.button(page, 'Share or export').click(); await t.wait(350); const next = page.waitForEvent('download', { timeout: 60000 }); next.catch(() => {});
   await page.getByRole('menuitem', { name: item }).filter({ visible: true }).first().click(); if (act) { await t.wait(700); await act(page.getByRole('dialog').last()); }
-  const file = await next; const bytes = fs.readFileSync(await file.path()); await t.wait(700); return { name: file.suggestedFilename(), bytes };
+  const pressed = page.exportPressed || Date.now(); const file = await next; const ms = Date.now() - pressed; const bytes = fs.readFileSync(await file.path()); await t.wait(700); return { name: file.suggestedFilename(), bytes, ms };
 }
-const exportPdf = (page, t, mode, pages = null) => menuFile(page, t, /^Export PDF/, async (d) => { await d.getByText(mode, { exact: true }).first().click(); if (pages) await d.getByText(pages).first().click(); await d.getByRole('button', { name: 'Export', exact: true }).click(); });
+const exportPdf = (page, t, mode, pages = null) => menuFile(page, t, /^Export PDF/, async (d) => { await d.getByText(mode, { exact: true }).first().click(); if (pages) await d.getByText(pages).first().click(); page.exportPressed = Date.now(); await d.getByRole('button', { name: 'Export', exact: true }).click(); });
 const notes = async (t, bytes) => { const { PDFName } = await import('pdf-lib'); const d = await t.PDFDocument.load(bytes); return d.getPages().map((p) => { const a = p.node.lookup(PDFName.of('Annots')); return a ? Array.from({ length: a.size() }, (_, i) => a.lookup(i).lookup(PDFName.of('Subtype'))?.toString().slice(1)) : []; }); };
 /** Dots of a colour on page 1, drawn by poppler: a reader that is not ours. */
 function dots(bytes, test, t) { const f = `/tmp/eval-${process.pid}-${Math.random().toString(36).slice(2)}`; fs.writeFileSync(`${f}.pdf`, bytes); execFileSync('pdftoppm', ['-r', '72', '-png', '-f', '1', '-l', '1', '-singlefile', `${f}.pdf`, f]); const p = t.PNG.sync.read(fs.readFileSync(`${f}.png`)); let n = 0; for (let i = 0; i < p.data.length; i += 4) if (test(p.data[i], p.data[i + 1], p.data[i + 2])) n += 1; fs.rmSync(`${f}.pdf`); fs.rmSync(`${f}.png`); return n; }
@@ -59,7 +59,7 @@ export default [
     },
   },
   {
-    name: 'an Annotated copy of a 36-sheet set', kind: 'speed',
-    async run(t) { const { page } = await start(t, 'big', `${t.FIX}/package2-rev4.pdf`); await t.draw(page, 'r', [0.1, 0.1, 0.25, 0.25]); await t.idle(page); const s = Date.now(); await exportPdf(page, t, 'Annotated'); return t.fast(Date.now() - s, 5000, 25000); },
+    name: 'an Annotated copy of a 36-sheet set, from the press to the file', kind: 'speed',
+    async run(t) { const { page } = await start(t, 'big', `${t.FIX}/package2-rev4.pdf`); await t.draw(page, 'r', [0.1, 0.1, 0.25, 0.25]); await t.idle(page); return t.fast((await exportPdf(page, t, 'Annotated')).ms, 3000, 15000); },
   },
 ];
