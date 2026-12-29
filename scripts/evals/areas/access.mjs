@@ -56,5 +56,22 @@ export default [
       fail = false; if (checks['a Try again button']) { await p.getByRole('button', { name: /try again|retry/i }).filter({ visible: true }).first().click(); checks['then it loads'] = (await t.until(async () => /List\.pdf/.test(await body()), 12000)) != null; } return t.share(checks);
     },
   },
+  {
+    name: 'a shared project: what a viewer, commenter and editor may do', kind: 'works',
+    async run(t) {
+      const owner = await t.makeUser('access-a'); const other = await t.makeUser('access-b'); const name = `Shared ${Date.now() % 1e6}`; const id = await t.makeProject(owner, name); const doc = await t.makeDoc(owner, { name: `Plan ${Date.now() % 1e6}.pdf`, projectId: id }); const checks = {};
+      for (const role of ['viewer', 'commenter', 'editor']) {
+        await t.rows('share a project', t.admin.from('project_collaborators').upsert({ project_id: id, user_id: other.id, role, email: other.email, status: 'active', invited_by: owner.id }, { onConflict: 'project_id,user_id' }));
+        const page = await t.openWindow({ user: other }); await t.homeReady(page); await t.button(page, /^Projects/).click(); const row = page.getByText(name, { exact: true }).filter({ visible: true }).last(); await row.waitFor(); await row.click();
+        const menuOf = async (on) => { await on.click({ button: 'right' }); await t.wait(350); const rows = await page.getByRole('menuitem').filter({ visible: true }).evaluateAll((all) => all.map((el) => [el.innerText.split('\n')[0].trim(), !(el.disabled || el.getAttribute('aria-disabled') === 'true')])); await page.keyboard.press('Escape'); await t.wait(250); return Object.fromEntries(rows); };
+        const project = await menuOf(row); const file = await menuOf(page.getByText(doc.name, { exact: true }).filter({ visible: true }).last()); const edits = role === 'editor';
+        checks[`${role}: project menu`] = project.Open === true && project['Leave project'] === true && project.Delete === false && project['Add member'] === false && project.Rename === edits && project['Upload files'] === edits;
+        checks[`${role}: file menu`] = file.Open === true && file.Delete === false && file.Share === false && Boolean(file.Duplicate) === edits;
+        await t.openDoc(page, doc); await t.wait(1200); const before = (await t.marks(page)).length; await t.draw(page, 'r', [0.2, 0.2, 0.4, 0.4]); await t.wait(1500); checks[`${role}: ${edits ? 'draws' : 'does not draw'}`] = (await t.marks(page)).length - before === (edits ? 1 : 0);
+        const says = await page.evaluate(() => document.body.innerText); checks[`${role}: told what they may do`] = edits ? !/(View|Comment)-only access/.test(says) : says.includes(role === 'viewer' ? 'View-only access' : 'Comment-only access'); checks[`${role}: no page errors`] = !page.faults.length; await page.context().close();
+      }
+      return t.share(checks);
+    },
+  },
   { name: 'a password reset link opened on another device', kind: 'works', async run(t) { const user = await t.makeUser('reset'); const { data, error } = await t.admin.auth.admin.generateLink({ type: 'recovery', email: user.email, options: { redirectTo: `${t.BASE}/reset-password` } }); if (error) throw error; const page = await t.openWindow({}); await page.goto(data.properties.action_link); const ok = await t.until(() => page.evaluate(() => document.querySelector('[data-reset-password-phase]')?.dataset.resetPasswordPhase === 'ready'), 8000); return t.right(ok != null, ok == null ? 'it says the link is no longer valid' : ''); } },
 ];
