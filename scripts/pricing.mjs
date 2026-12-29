@@ -4,9 +4,13 @@
 //
 // Approved 2026-11-28: any one app $12 a month or $120 a year, the Kal Voe
 // Suite $24 a month or $240 a year per person (owner 2026-12-29: one
-// subscription covers one person, the email that paid), Enterprise $35 per user a month
-// (contact us only, KAL-414). Yearly is two months free. Checkout gives a
-// 7-day free trial.
+// subscription covers one person, the email that paid). Yearly is two months free.
+// Checkout gives a 7-day free trial.
+//
+// Owner 2026-12-29 (KAL-1047): lead with the yearly price by the month, so the
+// suite reads $20 a person a month, paid yearly. Enterprise is $30 a person a
+// month, or $25 paid yearly, for at least 3 people, set up by contacting us.
+// Each person adds 100GB and 20 hours of transcription.
 
 export const TRIAL_DAYS = 7;
 
@@ -19,9 +23,11 @@ export const APP_PRICES = {
 };
 
 export const SUITE_PRICE = { monthly: 24, yearly: 240 };
-export const ENTERPRISE_PRICE = { monthly: 35 };
+export const ENTERPRISE_PRICE = { monthly: 30, yearly: 300, minPeople: 3 };
 
 export const money = (n) => '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toFixed(2));
+// A yearly price said by the month: $240 a year is $20 a month.
+export const byMonth = (yearly) => money(yearly / 12);
 const round2 = (n) => Math.round(n * 100) / 100;
 
 // What one app saves by paying yearly (two months).

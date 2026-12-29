@@ -8,7 +8,7 @@ import { TOOLS as PDF_TOOLS } from './free-tools-catalog.mjs';
 import { MAIL, MAIL_TO, SITE as SUITE_ORIGIN, footer, nav, shellHead } from './suite-site/site-shell.mjs';
 import { WHATS_NEW } from './whats-new.mjs';
 import { toolIcon } from './free-tool-icons.mjs';
-import { APP_PRICES, SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, money, appYearSave, SEPARATE_MONTHLY, SEPARATE_YEARLY, SUITE_SAVE_MONTHLY, SUITE_SAVE_YEARLY, SUITE_YEAR_SAVE } from './pricing.mjs';
+import { APP_PRICES, SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, money, byMonth, appYearSave, SEPARATE_MONTHLY, SEPARATE_YEARLY, SUITE_SAVE_MONTHLY, SUITE_SAVE_YEARLY, SUITE_YEAR_SAVE } from './pricing.mjs';
 
 // The app's own tool glyphs (scripts/dump-marketing-icons.mjs renders them).
 const ICONS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'marketing-icons.json'), 'utf8'));
@@ -29,6 +29,9 @@ const PRO_SAVE = money(appYearSave('survey'));
 const SUITE_M = money(SUITE_PRICE.monthly);
 const SUITE_Y = money(SUITE_PRICE.yearly);
 const ENT_M = money(ENTERPRISE_PRICE.monthly);
+// The suite and Enterprise lead with the yearly price said by the month.
+const SUITE_LEAD = `${byMonth(SUITE_PRICE.yearly)} a month per person, paid yearly (${SUITE_M} paid monthly)`;
+const ENT_LEAD = `${byMonth(ENTERPRISE_PRICE.yearly)} a month per person, paid yearly (${ENT_M} paid monthly), for ${ENTERPRISE_PRICE.minPeople} people or more`;
 const TRIAL = `${TRIAL_DAYS}-day free trial`;
 const BUY = 'https://kalvoe.com/buy';
 const USES = [
@@ -75,9 +78,9 @@ const FAQ = [
   ['Do I need to install anything?', 'No. Survey runs in Chrome, Edge and Safari on computers, tablets and phones. Open survey.kalvoe.com and sign in. There is also <a href="/desktop-app.html">an app for Mac and Windows</a> if you want one.'],
   ['Does it work with a pen on a tablet?', 'Yes. Apple Pencil or any stylus draws, and your fingers pan and zoom, so you never mark the page by mistake.'],
   ['How do count markers work?', 'Pick a category, tap each item on the plan, and Survey numbers the markers and keeps a running total for every category. Export the totals as a spreadsheet when you are done.'],
-  ['Is Survey free?', `Yes. You can mark up a PDF with no sign-up: pick Continue without an account, or use the free PDF tools. A free account adds 1 project, 5 documents, 100MB of storage and every markup tool, with no card needed. Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, with a ${TRIAL}. Walkthru Pro is the same price, and Plot is free while in early access. The Kal Voe Suite has all three apps for ${SUITE_M} a month or ${SUITE_Y} a year per person.`],
+  ['Is Survey free?', `Yes. You can mark up a PDF with no sign-up: pick Continue without an account, or use the free PDF tools. A free account adds 1 project, 5 documents, 100MB of storage and every markup tool, with no card needed. Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, with a ${TRIAL}. Walkthru Pro is the same price, and Plot is free while in early access. The Kal Voe Suite has all three apps for ${SUITE_LEAD}.`],
   ['Can I cancel any time?', 'Yes. Cancel from your account settings and keep your paid plan until the end of the period you paid for.'],
-  ['Can my team use all three Kal Voe apps together?', `Yes. The Kal Voe Suite (${SUITE_M} a month or ${SUITE_Y} a year per person) bundles Walkthru, Plot and Survey under one subscription with 100GB of storage and live team editing (Walkthru and Survey share one account; Plot is free with no account in early access, and Plot Pro is locked in when paid plans launch — saving ${money(SUITE_SAVE_MONTHLY)} a month against ${money(SEPARATE_MONTHLY)} a month once all three are paid). Enterprise is ${ENT_M} per user a month: <a href="${MAIL}">contact us</a> and we set it up with seat management, 1TB shared team storage, an audit log, priority support, custom templates and export layouts, plus company single sign-on (SSO, coming soon).`],
+  ['Can my team use all three Kal Voe apps together?', `Yes. The Kal Voe Suite bundles Walkthru, Plot and Survey for ${SUITE_LEAD}, under one subscription with 100GB of storage and live team editing (Walkthru and Survey share one account; Plot is free with no account in early access, and Plot Pro is locked in when paid plans launch — saving ${money(SUITE_SAVE_MONTHLY)} a month against ${money(SEPARATE_MONTHLY)} a month once all three are paid). Enterprise is ${ENT_LEAD}: <a href="${MAIL}">contact us</a> and we set it up with seat management, 100GB of storage a person, an audit log, priority support, custom templates and export layouts, plus company single sign-on (SSO, coming soon).`],
   ['Where are my files kept?', 'Your markups save to the cloud so they sync to every device you sign in on. Read the <a href="https://kalvoe.com/privacy">privacy policy</a> for the details.'],
   ['Can Survey be set up for my company?', 'Yes. We build custom data exports, company markup templates and team roles. <a href="' + MAIL + '">Email us</a> with how your team works.'],
 ];
@@ -221,8 +224,8 @@ const PLANS = [
     name: 'Survey Pro',
     price: PRO_M,
     per: '/month',
-    note: `Or ${PRO_Y} a year, 2 months free`,
-    yearly: [PRO_Y, '/year', `Saves ${PRO_SAVE} compared with paying monthly`],
+    note: `Paid monthly. Or ${byMonth(APP_PRICES.survey.yearly)} a month, paid yearly`,
+    yearly: [byMonth(APP_PRICES.survey.yearly), '/month', `Paid yearly, ${PRO_Y}. Saves ${PRO_SAVE} against ${PRO_M} paid monthly`],
     cta: `Start ${TRIAL}`,
     href: `${BUY}?app=survey`,
     fine: 'Walkthru Pro is the same price. Plot is free while in early access.',
@@ -244,7 +247,7 @@ const PLANS = [
     price: SUITE_M,
     per: '/month per person',
     note: `All 3 apps for one person. Plot Pro included when paid plans launch (${money(SEPARATE_MONTHLY)}/mo value)`,
-    yearly: [SUITE_Y, '/year per person', `Saves ${money(SUITE_YEAR_SAVE)} a year compared with paying monthly`],
+    yearly: [byMonth(SUITE_PRICE.yearly), '/month per person', `Paid yearly, ${SUITE_Y} a person. Saves ${money(SUITE_YEAR_SAVE)} against ${SUITE_M} paid monthly`],
     cta: `Start ${TRIAL}`,
     href: `${BUY}?app=suite`,
     best: true,
@@ -264,7 +267,7 @@ const PLANS = [
     ],
   },
 ];
-const enterpriseLine = () => `<p class="center note" style="margin-top:24px">Enterprise is ${ENT_M} per user a month and adds seat management, 1TB shared team storage, an audit log, priority support, and company single sign-on (SSO, coming soon). <a href="${MAIL}">Contact us</a> to set it up.</p>`;
+const enterpriseLine = () => `<p class="center note" style="margin-top:24px">Enterprise is ${ENT_LEAD}. It adds seat management, 100GB of storage a person, an audit log, priority support, and company single sign-on (SSO, coming soon). <a href="${MAIL}">Contact us</a> to set it up.</p>`;
 
 export const ORG = { '@type': 'Organization', '@id': ORIGIN + '/#org', name: 'Kal Voe', url: 'https://kalvoe.com/', logo: ORIGIN + '/logo512.png', email: MAIL_TO };
 const SOFTWARE = {
@@ -280,7 +283,7 @@ const SOFTWARE = {
     { '@type': 'Offer', name: 'Walkthru Pro yearly', price: String(APP_PRICES.walkthru.yearly), priceCurrency: 'USD' },
     { '@type': 'Offer', name: 'Kal Voe Suite monthly (all 3 apps, per person)', price: String(SUITE_PRICE.monthly), priceCurrency: 'USD' },
     { '@type': 'Offer', name: 'Kal Voe Suite yearly (all 3 apps, per person)', price: String(SUITE_PRICE.yearly), priceCurrency: 'USD' },
-    { '@type': 'Offer', name: 'Enterprise', price: String(ENTERPRISE_PRICE.monthly), priceCurrency: 'USD', description: 'Per user per month, set up by contacting us: seats, shared storage, audit log, custom templates and layouts, and company SSO (coming soon)' },
+    { '@type': 'Offer', name: 'Enterprise', price: String(ENTERPRISE_PRICE.monthly), priceCurrency: 'USD', description: 'Per person per month, for 3 people or more, set up by contacting us: seats, shared storage, audit log, custom templates and layouts, and company SSO (coming soon)' },
   ],
 };
 
@@ -358,12 +361,12 @@ const devs = () => `<div class="devs">
 
 // Monthly or yearly. Pro and the suite have yearly prices; site.js swaps the words in
 // every [data-m][data-y] element when the switch changes.
-const billing = () => `<div class="bill" role="group" aria-label="Billing period"><span class="bill-pill" aria-hidden="true"></span><button type="button" aria-pressed="true" data-bill="m">Monthly</button><button type="button" aria-pressed="false" data-bill="y">Yearly <span>2 months free</span></button></div>`;
+const billing = () => `<div class="bill" role="group" aria-label="Billing period"><span class="bill-pill" aria-hidden="true"></span><button type="button" aria-pressed="false" data-bill="m">Monthly</button><button type="button" aria-pressed="true" data-bill="y">Yearly <span>2 months free</span></button></div>`;
 const plans = (compact = false) => `<div class="plans${compact ? ' plans-sm' : ''}">${PLANS.map((p) => `
   <article class="plan${p.best ? ' best' : ''}">
     <h3>${p.name}</h3>${p.best ? '<p class="flag">Recommended</p>' : ''}
-    <p class="amt">${p.yearly ? `<span class="swap" data-m="${p.price}" data-y="${p.yearly[0]}">${p.price}</span><small class="swap" data-m="${p.per}" data-y="${p.yearly[1]}">${p.per}</small>` : `${p.price}<small>${p.per}</small>`}</p>
-    <p class="note">${p.yearly ? `<span class="swap" data-m="${p.note}" data-y="${p.yearly[2]}">${p.note}</span>` : p.note}</p>
+    <p class="amt">${p.yearly ? `<span class="swap" data-m="${p.price}" data-y="${p.yearly[0]}">${p.yearly[0]}</span><small class="swap" data-m="${p.per}" data-y="${p.yearly[1]}">${p.yearly[1]}</small>` : `${p.price}<small>${p.per}</small>`}</p>
+    <p class="note">${p.yearly ? `<span class="swap" data-m="${p.note}" data-y="${p.yearly[2]}">${p.yearly[2]}</span>` : p.note}</p>
     <ul>${(compact ? p.short : p.items).map((i) => `<li>${i}</li>`).join('')}</ul>
     <a class="btn ${p.best ? 'primary' : 'ghost'}" href="${p.href || SIGNUP}">${p.cta}</a>${p.fine ? `<p class="note">${p.fine}</p>` : ''}
   </article>`).join('')}
@@ -596,14 +599,15 @@ ${cta()}`,
 
 // ---------- Pricing ----------
 const ROWS = [
-  ['Price (monthly)', '$0', '$0', `${PRO_M} (Survey or Walkthru)`, `${SUITE_M} / person / mo (all 3 apps)`, `${ENT_M} / user / mo`],
-  ['Yearly option', '', '', `${PRO_Y} / yr (save ${PRO_SAVE})`, `${SUITE_Y} / person / yr (save ${money(SUITE_YEAR_SAVE)})`, 'Contact us'],
+  ['Price (monthly)', '$0', '$0', `${PRO_M} (Survey or Walkthru)`, `${SUITE_M} / person / mo (all 3 apps)`, `${ENT_M} / person / mo`],
+  ['Yearly option', '', '', `${PRO_Y} / yr (save ${PRO_SAVE})`, `${SUITE_Y} / person / yr (save ${money(SUITE_YEAR_SAVE)})`, `${money(ENTERPRISE_PRICE.yearly)} / person / yr`],
+  ['Yearly price by the month', '', '', byMonth(APP_PRICES.survey.yearly), `${byMonth(SUITE_PRICE.yearly)} / person`, `${byMonth(ENTERPRISE_PRICE.yearly)} / person`],
   ['Free trial', '', '', `${TRIAL_DAYS} days`, `${TRIAL_DAYS} days`, ''],
   ['Account needed', 'No', 'Yes', 'Yes', 'Yes', 'Yes'],
   ['Apps included', 'Survey markup', 'Survey', 'Any 1 app', 'Walkthru + Plot + Survey', 'Walkthru + Plot + Survey'],
   ['Projects', '', '1', 'Unlimited', 'Unlimited', 'Unlimited'],
   ['Documents', '', '5', 'Unlimited', 'Unlimited', 'Unlimited'],
-  ['Storage', 'On your device', '100MB', '10GB', '100GB / person', '1TB shared team storage'],
+  ['Storage', 'On your device', '100MB', '10GB', '100GB / person', '100GB / person, shared by the team'],
   ['Mark up a PDF', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes'],
   ['Every markup tool: pen, eraser, shapes, callouts, measure, OCR', '', 'Yes', 'Yes', 'Yes', 'Yes'],
   ['58 free browser PDF tools (files stay on your device)', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes'],
@@ -623,12 +627,12 @@ const ROWS = [
 const PRICE_FAQ = [FAQ[7], FAQ[8], FAQ[9]];
 const pricing = page({
   path: '/pricing', crumb: 'Pricing',
-  title: `Pricing: Free, Pro ${PRO_M}, Kal Voe Suite ${SUITE_M} & Enterprise | Kal Voe`,
-  desc: `Mark up a PDF with no sign-up, or start a free account with every markup tool. Survey Pro is ${PRO_M}/mo or ${PRO_Y}/yr with a ${TRIAL}. The Kal Voe Suite has all 3 apps for ${SUITE_M}/mo per person (${SUITE_Y}/yr). Enterprise is ${ENT_M}/user/mo.`,
+  title: `Pricing: Free, Pro ${PRO_M}, Kal Voe Suite ${byMonth(SUITE_PRICE.yearly)} & Enterprise | Kal Voe`,
+  desc: `Mark up a PDF with no sign-up, or start a free account with every markup tool. Survey Pro is ${PRO_M}/mo or ${PRO_Y}/yr with a ${TRIAL}. The Kal Voe Suite has all 3 apps for ${byMonth(SUITE_PRICE.yearly)} a person a month, paid yearly. Enterprise is ${byMonth(ENTERPRISE_PRICE.yearly)}.`,
   schema: [SOFTWARE, faqSchema(PRICE_FAQ)],
   body: `<section class="page-head"><div class="wrap">
   <h1>Survey pricing</h1>
-  <p class="lede">Mark up a PDF with no sign-up, or make a free account and get every markup tool with no time limit. When you need more, Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, and the Kal Voe Suite has Walkthru, Plot and Survey for ${SUITE_M} a month per person. Both start with a ${TRIAL}.</p>
+  <p class="lede">Mark up a PDF with no sign-up, or make a free account and get every markup tool with no time limit. When you need more, Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, and the Kal Voe Suite has Walkthru, Plot and Survey for ${SUITE_LEAD}. Both start with a ${TRIAL}.</p>
 </div></section>
 <section class="sec tight"><div class="wrap">${billing()}${plans()}${enterpriseLine()}</div></section>
 <section class="sec"><div class="wrap">
@@ -890,8 +894,8 @@ Pricing:
 - No sign-up ($0): mark up a PDF with Continue without an account, plus 58 free browser PDF tools (files never leave the device).
 - Free account ($0/mo): 1 project, 5 documents, 100MB, every markup tool free.
 - Pro, any one app: Survey or Walkthru, ${PRO_M}/mo or ${PRO_Y}/yr (2 months free), with a ${TRIAL}. Survey Pro adds unlimited projects and documents, 10GB storage, site surveys with data export, spaces and regions, templates, live editing together, OneDrive. Plot is free while in early access.
-- Kal Voe Suite (${SUITE_M}/mo or ${SUITE_Y}/yr per person, ${TRIAL}): all 3 apps bundled (Walkthru + Plot + Survey), 100GB storage, direct job handoffs from site walk to shop drawings to field survey. Walkthru Pro (${PRO_M}/mo) + Survey Pro (${PRO_M}/mo) = ${SUITE_M}/mo today while Plot is free in early access; Suite locks in Plot Pro when paid plans launch (saving ${money(SUITE_SAVE_MONTHLY)}/mo vs ${money(SEPARATE_MONTHLY)}/mo).
-- Enterprise (${ENT_M}/user/mo, contact us): everything in Kal Voe Suite for every seat, seat management, 1TB shared team storage, audit log, priority support, custom templates and export layouts, company single sign-on (SSO, coming soon).
+- Kal Voe Suite (${byMonth(SUITE_PRICE.yearly)}/mo per person paid yearly at ${SUITE_Y}/yr, or ${SUITE_M}/mo paid monthly, ${TRIAL}): all 3 apps bundled (Walkthru + Plot + Survey), 100GB storage, direct job handoffs from site walk to shop drawings to field survey. Walkthru Pro (${PRO_M}/mo) + Survey Pro (${PRO_M}/mo) = ${SUITE_M}/mo today while Plot is free in early access; Suite locks in Plot Pro when paid plans launch (saving ${money(SUITE_SAVE_MONTHLY)}/mo vs ${money(SEPARATE_MONTHLY)}/mo).
+- Enterprise (${byMonth(ENTERPRISE_PRICE.yearly)}/mo per person paid yearly, or ${ENT_M}/mo paid monthly, 3 people or more, contact us): everything in Kal Voe Suite for every seat, seat management, 100GB storage a person, 20 hours of Walkthru transcription a month for each person, audit log, priority support, custom templates and export layouts, company single sign-on (SSO, coming soon).
 
 ## Pages
 

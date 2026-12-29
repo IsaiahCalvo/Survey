@@ -36,7 +36,7 @@ whenever it unblocks: `HANDOFF-excel-sync-next.md` §"Recommended order".
 There are no live keys anywhere on this machine, and creating them requires
 your Stripe dashboard login (and possibly Stripe's business-verification step).
 In the dashboard: activate live mode → create the live products/prices
-(Pro $9.99/mo, Pro $99/yr, Enterprise $20/user/mo) → add a live webhook pointed
+(Pro $12/mo, Pro $120/yr, Enterprise $30/person/mo) → add a live webhook pointed
 at the deployed payments listener → then hand the five live values to the agent
 (publishable key, secret key, webhook secret, three price IDs) and it will wire
 them in and run the one real checkout with you.

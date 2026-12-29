@@ -70,8 +70,8 @@ test('only paid seats lift people to Enterprise, and nobody can call the seat ch
 test('the owner sees the price and the log says what changed', () => {
   assert.equal(minSeatsFor({ seats_used: 1 }), 3);
   assert.equal(minSeatsFor({ seats_used: 12 }), 12);
-  assert.equal(seatsCost(3), '$60 a month');
-  assert.equal(seatsCost(60), '$1,200 a month');
+  assert.equal(seatsCost(3), '$90 a month');
+  assert.equal(seatsCost(60), '$1,800 a month');
   assert.equal(activitySentence({ actor_email: 'olive@acme.com', action: 'billing.updated', details: { status: 'active', seats: 5 } }),
     'olive@acme.com updated the company plan to 5 seats (paid)');
   assert.equal(activitySentence({ action: 'billing.updated', details: { status: 'canceled', seats: 3 } }),
