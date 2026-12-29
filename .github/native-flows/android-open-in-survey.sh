@@ -56,7 +56,7 @@ expect_open() { # <name without .pdf> <shot name>
   attach
   local seen=''
   for _ in $(seq 1 90); do
-    seen=$(ev "(() => { const t = document.body.innerText + ' ' + document.title + ' ' + [...document.querySelectorAll('[aria-label]')].map(n => n.getAttribute('aria-label')).join(' '); const page = document.querySelector('.survey-pdfjs-page-canvas'); return (page ? 'page ' : 'no-page ') + (t.includes('$1') ? 'named' : 'unnamed'); })()" 2>/dev/null || true)
+    seen=$(ev "(() => { const t = document.body.innerText + ' ' + document.title + ' ' + [...document.querySelectorAll('[aria-label]')].map(n => n.getAttribute('aria-label')).join(' '); const canvas = document.querySelector('.survey-pdfjs-page-canvas'); const page = canvas && canvas.width > 0 && !document.body.innerText.includes('Opening $1'); return (page ? 'page ' : 'no-page ') + (t.includes('$1') ? 'named' : 'unnamed'); })()" 2>/dev/null || true)
     [ "$seen" = "page named" ] && break
     sleep 1
   done
@@ -81,4 +81,17 @@ expect_open "Level 2 plan" open-in-survey-running
 adb shell am force-stop "$APP"
 open_from_files "Level 3 plan.pdf" open-in-survey-cold
 expect_open "Level 3 plan" open-in-survey-cold
+
+# Back to the list: the app reopens where it was left, and the walk's next step
+# (offline relaunch) starts from Documents.
+left=$(ev "(() => { const b = [...document.querySelectorAll('[aria-label=\"Back to documents\"]')].find(n => n.offsetParent); if (!b) return 'missing'; b.click(); return 'ok'; })()")
+[ "$left" = "ok" ] || { echo "::error::no Back to documents button ($left)"; exit 1; }
+listed=''
+for _ in $(seq 1 60); do
+  listed=$(ev "document.body.innerText.includes('E2E Sample Drawing') && document.body.innerText.includes('Level 3 plan') ? 'listed' : 'not listed'" 2>/dev/null || true)
+  [ "$listed" = "listed" ] && break
+  sleep 1
+done
+adb exec-out screencap -p > "$OUT/open-in-survey-list.png"
+[ "$listed" = "listed" ] || { echo "::error::the opened file is not in Documents"; exit 1; }
 echo "Open in Survey passed."
