@@ -271,21 +271,51 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
 }
 
 /**
- * Devices a Plot job brought here that someone deleted in Survey (KAL-1055), by
+ * Devices a walk or Plot job brought here that someone deleted in Survey (KAL-1055), by
  * shared id: each file keeps which ones it got, and none of the files holds
- * them now. A job sent again leaves them out, and Plot is told.
- * @param {Array<{markers:object, plotJob?:object|null}>} files
+ * them now. Sent again, they stay out, and Plot is told.
+ * @param {Array<{markers:object, plotJob?:object|null, walkDevices?:object|null}>} files
  * @returns {Map<string, {tag:string, pageId:string}>}
  */
 export function deletedJobDevices(files, jobId) {
-  const own = (files || []).filter((file) => jobId && file?.plotJob?.jobId === jobId);
   const here = new Set((files || []).flatMap((file) => Object.entries(file?.markers || {})
     .filter(([, marker]) => marker && !marker.deleted && !marker.deletedAt).map(([key, marker]) => marker.suiteId || key)));
   const gone = new Map();
-  for (const file of own) {
-    for (const [suiteId, [tag, pageId]] of Object.entries(file.plotJob.devices || {})) if (!here.has(suiteId)) gone.set(suiteId, { tag, pageId });
+  for (const file of jobId ? files || [] : []) {
+    const came = { ...file?.walkDevices?.[jobId], ...(file?.plotJob?.jobId === jobId ? file.plotJob.devices : null) };
+    for (const [suiteId, [tag, pageId]] of Object.entries(came)) if (!here.has(suiteId)) gone.set(suiteId, { tag, pageId });
   }
   return gone;
+}
+
+/**
+ * Where each device this walk or Plot job brought is now, by shared id. One that
+ * went to another sheet there goes to that sheet here too (KAL-1055). A device
+ * on two of its files was copied in Survey, and stays as it is.
+ * @returns {Map<string, {documentId:string, key:string, marker:object}>}
+ */
+export function deviceHomes(files, jobId) {
+  const homes = new Map();
+  const twice = new Set();
+  for (const file of jobId ? files || [] : []) {
+    if (file.plotJob?.jobId !== jobId && !file.walkDevices?.[jobId]) continue;
+    for (const [key, marker] of Object.entries(file.markers || {})) {
+      if (!marker?.suiteWalkBaseline || marker.deleted || marker.deletedAt || !marker.suiteId) continue;
+      if (homes.has(marker.suiteId)) twice.add(marker.suiteId);
+      homes.set(marker.suiteId, { documentId: file.id, key, marker });
+    }
+  }
+  for (const suiteId of twice) homes.delete(suiteId);
+  return homes;
+}
+
+/** The Plot job's drawings that are here and were not in the job this time: their sheets were deleted in Plot. */
+export function drawingsGone(files, jobId, stillIn) {
+  const own = (files || []).filter((file) => jobId && file.plotJob?.jobId === jobId);
+  // An older double of a drawing that is still in the job has its name.
+  const still = new Set(own.filter((file) => stillIn.has(file.id)).map((file) => file.name));
+  return [...new Set(own.map((file) => file.name).filter((name) => name && !still.has(name)))]
+    .map((name) => name.replace(/\.pdf$/i, '')).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
 
 /** "Camera 4": the devices this walk or Plot job put in the Project and no longer has. */

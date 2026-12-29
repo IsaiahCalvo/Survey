@@ -4,7 +4,7 @@
 // about the rest. What happened is said in one line.
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
-import { PLOT_JOB_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
+import { PLOT_JOB_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
@@ -57,6 +57,7 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
         ...row,
         markers: handle.getSurveyMarkers() || {},
         plotJob: handle.getMeta(PLOT_JOB_META) || null,
+        walkDevices: handle.getMeta(WALK_DEVICES_META) || null,
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
         versions: templates.map((template) => handle.getMeta(`surveyTemplateBinding:${template.id}`))
           .filter((binding) => binding?.used && binding.snapshot).map((binding) => binding.snapshot),
@@ -207,6 +208,8 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (gone.length) {
     said.push(`${count(gone.length, 'device is', 'devices are')} no longer in the ${isWalk ? 'walk' : 'job'}: ${someNames(gone)}.`);
   }
+  const old = result.goneDrawings || [];
+  if (old.length) said.push(`${count(old.length, 'drawing is', 'drawings are')} no longer in the job and ${old.length === 1 ? 'stays' : 'stay'} in Survey: ${someNames(old)}.`);
   const kept = result.deletedHere || [];
   if (kept.length) said.push(`${count(kept.length, 'device', 'devices')} deleted in Survey ${kept.length === 1 ? 'stays' : 'stay'} out: ${someNames(kept)}. History can bring ${kept.length === 1 ? 'it' : 'them'} back.`);
   if ((added || result.drawings) && result.closets) said.push(`${count(result.closets, 'closet stays', 'closets stay')} in the ${isWalk ? 'walk' : 'job'}: Survey has no closets.`);
@@ -217,7 +220,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
     said.push(`Other people here can’t open these devices until ${template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.`);
   }
   if (result.photos?.failed) said.push(`${count(result.photos.failed, 'photo')} could not be added.`);
-  return { text: said.join(' '), tone: waiting || gone.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
+  return { text: said.join(' '), tone: waiting || gone.length || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
 }
 
 /** The drawing to open after an import: the first with devices, else the first. */
