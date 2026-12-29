@@ -50,4 +50,14 @@ describe('a canceled trial and a plan bought outside Survey (KAL-1046)', () => {
     assert.match(src, /await sendSuitePlanCancelScheduled\(supabase, subscription, event\.data\.previous_attributes\);/);
     assert.match(src, /if \(surveyRow\) return;/);
   });
+
+  it('a plan that ends is mailed once, whichever app it was for, under its own name', () => {
+    assert.match(src, /await sendSuitePlanEnded\(supabase, subscription\);\s*await handleSubscriptionDeleted\(supabase, subscription\);/);
+    assert.doesNotMatch(src, /planName: 'Pro Monthly'/);
+  });
+
+  it('the receipt names the next billing date, not the end of the period before', () => {
+    assert.doesNotMatch(src, /invoice\.period_end \?/);
+    assert.match(src, /longDate\(subscriptionPeriod\(subscription\)\.end\)/);
+  });
 });
