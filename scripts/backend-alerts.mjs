@@ -54,7 +54,10 @@ export const QUERIES = Object.freeze({
   functionCalls: `select count() as n from logs where source = 'function_edge_logs'`,
   // Traffic out through the API gateway. File answers log their size; data and
   // sign-in answers don't, so those are counted and sized by API_ANSWER_BYTES.
-  trafficOut: `select sum(toInt64OrZero(log_attributes['response.headers.content_length'])) as file_bytes,
+  // A HEAD answer logs the file's length but sends no body (Home thumbnails
+  // start each PDF with one), so it is left out (KAL-1032).
+  trafficOut: `select sumIf(toInt64OrZero(log_attributes['response.headers.content_length']),
+        log_attributes['request.method'] != 'HEAD') as file_bytes,
       countIf(log_attributes['request.path'] not like '/storage/%') as api_calls
     from logs where source = 'edge_logs'`,
   stripeWebhookErrors: `select countIf(toInt32OrZero(log_attributes['response.status_code']) >= 500) as server,

@@ -2,6 +2,7 @@
    Home (trial 2026-11-09): the Add tag popover, tag chips on a row, the side
    bar's views and Tags list (the phone's Show menu, KAL-926), the list-size menu and
    Tiles. Styles: homeLibrary.css. */
+import MenuGlide from '../components/MenuGlide.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Expander from '../components/Expander.jsx';
 import MotionPresence from '../components/MotionPresence.jsx';
@@ -258,6 +259,7 @@ export function ListViewButton({ density, onChange, phone = false }) {
       <MotionPresence open={open} kind="menu">
       {open ? (
         <div className="hub-menu home-view-menu" role="menu" aria-label="List view">
+          <MenuGlide />
           {LIST_DENSITIES.map(([key, label]) => (
             <button
               key={key}

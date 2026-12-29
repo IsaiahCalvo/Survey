@@ -13,7 +13,7 @@ const source = readFileSync(url, 'utf8')
   .replace("from 'react'", "from '" + import.meta.resolve('react') + "'")
   .replace("from './homeLibrary.js'", "from '" + new URL('./homeLibrary.js', url).href + "'")
   .replace("from '../utils/inIdChunks.js'", "from '" + new URL('../utils/inIdChunks.js', url).href + "'");
-const { useHomeExtras, loadHomeExtras, recordDocumentOpened } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+const { useHomeExtras, loadHomeExtras, recordDocumentOpened, flushWaitingOpens } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
 function database() {
   const db = {
@@ -199,4 +199,27 @@ test('two rejected offline edits roll back to the saved labels if a reload also 
     assert.deepEqual(await Promise.all([first, second]), [false, false]);
   });
   assert.deepEqual(Object.fromEntries(db.api.tagsByDoc), { saved: ['Office'] });
+});
+
+// KAL-1044: a file opened with no signal lost its "Last opened" at the next start.
+test('an open made with no signal is kept, shown, and sent later with its own time', async (t) => {
+  const db = await mount(t, true);
+  let up = false;
+  const calls = [];
+  db.rpc = async (name, args) => {
+    if (!up) return { error: { message: 'TypeError: Failed to fetch' } };
+    calls.push([name, args]);
+    return { data: args.p_opened_at };
+  };
+  const kept = () => JSON.parse(localStorage.getItem('survey_home_opens_waiting_a') || '{}');
+  await act(async () => { recordDocumentOpened('doc-1', { client: db, enabled: true, userId: 'a' }); });
+  const at = kept()['doc-1'];
+  assert.ok(at > 0);
+  await db.login('b');
+  await db.login('a');
+  assert.equal(db.api.openedByDoc.get('doc-1'), at, 'still there after a new start');
+  up = true;
+  await flushWaitingOpens(db, 'a');
+  assert.deepEqual(calls, [['mark_document_opened_at', { p_document_id: 'doc-1', p_opened_at: new Date(at).toISOString() }]]);
+  assert.deepEqual(kept(), {});
 });

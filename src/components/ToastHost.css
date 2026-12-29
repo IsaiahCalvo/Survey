@@ -170,4 +170,8 @@ html[data-undo-toast-open] .app-toast-host[data-bottom-clear="1"] {
   html.survey-viewer-open[data-undo-toast-open]:has(.sheet-set-bar):has(.pinned-dock-shell.is-bottom) .app-toast-host[data-bottom-clear="1"] {
     bottom: 168px;
   }
+  /* ...and over a notice at the foot of the page (KAL-1044). */
+  html.survey-viewer-open[data-undo-toast-open][data-page-foot-chip][data-page-foot-chip] .app-toast-host[data-bottom-clear="1"] {
+    bottom: calc(var(--page-foot-chip-top, 62px) + 72px);
+  }
 }

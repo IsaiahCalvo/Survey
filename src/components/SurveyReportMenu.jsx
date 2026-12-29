@@ -1,6 +1,7 @@
 // The Survey panel's Report button (nightly 'survey-report'): one button that
 // opens a short menu of formats. The report kit picked in the template sets
 // what the report holds; this only picks the file type.
+import MenuGlide from './MenuGlide.jsx';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../Icons';
 import Spinner from './Spinner';
@@ -71,6 +72,7 @@ export default function SurveyReportMenu({ className, phone = false, disabled, b
               items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
             }}
           >
+            <MenuGlide />
             {REPORT_FORMATS.map((f, i) => (
               <button
                 key={f.id}

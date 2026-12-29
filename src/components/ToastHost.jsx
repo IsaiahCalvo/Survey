@@ -51,7 +51,7 @@ const TYPE_CLASS = { info: 'info', success: 'success', error: 'error', warn: 'wa
 // screen, wherever the shell put it (see .app-toast-host).
 const PHONE_TOP_CHROME_SELECTORS = ['.mobile-pdf-header', '.mobile-pdf-properties', '.survey-hub .header', '.document-lock-banner', '.storage-banner'];
 
-const DESKTOP_BOTTOM_CHROME_SELECTORS = ['.sheet-set-bar', '.pinned-dock-shell.is-bottom'];
+const DESKTOP_BOTTOM_CHROME_SELECTORS = ['.sheet-set-bar', '.pinned-dock-shell.is-bottom', '.marks-hidden-chip', '.measure-no-scale-chip'];
 
 export default function ToastHost() {
   const tip = useTooltip();

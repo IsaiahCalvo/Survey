@@ -104,6 +104,8 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     setUrls((cur) => {
       const next = new Map(cur);
       for (const [k, v] of map) next.set(k, v);
+      // null: asked for and not given (no signal), so the tile stops waiting.
+      for (const row of rows) { const path = shownPath(row); if (path && !next.has(path)) next.set(path, null); }
       return next;
     });
   }, [client, visit]);
@@ -168,7 +170,7 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     setUrls((cur) => {
       let next = cur;
       for (const row of rows) {
-        if (next.has(row.path) || !row._blob) continue;
+        if (next.get(row.path) || !row._blob) continue;
         let url = pendingUrls.get(row.id);
         if (!url) {
           try { url = URL.createObjectURL(row._blob); } catch (_e) { continue; }

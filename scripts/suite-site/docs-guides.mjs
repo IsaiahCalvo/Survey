@@ -3,7 +3,7 @@ import { plotCliReference } from './docs-plot-cli.mjs';
 import { SOURCES, comparison } from './docs-compare.mjs';
 
 const guideCompare = (product, options) => table(`Choosing a tool alongside ${product}`, ['Alternative', 'Where it fits'], options);
-const workflow = link('/docs#suite-workflow', 'Suite workflow');
+const workflow = link('/docs#suite-workflow', 'how to move a job between the apps');
 const agents = link('/docs/agents', 'Agent setup and tool catalog');
 const bullet = (label, text) => `<strong>${label}.</strong> ${text}`;
 
@@ -13,7 +13,7 @@ export function hubGuide() {
     ['walkthru', '/docs/walkthru', 'Walkthru', 'Record a site walk on floor plans and share a report.'],
     ['plot', '/docs/plot', 'Plot', 'Build plan sets, use Typicals and run the Plot CLI.'],
     ['kalvoe', '/docs/agents', 'AI agents', 'Connect through WebMCP, remote MCP or the local Plot CLI.'],
-    ['kalvoe', '#suite-workflow', 'Suite workflow (.kvjob)', 'Carry a walk into design and bring field changes back.'],
+    ['kalvoe', '#suite-workflow', 'Move a job between the apps', 'Carry a walk into design and bring field changes back.'],
     ['kalvoe', '/docs/troubleshooting', 'Get help', 'Account and billing help, shortcuts and fixes for common messages.'],
   ];
   return {
@@ -24,13 +24,13 @@ export function hubGuide() {
       ['quick-start', 'Quick start', `<div class="docs-cards">${cards.map(([id, href, name, text]) =>
         `<a class="docs-card app-${id}" href="${href}"><img src="/kal-voe/static/${id}.svg" alt="" width="38" height="38" /><strong>${esc(name)}</strong><span>${esc(text)}</span></a>`,
       ).join('\n')}</div>`],
-      ['suite-workflow', 'Suite workflow (.kvjob)', note('The Suite handoff is in Nightly in Walkthru and Survey. Plot is in early access.') + list([
-        bullet('Walk the site in Walkthru', 'Add floor plans and capture Nodes by Category with notes and photos. Export the walk as a .kvjob.'),
-        bullet('Import the walk in Plot', 'Preview the package and assign a Plot Block to any unmapped Category. Apply the import to create plan Sheets and Devices. Set Typicals, tag Devices and review the schedules before issuing drawings.'),
-        bullet('Send the design to Survey', 'Export a .kvjob from Plot. In Survey, choose the destination Project, template and module, then preview the match. Confirm the selected matches before importing. Keep the original Plot package for the return.'),
-        bullet('Verify the install in Survey', 'Use the items on the issued plans to record checklist answers, status and field notes. Export the field return from Survey using the original package.'),
-        bullet('Review and apply the return in Plot', 'Preview numbered field changes. Resolve any ambiguous Device matches and accept only the changes you want to keep. Plot records accepted changes as one undo step.'),
-      ], 'ol') + p(`See ${link('/docs/plot#job-handoff', 'Plot commands for the handoff')} or ${link('/docs/agents#prompt-recipes', 'ask an agent to help')}.`), 'field changes package import export handoff as built stage field return'],
+      ['suite-workflow', 'Move a job between the apps', p('Sign in to all three apps with the same Kal Voe account. Each app’s <strong>Share</strong> menu then sends the job to the next one.') + list([
+        bullet('Walk the site in Walkthru', 'Add floor plans and place Nodes by Category, with notes and photos. Then choose <strong>Share → Send to Plot</strong>.'),
+        bullet('Draw the job in Plot', 'Plot shows what came from the walk before it adds it. Pick a Block for any Category it doesn’t know. Set Typicals, tag Devices and check the schedules, then issue the drawings.'),
+        bullet('Send the design to Survey', 'Choose <strong>Share → Send to Survey</strong> and pick the Project. Survey matches each Device to a Category in your template and asks only about the ones it can’t match.'),
+        bullet('Verify the install in Survey', 'Record checklist answers, status and field notes on the issued plans. When the work is ready to go back, choose <strong>Send back to Plot</strong> in the Project.'),
+        bullet('Review and apply the return in Plot', 'Plot lists the field changes. Accept the ones you want to keep. One Undo takes them all back.'),
+      ], 'ol') + p('No connection, or a job for another company? Choose <strong>Share → Download job file (.kvjob)</strong> and open that file in the next app.') + p(`See ${link('/docs/plot#job-handoff', 'Plot commands for the handoff')} or ${link('/docs/agents#prompt-recipes', 'ask an agent to help')}.`), 'field changes package import export handoff as built stage field return'],
       ['help-and-reference', 'Help and reference', list([
         `${link('/docs/account', 'Accounts and billing')}: sign in, plan limits, cancel, export and delete.`,
         `${link('/docs/requirements', 'Requirements')}: devices, browsers, offline work and file size limits.`,
@@ -74,17 +74,17 @@ export function surveyGuide(app) {
       ], 'ol'), 'Y N N/A check checklists excel templates categories status entities marker'],
       ['project-organization', 'Spaces, Sheet Sets, Issues and Reviews', list([
         bullet('Spaces', 'Group named regions on one or more pages. Selecting a Space focuses the view on those regions so you can work through a room or area.'),
-        bullet('Sheet Sets', 'In Nightly, use Sheet Set view to move through the sheets together. Stepping to the next sheet replaces the current sheet in its tab.'),
+        bullet('Sheet Sets', 'Use Sheet Set view to move through the sheets together. Stepping to the next sheet replaces the current sheet in its tab.'),
         bullet('Issues', 'Use a Project’s Issues and Tasks lists to track findings with IDs and statuses. Filter the list or export it as CSV.'),
-        bullet('Reviews', 'In Nightly, use document review to see status, owner and annotation count. Review stamps can show the outcome on the drawing.'),
-      ]) + note('Workspace tools can depend on the build and enabled features. Check Nightly if an option is missing.'), 'sheet set drawing revisions issue tracking review stamps project areas'],
-      ['offline-and-sync', 'Offline work and multi-tab sync', p('For cloud PDFs in Nightly, use <strong>Make available offline</strong> from the document menu while connected. Wait for Survey to show that the document is kept on this device. A cloud document you haven’t kept may require a connection to open.') + p('Check the save status while you work. Changes to an open document can sync between tabs, and pending edits on this device can sync to the cloud when you reconnect. Keep the original browser profile or app data until the work shows as synced.'), 'multi tab multi-tab offline device local cloud save sync no signal'],
-      ['live-spreadsheets', 'Microsoft 365 and Google Sheets', p('Export an .xlsx file to open in Excel or Google Sheets. For a live link, open <strong>Live sync</strong> in the Survey tools and connect the Microsoft or Google account that owns or can edit the sheet. Live links need an eligible account and feature access. Google Sheets live sync is in Nightly.') + list([
+        bullet('Reviews', 'Use document review to see status, owner and annotation count. Review stamps can show the outcome on the drawing.'),
+      ]), 'sheet set drawing revisions issue tracking review stamps project areas'],
+      ['offline-and-sync', 'Offline work and multi-tab sync', p('While connected, choose <strong>Make available offline</strong> from the document’s menu. The Mac and Windows app also keeps the documents you open. Wait for Survey to show that the document is kept on this device. A cloud document you haven’t kept may require a connection to open.') + p('Check the save status while you work. Changes to an open document can sync between tabs, and pending edits on this device can sync to the cloud when you reconnect. Keep the original browser profile or app data until the work shows as synced.'), 'multi tab multi-tab offline device local cloud save sync no signal'],
+      ['live-spreadsheets', 'Microsoft 365 and Google Sheets', p('Export an .xlsx file to open in Excel or Google Sheets. For a live link, open <strong>Live sync</strong> in the Survey tools and connect the Microsoft or Google account that owns or can edit the sheet.') + list([
         'Link a workbook or Google Sheet from the provider shown in the panel. Use Survey’s mapped rows and columns for sync.',
         'Make a test answer from Survey, check the linked sheet, then make a supported edit in the sheet and check Survey.',
         'Use the live sync status to check whether edits have reached both sides. Keep the sheet connected and online for the exchange.',
       ], 'ol'), 'Excel Microsoft 365 OneDrive Google Sheets two way live spreadsheets sync workbook export'],
-      ['devices-and-shortcuts', 'Devices and keyboard shortcuts', p(`Survey is available on the web on phones, tablets and computers. Native iOS and Android builds and Electron desktop builds for macOS and Windows have separate release channels. The ${link('https://survey.kalvoe.com/devices', 'public device guide')} points to the browser for general access.`) + table('Common Survey shortcuts', ['Action', 'Default key'], shortcuts.map(([name, key]) => [name, `<kbd>${esc(key)}</kbd>`])), 'native iOS Android desktop Mac Windows phones ipad keyboard shortcuts hotkeys'],
+      ['devices-and-shortcuts', 'Devices and keyboard shortcuts', p(`Survey runs in a browser on computers, tablets and phones. You can also ${link('https://survey.kalvoe.com/desktop-app.html', 'get the Mac or Windows app')}, which opens and saves your work with no internet.`) + table('Common Survey shortcuts', ['Action', 'Default key'], shortcuts.map(([name, key]) => [name, `<kbd>${esc(key)}</kbd>`])), 'native iOS Android desktop Mac Windows phones ipad keyboard shortcuts hotkeys'],
       ['agent-access', 'Survey WebMCP and hosted MCP', p(`Use WebMCP with your signed-in Survey tab, or connect a remote client through Streamable HTTP at ${link('https://survey.kalvoe.com/mcp', 'survey.kalvoe.com/mcp')}. An approved read-only ${code('sat_')} token also works. Read ${agents}.`), 'agent API connector WebMCP MCP OAuth remote hosted token'],
       ['alternatives', 'Survey compared with PDF review tools', guideCompare('Survey', [
         [link(SOURCES.adobe, 'Adobe Acrobat'), 'Choose Acrobat for PDF editing, redaction, scan conversion and e-signature workflows. Choose Survey when the work is measured plans and field checklist data tied to each marker.'],
@@ -118,7 +118,7 @@ export function walkthruGuide(app) {
         bullet('Email invite', 'Invite collaborators by email and choose the access the share dialog offers. Use invites when the person needs signed-in access.'),
         bullet('Public share', 'Copy the public link for a read-only review. Check what the link shows before sharing field photos or notes.'),
         bullet('PDF and CSV', 'Export the PDF when a reviewer needs the plan and walk context. Use CSV for a tabular list of Nodes. The markups list has its own CSV export.'),
-        bullet('Suite package', `In Walkthru Nightly with Suite enabled, export a .kvjob to carry plan data into Plot. Preview the import and check the Category-to-Block match in Plot. See the ${workflow}.`),
+        bullet('Plot and Survey', `Choose <strong>Share → Send to Plot</strong> or <strong>Send to Survey</strong> to pass the walk on, or download it as a .kvjob job file. See ${workflow}.`),
       ]), 'public share email invite PDF CSV report export kvjob handoff Plot'],
       ['agent-access', 'Walkthru WebMCP and HTTP MCP', p(`When agent tools are available in your Walkthru build, use WebMCP in a signed-in tab and start with ${code('walkthru_whoami')}. The remote MCP endpoint is ${code('https://walkthru.kalvoe.com/api/mcp')} over Streamable HTTP. The same Survey-issued ${code('sat_')} credential can read your own records, including records on company walks. See ${agents} for rollout status and write access.`), 'agent API WebMCP MCP OAuth remote shared sat token'],
       ['alternatives', 'Walkthru compared with field tools', guideCompare('Walkthru', [
