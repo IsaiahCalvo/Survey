@@ -1,0 +1,63 @@
+/* Windows contrast themes (KAL-1048). Such a theme paints every background and
+   every word in its own few colours, so what was told by a fill alone is gone:
+   an icon that is a fill seen through a mask, a switch, a swatch, which tab is
+   chosen. And it blacked out the words of a Text box on the page.
+
+   Survey holds this file. Walkthru carries it byte for byte
+   (scripts/sync-survey-look.mjs there). Plot says the same in its states.css. */
+@media (forced-colors: active) {
+  /* The page is what prints: it keeps its own colours, marks and all. A menu
+     or a window that opens over it takes the theme's. */
+  .survey-pdfjs-page-div { forced-color-adjust: none; outline: 1px solid CanvasText; }
+  /* The browser turns the theme back on for words inside an SVG. */
+  .survey-pdfjs-page-div :is(text, foreignObject) { forced-color-adjust: none; }
+  .survey-pdfjs-page-div :is([role='menu'], [role='dialog'], [role='listbox'], [role='toolbar']) { forced-color-adjust: auto; }
+
+  /* Icons that are a background seen through a mask: Pan, Select and Shapes
+     came out as empty boxes (#2467). */
+  [data-mask-icon] { forced-color-adjust: none; background-color: ButtonText !important; }
+  :disabled > [data-mask-icon] { background-color: GrayText !important; }
+
+  /* A colour to pick, and the save dot, are known by their colour. */
+  [class*='swatch']:not([class*='swatches'], [class*='__name']),
+  [data-ink-swatch],
+  [data-sync-badge] { forced-color-adjust: none; }
+
+  :is([class*='swatch-disc'], .hero-swatch__fill) { outline: 1px solid CanvasText; }
+
+  /* The chosen tab, row, tool or page. */
+  :is(
+    [aria-pressed='true'],
+    [aria-selected='true'],
+    [aria-current]:not([aria-current='false']),
+    [role='radio'][aria-checked='true'],
+    [role='checkbox'][aria-checked='true'],
+    [role='menuitemradio'][aria-checked='true'],
+    [data-chrome-rail] [aria-expanded='true']
+  ):not(.survey-pdfjs-page-div *) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /* A layer's button hugs its name. */
+  .layers-row__select[aria-checked='true'] { outline-offset: 1px; }
+
+  /* Switches: a line round the track, filled while on, and a knob. */
+  :is(.switch-track, .account-switch-track, .page-grid-settings__knob, .photo-switch) {
+    background: Canvas !important;
+    box-shadow: none !important;
+    outline: 1px solid CanvasText;
+  }
+  [aria-checked='true'] > :is(.switch-track, .account-switch-track, .page-grid-settings__knob),
+  .photo-switch[aria-checked='true'] { background: Highlight !important; }
+  :is(.switch-track, .account-switch-track, .page-grid-settings__knob)::after,
+  .photo-switch > span { background: CanvasText !important; }
+  [aria-checked='true'] > :is(.switch-track, .account-switch-track, .page-grid-settings__knob)::after,
+  .photo-switch[aria-checked='true'] > span { background: HighlightText !important; }
+
+  /* How full, how far. */
+  [role='progressbar'] { outline: 1px solid CanvasText; }
+  [role='progressbar'] > * { background: Highlight !important; }
+
+  :focus-visible { outline: 3px solid Highlight !important; }
+}

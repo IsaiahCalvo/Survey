@@ -7,6 +7,8 @@
 @import './styles/swatches.css';
 /* Finger-sized targets on the desktop layout (touch screens only). */
 @import './styles/touchTargets.css';
+/* Windows contrast themes. */
+@import './styles/contrastTheme.css';
 
 * {
   margin: 0;
