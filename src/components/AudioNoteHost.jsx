@@ -111,7 +111,9 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
       open={open}
       title="New audio note"
       ariaLabel="New audio note"
-      onClose={onCancel}
+      // Escape, the X or a press outside ends a recording and keeps it here;
+      // the Cancel button throws it away (KAL-1043).
+      onClose={recState === 'recording' ? stopRec : onCancel}
       width={380}
       zIndex={1400}
       cardProps={{ 'data-audio-note-dialog': 'create' }}

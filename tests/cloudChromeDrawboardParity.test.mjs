@@ -363,7 +363,7 @@ test('cloud grabbers: an edge grabber keeps ONE element type, so a drag survives
 test('cloud chrome: the scallop glow paints UNDER the ink so the cloud keeps its own colour', () => {
   const layer = read('src/components/SVGAnnotationLayer.jsx');
   const glowAt = layer.indexOf('data-cloud-glow="true"');
-  const inkAt = layer.indexOf('{renderElement}');
+  const inkAt = layer.indexOf('{tinted(computedTransform');
   assert.ok(glowAt > 0 && inkAt > 0, 'both markers found');
   assert.ok(
     glowAt < inkAt,

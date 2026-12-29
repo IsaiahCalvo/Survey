@@ -196,3 +196,35 @@ test('while recording, New audio note has one Cancel', async (t) => {
   assert.ok(names.includes('Stop'));
   assert.equal(names.filter((name) => name === 'Cancel').length, 1);
 });
+
+// KAL-1043: a Survey Marker's panel closed while it records.
+async function leftTake(t, { keepOnLeave, ms }) {
+  const { render, requests, recorders } = await fixture(t);
+  let mic;
+  const clips = [];
+  function Recorder() { mic = useAudioRecorder({ keepOnLeave, onRecorded: (file, durationMs, how) => clips.push({ durationMs, how }) }); return null; }
+  let now = 1_000_000;
+  t.mock.method(Date, 'now', () => now);
+  await render(Recorder);
+  const open = stream();
+  await act(async () => { const pending = mic.start(); requests[0].resolve(open); await pending; });
+  recorders[0].ondataavailable({ data: new Blob(['said']) });
+  now += ms;
+  await render(() => null);
+  await act(async () => recorders[0].onstop());
+  assert.equal(recorders[0].state, 'inactive');
+  assert.equal(open.stopped(), true);
+  return clips;
+}
+
+test('a recording left behind when its panel closes is kept', async t => {
+  assert.deepEqual(await leftTake(t, { keepOnLeave: true, ms: 5000 }), [{ durationMs: 5000, how: { left: true } }]);
+});
+
+test('a take under a second is dropped when its panel closes', async t => {
+  assert.deepEqual(await leftTake(t, { keepOnLeave: true, ms: 900 }), []);
+});
+
+test('a take nobody asked to keep is dropped when its panel closes', async t => {
+  assert.deepEqual(await leftTake(t, { keepOnLeave: false, ms: 5000 }), []);
+});
