@@ -688,6 +688,7 @@ export async function openAnnotationDoc({
     idbProvider: null,
     stopRowNotes: null,     // stops hearing which rows of the log are new
     notedFromSeq: null,     // lowest seq heard of and not read yet
+    notedToSeq: null,       // highest one: a catch-up may cover the lowest only
     notedRowsTimer: null,
     notedReadAt: 0,         // when the last read of noted rows began
     notedReadRange: null,   // [from, to]: what the last read of noted rows took in
@@ -6116,6 +6117,7 @@ function scheduleNotedRowsRead(state, seq) {
   const [readFrom, readTo] = state.notedReadRange || [];
   if (seq >= readFrom && seq <= readTo) return;
   state.notedFromSeq = state.notedFromSeq == null ? seq : Math.min(state.notedFromSeq, seq);
+  state.notedToSeq = Math.max(Number(state.notedToSeq) || 0, seq);
   armNotedRowsRead(state);
 }
 
@@ -6139,8 +6141,15 @@ function readNotedRows(state) {
   let from = null;
   state.authoritativeChain = state.authoritativeChain.then(async () => {
     from = state.notedFromSeq;
+    const to = state.notedToSeq;
     state.notedFromSeq = null;
-    if (state.destroyed || from == null || from <= (Number(state.coveredSeq) || 0)) return;
+    state.notedToSeq = null;
+    // A catch-up or a checkpoint can have covered the first rows heard of
+    // since; the later ones are still unread (KAL-1050: they were dropped, and
+    // a mark stayed missing on this screen until it was opened again).
+    const covered = Number(state.coveredSeq) || 0;
+    if (state.destroyed || from == null || to <= covered) return;
+    from = Math.max(from, covered + 1);
     let changed = false;
     let failure = null;
     const readTo = await readWalRowsAfter(state, from - 1, 'new rows read', async (row) => {

@@ -267,6 +267,10 @@ export function resolveAnnotationAt(e, { acceptMark = null } = {}) {
   // text box sitting in the empty space under it — test the callout's parts
   // instead (lines by stroke geometry, text box / tip / knee by their box).
   const calloutCarrierContainsPoint = (el, withBand = false) => {
+    // A text box takes the same band round its border, on the same terms.
+    if (withBand && !el?.getAttribute?.('data-callout-id')) {
+      return svgGeometryContainsPoint(el?.querySelector?.('[data-text-hit-target]'));
+    }
     if (!el?.getAttribute?.('data-callout-id') || typeof el.querySelectorAll !== 'function') {
       return rectContainsPoint(el);
     }
@@ -332,8 +336,8 @@ export function resolveAnnotationAt(e, { acceptMark = null } = {}) {
       // Carriers that contain real geometry targets were already decided by
       // pass 1 — skip them so hollow interiors can't resurrect via bbox.
       const candidates = Array.from(wrapper.querySelectorAll('[data-annotation-index], [data-callout-id], [data-counter-overlay], [data-path-bbox-hit-target="true"]')).reverse();
-      const calloutBands = candidates.filter((el) => el.getAttribute?.('data-callout-hit-targets'));
-      for (const [order, el] of [...candidates, ...calloutBands].entries()) {
+      const bands = candidates.filter((el) => el.getAttribute?.('data-callout-hit-targets') || el.querySelector?.('[data-text-hit-target]'));
+      for (const [order, el] of [...candidates, ...bands].entries()) {
         inspected += 1;
         if (typeof el.querySelector === 'function'
           && el.querySelector('[data-path-hit-target="true"], [data-shape-hit-target]')) {
