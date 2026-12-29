@@ -17,9 +17,15 @@ for i in 1 2 3; do xcrun simctl openurl "$UDID" "http://127.0.0.1:8765/Level%202
 sleep 12
 xcrun simctl io "$UDID" screenshot "$OUT/0-safari.png"
 flow() { maestro --device "$UDID" test --test-output-dir "$OUT" ".github/native-flows/$1.yaml"; }
-running() { xcrun simctl spawn "$UDID" launchctl list | grep -q "UIKitApplication:com.kalvoe.survey"; }
+# Survey was closed above, so it runs again only once the sheet hands it the PDF.
+running() {
+  for i in $(seq 1 10); do
+    xcrun simctl spawn "$UDID" launchctl list | grep -q "UIKitApplication:com.kalvoe.survey" && return 0
+    sleep 3
+  done
+  return 1
+}
 if flow ios-open-in-survey; then
-  sleep 5
   if ! running; then
     echo "The share sheet dropped the taps; clicking with the Mac's mouse."
     open -a Simulator; sleep 6
