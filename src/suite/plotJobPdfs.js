@@ -1,5 +1,7 @@
 // A native .plt stores PDF underlays, while a Plot export contains the drawn
 // sheets and devices. Copy only the original PDF pages actually used in the job.
+import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
+
 const SHARED_FILE = 'plot-file:';
 const PDF_HEADER = [37, 80, 68, 70, 45];
 
@@ -42,7 +44,8 @@ export async function readPlotJobDrawing(bytes, fileName) {
   }
   if (!sources.size) throw new Error('This job has no stored source PDFs. Open it in Plot to export the drawings.');
 
-  const { PDFDocument } = await import('pdf-lib');
+  const pdfLib = await import('pdf-lib');
+  const { PDFDocument } = pdfLib;
   const files = [];
   for (const [encoded, { name, pages }] of sources) {
     try {
@@ -53,6 +56,7 @@ export async function readPlotJobDrawing(bytes, fileName) {
         files.push(pdfFile(pdfBytes, name));
       } else {
         const used = await PDFDocument.create();
+        for (const index of indices) keepOwnPictures(pdfLib, original, original.getPage(index));
         for (const page of await used.copyPages(original, indices)) used.addPage(page);
         files.push(pdfFile(await used.save(), name));
       }
