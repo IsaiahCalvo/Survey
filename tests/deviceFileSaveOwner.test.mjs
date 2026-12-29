@@ -24,3 +24,10 @@ test('a failed device-copy removal still reports the save', () => {
   assert.match(actions, /deviceCopyLeft: removed === false/);
   assert.match(actions, /if \(!accepted\) return \{ ok: false, reason: 'marks'/);
 });
+
+test('the strip over the list saves every device file and stays on Home', () => {
+  const ledger = readFileSync(new URL('../src/home/DocumentsLedger.jsx', import.meta.url), 'utf8');
+  assert.match(ledger, /onSaveDeviceFile\(row, \{ stayHome: true \}\)/);
+  const save = dashboard.slice(dashboard.indexOf('const saveDeviceFile = async'));
+  assert.match(save, /result\.closedTabs && uploaded && !stayHome/);
+});

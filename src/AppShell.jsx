@@ -176,6 +176,7 @@ import MarksHiddenChip from './components/MarksHiddenChip.jsx';
 import { enterBrowserFullscreen, isFocusModeKey, leaveBrowserFullscreen } from './utils/focusMode.js';
 import EyeGlyph from './components/EyeGlyph.jsx';
 import './styles/marksHidden.css';
+import './styles/pdfOpenFailure.css';
 import { isTypingTarget } from './utils/typingTarget.js';
 import { usePolylineCurve } from './hooks/usePolylineCurve.js';
 import { POLYLINE_CURVE_SET_EVENT } from './utils/polySpline.js';

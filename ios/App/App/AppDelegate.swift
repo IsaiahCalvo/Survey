@@ -7,7 +7,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        window?.overrideUserInterfaceStyle = SurveyAppearancePlugin.savedStyle
         return true
     }
 
@@ -46,4 +46,42 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+}
+
+/// The phone's clock, keyboard and own sheets take Survey's Light, Dark or
+/// Match system. The page says which (src/mobile/phoneAppearance.js); it is
+/// kept, so the next start is right before the page draws.
+@objc(SurveyAppearancePlugin)
+class SurveyAppearancePlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "SurveyAppearancePlugin"
+    let jsName = "SurveyAppearance"
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise)]
+
+    private static let key = "survey.appearance"
+
+    /// Survey opens dark until the person picks.
+    static var savedStyle: UIUserInterfaceStyle {
+        switch UserDefaults.standard.string(forKey: key) {
+        case "light": return .light
+        case "system": return .unspecified
+        default: return .dark
+        }
+    }
+
+    @objc func set(_ call: CAPPluginCall) {
+        UserDefaults.standard.set(call.getString("appearance") ?? "dark", forKey: Self.key)
+        DispatchQueue.main.async {
+            self.bridge?.viewController?.view.window?.overrideUserInterfaceStyle = Self.savedStyle
+            call.resolve()
+        }
+    }
+}
+
+class SurveyViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(SurveyAppearancePlugin())
+    }
+
+    /// The clock is dark on a light app and light on a dark one.
+    override var preferredStatusBarStyle: UIStatusBarStyle { .default }
 }

@@ -499,6 +499,17 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 
 .mobile-pdf-header__page-input:focus { outline: none; }
 
+/* The phone raises the field to 16px so that the page does not zoom. Drawn
+   back at the pill's 11px, the number you type is the size of the one it
+   replaces, and the pill keeps its width: on a small phone a wider pill
+   pushed the whole header down a row (KAL-1018). */
+html[data-mobile-viewport="locked"] .mobile-pdf-header__page-input {
+  --mobile-page-input-raised-w: calc(var(--mobile-page-digits, 3) * 1ch + 2px);
+  width: var(--mobile-page-input-raised-w);
+  margin-inline: calc(var(--mobile-page-input-raised-w) * -0.15625);
+  transform: scale(0.6875);
+}
+
 /* RULED CHANGE 2026-09-22 (owner): the total reads --text-2, a step up from the
    --text-3 it had. At 600 the numerals lost enough weight that the total at
    --text-3 started to disappear beside the ordinal; --text-2 is the same step

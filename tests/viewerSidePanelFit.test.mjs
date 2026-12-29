@@ -186,3 +186,12 @@ test('phone Fit width: a tap on chrome over the page never picks an annotation',
   assert.ok(guard > 0, 'the pan quick-click only reads presses on the PDF surface');
   assert.ok(guard < quickClick.indexOf('const hit = resolveAnnotationAt(e);'), 'checked before the position hit test');
 });
+
+test('going from phone to wide fits once, in the new layout, on the page you are on', () => {
+  const same = { mode: 'fit', viewW: 624, viewH: 763, pageW: 612, pageH: 792 };
+  assert.equal(shouldAutoRefit({ ...same, phone: 1 }, { ...same, phone: 0 }), true, 'the phone fits by its own rules');
+  assert.equal(shouldAutoRefit({ ...same, phone: 1 }, { ...same, phone: 1 }), false);
+  const source = readFileSync(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
+  assert.match(source, /if \(auto && !band && lastFit && isPhoneLayout\(\) !== phoneLayout\) return;/, 'no fit in the layout that is on its way out');
+  assert.match(source, /fittedLayoutRef\.current = phoneLayout;[\s\S]{0,700}zoomToScaleRef\.current\?\.\(lastFit\.mode\);/);
+});

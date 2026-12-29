@@ -43,7 +43,7 @@ test('desktop copy mode keeps its own head line with Add category', () => {
 });
 
 test('an empty category folds its "No Survey Markers yet" open and shut', () => {
-  assert.match(rail, /<MobileSurveyMarkerCollapse open=\{Boolean\(isExpanded && surveyMarkerCount === 0\)\}>\s*\{isExpanded && surveyMarkerCount === 0 && \(\s*<div className="mobile-survey-item-empty">No Survey Markers yet<\/div>/);
+  assert.match(rail, /<MobileSurveyMarkerCollapse open=\{Boolean\(isExpanded && surveyMarkerCount === 0\)\}>\s*\{isExpanded && surveyMarkerCount === 0 && \(\s*<div className="mobile-survey-item-empty">\{filteredCategoryIds\.has\(category\.id\) \? 'No Survey Markers match the filters above' : 'No Survey Markers yet'\}<\/div>/);
   assert.doesNotMatch(rail, /\{mobileMode && isExpanded && surveyMarkerCount === 0 && \(/);
   // The fold it joins eases its height on the collapse clock.
   assert.match(block('.mobile-survey-sheet .mobile-survey-marker-body'), /transition:\s*height var\(--motion-collapse\) var\(--ease-out\)/);

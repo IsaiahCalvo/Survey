@@ -1,0 +1,19 @@
+# Taps a button of the top or bottom bar. Android 16's web engine can leave both
+# bars out of the list of controls a test reads after a second document opens.
+# They are on screen and take taps, so then the tap goes by place.
+appId: com.kalvoe.survey
+name: android-tap-bar
+---
+- evalScript: ${output.byPlace = false}
+- runFlow:
+    when:
+      notVisible: "${NAME}"
+    commands:
+      - evalScript: ${output.byPlace = true}
+      - tapOn:
+          point: "${PLACE}"
+- runFlow:
+    when:
+      true: ${!output.byPlace}
+    commands:
+      - tapOn: "${NAME}"

@@ -599,7 +599,7 @@
   z-index: 9100;
   display: flex;
   flex-direction: column;
-  background: #050609;
+  background: var(--surface-1);
   animation: surveyMediaFade 160ms ease-out;
 }
 
@@ -644,9 +644,16 @@
   cursor: pointer;
 }
 
+@media (hover: hover) {
+  .survey-media-viewer__btn:hover,
+  .survey-media-viewer__nav:hover {
+    background: var(--hover);
+  }
+}
+
 .survey-media-viewer__btn:active,
 .survey-media-viewer__nav:active {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--pressed);
 }
 
 .survey-media-viewer__stage {
@@ -696,15 +703,26 @@
 }
 
 .survey-media-viewer__loading {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-inline: 60px;
+  text-align: center;
   color: var(--text-3);
   font-size: 14px;
+}
+
+.survey-media-viewer__loading .btn { padding: 6px 14px; }
+
+@media (pointer: coarse) {
+  .survey-media-viewer__loading .btn { min-height: 44px; }
 }
 
 .survey-media-viewer__nav {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--surface-2);
 }
 
 .survey-media-viewer__nav.is-prev { left: 8px; }

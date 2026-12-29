@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Appearance, AppState, BackHandler, Linking, Platform, Pressable, Keyboard, StatusBar as ClockBar, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as AuthSession from 'expo-auth-session';
 import { discovery as googleDiscovery } from 'expo-auth-session/providers/google';
@@ -25,6 +25,48 @@ import {
   resolveSurveyDeepLink,
 } from './src/nativeShellProtocol.js';
 import { createPhoneFileSaver } from './src/nativeShellFiles.js';
+
+// Settings -> General -> Appearance, told by the page
+// (src/mobile/phoneAppearance.js): the clock, the strip behind it, the
+// keyboard and the phone's own sheets follow it. Kept, so the next start is
+// right at once; dark until the person picks.
+type ShellAppearance = 'light' | 'dark' | 'system';
+const APPEARANCE_KEY = 'kalvoe.appearance';
+const GROUND = { dark: '#131315', light: '#f4f4f6' };
+const isAppearance = (value: unknown): value is ShellAppearance => value === 'light' || value === 'dark' || value === 'system';
+
+function useShellAppearance() {
+  const phoneScheme = useColorScheme();
+  const [appearance, setAppearance] = useState<ShellAppearance>('dark');
+  useEffect(() => {
+    AsyncStorage.getItem(APPEARANCE_KEY).then((saved) => {
+      if (isAppearance(saved)) setAppearance(saved);
+    }).catch(() => {});
+  }, []);
+  useEffect(() => {
+    // Not on Android: there it hides the phone's own mode from the page, which
+    // asks for it in Match system.
+    if (Platform.OS === 'ios') Appearance.setColorScheme(appearance === 'system' ? 'unspecified' : appearance);
+  }, [appearance]);
+  const theme: 'light' | 'dark' = appearance === 'system' ? (phoneScheme === 'light' ? 'light' : 'dark') : appearance;
+  // On an iPhone the keyboard brings back the clock colour the app started
+  // with, black on a dark app after a change from Light: set it again. The
+  // other colour goes first, since iOS skips a colour it thinks is on.
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return undefined;
+    const again = () => {
+      ClockBar.setBarStyle(theme === 'light' ? 'light-content' : 'dark-content');
+      ClockBar.setBarStyle(theme === 'light' ? 'dark-content' : 'light-content');
+    };
+    const subs = (['keyboardWillShow', 'keyboardDidShow', 'keyboardDidHide'] as const).map((name) => Keyboard.addListener(name, again));
+    return () => subs.forEach((sub) => sub.remove());
+  }, [theme]);
+  const choose = (next: ShellAppearance) => {
+    setAppearance(next);
+    AsyncStorage.setItem(APPEARANCE_KEY, next).catch(() => {});
+  };
+  return { theme, choose };
+}
 
 export { resolveSurveyDeepLink } from './src/nativeShellProtocol.js';
 
@@ -176,6 +218,7 @@ function SurveyApp() {
   const [shellReady, setShellReady] = useState(false);
   const [webViewKey, setWebViewKey] = useState(0);
   const [externalNavigationActive, setExternalNavigationActive] = useState(false);
+  const { theme, choose: chooseAppearance } = useShellAppearance();
   const insets = useSafeAreaInsets();
   const nativeBottomInset = Math.max(insets.bottom, 10);
   // 2026-07-12 (S2 device-adaptive safe areas): publish ALL four device-
@@ -611,6 +654,8 @@ function SurveyApp() {
       } else if (message?.type === 'survey:file-chunk') {
         const chunk = readFileChunk(message);
         if (chunk) void fileSaverRef.current?.take(chunk);
+      } else if (message?.type === 'survey:appearance') {
+        if (isAppearance(message.appearance)) chooseAppearance(message.appearance);
       } else if (message?.type === 'survey:shell-ready') {
         if (shellReadyMessageHandledRef.current) return;
         shellReadyMessageHandledRef.current = true;
@@ -741,8 +786,8 @@ function SurveyApp() {
   }, []);
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
-      <StatusBar style="light" />
+    <View style={[styles.root, { paddingTop: insets.top, backgroundColor: GROUND[theme] }]}>
+      <StatusBar style={theme === 'light' ? 'dark' : 'light'} />
       {/* react-native-webview 14.0.1 types default P to undefined, so plain <WebView> props become never. */}
       <WebView<object>
         key={webViewKey}

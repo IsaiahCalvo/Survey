@@ -14,6 +14,7 @@ import { projectPaperInkForPresentation } from '../utils/paperInkPresentation.js
 import { splitPageTint } from '../utils/pageTint.js';
 import { surveyMarkerPaintObjects } from '../utils/surveyMarkerPaint.js';
 import { getAnnotationWorldAABB } from '../utils/svgBoundingBox.js';
+import { pageFormRenderOptions } from '../utils/pdfFormPaint.js';
 import { pdfjsAssetOptions } from '../utils/pdfjsAssets.js';
 
 export const THUMB_TARGET_PX = 720;
@@ -47,7 +48,8 @@ export async function renderPageToCanvas(page, { target = THUMB_TARGET_PX, timeo
   context.fillRect(0, 0, canvas.width, canvas.height);
   // Page annotations stay off: the app draws its own copies of imported marks
   // (the viewer renders pages the same way — PdfjsViewerContainer DISABLE).
-  const task = page.render({ canvasContext: context, viewport, annotationMode: 0 });
+  // Its form fields are the exception (utils/pdfFormPaint.js).
+  const task = page.render({ canvasContext: context, viewport, ...(await pageFormRenderOptions(page)) });
   let timer = null;
   try {
     await Promise.race([

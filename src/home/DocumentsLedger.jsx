@@ -1585,7 +1585,7 @@ export default function DocumentsLedger({
   const saveAllDeviceFiles = async () => {
     setSavingDeviceFiles(true);
     try {
-      for (const row of deviceFileRows.rows) if (!(await onSaveDeviceFile(row))) break;
+      for (const row of deviceFileRows.rows) if (!(await onSaveDeviceFile(row, { stayHome: true }))) break;
     } finally { setSavingDeviceFiles(false); }
   };
 
@@ -1595,7 +1595,7 @@ export default function DocumentsLedger({
       <Icon name="download" size={14} />
       <span style={{ flex: 1, minWidth: 0 }}>
         {user?.id
-          ? 'Files marked "On this device" are only in this browser. Save them to your account to keep them safe and use them anywhere.'
+          ? 'Files marked "On this device" are nowhere else. Save them to your account to keep them safe and use them anywhere.'
           : 'These files are only on this device. Sign in to keep them safe and use them anywhere.'}
       </span>
       {!user?.id && onSaveDeviceFile && (

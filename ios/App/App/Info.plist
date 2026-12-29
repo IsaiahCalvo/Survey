@@ -59,11 +59,9 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
-	<false/>
+	<true/>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleLightContent</string>
-	<key>UIUserInterfaceStyle</key>
-	<string>Dark</string>
 	<!-- The app's own link scheme: the live-sheet sign-in page's "Open Survey"
 	     button hands the sign-in code back through it (src/mobile/nativeDeepLinks.js). -->
 	<key>CFBundleURLTypes</key>

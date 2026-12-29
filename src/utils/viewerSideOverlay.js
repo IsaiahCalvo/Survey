@@ -185,12 +185,14 @@ export function resolveRefitPivotX({ fromLeft, fromWidth, toLeft, toWidth, fallb
  * page must stay exactly where it is. Only a real change of the viewer's own
  * size (a window resize) or of the fitted page's size (rotation, the page
  * sizes arriving after load) re-fits — and then around the visible middle.
- * `last` is the record of the previous fit ({ mode, viewW, viewH, pageW, pageH }).
+ * `last` is the record of the previous fit ({ mode, viewW, viewH, pageW, pageH,
+ * phone }): the phone's layout (`phone` 1) fits by its own rules, so changing over
+ * re-fits too.
  */
 export function shouldAutoRefit(last, next, tolerance = 0.5) {
   if (!last || !next) return true;
   if (last.mode !== next.mode) return true;
-  return ['viewW', 'viewH', 'pageW', 'pageH'].some(
+  return ['viewW', 'viewH', 'pageW', 'pageH', 'phone'].some(
     (key) => Math.abs(finite(last[key]) - finite(next[key])) > tolerance,
   );
 }

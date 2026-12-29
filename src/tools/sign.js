@@ -235,8 +235,12 @@ export function makeSign({ h, rerender, root }) {
       for (const ev of e.getCoalescedEvents?.() || [e]) cur.push(at(ev));
       redraw();
     });
-    const end = () => {
+    const end = (e) => {
       if (!cur) return;
+      // A quick stroke on a slow phone lifts well past its last move.
+      const lift = at(e);
+      const last = cur[cur.length - 1];
+      if (e.type === 'pointerup' && (lift[0] !== last[0] || lift[1] !== last[1])) cur.push(lift);
       cur = null;
       refresh(file);
     };

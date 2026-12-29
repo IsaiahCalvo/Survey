@@ -47,6 +47,13 @@ test('the compact page face grows with the numbers without wrapping', () => {
   assert.match(block(css, '.mobile-pdf-header__page-input'), /min-width: calc.*1ch/);
 });
 
+test('typing a page number never widens the pill (KAL-1018)', () => {
+  // index.html raises every phone field to 16px; the pill's numbers are 11px.
+  const field = block(css, 'html[data-mobile-viewport="locked"] .mobile-pdf-header__page-input');
+  assert.match(field, /margin-inline: calc\(var\(--mobile-page-input-raised-w\) \* -0\.15625\)/);
+  assert.match(field, /transform: scale\(0\.6875\)/);
+});
+
 test('equal side tracks center navigation, including its overflow row', () => {
   assert.match(block(css, '.mobile-pdf-header'), /grid-template-columns: minmax\(0, 1fr\) max-content minmax\(0, 1fr\)/);
   assert.match(block(css, '.mobile-pdf-header__pages'), /justify-self: center/);

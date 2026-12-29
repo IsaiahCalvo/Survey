@@ -23,9 +23,10 @@ const phoneFileStore = {
       await Share.share({ url: uri, title: name });
       return;
     }
-    // React Native's Android share sheet takes text only: pick a folder.
+    // React Native's Android share sheet takes text only: pick a folder. It
+    // starts in Documents: Android refuses the phone's top folder and Download.
     const saf = files.StorageAccessFramework;
-    const picked = await saf.requestDirectoryPermissionsAsync();
+    const picked = await saf.requestDirectoryPermissionsAsync(saf.getUriForDirectoryInRoot('Documents'));
     if (!picked.granted) return;
     const target = await saf.createFileAsync(picked.directoryUri, name.replace(/\.[a-z0-9]{1,8}$/i, ''), mime || 'application/octet-stream');
     const data = await files.readAsStringAsync(uri, { encoding: files.EncodingType.Base64 });

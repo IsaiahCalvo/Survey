@@ -3445,8 +3445,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   // "Save to my account" on a device file (signed out: sign in first).
-  // Answers true once the file is in the account.
-  const saveDeviceFile = async (row) => {
+  // Answers true once the file is in the account. `stayHome`: the strip over
+  // the list saves files one after the other, and none of them may open.
+  const saveDeviceFile = async (row, { stayHome = false } = {}) => {
     if (!user) { onShowAuthModal(); return false; }
     if (!row?.id) return false;
     showToast(`Saving ${row.name || 'document'} to your account…`, 'info');
@@ -3474,7 +3475,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           : `${row.name || 'Document'} is saved to your account`, result.deviceCopyLeft ? 'info' : 'success');
         refetchAllDocuments();
         // Its tab closed for the move: the cloud copy opens in its place.
-        if (result.closedTabs && uploaded) {
+        if (result.closedTabs && uploaded && !stayHome) {
           // The upload already gave this File its id, so the open below would
           // skip attaching the owner: set it here, or the owner's own copy
           // opens with collaborator rules.
@@ -3500,7 +3501,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           refetchDocuments();
           refetchAllDocuments();
         }
-        if (result.closedTabs) {
+        if (result.closedTabs && !stayHome) {
           const again = await openDeviceFile(row).catch(() => null);
           if (again) onDocumentSelect(again);
         }

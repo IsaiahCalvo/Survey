@@ -9,18 +9,25 @@ import { getSurveyMediaUrl } from '../services/surveyMediaService';
 import { formatMediaDuration } from './SurveyMediaCapture';
 import { useTooltip } from './Tooltip';
 import { WAITING_MEDIA_WORDS } from './useWaitingMedia.js';
+import { onServerBack } from '../utils/serverReachable.js';
 
 const LONG_PRESS_MS = 500;
 const LONG_PRESS_SLOP_PX = 10;
 
 /**
- * A signed (or legacy data:) URL for one MediaRef: { url, failed }. url is
- * null until it resolves; failed when it cannot (no access, offline, or a
- * legacy item whose bytes this device's cache dropped).
+ * A signed (or legacy data:) URL for one MediaRef. url is null until it
+ * resolves; failed when it cannot (no access, offline, or a legacy item whose
+ * bytes this device's cache dropped); undrawable when the file arrives but this
+ * browser can't show it. A failed one is asked for again when the connection or
+ * the server is back, and by again(). onBroken goes on the <img> or player.
  */
 export function useSurveyMediaUrl(ref) {
   const [state, setState] = useState({ url: ref?.legacyDataUrl || null, failed: false });
+  const [tries, setTries] = useState(0);
+  const again = useCallback(() => setTries((n) => n + 1), []);
   const key = ref?.legacyDataUrl ? `legacy:${ref.id}` : ref?.path || ref?.id || '';
+  const shown = useRef('');
+  shown.current = `${key} ${tries}`;
   useEffect(() => {
     if (!ref) return undefined;
     let alive = true;
@@ -35,8 +42,36 @@ export function useSurveyMediaUrl(ref) {
       });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return state;
+  }, [key, tries]);
+  const lost = state.failed && Boolean(ref?.path);
+  useEffect(() => {
+    if (!lost) return undefined;
+    window.addEventListener('online', again);
+    const stop = onServerBack(again);
+    return () => { window.removeEventListener('online', again); stop(); };
+  }, [lost, again]);
+  const onBroken = async () => {
+    const { url } = state;
+    if (!url) return;
+    const asked = shown.current;
+    setState({ url: null, failed: false });
+    const arrived = await mediaArrives(url);
+    if (shown.current === asked) setState({ url: null, failed: !arrived, undrawable: arrived });
+  };
+  return { ...state, again: lost ? again : null, onBroken };
+}
+
+// An element says only that it failed. Asking once more tells a file this
+// browser can't show from one that never came.
+async function mediaArrives(url) {
+  if (/^(data|blob):/.test(url)) return true;
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    response.body?.cancel().catch(() => {});
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 export const mediaKindLabel = (kind) => (kind === 'video' ? 'Video' : kind === 'audio' ? 'Audio' : 'Photo');
@@ -46,10 +81,8 @@ export const mediaKindLabel = (kind) => (kind === 'video' ? 'Video' : kind === '
 const posterSrc = (url) => (url && !url.startsWith('data:') ? `${url.split('#')[0]}#t=0.1` : url);
 
 function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
-  const media = useSurveyMediaUrl(item);
-  // A picture this browser can't draw shows the picture icon, not a broken image.
-  const [brokenUrl, setBrokenUrl] = useState(null);
-  const url = media.url && media.url !== brokenUrl ? media.url : null;
+  // A picture that can't show leaves the picture icon, not a broken image.
+  const { url, onBroken } = useSurveyMediaUrl(item);
   const tip = useTooltip();
   const pressRef = useRef(null);
   const suppressClickRef = useRef(false);
@@ -110,10 +143,10 @@ function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
         {...touchHandlers}
       >
         {item.kind === 'photo' && url ? (
-          <img src={url} alt="" draggable={false} loading="lazy" onError={() => setBrokenUrl(url)} />
+          <img src={url} alt="" draggable={false} loading="lazy" onError={onBroken} />
         ) : null}
         {item.kind === 'video' && url ? (
-          <video src={posterSrc(url)} muted playsInline preload="metadata" tabIndex={-1} aria-hidden="true" />
+          <video src={posterSrc(url)} muted playsInline preload="metadata" tabIndex={-1} aria-hidden="true" onError={onBroken} />
         ) : null}
         {item.kind === 'video' ? (
           <span className="survey-media-tile__badge" aria-hidden="true"><Icon name="play" size={12} color="currentColor" /></span>
@@ -174,28 +207,32 @@ function PendingThumb({ upload }) {
 }
 
 function MediaViewerStage({ item }) {
-  const { url, failed } = useSurveyMediaUrl(item);
-  const [brokenUrl, setBrokenUrl] = useState(null);
-  if (url && url === brokenUrl) {
-    return <div className="survey-media-viewer__loading">This picture can&apos;t be shown here.</div>;
+  const { url, failed, undrawable, again, onBroken } = useSurveyMediaUrl(item);
+  if (undrawable) {
+    return (
+      <div className="survey-media-viewer__loading">
+        {item.kind === 'photo' ? "This picture can't be shown here." : `This ${item.kind === 'video' ? 'video' : 'recording'} can't be played here.`}
+      </div>
+    );
   }
   if (failed) {
     return (
-      <div className="survey-media-viewer__loading">
-        {item.unavailable ? "This file isn't stored on this device." : "Couldn't open this file. Check your connection and try again."}
+      <div className="survey-media-viewer__loading" role="alert">
+        <span>{item.unavailable ? "This file isn't stored on this device." : "Couldn't open this file. Check your connection and try again."}</span>
+        {again ? <button type="button" className="btn btn-secondary" onClick={again}>Try again</button> : null}
       </div>
     );
   }
   if (!url) return <div className="survey-media-viewer__loading">Loading…</div>;
-  if (item.kind === 'photo') return <img className="survey-media-viewer__photo" src={url} alt={item.name || 'Photo'} onError={() => setBrokenUrl(url)} />;
+  if (item.kind === 'photo') return <img className="survey-media-viewer__photo" src={url} alt={item.name || 'Photo'} onError={onBroken} />;
   if (item.kind === 'video') {
-    return <video key={url} className="survey-media-viewer__video" src={url} controls tabIndex={0} playsInline autoPlay data-testid="survey-media-viewer-video" />;
+    return <video key={url} className="survey-media-viewer__video" src={url} controls tabIndex={0} playsInline autoPlay onError={onBroken} data-testid="survey-media-viewer-video" />;
   }
   return (
     <div className="survey-media-viewer__audio">
       <span className="survey-media-viewer__audio-glyph"><Icon name="mic" size={40} color="currentColor" /></span>
       {item.durationMs ? <span className="survey-media-viewer__audio-length">{formatMediaDuration(item.durationMs)}</span> : null}
-      <audio key={url} src={url} controls tabIndex={0} autoPlay data-testid="survey-media-viewer-audio" />
+      <audio key={url} src={url} controls tabIndex={0} autoPlay onError={onBroken} data-testid="survey-media-viewer-audio" />
     </div>
   );
 }

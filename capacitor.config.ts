@@ -65,6 +65,12 @@ const config: CapacitorConfig = {
       resizeOnFullScreen: false,
       scroll: false
     },
+    // KAL-1018: Capacitor's own SystemBars shortens Android's web view for the
+    // keyboard, so the bars rode up and the plan shrank. SurveyKeyboardPlugin.java
+    // leaves the bars' room in its place and tells the page the keyboard's height.
+    SystemBars: {
+      insetsHandling: 'disable'
+    },
     // #2377 (iOS sim, 2026-12-08): the native launch screen dropped about
     // 0.7 s before the web view painted, so the app flashed blank between the
     // gold mark and index.html's own copy of it. The splash plugin keeps the

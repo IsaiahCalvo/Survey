@@ -152,10 +152,13 @@
       /* iOS zooms the whole WKWebView when a focused field renders below 16px.
          Keep the compact control geometry, but never let the editable glyphs
          cross that native auto-zoom threshold. Scoped to mobile routes/shells
-         so desktop and ordinary desktop web rendering remain unchanged. */
-      html[data-mobile-viewport="locked"] input:not([type="hidden"]),
-      html[data-mobile-viewport="locked"] textarea,
-      html[data-mobile-viewport="locked"] select,
+         so desktop and ordinary desktop web rendering remain unchanged.
+         Not the form fields of a PDF: their size is the file's own, in page
+         units, and this rule drew every answer at 16 (KAL-1018). The viewport
+         above says user-scalable=no, so focusing one never zooms. */
+      html[data-mobile-viewport="locked"] input:not([type="hidden"]):not(.pdfjsFormLayer *),
+      html[data-mobile-viewport="locked"] textarea:not(.pdfjsFormLayer *),
+      html[data-mobile-viewport="locked"] select:not(.pdfjsFormLayer *),
       html[data-mobile-viewport="locked"] [contenteditable="true"] {
         font-size: max(16px, 1em) !important;
       }

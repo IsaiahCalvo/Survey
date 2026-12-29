@@ -11,7 +11,11 @@
 appId: com.kalvoe.survey
 name: android-undo-toast
 ---
-- tapOn: "Back to documents"
+- runFlow:
+    file: android-tap-bar.yaml
+    env:
+      NAME: "Back to documents"
+      PLACE: "6%,8%"
 - tapOn: "Projects"
 - extendedWaitUntil:
     visible: ".*E2E Sample Project.*"
