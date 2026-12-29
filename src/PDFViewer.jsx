@@ -26418,7 +26418,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (id === filters.NO_AUTHOR) return 'No author';
       if (id && id === user?.id) return 'Me';
       const person = people.find((p) => p.id === id);
-      return person?.name || (person?.email ? person.email.split('@')[0] : 'Former member');
+      return person?.name || (person?.email ? person.email.split('@')[0] : (people.length ? 'Former member' : 'Someone'));
     };
     return {
       ...info,

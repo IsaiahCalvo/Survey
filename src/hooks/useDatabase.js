@@ -36,6 +36,7 @@ import { openSourceHeadStarts, openSourceCacheStamp } from '../services/openSour
 import { requestR2PdfLink, downloadPdfFromR2 } from '../services/pdfR2Source.js';
 import { retryStorageRead } from '../services/storageRetry.js';
 import { canReachServer, readUnlessServerGone } from '../utils/serverReachable.js';
+import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { bindLibraryListCacheToAuth, readLibraryListCache } from './libraryListCache.js';
 import { bindAccountTracesToAuth } from '../services/forgetAccountTraces.js';
 import { bindLocalFileLinksToAuth } from '../services/localFileLink.js';
@@ -134,6 +135,9 @@ export async function downloadCachedCloudPdf(filePath, { actorId = undefined } =
     } catch {
       resolvedActor = null;
     }
+    // Offline for over an hour there is no session, but this device's own
+    // copies still belong to the person signed in on it.
+    resolvedActor ??= readStoredAuthUser(supabase.auth.storageKey)?.id ?? null;
   }
   const waitingPdf = await readWaitingPdf(resolvedActor, filePath);
   if (waitingPdf) return waitingPdf;

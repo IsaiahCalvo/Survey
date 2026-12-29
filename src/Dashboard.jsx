@@ -3038,7 +3038,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (!document?.id || !user?.id || user.is_anonymous) return;
     const { data, error } = await supabase.rpc('plot_my_projects');
     if (error) {
-      showToast('Could not load projects.', 'error');
+      showToast(failureWords('Could not load your projects', error), 'error');
       return;
     }
     const choices = (data || []).filter((row) => ['owner', 'editor'].includes(row.role))

@@ -11,6 +11,7 @@ import { archiveProject } from './projectArchiveService.js';
 import { archiveTemplate } from './templateArchiveService.js';
 import { buildDocumentProvenance } from '../utils/documentProvenance.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { onServerBack } from '../utils/serverReachable.js';
 import { notifyLibraryChanged, notifyTemplatesChanged } from '../hooks/libraryChangeBus.js';
 
 const ARCHIVE = { project: archiveProject, document: archiveDocument, template: archiveTemplate };
@@ -59,11 +60,13 @@ export function startOfflineSending({ client, userId, tier, fileStamp, onNote })
   const onChange = ({ detail }) => { if (detail?.userId === userId && detail.queued) void run(); };
   window.addEventListener('online', run);
   window.addEventListener(OFFLINE_LIBRARY_EVENT, onChange);
+  const unwatch = onServerBack(run);
   const timer = setInterval(run, UNSENT_CHECK_MS);
   void run();
   return () => {
     stopped = true;
     clearInterval(timer);
+    unwatch();
     window.removeEventListener('online', run);
     window.removeEventListener(OFFLINE_LIBRARY_EVENT, onChange);
   };
