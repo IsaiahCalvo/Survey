@@ -239,6 +239,11 @@ test('AuthModal signup lands on a persistent confirm panel, not a timed close', 
   assert.match(AUTH_MODAL_SOURCE, /if \(data\?\.session\)/);
 });
 
+test('signing in with an email that is not confirmed opens the page with Resend', () => {
+  const signIn = AUTH_MODAL_SOURCE.slice(AUTH_MODAL_SOURCE.indexOf('catch (signInError)'), AUTH_MODAL_SOURCE.indexOf('throw signInError;\n        }'));
+  assert.match(signIn, /EMAIL_NOT_CONFIRMED_MESSAGE\) \{\s*setMode\('confirm'\);\s*setError\(EMAIL_NOT_CONFIRMED_MESSAGE\);\s*return;/);
+});
+
 test('AuthModal labels credentials for iPhone and Android password autofill', () => {
   assert.match(AUTH_MODAL_SOURCE, /<form[^>]*autoComplete="on"/);
   assert.match(
