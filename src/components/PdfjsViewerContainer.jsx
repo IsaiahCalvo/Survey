@@ -6395,7 +6395,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // Where it really came to rest: the scroll range may end above the landing.
     if (landTop != null && lastFitRef.current) {
       const landed = lastFitRef.current;
-      requestAnimationFrame(() => requestAnimationFrame(() => { landed.landedTop = el.scrollTop; }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (!landed.pageLeft) landed.landedTop = el.scrollTop; }));
     }
     if (Math.abs(scaleRef.current - before) > 1e-4 && pendingAnchorRef.current) {
       pendingAnchorRef.current = {
@@ -7005,6 +7005,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // a held Space / live drag armed: navigating is not a pan end.
     cancelPanInertia(false);
     const i = Math.max(0, Math.min(tops.length - 1, (Number(n) || 1) - 1));
+    // KAL-1048: a jump right after a fit (a document reopened on page 2) moves
+    // on before the fit reads where it came to rest. That spot is the new
+    // page's, so the next window resize would land the fitted page there again
+    // and throw the reader back to page 1.
+    if (lastFitRef.current && lastFitRef.current.pageIndex !== i) lastFitRef.current.pageLeft = true;
     // tops are raw-content-space; padTop shifts the painted page down by that much.
     // (When padTop > 0 the whole doc fits and maxTop clamps this to 0 anyway.)
     // UX 2026-09-23: the page lands with its own (zoom-proportional) top gap
