@@ -208,6 +208,20 @@ export function writeTabSession(storage, userId, session) {
   }
 }
 
+/** After sign-out: the saved tabs stay for the same person's next sign-in
+ *  (they reopen by id), without the names of the files. */
+export function forgetSavedTabNames(storage) {
+  try {
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (!key?.startsWith(TAB_SESSION_PREFIX)) continue;
+      const session = JSON.parse(storage.getItem(key));
+      if (!Array.isArray(session?.tabs)) continue;
+      storage.setItem(key, JSON.stringify({ ...session, tabs: session.tabs.map(({ id }) => ({ id, name: '' })) }));
+    }
+  } catch { /* storage off or unreadable */ }
+}
+
 /**
  * What to reopen: the saved documents that still exist in `documents` (the
  * signed-in user's library — deleted, archived and no-longer-shared documents

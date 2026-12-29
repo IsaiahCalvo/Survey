@@ -54,6 +54,12 @@ export const loadTrace = (stage, extra) => {
 };
 
 
+/** Empties this trace and the last one: both name the file that was opened. */
+export const forgetLoadTrace = (storage = (typeof localStorage !== 'undefined' ? localStorage : null)) => {
+  buffer.length = 0;
+  try { storage?.removeItem(PERSIST_KEY); storage?.removeItem(PREV_KEY); } catch { /* ignore */ }
+};
+
 if (typeof window !== 'undefined') {
   const copy = async (text) => {
     try { await navigator.clipboard.writeText(text); console.log('[LOAD-TRACE] copied to clipboard ✓'); }
@@ -70,5 +76,5 @@ if (typeof window !== 'undefined') {
     copy(t);
     return t;
   };
-  window.__clearLoadTrace = () => { buffer.length = 0; try { localStorage.removeItem(PERSIST_KEY); localStorage.removeItem(PREV_KEY); } catch { /* ignore */ } console.log('[LOAD-TRACE] cleared'); };
+  window.__clearLoadTrace = () => { forgetLoadTrace(); console.log('[LOAD-TRACE] cleared'); };
 }

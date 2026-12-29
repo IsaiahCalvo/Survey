@@ -37,6 +37,7 @@ import { requestR2PdfLink, downloadPdfFromR2 } from '../services/pdfR2Source.js'
 import { retryStorageRead } from '../services/storageRetry.js';
 import { canReachServer, readUnlessServerGone } from '../utils/serverReachable.js';
 import { bindLibraryListCacheToAuth, readLibraryListCache } from './libraryListCache.js';
+import { bindAccountTracesToAuth } from '../services/forgetAccountTraces.js';
 import { bindLocalFileLinksToAuth } from '../services/localFileLink.js';
 import { bindDesktopFileAccount } from '../services/desktopFileAccount.js';
 import { pageThumbStore } from '../services/pageThumbStore.js';
@@ -62,6 +63,8 @@ if (supabase) bindSignedUrlCacheToAuth(supabase, signedUrlCache());
 if (supabase) bindOfflineDocumentsToAuth(supabase, offlineDocuments());
 // Same rule for the home lists' device copy (libraryListCache.js).
 if (supabase) bindLibraryListCacheToAuth(supabase);
+// Same rule for page pictures, the crash list and the open-time trace.
+if (supabase) bindAccountTracesToAuth(supabase);
 // Desktop file links (#2319) are kept per account; another account signing in clears them.
 if (supabase) bindLocalFileLinksToAuth(supabase);
 // Desktop: dialog-picked files stay trusted only for the signed-in account (#2339).

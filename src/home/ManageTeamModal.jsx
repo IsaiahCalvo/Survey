@@ -19,6 +19,7 @@
 */
 import { withUpgradeHint } from '../utils/accountPlatform.js';
 import React from 'react';
+import ClearSearch from '../components/ClearSearch.jsx';
 import { presenceInitials } from '../components/presenceIdentity.js';
 import { USER_INITIALS_INK, userColorFill } from '../utils/userColors.js';
 import { Icon } from './HubShell';
@@ -787,6 +788,7 @@ function ManageTeamModalCard({
         active={searchFocused}
         mode="typing"
         insideRefs={[searchRootRef]}
+        passthroughSelector="[data-clear-search]"
         onDismiss={() => {
           searchInputRef.current?.blur();
           setSearchFocused(false);
@@ -903,6 +905,12 @@ function ManageTeamModalCard({
             {loading && sm.length === 0 && (
               <div style={{ padding: "18px 10px", color: INK_200, fontSize: 12 }}>Loading team…</div>
             )}
+            {!loading && sm.length === 0 && shownInvites.length === 0 && search.trim() && (
+              <div role="status" style={{ padding: "12px 10px", color: INK_200, fontSize: 12 }}>
+                No teammates match.
+                <ClearSearch query={search} onClear={() => { setSearch(''); searchInputRef.current?.focus(); }} />
+              </div>
+            )}
             {sm.map(m => {
               const checked = selectedIds.has(m.id);
               const lastOwnerLocked = !m.isCreator && String(m.role).toLowerCase() === 'owner' && ownerCount <= 1;
@@ -1017,20 +1025,16 @@ function ManageTeamModalCard({
             })}
           </div>
 
-          {/* Inline feedback (real backend errors / confirmations). */}
-          {(error || status) && (
-            <div style={{ padding: "8px 18px", borderTop: `1px solid ${INK_500}`, background: INK_800 }}>
-              {error && <div style={{ color: C.dangerText, fontSize: 12 }}>{error}</div>}
-              {status && !error && <div style={{ color: GOLD, fontSize: 12 }}>{status}</div>}
-            </div>
-          )}
-
-          {/* Footer */}
-          <div style={{ padding: "12px 16px", borderTop: `1px solid ${INK_500}`, background: INK_800, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: 11, color: INK_200, letterSpacing: 0, fontWeight: 600 }}>
-              {memberList.length} member{memberList.length === 1 ? "" : "s"}{pendingInvites.length ? ` · ${pendingInvites.length} pending` : ""}
+          {/* Footer. What an action answered stands where the count was, so the
+              window never grows for it; two lines fit. */}
+          <div style={{ padding: "0 16px", minHeight: 54, boxSizing: "border-box", borderTop: `1px solid ${INK_500}`, background: INK_800, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14 }}>
+            <span data-team-note={error ? "error" : status ? "status" : undefined} role={error ? "alert" : "status"}
+              style={{ minWidth: 0, overflowWrap: "anywhere", ...(error || status
+                ? { fontSize: 12, lineHeight: "16px", color: error ? C.dangerText : GOLD }
+                : { fontSize: 11, color: INK_200, letterSpacing: 0, fontWeight: 600 }) }}>
+              {error || status || `${memberList.length} member${memberList.length === 1 ? "" : "s"}${pendingInvites.length ? ` · ${pendingInvites.length} pending` : ""}`}
             </span>
-            <button onClick={onClose} className="hub-btn">Done</button>
+            <button onClick={onClose} className="hub-btn" style={{ flex: "none" }}>Done</button>
           </div>
         </div>
       </div>
