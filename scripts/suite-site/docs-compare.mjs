@@ -42,7 +42,7 @@ export function compareGuide(suite, money) {
       ])],
       ['handoff', 'What carries from field to design', p(`The Kal Voe ${code('.kvjob')} handoff keeps plan context and shared item IDs with the job. Start with a Walkthru package, review Category mapping in Plot, send issued plans and placed Devices to Survey, then review the returned field changes in Plot. The handoff is in Nightly in Walkthru and Survey. ${link('/docs#suite-workflow', 'See each step')}`) + p('For a mixed stack, check how marked PDFs, issue lists and device records will move between the apps you choose. Ask the field and CAD teams to try a real revision round trip before settling on a workflow.')],
       ['pricing', 'Compare published prices', table('Example US list prices', ['Product or plan', 'Published price'], [
-        [link('/pricing', 'Kal Voe Suite'), `<strong>${money(suite.monthly)}/month</strong> or ${money(suite.yearly)}/year for the suite. Plot is free in early access.`],
+        [link('/pricing', 'Kal Voe Suite'), `<strong>${money(suite.monthly)}/month</strong> or ${money(suite.yearly)}/year per person for the suite. Plot is free in early access.`],
         [link(SOURCES.adobe, 'Adobe Acrobat Pro'), '$19.99/month on an annual individual plan, billed monthly.'],
         [link(SOURCES.drawboard, 'Drawboard Projects'), 'With monthly billing, Team costs USD 29 and Growth costs USD 39 per user per month.'],
         [link(SOURCES.bluebeam, 'Bluebeam Revu Core / Max'), `$${core}/user/year for Core. $${max}/user/year for Max at introductory pricing.`],

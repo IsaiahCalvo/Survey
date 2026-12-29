@@ -280,14 +280,18 @@ test('Muse audit: no leaked ${...} templates, honest Suite math & 100GB storage,
   const kvPricing = read('pricing/index.html');
   assert.ok(kvPricing.includes('7-day free trial'), 'pricing FAQ renders real trial days');
   assert.ok(kvPricing.includes('100GB across all three apps'), 'Suite storage is at least Walkthru Pro 100GB');
-  // The suite is one flat price (checkout sends quantity 1). Only Enterprise is per user.
-  assert.ok(kvPricing.includes('One flat price, not per user'), 'suite card says it is flat');
-  assert.equal((kvPricing.match(/per user/g) || []).length, (kvPricing.match(/not per user/g) || []).length + (kvPricing.match(/Enterprise is \$35 per user|per user \/ month/g) || []).length, 'only Enterprise is priced per user');
+  // One suite subscription covers one person: checkout sends quantity 1 and
+  // the plan follows the email that paid (KAL-1045).
+  assert.ok(kvPricing.includes('data-monthly="per person / month" data-yearly="per person / year"'), 'suite card says per person');
+  for (const rel of [...filesToCheck, 'public/features/index.html']) {
+    const text = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert.ok(!/flat price|not per user|\/(?:mo|yr)\)?,? flat|a (?:month|year),? flat|<\/b> flat/i.test(text), `${rel} calls the suite price flat`);
+  }
   assert.match(kvPricing, /One Kal Voe account across all three apps/i);
   assert.match(kvPricing, /Single sign-on \(SSO, coming soon\)/i);
 
   const svPricing = fs.readFileSync(path.join(root, 'public/pricing/index.html'), 'utf8');
-  assert.ok(svPricing.includes('100GB / user'), 'Survey pricing table matches 100GB/user Suite storage');
+  assert.ok(svPricing.includes('100GB / person'), 'Survey pricing table matches 100GB a person Suite storage');
   assert.match(svPricing, /Company single sign-on \(SSO\)<\/th>[\s\S]*?Coming soon/);
 });
 
@@ -299,7 +303,7 @@ test('Muse audit: yearly toggle updates pricing compare table and /buy radio lab
   assert.ok(table.includes('data-monthly="$24" data-yearly="$240"'));
 
   const buyHtml = read('buy/index.html');
-  assert.ok(buyHtml.includes('data-monthly="$24 / mo" data-yearly="$240 / yr"'));
+  assert.ok(buyHtml.includes('data-monthly="$24 / person / mo" data-yearly="$240 / person / yr"'));
   assert.ok(buyHtml.includes('data-monthly="$12 / mo" data-yearly="$120 / yr"'));
 });
 
