@@ -225,6 +225,14 @@ export function hitMark(marks, x, y) {
   return -1;
 }
 
+/** A pen or arrow being drawn, taken on to (x, y). A pen skips steps under a screen pixel. */
+export function draftDrawnTo(draft, x, y, scale) {
+  if (draft?.kind === 'arrow') return { ...draft, x2: x, y2: y };
+  if (draft?.kind !== 'pen') return draft;
+  const last = draft.points[draft.points.length - 1];
+  return Math.hypot(x - last[0], y - last[1]) * scale >= 1 ? { ...draft, points: [...draft.points, [x, y]] } : draft;
+}
+
 /** Move one mark by dx, dy (image pixels). */
 export function moveMark(mark, dx, dy) {
   if (mark.kind === 'text') return { ...mark, x: mark.x + dx, y: mark.y + dy };

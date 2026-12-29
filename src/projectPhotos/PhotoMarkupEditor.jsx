@@ -11,7 +11,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useTooltip } from '../components/Tooltip';
 import { Icon } from '../home/HubShell';
 import {
-  MARKUP_COLOURS, MARKUP_WIDTHS, PICK_OUTLINE, arrowHead, hitMark, markBounds, moveMark, strokeScale,
+  MARKUP_COLOURS, MARKUP_WIDTHS, PICK_OUTLINE, arrowHead, draftDrawnTo, hitMark, markBounds, moveMark, strokeScale,
 } from './projectPhotos.js';
 
 const TOOL_LIST = [
@@ -196,11 +196,8 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false,
   const onPointerMove = (e) => {
     if (!ready || activePointer.current !== e.pointerId) return;
     const [x, y] = toImage(e);
-    if (draft?.kind === 'pen') {
-      const last = draft.points[draft.points.length - 1];
-      if (Math.hypot(x - last[0], y - last[1]) * view.scale >= 1) setDraft({ ...draft, points: [...draft.points, [x, y]] });
-    } else if (draft?.kind === 'arrow') {
-      setDraft({ ...draft, x2: x, y2: y });
+    if (draft) {
+      setDraft((d) => draftDrawnTo(d, x, y, view.scale));
     } else if (dragRef.current) {
       const d = dragRef.current;
       d.moved = true;
@@ -213,8 +210,10 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false,
     if (activePointer.current !== e.pointerId) return;
     activePointer.current = null;
     if (draft) {
-      const keep = draft.kind === 'pen' || Math.hypot(draft.x2 - draft.x1, draft.y2 - draft.y1) * view.scale > 4;
-      if (keep) commit([...marks, draft]);
+      // A quick stroke on a slow phone lifts well past its last move.
+      const done = e.type === 'pointerup' ? draftDrawnTo(draft, ...toImage(e), view.scale) : draft;
+      const keep = done.kind === 'pen' || Math.hypot(done.x2 - done.x1, done.y2 - done.y1) * view.scale > 4;
+      if (keep) commit([...marks, done]);
       setDraft(null);
     }
     if (dragRef.current) {

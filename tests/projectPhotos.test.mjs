@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   photoPath, markedPhotoPath, shownPath, photoMimeAllowed, groupOf, groupPhotos, filterIsEmpty, withinRange,
-  filterPhotos, EMPTY_FILTER, uploadedOn, photoFileName, strokeScale, arrowHead, markBounds, hitMark, moveMark,
+  filterPhotos, EMPTY_FILTER, uploadedOn, photoFileName, strokeScale, arrowHead, markBounds, hitMark, moveMark, draftDrawnTo,
 } from '../src/projectPhotos/projectPhotos.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
@@ -103,6 +103,16 @@ test('markup model: widths scale with the photo, hits pick the top mark, moves k
   assert.deepEqual(moveMark(pen, 5, -5).points, [[15, 5], [55, 45]]);
   assert.deepEqual(moveMark(arrow, 1, 1), { ...arrow, x1: 21, y1: 21, x2: 41, y2: 41 });
   assert.deepEqual(moveMark(text, 1, 2), { ...text, x: 201, y: 202 });
+});
+
+test('a pen or arrow on a photo ends where the finger lifts', () => {
+  const pen = { kind: 'pen', points: [[10, 10], [40, 10]] };
+  assert.deepEqual(draftDrawnTo(pen, 90, 10, 0.5).points, [[10, 10], [40, 10], [90, 10]]);
+  assert.equal(draftDrawnTo(pen, 41, 10, 0.5), pen); // under a screen pixel
+  assert.deepEqual(draftDrawnTo({ kind: 'arrow', x1: 1, y1: 1, x2: 5, y2: 5 }, 9, 8, 1), { kind: 'arrow', x1: 1, y1: 1, x2: 9, y2: 8 });
+  assert.equal(draftDrawnTo(null, 1, 1, 1), null);
+  const editor = readFileSync(new URL('../src/projectPhotos/PhotoMarkupEditor.jsx', import.meta.url), 'utf8');
+  assert.match(editor, /e\.type === 'pointerup' \? draftDrawnTo\(/);
 });
 
 test('flag is a stable (rollout) flag and the database keeps its rules', () => {
