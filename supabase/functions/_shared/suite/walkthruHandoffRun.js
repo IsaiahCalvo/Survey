@@ -18,6 +18,7 @@
 // document already holds is removed.
 
 import { keepOwnPictures } from './pdfOwnPictures.js';
+import { shownPageSize } from './pdfShownBox.js';
 import {
   PLOT_JOB_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
@@ -723,8 +724,8 @@ export async function applyWalkFloorPageOrder({
       let width = item.widthPt;
       let height = item.heightPt;
       if (!(width > 0 && height > 0)) {
-        const refPage = srcDoc.getPage(item.sourcePageIndex);
-        const size = refPage.getSize();
+        // As Walkthru shows it: the size of the page it was added next to.
+        const size = shownPageSize(srcDoc.getPage(item.sourcePageIndex));
         width = size.width || 612;
         height = size.height || 792;
       }
