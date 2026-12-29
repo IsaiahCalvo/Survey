@@ -2,13 +2,17 @@
 // (KAL-1055): a device deleted in Survey stays out when the job comes again and
 // Plot is told, and a changed Building, Wing or Floor goes back.
 import test from 'node:test';
+import JSZip from 'jszip';
 import assert from 'node:assert/strict';
 import { jobToWalk, joinJobResults } from '../src/suite/jobPackage.js';
 import { sendWalkToProject } from '../src/suite/walkthruHandoffRun.js';
 import { PLOT_JOB_META } from '../src/suite/walkthruHandoff.js';
-import { plotReturnManifest, readReturnDocuments } from '../src/suite/plotReturn.js';
+import { plotReturnManifest, readReturnDocuments, withFieldChanges } from '../src/suite/plotReturn.js';
 import { deletedJobDevices } from '../src/suite/walkSheets.js';
-import { arrivalWords, walkNoteOf } from '../src/suite/suiteArrival.js';
+import { connectWaiting } from '../src/suite/templateRule.js';
+import { jobMarkupKey } from '../src/suite/jobReturn.js';
+import { openJobSheets } from '../src/suite/jobSheets.js';
+import { arrivalWords, readProjectFiles, walkNoteOf } from '../src/suite/suiteArrival.js';
 import { sharedChecklist } from '../src/suite/typicalChecklists.js';
 
 const PAGE = { width: 1000, height: 500, rotation: 0 };
@@ -34,7 +38,8 @@ function project() {
     };
   };
   const files = () => [...docs.values()].map((doc) => ({ id: doc.id, markers: doc.markers, plotJob: doc.meta[PLOT_JOB_META] || null }));
-  const bring = (job) => sendWalkToProject({
+  const bring = (job, more = {}) => sendWalkToProject({
+    ...more,
     supabase: null, walk: jobToWalk(job, []), template, moduleId: 'm1', categoryFor: { 'entry:e-cam': 'c-cam' },
     deletedHere: deletedJobDevices(files(), 'job-1'),
     download: async () => ({ data: new Blob(['pdf']), error: null }),
@@ -133,4 +138,98 @@ test('an import says what stays behind', () => {
   assert.equal(walkNoteOf({ walk: {}, notes: [{ text: 'On a device', node_id: 'n1' }, { text: 'After 6 PM', node_id: null, floor_id: null }] }), 'After 6 PM');
   const joined = joinJobResults([{ deletedHere: ['A'], closets: 1, note: 'One.' }, { deletedHere: ['B'], closets: 2 }]);
   assert.deepEqual([joined.deletedHere, joined.closets, joined.note], [['A', 'B'], 3, 'One.']);
+});
+
+test('a drawing in no Project still says what the field changed', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const doc = p.docs.get('doc-1');
+  delete doc.markers[p.keyOf('doc-1', 'cam-2')];
+  const back = await p.sendBack('doc-1');
+  assert.deepEqual(back.removed, [{ suiteId: 'cam-2', tag: 'C-1-02', pageId: 'B01' }]);
+
+  // Moved to another loose drawing of the job, it was not deleted.
+  const other = p.docs.get('doc-2');
+  const { markers } = other;
+  markers.moved = { ...Object.values(doc.markers)[0], suiteId: 'cam-2' };
+  assert.equal((await p.sendBack('doc-1')).removed, undefined);
+
+  // In a second copy of the job, it was.
+  other.meta[PLOT_JOB_META] = { ...other.meta[PLOT_JOB_META], jobId: 'job-2' };
+  assert.equal((await p.sendBack('doc-1')).removed?.length, 1);
+});
+
+test('a drawing sent on its own carries the changes inside the job file', async () => {
+  const outer = new JSZip();
+  outer.file('package.json', '{"sourceApp":"survey"}');
+  const blob = await outer.generateAsync({ type: 'blob' });
+  assert.equal(await withFieldChanges(blob, null), blob);
+  const both = await JSZip.loadAsync(await (await withFieldChanges(blob, new Blob(['changes']))).arrayBuffer());
+  assert.deepEqual(Object.keys(both.files).sort(), ['field-changes.kvjob', 'package.json']);
+  assert.equal(await both.file('field-changes.kvjob').async('string'), 'changes');
+});
+
+test('a mark that never goes back as a red line is not read as deleted', () => {
+  const sent = (id) => ({ jobId: 'job-1', pageId: 'B01', pageNumber: 1, page: PAGE, id: `here-${id}`, sourceId: id, key: jobMarkupKey({ pageId: 'B01', id }) });
+  const documents = [{
+    documentId: 'doc-1', name: 'Hoboken - B01 Floor 1.pdf', markers: {}, importedMarkups: ['pen', 'yellow', 'gone', 'hidden'].map(sent),
+    plotJob: { jobId: 'job-1', name: 'Hoboken', pages: [{ pageNumber: 1, pageId: 'B01', nativeId: 's1', page: PAGE }] },
+    marks: { 1: { objects: [
+      { type: 'line', id: 'here-pen', x1: 10, y1: 10, x2: 90, y2: 90, stroke: '#ff0000' },
+      { type: 'path', tool: 'highlighter', id: 'here-yellow', path: [['M', 1, 1], ['L', 50, 50]] },
+      { type: 'line', id: 'here-hidden', hidden: true, x1: 1, y1: 1, x2: 9, y2: 9 },
+    ] } },
+  }];
+  const back = plotReturnManifest({ job: { id: 'job-1', name: 'Hoboken' }, documents });
+  assert.deepEqual(back.annotations.map((mark) => mark.id), ['pen']);
+  assert.deepEqual(back.inspectedMarkups.map((mark) => mark.id), ['pen', 'gone']);
+});
+
+test('the answers of a device that waits for a Category keep their words', async () => {
+  const p = project();
+  const answers = [{ id: 'i_1', label: 'Is the cable pulled?', selection: 'Y' }];
+  const job = plotJob([item(1), { ...item(2), library: { categoryEntryId: 'e-door', categoryName: 'Door' }, checklist: 'Is the cable pulled? Y', checklistAnswers: answers }]);
+  await p.bring(job, { keepWaiting: true });
+  const doc = p.docs.get('doc-1');
+  const key = p.keyOf('doc-1', 'cam-2');
+  assert.deepEqual(doc.markers[key].checklistResponses, { i_1: { selection: 'Y', label: 'Is the cable pulled?' } });
+  doc.markers[key].note = { text: 'Ladder needed' };
+  assert.deepEqual((await p.sendBack()).items.map((one) => [one.notes, one.checklistAnswers]), [['Ladder needed', answers]]);
+
+  // Once the Template has its Category, they go under that checklist's own step.
+  const doors = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-door', name: 'Door', libraryEntryId: 'e-door', checklist: [{ id: 'own-7', text: 'Is the cable pulled?' }] }] }] };
+  const [connected] = Object.values(connectWaiting({ [key]: doc.markers[key] }, doors));
+  assert.deepEqual([connected.categoryId, connected.checklistResponses], ['c-door', { 'own-7': { selection: 'Y' } }]);
+});
+
+test('a job in no Project finds only its own drawings when it comes again', async () => {
+  const names = ['Hoboken - B01 Floor 1.pdf', 'Hoboken - B01 Floor 1.pdf', 'Hoboken - C01 Riser.pdf', 'Hoboken Annex.pdf', 'Hoboken - photo of the roof.pdf'];
+  const documents = names.map((name, index) => ({ id: `f${index}`, name, file_path: `f${index}.pdf` }));
+  const meta = { f0: { jobId: 'job-2' }, f1: { jobId: 'job-1' }, f2: { jobId: 'job-1' } };
+  const asked = [];
+  const from = (table) => {
+    const query = { then: (done) => done({ data: table === 'documents' ? documents : documents.map(({ id }) => ({ document_id: id })), error: null }) };
+    for (const key of ['select', 'in', 'order', 'limit']) query[key] = () => query;
+    for (const key of ['eq', 'is']) query[key] = (column, value) => { if (table === 'documents') asked.push([column, value]); return query; };
+    return query;
+  };
+  const opened = [];
+  const openDoc = async (id) => {
+    opened.push(id);
+    return { getSurveyMarkers: () => (id === 'f0' ? { a: { suiteId: 'cam-1' } } : {}), getMeta: (key) => (key === PLOT_JOB_META ? meta[id] || null : null) };
+  };
+  const read = async (walk) => (await readProjectFiles({ supabase: { from }, openDoc, loose: { userId: 'me', walk } })).files.map((file) => file.id);
+  const walk = { source: 'Plot', walk: { id: 'job-1', name: 'Hoboken' }, floors: [{ nodes: [{ suite_device_id: 'cam-1' }] }] };
+  // f0 is a copy of the job with the same devices: another job.
+  assert.deepEqual(await read(walk), ['f1', 'f2']);
+  assert.deepEqual(asked.filter(([, value]) => value !== false), [['project_id', null], ['user_id', 'me'], ['user_archived_at', null], ['superseded_by', null]]);
+  assert.ok(!opened.includes('f3'));
+  // The walk the job was made from finds the drawing that holds its devices.
+  assert.deepEqual(await read({ ...walk, source: 'Walkthru', walk: { id: 'walk-9', name: 'Hoboken' } }), ['f0']);
+
+  const place = await openJobSheets({
+    supabase: null, projectId: null, jobId: 'job-1', jobName: 'Hoboken', files: [documents[1], documents[2]], readMarks: async () => ({ markers: {}, markupJobs: [] }),
+    readFile: async () => null, sheets: [{ name: 'Hoboken - B01 Floor 1.pdf', floor: walk.floors[0] }, { name: 'Hoboken - C02 New.pdf', floor: {} }],
+  });
+  assert.equal((await place(walk.floors[0], new Blob(['x']))).document.id, 'f1');
 });

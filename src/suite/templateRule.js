@@ -248,6 +248,20 @@ export function waitingGroups(markers) {
   return [...groups.values()].sort((a, b) => b.markers.length - a.markers.length || a.name.localeCompare(b.name));
 }
 
+/** The answers a device waited with, under this Category's own steps where the words are the same. */
+function answersFor(responses, category) {
+  const items = (category?.checklist || category?.items || []).filter((item) => item && typeof item === 'object');
+  const out = { ...responses };
+  for (const [id, { label, ...answer }] of Object.entries(responses || {}).filter(([, one]) => clean(one?.label))) {
+    const own = items.some((item) => String(item.id) === id) ? id
+      : items.find((item) => lower(clean(item.text ?? item.name)) === lower(clean(label)))?.id;
+    if (own == null) continue;
+    delete out[id];
+    out[own] = out[own]?.selection == null ? { ...out[own], ...answer } : out[own];
+  }
+  return out;
+}
+
 /**
  * The waiting markers this Template has a Category for, each with its new
  * Category and Module; everything else about them stays.
@@ -283,6 +297,7 @@ export function connectWaiting(markers, template, { kept = null } = {}) {
       ...rest,
       ...target,
       libraryEntryId: clean(byId.get(`${target.moduleId} ${target.categoryId}`)?.libraryEntryId) || marker.libraryEntryId || null,
+      ...(marker.checklistResponses ? { checklistResponses: answersFor(marker.checklistResponses, byId.get(`${target.moduleId} ${target.categoryId}`)) } : {}),
       ...(name && !marker.suiteCategory ? { suiteCategory: { name, ...(aliases.length ? { aliases } : {}) } } : {}),
     };
   }

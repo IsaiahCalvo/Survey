@@ -832,7 +832,7 @@ function landingOf(landing) {
  * The checklist answers a job file brings for a device, under the ids of its
  * Category's own checklist here: the same id, else the same words. An answer
  * already given in Survey is never changed. A device that waits for a Category
- * keeps its answers as they came.
+ * keeps its answers as they came, with their words: it has no checklist to say them.
  */
 function withAnswers(kept, node, category, waiting) {
   const checklistResponses = { ...kept };
@@ -845,7 +845,9 @@ function withAnswers(kept, node, category, waiting) {
       || items.find((item) => words(answer.label) && words(item.text ?? item.name) === words(answer.label));
     const id = own?.id ?? (waiting ? clean(answer.id) : null);
     if (id == null) { left += 1; continue; }
+    const label = !own && waiting ? clean(answer.label) : null;
     if (checklistResponses[id]?.selection == null) checklistResponses[id] = { ...checklistResponses[id], selection: answer.selection };
+    if (label && !checklistResponses[id].label) checklistResponses[id] = { ...checklistResponses[id], label };
   }
   return { checklistResponses, left };
 }
