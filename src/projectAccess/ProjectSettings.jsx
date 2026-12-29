@@ -20,6 +20,7 @@ import {
   accessOf, accessSummary, coverPath, settingsChanges, settingsProblem,
 } from './projectAccess.js';
 import './projectAccess.css';
+import { onServerBack } from '../utils/serverReachable.js';
 import { failureWords } from '../utils/failureWords.js';
 
 const BUCKET = 'project-photos';
@@ -113,23 +114,34 @@ export async function leaveProject(projectId, userId) {
 
 function useSignedCover(path) {
   const [url, setUrl] = useState(null);
+  // The picture did not come (no signal): an icon stands in for it.
+  const [lost, setLost] = useState(false);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     let alive = true;
     setUrl(null);
+    setLost(false);
     if (!path) return undefined;
-    signPhotoUrls([path]).then((m) => { if (alive) setUrl(m.get(path) || null); }).catch(() => {});
+    signPhotoUrls([path]).then((m) => { if (alive) { setUrl(m.get(path) || null); setLost(!m.get(path)); } }).catch(() => { if (alive) setLost(true); });
     return () => { alive = false; };
-  }, [path]);
-  return url;
+  }, [path, tries]);
+  useEffect(() => {
+    if (!lost) return undefined;
+    const again = () => setTries((n) => n + 1);
+    window.addEventListener('online', again);
+    const stop = onServerBack(again);
+    return () => { window.removeEventListener('online', again); stop(); };
+  }, [lost]);
+  return { url, lost, onError: () => setLost(true) };
 }
 
 /** Small square cover for the project header; nothing when there is none. */
 export function ProjectCover({ project, size = 40 }) {
-  const url = useSignedCover(project?.cover_path || null);
+  const { url, lost, onError } = useSignedCover(project?.cover_path || null);
   if (!project?.cover_path) return null;
   return (
     <span className="project-cover-thumb" style={{ width: size, height: size }} data-project-cover>
-      {url ? <img src={url} alt="" /> : null}
+      {lost ? <Icon name="image" size={16} color="var(--text-3)" /> : url ? <img src={url} alt="" onError={onError} /> : null}
     </span>
   );
 }
@@ -178,10 +190,11 @@ export default function ProjectSettingsDialog({ project, projects = [], role, is
 
   useEffect(() => { let alive = true; loadMyCompany().then((c) => { if (alive) setCompany(c); }); return () => { alive = false; }; }, []);
 
-  const signed = useSignedCover(removeCover ? null : project?.cover_path || null);
+  const cover = useSignedCover(removeCover ? null : project?.cover_path || null);
   const localUrl = useMemo(() => (coverFile ? URL.createObjectURL(coverFile) : null), [coverFile]);
   useEffect(() => () => { if (localUrl) URL.revokeObjectURL(localUrl); }, [localUrl]);
-  const coverUrl = localUrl || signed;
+  const coverUrl = localUrl || cover.url;
+  const coverLost = !localUrl && cover.lost;
   const hasCover = Boolean(coverFile) || (!removeCover && Boolean(project?.cover_path));
 
   const draft = { name, description, access, role: companyRole, coverFile, removeCover };
@@ -239,7 +252,8 @@ export default function ProjectSettingsDialog({ project, projects = [], role, is
       >
         <div className="project-settings">
           <div className={`project-settings-cover${hasCover ? ' has-cover' : ''}`}>
-            {hasCover && coverUrl ? <img src={coverUrl} alt="" /> : null}
+            {coverLost ? <span className="project-settings-cover-empty"><Icon name="image" size={18} />Couldn’t load the cover picture</span>
+              : hasCover && coverUrl ? <img src={coverUrl} alt="" onError={cover.onError} /> : null}
             {/* An empty cover offers one plain button, not a lone pencil in
                 the corner of a blank box. */}
             {!hasCover && canEdit && (

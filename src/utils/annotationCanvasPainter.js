@@ -1000,7 +1000,10 @@ export function cssFirstBaseline(context, cssFontShorthand, lineHeightPx) {
 function wrapByGraphemeBreakAll(context, paragraph, innerWidth, wrapWords = false) {
   // Word-wrap marks (beta 'word-wrap') break at spaces instead, with the same
   // rules as their CSS twin (textWrapMode.js).
-  return wrapParagraph(paragraph, innerWidth, (value) => context.measureText(value).width, { wrapWords });
+  const lines = wrapParagraph(paragraph, innerWidth, (value) => context.measureText(value).width, { wrapWords });
+  // The space a line wraps at hangs in CSS: it takes no room, so a centred or
+  // right-aligned line does not move over for it (KAL-1044).
+  return lines.map((line, index) => (index < lines.length - 1 ? line.trimEnd() : line));
 }
 
 // Twin of renderText (svgAnnotationRenderers.jsx:964-1168): break-all wrap at

@@ -48,6 +48,18 @@ html[data-marks-hidden] [data-page-pins-layer] {
   border-radius: 2px;
 }
 
+.marks-hidden-chip button:disabled {
+  color: var(--text-disabled);
+  text-decoration: none;
+  cursor: progress;
+}
+
+/* The marks did not load (MarksNotLoadedChip.jsx): a whole sentence, so it
+   wraps, and it stands in for "Marks hidden". */
+.marks-hidden-chip[data-marks-not-loaded] { max-width: min(560px, calc(100vw - 32px)); }
+.marks-hidden-chip[data-marks-not-loaded] button { flex: none; min-width: 58px; text-align: left; }
+body:has([data-marks-not-loaded]) [data-marks-hidden-chip] { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .marks-hidden-chip { animation: none; }
 }

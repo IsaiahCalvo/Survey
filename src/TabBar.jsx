@@ -18,6 +18,7 @@
  *  - the old page-drop target is gone: nothing in the app drags a page onto a
  *    tab any more, and a drop only ever showed a "being implemented" toast.
  */
+import MenuGlide from './components/MenuGlide.jsx';
 import { useState, useRef, useCallback, useMemo, useEffect, useLayoutEffect } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import {
@@ -489,6 +490,7 @@ function TabContextMenu({ menu, tab, documentTabCount, signedIn, notMine, onActi
           }
         }}
       >
+        <MenuGlide />
         {TAB_MENU_ITEMS.map((item, index) => (item ? (
           <button
             key={item.action}

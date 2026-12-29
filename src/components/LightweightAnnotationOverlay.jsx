@@ -13,7 +13,7 @@ import { calculateAnnotationDetailTile } from '../utils/annotationDetailTile.js'
 import { annotationImagesReady, preloadAnnotationImages } from '../utils/annotationImageCache.js';
 import { isAnnotationVisibleInContext } from '../utils/annotationVisibilityRules';
 import { projectPaperInkForPresentation } from '../utils/paperInkPresentation.js';
-import { getMarkerShape, projectMarkerShape } from '../survey/markerShapes.js';
+import { surveyMarkerPaintObjects } from '../utils/surveyMarkerPaint.js';
 
 const EMPTY_ARR = [];
 const WORKER_OBJECT_THRESHOLD = 500;
@@ -166,42 +166,10 @@ const LightweightAnnotationOverlay = memo(({
     spaces,
   ]);
 
-  const surveyMarkerObjects = useMemo(() => surveyMarkers
-    .filter((marker) => marker && isAnnotationVisibleInContext({
-      annotation: marker,
-      ...visibilityContext,
-    }))
-    .map((marker, index) => ({
-      type: 'rect',
-      annotationId: marker.annotationId || `survey-marker-${pageNumber}-${index}`,
-      moduleId: marker.moduleId ?? null,
-      regionId: marker.regionId ?? null,
-      layer: marker.layer || null,
-      left: Number(marker.x) || 0,
-      top: Number(marker.y) || 0,
-      width: Number(marker.width) || 0,
-      height: Number(marker.height) || 0,
-      fill: marker.needsEntity ? 'transparent' : (marker.color || 'rgba(255,235,59,0.25)'),
-      stroke: marker.needsEntity ? '#4A90E2' : 'transparent',
-      strokeWidth: marker.needsEntity ? 2 : 0,
-      strokeDashArray: marker.needsEntity ? [5, 5] : null,
-      // UX 2026-07-14 (zoom-scaling unification): the SVG marker border is a
-      // page-unit stroke now (no vector-effect pin), so the painter must NOT
-      // divide by displayScale either — flag dropped on both surfaces so the
-      // border scales with zoom like rect/ellipse strokes.
-      globalCompositeOperation: 'multiply',
-      opacity: 1,
-      scaleX: 1,
-      scaleY: 1,
-      angle: Number(marker.angle) || 0,
-      // Owner 2026-10-13: a freehand / smart-fill marker paints its outline
-      // (annotationCanvasPainter drawSurveyMarkerShape), not its box.
-      ...(() => {
-        const shape = getMarkerShape(marker);
-        const surveyMarkerShape = shape ? projectMarkerShape(shape, marker) : null;
-        return surveyMarkerShape ? { surveyMarkerShape, needsEntity: Boolean(marker.needsEntity) } : {};
-      })(),
-    })), [pageNumber, surveyMarkers, visibilityContext]);
+  const surveyMarkerObjects = useMemo(
+    () => surveyMarkerPaintObjects(surveyMarkers, visibilityContext),
+    [surveyMarkers, visibilityContext],
+  );
 
   const visibleObjects = useMemo(() => {
     const source = Array.isArray(proxyObjects)

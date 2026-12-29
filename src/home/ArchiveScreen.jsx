@@ -14,6 +14,7 @@
    every decision it makes lives in ./archiveScreenModel so it can be tested
    without a DOM.
 */
+import MenuGlide from '../components/MenuGlide.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { searchedFor } from '../components/ClearSearch.jsx';
 import useStaysForExit from '../hooks/useStaysForExit.js';
@@ -410,6 +411,7 @@ export default function ArchiveScreen({
 
   const filterMenu = (sortOptions) => (
     <div className="archive-sort-menu" role="menu">
+      <MenuGlide />
       {/* Type — Archive's own axis. Kept inside the one menu rather than a
           separate chip row so the actions slot holds what the other screens
           hold: a search field. */}

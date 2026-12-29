@@ -76,3 +76,22 @@ test('phones get Snapshot too; a finger runs it only where fingers run tools', (
   const phone = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
   assert.match(phone, /\{ id: 'snapshot', label: 'Copy area as image', icon: 'snapshot', flag: 'snapshot-tool' \}/);
 });
+
+test('the picture takes the marks that are on screen: Survey Markers in, a hidden layer out', async () => {
+  const { selectPageMarkup } = await import('../src/services/thumbnailRender.js');
+  const page = { objects: [
+    { id: 'plain', type: 'rect', left: 1, top: 1, width: 9, height: 9 },
+    { id: 'off', type: 'rect', left: 1, top: 1, width: 9, height: 9, data: { layerId: 'l-off' }, layerId: 'l-off' },
+    { id: 'pin', type: 'rect', left: 1, top: 1, width: 9, height: 9, moduleId: 'm1' },
+  ] };
+  const marker = { annotationId: 'cam-1', moduleId: 'm1', x: 40, y: 50, width: 20, height: 10, color: 'rgba(255,0,0,0.3)' };
+  const ids = ({ objects }) => objects.map((o) => o.annotationId || o.id);
+  const plain = selectPageMarkup(page, [], 2);
+  assert.ok(ids(plain).includes('plain') && !ids(plain).includes('cam-1'));
+  assert.ok(!ids(selectPageMarkup(page, [], 2, { hiddenLayerIds: new Set(['l-off']) })).includes('off'));
+  const survey = selectPageMarkup(page, [], 2, { surveyMarkers: [marker], selectedModuleId: 'm1', showSurveyPanel: true });
+  const drawn = survey.objects.find((o) => o.annotationId === 'cam-1');
+  assert.deepEqual([drawn.left, drawn.top, drawn.width, drawn.height, drawn.fill], [40, 50, 20, 10, 'rgba(255,0,0,0.3)']);
+  const other = selectPageMarkup(page, [], 2, { surveyMarkers: [marker], selectedModuleId: 'm2', showSurveyPanel: true });
+  assert.ok(!ids(other).includes('cam-1'));
+});

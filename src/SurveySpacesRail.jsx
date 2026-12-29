@@ -9,6 +9,7 @@
 // tab or Spaces UI. The Spaces panel lives in the LEFT rail (PDFSidebar).
 // Accurate rename candidate: SurveyRail.jsx.
 
+import MenuGlide from './components/MenuGlide.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MOTION_MS } from './utils/motion.js';
 import MotionPresence from './components/MotionPresence.jsx';
@@ -2948,6 +2949,7 @@ const SurveySpacesRail = ({
                           aria-label="Switch template"
                           onKeyDown={handleTemplateMenuKeyDown}
                         >
+                          <MenuGlide />
                           {availableSurveyTemplates.map((template) => {
                             const isCurrent = template.id === selectedTemplate.id;
                             const moduleCount = ((template.modules || template.spaces) || []).length;

@@ -12,6 +12,7 @@ import { paintAnnotationCanvas, paintAnnotationCanvasInSlices } from '../utils/a
 import { isAnnotationVisibleInContext } from '../utils/annotationVisibilityRules.js';
 import { projectPaperInkForPresentation } from '../utils/paperInkPresentation.js';
 import { splitPageTint } from '../utils/pageTint.js';
+import { surveyMarkerPaintObjects } from '../utils/surveyMarkerPaint.js';
 import { getAnnotationWorldAABB } from '../utils/svgBoundingBox.js';
 import { pdfjsAssetOptions } from '../utils/pdfjsAssets.js';
 
@@ -84,9 +85,13 @@ export function selectPageOneMarkup(pageAnnotations, callouts = []) {
   return selectPageMarkup(pageAnnotations, callouts, 1);
 }
 
-/** The same markup for any page (the Snapshot tool copies the page it is on). */
-export function selectPageMarkup(pageAnnotations, callouts = [], pageNumber = 1) {
-  const context = { pageNumber };
+/**
+ * The same markup for any page. `view` is what the viewer shows right now (the
+ * open Survey module, hidden layers, …) and `surveyMarkers` its markers: the
+ * Snapshot tool passes both, so its picture is the page as it is on screen.
+ */
+export function selectPageMarkup(pageAnnotations, callouts = [], pageNumber = 1, { surveyMarkers, ...view } = {}) {
+  const context = { ...view, pageNumber };
   const objects = (Array.isArray(pageAnnotations?.objects) ? pageAnnotations.objects : [])
     .filter((object) => object && !object.annotationId
       && isAnnotationVisibleInContext({ annotation: object, ...context }))
@@ -95,7 +100,7 @@ export function selectPageMarkup(pageAnnotations, callouts = [], pageNumber = 1)
     .filter((callout) => callout
       && (callout.pageNumber == null ? pageNumber === 1 : Number(callout.pageNumber) === pageNumber)
       && isAnnotationVisibleInContext({ annotation: callout, ...context }));
-  return { objects, callouts: pageCallouts };
+  return { objects: objects.concat(surveyMarkerPaintObjects(surveyMarkers, context)), callouts: pageCallouts };
 }
 
 const overlayPaintOptions = (canvas, base, { objects = [], callouts = [] }) => {

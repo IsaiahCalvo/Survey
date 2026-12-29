@@ -486,6 +486,7 @@ import { applyHatch, hatchPatternOf, hatchShapeKind } from './utils/hatchFill.js
 import { applyKeepShape, keepsProportions } from './utils/snapGuides.js';
 import { EQUATION_EDIT_EVENT, EQUATION_OPEN_EVENT, applyEquationEdit, selectedEquationOf } from './utils/equation.js';
 import { AUDIO_NOTE_OPEN_EVENT, AUDIO_NOTE_PLAY_EVENT, selectedAudioOf } from './utils/audioNote.js';
+import MarksNotLoadedChip from './components/MarksNotLoadedChip.jsx';
 import SnapshotTool from './components/SnapshotTool.jsx';
 import LockedPdfForm from './components/LockedPdfForm.jsx';
 import BlankPageDialog from './components/BlankPageDialog.jsx';
@@ -23369,6 +23370,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     restoreEraseDeletion: restoreDurableEraseDeletion,
     getHistoryQuarantineGeneration,
     forceFlush: cloudSyncForceFlush,
+    retryOpenOrFlush: cloudSyncRetry,
+    marksNotLoaded,
     commitEraserMutation: commitEraserMutationToDoc,
     status: cloudSyncStatus,
     queueSize: cloudSyncQueueSize,
@@ -40479,7 +40482,7 @@ ${pageBlocks}
       cloudSyncStatus: displayedCloudSyncStatus,
       cloudSyncQueueSize,
       cloudSyncEnabled,
-      cloudSyncOnRetry: cloudSyncForceFlush,
+      cloudSyncOnRetry: cloudSyncRetry,
       presence: documentPresenceList,
       currentUserId: user?.id || null,
       currentUserEmail: user?.email || null,
@@ -40617,7 +40620,7 @@ ${pageBlocks}
     displayedCloudSyncStatus,
     cloudSyncQueueSize,
     cloudSyncEnabled,
-    cloudSyncForceFlush,
+    cloudSyncRetry,
     documentPresenceList,
     currentDocumentId,
     user,
@@ -41704,12 +41707,27 @@ ${pageBlocks}
             style={containerStyle}
             data-testid="pdf-container"
           >
+            {marksNotLoaded && <MarksNotLoadedChip hydration={marksNotLoaded} onRetry={cloudSyncRetry} />}
             {snapshotToolEnabled && (
               <SnapshotTool
                 active={activeTool === 'snapshot'}
                 wrapperRef={pdfjsWrapperRef}
                 pdfDoc={pdfDoc}
-                getMarkup={(page) => selectPageMarkup(annotationsByPageRef.current?.[page], deriveCalloutsFromByPage(annotationsByPageRef.current || {}), page)}
+                getMarkup={(page) => (marksHidden() ? null : selectPageMarkup(annotationsByPageRef.current?.[page], deriveCalloutsFromByPage(annotationsByPageRef.current || {}), page, {
+                  surveyMarkers: displaySurveyMarkersByPage[page],
+                  selectedModuleId,
+                  showSurveyPanel,
+                  selectedSpaceId: annotationSpaceId,
+                  activeSpaceId,
+                  activeRegions: getPageRegions(page),
+                  activeRegionId,
+                  spaces,
+                  getCanvasAnnotationVisibilityState,
+                  getSurveyAnnotationVisibilityState,
+                  isRegionOverlayEnabled,
+                  layerVisibility: annotationLayerVisibility,
+                  hiddenLayerIds,
+                }))}
               />
             )}
             {debugLogging && (() => {
