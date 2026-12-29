@@ -54,6 +54,12 @@ concurrency:
   group: ios-native-${{ github.ref }}
   cancel-in-progress: true
 
+# Android 14. Label a pull request "android-16" to walk the newest one instead:
+# there an app draws under the clock and the bottom bar, and the web view is a
+# newer Chrome (133, not 113).
+env:
+  ANDROID_API: ${{ contains(github.event.pull_request.labels.*.name, 'android-16') && 36 || 34 }}
+
 defaults:
   run:
     shell: bash
@@ -195,7 +201,7 @@ jobs:
       - name: Install, launch and stay up on a Pixel emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 34
+          api-level: ${{ env.ANDROID_API }}
           # Plain AOSP image: on google_apis, Play services sometimes dies during
           # boot and Android kills our app with it (it holds the Play fonts
           # provider the web view uses). Not something users hit.
@@ -280,7 +286,7 @@ jobs:
         timeout-minutes: 30
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 34
+          api-level: ${{ env.ANDROID_API }}
           # Plain AOSP image: on google_apis, Play services sometimes dies during
           # boot and Android kills our app with it (it holds the Play fonts
           # provider the web view uses). Not something users hit.
@@ -303,7 +309,7 @@ jobs:
         timeout-minutes: 30
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 34
+          api-level: ${{ env.ANDROID_API }}
           # Plain AOSP image: on google_apis, Play services sometimes dies during
           # boot and Android kills our app with it (it holds the Play fonts
           # provider the web view uses). Not something users hit.
