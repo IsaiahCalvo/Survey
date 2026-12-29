@@ -171,3 +171,10 @@
     bottom: 108px;
   }
 }
+
+/* KAL-1044: above a notice at the foot of the page ("Marks hidden", "The
+   marks on this document didn't load"), on every screen size. The mark is
+   said three times to win over the places above. */
+html.survey-viewer-open[data-page-foot-chip][data-page-foot-chip][data-page-foot-chip] .undo-toast {
+  bottom: calc(var(--page-foot-chip-top, 62px) + 12px);
+}

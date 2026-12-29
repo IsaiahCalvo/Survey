@@ -23,6 +23,7 @@ import ValueSelect from '../components/ValueSelect.jsx';
 import { checkboxProps } from '../utils/keyActivate';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { dismissToast, showToast } from '../utils/toast';
+import { onServerBack } from '../utils/serverReachable.js';
 import { afterUndoWindow } from '../utils/undoWindow.js';
 import { plainRequestError } from '../utils/plainRequestError.js';
 import { saveFile } from '../tools/browser.js';
@@ -38,11 +39,33 @@ import './projectPhotos.css';
 
 const canEditRole = (role) => role === 'owner' || role === 'editor';
 
+/** A photo whose file did not come (no signal). A new address, or the
+    connection coming back, tries again. */
+function useBrokenPhoto(src) {
+  const [broken, setBroken] = useState(null);
+  useEffect(() => {
+    if (!broken) return undefined;
+    const again = () => setBroken(null);
+    window.addEventListener('online', again);
+    const stop = onServerBack(again);
+    return () => { window.removeEventListener('online', again); stop(); };
+  }, [broken]);
+  return [src === null || (Boolean(src) && broken === src), () => setBroken(src)];
+}
+
 /** Photo thumbnail that keeps a subtle spinner visible until the signed URL
     arrives and the image finishes loading, avoiding dead grey tiles (#1749). */
 function PhotoThumb({ src, eager = false, draggable = undefined }) {
   const [loadedSrc, setLoadedSrc] = useState(null);
   const ready = Boolean(src) && loadedSrc === src;
+  const [broken, markBroken] = useBrokenPhoto(src);
+  if (broken) {
+    return (
+      <span className="photo-tile-wait" role="img" aria-label="Photo not loaded" data-photo-broken>
+        <Icon name="image" size={18} color="var(--text-3)" />
+      </span>
+    );
+  }
   return (
     <>
       {!ready && (
@@ -58,7 +81,7 @@ function PhotoThumb({ src, eager = false, draggable = undefined }) {
           draggable={draggable}
           className={ready ? 'is-ready' : 'is-loading'}
           onLoad={() => setLoadedSrc(src)}
-          onError={() => setLoadedSrc(src)}
+          onError={markBroken}
         />
       )}
     </>
@@ -185,6 +208,7 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
   const [busy, setBusy] = useState(false);
   const unsavedRef = useRef(false);
   const [askConfirm, confirmDialog] = useConfirmDialog();
+  const [broken, markBroken] = useBrokenPhoto(photo ? urls.get(shownPath(photo)) : undefined);
   useEffect(() => { setEditing(false); }, [photo?.id]);
   useEffect(() => {
     if (editing) return undefined;
@@ -237,7 +261,8 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
                 {index > 0 && (
                   <button type="button" className="hub-icon-btn photo-viewer-nav is-prev" aria-label="Previous photo" onClick={() => setIndex(index - 1)} {...tip('Previous photo')}><Icon name="chevronLeft" size={16} /></button>
                 )}
-                {src ? <img src={src} alt="" data-photo-full /> : <div className="photo-empty-note">Loading…</div>}
+                {broken ? <div className="photo-empty-note">Couldn’t open this photo. Check your connection and try again.</div>
+                  : src ? <img src={src} alt="" data-photo-full onError={markBroken} /> : <div className="photo-empty-note">Loading…</div>}
                 {index < photos.length - 1 && (
                   <button type="button" className="hub-icon-btn photo-viewer-nav is-next" aria-label="Next photo" onClick={() => setIndex(index + 1)} {...tip('Next photo')}><Icon name="chevronRight" size={16} /></button>
                 )}

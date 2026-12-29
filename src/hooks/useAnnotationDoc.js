@@ -853,7 +853,7 @@ export function useAnnotationDoc({
           return void setOpenRetryTick((tick) => tick + 1);
         }
         if (!cancelled) {
-          setSyncStatus({ stage: 'error', healthy: false, error: err?.message || 'sync failed' });
+          setSyncStatus({ stage: 'error', healthy: false, error: err?.message || 'sync failed', marksNotLoaded: true });
           setSyncQueueSize(0);
           // UX (w26, 2026-09-24): a document whose marks cannot be read right
           // now (a database timeout, the network) still shows its PDF: the
@@ -872,6 +872,7 @@ export function useAnnotationDoc({
             count: 0,
             documentId,
             error: err?.message || 'annotation store unavailable',
+            failure: err || null,
           });
           const permanent = isPermanentOpenFailure(err);
           if (!permanent && failures.count <= OPEN_RETRY_MAX_ATTEMPTS) {
@@ -1297,6 +1298,30 @@ export function useAnnotationDoc({
     if (!storeUnavailable || !isActive) return undefined;
     return claimBodyReadOnly(`annotation-store-unavailable:${documentId}`);
   }, [storeUnavailable, documentId, isActive]);
+
+  // Cmd/Ctrl+S → drain pending appends + write a fresh snapshot.
+  const forceFlush = useCallback(async () => {
+    const h = handleRef.current;
+    if (!h) return;
+    await flushAnnotationDoc(h, {
+      // A store opened from the device copy has no server to flush to; its
+      // status stays "Offline copy" / "Only on this device", never an error
+      // (the 30 s autosave flushes too).
+      onStatus: (next) => { if (localOpenRef.current !== h) setSyncStatus(next); },
+      onQueueSize: setSyncQueueSize,
+      isCurrent: () => handleRef.current === h,
+    });
+  }, []);
+
+  // KAL-1044: the page looked empty and only the dot on the picture said why.
+  // MarksNotLoadedChip says it over the page, and Try again opens the store now.
+  const marksNotLoaded = storeUnavailable && isActive ? initialHydration : null;
+  const retryOpenOrFlush = useCallback(async () => {
+    if (!storeUnavailable) return forceFlush();
+    if (openInProgressRef.current) return undefined;
+    openFailuresRef.current = { documentId, count: 0 };
+    return void setOpenRetryTick((tick) => tick + 1);
+  }, [storeUnavailable, documentId, forceFlush]);
 
   // While the store opens (early-painted marks showing, or nothing yet) the
   // document stays fully editable (owner 2026-11-02: "as soon as the PDF
@@ -1808,20 +1833,6 @@ export function useAnnotationDoc({
     }
   }, [surveyMarkers]);
 
-  // Cmd/Ctrl+S → drain pending appends + write a fresh snapshot.
-  const forceFlush = useCallback(async () => {
-    const h = handleRef.current;
-    if (!h) return;
-    await flushAnnotationDoc(h, {
-      // A store opened from the device copy has no server to flush to; its
-      // status stays "Offline copy" / "Only on this device", never an error
-      // (the 30 s autosave flushes too).
-      onStatus: (next) => { if (localOpenRef.current !== h) setSyncStatus(next); },
-      onQueueSize: setSyncQueueSize,
-      isCurrent: () => handleRef.current === h,
-    });
-  }, []);
-
   const commitEraserMutation = useCallback(({
     pageNumber,
     pageAnnotations,
@@ -2077,6 +2088,8 @@ export function useAnnotationDoc({
     restoreEraseDeletion,
     getHistoryQuarantineGeneration,
     forceFlush,
+    retryOpenOrFlush,
+    marksNotLoaded,
     commitEraserMutation,
     metaGet,
     metaSet,

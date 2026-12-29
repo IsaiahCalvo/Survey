@@ -5,6 +5,8 @@
  * the sync engine's stage (idle/pending/hydrating/migrating/syncing/queued/error) plus queue depth
  * into a UI state ('syncing' | 'offline' | 'synced') and human label. Pairs with syncStatusTiming.
  */
+const MARKS_NOT_LOADED = 'The marks on this document didn’t load. Nothing is lost.';
+
 const BLOCKED_DETAIL = {
   gone: 'This document was moved to Archive or deleted, or your access was removed. Your last change was not saved, and new changes can’t be.',
   locked: 'This document was locked. Your last change was not saved, and new changes can’t be until it is unlocked.',
@@ -70,6 +72,17 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
       label: 'Offline copy',
       detail: 'Opened from this device. Your changes are saved here and sync when you are back online.',
       retryLabel: 'Survey syncs as soon as the connection is back.',
+    };
+  }
+
+  // The document's marks could not be read (KAL-1044): nothing was turned
+  // down and nothing is waiting, so the words below would be wrong.
+  if (status?.marksNotLoaded) {
+    return {
+      state: 'offline',
+      label: 'Not loaded',
+      detail: MARKS_NOT_LOADED,
+      retryLabel: '',
     };
   }
 
@@ -168,6 +181,8 @@ export function getCompactSyncStatusMessage(status, queueSize = 0, { offline = b
   if (stage === 'try-out') return 'Try-out: your marks are not saved. Sign in to keep them.';
   if (stage === 'blocked') return BLOCKED_DETAIL[status?.reason] || BLOCKED_DETAIL.denied;
   if (stage === 'offline-copy') return 'Offline copy: changes are saved on this device and sync when you are back online.';
+
+  if (status?.marksNotLoaded) return MARKS_NOT_LOADED;
 
   if (stage === 'error' || status?.healthy === false) {
     if (offline) return 'You are offline; changes are safe on this device and sync when you are back.';

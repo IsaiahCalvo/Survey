@@ -41,6 +41,49 @@ function writePending(userId, ops) {
   } catch { return false; }
 }
 
+/* KAL-1044: the opens the server has not heard of yet (no signal), as
+   { documentId: device time }. They were dropped, so Last opened went back to
+   the old time at the next start. */
+const waitingOpensKey = (userId) => `survey_home_opens_waiting_${userId}`;
+
+function readWaitingOpens(userId) {
+  try {
+    const kept = JSON.parse(safeStorage()?.getItem(waitingOpensKey(userId)) || '{}');
+    return new Map(Object.entries(kept && typeof kept === 'object' ? kept : {}).filter(([, at]) => Number(at) > 0));
+  } catch { return new Map(); }
+}
+
+function setWaitingOpen(userId, documentId, at) {
+  if (!userId) return;
+  const kept = readWaitingOpens(userId);
+  if (at) kept.set(documentId, at); else if (!kept.delete(documentId)) return;
+  try {
+    if (kept.size) safeStorage()?.setItem(waitingOpensKey(userId), JSON.stringify(Object.fromEntries(kept)));
+    else safeStorage()?.removeItem(waitingOpensKey(userId));
+  } catch { /* full or private */ }
+}
+
+function withWaitingOpens(opened, userId) {
+  const out = new Map(opened);
+  for (const [id, at] of readWaitingOpens(userId)) if ((out.get(id) || 0) < at) out.set(id, at);
+  return out;
+}
+
+/** Send the opens made with no signal, oldest first, each with its own time. */
+export async function flushWaitingOpens(client, userId) {
+  if (!userId) return;
+  for (const [documentId, at] of [...readWaitingOpens(userId)].sort((a, b) => a[1] - b[1])) {
+    let error;
+    try {
+      ({ error } = await client.rpc('mark_document_opened_at', { p_document_id: documentId, p_opened_at: new Date(at).toISOString() }));
+      // A server that does not know the call yet stamps its own time.
+      if (error?.code === 'PGRST202') ({ error } = await client.rpc('mark_document_opened', { p_document_id: documentId }));
+    } catch (err) { error = err; }
+    if (error && isOfflineWriteError(error)) return;
+    if (readWaitingOpens(userId).get(documentId) === at) setWaitingOpen(userId, documentId, null);
+  }
+}
+
 /* The waiting label changes laid over a tag map, in the order they were made. */
 export function applyPendingTagOps(tags, ops) {
   if (!ops?.length) return tags;
@@ -74,7 +117,7 @@ function readCache(userId) {
     return {
       tagsKnown: true,
       tags: new Map(Object.entries(parsed.tags || {})),
-      opened: new Map(Object.entries(parsed.opened || {}).map(([id, ms]) => [id, Number(ms) || 0])),
+      opened: withWaitingOpens(new Map(Object.entries(parsed.opened || {}).map(([id, ms]) => [id, Number(ms) || 0])), userId),
       // #2399: null until the server has answered once (unknown, not none).
       sharedByMe: Array.isArray(parsed.sharedByMe) ? new Set(parsed.sharedByMe) : null,
     };
@@ -141,14 +184,23 @@ export function recordDocumentOpened(documentId, { client = defaultClient, enabl
     .then((res) => {
       const newerPending = pendingOpens.has(documentId) && pendingOpens.get(documentId) !== at;
       if (!newerPending) pendingOpens.delete(documentId);
-      if (res?.error) { console.warn('[home] mark opened failed:', res.error.message); return; }
+      if (res?.error) {
+        if (!newerPending && isOfflineWriteError(res.error)) setWaitingOpen(userId, documentId, at);
+        console.warn('[home] mark opened failed:', res.error.message);
+        return;
+      }
+      setWaitingOpen(userId, documentId, null);
       const serverAt = Date.parse(res?.data || '');
       if (!serverAt || serverAt < (serverOpens.get(documentId) || 0)) return;
       serverOpens.set(documentId, serverAt);
       // A later open of the same document is still out: it will answer.
       if (!newerPending) emit({ documentId, at: serverAt, server: true });
     })
-    .catch(() => { if (pendingOpens.get(documentId) === at) pendingOpens.delete(documentId); });
+    .catch((error) => {
+      if (pendingOpens.get(documentId) !== at) return;
+      pendingOpens.delete(documentId);
+      if (isOfflineWriteError(error)) setWaitingOpen(userId, documentId, at);
+    });
 }
 
 export async function loadHomeExtras(client, { tags, opened, shared }) {
@@ -248,6 +300,7 @@ export function useHomeExtras({ userId, tags = false, opened = false, shared = f
           .catch((error) => console.warn('[home] shared list load failed:', error?.message || error))
         : null;
       if (tags) await flushPending();
+      if (opened) await flushWaitingOpens(client, userId);
       if (current.current !== scope || request !== scope.read) return;
       const fresh = await loadHomeExtras(client, { tags, opened, shared: false });
       if (current.current !== scope || request !== scope.read) return;
@@ -260,6 +313,7 @@ export function useHomeExtras({ userId, tags = false, opened = false, shared = f
         openedMap = new Map(fresh.opened);
         for (const [id, ms] of serverOpens) if ((openedMap.get(id) || 0) < ms) openedMap.set(id, ms);
         for (const [id, ms] of pendingOpens) if ((openedMap.get(id) || 0) < ms) openedMap.set(id, ms);
+        openedMap = withWaitingOpens(openedMap, userId);
       }
       // While a tag write is out, the read may predate it: keep what is on
       // screen and read again once the writes are done.

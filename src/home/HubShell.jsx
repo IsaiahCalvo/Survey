@@ -1,6 +1,7 @@
 /* Survey Hub — shared shell + small presentational components.
    Ported from the Claude Design prototype (survey-hub/shell.jsx). All markup is
    rendered inside a `.survey-hub` root so hub.css stays fully scoped. */
+import MenuGlide from '../components/MenuGlide.jsx';
 import { useState, useRef, useEffect, useLayoutEffect, useContext, useMemo, createContext } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -418,7 +419,8 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
                 <div style={{ height: 1, background: 'var(--border)' }} />
               </>
             ) : null}
-            <div className="profile-menu-actions" style={{ padding: 4 }}>
+            <div className="profile-menu-actions" style={{ padding: 4, position: 'relative' }}>
+              <MenuGlide />
               {showArchive && (
                 <button
                   type="button"
