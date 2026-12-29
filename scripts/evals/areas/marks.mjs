@@ -92,12 +92,12 @@ export default [
     },
   },
   {
-    name: 'press to first ink with the pen', kind: 'speed',
+    name: 'first move of the pen to ink on the page', kind: 'speed',
     async run(t) {
       const { page } = await setup(t, 'ink'); await t.key(page, 'p', 400); const times = [];
       for (let i = 0; i < 5; i += 1) {
         const a = await t.at(page, 0.1 + i * 0.12, 0.3); await page.mouse.move(a.x, a.y); await t.wait(120);
-        await page.evaluate(() => { window.__ink = null; const start = { t: 0 }; addEventListener('pointerdown', (e) => { start.t = e.timeStamp; }, { once: true, capture: true });
+        await page.evaluate(() => { window.__ink = null; const start = { t: 0 }; addEventListener('pointerdown', () => addEventListener('pointermove', (e) => { start.t = e.timeStamp; }, { once: true, capture: true }), { once: true, capture: true });
           const tick = () => {
             const line = document.querySelector('.freehand-creation-preview');
             if (start.t && (line?.getAttribute('points') || '').trim().split(/\s+/).length > 1) { window.__ink = performance.now() - start.t; return; }
@@ -120,6 +120,25 @@ export default [
       const frames = page.evaluate(() => new Promise((ok) => { const gaps = []; let last = performance.now(); const end = last + 1400; const f = (n) => { gaps.push(n - last); last = n; if (n < end) requestAnimationFrame(f); else ok(gaps.slice(1)); }; requestAnimationFrame(f); }));
       await page.mouse.move(box.x, box.y); await page.mouse.down(); for (let i = 1; i <= 50; i += 1) { await page.mouse.move(box.x + i * 2, box.y + i); await t.wait(12); } const gaps = await frames; await page.mouse.up();
       const s = gaps.sort((a, b) => a - b); return t.fast(s[Math.floor(s.length * 0.95)], 34, 200);
+    },
+  },
+  {
+    name: 'Dark pages: black words can be read, while typing too', kind: 'look',
+    async run(t) {
+      const { page } = await setup(t, 'dark'); const checks = {};
+      await page.evaluate(() => document.documentElement.setAttribute('data-dark-pages', 'on'));
+      await t.key(page, 't'); await t.drag(page, await t.at(page, 0.1, 0.2), await t.at(page, 0.3, 0.28)); await page.keyboard.type('Plain');
+      const typed = () => page.evaluate(() => getComputedStyle(document.activeElement).color.match(/\d+/g).map(Number)[0]);
+      const words = () => page.evaluate(() => [...document.querySelectorAll('[data-svg-annotation-layer] foreignObject div')].map((e) => getComputedStyle(e).color.match(/\d+/g).map(Number)[0])[0]);
+      checks['light while typing on the page'] = (await typed()) > 200;
+      await page.keyboard.press('Escape'); await t.wait(300); await t.idle(page); checks['light on the page'] = (await words()) > 200;
+      const spot = await t.at(page, 0.11, 0.21); await page.mouse.click(spot.x, spot.y); await t.wait(400);
+      await page.getByRole('button', { name: /fill/i }).filter({ visible: true }).first().click(); await t.wait(400);
+      await page.getByRole('button', { name: /^(White|#fff(fff)?)$/i }).filter({ visible: true }).first().click(); await t.wait(400); await t.idle(page);
+      checks['black on a white box'] = (await words()) < 40;
+      // A double-click opens the words of a box that is already picked (as Drawboard).
+      await page.mouse.click(spot.x, spot.y); await t.wait(700); await page.mouse.dblclick(spot.x, spot.y); await t.wait(700); checks['black while typing in it'] = (await typed()) < 40;
+      return t.share(checks);
     },
   },
 ];

@@ -42,7 +42,7 @@ html[data-dark-pages="on"] .survey-pdfjs-page-canvas {
     /* data-words-on-paper: svgAnnotationRenderers. Never `g:has(> rect) ...
        [style*=]` here: a :has() rule that ends in [style] makes the browser work
        out every styled thing in the app again as each sheet comes into view. */
-    html[data-dark-pages="on"] [data-svg-annotation-layer] [data-words-on-paper][style*="color: rgb(0, 0, 0)"] {
+    html[data-dark-pages="on"] :is([data-svg-annotation-layer], [data-text-edit-overlay]) [data-words-on-paper][style*="color: rgb(0, 0, 0)"] {
         color: #e6e6e6 !important;
     }
     /* The PDF's own form boxes are page, not marks: dark like the page. */
