@@ -6,20 +6,55 @@
  */
 import { paintAnnotationCanvas } from '../utils/annotationCanvasPainter.js';
 import { annotationImagesReady, preloadAnnotationImages } from '../utils/annotationImageCache.js';
+import { getAnnotationWorldAABB } from '../utils/svgBoundingBox.js';
 
 const cache = new Map();
 const CACHE_MAX = 400;
 
-/** Page-unit box to draw: the item's box plus room for strokes, arrow heads and labels. */
+/** A marker's box as it lies on the page once turned about its middle. */
+function markerBox(bounds) {
+  const [width, height] = [Number(bounds.width) || 0, Number(bounds.height) || 0];
+  const turn = ((Number(bounds.angle) || 0) * Math.PI) / 180;
+  const wide = Math.abs(width * Math.cos(turn)) + Math.abs(height * Math.sin(turn));
+  const tall = Math.abs(width * Math.sin(turn)) + Math.abs(height * Math.cos(turn));
+  return {
+    left: Number(bounds.x) + (width - wide) / 2, top: Number(bounds.y) + (height - tall) / 2, width: wide, height: tall,
+  };
+}
+
+/** The box one item's ink fills: turned as drawn, with half its line outside its edge. */
+function inkBox(item) {
+  const box = item.kind === 'mark' ? getAnnotationWorldAABB(item.object)
+    : item.kind === 'marker' && item.entry?.bounds ? markerBox(item.entry.bounds)
+      : null;
+  if (!box || ![box.left, box.top, box.width, box.height].every(Number.isFinite)) return null;
+  const line = item.kind === 'mark' ? Math.max(0, Number(item.object?.strokeWidth) || 0) / 2 : 0;
+  return { left: box.left - line, top: box.top - line, right: box.left + box.width + line, bottom: box.top + box.height + line };
+}
+
+/**
+ * Page-unit box to draw: the item's box plus room for strokes, arrow heads and
+ * labels. The item's box is measured before any turn, so a turned mark or a
+ * thick line can reach past it: the room grows on both sides alike, which keeps
+ * the item's middle in the middle, where a placed item lands under the pointer.
+ */
 export function thumbnailFrame(payload) {
   const extent = payload?.extent || { left: 0, top: 0, width: 0, height: 0 };
-  const size = Math.max(extent.width, extent.height, 1);
-  const pad = Math.max(4, size * 0.08);
+  const middle = { x: extent.left + extent.width / 2, y: extent.top + extent.height / 2 };
+  let halfWidth = extent.width / 2;
+  let halfHeight = extent.height / 2;
+  for (const item of payload?.items || []) {
+    const ink = inkBox(item);
+    if (!ink) continue;
+    halfWidth = Math.max(halfWidth, middle.x - ink.left, ink.right - middle.x);
+    halfHeight = Math.max(halfHeight, middle.y - ink.top, ink.bottom - middle.y);
+  }
+  const pad = Math.max(4, Math.max(halfWidth, halfHeight) * 0.16);
   return {
-    left: extent.left - pad,
-    top: extent.top - pad,
-    width: extent.width + pad * 2,
-    height: extent.height + pad * 2,
+    left: middle.x - halfWidth - pad,
+    top: middle.y - halfHeight - pad,
+    width: (halfWidth + pad) * 2,
+    height: (halfHeight + pad) * 2,
   };
 }
 
