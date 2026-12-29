@@ -8,11 +8,13 @@ set -euo pipefail
 OUT="$1"
 # Google's keyboard shows a card about handwriting in place of its keys.
 adb shell settings put secure stylus_handwriting_enabled 0
+# The test phone counts the computer's keyboard as its own, and then shows no keys.
+adb shell settings put secure show_ime_with_hard_keyboard 1
 PID=$(adb shell pidof com.kalvoe.survey | tr -d '\r')
 adb forward tcp:9222 "localabstract:webview_devtools_remote_$PID"
 ev() { node .github/native-flows/webview-storage.mjs --eval "$1"; }
 pick() { ev "(() => { const b = [...document.querySelectorAll('button,[role=button],[role=menuitem]')].filter(b => b.offsetParent).find(b => (b.getAttribute('aria-label') || b.textContent || '').trim() === '$1'); if (!b) return 'missing'; b.click(); return 'ok'; })()"; }
-fail() { echo "::error::$1"; adb exec-out screencap -p > "$OUT/28-keyboard-failed.png"; exit 1; }
+fail() { echo "::error::$1"; adb shell dumpsys window InputMethod | grep -iE "mFrame|isOnScreen|mGivenContentInsets|frame=" | head -8 || true; adb exec-out screencap -p > "$OUT/28-keyboard-failed.png"; exit 1; }
 # view: the web view's height; page: the page's width on screen (its zoom); foot: the lowest bar's foot; field: the box typed in; keys: what the page was told.
 look() { ev "(() => { const box = (e) => e && e.getBoundingClientRect(); const f = document.activeElement; const typing = f && (f.isContentEditable || /^(TEXTAREA|INPUT)$/.test(f.tagName)); const page = box(document.querySelector('.survey-pdfjs-page-div')); const dock = box(document.querySelector('.mobile-pdf-dock')); return JSON.stringify({ view: innerHeight, seen: Math.round(visualViewport.height), page: Math.round(page?.width || 0), foot: Math.round(dock?.bottom || 0), field: typing ? Math.round(box(f).bottom) : null, keys: Math.round(parseFloat(document.documentElement.style.getPropertyValue('--keyboard-inset')) || 0) }); })()"; }
 W=$(adb shell wm size | sed 's/.*: //;s/x.*//' | tr -d '\r'); H=$(adb shell wm size | sed 's/.*x//' | tr -d '\r')
@@ -39,4 +41,5 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 DOWN=$(look); echo "keyboard down: $DOWN"
 adb exec-out screencap -p > "$OUT/29-keyboard-down.png"
 [ "$(node -p 'JSON.parse(process.argv[1]).keys' "$DOWN")" = 0 ] || fail "the page still thinks the keyboard is up"
+adb shell settings put secure show_ime_with_hard_keyboard 0
 echo "Keyboard check passed."
