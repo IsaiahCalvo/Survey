@@ -7808,6 +7808,7 @@ function buildHandle(state) {
       byPage = identityNormalization.byPage;
       const hasEraserMutation = Object.values(byPage || {}).some((page) => page?.eraserMutation?.id);
       const laneBaseChanges = { added: 0, updated: 0, removed: 0 };
+      const arrivedLaneKeys = new Set(); // partly erased marks new to their page
       if (!hasEraserMutation) {
         const lanesByStorageKey = new Map();
         getEraserOpsMap(state.doc).forEach((lane) => {
@@ -7918,6 +7919,9 @@ function buildHandle(state) {
                 const tombstoneKey = deletedPdfAnnotationStorageKey(desiredRecord.pageNumber, nativeId);
                 if (deletedPdfAnnotations.has(tombstoneKey)) deletedPdfAnnotations.delete(tombstoneKey);
               }
+              if (!stored || Number(stored.p) !== Number(desiredRecord.pageNumber)) {
+                arrivedLaneKeys.add(storageKey);
+              }
               if (stored) laneBaseChanges.updated += 1;
               else laneBaseChanges.added += 1;
             }
@@ -7935,6 +7939,7 @@ function buildHandle(state) {
         eraserWriterId: state.writerId,
         viewer,
         stackOrderIgnoreKeys: liveEditStrip.appendedKeys,
+        arrivedLaneKeys,
         ...syncOpts,
         ...(bulkKeys ? {
           bulkKeys,

@@ -338,6 +338,42 @@ test('mounted eraser falls back to local planning when its worker stops during u
   }
 });
 
+test('mounted eraser plans the next erase itself after its worker could not load (first used offline)', async () => {
+  const workers = [];
+  globalThis.Worker = class UnloadedWorker {
+    constructor(url) {
+      this.url = String(url);
+      workers.push(this);
+    }
+
+    postMessage(message) {
+      this.message = message;
+    }
+
+    terminate() {}
+  };
+  try {
+    const mounted = await mountEraser();
+    await act(async () => {
+      // No internet: the browser reports each worker's file as failed.
+      for (const worker of workers) worker.onerror?.({ message: 'failed to load' });
+    });
+    await act(async () => {
+      mounted.surface.dispatchEvent(pointer('pointerdown', { pointerId: 82, x: 30, y: 50, buttons: 1 }));
+      mounted.surface.dispatchEvent(pointer('pointermove', { pointerId: 82, x: 55, y: 50, buttons: 1 }));
+      mounted.surface.dispatchEvent(pointer('pointerup', { pointerId: 82, x: 70, y: 50, buttons: 0 }));
+      await Promise.resolve();
+    });
+    assert.ok(workers.length > 0);
+    assert.equal(workers.some((worker) => worker.message?.requestId), false, 'no erase waits on a dead worker');
+    await act(async () => mounted.root.unmount());
+    assert.equal(mounted.commits.length, 1);
+    assert.notDeepEqual(mounted.commits[0].objects, [ink()]);
+  } finally {
+    delete globalThis.Worker;
+  }
+});
+
 test('mounted eraser snapshots mode and radius at pointer-down', async () => {
   const mounted = await mountEraser();
   const gesturePoints = [

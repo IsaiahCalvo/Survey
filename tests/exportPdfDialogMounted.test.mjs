@@ -36,6 +36,7 @@ test('PowerPoint uses flattened marks unless Plain is selected', async () => {
     const { default: ExportPdfDialog } = await vite.ssrLoadModule('/src/components/ExportPdfDialog.jsx');
     const exports = [];
     const api = {
+      exportPageInfo: async () => ({ numPages: 2, currentPage: 1, marked: [1], onlyModule: 'Final' }),
       exportPdfWithOptions: async ({ mode, deliver }) => {
         exports.push({ mode, deliver });
         return { canceled: true };
@@ -61,6 +62,11 @@ test('PowerPoint uses flattened marks unless Plain is selected', async () => {
     // One Share menu row each: the dialog no longer asks where to.
     await render('pdf');
     assert.equal(document.querySelector('.pdft-h').textContent, 'Export PDF');
+    const oneModule = () => document.querySelector('[data-export-one-module]');
+    assert.match(oneModule().textContent, /^Only marks from Final go in/);
+    await click(button('Flattened'));
+    assert.equal(oneModule(), null, 'Flattened carries every module');
+    await click(button('Annotated'));
     await click(exportButton());
     await render('pptx');
     assert.equal(document.querySelector('.pdft-h').textContent, 'Export PowerPoint');
