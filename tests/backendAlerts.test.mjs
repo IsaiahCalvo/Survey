@@ -101,6 +101,8 @@ test('billing (KAL-447): any webhook 5xx, a run of refusals, and paid plans out 
   assert.doesNotMatch(BILLING_DRIFT_SQL, /email|user_id|stripe_customer_id\b/);
   assert.match(BILLING_DRIFT_SQL, /from public\.user_subscriptions where tier <> 'free'/);
   assert.match(QUERIES.stripeWebhookErrors, /\/functions\/v1\/stripe-webhook%/);
+  // A HEAD answer logs the file's length but sends no body (KAL-1032).
+  assert.match(QUERIES.trafficOut, /sumIf\([\s\S]*'request\.method'\] != 'HEAD'\) as file_bytes/);
 });
 
 test('crash spikes cover Walkthru, whose crashes sit in the same database', () => {
