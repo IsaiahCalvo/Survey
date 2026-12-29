@@ -76,6 +76,24 @@ function drawLabel(page: PDFPage, label: Label, fonts: Fonts): void {
   });
 }
 
+/** A picture as the PNG or JPEG a PDF holds. Bitmaps and GIFs are turned by the browser; an old Windows drawing (EMF, WMF) can't be. */
+async function pdfPicture(bytes: Uint8Array): Promise<Uint8Array | null> {
+  if ((bytes[0] === 0x89 && bytes[1] === 0x50) || (bytes[0] === 0xff && bytes[1] === 0xd8)) return bytes;
+  if (typeof createImageBitmap !== "function" || typeof OffscreenCanvas !== "function") return null;
+  const bitmap = await createImageBitmap(new Blob([Uint8Array.from(bytes)])).catch(() => null);
+  if (!bitmap) return null;
+  try {
+    if (bitmap.width * bitmap.height > 16_000_000) return null;
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0);
+    return new Uint8Array(await (await canvas.convertToBlob({ type: "image/png" })).arrayBuffer());
+  } finally {
+    bitmap.close();
+  }
+}
+
+const NOT_SHOWN = "Picture not shown";
+
 async function drawPart(pdf: PDFDocument, page: PDFPage, { ink, labels, pictures }: ReturnType<typeof visioGeometry>, fonts: Fonts): Promise<void> {
   const fits = ({ x, y }: { x: number; y: number }) => Number.isFinite(x) && Number.isFinite(y);
   const states = new Map<string, PDFName>();
@@ -121,12 +139,30 @@ async function drawPart(pdf: PDFDocument, page: PDFPage, { ink, labels, pictures
     }
     page.pushOperators(endPath(), popGraphicsState());
   };
-  const drawPicture = async ({ at, width, height, basisX, basisY, bytes }: (typeof pictures)[number]) => {
+  const drawPicture = async ({ at, width, height, basisX, basisY, bytes: kept, shape }: (typeof pictures)[number]) => {
+    const bytes = await pdfPicture(kept);
+    if (!bytes) {
+      // As Word and Visio do: a box where the picture sits, so nobody takes the drawing for whole.
+      const corner = (u: number, v: number) => ({ x: at.x + basisX.x * width * u + basisY.x * height * v, y: at.y + basisX.y * width * u + basisY.y * height * v });
+      const corners = [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)];
+      if (!corners.every(fits)) return;
+      page.pushOperators(pushGraphicsState(), setStrokingColor(color("#8a8a8f")), setLineWidth(0.5));
+      corners.forEach(({ x, y }, i) => page.pushOperators(i ? lineTo(x * 72, y * 72) : moveTo(x * 72, y * 72)));
+      page.pushOperators(closePath(), stroke(), popGraphicsState());
+      const wide = width * Math.hypot(basisX.x, basisX.y), tall = height * Math.hypot(basisY.x, basisY.y);
+      const size = Math.min(10 / 72, wide / 10, tall / 2);
+      if (size * 72 >= 3) {
+        const middle = corner(0.5, 0.5), way = Math.atan2(basisX.y, basisX.x);
+        // Readable on a picture that is turned over.
+        const angle = Math.abs(way) > Math.PI / 2 ? way - Math.sign(way) * Math.PI : way;
+        drawLabel(page, { at: middle, middle, text: NOT_SHOWN, angle, width: wide, height: tall, size, color: "#666666", bold: false, italic: false, across: "center", down: "middle", shape }, fonts);
+      }
+      return;
+    }
     const png = bytes[0] === 0x89 && bytes[1] === 0x50;
-    const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
     const matrix = [basisX.x, basisX.y, basisY.x, basisY.y, at.x * 72, at.y * 72] as const;
     const w = width * 72, h = height * 72;
-    if (!(w > 0 && h > 0) || (!png && !jpeg) || ![...matrix, w, h].every(Number.isFinite)) return;
+    if (!(w > 0 && h > 0) || ![...matrix, w, h].every(Number.isFinite)) return;
     const tooBig = () => new Error("A picture in this Visio drawing is too big. Make it smaller in Visio and try again.");
     if (png) {
       const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
