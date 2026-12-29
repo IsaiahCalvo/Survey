@@ -8,6 +8,7 @@
 // Pure: no React, no Supabase, so node tests import it.
 
 import { readLibraryListCache, writeLibraryListCache } from '../hooks/libraryListCache.js';
+import { isDeviceDocumentId } from '../services/deviceFiles.js';
 
 export const REVIEW_STATUSES = Object.freeze([
   { id: 'needs-review', label: 'Needs review', tone: 'amber' },
@@ -137,6 +138,7 @@ export const MARKUP_COUNT_EVENT = 'survey:markup-count';
 
 /** Never throws: a missed count only leaves the list a little behind. */
 export async function reportMarkupCount(client, documentId, count) {
+  if (isDeviceDocumentId(documentId)) return; // kept on this device: no row to count on
   try {
     const { error } = await client.rpc('set_document_markup_count', { p_document_id: documentId, p_count: count });
     if (error) { console.warn('[document-review] markup count not saved', error.message || error); return; }

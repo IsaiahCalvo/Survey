@@ -3434,9 +3434,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   // "Save to my account" on a device file (signed out: sign in first).
+  // Answers true once the file is in the account.
   const saveDeviceFile = async (row) => {
-    if (!user) { onShowAuthModal(); return; }
-    if (!row?.id) return;
+    if (!user) { onShowAuthModal(); return false; }
+    if (!row?.id) return false;
     showToast(`Saving ${row.name || 'document'} to your account…`, 'info');
     let uploaded = null;
     let addedNew = false;
@@ -3470,6 +3471,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           uploaded.user_id = user.id;
           void handleDocumentClick({ id: result.documentId, file: uploaded, user_id: user.id });
         }
+        return true;
       } else {
         showToast(result.reason === 'marks'
           ? 'Its marks didn’t reach your account, so it is still on this device with them. Try Save to my account again.'
@@ -3496,6 +3498,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       console.error('[deviceFiles] save to account failed', error);
       showToast('Couldn’t save it to your account. It is still on this device.', 'warn');
     }
+    return false;
   };
 
   // `options.replaceTabId` (sheet set view): open in that tab's place, so
