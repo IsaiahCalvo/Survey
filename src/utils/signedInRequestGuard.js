@@ -26,7 +26,7 @@ const headersOf = (input, init) => new Headers(
   init?.headers ?? (typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined),
 );
 
-export function withSignedInGuard(fetchImpl, { publicKey, readItem, now = Date.now }) {
+export function withSignedInGuard(fetchImpl, { publicKey, readItem, now = Date.now, onHeldBack = null }) {
   return async (input, init) => {
     const url = typeof input === 'string' ? input : String(input?.url ?? input);
     if (!DATA_URL.test(url)) return fetchImpl(input, init);
@@ -39,6 +39,9 @@ export function withSignedInGuard(fetchImpl, { publicKey, readItem, now = Date.n
       headers.set('authorization', `Bearer ${saved.access_token}`);
       return fetchImpl(input, { ...init, headers });
     }
+    // This one never reaches the network, so it can't show that the server is
+    // back: the caller asks (serverReachable.js).
+    onHeldBack?.();
     throw new TypeError('Failed to fetch: the sign-in could not be renewed yet.');
   };
 }
