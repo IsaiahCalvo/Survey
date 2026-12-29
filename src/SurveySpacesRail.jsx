@@ -3215,10 +3215,15 @@ const SurveySpacesRail = ({
                       const surveyMarkersByCategory = {};
                       const trackingToday = todayKey();
                       let moduleHasMarkers = false;
+                      // Categories with Survey Markers the filter buttons hide.
+                      const filteredCategoryIds = new Set();
                       Object.entries(surveyMarkers).forEach(([annotationId, surveyMarker]) => {
                         const surveyMarkerModuleId = surveyMarker.moduleId;
                         if (surveyMarkerModuleId === selectedModuleId && surveyMarker.categoryId) moduleHasMarkers = true;
-                        if (trackingOn && !passesTrackingFilter(surveyMarker, trackingFilter, { userId: user?.id || null, today: trackingToday })) return;
+                        if (trackingOn && !passesTrackingFilter(surveyMarker, trackingFilter, { userId: user?.id || null, today: trackingToday })) {
+                          if (surveyMarkerModuleId === selectedModuleId) filteredCategoryIds.add(surveyMarker.categoryId);
+                          return;
+                        }
                         if (surveyMarkerModuleId === selectedModuleId && surveyMarker.categoryId) {
                           if (!surveyMarkersByCategory[surveyMarker.categoryId]) {
                             surveyMarkersByCategory[surveyMarker.categoryId] = [];
@@ -3968,7 +3973,7 @@ const SurveySpacesRail = ({
                                       {mobileMode && (
                                         <MobileSurveyMarkerCollapse open={Boolean(isExpanded && surveyMarkerCount === 0)}>
                                           {isExpanded && surveyMarkerCount === 0 && (
-                                            <div className="mobile-survey-item-empty">No Survey Markers yet</div>
+                                            <div className="mobile-survey-item-empty">{filteredCategoryIds.has(category.id) ? 'No Survey Markers match the filters above' : 'No Survey Markers yet'}</div>
                                           )}
                                         </MobileSurveyMarkerCollapse>
                                       )}
