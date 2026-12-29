@@ -27,6 +27,7 @@ import { Icon } from './HubShell';
 import { AuthContext } from '../contexts/AuthContext';
 import Spinner from '../components/Spinner';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useWalkthruPlan } from '../hooks/useWalkthruPlan.js';
 import { checkboxProps } from '../utils/keyActivate';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import DismissBarrier from '../components/DismissBarrier';
@@ -499,7 +500,8 @@ function ManageTeamModalCard({
   const auth = React.useContext(AuthContext) || {};
   const currentUser = auth?.user || null;
   const tier = (auth?.tier || auth?.plan || 'free').toLowerCase();
-  const canInvite = PAID_TIERS.has(tier);
+  const walkthruPlan = useWalkthruPlan(currentUser?.id, tier);
+  const canInvite = PAID_TIERS.has(tier) || walkthruPlan;
 
   const projectId = project?.id || null;
   const projectName = project?.name || 'Untitled';

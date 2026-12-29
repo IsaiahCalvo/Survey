@@ -21,6 +21,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase, isSupabaseAvailable } from '../supabaseClient';
 import { useAuth } from '../contexts/AuthContext';
 import { coalesceRead } from './requestCoalescer.js';
+import { useWalkthruPlan } from './useWalkthruPlan.js';
 import { withUpgradeHint } from '../utils/accountPlatform';
 import { failureWords } from '../utils/failureWords.js';
 
@@ -89,10 +90,12 @@ export const useSubscriptionLimits = () => {
   // The Kal Voe Suite turns on Pro with 100 GB, not Survey Pro's 10: only the
   // server knows which one was paid for (KAL-1047).
   const [proStorage, setProStorage] = useState(null);
+  const walkthruPlan = useWalkthruPlan(user?.id, userTier);
   const limits = useMemo(() => {
     const own = TIER_LIMITS[userTier] || TIER_LIMITS.free;
+    if (walkthruPlan) return { ...own, projects: TIER_LIMITS.pro.projects };
     return userTier === 'pro' && proStorage > own.storage ? { ...own, storage: proStorage } : own;
-  }, [userTier, proStorage]);
+  }, [userTier, proStorage, walkthruPlan]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
