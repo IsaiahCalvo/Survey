@@ -156,7 +156,8 @@ export default function MarkupsPanel({
     try {
       // A shared file names people, never "You" (round 3 audit, r3b #7).
       const csvAuthor = (id) => (id && peopleById.has(String(id)) ? authorLabel(id, { peopleById }) : labelFor(id));
-      const blob = new Blob([markupRowsToCsv(shown, { labelFor: csvAuthor, subjects: subjectsOn, notes: notesOn })], { type: 'text/csv;charset=utf-8;' });
+      // The byte-order mark makes Excel read the names and notes as UTF-8.
+      const blob = new Blob(['\ufeff', markupRowsToCsv(shown, { labelFor: csvAuthor, subjects: subjectsOn, notes: notesOn })], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;

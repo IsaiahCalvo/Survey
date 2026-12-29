@@ -341,7 +341,7 @@ function Activity({ company, members, version, setError }) {
       }
       const slug = companyFileSlug(company.name);
       await deliverGeneratedFile({
-        data: activityToCsv(all),
+        data: `\ufeff${activityToCsv(all)}`,
         fileName: `${slug}-activity-${new Date().toISOString().slice(0, 10)}.csv`,
         mimeType: 'text/csv',
         title: 'Save activity log',

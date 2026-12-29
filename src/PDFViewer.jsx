@@ -24549,7 +24549,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         surveyMarkers,
         templates: [selectedTemplate, ...appTemplates],
       });
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\ufeff', csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
