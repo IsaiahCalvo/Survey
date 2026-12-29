@@ -323,7 +323,7 @@ export function exportedMarkEntry(id, pageNumber, snap) {
 }
 
 /**
- * Nightly 'outside-edits': when a Survey-exported PDF comes back as a NEW
+ * Flag 'outside-edits': when a Survey-exported PDF comes back as a NEW
  * VERSION, its marks are already in the store (carried across) and the
  * once-only import used to skip every one of them. This plans what the file
  * should change on one page:

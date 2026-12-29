@@ -32451,7 +32451,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const totalImported = Object.values(importedAnnotations || {})
           .reduce((n, pg) => n + (Array.isArray(pg?.objects) ? pg.objects.length : 0), 0);
         const importedIds = [];
-        // Nightly 'outside-edits' (pdfOutsideEdits.js): a Survey export that
+        // Flag 'outside-edits' (pdfOutsideEdits.js): a Survey export that
         // comes back as a new version brings the marks another app changed
         // or deleted, where Survey's copy is unchanged since that export.
         const exportedMarks = isFeatureOn('outside-edits') && Array.isArray(appLayerState?.exportedMarks)
