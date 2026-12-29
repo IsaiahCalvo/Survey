@@ -6395,7 +6395,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // Where it really came to rest: the scroll range may end above the landing.
     if (landTop != null && lastFitRef.current) {
       const landed = lastFitRef.current;
-      requestAnimationFrame(() => requestAnimationFrame(() => { landed.landedTop = el.scrollTop; }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (!landed.pageLeft) landed.landedTop = el.scrollTop; }));
     }
     if (Math.abs(scaleRef.current - before) > 1e-4 && pendingAnchorRef.current) {
       pendingAnchorRef.current = {
@@ -7017,6 +7017,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       overlayInset: topInsetRef.current,
     });
     if (!smooth) el.scrollTop = landingTop;
+    // KAL-1048: a jump right after a fit (a document reopened on page 2) moves
+    // on before the fit reads where it came to rest. That spot is the new
+    // page's, so the next window resize would land the fitted page there again
+    // and throw the reader back to page 1.
+    if (lastFitRef.current && lastFitRef.current.pageIndex !== i) lastFitRef.current.pageLeft = true;
     // Horizontal (KAL-713): the pages run across, so the jump lands across.
     el.scrollLeft = stripViewRef.current
       ? pageScrollLeftRef.current(i)

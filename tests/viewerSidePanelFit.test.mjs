@@ -135,6 +135,10 @@ test('wiring: auto re-fits are marked and never land; user fits use the band', (
   // landed (a phone turned on its side), which lands again where it was put.
   assert.match(zoomTo, /const atLastLanding = lastFit\?\.landedTop != null && !pendingAnchorRef\.current/);
   assert.match(zoomTo, /if \(!isFit \|\| \(auto && !band && !firstFit && !atLastLanding\) \|\| !dimsPtRef\.current\.length\) return;/, 'an automatic re-fit of a scrolled page stops before landing');
+  // 2026-12-29 (KAL-1048): a page jump right after a fit must not leave the new
+  // page's spot behind as the fitted page's, or a resize goes back to page 1.
+  assert.match(zoomTo, /if \(!landed\.pageLeft\) landed\.landedTop = el\.scrollTop;/);
+  assert.match(container, /if \(lastFitRef\.current && lastFitRef\.current\.pageIndex !== i\) lastFitRef\.current\.pageLeft = true;/);
   // 2026-10-04: the fit landing moved into pageNavigationMath.resolveFitPageLanding
   // (shared with the typed page jump), which centres through the same helper.
   assert.match(zoomTo, /resolveFitPageLanding\(\{[\s\S]{0,400}insets: side,/);
