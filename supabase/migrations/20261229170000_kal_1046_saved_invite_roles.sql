@@ -81,6 +81,8 @@ BEGIN
       FOR v_user IN SELECT m.user_id FROM public.organization_members m WHERE m.organization_id = NEW.id LOOP
         PERFORM public.turn_on_saved_invite_roles(v_user);
       END LOOP;
+    ELSIF TG_TABLE_NAME = 'users' THEN
+      PERFORM public.turn_on_saved_invite_roles(NEW.id);
     ELSE
       PERFORM public.turn_on_saved_invite_roles(NEW.user_id);
     END IF;
@@ -108,4 +110,13 @@ DROP TRIGGER IF EXISTS saved_invite_roles_on_company_plan ON public.organization
 CREATE TRIGGER saved_invite_roles_on_company_plan
   AFTER UPDATE OF billing_status, seat_limit ON public.organizations
   FOR EACH ROW WHEN (NEW.billing_status IN ('active', 'trialing'))
+  EXECUTE FUNCTION public.tg_turn_on_saved_invite_roles();
+
+-- A Walkthru plan counts too, as it does when an invite is accepted.
+DROP TRIGGER IF EXISTS saved_invite_roles_on_walkthru_plan ON auth.users;
+CREATE TRIGGER saved_invite_roles_on_walkthru_plan
+  AFTER UPDATE OF raw_app_meta_data ON auth.users
+  FOR EACH ROW WHEN (
+    NEW.raw_app_meta_data ->> 'account_plan' IN ('pro', 'enterprise', 'developer')
+    AND NEW.raw_app_meta_data ->> 'account_plan' IS DISTINCT FROM OLD.raw_app_meta_data ->> 'account_plan')
   EXECUTE FUNCTION public.tg_turn_on_saved_invite_roles();

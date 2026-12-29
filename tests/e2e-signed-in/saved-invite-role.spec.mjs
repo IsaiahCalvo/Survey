@@ -48,3 +48,20 @@ test('a saved Editor role turns on with Pro, and only where the owner left it al
   expect(await roleIn(admin, 'document_collaborators', 'document_id', doc.id, guest.id)).toBe('editor');
   expect(await roleIn(admin, 'project_collaborators', 'project_id', touched, guest.id)).toBe('viewer');
 });
+
+test('a Walkthru plan turns a saved Editor role on too', async () => {
+  const admin = adminClient();
+  const owner = await makeUser(admin, 'walk-owner');
+  const guest = await makeUser(admin, 'walk-guest');
+  const { id } = await must('project', admin.from('projects').insert({ user_id: owner.id, name: 'Elm School' }).select('id').single());
+  const token = crypto.randomBytes(16).toString('hex');
+  await must('invite', admin.from('project_invites').insert({
+    project_id: id, token, role: 'editor', intended_role: 'editor', target_email: guest.email, created_by: owner.id,
+    expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+  }));
+  const api = await apiClientFor(guest);
+  await must('accept', api.rpc('kal31_accept_project_invite', { invite_token: token }));
+  expect(await roleIn(admin, 'project_collaborators', 'project_id', id, guest.id)).toBe('viewer');
+  await must('Walkthru Pro', admin.auth.admin.updateUserById(guest.id, { app_metadata: { account_plan: 'pro' } }));
+  expect(await roleIn(admin, 'project_collaborators', 'project_id', id, guest.id)).toBe('editor');
+});
