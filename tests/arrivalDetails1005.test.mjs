@@ -12,6 +12,8 @@ test('a Plot sheet is listed as what it is in Plot, not as the letter means else
   assert.equal(plotSheetKind('D01 Patching Schedule'), 'Schedules');
   assert.equal(plotSheetKind('N01 Camera Schedule'), 'Schedules');
   assert.equal(plotSheetKind('L01 Door Details'), 'Details');
+  assert.equal(plotSheetKind('G04 Cable Schedule 1 of 2'), 'Schedules');
+  assert.equal(plotSheetKind('O02 Camera Details 2 of 2'), 'Details');
   assert.equal(plotSheetKind('P01 Block Photos'), 'Other');
   assert.equal(plotSheetKind('First Floor Plan'), '');
 });
