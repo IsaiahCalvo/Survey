@@ -11,6 +11,8 @@
 import { paintAnnotationCanvas, paintAnnotationCanvasInSlices } from '../utils/annotationCanvasPainter.js';
 import { isAnnotationVisibleInContext } from '../utils/annotationVisibilityRules.js';
 import { projectPaperInkForPresentation } from '../utils/paperInkPresentation.js';
+import { splitPageTint } from '../utils/pageTint.js';
+import { getAnnotationWorldAABB } from '../utils/svgBoundingBox.js';
 import { pdfjsAssetOptions } from '../utils/pdfjsAssets.js';
 
 export const THUMB_TARGET_PX = 720;
@@ -111,17 +113,33 @@ const overlayPaintOptions = (canvas, base, { objects = [], callouts = [] }) => {
   };
 };
 
-/** Base page image + markup painted on top, as a new canvas. */
-export function composeThumbnail(base, markup = {}) {
-  const { objects = [], callouts = [] } = markup;
+/** Base page image, with the highlights that tint its words (utils/pageTint.js), as a new canvas. */
+function tintedPage(base, tint) {
   const canvas = makeCanvas(base.canvas.width, base.canvas.height);
   const context = canvas.getContext('2d');
   context.drawImage(base.canvas, 0, 0);
+  if (tint.length) {
+    const overlay = makeCanvas(canvas.width, canvas.height);
+    paintAnnotationCanvas(overlay.getContext('2d'), overlayPaintOptions(overlay, base, { objects: tint }));
+    context.globalCompositeOperation = 'multiply';
+    context.drawImage(overlay, 0, 0);
+    context.globalCompositeOperation = 'source-over';
+    releaseCanvas(overlay);
+  }
+  return canvas;
+}
+
+/** Base page image + markup painted on top, as a new canvas. */
+export function composeThumbnail(base, markup = {}) {
+  const { callouts = [] } = markup;
+  const { tint, rest: objects } = splitPageTint(markup.objects || [], getAnnotationWorldAABB);
+  const canvas = tintedPage(base, tint);
+  const context = canvas.getContext('2d');
   if (objects.length || callouts.length) {
     // paintAnnotationCanvas clears its target first, so it paints onto its
     // own transparent layer which is then laid over the page.
     const overlay = makeCanvas(canvas.width, canvas.height);
-    paintAnnotationCanvas(overlay.getContext('2d'), overlayPaintOptions(overlay, base, markup));
+    paintAnnotationCanvas(overlay.getContext('2d'), overlayPaintOptions(overlay, base, { objects, callouts }));
     context.drawImage(overlay, 0, 0);
     releaseCanvas(overlay);
   }
@@ -134,12 +152,13 @@ export function composeThumbnail(base, markup = {}) {
  * null, with nothing left allocated, when `isCancelled()` turns true.
  */
 export async function composeThumbnailInSlices(base, markup = {}, { isCancelled = () => false, ...slicing } = {}) {
-  const { objects = [], callouts = [] } = markup;
+  const { callouts = [] } = markup;
+  const { tint, rest: objects } = splitPageTint(markup.objects || [], getAnnotationWorldAABB);
   if (!objects.length && !callouts.length) return composeThumbnail(base, markup);
   const overlay = makeCanvas(base.canvas.width, base.canvas.height);
   const painted = await paintAnnotationCanvasInSlices(
     overlay.getContext('2d'),
-    overlayPaintOptions(overlay, base, markup),
+    overlayPaintOptions(overlay, base, { objects, callouts }),
     { ...slicing, isCancelled },
   );
   // The bare page can be released (document closed) while the paint waits.
@@ -147,10 +166,8 @@ export async function composeThumbnailInSlices(base, markup = {}, { isCancelled 
     releaseCanvas(overlay);
     return null;
   }
-  const canvas = makeCanvas(base.canvas.width, base.canvas.height);
-  const context = canvas.getContext('2d');
-  context.drawImage(base.canvas, 0, 0);
-  context.drawImage(overlay, 0, 0);
+  const canvas = tintedPage(base, tint);
+  canvas.getContext('2d').drawImage(overlay, 0, 0);
   releaseCanvas(overlay);
   return canvas;
 }

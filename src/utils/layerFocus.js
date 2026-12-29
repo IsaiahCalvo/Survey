@@ -40,7 +40,9 @@ export function layerFocusCss({ on, level }, activeLayerId, layerState) {
     const active = layers.some((l) => l.id === activeLayerId) ? activeLayerId : DEFAULT_LAYER_ID;
     // A measurement's label is drawn apart from its line, so it is faded too (#1651).
     const kinds = ['[data-annotation-index]', '[data-measure-label-for]'];
-    const scoped = (suffix) => kinds.map((k) => `[data-svg-annotation-layer] ${k}${suffix}`).join(',\n');
+    // A highlight is seen in the page's own tint box (components/PageTint.jsx).
+    const scoped = (suffix) => [`[data-page-tint] [data-mark-layer]${suffix}`,
+        ...kinds.map((k) => `[data-svg-annotation-layer] ${k}${suffix}`)].join(',\n');
     const opacity = `opacity: ${level / 100} !important;`;
     if (active !== DEFAULT_LAYER_ID) return `${scoped(`:not([data-mark-layer=${cssString(active)}])`)} { ${opacity} }`;
     // Default layer active: fade only the named layers, so a mark on a layer

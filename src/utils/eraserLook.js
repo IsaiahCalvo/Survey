@@ -116,7 +116,7 @@ export function buildEraserHalo(source, overlay, doc = (typeof document !== 'und
     const original = originals[i];
     const tag = String(copy.tagName || '').toLowerCase();
     const style = original ? window.getComputedStyle(original) : null;
-    if (style && (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0)) {
+    if (style && (style.display === 'none' || style.visibility === 'hidden' || (Number(style.opacity) === 0 && !original.hasAttribute('data-tint-source')))) {
       removals.push(copy);
       continue;
     }

@@ -11,6 +11,7 @@
 // that arrives. The SVG's viewBox is the page, so points are page units and
 // zoom needs no code here.
 import React, { useSyncExternalStore } from 'react';
+import { inPageTint } from './PageTint.jsx';
 import { getLiveStrokesForPage, subscribeLiveStrokes } from '../services/annotationLiveStrokes.js';
 
 const EMPTY = [];
@@ -23,7 +24,7 @@ function pointsAttribute(points) {
   return text;
 }
 
-export default function LiveStrokeGhosts({ documentId, pageNumber }) {
+export default function LiveStrokeGhosts({ documentId, pageNumber, tintBox = null }) {
   const strokes = useSyncExternalStore(
     subscribeLiveStrokes,
     () => (documentId ? getLiveStrokesForPage(pageNumber, documentId) : EMPTY),
@@ -32,7 +33,7 @@ export default function LiveStrokeGhosts({ documentId, pageNumber }) {
   if (!strokes || strokes.length === 0) return null;
   return (
     <g data-live-stroke-layer="true" style={{ pointerEvents: 'none' }}>
-      {strokes.map((stroke) => (
+      {strokes.map((stroke) => inPageTint(stroke.tool === 'highlighter' ? tintBox : null, (
         <polyline
           key={stroke.key}
           data-live-stroke-ghost="true"
@@ -48,7 +49,7 @@ export default function LiveStrokeGhosts({ documentId, pageNumber }) {
             ...(stroke.tool === 'highlighter' ? { mixBlendMode: 'multiply' } : {}),
           }}
         />
-      ))}
+      )))}
     </g>
   );
 }
