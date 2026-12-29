@@ -14,6 +14,12 @@ test('the page says the marks did not load, and whether trying again can help', 
   }
 });
 
+test('the words leave "Try again" to the button, and stand clear of the phone rail', () => {
+  assert.equal(marksNotLoadedWords(null).text, 'The marks on this document didn’t load.');
+  const css = readFileSync(new URL('../src/styles/marksHidden.css', import.meta.url), 'utf8');
+  assert.match(css, /\.marks-hidden-chip\[data-marks-not-loaded\] \{\s*left: calc\(50% \+ var\(--mobile-rail-w, 36px\) \/ 2\);\s*max-width: calc\(100vw - var\(--mobile-rail-w, 36px\) - 16px\);/);
+});
+
 test('the dot says the marks are not loaded, never that a change was undone', () => {
   const view = getSyncStatusViewModel({ marksNotLoaded: true, healthy: false, stage: 'error' });
   assert.equal(view.label, 'Not loaded');
