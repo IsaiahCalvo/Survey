@@ -41,6 +41,12 @@ name: android-signed-in
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 02b-light
+# The test phone itself is light, so Match system is light too.
+- tapOn: "Dark"
+- tapOn: "Match system"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 02b-match-system
 - tapOn: "Dark"
 - waitForAnimationToEnd:
     timeout: 3000
