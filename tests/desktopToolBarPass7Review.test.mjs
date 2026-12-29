@@ -84,7 +84,7 @@ test('the counter pill names the live count and its menu ends in New', () => {
   // MEASURED before: the pill read "Counter series" — 76px of text in a 51px
   // slot — and the menu held one row, "New count". After: "Count 1".
   assert.equal(/'Counter series';/.test(APP_SHELL_CODE), false, 'the pill must not fall back to the words "Counter series"');
-  assert.match(APP_SHELL, /Count \$\{seriesList\.length \+ 1\}/);
+  assert.match(APP_SHELL, /activeSeries\?\.label \|\| nextCounterSeriesLabel\(seriesList\)/);
   // Words only, per the owner's ruling on the series menu: the row READS "New"
   // and draws nothing, while the full phrase stays its accessible name.
   assert.match(codeOnly(COUNTER_MENU), />\s*New\s*<\/button>/);

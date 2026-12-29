@@ -302,9 +302,9 @@ const BrowserPrintDocument = forwardRef(function BrowserPrintDocument({
 
   return createPortal(
     <>
-      {((preparing && showProgress) || renderState.error) && (
+      {preparing && showProgress && (
         <div className="survey-browser-print-progress" role="status" aria-live="polite">
-          {renderState.error ? 'Could not prepare the document for print. Please try again.' : progressText}
+          {progressText}
         </div>
       )}
       <div

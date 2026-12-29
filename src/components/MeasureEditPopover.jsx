@@ -14,7 +14,8 @@
 //     saves, syncs and undoes like any other style change.
 //   - It opens away from the selection like the Line popover, and moves or
 //     flips so the whole card stays on screen (the phone too).
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lateDialog } from '../utils/lateWindow.js';
 import { watchLightPopover } from './dismissRules.js';
 import {
   DEPTH_MEASURE_KINDS,
@@ -77,7 +78,7 @@ const SEGMENT_PLACE_TIPS = Object.freeze({
 
 // Add / Edit scale opens Set page scale in a short form. Loaded on first use,
 // so the card (and the selection bar that holds it) stays light.
-const MeasureScaleDialog = lazy(() => import('./MeasureScaleDialog.jsx'));
+const MeasureScaleDialog = lateDialog(() => import('./MeasureScaleDialog.jsx'), 'Set scale').Component;
 
 export default function MeasureEditPopover({ measure, onPatch, onClose, side = 'below', tip, tipSide = 'below' }) {
   const mark = measure?.mark || null;

@@ -49,7 +49,8 @@ import AnswerSetEditor, { ITEM_KINDS_WITH_SETTINGS, ItemKindPicker, ShowIfPicker
 import { copyLines, showIfOf } from '../services/conditionalLines.js';
 import { BUILT_IN_KIT_IDS, checklistItemKind, manyOptionsOf } from '../../supabase/functions/_shared/kitShape.js';
 import { customLayoutAskUrl } from '../services/supportContact.js';
-import { lazy, Suspense, useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore } from 'react';
+import { Suspense, useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore } from 'react';
+import { lateDialog } from '../utils/lateWindow.js';
 import { hoverOnly, useTooltip, withOwnHandlers } from '../components/Tooltip';
 import { createPortal, flushSync } from 'react-dom';
 import { showToast } from '../utils/toast.js';
@@ -140,12 +141,12 @@ import { categoryTypesOf, normalizeEntryName } from '../library/libraryModel.js'
 import useMenuExit from '../hooks/useMenuExit.js';
 
 // Nightly 'own-excel-layouts': the dialog and its store load when first opened.
-const OwnExcelLayoutDialog = lazy(() => Promise.all([
+const OwnExcelLayoutDialog = lateDialog(() => Promise.all([
   import('./OwnExcelLayoutDialog.jsx'),
   import('../services/exportFormats/ownKitStore.js'),
 ]).then(([dialog, { ownKitStore }]) => ({
   default: function OwnLayoutDialogWithStore(props) { return <dialog.default store={ownKitStore} {...props} />; },
-})));
+})), 'your own Excel layout').Component;
 
 // The "make your own" choice in the checklist-answers picker.
 const OWN_ANSWERS = '__own__';

@@ -15,6 +15,7 @@
      onCreateTemplate()    — start the new-template flow
 */
 import { useState, useEffect, useRef, lazy, Suspense, startTransition } from 'react';
+import { lateDialog, latePanel } from '../utils/lateWindow.js';
 // KAL-963: on a phone, an opened document slides in over the list.
 import { slideScreens } from '../mobile/screenSlide.js';
 import { DOCUMENT_SHOWN_EVENT, isDocumentShown, OPEN_SETTINGS_EVENT } from './openSettings.js';
@@ -24,11 +25,10 @@ import { notifyLibraryChanged, readLibraryOnReturn } from '../hooks/libraryChang
 import DocumentsLedger from './DocumentsLedger';
 import ProjectsFolderTree from './ProjectsFolderTree';
 import TemplatesEditor from './TemplatesEditor';
-const ArchiveScreenContainer = lazy(() => import('./ArchiveScreenContainer'));
+const ArchiveScreenContainer = latePanel(() => import('./ArchiveScreenContainer'), 'Archive');
 // Kal Voe suite library (KAL-585): only reachable with the Nightly flag 'suite'.
-const LibraryScreen = lazy(() => import('../library/LibraryScreen.jsx'));
+const LibraryScreen = latePanel(() => import('../library/LibraryScreen.jsx'), 'the library');
 import { templateShareTarget } from './templateShareTarget';
-import { preloadedComponent } from '../utils/preloadedComponent';
 import { HubChromeContext, HubShell } from './HubShell';
 import HubLoading from './HubLoading';
 import MotionPresence from '../components/MotionPresence.jsx';
@@ -39,7 +39,7 @@ import { endedProjectMessage, useSharedProjectWatch } from './sharedProjectWatch
 import { showToast } from '../utils/toast';
 import { installOverlayScrollbars } from '../utils/overlayScrollbars';
 import { TEMPLATE_EDITOR_REQUEST_EVENT, hasTemplateEditorRequest } from './templateEditorRequest';
-const AccountSettings = lazy(() => import('../components/AccountSettings').then(m => ({ default: m.AccountSettings })));
+const AccountSettings = lateDialog(() => import('../components/AccountSettings'), 'Settings', (m) => m.AccountSettings).Component;
 import { isTeamsConfig } from '../teams/teamsHost.js';
 // Adding Survey to a Teams channel or chat: pick what the tab opens.
 const TeamsPinPanel = lazy(() => import('../teams/TeamsPinPanel.jsx'));
@@ -50,8 +50,8 @@ import { keptListStands } from './keptListStands.js';
 // The share dialogs render closed on every Home visit, so they need not be on
 // the first load: their chunk is fetched once the hub mounts, well before
 // anyone can click Share, and they then open with no wait.
-const ShareModal = preloadedComponent(() => import('./ShareModal')).Component;
-const AccessManagementModal = preloadedComponent(() => import('./AccessManagementModal')).Component;
+const ShareModal = lateDialog(() => import('./ShareModal'), 'Share').Component;
+const AccessManagementModal = lateDialog(() => import('./AccessManagementModal'), 'Share').Component;
 
 const TAB_KEY = 'survey-hub-tab';
 

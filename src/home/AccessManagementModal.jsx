@@ -13,7 +13,8 @@
  *   - Active share links are listed grouped (link-only invites with no
  *     target_email).
  */
-import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { latePanel } from '../utils/lateWindow.js';
 import { AuthContext } from '../contexts/AuthContext';
 import ShareModal from './ShareModal';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -62,7 +63,7 @@ const shortDate = (value) => {
 };
 
 // Guest links (Nightly) load only when an owner opens this with the flag on.
-const GuestLinksSection = lazy(() => import('../guest/GuestLinksSection.jsx'));
+const GuestLinksSection = latePanel(() => import('../guest/GuestLinksSection.jsx'), 'the list of guest links');
 
 
 // Commenter only where the Nightly flag is on (collaboratorRoles.js).

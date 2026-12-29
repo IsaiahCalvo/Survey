@@ -22,6 +22,8 @@ import {
   META_MAP,
   getAnnotationsMap,
   preserveTransientPagePresentationState,
+  getMetaValue,
+  metaKeyChanged,
   setMetaValue as setMetaValueOnDoc,
 } from '../services/annotationDocStore.js';
 import { withFileMarks, withoutFileMarks } from '../utils/fileMarks.js';
@@ -1887,7 +1889,9 @@ export function useAnnotationDoc({
     if (!doc || typeof listener !== 'function') return () => {};
     const meta = doc.getMap(META_MAP);
     const observe = (event) => {
-      if (typeof key === 'function' ? [...event.keysChanged].some(key) : event.keysChanged.has(key)) listener(meta.get(key));
+      if (typeof key === 'function' ? [...event.keysChanged].some(key) : metaKeyChanged(event.keysChanged, key)) {
+        listener(typeof key === 'function' ? undefined : getMetaValue(doc, key));
+      }
     };
     meta.observe(observe);
     return () => meta.unobserve(observe);

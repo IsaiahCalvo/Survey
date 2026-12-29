@@ -57,7 +57,23 @@ async function withStore(mode, fn) {
   });
 }
 
+// The store is shared by every tab of this browser, so each hears the others'
+// changes: a file one tab sent stops saying "Waiting" in the rest (KAL-1051).
+let channel = null;
+function otherTabs() {
+  if (channel || typeof BroadcastChannel === 'undefined') return channel;
+  channel = new BroadcastChannel(DB_NAME);
+  channel.unref?.(); // Node: an open channel must not hold a finished run
+  channel.onmessage = (event) => tellListeners(event.data);
+  return channel;
+}
+
 function changed(documentId) {
+  tellListeners(documentId);
+  otherTabs()?.postMessage(documentId);
+}
+
+function tellListeners(documentId) {
   for (const fn of listeners) {
     try { fn(documentId); } catch { /* a listener's own error stays its own */ }
   }
@@ -66,6 +82,7 @@ function changed(documentId) {
 /** Called with the documentId whenever its queue changes. Returns an unsubscribe. */
 export function onSurveyMediaQueueChange(fn) {
   listeners.add(fn);
+  otherTabs();
   return () => listeners.delete(fn);
 }
 
@@ -100,9 +117,10 @@ export async function queueSurveyMediaUpload({ documentId, markerId, file, kind,
     createdAt: Date.now(),
   };
   memory.set(item.key, item);
-  await withStore('readwrite', (store) => store.put(item));
+  // Once stored, the store has the say: another tab may send the file.
+  item.stored = Boolean(await withStore('readwrite', (store) => store.put(item)));
   changed(documentId);
-  const { blob: _blob, ...rest } = item;
+  const { blob: _blob, stored: _stored, ...rest } = item;
   return rest;
 }
 
@@ -112,7 +130,7 @@ export async function listQueuedSurveyMedia(documentId, markerId = null) {
   const stored = await withStore('readonly', (store) => store.index('documentId').getAll(documentId));
   const byKey = new Map();
   for (const row of Array.isArray(stored) ? stored : []) byKey.set(row.key, row);
-  for (const row of memory.values()) if (row.documentId === documentId && !byKey.has(row.key)) byKey.set(row.key, row);
+  for (const row of memory.values()) if (row.documentId === documentId && !byKey.has(row.key) && !(row.stored && Array.isArray(stored))) byKey.set(row.key, row);
   return [...byKey.values()]
     .filter((row) => !markerId || row.markerId === markerId)
     .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
@@ -122,7 +140,7 @@ export async function listQueuedSurveyMedia(documentId, markerId = null) {
 export async function listQueuedDocuments() {
   const stored = await withStore('readonly', (store) => store.getAll());
   const out = new Map();
-  for (const row of [...(Array.isArray(stored) ? stored : []), ...memory.values()]) {
+  for (const row of [...(Array.isArray(stored) ? stored : []), ...[...memory.values()].filter((row) => !(row.stored && Array.isArray(stored)))]) {
     if (!out.has(row.documentId)) out.set(row.documentId, new Set());
     out.get(row.documentId).add(row.meta?.actorId ?? null);
   }
@@ -155,13 +173,18 @@ function asFile(item) {
  *   onRemoved(ref)          a file taken off the queue while it was being sent
  *   only(item)              false skips a file
  * Stops if storage is unreachable or the note cannot accept the ref yet.
- * One run per document at a time; a second call joins the running one.
+ * One run per document at a time; a second call joins the running one. Tabs take
+ * turns too: when two sent the same file at once, the slower one found it off
+ * the queue, took that for "removed by the person" and deleted the photo the
+ * other had just put on the marker (KAL-1051).
  */
 export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped, onRemoved, only } = {}) {
   if (!documentId || !upload || !addRef) return Promise.resolve({ uploaded: 0 });
   const running = flushing.get(documentId);
   if (running) return running;
-  const run = (async () => {
+  const locks = globalThis.navigator?.locks;
+  const inTurn = (work) => (locks?.request ? locks.request(`${DB_NAME}:${documentId}`, work) : work());
+  const run = inTurn(async () => {
     let uploaded = 0;
     for (const item of await listQueuedSurveyMedia(documentId)) {
       if (only && !only(item)) continue;
@@ -197,7 +220,7 @@ export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped,
       uploaded += 1;
     }
     return { uploaded };
-  })().finally(() => flushing.delete(documentId));
+  }).finally(() => flushing.delete(documentId));
   flushing.set(documentId, run);
   return run;
 }

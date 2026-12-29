@@ -2,6 +2,7 @@
 // Each tool in TOOLS below says which view it uses, its options, and how it
 // turns the chosen files into output files.
 import { ToolError } from './errors.js';
+import { readerDidNotLoad } from '../home/pdfPickCheck.js';
 import { protectPdf, unlockPdf, looksEncrypted } from './qpdf.js';
 import { parsePageSet, parseRangeGroups, formatPageSet, everyN } from './ranges.js';
 import { makeZipBlob } from './zip.js';
@@ -20,6 +21,9 @@ const [
   addHeaderFooter, organizePages, flattenPdf, cropPdf, readDetails, editDetails, removeAnnotations, textToPdf, mergePdfs, pickPages, deletePages, splitPdf, rotatePages, addPageNumbers, addWatermark, imagesToPdf,
 ] = ['addHeaderFooter', 'organizePages', 'flattenPdf', 'cropPdf', 'readDetails', 'editDetails', 'removeAnnotations', 'textToPdf', 'mergePdfs', 'pickPages', 'deletePages', 'splitPdf', 'rotatePages', 'addPageNumbers', 'addWatermark', 'imagesToPdf'].map((n) => lazy(loadOps, n));
 const compressPdf = lazy(() => import('./compress.js'), 'compressPdf');
+
+// The file is fine: a part of this page did not come down.
+const PART_MISSING = 'This tool couldn’t finish loading. Check your connection and try again.';
 
 const root = document.getElementById('tool');
 const TOOL_ID = root.dataset.tool;
@@ -505,7 +509,7 @@ async function addFiles(list) {
     await openFiles(list);
   } catch (err) {
     console.error(err);
-    S.error = err instanceof ToolError ? err.message : 'Could not open the file. Check that it’s available on this device and try again.';
+    S.error = err instanceof ToolError ? err.message : readerDidNotLoad(err) ? PART_MISSING : 'Could not open the file. Check that it’s available on this device and try again.';
     setBusy(null);
   }
 }
@@ -547,7 +551,7 @@ async function openFiles(list) {
         } else {
           S.error = locked
             ? [`"${file.name}" is locked with a password. `, h('a', { href: '/tools/unlock-pdf' }, 'Unlock it'), ' first, then try again.']
-            : `"${file.name}" could not be opened. It may be damaged.`;
+            : readerDidNotLoad(err) ? PART_MISSING : `"${file.name}" could not be opened. It may be damaged.`;
           continue;
         }
       }
@@ -980,7 +984,7 @@ async function run() {
     }
   } catch (err) {
     if (!(err instanceof ToolError)) console.error(err);
-    S.error = err instanceof ToolError ? err.message : 'Something went wrong with this file. Try again, or try a different file.';
+    S.error = err instanceof ToolError ? err.message : readerDidNotLoad(err) ? PART_MISSING : 'Something went wrong with this file. Try again, or try a different file.';
   }
   running = false;
   setBusy(null);

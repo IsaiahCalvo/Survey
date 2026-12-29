@@ -53,7 +53,8 @@ async function redrawAsJpeg(file) {
   let bitmap;
   try {
     bitmap = await decodePicture(file, { imageOrientation: 'from-image' });
-  } catch {
+  } catch (error) {
+    if (error?.readerMissing) throw error;
     throw new Error(`Survey can't read ${file.name ? `“${file.name}”` : 'that photo'}. Try a JPG or PNG.`);
   }
   try {

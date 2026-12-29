@@ -506,10 +506,11 @@ const readBytes = async (file) => {
 export async function preparePhotoForUpload(file, mime) {
   const tools = imageToolsOverride || browserImageTools;
   let image = null;
+  let noReader = null;
   try {
     image = await tools.decode(file);
-  } catch {
-    image = null;
+  } catch (error) {
+    if (error?.readerMissing) noReader = error.message;
   }
   const { width, height } = imageSize(image);
   const longest = Math.max(width, height);
@@ -539,12 +540,12 @@ export async function preparePhotoForUpload(file, mime) {
     throw new SurveyMediaError(`"${file?.name || 'This photo'}" is not a picture, or the file is damaged.`, 'unsupported-type');
   }
   if (!ALLOWED.has(mime)) {
-    throw new SurveyMediaError(`"${file?.name || 'This photo'}" could not be read on this device. Try a JPEG or PNG.`, 'unsupported-type');
+    throw new SurveyMediaError(noReader || `"${file?.name || 'This photo'}" could not be read on this device. Try a JPEG or PNG.`, 'unsupported-type');
   }
   const blob = mime === 'image/jpeg' && bytes && hasMetadata
     ? new Blob([stripJpegMetadata(bytes)], { type: mime })
     : file;
-  return { blob, mime, ...(longest > 0 ? { width, height } : {}) };
+  return { blob, mime, ...(longest > 0 ? { width, height } : {}), ...(noReader ? { noReader } : {}) };
 }
 
 // ---------------------------------------------------------------------------

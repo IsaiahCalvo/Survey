@@ -17,7 +17,7 @@ const staticImport = (source, module) => new RegExp(
 ).test(source);
 
 const preloaded = (source, module) => new RegExp(
-  `preloadedComponent\\(\\(\\)\\s*=>\\s*import\\(['"]${module.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\.jsx?)?['"]\\)\\)`,
+  `(?:preloadedComponent|lateDialog)\\(\\(\\)\\s*=>\\s*import\\(['"]${module.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\.jsx?)?['"]\\)[,)]`,
 ).test(source);
 
 const CASES = [
@@ -33,7 +33,7 @@ for (const { file, module, why } of CASES) {
   test(`${module} stays off the first load (${why})`, () => {
     const source = read(file);
     assert.equal(staticImport(source, module), false, `${file} must not statically import ${module}`);
-    assert.equal(preloaded(source, module), true, `${file} should load ${module} with preloadedComponent, so it still opens with no wait`);
+    assert.equal(preloaded(source, module), true, `${file} should load ${module} with lateDialog or preloadedComponent, so it still opens with no wait`);
   });
 }
 

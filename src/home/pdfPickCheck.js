@@ -19,7 +19,10 @@ export const STORED_PDF_SIZE_ERROR = 'This PDF is over 50 MB, the most Survey ca
 export const tooBigToStore = (file) => Number(file?.size) > STORED_PDF_MAX_BYTES;
 
 export const PDF_READER_ERROR = 'Survey couldn’t load its PDF reader. Check your connection and try again.';
-const READER_NOT_LOADED = /fake worker|dynamically imported module|importing a module script|failed to fetch/i;
+// Safari says "Load failed", Firefox "NetworkError".
+const READER_NOT_LOADED = /fake worker|dynamically imported module|importing a module script|failed to fetch|^load failed|networkerror/i;
+/** The PDF reader itself did not load: nothing is wrong with the file. */
+export const readerDidNotLoad = (error) => READER_NOT_LOADED.test(String(error?.message || ''));
 
 // A PDF starts with "%PDF-"; readers accept it anywhere in the first 1024 bytes.
 const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d];
@@ -58,7 +61,7 @@ export function unreadablePdfReason(bytes, error = null) {
   if (!hasPdfHeader(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes))) return NOT_PDF_ERROR;
   if (isPasswordError(error)) return LOCKED_PDF_ERROR;
   // The reader itself did not load (no connection): nothing is wrong with the file.
-  return READER_NOT_LOADED.test(String(error?.message || '')) ? PDF_READER_ERROR : UNREADABLE_PDF_ERROR;
+  return readerDidNotLoad(error) ? PDF_READER_ERROR : UNREADABLE_PDF_ERROR;
 }
 
 /**
@@ -93,7 +96,7 @@ export async function checkPickedPdf(file, { readBytes, countPages }) {
     if (!Number.isInteger(pageCount) || pageCount < 1) return { ok: false, error: UNREADABLE_PDF_ERROR };
     return { ok: true, pageCount };
   } catch (error) {
-    return { ok: false, error: isPasswordError(error) ? LOCKED_PDF_ERROR : UNREADABLE_PDF_ERROR };
+    return { ok: false, error: unreadablePdfReason(bytes, error) };
   }
 }
 

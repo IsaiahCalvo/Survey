@@ -21,6 +21,18 @@ import './readableStreamAsyncIterator.js';
 
 let pdfjsPromise;
 
+// pdf.js never forgets a worker that did not load: opened once with no
+// internet, every later PDF failed until a reload, or was read on the main
+// thread (KAL-1051). So the worker's file is brought down here first, and
+// pdf.js only starts it once it is on the device. A web page only: the
+// installed apps carry the file.
+async function bringWorker(url, page = globalThis.location) {
+  if (!/^https?:$/.test(page?.protocol || '') || typeof fetch !== 'function') return;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Failed to fetch the PDF reader (${response.status})`);
+  await response.arrayBuffer();
+}
+
 export const loadPdfjs = () => {
   if (!pdfjsPromise) {
     pdfjsPromise = (async () => {
@@ -29,8 +41,11 @@ export const loadPdfjs = () => {
       if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
         pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
       }
+      await bringWorker(pdfWorker);
       return pdfjsLib;
     })();
+    // A failed load is not kept: the next PDF asks again.
+    pdfjsPromise.catch(() => { pdfjsPromise = null; });
   }
   return pdfjsPromise;
 };

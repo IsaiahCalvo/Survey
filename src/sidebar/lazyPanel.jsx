@@ -1,4 +1,5 @@
-import React, { lazy } from 'react';
+import React from 'react';
+import { latePanel } from '../utils/lateWindow.js';
 
 function LazyPanelFallback({ label = 'This panel' }) {
   return (
@@ -57,7 +58,8 @@ export async function resolveLazyDefaultModule(loader, label = 'This panel') {
 }
 
 export function safeLazyPanel(loader, label = 'This panel') {
-  return lazy(() => resolveLazyDefaultModule(loader, label));
+  // Offline it says so and fills in later: a reload then would lose the page (KAL-1051).
+  return latePanel(() => resolveLazyDefaultModule(loader, label), label);
 }
 
 export class SidebarPanelErrorBoundary extends React.Component {

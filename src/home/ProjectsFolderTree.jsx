@@ -30,7 +30,8 @@ import { useStorage } from '../hooks/useDatabase';
 import { useOfflineDocumentActions } from './offlineDocumentActions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import MenuRows from '../components/MenuRows.jsx';
-import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback, Suspense, lazy } from 'react';
+import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback, Suspense } from 'react';
+import { lateDialog, latePanel } from '../utils/lateWindow.js';
 import { hoverOnly, useTooltip } from '../components/Tooltip';
 import { createPortal } from 'react-dom';
 import { mergeProjectDocumentOrder, orderDocumentsByProject } from './projectDocumentOrder.js';
@@ -79,15 +80,15 @@ import useMenuExit from '../hooks/useMenuExit.js';
 import { failureWords } from '../utils/failureWords.js';
 import { requestHomeDownload } from '../utils/homeDownload.js';
 // Nightly 'project-photos': the Photos tab loads only when opened.
-const ProjectPhotosPanelLazy = lazy(() => import('../projectPhotos/ProjectPhotosPanel.jsx'));
+const ProjectPhotosPanelLazy = latePanel(() => import('../projectPhotos/ProjectPhotosPanel.jsx'), 'Photos');
 // Nightly project-access: settings card + cover picture, loaded on demand.
 const loadProjectSettings = () => import('../projectAccess/ProjectSettings.jsx');
-const ProjectSettingsLazy = lazy(loadProjectSettings);
-const ProjectCoverLazy = lazy(() => loadProjectSettings().then((m) => ({ default: m.ProjectCover })));
+const ProjectSettingsLazy = lateDialog(loadProjectSettings, 'Project settings').Component;
+const ProjectCoverLazy = preloadedComponent(loadProjectSettings, (m) => m.ProjectCover).Component;
 
 // Renders closed until someone picks Manage team, so it stays off the first
 // load; the chunk is fetched when the projects tree mounts.
-const ManageTeamModal = preloadedComponent(() => import('./ManageTeamModal')).Component;
+const ManageTeamModal = lateDialog(() => import('./ManageTeamModal'), 'the project’s people').Component;
 
 /* Literal palette — used by the portal popups, which render outside the
    `.survey-hub` root and therefore cannot inherit its CSS variables. */

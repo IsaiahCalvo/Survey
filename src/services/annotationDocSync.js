@@ -66,6 +66,7 @@ import {
   syncByPageToDoc,
   encodeSnapshot,
   getMetaValue,
+  metaKeyChanged,
   setMetaValue,
   docToSurveyMarkers,
   readSurveyMarkerValue,
@@ -6504,7 +6505,7 @@ function liveTouchedMarks(state, transaction) {
       }
       otherRoots = true;
     } else if (root === metaMap) {
-      if (keys.has(LIVE_SPACES_META_KEY)) spacesChanged = true;
+      if (metaKeyChanged(keys, LIVE_SPACES_META_KEY)) spacesChanged = true;
       otherRoots = true;
     } else if (root === marksMap) {
       for (const key of keys) markKeys.add(String(key));
@@ -6544,7 +6545,7 @@ function sendLiveMarkerUpdate(state, record, touched) {
   }
   let spaces;
   if (touched.spacesChanged) {
-    const value = state.doc.getMap(META_MAP).get(LIVE_SPACES_META_KEY);
+    const value = getMetaValue(state.doc, LIVE_SPACES_META_KEY);
     if (Array.isArray(value)) spaces = value;
   }
   const payload = buildLiveMarkerPayload({

@@ -36,7 +36,8 @@ export function normalizeLayerState(value) {
     seen.add(id);
     layers.push({
       id,
-      name: cleanName(raw.name, id === DEFAULT_LAYER_ID ? DEFAULT_LAYER_NAME : 'Layer'),
+      // Two people offline can each add a "Layer 1": the second shows as "Layer 1 2".
+      name: distinctName(layers, cleanName(raw.name, id === DEFAULT_LAYER_ID ? DEFAULT_LAYER_NAME : 'Layer')),
       visible: raw.visible !== false,
     });
   }

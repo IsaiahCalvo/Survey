@@ -29,7 +29,10 @@ async function storedMeta(admin, documentId, key) {
   }
   const { data: rows } = await admin.from('annotation_updates').select('seq, data').eq('document_id', documentId).gt('seq', from).order('seq');
   for (const row of rows || []) Y.applyUpdate(doc, hexBytes(row.data));
-  return doc.getMap('annoMeta').get(key); // META_MAP in annotationDocStore.js
+  // Read as the app does: each scale is an entry of its own (sharedMetaLists.js).
+  const { readSharedList } = await import('../../supabase/functions/_shared/services/sharedMetaLists.js');
+  const map = doc.getMap('annoMeta'); // META_MAP in annotationDocStore.js
+  return readSharedList(map, key) ?? map.get(key);
 }
 
 test('a scale set on all pages is saved with the document; scale bar and perimeter', async ({ page }) => {

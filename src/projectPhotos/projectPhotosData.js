@@ -356,7 +356,7 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     const { blob, mime, width, height } = prepared;
     // No size means nothing here could decode it: a cut-off JPEG, or text
     // named .jpg, would only ever show a blank tile (#2558).
-    if (!photoMimeAllowed(mime) || !width || !height) return unreadable;
+    if (!photoMimeAllowed(mime) || !width || !height) return prepared.noReader ? { error: prepared.noReader } : unreadable;
     if (blob.size > PHOTO_MAX_BYTES) return { error: `"${file?.name || 'This photo'}" is over 10 MB.` };
     const id = newId();
     const sent = deviceOnline()

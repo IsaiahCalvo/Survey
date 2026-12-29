@@ -21,13 +21,15 @@ export function canFetchChunksNow(win = typeof window === 'undefined' ? null : w
  * `load`) never shows an empty frame where the component belongs.
  *
  * If the component is asked to render before its chunk has arrived it renders
- * nothing and fills in as soon as the chunk is ready.
+ * nothing and fills in as soon as the chunk is ready. When it can't arrive
+ * (offline, a failed fetch) `Missing` renders in its place, if given.
  *
  * @param {() => Promise<object>} importer  e.g. () => import('./PDFSidebar')
  * @param {(module: object) => Function} [pick]  which export is the component
+ * @param {Function} [Missing]  given the component's own props
  * @returns {{ load: () => Promise<Function>, Component: Function }}
  */
-export function preloadedComponent(importer, pick = (module) => module.default) {
+export function preloadedComponent(importer, pick = (module) => module.default, Missing = null) {
   let Loaded = null;
   let pending = null;
 
@@ -52,6 +54,7 @@ export function preloadedComponent(importer, pick = (module) => module.default) 
   // component, so without forwardRef those calls found no panel API.
   const Preloaded = forwardRef(function Preloaded(props, ref) {
     const [, setReady] = useState(Boolean(Loaded));
+    const [missing, setMissing] = useState(false);
     useEffect(() => {
       if (Loaded) return undefined;
       let live = true;
@@ -59,17 +62,21 @@ export function preloadedComponent(importer, pick = (module) => module.default) 
       // failed module download for the life of the page, so the component
       // could not appear even once the connection came back. Wait for it.
       const fetchChunk = () => {
-        if (live) load().then(() => { if (live) setReady(true); }, () => {});
+        if (live) load().then(() => { if (live) setReady(true); }, () => { if (live) setMissing(true); });
       };
       const offline = !canFetchChunksNow();
-      if (offline) window.addEventListener('online', fetchChunk, { once: true });
+      if (offline) {
+        window.addEventListener('online', fetchChunk, { once: true });
+        setMissing(true);
+      }
       else fetchChunk();
       return () => {
         live = false;
         if (offline) window.removeEventListener('online', fetchChunk);
       };
     }, []);
-    return Loaded ? createElement(Loaded, ref ? { ...props, ref } : props) : null;
+    if (Loaded) return createElement(Loaded, ref ? { ...props, ref } : props);
+    return missing && Missing ? createElement(Missing, props) : null;
   });
 
   return { load, Component: Preloaded };
