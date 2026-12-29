@@ -7,6 +7,8 @@ import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import { getSurveyMediaUrl } from '../services/surveyMediaService';
 import { formatMediaDuration } from './SurveyMediaCapture';
+import { useTooltip } from './Tooltip';
+import { WAITING_MEDIA_WORDS } from './useWaitingMedia.js';
 
 const LONG_PRESS_MS = 500;
 const LONG_PRESS_SLOP_PX = 10;
@@ -48,6 +50,7 @@ function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
   // A picture this browser can't draw shows the picture icon, not a broken image.
   const [brokenUrl, setBrokenUrl] = useState(null);
   const url = media.url && media.url !== brokenUrl ? media.url : null;
+  const tip = useTooltip();
   const pressRef = useRef(null);
   const suppressClickRef = useRef(false);
   const label = `${mediaKindLabel(item.kind)}${item.name ? `: ${item.name}` : ''}`;
@@ -90,11 +93,12 @@ function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
   } : {};
 
   return (
-    <div className={`survey-media-thumb is-${item.kind}`} data-testid="survey-media-thumb" data-kind={item.kind}>
+    <div className={`survey-media-thumb is-${item.kind}${item.waiting ? ' is-waiting' : ''}`} data-testid="survey-media-thumb" data-kind={item.kind}>
       <button
         type="button"
         className="survey-media-tile"
-        aria-label={`Open ${label}`}
+        aria-label={`Open ${label}${item.waiting ? `. ${WAITING_MEDIA_WORDS}` : ''}`}
+        {...tip(item.waiting ? WAITING_MEDIA_WORDS : undefined)}
         onClick={(event) => {
           if (suppressClickRef.current) {
             suppressClickRef.current = false;
@@ -125,6 +129,9 @@ function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
             <Icon name={item.kind === 'video' ? 'video' : 'image'} size={20} color="currentColor" />
           </span>
         ) : null}
+        {item.waiting ? (
+          <span className="survey-media-tile__waiting" aria-hidden="true"><Icon name="cloudUpload" size={10} color="currentColor" /></span>
+        ) : null}
       </button>
       {variant === 'desktop' && canRemove ? (
         <button
@@ -144,11 +151,11 @@ function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
 function PendingThumb({ upload }) {
   const pct = Math.round((upload.progress || 0) * 100);
   return (
-    <div className={`survey-media-thumb is-${upload.kind} is-pending${upload.waiting ? ' is-waiting' : ''}`} data-testid="survey-media-pending">
+    <div className={`survey-media-thumb is-${upload.kind} is-pending`} data-testid="survey-media-pending">
       <div
         className="survey-media-tile"
         role="progressbar"
-        aria-label={`${upload.waiting ? 'Waiting for a signal to upload' : 'Uploading'} ${upload.name || mediaKindLabel(upload.kind)}`}
+        aria-label={`Uploading ${upload.name || mediaKindLabel(upload.kind)}`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}

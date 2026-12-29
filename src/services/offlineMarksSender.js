@@ -72,7 +72,7 @@ async function keptCopySha(actorId, documentId, store) {
 }
 
 /* The document as the server has it now, or null when it can't be asked. */
-async function serverRow(supabase, documentId, timeoutMs) {
+export async function serverRow(supabase, documentId, timeoutMs = SERVER_ANSWER_MS) {
   let timer;
   try {
     const reply = await Promise.race([

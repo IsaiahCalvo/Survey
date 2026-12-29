@@ -12,7 +12,8 @@
  * "2 photos" or "Signed 2026-10-26" ('' with none). It is written in the
  * same note patch as the media (an upload can land after this control is
  * gone); an effect also mends a mismatch it sees, so the answer never claims
- * a photo that is not there.
+ * a photo that is not there. With no signal the photo waits on this device,
+ * shows here and answers the line at once.
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -25,20 +26,25 @@ import { buildNoteWithMedia, normalizeNoteMedia, uploadSurveyMedia } from '../se
 import { deleteSurveyMediaOrQueue } from '../services/surveyMediaDeleteQueue';
 import { itemKind } from '../services/answerSets.js';
 import { lineMediaAnswer, lineMediaOf } from '../services/lineMedia.js';
+import { isWaitForSignalError, listQueuedSurveyMedia, removeQueuedSurveyMedia } from '../services/surveyMediaUploadQueue.js';
+import { keepMarkerMedia } from '../services/waitingMarkerMedia.js';
+import { useWaitingMedia, WAITING_MEDIA_WORDS, withWaiting } from './useWaitingMedia.js';
 
 const stop = (e) => e.stopPropagation();
 
 function Thumb({ item, label, width, height, onOpen }) {
   const { url } = useSurveyMediaUrl(item);
+  const tip = useTooltip();
   return (
     <button
       type="button"
-      aria-label={label}
+      aria-label={item.waiting ? `${label}. ${WAITING_MEDIA_WORDS}` : label}
+      {...tip(item.waiting ? WAITING_MEDIA_WORDS : undefined)}
       onClick={(e) => { stop(e); onOpen(); }}
       style={{
         width, height, padding: 0, border: '1px solid var(--border)', borderRadius: 4, overflow: 'hidden',
         background: url ? `center / ${item.lineSignature ? 'contain' : 'cover'} no-repeat url("${url}") var(--surface-1)` : 'var(--panel-well)',
-        cursor: 'pointer', flex: 'none',
+        cursor: 'pointer', flex: 'none', opacity: item.waiting ? 0.55 : undefined,
       }}
     />
   );
@@ -175,9 +181,11 @@ export default function LineMediaAnswer({ item, value, onCommit, phone = false, 
   const kind = itemKind(item);
   const label = item?.text || 'Checklist';
   const { note, documentId, markerId, canEdit = true, onUpdateNote } = media || {};
-  const items = lineMediaOf(note, item.id);
+  const sent = lineMediaOf(note, item.id);
+  const waiting = useWaitingMedia(documentId, markerId)?.filter((m) => m.lineId === item.id);
+  const items = withWaiting(sent, waiting);
   const saved = value == null ? '' : String(value);
-  const answer = lineMediaAnswer(item, items);
+  const answer = lineMediaAnswer(item, sent);
   const [busy, setBusy] = useState(false);
   const [viewing, setViewing] = useState(-1);
   const [signing, setSigning] = useState(false);
@@ -185,14 +193,21 @@ export default function LineMediaAnswer({ item, value, onCommit, phone = false, 
   const mountedRef = useRef(true);
   useEffect(() => () => { mountedRef.current = false; }, []);
 
-  // The answer follows the media (see the header).
+  // The answer follows the media (see the header). A file that waits has its
+  // answer already (keep, below), and only its own device knows about it.
+  const settled = waiting?.length === 0;
   useEffect(() => {
-    if (canEdit && answer !== saved) onCommit(answer);
+    if (canEdit && settled && answer !== saved) onCommit(answer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canEdit, answer, saved]);
+  }, [canEdit, settled, answer, saved]);
 
   // The line's answer is written with the media itself (the note patch).
-  const lineAnswer = { lineId: item.id, answerOf: (nextNote) => lineMediaAnswer(item, lineMediaOf(nextNote, item.id)) };
+  const lineAnswer = { lineId: item.id, answerOf: (nextNote) => lineMediaAnswer(item, withWaiting(lineMediaOf(nextNote, item.id), waiting)) };
+  // A file was put aside or taken back: the line answers for what waits too.
+  const answerWithWaiting = async () => {
+    const rows = await listQueuedSurveyMedia(documentId, markerId);
+    onCommit(lineMediaAnswer(item, [...sent, ...rows.filter((row) => row.meta?.line?.id === item.id)]));
+  };
   const upload = async (file, extra = {}) => {
     if (!documentId) { showToast('Save this document to your account before adding photos.', 'warn'); return false; }
     setBusy(true);
@@ -201,6 +216,12 @@ export default function LineMediaAnswer({ item, value, onCommit, phone = false, 
       onUpdateNote((prev) => buildNoteWithMedia(prev, [...normalizeNoteMedia(prev), { ...ref, lineId: item.id, ...extra }]), { requireExisting: true, lineAnswer });
       return true;
     } catch (error) {
+      if (isWaitForSignalError(error)) {
+        await keepMarkerMedia({ documentId, markerId, file, kind: 'photo', line: { id: item.id, kind, ...extra } });
+        await answerWithWaiting();
+        showToast(`No signal. The ${kind === 'signature' ? 'signature' : 'photo'} is saved on this device and uploads when you're back online.`, 'info');
+        return true;
+      }
       console.warn('[surveyMedia] line upload failed', error);
       showToast(error?.code && error?.message ? error.message : `Couldn't upload the ${kind === 'signature' ? 'signature' : 'photo'}.`, error?.code === 'not-set-up' || error?.code === 'too-large' ? 'warn' : 'error');
       return false;
@@ -209,6 +230,7 @@ export default function LineMediaAnswer({ item, value, onCommit, phone = false, 
     }
   };
   const remove = (ref) => {
+    if (ref.queued) { void removeQueuedSurveyMedia(ref.queued).then(answerWithWaiting); return; }
     onUpdateNote((prev) => buildNoteWithMedia(prev, normalizeNoteMedia(prev).filter((m) => m.id !== ref.id)), { requireExisting: true, lineAnswer });
     if (ref.path) void deleteSurveyMediaOrQueue(ref);
   };

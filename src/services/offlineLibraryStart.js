@@ -5,6 +5,7 @@ import { pendingUploadFiles } from './pendingUploadFiles.js';
 import { offlineDocuments } from './offlineDocuments.js';
 import { isDesktopApp } from './keepOpenedDocuments.js';
 import { sendUnsentMarks, unsentDocuments, UNSENT_CHECK_MS } from './offlineMarksSender.js';
+import { listQueuedDocuments } from './surveyMediaUploadQueue.js';
 import { archiveDocument } from './documentArchiveService.js';
 import { archiveProject } from './projectArchiveService.js';
 import { archiveTemplate } from './templateArchiveService.js';
@@ -14,7 +15,8 @@ import { notifyLibraryChanged, notifyTemplatesChanged } from '../hooks/libraryCh
 
 const ARCHIVE = { project: archiveProject, document: archiveDocument, template: archiveTemplate };
 
-/** Then marks made offline, whose document may only now be on the server. */
+/** Then marks made offline, whose document may only now be on the server, then
+ *  the photos and recordings on their markers. */
 export function startOfflineSending({ client, userId, tier, fileStamp, onNote }) {
   const bucket = () => client.storage.from('documents');
   const env = {
@@ -50,6 +52,9 @@ export function startOfflineSending({ client, userId, tier, fileStamp, onNote })
       if (sent) { notifyLibraryChanged(); notifyTemplatesChanged(); }
     }
     if (!stopped) await sendUnsentMarks({ supabase: client, actorId: userId, fileStamp });
+    if (stopped || !(await listQueuedDocuments()).size) return;
+    const { sendClosedDocumentMedia } = await import('./waitingMarkerMedia.js');
+    if (!stopped) await sendClosedDocumentMedia({ supabase: client, actorId: userId });
   };
   const onChange = ({ detail }) => { if (detail?.userId === userId && detail.queued) void run(); };
   window.addEventListener('online', run);
