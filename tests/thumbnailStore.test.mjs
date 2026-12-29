@@ -58,6 +58,8 @@ test('the cache key changes when the file changes, so a re-upload never shows th
     thumbCacheKey({ id: 'doc-1', content_sha256: 'same' }),
     thumbCacheKey({ id: 'doc-2', content_sha256: 'same' }),
   );
+  // KAL-1046: a visitor's file keeps a picture too, so its marks show on Home.
+  assert.equal(thumbCacheKey({ id: 'device-1' }), 'device-1::device');
   // Nothing stable to key on → no caching at all, rather than a wrong hit.
   assert.equal(thumbCacheKey(null), null);
   assert.equal(thumbCacheKey({ id: 'd' }), null);

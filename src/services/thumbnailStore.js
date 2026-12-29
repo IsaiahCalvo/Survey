@@ -25,6 +25,7 @@
  * - Bounded by a byte budget, pruned oldest-first, so a long-lived browser
  *   profile cannot grow this without limit or trip a quota error.
  */
+import { isDeviceDocumentId } from './deviceFiles.js';
 
 const DB_NAME = 'survey-thumbnail-cache-v1';
 const DB_VERSION = 2;
@@ -61,7 +62,10 @@ export function thumbCacheKey(doc) {
   if (!doc) return null;
   const id = doc.id;
   if (!id) return null;
-  const stamp = doc.content_sha256 || doc.contentSha256 || doc.file_path || doc.filePath;
+  const stamp = doc.content_sha256 || doc.contentSha256 || doc.file_path || doc.filePath
+    // A visitor's file has no stored path. Its id is its own on this device,
+    // and the open viewer draws the picture again after each edit.
+    || (isDeviceDocumentId(id) ? 'device' : null);
   if (!stamp) return null;
   return `${id}::${stamp}`;
 }
