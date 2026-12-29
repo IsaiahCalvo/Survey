@@ -413,3 +413,11 @@ test('the tick is centred in the inner box and keeps the drawn check mark', () =
   assert.ok(plan.tick.strokeWidth > 0);
   assert.match(plan.tick.pointsAttr, /^[\d.]+,[\d.]+ [\d.]+,[\d.]+ [\d.]+,[\d.]+$/);
 });
+
+test('a round button is drawn round, with the look its PDF gives it', () => {
+  // The browser's own round button used to stand inside a square outline.
+  assert.match(source, /isRadio && !underline/);
+  assert.match(source, /round \? 'ellipse' : 'rect'/);
+  const radioRule = styleBlock.slice(styleBlock.indexOf('.buttonWidgetAnnotation.radioButton input'));
+  assert.match(radioRule, /appearance: none;[\s\S]*?border-radius: 50%/);
+});
