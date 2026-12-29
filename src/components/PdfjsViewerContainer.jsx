@@ -6395,7 +6395,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // Where it really came to rest: the scroll range may end above the landing.
     if (landTop != null && lastFitRef.current) {
       const landed = lastFitRef.current;
-      requestAnimationFrame(() => requestAnimationFrame(() => { landed.landedTop = el.scrollTop; }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (!landed.pageLeft) landed.landedTop = el.scrollTop; }));
     }
     if (Math.abs(scaleRef.current - before) > 1e-4 && pendingAnchorRef.current) {
       pendingAnchorRef.current = {
@@ -7017,6 +7017,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       overlayInset: topInsetRef.current,
     });
     if (!smooth) el.scrollTop = landingTop;
+    // KAL-1048: a jump right after a fit (a document reopened on page 2) moves
+    // on before the fit reads where it came to rest. That spot is the new
+    // page's, so the next window resize would land the fitted page there again
+    // and throw the reader back to page 1.
+    if (lastFitRef.current && lastFitRef.current.pageIndex !== i) lastFitRef.current.pageLeft = true;
     // Horizontal (KAL-713): the pages run across, so the jump lands across.
     el.scrollLeft = stripViewRef.current
       ? pageScrollLeftRef.current(i)
@@ -8018,7 +8023,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
            rule as weak as a plain "armed *" so the I-beam and link rules
            still win over it. */
         [data-space-pan='armed'],
-        [data-space-pan='armed'] *:where(:not([data-pan-source='tool'] svg[data-svg-annotation-layer] :is([data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-rotation-handle] *, [data-callout-handle-overlay] :is([data-callout-part='knee'], [data-callout-part='arrowTip'])))) { cursor: grab !important; }
+        [data-space-pan='armed'] *:where(:not([data-pan-source='tool'] svg[data-svg-annotation-layer] :is([data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-rotation-handle] *, [data-add-vertex], [data-add-vertex] *, [data-callout-handle-overlay] :is([data-callout-part='knee'], [data-callout-part='arrowTip'])))) { cursor: grab !important; }
         /* Pan opens links on a click, so a link shows the hand (utils/linkClickPolicy.js). */
         [data-space-pan='armed'] :is([data-text-markup-link], [data-pdfjs-link-layer] a) { cursor: pointer !important; }
         /* Under the Pan tool a click goes into a form field, so it shows the

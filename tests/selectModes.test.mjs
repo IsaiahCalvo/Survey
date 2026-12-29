@@ -665,6 +665,17 @@ test('the grab hand-off only takes presses that land on the selection', () => {
     { key: 'a:2', text: true, index: 2, calloutId: null, el: null },
   );
   assert.equal(routing.classifySelectionGrabTarget(el({ 'data-handle-hit-pad': 'tl' }), svg, {}).key, 'handle');
+  // The "+" that adds a corner answers under Pan and the shape tools too (KAL-1050).
+  assert.equal(routing.classifySelectionGrabTarget(el({}, el({ 'data-add-vertex': '0' })), svg, {}).key, 'handle');
+  // A picked polyline's side strip lies on top of it: the press is the pick's
+  // where the mark is under the strip, and the tool's own elsewhere.
+  const strip = el({ 'data-poly-edge-hit': 'true' });
+  const line = el({}, el({ 'data-annotation-index': '1' }));
+  const picked = (target) => routing.classifySelectionGrabTarget(target, svg, { selectedIds: new Set([1]), objects });
+  assert.equal(routing.selectionUnderPress([strip, line], picked).key, 'a:1');
+  assert.equal(routing.selectionUnderPress([strip], picked), null);
+  assert.equal(routing.selectionUnderPress([el({}, wrap), line], picked), null, 'another mark on top keeps the press');
+  assert.equal(routing.selectionUnderPress([], picked), null);
   assert.equal(routing.isPageCalloutSelected([{ id: 'c1', pageNumber: 2 }], new Set(['c1']), 2), true);
   assert.equal(routing.isPageCalloutSelected([{ id: 'c1', pageNumber: 2 }], new Set(['c1']), 3), false);
 });

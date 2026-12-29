@@ -116,6 +116,19 @@ export function classifySelectionGrabTarget(el, svg, { selectedIds, selectedCall
 }
 
 /**
+ * What of the selection a press lands on, from the page's elements under it
+ * (top first): the top one's own answer. A picked polygon / polyline has a
+ * strip along its sides on top of the mark, wider than the mark's own press
+ * area, so the strip counts only where the pick itself lies under it.
+ */
+export function selectionUnderPress(stack, isSelectionTarget) {
+  const [top, ...below] = stack;
+  if (!top) return null;
+  if (!top.closest('[data-poly-edge-hit]')) return isSelectionTarget(top);
+  return below.map((el) => isSelectionTarget(el)).find(Boolean) || null;
+}
+
+/**
  * A press on a callout's forgiving band (the ring outside its box): the mark
  * element of a text box really lying there, or null.
  */
@@ -127,7 +140,7 @@ export function textMarkUnderCalloutBand(target, x, y, objects) {
   return isTextLikeAnnotation(objects?.[Number(mark?.getAttribute('data-annotation-index'))]) ? mark : null;
 }
 
-const GRIP_SELECTOR = '[data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-text-range-handle-hit-target], [data-box-move-grip]';
+const GRIP_SELECTOR = '[data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-text-range-handle-hit-target], [data-box-move-grip], [data-add-vertex]';
 
 /**
  * Is a press outside this layer's page on one of its picked mark's grips,
