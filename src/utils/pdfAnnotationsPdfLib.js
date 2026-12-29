@@ -107,6 +107,7 @@ import {
   applyFormFieldValuesToPdfDoc,
   collectFormFieldValues,
   drawAsShown,
+  fontsForAnswers,
   isFormFieldObject,
 } from './pdfFormFieldExport.js';
 import { isSurveyMarkerType } from './surveyMarkerType.js';
@@ -9152,9 +9153,11 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
     // into the exported document. Without this the export silently returned a
     // blank form. Fields stay editable and the value is baked into each
     // field's appearance stream (see pdfFormFieldExport for the reasoning).
+    const formAnswers = collectFormFieldValues(annotationsByPage);
     const formFieldDiagnostics = applyFormFieldValuesToPdfDoc(
       pdfDoc,
-      collectFormFieldValues(annotationsByPage),
+      formAnswers,
+      { fallbacks: await fontsForAnswers(pdfDoc, formAnswers) },
     );
 
     // Project ZIPs cannot show the per-document review UI. Omit a file

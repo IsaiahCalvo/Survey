@@ -160,7 +160,14 @@ function ensureFormLayerCss() {
       border-radius: 0;
       padding: 0;
     }
-    .pdfjsFormLayer .buttonWidgetAnnotation.radioButton input { appearance: auto; -webkit-appearance: auto; background: #fff; }
+    /* Round, as in the PDF: the browser's own radio stood inside the field's square outline. */
+    .pdfjsFormLayer .buttonWidgetAnnotation.radioButton input {
+      appearance: none; -webkit-appearance: none;
+      background: var(--pdf-widget-background, #fff) !important;
+      border: 0 !important;
+      border-radius: 50%;
+      padding: 0;
+    }
 
     /* One page-unit SVG per widget: the viewBox IS the widget's page box, so
        every stroke inside it holds its page ratio at any zoom and any device
@@ -289,9 +296,13 @@ function installWidgetChrome(div, pageWidthPoints, pageHeightPoints, widgetMetaB
     let controlBorder = 0;
     let controlColor = FIELD_OUTLINE_COLOR;
     if (isCheckbox && meta.visualStyle) {
-      controlBorder = Math.max(0, Number(meta.visualStyle.borderWidth) || 0);
+      // The section's outline is this same border: drawn twice, it was twice as thick as in the PDF.
+      controlBorder = containerBorder > 0 ? 0 : Math.max(0, Number(meta.visualStyle.borderWidth) || 0);
       controlColor = meta.visualStyle.borderColor || '#000';
-    } else if (control && !isRadio) {
+    } else if (isRadio) {
+      if (meta.background) control.style.setProperty('--pdf-widget-background', meta.background);
+      if (!containerBorder) controlBorder = FIELD_OUTLINE_PAGE_UNITS;
+    } else if (control) {
       controlBorder = FIELD_OUTLINE_PAGE_UNITS;
     }
 
@@ -319,11 +330,17 @@ function installWidgetChrome(div, pageWidthPoints, pageHeightPoints, widgetMetaB
     for (const outline of plan.outlines) {
       const isContainer = outline.kind === 'container';
       const underline = isContainer && containerUnderline;
-      const rect = document.createElementNS(SVG_NS, underline ? 'line' : 'rect');
+      const round = isRadio && !underline;
+      const rect = document.createElementNS(SVG_NS, underline ? 'line' : round ? 'ellipse' : 'rect');
       if (underline) {
         const y = pageHeight - outline.strokeWidth / 2;
         rect.setAttribute('x1', '0'); rect.setAttribute('x2', String(pageWidth));
         rect.setAttribute('y1', String(y)); rect.setAttribute('y2', String(y));
+      } else if (round) {
+        rect.setAttribute('cx', String(pageWidth / 2));
+        rect.setAttribute('cy', String(pageHeight / 2));
+        rect.setAttribute('rx', String(outline.width / 2));
+        rect.setAttribute('ry', String(outline.height / 2));
       } else {
         rect.setAttribute('x', String(outline.x));
         rect.setAttribute('y', String(outline.y));
@@ -338,6 +355,16 @@ function installWidgetChrome(div, pageWidthPoints, pageHeightPoints, widgetMetaB
       rect.setAttribute('stroke-width', String(outline.strokeWidth));
       rect.setAttribute('data-pdf-widget-outline', outline.kind);
       svg.appendChild(rect);
+    }
+    if (isRadio) {
+      const dot = document.createElementNS(SVG_NS, 'circle');
+      dot.setAttribute('class', 'pdfWidgetTick');
+      dot.setAttribute('cx', String(pageWidth / 2));
+      dot.setAttribute('cy', String(pageHeight / 2));
+      dot.setAttribute('r', String(Math.min(pageWidth, pageHeight) * 0.25));
+      dot.setAttribute('fill', TICK_COLOR);
+      dot.setAttribute('data-pdf-widget-tick', 'true');
+      svg.appendChild(dot);
     }
     if (plan.tick) {
       const tick = document.createElementNS(SVG_NS, 'polyline');
@@ -478,6 +505,7 @@ export default function PdfjsFormLayer({
             radioGroup: w.radioButton ? w.fieldName : null,
             rect: Array.isArray(w.rect) ? w.rect : null,
             visualStyle: getPdfWidgetVisualStyle(w),
+            background: w.backgroundColor ? `rgb(${[...w.backgroundColor].join(',')})` : null,
             textSizing: getPdfjsFormTextSizing(w),
           });
         }
