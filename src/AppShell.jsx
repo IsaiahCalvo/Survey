@@ -89,6 +89,7 @@ import SurveyModeChip from './components/SurveyModeChip';
 import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
 import { manageSelectionBlock } from './home/documentPermissions.js';
+import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
 import { RenameModal } from './home/BulkModals';
 import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
 import { HubChromeContext } from './home/HubShell.jsx';
@@ -1522,6 +1523,7 @@ export default function App({ devPreviewReturnTab = null }) {
   // Settings opens over the document from here, since Home's own Settings
   // sits under the viewer.
   const [docSettingsOpen, setDocSettingsOpen] = useState(false);
+  const [docSettingsTab, setDocSettingsTab] = useState(null);
   // Guest links (flag 'guest-links'): /?guest=<secret>
   // opens one shared document without an account (guest/GuestLinkGate.jsx).
   const [guestLinksEnabled, setGuestLinksEnabled] = useState(() => isFeatureOn('guest-links'));
@@ -1553,7 +1555,7 @@ export default function App({ devPreviewReturnTab = null }) {
   const { showAuthModal, setShowAuthModal, handleDismiss } = useOptionalAuth();
   const docAccountChrome = useMemo(() => ({
     user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
-    onSettings: () => setDocSettingsOpen(true),
+    onSettings: () => { setDocSettingsTab(null); setDocSettingsOpen(true); },
     onConnectedStorage: () => dashboardRef.current?.openConnectedStorage(),
     onSignOut: () => { setDocSettingsOpen(false); return authSignOut && authSignOut(); },
     // No account (KAL-1001): the Guest face and its menu stand here too, as on
@@ -2640,6 +2642,20 @@ export default function App({ devPreviewReturnTab = null }) {
     return () => window.removeEventListener(RENAME_OPEN_DOCUMENT_EVENT, rename);
   }, [signedInForRename, notMineToRename]);
   const isViewerVisible = activeTab && !activeTab.isHome && selectedPDF && currentView === 'viewer';
+  // A See plans button over an open document (KAL-1046): Home is inert there,
+  // so its own Settings would show but take no click. This one opens instead;
+  // capture runs before Home's listener.
+  const isDocumentOpen = Boolean(isViewerVisible);
+  useEffect(() => {
+    if (!isDocumentOpen) return undefined;
+    const onOpen = (event) => {
+      event.stopImmediatePropagation();
+      setDocSettingsTab(event.detail?.tab || null);
+      setDocSettingsOpen(true);
+    };
+    window.addEventListener(OPEN_SETTINGS_EVENT, onOpen, true);
+    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen, true);
+  }, [isDocumentOpen]);
   // The rails stand from the first frame a document opens in: how they last
   // looked, until the viewer's own are there (public/rail-paint.js, KAL-999).
   const railsUp = Boolean(isViewerVisible);
@@ -7077,7 +7093,7 @@ export default function App({ devPreviewReturnTab = null }) {
           draws its own fixed page with a close button. */}
       {docSettingsOpen && !authLoading && !user?.is_anonymous && (
         <Suspense fallback={null}>
-          <AccountSettings isOpen onClose={() => setDocSettingsOpen(false)} onSignIn={docAccountChrome.onSignIn} />
+          <AccountSettings isOpen initialTab={docSettingsTab} onClose={() => setDocSettingsOpen(false)} onSignIn={docAccountChrome.onSignIn} />
         </Suspense>
       )}
 

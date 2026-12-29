@@ -3123,9 +3123,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     openWithSurvey(documentId);
     if (project) requestItemLink({ projectId: project.id, list: 'files', docId: documentId });
     setActiveSection(project ? 'projects' : 'documents');
+    // A drawing left open last time comes back in front of Home (KAL-1046).
+    onBack?.();
   };
   const SHARED_JOB_FAILED = 'shared-job-failed';
   const receivedTransfer = useRef(null);
+  const arrivalWantsPlan = useRef(false);
   const [transferRetry, setTransferRetry] = useState(0);
   useEffect(() => {
     if (!supabase || !user?.id || user.is_anonymous || projectsInitialLoading || templatesInitialLoading) return;
@@ -3151,8 +3154,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     showToast('Importing the shared job…', 'info');
     const receive = async () => {
       const { bytes, transfer } = await downloadSuiteTransfer({ client: supabase, ...link });
+      arrivalWantsPlan.current = false;
       const result = await arrive(await openJobFile(bytes), project);
       if (!result) {
+        // See plans was pressed: the link stays in the address, so the job is asked about again on the way back from checkout (KAL-1046).
+        if (arrivalWantsPlan.current) {
+          showToast('Nothing was added yet. Once you have a plan, this job opens again.', 'info', { duration: 10000 });
+          return;
+        }
         clearSuiteTransferLink(window, link);
         showToast('Nothing was added. Send it again to add it.', 'info');
         return;
@@ -4841,7 +4850,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onMakeTemplate={makeTemplateFromJob}
           canSaveTemplates={planEditsTemplates(subscriptionTier)}
           checkRoom={roomForJob}
-          onSeePlans={isPurchaseUiHidden() ? null : () => { closeArrivalAsk(null); seePlansAction().action.onClick(); }}
+          onSeePlans={isPurchaseUiHidden() ? null : () => { arrivalWantsPlan.current = true; closeArrivalAsk(null); seePlansAction().action.onClick(); }}
           onClose={() => closeArrivalAsk(null)}
         />
       )}

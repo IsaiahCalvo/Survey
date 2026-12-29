@@ -37,11 +37,19 @@ export const buildAppDestination = ({ location = currentLocation(), params = {} 
   return `${url.pathname}${url.search}${url.hash}`;
 };
 
+// A sent job that waits for a plan (?transfer=, KAL-1046) comes back from
+// checkout with the buyer, so it can be added then.
+const waitingTransfer = (location) => {
+  const params = new URLSearchParams(location?.search || '');
+  const transfer = params.get('transfer');
+  return transfer ? { project: params.get('project'), transfer } : {};
+};
+
 export const buildBillingReturnUrl = (location = currentLocation()) => {
   const origin = location?.origin && /^https?:$/i.test(location.protocol || '')
     ? location.origin
     : 'https://surveytool.app';
-  return new URL(buildAppDestination({ location }), origin).toString();
+  return new URL(buildAppDestination({ location, params: waitingTransfer(location) }), origin).toString();
 };
 
 export const openExternalDestination = async (url, windowObject = window) => {
