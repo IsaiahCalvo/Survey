@@ -1,0 +1,17 @@
+# Run by ios-open-in-survey.sh with the PDF already showing in Safari.
+appId: com.apple.mobilesafari
+name: ios-open-in-survey
+---
+- tapOn:
+    text: "Continue|Not Now|Close"
+    optional: true
+# iOS 26 Safari keeps Share behind its "More" button; older ones show it.
+- runFlow:
+    when:
+      notVisible:
+        id: "ShareButton"
+    commands:
+      - tapOn:
+          text: "More|Page Menu"
+          optional: true
+- tapOn: "Share"

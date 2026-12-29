@@ -1,0 +1,12 @@
+# Run by ios-open-in-survey.sh once Survey was picked in Safari's share sheet.
+appId: com.kalvoe.survey
+name: ios-opened-in-survey
+---
+- extendedWaitUntil:
+    visible: "More document options"
+    timeout: 120000
+- extendedWaitUntil:
+    visible: ".*Level 2 plan.*"
+    timeout: 60000
+- assertNotVisible: "Welcome back"
+- takeScreenshot: 4-open-in-survey
