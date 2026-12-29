@@ -236,6 +236,7 @@ export function jobToWalk(manifest, library = []) {
     // One list for each Typical in this Category; suiteArrival.js joins them.
     const lists = key ? nodeTypes.get(key).checklists : null;
     if (lists && !lists.some((one) => one.code === (typical?.code ?? null))) lists.push({ code: typical?.code ?? null, items: typical?.checklist ?? [] });
+    if (lists && !typical && Object.values(raw.landing || {}).some(clean)) lists.find((one) => one.code === null).lands = true;
     const suiteId = tracked ? clean(raw.suiteId) : null;
     const description = tracked ? clean(raw.description) : null;
     floorFor(page).nodes.push({
@@ -290,7 +291,7 @@ export function jobToWalk(manifest, library = []) {
   const recordings = jobRecordings(manifest);
   const broughtIn = new Set([...photoKeys, ...recordings.map((recording) => recording.key)]);
   return {
-    walk: { id: clean(job.suiteJobId), name: clean(job.name) || 'Job file' },
+    walk: { id: clean(job.suiteJobId), name: clean(job.name) || 'Job file', ...(clean(job.note) ? { note: clean(job.note) } : {}) },
     nodeTypes: [...nodeTypes.values()],
     floors,
     source: appName(manifest?.sourceApp || job.source),
@@ -301,6 +302,8 @@ export function jobToWalk(manifest, library = []) {
       photos: photoKeys.size,
       schedules,
       riser: Boolean(manifest?.plot?.riser),
+      // Plot owns the closets: Survey says they stay behind.
+      ...(list(manifest?.closets).length ? { closets: manifest.closets.length } : {}),
       noPage,
     },
   };
@@ -353,6 +356,7 @@ export function joinJobResults(results) {
     added: sum('added'), updated: sum('updated'), marks: sum('marks'), scales: sum('scales'), answersLeft: sum('answersLeft'), unchanged: sum('unchanged'),
     ...(results.some((result) => result.drawings != null) ? { drawings: sum('drawings') } : {}), waiting: sum('waiting'), defaultNodes: sum('defaultNodes'), unplaced: sum('unplaced'),
     gone: [...new Set(results.flatMap((result) => list(result.gone)))],
+    deletedHere: results.flatMap((result) => list(result.deletedHere)), closets: sum('closets'), note: results.map((result) => result.note).filter(Boolean).join(' ') || null,
     ...(results.some((result) => result.templateNotLinked) ? { templateNotLinked: true } : {}),
     ...(photos.length ? { photos: { ...photos[0], added: photos.reduce((n, p) => n + (p.added || 0), 0), failed: photos.reduce((n, p) => n + (p.failed || 0), 0) } } : {}),
   };

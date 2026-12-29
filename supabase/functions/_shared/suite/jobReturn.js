@@ -159,6 +159,8 @@ function spotNow(marker, origin) {
   return { spot: { x: clamp01(x), y: clamp01(y) }, moved: true };
 }
 
+const PLACES = ['building', 'wing', 'floor'];
+
 /**
  * The package to send back.
  * @param {object} input
@@ -168,10 +170,11 @@ function spotNow(marker, origin) {
  * @param {(marker:object)=>({categoryName?:string|null, typeName?:string|null}|null)} [input.libraryOf]
  *   the Category and Category Type names of a marker made in the field
  * @param {Array<object>} [input.markups]  red lines, already in the job's markup shape
+ * @param {Map<string,{tag:string, pageId:string}>} [input.removed]  the job's devices the field deleted, by shared id
  * @param {string} [input.now]
  * @returns {{ manifest: object, counts: { moved:number, retagged:number, relocated:number, added:number, unchanged:number, notInSurvey:number, markups:number, notPlaced:number } }}
  */
-export function buildReturnManifest({ manifest, documents: projectDocuments = [], libraryOf = () => null, checklistLabelOf = () => null, markups = [], now = new Date().toISOString() }) {
+export function buildReturnManifest({ manifest, documents: projectDocuments = [], libraryOf = () => null, checklistLabelOf = () => null, markups = [], removed = new Map(), now = new Date().toISOString() }) {
   if (manifest?.format !== JOB_FORMAT) throw new Error('This is not a Kal Voe job file.');
   const documents = list(projectDocuments).filter((doc) => fromThisJob(doc, manifest));
   const items = list(manifest.items);
@@ -214,6 +217,12 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         };
         if (location) item.location = location;
         else delete item.location;
+        // A Building, Wing or Floor goes back only when the field changed it.
+        const base = marker.suiteWalkBaseline;
+        for (const key of PLACES) {
+          const now = clean(marker[key]);
+          if (now && base && Object.prototype.hasOwnProperty.call(base, key) && now !== clean(base[key])) item[key] = now;
+        }
         const moved = Boolean(where?.moved);
         const retagged = tag !== sent.tag;
         const relocated = (location || null) !== (clean(sent.location) || null);
@@ -256,7 +265,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
 
   // A device Survey doesn't have (left out of the Module, say) goes back as
   // Plot sent it, so it never reads as removed.
-  const outItems = items.map((item) => {
+  const outItems = items.filter((item) => !removed.has(clean(item?.suiteId))).map((item) => {
     const id = clean(item?.suiteId);
     if (id && back.has(id)) return back.get(id);
     counts.notInSurvey += 1;
@@ -299,6 +308,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
       items: [...outItems, ...added],
       annotations: [...annotations, ...outMarkups],
       inspectedMarkups: [...inspectedMarkups.values()],
+      ...(removed.size ? { removed: [...removed].map(([suiteId, { tag, pageId }]) => ({ suiteId, tag, pageId })) } : {}),
     },
     counts,
   };

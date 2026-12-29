@@ -3,6 +3,7 @@
 // rule (templateRule.js) answers what it can, and the person is asked only
 // about the rest. What happened is said in one line.
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
+import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
 import { PLOT_JOB_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
@@ -142,6 +143,12 @@ export function templateFromJob(walk, templates, newId) {
 
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** The walk's or job's own note, as plain words: Survey keeps notes on devices only, so the import says it. */
+export const walkNoteOf = (walk) => walk?.walk?.note || (walk?.notes || [])
+  .filter((note) => note && !note.node_id && !note.floor_id).map((note) => extractWalkthruNoteText(note.text)).filter(Boolean).join(' ') || null;
+
+const someNames = (names) => (names.length > 5 ? `${names.slice(0, 5).join(', ')} and ${names.length - 5} more` : names.join(', '));
+
 /**
  * What to say after an import: "14 devices added with the Security template."
  * @returns {{text:string, tone:'success'|'warn'}}
@@ -169,16 +176,19 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (waiting) said.push(`${count(waiting, 'device waits', 'devices wait')} for a Category.`);
   const gone = result.gone || [];
   if (gone.length) {
-    const names = gone.length > 5 ? `${gone.slice(0, 5).join(', ')} and ${gone.length - 5} more` : gone.join(', ');
-    said.push(`${count(gone.length, 'device is', 'devices are')} no longer in the ${isWalk ? 'walk' : 'job'}: ${names}.`);
+    said.push(`${count(gone.length, 'device is', 'devices are')} no longer in the ${isWalk ? 'walk' : 'job'}: ${someNames(gone)}.`);
   }
+  const kept = result.deletedHere || [];
+  if (kept.length) said.push(`${count(kept.length, 'device', 'devices')} deleted in Survey ${kept.length === 1 ? 'stays' : 'stay'} out: ${someNames(kept)}. History can bring ${kept.length === 1 ? 'it' : 'them'} back.`);
+  if ((added || result.drawings) && result.closets) said.push(`${count(result.closets, 'closet stays', 'closets stay')} in the ${isWalk ? 'walk' : 'job'}: Survey has no closets.`);
+  if ((added || result.drawings) && result.note) said.push(`Its note says: “${result.note.length > 160 ? `${result.note.slice(0, 159).trimEnd()}…` : result.note}”`);
   const skipped = result.skippedFloors?.length || 0;
   if (skipped) said.push(`${count(skipped, 'drawing')} could not be imported.`);
   if (result.templateNotLinked) {
     said.push(`Other people here can’t open these devices until ${template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.`);
   }
   if (result.photos?.failed) said.push(`${count(result.photos.failed, 'photo')} could not be added.`);
-  return { text: said.join(' '), tone: waiting || gone.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
+  return { text: said.join(' '), tone: waiting || gone.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
 }
 
 /** The drawing to open after an import: the first with devices, else the first. */
