@@ -17,6 +17,7 @@
  *
  * Object name: `{document_id}/{marker_id}/{media_id}.{ext}`.
  */
+import { seekableSound } from '../utils/seekableSound.js';
 import { supabase } from '../supabaseClient.js';
 import { withUpgradeHint } from '../utils/accountPlatform.js';
 import { decodePicture } from '../utils/heicPhoto.js';
@@ -668,6 +669,8 @@ export async function uploadSurveyMedia({ documentId, markerId, file, kind, dura
     if (prepared.width && prepared.height) dims = { width: prepared.width, height: prepared.height };
     const limitError = checkSurveyMediaLimits({ kind: 'photo', size: blob.size, name });
     if (limitError) throw limitError;
+  } else if (resolvedKind === 'audio') {
+    blob = await seekableSound(file);
   }
 
   const id = mediaId || newMediaId();
