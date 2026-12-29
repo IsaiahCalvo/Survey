@@ -41096,14 +41096,9 @@ ${pageBlocks}
         color: 'var(--text-2)',
         fontFamily: FONT_FAMILY
       }}>
-        <div style={{
-          flex: 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '24px'
-        }}>
+        <div className="pdf-open-failure-room">
           <div style={{
+            gridRow: 2,
             maxWidth: '480px',
             background: 'var(--surface-2)',
             border: '1px solid var(--border)',

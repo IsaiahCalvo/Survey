@@ -1,0 +1,17 @@
+/* The card that says a PDF did not open. It stands in the middle; where the
+   bars at the page's foot need that room (a small phone) it moves up to clear
+   them, and a screen too short for it scrolls. */
+.pdf-open-failure-room {
+  --foot: 24px;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-rows: minmax(24px, 1fr) auto minmax(var(--foot), 1fr);
+  justify-items: center;
+  padding: 0 24px;
+}
+/* The bottom bar, then the pinned tools, then the sheet set bar over them. */
+[data-sheet-set-host]:has(.pinned-dock-shell.is-phone) .pdf-open-failure-room { --foot: calc(var(--mobile-dock-bar-height, 46px) + 64px); }
+[data-sheet-set-host]:has(.sheet-set-bar.is-phone) .pdf-open-failure-room { --foot: calc(var(--mobile-dock-bar-height, 46px) + 72px); }
+[data-sheet-set-host]:has(.sheet-set-bar.is-phone):has(.pinned-dock-shell.is-phone) .pdf-open-failure-room { --foot: calc(var(--mobile-dock-bar-height, 46px) + 128px); }
