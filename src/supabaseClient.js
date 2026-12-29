@@ -96,6 +96,7 @@ export const supabase = supabaseUrl && supabaseAnonKey
         fetch: withSignedInGuard(withRateLimitRetry(serverWatch.wrap(withLeavingKeepalive(checkpointBodyFetch))), {
           publicKey: supabaseAnonKey,
           readItem: () => (SUPABASE_AUTH_STORAGE_KEY ? readAuthStorageItem(SUPABASE_AUTH_STORAGE_KEY) : null),
+          onHeldBack: () => { if (serverWatch.isGone()) void serverWatch.ask(); },
         }),
       },
     })), env)
