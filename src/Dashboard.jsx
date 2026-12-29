@@ -54,6 +54,7 @@ import { linkTemplatesForSave, suiteLibraryStore } from './library/suiteLibrary.
 import { OPEN_FILE_EVENT, takeOpenedFiles } from './mobile/nativeOpenFile.js';
 import { PHOTO_ACCEPT, isPhotoFile, photoToPdfFile, photosAsPdfs } from './home/photoToPdf.js';
 import { deviceFilesOn, keepFileOnDevice, openDeviceFile, saveDeviceFileToAccount } from './home/deviceFileActions.js';
+import { deviceFiles } from './services/deviceFiles.js';
 import { copyHomeDetails } from './home/copyHomeDetails.js';
 import { moveOrCopyDocumentsAtomically, parseDocumentBatchRecovery } from './home/documentBatchOperations.js';
 import { isTemplatePlanError, mapAuthoritativeTemplateRows, persistTemplateSnapshot, templatePlanError } from './home/templatePersistence.js';
@@ -106,7 +107,7 @@ import { readBlobAsArrayBuffer } from './utils/blobArrayBuffer.js';
 import { addedToProjectMessage, asPdfFile, isUploadableProjectId, rejectedFilesMessage, splitDroppedFiles } from './utils/fileDrop.js';
 import { freeDocumentName } from './tools/inApp.js';
 import { canReachServer } from './utils/serverReachable.js';
-import { joinSameFiles, KEPT_HERE, keepNewWork } from './home/addOffline.js';
+import { joinSameFiles, KEPT_HERE, keepNewWork, NO_ROOM_ON_DEVICE } from './home/addOffline.js';
 import { readWaiting } from './services/offlineLibrary.js';
 import { ToolError } from './tools/errors.js';
 import { LOCAL_FILE_REOPEN_EVENT, linkPickedFile } from './services/localFileLink.js';
@@ -3442,7 +3443,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
     }
     const kept = await keepFileOnDevice(file, { pageCount: Number.isInteger(readable) ? readable : null });
-    if (!kept) return false;
+    if (!kept) {
+      if (deviceFiles().isDisabled()) return false;
+      // The browser can keep files, but not this one: it is out of room.
+      report(NO_ROOM_ON_DEVICE);
+      return 'refused';
+    }
     if (open) onDocumentSelect(kept, filePath || undefined);
     return true;
   };

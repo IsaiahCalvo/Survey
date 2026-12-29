@@ -74,3 +74,31 @@ test('a sign-in renewed while the request waited is used', async () => {
   await guarded(`${URL_BASE}/auth/v1/token`, { headers: { Authorization: `Bearer ${KEY}` } });
   assert.deepEqual(sent, ['Bearer member-token', `Bearer ${KEY}`]);
 });
+
+const refusal = (body, status) => async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const DATABASE_NO = { code: '42501', message: 'permission denied for function append_annotation_updates' };
+const STORAGE_NO = { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' };
+const asStranger = { headers: { Authorization: `Bearer ${KEY}` } };
+
+test('KAL-1052: once the sign-in has ended, "not allowed" to a stranger is no answer, so the work waits', async () => {
+  for (const [body, status, path] of [[DATABASE_NO, 401, 'rest/v1/rpc/x'], [STORAGE_NO, 400, 'storage/v1/object/a']]) {
+    let saved = session(seconds(3600));
+    const guarded = withSignedInGuard(refusal(body, status), { publicKey: KEY, readItem: () => saved });
+    saved = null; // the server refused to renew it
+    await assert.rejects(guarded(`${URL_BASE}/${path}`, asStranger), (error) => isNetworkFailure(error, { navigatorRef: { onLine: true } }));
+  }
+});
+
+test('KAL-1052: a real "not allowed" still gets through: to someone signed in, and to someone who never was', async () => {
+  const member = withSignedInGuard(refusal(DATABASE_NO, 403), { publicKey: KEY, readItem: () => session(seconds(3600)) });
+  assert.equal((await member(`${URL_BASE}/rest/v1/rpc/x`, { headers: { Authorization: 'Bearer member-token' } })).status, 403);
+  const stranger = withSignedInGuard(refusal(DATABASE_NO, 401), { publicKey: KEY, readItem: () => null });
+  assert.equal((await (await stranger(`${URL_BASE}/rest/v1/rpc/x`, asStranger)).json()).code, '42501');
+});
+
+test('KAL-1052: other failures after the sign-in ended keep their own words', async () => {
+  let saved = session(seconds(3600));
+  const guarded = withSignedInGuard(refusal({ code: '22P02', message: 'bad input' }, 400), { publicKey: KEY, readItem: () => saved });
+  saved = null;
+  assert.equal((await (await guarded(`${URL_BASE}/rest/v1/x`, asStranger)).json()).code, '22P02');
+});

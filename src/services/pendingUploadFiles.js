@@ -4,6 +4,8 @@
  * offlineDocuments.js signing out does not empty this store: each file is kept
  * under the account that added it, and only that account reads it.
  */
+import { readStoredBytes, storableBytes } from '../utils/storedBytes.js';
+
 const DB_NAME = 'survey-pending-uploads-v1';
 const STORE = 'files';
 const keyOf = (userId, documentId) => `${userId}\u0000${documentId}`;
@@ -35,8 +37,8 @@ export function createPendingUploadFiles({ indexedDb = globalThis.indexedDB } = 
   };
   return {
     /** Rejects when there is no room: the caller must say so. */
-    put: (userId, documentId, bytes) => run('readwrite', (store) => store.put({ key: keyOf(userId, documentId), userId, documentId, bytes })),
-    read: async (userId, documentId) => (await run('readonly', (store) => store.get(keyOf(userId, documentId))))?.bytes ?? null,
+    put: (userId, documentId, bytes) => run('readwrite', (store) => store.put({ key: keyOf(userId, documentId), userId, documentId, bytes: storableBytes(bytes) })),
+    read: async (userId, documentId) => await readStoredBytes((await run('readonly', (store) => store.get(keyOf(userId, documentId))))?.bytes) ?? null,
     remove: (userId, documentId) => run('readwrite', (store) => store.delete(keyOf(userId, documentId))),
     /** Document ids of this person's files. */
     ids: async (userId) => ((await run('readonly', (store) => store.getAllKeys())) || [])

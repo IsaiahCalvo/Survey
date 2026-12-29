@@ -79,7 +79,7 @@ const COPY = {
   // closes the document on their own terms (CONTEXT.md "don't make them close
   // the door behind them" — overrides the recommended auto-bounce-to-dashboard).
   permission_revoked: {
-    body: "The owner of this document removed your access. You can still see what's here, but you can't make any more changes. Anything you did after that isn't saved.",
+    body: "The owner removed your access, moved this document to Archive, or deleted it. You can still see what's here, but you can't make any more changes. Anything you did after that isn't saved.",
     action: 'Close document',
   },
   // UX: login-expiry-failure is the only Phase 28 code where the action link

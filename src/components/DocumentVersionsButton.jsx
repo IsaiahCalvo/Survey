@@ -9,11 +9,12 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { lateDialog } from '../utils/lateWindow.js';
 import { supabase } from '../supabaseClient';
 import {
-  DOCUMENT_VERSIONS_CHANGED_EVENT, listDocumentVersions, openCopyInArchive, removeDocumentVersion, restoreDocumentVersion, versionDeletedText,
+  DOCUMENT_VERSIONS_CHANGED_EVENT, listDocumentVersions, openCopyInArchive, removeDocumentVersion, restoreDocumentVersion, versionDeletedText, UNREACHABLE_VERSION,
 } from '../services/documentVersionService.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { createBackoffState } from '../utils/pollingBackoff.js';
 import { createVisibilityGatedSubscription } from '../utils/realtimePolicy.js';
+import { DOCUMENT_ROLE_SETTLED_EVENT } from '../lib/collab/documentRole.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
 import { listenToRowNotes } from '../services/rowNotes.js';
 import { showToast } from '../utils/toast';
@@ -146,7 +147,7 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
           // (deleted to the Archive, or no longer shared): it stays open
           // read-only. A copy never seen (on this device only, still
           // uploading) is left alone.
-          if (!cancelled && mine === ask && wasCurrent != null && err?.code === '42501') onSupersededRef.current?.(documentId, true);
+          if (!cancelled && mine === ask && wasCurrent != null && err?.code === '42501') onSupersededRef.current?.(documentId, UNREACHABLE_VERSION);
           else console.warn('[versions] could not list versions', err);
           backoff.recordFailure();
         })
@@ -223,6 +224,16 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
       }
     };
     window.addEventListener(DOCUMENT_VERSIONS_CHANGED_EVENT, onChanged);
+    // Access taken away and given back: look at once, so the copy can be
+    // edited again without waiting for the next recheck.
+    let roleGone = false;
+    const onRole = (e) => {
+      const { docId, answer, current } = e?.detail || {};
+      if (docId !== documentId || !current) return;
+      if (!answer) roleGone = true;
+      else if (roleGone) { roleGone = false; load({ force: true }); }
+    };
+    window.addEventListener(DOCUMENT_ROLE_SETTLED_EVENT, onRole);
     return () => {
       cancelled = true;
       if (loadRef.current === load) loadRef.current = null;
@@ -233,6 +244,7 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
       window.removeEventListener('focus', onVisible);
       window.removeEventListener('online', onOnline);
       window.removeEventListener(DOCUMENT_VERSIONS_CHANGED_EVENT, onChanged);
+      window.removeEventListener(DOCUMENT_ROLE_SETTLED_EVENT, onRole);
     };
   }, [documentId]);
 

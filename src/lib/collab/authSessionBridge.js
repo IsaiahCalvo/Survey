@@ -31,17 +31,20 @@
  * On TOKEN_REFRESHED: forward the new access_token to the Realtime client's
  * setAuth method so the existing channel keeps using a valid JWT.
  * On SIGNED_OUT: surface the event to the
- * caller (typically Plan 28-06's <ReSignInModal> / banner UX). All other auth events
- * (INITIAL_SESSION, SIGNED_IN, USER_UPDATED, PASSWORD_RECOVERY) are intentionally
- * ignored — the Realtime client picks up the initial token from the supabase client
- * on first channel.subscribe(), and the rest don't change the JWT.
+ * caller (typically Plan 28-06's <ReSignInModal> / banner UX). On SIGNED_IN tell the
+ * caller too: the person may sign in again anywhere (Home's window, another tab), not
+ * only in the document's own form. It also fires when a signed-in tab is looked at
+ * again, so the caller must take it as "there is a sign-in", not as news. The other
+ * events (INITIAL_SESSION, USER_UPDATED, PASSWORD_RECOVERY) are ignored: the Realtime
+ * client picks up the token from the supabase client on first channel.subscribe().
  *
  * @param {object} options
  * @param {object} options.supabase    - the Supabase client instance (must expose auth + realtime)
  * @param {() => void} [options.onSignedOut] - called when the session ends (refresh failed / revoked / signed out)
+ * @param {(session: object) => void} [options.onSignedIn] - called when there is a sign-in (again)
  * @returns {{ detach: () => void }}
  */
-export function attachAuthSessionBridge({ supabase, onSignedOut } = {}) {
+export function attachAuthSessionBridge({ supabase, onSignedOut, onSignedIn } = {}) {
   if (!supabase?.auth?.onAuthStateChange) {
     throw new Error('[authSessionBridge] supabase.auth.onAuthStateChange unavailable');
   }
@@ -56,6 +59,9 @@ export function attachAuthSessionBridge({ supabase, onSignedOut } = {}) {
       // the channel keeps flowing edits through the refresh boundary invisibly —
       // matching Linear / Notion / Figma silent-refresh behavior.
       supabase.realtime.setAuth(session.access_token);
+      if (typeof onSignedIn === 'function') onSignedIn(session);
+    } else if (event === 'SIGNED_IN' && session?.access_token) {
+      if (typeof onSignedIn === 'function') onSignedIn(session);
     } else if (event === 'SIGNED_OUT') {
       // UX comment: refresh failed or session was explicitly ended (password change
       // elsewhere, account locked, refresh token revoked, manual sign out). Surface
@@ -65,9 +71,9 @@ export function attachAuthSessionBridge({ supabase, onSignedOut } = {}) {
       // — user decision in 28-CONTEXT.md).
       if (typeof onSignedOut === 'function') onSignedOut();
     }
-    // INITIAL_SESSION + SIGNED_IN intentionally not handled here:
-    // the Realtime client picks up the session.access_token from the supabase client
-    // on first channel.subscribe(). Only mid-session refreshes need explicit setAuth.
+    // No setAuth on INITIAL_SESSION or SIGNED_IN: the Realtime client picks up the
+    // session.access_token from the supabase client on first channel.subscribe().
+    // Only mid-session refreshes need explicit setAuth.
   });
 
   return {

@@ -4,6 +4,7 @@ import Icon from '../Icons';
 import { useTooltip } from './Tooltip';
 import MenuGlide from './MenuGlide.jsx';
 import './AnnotationDropdown.css';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 /**
  * True when focus already sits on a real control outside the closing popover:
@@ -66,6 +67,7 @@ export default function AnnotationDropdown({
   const keepEditorFocusForCycleRef = useRef(false);
   const editorFocusElementRef = useRef(null);
   const selectedIndex = options.findIndex((option) => option.value === value);
+  useBackLayer(Boolean(open), () => onOpenChange?.(false));
 
   useEffect(() => {
     if (!open || options.length === 0) return;

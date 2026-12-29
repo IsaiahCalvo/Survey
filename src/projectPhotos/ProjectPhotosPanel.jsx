@@ -103,7 +103,10 @@ export function imageFilesFrom(dataTransfer) {
 // A photo still waiting to upload (#2457) is read from this device.
 const photoBlob = (p) => (p?._blob ? Promise.resolve({ blob: p._blob }) : downloadPhotoBlob(shownPath(p)));
 
-const WAITING_NOTE = 'Saved on this device. It uploads when the signal is back.';
+// `_onlyHere`: this device had no room to keep it (KAL-1052).
+const waitingNote = (onlyHere) => (onlyHere
+  ? 'This device has no room left, so it is not saved on it. Keep Survey open until you’re back online.'
+  : 'Saved on this device. It uploads when the signal is back.');
 
 async function downloadPhotos(list, projectName) {
   if (!list.length) return;
@@ -282,7 +285,7 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
             {photo.caption && (<><dt>Device</dt><dd data-photo-device>{photo.caption}</dd></>)}
             <dt>Uploaded by</dt><dd>{name(photo.uploaded_by)}</dd>
             {photo.pending
-              ? (<><dt>Added on</dt><dd>{uploadedOn(photo.created_at)}</dd><dt>Status</dt><dd data-photo-waiting>Waiting to upload. {WAITING_NOTE}</dd></>)
+              ? (<><dt>Added on</dt><dd>{uploadedOn(photo.created_at)}</dd><dt>Status</dt><dd data-photo-waiting>Waiting to upload. {waitingNote(photo._onlyHere)}</dd></>)
               : (<><dt>Uploaded on</dt><dd>{uploadedOn(photo.created_at)}</dd></>)}
             {photo.marked_at && (<><dt>Marked up</dt><dd>{name(photo.marked_by)}, {uploadedOn(photo.marked_at)}</dd></>)}
             <dt>Links</dt>
@@ -357,11 +360,12 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
     setUploading((n) => n + list.length);
     let ok = 0;
     let waiting = 0;
+    let onlyHere = false;
     for (const f of list) {
       try {
         const res = await data.add(f);
         if (res.error) showToast(`Survey could not add a photo. ${plainRequestError(res.error)}`, 'error');
-        else if (res.queued) waiting += 1;
+        else if (res.queued) { waiting += 1; onlyHere ||= res.photo?._onlyHere === true; }
         else ok += 1;
       } catch {
         showToast('Survey could not add a photo. Check your connection and try again.', 'error');
@@ -370,7 +374,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
       }
     }
     if (ok) showToast(ok === 1 ? 'Photo added' : `${ok} photos added`, 'success');
-    if (waiting) showToast(`${waiting === 1 ? 'Photo' : `${waiting} photos`} waiting to upload. ${WAITING_NOTE}`, 'info');
+    if (waiting) showToast(`${waiting === 1 ? 'Photo' : `${waiting} photos`} waiting to upload. ${waitingNote(onlyHere)}`, onlyHere ? 'warn' : 'info');
   }, [canEdit, data]);
 
   // Paste a picture anywhere on the tab (Survey extra).
@@ -509,7 +513,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
                         </span>
                       )}
                       {p.marked_path && <span className="photo-tile-marked" aria-label="Marked up"><Icon name="pen" size={10} /></span>}
-                      {p.pending && <span className="photo-tile-marked photo-tile-waiting" data-photo-waiting={p.id} role="img" aria-label="Waiting to upload" {...tip(WAITING_NOTE)}><Icon name="clock" size={10} /><span className="photo-tile-waiting-text">Waiting to upload</span></span>}
+                      {p.pending && <span className="photo-tile-marked photo-tile-waiting" data-photo-waiting={p.id} role="img" aria-label="Waiting to upload" {...tip(waitingNote(p._onlyHere))}><Icon name="clock" size={10} /><span className="photo-tile-waiting-text">Waiting to upload</span></span>}
                     </div>
                   );
                 })}
@@ -637,18 +641,19 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
   const upload = useCallback(async (files) => {
     if (!itemId) return;
     let waiting = 0;
+    let onlyHere = false;
     const list = Array.from(files || []);
     if (list.length > 20) { showToast('Choose up to 20 photos at a time.', 'info'); return; }
     for (const f of list) {
       try {
         const res = await data.add(f, { itemId });
         if (res.error) showToast(`Survey could not add a photo. ${plainRequestError(res.error)}`, 'error');
-        else if (res.queued) waiting += 1;
+        else if (res.queued) { waiting += 1; onlyHere ||= res.photo?._onlyHere === true; }
       } catch {
         showToast('Survey could not add a photo. Check your connection and try again.', 'error');
       }
     }
-    if (waiting) showToast(`${waiting === 1 ? 'Photo' : `${waiting} photos`} waiting to upload. ${WAITING_NOTE}`, 'info');
+    if (waiting) showToast(`${waiting === 1 ? 'Photo' : `${waiting} photos`} waiting to upload. ${waitingNote(onlyHere)}`, onlyHere ? 'warn' : 'info');
   }, [data, itemId]);
 
   useEffect(() => {
@@ -677,7 +682,7 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
               <button type="button" className="photo-tile-open" aria-label="Open photo" onClick={() => setViewIndex(i)}>
                 <PhotoThumb src={url} eager={i < 8} />
               </button>
-              {p.pending && <span className="item-photo-waiting" data-photo-waiting={p.id} role="img" aria-label="Waiting to upload" {...tip(`Waiting to upload. ${WAITING_NOTE}`)}><Icon name="clock" size={10} /></span>}
+              {p.pending && <span className="item-photo-waiting" data-photo-waiting={p.id} role="img" aria-label="Waiting to upload" {...tip(`Waiting to upload. ${waitingNote(p._onlyHere)}`)}><Icon name="clock" size={10} /></span>}
               {canEdit && (
                 <button
                   type="button"

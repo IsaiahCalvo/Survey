@@ -16,11 +16,13 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
   const [listed, setListed] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [readAgain, setReadAgain] = useState(0);
   const [link, setLink] = useState('');
   const location = path.at(-1);
   // A list belongs to the folder it came from: the old one goes the moment
   // another folder opens, so a double-click opens a folder once.
   const items = listed?.location === location ? listed.items : null;
+  const listFailed = Boolean(items && listed.failed);
   const openFolder = (item) => setPath((now) => (now.at(-1) === location ? [...now, item] : now));
 
   useEffect(() => {
@@ -33,11 +35,11 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
     }).catch((err) => {
       if (live) {
         setError(microsoftProblem(err, 'Microsoft could not list these files. Try again.'));
-        setListed({ location, items: [] });
+        setListed({ location, items: [], failed: true });
       }
     });
     return () => { live = false; };
-  }, [graph, location]);
+  }, [graph, location, readAgain]);
 
   const run = async (action) => {
     setBusy(true);
@@ -102,7 +104,13 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
           </nav>
           <div className="sheet-sync-folder-list is-steady" aria-busy={items === null || busy}>
             {items === null && <><span className="sheet-sync-skeleton" /><span className="sheet-sync-skeleton is-short" /></>}
-            {items?.length === 0 && !error && <p className="sheet-sync-empty">No supported files or folders here.</p>}
+            {listFailed && (
+              <p className="sheet-sync-empty">
+                Could not open this folder.{' '}
+                <button type="button" className="sheet-sync-link" onClick={() => setReadAgain((n) => n + 1)}>Try again</button>
+              </p>
+            )}
+            {items?.length === 0 && !listFailed && <p className="sheet-sync-empty">No supported files or folders here.</p>}
             {items?.map((item) => (
               <button
                 key={`${item.driveId}/${item.itemId}`}

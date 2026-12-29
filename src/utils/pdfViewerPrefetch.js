@@ -1,3 +1,5 @@
+import { fetchAhead } from './fetchAhead.js';
+
 const DEFAULT_DELAY_MS = 1200;
 const DEFAULT_IDLE_TIMEOUT_MS = 2500;
 
@@ -36,7 +38,12 @@ export function schedulePdfViewerPrefetch(loadViewer, {
       return;
     }
     started = true;
-    void Promise.resolve(loadViewer()).catch(() => {});
+    // One that did not come is fetched when the connection is next back.
+    void fetchAhead(loadViewer).catch(() => {
+      if (cancelled) return;
+      started = false;
+      windowObject.addEventListener?.('online', onOnline, { once: true });
+    });
   };
   fetchNow = run;
 

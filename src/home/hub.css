@@ -204,6 +204,9 @@ html[data-theme="light"] .survey-hub {
   .survey-hub .header > .actions { flex: 1 1 180px; max-width: 100%; justify-content: flex-end; }
   .survey-hub .projects-desktop-search { flex: 1 1 160px; }
 }
+/* A list that could not load: the words, then Try again, on one line. */
+.list-load-error { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+
 /* ─────────────────────────────────────────────────────────────────────────
    THE HOME BUTTON SYSTEM — four kinds, no fifth (owner, 2026-09-22)
 

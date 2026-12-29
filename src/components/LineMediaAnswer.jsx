@@ -26,7 +26,7 @@ import { buildNoteWithMedia, normalizeNoteMedia, uploadSurveyMedia } from '../se
 import { deleteSurveyMediaOrQueue } from '../services/surveyMediaDeleteQueue';
 import { itemKind } from '../services/answerSets.js';
 import { lineMediaAnswer, lineMediaOf } from '../services/lineMedia.js';
-import { isWaitForSignalError, listQueuedSurveyMedia, removeQueuedSurveyMedia } from '../services/surveyMediaUploadQueue.js';
+import { isWaitForSignalError, listQueuedSurveyMedia, removeQueuedSurveyMedia, waitingFileWords } from '../services/surveyMediaUploadQueue.js';
 import { keepMarkerMedia } from '../services/waitingMarkerMedia.js';
 import { useWaitingMedia, WAITING_MEDIA_WORDS, withWaiting } from './useWaitingMedia.js';
 
@@ -217,9 +217,9 @@ export default function LineMediaAnswer({ item, value, onCommit, phone = false, 
       return true;
     } catch (error) {
       if (isWaitForSignalError(error)) {
-        await keepMarkerMedia({ documentId, markerId, file, kind: 'photo', line: { id: item.id, kind, ...extra } });
+        const { onDevice } = await keepMarkerMedia({ documentId, markerId, file, kind: 'photo', line: { id: item.id, kind, ...extra } });
         await answerWithWaiting();
-        showToast(`No signal. The ${kind === 'signature' ? 'signature' : 'photo'} is saved on this device and uploads when you're back online.`, 'info');
+        showToast(waitingFileWords(`The ${kind === 'signature' ? 'signature' : 'photo'}`, onDevice), onDevice ? 'info' : 'warn', onDevice ? {} : { duration: 12000 });
         return true;
       }
       console.warn('[surveyMedia] line upload failed', error);

@@ -123,6 +123,7 @@ const ActivityModal = ({ member, projectId, onClose }) => {
   const [sortDir, setSortDir] = React.useState("desc");
   const [edits, setEdits] = React.useState(null); // null while loading
   const [loadError, setLoadError] = React.useState("");
+  const [readAgain, setReadAgain] = React.useState(0);
   const cardRef = React.useRef(null);
   const memberUserId = member?.userId || null;
 
@@ -134,10 +135,10 @@ const ActivityModal = ({ member, projectId, onClose }) => {
       .then((rows) => { if (live) setEdits(rows); })
       .catch((err) => {
         console.error('[ManageTeam] activity load failed:', err);
-        if (live) { setEdits([]); setLoadError('Survey could not load this activity.'); }
+        if (live) { setEdits([]); setLoadError(failureWords('Survey could not load this activity', err)); }
       });
     return () => { live = false; };
-  }, [projectId, memberUserId]);
+  }, [projectId, memberUserId, readAgain]);
 
   // Accessibility (KAL-66): the shared modal primitive — Tab stays inside the
   // dialog, Escape closes it, and focus returns to whatever opened it.
@@ -173,7 +174,10 @@ const ActivityModal = ({ member, projectId, onClose }) => {
           {edits === null ? (
             <div style={{ padding: "24px 10px", display: "flex", justifyContent: "center" }}><Spinner size={16} /></div>
           ) : items.length === 0 ? (
-            <div style={{ padding: "24px 10px", textAlign: "center", color: INK_200, fontSize: 12 }}>{loadError || "No edits in this project yet."}</div>
+            <div style={{ padding: "24px 10px", textAlign: "center", color: INK_200, fontSize: 12 }}>
+              {loadError || "No edits in this project yet."}
+              {loadError ? <div style={{ marginTop: 10 }}><button type="button" className="hub-btn" onClick={() => setReadAgain((n) => n + 1)}>Try again</button></div> : null}
+            </div>
           ) : items.map((ev) => (
             <div key={ev.documentId} style={{ display: "grid", gridTemplateColumns: "1fr 130px", gap: 14, alignItems: "center", padding: "8px 10px", borderRadius: 6, height: 42, boxSizing: "border-box" }}>
               <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{ev.file}</div>
@@ -520,6 +524,7 @@ function ManageTeamModalCard({
   const [collabRows, setCollabRows] = React.useState([]); // raw project_collaborators rows
   const [invites, setInvites] = React.useState([]);       // raw project_invites rows
   const [loading, setLoading] = React.useState(false);
+  const [loadFailed, setLoadFailed] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
   const [status, setStatus] = React.useState("");
@@ -574,11 +579,16 @@ function ManageTeamModalCard({
         getProjectCollaborators(projectId),
         listProjectInvites(projectId),
       ]);
+      // The two lists answer with an error, they never throw: without this a
+      // read that failed showed as a team of one.
+      const unread = colRes?.error || invRes?.error;
+      if (unread) throw unread;
+      setLoadFailed('');
       setCollabRows(Array.isArray(colRes?.data) ? colRes.data : []);
       setInvites(Array.isArray(invRes?.data) ? invRes.data : []);
     } catch (err) {
       console.error('[KAL-31] ManageTeamModal load failed:', err);
-      setError(failureWords('Could not load the team list.', err));
+      setLoadFailed(failureWords('Could not load the team', err));
     } finally {
       setLoading(false);
     }
@@ -586,7 +596,7 @@ function ManageTeamModalCard({
 
   React.useEffect(() => {
     if (!open) return;
-    setError(""); setStatus(""); setSelectedIds(new Set()); setEditMode(false);
+    setError(""); setStatus(""); setLoadFailed(""); setSelectedIds(new Set()); setEditMode(false);
     refresh();
   }, [open, refresh]);
 
@@ -905,7 +915,13 @@ function ManageTeamModalCard({
 
           {/* Member rows */}
           <div className="slim-scroll access-list" style={{ flex: 1, overflowY: "auto", overflowX: "hidden", padding: "6px 8px 12px", display: "flex", flexDirection: "column", gap: 2 }}>
-            {loading && sm.length === 0 && (
+            {loadFailed ? (
+              <div role="alert" className="list-load-error" style={{ padding: "10px", color: INK_200, fontSize: 12 }}>
+                {loadFailed}
+                <button type="button" className="hub-btn" disabled={loading} onClick={refresh}>Try again</button>
+              </div>
+            ) : null}
+            {loading && !loadFailed && sm.length === 0 && (
               <div style={{ padding: "18px 10px", color: INK_200, fontSize: 12 }}>Loading team…</div>
             )}
             {!loading && sm.length === 0 && shownInvites.length === 0 && search.trim() && (
@@ -1035,7 +1051,7 @@ function ManageTeamModalCard({
               style={{ minWidth: 0, overflowWrap: "anywhere", ...(error || status
                 ? { fontSize: 12, lineHeight: "16px", color: error ? C.dangerText : GOLD }
                 : { fontSize: 11, color: INK_200, letterSpacing: 0, fontWeight: 600 }) }}>
-              {error || status || `${memberList.length} member${memberList.length === 1 ? "" : "s"}${pendingInvites.length ? ` · ${pendingInvites.length} pending` : ""}`}
+              {error || status || (loadFailed && !collabRows.length ? "" : `${memberList.length} member${memberList.length === 1 ? "" : "s"}${pendingInvites.length ? ` · ${pendingInvites.length} pending` : ""}`)}
             </span>
             <button onClick={onClose} className="hub-btn" style={{ flex: "none" }}>Done</button>
           </div>

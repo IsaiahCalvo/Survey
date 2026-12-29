@@ -300,6 +300,7 @@ function Activity({ company, members, version, setError }) {
   const [kind, setKind] = useState('all');
   const [actor, setActor] = useState('');
   const [loading, setLoading] = useState(false);
+  const [unread, setUnread] = useState('');
   const [more, setMore] = useState(false);
   const [note, setNote] = useState('');
 
@@ -309,8 +310,9 @@ function Activity({ company, members, version, setError }) {
       const page = await listCompanyActivity(company.id, { beforeId, actorId: actor || null, kind });
       setRows((prev) => (beforeId ? [...prev, ...page] : page));
       setMore(page.length === ACTIVITY_PAGE_SIZE);
-    } catch (err) { setError(failureWords('Could not load the activity log', err)); } finally { setLoading(false); }
-  }, [company.id, actor, kind, setError]);
+      setUnread('');
+    } catch (err) { setUnread(failureWords('Could not load the activity log', err)); } finally { setLoading(false); }
+  }, [company.id, actor, kind]);
 
   // version moves on every change made on this page, so the log shows it.
   useEffect(() => { load(null); }, [load, version]);
@@ -359,8 +361,14 @@ function Activity({ company, members, version, setError }) {
         <button type="button" className="account-btn-secondary" onClick={download} disabled={rows.length === 0}>Download CSV</button>
         <span className="company-note" role="status" aria-live="polite">{note}</span>
       </div>
+      {unread ? (
+        <div className="company-note list-load-error" role="alert">
+          {unread}
+          <button type="button" className="account-btn-secondary" disabled={loading} onClick={() => load(null)}>Try again</button>
+        </div>
+      ) : null}
       {rows.length === 0 && !loading ? (
-        <p className="company-note">Nothing here yet.</p>
+        unread ? null : <p className="company-note">Nothing here yet.</p>
       ) : (
         <ul className="company-log" aria-label="Activity">
           {rows.map((r) => (

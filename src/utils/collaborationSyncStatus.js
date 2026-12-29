@@ -8,6 +8,8 @@ export function combineCollaborationSyncStatus({
   // unknown and does not matter. 'blocked' (the server turned an edit down)
   // outranks any transport state.
   // 'try-out' (a guest's PDF with no document id) has no server at all.
+  // Marks this device could not keep (KAL-1052) outrank it too.
+  if (annotationStatus?.notOnDevice > 0) return annotationStatus;
   if (['offline-copy', 'device-only', 'blocked', 'try-out'].includes(annotationStatus?.stage)) return annotationStatus;
   if (annotationStatus?.stage === 'error' || annotationStatus?.healthy === false) {
     return annotationStatus;

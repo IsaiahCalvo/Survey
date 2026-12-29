@@ -19,6 +19,7 @@ import {
 } from '../suite/projectWalks.js';
 import { loadPdfjs } from '../utils/pdfWorkerConfig.js';
 import { timeAgo } from './projectItems.js';
+import { failureWords } from '../utils/failureWords.js';
 import './projectItems.css';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -167,10 +168,14 @@ export function WalkDetails({ walk, projectId, documents = [], phone = false, cl
     return () => { alive = false; };
   }, [client, projectId, walk?.id]);
 
-  const toggle = async (key) => {
+  const toggle = (key) => {
     const next = open === key ? null : key;
     setOpen(next);
     if (!next || state === 'loading' || state === 'ready') return;
+    void readWalk();
+  };
+
+  const readWalk = async () => {
     setState('loading');
     try {
       const got = await readProjectWalk(client, projectId, walk.id);
@@ -227,7 +232,7 @@ export function WalkDetails({ walk, projectId, documents = [], phone = false, cl
               {isOpen ? (
                 <div className="project-walk__items" data-project-walk-items={f.key}>
                   {state === 'loading' ? <div className="project-activity__note">Loading…</div> : null}
-                  {state === 'failed' ? <div className="project-activity__note">The walk could not load. {navigator.onLine === false ? 'Try again when you are online.' : 'Try again later.'}</div> : null}
+                  {state === 'failed' ? <div role="alert" className="project-activity__note list-load-error">{failureWords('The walk could not load', null)} <button type="button" className="btn" onClick={readWalk}>Try again</button></div> : null}
                   {state === 'ready' && !items.length ? <div className="project-activity__note">Nothing here.</div> : null}
                   {state === 'ready' && items.map((item) => {
                     const line = folderLine(f.key, item, now);

@@ -271,7 +271,8 @@ import { buildAnnotationSelectionContextKey, didAnnotationSelectionContextChange
 import { buildBulkDeletePlan } from './lib/collab/bulkDeletePlan.js';
 import { guardLockedMarksOnSave, lockedMarksOnPage, withCalloutLock, withMarkLock, withSurveyMarkerLock } from './utils/markLock.js';
 import { calloutToAnnotationObject, projectCalloutsIntoByPage, deriveCalloutsFromByPage, applyCalloutListToByPage } from './utils/calloutAnnotationBridge';
-import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, SAVE_LOCAL_FILES_EVENT } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, SAVE_LOCAL_FILES_EVENT } from './tabs/tabStrip.js';
+import { notOnDeviceWords } from './utils/syncStatusViewModel.js';
 import { buildHistoryEventRowFromDebugEvent, recordDocumentHistoryEvent, recordAndNotifyDocumentHistoryEvent, buildPartialEraseHistoryRow } from './services/documentHistoryService.js';
 import { buildTextSearchDiagLogSection, emitTextSearchDiag } from './utils/textSearchDiag';
 import {
@@ -23368,7 +23369,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // empty/partial overwrite, no documentId-timing gate.
   // device-files (Nightly): a PDF opened with no account keeps its marks in
   // the store's device copy under one device actor.
-  const annotationActorId = isDeviceDocumentId(pdfFile?.id) ? DEVICE_ACTOR_ID : (user?.id || null);
+  // A sign-in that ends by itself leaves the document open. What is drawn then
+  // still belongs to the person who had it open, and waits under their name
+  // (KAL-1052). A sign-out by hand reloads the page.
+  const lastSignedInIdRef = useRef(null);
+  if (user?.id) lastSignedInIdRef.current = user.id;
+  const annotationActorId = isDeviceDocumentId(pdfFile?.id) ? DEVICE_ACTOR_ID : (user?.id || lastSignedInIdRef.current);
   const previewLayersHandlerRef = useRef(null);
   const {
     initialHydration: normalAnnotationHydration,
@@ -23490,11 +23496,18 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
     return () => { cancelled = true; };
   }, [isActive, pdfFile?.id, editBlockedReason, documentLocked, clearAnnotationEditBlocked]);
+  // Access taken away and given back (or a Viewer made an editor again): the
+  // refusal that stopped the tools no longer stands (KAL-1052).
+  const canWriteAgain = !yjsAccessRevoked && (yjsDocRole === 'editor' || yjsDocRole === 'owner');
+  useEffect(() => {
+    if (canWriteAgain) clearAnnotationEditBlocked?.();
+  }, [canWriteAgain, clearAnnotationEditBlocked]);
   useEffect(() => {
     if (!editBlockedReason || !isActive) return undefined;
     const release = claimBodyReadOnly('annotation-edit-blocked');
     // Made a Viewer: the View-only banner says so; no lasting error (#19).
-    if (editBlockedReason === 'view-only') return release;
+    // Access removed: that banner says so too, so one message, not two.
+    if (editBlockedReason === 'view-only' || (editBlockedReason === 'gone' && yjsAccessRevoked)) return release;
     const text = {
       archived: 'This document was moved to Archive. Restore it from Archive to keep working on it.',
       gone: 'This document was moved to Archive or deleted, or your access was removed. Your last change was not saved.',
@@ -23505,7 +23518,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       release();
       dismissToast('annotation-edit-blocked');
     };
-  }, [editBlockedReason, isActive]);
+  }, [editBlockedReason, isActive, yjsAccessRevoked]);
   // Deep test 2026-11-10 (Drawboard shows a red "You are currently offline"
   // banner): losing the signal with a cloud document open says so at once
   // and stays up until the signal is back, then "You are back online".
@@ -23516,6 +23529,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const pdfLoadFailedOffline = Boolean(pdfLoadError) && pdfLoadError.kind !== 'pdfjs' && !deviceOnline;
   const offlineNoticeShown = !deviceOnline && isActive && !!cloudSyncEnabled
     && !!pdfFile?.id && !isDeviceDocumentId(pdfFile?.id) && !annotationOfflineCopy && !pdfLoadFailedOffline;
+  // Waiting marks this device had no room to keep (KAL-1052). While online
+  // they are sent within a moment, so only a failed or offline send says so.
+  const notOnDeviceCount = !deviceOnline || cloudSyncStatus?.stage !== 'pending' ? (cloudSyncStatus?.notOnDevice || 0) : 0;
   const retryPdfLoad = () => {
     setPdfLoadError(null);
     setIsLoadingPDF(true);
@@ -23533,6 +23549,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       reopenWhenOnlineRef.current();
       return undefined;
     }
+    if (notOnDeviceCount > 0 && isActive) {
+      showToast(notOnDeviceWords(notOnDeviceCount, isDeviceDocumentId(pdfFile?.id)), 'warn', { id: 'device-offline-notice', duration: Infinity });
+      return () => dismissToast('device-offline-notice');
+    }
     if (offlineNoticeShown) {
       showToast('You are offline. Keep working: your changes are saved on this device and sync when you are back online.', 'info', { id: 'device-offline-notice', duration: Infinity });
       return () => dismissToast('device-offline-notice');
@@ -23546,7 +23566,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         : 'You are back online. Your changes are syncing.', checkingCopy ? 'info' : 'success');
     }
     return undefined;
-  }, [offlineNoticeShown, deviceOnline, isActive, cloudSyncEnabled, pdfFile?.id]);
+  }, [offlineNoticeShown, notOnDeviceCount, deviceOnline, isActive, cloudSyncEnabled, pdfFile?.id]);
   // Owner 2026-11-03: a page and its saved marks show in the same frame. The
   // pages stay blank sheets until the store has painted (or loaded) the
   // document's marks; never longer than PAGE_MARKS_HOLD_MAX_MS
@@ -26988,6 +27008,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     window.dispatchEvent(new CustomEvent(LOCAL_FILE_BEHIND_EVENT, { detail: { tabId, behind: localFileBehind } }));
     return undefined;
   }, [tabId, localFileBehind]);
+  // Marks this device had no room to keep (KAL-1052): a close asks first.
+  const marksOnlyInOpenTab = cloudSyncStatus?.notOnDevice > 0;
+  useEffect(() => {
+    if (!tabId) return undefined;
+    window.dispatchEvent(new CustomEvent(MARKS_ONLY_IN_TAB_EVENT, { detail: { tabId, onlyOpen: marksOnlyInOpenTab } }));
+    return undefined;
+  }, [tabId, marksOnlyInOpenTab]);
   useEffect(() => {
     editedSinceDiskWriteRef.current = false;
   }, [pdfFilePath]);

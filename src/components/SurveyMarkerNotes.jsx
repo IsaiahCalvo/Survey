@@ -26,7 +26,7 @@ import {
 } from '../services/surveyMediaService';
 import { extractWalkthruNoteText } from '../suite/walkthruNoteText.js';
 import { deleteSurveyMediaOrQueue, retrySurveyMediaDeletesSoon } from '../services/surveyMediaDeleteQueue';
-import { isWaitForSignalError, removeQueuedSurveyMedia } from '../services/surveyMediaUploadQueue.js';
+import { isWaitForSignalError, removeQueuedSurveyMedia, waitingFileWords } from '../services/surveyMediaUploadQueue.js';
 import { keepMarkerMedia } from '../services/waitingMarkerMedia.js';
 import { useWaitingMedia, withWaiting } from './useWaitingMedia.js';
 import SurveyMediaStrip, { mediaKindLabel } from './SurveyMediaStrip';
@@ -324,9 +324,9 @@ export default function SurveyMarkerNotes({
         if (isWaitForSignalError(error)) {
           // #1978: no signal. The file waits on this device and uploads when
           // the signal is back (SurveySpacesRail flushes the queue).
-          await keepMarkerMedia({ documentId, markerId, file, kind, durationMs });
+          const { onDevice } = await keepMarkerMedia({ documentId, markerId, file, kind, durationMs });
           finish();
-          showToast(`No signal. "${file.name || mediaKindLabel(kind).toLowerCase()}" is saved on this device and uploads when you're back online.`, 'info');
+          showToast(waitingFileWords(`"${file.name || mediaKindLabel(kind).toLowerCase()}"`, onDevice), onDevice ? 'info' : 'warn', onDevice ? {} : { duration: 12000 });
           return;
         }
         finish();

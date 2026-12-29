@@ -120,3 +120,15 @@ test('new bytes are never written for a cloud id, a deleted file or with no stor
   assert.equal(await store.read(row.id), null);
   assert.equal(await createDeviceFiles({ indexedDb: null }).replaceBytes('device-1', pdf(10)), false);
 });
+
+test('KAL-1052: a PDF too big for one value is written as a Blob and read back whole', async () => {
+  const { readStoredBytes, storableBytes, storeTimeFor } = await import('../src/utils/storedBytes.js');
+  const bytes = new Uint8Array([1, 2, 3, 4]).buffer;
+  assert.equal(storableBytes(bytes), bytes);
+  const big = storableBytes(bytes, 3);
+  assert.equal(big instanceof Blob, true);
+  assert.deepEqual([...new Uint8Array(await readStoredBytes(big))], [1, 2, 3, 4]);
+  assert.equal(await readStoredBytes(bytes), bytes);
+  assert.equal(await readStoredBytes(undefined), undefined);
+  assert.equal(storeTimeFor(8000, 300_000_000), 68000);
+});

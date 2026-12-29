@@ -20,6 +20,8 @@
  * sign-in, as before.
  */
 
+import { readStoredBytes, storableBytes, storeTimeFor } from '../utils/storedBytes.js';
+
 const DB_NAME = 'survey-device-files-v1';
 const DB_VERSION = 1;
 const META_STORE = 'meta';
@@ -160,9 +162,9 @@ export function createDeviceFiles({
     };
     try {
       const tx = database.transaction([META_STORE, BYTES_STORE], 'readwrite');
-      tx.objectStore(BYTES_STORE).put({ id: meta.id, bytes: buffer });
+      tx.objectStore(BYTES_STORE).put({ id: meta.id, bytes: storableBytes(buffer) });
       tx.objectStore(META_STORE).put(meta);
-      await committed(tx, timeoutMs);
+      await committed(tx, storeTimeFor(timeoutMs, buffer.byteLength));
     } catch (error) {
       console.warn('[deviceFiles] keep failed:', error?.message || error);
       return null;
@@ -221,7 +223,7 @@ export function createDeviceFiles({
         settle(tx.objectStore(BYTES_STORE).get(id), tx, timeoutMs),
       ]);
       if (!meta || !stored?.bytes) return null;
-      return { row: deviceFileRow(meta), bytes: stored.bytes };
+      return { row: deviceFileRow(meta), bytes: await readStoredBytes(stored.bytes) };
     } catch (error) {
       console.warn('[deviceFiles] read failed:', error?.message || error);
       return null;
@@ -264,11 +266,11 @@ export function createDeviceFiles({
       const metaStore = tx.objectStore(META_STORE);
       const meta = await settle(metaStore.get(id), tx, timeoutMs);
       if (!meta) { try { tx.abort(); } catch { /* done */ } return false; }
-      tx.objectStore(BYTES_STORE).put({ id, bytes: buffer });
+      tx.objectStore(BYTES_STORE).put({ id, bytes: storableBytes(buffer) });
       const next = { ...meta, size: buffer.byteLength, updatedAt: now() };
       if (Number.isFinite(pageCount)) next.pageCount = pageCount;
       metaStore.put(next);
-      await committed(tx, timeoutMs);
+      await committed(tx, storeTimeFor(timeoutMs, buffer.byteLength));
     } catch (error) {
       console.warn('[deviceFiles] replace failed:', error?.message || error);
       return false;

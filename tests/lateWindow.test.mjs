@@ -78,3 +78,30 @@ test('no window goes back to a bare React.lazy', () => {
     assert.doesNotMatch(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'), bare, file);
   }
 });
+
+test('code fetched ahead that does not come is tried again later, and never reloads the page', async () => {
+  online = true;
+  const { isFetchingAhead } = await import('../src/utils/fetchAhead.js');
+  let tries = 0; const flagged = [];
+  const dialog = lateDialog(async () => {
+    tries += 1;
+    flagged.push(isFetchingAhead());
+    if (tries === 1) throw new TypeError('Importing a module script failed.');
+    return { default: () => 'Library window' };
+  }, 'Library');
+  await warmedAhead();
+  assert.deepEqual([tries, flagged, isFetchingAhead()], [2, [true, true], false]);
+  online = false;
+  assert.equal((await shown(createElement(dialog.Component, { isOpen: true }))).host.textContent, 'Library window');
+  assert.match(readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8'), /vite:preloadError[\s\S]{0,900}if \(isFetchingAhead\(\)\) return;/);
+});
+
+test('a page reloads for missing code only when a newer version is out', async () => {
+  const { newerBuildIsOut } = await import('../src/utils/newerBuild.js');
+  const { document: doc } = new JSDOM('<script type="module" src="./assets/index-AAA.js"></script>').window;
+  const page = (html, ok = true) => async () => ({ ok, text: async () => html });
+  assert.equal(await newerBuildIsOut({ doc, fetchImpl: page('<script src="./assets/index-AAA.js">') }), false);
+  assert.equal(await newerBuildIsOut({ doc, fetchImpl: page('<script src="./assets/index-BBB.js">') }), true);
+  assert.equal(await newerBuildIsOut({ doc, fetchImpl: page('', false) }), false);
+  assert.equal(await newerBuildIsOut({ doc, fetchImpl: async () => { throw new TypeError('Load failed'); } }), false);
+});

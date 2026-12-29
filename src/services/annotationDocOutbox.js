@@ -1,4 +1,5 @@
 import * as Y from 'yjs';
+import { commitNow, pageIsLeaving } from '../utils/leavingPage.js';
 
 const DB_NAME = 'survey-annotation-outbox-v2';
 const DB_VERSION = 3;
@@ -516,21 +517,36 @@ export async function createAnnotationOutbox({
     },
     async put(record) {
       const normalized = normalizePendingRecord(record);
+      let lateUndo = false;
       await run(
         [PENDING_STORE, INCARNATION_STORE],
         'readwrite',
         async (stores, transaction) => {
-          const current = await requestResult(
+          const checked = requestResult(
             stores[INCARNATION_STORE].get(record.documentId),
             transaction,
             timeoutMs,
           );
+          // A page that is closing never hears the check's answer, and the
+          // last words typed were lost with it (KAL-1052): there the write is
+          // asked for at once and the transaction ended.
+          const early = pageIsLeaving()
+            ? requestResult(stores[PENDING_STORE].put(normalized), transaction)
+            : null;
+          early?.catch(() => {});
+          const ended = Boolean(early) && commitNow(transaction);
+          const current = await checked;
           if ((Number(normalized.incarnation) || 0) !== (Number(current?.incarnation) || 0)) {
+            lateUndo = ended;
             throw staleIncarnationError(record.documentId);
           }
-          await requestResult(stores[PENDING_STORE].put(normalized), transaction);
+          await (early || requestResult(stores[PENDING_STORE].put(normalized), transaction));
         },
-      );
+      ).catch(async (error) => {
+        // Already saved for good as the page was leaving, and the page stayed.
+        if (lateUndo) await this.delete(normalized.key).catch(() => {});
+        throw error;
+      });
     },
     async delete(key, expectedIncarnation = null) {
       await run(PENDING_STORE, 'readwrite', async (stores, transaction) => {

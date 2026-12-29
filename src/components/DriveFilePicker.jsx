@@ -351,7 +351,10 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
                 <span className="sheet-sync-skeleton is-short" />
               </>
             ) : empty ? (
-              <p className="sheet-sync-empty">{problem ? problem.error : 'No folders or PDFs here.'}</p>
+              <p className="sheet-sync-empty">
+                {problem ? problem.error : 'No folders or PDFs here.'}
+                {problem ? <>{' '}<button type="button" className="sheet-sync-link" onClick={() => setRound((n) => n + 1)}>Try again</button></> : null}
+              </p>
             ) : (
               <>
                 {listing.places.map((p) => (

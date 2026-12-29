@@ -23,15 +23,18 @@ function ProjectLearnedDialog({ store, projectId, canEdit = true, onClose }) {
   const [state, setState] = useState('loading');
   const [removed, setRemoved] = useState(null);
   const [error, setError] = useState('');
+  const [readAgain, setReadAgain] = useState(0);
 
   useEffect(() => {
     let live = true;
+    setError('');
+    setState('loading');
     const off = store.subscribe((id) => { if (id === projectId && live) setRows(store.cached(projectId)); });
     store.list(projectId, { fresh: true })
       .then((list) => { if (live) { setRows(list); setState('ready'); } })
       .catch((err) => { if (live) { setError(failureWords('Could not load what Survey learned', err)); setState('failed'); } });
     return () => { live = false; off(); };
-  }, [store, projectId]);
+  }, [store, projectId, readAgain]);
 
   const remove = async (row) => {
     setError('');
@@ -107,6 +110,7 @@ function ProjectLearnedDialog({ store, projectId, canEdit = true, onClose }) {
         </p>
       ) : null}
       {error ? <p role="alert" style={{ margin: '10px 0 0', color: C.dangerText }}>{error}</p> : null}
+      {state === 'failed' ? <button type="button" className="hub-btn dialog-touch-pad" style={{ marginTop: 10 }} onClick={() => setReadAgain((n) => n + 1)}>Try again</button> : null}
     </DialogCard>
   );
 }

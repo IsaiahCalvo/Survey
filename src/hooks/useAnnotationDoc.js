@@ -924,7 +924,7 @@ export function useAnnotationDoc({
         if (openLocal) {
           // Opened from the device copy: never "Up to date" until the server
           // has the edits (syncStatusViewModel 'offline-copy' / 'device-only').
-          setSyncStatus({ stage: deviceOnly ? 'device-only' : 'offline-copy', healthy: true, error: null });
+          setSyncStatus({ stage: deviceOnly ? 'device-only' : 'offline-copy', healthy: true, error: null, notOnDevice: Number(next.notOnDevice) || 0 });
           setSyncQueueSize(0);
           return;
         }
@@ -937,6 +937,7 @@ export function useAnnotationDoc({
           stage: next.stage || (next.healthy === false ? 'error' : 'idle'),
           healthy: next.healthy !== false,
           error: next.error || null,
+          notOnDevice: Number(next.notOnDevice) || 0,
         });
         setSyncQueueSize(Math.max(0, Number(next.queueSize) || 0));
       };

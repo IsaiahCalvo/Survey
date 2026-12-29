@@ -8,9 +8,11 @@ export default function ConnectedAgentsPanel() {
   const [agents, setAgents] = useState(null);
   const [revoking, setRevoking] = useState(null);
   const [error, setError] = useState('');
+  const [readAgain, setReadAgain] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setError('');
     async function load() {
       try {
         const { data, error: failure } = await supabase.rpc('list_connected_agent_links');
@@ -22,7 +24,7 @@ export default function ConnectedAgentsPanel() {
     }
     load();
     return () => { active = false; };
-  }, []);
+  }, [readAgain]);
 
   async function revoke(id) {
     setRevoking(id);
@@ -42,6 +44,7 @@ export default function ConnectedAgentsPanel() {
     <section className="account-section" aria-labelledby="connected-agents-heading">
       <h3 id="connected-agents-heading">Connected AI Agents</h3>
       {error && <p role="alert" className="account-error">{error}</p>}
+      {!agents && error ? <button type="button" className="account-btn-secondary" onClick={() => setReadAgain((n) => n + 1)}>Try again</button> : null}
       {!agents && !error && <p role="status" className="account-panel-note">Loading connected agents…</p>}
       {agents?.length === 0 && <p className="account-panel-note">No connected AI agents.</p>}
       {agents?.map((agent) => (

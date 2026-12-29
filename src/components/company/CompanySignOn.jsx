@@ -36,13 +36,14 @@ export default function CompanySignOn({ company, reload, setError, setMessage })
   const [metadataXml, setMetadataXml] = useState('');
   const [pasteXml, setPasteXml] = useState(false);
   const [checked, setChecked] = useState({}); // domain id -> 'missing'
+  const [unread, setUnread] = useState('');
 
   const links = signOnLinks(import.meta.env.VITE_SUPABASE_URL);
   const proved = domains.filter((d) => d.verified_at);
 
   const load = useCallback(async () => {
-    try { setDomains(await listCompanyDomains(company.id)); } catch (err) { setError(failureWords('Could not load your domains', err)); }
-  }, [company.id, setError]);
+    try { setDomains(await listCompanyDomains(company.id)); setUnread(''); } catch (err) { setUnread(failureWords('Could not load your domains', err)); }
+  }, [company.id]);
   useEffect(() => { load(); }, [load]);
 
   const act = async (fn) => {
@@ -73,6 +74,12 @@ export default function CompanySignOn({ company, reload, setError, setMessage })
         </div>
         <button type="submit" className="account-btn-secondary" disabled={busy || !newDomain.trim()}>Add domain</button>
       </form>
+      {unread ? (
+        <div className="company-note list-load-error" role="alert">
+          {unread}
+          <button type="button" className="account-btn-secondary" onClick={load}>Try again</button>
+        </div>
+      ) : null}
       {domains.length > 0 && (
         <ul className="company-list" aria-label="Domains">
           {domains.map((d) => (

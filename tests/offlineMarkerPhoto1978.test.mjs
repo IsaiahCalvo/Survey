@@ -16,6 +16,7 @@ import {
   listQueuedSurveyMedia,
   onSurveyMediaQueueChange,
   queueSurveyMediaUpload,
+  waitingFileWords,
 } from '../src/services/surveyMediaUploadQueue.js';
 
 const DOC = '11111111-1111-4111-8111-111111111111';
@@ -190,7 +191,7 @@ test('the rail reports attachment from marker state while the marker ref is stal
 
 test('the marker notes keep an offline pick, and the rail uploads it when the signal returns', () => {
   const notes = readFileSync(new URL('../src/components/SurveyMarkerNotes.jsx', import.meta.url), 'utf8');
-  assert.match(notes, /if \(isWaitForSignalError\(error\)\) \{\s*\/\/[^\n]*\n[^\n]*\n\s*await keepMarkerMedia\(\{ documentId, markerId, file, kind, durationMs \}\);/);
+  assert.match(notes, /if \(isWaitForSignalError\(error\)\) \{\s*\/\/[^\n]*\n[^\n]*\n\s*const \{ onDevice \} = await keepMarkerMedia\(\{ documentId, markerId, file, kind, durationMs \}\);/);
   assert.match(notes, /useWaitingMedia\(documentId, markerId\)/);
   const rail = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');
   assert.match(rail, /flushSurveyMediaUploads\(documentId, \{[\s\S]*?upload: sendWaitingMedia,/);
@@ -207,4 +208,19 @@ test('the rail waits for the annotation store to hydrate the open drawing', () =
   const rail = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');
   assert.match(rail, /if \(!documentId \|\| !surveyMediaHydrationReady\) return undefined;[\s\S]*?flushSurveyMediaUploads\(documentId,/);
   assert.match(rail, /\}, \[pdfFile\?\.id, surveyMediaHydrationReady, updateSurveyMarkerNote, user\?\.id\]\);/);
+});
+
+test('KAL-1052: a photo this device had no room for says so, and is still sent', async () => {
+  _resetSurveyMediaQueueForTests();
+  // Node has no IndexedDB: nothing here can be written down.
+  const kept = await queueSurveyMediaUpload({ documentId: 'doc-full', markerId: 'm', file: { name: 'a.png' }, kind: 'photo' });
+  assert.equal(kept.onDevice, false);
+  assert.match(waitingFileWords('The photo', kept.onDevice), /not saved on it\. Keep Survey open/);
+  assert.match(waitingFileWords('The photo', true), /is saved on this device/);
+  const uploads = [];
+  await flushSurveyMediaUploads('doc-full', {
+    upload: async (item) => { uploads.push(item.mediaId); return { id: item.mediaId }; },
+    addRef: async () => true,
+  });
+  assert.deepEqual(uploads, [kept.mediaId]);
 });

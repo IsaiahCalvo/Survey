@@ -7,34 +7,48 @@
 // the connection is back. A little after the page is up, all of them are
 // fetched one by one, so most work with no internet from then on.
 import { createElement, useEffect, useRef } from 'react';
+import { fetchAhead } from './fetchAhead.js';
 import { canFetchChunksNow, preloadedComponent, retryingLazy } from './preloadedComponent.js';
 import { isModuleLoadFailure } from './exportFailureMessage.js';
 import { showToast } from './toast.js';
 
 const importers = new Set();
 let warming = false;
+const missed = new Set();
+let rounds = 0;
 const WARM_AFTER_MS = 6000;
+// Code that did not come is asked for again later, a few times at most.
+const WARM_AGAIN_MS = [30_000, 60_000, 120_000, 300_000];
 
-function warm() {
+function warm(afterMs = WARM_AFTER_MS) {
   if (warming || typeof window === 'undefined') return;
   warming = true;
   const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 200));
   const next = () => idle(() => {
     // Offline: go on once the connection is back.
-    if (!canFetchChunksNow()) { warming = false; window.addEventListener('online', warm, { once: true }); return; }
+    if (!canFetchChunksNow()) { warming = false; window.addEventListener('online', () => warm(), { once: true }); return; }
     // A person saving data: leave them until they are asked for.
     if (window.navigator?.connection?.saveData) { warming = false; return; }
     const [importer] = importers;
-    if (!importer) { warming = false; return; }
+    if (!importer) {
+      warming = false;
+      missed.forEach((late) => importers.add(late));
+      missed.clear();
+      const again = importers.size ? WARM_AGAIN_MS[rounds] : 0;
+      rounds = importers.size ? rounds + 1 : 0;
+      if (again) warm(again);
+      return;
+    }
     importers.delete(importer);
-    Promise.resolve().then(importer).catch(() => {}).then(next);
+    fetchAhead(importer).catch(() => { missed.add(importer); }).then(next);
   });
-  window.setTimeout(next, WARM_AFTER_MS);
+  window.setTimeout(next, afterMs);
 }
 
 /** Code a press needs that is not a window: fetched with the rest, a little after the page is up. */
 export function warmLater(...more) {
   more.forEach((importer) => importers.add(importer));
+  rounds = 0;
   warm();
 }
 

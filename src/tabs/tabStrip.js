@@ -63,7 +63,9 @@ export function closeConfirmFor({ tabs, closingIds, action }) {
   const count = (closingIds || []).length;
   const unsaved = tabsWithUnsavedWork(tabs, closingIds);
   const askAll = action === 'closeAll' && count > 1;
-  if (!askAll && unsaved.length === 0) return null;
+  // KAL-1052: marks this device had no room to keep are only in the open tab.
+  const onlyOpen = tabs.filter((tab) => closingIds?.includes(tab.id) && hasMarksOnlyInOpenTab(tab));
+  if (!askAll && unsaved.length === 0 && onlyOpen.length === 0) return null;
 
   // #2351: a file whose marks are kept in Survey only has its PDF on this
   // computer left behind, so its words never say anything is lost.
@@ -83,6 +85,10 @@ export function closeConfirmFor({ tabs, closingIds, action }) {
       : `${kept.length} documents have marks that are not written to their PDFs on this computer. They stay in Survey.`;
     message = message ? `${message} ${keptWords}` : keptWords;
   }
+  if (onlyOpen.length) {
+    const words = `${onlyOpen.length === 1 ? `"${onlyOpen[0].name}" has` : `${onlyOpen.length} documents have`} marks this device had no room to save. Closing now loses them.`;
+    message = unsaved.length ? `${words} ${message}` : words;
+  }
 
   let title;
   if (askAll) title = `Close all open documents (${count})?`;
@@ -92,8 +98,8 @@ export function closeConfirmFor({ tabs, closingIds, action }) {
   return {
     title,
     message,
-    confirmLabel: unsaved.length ? 'Close without saving' : 'Close all',
-    danger: lost.length > 0,
+    confirmLabel: unsaved.length || onlyOpen.length ? 'Close without saving' : 'Close all',
+    danger: lost.length > 0 || onlyOpen.length > 0,
     // #2351: Save writes each unsaved file first (as Ctrl+S), then closes.
     saveLabel: unsaved.length ? 'Save' : null,
     unsavedIds: unsaved.map((tab) => tab.id),
@@ -128,6 +134,10 @@ export const SAVE_LOCAL_FILES_EVENT = 'survey:save-local-files';
  * `localFileBehind`.
  */
 export const LOCAL_FILE_BEHIND_EVENT = 'survey:local-file-behind';
+
+/** KAL-1052: `{ tabId, onlyOpen }`, kept on the tab as `marksOnlyInOpenTab`. */
+export const MARKS_ONLY_IN_TAB_EVENT = 'survey:marks-only-in-tab';
+export const hasMarksOnlyInOpenTab = (tab) => tab?.marksOnlyInOpenTab === true;
 
 /** A tab whose marks are safe in Survey and only its disk file is behind. */
 export const keepsMarksInSurvey = (tab) => Boolean(tab?.file?.id);

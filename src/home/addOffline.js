@@ -9,6 +9,7 @@ import { pendingUploadFiles } from '../services/pendingUploadFiles.js';
 import { ownDocumentObjectPath } from '../services/documentFileReplace.js';
 
 export const NO_ROOM_HERE = 'This device has no room to keep it until you’re back online.';
+export const NO_ROOM_ON_DEVICE = 'This device has no room to keep this file. Free up space, or sign in to save it to your account.';
 export const KEPT_HERE = 'You’re offline, so it’s saved on this device. It goes to your account when you’re back online.';
 
 /**

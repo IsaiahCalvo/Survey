@@ -20,8 +20,8 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
     return still ? 'closed' : 'closing';
   });
 
-  // #1985: on the phone, Back closes the card before it leaves the document.
-  useBackLayer(phone && open, close);
+  // #1985: Back closes the card before it leaves the document.
+  useBackLayer(open, close);
 
   useEffect(() => {
     if (!open) return undefined;

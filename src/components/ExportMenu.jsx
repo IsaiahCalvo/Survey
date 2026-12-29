@@ -10,6 +10,7 @@ import MenuGlide from './MenuGlide.jsx';
 import { useTooltip } from './Tooltip';
 import { exitMs } from '../utils/motion.js';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 // Nightly 'share-export-one': with `triggerIcon`, the trigger is the top
 // bar's one Share button (a full-size glyph, its own label) instead of the
@@ -19,6 +20,7 @@ import { useMenuFocus } from '../hooks/useMenuFocus.js';
 export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, triggerIcon = null, triggerLabel = 'More export options', triggerProps = {}, triggerClassName = null }) {
   const tip = useTooltip();
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
   const getAnchor = useCallback(() => buttonRef.current, []);

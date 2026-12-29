@@ -17,7 +17,8 @@ import { installSuiteLook } from './suiteLook';
 import { installPhoneAppearance } from './mobile/phoneAppearance.js';
 import { moveToNewAddressIfSafe } from './utils/addressMove';
 import { EXPIRED_EMAIL_LINK_PATH, expiredEmailLinkIn } from './components/authFlow';
-import { canReachServer } from './utils/serverReachable.js';
+import { isFetchingAhead } from './utils/fetchAhead.js';
+import { newerBuildIsOut } from './utils/newerBuild.js';
 import { isKnownAppPath } from './utils/knownAppPath.js';
 
 // KAL-899: a web visit to surveytool.app moves to survey.kalvoe.com when
@@ -121,12 +122,15 @@ if (typeof window !== 'undefined') {
       // Let the import fail quietly; the viewer's own retry line reloads once
       // the connection is back.
       if (window.navigator?.onLine === false) return;
+      // Code nobody asked for yet: nothing on screen is broken (KAL-1052).
+      if (isFetchingAhead()) return;
       const last = Number(window.sessionStorage.getItem(RELOAD_KEY) || 0);
       if (!Number.isFinite(last) || Date.now() - last > 20000) {
         window.sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
-        // KAL-977: onLine can say true with no signal (weak Wi-Fi), and that
-        // reload left a blank page. Reload only once the server answers.
-        canReachServer(import.meta.env.VITE_SUPABASE_URL, { timeoutMs: 4000 }).then((ok) => {
+        // KAL-977, KAL-1052: a weak connection fails the same way, and a
+        // reload then left a blank page or took what was being typed. Reload
+        // only when a newer version really is out.
+        newerBuildIsOut().then((ok) => {
           if (ok) window.location.reload();
           else window.sessionStorage.removeItem(RELOAD_KEY);
         }).catch(() => {});

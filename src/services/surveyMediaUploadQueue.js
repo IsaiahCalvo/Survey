@@ -119,9 +119,30 @@ export async function queueSurveyMediaUpload({ documentId, markerId, file, kind,
   memory.set(item.key, item);
   // Once stored, the store has the say: another tab may send the file.
   item.stored = Boolean(await withStore('readwrite', (store) => store.put(item)));
+  if (!item.stored) askBeforeLeaving();
   changed(documentId);
-  const { blob: _blob, stored: _stored, ...rest } = item;
-  return rest;
+  const { blob: _blob, stored, ...rest } = item;
+  return { ...rest, onDevice: stored };
+}
+
+// The device had no room for a file (KAL-1052): it is only in this page until
+// it is sent, so leaving asks first.
+let asking = false;
+function askBeforeLeaving() {
+  if (asking || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+  asking = true;
+  window.addEventListener('beforeunload', (event) => {
+    if (![...memory.values()].some((row) => row.stored === false)) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+}
+
+/** What to say about a file that waits for a signal. `what`: "The photo". */
+export function waitingFileWords(what, onDevice = true) {
+  return onDevice
+    ? `No signal. ${what} is saved on this device and uploads when you're back online.`
+    : `No signal, and this device has no room left. ${what} is not saved on it. Keep Survey open until you're back online, or free up space.`;
 }
 
 /** This document's queued files (optionally one marker's), oldest first. */

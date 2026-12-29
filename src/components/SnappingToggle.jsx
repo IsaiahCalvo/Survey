@@ -33,6 +33,7 @@ import { isTypingTarget } from '../utils/typingTarget.js';
 import { showToast } from '../utils/toast.js';
 import { isMacLikePlatform } from '../utils/moveModifier.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 // The skip key in the user's own words: Option on a Mac, Alt elsewhere.
 const SKIP_KEY = isMacLikePlatform() ? 'Option' : 'Alt';
@@ -117,6 +118,7 @@ export function SnappingMenu({ renderButton }) {
     const [marks, toggleMarks] = useAnnotationSnapping();
     const [drawing, toggleDrawing] = useSnapContent();
     const [open, setOpen] = useState(false);
+    useBackLayer(open, () => setOpen(false));
     const buttonRef = useRef(null);
     const cardRef = useRef(null);
     useEffect(() => {

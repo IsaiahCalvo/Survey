@@ -30,6 +30,7 @@ import {
     setPageGridSettings,
 } from '../utils/pageGrid';
 import './PageGridSettings.css';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 export const usePageGridSettings = () => {
     const [settings, setSettings] = useState(() => loadPageGridSettings());
@@ -276,6 +277,7 @@ export function PageGridSettingsPanel({ on, toggle, phone = false, showSwitch = 
  */
 export function PageGridMenu({ on, toggle, renderButton }) {
     const [open, setOpen] = useState(false);
+    useBackLayer(open, () => setOpen(false));
     const hostRef = useRef(null);
     const buttonRef = useRef(null);
     const cardRef = useRef(null);

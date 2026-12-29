@@ -44,6 +44,7 @@ import {
 import './SelectionPropertiesPanel.css';
 import './SignatureCard.css';
 import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 export const SIGNATURE_ITEM_PREFIX = 'signature:';
 
@@ -269,6 +270,7 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
     return () => window.removeEventListener('keydown', onKey);
   }, [active, armedId, adding]);
 
+  useBackLayer(active, closeCard);
   useCloseCardOnPressOutside(active && phone && !adding, closeCard, PRESS_OUTSIDE);
 
   useEffect(() => () => setSignatureCardOpen(false), []);

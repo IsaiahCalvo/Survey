@@ -301,3 +301,15 @@ test('Close without saving drops the local copy of exactly the unsaved local tab
   assert.match(viewer, /if \(localDraftDiscardedRef\.current\) return;\s*saveAnnotationsByPage\(pdfId, annotationsByPage\);/);
   assert.match(viewer, /if \(!tabId \|\| !pdfId \|\| pdfFile\?\.id\) return undefined;/, 'cloud documents are left alone');
 });
+
+test('KAL-1052: closing a tab whose marks the device had no room for asks first', () => {
+  const tabs = [
+    { id: 'a', name: 'Plan.pdf', file: { id: 'doc-a' }, marksOnlyInOpenTab: true },
+    { id: 'b', name: 'Other.pdf', file: { id: 'doc-b' } },
+  ];
+  const confirm = closeConfirmFor({ tabs, closingIds: ['a'], action: 'close' });
+  assert.equal(confirm.message, '"Plan.pdf" has marks this device had no room to save. Closing now loses them.');
+  assert.equal(confirm.danger, true);
+  assert.equal(confirm.saveLabel, null);
+  assert.equal(closeConfirmFor({ tabs, closingIds: ['b'], action: 'close' }), null);
+});

@@ -7,16 +7,20 @@
  * document left Survey (the web) or quit the app (Android). Now, while a
  * document is on screen it owns one history entry. Back pops it, and then:
  *
- *   1. a phone flyout registered with useBackLayer closes, else
+ *   1. a menu, card or phone flyout registered with useBackLayer closes, else
  *   2. the topmost dialog or sheet closes (the shared trap list in
- *      src/hooks/modalStack.js, through its own Escape path), else
- *   3. the document closes and the home screen shows.
+ *      src/hooks/modalStack.js, through its own Escape path; before 1 when it
+ *      opened later), else
+ *   3. the newest open menu or card closes (Share, Toolbars, a picker; the
+ *      shared list in src/components/dismissRules.js), else
+ *   4. the document closes and the home screen shows.
  *
- * After 1 or 2 the entry is put back, so the next back goes on down the list.
+ * After 1, 2 or 3 the entry is put back, so the next back goes on down the list.
  * When the document closes some other way (its back arrow, the home tab), the
  * entry is taken off again quietly, so back from home does not land on it.
  */
 import { useEffect, useRef } from 'react';
+import { closeTopLightPopover } from '../components/dismissRules.js';
 import { openModalStack } from '../hooks/modalStack.js';
 
 const MARK = 'surveyViewerBack';
@@ -32,7 +36,8 @@ export function notifyBackLayersChanged() {
 
 /** Register an open layer (a flyout with no Escape path); returns its removal. */
 export function pushBackLayer(close) {
-  const entry = { close };
+  // How many dialogs were open under it: one opened since stands on top.
+  const entry = { close, dialogsUnder: openModalStack.length };
   layers.push(entry);
   notifyBackLayersChanged();
   return () => {
@@ -54,8 +59,10 @@ export function useBackLayer(open, close) {
 
 /** Close the topmost open layer. True when something was open. */
 export function closeTopBackLayer(doc = typeof document !== 'undefined' ? document : null) {
-  if (layers.length) {
-    layers[layers.length - 1].close();
+  const layer = layers[layers.length - 1];
+  const dialogOnTop = doc && openModalStack.length > (layer ? layer.dialogsUnder : 0);
+  if (layer && !dialogOnTop) {
+    layer.close();
     return true;
   }
   if (openModalStack.length && doc) {
@@ -136,7 +143,7 @@ export function installViewerBack(win, onLeave) {
   }
   const onPop = () => {
     if (active !== session) return;
-    if (closeTopBackLayer(win.document)) {
+    if (closeTopBackLayer(win.document) || closeTopLightPopover()) {
       pushMark(win);
       return;
     }

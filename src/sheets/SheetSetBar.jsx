@@ -16,6 +16,7 @@ import PdfPageThumb from '../home/PdfPageThumb';
 import { useStorage } from '../hooks/useDatabase';
 import { filterSheets, sheetLabel, sheetPosition, sheetRowParts } from './sheetSet.js';
 import './sheetSet.css';
+import { useBackLayer } from '../utils/backNavigation.js';
 
 const VIEWS = [
   { id: 'single', label: 'Single sheet' },
@@ -60,6 +61,7 @@ export default function SheetSetBar({ sheets, currentId, view = 'single', onView
   );
   const [open, setOpen] = useState(false);
   const [viewMenu, setViewMenu] = useState(false);
+  useBackLayer(open || viewMenu, () => { setOpen(false); setViewMenu(false); });
   const [query, setQuery] = useState('');
   const wrapRef = useRef(null);
   const searchRef = useRef(null);
