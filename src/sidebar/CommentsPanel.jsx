@@ -320,7 +320,7 @@ export default function CommentsPanel({
 }) {
   const tip = useTooltip();
   const [askConfirm, confirmDialog] = useConfirmDialog();
-  const { comments, people, status, applyLocal } = useMarkComments(documentId);
+  const { comments, people, status, applyLocal, reload } = useMarkComments(documentId);
   const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const threads = useMemo(() => groupThreads(comments), [comments]);
   const lists = useMemo(() => splitResolvedThreads(threads), [threads]);
@@ -644,7 +644,12 @@ export default function CommentsPanel({
         </div>
       )}
       {status === 'loading' && threads.length === 0 && <div className="comments-empty">Loading comments…</div>}
-      {status === 'error' && <div className="comments-empty">Comments couldn’t load. Check your connection.</div>}
+      {status === 'error' && (
+        <div className="comments-empty">
+          Comments couldn’t load. Check your connection.
+          <button type="button" className="hub-btn comments-empty__retry" onClick={reload}>Try again</button>
+        </div>
+      )}
       {status === 'ready' && threads.length === 0 && !draft && (
         <div className="comments-empty">
           No comments yet. {canWrite ? 'Pick a mark and press Comment, or comment on this page.' : ''}

@@ -94,3 +94,7 @@ export function createServerWatch({ check, slowMs = 8000, retryMs = [3000, 6000,
 export const serverWatch = createServerWatch({
   check: () => canReachServer(import.meta.env?.VITE_SUPABASE_URL, { timeoutMs: 5000 }),
 });
+
+/** Runs `fn` when the server answers again. A Wi-Fi that was up with no
+ *  internet behind it fires no 'online'. Returns the way to stop. */
+export const onServerBack = (fn, watch = serverWatch) => watch.subscribe(() => { if (!watch.isGone()) fn(); });

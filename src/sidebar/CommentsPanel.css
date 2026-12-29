@@ -23,6 +23,8 @@
   line-height: 1.4;
 }
 
+.comments-empty__retry { display: block; margin: 8px auto 0; }
+
 .comments-icon:focus-visible,
 .comments-thread__target--link:focus-visible,
 .comments-mentions__item:focus-visible {

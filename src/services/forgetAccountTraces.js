@@ -16,6 +16,7 @@ import { thumbnailStore } from './thumbnailStore.js';
 import { forgetCrashLog } from '../utils/crashLog.js';
 import { forgetLoadTrace } from '../utils/loadTrace.js';
 import { forgetSavedTabNames } from '../tabs/tabStrip.js';
+import { forgetDocumentPeople } from '../utils/keptDocumentPeople.js';
 import { readLibraryListCache } from '../hooks/libraryListCache.js';
 
 const CONSOLE_LOG_KEY = '__consoleLogBuffer';
@@ -40,6 +41,7 @@ export async function forgetAccountTraces({ storage = local(), sessionStore = se
   forgetCrashLog(storage);
   forgetLoadTrace(storage);
   forgetSavedTabNames(storage);
+  forgetDocumentPeople(storage);
   forgetConsoleLog(sessionStore);
   try { await thumbs.clear(); } catch { /* pictures only */ }
   await media;

@@ -8,6 +8,7 @@
 
 import { readLibraryRows } from '../hooks/libraryPagination.js';
 import { isDeviceDocumentId } from './deviceFiles.js';
+import { keepDocumentPeople, keptDocumentPeople } from '../utils/keptDocumentPeople.js';
 
 // The link-focus bits live apart so the app shell can load them without this
 // whole service on first load.
@@ -83,8 +84,15 @@ export async function listMarkComments(client, documentId) {
 export async function listCommentPeople(client, documentId) {
   if (!documentId || isDeviceDocumentId(documentId)) return [];
   const { data, error } = await client.rpc('mark_comment_people', { p_document_id: documentId });
-  if (error) throw new Error(error.message || 'Could not read who is on this document');
-  return (data || []).map((row) => ({ id: row.user_id, name: row.name || null, email: row.email || null, guest: row.guest === true }));
+  if (error) {
+    // No code: the server was never reached.
+    const kept = error.code ? null : keptDocumentPeople(documentId);
+    if (kept) return kept;
+    throw new Error(error.message || 'Could not read who is on this document');
+  }
+  const people = (data || []).map((row) => ({ id: row.user_id, name: row.name || null, email: row.email || null, guest: row.guest === true }));
+  keepDocumentPeople(documentId, people);
+  return people;
 }
 
 function rpcRow(result, fallback) {
