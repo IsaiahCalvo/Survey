@@ -1,5 +1,6 @@
 import type { Cell, Workbook, Worksheet } from "exceljs";
 import { PDFDocument, type PDFFont, StandardFonts, rgb } from "pdf-lib";
+import { anyScriptWords } from "../anyScriptWords.ts";
 import { excelCellValue, excelCellWords } from "./excel-cell-words.ts";
 
 const LEFT = 26;
@@ -15,8 +16,8 @@ const NARROWEST = 30;
 type Placed = { cell: Cell; words: string[]; bold: boolean; size: number };
 
 /** Words broken to a width, long words too, so nothing is cut away. */
-function broken(text: string, font: PDFFont, size: number, width: number): string[] {
-  const fits = (words: string) => font.widthOfTextAtSize(words, size) <= width;
+function broken(text: string, widthOf: (words: string) => number, width: number): string[] {
+  const fits = (words: string) => widthOf(words) <= width;
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(" ")) {
@@ -68,14 +69,20 @@ function inkOf(argb: string) {
 
 /**
  * A workbook's sheets as PDF pages to look at and mark, as Excel shows them.
- * Survey and Walkthru hold the same text: change both.
+ * Walkthru draws its sheets with a copy of this file.
  */
 export async function excelPages(workbook: Workbook, maxPages: number): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const boldFont = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const glyphs = new Set(font.getCharacterSet());
-  const encode = (text: string) => Array.from(text.replace(/\s+/g, " ").trim(), (char) => glyphs.has(char.codePointAt(0)!) ? char : "?").join("");
+  const plain = (text: string) => text.replace(/\s+/g, " ").trim();
+  const texts: string[] = [];
+  for (const sheet of workbook.worksheets) {
+    if (sheet.state !== "visible") continue;
+    texts.push(sheet.name);
+    sheet.eachRow((row) => row.eachCell((cell) => { texts.push(plain(excelCellWords(cell))); }));
+  }
+  const inAnyScript = await anyScriptWords(pdf, texts, font);
   const addPage = () => {
     if (pdf.getPageCount() >= maxPages) throw new Error(`This workbook needs more than ${maxPages} pages. Choose a smaller workbook.`);
     return pdf.addPage([792, 612]);
@@ -100,10 +107,10 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
     };
     const place = (cell: Cell): Placed | null => {
       if (cell.isMerged && cell.master !== cell) return null;
-      const text = encode(excelCellWords(cell));
+      const text = plain(excelCellWords(cell));
       const bold = cell.font?.bold === true;
       const room = roomOf(cell) - PAD * 2;
-      return text && room > 0 ? { cell, bold, size: SIZE, words: broken(text, bold ? boldFont : font, SIZE, room) } : null;
+      return text && room > 0 ? { cell, bold, size: SIZE, words: broken(text, (line) => inAnyScript.widthOf(line, bold ? boldFont : font, SIZE), room) } : null;
     };
 
     // The same row is as high on every page across, so the pages line up.
@@ -119,7 +126,7 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
       while (last < rows.length && used + heights[last]! <= HEIGHT) used += heights[last++]!;
       for (const across of acrossPages(columns)) {
         const page = addPage();
-        page.drawText(encode(`${sheet.name} · rows ${rows[first]}–${rows[last - 1]}`), { x: LEFT, y: 580, font, size: 12 });
+        inAnyScript.draw(page, `${plain(sheet.name)} · rows ${rows[first]}–${rows[last - 1]}`, { x: LEFT, y: 580, font, size: 12, color: rgb(0, 0, 0) });
         let y = TOP;
         for (let index = first; index < last; index++) {
           const height = heights[index]!;
@@ -152,11 +159,12 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
               const room = roomOf(cell);
               const side = cell.alignment?.horizontal?.replace("general", "");
               const value = excelCellValue(cell);
-              const toRight = side === "right" || (!side && (typeof value === "number" || value instanceof Date));
+              // Excel puts numbers, dates and words read from the right (Hebrew, Arabic) at the right.
+              const toRight = side === "right" || (!side && (typeof value === "number" || value instanceof Date || /^[\u0590-\u08ff\ufb1d-\ufefc]/.test(words[0]!)));
               const argb = cell.font?.color?.argb;
               words.slice(0, Math.floor((height - 5) / LINE) || 1).forEach((line, at) => {
-                const spare = room - face.widthOfTextAtSize(line, size) - PAD;
-                page.drawText(line, {
+                const spare = room - inAnyScript.widthOf(line, face, size) - PAD;
+                inAnyScript.draw(page, line, {
                   x: x + (toRight ? spare : side === "center" ? (spare + PAD) / 2 : PAD),
                   y: y + height - LINE * (at + 1) - 0.5,
                   size, font: face, color: (argb && inkOf(argb)) || rgb(0, 0, 0),

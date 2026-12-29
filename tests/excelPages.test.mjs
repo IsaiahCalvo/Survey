@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import ExcelJS from 'exceljs';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, decodePDFRawStream } from 'pdf-lib';
 import { excelCellWords } from '../src/utils/excel/excel-cell-words.ts';
 import { officeImportPdf } from '../src/services/officeDriveImport.js';
 
@@ -39,4 +39,16 @@ test('a sheet a little too wide stays on one page', async () => {
 test('a broken workbook or drawing says so in plain words', async () => {
   await assert.rejects(officeImportPdf(new File(['not a workbook'], 'sheet.xlsx')), /can’t read that workbook/);
   await assert.rejects(officeImportPdf(new File(['not a drawing'], 'plan.vsdx')), /can’t read that Visio drawing/);
+});
+
+test('cells keep letters outside plain Latin', async () => {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Двери');
+  sheet.addRow(['12\u2032 6\u2033 \u2264 5 \u03a9', 'Дверь 中文', '\u05d3\u05dc\u05ea']);
+  const pdf = await PDFDocument.load(await (await officeImportPdf(await asFile(book))).arrayBuffer());
+  const ink = pdf.getPage(0).node.Contents().asArray()
+    .map((ref) => new TextDecoder().decode(decodePDFRawStream(pdf.context.lookup(ref)).decode())).join('\n');
+  // A question mark is 3F in the standard fonts.
+  assert.doesNotMatch(ink, /<(?:[0-9A-F]{2})*?3F(?:[0-9A-F]{2})*> Tj/);
+  assert.ok(new Set([...ink.matchAll(/\/(\S+) [\d.]+ Tf/g)].map((found) => found[1])).size >= 3);
 });

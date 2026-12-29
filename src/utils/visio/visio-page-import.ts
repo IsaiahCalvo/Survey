@@ -1,20 +1,10 @@
 import {
-  PDFDocument, PDFName, PDFNumber, PDFOperator, PDFOperatorNames, PDFString, StandardFonts, closePath, concatTransformationMatrix, degrees, endPath, lineTo, moveTo,
+  PDFDocument, PDFName, PDFNumber, PDFOperator, PDFOperatorNames, PDFString, StandardFonts, closePath, concatTransformationMatrix, endPath, lineTo, moveTo,
   popGraphicsState, pushGraphicsState, rgb, setGraphicsState, setDashPattern, setFillingColor, setLineWidth, setStrokingColor, stroke, type PDFFont, type PDFPage,
 } from "pdf-lib";
 import { inches, visioGeometry, visioScale, type Ink, type Label } from "./visio-geometry.ts";
 import type { VisioPart } from "./visio-read.ts";
-import * as unicodeText from "../pdfUnicodeText.js";
-
-type TextRun = { text: string; font: PDFFont };
-type Fallbacks = readonly unknown[];
-/** The app's own fonts for letters Helvetica lacks (″, Ω, Cyrillic, Chinese, Arabic…), fetched only when a drawing uses them. */
-const letters = unicodeText as unknown as {
-  embedUnicodeFallbackFonts: (pdf: PDFDocument, needs: { texts: readonly string[]; probeFont: PDFFont }) => Promise<Fallbacks>;
-  buildTextFontRuns: (text: string, font: PDFFont, fallbacks: Fallbacks) => { runs: TextRun[]; dropped: number[] };
-  drawTextRun: (page: PDFPage, run: TextRun, options: object) => void;
-  widthOfTextRunsAtSize: (runs: readonly TextRun[], size: number) => number;
-};
+import { type AnyScriptWords, anyScriptWords } from "../anyScriptWords.ts";
 
 /** The paper, in inches. A drawing with a scale keeps its page in real sizes (an 11x17 plan at 1/8" is 136 ft wide). */
 export function visioPageSize(part: VisioPart) {
@@ -47,7 +37,7 @@ function hatchLines(paths: readonly Ink[], hatch: NonNullable<Ink["hatch"]>): [n
   });
 }
 
-type Fonts = { of: (label: Label) => PDFFont; fallbacks: Fallbacks };
+type Fonts = { of: (label: Label) => PDFFont; words: AnyScriptWords };
 
 /** A label's lines, broken at spaces where they are wider than its box. */
 function linesOf(text: string, room: number, widthOf: (line: string) => number): string[] {
@@ -70,15 +60,9 @@ function linesOf(text: string, room: number, widthOf: (line: string) => number):
 function drawLabel(page: PDFPage, label: Label, fonts: Fonts): void {
   const font = fonts.of(label);
   const size = label.size * 72;
-  const runsOf = (line: string): TextRun[] => {
-    const plain = line.replace(/\t/g, "  ");
-    const { runs, dropped } = letters.buildTextFontRuns(plain, font, fonts.fallbacks);
-    // A letter no font has shows as a question mark, so nobody reads the words as whole.
-    return dropped.length ? letters.buildTextFontRuns([...plain].map((one) => dropped.includes(one.codePointAt(0)!) ? "?" : one).join(""), font, fonts.fallbacks).runs : runs;
-  };
-  const widthOf = (line: string) => letters.widthOfTextRunsAtSize(runsOf(line), size);
+  const widthOf = (line: string) => fonts.words.widthOf(line, font, size);
   const room = label.width * 72, tall = label.height * 72, step = size * 1.2;
-  const lines = linesOf(label.text, room, widthOf);
+  const lines = linesOf(label.text.replace(/\t/g, "  "), room, widthOf);
   const block = lines.length * step;
   const top = label.down === "top" ? tall / 2 : label.down === "bottom" ? block - tall / 2 : block / 2;
   const cos = Math.cos(label.angle), sin = Math.sin(label.angle);
@@ -87,13 +71,8 @@ function drawLabel(page: PDFPage, label: Label, fonts: Fonts): void {
     const u = label.across === "left" ? -room / 2 : label.across === "right" ? room / 2 - wide : -wide / 2;
     const v = top - step * i - step / 2 - size * 0.35;
     const x = label.middle.x * 72 + u * cos - v * sin, y = label.middle.y * 72 + u * sin + v * cos;
-    const rotation = label.angle * 180 / Math.PI;
-    if (!line.trim() || ![x, y, rotation].every(Number.isFinite)) return;
-    let along = 0;
-    for (const run of runsOf(line)) {
-      letters.drawTextRun(page, run, { x: x + along * cos, y: y + along * sin, size, rotate: degrees(rotation), color: color(label.color) });
-      along += letters.widthOfTextRunsAtSize([run], size);
-    }
+    if (!line.trim() || ![x, y, label.angle].every(Number.isFinite)) return;
+    fonts.words.draw(page, line, { x, y, font, size, color: color(label.color), turn: label.angle });
   });
 }
 
@@ -195,7 +174,7 @@ export async function visioPagesPdf(parts: readonly VisioPart[], masters: readon
   const texts = parts.flatMap(layersOf).flatMap((part) => geometryOf(part).labels.map((label) => label.text));
   const fonts: Fonts = {
     of: (label) => embedded[(label.bold ? 1 : 0) + (label.italic ? 2 : 0)]!,
-    fallbacks: await letters.embedUnicodeFallbackFonts(pdf, { texts, probeFont: embedded[0]! }),
+    words: await anyScriptWords(pdf, texts, embedded[0]!),
   };
   for (const part of parts) {
     const { width, height } = visioPageSize(part);

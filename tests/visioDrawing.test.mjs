@@ -70,7 +70,7 @@ test('dashes, hatches, see-through fills and rounded corners', async () => {
   assert.doesNotMatch(await operators(page(box())), / gs\b/);
   const round = await operators(page(box(cell('Rounding', 0.25))));
   assert.doesNotMatch(round, /(^|\s)0 0 [ml]\b/);
-  assert.match(round, /(^|\s)18 0 [ml]\b/);
+  assert.match(round, /(^|\s)18(\.0\d*)? 0 l\b/);
 });
 
 test('words outside plain Latin are written, not question marks', async () => {
