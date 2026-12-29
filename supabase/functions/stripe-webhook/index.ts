@@ -187,6 +187,7 @@ Deno.serve(async (req) => {
                     await handleSubscriptionDeleted(supabase, subscription, { retainSubscriptionId: true });
                 } else {
                     await handleSubscriptionUpdate(supabase, subscription, event.data.previous_attributes);
+                    await sendSuitePlanCancelScheduled(supabase, subscription, event.data.previous_attributes);
                 }
                 break;
             }
@@ -194,6 +195,7 @@ Deno.serve(async (req) => {
             case 'customer.subscription.deleted': {
                 const subscription = event.data.object as Stripe.Subscription;
                 await syncSuiteEntitlement(supabase, subscription);
+                await sendSuitePlanEnded(supabase, subscription);
                 await handleSubscriptionDeleted(supabase, subscription);
                 break;
             }
@@ -382,6 +384,12 @@ async function handleCheckoutCompleted(supabase: any, session: Stripe.Checkout.S
     console.log('=== handleCheckoutCompleted END ===');
 }
 
+/** True once: on the event that schedules a cancellation, not on later changes. */
+function cancelJustScheduled(cancelAtTs: number | null | undefined, previousAttributes?: Record<string, unknown>): boolean {
+    return Boolean(cancelAtTs) && Boolean(previousAttributes)
+        && ('cancel_at' in previousAttributes! || 'cancel_at_period_end' in previousAttributes!);
+}
+
 // Handle subscription updates
 async function handleSubscriptionUpdate(supabase: any, subscription: Stripe.Subscription, previousAttributes?: Record<string, unknown>) {
     const userId = subscription.metadata?.user_id;
@@ -462,10 +470,7 @@ async function handleSubscriptionUpdate(supabase: any, subscription: Stripe.Subs
         // on it fires exactly once per scheduling and never on the other
         // subscription.updated chatter (owner-reported gap 2026-08-30: the only
         // cancellation email used to arrive when the plan lapsed weeks later).
-        const becameScheduled = Boolean(cancelAtTs) && Boolean(previousAttributes) && (
-            'cancel_at' in (previousAttributes as object) || 'cancel_at_period_end' in (previousAttributes as object)
-        );
-        if (becameScheduled) {
+        if (cancelJustScheduled(cancelAtTs, previousAttributes)) {
             const actorId = userId || currentSubscription.user_id;
             const { data: user } = await supabase.auth.admin.getUserById(actorId);
             if (user?.user?.email) {
@@ -477,6 +482,8 @@ async function handleSubscriptionUpdate(supabase: any, subscription: Stripe.Subs
                     {
                         firstName: user.user.user_metadata?.firstName || user.user.user_metadata?.first_name,
                         endDate,
+                        // Nothing was paid yet: the mail must not say it was.
+                        trial: subscription.status === 'trialing',
                         portalUrl: 'https://survey.kalvoe.com',
                     }
                 );
@@ -592,12 +599,14 @@ async function handleSubscriptionDeleted(
             const { data: user } = await supabase.auth.admin.getUserById(userSubscription.user_id);
 
             if (user) {
+                const plan = planForMail(subscription);
                 await sendEmail(
                     'subscription-canceled',
                     user.user.email,
-                    'Subscription Canceled',
+                    `Your ${plan.planName} plan has ended`,
                     {
-                        firstName: user.user.user_metadata?.firstName || user.user.user_metadata?.first_name
+                        firstName: user.user.user_metadata?.firstName || user.user.user_metadata?.first_name,
+                        ...plan
                     }
                 );
             }
@@ -643,6 +652,8 @@ async function sendSubscriptionStarted(supabase: any, session: Stripe.Checkout.S
 }
 
 async function handleTrialWillEnd(supabase: any, subscription: Stripe.Subscription) {
+    // Canceled already: it ends with no charge, so there is nothing to warn about.
+    if ((subscription as any).cancel_at || subscription.cancel_at_period_end) return;
     const { data: userSubscription } = await supabase
         .from('user_subscriptions')
         .select('user_id, stripe_customer_id')
@@ -677,6 +688,8 @@ async function handleTrialWillEnd(supabase: any, subscription: Stripe.Subscripti
                 }
             );
         }
+    } else {
+        await sendSuitePlanTrialEnding(subscription);
     }
 }
 
@@ -698,30 +711,26 @@ async function handlePaymentSucceeded(supabase: any, invoice: Stripe.Invoice) {
     if (!error) {
         console.log(`Payment succeeded for subscription ${subscriptionId}`);
 
-        // Get user for email notification
-        const { data: userSubscription } = await supabase
-            .from('user_subscriptions')
-            .select('user_id')
-            .eq('stripe_subscription_id', subscriptionId)
-            .single();
-
         // A trial's first invoice is $0: subscription-started already confirmed it.
-        if (userSubscription && invoice.customer_email && invoice.customer && invoice.amount_paid > 0) {
+        if (invoice.customer_email && invoice.customer && invoice.amount_paid > 0) {
             // EMAIL LINK RULE (owner-reported 2026-08-20): never put a billing-portal
         // session URL in an email. Portal sessions are single-use and expire within
         // minutes, so every emailed link died before it was clicked ('For security
         // reasons, this page has expired'). Emails link to the app instead; the app
         // mints a fresh portal session at click time via create-portal-session.
 
+            const subscription = await liveSubscription(subscriptionId);
             await sendEmail(
                 'payment-succeeded',
                 invoice.customer_email,
                 'Payment Received - Thank You!',
                 {
                     amount: (invoice.amount_paid / 100).toFixed(2),
-                    planName: 'Pro Monthly',
-                    nextBillingDate: invoice.period_end ? new Date(invoice.period_end * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '',
-                    portalUrl: 'https://survey.kalvoe.com'
+                    // Not invoice.period_end: on a subscription's invoice that is
+                    // the end of the period before, so it named the day of the mail.
+                    nextBillingDate: subscription.cancel_at_period_end || subscription.cancel_at
+                        ? '' : longDate(subscriptionPeriod(subscription).end),
+                    ...planForMail(subscription),
                 }
             );
         }
@@ -758,9 +767,7 @@ async function handlePaymentFailed(supabase: any, invoice: Stripe.Invoice) {
                 'payment-failed',
                 invoice.customer_email,
                 'Payment Failed - Action Required',
-                {
-                    portalUrl: 'https://survey.kalvoe.com'
-                }
+                planForMail(await liveSubscription(subscriptionId))
             );
         }
     }
@@ -891,6 +898,99 @@ async function syncSuiteEntitlement(supabase: any, subscription: Stripe.Subscrip
     }
 }
 
+/** Where the buyer of a suite plan manages it: the app that has it in Settings, under Subscription. */
+function suitePlanApp(plan: string) {
+    return plan === 'walkthru'
+        ? { app: 'walkthru', portalUrl: 'https://walkthru.kalvoe.com' }
+        : { app: 'survey', portalUrl: 'https://survey.kalvoe.com' };
+}
+
+/** The plan's own name and the app to manage it in, for a mail about any subscription. */
+function planForMail(subscription: Stripe.Subscription) {
+    const price = subscription.items.data[0]?.price;
+    const plan = planForPrice(price) as keyof typeof PLAN_NAMES | null;
+    if (plan) return { planName: PLAN_NAMES[plan], ...suitePlanApp(plan) };
+    const enterprise = getTierFromPriceId(price?.id || '', price) === 'enterprise';
+    return { planName: enterprise ? 'Survey Enterprise' : 'Survey Pro', ...suitePlanApp('survey') };
+}
+
+async function suitePlanBuyer(subscription: Stripe.Subscription) {
+    const plan = planForPrice(subscription.items.data[0]?.price) as keyof typeof PLAN_NAMES | null;
+    const customerId = plan && stripeResourceId(subscription.customer as any);
+    if (!plan || !customerId) return null;
+    const customer = await stripe.customers.retrieve(customerId) as Stripe.Customer;
+    return customer.email ? { plan, email: customer.email, firstName: customer.name?.split(' ')[0] || '' } : null;
+}
+
+async function sendSuitePlanTrialEnding(subscription: Stripe.Subscription) {
+    try {
+        const buyer = subscription.trial_end ? await suitePlanBuyer(subscription) : null;
+        if (!buyer) return;
+        const daysLeft = Math.ceil((subscription.trial_end! * 1000 - Date.now()) / (1000 * 60 * 60 * 24));
+        const planName = PLAN_NAMES[buyer.plan];
+        await sendEmail('trial-ending', buyer.email, `Your ${planName} trial ends in ${daysLeft} days`, {
+            firstName: buyer.firstName, planName, daysLeft, trialEndDate: longDate(subscription.trial_end), ...suitePlanApp(buyer.plan),
+        });
+    } catch (error) {
+        console.error('Could not send the suite plan trial reminder:', error);
+    }
+}
+
+async function hasSurveyAccountRow(supabase: any, subscription: Stripe.Subscription) {
+    const { data } = await supabase
+        .from('user_subscriptions')
+        .select('user_id')
+        .eq('stripe_subscription_id', subscription.id)
+        .limit(1)
+        .maybeSingle();
+    return Boolean(data);
+}
+
+// The same for the day it ends: handleSubscriptionDeleted mails only the Survey
+// accounts, so a Walkthru Pro plan ended without a word (KAL-1046).
+async function sendSuitePlanEnded(supabase: any, subscription: Stripe.Subscription) {
+    try {
+        if (!planForPrice(subscription.items.data[0]?.price) || await hasSurveyAccountRow(supabase, subscription)) return;
+        const buyer = await suitePlanBuyer(subscription);
+        if (!buyer) return;
+        const plan = planForMail(subscription);
+        await sendEmail('subscription-canceled', buyer.email, `Your ${plan.planName} plan has ended`, { firstName: buyer.firstName, ...plan });
+    } catch (error) {
+        console.error('Could not send the suite plan ended mail:', error);
+    }
+}
+
+// A plan bought on kalvoe.com or in Walkthru, with no Survey account row of its
+// own: handleSubscriptionUpdate mails only those that have one, so without this
+// the buyer heard nothing after they canceled (KAL-1046).
+async function sendSuitePlanCancelScheduled(supabase: any, subscription: Stripe.Subscription, previousAttributes?: Record<string, unknown>) {
+    try {
+        const cancelAt = (subscription as any).cancel_at
+            ?? (subscription.cancel_at_period_end ? subscriptionPeriod(subscription).end : null);
+        if (!planForPrice(subscription.items.data[0]?.price) || !cancelJustScheduled(cancelAt, previousAttributes)) return;
+        const surveyRow = await hasSurveyAccountRow(supabase, subscription);
+        if (surveyRow) return;
+        const buyer = await suitePlanBuyer(subscription);
+        if (!buyer) return;
+        const planName = PLAN_NAMES[buyer.plan];
+        const endDate = longDate(cancelAt);
+        await sendEmail(
+            'subscription-cancel-scheduled',
+            buyer.email,
+            `Cancellation confirmed — ${planName} until ${endDate}`,
+            {
+                firstName: buyer.firstName,
+                planName,
+                endDate,
+                trial: subscription.status === 'trialing',
+                ...suitePlanApp(buyer.plan),
+            },
+        );
+    } catch (error) {
+        console.error('Could not send the suite plan cancellation mail:', error);
+    }
+}
+
 async function sendSuitePlanStarted(supabase: any, session: Stripe.Checkout.Session) {
     try {
         const plan = session.metadata?.kalvoe_plan as keyof typeof PLAN_NAMES;
@@ -908,7 +1008,7 @@ async function sendSuitePlanStarted(supabase: any, session: Stripe.Checkout.Sess
             'subscription-started',
             to,
             trialEndDate ? `Your ${planName} trial has started` : `Your ${planName} subscription has started`,
-            { firstName: session.customer_details?.name?.split(' ')[0] || '', planName, amount, interval, trialEndDate, portalUrl: 'https://kalvoe.com' },
+            { firstName: session.customer_details?.name?.split(' ')[0] || '', planName, amount, interval, trialEndDate, ...suitePlanApp(plan) },
         );
     } catch (error) {
         console.error('Could not send the suite plan confirmation:', error);

@@ -12,6 +12,8 @@ test('a Plot sheet is listed as what it is in Plot, not as the letter means else
   assert.equal(plotSheetKind('D01 Patching Schedule'), 'Schedules');
   assert.equal(plotSheetKind('N01 Camera Schedule'), 'Schedules');
   assert.equal(plotSheetKind('L01 Door Details'), 'Details');
+  assert.equal(plotSheetKind('G04 Cable Schedule 1 of 2'), 'Schedules');
+  assert.equal(plotSheetKind('O02 Camera Details 2 of 2'), 'Details');
   assert.equal(plotSheetKind('P01 Block Photos'), 'Other');
   assert.equal(plotSheetKind('First Floor Plan'), '');
 });
@@ -45,6 +47,7 @@ test('a job import saves the kind of every Plot sheet, new or sent again', () =>
   assert.match(job, /if \(same\) saveKind\(replaced\.id, floor\);/);
   assert.match(job, /saveKind\(doc\.id, floor, replaced\?\.id\);\s*return doc;/);
   assert.match(job, /await Promise\.all\(kinds\);\s*const result/);
+  assert.match(job, /if \(kinds\.length\) window\.dispatchEvent\(new Event\(SHEET_DETAILS_SAVED_EVENT\)\)/, 'the list reads the kinds once they are saved');
   assert.doesNotMatch(dashboard.slice(0, start), /saveKind/);
 });
 

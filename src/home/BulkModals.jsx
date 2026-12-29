@@ -124,7 +124,7 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
           <div>
             <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600, marginBottom: 8 }}>Destination project</div>
             <div ref={listRef} style={{ boxSizing: 'border-box', maxHeight: 200, minHeight: projects.length ? Math.max(NO_MATCH_HEIGHT, (query && listHeight) || 0) : undefined, overflowY: 'auto', border: `1px solid ${C.rule}`, borderRadius: 6 }}>
-              {projects.length === 0 && <div style={{ padding: '12px', fontSize: 12, color: C.muted }}>No projects to move into.</div>}
+              {projects.length === 0 && <div style={{ padding: '12px', fontSize: 12, color: C.muted }}>No projects to move into. Make one on the Projects page first.</div>}
               {projects.length > 0 && shownProjects.length === 0 && (
                 <div role="status" style={{ padding: '12px', fontSize: 12, color: C.muted }}>
                   No projects match.

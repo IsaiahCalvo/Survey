@@ -1121,8 +1121,13 @@ export default function SelectionQuickBar({
       <span key="marker-card" className="selection-quick-bar__group selection-quick-bar__marker" data-selection-quick-marker-card="">
         <span className="selection-quick-bar__marker-what">
           <span className="selection-quick-bar__marker-category">{markerCard.categoryName}</span>
-          {markerCard.tag && <span className="selection-quick-bar__marker-tag">{markerCard.tag}</span>}
-          {markerCard.place && <span className="selection-quick-bar__marker-place" data-marker-card-place="">{markerCard.place}</span>}
+          {/* One line for both: a third line does not fit the 36px bar. */}
+          {(markerCard.tag || markerCard.place) && (
+            <span className="selection-quick-bar__marker-under">
+              {markerCard.tag && <span className="selection-quick-bar__marker-tag">{markerCard.tag}</span>}
+              {markerCard.place && <span className="selection-quick-bar__marker-place" data-marker-card-place="">{markerCard.place}</span>}
+            </span>
+          )}
         </span>
         {markerCard.lines.length > 0 && (
           <span className="selection-quick-bar__marker-lines" role="list" aria-label={`${markerCard.answered} of ${markerCard.lines.length} answered`}>

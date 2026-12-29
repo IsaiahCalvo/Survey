@@ -837,7 +837,14 @@ button.selection-quick-bar__fill:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.selection-quick-bar__marker-under {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
 .selection-quick-bar__marker-tag {
+  flex: 0 1 auto;
+  min-width: 0;
   color: var(--text-3);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -846,6 +853,8 @@ button.selection-quick-bar__fill:focus-visible {
   text-overflow: ellipsis;
 }
 .selection-quick-bar__marker-place {
+  flex: 0 1 auto;
+  min-width: 0;
   color: var(--text-2);
   font-size: 11px;
   white-space: nowrap;

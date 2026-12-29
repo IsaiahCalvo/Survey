@@ -98,6 +98,8 @@ Deno.serve(async (req) => {
         }
         return json({
             apps: [...apps].sort(),
+            // One trial per person: with a plan now or before, checkout gives none.
+            hadPlan: Boolean(rows?.length),
             plans: live.map((r) => ({
                 plan: r.plan,
                 status: r.status,

@@ -226,6 +226,8 @@ test('suite templates wear each app\'s own name and From name', async () => {
   equal(senderNameFor('walkthru-company-invite'), 'Kal Voe — Walkthru');
   equal(senderNameFor('plot-invite'), 'Kal Voe — Plot');
   equal(senderNameFor('document-invite'), 'Kal Voe — Survey');
+  equal(senderNameFor('subscription-started', 'walkthru'), 'Kal Voe — Walkthru');
+  equal(senderNameFor('subscription-started', 'survey'), 'Kal Voe — Survey');
   for (const [template, name] of [
     ['document-invite', 'Kal Voe — Survey'],
     ['walkthru-invite', 'Kal Voe — Walkthru'],

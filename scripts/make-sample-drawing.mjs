@@ -14,9 +14,9 @@ const GREY = rgb(0.45, 0.45, 0.5);
 
 const pdf = await PDFDocument.create();
 pdf.setTitle('Sample floor plan');
-pdf.setAuthor('Survey');
-pdf.setCreator('Survey');
-pdf.setProducer('Survey');
+pdf.setAuthor('Kal Voe');
+pdf.setCreator('Kal Voe');
+pdf.setProducer('Kal Voe');
 // Fixed dates keep the file byte-identical between runs.
 pdf.setCreationDate(new Date('2026-01-01T00:00:00Z'));
 pdf.setModificationDate(new Date('2026-01-01T00:00:00Z'));
@@ -89,7 +89,7 @@ page.drawText('SAMPLE FLOOR PLAN', { x: 1012, y: 120, size: 13, font: bold, colo
 page.drawText('Try marking it up: count rooms,', { x: 1012, y: 100, size: 8.5, font, color: GREY });
 page.drawText('circle problems, add notes.', { x: 1012, y: 89, size: 8.5, font, color: GREY });
 page.drawText('Scale: 1/4" = 1\'-0"', { x: 1012, y: 66, size: 9, font, color: INK });
-page.drawText('Sheet A-101  ·  Survey sample', { x: 1012, y: 52, size: 8, font, color: GREY });
+page.drawText('Sheet A-101  ·  Sample drawing', { x: 1012, y: 52, size: 8, font, color: GREY });
 page.drawText('N', { x: 1086, y: 690, size: 16, font: bold, color: INK });
 page.drawLine({ start: { x: 1092, y: 640 }, end: { x: 1092, y: 684 }, thickness: 1.5, color: INK });
 
