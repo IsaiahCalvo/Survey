@@ -28,6 +28,21 @@ export default function SignaturePad({ strokes, setStrokes, ink, lineWidth }) {
     const r = canvasRef.current.getBoundingClientRect();
     return { x: ((event.clientX - r.left) / r.width) * PAD_W, y: ((event.clientY - r.top) / r.height) * PAD_H };
   };
+  const add = (samples) => {
+    const points = samples.map(at);
+    setStrokes((list) => {
+      if (!list.length) return list;
+      const next = list.slice();
+      const stroke = [...next[next.length - 1]];
+      // A repeat adds nothing: a tap stays one point, which paints as a dot.
+      for (const p of points) {
+        const last = stroke[stroke.length - 1];
+        if (p.x !== last.x || p.y !== last.y) stroke.push(p);
+      }
+      next[next.length - 1] = stroke;
+      return next;
+    });
+  };
   return (
     <canvas
       ref={canvasRef}
@@ -44,16 +59,14 @@ export default function SignaturePad({ strokes, setStrokes, ink, lineWidth }) {
       }}
       onPointerMove={(event) => {
         if (drawingRef.current !== event.pointerId) return;
-        const samples = event.nativeEvent.getCoalescedEvents?.() || [event];
-        const points = samples.map((sample) => at(sample));
-        setStrokes((list) => {
-          if (!list.length) return list;
-          const next = list.slice();
-          next[next.length - 1] = [...next[next.length - 1], ...points];
-          return next;
-        });
+        add(event.nativeEvent.getCoalescedEvents?.() || [event]);
       }}
-      onPointerUp={() => { drawingRef.current = null; }}
+      onPointerUp={(event) => {
+        if (drawingRef.current !== event.pointerId) return;
+        // A quick stroke on a slow phone lifts well past its last move.
+        add([event]);
+        drawingRef.current = null;
+      }}
       onPointerCancel={() => { drawingRef.current = null; }}
     />
   );
