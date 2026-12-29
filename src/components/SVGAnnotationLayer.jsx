@@ -8223,6 +8223,7 @@ const SVGAnnotationLayerBody = memo(({
       effectiveMeasureScale, inverseScale, inputKind, pageNumber, applyLineEditPreview,
       handleAnnotationPointerDown, handleAnnotationPointerEnter, handleAnnotationPointerLeave,
       handleAnnotationDoubleClick, handlePointerMove, handlePointerUp,
+      lightInkPicture,
     ],
     stagedAnnotations,
     (entry) => (markWrapperIsLive(entry.index, markWrapperLiveState)
