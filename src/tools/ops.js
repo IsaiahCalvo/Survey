@@ -1,6 +1,7 @@
 // The PDF work behind the free tools. Pure pdf-lib, no DOM, so it runs (and is
 // tested) in Node as well as the browser. Every function takes and returns
 // bytes; nothing is uploaded anywhere.
+import { shownPageRect } from './pageBox.js';
 import {
   PDFArray, PDFBool, PDFDict, PDFDocument, PDFDropdown, PDFName, PDFNumber, PDFObjectParser, PDFOptionList,
   PDFRawStream, PDFTextField, StandardFonts, degrees,
@@ -173,7 +174,7 @@ export async function rotatePages(bytes, turns) {
 // bottom-left of the crop box) sits in the page's own unrotated space, and how
 // much to turn text so it reads level on screen.
 export function visualFrame(page) {
-  const box = page.getCropBox();
+  const box = shownPageRect(page);
   const r = ((page.getRotation().angle % 360) + 360) % 360;
   const sideways = r === 90 || r === 270;
   const width = sideways ? box.height : box.width;
@@ -596,7 +597,7 @@ export async function flattenPdf(bytes) {
 export async function cropPdf(bytes, { trim = 36 } = {}) {
   const doc = await loadPdf(bytes);
   for (const page of doc.getPages()) {
-    const box = page.getCropBox();
+    const box = shownPageRect(page);
     const t = Math.min(trim, box.width / 2 - 36, box.height / 2 - 36);
     if (t <= 0) throw new ToolError('These pages are too small to trim that much.');
     page.setCropBox(box.x + t, box.y + t, box.width - 2 * t, box.height - 2 * t);

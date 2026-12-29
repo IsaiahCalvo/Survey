@@ -145,7 +145,7 @@ test('offline, the viewer prefetch waits and no stale-deploy reload fires', () =
   assert.match(APP_SHELL, /function ViewerLoadFailed\(\) \{[\s\S]*?window\.addEventListener\('online', reload\)/);
   // KAL-977: onLine may say true with no signal, so both ask the server before
   // they reload; a reload with no signal leaves a blank page.
-  assert.match(MAIN, /canReachServer\([^)]*\)\.then\(\(ok\) => \{\s*if \(ok\) window\.location\.reload\(\);/);
+  assert.match(MAIN, /newerBuildIsOut\(\)\.then\(\(ok\) => \{\s*if \(ok\) window\.location\.reload\(\);/);
   assert.match(APP_SHELL, /if \(!\(await canReachServer\([^)]*\)\) \|\| !live\) return;/);
 });
 

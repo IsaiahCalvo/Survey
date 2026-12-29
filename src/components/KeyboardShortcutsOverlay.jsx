@@ -198,7 +198,7 @@ const KeyboardShortcutsOverlay = () => {
           role={bindingError ? 'alert' : undefined}
           style={{ flex: 'none', color: bindingError ? 'var(--danger-text)' : COLORS.text.muted, margin: 0, padding: '0 clamp(14px, 4vw, 24px) 16px', fontSize: '13px' }}
         >
-          {bindingError || 'To change a shortcut, click it, then press the new keys.'}
+          {bindingError || 'To change a shortcut, click it or press Enter on it, then press the new keys.'}
         </p>
 
         {/* Shortcuts List */}
@@ -270,9 +270,20 @@ const KeyboardShortcutsOverlay = () => {
                               value={editingChord === item.chords[groupIdx] ? 'Press keys…' : item.keyGroups[groupIdx].join(' + ')}
                               // Sized to its keys where field-sizing is missing (Safari, iOS).
                               size={Math.max(3, (editingChord === item.chords[groupIdx] ? 'Press keys…' : item.keyGroups[groupIdx].join(' + ')).length)}
-                              onFocus={() => { setEditingChord(item.chords[groupIdx]); setBindingError(''); }}
+                              // A press or Enter starts the change. Tab only passes
+                              // through: each row it reached asked for keys and
+                              // then refused the next Tab in red (KAL-1052).
+                              onClick={() => { setEditingChord(item.chords[groupIdx]); setBindingError(''); }}
                               onBlur={() => setEditingChord(null)}
                               onKeyDown={(event) => {
+                                if (event.key === 'Tab') return;
+                                if (editingChord !== item.chords[groupIdx]) {
+                                  if (event.key !== 'Enter' && event.key !== ' ') return;
+                                  event.preventDefault(); event.stopPropagation();
+                                  if (!event.repeat) { setEditingChord(item.chords[groupIdx]); setBindingError(''); }
+                                  return;
+                                }
+                                if (event.repeat) { event.preventDefault(); event.stopPropagation(); return; }
                                 event.preventDefault(); event.stopPropagation();
                                 if (event.key === 'Escape') { leaveField(); return; }
                                 const chord = eventChord(event);

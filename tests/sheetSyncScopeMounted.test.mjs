@@ -13,7 +13,7 @@ const client = readFileSync(new URL('../src/services/sheetSyncClient.js', import
 const { code } = await transformWithOxc([
   'import { useCallback, useEffect, useId, useMemo, useRef, useState } from ' + JSON.stringify(import.meta.resolve('react')) + ';',
   'const Icon = () => null, Spinner = () => null, AnchoredPopover = ({children}) => children;',
-  'const useTooltip = () => () => ({}), sheetLayoutInput = () => ({}), readClaim = () => null;',
+  'const useTooltip = () => () => ({}), useBackLayer = () => {}, sheetLayoutInput = () => ({}), readClaim = () => null;',
   'const sheetSyncCall = (...args) => window.call(...args);',
   client.match(/export const sheetTemplateId = .*;/)[0],
   source.replace(/^import .*$/gm, ''),

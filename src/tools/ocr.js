@@ -2,6 +2,7 @@
 // and drawing the words as invisible text with pdf-lib. The browser side
 // (rendering pages, running Tesseract) lives in ocr-browser.js and is passed in
 // as `readPage`, so all of this runs and is tested in Node.
+import { shownPageRect } from './pageBox.js';
 import {
   StandardFonts, TextRenderingMode, beginText, endText, popGraphicsState, pushGraphicsState,
   setCharacterSqueeze, setFontAndSize, setTextMatrix, setTextRenderingMode, showText,
@@ -133,15 +134,9 @@ export function squeezeFor(font, text, size, width) {
 
 // The page as pdf.js draws it: the crop box clipped to the media box (a crop
 // box that spills past the page is common in odd PDFs), turned by /Rotate.
-// Same mapping as visualFrame in ops.js, which uses the crop box as is.
+// Same mapping as visualFrame in ops.js.
 export function pageFrame(page) {
-  const crop = page.getCropBox();
-  const media = page.getMediaBox();
-  const x0 = Math.max(crop.x, media.x);
-  const y0 = Math.max(crop.y, media.y);
-  const x1 = Math.min(crop.x + crop.width, media.x + media.width);
-  const y1 = Math.min(crop.y + crop.height, media.y + media.height);
-  const box = x1 > x0 && y1 > y0 ? { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } : media;
+  const box = shownPageRect(page);
   const r = ((page.getRotation().angle % 360) + 360) % 360;
   const sideways = r === 90 || r === 270;
   const toPage = (vx, vy) => {
