@@ -80,8 +80,8 @@ async function acceptAnyInvite(token) {
   return { ...doc, status: 'invalid', kind: 'document' };
 }
 
-// What the invite is for, by its own name. Readable only once accepted; a name
-// that can't be read just leaves the words "this project".
+// What the invite is for, by its own name, on the card's top line. Readable
+// only once accepted; a name that can't be read is left out.
 const NAMED_IN = { document: ['documents', 'documentId'], project: ['projects', 'projectId'], template: ['templates', 'templateId'] };
 async function readInvitedName(result) {
   const [table, key] = NAMED_IN[result?.kind] || [];
@@ -186,7 +186,7 @@ export default function InviteAcceptPage() {
   // and decides what "Open" does. Defaults to 'document' pre-resolution.
   const kindNoun = result?.kind || 'document';
 
-  const what = invitedName ? `“${invitedName}”` : `this ${fromPlot && kindNoun === 'project' ? 'Plot job' : kindNoun}`;
+  const what = `this ${fromPlot && kindNoun === 'project' ? 'Plot job' : kindNoun}`;
 
   const description = (() => {
     if (phase === 'loading') return 'Validating your invite. One moment…';
@@ -204,9 +204,7 @@ export default function InviteAcceptPage() {
         if (result.upgradeRequired) {
           return withUpgradeHint(`You have Viewer access to ${what} for now.`, `Upgrade to Pro or higher to unlock ${roleWord(result.intendedRole || 'editor')} access.`);
         }
-        return invitedName
-          ? `You now have ${(result.effectiveRole || 'viewer')} access to ${what}.`
-          : `You now have ${(result.effectiveRole || 'viewer')} access to this ${kindNoun}.`;
+        return `You now have ${(result.effectiveRole || 'viewer')} access to this ${kindNoun}.`;
       case 'already_accepted':
         if (fromPlot && kindNoun === 'project') {
           return `Your access is still active. Open Plot on your computer and sign in with ${user?.email || 'this email'} to see the job.`;
@@ -292,7 +290,7 @@ export default function InviteAcceptPage() {
         <div style={{ padding: '20px 22px 14px', borderBottom: `1px solid ${C.rule}`, display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ width: 4, height: 32, background: accent, borderRadius: 2, flex: 'none' }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600 }}>{fromPlot ? 'Plot' : 'Survey'} · Invite</div>
+            <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fromPlot ? 'Plot' : 'Survey'} · Invite{invitedName ? ` · ${invitedName}` : ''}</div>
             <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', marginTop: 4 }}>{heading}</div>
           </div>
         </div>
