@@ -220,3 +220,30 @@ test("a mark in a project's export carries the name of the member who made it", 
   assert.ok(names.includes('Eddie Editor'), JSON.stringify(names));
   assert.equal(names.filter((n) => n === 'Eddie Editor').length, 1);
 });
+
+test('with no internet a project comes out with the marks this device holds, and says what is missing (KAL-1037)', async () => {
+  const { getOrCreateYDoc, releaseYDoc } = await import('../src/lib/collab/ydocRegistry.js');
+  const key = 'annoflat:new:u'; // the open tab's own copy
+  syncByPageToDoc(getOrCreateYDoc(key), { 1: { objects: [{
+    type: 'rect', left: 40, top: 40, width: 80, height: 50, fill: 'transparent', stroke: '#ff0000', strokeWidth: 2, data: { id: 'unsent', type: 'rect' },
+  }] } }, {});
+  const page = await PDFDocument.create();
+  page.addPage([612, 792]);
+  const stored = await page.save();
+  const offline = fixture({ failures: ['annotation_snapshots', 'annotation_updates', 'mark_comments', 'project_items', 'mark_comment_people'] });
+  const run = (actorUserId) => buildProjectExport({
+    client: offline, documents, project: { id: 'p', name: 'Project' }, download: async () => stored, actorUserId, options: {},
+  });
+  try {
+    const result = await run('u');
+    const zip = await JSZip.loadAsync(result.bytes);
+    const [path] = Object.keys(zip.files).filter((name) => name.endsWith('.pdf'));
+    const out = await PDFDocument.load(await zip.file(path).async('uint8array'));
+    assert.equal(out.getPage(0).node.Annots()?.size(), 1);
+    assert.deepEqual(result.failed, ['Plan.pdf (comments unavailable)', 'Issues and Tasks registers (unavailable)']);
+    // Someone else's copy on this device never stands in.
+    assert.equal((await run('other')).count, 0);
+  } finally {
+    releaseYDoc(key);
+  }
+});
