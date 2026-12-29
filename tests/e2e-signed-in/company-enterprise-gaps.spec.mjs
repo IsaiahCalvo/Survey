@@ -3,7 +3,7 @@
 //     password session and steers the sign-in form to company SSO; the local
 //     stack runs the custom access token hook too, so the server refuses the
 //     password sign-in);
-//   - the shared 1 TB pool is one limit for the whole paid company;
+//   - the shared storage pool is one limit for the whole paid company;
 //   - invites send an email and the email's link opens Settings, Company;
 //   - Settings, Subscription says "Enterprise through <company>";
 //   - "Continue with Microsoft" on the sign-in form (beta 'microsoft-sign-in');
