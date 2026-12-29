@@ -102,6 +102,8 @@
 .photo-viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); background: var(--surface-2); }
 .photo-viewer-nav.is-prev { left: 8px; }
 .photo-viewer-nav.is-next { right: 8px; }
+/* Words in place of the photo keep clear of the arrows. */
+.photo-viewer-stage > .photo-empty-note { padding-inline: 60px; }
 .photo-viewer-edit { display: flex; justify-content: center; gap: 8px; }
 .photo-viewer-info { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; font-size: 12px; }
 .photo-viewer-info dl { margin: 0; }
