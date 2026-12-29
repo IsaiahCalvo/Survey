@@ -256,6 +256,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
 
   // Subscription state
   const [subscription, setSubscription] = useState(null);
+  const [trialUsed, setTrialUsed] = useState(false);
   // A paid company seat lifts the plan to Enterprise without touching the
   // person's own subscription row: { name, paid } or null.
   const [companySeat, setCompanySeat] = useState(null);
@@ -323,13 +324,18 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
           .maybeSingle();
       // Best effort: no company (or an older database) just means no line.
       const companyRequest = getMyCompany().catch(() => null);
+      // One trial per person: with a plan now or before, checkout gives none,
+      // so the button must not offer one.
+      const pastPlanRequest = Promise.resolve(supabase.rpc('had_suite_plan'))
+        .then(({ data: had }) => had === true, () => false);
       const data = await resolveSubscriptionQuery(
         request,
         SUBSCRIPTION_TIMEOUT_MS,
       );
-      const company = await companyRequest;
+      const [company, hadPlan] = await Promise.all([companyRequest, pastPlanRequest]);
       if (requestId !== subscriptionRequestRef.current) return;
       setSubscription(data);
+      setTrialUsed(hadPlan || data?.status === 'canceled');
       setCompanySeat(company ? { name: company.name, paid: company.my_seat_paid === true } : null);
     } catch (err) {
       if (requestId !== subscriptionRequestRef.current) return;
@@ -1355,7 +1361,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                               billingPeriod={billingPeriod}
                               className="account-btn-purple"
                             >
-                              {billingPeriod === 'annual' ? 'Start annual trial' : 'Start 7-day trial'}
+                              {trialUsed ? 'Upgrade to Pro' : billingPeriod === 'annual' ? 'Start annual trial' : 'Start 7-day trial'}
                             </StripeCheckout>
                           )}
                         </div>
