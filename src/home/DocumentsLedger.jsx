@@ -16,7 +16,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { requestHomeDownload } from '../utils/homeDownload.js';
 import { useTooltip } from '../components/Tooltip';
 import { createPortal } from 'react-dom';
-import { HubShell, Icon, Avatar, PdfThumb, Search, EmptyState } from './HubShell';
+import { HubShell, Icon, Avatar, NoPreview, PdfThumb, Search, EmptyState } from './HubShell';
 import { countLabel } from './countLabel.js';
 import { splitFileNameLines } from './fileNameDisplay.js';
 import { presenceInitials } from '../components/presenceIdentity.js';
@@ -2077,18 +2077,7 @@ export default function DocumentsLedger({
                   variant="preview"
                   fit
                   priority
-                  fallback={
-                    <div style={{ width: '100%', height: '100%' }}>
-                      <PdfThumb height="100%" color={previewDoc.color} stamp={(previewDoc.rev || '').replace(' ', '')}
-                        marks={[
-                          { x: 12, y: 36, w: 36, h: 16, color: 'var(--gold)' },
-                          { x: 56, y: 50, w: 24, h: 22, color: 'var(--blue)' },
-                          { type: 'swatch', x: 18, y: 62, w: 50, h: 6, color: 'var(--accent-soft-strong)' },
-                          { x: 60, y: 78, w: 26, h: 10, color: 'var(--slate)' },
-                        ]}
-                      />
-                    </div>
-                  }
+                  fallback={<NoPreview />}
                 />
               </div>
               {/* Team — the document's owner (uploader), then its collaborators.
@@ -2219,7 +2208,7 @@ export default function DocumentsLedger({
                   variant="preview"
                   fill
                   priority
-                  fallback={<PdfThumb height="100%" color={mobileDetailDoc.color} stamp={(mobileDetailDoc.rev || '').replace(' ', '')} />}
+                  fallback={<NoPreview />}
                 />
               </div>
               <div className="documents-mobile-detail-facts">

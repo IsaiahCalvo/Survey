@@ -129,6 +129,15 @@ export const PdfThumb = ({ height = 110, marks = [], stamp = '' }) => (
   </div>
 );
 
+/* The big preview of a file that can't be drawn (its PDF is gone, broken, or
+   not on this device with no internet). It says so: a made-up page in its
+   place read as the real one. */
+export const NoPreview = () => (
+  <div className="hub-no-preview">
+    <Icon name="doc" size={28} />
+    <span>No preview</span>
+  </div>
+);
 
 /* Search field — visual only at this layer; callers wire value/onChange. */
 export const Search = ({ placeholder = 'Search', label, width = 240, value, onChange, dismissActionSelector = '', shortcut = true }) => {

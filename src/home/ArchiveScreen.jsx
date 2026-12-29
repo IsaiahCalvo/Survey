@@ -19,7 +19,7 @@ import { searchedFor } from '../components/ClearSearch.jsx';
 import useStaysForExit from '../hooks/useStaysForExit.js';
 import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { useTooltip } from '../components/Tooltip';
-import { HubShell, Icon, EmptyState, PdfThumb, AvatarStack, Search } from './HubShell';
+import { HubShell, Icon, EmptyState, NoPreview, PdfThumb, AvatarStack, Search } from './HubShell';
 import { countLabel } from './countLabel.js';
 import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
 import { archiveDeleteTitle, sameArchiveTargets } from './archiveDeleteSelection.js';
@@ -1208,7 +1208,7 @@ export default function ArchiveScreen({
                       variant="preview"
                       fit
                       priority
-                      fallback={<div style={{ width: '100%', height: '100%' }}><PdfThumb height="100%" /></div>}
+                      fallback={<NoPreview />}
                     />
                   </div>
                 )}

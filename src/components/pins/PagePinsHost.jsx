@@ -57,6 +57,7 @@ import { useOutsideClose } from './PinControls.jsx';
 import { PinKindGlyph, PinSendGlyph } from './PinGlyphs.jsx';
 import { keyboardClockValue } from '../../mobile/keyboardViewport.js';
 import { failureWords } from '../../utils/failureWords.js';
+import { marksHidden, setMarksHidden } from '../../utils/marksHidden.js';
 
 const GUTTER = 12;
 const CARD_LAYER = ':is([data-pin-card], [data-pin-composer]) :is([role="menu"], [role="listbox"])';
@@ -719,6 +720,10 @@ export default function PagePinsHost({
   const draft = usePagePins((s) => (s.documentId === documentId ? s.draft : null));
   const openId = usePagePins((s) => (s.documentId === documentId ? s.openId : null));
   const pins = usePagePins((s) => s.pins);
+  // An open comment, or one being written, shows its pin with "Hide marks" on too.
+  useEffect(() => {
+    if ((openId || draft) && marksHidden()) setMarksHidden(false);
+  }, [openId, draft]);
   const openPin = openId ? pins.find((p) => p.id === openId) : null;
   const replies = useMemo(() => (openId ? comments.filter((c) => c.threadId === openId && !c.deletedAt) : []), [comments, openId]);
   const linkOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;

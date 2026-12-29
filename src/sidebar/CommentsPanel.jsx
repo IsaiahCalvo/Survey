@@ -53,6 +53,7 @@ import { PinKindGlyph } from '../components/pins/PinGlyphs.jsx';
 import { requestPageCommentPin, setPageCommentHint, setPagePinsState } from '../services/pagePinsStore.js';
 import { PIN_KIND_LABELS, pinCode } from '../utils/pagePins.js';
 import { failureWords } from '../utils/failureWords.js';
+import { marksHidden, setMarksHidden } from '../utils/marksHidden.js';
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -442,6 +443,8 @@ export default function CommentsPanel({
   // Owner 2026-11-09: the zoom to the mark glides, and the mark is picked
   // so you can see which one the comment means.
   const goTo = useCallback((markId, pageNumber) => {
+    // As in the Annotations list: what you ask for is never one you can't see.
+    if (marksHidden()) setMarksHidden(false);
     const located = markId && typeof locateHistoryMark === 'function' ? locateHistoryMark(markId) : null;
     const page = located?.pageNumber || pageNumber;
     const box = (markId && typeof document !== 'undefined' ? measureMarkBox(document, markId, page) : null)
