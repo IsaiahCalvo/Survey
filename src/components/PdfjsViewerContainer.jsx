@@ -135,6 +135,7 @@ import {
 } from '../utils/pageRasterLod.js';
 import QuietLoading from './QuietLoading.jsx';
 import usePhoneLayout from '../hooks/usePhoneLayout.js';
+import { isPhoneLayout } from '../utils/layoutMode.js';
 import useCoarsePointer from '../hooks/useCoarsePointer.js';
 import { hasTouchInput } from '../utils/layoutMode.js';
 import { notePageDrawn, pageMounted, pageUnmounted, PAGE_CACHE_KEEP_MOBILE, PAGE_CACHE_KEEP_DESKTOP } from '../utils/pdfPageCacheTrim';
@@ -1936,7 +1937,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // shouldAutoRefit). Cleared when a new document loads.
   const lastFitRef = useRef(null);
   const autoFitModeRef = useRef(null);
-  // Where the page was before a side panel re-fitted it (utils/bandReturn.js).
+  // Where the page was before a side panel or a turn of the phone re-fitted it
+  // (utils/bandReturn.js).
   const bandReturnRef = useRef(NO_BAND_RETURN);
   // zoomToScale is declared further down; the side-panel measurer reaches it
   // through this ref.
@@ -6295,6 +6297,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         pageH: d.h,
         pageIndex,
         bandW,
+        phone: phoneLayout ? 1 : 0,
         // A panel took room from this fit, whoever asked for it (a document
         // reopened with its panel open too), so closing the panel gives the
         // page its full fit back.
@@ -6303,6 +6306,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // Opening or closing a panel does not change the viewer's own size
       // (panels float over it), so an automatic re-fit then has nothing to do
       // and the page stays exactly where it is.
+      // The window went from phone to wide (or back) and this layout has not
+      // changed over yet: the fit in the new layout follows (see below).
+      if (auto && !band && lastFit && isPhoneLayout() !== phoneLayout) return;
       if (auto && !band && !shouldAutoRefit(lastFit, fitRecord)) return;
       lastFitRef.current = fitRecord;
       newScale = computeFitScale({
@@ -6343,9 +6349,16 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     applyAnchoredScale(newScale, side.left + bandW / 2, inset + (el.clientHeight - inset) / 2);
     if (isFit && lastFitRef.current) lastFitRef.current.scale = scaleRef.current;
     // A panel that closes again puts the page back where it was before it
-    // opened, unless somebody moved it since (utils/bandReturn.js).
-    if (band && pendingAnchorRef.current && Math.abs(scaleRef.current - before) > 1e-4) {
-      const step = bandReturnStep(bandReturnRef.current, { fromScale: before, toScale: scaleRef.current, scrollTop: topBefore });
+    // opened, unless somebody moved it since (utils/bandReturn.js). So does a
+    // phone turned on its side and back, or a window sized and sized back.
+    if ((band || (auto && lastFit)) && pendingAnchorRef.current && Math.abs(scaleRef.current - before) > 1e-4) {
+      const step = bandReturnStep(bandReturnRef.current, {
+        fromScale: before,
+        toScale: scaleRef.current,
+        scrollTop: topBefore,
+        maxTop: el.scrollHeight - el.clientHeight,
+        ...(band ? null : { sameScale: 1e-6 }),
+      });
       bandReturnRef.current = step.next;
       if (step.top != null) pendingAnchorRef.current = { ...pendingAnchorRef.current, top: step.top, pageIndex };
       requestAnimationFrame(() => requestAnimationFrame(() => { step.next.rest = el.scrollTop; }));
@@ -6569,6 +6582,29 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     zoomToScale('fit', { auto: true });
     phoneOpenFitScaleRef.current = scaleRef.current;
   }, [layout.widestPt, phoneLayout, zoomToScale]);
+
+  // A folding phone opened, or a window pulled from phone width to wide: the
+  // resize comes before the layout has changed over, and a fit then left the
+  // page at the phone's 390px. That fit is skipped, and this one, in the new
+  // layout, takes its place, unless you zoomed since. The pages lie quite
+  // differently, so it lands the page you are on, as picking the fit does.
+  const fittedLayoutRef = useRef(phoneLayout);
+  useLayoutEffect(() => {
+    if (fittedLayoutRef.current === phoneLayout) return undefined;
+    fittedLayoutRef.current = phoneLayout;
+    const raf = requestAnimationFrame(() => {
+      const el = scrollerRef.current;
+      const lastFit = lastFitRef.current;
+      if (!el || !lastFit || isInTabBehind(el) || !(el.clientWidth > 0) || gestureRef.current) return;
+      const before = scaleRef.current;
+      if (Math.abs(before - lastFit.scale) > 1e-3) return;
+      autoFitModeRef.current = lastFit.mode;
+      zoomToScaleRef.current?.(lastFit.mode);
+      if (Math.abs(scaleRef.current - before) <= 1e-4) autoFitModeRef.current = null;
+      sideMeasureRef.current?.requestCentre();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [phoneLayout]);
 
   useLayoutEffect(() => {
     const pending = pendingViewportFitRef.current;
