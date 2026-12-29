@@ -32,8 +32,14 @@ if flow ios-open-in-survey; then
   open -a Simulator
   sleep 60
   xcrun simctl io "$UDID" screenshot "$OUT/1-share-sheet.png"
-  for try in 1 2 3; do
-    swift .github/native-flows/sim-click.swift 0.39 0.74
+  # A busy Mac's simulator can lose a click: the sheet then just stays open
+  # (Dec 29: three lost in a row, twice). So it tries six times, holding the
+  # button for a different time each time, always short of a long press.
+  try=0
+  for hold in 0.15 0.3 0.08 0.4 0.2 0.3; do
+    try=$((try + 1))
+    open -a Simulator
+    swift .github/native-flows/sim-click.swift 0.39 0.74 "$hold"
     screencapture -x "$OUT/mac-$try.png"
     running && break
   done

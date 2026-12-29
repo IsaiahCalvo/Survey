@@ -149,7 +149,7 @@ jobs:
           curl -fsSL https://get.maestro.mobile.dev | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Open a PDF in Survey from Safari
-        timeout-minutes: 15
+        timeout-minutes: 20
         env:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
           MAESTRO_CLI_NO_ANALYTICS: '1'
