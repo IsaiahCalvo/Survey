@@ -207,6 +207,18 @@
 .company-filters .company-note {
   margin: 0;
 }
+.company-log-none {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.company-log-none .company-note {
+  margin: 0;
+}
+.company-held {
+  margin: 8px 0 0;
+}
 .company-chips {
   display: flex;
   gap: 4px;

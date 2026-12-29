@@ -159,7 +159,8 @@ export async function inviteToCompany(orgId, email, role) {
 
 // Email the person that an invite is waiting. The server builds the email
 // from the invite row; a failure here never undoes the invite, which still
-// shows in their Settings, Company. Answers 'sent', 'needs-plan' or 'failed'.
+// shows in their Settings, Company. Answers 'sent', 'recent' (the
+// server emailed it in the last 10 minutes), 'needs-plan' or 'failed'.
 export async function emailCompanyInvite(inviteId, { inviterName = '', appOrigin = '' } = {}) {
   try {
     const { data, error } = await supabase.functions.invoke('send-invite-email', {
@@ -170,20 +171,28 @@ export async function emailCompanyInvite(inviteId, { inviterName = '', appOrigin
     if (!status && error) {
       try { status = (await error.context?.json?.())?.status || 0; } catch { /* not JSON */ }
     }
-    return status === 403 ? 'needs-plan' : 'failed';
+    return status === 403 ? 'needs-plan' : status === 409 ? 'recent' : 'failed';
   } catch {
     return 'failed';
   }
+}
+
+// The company's name as part of a file name: accents off, letters of any alphabet kept.
+export function companyFileSlug(name) {
+  return String(name || '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').normalize('NFC')
+    .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'company';
 }
 
 // Words for the invite banner, from how each email went.
 export function inviteEmailSummary(results) {
   const by = (kind) => results.filter((r) => r.email === kind).map((r) => r.address);
   const sent = by('sent');
+  const recent = by('recent');
   const plan = by('needs-plan');
   const failed = by('failed');
   const parts = [];
   if (sent.length) parts.push(`Invited ${sent.join(', ')}. We emailed them; they join from Settings, Company.`);
+  if (recent.length) parts.push(`We emailed ${recent.join(', ')} a few minutes ago, so no second email went out. You can email them again 10 minutes after the last one.`);
   const quiet = [...plan, ...failed];
   if (quiet.length) {
     parts.push(`Invited ${quiet.join(', ')}. ${plan.length && !failed.length
