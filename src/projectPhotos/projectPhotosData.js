@@ -2,6 +2,7 @@
    writes public.project_photos and public.project_photo_links (migration
    20261114120000_project_photos.sql) and the private `project-photos`
    bucket. Signed URLs are cached per path for most of their life. */
+import { inIdChunks } from '../utils/inIdChunks.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { normalizeMediaMime, preparePhotoForUpload } from '../services/surveyMediaService';
@@ -451,7 +452,7 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     const gone = before.filter((p) => ids.includes(p.id));
     // The panel already hides pending rows. Preserve photos and links until
     // the server confirms which deletes succeeded, even if a reload fails.
-    const { data, error: err } = await client.from('project_photos').delete().in('id', ids).select('id');
+    const { data, error: err } = await inIdChunks(ids, (chunk) => client.from('project_photos').delete().in('id', chunk).select('id'));
     const deleted = new Set((data || []).map((r) => r.id));
     if (deleted.size && visit.active) {
       visit.photoVersion++;

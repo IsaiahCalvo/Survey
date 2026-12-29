@@ -7,7 +7,7 @@ import { Avatar, EmptyState } from '../home/HubShell';
 import { ListRowsSkeleton } from '../components/Skeleton.jsx';
 import { presenceInitials } from '../components/presenceIdentity.js';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
-import { ACTIVITY_PAGE, bucketLabel, describeProjectEvent, eventDocumentId, groupActivity } from './projectActivity.js';
+import { ACTIVITY_PAGE, bucketLabel, describeProjectEvent, eventDocumentId, groupActivity, namesInEvents } from './projectActivity.js';
 import { timeAgo } from './projectItems.js';
 import './projectItems.css';
 
@@ -85,10 +85,11 @@ export default function ProjectActivityPanel({ project, lookupMember, documents 
     const id = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(id);
   }, []);
+  const namesSeen = namesInEvents(data.events);
   const nameOf = (id) => {
     if (!id) return 'Someone';
     if (id === user?.id) return 'You';
-    return lookupMember?.(id)?.name || 'Teammate';
+    return lookupMember?.(id)?.name || namesSeen.get(id) || 'Teammate';
   };
   const docsById = new Map(documents.map((d) => [String(d.id), d]));
   const groups = groupActivity(data.events);
@@ -134,7 +135,7 @@ export default function ProjectActivityPanel({ project, lookupMember, documents 
             {data.error === 'more' ? 'Could not load older activity.' : 'Could not load activity.'}
             <button type="button" className="btn" data-activity-more
               disabled={data.loading} onClick={data.error === 'reload' ? data.reload : data.loadMore}>
-              Retry
+              Try again
             </button>
           </div>
         ) : data.more ? (

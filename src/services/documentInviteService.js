@@ -226,7 +226,7 @@ export async function createDocumentInvite({ documentId, role, email = null, cur
         retryable: emailResult?.retryable !== false,
         error: inviteEmailFailureMessage(emailResult, {
           completedAction: pendingAcceptanceMarker ? 'Access was granted' : 'The invite was created',
-          retryInstruction: 'Retry it from Manage Access.',
+          retryInstruction: 'Try again from Manage Access.',
         }),
       };
     }
@@ -253,7 +253,7 @@ export async function createDocumentInvite({ documentId, role, email = null, cur
         accessGranted: true,
         emailSent: true,
         retryable: true,
-        error: 'Access was granted and the notification was delivered, but the pending invite could not be closed. Retry to finish closing it.',
+        error: 'Access was granted and the notification was delivered, but the pending invite could not be closed. Try again to finish closing it.',
       };
     }
   }
@@ -397,7 +397,7 @@ export async function resendDocumentInvite(
             expiresAt,
             emailSent: true,
             retryable: true,
-            error: 'The notification was delivered, but the pending invite could not be closed. Retry to finish closing it.',
+            error: 'The notification was delivered, but the pending invite could not be closed. Try again to finish closing it.',
           };
         }
       }

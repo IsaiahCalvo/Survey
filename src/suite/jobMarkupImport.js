@@ -12,7 +12,7 @@ import { walkMarkToSurvey } from './walkMarkToSurvey.js';
 import { sameSpot } from './surveyMarkup.js';
 import {
   MEASURE_PRESETS, MEASURE_SCALES_META_KEY, isValidMeasureScale, metaScaleForPage, nextMeasureScaleMeta,
-  normalizeMeasureScaleMeta, pageScaleFromObjects, scaleFromPreset,
+  normalizeMeasureScaleMeta, pageScaleFromObjects, sameMeasureScale, scaleFromPreset,
 } from '../utils/measure/measureScale.js';
 import { LAYERS_META_KEY, addLayer, normalizeLayerState } from '../utils/layers.js';
 
@@ -144,6 +144,17 @@ function importScales(handle, entries) {
   return count;
 }
 
+/**
+ * A size measured at another scale than the page's reads as it was measured, on
+ * a scale of its own. The page reads its scale off its newest measurement, so
+ * without that it would change every size already on the page.
+ */
+function onItsOwnScale(object, pageScale) {
+  const scale = object.data?.measure?.scale;
+  if (!isValidMeasureScale(scale) || !isValidMeasureScale(pageScale) || sameMeasureScale(scale, pageScale)) return object;
+  return { ...object, data: { ...object.data, measure: { ...object.data.measure, ownScale: true } } };
+}
+
 /** @returns {{marks:number, scales:number}} how many of each were added */
 export function importJobMarkups({ floor, ...rest }) {
   const isScale = ({ mark }) => mark?.shape === 'pageScale';
@@ -153,6 +164,7 @@ export function importJobMarkups({ floor, ...rest }) {
 
 function importMarks({ handle, floor, pageSize, jobId, newId }) {
   const byPage = { ...handle.getByPage() };
+  const scales = normalizeMeasureScaleMeta(handle.getMeta(MEASURE_SCALES_META_KEY));
   const imported = [...(handle.getMeta(JOB_MARKUPS_META) || [])];
   const seen = new Set(imported.filter((entry) => entry.jobId === jobId).map((entry) => entry.key));
   // A job file made here and opened again: its marks are still on this very file,
@@ -197,8 +209,9 @@ function importMarks({ handle, floor, pageSize, jobId, newId }) {
     const id = newId();
     // Walkthru says how each mark was painted; Plot's red lines are plain.
     const painted = Boolean(mark.style && typeof mark.style === 'object');
-    const object = painted ? walkMarkToSurvey(mark, { page, pageNumber, id, linkPage, pageSize }) : editableMark(mark, page, pageNumber, id);
-    if (!object || isHere(mark, object, page)) continue;
+    const drawn = painted ? walkMarkToSurvey(mark, { page, pageNumber, id, linkPage, pageSize }) : editableMark(mark, page, pageNumber, id);
+    if (!drawn || isHere(mark, drawn, page)) continue;
+    const object = onItsOwnScale(drawn, pageScaleFromObjects(byPage[pageNumber]?.objects) || metaScaleForPage(scales, pageNumber));
     if (!painted && ['rectangle', 'ellipse', 'cloud'].includes(mark.shape)) object.strokeWidth = 1;
     object.id = id;
     object.data = { ...object.data, id };

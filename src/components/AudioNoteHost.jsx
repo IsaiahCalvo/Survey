@@ -4,7 +4,8 @@
  *     Choose file, listen back, then Insert pins a speaker badge mid-page in
  *     view (one save, one Undo step, picked). Clips stop at 2 minutes.
  *   - Play on the picked bar (AUDIO_NOTE_PLAY_EVENT) plays the picked note;
- *     the button reads Stop while it plays, and stops it.
+ *     the button reads Stop while it plays, and stops it. Someone who can
+ *     only look has no bar: a tap on the badge itself plays and stops it.
  * The mark and its rules: utils/audioNote.js. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import DialogCard from './DialogCard.jsx';
@@ -110,7 +111,9 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
       open={open}
       title="New audio note"
       ariaLabel="New audio note"
-      onClose={onCancel}
+      // Escape, the X or a press outside ends a recording and keeps it here;
+      // the Cancel button throws it away (KAL-1043).
+      onClose={recState === 'recording' ? stopRec : onCancel}
       width={380}
       zIndex={1400}
       cardProps={{ 'data-audio-note-dialog': 'create' }}
@@ -129,8 +132,10 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
         </>
       )}
     >
+      {/* One height for ready, recording and recorded: the window never jumps. */}
+      <div className="audio-note-dialog__body">
       {recording ? (
-        <SurveyAudioRecorderBar recorder={recorder} />
+        <SurveyAudioRecorderBar recorder={recorder} ownCancel={false} />
       ) : (
         <div className="audio-note-dialog__actions">
           <button type="button" className="hub-btn dialog-touch-pad" data-audio-note-record="" disabled={reading} onClick={() => { setError(''); recorder.start(); }}>
@@ -167,6 +172,7 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
         <p className="audio-note-dialog__hint">Record up to 2 minutes, or choose an audio file.</p>
       )}
       {error && <div role="alert" className="audio-note-dialog__error">{error}</div>}
+      </div>
     </DialogCard>
   );
 }
@@ -201,8 +207,8 @@ export default function AudioNoteHost({
   selectedRef.current = selectedAudio;
   useEffect(() => {
     if (!isActive) return undefined;
-    const onPlay = () => {
-      const picked = selectedRef.current;
+    const onPlay = (event) => {
+      const picked = event.detail || selectedRef.current; // a view-only tap names its note
       if (!picked) return;
       const same = playingRef.current?.id === picked.id;
       stopPlaying();

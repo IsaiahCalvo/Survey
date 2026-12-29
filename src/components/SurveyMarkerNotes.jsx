@@ -6,6 +6,7 @@
 // references in `note.media`. Every write goes through `onUpdateNote`, a
 // functional patch of the marker's `note`, so sync, localStorage and the
 // Excel row see the same marker change the old dialogs made.
+import { endTypingAfterPress } from '../utils/endTypingAfterPress.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
@@ -25,10 +26,14 @@ import {
 } from '../services/surveyMediaService';
 import { extractWalkthruNoteText } from '../suite/walkthruNoteText.js';
 import { deleteSurveyMediaOrQueue, retrySurveyMediaDeletesSoon } from '../services/surveyMediaDeleteQueue';
-import { isWaitForSignalError, listQueuedSurveyMedia, onSurveyMediaQueueChange, queueSurveyMediaUpload } from '../services/surveyMediaUploadQueue.js';
+import { isWaitForSignalError, removeQueuedSurveyMedia } from '../services/surveyMediaUploadQueue.js';
+import { keepMarkerMedia } from '../services/waitingMarkerMedia.js';
+import { useWaitingMedia, withWaiting } from './useWaitingMedia.js';
 import SurveyMediaStrip, { mediaKindLabel } from './SurveyMediaStrip';
 import { SurveyAudioRecorderBar, SurveyMediaUploadTile, useAudioRecorder } from './SurveyMediaCapture';
 import { useTooltip } from './Tooltip';
+import { revealInSheet } from '../mobile/useMobileSheetMotion.js';
+import { revealInOwnScroller } from '../utils/revealInOwnScroller.js';
 import './surveyMarkerNotes.css';
 
 const SAVED_TICK_MS = 1600;
@@ -153,14 +158,15 @@ function SurveyNoteField({ text, onSave, variant, autoFocus, onAutoFocused, read
 
   // iOS WKWebView does not blur a field when you tap plain content outside
   // it, so the keyboard would stay up and the note unsaved: any press outside
-  // the field ends the typing (and still does what it was aimed at).
+  // the field ends the typing (and still does what it was aimed at, see
+  // endTypingAfterPress).
   useEffect(() => {
     const onDown = (event) => {
       const el = fieldRef.current;
       if (!el || document.activeElement !== el) return;
       const target = event.target;
       if (target === el || (target?.nodeType === 1 && el.contains(target))) return;
-      el.blur();
+      endTypingAfterPress(event, el);
     };
     document.addEventListener('pointerdown', onDown, true);
     return () => document.removeEventListener('pointerdown', onDown, true);
@@ -259,36 +265,15 @@ export default function SurveyMarkerNotes({
     || (import.meta.env.DEV ? globalThis.__surveyMediaTestDocumentId : null)
     || null;
   const [pending, setPending] = useState([]);
-  // Files waiting on this device for a signal (#1978), shown as pending tiles.
-  const [waiting, setWaiting] = useState([]);
-  useEffect(() => {
-    if (!documentId || !markerId) { setWaiting([]); return undefined; }
-    let live = true;
-    const urls = [];
-    const load = () => listQueuedSurveyMedia(documentId, markerId).then((rows) => {
-      if (!live) return;
-      urls.splice(0).forEach((url) => URL.revokeObjectURL(url));
-      setWaiting(rows.map((row) => {
-        const previewUrl = row.kind === 'photo' && row.blob && typeof URL !== 'undefined' ? URL.createObjectURL(row.blob) : null;
-        if (previewUrl) urls.push(previewUrl);
-        return { key: `waiting-${row.key}`, kind: row.kind, name: row.name, progress: 0, previewUrl, waiting: true };
-      }));
-    });
-    load();
-    const off = onSurveyMediaQueueChange((docId) => { if (docId === documentId) load(); });
-    return () => {
-      live = false;
-      off();
-      urls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [documentId, markerId]);
+  // Files waiting on this device for a signal (#1978), after the saved ones.
+  const waiting = useWaitingMedia(documentId, markerId);
   // Its own confirm, portalled above the phone sheet and the media viewer
   // (the rail's shared one renders inside the rail, under the sheet).
   const [askConfirm, confirmDialogElement] = useConfirmDialog();
   const mountedRef = useRef(true);
   useEffect(() => () => { mountedRef.current = false; }, []);
   // A Photo or Signature line's media shows on its line, not here.
-  const items = useMemo(() => normalizeNoteMedia(note || {}).filter((item) => !item.lineId), [note]);
+  const items = useMemo(() => withWaiting(normalizeNoteMedia(note || {}), waiting).filter((item) => !item.lineId), [note, waiting]);
 
   const saveText = useCallback((text) => {
     onUpdateNote((prev) => ({ ...prev, text }));
@@ -339,7 +324,7 @@ export default function SurveyMarkerNotes({
         if (isWaitForSignalError(error)) {
           // #1978: no signal. The file waits on this device and uploads when
           // the signal is back (SurveySpacesRail flushes the queue).
-          await queueSurveyMediaUpload({ documentId, markerId, file, kind, durationMs });
+          await keepMarkerMedia({ documentId, markerId, file, kind, durationMs });
           finish();
           showToast(`No signal. "${file.name || mediaKindLabel(kind).toLowerCase()}" is saved on this device and uploads when you're back online.`, 'info');
           return;
@@ -354,14 +339,28 @@ export default function SurveyMarkerNotes({
     });
   }, [canEdit, documentId, markerId, onUpdateNote]);
 
+  // Escape, another Survey Marker or a closed panel ends the take and keeps it
+  // (KAL-1043). It waits on this device first, so it lands on the marker even
+  // when the whole document is closed (services/waitingMarkerMedia.js).
+  const keepLeftTake = async (file, durationMs) => {
+    if (!documentId) { showToast('Save this document to your account before adding media.', 'warn'); return; }
+    try {
+      await keepMarkerMedia({ documentId, markerId, file, kind: 'audio', durationMs });
+      showToast('Recording saved on the Survey Marker.', 'success');
+    } catch {
+      uploadFiles([file], { durationMs });
+    }
+  };
   const recorder = useAudioRecorder({
-    onRecorded: (file, durationMs) => uploadFiles([file], { durationMs }),
+    keepOnLeave: canEdit,
+    onRecorded: (file, durationMs, { left } = {}) => (left ? keepLeftTake(file, durationMs) : uploadFiles([file], { durationMs })),
   });
 
   const removeItem = useCallback(async (item) => {
     const kind = mediaKindLabel(item.kind).toLowerCase();
-    const confirmed = await askConfirm({ title: `Remove this ${kind}?`, message: 'It is removed from this Survey Marker for everyone.', confirmLabel: 'Remove', danger: true });
+    const confirmed = await askConfirm({ title: `Remove this ${kind}?`, message: item.queued ? 'It has not been uploaded yet, so there is no other copy.' : 'It is removed from this Survey Marker for everyone.', confirmLabel: 'Remove', danger: true });
     if (!confirmed) return;
+    if (item.queued) { await removeQueuedSurveyMedia(item.queued); return; }
     // Legacy ids are positional ("legacy-photo-0"), so a legacy item must
     // also match its bytes to be the one that was on screen.
     const isTarget = (entry) => entry.id === item.id && (entry.legacyDataUrl || null) === (item.legacyDataUrl || null);
@@ -416,11 +415,23 @@ export default function SurveyMarkerNotes({
       if (files.length) uploadFiles(files);
     },
   } : {};
-  const shownPending = waiting.length ? [...pending, ...waiting] : pending;
-  const hasMedia = items.length > 0 || shownPending.length > 0;
+  const hasMedia = items.length > 0 || pending.length > 0;
+
+  // The recorder's Stop button and a file just added open under the note, which
+  // can be the last line on screen: bring them into view.
+  const notesRef = useRef(null);
+  const recording = recorder.state !== 'idle';
+  const adding = pending.length > 0;
+  useEffect(() => {
+    if (!recording && !adding) return;
+    const block = notesRef.current;
+    if (variant === 'desktop') revealInOwnScroller(block);
+    else revealInSheet(block);
+  }, [recording, adding, variant]);
 
   return (
     <div
+      ref={notesRef}
       className={`survey-marker-notes survey-marker-notes--${variant}${dragOver ? ' is-drag-over' : ''}`}
       data-testid="survey-marker-notes"
       {...dropHandlers}
@@ -448,7 +459,7 @@ export default function SurveyMarkerNotes({
         <SurveyMediaStrip
           variant={variant}
           items={items}
-          pending={shownPending}
+          pending={pending}
           canRemove={canEdit}
           onRemove={removeItem}
           onDropFiles={null}

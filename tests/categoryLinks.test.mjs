@@ -146,7 +146,7 @@ test('wired in: the dialog shows the side-by-side rows and Dashboard saves the l
   assert.match(dialog, /fresh \? startingPicks\(rows\) : keepPicks\(prev, rows, oneModule, ALL\)/);
   assert.match(dialog, /data-walkthru-add-category/);
   assert.match(dash, /onAddCategory=\{addWalkCategoryToModule\}/);
-  assert.match(dialog, /onSend\(\{ walk, template, categoryFor, links, here: planned\.here \}\)/);
+  assert.match(dialog, /onSend\(\{ walk, template, categoryFor, links, here: planned\.here, onStep:/);
   assert.match(dash, /saveCategoryLinks\(\{/);
   assert.match(dash, /from\('node_types'\)\s+\.update\(\{ library_entry_id: entryId \}\)\.eq\('id', nodeTypeId\)\.select\('id'\)/);
 });

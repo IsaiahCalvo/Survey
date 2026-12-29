@@ -1,3 +1,4 @@
+import { inIdChunks } from '../utils/inIdChunks.js';
 import { readProjectRows } from './projectItemPages.js';
 /* Data for Projects Issues and Tasks (projectItems.js has the rules). Reads
    and writes public.project_items and its events and comments (migration
@@ -345,10 +346,10 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     const stamp = archived ? new Date().toISOString() : null;
     const before = new Map(itemsRef.current.filter((i) => ids.includes(i.id)).map((i) => [i.id, i]));
     if (scope.current?.key === key) setItems((cur) => cur.map((i) => (ids.includes(i.id) ? { ...i, archived_at: stamp } : i)));
-    const answer = await write(ids, () => client.from('project_items')
-      .update({ archived_at: stamp }).in('id', ids).select('id'), true);
-    const { data, error: err, stale } = answer;
-    const confirmed = err ? [] : confirmedIds(ids, data);
+    const answer = await write(ids, () => inIdChunks(ids, (chunk) => client.from('project_items')
+      .update({ archived_at: stamp }).in('id', chunk).select('id')), true);
+    const { data, stale } = answer;
+    const confirmed = confirmedIds(ids, data);
     if (!stale) for (const id of confirmed) {
       const row = serverRef.current.get(id);
       if (row) serverRef.current.set(id, { ...row, archived_at: stamp });
@@ -365,8 +366,8 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     if (!live || !ids?.length) return { error: 'No items available' };
     const before = itemsRef.current;
     if (scope.current?.key === key) setItems((cur) => cur.filter((i) => !ids.includes(i.id)));
-    const { data, error: err, stale } = await write(ids, () => client.from('project_items').delete().in('id', ids).select('id'), true);
-    const deleted = new Set(err ? [] : confirmedIds(ids, data));
+    const { data, error: err, stale } = await write(ids, () => inIdChunks(ids, (chunk) => client.from('project_items').delete().in('id', chunk).select('id')), true);
+    const deleted = new Set(confirmedIds(ids, data));
     if (stale) return { stale, error: deleted.size !== ids.length ? err?.message || 'Delete failed' : null };
     for (const id of deleted) serverRef.current.delete(id);
     if (deleted.size !== ids.length) {

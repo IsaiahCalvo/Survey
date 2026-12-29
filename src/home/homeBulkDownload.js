@@ -46,7 +46,7 @@ export async function downloadDocumentsZip({ client, user = null, documents, dow
   for (const { doc, path } of files) {
     try {
       let bytes = await bytesOf(await download(doc.file_path));
-      bytes = await withStoredMarks(client, doc.id, bytes, { authorNameFor: await loadMarkAuthorNamer(client, doc.id, user) });
+      bytes = await withStoredMarks(client, doc.id, bytes, { actorUserId: user?.id, authorNameFor: await loadMarkAuthorNamer(client, doc.id, user) });
       zip.file(path, bytes);
       count += 1;
     } catch (error) {

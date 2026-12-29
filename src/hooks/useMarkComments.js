@@ -6,7 +6,7 @@
 // Multiple mounts for the same document (e.g. CommentsPanel + PagePinsHost)
 // share one visibility-gated listener to avoid duplicate
 // Realtime subscriptions and pause while the browser tab is hidden.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient.js';
 import { listCommentPeople, listMarkComments, mapCommentRow, mergeComment, saveCommentSheets } from '../services/markComments.js';
 import { commentMoves, seenCommentSheets, setCommentRows, useCommentSheets } from '../services/commentSheets.js';
@@ -14,6 +14,8 @@ import { commentSheetChanges, noteCommentSheets, placeComments } from '../utils/
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
 import { listenToRows } from '../services/rowNotes.js';
 import { createVisibilityGatedSubscription } from '../utils/realtimePolicy.js';
+import { onServerBack } from '../utils/serverReachable.js';
+import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 
 const sharedCommentSubscriptions = new Map();
 
@@ -54,10 +56,19 @@ export function acquireMarkCommentsRealtime(documentId, { onRow, onResume, clien
   };
 }
 
+// Until the list of people is in (or with no internet), your own comment
+// carries your name, not "Former member".
+function justMe() {
+  const me = readStoredAuthUser(supabase?.auth?.storageKey);
+  const about = me?.user_metadata || {};
+  return me ? [{ id: me.id, name: about.full_name || about.name || [about.first_name, about.last_name].filter(Boolean).join(' ') || null, email: me.email || null, guest: false }] : [];
+}
+
 export function useMarkComments(documentId, { enabled = true } = {}) {
   const [comments, setComments] = useState([]);
   const [people, setPeople] = useState([]);
   const [status, setStatus] = useState('idle'); // idle | loading | ready | error
+  const loadRef = useRef(null);
 
   useEffect(() => {
     setComments([]);
@@ -67,10 +78,13 @@ export function useMarkComments(documentId, { enabled = true } = {}) {
       setStatus('idle');
       return undefined;
     }
+    setPeople(justMe());
     let cancelled = false;
-    setStatus('loading');
+    let failed = false;
     const loadComments = () => {
-      Promise.all([listMarkComments(supabase, documentId), listCommentPeople(supabase, documentId).catch(() => [])])
+      failed = false;
+      setStatus('loading');
+      Promise.all([listMarkComments(supabase, documentId), listCommentPeople(supabase, documentId).catch(justMe)])
         .then(([list, who]) => {
           if (cancelled) return;
           setComments((live) => live.reduce(mergeComment, list));
@@ -80,10 +94,14 @@ export function useMarkComments(documentId, { enabled = true } = {}) {
         .catch((err) => {
           if (cancelled) return;
           console.warn('[comments] could not load', err?.message || err);
+          failed = true;
           setStatus('error');
         });
     };
+    loadRef.current = loadComments;
     loadComments();
+    // Opened with no internet: ask again once the server answers.
+    const unwatch = onServerBack(() => { if (failed) loadComments(); });
     const releaseChannel = acquireMarkCommentsRealtime(documentId, {
       onRow: (row) => {
         if (cancelled) return;
@@ -91,6 +109,7 @@ export function useMarkComments(documentId, { enabled = true } = {}) {
       },
       onResume: () => {
         if (cancelled) return;
+        if (failed) { loadComments(); return; }
         listMarkComments(supabase, documentId)
           .then((list) => {
             if (cancelled) return;
@@ -101,6 +120,8 @@ export function useMarkComments(documentId, { enabled = true } = {}) {
     });
     return () => {
       cancelled = true;
+      loadRef.current = null;
+      unwatch();
       releaseChannel();
     };
   }, [documentId, enabled]);
@@ -109,6 +130,8 @@ export function useMarkComments(documentId, { enabled = true } = {}) {
   const applyLocal = useCallback((comment) => {
     if (comment?.id) setComments((current) => mergeComment(current, comment));
   }, []);
+
+  const reload = useCallback(() => loadRef.current?.(), []);
 
   // Each comment shows on the page its sheet has now (utils/commentSheets.js).
   const sheets = useCommentSheets(documentId);
@@ -131,5 +154,5 @@ export function useMarkComments(documentId, { enabled = true } = {}) {
     return () => clearTimeout(timer);
   }, [documentId, comments, status, sheets]);
 
-  return { comments: placed, people, status, applyLocal };
+  return { comments: placed, people, status, applyLocal, reload };
 }

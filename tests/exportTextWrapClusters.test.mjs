@@ -167,7 +167,16 @@ const drawnLatinLines = (content) => shownGlyphs(content).map((token) => (
 // stream is only comparable inside one process. Normalising the names away
 // leaves the operators, the glyph bytes, the positions and the /BBox — the
 // whole of what "the layout did not move" means.
-const normalise = (text) => text
+//
+// Thai, Hebrew and Arabic marks are moved over their letter inside a line since
+// 2026-12-28 (TJ and Ts, then an empty Tj). That is not wrapping, so the moves are
+// folded away too: the same glyphs in the same line read the same here.
+// tests/rightToLeftExport.test.mjs checks the moves themselves.
+const foldMarkMoves = (text) => text.replace(
+  /((?:\[[^\]]*\] TJ\n|-?[\d.]+ Ts\n)+)<> Tj/g,
+  (_all, moves) => `<${(moves.match(/<[0-9A-Fa-f]+>/g) || []).map((code) => code.slice(1, -1)).join('')}> Tj`,
+);
+const normalise = (text) => foldMarkMoves(text)
   .replace(/\/([A-Za-z0-9+#]+)-\d+/g, '/$1-X')
   .replace(/\/GS-\d+/g, '/GS-X');
 const sha = (text) => createHash('sha256').update(normalise(text), 'latin1').digest('hex').slice(0, 32);

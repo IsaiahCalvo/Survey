@@ -192,6 +192,15 @@ const KeyboardShortcutsOverlay = () => {
           </button>
         </div>
 
+        {/* Above the rows, not among them: the reason a key was refused shows
+            wherever the list is scrolled to, and nothing moves to make room. */}
+        <p
+          role={bindingError ? 'alert' : undefined}
+          style={{ flex: 'none', color: bindingError ? 'var(--danger-text)' : COLORS.text.muted, margin: 0, padding: '0 clamp(14px, 4vw, 24px) 16px', fontSize: '13px' }}
+        >
+          {bindingError || 'To change a shortcut, click it, then press the new keys.'}
+        </p>
+
         {/* Shortcuts List */}
         {/* KAL-444: the list grew from 6 honest-ish rows to every key the app
             answers to, so rows are compact enough to scan instead of scroll. */}
@@ -208,8 +217,6 @@ const KeyboardShortcutsOverlay = () => {
             WebkitOverflowScrolling: 'touch',
           }}
         >
-        <p style={{ color: COLORS.text.muted, margin: '0 0 16px', fontSize: '13px' }}>To change a shortcut, click it, then press the new keys.</p>
-        {bindingError && <p role="alert" style={{ color: 'var(--danger)' }}>{bindingError}</p>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {shortcuts.map((section, idx) => (
             <div key={idx}>

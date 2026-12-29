@@ -53,7 +53,7 @@ test('partial archive removes rows immediately, then offers Undo and Retry for d
   assert.equal(s.undo[0].count, 2);
   assert.equal(s.undo[0].message, 'Moved 2 documents to Archive');
   assert.match(s.notices[0].message, /Two.pdf.*Offline/);
-  assert.equal(s.notices[0].action.label, 'Retry');
+  assert.equal(s.notices[0].action.label, 'Try again');
   s.undo[0].onUndo();
   await setImmediate();
   assert.deepEqual(s.restores, [['a', 'c']]);

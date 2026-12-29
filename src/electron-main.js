@@ -1,6 +1,6 @@
 // electron-main.js
 // electron-main.js
-const { app, BrowserWindow, ipcMain: electronIpcMain, dialog, shell, Menu, nativeTheme, safeStorage, screen } = require('electron');
+const { app, BrowserWindow, ipcMain: electronIpcMain, dialog, shell, Menu, nativeTheme, safeStorage, screen, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { exec, spawn } = require('child_process');
@@ -65,6 +65,19 @@ function isTrustedAppIpcEvent(event) {
     appPath: app.getAppPath(),
     platform: process.platform,
   });
+}
+// The camera, microphone and location are for the app's own page. Electron says
+// yes to any page that asks, a sign-in page in the same window included.
+const DEVICE_PERMISSIONS = new Set(['media', 'geolocation', 'midi', 'midiSysex', 'display-capture', 'idle-detection']);
+function guardDevicePermissions(session) {
+  if (!session?.setPermissionRequestHandler) return;
+  const allowed = (sender, permission, url) => !DEVICE_PERMISSIONS.has(permission)
+    || isTrustedAppIpcEvent({ sender, senderFrame: { url: url || sender?.getURL?.() } });
+  session.setPermissionRequestHandler((sender, permission, answer, details) => {
+    answer(allowed(sender, permission, details?.isMainFrame === false ? 'about:blank' : details?.requestingUrl));
+  });
+  session.setPermissionCheckHandler?.((sender, permission, _origin, details) => (
+    allowed(sender, permission, details?.isMainFrame === false ? 'about:blank' : details?.requestingUrl)));
 }
 const ipcMain = createTrustedIpcMain(electronIpcMain, isTrustedAppIpcEvent);
 
@@ -520,6 +533,7 @@ function createWindow() {
     },
   });
   surveyMainWindow = win;
+  guardDevicePermissions(win.webContents.session);
   if (windowState.maximized === true) win.maximize();
   keepWindowPlace(win);
 
@@ -991,7 +1005,8 @@ function createAppMenu() {
     {
       label: 'Window',
       submenu: [
-        { role: 'minimize' },
+        // Off the Mac, Ctrl+M is the page's own key (Keep this zoom).
+        isMac ? { role: 'minimize' } : { label: 'Minimize', click: () => getTargetWindow()?.minimize() },
         { role: 'zoom' },
         ...(isMac
           ? [
@@ -2192,8 +2207,15 @@ app.on('before-quit', (event) => {
 let isQuitting = false;
 let quitAttempt = 0;
 
+const STORAGE_FLUSH_MS = 2000;
+
 app.whenReady().then(() => {
   if (!isFirstCopy) return;
+  // Chromium writes localStorage to disk 5 to 60 seconds late. Projects,
+  // documents and templates made with no internet wait there to be sent
+  // (services/offlineLibrary.js), so a crash or a power cut lost them. With
+  // nothing new to write this does nothing.
+  setInterval(() => session.defaultSession.flushStorageData(), STORAGE_FLUSH_MS).unref?.();
   createWindow();
   createAppMenu();
 });

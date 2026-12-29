@@ -1,0 +1,20 @@
+# A link on the drawing opens over it; Done goes back to the same drawing.
+appId: host.exp.Exponent
+name: 2-link
+---
+- runFlow: parts/open.yaml
+- extendedWaitUntil:
+    visible: ".*claude.com.*"
+    timeout: 90000
+- tapOn: ".*claude.com.*"
+- extendedWaitUntil:
+    visible: "Done|Close"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 2-over-the-drawing
+- tapOn: "Done|Close"
+- extendedWaitUntil:
+    visible: "Share or export"
+    timeout: 90000
+- takeScreenshot: 2-back

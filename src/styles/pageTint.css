@@ -1,0 +1,33 @@
+/* The page's own tint box (src/components/PageTint.jsx). */
+[data-page-tint] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+[data-page-tint] > svg {
+  position: absolute;
+  inset: 0;
+}
+
+/* On a dark page a tint would only go darker, so there the ink lies over it. */
+html[data-dark-pages="on"] [data-page-tint] {
+  mix-blend-mode: normal;
+}
+
+/* The mark itself: found and picked here, seen in the box above. */
+[data-tint-source] {
+  opacity: 0;
+}
+
+/* It shows with the page's drawing, as the marks do (pageReveal.css). */
+.survey-pdfjs-page-div:not([data-raster-shown]) > [data-page-tint] {
+  opacity: 0;
+}
+
+[data-hold-pages="true"] .survey-pdfjs-page-div[data-raster-shown] > [data-page-tint] {
+  opacity: 1;
+}

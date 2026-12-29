@@ -15,12 +15,17 @@ export function tabStripScrollLeft({ scrollLeft, clientWidth, scrollWidth }, { o
   return next === scrollLeft ? null : next;
 }
 
-export function scrollTabIntoStrip(strip, tab, fade = TAB_STRIP_FADE_PX) {
+// `glide`: a tab the person just picked slides into view; without it (Settings
+// opening on a section) the strip starts there.
+export function scrollTabIntoStrip(strip, tab, fade = TAB_STRIP_FADE_PX, { glide = false } = {}) {
   // The tab's left edge in the strip's scrolled content, from the two boxes.
   const stripBox = strip.getBoundingClientRect();
   const tabBox = tab.getBoundingClientRect();
   const offsetLeft = tabBox.left - stripBox.left + strip.scrollLeft;
   const next = tabStripScrollLeft(strip, { offsetLeft, offsetWidth: tabBox.width }, fade);
-  if (next !== null) strip.scrollLeft = next;
+  if (next === null) return next;
+  const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  if (glide && !still && strip.scrollTo) strip.scrollTo({ left: next, behavior: 'smooth' });
+  else strip.scrollLeft = next;
   return next;
 }

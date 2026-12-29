@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { hasCoarsePointer } from '../hooks/useCoarsePointer';
-import { resendCooldownRemainingMs, passwordMeetsRequirements, authErrorMessage, authAnswerWithin, authNoAnswerMessage, isAuthNoAnswer, AUTH_ASIDE_MS, SIGN_IN_ANSWER_MS } from './authFlow';
+import { resendCooldownRemainingMs, passwordMeetsRequirements, authErrorMessage, EMAIL_NOT_CONFIRMED_MESSAGE, authAnswerWithin, authNoAnswerMessage, isAuthNoAnswer, AUTH_ASIDE_MS, SIGN_IN_ANSWER_MS } from './authFlow';
 import PasswordRequirements from './PasswordRequirements';
 import Spinner from './Spinner';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
@@ -175,6 +175,13 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
           await authAnswerWithin(signIn(email, password, captchaToken), SIGN_IN_ANSWER_MS - (Date.now() - pressedAt));
         } catch (signInError) {
           if (isAuthNoAnswer(signInError)) throw signInError;
+          // An email that isn't confirmed yet opens the page with the Resend
+          // button: the first link may be lost or too old.
+          if (authErrorMessage(signInError) === EMAIL_NOT_CONFIRMED_MESSAGE) {
+            setMode('confirm');
+            setError(EMAIL_NOT_CONFIRMED_MESSAGE);
+            return;
+          }
           // A work email whose company signs in with its own account usually
           // has no Survey password: move to company sign-in instead of
           // leaving "email and password don't match" on screen.

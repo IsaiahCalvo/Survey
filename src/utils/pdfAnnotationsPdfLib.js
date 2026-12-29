@@ -52,6 +52,7 @@ import { renderPathToSvgAttrs } from './svgPathAttrs.js';
 // for why all three exist.
 import {
   buildTextFontRuns,
+  drawTextRun,
   collectDrawnTextSamples,
   embedEmojiRasters,
   embedUnicodeFallbackFonts,
@@ -106,6 +107,7 @@ import {
   applyFormFieldValuesToPdfDoc,
   collectFormFieldValues,
   drawAsShown,
+  fontsForAnswers,
   isFormFieldObject,
 } from './pdfFormFieldExport.js';
 import { isSurveyMarkerType } from './surveyMarkerType.js';
@@ -185,6 +187,7 @@ import {
   getSymbol, isSymbolStamp, symbolStampBox, symbolStampStrokeWidth, transformSymbolPath,
 } from './symbolLibrary.js';
 import { isNoSpaceCluster } from './textWrapMode.js';
+import { trueQuadratics } from './pdfTrueQuadratics.js';
 import { quadPageBox, quadTurn, quarterTurn, turnBox, turnPoint } from './textMarkupTurn.js';
 
 // ---------------------------------------------------------------------------
@@ -226,7 +229,8 @@ const pushPdfOperators = (page, operators) => {
 };
 
 /**
- * pdf-lib's PDFPage#drawSvgPath, operator for operator (same graphics-state
+ * pdf-lib's PDFPage#drawSvgPath, operator for operator but for its "Q", which it
+ * draws as another curve (pdfTrueQuadratics.js) (same graphics-state
  * embed, same default black border when the caller names neither colour), but
  * the operators reach the content stream through pushPdfOperators - so the
  * path length no longer bounds what can be drawn.
@@ -244,7 +248,7 @@ const drawSvgPathLinear = (page, path, options = {}) => {
   const borderColor = (!('color' in options) && !('borderColor' in options))
     ? rgb(0, 0, 0)
     : options.borderColor;
-  pushPdfOperators(page, buildSvgPathOperators(path, {
+  pushPdfOperators(page, trueQuadratics(buildSvgPathOperators(path, {
     x: options.x ?? page.getX(),
     y: options.y ?? page.getY(),
     scale: options.scale,
@@ -256,7 +260,7 @@ const drawSvgPathLinear = (page, path, options = {}) => {
     borderDashPhase: options.borderDashPhase ?? undefined,
     borderLineCap: options.borderLineCap ?? undefined,
     graphicsState,
-  }));
+  })));
 };
 
 const pdfExportDebug = (...args) => {
@@ -5729,7 +5733,7 @@ const fabricPathToOperators = (pathData) => {
     else if (command === 'C') ops.push(appendBezierCurve(num(cmd[1]), num(cmd[2]), num(cmd[3]), num(cmd[4]), num(cmd[5]), num(cmd[6])));
     else if (command === 'Z' || command === 'z') ops.push(closePathOperator());
   });
-  return ops;
+  return trueQuadratics(ops);
 };
 
 const drawFilledOutlineInk = (page, pathData, pageHeight, attrs) => {
@@ -6581,11 +6585,10 @@ const drawFlattenedText = (page, obj, pageHeight, fonts) => {
         return;
       }
       const origin = rotatePoint({ x: textX + runAdvance, y: appBaseline });
-      page.drawText(run.text, {
+      drawTextRun(page, run, {
         x: origin.x,
         y: getPdfY(pageHeight, origin.y),
         size: fontSize,
-        font: run.font,
         color: fill.color,
         opacity: fill.opacity * objectOpacity,
         ...(angle ? { rotate: degrees(pdfAngle) } : {}),
@@ -8182,11 +8185,10 @@ const flattenFormWidgetsForPrint = (pdfDoc, fonts, onScreen = false) => {
                 advance += side;
                 return;
               }
-              page.drawText(run.text, {
+              drawTextRun(page, run, {
                 x: x + 2 + advance,
                 y: baselineY,
                 size,
-                font: run.font,
                 color: black,
               });
               advance += widthOfTextRunsAtSize([run], size);
@@ -9151,9 +9153,11 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
     // into the exported document. Without this the export silently returned a
     // blank form. Fields stay editable and the value is baked into each
     // field's appearance stream (see pdfFormFieldExport for the reasoning).
+    const formAnswers = collectFormFieldValues(annotationsByPage);
     const formFieldDiagnostics = applyFormFieldValuesToPdfDoc(
       pdfDoc,
-      collectFormFieldValues(annotationsByPage),
+      formAnswers,
+      { fallbacks: await fontsForAnswers(pdfDoc, formAnswers) },
     );
 
     // Project ZIPs cannot show the per-document review UI. Omit a file

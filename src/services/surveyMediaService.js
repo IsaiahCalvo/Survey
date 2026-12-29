@@ -20,6 +20,8 @@
 import { supabase } from '../supabaseClient.js';
 import { withUpgradeHint } from '../utils/accountPlatform.js';
 import { decodePicture } from '../utils/heicPhoto.js';
+import { readStoredAuthUser } from '../utils/storedAuthUser.js';
+import { forgetSurveyMediaCopies, keepSurveyMediaCopy, keepsMediaCopies, readSurveyMediaCopy } from './surveyMediaCopies.js';
 
 export const SURVEY_MEDIA_BUCKET = 'survey-media';
 export const SURVEY_MEDIA_LIMITS = {
@@ -548,12 +550,16 @@ export async function preparePhotoForUpload(file, mime) {
 // ---------------------------------------------------------------------------
 // Upload
 // ---------------------------------------------------------------------------
+// With no internet an expired sign-in reads as "no session", though it is still
+// saved here and works again once the internet is back.
 async function currentUserId(client) {
+  const saved = () => readStoredAuthUser(client.auth?.storageKey)?.id || null;
+  if (globalThis.navigator?.onLine === false && saved()) return saved();
   try {
     const { data } = await client.auth.getSession();
-    return data?.session?.user?.id || null;
+    return data?.session?.user?.id || saved();
   } catch {
-    return null;
+    return saved();
   }
 }
 
@@ -678,6 +684,7 @@ export async function uploadSurveyMedia({ documentId, markerId, file, kind, dura
   onProgress?.(1);
 
   const createdBy = await currentUserId(client);
+  await keepSurveyMediaCopy(createdBy, path, blob);
   const ref = {
     id,
     kind: resolvedKind,
@@ -698,7 +705,43 @@ export async function uploadSurveyMedia({ documentId, markerId, file, kind, dura
 // ---------------------------------------------------------------------------
 const signedUrlCache = new Map(); // bucket:path -> { url, expiresAt } | { promise }
 
-/** Signed URL for a ref (cached ~50 min), or the legacy data URL. */
+// Links to files kept on this device: path -> object URL.
+const copyUrls = new Map();
+const COPY_SIGN_TIMEOUT_MS = 5000;
+
+function forgetCopies(paths) {
+  for (const path of paths) {
+    const url = copyUrls.get(path);
+    if (url) URL.revokeObjectURL(url);
+    copyUrls.delete(path);
+  }
+  void forgetSurveyMediaCopies(paths);
+}
+
+function copyUrl(path, blob) {
+  if (!blob) return null;
+  if (!copyUrls.has(path)) copyUrls.set(path, URL.createObjectURL(blob));
+  return copyUrls.get(path);
+}
+
+// The first look at a file of a document kept on this device: downloaded once,
+// kept, and shown from here. A video streams instead.
+async function keepShownFile(actorId, ref, url) {
+  if (ref.kind === 'video' || !(await keepsMediaCopies(actorId, ref.path))) return null;
+  try {
+    const response = await fetch(url);
+    const blob = response.ok ? await response.blob() : null;
+    return blob && await keepSurveyMediaCopy(actorId, ref.path, blob) ? blob : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A link for a ref (cached ~50 min), or the legacy data URL. The server is
+ * asked each time; a file kept on this device is then shown from here, and
+ * with no server it opens from here too.
+ */
 export async function getSurveyMediaUrl(ref) {
   if (!ref) return null;
   if (!ref.path) return typeof ref.legacyDataUrl === 'string' ? ref.legacyDataUrl : (typeof ref.url === 'string' ? ref.url : null);
@@ -711,25 +754,38 @@ export async function getSurveyMediaUrl(ref) {
   const client = getClient();
   if (!client?.storage) throw new SurveyMediaError('Media needs a connection to your account.', 'offline');
   const promise = (async () => {
+    const actorId = bucket === SURVEY_MEDIA_BUCKET ? await currentUserId(client) : null;
+    const kept = await readSurveyMediaCopy(actorId, ref.path);
+    if (kept && globalThis.navigator?.onLine === false) return copyUrl(ref.path, kept);
     let response;
+    let timer;
     try {
-      response = await client.storage.from(bucket).createSignedUrl(ref.path, SIGNED_URL_TTL_SECONDS);
+      const signing = client.storage.from(bucket).createSignedUrl(ref.path, SIGNED_URL_TTL_SECONDS);
+      response = await (kept ? Promise.race([signing, new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Network timeout')), COPY_SIGN_TIMEOUT_MS);
+      })]) : signing);
     } catch (err) {
-      throw describeSurveyMediaStorageError(err, { action: 'read', name: ref.name });
+      response = { error: err };
+    } finally {
+      clearTimeout(timer);
     }
-    const url = response?.data?.signedUrl;
-    if (response?.error || !url) {
-      throw describeSurveyMediaStorageError(response?.error || 'No signed URL returned', { action: 'read', name: ref.name });
+    const signed = response?.data?.signedUrl;
+    if (response?.error || !signed) {
+      const error = describeSurveyMediaStorageError(response?.error || 'No signed URL returned', { action: 'read', name: ref.name });
+      if (kept && error.code === 'network') return copyUrl(ref.path, kept);
+      if (kept && ['forbidden', 'not-found'].includes(error.code)) forgetCopies([ref.path]);
+      throw error;
     }
+    const url = copyUrl(ref.path, kept || await keepShownFile(actorId, ref, signed)) || signed;
     signedUrlCache.set(cacheKey, { url, expiresAt: Date.now() + SIGNED_URL_CACHE_MS });
     return url;
   })();
   signedUrlCache.set(cacheKey, { promise });
   try {
     return await promise;
-  } catch (err) {
-    signedUrlCache.delete(cacheKey);
-    throw err;
+  } finally {
+    // A failure, or a copy shown with no server: ask again next time.
+    if (signedUrlCache.get(cacheKey)?.promise === promise) signedUrlCache.delete(cacheKey);
   }
 }
 
@@ -788,6 +844,7 @@ export async function deleteSurveyMediaPaths(paths) {
     signedUrlCache.delete(`${SURVEY_MEDIA_BUCKET}:${path}`);
     signedUrlCache.delete(path);
   });
+  forgetCopies(unique);
   const client = getClient();
   if (!client?.storage) {
     unique.forEach((path) => result.failed.push({ path, code: 'offline' }));

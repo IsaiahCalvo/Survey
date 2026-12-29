@@ -8,7 +8,9 @@
  * drop shadow would invert into a white glow, so it is swapped for a light
  * one that the filter turns dark again.
  * Marks, the text layer and every overlay sit outside these two elements and
- * keep their real colours. Never printed.
+ * keep their real colours, but for black: a black mark on near-black paper
+ * could not be seen, so it shows in the soft white the page's own black ink
+ * turns to (2026-12-28). Only on screen: the saved mark and exports stay black.
  */
 html[data-dark-pages="on"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
     filter: invert(0.9) hue-rotate(180deg);
@@ -26,6 +28,24 @@ html[data-dark-pages="on"][data-thin-lines="thick"] :is(.survey-pdfjs-page-canva
 }
 html[data-dark-pages="on"] .survey-pdfjs-page-canvas {
     box-shadow: 0 2px 14px rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Black marks: strokes, pen lines (filled paths with no stroke), and words in
+   a box with no fill. A black fill stays black, so words on it stay readable. */
+@media screen {
+    html[data-dark-pages="on"] [data-svg-annotation-layer] :is([stroke="#000"], [stroke="#000000" i], [stroke="black"], [stroke="rgb(0, 0, 0)"], [stroke="rgba(0, 0, 0, 1)"]):not(mask *, clipPath *) {
+        stroke: #e6e6e6;
+    }
+    html[data-dark-pages="on"] [data-svg-annotation-layer] :is(path[stroke="none"], path:not([stroke]), polygon):is([fill="#000"], [fill="#000000" i], [fill="black"], [fill="rgb(0, 0, 0)"], [fill="rgba(0, 0, 0, 1)"]):not(mask *, clipPath *) {
+        fill: #e6e6e6;
+    }
+    html[data-dark-pages="on"] [data-svg-annotation-layer] g:has(> rect:is([fill="none"], [fill="transparent"])) > foreignObject > div[style*="color: rgb(0, 0, 0)"] {
+        color: #e6e6e6 !important;
+    }
+    /* The PDF's own form boxes are page, not marks: dark like the page. */
+    html[data-dark-pages="on"] :is(.textWidgetAnnotation, .buttonWidgetAnnotation, .choiceWidgetAnnotation) {
+        filter: invert(0.9) hue-rotate(180deg);
+    }
 }
 
 @media print {

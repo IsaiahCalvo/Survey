@@ -187,7 +187,7 @@ export function useAnnotationContextMenu({ getPageObjects = null, isActive = tru
   // under it (R5). Still capture phase, so descendants cannot stop it.
   // KAL-66: keyboard focus goes into the annotation menu as it opens, Up/Down move,
   // and focus returns to its button when it closes (mouse/touch unchanged).
-  useMenuFocus(ANNOTATION_MENU_REF, Boolean(annotationContextMenu));
+  useMenuFocus(ANNOTATION_MENU_REF, Boolean(annotationContextMenu), { pageKeys: true });
   useEffect(() => {
     if (!annotationContextMenu) return undefined;
     let stop = null;
@@ -757,8 +757,9 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
       ? [item('Save to library', 'saveToLibrary', () => saveFamilyToLibrary(ctx.pageNumber, selection))]
       : []);
     // Nightly 'toolbar-settings' (VT-52): dock the picked bar to the bottom of
-    // the page area, or float it by the mark again.
-    const barItems = () => (barDockOn
+    // the page area, or float it by the mark again. Not on a phone, where the
+    // bar always sits at the bottom.
+    const barItems = () => (barDockOn && !mobileMode
       ? [isSelectionBarDocked()
         ? item('Float bar by mark', 'floatSelectionBar', () => setSelectionBarDocked(false))
         : item('Dock bar to bottom', 'dockSelectionBar', () => setSelectionBarDocked(true))]

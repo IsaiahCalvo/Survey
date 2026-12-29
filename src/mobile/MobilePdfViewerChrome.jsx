@@ -2049,6 +2049,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
         <div
           className="mobile-pdf-properties mobile-pdf-properties--text-markup"
           data-mobile-tool-properties="true"
+          data-readonly-disabled="true"
           data-mobile-text-markup-controls={textMarkup.editingSelection ? 'edit' : 'create'}
           role="toolbar"
           aria-label={textMarkup.editingSelection ? 'Edit text annotation' : 'Text annotation defaults'}
@@ -2472,7 +2473,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
         board 5 text box           combined swatch | width | line style | Aa
         board 6 eraser             Partial/Whole | size
         board 7 select             Box/Lasso/Text            */}
-    <div className="mobile-pdf-properties" data-mobile-tool-properties="true" role="toolbar" aria-label={`${tool || 'Annotation'} settings`} ref={topOverlayRef}>
+    <div className="mobile-pdf-properties" data-mobile-tool-properties="true" data-readonly-disabled="true" role="toolbar" aria-label={`${tool || 'Annotation'} settings`} ref={topOverlayRef}>
       {/* BOARD 6 — the eraser leads with its Partial/Whole toggle. It was a
           104px "Partial Erase / Full Stroke" dropdown, which is two taps and a
           menu to flip a two-state switch. */}
@@ -3376,20 +3377,21 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // that now sits in Measure or Insert (the Counter, a Note): railToolToGroup.
   // A Measure arm that holds the row open (a last Wall area or Volume, Nightly
   // 'suite-match') keeps the 'measure' dropdown the viewer set: clearing it
-  // ends the hold and shuts the strip at once. The effect below clears it
-  // once a measure is armed, as for every other phone pick.
+  // ends the hold and shuts the strip at once. The same goes for Insert with
+  // no tool that stays armed (only Stamp, say). The effect below clears it
+  // once a tool is armed, as for every other phone pick.
   const armFiveGroup = (groupId) => {
     if (activeGroup === groupId) return;
     bottomToolbarApi?.armToolGroup?.(groupId);
-    if (groupId !== 'measure') bottomToolbarApi?.setActiveCategoryDropdown?.(null);
+    if (groupId !== 'measure' && groupId !== 'insert') bottomToolbarApi?.setActiveCategoryDropdown?.(null);
   };
-  const measureDropdownLeft = toolGroupsFiveOn
-    && bottomToolbarApi?.activeCategoryDropdown === 'measure'
+  const heldDropdownLeft = toolGroupsFiveOn
+    && ['measure', 'insert'].includes(bottomToolbarApi?.activeCategoryDropdown)
     && !bottomToolbarApi?.toolRowHold;
   const setCategoryDropdown = bottomToolbarApi?.setActiveCategoryDropdown;
   useEffect(() => {
-    if (measureDropdownLeft) setCategoryDropdown?.(null);
-  }, [measureDropdownLeft, setCategoryDropdown]);
+    if (heldDropdownLeft) setCategoryDropdown?.(null);
+  }, [heldDropdownLeft, setCategoryDropdown]);
 
   const toggleCategory = (groupId) => {
     const group = railGroupsBase[groupId];
@@ -3602,6 +3604,9 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     onClick={(e) => {
                       if (tool.disabled || railToolViewOnly(tool)) return;
                       if (tool.toggle) { toggleRuler(); return; }
+                      // Placed from their card: the tool armed before lets go, or a
+                      // tap beside the card would drop its mark (a new note).
+                      if (tool.picker && activeGroup === 'insert') bottomToolbarApi?.holdInsertRow?.();
                       if (tool.picker === 'signature') { if (stampPickerOpen) setStampPickerOpen(false); setSignatureCardOpen(!signatureCardOpen); return; }
                       if (signatureCardOpen) setSignatureCardOpen(false);
                       if (tool.picker) { setStampPickerOpen(!stampPickerOpen); return; }
@@ -3898,20 +3903,23 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                 {/* The phone has no tab strip to right-click, so the open
                     document is renamed from here (owner 2026-10-29: everything
                     with a name can be renamed). AppShell opens the same dialog
-                    the tab menu does. */}
-                <button
-                  type="button"
-                  role="menuitem"
-                  data-mobile-rename-document="true"
-                  disabled={!leftRailApi?.documentId}
-                  onClick={() => {
-                    setMoreOpen(false);
-                    window.dispatchEvent(new CustomEvent(RENAME_OPEN_DOCUMENT_EVENT));
-                  }}
-                >
-                  <Icon name="edit" size={16} color="currentColor" />
-                  Rename document…
-                </button>
+                    the tab menu does. Someone who can only look or comment has
+                    no such row, as in Walkthru. */}
+                {!bottomToolbarApi?.viewOnly && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-mobile-rename-document="true"
+                    disabled={!leftRailApi?.documentId}
+                    onClick={() => {
+                      setMoreOpen(false);
+                      window.dispatchEvent(new CustomEvent(RENAME_OPEN_DOCUMENT_EVENT));
+                    }}
+                  >
+                    <Icon name="edit" size={16} color="currentColor" />
+                    Rename document…
+                  </button>
+                )}
                 {/* Version history (Nightly, flag 'document-versions'): the
                     desktop's "v3" button, for the phone. Opens the same list,
                     and from there an older version or the overlay compare. */}

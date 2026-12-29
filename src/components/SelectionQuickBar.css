@@ -356,6 +356,8 @@ html:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar {
   justify-content: center;
 }
 
+/* A comment's card stands where the bar docks: the bar lay over its reply. */
+body:has([data-pin-card]) .selection-quick-bar[data-phone='true'],
 body:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar[data-phone='true'] {
   visibility: hidden;
   pointer-events: none;

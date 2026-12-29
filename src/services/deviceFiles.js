@@ -97,15 +97,21 @@ function sameBytes(a, b) {
 }
 
 export function deviceFileRow(meta) {
+  // A row with a lost date or name still lists: toISOString throws on a bad
+  // date, and one such row hid every other file on the device.
+  const iso = (...times) => {
+    const at = times.find((time) => time != null && Number.isFinite(new Date(time).getTime()));
+    return at == null ? null : new Date(at).toISOString();
+  };
   return {
     id: meta.id,
-    name: meta.name,
+    name: typeof meta.name === 'string' && meta.name ? meta.name : 'Untitled.pdf',
     file_size: meta.size,
     page_count: meta.pageCount ?? null,
-    created_at: new Date(meta.createdAt).toISOString(),
-    updated_at: new Date(meta.updatedAt).toISOString(),
+    created_at: iso(meta.createdAt, meta.updatedAt, 0),
+    updated_at: iso(meta.updatedAt, meta.createdAt, 0),
     // When this browser last opened it (a visitor has no server to keep it).
-    last_opened_at: meta.openedAt ? new Date(meta.openedAt).toISOString() : null,
+    last_opened_at: iso(meta.openedAt || null),
     project_id: null,
     file_path: null,
     device_file: true,
@@ -196,7 +202,7 @@ export function createDeviceFiles({
     try {
       const tx = database.transaction(META_STORE, 'readonly');
       const rows = await settle(tx.objectStore(META_STORE).getAll(), tx, timeoutMs);
-      return (rows || []).sort((a, b) => b.updatedAt - a.updatedAt).map(deviceFileRow);
+      return (rows || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map(deviceFileRow);
     } catch (error) {
       console.warn('[deviceFiles] list failed:', error?.message || error);
       return [];

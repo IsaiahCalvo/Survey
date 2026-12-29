@@ -105,7 +105,8 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
         <span className="guest-links__title">Guest links</span>
         <span className="guest-links__hint">No account needed. Guests see this document only and cannot add files.</span>
       </div>
-      <div className="guest-links__make">
+      {/* On a phone the keyboard leaves Make link in sight, not only the password. */}
+      <div className="guest-links__make" data-keyboard-reveal-target="">
         <span className="guest-links__pick" data-guest-role><ValueSelect size="sm" label="Guests" value={role} options={ROLE_OPTIONS} onChange={setRole} /></span>
         <span className="guest-links__pick" data-guest-duration><ValueSelect size="sm" label="Link works" value={expiresIn} options={DURATION_OPTIONS} onChange={setExpiresIn} /></span>
         <input
@@ -119,7 +120,7 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
           onChange={(e) => setPassword(e.target.value)}
           data-guest-link-password
         />
-        <button type="button" className="hub-btn hub-btn--primary" onClick={make} disabled={busy} data-guest-make>Make link</button>
+        <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={make} disabled={busy} data-guest-make>Make link</button>
       </div>
       {made ? (
         <div ref={madeRef} className="guest-links__made" role="status">
@@ -135,7 +136,7 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
               <span className="guest-links__role">{l.role === 'editor' ? 'Mark up and comment' : 'View'}{l.hasPassword ? ', password' : ''}</span>
               <span className="guest-links__ends">{guestLinkEnds(l.expiresAt)}</span>
               <span className="guest-links__who">{l.guests.length ? l.guests.join(', ') : 'Nobody yet'}</span>
-              <button type="button" className="hub-btn" onClick={() => turnOff(l.id)} disabled={busy} data-guest-revoke>Turn off</button>
+              <button type="button" className="hub-btn dialog-touch-pad" onClick={() => turnOff(l.id)} disabled={busy} data-guest-revoke>Turn off</button>
             </li>
           ))}
         </ul>

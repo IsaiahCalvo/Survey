@@ -7,6 +7,7 @@ import { reportKitFor } from './reportKits/index.js';
 import { drawMiniMap } from './surveyReportMiniMaps.js';
 import {
   buildTextFontRuns,
+  drawTextRun,
   embedEmojiRasters,
   embedUnicodeFallbackFonts,
   EMOJI_BASELINE_DROP_EM,
@@ -97,7 +98,7 @@ export async function buildSurveyReportPdf(PDFLib, input) {
     for (const run of runsOf(safe(value), size, f)) {
       if (run.emojiImage) {
         page.drawImage(run.emojiImage, { x: at, y: y - size * EMOJI_BASELINE_DROP_EM, width: size, height: size });
-      } else page.drawText(run.text, { x: at, y, size, font: run.font, color });
+      } else drawTextRun(page, run, { x: at, y, size, color });
       at += widthOfTextRunsAtSize([run], size);
     }
   };

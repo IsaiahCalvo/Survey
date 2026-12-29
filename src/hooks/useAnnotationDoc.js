@@ -75,6 +75,7 @@ import { loadAllNonSurveyMarkerAnnotations } from '../services/annotationCloudSy
 import { invalidateDocumentMetadata, resolveDocumentMetadata } from '../services/documentMetadataResolver.js';
 import { presentEditBlocked } from '../utils/viewOnlyRefusal.js';
 import { announceRemoteAnswers } from '../utils/remoteAnswerChanges.js';
+import { onServerBack } from '../utils/serverReachable.js';
 
 const SPACES_KEY = 'spaces';
 function livePreviewPublicChannelInDev() {
@@ -634,6 +635,7 @@ export function useAnnotationDoc({
     };
     let blockedReason = null;
     let onBackOnline = null;
+    let unwatchServer = null;
     if (!isDeviceDocumentId(documentId) && supabase && isFeatureOn('offline-docs')
       && typeof globalThis.addEventListener === 'function') {
       onBackOnline = () => {
@@ -641,6 +643,13 @@ export function useAnnotationDoc({
         if (openedLocal) reconnectNow();
       };
       globalThis.addEventListener('online', onBackOnline);
+      unwatchServer = onServerBack(() => {
+        if (cancelled || !openedLocal || waitsToBeSent()) return;
+        clearTimeout(offlineRetryTimer);
+        offlineOpenRef.current = { ...offlineOpenRef.current, retries: 0 };
+        offlineRetryTimer = null;
+        tryServerAgain();
+      });
     }
     // The PDF opened from a kept copy the database could not vouch for: if
     // these marks opened from the server meanwhile, reopen them on the device
@@ -1250,6 +1259,7 @@ export function useAnnotationDoc({
       if (retryTimer) clearTimeout(retryTimer);
       if (offlineRetryTimer) clearTimeout(offlineRetryTimer);
       if (onBackOnline) globalThis.removeEventListener?.('online', onBackOnline);
+      unwatchServer?.();
       stopWaitingWatch?.();
       if (onUnverifiedCopy) globalThis.removeEventListener?.(OFFLINE_COPY_OPENED_EVENT, onUnverifiedCopy);
       setOfflineCopy(false);

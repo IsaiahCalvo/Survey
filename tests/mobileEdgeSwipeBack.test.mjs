@@ -44,3 +44,11 @@ test('mobile edge swipe settle timing is bounded and direction-aware', () => {
   assert.equal(mobileEdgeSwipeSettleDuration({ distance: 80, viewportWidth: 390, velocityX: 1, complete: false }), 120);
   assert.equal(mobileEdgeSwipeSettleDuration({ distance: 20, viewportWidth: 1000, velocityX: 0, complete: true }), 540);
 });
+
+test('pressing the tab you are on tells the open screen to go back (KAL-1018)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const hub = await readFile(new URL('../src/home/SurveyHub.jsx', import.meta.url), 'utf8');
+  const hook = await readFile(new URL('../src/home/useMobileEdgeSwipeBack.js', import.meta.url), 'utf8');
+  assert.match(hub, /nextTab === tab\) \{\s*window\.dispatchEvent\(new Event\(HOME_TAB_AGAIN_EVENT\)\)/);
+  assert.match(hook, /addEventListener\(HOME_TAB_AGAIN_EVENT, back\)/);
+});

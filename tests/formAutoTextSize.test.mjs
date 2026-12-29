@@ -31,9 +31,9 @@ test('an answer in a box with automatic text size prints the size it shows', asy
   assert.ok(drawn(await make('/Helv 0 Tf 0 g', { height: 10 }), 'Low').size < 7);
   assert.ok(drawn(await make('/Helv 0 Tf 0 g'), 'a long answer that needs more room than its box has at nine points').size < 9);
   assert.ok(drawn(await make('/Helv 0 Tf 0 g', { multiline: true }), 'many words '.repeat(30)).size < 9);
-  // The app fills a notes box from the lines it holds, so the file does too.
+  // A notes box starts at 12 points and only shrinks, in the app and in the file.
   const notes = drawn(await make('/Helv 0 Tf 0 g', { multiline: true, height: 80 }), 'Two lines\nof notes').size;
-  assert.ok(notes > 20 && notes <= 29.3, `notes ${notes}`);
+  assert.equal(notes, 12);
 });
 
 test('a set text size is kept', async () => {

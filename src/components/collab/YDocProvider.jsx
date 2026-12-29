@@ -117,6 +117,7 @@ import { isOwner } from '../../lib/collab/permissionScope.js';
 import { createDocumentRoleRefresh, DOCUMENT_ROLE_SETTLED_EVENT, fetchMyDocumentRole, focusEventRoleToken, readMyDocumentRole } from '../../lib/collab/documentRole.js';
 import { canCommentRole, drawingRole } from '../../utils/collaboratorRoles.js';
 import { createBackoffState } from '../../utils/pollingBackoff.js';
+import { onServerBack } from '../../utils/serverReachable.js';
 import { CleanupResidueReviewPanel } from './CleanupResidueReviewPanel.jsx';
 
 // Phase 35 Plan 05 — sticky-per-document dismissal persistence. Stored as a
@@ -1664,6 +1665,7 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
     };
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', refreshWhenShown);
     if (typeof window !== 'undefined') window.addEventListener('online', refreshWhenOnline);
+    const unwatchServer = onServerBack(refreshWhenOnline);
 
     return () => {
       cancelled = true;
@@ -1671,6 +1673,7 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
       clearInterval(refreshTimer);
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', refreshWhenShown);
       if (typeof window !== 'undefined') window.removeEventListener('online', refreshWhenOnline);
+      unwatchServer();
       gatedCollaboratorSub.dispose();
     };
   }, [docId]);

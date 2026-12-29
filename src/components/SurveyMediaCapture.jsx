@@ -43,17 +43,22 @@ const recordingFileName = (mime) => {
   return `Audio ${stamp}.${mime.startsWith('audio/mp4') ? 'm4a' : 'webm'}`;
 };
 
+// A shorter take, left behind when its panel closes, was a slip.
+const KEPT_TAKE_MS = 1000;
+
 // The device's main pointer is a finger.
 const isPhoneOrTablet = () => Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);
 
 /**
  * The in-app recorder. `onRecorded(file, durationMs)` gets the finished clip;
  * cancel() discards it. The microphone is released on stop, cancel and unmount.
+ * keepOnLeave: closing the panel ends the take and keeps it (one second or
+ * more), as `onRecorded(file, durationMs, { left: true })`.
  */
 // onStream(stream | null): the open mic while recording, then null (the
 // Survey agent's mic pulses with it).
 // bitsPerSecond: an optional bitrate (the Audio note tool keeps clips small).
-export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 0 }) {
+export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 0, keepOnLeave = false }) {
   const [state, setState] = useState('idle'); // 'idle' | 'starting' | 'recording'
   const [elapsedMs, setElapsedMs] = useState(0);
   const sessionRef = useRef(null);
@@ -61,6 +66,8 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
   onRecordedRef.current = onRecorded;
   const onStreamRef = useRef(onStream);
   onStreamRef.current = onStream;
+  const keepOnLeaveRef = useRef(keepOnLeave);
+  keepOnLeaveRef.current = keepOnLeave;
 
   const release = useCallback((session) => {
     if (!session) return;
@@ -132,7 +139,7 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
       // The bucket allows plain media types: drop the codecs parameter.
       const type = (recorder.mimeType || mimeType || 'audio/webm').split(';')[0];
       const file = new File(session.chunks, recordingFileName(type), { type });
-      onRecordedRef.current?.(file, durationMs);
+      onRecordedRef.current?.(file, durationMs, { left: session.left === true });
       if (session.interrupted) showToast('Recording stopped. The part you recorded is kept.', 'info');
     };
     recorder.onstop = finish;
@@ -190,24 +197,30 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
   useEffect(() => () => {
     const session = sessionRef.current;
     if (!session) return;
+    if (keepOnLeaveRef.current && session.startedAt && Date.now() - session.startedAt >= KEPT_TAKE_MS) {
+      session.left = true;
+      stop(); // its own `finish` hands the take over
+      return;
+    }
     session.cancelled = true;
     sessionRef.current = null;
     try { if (session.recorder && session.recorder.state !== 'inactive') session.recorder.stop(); } catch { /* ignore */ }
     release(session);
-  }, [release]);
+  }, [release, stop]);
 
   return { state, elapsedMs, start, stop, cancel };
 }
 
-/** The recorder's line: a red dot, the timer, Cancel and Stop. */
-export function SurveyAudioRecorderBar({ recorder }) {
+/** The recorder's line: a red dot, the timer, Cancel and Stop. A window that
+ * has its own Cancel (New audio note) takes `ownCancel={false}`: one Cancel. */
+export function SurveyAudioRecorderBar({ recorder, ownCancel = true }) {
   if (recorder.state === 'idle') return null;
   return (
     <div className="survey-media-recorder" role="group" aria-label="Recording audio" data-testid="survey-media-recorder">
       <span className={`survey-media-recorder__dot${recorder.state === 'recording' ? ' is-live' : ''}`} aria-hidden="true" />
       <span className="survey-media-recorder__time" aria-live="off">{formatMediaDuration(recorder.elapsedMs)}</span>
       <span className="survey-media-recorder__label">{recorder.state === 'recording' ? 'Recording' : 'Starting microphone'}</span>
-      <button type="button" className="survey-media-recorder__cancel" onClick={recorder.cancel}>Cancel</button>
+      {ownCancel && <button type="button" className="survey-media-recorder__cancel" onClick={recorder.cancel}>Cancel</button>}
       <button
         type="button"
         className="survey-media-recorder__stop"

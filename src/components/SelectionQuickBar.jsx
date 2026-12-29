@@ -80,6 +80,7 @@ import { MOTION_MS } from '../utils/motion.js';
 import { subscribeSideRoom } from '../sidebar/panelLayoutStore.js';
 import { SELECTION_CONTROLS } from '../utils/markMenuPlacement.js';
 import { isTypingTarget } from '../utils/typingTarget.js';
+import { liftScaleChipOverBar } from '../utils/phoneBarChip.js';
 import './SelectionQuickBar.css';
 
 // How many entity swatches the bar draws before "All N" (SurveyOverflowRow).
@@ -225,9 +226,16 @@ export function aboveOwnPinnedDock(bounds) {
   for (const selector of ['.mobile-pdf-dock', '.pinned-dock-shell.is-phone', '.marks-hidden-chip', '.measure-no-scale-chip']) {
     const node = shownElement(selector);
     const rect = node?.getBoundingClientRect?.();
-    if (!rect || !(rect.height > 0) || Number(getComputedStyle(node).opacity) < 0.01) continue;
-    if (!(rect.top < next.bottom && rect.bottom > next.top)) continue;
-    next = { ...next, bottom: Math.max(next.top, rect.top) };
+    if (!rect || !(rect.height > 0)) continue;
+    const style = getComputedStyle(node);
+    // The pinned dock only steps aside (faded, 8px down) while a sheet is
+    // open, and comes back as it closes: a mark picked from the sheet's list
+    // had its bar left standing on top of it. Count its resting place.
+    const pinned = selector.startsWith('.pinned-dock-shell');
+    if (!pinned && Number(style.opacity) < 0.01) continue;
+    const top = pinned ? rect.top - (parseFloat(String(style.translate || '').split(' ')[1]) || 0) : rect.top;
+    if (!(top < next.bottom && rect.bottom > next.top)) continue;
+    next = { ...next, bottom: Math.max(next.top, top) };
   }
   return next;
 }
@@ -479,6 +487,7 @@ export default function SelectionQuickBar({
         if (placed) {
           bar.style.left = `${placed.left}px`;
           bar.style.top = `${placed.top}px`;
+          if (phoneNow) liftScaleChipOverBar(bar, placed.top);
           // Docked, its popovers open upward, as they do over a mark.
           next = { ...next, visible: true, side: placed.side === 'docked' ? 'above' : placed.side };
         }
@@ -694,10 +703,10 @@ export default function SelectionQuickBar({
   // The Line popover's dismiss rules (outside press, Escape) are the app's.
   // KAL-66: opened from a keyboard, focus goes into it and Up / Down move
   // through its buttons; closing hands focus back to the Line button.
-  useMenuFocus(linePopoverRef, lineOpen && visible);
+  useMenuFocus(linePopoverRef, lineOpen && visible, { pageKeys: true });
   // The alignment card moves its own focus with all four arrows; this hands
   // focus back to its button when it closes.
-  useMenuFocus(kindPopoverRef, kindOpen === 'align' && visible, { arrows: false });
+  useMenuFocus(kindPopoverRef, kindOpen === 'align' && visible, { arrows: false, pageKeys: true });
   useEffect(() => {
     if (!lineOpen) return undefined;
     return watchLightPopover({

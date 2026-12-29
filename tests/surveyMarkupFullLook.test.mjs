@@ -208,6 +208,7 @@ test('the message says what an import really did', () => {
   assert.equal(words({}), 'Nothing new: all of it was already here.');
   assert.equal(words({ updated: 5, unchanged: 5 }), 'Nothing new: all of it was already here.');
   assert.equal(words({ updated: 5, unchanged: 3 }), '2 devices updated.');
+  assert.equal(words({ updated: 5, unchanged: 5, changed: 1 }), '1 drawing updated.');
   assert.equal(words({ drawings: 1, marks: 7, scales: 1 }), '1 drawing, 7 annotations and 1 page scale added.');
   assert.equal(words({ added: 3, drawings: 1, marks: 1, answersLeft: 2 }), '3 devices added. 1 annotation added. 2 checklist answers had no matching item in the template.');
 });

@@ -36,7 +36,9 @@ import { openSourceHeadStarts, openSourceCacheStamp } from '../services/openSour
 import { requestR2PdfLink, downloadPdfFromR2 } from '../services/pdfR2Source.js';
 import { retryStorageRead } from '../services/storageRetry.js';
 import { canReachServer, readUnlessServerGone } from '../utils/serverReachable.js';
+import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { bindLibraryListCacheToAuth, readLibraryListCache } from './libraryListCache.js';
+import { bindAccountTracesToAuth } from '../services/forgetAccountTraces.js';
 import { bindLocalFileLinksToAuth } from '../services/localFileLink.js';
 import { bindDesktopFileAccount } from '../services/desktopFileAccount.js';
 import { pageThumbStore } from '../services/pageThumbStore.js';
@@ -62,6 +64,8 @@ if (supabase) bindSignedUrlCacheToAuth(supabase, signedUrlCache());
 if (supabase) bindOfflineDocumentsToAuth(supabase, offlineDocuments());
 // Same rule for the home lists' device copy (libraryListCache.js).
 if (supabase) bindLibraryListCacheToAuth(supabase);
+// Same rule for page pictures, the crash list and the open-time trace.
+if (supabase) bindAccountTracesToAuth(supabase);
 // Desktop file links (#2319) are kept per account; another account signing in clears them.
 if (supabase) bindLocalFileLinksToAuth(supabase);
 // Desktop: dialog-picked files stay trusted only for the signed-in account (#2339).
@@ -131,6 +135,9 @@ export async function downloadCachedCloudPdf(filePath, { actorId = undefined } =
     } catch {
       resolvedActor = null;
     }
+    // Offline for over an hour there is no session, but this device's own
+    // copies still belong to the person signed in on it.
+    resolvedActor ??= readStoredAuthUser(supabase.auth.storageKey)?.id ?? null;
   }
   const waitingPdf = await readWaitingPdf(resolvedActor, filePath);
   if (waitingPdf) return waitingPdf;
@@ -225,7 +232,7 @@ export const useProjects = ({ listCache = false } = {}) => {
   const [error, setError] = useState(null);
   const showingCached = useLibraryListCache({
     enabled: listCache, userId: user?.id, kind: 'projects', scopeKey: projectScopeKey,
-    loadedScopeKey: loadedProjectScopeKey, rows: projects, setRows: setProjects,
+    loadedScopeKey: loadedProjectScopeKey, rows: projects, setRows: setProjects, failed: Boolean(error),
   });
   // `projects` is what the server gave; what still waits to be sent is laid
   // over it (KAL-997).
@@ -447,7 +454,7 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
   const showingCached = useLibraryListCache({
     enabled: enabled && listCache, userId: user?.id, kind: `documents:${projectId ?? 'all'}`,
     scopeKey: documentScopeKey, loadedScopeKey: loadedDocumentScopeKey,
-    rows: documents, setRows: setDocuments,
+    rows: documents, setRows: setDocuments, failed: Boolean(error),
   });
 
   useEffect(() => {
@@ -834,7 +841,7 @@ export const useTemplates = ({ listCache = false } = {}) => {
   const [error, setError] = useState(null);
   const showingCached = useLibraryListCache({
     enabled: listCache, userId: user?.id, kind: 'templates', scopeKey: templateScopeKey,
-    loadedScopeKey: loadedTemplateScopeKey, rows: templates, setRows: setTemplates,
+    loadedScopeKey: loadedTemplateScopeKey, rows: templates, setRows: setTemplates, failed: Boolean(error),
   });
   const waiting = useWaitingLibrary(user?.id);
   const visibleTemplates = useMemo(() => withWaitingTemplates(templates, waiting, user?.id), [templates, waiting, user?.id]);

@@ -90,7 +90,8 @@ test('a device moved to another page in Walkthru leaves the drawing whole', asyn
 test('a page put in front of the drawing adds that page and moves no device', async () => {
   const [before, after, cover] = [await pdfOf(400, 500), await pdfOf(700, 400, 500), await pdfOf(700)];
   const files = [{ id: 'all', name: 'Maple.pdf', file_path: 'w', markers: { a: marker('d1', 1), b: marker('d2', 2) } }];
-  const place = (inProject) => openWalkSheets({ files: inProject, readFile: async (path) => ({ w: before, c: cover })[path] })({
+  const told = [];
+  const place = (inProject) => openWalkSheets({ files: inProject, readFile: async (path) => ({ w: before, c: cover })[path], onReuse: (name) => told.push(name) })({
     floor: { id: 'f' }, name: 'Maple.pdf', blob: after, pageLocations: [], nodes: nodes.map((node) => ({ ...node, page_index: node.page_index + 1 })),
   });
   const said = (parts) => parts.map((part) => [part.name, part.document?.id, Boolean(part.same), part.nodes.map((node) => [node.id, node.page_index])]);
@@ -98,7 +99,9 @@ test('a page put in front of the drawing adds that page and moves no device', as
   assert.deepEqual(said(await place(files)), [['Maple, page 1.pdf', undefined, false, []], ...old]);
   // Sent again: the new page is found, not added twice.
   const withCover = [{ id: 'cover', name: 'Maple, page 1.pdf', file_path: 'c', markers: {} }, ...files];
+  told.length = 0;
   assert.deepEqual(said(await place(withCover)), [['Maple, page 1.pdf', 'cover', true, []], ...old]);
+  assert.deepEqual(told, ['Maple, page 1.pdf', 'Maple.pdf', 'Maple.pdf'], 'none of them counts as added');
 });
 
 test('a sheet Plot owns keeps its drawing and its spots', async () => {

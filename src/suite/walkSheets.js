@@ -10,8 +10,9 @@
 //     Project by the devices on it, also when it came the other way or now is
 //     a Plot sheet. An unchanged drawing is reused, a changed one becomes the
 //     new version of its file, and only a new one is added.
+import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { plainPdfBytes } from '../utils/plainPdf.js';
-import { pdfPageDrawings, sameDrawing } from './jobSheets.js';
+import { pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
 
 const PAGE_FILE = 'walk:';
@@ -107,8 +108,10 @@ function homesOf(nodes, files) {
 }
 
 async function splitPages(blob, loadPdfLib) {
-  const { PDFDocument } = await loadPdfLib();
+  const pdfLib = await loadPdfLib();
+  const { PDFDocument } = pdfLib;
   const doc = await PDFDocument.load(await plainPdfBytes(await bytesOf(blob)), { updateMetadata: false });
+  for (const page of doc.getPages()) keepOwnPictures(pdfLib, doc, page);
   return Promise.all(doc.getPageIndices().map(async (index) => {
     const out = await PDFDocument.create({ updateMetadata: false });
     const [page] = await out.copyPages(doc, [index]);
@@ -147,20 +150,24 @@ const onPage = (rows, index, to = 0) => rows.filter((row) => (row?.page_index ??
  * @param {Array<{id:string,name:string,file_path:string,markers:object,plotJob:object|null}>} files
  *   the Project's current files, newest first
  * @param {(path:string)=>Promise<Blob|null>} readFile
+ * @param {(name:string)=>void} [onReuse] told of each part a file here already holds, unchanged
  */
-export function openWalkSheets({ files, readFile, loadPdfLib = () => import('pdf-lib') }) {
+export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => import('pdf-lib') }) {
   const read = async (file) => {
     const blob = await readFile(file.file_path);
     if (!blob) throw new Error(`Could not read ${file.name} in the Project. Check your connection and try again.`);
     return blob;
   };
   const isSame = async (blob, file) => sameDrawing(await bytesOf(blob), await bytesOf(await read(file)), loadPdfLib);
-  return async ({ floor, name, blob, nodes, pageLocations }) => {
+  const partsOf = async ({ floor, name, blob, nodes, pageLocations }) => {
     const whole = { name, blob, nodes, pageLocations };
     const homes = homesOf(nodes, files);
     const reused = async (part) => {
       const file = files.find((entry) => entry.name === part.name && !entry.plotJob);
-      return file && await isSame(part.blob, file) ? { ...part, document: file, same: true } : part;
+      if (!file) return part;
+      if (await isSame(part.blob, file)) return { ...part, document: file, same: true };
+      // Only its form boxes changed: a new version of that file, not a second one.
+      return await sameUnderTheForm(await bytesOf(await read(file)), await bytesOf(part.blob), loadPdfLib) ? { ...part, document: file } : part;
     };
     const pageMarkups = (index) => (floor.markups || []).filter((markup) => markup.pageNumber === index + 1).map((markup) => alone(markup, 1));
     if (!homes.size) {
@@ -238,6 +245,11 @@ export function openWalkSheets({ files, readFile, loadPdfLib = () => import('pdf
     // A node on no page still travels, with no spot.
     const loose = nodes.filter((node) => !Number.isInteger(node?.page_index) || node.page_index >= pages.length);
     if (loose.length && parts.length) parts[0] = { ...parts[0], nodes: [...parts[0].nodes, ...loose] };
+    return parts;
+  };
+  return async (drawing) => {
+    const parts = await partsOf(drawing);
+    for (const part of parts) if (part.same) onReuse?.(part.document.name);
     return parts;
   };
 }

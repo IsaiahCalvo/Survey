@@ -12,6 +12,7 @@ import { memo, useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { SearchResultsSkeleton } from '../components/Skeleton';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import Icon from '../Icons';
+import ClearSearch from '../components/ClearSearch.jsx';
 import { emitTextSearchDiag } from '../utils/textSearchDiag';
 import { useTooltip } from '../components/Tooltip';
 import { ensureTextLayerStyles } from '../components/PdfjsTextLayer';
@@ -2019,17 +2020,11 @@ const SearchTextPanel = ({
         )}
 
         {!searchPending && !queryTooShort && typedQuery && !hasResults && (
-          mobileMode ? (
-            // Owner 2026-10-02 (phone = desktop): the desktop's one quiet
-            // line, centred in the phone tray.
-            <div className="mobile-search-empty">
-              <span>No matches for “{typedQuery}”</span>
-            </div>
-          ) : (
-            <div className="search-text-panel__empty">
-              No matches for “{typedQuery}”
-            </div>
-          )
+          // Owner 2026-10-02 (phone = desktop): the same words, centred in the
+          // phone tray. The line above already says "No matches".
+          <div className={mobileMode ? 'mobile-search-empty' : 'search-text-panel__empty'}>
+            <ClearSearch query={typedQuery} onClear={clearSearch} center />
+          </div>
         )}
 
         {!typedQuery && (

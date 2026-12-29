@@ -35,7 +35,7 @@ function inPlace(shown = [], next = []) {
 }
 
 export default function SuiteImportModal({
-  project, actions, storageOnly = false, signedIn, onSignIn, loadAccount, loadDrives, onWalk, onPlot, onTransfer,
+  project, actions, storageOnly = false, signedIn, onSignIn, loadAccount, loadDrives, progress = '', onWalk, onPlot, onTransfer,
   onLocal, accept, onMicrosoft, onLinkMicrosoft, onGoogle, onClose, suspended = false,
 }) {
   const id = useId();
@@ -219,7 +219,7 @@ export default function SuiteImportModal({
         </section>}
         {/* Always here, so the window never grows when words come (KAL-1001). */}
         <div className={`suite-import-feedback${busy || error ? ' is-on' : ''}`}>
-          {busy && <p className="suite-import-progress" role="status"><Spinner size={14} color="currentColor" />Importing into Survey…</p>}
+          {busy && <p className="suite-import-progress" role="status"><Spinner size={14} color="currentColor" />{progress || 'Importing into Survey…'}</p>}
           {error && !busy && <p className="suite-import-error" role="alert">{error}</p>}
         </div>
       </div>

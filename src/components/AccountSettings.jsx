@@ -96,7 +96,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
     resetPassword,
     refreshSubscriptionTier,
   } = useAuth();
-  const { isAuthenticated: isMSAuthenticated, login: msLogin, logout: msLogout, account: msAccount, needsReconnect: msNeedsReconnect } = useMSGraph();
+  const { isAuthenticated: isMSAuthenticated, login: msLogin, logout: msLogout, account: msAccount, needsReconnect: msNeedsReconnect, linkUnknown: msLinkUnknown, isLoading: msLoading, recheckLink: recheckMsLink } = useMSGraph();
   const proLocked = useProLock();
   const [loading, setLoading] = useState(false);
   const [exportProgress, setExportProgress] = useState(null); // null, or { done, total }
@@ -159,11 +159,14 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   // (Subscription or Company when Settings opens on it, or Privacy once picked) may sit past
   // the edge. Bring it into view; on desktop nothing scrolls, so this is a no-op.
   const tabStripRef = useRef(null);
+  const tabStripShownRef = useRef(null);
   useEffect(() => {
     const strip = tabStripRef.current;
+    const glide = tabStripShownRef.current !== null && tabStripShownRef.current !== activeTab;
+    tabStripShownRef.current = activeTab;
     const chosen = strip?.querySelector('[aria-selected="true"]');
     if (!chosen || strip.scrollWidth <= strip.clientWidth) return;
-    scrollTabIntoStrip(strip, chosen);
+    scrollTabIntoStrip(strip, chosen, undefined, { glide });
   }, [activeTab]);
   const [deletionDialogOpen, setDeletionDialogOpen] = useState(false);
   // KAL-397 — Annotations tab. This device's setting (localStorage), read on
@@ -1099,7 +1102,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                   <div role="alert" style={{ textAlign: 'center', padding: '20px', color: 'var(--text-3)', fontSize: '13px' }}>
                     <div>{subscriptionError}</div>
                     <button type="button" className="account-btn-secondary" onClick={fetchSubscription} style={{ marginTop: 10 }}>
-                      Retry
+                      Try again
                     </button>
                   </div>
                 ) : (
@@ -1591,16 +1594,17 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                   </div>
                 )}
                 {!guest && !identitiesLoaded && (identityError
-                  ? <button type="button" className="account-btn-secondary" onClick={() => setIdentityRetry(n => n + 1)}>Retry</button>
+                  ? <button type="button" className="account-btn-secondary" onClick={() => setIdentityRetry(n => n + 1)}>Try again</button>
                   : <p role="status" className="account-panel-note">Loading sign-in methods…</p>)}
                 {identitiesLoaded && linkedAccountRows({
                   user,
                   identities,
-                  ms: { isAuthenticated: isMSAuthenticated, needsReconnect: msNeedsReconnect, account: msAccount },
+                  ms: { isAuthenticated: isMSAuthenticated, needsReconnect: msNeedsReconnect, linkUnknown: msLinkUnknown, checking: msLoading, account: msAccount },
                   showGoogle: (!isGoogleSignInHidden() || user?.app_metadata?.provider === 'google'),
                 }).map((row) => {
                   const busy = loading || identityBusy;
                   const run = async () => {
+                    if (row.action === 'retry') { recheckMsLink(); return; }
                     if (row.action === 'unlink') {
                       setDeletionDialogOpen(true); // the confirm owns the keyboard, as Delete account's does
                       try {
@@ -1659,7 +1663,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                             {...(row.unlinkBlocked ? tip('This is how you sign in. Link another account first.', 'below') : {})}
                             onClick={run}
                           >
-                            {row.action === 'reconnect' ? 'Reconnect' : row.action === 'unlink' ? 'Unlink' : `Link ${row.label}`}
+                            {row.action === 'reconnect' ? 'Reconnect' : row.action === 'unlink' ? 'Unlink' : row.action === 'retry' ? 'Try again' : `Link ${row.label}`}
                           </button>
                         </div>
                       )}

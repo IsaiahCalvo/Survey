@@ -36,7 +36,7 @@ function Check({ on, label, onToggle, attr }) {
   );
 }
 
-export default function ProjectExportDialog({ project, documents = [], lookupMember, onSend, onClose }) {
+export default function ProjectExportDialog({ project, documents = [], lookupMember, actorUserId = null, onSend, onClose }) {
   const { downloadDocument } = useStorage();
   const [marks, setMarks] = useState('marks');
   const [revisions, setRevisions] = useState('current');
@@ -69,6 +69,7 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
         options: { withMarks: marks === 'marks', allRevisions: revisions === 'all', comments, issues, restrict: restrictOn && restrict },
         download: downloadDocument,
         lookupMember,
+        actorUserId,
         onProgress: (p) => { if (!cancelled.current) setProgress(p); },
         isCancelled: () => cancelled.current,
       });
@@ -126,7 +127,7 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
           <button type="button" className="hub-btn dialog-touch-pad" onClick={cancel}>{omissions.length ? 'Close' : 'Cancel'}</button>
           <button type="button" data-autofocus="" className="hub-btn hub-btn--primary dialog-touch-pad xpdf-go" onClick={run} disabled={busy || files === 0}>
             <Icon name="download" size={14} />
-            <span>{omissions.length ? 'Retry export' : 'Export'}</span>
+            <span>{omissions.length ? 'Try again' : 'Export'}</span>
           </button>
         </>
       )}

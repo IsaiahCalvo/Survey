@@ -98,6 +98,6 @@ export function isGroupButtonLit({ pressed = false, group, toolRowHold = null, t
 export function phoneGroupForHeldRow(toolRowHold, toolGroupsFive = false) {
   if (toolRowHold === 'measure') return toolGroupsFive ? 'measure' : 'shape';
   if (toolRowHold === 'shape') return 'shape';
-  if (toolRowHold === 'draw' || toolRowHold === 'review') return toolRowHold;
+  if (toolRowHold === 'draw' || toolRowHold === 'review' || toolRowHold === 'insert') return toolRowHold;
   return null;
 }

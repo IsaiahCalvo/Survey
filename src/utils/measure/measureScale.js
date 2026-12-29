@@ -852,13 +852,13 @@ export function nextMeasureScaleMeta(meta, pageNumber, scale, { allPages = false
 const RECENT_SCALES_KEY = 'survey:measure-recent-scales';
 export const RECENT_SCALES_MAX = 5;
 
-function sameScale(a, b) {
+export function sameMeasureScale(a, b) {
   return a.unit === b.unit && Math.abs(Number(a.ptPerUnit) - Number(b.ptPerUnit)) < 1e-9;
 }
 
 export function addRecentMeasureScale(list, scale) {
   if (!isValidMeasureScale(scale)) return Array.isArray(list) ? list : [];
-  const rest = (Array.isArray(list) ? list : []).filter((s) => isValidMeasureScale(s) && !sameScale(s, scale));
+  const rest = (Array.isArray(list) ? list : []).filter((s) => isValidMeasureScale(s) && !sameMeasureScale(s, scale));
   return [{ ptPerUnit: Number(scale.ptPerUnit), unit: scale.unit, label: scale.label }, ...rest].slice(0, RECENT_SCALES_MAX);
 }
 
@@ -1057,7 +1057,7 @@ export function addCustomMeasureScale(list, scale) {
   const clean = cleanCustomScale(scale);
   const rest = (Array.isArray(list) ? list : []).map(cleanCustomScale).filter(Boolean);
   if (!clean) return rest;
-  return [clean, ...rest.filter((s) => !(sameScale(s, clean) && s.label === clean.label))].slice(0, CUSTOM_SCALES_MAX);
+  return [clean, ...rest.filter((s) => !(sameMeasureScale(s, clean) && s.label === clean.label))].slice(0, CUSTOM_SCALES_MAX);
 }
 
 export function loadCustomMeasureScales(storage = globalThis.localStorage) {
@@ -1085,5 +1085,5 @@ export function forgetCustomMeasureScale(index, storage = globalThis.localStorag
 /** The index of a custom scale in the list, or -1. */
 export function customMeasureScaleIndex(list, scale) {
   if (!isValidMeasureScale(scale)) return -1;
-  return (Array.isArray(list) ? list : []).findIndex((s) => sameScale(s, scale) && s.label === scale.label);
+  return (Array.isArray(list) ? list : []).findIndex((s) => sameMeasureScale(s, scale) && s.label === scale.label);
 }

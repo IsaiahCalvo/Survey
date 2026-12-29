@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   ACTIVITY_BUCKET_MS, activityBucket, bucketLabel, describeProjectEvent, eventDocumentId, groupActivity,
+  namesInEvents,
 } from '../src/projectItems/projectActivity.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
@@ -77,4 +78,14 @@ test('a document line opens the document unless it left the project', () => {
   assert.equal(eventDocumentId({ action: 'document_deleted', subject_id: 'd1' }), null);
   assert.equal(eventDocumentId({ action: 'document_moved_out', subject_id: 'd1' }), null);
   assert.equal(eventDocumentId({ action: 'issue_created', subject_id: 'i1' }), null);
+});
+
+test('someone who left keeps their name on everything they did', () => {
+  const names = namesInEvents([
+    { action: 'member_removed', subject_id: 'u1', subject_name: 'Ana Reyes' },
+    { action: 'member_added', subject_id: 'u2', subject_name: 'b@c.d' },
+    { action: 'member_added', subject_id: 'u1', subject_name: 'Ana R' },
+    { action: 'document_added', subject_id: 'd1', subject_name: 'Plan' },
+  ]);
+  assert.deepEqual([...names], [['u1', 'Ana Reyes']]);
 });

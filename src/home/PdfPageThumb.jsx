@@ -331,11 +331,13 @@ export default function PdfPageThumb({
         setFailed(false);
         setData(result);
       } catch (error) {
-        // Corrupt PDF, missing storage file, etc. — show the placeholder and
+        // Corrupt PDF, missing storage file, etc.: show the placeholder and
         // do not retry this document.
         console.warn('[PdfPageThumb] thumbnail render failed:', error?.message || error);
         if (!cancelled) {
-          cacheThumb(docId, 'FAILED');
+          // No internet is not a broken file: picking it again tries again.
+          const noSignal = navigator.onLine === false || /fetch|network|load failed|timed? ?out/i.test(String(error?.message || error));
+          if (!noSignal) cacheThumb(docId, 'FAILED');
           setFailed(true);
         }
       }

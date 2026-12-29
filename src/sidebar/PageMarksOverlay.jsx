@@ -9,10 +9,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { paintAnnotationCanvas } from '../utils/annotationCanvasPainter.js';
 import { preloadAnnotationImages } from '../utils/annotationImageCache.js';
+import { splitPageTint } from '../utils/pageTint.js';
+import { getAnnotationWorldAABB } from '../utils/svgBoundingBox.js';
 import { pageMarksPaintPlan, selectPageThumbnailMarkup } from './pageMarksPaintPlan.js';
 
 export default function PageMarksOverlay({ pdfDoc, pageNumber, pageAnnotations, transform }) {
   const canvasRef = useRef(null);
+  // The highlights, on a canvas that mixes with the picture so they tint its words.
+  const tintRef = useRef(null);
   const [inView, setInView] = useState(false);
   const [painted, setPainted] = useState(false);
 
@@ -46,16 +50,21 @@ export default function PageMarksOverlay({ pdfDoc, pageNumber, pageAnnotations, 
           markup,
         });
         if (!plan || !canvas || cancelled) return;
-        canvas.width = plan.width;
-        canvas.height = plan.height;
-        const context = canvas.getContext('2d');
-        if (!context) return;
         // Stamps are pictures: they can't be drawn before they are decoded.
         await preloadAnnotationImages(markup.objects);
         if (cancelled) return;
-        // Made this small the quick way, a stamp loses its thin lines.
-        context.imageSmoothingQuality = 'high';
-        paintAnnotationCanvas(context, plan.options);
+        const { tint, rest } = splitPageTint(markup.objects, getAnnotationWorldAABB);
+        for (const [layer, marks] of [[canvas, { objects: rest }], [tintRef.current, { objects: tint, callouts: [] }]]) {
+          if (!layer) continue;
+          const used = layer === canvas || tint.length > 0;
+          layer.width = used ? plan.width : 1;
+          layer.height = used ? plan.height : 1;
+          const context = used && layer.getContext('2d');
+          if (!context) continue;
+          // Made this small the quick way, a stamp loses its thin lines.
+          context.imageSmoothingQuality = 'high';
+          paintAnnotationCanvas(context, { ...plan.options, ...marks });
+        }
         setPainted(true);
       } catch {
         // A page the panel can't open (a document closing) just shows no marks.
@@ -64,25 +73,24 @@ export default function PageMarksOverlay({ pdfDoc, pageNumber, pageAnnotations, 
     return () => { cancelled = true; clearTimeout(timer); };
   }, [inView, pdfDoc, pageNumber, pageAnnotations]);
 
+  const style = {
+    pointerEvents: 'none',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    objectFit: 'contain',
+    display: 'block',
+    // Painted: no word of its own, so a card whose page is being dragged hides it.
+    visibility: painted ? undefined : 'hidden',
+    transform,
+    transformOrigin: 'center center',
+  };
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      data-page-marks={painted ? '' : undefined}
-      style={{
-        pointerEvents: 'none',
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        objectFit: 'contain',
-        display: 'block',
-        // Painted: no word of its own, so a card whose page is being dragged hides it.
-        visibility: painted ? undefined : 'hidden',
-        transform,
-        transformOrigin: 'center center',
-      }}
-    />
+    <>
+      <canvas ref={tintRef} aria-hidden="true" data-page-marks-tint="" style={{ ...style, mixBlendMode: 'multiply' }} />
+      <canvas ref={canvasRef} aria-hidden="true" data-page-marks={painted ? '' : undefined} style={style} />
+    </>
   );
 }

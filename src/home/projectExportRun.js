@@ -73,10 +73,16 @@ async function pageSizesOf(bytes) {
   return sizes;
 }
 
-/** The file with its marks, or its stored bytes when it has none. */
-export async function withStoredMarks(client, documentId, bytes, options = {}) {
-  const { loadStoredAnnotationDoc } = await import('../services/documentVersionMarks.js');
-  const doc = await loadStoredAnnotationDoc(client, documentId, { complete: true });
+/**
+ * The file with its marks, or its stored bytes when it has none. With
+ * `actorUserId`, work on this device that is not sent yet is in it too, and a
+ * file kept here needs no internet (KAL-1037).
+ */
+export async function withStoredMarks(client, documentId, bytes, { actorUserId = null, ...options } = {}) {
+  const here = actorUserId ? await import('./homeDownloadRun.js') : null;
+  const doc = here && await here.marksHeldHere(documentId, actorUserId)
+    ? await here.readMarks(documentId, actorUserId, client)
+    : await (await import('../services/documentVersionMarks.js')).loadStoredAnnotationDoc(client, documentId, { complete: true });
   try {
     return await withMarksFrom(doc, documentId, bytes, options);
   } finally {
@@ -298,7 +304,7 @@ async function addRegisters(zip, client, project, documents, lookupMember) {
  * -> { bytes, fileName, count, failed: [names], skipped: [names], password } or null when cancelled.
  */
 export async function buildProjectExport({
-  client, project, documents = [], options = {}, download, lookupMember = null,
+  client, project, documents = [], options = {}, download, lookupMember = null, actorUserId = null,
   onProgress = () => {}, isCancelled = () => false,
 }) {
   const { default: JSZip } = await import('jszip');
@@ -318,6 +324,7 @@ export async function buildProjectExport({
       if (options.withMarks !== false) {
         try {
           bytes = await withStoredMarks(client, file.documentId, bytes, {
+            actorUserId,
             authorNameFor: memberMarkAuthor(lookupMember, await loadMarkAuthorNamer(client, file.documentId, null)),
           });
         } catch (error) {
@@ -341,7 +348,15 @@ export async function buildProjectExport({
   onProgress({ done: files.length, total: files.length, phase: 'lists' });
   if (options.comments !== false) count += await addComments(zip, client, files.filter((f) => zip.file(f.path)), taken, failed, isCancelled);
   if (isCancelled()) return null;
-  if (options.issues !== false) count += await addRegisters(zip, client, project, documents, lookupMember);
+  if (options.issues !== false) {
+    try {
+      count += await addRegisters(zip, client, project, documents, lookupMember);
+    } catch (error) {
+      // The files are good without the lists: save them, and say what is missing.
+      console.warn('[projectExport] registers not added', error);
+      failed.push('Issues and Tasks registers (unavailable)');
+    }
+  }
   if (isCancelled()) return null;
   onProgress({ done: files.length, total: files.length, phase: 'zip' });
   const bytes = await zip.generateAsync({ type: 'uint8array' });

@@ -1,4 +1,4 @@
-// "Open in Survey" (beta flag 'open-in-survey', Drawboard phone apps): a PDF
+// "Open in Survey" (flag 'open-in-survey', Drawboard phone apps): a PDF
 // opened from Files, Mail or Teams reaches the app as a content:// or file://
 // url. The cloud has no phone, so this fakes the file reader and hands the url
 // to the same reader the app uses (src/mobile/nativeOpenFile.js), at phone size. The real intent / document-type wiring is
@@ -19,7 +19,7 @@ async function fakePhoneApp(page, { flagOn }) {
   await page.setViewportSize({ width: 390, height: 844 });
   return page.addInitScript((on) => {
     if (on) localStorage.setItem('survey.flag.open-in-survey', '1');
-    else localStorage.removeItem('survey.flag.open-in-survey');
+    else localStorage.setItem('survey.flag.open-in-survey', '0');
   }, flagOn);
 }
 
@@ -74,4 +74,17 @@ test('open in survey: with the flag off nothing uploads and the note points to U
   await page.waitForTimeout(1500);
   const { data } = await admin.from('documents').select('id').eq('user_id', user.id).eq('name', fileName);
   expect(data || []).toEqual([]);
+});
+
+test('open in survey: with no account the PDF opens on this phone and the sign-in card steps aside', async ({ page }) => {
+  test.setTimeout(120_000);
+  await fakePhoneApp(page, { flagOn: true });
+  await page.addInitScript(() => localStorage.setItem('survey.flag.device-files', '1'));
+  await page.goto('/mobile');
+  await expect(page.getByText('Welcome back')).toBeVisible({ timeout: 60_000 });
+  const drawn = `Visitor plan ${RUN}`;
+  await openFromOtherApp(page, `file:///var/mobile/Documents/Inbox/${encodeURIComponent(`Visitor ${RUN}.pdf`)}`, await onePagePdf(drawn));
+  await expect(page.getByText(drawn)).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Welcome back')).toHaveCount(0);
+  await page.screenshot({ path: test.info().outputPath('open-in-survey-visitor.png') });
 });

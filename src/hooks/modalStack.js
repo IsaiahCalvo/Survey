@@ -11,3 +11,7 @@
  * and Escape. Entries are `{ containerRef }`.
  */
 export const openModalStack = [];
+
+/** The menus that are open now, each as a function that gives its element.
+ *  modalKeyGuard keeps the page's own keys away from the page behind them. */
+export const openMenuStack = [];

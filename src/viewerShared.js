@@ -1673,24 +1673,26 @@ const traceRegionPath = (ctx, region, scaleFactor = 1) => {
   return true;
 };
 
+/**
+ * Greys out all of a drawn page but the space's areas (the space PDF). The
+ * cover is made on a canvas of its own and then laid over the page: cutting
+ * the areas out of the page's canvas cut the drawing out with them, so the
+ * one part the person had picked came out blank (KAL-1018).
+ */
 export const applyRegionMaskToCanvasContext = (context, regions, scaleFactor = 1) => {
   const validRegions = normalizePageRegions(regions);
   if (!context || validRegions.length === 0) {
     return;
   }
-
-  // The shade is built on its own canvas and laid over the page in one go.
-  // Cutting the regions out of the page's own canvas wiped the drawing inside
-  // them, so the exported region came out grey.
   const { width, height } = context.canvas;
-  const shade = document.createElement('canvas');
-  shade.width = width;
-  shade.height = height;
-  const shadeCtx = shade.getContext('2d');
-  shadeCtx.fillStyle = 'rgba(40, 40, 40, 0.55)';
-  shadeCtx.fillRect(0, 0, width, height);
+  const cover = document.createElement('canvas');
+  cover.width = width;
+  cover.height = height;
+  const ctx = cover.getContext('2d');
+  ctx.fillStyle = 'rgba(40, 40, 40, 0.55)';
+  ctx.fillRect(0, 0, width, height);
 
-  // Hatched overlay
+  // Hatch
   const hatchCanvas = document.createElement('canvas');
   hatchCanvas.width = 12;
   hatchCanvas.height = 12;
@@ -1705,30 +1707,30 @@ export const applyRegionMaskToCanvasContext = (context, regions, scaleFactor = 1
   hatchCtx.moveTo(-4, 12);
   hatchCtx.lineTo(8, 0);
   hatchCtx.stroke();
-
-  const pattern = shadeCtx.createPattern(hatchCanvas, 'repeat');
+  const pattern = ctx.createPattern(hatchCanvas, 'repeat');
   if (pattern) {
-    shadeCtx.save();
-    shadeCtx.scale(scaleFactor, scaleFactor);
-    shadeCtx.fillStyle = pattern;
-    shadeCtx.globalAlpha = 0.35;
-    shadeCtx.fillRect(0, 0, width / scaleFactor, height / scaleFactor);
-    shadeCtx.restore();
+    ctx.fillStyle = pattern;
+    ctx.globalAlpha = 0.35;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalAlpha = 1;
   }
 
-  shadeCtx.globalCompositeOperation = 'destination-out';
-  shadeCtx.fillStyle = '#000';
-  validRegions.forEach(region => {
-    shadeCtx.beginPath();
-    if (traceRegionPath(shadeCtx, region, scaleFactor)) {
-      shadeCtx.fill();
-    }
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = '#000';
+  validRegions.forEach((region) => {
+    ctx.beginPath();
+    if (traceRegionPath(ctx, region, scaleFactor)) ctx.fill();
   });
 
-  context.drawImage(shade, 0, 0);
+  context.save();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.globalAlpha = 1;
+  context.globalCompositeOperation = 'source-over';
+  context.drawImage(cover, 0, 0);
+  context.restore();
   // Give its memory back now: iOS counts canvases until they are collected.
-  shade.width = 0;
-  shade.height = 0;
+  cover.width = 0;
+  cover.height = 0;
 };
 
 const normalizeName = (value) => {

@@ -68,7 +68,7 @@ async function withAllLetters(doc, font, texts) {
       draw: (page, text, at) => page.drawText(text, { ...at, font }),
     };
   }
-  const { buildTextFontRuns, embedUnicodeFallbackFonts } = await import('../utils/pdfUnicodeText.js');
+  const { buildTextFontRuns, drawTextRun, embedUnicodeFallbackFonts, readsFromRight, widthOfTextRunsAtSize } = await import('../utils/pdfUnicodeText.js');
   const more = await embedUnicodeFallbackFonts(doc, { texts, probeFont: font });
   const known = new Map();
   // One letter at a time, so a long line is measured by adding up.
@@ -80,13 +80,18 @@ async function withAllLetters(doc, font, texts) {
     }
     return known.get(c);
   };
-  const width = (text, size) => { let w = 0; for (const c of text) w += letter(c).width; return w * size; };
+  const width = (text, size) => {
+    if (readsFromRight(text)) return widthOfTextRunsAtSize(buildTextFontRuns(text, font, more).runs, size);
+    let w = 0;
+    for (const c of text) w += letter(c).width;
+    return w * size;
+  };
   return {
     widthOfTextAtSize: width,
     heightAtSize: (size, options) => font.heightAtSize(size, options),
     draw: (page, text, at) => {
-      const runs = [];
-      for (const c of text) {
+      const runs = readsFromRight(text) ? buildTextFontRuns(text, font, more).runs : [];
+      if (!runs.length) for (const c of text) {
         const { text: t, font: f } = letter(c);
         if (runs.length && runs[runs.length - 1].font === f) runs[runs.length - 1].text += t;
         else if (t) runs.push({ text: t, font: f });
@@ -94,8 +99,8 @@ async function withAllLetters(doc, font, texts) {
       const turn = ((at.rotate?.angle || 0) * Math.PI) / 180;
       let along = 0;
       for (const run of runs) {
-        page.drawText(run.text, { ...at, x: at.x + along * Math.cos(turn), y: at.y + along * Math.sin(turn), font: run.font });
-        along += run.font.widthOfTextAtSize(run.text, at.size);
+        drawTextRun(page, run, { ...at, x: at.x + along * Math.cos(turn), y: at.y + along * Math.sin(turn) });
+        along += widthOfTextRunsAtSize([run], at.size);
       }
     },
   };
@@ -520,7 +525,7 @@ async function takeAnswersHelveticaLacks(doc, form) {
     }
   }
   if (!taken.length) return () => {};
-  const { embedUnicodeFallbackFonts, buildTextFontRuns, widthOfTextRunsAtSize } = await import('../utils/pdfUnicodeText.js');
+  const { embedUnicodeFallbackFonts, buildTextFontRuns, drawTextRun, widthOfTextRunsAtSize } = await import('../utils/pdfUnicodeText.js');
   const fallbacks = await embedUnicodeFallbackFonts(doc, { texts: taken.map(({ text }) => text), probeFont: font });
   const runsOf = (text) => buildTextFontRuns(text, font, fallbacks).runs;
   return () => taken.forEach(({ page, box, text, multiline, size: set }) => {
@@ -542,7 +547,7 @@ async function takeAnswersHelveticaLacks(doc, form) {
       let x = box.x + 2;
       const y = multiline ? box.y + box.height - 2 - size * (1 + row * 1.2) : box.y + (box.height - size * 0.7) / 2;
       for (const run of runsOf(line)) {
-        page.drawText(run.text, { x, y, size, font: run.font, color: rgb(0, 0, 0) });
+        drawTextRun(page, run, { x, y, size, color: rgb(0, 0, 0) });
         x += widthOfTextRunsAtSize([run], size);
       }
     });

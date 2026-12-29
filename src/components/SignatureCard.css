@@ -1,6 +1,9 @@
 /* Nightly 'signature-tool': components/SignatureCard.jsx. The card shell is
    the properties panel's (.props-panel), like the Stamp card. */
 .signature-card { max-height: calc(100vh - 140px); width: 260px; }
+/* A one-line title sits level with its Close button. The rule lives here, not
+   in the Stamp card's file: Walkthru uses this card without that one. */
+.signature-card .props-panel__header { align-items: center; }
 .signature-card__list {
   display: flex;
   flex-direction: column;

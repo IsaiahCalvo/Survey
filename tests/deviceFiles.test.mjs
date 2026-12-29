@@ -56,6 +56,14 @@ test('row shape matches the documents table the list reads', () => {
   assert.equal(row.updated_at, new Date(1000).toISOString());
 });
 
+test('a kept row with a lost date or name still lists, and hides no other', () => {
+  const lost = deviceFileRow({ id: 'device-2', size: 5, updatedAt: NaN });
+  assert.equal(lost.name, 'Untitled.pdf');
+  assert.equal(lost.updated_at, new Date(0).toISOString());
+  assert.equal(lost.last_opened_at, null);
+  assert.equal(deviceFileRow({ id: 'device-3', name: 'y.pdf', updatedAt: 'gone', createdAt: 7000 }).updated_at, new Date(7000).toISOString());
+});
+
 test('a device file reads "Only on this device" and counts as saved there', async () => {
   const { getSyncStatusViewModel } = await import('../src/utils/syncStatusViewModel.js');
   const { isCloudSaveConfirmed } = await import('../src/utils/cloudSaveBaseline.js');

@@ -34,6 +34,7 @@ import {
   stampPresetItems,
 } from '../markLibrary/drawboardStamps.js';
 import './SelectionPropertiesPanel.css';
+import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
 import './StampPickerCard.css';
 
 const listeners = new Set();
@@ -80,6 +81,9 @@ function StampTile({ item }) {
   );
 }
 
+const closeCard = () => setStampPickerOpen(false);
+const PRESS_OUTSIDE = { cardSelector: '[data-stamp-picker]', toggleLabel: 'Stamp' };
+
 export default function StampPickerCard({ enabled = false, phone = false, tip = null }) {
   const isOpen = useStampPickerOpen();
   const armedId = useArmedId();
@@ -110,6 +114,8 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [active, armedId]);
+
+  useCloseCardOnPressOutside(active && phone, closeCard, PRESS_OUTSIDE);
 
   useEffect(() => () => setStampPickerOpen(false), []);
   // The open flag lives outside React, so closing the last document left it

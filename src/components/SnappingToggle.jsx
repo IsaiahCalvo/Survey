@@ -170,7 +170,7 @@ export function SnappingMenu({ renderButton }) {
                             </span>
                             <span className="page-grid-settings__knob" aria-hidden="true" />
                         </button>
-                        <p className="page-grid-settings__hint">Hold {SKIP_KEY} to draw without snapping.</p>
+                        <p className="page-grid-settings__hint snapping-card__key-hint">Hold {SKIP_KEY} to draw without snapping.</p>
                     </div>
                 </RailFlyout>
             )}

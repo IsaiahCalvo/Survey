@@ -15,7 +15,8 @@ import {
 } from './services/checkpointBodyFetch.js';
 import { withRateLimitRetry } from './utils/rateLimitRetry.js';
 import { serverWatch } from './utils/serverReachable.js';
-import { withSignedInGuard } from './utils/signedInRequestGuard.js';
+import { readStoredSession, withSignedInGuard } from './utils/signedInRequestGuard.js';
+import { withQuickOfflineAuth } from './utils/quickOfflineAuth.js';
 import { computeRealtimeReconnectDelayMs } from './utils/realtimePolicy.js';
 import { isPageLeaving, withLeavingKeepalive } from './utils/undoWindow.js';
 
@@ -95,6 +96,7 @@ export const supabase = supabaseUrl && supabaseAnonKey
         fetch: withSignedInGuard(withRateLimitRetry(serverWatch.wrap(withLeavingKeepalive(checkpointBodyFetch))), {
           publicKey: supabaseAnonKey,
           readItem: () => (SUPABASE_AUTH_STORAGE_KEY ? readAuthStorageItem(SUPABASE_AUTH_STORAGE_KEY) : null),
+          onHeldBack: () => { if (serverWatch.isGone()) void serverWatch.ask(); },
         }),
       },
     })), env)
@@ -112,6 +114,11 @@ const isDevTestPdfRoute = () => (
   && new URLSearchParams(window.location.search).has('testPdf')
   && new URLSearchParams(window.location.search).get('devCloudLibrary') !== '1'
 );
+
+withQuickOfflineAuth(supabase, {
+  watch: serverWatch,
+  readSaved: () => readStoredSession(() => (SUPABASE_AUTH_STORAGE_KEY ? readAuthStorageItem(SUPABASE_AUTH_STORAGE_KEY) : null)),
+});
 
 // Helper to check if Supabase is available
 export const isSupabaseAvailable = () => supabase !== null && !isDevTestPdfRoute();

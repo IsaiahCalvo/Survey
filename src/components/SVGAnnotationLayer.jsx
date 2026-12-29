@@ -247,6 +247,7 @@ import { BOX_DRAG_MOVE_FLAG, BOX_MOVE_GRIP_PHONE_ICON_PX, BOX_MOVE_GRIP_PHONE_PX
 import moveIconSvg from '../assets/move-icon.svg';
 import { getPdfStampProxySvgProps, isPdfStampProxy } from '../utils/pdfStampProxy.js';
 import { isSymbolStamp } from '../utils/symbolLibrary.js';
+import { useLightInkPictures } from '../utils/lightInkPictures.js';
 import { isInsertedImage } from '../utils/insertedImage.js';
 import { canGroupResizeMember } from '../utils/groupResize.js';
 import {
@@ -257,6 +258,8 @@ import {
 import { forwardClickToFormWidget, liveFormWidgetAtPoint } from '../utils/formWidgetPointerTargets.js';
 import { beginLiveStroke } from '../services/annotationLiveStrokes.js';
 import LiveStrokeGhosts from './LiveStrokeGhosts.jsx';
+import { inPageTint, PageTintBox, PageTinted } from './PageTint.jsx';
+import { isSolidHighlight, liesOnCover, NO_PAGE_TINT, planPageTint, pointsBox, tintsPage } from '../utils/pageTint.js';
 import { crossPageGhostFor, crossPageGhostKind, subscribeCrossPageGhost } from '../utils/crossPageMove.js';
 // Owner 2026-10-13: Survey Marker draw modes — Rectangle / Freehand / Smart fill.
 import {
@@ -1763,6 +1766,7 @@ const SVGAnnotationLayerBody = memo(({
   const [polyDraft, setPolyDraft] = useState(null);
   const polyDraftRef = useRef(null);
   const { on: polylineCurve } = usePolylineCurve();
+  const lightInkPicture = useLightInkPictures();
   useEffect(() => { polyDraftRef.current = polyDraft; }, [polyDraft]);
 
   // Coalesced page-space sampling with the fabric canvas's exact 0.2-page-px
@@ -4994,7 +4998,7 @@ const SVGAnnotationLayerBody = memo(({
       } else if (objectType === 'path' && Array.isArray(obj.path) && obj.path.length > 0) {
         element = renderPath(obj, i);
       } else if (isPdfStampProxy(obj)) {
-        element = <image {...getPdfStampProxySvgProps(obj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(obj) ? obj.data.symbolStamp.id : undefined} />;
+        element = <image {...getPdfStampProxySvgProps(obj)} {...lightInkPicture(obj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(obj) ? obj.data.symbolStamp.id : undefined} />;
       } else if (objectType === 'rect') {
         element = renderRect(obj, i);
       } else if (objectType === 'line') {
@@ -5097,6 +5101,7 @@ const SVGAnnotationLayerBody = memo(({
     isPageInRenderWindow,
     width,
     height,
+    lightInkPicture,
   ]);
 
   useLayoutEffect(() => {
@@ -5872,6 +5877,9 @@ const SVGAnnotationLayerBody = memo(({
     };
   }, [isSelectTool, selectedSurveyMarkerId, selectedIds, surveyMarkerElements, normalizeSurveyMarkerBounds, commitSurveyMarkerNudge, width, height]);
 
+  // The box that mixes with the page (KAL-1042, below), and what it paints.
+  const [pageTintBox, setPageTintBox] = useState(null);
+  const pageTintRef = useRef(NO_PAGE_TINT);
   const renderSurveyMarkerEntry = useCallback((entry) => {
     if (!entry?.surveyMarker?.annotationId) return null;
     const annotationId = entry.surveyMarker.annotationId;
@@ -5950,6 +5958,7 @@ const SVGAnnotationLayerBody = memo(({
       />
     );
 
+    const tintBox = liesOnCover(bbox, pageTintRef.current.covers) ? null : pageTintBox;
     return (
       <g
         key={entry.key}
@@ -5961,10 +5970,12 @@ const SVGAnnotationLayerBody = memo(({
         {/* Copy-drag: the original stays where it is while its copy moves. */}
         {visualTransform?.copy === true && (liveDx || liveDy) ? (
           <g transform={`translate(${-liveDx} ${-liveDy})`} style={{ pointerEvents: 'none' }} data-copy-drag-original="true">
-            {paint}
+            <PageTinted box={tintBox}>{paint}</PageTinted>
           </g>
         ) : null}
-        {paint}
+        <PageTinted box={tintBox} transform={liveDx || liveDy ? `translate(${liveDx} ${liveDy})` : undefined}>
+          {paint}
+        </PageTinted>
         {isHoveredSurveyMarker && !isSelectedSurveyMarker && projectedShape && (
           <SurveyMarkerShapeGlow
             projected={projectedShape}
@@ -6071,6 +6082,7 @@ const SVGAnnotationLayerBody = memo(({
     visualTransform,
     selectedSurveyMarkerIds,
     modifierMoveActive,
+    pageTintBox,
   ]);
 
   const selectedSurveyMarkerEntry = useMemo(() => {
@@ -6798,6 +6810,30 @@ const SVGAnnotationLayerBody = memo(({
   // until the page's bitmap is on its canvas (styles/pageReveal.css).
   const stagedAnnotations = filteredAnnotations;
 
+  // KAL-1042: the page's highlights are painted in a box of their own that
+  // mixes with the PDF, so they tint its words (utils/pageTint.js).
+  const hasPageTint = stagedAnnotations.some(({ obj }) => tintsPage(obj) || isSolidHighlight(obj))
+    || surveyMarkerElements.length > 0
+    || activeTool === 'highlighter' || activeTool === 'survey-marker-freehand';
+  const [pageTintHost, setPageTintHost] = useState(null);
+  useLayoutEffect(() => {
+    setPageTintHost(hasPageTint ? svgRef.current?.closest('.survey-pdfjs-page-div') || null : null);
+  }, [hasPageTint]);
+  const pageTint = useMemo(() => {
+    if (!hasPageTint) return NO_PAGE_TINT;
+    const styles = new Map((callouts || []).map((c) => [String(c?.id), c?.style]));
+    const shown = new Set(filteredCallouts.map((element) => element?.props?.['data-stack-index']));
+    const entries = stagedAnnotations.concat((annotations?.objects || []).flatMap((obj, index) => (
+      obj?.data?.type === 'callout' && shown.has(index)
+        ? [{ index, obj, covers: (styles.get(String(obj.data.id))?.fillOpacity ?? 0.4) >= 0.5 }]
+        : []
+    ))).sort((a, b) => a.index - b.index);
+    const next = planPageTint(entries, getAnnotationWorldAABB);
+    // The same answer keeps its identity, so a kept wrapper stays kept.
+    if (next.key !== pageTintRef.current.key) pageTintRef.current = next;
+    return pageTintRef.current;
+  }, [hasPageTint, stagedAnnotations, filteredCallouts, callouts, annotations?.objects]);
+
   const importedDebugRows = useMemo(() => (
     filteredAnnotations
       .filter(({ obj }) => obj?.isPdfImported)
@@ -6923,7 +6959,7 @@ const SVGAnnotationLayerBody = memo(({
       } else if (previewType === 'path' && Array.isArray(renderObj.path) && renderObj.path.length > 0) {
         renderElement = renderPath(renderObj, i);
       } else if (isPdfStampProxy(renderObj)) {
-        renderElement = <image {...getPdfStampProxySvgProps(renderObj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(renderObj) ? renderObj.data.symbolStamp.id : undefined} />;
+        renderElement = <image {...getPdfStampProxySvgProps(renderObj)} {...lightInkPicture(renderObj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(renderObj) ? renderObj.data.symbolStamp.id : undefined} />;
       } else if (previewType === 'rect') {
         renderElement = renderRect(renderObj, i);
       } else if (previewType === 'line') {
@@ -7085,7 +7121,7 @@ const SVGAnnotationLayerBody = memo(({
       } else if (isPdfStampProxy(renderObj)) {
         // A stamp follows the grabber too; it is drawn the right way round
         // even when a grabber has passed the opposite side.
-        renderElement = <image {...getPdfStampProxySvgProps(renderObj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(renderObj) ? renderObj.data.symbolStamp.id : undefined} />;
+        renderElement = <image {...getPdfStampProxySvgProps(renderObj)} {...lightInkPicture(renderObj)} data-pdf-stamp-proxy="true" data-symbol-stamp={isSymbolStamp(renderObj) ? renderObj.data.symbolStamp.id : undefined} />;
       } else if (objectType === 'rect') {
         renderElement = renderRect(renderObj, i);
       } else if (objectType === 'line') {
@@ -7228,6 +7264,11 @@ const SVGAnnotationLayerBody = memo(({
     if (isBeingEdited && TEXT_EDIT_TYPES.has(objTypeForEdit)) {
       renderElement = renderText(renderObj, i, liveTextEditBounds || null, true);
     }
+    const tinted = (moves, hidden) => (pageTintBox && pageTint.indices.has(i) && renderElement ? (
+      <PageTinted box={pageTintBox} transform={moves} hidden={hidden} layerId={obj?.layerId || 'default'}>
+        {renderElement}
+      </PageTinted>
+    ) : renderElement);
     const renderIdentity = getAnnotationRenderIdentity(obj);
     // UX 2026-09-15 (Drawboard parity — Pan is a selection mode): label every
     // editor-bearing carrier so a Pan-mode double-click / double-tap can route
@@ -7358,12 +7399,12 @@ const SVGAnnotationLayerBody = memo(({
             the pointer — drawn here, undoing the wrapper's move translate. */}
         {copyDragOrigin && (
           <g transform={copyDragOrigin} style={{ pointerEvents: 'none' }} data-copy-drag-original="true">
-            {renderElement}
+            {tinted(undefined, hideForEdit)}
           </g>
         )}
         {/* Actual annotation render — pointerEvents none so clicks pass to hit rect */}
         <g style={{ pointerEvents: 'none', opacity: carriedAway && copyDragOrigin ? 0 : undefined }}>
-          {renderElement}
+          {tinted(computedTransform, hideForEdit || carriedAway)}
         </g>
         {/* Hover outline + hit area — line uses line-shaped hit, counter uses
             pin-shaped outline matching renderCounter, others use rect */}
@@ -8220,6 +8261,7 @@ const SVGAnnotationLayerBody = memo(({
       effectiveMeasureScale, inverseScale, inputKind, pageNumber, applyLineEditPreview,
       handleAnnotationPointerDown, handleAnnotationPointerEnter, handleAnnotationPointerLeave,
       handleAnnotationDoubleClick, handlePointerMove, handlePointerUp,
+      lightInkPicture, pageTintBox, pageTint,
     ],
     stagedAnnotations,
     (entry) => (markWrapperIsLive(entry.index, markWrapperLiveState)
@@ -8554,6 +8596,8 @@ const SVGAnnotationLayerBody = memo(({
   // clipped to the page, grabbers are not. While a mark turns, the part past
   // the edge shows (Drawboard does the same) and is clipped again on release.
   const pageClipPath = `url(#${pageClipId})`;
+  // A stroke being drawn over a picture or a filled shape stays with the marks.
+  const strokeTintBox = () => (liesOnCover(pointsBox(freehandPointsRef.current), pageTint.covers) ? null : pageTintBox);
   const marksClipPath = (isRotating || isSurveyMarkerRotating) ? undefined : pageClipPath;
 
   return (
@@ -9005,7 +9049,7 @@ const SVGAnnotationLayerBody = memo(({
         />
       )}
       <g data-page-clip="marks" clipPath={marksClipPath}>
-      {uniformTextMarkupElements}
+      {inPageTint(pageTintBox, uniformTextMarkupElements)}
       {/* w53: Survey Markers draw inside stackedMarks, each in its place in
           the page's one stack. They are stored outside annotations.objects,
           so renderSurveyMarkerEntry owns their click, move and resize. */}
@@ -9474,7 +9518,7 @@ const SVGAnnotationLayerBody = memo(({
         />
       )}
       {/* w32: other screens' strokes while they are being drawn. */}
-      <LiveStrokeGhosts documentId={documentId} pageNumber={pageNumber} />
+      <LiveStrokeGhosts documentId={documentId} pageNumber={pageNumber} tintBox={pageTintBox} />
       {/* Owner after Test 46: a mark carried over from another page, at the
           pointer, clipped by this page. Only a picture until it is let go. */}
       {crossPageGhost && (
@@ -9509,7 +9553,7 @@ const SVGAnnotationLayerBody = memo(({
         const w = highlighter ? Math.max(width, 8) : width;
         const pts = smoothPenInputPoints(freehandPointsRef.current);
         const factors = penWidthFactors(pts, variablePenRef.current, w) || pts.map(() => 1);
-        return (
+        return inPageTint(highlighter ? strokeTintBox() : null, (
           <path
             className="freehand-creation-preview"
             data-preview-tick={shapeCreation.tick}
@@ -9520,11 +9564,11 @@ const SVGAnnotationLayerBody = memo(({
             fillRule="nonzero"
             style={{ pointerEvents: 'none', mixBlendMode: highlighter ? 'multiply' : undefined }}
           />
-        );
+        ));
       })()}
       {shapeCreation && FREEHAND_CREATION_TOOLS.includes(shapeCreation.tool)
         && (!variablePenRef.current || smartInkRef.current.fit)
-        && freehandPointsRef.current.length > 0 && (
+        && freehandPointsRef.current.length > 0 && inPageTint(shapeCreation.tool === 'pen' ? null : strokeTintBox(), (
         <polyline
           className="freehand-creation-preview"
           data-preview-tick={shapeCreation.tick}
@@ -9551,7 +9595,7 @@ const SVGAnnotationLayerBody = memo(({
               ? { mixBlendMode: 'multiply' } : {}),
           }}
         />
-      )}
+      ))}
       {/* UX: Phase 19 — AutoCAD marquee rectangle. Blue solid fill when
           dragging left-to-right (Window mode, selects only fully enclosed
           annotations). Green dashed when dragging right-to-left (Crossing
@@ -11181,6 +11225,7 @@ const SVGAnnotationLayerBody = memo(({
         />
       )}
     </svg>
+    <PageTintBox host={pageTintHost} pageNumber={pageNumber} width={width} height={height} boxRef={setPageTintBox} />
     {liftedMarks.length > 0 && (
       // The outer box clips at the page edge, like the page layer does. Snap
       // guides sit in a second, unmoved layer: redrawn every frame, they

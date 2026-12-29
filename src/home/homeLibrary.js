@@ -477,3 +477,17 @@ export function homeFilterActiveCount({ view = 'all', projects = [], labels = []
   if (register) n += 1;
   return n;
 }
+
+// The server caps each response. Break ties with the rest of each table's
+// primary key so adjacent pages cannot shuffle documents with the same date.
+export async function readLibraryRows(query) {
+  const data = [];
+  const size = 500;
+  for (;;) {
+    const result = await query().range(data.length, data.length + size - 1);
+    if (result.error) return result;
+    const rows = result.data || [];
+    data.push(...rows);
+    if (rows.length < size) return { data };
+  }
+}

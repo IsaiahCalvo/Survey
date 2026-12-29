@@ -443,7 +443,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
       <div className="project-photos__body slim-scroll">
         {data.error && (
           <div role="alert" className="photo-empty-note">
-            Survey could not load the latest photos. <button type="button" className="hub-btn" onClick={data.reload}>Retry</button>
+            Survey could not load the latest photos. <button type="button" className="hub-btn" onClick={data.reload}>Try again</button>
           </div>
         )}
         {data.loading ? <div className="photo-empty-note">Loading photos…</div> : empty && data.error ? null : empty ? (

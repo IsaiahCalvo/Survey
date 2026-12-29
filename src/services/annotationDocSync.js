@@ -314,6 +314,40 @@ function unregisterActiveState(state) {
   if (states.size === 0) ACTIVE_STATES.delete(state.documentId);
 }
 
+// A job or walk added from Home writes through a handle of its own, on the same
+// live document a tab may have open. Yjs raises no remote change for that tab,
+// so it kept showing the page without the new marks until a reload.
+const HANDLE_WRITES = ['applyByPage', 'setMeta', 'applySurveyMarkers'];
+
+function showWritesOnOpenScreens(state, handle) {
+  const told = new Set();
+  const tellOpenScreens = () => {
+    for (const other of ACTIVE_STATES.get(state.documentId) || []) {
+      if (other === state || other.doc !== state.doc || !other.changeListeners.size || told.has(other)) continue;
+      told.add(other);
+      queueMicrotask(() => {
+        told.delete(other);
+        if (!other.destroyed && !other.deleted) notifyChange(other);
+      });
+    }
+  };
+  for (const name of HANDLE_WRITES) {
+    const write = handle[name];
+    handle[name] = (...args) => {
+      let wrote = false;
+      const onUpdate = () => { wrote = true; };
+      state.doc.on('update', onUpdate);
+      try {
+        return write.apply(handle, args);
+      } finally {
+        state.doc.off('update', onUpdate);
+        if (wrote) tellOpenScreens();
+      }
+    };
+  }
+  return handle;
+}
+
 function invalidateDeletedState(state, error = deletedDocumentError(state.documentId)) {
   if (state.deleted) return;
   state.deleted = true;
@@ -1081,7 +1115,7 @@ export async function openAnnotationDoc({
     throw err;
   }
 
-  return makeHandle(state);
+  return enableRealtime ? makeHandle(state) : showWritesOnOpenScreens(state, makeHandle(state));
 }
 
 function destroyLocalPersistence(state) {

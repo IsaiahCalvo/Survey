@@ -1,6 +1,6 @@
 {
   "name": "survey",
-  "version": "0.1.56",
+  "version": "0.1.58",
   "private": true,
   "main": "src/electron-main.js",
   "scripts": {
@@ -84,6 +84,7 @@
     "@supabase/supabase-js": "^2.118.0",
     "@survey/device-model": "file:packages/device-model",
     "@survey/shared": "file:packages/shared",
+    "bidi-js": "^1.0.3",
     "chokidar": "^6.0.0",
     "electron-updater": "^6.8.11",
     "exceljs": "^4.4.0",

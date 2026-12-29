@@ -43,6 +43,7 @@ import {
   buildExistingTextCommitJSON,
   shouldAutoFitExistingText,
   clampNewTextBoxToPage,
+  textBoxTopOnPage,
 } from '../utils/textEditCommit.js';
 import { readTextboxAutoFit } from '../utils/annotationPreferences.js';
 import { isFeatureOn } from '../featureFlags';
@@ -412,6 +413,12 @@ export default function TextEditOverlay({
   const [, forceRender] = useState(0);
   const placeCalloutBoxRef = useRef(placeCalloutBox);
   placeCalloutBoxRef.current = placeCalloutBox;
+  // A text box as it stood when the edit began (textBoxTopOnPage).
+  const startBoxRef = useRef(null);
+  if (startBoxRef.current === null) {
+    const { top, outerH, angle } = geomRef.current;
+    startBoxRef.current = { top, startHeight: outerH, angle };
+  }
   // True once a callout's box has moved (grown away from its leader).
   const boxMovedRef = useRef(false);
 
@@ -513,6 +520,11 @@ export default function TextEditOverlay({
         boxMovedRef.current = true;
         moved = true;
       }
+    } else if (!isCallout) {
+      // A box at the foot of the page moves up as its words grow.
+      const top = textBoxTopOnPage({ ...startBoxRef.current, height: outerH, pageHeight });
+      moved = top !== g.top;
+      g.top = top;
     }
     if (outerH !== liveOuterHRef.current) {
       liveOuterHRef.current = outerH;
@@ -546,7 +558,7 @@ export default function TextEditOverlay({
         cloudIntensity: newTextCloudIntensityRef.current,
       } : {}),
     });
-  }, [onLiveTextGrow, isNewText, padY]);
+  }, [onLiveTextGrow, isNewText, padY, isCallout, pageHeight]);
 
   // ---------------------------------------------------------------------
   // Rich-text bridge ({api, state}) — same keys the AppShell sub-row binds.
@@ -702,6 +714,7 @@ export default function TextEditOverlay({
         if (typeof onEditCancel === 'function') onEditCancel();
         return;
       }
+      json.top = textBoxTopOnPage({ ...startBoxRef.current, height: json.height, pageHeight });
       json = stampAnnotationCreationIdentity(json, { authorId });
     } else {
       json = buildExistingTextCommitJSON({
@@ -726,6 +739,11 @@ export default function TextEditOverlay({
           json.left = pos.left;
           json.top = pos.top;
         }
+      } else if (!isCallout && !startBoxRef.current.angle) {
+        const top = textBoxTopOnPage({
+          ...startBoxRef.current, height: json.height * Math.abs(Number(json.scaleY) || 1), pageHeight,
+        });
+        if (top !== startBoxRef.current.top) json.top = top;
       }
     }
 

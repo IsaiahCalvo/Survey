@@ -1,0 +1,40 @@
+# The phone app with its test document open.
+appId: host.exp.Exponent
+---
+- openLink: exp://127.0.0.1:8081
+# iOS asks "Open in Expo Go?" at each link; a slow Mac shows it late or drops
+# the tap, so look again until it is gone.
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          text: "^Open$"
+          optional: true
+          retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Share or export"
+    timeout: 120000
+    optional: true
+- runFlow:
+    when:
+      notVisible: "Share or export"
+    commands:
+      - takeScreenshot: open-slow
+      - stopApp
+      - openLink: exp://127.0.0.1:8081
+      - repeat:
+          times: 3
+          commands:
+            - tapOn:
+                text: "^Open$"
+                optional: true
+                retryTapIfNoChange: false
+      - extendedWaitUntil:
+          visible: "Share or export"
+          timeout: 180000
+# A slow Mac took over a minute here on the first open (Dec 27).
+- extendedWaitUntil:
+    notVisible: "Opening .*"
+    timeout: 180000
+- waitForAnimationToEnd:
+    timeout: 3000

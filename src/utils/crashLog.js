@@ -128,6 +128,13 @@ export function clearCrashReports(storage = store()) {
   listeners.forEach((fn) => { try { fn(null); } catch { /* listener */ } });
 }
 
+/** The account left this device: its file names are in the last button presses. */
+export function forgetCrashLog(storage = store()) {
+  state.breadcrumbs = [];
+  clearCrashReports(storage);
+  try { storage?.removeItem(CRASH_LIVE_KEY); } catch { /* storage off */ }
+}
+
 /** Subscribe to new records (the hook a later "send to us" step would use). */
 export function onCrashRecorded(listener) {
   listeners.add(listener);

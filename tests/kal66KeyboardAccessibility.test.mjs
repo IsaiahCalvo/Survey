@@ -293,7 +293,7 @@ test('KAL-66 round 2 wiring: phone sheets, new menus and popovers use the shared
   assert.match(rail, /useSheetFocus\(open, requestClose, sheetProps\.ref\)/);
   assert.match(rail, /onDismiss=\{\(\) => setOpen\(false\)\} menu \/>/);
   assert.match(read('components/PencilModeControl.jsx'), /useMenuFocus\(menuRef, open && Boolean\(place\)\)/);
-  assert.match(read('components/SelectionQuickBar.jsx'), /useMenuFocus\(linePopoverRef, lineOpen && visible\)/);
+  assert.match(read('components/SelectionQuickBar.jsx'), /useMenuFocus\(linePopoverRef, lineOpen && visible, \{ pageKeys: true \}\)/);
   assert.match(read('components/SurveyPickList.jsx'), /data-autofocus=\{variant === 'sheet' && current/);
   // The sheet itself never wears a ring when it holds focus.
   assert.match(read('styles.css'), /\[data-mobile-sheet\]\[tabindex="-1"\]:focus-visible \{\s*outline: none !important;/);

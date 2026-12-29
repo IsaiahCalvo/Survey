@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { modalKeyVerdict, topOpenModal } from '../src/hooks/modalKeyGuard.js';
+import { menuKeyVerdict, modalKeyVerdict, topOpenModal } from '../src/hooks/modalKeyGuard.js';
 
 test('keys for the page behind a dialog are held back', () => {
   for (const key of ['Delete', 'Backspace', 'v', 'r', '?']) {
@@ -25,6 +25,15 @@ test('the dialog keeps its own keys', () => {
   for (const key of ['Enter', ' ', 'ArrowRight', 'Home']) assert.equal(modalKeyVerdict({ key, focused: true }), 'pass', key);
   for (const key of ['Backspace', 'a', 'Delete']) assert.equal(modalKeyVerdict({ key, typing: true, focused: true }), 'pass', key);
   assert.equal(modalKeyVerdict({ key: 'b', focused: true, inMenu: true }), 'pass', 'type-ahead in a list');
+});
+
+test('an open menu keeps the page\'s keys away from the page behind it', () => {
+  for (const key of ['r', 'p', 'Delete', 'Backspace', '?', 'ArrowLeft', 'PageDown']) assert.equal(menuKeyVerdict({ key, focused: true }), 'hold', key);
+  for (const key of ['z', 'y', 'a']) assert.equal(menuKeyVerdict({ key, mod: true, focused: true, inMenu: true }), 'hold', key);
+  assert.equal(menuKeyVerdict({ key: 'r', focused: true, inMenu: true }), 'hold', 'no menu picks a row by its letter');
+  for (const key of ['ArrowDown', 'ArrowUp', 'Enter', ' ', 'Tab', 'Escape']) assert.equal(menuKeyVerdict({ key, focused: true }), 'pass', key);
+  for (const key of ['ArrowRight', 'Home', 'End']) assert.equal(menuKeyVerdict({ key, focused: true, inMenu: true }), 'pass', key);
+  assert.equal(menuKeyVerdict({ key: 'r', typing: true, focused: true, inMenu: true }), 'pass', 'a search box in a menu');
 });
 
 test('a dialog that is closing gives the keys back to the page', () => {

@@ -24,8 +24,8 @@ test('#1953: a press in the portalled value list keeps the View drawer open', ()
 
 test('#1954: on a phone the marks-hidden chip stands above the sheet bar', () => {
   const css = read('../src/styles/marksHidden.css');
-  assert.match(css, /body:has\(\.sheet-set-bar\.is-phone\) #root > \.marks-hidden-chip \{\s*bottom: calc\(var\(--mobile-dock-bar-height, 46px\) \+ 68px\);/);
-  assert.match(css, /body:has\(\.sheet-set-bar\.is-phone\):has\(\.pinned-dock-shell\.is-phone\) #root > \.marks-hidden-chip \{\s*bottom: calc\(var\(--mobile-dock-bar-height, 46px\) \+ 124px\);/);
+  assert.match(css, /body:has\(\.sheet-set-bar\.is-phone\) \.marks-hidden-chip \{\s*bottom: calc\(var\(--mobile-dock-bar-height, 46px\) \+ 68px\);/);
+  assert.match(css, /body:has\(\.sheet-set-bar\.is-phone\):has\(\.pinned-dock-shell\.is-phone\) \.marks-hidden-chip \{\s*bottom: calc\(var\(--mobile-dock-bar-height, 46px\) \+ 124px\);/);
   // The bar it clears: 44px buttons + 3px padding + 1px border = 52px, at dock + 8px (or + 64px).
   const bar = read('../src/sheets/sheetSet.css');
   assert.match(bar, /\.sheet-set-bar\.is-phone \{\s*bottom: calc\(var\(--mobile-dock-bar-height, 46px\) \+ 8px\);/);

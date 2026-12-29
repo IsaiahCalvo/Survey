@@ -6,9 +6,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PDFDocument, PDFName } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFString, decodePDFRawStream } from 'pdf-lib';
 import {
   applyFormFieldValuesToPdfDoc,
+  fontsForAnswers,
   collectFormFieldValues,
   isFormFieldObject,
 } from '../pdfFormFieldExport.js';
@@ -68,6 +69,10 @@ test('a ticked radio option is resolved from the widget, not from the stored tru
   }));
   assert.equal(diagnostics.formFieldValuesWritten, 3);
   assert.equal(doc.getForm().getRadioGroup('condition').getSelected(), 'Poor');
+  // A reader told to redraw every field (NeedAppearances) loses other scripts and ticks.
+  assert.equal(doc.catalog.getOrCreateAcroForm().dict.get(PDFName.of('NeedAppearances')), undefined);
+  applyFormFieldValuesToPdfDoc(doc, collectFormFieldValues({ 1: { objects: [carrier(WIDGET.conditionPoor, false)] } }));
+  assert.equal(doc.getForm().getRadioGroup('condition').getSelected(), undefined);
 });
 
 test('clearing a text field and unticking a checkbox are written too', async () => {
@@ -111,6 +116,41 @@ test('a document with no form fields is left alone', async () => {
   assert.equal(diagnostics.formFieldValuesWritten, 0);
 });
 
+// What the exported Notes box draws: its words, size and lowest line.
+const drawnNote = async (note, da) => {
+  const doc = await PDFDocument.load(FIXTURE_BYTES);
+  const field = () => doc.getForm().getTextField('surveyor.notes');
+  if (da) {
+    [field().acroField.dict, field().acroField.getWidgets()[0].dict].forEach((dict) => dict.set(PDFName.of('DA'), PDFString.of(da)));
+  }
+  const ownSetting = field().acroField.getDefaultAppearance();
+  applyFormFieldValuesToPdfDoc(doc, collectFormFieldValues({ 1: { objects: [carrier(WIDGET.notes, note)] } }));
+  assert.equal(field().acroField.getDefaultAppearance(), ownSetting, 'the field keeps its own size setting');
+  const saved = await PDFDocument.load(await doc.save({ updateFieldAppearances: false }));
+  const [widget] = saved.getForm().getTextField('surveyor.notes').acroField.getWidgets();
+  const drawn = Buffer.from(decodePDFRawStream(saved.context.lookup(widget.getAppearances().normal)).decode()).toString('latin1');
+  return {
+    words: [...drawn.matchAll(/<([0-9A-F]+)> Tj/gi)].map((m) => Buffer.from(m[1], 'hex').toString('latin1').trim()).join(' '),
+    size: Number(/ ([\d.]+) Tf/.exec(drawn)[1]),
+    lowest: Math.min(...[...drawn.matchAll(/1 0 0 1 [\d.-]+ ([\d.-]+) Tm/g)].map((m) => Number(m[1]))),
+  };
+};
+
+test('a note too big for its box is drawn smaller, so no word is cut off', async () => {
+  const drawn = await drawnNote('North door sticks.');
+  assert.equal(drawn.words, 'North door sticks.');
+  assert.ok(drawn.size < 58, `size ${drawn.size}`);
+  assert.ok(drawn.lowest >= 0, `last line at ${drawn.lowest}`);
+});
+
+test('an auto-sized box draws a short note at 12 pt and shrinks a long one until it fits', async () => {
+  const auto = '0 0 0 rg /Helvetica 0 Tf';
+  assert.equal((await drawnNote('North door sticks.', auto)).size, 12);
+  const long = await drawnNote('The north door sticks on the frame and the closer leaks oil below. '.repeat(12).trim(), auto);
+  assert.ok(long.size < 12 && long.size >= 4, `size ${long.size}`);
+  assert.ok(long.lowest >= 0, `last line at ${long.lowest}`);
+});
+
 test('a letter the font lacks does not blank the answers after it', async () => {
   const doc = await PDFDocument.load(FIXTURE_BYTES);
   const diagnostics = applyFormFieldValuesToPdfDoc(doc, collectFormFieldValues({
@@ -122,4 +162,45 @@ test('a letter the font lacks does not blank the answers after it', async () => 
   assert.equal(form.getTextField('surveyor.name').getText(), 'Jane \u4f60');
   assert.equal(form.getDropdown('discipline').needsAppearancesUpdate(), false);
   assert.equal(String(doc.catalog.getOrCreateAcroForm().dict.get(PDFName.of('NeedAppearances'))), 'true');
+});
+
+test('an answer in Chinese, Arabic or with a tick is drawn in the PDF, in fonts that have the letters', async () => {
+  const doc = await PDFDocument.load(FIXTURE_BYTES);
+  const values = collectFormFieldValues({
+    1: {
+      objects: [
+        carrier(WIDGET.name, '\u673a\u623f 2\u53f7\u95e8'),
+        carrier(WIDGET.notes, '\u0645\u0636\u062e\u0629 12 \u0141\u00f3d\u017a \u2013 \u00bd\u2033\nsecond line \u2713'),
+        carrier(WIDGET.discipline, 'Structural \u2713'),
+        carrier(WIDGET.approved, true),
+      ],
+    },
+  });
+  const diagnostics = applyFormFieldValuesToPdfDoc(doc, values, { fallbacks: await fontsForAnswers(doc, values) });
+  assert.equal(diagnostics.formFieldAppearanceError, null);
+  assert.equal(doc.catalog.getOrCreateAcroForm().dict.get(PDFName.of('NeedAppearances')), undefined);
+  const saved = await PDFDocument.load(await doc.save({ updateFieldAppearances: false }));
+  const fontsIn = (name) => {
+    const [widget] = saved.getForm().getField(name).acroField.getWidgets();
+    const look = saved.context.lookup(widget.getAppearances().normal);
+    const inLook = look.dict.lookup(PDFName.of('Resources')).lookup(PDFName.of('Font'));
+    const drawn = Buffer.from(decodePDFRawStream(look).decode()).toString('latin1');
+    // Every font the words are set in is one the field's own look carries.
+    [...drawn.matchAll(/\/(\S+) [\d.]+ Tf/g)].forEach(([, font]) => assert.ok(inLook.get(PDFName.of(font)), `${name}: ${font}`));
+    return inLook.keys().length;
+  };
+  assert.equal(fontsIn('surveyor.name'), 2);
+  assert.ok(fontsIn('surveyor.notes') >= 4);
+  assert.equal(fontsIn('discipline'), 2);
+});
+
+test('answers a plain font can write load no other font', async () => {
+  const doc = await PDFDocument.load(FIXTURE_BYTES);
+  assert.deepEqual(await fontsForAnswers(doc, collectFormFieldValues({ 1: { objects: [carrier(WIDGET.name, 'Dana V\u00e9lez')] } })), []);
+});
+
+test('a word wider than its box goes on to the next line', async () => {
+  const drawn = await drawnNote('NORTH-DOOR-CLOSER-'.repeat(12), '0 0 0 rg /Helvetica 12 Tf');
+  assert.equal(drawn.words.replaceAll(' ', ''), 'NORTH-DOOR-CLOSER-'.repeat(12));
+  assert.ok(drawn.words.includes(' '), 'more than one line');
 });

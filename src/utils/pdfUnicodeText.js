@@ -171,6 +171,7 @@ export const UNICODE_FALLBACK_FONTS = [
     label: 'Noto Sans Hebrew',
     file: 'NotoSansHebrew-Regular.ttf',
     needsShaping: true,
+    rightToLeft: true,
     mayCover: makeMayCover('hebrew'),
     assetUrl: () => new URL('../assets/fonts/NotoSansHebrew-Regular.ttf', import.meta.url),
   },
@@ -187,6 +188,7 @@ export const UNICODE_FALLBACK_FONTS = [
     label: 'Noto Sans Arabic',
     file: 'NotoSansArabic-Regular.ttf',
     needsShaping: true,
+    rightToLeft: true,
     mayCover: makeMayCover('arabic'),
     assetUrl: () => new URL('../assets/fonts/NotoSansArabic-Regular.ttf', import.meta.url),
   },
@@ -646,6 +648,8 @@ export async function embedUnicodeFallbackFonts(pdfDoc, {
           kit: loaded.kit,
           pdfFont: await pdfDoc.embedFont(loaded.bytes, { subset: true }),
         };
+        if (descriptor.needsShaping) measureAsShaped(record.pdfFont, loaded.kit);
+        if (descriptor.rightToLeft) await loadBidi();
       }
     } catch (error) {
       console.warn(`Unicode fallback font "${descriptor.label}" could not be embedded:`, error);
@@ -678,11 +682,13 @@ export function buildTextFontRuns(text, primaryFont, fallbacks = [], options = {
   if (!source || !primaryFont) return { runs, dropped };
   const emojiStore = options.emojiStore || null;
   const fontSize = Number(options.fontSize) || 12;
+  const reorder = bidi && RIGHT_TO_LEFT.test(source);
+  let position = 0;
   let current = null;
   const pushCharacter = (character, font) => {
     if (current && current.font === font && !current.emojiImage) current.text += character;
     else {
-      current = { text: character, font };
+      current = { text: character, font, ...(reorder ? { at: position } : {}) };
       runs.push(current);
     }
   };
@@ -697,8 +703,10 @@ export function buildTextFontRuns(text, primaryFont, fallbacks = [], options = {
           font: primaryFont,
           emojiImage: image,
           emojiAdvanceEm: EMOJI_ADVANCE_EM,
+          ...(reorder ? { at: position } : {}),
         };
         runs.push(current);
+        position += unit.length;
         continue;
       }
       // No raster for this grapheme (the canvas refused it): fall through and
@@ -717,12 +725,137 @@ export function buildTextFontRuns(text, primaryFont, fallbacks = [], options = {
         // Zero-width formatting characters carry no glyph anywhere; dropping one
         // is not a loss and must not break the run around it.
         if (!isFormatCodePoint(codePoint)) dropped.push(codePoint);
+        position += character.length;
         continue;
       }
       pushCharacter(character, font);
+      position += character.length;
     }
   }
-  return { runs, dropped };
+  return { runs: reorder ? inDrawnOrder(source, runs) : runs, dropped };
+}
+
+// ---------------------------------------------------------------------------
+// Right to left, and marks that sit over their letter (from Plot's
+// src/document/pdf-unicode.ts, 2026-12-28)
+// ---------------------------------------------------------------------------
+
+const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+let bidi = null;
+export const readsFromRight = (text) => RIGHT_TO_LEFT.test(text);
+/** The Unicode reading-order rules (bidi-js, MIT): fetched with the first Hebrew or Arabic font. */
+const loadBidi = async () => {
+  if (bidi) return;
+  const { default: made } = await import('bidi-js');
+  bidi = (made.default || made)();
+};
+
+/**
+ * The runs in the order the page draws them, left to right. Hebrew and Arabic
+ * words swap places; a number or a Latin name among them does not. A line
+ * starts from the left, as it does on screen.
+ */
+const inDrawnOrder = (source, runs) => {
+  const { levels } = bidi.getEmbeddingLevels(source, 'ltr');
+  const pieces = [];
+  for (const run of runs) {
+    // An emoji stays whole; a font run is cut where the direction changes.
+    let last = null;
+    let at = run.at;
+    for (const character of run.emojiImage ? [run.text] : run.text) {
+      // A dropped sign leaves a hole: find where this one really stands.
+      at = source.indexOf(character, at);
+      const level = levels[at] ?? 0;
+      if (last?.level === level) last.text += character;
+      else { last = { ...run, text: character, level }; pieces.push(last); }
+      at += character.length;
+    }
+  }
+  for (let level = Math.max(0, ...pieces.map((piece) => piece.level)); level > 0; level -= 1) {
+    for (let start = 0; start < pieces.length; start += 1) {
+      let end = start;
+      while (end < pieces.length && pieces[end].level >= level) end += 1;
+      if (end > start) pieces.splice(start, end - start, ...pieces.slice(start, end).reverse());
+      start = end;
+    }
+  }
+  return pieces.map(({ level, at, ...piece }) => (
+    // The Hebrew and Arabic fonts turn their own letters round. Any other sign
+    // among them is turned here, and "(" faces the other way.
+    level % 2 === 0 || piece.emojiImage || RIGHT_TO_LEFT.test(piece.text)
+      ? piece
+      : { ...piece, text: segmentGraphemes(piece.text).reverse().map((part) => bidi.getMirroredCharacter(part) ?? part).join('') }
+  ));
+};
+
+const shapedFaces = new WeakMap(); // PDFFont -> its fontkit face
+// Thai "am" under a tone mark: its ring goes below the tone (as every browser sets it).
+const forShaping = (text) => text.replace(/([\u0e48-\u0e4b])\u0e33/g, '\u0e4d$1\u0e32');
+
+/** pdf-lib adds up glyph widths, a mark's own included; the font says how far the pen really goes. */
+const measureAsShaped = (pdfFont, kit) => {
+  shapedFaces.set(pdfFont, kit);
+  pdfFont.widthOfTextAtSize = (text, size) => (
+    kit.layout(forShaping(text)).positions.reduce((sum, position) => sum + position.xAdvance, 0) * size) / kit.unitsPerEm;
+};
+
+/** The operators that draw shaped `text` with every mark where its font puts it. Null when nothing moves. */
+const placedGlyphs = (pdfFont, kit, text, size) => {
+  const encoded = pdfFont.encodeText(text);
+  const codes = encoded.asString().match(/.{4}/g) || [];
+  const { glyphs, positions } = kit.layout(text);
+  if (codes.length !== glyphs.length) return encoded;
+  const em = (units) => Math.round((units / kit.unitsPerEm) * 1000);
+  const out = [];
+  let line = '';
+  let rise = 0;
+  let owed = 0;
+  let moved = false;
+  const flush = () => { if (line) out.push(`[${line}] TJ`); line = ''; };
+  codes.forEach((code, index) => {
+    const at = positions[index];
+    const up = em(at.yOffset);
+    if (up !== rise) {
+      flush();
+      out.push(`${+((up / 1000) * size).toFixed(3)} Ts`);
+      rise = up;
+    }
+    const back = owed - em(at.xOffset);
+    moved ||= up !== 0 || back !== 0;
+    line += `${back ? `${back} ` : ''}<${code}>`;
+    // What the glyph's own width moved the pen past where the next one starts.
+    owed = em(at.xOffset) + em(glyphs[index].advanceWidth) - em(at.xAdvance);
+  });
+  if (owed) line += ` ${owed}`;
+  if (!moved) return encoded;
+  flush();
+  if (rise) out.push('0 Ts');
+  // pdf-lib writes one operand and then "Tj": these operators go before an empty one.
+  const operand = PDFHexString.of('');
+  const written = `${out.join('\n')}\n<>`;
+  operand.toString = () => written;
+  operand.sizeInBytes = () => written.length;
+  operand.copyBytesInto = (buffer, offset) => {
+    for (let index = 0; index < written.length; index += 1) buffer[offset + index] = written.charCodeAt(index);
+    return written.length;
+  };
+  operand.clone = () => operand;
+  return operand;
+};
+
+/** What a "Tj" shows for one run from buildTextFontRuns, in that run's own font. */
+export function encodeTextRun({ font, text }, size) {
+  const kit = shapedFaces.get(font);
+  return kit ? placedGlyphs(font, kit, forShaping(text), size) : font.encodeText(text);
+}
+
+/** `page.drawText` for one run from buildTextFontRuns. */
+export function drawTextRun(page, run, options) {
+  const { font, text } = run;
+  if (!shapedFaces.has(font)) { page.drawText(text, { ...options, font }); return; }
+  const placed = encodeTextRun(run, options.size);
+  font.encodeText = () => placed;
+  try { page.drawText(text, { ...options, font }); } finally { delete font.encodeText; }
 }
 
 /** Width of a run list at a size, with each run measured in its own font. */

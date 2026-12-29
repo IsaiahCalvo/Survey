@@ -63,6 +63,8 @@ export function ChoiceRow({ label, options, value, onChange, disabled }) {
   );
 }
 
+const SKETCH_ROOM = 72;
+
 export default function NewDocumentDialog({ existingNames = [], onCreate, onClose }) {
   const phone = isPhoneLayout();
   const [name, setName] = useState(() => uniqueDocumentName('Blank document', existingNames));
@@ -83,8 +85,7 @@ export default function NewDocumentDialog({ existingNames = [], onCreate, onClos
 
   const box = blankPageBox(sizeId, orientation);
   const sketch = useMemo(() => {
-    const tall = 72;
-    const scale = tall / Math.max(box.width, box.height);
+    const scale = SKETCH_ROOM / Math.max(box.width, box.height);
     return { width: Math.round(box.width * scale), height: Math.round(box.height * scale) };
   }, [box.width, box.height]);
 
@@ -144,15 +145,17 @@ export default function NewDocumentDialog({ existingNames = [], onCreate, onClos
                 onFocus={(e) => e.target.select()}
               />
             </label>
-            <div
-              data-new-document-sketch={`${orientation} ${paper}`}
-              aria-hidden="true"
-              style={{
-                flex: 'none', width: sketch.width, height: sketch.height, background: '#fff',
-                border: `1px solid ${C.ruleStrong}`, borderRadius: 2, boxSizing: 'border-box',
-                ...paperBackground(paper),
-              }}
-            />
+            {/* One size of room for every page shape: turning the page moves nothing. */}
+            <div aria-hidden="true" style={{ flex: 'none', width: SKETCH_ROOM, height: SKETCH_ROOM, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+              <div
+                data-new-document-sketch={`${orientation} ${paper}`}
+                style={{
+                  flex: 'none', width: sketch.width, height: sketch.height, background: '#fff',
+                  border: `1px solid ${C.ruleStrong}`, borderRadius: 2, boxSizing: 'border-box',
+                  ...paperBackground(paper),
+                }}
+              />
+            </div>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
             <div style={{ flex: 1, minWidth: 0 }}>

@@ -12,6 +12,7 @@ import { Icon } from '../home/HubShell';
 import { supabase, isSupabaseAvailable } from '../supabaseClient';
 import { normalizeMediaMime, preparePhotoForUpload } from '../services/surveyMediaService';
 import { signPhotoUrls } from '../projectPhotos/projectPhotosData.js';
+import { projectNameTaken, PROJECT_NAME_TAKEN } from '../home/projectNameRules.js';
 import { roleNamesHighToLow } from '../utils/collaboratorRoles.js';
 import { writeRefusedError } from '../lib/writeRefused.js';
 import {
@@ -159,7 +160,7 @@ export function RoleGuideDialog({ onClose }) {
 
 /* ---- Settings card ------------------------------------------------------- */
 
-export default function ProjectSettingsDialog({ project, role, isOwner, onClose, onSaved }) {
+export default function ProjectSettingsDialog({ project, projects = [], role, isOwner, onClose, onSaved }) {
   const tip = useTooltip();
   const canEdit = isOwner || role === 'editor' || role === 'owner';
   const start = accessOf(project);
@@ -193,6 +194,7 @@ export default function ProjectSettingsDialog({ project, role, isOwner, onClose,
   const save = async () => {
     if (problem) { setError(problem); return; }
     if (!dirty) { onClose(); return; }
+    if (changes.name && projectNameTaken(changes.name, projects, project?.id)) { setError(PROJECT_NAME_TAKEN); return; }
     setBusy(true);
     setError('');
     const res = await saveProjectSettings(project, changes);

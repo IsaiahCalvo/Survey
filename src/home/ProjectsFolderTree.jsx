@@ -2760,6 +2760,7 @@ export default function ProjectsFolderTree({
           project={exportProject}
           documents={localDocs.filter((d) => d.project_id === exportProject.id)}
           lookupMember={lookupMember}
+          actorUserId={user?.id}
           onSend={onSendProjectTransfer && projectRoleFor(exportProject) !== 'viewer' ? (app) => onSendProjectTransfer(exportProject, app) : null}
           onClose={() => setExportProject(null)}
         />
@@ -2769,6 +2770,7 @@ export default function ProjectsFolderTree({
         <Suspense fallback={null}>
           <ProjectSettingsLazy
             project={localProjects.find((p) => p.id === settingsProject.id) || settingsProject}
+            projects={localProjects}
             role={projectRoleFor(settingsProject)}
             isOwner={Boolean(canManageProject(settingsProject, user?.id))}
             onClose={() => setSettingsProject(null)}

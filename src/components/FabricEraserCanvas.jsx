@@ -76,6 +76,7 @@ import {
   updateAtomicEraseDiagnostic,
 } from '../utils/atomicEraseDiagnostics.js';
 import { isOnHiddenLayer } from '../utils/layers.js';
+import { pageTintCopies } from '../utils/pageTint.js';
 import {
   getSurveyMarkerEraserHitIds,
   surveyMarkerToEraserObject,
@@ -193,6 +194,17 @@ const namespaceSvgCloneFragmentIds = (cloneRoot, namespace) => {
       }
     });
   });
+};
+
+// A highlight is seen in the page's own tint box, not in the clone
+// (components/PageTint.jsx), so the carve is shown on its copy there too.
+const showOnTintCopies = (element, show) => pageTintCopies(element).forEach(show);
+const clearTintCopies = (clone) => {
+  if (clone?.root) showOnTintCopies(clone.root, (copy) => { copy.removeAttribute('mask'); copy.style.display = ''; });
+};
+const hideInClone = (element) => {
+  element.style.display = 'none';
+  showOnTintCopies(element, (copy) => { copy.style.display = 'none'; });
 };
 
 const distanceToSegment = (point, start, end) => {
@@ -830,6 +842,7 @@ const FabricEraserCanvas = memo(({
   const removeMaskCloneNow = useCallback(() => {
     const clone = maskCloneRef.current;
     maskCloneRef.current = null;
+    clearTintCopies(clone);
     if (clone?.root?.isConnected) clone.root.remove();
   }, []);
 
@@ -902,6 +915,7 @@ const FabricEraserCanvas = memo(({
       // One before-paint swap: remove the old carved presentation and reveal
       // the already-updated committed SVG in this same callback. Keeping the
       // SVG mounted during the gesture makes a two-frame overlap unnecessary.
+      clearTintCopies(closingClone);
       if (closingClone?.root?.isConnected) closingClone.root.remove();
       hidePreviewCanvasNow();
       if (sourceState?.hiddenSvgWrappers instanceof Map) {
@@ -1175,7 +1189,7 @@ const FabricEraserCanvas = memo(({
         if (!targets.length && index >= 0) {
           targets = clone.root.querySelectorAll(`[data-annotation-index="${index}"]`);
         }
-        targets.forEach((el) => { el.style.display = 'none'; });
+        targets.forEach(hideInClone);
       }
       return;
     }
@@ -1404,7 +1418,7 @@ const FabricEraserCanvas = memo(({
         if (typeof CSS === 'undefined' || !CSS.escape) break;
         clone.root
           .querySelectorAll(`[data-callout-id="${CSS.escape(String(id))}"]`)
-          .forEach((el) => { el.style.display = 'none'; });
+          .forEach(hideInClone);
       }
       return;
     }
@@ -1452,7 +1466,7 @@ const FabricEraserCanvas = memo(({
     if (clone?.root) {
       clone.root.querySelectorAll('[data-survey-marker-id]').forEach((element) => {
         if (idSet.has(String(element.getAttribute('data-survey-marker-id')))) {
-          element.style.display = 'none';
+          hideInClone(element);
         }
       });
       return;
@@ -1949,7 +1963,11 @@ const FabricEraserCanvas = memo(({
       if (!targets.length) {
         targets = clone.root.querySelectorAll(`[data-annotation-index="${index}"]`);
       }
-      targets.forEach((el) => el.setAttribute('mask', `url(#${clone.maskId})`));
+      targets.forEach((el) => {
+        const carve = (node) => node.setAttribute('mask', `url(#${clone.maskId})`);
+        carve(el);
+        showOnTintCopies(el, carve);
+      });
     });
   }, [getEraseBlockReason, indexBoundsAllow]);
 

@@ -42,7 +42,7 @@ test('unsaved entity styles are cloned before entity and whole-template duplicat
   assert.match(editor, /const liveEntityStyle = \(entity\) =>/);
   assert.match(editor, /const seedClonedEntityStyles = \(clones\) =>/);
   assert.match(editor, /const style = liveEntityStyle\(r\);[\s\S]*clonedEntities\.push\(\{ id, style \}\);[\s\S]*return \{ \.\.\.r, \.\.\.style, id \};/);
-  assert.match(editor, /const clonesBySource = new Map\(\);[\s\S]*const clone = \{ \.\.\.entity, \.\.\.style, id, role: `\$\{entity\.role\} copy` \};/);
+  assert.match(editor, /const clonesBySource = new Map\(\);[\s\S]*const clone = \{ \.\.\.entity, \.\.\.style, id, role: copyNameFor\(entity\.role, taken\) \};/);
   assert.ok((editor.match(/seedClonedEntityStyles\(clonedEntities\)/g) || []).length >= 2);
 
   for (const phrase of [

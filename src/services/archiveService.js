@@ -8,6 +8,7 @@
  * instead of collapsing into one "something went wrong".
  */
 
+import { inIdChunks } from '../utils/inIdChunks.js';
 import { supabase } from '../supabaseClient';
 import { buildArchiveItems } from './archiveContract';
 import { runArchiveBulk } from './archiveBulk';
@@ -125,16 +126,16 @@ async function withCollaborators(items, viewerId = null) {
 
   const [documentRes, projectRes] = await Promise.all([
     documentIds.length
-      ? supabase.from('document_collaborators')
+      ? inIdChunks(documentIds, (ids) => supabase.from('document_collaborators')
         .select('document_id, user_id, email, role')
-        .in('document_id', documentIds)
-        .eq('status', 'active')
+        .in('document_id', ids)
+        .eq('status', 'active'))
       : Promise.resolve({ data: [], error: null }),
     projectIds.length
-      ? supabase.from('project_collaborators')
+      ? inIdChunks(projectIds, (ids) => supabase.from('project_collaborators')
         .select('project_id, user_id, email, role')
-        .in('project_id', projectIds)
-        .eq('status', 'active')
+        .in('project_id', ids)
+        .eq('status', 'active'))
       : Promise.resolve({ data: [], error: null }),
   ]);
 

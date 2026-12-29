@@ -389,8 +389,7 @@ dark mode, picked in Appearance (see "Light and dark").
 - **Plot: blue**, close to Rayon's.
 - **Walkthru: coral**, as it has always been.
 - **Survey: gold**, its own gold from before 2026-11-16 (owner 2026-11-24:
-  not green, not blue). Survey shows it in Nightly only (the `one-look`
-  flag) until the look leaves Nightly.
+  not green, not blue). On for everyone.
 
 This replaces the 2026-11-16 rule that put coral on all three (KAL-663). Each
 app's logo, app icon, tab icon, loading mark and emails wear its own accent.
@@ -509,8 +508,7 @@ alone.
 ### One font
 
 Geist for every word in the chrome, Geist Mono for numbers that line up.
-Walkthru and Plot have it. Survey has it under the Nightly flag `one-look`
-(KAL-663, PR 1512).
+All three apps have it (Survey: KAL-663, PR 1512).
 Words drawn on a page keep the font their mark picked.
 
 ### Where each app keeps the colours
@@ -533,14 +531,11 @@ Words drawn on a page keep the font their mark picked.
 | scrim, floating shadow | to add | `--scrim`; `--shadow-float` with `--float-hairline` | to add |
 | Files | `src/styles/tokens.css`, `src/suiteLook.js` | `apps/web/src/app/globals.css` | `src/styles/tokens.css` |
 
-Survey and Walkthru show the new colours in Nightly first. When an app
-fills a "to add" cell, or its theme ships, write it here.
+The new colours are on for everyone in all three apps. When an app fills a
+"to add" cell, write it here.
 
-Survey: built (KAL-663, PR 1505). The look sits behind the Nightly flag
-`one-look`, and wears gold there (green from 2026-11-23, gold again from
-2026-11-24). The tab icon, public pages
-and emails still wear coral for everyone (PR 1510); they turn gold in one
-step when the look leaves Nightly (`docs/suite/survey-gold-flip.md`).
+Survey: built (KAL-663, PR 1505), gold, on for everyone. The tab icon, public
+pages and emails are gold too.
 Light mode and the Appearance setting came back on 2026-12-17 (KAL-907):
 `src/appearance.js`, the light values in `src/styles/tokens.css` under
 `html[data-theme="light"]`, dark until the user picks.
@@ -572,7 +567,7 @@ first, in all three repos.
 | Get the desktop app (KAL-993) | The account menu, after Connected Storage, in a computer's browser only. It opens `/desktop-app.html`. | Built | Built | Built |
 | Home: make one | A "New" button at the top of each list card (New project, New template) | Built | New project (KAL-917) | New project, New template (KAL-917). A Block or Typical is still made inside a job. |
 | App switch (Survey / Walkthru / Plot tabs) | None, in any app (owner 2026-12-08, KAL-917). An app's own links to another app stay where the work goes there (Send to Survey). | None | None | None |
-| Properties panel: opens on a pick, Collapse menu, Pin to side panel | Floats on the right of the viewer; a pick opens it, Collapse menu shuts it until Expand menu, the pin docks it | Nightly flag `properties-panel` | Node side panel | Docked beside a strip of icons at the right edge, as Survey's and Walkthru's right rails (KAL-908, `src/shell/props-fold.ts`). The strip's Properties button opens and shuts it, and is the only Collapse button (owner 2026-12-24: never two); the selection bar's Expand menu opens it; a pick never does. Shut, only the strip shows and the plan takes the room. |
+| Properties panel: opens on a pick, Collapse menu, Pin to side panel | Floats on the right of the viewer; a pick opens it, Collapse menu shuts it until Expand menu, the pin docks it | Built | Node side panel | Docked beside a strip of icons at the right edge, as Survey's and Walkthru's right rails (KAL-908, `src/shell/props-fold.ts`). The strip's Properties button opens and shuts it, and is the only Collapse button (owner 2026-12-24: never two); the selection bar's Expand menu opens it; a pick never does. Shut, only the strip shows and the plan takes the room. |
 | Sync status | The dot on your picture (see "Save status" above). No chip of its own. | On the face at the left rail foot; phone: the face at the rail foot | On the face at the left rail foot; phone: the face at the rail foot | On the face at the left rail foot |
 | History | Left rail, at the foot, over your picture. With a panel open, one band across the rail and the panel holds the picture at its left and History at its right. | Built | Built (KAL-999): database triggers write `drawing_history_events` | Built: the steps of this visit, each one a press to go back to |
 | View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Built: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Built: Page fit opens the same View card as Survey (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Dark pages, Hide marks). Snapping shows in it on a phone only. Full screen stays on the rail. | Built (KAL-1001, `src/shell/view-card.ts`): the right strip's View button opens the same card (Fit, Pages, Columns, Scroll, then Paper, Thin PDF lines, Page grid, Dark pages, Hide marks). Full screen stays on the strip. |
@@ -718,7 +713,7 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Summary | Three lines and a spark | none | `actions` in `global-workspace-rail.tsx` | none |
 | Pinned tools | Lucide `pin` | Built | `PinIcon` in `pinned-tools-toggle.tsx` | none |
 | Line, Arrow, Polyline, Polygon, Rectangle, Circle, Cloud | Survey's own tool glyphs | Survey's own | `public/survey-icons/tools/` | `src/shell/icons.ts` |
-| Share (with Export) | Lucide `share-2`: three dots joined by two lines | Nightly | Built | `share` in `src/shell/icons.ts` |
+| Share (with Export) | Lucide `share-2`: three dots joined by two lines | Built | Built | `share` in `src/shell/icons.ts` |
 | Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button is `panelRight` |
 | Toolbars | A window with its bar at the top | `ToolbarsGlyph` in `src/components/ToolbarsMenu.jsx` | Survey's own | `toolbars` in `src/shell/icons.ts` |
 | Text alignment | Nine dots, with the spot in force in the accent (none when the picked marks differ) | `TextAlignGlyph` in `src/components/TextAlignGrid.jsx` | Survey's own | `src/shell/text-align-card.ts` |

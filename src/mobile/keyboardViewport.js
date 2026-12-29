@@ -775,6 +775,16 @@ export function revealAboveKeyboard(field, { win = typeof window !== 'undefined'
 
 function revealNow(field, win, doc, inset, animate) {
   const target = field.closest?.(`[${KEYBOARD_REVEAL_TARGET_ATTR}]`) || field;
+  // A target too tall for the room left keeps the field and what is under it
+  // (its button) in sight; when even that is too tall, the field alone.
+  const targetRect = (room) => {
+    const rect = target.getBoundingClientRect();
+    if (target === field || rect.height <= room) return rect;
+    const own = field.getBoundingClientRect();
+    return rect.bottom - own.top <= room
+      ? { top: own.top, bottom: rect.bottom, height: rect.bottom - own.top }
+      : own;
+  };
   const margin = Number(target.getAttribute?.(KEYBOARD_REVEAL_MARGIN_ATTR)) || REVEAL_MARGIN_PX;
   const viewportHeight = Number(win.innerHeight) || 0;
   let visibleBottom = viewportHeight - Math.max(0, inset);
@@ -793,7 +803,7 @@ function revealNow(field, win, doc, inset, animate) {
       const box = el.getBoundingClientRect();
       const top = Math.max(box.top, 0) + 4;
       const bottom = Math.min(box.bottom, visibleBottom) - margin;
-      let rect = target.getBoundingClientRect();
+      let rect = targetRect(bottom - top);
       if (rect.height > bottom - top && field.isContentEditable) {
         rect = caretRectIn(win, field) || rect;
       }
@@ -1146,6 +1156,7 @@ export function createKeyboardViewportController(options = {}) {
    */
   const LIFT_TOP_GAP_PX = 8;
   const LIFT_MAX_SHARE = 0.7;
+  const LIFT_LABEL_PX = 32;
   const lifts = new Map(); // holder -> px lifted (its resting translate)
   const liftAnims = new Map();
   const liftOffsetOf = (holder) => {
@@ -1165,6 +1176,8 @@ export function createKeyboardViewportController(options = {}) {
       }
     }
     if (!holder || holder.closest?.('[data-mobile-sheet]')) return null;
+    // A comment's card keeps itself above the keyboard, beside its pin.
+    if (field.closest?.('[data-pin-card], [data-pin-composer]')) return null;
     const height = holder.getBoundingClientRect().height;
     if (!(height > 0) || height > (Number(win.innerHeight) || 0) * LIFT_MAX_SHARE) return null;
     // Something else already places it with `translate` (not ours): leave it.
@@ -1221,7 +1234,11 @@ export function createKeyboardViewportController(options = {}) {
     // The whole holder above the keyboard when it fits (a dialog keeps its
     // buttons in sight); at the least, the field.
     const want = Math.max(holderBottom + LIFT_TOP_GAP_PX, fieldBottom + margin) - visibleBottom;
-    const lift = Math.round(Math.max(0, Math.min(want, holderTop - LIFT_TOP_GAP_PX)));
+    // Too tall for the room left (a small phone): the title may leave by the
+    // top when that keeps the field and the button under it both in sight.
+    const most = holderTop - LIFT_TOP_GAP_PX;
+    const fits = want <= rect.top - shown - pending - LIFT_LABEL_PX;
+    const lift = Math.round(Math.max(0, fits ? want : Math.min(want, most)));
     if (lift < 1) {
       if (lifts.has(holder)) dropLift(holder);
       return;
@@ -1231,15 +1248,24 @@ export function createKeyboardViewportController(options = {}) {
     animateLift(holder, -lift);
   };
 
+  // PHONE: a window in the middle of the screen (Share, New hyperlink) is no
+  // bottom sheet, so nothing raised it: the guest link's password and the
+  // "Create" button sat under the keys (KAL-1018). It takes the desktop
+  // layout's room and lift.
+  const inPhoneWindow = (field) => Boolean(field.closest?.('[role="dialog"], [role="alertdialog"]'))
+    && !field.closest('[data-mobile-sheet]');
+
   const reveal = () => {
     revealFrame = 0;
     if (disposed) return;
     const field = activeEditable();
     if (!field || !(inset > 0)) return;
     applyRooms(inset);
-    if (desktop) applyFieldRooms(field, inset);
+    const raises = desktop || inPhoneWindow(field);
+    if (raises) applyFieldRooms(field, inset);
     revealAboveKeyboard(field, { win, inset, animate: true });
-    if (desktop) liftHolders(field);
+    if (raises) liftHolders(field);
+    else dropLifts();
   };
   const scheduleReveal = () => {
     if (revealFrame || disposed) return;

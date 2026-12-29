@@ -26,6 +26,7 @@ import { requestAccountDeletion, unlinkOAuthProvider } from '../utils/accountPla
 import { readLastKnownTier, tierAfterFailedRead, writeLastKnownTier } from '../services/lastKnownTier.js';
 import { retryAuthServerHiccups } from '../components/authFlow.js';
 import { pdfByteCache } from '../services/pdfByteCache.js';
+import { accountFiles, forgetAccountTraces, forgetDeletedAccount } from '../services/forgetAccountTraces.js';
 import { loadAccountExportKits } from '../services/exportFormats/accountKits.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { clearCompanySignInRequired, markCompanySignInRequired } from '../utils/companySignIn.js';
@@ -927,7 +928,7 @@ export const AuthProvider = ({ children }) => {
     // abandons with the session still stored; the cache is then emptied by
     // the next real sign-out or another account signing in.)
     try {
-      await Promise.race([pdfByteCache().clear(), new Promise((resolve) => setTimeout(resolve, 1_500))]);
+      await Promise.race([Promise.all([pdfByteCache().clear(), forgetAccountTraces()]), new Promise((resolve) => setTimeout(resolve, 1_500))]);
     } catch { /* cache only */ }
 
     // The kept drawing of the rails carries the account's name (public/rail-paint.js).
@@ -960,13 +961,15 @@ export const AuthProvider = ({ children }) => {
   const deleteAccount = async () => {
     if (!isSupabaseAvailable()) throw new Error('Supabase is not configured');
     setDevAuthAutoLoginSuppressed(true);
+    const goneId = userRef.current?.id;
+    const files = accountFiles(goneId);
     const data = await requestAccountDeletion(supabase.functions);
 
     // The server has removed the Auth user. Clear the local refresh token even
     // when GoTrue can no longer accept a normal sign-out for that deleted user.
     try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* local state below is authoritative */ }
     try {
-      await Promise.race([pdfByteCache().clear(), new Promise((resolve) => setTimeout(resolve, 1_500))]);
+      await Promise.race([Promise.all([pdfByteCache().clear(), forgetDeletedAccount(goneId, files)]), new Promise((resolve) => setTimeout(resolve, 3_000))]);
     } catch { /* cache only */ }
     window.railPaint?.forget();
     userRef.current = null;

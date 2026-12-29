@@ -383,7 +383,7 @@ function ItemDetail({
             testId="item-assignee-select"
             value={item.assignee_id || ''}
             disabled={!canEdit}
-            options={[{ value: '', label: 'Unassigned' }, ...assigneeOptions(safeMembers, userId)]}
+            options={[{ value: '', label: 'Unassigned' }, ...assigneeOptions(safeMembers, userId, item.assignee_id)]}
             onChange={(id) => assign(id || null)}
           />
           <span className="item-field-label">Due date</span>
@@ -475,7 +475,7 @@ function ItemDetail({
         {tab === 'discussion' ? (
           <div className="item-discussion" data-item-discussion>
             {commentStatus === 'loading' && <span role="status" className="meta">Loading comments…</span>}
-            {commentStatus === 'error' && <div role="alert" className="list-load-error">Could not load comments. <button className="btn" type="button" onClick={refreshComments}>Retry</button></div>}
+            {commentStatus === 'error' && <div role="alert" className="list-load-error">Could not load comments. <button className="btn" type="button" onClick={refreshComments}>Try again</button></div>}
             {commentStatus === 'ready' && comments.length === 0 && <span className="meta item-empty-line">No comments yet.</span>}
             {comments.map((c, idx) => (
               <div key={c.id ?? idx} className="item-comment">
@@ -516,7 +516,7 @@ function ItemDetail({
                 <span className="meta"> · {timeAgo(ev.created_at)}</span>
               </div>
             ))}
-            {activityFailed && <div role="alert" className="list-load-error">Could not load activity. <button className="btn" type="button" onClick={refreshEvents}>Retry</button></div>}
+            {activityFailed && <div role="alert" className="list-load-error">Could not load activity. <button className="btn" type="button" onClick={refreshEvents}>Try again</button></div>}
             {!activityFailed && events.length === 0 && <span className="meta item-empty-line">Nothing yet.</span>}
           </div>
         )}
@@ -994,7 +994,7 @@ export default function ProjectItemsPanel({
         {data.error && (
           <div role="alert" className="item-empty-line list-load-error">
             Could not load {k.many.toLowerCase()}.{listItems.length > 0 ? ' Showing the last loaded list.' : ''}
-            <button type="button" className="btn" onClick={data.reload}>Retry</button>
+            <button type="button" className="btn" onClick={data.reload}>Try again</button>
           </div>
         )}
         <div className="project-items__rows slim-scroll" role="list" data-item-rows>

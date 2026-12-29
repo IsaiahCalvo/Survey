@@ -44,7 +44,7 @@ import {
 } from './utils/pendingSurveyMarkerHistory.js';
 import { buildSpaceCSVContent } from './utils/spaceCSVExporter.js';
 import { createPageSizeCommitBatcher } from './utils/pageSizeCommitBatcher.js';
-import { renderPdfPageForExport } from './utils/spacePdfPageRender.js';
+import { renderPdfPageForExport, spacePdfPageScale } from './utils/spacePdfPageRender.js';
 import { eraserDiameterToScreenRadius } from './utils/eraserSizing.js';
 // UX 2026-09-09: arming a click-to-place shape tool (polygon / polyline) hands
 // keyboard focus back to the page so Enter finishes the draft, not the button.
@@ -390,7 +390,7 @@ import {
 import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromMetaSheet, bindWorkbookLocation, workbookLinkDriveFields, exportCapabilityTier, workbookLocationFromDriveItem } from './services/workbookRegistration';
 import { EXPORT_REGISTRATION, resolveExportRegistration } from './services/excelExportRegistration';
 import { excelNameList, excelText, sheetNamer } from './services/excelSafeNames';
-import { importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
+import { changedPlaceNotes, importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
 import { blankPlaceHeaders, matchSheetToCategory, placeColumnsFor, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
 import { belongsToAnotherSurvey, readWorkbookSurvey, workbookTemplateId, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
 import { PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, refusedImportHoldsPush, uploadIfMatch, workbookChangedSincePull } from './services/excelPushGate';
@@ -443,6 +443,7 @@ import { useAnnotationDoc } from './hooks/useAnnotationDoc.js';
 import useBrowserOnline from './hooks/useBrowserOnline.js';
 import { isTemplateWaiting } from './services/offlineLibrary.js';
 import { claimBodyReadOnly } from './utils/readOnlyBodyReasons.js';
+import { printFrame } from './utils/printFrame.js';
 import { readDocumentEditState, subscribeDocumentLockState } from './services/documentLockService.js';
 import { pageEditRefusal } from './utils/pageEditAccess.js';
 import { useAuth } from './contexts/AuthContext';
@@ -4022,7 +4023,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         ? { ...(current.data || {}), ...patch.data }
         : current.data,
     };
-    const nextObj = typeof refit === 'function' ? (refit(mergedObj, current) || mergedObj) : mergedObj;
+    const nextObj = typeof refit === 'function' ? (refit(mergedObj, current, sel.pageNumber) || mergedObj) : mergedObj;
     const nextPage = {
       ...pageJSON,
       objects: pageJSON.objects.map((o, i) => (i === currentIndex ? nextObj : o)),
@@ -4629,6 +4630,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // clicks; too high → actual pan gestures get treated as selection taps.
     const QUICK_CLICK_PX = 4;
     let downAt = null;
+    // Someone who can only look has no bar over a mark, so a tap on an audio
+    // note plays it, and the next tap stops it.
+    const playAudioNoteAt = (hit) => {
+      if (!isFeatureOn('audio-note') || hit?.kind !== 'annotation') return;
+      const obj = annotationsByPageRef.current?.[hit.pageNumber]?.objects?.[hit.annotationIndex];
+      const audio = obj && selectedAudioOf(obj, getAnnotationRenderIdentity(obj).annotationId);
+      if (audio) window.dispatchEvent(new CustomEvent(AUDIO_NOTE_PLAY_EVENT, { detail: audio }));
+    };
     const onDown = (e) => {
       if (e.button !== 0) return; // left button only
       // Drop the edit-entry latch on the first press taken after the editor has
@@ -4643,6 +4652,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const start = downAt;
       downAt = null;
       if (!start) return;
+      if ((activeTool === 'pan' || activeTool === 'select') && document.body.getAttribute('data-readonly') === 'true'
+        && Math.hypot(e.clientX - start.x, e.clientY - start.y) <= QUICK_CLICK_PX
+        && e.target?.closest?.('[data-mobile-pdf-surface]') && !marksHidden()) playAudioNoteAt(resolveAnnotationAt(e));
       if (activeTool === 'select') {
         // A click on empty page under Select also drops a pick that lives on
         // ANOTHER page: each page's layer only clears its own (Drawboard
@@ -10050,7 +10062,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const fields = changed && typeof changed === 'object' ? changed : next;
         const inDrag = phase === 'preview' || phase === 'settle' || phase === 'commit';
         applyGroupUpdate({
-          annotationPage: (pageJSON, members) => {
+          annotationPage: (pageJSON, members, page) => {
             let objects = null;
             members.forEach(({ index, annotation }) => {
               if (!isFormattableTextObject(annotation)) return;
@@ -10060,7 +10072,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
               if (!patch) return;
               let nextObj = { ...annotation, ...patch };
               if (patchCanReflowText('textbox', patch)) {
-                nextObj = refitTextboxToText(nextObj, measureTextLayoutHeight, { before: annotation }) || nextObj;
+                nextObj = refitTextboxToText(nextObj, measureTextLayoutHeight, { before: annotation, page: pageSizesRef.current?.[page] }) || nextObj;
               }
               if (!objects) objects = pageJSON.objects.slice();
               objects[index] = nextObj;
@@ -10111,7 +10123,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           : null);
       } else {
         handlePatchSelectedAnnotation(write.patch, write.reflows
-          ? (annotation, before) => refitTextboxToText(annotation, measureTextLayoutHeight, { before })
+          ? (annotation, before, page) => refitTextboxToText(annotation, measureTextLayoutHeight, { before, page: pageSizesRef.current?.[page] })
           : null);
       }
     });
@@ -21201,7 +21213,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
           }));
           // Last, so the notes above still see these columns' names.
+          const namedHeaders = [...headerRow];
           blankPlaceHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, workbook });
+          importMeta.notes.push(...changedPlaceNotes({ sheetName, named: namedHeaders, headerRow, jsonData, markers: surveyMarkersRef.current }));
 
           // Detect column changes: new columns, removed columns, and reordering
           const checklistItems = matchedCategory.checklist || [];
@@ -21499,7 +21513,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
           }));
           // Last, so the notes above still see these columns' names.
+          const namedHeaders = [...headerRow];
           blankPlaceHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, workbook });
+          importMeta.notes.push(...changedPlaceNotes({ sheetName, named: namedHeaders, headerRow, jsonData, markers: surveyMarkersRef.current }));
 
           // Detect column changes: new columns, removed columns, and reordering
           const checklistItems = matchedCategory.checklist || [];
@@ -23490,9 +23506,23 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     && (!deviceOnline || /failed to fetch|network|offline|internet|connection may have dropped/i.test(String(pdfLoadError.message || '')));
   const offlineNoticeShown = !deviceOnline && isActive && !!cloudSyncEnabled
     && !!pdfFile?.id && !isDeviceDocumentId(pdfFile?.id) && !annotationOfflineCopy && !pdfLoadFailedOffline;
+  const retryPdfLoad = () => {
+    setPdfLoadError(null);
+    setIsLoadingPDF(true);
+    setPdfjsPageContainers({});
+    setPdfjsCommittedPageScales({});
+    setLoadRetryToken((t) => t + 1);
+  };
+  // A file that could not open with no signal opens by itself once it is back.
+  const reopenWhenOnlineRef = useRef(null);
+  reopenWhenOnlineRef.current = pdfLoadError && !['pdfjs', 'locked'].includes(pdfLoadError.kind) ? retryPdfLoad : null;
   useEffect(() => {
     const cameBack = !deviceOnlineRef.current && deviceOnline;
     deviceOnlineRef.current = deviceOnline;
+    if (cameBack && reopenWhenOnlineRef.current) {
+      reopenWhenOnlineRef.current();
+      return undefined;
+    }
     if (offlineNoticeShown) {
       showToast('You are offline. Keep working: your changes are saved on this device and sync when you are back online.', 'info', { id: 'device-offline-notice', duration: Infinity });
       return () => dismissToast('device-offline-notice');
@@ -24520,7 +24550,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       URL.revokeObjectURL(url);
       // UX (KAL-445): the export used to finish in total silence, which is
       // indistinguishable from it having hung. Always tell the user it worked.
-      showToast('Space exported to CSV — check your downloads.', 'success');
+      showToast(`Exported ${link.download}`, 'success');
     } catch (error) {
       console.error('Error exporting space to CSV:', error);
       showToast('Unable to export this space to CSV. Please try again.', 'error');
@@ -24577,14 +24607,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
         const sourcePage = await pdfDoc.getPage(pageNumber);
         const { width: pageWidth, height: pageHeight } = sourcePage.getViewport({ scale: 1 });
-        // 200 dots per inch, so small text prints sharp. A very large sheet
-        // gets as much as a 16-megapixel picture can hold.
-        const exportScale = Math.min(200 / 72, Math.sqrt(16e6 / (pageWidth * pageHeight)));
-        const viewport = sourcePage.getViewport({ scale: exportScale });
+        const dotsPerPoint = spacePdfPageScale(pageWidth, pageHeight);
+        const viewport = sourcePage.getViewport({ scale: dotsPerPoint });
 
         const canvas = document.createElement('canvas');
-        canvas.width = Math.round(viewport.width);
-        canvas.height = Math.round(viewport.height);
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
         const context = canvas.getContext('2d');
         // KAL-445: goes through the shared off-screen renderer so the export
         // does not depend on animation frames (which a hidden or covered window
@@ -24597,10 +24625,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         });
 
         if (pageEntry.wholePageIncluded === false && Array.isArray(pageEntry.regions) && pageEntry.regions.length > 0) {
-          applyRegionMaskToCanvasContext(context, pageEntry.regions, exportScale);
+          applyRegionMaskToCanvasContext(context, pageEntry.regions, dotsPerPoint);
         }
 
         const dataUrl = canvas.toDataURL('image/png');
+        canvas.width = 0; // hands a big page's memory back before the next one
+        canvas.height = 0;
         const imageBytes = dataURLToUint8Array(dataUrl);
         const pngImage = await exportDoc.embedPng(imageBytes);
         const exportPage = exportDoc.addPage([pageWidth, pageHeight]);
@@ -24630,7 +24660,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // UX (KAL-445): confirm the export finished. Previously the only signal
       // was the download itself, so a blocked or unnoticed download looked
       // exactly like the freeze this ticket was filed for.
-      showToast('Space exported to PDF — check your downloads.', 'success');
+      showToast(`Exported ${link.download}`, 'success');
     } catch (error) {
       console.error('Error exporting space to PDF:', error);
       showToast('Unable to export this space to PDF. Please try again.', 'error');
@@ -26388,7 +26418,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (id === filters.NO_AUTHOR) return 'No author';
       if (id && id === user?.id) return 'Me';
       const person = people.find((p) => p.id === id);
-      return person?.name || (person?.email ? person.email.split('@')[0] : 'Former member');
+      return person?.name || (person?.email ? person.email.split('@')[0] : (people.length ? 'Former member' : 'Someone'));
     };
     return {
       ...info,
@@ -29671,6 +29701,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       armToolGroup: handleArmToolGroup,
       // Nightly 'suite-match': the row held open with nothing armed (or null).
       toolRowHold,
+      // Stamp and Signature on the phone rail, as the desktop's row does: the
+      // armed tool lets go and the Insert row stays open.
+      holdInsertRow: () => {
+        setActiveCategoryDropdown('insert');
+        setToolRowHold('insert');
+        setActiveTool('pan');
+      },
       hasLiveTextSelection: !!liveTextSelection?.pages?.length,
       textMarkupSelectionRect,
       // r5b #7: a Viewer's (and a Commenter's) mark tools show disabled with
@@ -32414,7 +32451,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const totalImported = Object.values(importedAnnotations || {})
           .reduce((n, pg) => n + (Array.isArray(pg?.objects) ? pg.objects.length : 0), 0);
         const importedIds = [];
-        // Nightly 'outside-edits' (pdfOutsideEdits.js): a Survey export that
+        // Flag 'outside-edits' (pdfOutsideEdits.js): a Survey export that
         // comes back as a new version brings the marks another app changed
         // or deleted, where Survey's copy is unchanged since that export.
         const exportedMarks = isFeatureOn('outside-edits') && Array.isArray(appLayerState?.exportedMarks)
@@ -37279,7 +37316,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           ...annotationScope(page),
         });
         if (!obj) return { ok: false, reason: 'empty' };
-        obj = refitTextboxToText(obj, measureTextLayoutHeight) || obj;
+        obj = refitTextboxToText(obj, measureTextLayoutHeight, { page: size }) || obj;
         if (viewerId) obj = { ...obj, meta: { ...(obj.meta || {}), authorId: viewerId } };
         const pageJson = getAnnotationsByPage()[page] || { objects: [] };
         recordAnnotationCommit({ surface: 'webmcp', source: 'text-note:create', action: 'text-note-agent-create', pageNumber: page });
@@ -39679,8 +39716,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           frame.addEventListener('load', () => {
             setTimeout(() => {
               try {
-                frame.contentWindow?.focus();
-                frame.contentWindow?.print();
+                printFrame(frame);
                 console.log('[PrintPanel] blob-URL iframe.print() called');
               } catch (err) {
                 console.error('[PrintPanel] blob-URL print failed:', err);
@@ -41084,7 +41120,7 @@ ${pageBlocks}
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-3)', marginBottom: '24px', lineHeight: 1.5 }}>
               {pdfLoadFailedOffline
-                ? `This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.${!isFeatureOn('offline-docs') ? '' : window.electronAPI ? ' Once you’ve opened it on this computer, it opens with no signal too.' : ' Next time, use Make available offline to open it with no signal.'}`
+                ? `This document isn’t kept on this device, so it needs a connection to open. It opens by itself when you’re back online.${!isFeatureOn('offline-docs') ? '' : window.electronAPI ? ' Once you’ve opened it on this computer, it opens with no signal too.' : ' Next time, use Make available offline to open it with no signal.'}`
                 : pdfLoadError.kind === 'locked'
                   ? 'Type its password to open it. The file keeps its password unless you change its pages.'
                 : pdfLoadError.kind === 'missing'
@@ -41097,13 +41133,7 @@ ${pageBlocks}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}>
               <button
                 type="button"
-                onClick={() => {
-                  setPdfLoadError(null);
-                  setIsLoadingPDF(true);
-                  setPdfjsPageContainers({});
-                  setPdfjsCommittedPageScales({});
-                  setLoadRetryToken((t) => t + 1);
-                }}
+                onClick={retryPdfLoad}
                 style={{
                   background: 'var(--accent)',
                   color: 'var(--accent-text)',
