@@ -8,6 +8,7 @@
 // top-left, y down, after the page's /Rotate. pdf-lib works in the page's own
 // PDF space (origin bottom-left, before /Rotate). These helpers convert one
 // to the other the way pdf.js's PageViewport does.
+import { shownPageBox } from '../../supabase/functions/_shared/suite/pdfShownBox.js';
 
 /** pdf.js PageViewport transform at scale 1 for a page's view box and rotation. */
 export function viewportTransform(view, rotation = 0) {
@@ -81,9 +82,9 @@ export async function drawMiniMap({ doc, page, sourcePage, bounds, box, rgb, deg
   // A blank page with no content stream cannot be embedded, and pdf-lib only
   // finds out at doc.save(), which would sink the whole report.
   if (!sourcePage.node?.Contents?.()) return false;
-  const crop = sourcePage.getCropBox();
+  const shown = shownPageBox(sourcePage);
   const rotation = sourcePage.getRotation()?.angle || 0;
-  const t = viewportTransform([crop.x, crop.y, crop.x + crop.width, crop.y + crop.height], rotation);
+  const t = viewportTransform([shown.left, shown.bottom, shown.right, shown.top], rotation);
   const view = cropAround(bounds, t.width, t.height, box.width / box.height);
   const clip = viewportRectToPdfBox(t, view);
   const embedded = await doc.embedPage(sourcePage, clip);

@@ -8,6 +8,7 @@ import { readProjectRows } from '../projectItems/projectItemPages.js';
 // jszip, pdf-lib and the writer load only when an export runs.
 
 import { loadMarkAuthorNamer, memberMarkAuthor } from '../utils/exportMarkAuthors.js';
+import { shownPageSize } from '../../supabase/functions/_shared/suite/pdfShownBox.js';
 import { commentsPathFor, projectExportPlan, projectZipName } from './projectExport.js';
 
 const BOM = '﻿';
@@ -60,15 +61,13 @@ async function loadOlderVersions(client, documents, failed, isCancelled) {
   return out;
 }
 
-/** The page sizes the viewer measures (pdf.js at scale 1: crop box, turned with /Rotate). */
+/** The page sizes the viewer measures (pdf.js at scale 1: its box as shown, turned with /Rotate). */
 async function pageSizesOf(bytes) {
   const { PDFDocument } = await import('pdf-lib');
   const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
   const sizes = {};
   pdf.getPages().forEach((page, i) => {
-    const box = page.getCropBox();
-    const turned = Math.abs(Number(page.getRotation()?.angle) || 0) % 180 === 90;
-    sizes[i + 1] = turned ? { width: box.height, height: box.width } : { width: box.width, height: box.height };
+    sizes[i + 1] = shownPageSize(page);
   });
   return sizes;
 }

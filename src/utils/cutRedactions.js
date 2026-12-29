@@ -5,6 +5,11 @@
 // Walkthru carries this file byte for byte.
 import { applyPermanentPdfRedactions } from './permanentPdfRedaction.js';
 
+/** A file may give a box's corners in either order; pdf-lib then reads a width below 0. */
+const upright = ({ x, y, width, height }) => ({
+  x: Math.min(x, x + width), y: Math.min(y, y + height), width: Math.abs(width), height: Math.abs(height),
+});
+
 /**
  * @param {Uint8Array} pdf
  * @param {Array<{pageNumber:number, boxes:Array<{x:number,y:number,width:number,height:number}>}>} pages
@@ -29,8 +34,7 @@ export async function cutRedactions(pdf, pages, { createEngine } = {}) {
     if (!page) throw new Error(`Page ${pageNumber} has redactions but is not in the file.`);
     if (!boxes.length) continue;
     // The part of the page that shows, as pdf.js reads it.
-    const media = page.getMediaBox();
-    const crop = page.getCropBox();
+    const [media, crop] = [page.getMediaBox(), page.getCropBox()].map(upright);
     const left = Math.max(media.x, crop.x);
     const bottom = Math.max(media.y, crop.y);
     const right = Math.min(media.x + media.width, crop.x + crop.width);

@@ -1,6 +1,7 @@
 import { LineCapStyle, PDFDocument, degrees, rgb } from 'pdf-lib';
 import { normalizePresentationPdf } from './pdfPagePresentation.js';
-import { blankPageReferencePage, blankPageSize } from './blankPageSize.js';
+import { shownPageSize } from '../../supabase/functions/_shared/suite/pdfShownBox.js';
+import { blankPageReferencePage } from './blankPageSize.js';
 import { drawPaperOnPdfPage, pagePaperMarks } from './blankPagePaper.js';
 
 // A new blank page's paper template (Nightly 'page-templates').
@@ -45,7 +46,7 @@ async function applyOperation(pdf, operation) {
     // Sized like the page above it as shown (utils/blankPageSize.js).
     const afterPage = slotNumber(operation.afterPage, count, 'afterPage');
     const reference = pdf.getPage(blankPageReferencePage(afterPage, count) - 1);
-    const { width, height } = operation.size || blankPageSize({ ...reference.getSize(), rotation: reference.getRotation().angle });
+    const { width, height } = operation.size || shownPageSize(reference);
     const page = pdf.insertPage(afterPage, [width, height]);
     drawPaper(page, operation.paper, { width, height });
   } else if (type === 'restore') {
