@@ -2,7 +2,7 @@
 // demand at export time, since pdf-lib is large.
 import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { clearCutPages, dropPointersToCutPages, dropUnreachableObjects, holdsDeletedPages } from './pdfCutPages.js';
-import { applyFormFieldValuesToPdfDoc, collectFormFieldValues } from './pdfFormFieldExport.js';
+import { applyFormFieldValuesToPdfDoc, collectFormFieldValues, fontsForAnswers } from './pdfFormFieldExport.js';
 import { PDF_APP_LAYER_STATE_KEY } from './pdfAppAnnotationMetadata.js';
 import { readPdfLibText } from './pdfLibValueReaders.js';
 import { pdfTextString } from './pdfUnicodeText.js';
@@ -32,7 +32,8 @@ export async function stripMarkupAnnotations(src, { pageTransformations = null, 
   const source = await normalizePresentationPdf(await toBytes(src));
   const doc = await PDFDocument.load(source.bytes, { ignoreEncryption: true, updateMetadata: false });
   // Form widgets stay editable. Write the current answers before mirroring.
-  applyFormFieldValuesToPdfDoc(doc, collectFormFieldValues(annotationsByPage));
+  const answers = collectFormFieldValues(annotationsByPage);
+  applyFormFieldValuesToPdfDoc(doc, answers, { fallbacks: await fontsForAnswers(doc, answers) });
   const { context } = doc;
   for (const page of doc.getPages()) {
     const annots = page.node.lookupMaybe(PDFName.of('Annots'), PDFArray);

@@ -843,12 +843,17 @@ const placedGlyphs = (pdfFont, kit, text, size) => {
   return operand;
 };
 
+/** What a "Tj" shows for one run from buildTextFontRuns, in that run's own font. */
+export function encodeTextRun({ font, text }, size) {
+  const kit = shapedFaces.get(font);
+  return kit ? placedGlyphs(font, kit, forShaping(text), size) : font.encodeText(text);
+}
+
 /** `page.drawText` for one run from buildTextFontRuns. */
 export function drawTextRun(page, run, options) {
   const { font, text } = run;
-  const kit = shapedFaces.get(font);
-  if (!kit) { page.drawText(text, { ...options, font }); return; }
-  const placed = placedGlyphs(font, kit, forShaping(text), options.size);
+  if (!shapedFaces.has(font)) { page.drawText(text, { ...options, font }); return; }
+  const placed = encodeTextRun(run, options.size);
   font.encodeText = () => placed;
   try { page.drawText(text, { ...options, font }); } finally { delete font.encodeText; }
 }

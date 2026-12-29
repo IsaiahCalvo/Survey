@@ -7,7 +7,7 @@
 // Round 4 audit (r4c #1, #2, #3): Flatten forms and Add a password worked on
 // the upload, so the flattened or locked copy had blank form boxes, and a
 // page turned in the Pages panel came out flat from Organize and Split.
-import { applyFormFieldValuesToPdfDoc, collectFormFieldValues } from './pdfFormFieldExport.js';
+import { applyFormFieldValuesToPdfDoc, collectFormFieldValues, fontsForAnswers } from './pdfFormFieldExport.js';
 import { reflectPdfPagePresentations } from './pdfPagePresentation.js';
 import { normalizePagePresentations } from './pagePresentation.js';
 
@@ -24,7 +24,7 @@ export async function buildPdfAsSeen(sourceBytes, { annotationsByPage = {}, page
   if (!values.length && !mirrored) return sourceBytes;
   const { PDFDocument } = await import('pdf-lib');
   const doc = await PDFDocument.load(sourceBytes, { ignoreEncryption: true, updateMetadata: false });
-  if (values.length) applyFormFieldValuesToPdfDoc(doc, values);
+  if (values.length) applyFormFieldValuesToPdfDoc(doc, values, { fallbacks: await fontsForAnswers(doc, values) });
   if (mirrored) await reflectPdfPagePresentations(doc, pageTransformations);
   // The form step already drew the field appearances.
   return new Uint8Array(await doc.save({ updateFieldAppearances: false, useObjectStreams: !mirrored }));
