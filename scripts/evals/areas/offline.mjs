@@ -1,0 +1,64 @@
+// The internet drops: go on working, keep it, send it later.
+const start = async (t, name, options = {}) => {
+  const user = await t.makeUser('offline'); const doc = await t.makeDoc(user, { name: `Off ${name} ${Date.now() % 1e6}.pdf` });
+  const page = await t.openWindow({ user, cache: true, ...options });
+  if (options.keep) { await row(page, doc).click({ button: 'right' }); await page.getByText(/^Make available offline/).filter({ visible: true }).first().click(); await t.wait(3500); }
+  await t.openDoc(page, doc); return { user, doc, page };
+};
+const row = (page, doc) => page.getByText(doc.name, { exact: true }).filter({ visible: true }).first();
+export default [
+  {
+    name: 'marks made offline stay after a reload and reach the server once', kind: 'works',
+    async run(t) {
+      const { page, doc, user } = await start(t, 'marks', { keep: true }); const checks = {}; await t.draw(page, 'r', [0.1, 0.1, 0.2, 0.2]); await t.settled(doc);
+      await t.goOffline(page); await t.wait(500); await t.draw(page, 'o', [0.3, 0.1, 0.4, 0.2]); await t.draw(page, 'p', [0.5, 0.1, 0.6, 0.2]); await t.idle(page); await t.wait(800);
+      const before = await t.marks(page); checks['three on the page'] = before.length === 3;
+      await page.reload(); const back = await t.drawn(page, 2500).then(() => true, () => false); checks['opens again offline'] = back;
+      if (back) checks['same marks offline'] = t.sameMarks(await t.marks(page), before);
+      await page.context().setOffline(false); await t.wait(7000);
+      const other = await t.openWindow({ user }); await t.openDoc(other, doc); await t.wait(1500); checks['same marks in another window'] = t.sameMarks(await t.marks(other), before);
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'windows opened for the first time offline work or say why', kind: 'works',
+    async run(t) {
+      const { page } = await start(t, 'late'); await t.wait(2500); await page.context().setOffline(true); await t.wait(400); const checks = {};
+      const open = { Layers: ['Layers'], Library: ['Library'], Comments: ['Comments'], History: ['History'], Spaces: ['Spaces'], Bookmarks: ['Bookmarks'], 'Keyboard shortcuts': ['Keyboard shortcuts'], 'Share window': ['Share or export', /^Share…/], 'Export window': ['Share or export', /^Export PDF/], Settings: ['Open account menu', /Settings/] };
+      for (const [name, [first, item]] of Object.entries(open)) {
+        await page.keyboard.press('Escape'); await t.wait(250); let ok = true;
+        try { await t.button(page, first).click(); await t.wait(500); if (item) { await page.getByRole('menuitem', { name: item }).filter({ visible: true }).first().click(); await t.wait(900); } } catch { ok = false; }
+        const state = await page.evaluate(() => ({ crash: /Something went wrong|error code/i.test(document.body.innerText), page: !!document.querySelector('.survey-pdfjs-page-canvas') }));
+        checks[name] = ok && !state.crash && state.page && !page.faults.length; page.faults.length = 0;
+      }
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'the app and a kept document start with no internet', kind: 'works',
+    async run(t) {
+      const { page, doc } = await start(t, 'start', { keep: true }); await t.draw(page, 'r', [0.1, 0.1, 0.2, 0.2]); await t.settled(doc); await t.wait(2500);
+      await t.goOffline(page); await page.goto('/', { waitUntil: 'domcontentloaded' }); const checks = {};
+      checks['the file comes back by itself'] = await t.drawn(page, 2500).then(() => true, () => false); checks['its mark shows'] = ((await t.marks(page).catch(() => [])) || []).length === 1;
+      await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click(); checks['Home lists it'] = await t.button(page, 'New / Import').waitFor().then(() => row(page, doc).waitFor({ timeout: 6000 })).then(() => true, () => false);
+      await row(page, doc).dblclick().catch(() => {}); checks['it opens from Home'] = await t.drawn(page, 1500).then(() => true, () => false);
+      await t.picture(page, 'offline-start'); return t.share(checks);
+    },
+  },
+  {
+    name: 'a slow server: nothing lost, nothing twice', kind: 'works',
+    async run(t) {
+      const { page, doc, user } = await start(t, 'slow', { cache: false }); await page.context().route(/rest\/v1\//, async (r) => { await t.wait(1500); await r.continue().catch(() => {}); });
+      for (let i = 0; i < 6; i += 1) await t.draw(page, 'r', [0.08 + i * 0.14, 0.2, 0.18 + i * 0.14, 0.3]);
+      await t.key(page, 'Control+z', 400); await t.key(page, 'Control+z', 400); await t.key(page, 'Control+Shift+Z', 400); await t.idle(page); const here = await t.marks(page);
+      await t.wait(9000); const other = await t.openWindow({ user }); await t.openDoc(other, doc); await t.wait(1500);
+      return t.share({ 'five here': here.length === 5, 'same in another window': t.sameMarks(await t.marks(other), here) });
+    },
+  },
+  {
+    name: 'the start with the files kept on the computer', kind: 'speed',
+    async run(t) {
+      const { page } = await start(t, 'speed'); await t.wait(2500); await t.goOffline(page); const s = Date.now(); await page.goto('/').catch(() => {}); await page.getByText('Home', { exact: true }).filter({ visible: true }).first().waitFor({ timeout: 20000 }); return t.fast(Date.now() - s, 1500, 5000);
+    },
+  },
+];

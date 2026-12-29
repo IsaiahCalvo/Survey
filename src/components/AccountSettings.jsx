@@ -1259,7 +1259,6 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                       {/* Free Plan */}
                       <div className="account-subscription-card" style={{
                         ...((subscription?.tier === 'free' && !viaCompany) ? { borderColor: 'var(--border-strong)', boxShadow: '0 0 0 1px var(--border-strong)' } : null),
-                        opacity: subscription?.tier === 'free' && !viaCompany ? 1 : 0.7
                       }}>
                         <div className="account-subscription-header">
                           <div className="account-plan-name">Free</div>
@@ -1306,7 +1305,6 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                         // #4A90E2 blue, so "this is your plan" looked like two different
                         // things depending on which plan you were on.
                         ...(((subscription?.tier === 'pro' || subscription?.status === 'trialing')) ? { borderColor: 'var(--border-strong)', boxShadow: '0 0 0 1px var(--border-strong)' } : null),
-                        opacity: (subscription?.tier === 'free' || subscription?.tier === 'enterprise' || subscription?.tier === 'developer') ? (subscription?.tier === 'free' ? 1 : 0.7) : 1
                       }}>
                         <div className="account-subscription-header">
                           <div className="account-plan-info-row">
@@ -1377,7 +1375,6 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                       {/* Enterprise Plan */}
                       <div className="account-subscription-card" style={{
                         ...((subscription?.tier === 'enterprise' || viaCompany) ? { borderColor: 'var(--border-strong)', boxShadow: '0 0 0 1px var(--border-strong)' } : null),
-                        opacity: subscription?.tier === 'enterprise' || viaCompany ? 1 : subscription?.tier === 'developer' ? 0.7 : 1
                       }}>
                         <div className="account-subscription-header">
                           <div className="account-plan-name">Enterprise</div>

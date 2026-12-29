@@ -1,0 +1,54 @@
+# Survey evals
+
+Checks that open the real app in a browser and give a score per area: does it
+work, how fast is it, how does it look and move. Every fault found by hand goes
+in here, so it can't come back unseen.
+
+## Run
+
+They use the LOCAL test stack only (`.env.e2e`), never the live site.
+
+```
+npx vite build --mode e2e --outDir dist-qa
+npx vite preview --config scripts/e2e-preview.config.mjs --mode e2e --outDir dist-qa --port 5199
+node scripts/evals/run.mjs                 # all areas
+node scripts/evals/run.mjs marks look      # some areas
+ONLY="offline|reload" node scripts/evals/run.mjs offline   # some cases, by name
+```
+
+Results and pictures land in `test-results/evals`. Take speed numbers with
+nothing else running on the machine.
+
+| Area | What it holds |
+| --- | --- |
+| `marks` | drawing, moving, undo, copies, pen speed |
+| `keys` | every tool key, focus ring, menus by keyboard |
+| `look` | sizes, contrast, overlap, light and dark, two window sizes |
+| `motion` | panels, menus and tool rows: no flash, no jump, no slow frame |
+| `home` | lists, search, sort, 300 files |
+| `viewer` | open, scroll, zoom, find, pages, a 36-sheet set |
+| `files` | PDF, Word, Excel and other exports, read back |
+| `survey` | markers, answers, the workbook |
+| `offline` | work with no internet, restart, send later |
+| `together` | two people in one file |
+| `access` | roles, access taken away, a sign-in that ends, a full device |
+| `handoff` | Send to Plot and Walkthru, a job from Plot coming in |
+
+`handoff` also needs the server functions on port 8000, started with
+`SUITE_TRANSFER_R2_ENDPOINT=https://qa-eval.r2.cloudflarestorage.com`,
+`SUITE_TRANSFER_R2_SERVER_ENDPOINT=http://127.0.0.1:9100`,
+`SUITE_TRANSFER_R2_BUCKET=qa` and any made-up key id and secret. The eval is the
+file store itself.
+
+## Scores
+
+A `works` or `look` case scores the share of its checks that passed. A `speed`
+case scores 100 at its goal or better and 0 at its limit, in a straight line
+between them. A case under 100 runs twice and takes the mean of the two; both
+notes are shown.
+
+## Add a case
+
+A file in `areas/` exports a list of `{ name, kind, run(t) }`. `t` holds the
+tools in `lib.mjs`: make a person, a document and a window, draw, read the
+marks, take a picture.

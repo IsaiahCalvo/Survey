@@ -87,7 +87,7 @@ test('relative times read like Drawboard', () => {
   assert.equal(relativeTime(0, now), '');
 });
 
-test('columns drop one at a time as the list narrows, the name keeps 160 px', () => {
+test('columns drop one at a time as the list narrows, the name keeps 220 px', () => {
   const wide = homeLedgerColumns({ width: 1400, opened: true, created: true, tags: true });
   assert.deepEqual(wide.keys, ['project', 'opened', 'created', 'edited', 'size', 'tags']);
   const mid = homeLedgerColumns({ width: 760, opened: true, created: true, tags: true });

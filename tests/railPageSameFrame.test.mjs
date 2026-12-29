@@ -34,7 +34,7 @@ test('the centring glide starts at once after a flip when no re-fit is under way
 // close's hold had run out.
 test('the viewer keeps its scroll bars hidden for a panel-driven re-fit, however late it lands', () => {
   // The band re-fit holds the scroll bars and marks its anchor ...
-  assert.match(src, /autoFitModeRef\.current = lastFit\.mode;\s*holdViewersForLayoutMotion\(\);\s*zoomToScaleRef\.current\?\.\(lastFit\.mode, \{\s*auto: true,\s*band: true,\s*bandRefitGlides: leftRailChanged \|\| bandRefitGlides,\s*slide,\s*\}\);/);
+  assert.match(src, /autoFitModeRef\.current = lastFit\.mode;\s*holdViewersForLayoutMotion\(\);\s*const refit = \(\) => \{\s*zoomToScaleRef\.current\?\.\(lastFit\.mode, \{\s*auto: true,\s*band: true,\s*bandRefitGlides: leftRailChanged \|\| bandRefitGlides,\s*slide,\s*\}\);/);
   assert.match(src, /if \(pendingAnchorRef\.current\) pendingAnchorRef\.current\.layoutMotion = true;/);
   // ... which holds again when that commit lands, before its scroll writes.
   assert.match(src, /if \(p\.layoutMotion\) holdViewersForLayoutMotion\(\);\s*const maxLeft = getHorizontalScrollMax\(scale\);/);

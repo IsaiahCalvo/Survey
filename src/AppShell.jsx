@@ -1557,7 +1557,7 @@ export default function App({ devPreviewReturnTab = null }) {
   const [guestChoseSignIn, setGuestChoseSignIn] = useState(false);
   const guestJoinPending = Boolean(guestLinksEnabled && guestLinkToken && !user && !guestChoseSignIn);
   const proLocked = useProLock();
-  const { showAuthModal, setShowAuthModal, handleDismiss } = useOptionalAuth();
+  const { showAuthModal, setShowAuthModal, handleDismiss } = useOptionalAuth({ documentOpen: activeTabId !== HOME_TAB_ID });
   const docAccountChrome = useMemo(() => ({
     user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
     onSettings: () => { setDocSettingsTab(null); setDocSettingsOpen(true); },

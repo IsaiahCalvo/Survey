@@ -200,7 +200,8 @@ export const DENSITY_ROW = {
 /* The list's columns for the room it has. With the extras on, Survey's
    fixed class templates give way to this: columns drop one at a time as the
    list narrows (Size, Project, Last edited, Tags), so the name keeps at least
-   160 px and the row's More button stays on screen. Created is off until it is
+   220 px (most plan names in full; at 160 they were cut beside an empty
+   Size and Project) and the row's More button stays on screen. Created is off until it is
    ticked in Filter > Columns, so it goes last: a column just asked for that
    never showed read as a dead tick. */
 const COLUMN_WIDTH = { project: 120, opened: 108, created: 104, edited: 110, size: 72, tags: 156 };
@@ -210,7 +211,7 @@ const DROP_ORDER = ['size', 'project', 'edited', 'tags', 'opened', 'created'];
 // only the thumb left the grid 24 px wider than the list, so More hid
 // under the preview pane at 1440 px.
 const FIXED = 32 + 36 + 2;
-const NAME_MIN = 160;
+const NAME_MIN = 220;
 
 export function homeLedgerColumns({ width = 0, opened = false, created = false, tags = false, thumb = 54, show = null } = {}) {
   // KAL-907 round 4: `show` is the Filter popover's Columns choice (a Set of

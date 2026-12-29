@@ -1,0 +1,33 @@
+// The list of files: names, moves, archive, search, big lists.
+const row = (page, name) => page.locator('.documents-ledger-row').filter({ has: page.getByText(name, { exact: true }) }).first();
+const act = async (t, page, name, item) => { await row(page, name).click({ button: 'right', position: { x: 160, y: 12 } }); await t.wait(300); await page.getByRole('menuitem', { name: item, exact: true }).filter({ visible: true }).first().click(); await t.wait(700); };
+const fresh = async (t, key) => { const user = await t.makeUser(key); await t.admin.from('documents').delete().eq('user_id', user.id); return user; };
+const names = (page) => page.locator('.documents-ledger-row').evaluateAll((l) => l.map((e) => e.innerText.split('\n')[0]));
+export default [
+  {
+    name: 'rename, duplicate, delete, undo: kept after a reload', kind: 'works',
+    async run(t) {
+      const user = await fresh(t, 'home'); await t.makeDoc(user, { name: 'First.pdf' }); await t.makeDoc(user, { name: 'Second.pdf' }); const page = await t.openWindow({ user }); const checks = {}; const has = (n) => page.getByText(n, { exact: true }).filter({ visible: true }).count().then((c) => c > 0);
+      await act(t, page, 'First.pdf', 'Rename'); await page.keyboard.press('Control+a'); await page.keyboard.type('Ground floor'); await page.keyboard.press('Enter'); await t.wait(1500); checks.renamed = await has('Ground floor.pdf') || await has('Ground floor'); await page.reload(); await t.homeReady(page); await t.wait(1000); checks['name kept'] = await has('Ground floor.pdf') || await has('Ground floor');
+      await act(t, page, 'Second.pdf', 'Duplicate'); checks.copied = (await t.until(async () => (await names(page)).length === 3, 9000)) != null; await act(t, page, 'Second.pdf', 'Delete'); const yes = page.getByRole('dialog').getByRole('button', { name: /^(Delete|Move)/ }).filter({ visible: true }); if (await yes.count()) await yes.last().click(); await t.wait(1200); checks.deleted = !await has('Second.pdf');
+      const undo = page.getByRole('button', { name: /^Undo/ }).filter({ visible: true }).first(); if (await undo.count()) await undo.click(); checks['Undo brings it back'] = (await t.until(() => has('Second.pdf'), 6000)) != null; return t.share(checks);
+    },
+  },
+  {
+    name: 'search: finds, says when nothing matches, clears', kind: 'works',
+    async run(t) { const user = await fresh(t, 'home-find'); for (const n of ['Roof plan.pdf', 'Door list.pdf', 'Site photo.pdf']) await t.makeDoc(user, { name: n }); const page = await t.openWindow({ user }); await t.wait(800); const f = page.locator('input[placeholder^="Search documents"]').first(); const checks = {}; await f.fill('door'); await t.wait(900); checks.finds = (await names(page)).length === 1; await f.fill('zzqq'); await t.wait(900); const body = await page.evaluate(() => document.body.innerText); checks['says what was searched'] = /You searched for “zzqq”/.test(body); await page.getByRole('button', { name: /Clear search/ }).filter({ visible: true }).first().click(); await t.wait(700); checks['all back'] = (await names(page)).length === 3; return t.share(checks); },
+  },
+  {
+    name: 'from the address to a list to use', kind: 'speed',
+    async run(t) { const user = await t.makeUser('home-many'); await many(t, user); const page = await t.openWindow({ user }); await t.wait(1500); const times = []; for (let i = 0; i < 3; i += 1) { const s = Date.now(); await page.goto('/', { waitUntil: 'commit' }); await page.locator('.documents-ledger-row').first().waitFor({ timeout: 20000 }); times.push(Date.now() - s); await t.wait(500); } return t.fast(t.middle(times), 1200, 5000); },
+  },
+  {
+    name: 'typing in the search over 300 files', kind: 'speed',
+    async run(t) { const user = await t.makeUser('home-many'); await many(t, user); const page = await t.openWindow({ user }); await t.wait(1500); const f = page.locator('input[placeholder^="Search documents"]').first(); await f.click(); await page.evaluate(() => { window.__keys = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__keys.push(e.duration))).observe({ type: 'event', durationThreshold: 16, buffered: false }); }); await page.keyboard.type('drawing 12', { delay: 120 }); await t.wait(900); const times = await page.evaluate(() => window.__keys); return t.fast(Math.max(16, ...times), 80, 400); },
+  },
+  {
+    name: 'scrolling 300 files', kind: 'speed',
+    async run(t) { const user = await t.makeUser('home-many'); await many(t, user); const page = await t.openWindow({ user }); await t.wait(1500); await page.mouse.move(700, 500); const g = page.evaluate(() => new Promise((ok) => { const gaps = []; let last = performance.now(); const end = last + 1600; const f = (n) => { gaps.push(n - last); last = n; if (n < end) requestAnimationFrame(f); else ok(gaps.slice(1).sort((a, b) => a - b)); }; requestAnimationFrame(f); })); for (let i = 0; i < 40; i += 1) { await page.mouse.wheel(0, 140); await t.wait(28); } const s = await g; return t.fast(s[Math.floor(s.length * 0.95)], 34, 180); },
+  },
+];
+async function many(t, user) { const { count } = await t.admin.from('documents').select('id', { count: 'exact', head: true }).eq('user_id', user.id); if (count >= 300) return; const doc = await t.makeDoc(user, { name: 'Drawing 000.pdf' }); const [one] = await t.rows('doc', t.admin.from('documents').select('*').eq('id', doc.id)); await t.rows('many', t.admin.from('documents').insert(Array.from({ length: 299 }, (_, i) => ({ user_id: user.id, name: `Drawing ${String(i + 1).padStart(3, '0')}.pdf`, file_path: one.file_path.replace(doc.id, crypto.randomUUID()), file_size: one.file_size, page_count: one.page_count, content_sha256: one.content_sha256.slice(0, 58) + String(i).padStart(6, '0') })))); }

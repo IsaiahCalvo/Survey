@@ -1,0 +1,40 @@
+// Survey mode: place a marker, answer its lines, keep them, take them to Excel.
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+
+async function start(t, name) {
+  const user = await t.makeUser('survey'); await t.admin.from('templates').delete().eq('user_id', user.id);
+  const part = { id: 'm1', name: 'Doors walk', categories: [{ id: 'c1', name: 'Doors', checklist: [{ id: 'i1', text: 'Closer fitted' }, { id: 'i2', text: 'Lock model', kind: 'text' }] }] };
+  await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Eval doors', config: { id: 't1', name: 'Eval doors', spaces: [part], modules: [part] } }));
+  const doc = await t.makeDoc(user, { name: `Walk ${name} ${Date.now() % 1e6}.pdf` }); const page = await t.openWindow({ user }); await t.openDoc(page, doc); await mode(t, page); return { user, doc, page };
+}
+async function mode(t, page) { await t.button(page, 'Survey').click(); await t.wait(1200); const pick = page.getByText('Choose a survey template', { exact: true }); if (await pick.isVisible().catch(() => false)) { await page.getByText('Eval doors', { exact: true }).filter({ visible: true }).last().click(); await t.wait(1500); } }
+async function place(t, page, box, name) { await t.button(page, /^(Pinned )?Rectangle marker$/).click(); await t.wait(200); await t.drag(page, await t.at(page, box[0], box[1]), await t.at(page, box[2], box[3])); await t.wait(500); await page.keyboard.type(name); await page.keyboard.press('Enter'); await t.wait(600); }
+const markers = (page) => page.evaluate(() => [...new Map([...document.querySelectorAll('[data-survey-marker-id]')].filter((e) => e.getBoundingClientRect().width > 2).map((e) => { const r = e.getBoundingClientRect(); const s = e.closest('.survey-pdfjs-page-div')?.getBoundingClientRect(); return [e.dataset.surveyMarkerId, s ? [(r.x - s.x) / s.width, (r.y - s.y) / s.height].map((v) => v.toFixed(2)).join() : '']; }))]);
+const listed = (page) => page.locator('input.survey-marker-name-inline').evaluateAll((e) => e.map((x) => x.value));
+export default [
+  {
+    name: 'markers with answers: kept after a reload and in another window', kind: 'works',
+    async run(t) {
+      const { page, doc, user } = await start(t, 'keep'); const checks = {}; await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-101'); await page.getByRole('button', { name: 'Y', exact: true }).or(page.getByRole('radio', { name: 'Y', exact: true })).or(page.getByText('Y', { exact: true })).filter({ visible: true }).first().click(); await t.wait(300);
+      const lock = page.getByPlaceholder('Type').filter({ visible: true }).first(); await lock.fill('Mortice 5 lever'); await lock.press('Tab'); await t.wait(400); await place(t, page, [0.5, 0.2, 0.6, 0.32], 'D-102'); await t.wait(400); checks['two on the plan'] = (await markers(page)).length === 2; checks['two in the list'] = (await listed(page)).filter((n) => /^D-10[12]$/.test(n)).length === 2;
+      const here = await markers(page); await t.settled(doc); await t.wait(1500); await page.reload(); await t.drawn(page, 2500); await mode(t, page); await t.wait(1200); checks['same places after a reload'] = JSON.stringify((await markers(page)).sort()) === JSON.stringify([...here].sort());
+      const other = await t.openWindow({ user }); await t.openDoc(other, doc); await t.wait(1500); await mode(t, other); await t.wait(1500); checks['both in another window'] = (await markers(other)).length === 2; if (!(await listed(other)).length) await t.button(other, 'Show Survey Markers in Doors').click(); await t.wait(900); await t.picture(other, 'survey-answers'); const text = await other.evaluate(() => document.body.innerText + [...document.querySelectorAll('input,textarea')].map((e) => e.value).join(' ')); checks['both answers there'] = /2\/2/.test(text); return t.share(checks);
+    },
+  },
+  {
+    name: 'Export data: the workbook holds the names and the answers', kind: 'works',
+    async run(t) {
+      const { page } = await start(t, 'excel'); await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-201'); const lock = page.getByPlaceholder('Type').filter({ visible: true }).first(); await lock.fill('Mortice 5 lever'); await lock.press('Tab'); await t.wait(600);
+      const next = page.waitForEvent('download', { timeout: 30000 }); await t.button(page, /^Export data/).click(); const file = await next; const f = `/tmp/eval-${process.pid}.xlsx`; await file.saveAs(f); const all = execFileSync('unzip', ['-p', f]).toString(); fs.rmSync(f); return t.share({ 'its name': /D-201/.test(all), 'the line': /Lock model/.test(all), 'the answer': /Mortice 5 lever/.test(all) });
+    },
+  },
+  {
+    name: 'undo takes back a marker, redo brings it back', kind: 'works',
+    async run(t) { const { page } = await start(t, 'undo'); await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-301'); const checks = { placed: (await markers(page)).length === 1 }; const a = await t.at(page, 0.8, 0.8); await page.mouse.move(a.x, a.y); let gone = false; for (let i = 0; i < 3 && !gone; i += 1) { await t.key(page, 'Control+z', 700); gone = !(await markers(page)).length; } checks['undo takes it back'] = gone; for (let i = 0; i < 3 && !(await markers(page)).length; i += 1) await t.key(page, 'Control+Shift+Z', 700); checks['redo brings it back'] = (await markers(page)).length === 1; return t.share(checks); },
+  },
+  {
+    name: 'Survey opens beside the plan', kind: 'speed',
+    async run(t) { const { page } = await start(t, 'speed'); await t.button(page, 'Close Survey').click(); await t.wait(900); const rail = page.getByRole('button', { name: 'Survey', exact: true }).filter({ visible: true }).last(); const s = Date.now(); await rail.click(); await page.getByText('Export data').filter({ visible: true }).first().waitFor(); return t.fast(Date.now() - s, 400, 2500); },
+  },
+];

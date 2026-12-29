@@ -1,0 +1,59 @@
+// Who may do what, access that ends, a sign-in that ends, a full device.
+async function shared(t, role, name) {
+  const owner = await t.makeUser('access-a'); const other = await t.makeUser('access-b'); const doc = await t.makeDoc(owner, { name: `Acc ${name} ${Date.now() % 1e6}.pdf` });
+  await t.rows('share', t.admin.from('document_collaborators').insert({ document_id: doc.id, user_id: other.id, role, email: other.email, status: 'active', invited_by: owner.id }));
+  return { owner, other, doc };
+}
+const setRole = (t, doc, user, role) => (role ? t.admin.from('document_collaborators').update({ role }) : t.admin.from('document_collaborators').delete()).eq('document_id', doc.id).eq('user_id', user.id);
+export default [
+  {
+    name: 'a viewer can look, not draw', kind: 'works',
+    async run(t) { const { other, doc } = await shared(t, 'viewer', 'view'); const p = await t.openWindow({ user: other }); await t.openDoc(p, doc); await t.wait(1200); await t.draw(p, 'r', [0.2, 0.2, 0.4, 0.4]); await t.wait(2500); return t.share({ 'no mark': (await t.marks(p)).length === 0, 'nothing saved': (await t.saves(doc)) === 0, 'no page errors': !p.faults.length }); },
+  },
+  {
+    name: 'an editor made viewer: told so, tools go, and come back', kind: 'works',
+    async run(t) {
+      const { other, doc } = await shared(t, 'editor', 'role'); const p = await t.openWindow({ user: other }); await t.openDoc(p, doc); await t.wait(1500); const checks = {}; await t.draw(p, 'r', [0.1, 0.1, 0.2, 0.2]); await t.idle(p); await t.settled(doc);
+      await setRole(t, doc, other, 'viewer'); checks['told so'] = (await t.until(async () => /view|access/i.test(await t.said(p)), 9000)) != null; await t.draw(p, 'r', [0.4, 0.1, 0.5, 0.2]); await t.wait(1200); checks['no new mark'] = (await t.marks(p)).length === 1;
+      await setRole(t, doc, other, 'editor'); await t.wait(6000); await t.draw(p, 'r', [0.6, 0.1, 0.7, 0.2]); await t.wait(1200); checks['draws again'] = (await t.marks(p)).length === 2; return t.share(checks);
+    },
+  },
+  {
+    name: 'removed while the file is open: told so, the file closes to them', kind: 'works',
+    async run(t) {
+      const { other, doc } = await shared(t, 'editor', 'gone'); const p = await t.openWindow({ user: other }); await t.openDoc(p, doc); await t.wait(1500); await setRole(t, doc, other, null); const checks = {};
+      checks['told so'] = (await t.until(async () => /access|removed|shared/i.test(await t.said(p)), 12000)) != null; const again = await t.openWindow({ user: other }); await again.goto(`/?docId=${doc.id}`); await t.wait(5000); checks['cannot open it again'] = !(await again.locator('.survey-pdfjs-page-div canvas').filter({ visible: true }).count()); checks['words say why'] = /access|not found|can.t|couldn.t|shared|permission/i.test(await t.said(again) + await again.evaluate(() => document.body.innerText)); return t.share(checks);
+    },
+  },
+  {
+    name: 'the sign-in ends while drawing: work kept, sent after signing in', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('access-end'); t.forgetSignIn(user); const doc = await t.makeDoc(user, { name: `End ${Date.now() % 1e6}.pdf` }); const p = await t.openWindow({ user }); await t.openDoc(p, doc); await t.wait(1500); await t.draw(p, 'r', [0.1, 0.1, 0.2, 0.2]); await t.idle(p); await t.settled(doc); const checks = {};
+      const dead = await p.evaluate(() => { const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x)); const v = JSON.parse(localStorage[k]); const old = v.access_token; v.expires_at = Math.floor(Date.now() / 1000) - 10; v.refresh_token = 'gone'; localStorage[k] = JSON.stringify(v); return old; });
+      await t.admin.auth.admin.signOut(dead, 'global').catch(() => {});
+      await p.context().route(/rest\/v1|storage\/v1/, (r) => ((r.request().headers().authorization || '').includes(dead) ? r.fulfill({ status: 401, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"code":"PGRST303","message":"JWT expired"}' }) : r.fallback()));
+      await t.draw(p, 'r', [0.3, 0.1, 0.4, 0.2]); await t.draw(p, 'r', [0.5, 0.1, 0.6, 0.2]); await t.idle(p); checks['told so'] = (await t.until(async () => /sign/i.test(await t.said(p)), 20000)) != null; checks['no window over the drawing'] = !await p.getByRole('dialog').filter({ visible: true }).count(); checks['marks still there'] = (await t.marks(p)).length === 3;
+      const link = p.getByText('Click here to sign in again').filter({ visible: true }).first(); if (await link.count()) await link.click(); await t.wait(900); const pw = p.getByLabel('Password').filter({ visible: true }).first(); checks['can sign in there'] = !!await pw.count();
+      if (await pw.count()) { const email = p.getByLabel('Email').filter({ visible: true }).first(); if (await email.count() && !await email.inputValue()) await email.fill(user.email); await pw.fill(user.password); await p.keyboard.press('Enter'); await t.wait(8000); }
+      t.forgetSignIn(user); const other = await t.openWindow({ user }); await t.openDoc(other, doc); await t.wait(2000); checks['all three sent'] = (await t.marks(other)).length === 3; return t.share(checks);
+    },
+  },
+  {
+    name: 'a full device is said out loud, the mark stays on the page', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('access-full'); const doc = await t.makeDoc(user, { name: `Full ${Date.now() % 1e6}.pdf` }); const p = await t.openWindow({ user }); await t.openDoc(p, doc); await t.wait(1500);
+      await p.evaluate(() => { for (const m of ['put', 'add']) { const real = IDBObjectStore.prototype[m]; IDBObjectStore.prototype[m] = function full(...a) { const r = real.apply(this, a); const tx = this.transaction; Object.defineProperty(tx, 'error', { configurable: true, get: () => new DOMException('full', 'QuotaExceededError') }); queueMicrotask(() => { try { tx.abort(); } catch { /* already over */ } }); return r; }; } }); await p.context().setOffline(true); await t.wait(400); await t.draw(p, 'r', [0.2, 0.2, 0.4, 0.4]); await t.idle(p); const checks = { 'mark on the page': (await t.marks(p)).length === 1 };
+      const words = async () => `${await t.said(p)} ${await p.evaluate(() => [...document.querySelectorAll('[data-sync-badge],[data-sync-badge] *')].map((e) => e.getAttribute('aria-label') || '').join(' '))}`; checks['told so'] = (await t.until(async () => /full|storage|space|not saved|isn.t saved/i.test(await words()), 9000)) != null; checks['never "saved on this device"'] = !/saved on this device/i.test(await words()); return t.share(checks);
+    },
+  },
+  {
+    name: 'a list that fails to load says so and tries again', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('access-list'); if (!((await t.admin.from('documents').select('id').eq('user_id', user.id).limit(1)).data || []).length) await t.makeDoc(user, { name: 'List.pdf' });
+      const p = await t.openWindow({ user, context: { serviceWorkers: 'block' } }); await p.evaluate(async () => { for (const d of await indexedDB.databases()) indexedDB.deleteDatabase(d.name); for (const k of Object.keys(localStorage)) if (!/^sb-/.test(k)) localStorage.removeItem(k); });
+      let fail = true; await p.context().route(/rest\/v1\/(rpc\/[a-z_]*documents|documents|projects|rpc\/[a-z_]*home)/, (r) => (fail ? r.fulfill({ status: 500, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"message":"boom"}' }) : r.fallback())); await p.reload(); await t.wait(9000);
+      const body = () => p.evaluate(() => document.body.innerText); const one = await body(); const checks = { 'says it failed': /couldn.t|could not|didn.t load|not load/i.test(one), 'no "yet"': !/No documents yet|nothing here yet/i.test(one), 'no raw error': !/boom|\b500\b/.test(one), 'a Try again button': !!(await p.getByRole('button', { name: /try again|retry/i }).filter({ visible: true }).count()) };
+      fail = false; if (checks['a Try again button']) { await p.getByRole('button', { name: /try again|retry/i }).filter({ visible: true }).first().click(); checks['then it loads'] = (await t.until(async () => /List\.pdf/.test(await body()), 12000)) != null; } return t.share(checks);
+    },
+  },
+];
