@@ -540,7 +540,7 @@ function thanks() {
   const links = ORDER.map((k) => `<a class="btn ghost" href="${APPS[k].url}">Open ${APPS[k].name}</a>`).join('');
   return page({
     path: '/buy/thanks', title: 'You’re all set | Kal Voe', desc: 'Your Kal Voe plan is ready.',
-    body: `<section class="nf"><div class="wrap">${suiteIcons()}<h1>You’re all set</h1><p class="lede" style="margin:0 auto 28px">Sign in to each app with the email you paid with and your plan is on. Plot also works with no sign-in while in early access.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">${links}</div><p class="note" style="margin-top:28px">Something not right? <a href="${MAIL}">Email us</a>.</p></div></section>`,
+    body: `<section class="nf"><div class="wrap">${suiteIcons()}<h1>You’re all set</h1><p class="lede" style="margin:0 auto 28px">Open an app in your plan and sign in with the email you paid with. Your plan is on. Plot also works with no sign-in while in early access.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">${links}</div><p class="note" style="margin-top:28px">Something not right? <a href="${MAIL}">Email us</a>.</p></div></section>`,
   }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />');
 }
 
