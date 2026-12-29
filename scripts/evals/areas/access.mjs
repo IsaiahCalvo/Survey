@@ -56,4 +56,5 @@ export default [
       fail = false; if (checks['a Try again button']) { await p.getByRole('button', { name: /try again|retry/i }).filter({ visible: true }).first().click(); checks['then it loads'] = (await t.until(async () => /List\.pdf/.test(await body()), 12000)) != null; } return t.share(checks);
     },
   },
+  { name: 'a password reset link opened on another device', kind: 'works', async run(t) { const user = await t.makeUser('reset'); const { data, error } = await t.admin.auth.admin.generateLink({ type: 'recovery', email: user.email, options: { redirectTo: `${t.BASE}/reset-password` } }); if (error) throw error; const page = await t.openWindow({}); await page.goto(data.properties.action_link); const ok = await t.until(() => page.evaluate(() => document.querySelector('[data-reset-password-phase]')?.dataset.resetPasswordPhase === 'ready'), 8000); return t.right(ok != null, ok == null ? 'it says the link is no longer valid' : ''); } },
 ];
