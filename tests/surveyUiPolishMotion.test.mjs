@@ -35,6 +35,7 @@ test('Report retains an inert menu for the exit on Escape and format pick', asyn
     .replace("import Spinner from './Spinner';", 'const Spinner = () => null;')
     .replace("import { useTooltip } from './Tooltip';", 'const useTooltip = () => () => ({});')
     .replace("import './SurveyReportMenu.css';", '')
+    .replace("import MenuGlide from './MenuGlide.jsx';", 'const MenuGlide = () => null;')
     .replace("'./MotionPresence.jsx'", JSON.stringify(presence))));
 
   const dom = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true });

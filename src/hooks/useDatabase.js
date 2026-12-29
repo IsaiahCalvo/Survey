@@ -531,7 +531,7 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
   }, [enabled]);
 
   // A page added or deleted in the viewer changes the count shown here.
-  useEffect(() => (enabled ? followDocumentPageCounts(setDocuments) : undefined), [enabled]);
+  useEffect(() => (enabled ? followDocumentPageCounts(setDocuments, supabase) : undefined), [enabled]);
 
   // Pure query worker: runs the owned + collaborator-probe + conditional id=in
   // sequence as ONE unit and RETURNS the merged array (no setState here), so it

@@ -174,3 +174,16 @@ test('the painter source no longer walks a paragraph by code point', () => {
   const walks = text.split('\n').filter((line) => /for \(const character of paragraph\)/.test(line) && !line.trimStart().startsWith('//'));
   assert.equal(walks.length, 0, 'wrap by grapheme cluster (wrapByGraphemeBreakAll), never by code point');
 });
+
+test('KAL-1044: the space a line wraps at takes no room, so right-aligned words stay at the edge', () => {
+  const log = [];
+  paintAnnotationCanvas(makeContext(log), {
+    canvasWidth: 600, canvasHeight: 800, drawScale: 1, displayScale: 1, pageWidth: 600, pageHeight: 800,
+    objects: [{
+      type: 'textbox', text: 'wrap this line ', left: 10, top: 10, width: 112, height: 90,
+      fontSize: 12, fontFamily: 'Helvetica', fill: '#000', textAlign: 'right', splitByGrapheme: false,
+    }],
+    callouts: [],
+  });
+  assert.deepEqual(log, ['wrap this', 'line ']);
+});
