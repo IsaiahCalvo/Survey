@@ -12,6 +12,8 @@ TMP=$(mktemp -d)
 # Header (appId/name/---) goes into both parts.
 awk '/^---$/{print; exit} {print}' "$FLOW" > "$TMP/head.yaml"
 cp "$TMP/head.yaml" "$TMP/a.yaml"; cp "$TMP/head.yaml" "$TMP/b.yaml"
+# Part A runs from $TMP, and looks there for the shared tap.
+cp .github/native-flows/android-tap-bar.yaml "$TMP/"
 awk 'f&&/^# --- split: toast up ---/{exit} f{print} /^---$/{f=1}' "$FLOW" >> "$TMP/a.yaml"
 awk 'f{print} /^# --- split: after undo ---/{f=1}' "$FLOW" >> "$TMP/b.yaml"
 maestro test --test-output-dir "$OUT" "$TMP/a.yaml"

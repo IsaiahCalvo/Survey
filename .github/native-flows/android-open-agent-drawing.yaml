@@ -3,7 +3,11 @@
 appId: com.kalvoe.survey
 name: android-open-agent-drawing
 ---
-- tapOn: "Back to documents"
+- runFlow:
+    file: android-tap-bar.yaml
+    env:
+      NAME: "Back to documents"
+      PLACE: "6%,8%"
 - extendedWaitUntil:
     visible: ".*E2E Survey Agent Drawing.*"
     timeout: 60000
