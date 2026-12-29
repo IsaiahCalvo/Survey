@@ -103,7 +103,7 @@
       }
       const yearly = cycle === 'yearly';
       const unit = yearly ? p.yearly : p.monthly;
-      const per = p.perSeat ? ' per user' : '';
+      const per = p.perSeat ? ' per person' : '';
       $('#sum-unit').textContent = money(unit) + per + (yearly ? ' / year' : ' / month');
       $('#sum-total').textContent = '$0';
       if (p.soon) {
