@@ -2437,6 +2437,9 @@ export default function App({ devPreviewReturnTab = null }) {
     const targetId = restoreActivateRef.current;
     if (!targetId || !tabs.some((t) => t.id === targetId)) return;
     restoreActivateRef.current = null;
+    // A link to another document is still waiting for the newest list: that
+    // one comes to the front, so this one is not loaded first (KAL-1053).
+    if (deepLinkDocumentIdRef.current) return;
     if (activeTabIdRef.current !== HOME_TAB_ID || currentView !== 'dashboard') return;
     handleTabClick(targetId);
   }, [tabs]); // eslint-disable-line react-hooks/exhaustive-deps

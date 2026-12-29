@@ -132,8 +132,19 @@
     return '';
   }
 
+  // A document in a tab behind stays in the page, its parts empty or far off
+  // screen: the part that counts is the one a person can see.
+  function elOf(region) {
+    var all = document.querySelectorAll(region.at);
+    for (var i = 0; i < all.length; i += 1) {
+      var box = all[i].getBoundingClientRect();
+      if (box.width >= 8 && box.height >= 8 && box.right > 0 && box.bottom > 0) return all[i];
+    }
+    return all[0] || null;
+  }
+
   function drawingOf(region) {
-    var el = document.querySelector(region.at);
+    var el = elOf(region);
     if (!el) return null;
     var frame = el.getBoundingClientRect();
     if (frame.width < 8 || frame.height < 8) return null;
@@ -292,7 +303,7 @@
   function regionsOf(page) { return regions.filter(function (each) { return each.page === page; }); }
 
   function liveOf(region) {
-    var el = document.querySelector(region.at);
+    var el = elOf(region);
     if (!el) return null;
     var box = el.getBoundingClientRect();
     // A list may be empty and still be there, and a part with a busy mark says itself when it is filled.
