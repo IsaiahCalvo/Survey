@@ -68,6 +68,8 @@ export function ensureHistoryPanelStyle() {
     .dh-markchip button { width: 22px; height: 22px; flex: none; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--text-3); cursor: pointer; }
     .dh-markchip button:hover { color: var(--text-1); }
     .dh-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; outline: none; }
+    /* Reached with Tab: the ring is on the list until the arrows put it on a row. */
+    .dh-body:focus-visible:not(:has(.dh-row.focus)) { outline: 2px solid var(--focus); outline-offset: -2px; }
     .dh-day { position: sticky; top: 0; z-index: 2; padding: 12px var(--dh-edge) 6px; font-size: 11px; font-weight: 600; letter-spacing: 0;
       color: var(--text-3); background: inherit; border-bottom: 1px solid var(--border); }
     .dh-panel .dh-day { background: var(--panel-bg, var(--surface-2)); }
@@ -84,7 +86,7 @@ export function ensureHistoryPanelStyle() {
     .dh-row:hover .dh-s, .dh-row.sel .dh-s { color: var(--text-1); }
     .dh-row .dh-m { margin-top: 2px; color: var(--text-3); font-size: var(--dh-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dh-row.linked::before { content: ""; position: absolute; left: 0; top: 5px; bottom: 5px; width: 3px; border-radius: 0 2px 2px 0; background: #4a90e2; }
-    .dh-row.focus::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(74,144,226,.7); pointer-events: none; }
+    .dh-row.focus::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--focus); pointer-events: none; }
     .dh-row.del .dh-g { opacity: .7; }
     .dh-row.child { padding-left: calc(var(--dh-edge) + 16px); background: rgba(255,255,255,.015); }
     .dh-fold { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; padding: 0; border: 0; background: none; color: var(--text-3);

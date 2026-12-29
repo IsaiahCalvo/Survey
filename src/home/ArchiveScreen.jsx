@@ -1152,7 +1152,7 @@ export default function ArchiveScreen({
       >
         <div className="archive-body" style={{ padding: '0 8px 8px 8px', flex: 1, minHeight: 0 }}>
           <div className="card archive-desktop-card" style={{ display: 'grid', gridTemplateColumns: showPreview ? 'minmax(0, 2.2fr) minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 0fr)', height: '100%', overflow: 'hidden' }}>
-            <div className="slim-scroll" style={{ overflow: 'auto', height: '100%', borderRight: previewPaneShown ? '1px solid var(--ink-500)' : 0 }}>
+            <div className="slim-scroll archive-ledger-scroll" style={{ overflow: 'auto', height: '100%', borderRight: previewPaneShown ? '1px solid var(--ink-500)' : 0 }}>
               <div>
                 {!archiveEmpty && <div style={{ ...ledgerHeader, display: 'grid', gridTemplateColumns: grid, position: 'sticky', top: 0, zIndex: 3 }}>
                   <span></span>

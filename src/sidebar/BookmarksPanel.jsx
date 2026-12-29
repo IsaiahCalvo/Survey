@@ -401,6 +401,7 @@ const BookmarkTreeRow = ({
         <div
           {...mergeDragHandleProps(tip('Drag to reorder', 'below'), handleProps)}
           data-drag-handle=""
+          aria-label={`Drag to reorder ${item.name || 'bookmark'}`}
           style={{
             // 21px pad, glyph 8px in; the -6px cancels the row gap so the
             // icon starts at 21 and the name at 40.

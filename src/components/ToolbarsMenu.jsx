@@ -8,7 +8,7 @@
  * Under the switches, Workspaces saves the whole layout under a name and puts
  * it back with one press (utils/workspaces.js).
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './RailFlyout.css';
 import './PageGridSettings.css';
 import '../styles/toolBarVisibility.css';
@@ -24,6 +24,41 @@ export const ToolbarsGlyph = ({ size = 16 }) => (
         <path d="M3 9h18M7 6.5h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
 );
+
+const EDGE = 4;
+
+/**
+ * Keeps the open card on the screen. It stands bottom level with its button
+ * and grows up, so in a short window (a page zoomed to 200%) its top went
+ * under the tool bar. There it moves down by what it lacks, and scrolls if
+ * the whole room is too small for it.
+ */
+function keepCardInView(card) {
+    card.style.bottom = '';
+    card.style.maxHeight = '';
+    card.style.overflowY = '';
+    if (window.getComputedStyle(card).position === 'fixed') return;
+    let top = 0;
+    let bottom = window.innerHeight;
+    for (let box = card.parentElement; box && box !== document.body; box = box.parentElement) {
+        if (window.getComputedStyle(box).overflowY === 'visible') continue;
+        const rect = box.getBoundingClientRect();
+        top = Math.max(top, rect.top);
+        bottom = Math.min(bottom, rect.bottom);
+    }
+    top += EDGE;
+    bottom -= EDGE;
+    const foot = card.parentElement.getBoundingClientRect().bottom;
+    const room = bottom - top;
+    const height = Math.min(card.offsetHeight, room);
+    const down = Math.min(top - (foot - height), bottom - foot);
+    if (down <= 0) return;
+    card.style.bottom = `${-down}px`;
+    if (card.offsetHeight > room) {
+        card.style.maxHeight = `${room}px`;
+        card.style.overflowY = 'auto';
+    }
+}
 
 function SwitchRow({ label, sub, checked, onToggle, ...rest }) {
     return (
@@ -123,6 +158,20 @@ export function ToolbarsMenu({ renderButton, pinnedToolsOn = false, panelState =
         return () => {
             document.removeEventListener('pointerdown', onPointerDown, true);
             document.removeEventListener('keydown', onKeyDown, true);
+        };
+    }, [open]);
+    useLayoutEffect(() => {
+        const card = cardRef.current;
+        if (!open || !card) return undefined;
+        const place = () => keepCardInView(card);
+        place();
+        window.addEventListener('resize', place);
+        // A switch or a saved workspace adds and takes rows.
+        const rows = typeof MutationObserver === 'undefined' ? null : new MutationObserver(place);
+        rows?.observe(card, { childList: true, subtree: true });
+        return () => {
+            window.removeEventListener('resize', place);
+            rows?.disconnect();
         };
     }, [open]);
     return (

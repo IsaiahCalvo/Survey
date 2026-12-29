@@ -147,6 +147,12 @@ html[data-theme="light"] .survey-hub {
 /* KAL-280 — the Archive group takes the rail's flexible space so it settles at
    the bottom, directly above the profile chip. `.who` keeps margin-top:auto as a
    fallback for layouts that don't render this group (mobile). */
+/* A short window (a page zoomed to 200%, or a tablet on its side with its
+   taller rows): the rows above scroll, so Archive and your picture at the foot
+   stay in view (KAL-1048). The rail's side padding goes into the scroller so
+   a row's focus ring is never cut. */
+.survey-hub .side > .nav:not(.nav-bottom) { min-height: 0; grid-auto-rows: max-content; overflow-y: auto; margin: 16px -10px -2px; padding: 2px 10px; }
+.survey-hub .side > :is(.brand, .nav-bottom, .who) { flex: none; }
 .survey-hub .nav-bottom { margin-top: auto; }
 .survey-hub .nav-bottom + .who { margin-top: 10px; }
 .survey-hub .who { margin-top: auto; display: flex; align-items: center; gap: 7px; padding-top: 10px; border-top: 1px solid var(--ink-500); }
@@ -6366,6 +6372,9 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
    ~400-560px wide, so the fixed columns pushed the row's More button off the
    right edge (it scrolled away and could not be tapped). Narrow panes drop
    Size, then Project (both stay in the preview); wide panes keep them all. */
+/* A row reached with Shift+Tab stops under the 33px header that stays on top,
+   not behind it (KAL-1048). Archive does the same. */
+.survey-hub :is(.documents-ledger-scroll, .archive-ledger-scroll) { scroll-padding-top: 36px; }
 .survey-hub .documents-ledger-scroll { container-type: inline-size; }
 
 /* The preview pane glides open and shut (owner 2026-12-02, "nothing should

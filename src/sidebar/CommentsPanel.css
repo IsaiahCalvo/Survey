@@ -427,6 +427,20 @@
   font-size: 11px;
 }
 
+/* A finger on a tablet (KAL-1048): the small buttons stand further apart, so
+   Delete is not 2px from Edit, and each takes a press just round it. */
+@media (pointer: coarse) {
+  .comments-item__tools,
+  .comments-thread__actions { gap: 12px; }
+  :is(.comments-icon, .comments-reply-btn, .comments-filter__btn) { position: relative; }
+  :is(.comments-icon, .comments-reply-btn, .comments-filter__btn)::after {
+    content: '';
+    position: absolute;
+    inset: -8px -6px;
+  }
+  .comments-filter__btn::after { inset: -8px -2px; }
+}
+
 /* Phone sheet: the shared phone panel scale (tokens.css --sheet-*), like
    Pages, Search and Bookmarks beside it: 14px text, 44px to tap. */
 .mobile-pdf-sheet .comments-panel {

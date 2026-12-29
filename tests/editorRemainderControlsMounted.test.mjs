@@ -23,7 +23,7 @@ function button(src, label) {
 // Mount real controls with stand-ins for positioning, drag sensors and
 // preference stores. No agent calls, canvas or services run in these tests.
 const { code } = await transformWithOxc([
-  'import React,{useState,useMemo,useEffect,useCallback,useRef} from '+JSON.stringify(import.meta.resolve('react'))+';',
+  'import React,{useState,useMemo,useEffect,useLayoutEffect,useCallback,useRef} from '+JSON.stringify(import.meta.resolve('react'))+';',
   'import {pickSurveyRowItems,SURVEY_LIST_SEARCH_FROM,filterSurveyListItems} from '+JSON.stringify(new URL('../src/utils/surveyPickLists.js',import.meta.url).href)+';',
   `
   const Icon=()=>null, NoteStyleIcon=Icon, tip=()=>({}), useTooltip=()=>tip;
