@@ -44,6 +44,7 @@ import {
 } from './documentSelectionShare.js';
 import { canManageDocument, lockedBlock, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
+import { dateWords } from '../utils/dateWords.js';
 import MenuRows from '../components/MenuRows.jsx';
 import MotionPresence from '../components/MotionPresence.jsx';
 import NewDocumentDialog from './NewDocumentDialog.jsx';
@@ -236,7 +237,7 @@ const initialsOf = (name) => presenceInitials(name || 'You');
 const longDate = (value) => {
   const ms = Date.parse(value || 0) || 0;
   return ms
-    ? new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+    ? dateWords(new Date(ms), undefined, { month: 'short', day: 'numeric', year: 'numeric' })
     : '—';
 };
 
@@ -481,8 +482,8 @@ export default function DocumentsLedger({
       pages: d.pages ?? d.page_count ?? null,
       rev: d.rev || '',
       editedMs: ms,
-      touchedTime: dt ? dt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '—',
-      touchedAbs: dt ? dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '',
+      touchedTime: dt ? dateWords(dt, undefined, { hour: 'numeric', minute: '2-digit' }) : '—',
+      touchedAbs: dt ? dateWords(dt, undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '',
       lastEditedAbs: longDate(d.updated_at || d.created_at),
       uploadedAbs: longDate(d.created_at),
       color: RIBBON[i % RIBBON.length],

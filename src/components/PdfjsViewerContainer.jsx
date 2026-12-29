@@ -101,7 +101,7 @@ import { dropSwipe } from '../utils/wheelTail.js';
 import { endTypingOnPlanPress } from '../utils/endTypingAfterPress.js';
 import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
 import { pairedLeft } from '../utils/pageScrollGlide.js';
-import { pairedTiming } from '../utils/pageScrollGlide.js';
+import { pairedTiming, refitKeyframes } from '../utils/pageScrollGlide.js';
 import { FLY_SCROLL_MS, flyDurationMs, flyPanAt, isPointInBand, roomBelowPages } from '../utils/viewerFlyTo.js';
 import { isLiveFormWidgetTarget } from '../utils/formWidgetPointerTargets.js';
 import { isSelectionGrabPress } from '../hooks/useSelectionGrabHandoff.js';
@@ -161,6 +161,7 @@ import {
   computeSideOverlayInsets,
   getViewerSideOccluders,
   resolveBandCentreScrollLeft,
+  resolveRefitLift,
   resolveRefitPivotX,
   resolveSideRoom,
   shouldAutoRefit,
@@ -3403,6 +3404,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       elastic.tx += shiftX;
       elastic.ty += shiftY;
       if (elastic.anim) { elastic.anim.tx0 += shiftX; elastic.anim.ty0 += shiftY; }
+      // A band re-fit beside a panel's slide began before this commit, so its
+      // animation must take the clamp too, or a page that has no room to
+      // scroll leaps up and comes back (KAL-1054: 48 px, one landscape sheet).
+      if (elastic.waapi && (shiftX || shiftY)) {
+        const { z0, tx0, ty0, slide } = elastic.anim;
+        elastic.waapi.effect?.setKeyframes?.(refitKeyframes({ z0, tx0, ty0, easing: pairedTiming(slide).keyEasing }));
+      }
     }
     const liveGesture = p.elastic ? gestureRef.current : null;
     if (liveGesture?.elastic) {
@@ -3744,14 +3752,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     if (typeof node?.animate !== 'function') return;
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const { duration, delay, keyEasing, easing } = pairedTiming(a.slide);
-    const z0 = Math.max(1e-4, a.z0 || 1);
     let anim;
     try {
       anim = node.animate(
-        [
-          { scale: `${z0}`, translate: `${a.tx0 || 0}px ${a.ty0 || 0}px`, easing: keyEasing },
-          { scale: '1', translate: '0px 0px' },
-        ],
+        refitKeyframes({ z0: a.z0, tx0: a.tx0, ty0: a.ty0, easing: keyEasing }),
         { duration, delay, easing, fill: 'backwards' },
       );
     } catch {
@@ -6337,7 +6341,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       ? el.querySelector(`.survey-pdfjs-page-div[data-page-number="${pageIndex + 1}"]`)
       : null;
     const flipFrom = flipFromNode ? flipFromNode.getBoundingClientRect() : null;
-    const flipViewLeft = flipFrom ? el.getBoundingClientRect().left : 0;
+    const flipView = flipFrom ? el.getBoundingClientRect() : null;
     // A glide still running (the panel turned back mid-slide) draws the page
     // at its old target times the leftover zoom: start from that drawn size,
     // not the target, or the page snaps before it glides back.
@@ -6456,19 +6460,30 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       const toWidth = flipFrom.width * (s / (before * flipShownZ));
       if (toWidth > 0) {
         const pivotX = resolveRefitPivotX({
-          fromLeft: flipFrom.left - flipViewLeft,
+          fromLeft: flipFrom.left - flipView.left,
           fromWidth: flipFrom.width,
           toLeft: side.left + (bandW - toWidth) / 2,
           toWidth,
           fallback: side.left + bandW / 2,
         });
+        const pivotY = inset + (el.clientHeight - inset) / 2;
+        const z = (before * flipShownZ) / s;
+        // Up and down the page may land somewhere else than about the middle
+        // of the view (bandReturn puts it back where it was): the ride starts
+        // from where it was drawn (KAL-1054: it leapt 60 px down on closing).
+        const ty = resolveRefitLift({
+          fromTop: flipFrom.top - flipView.top,
+          toTop: topAt(pageIndex, s) - anchor.top,
+          pivotY,
+          z,
+        });
         stopElastic(false);
         elasticRef.current = {
           ax: pivotX + anchor.left,
-          ay: inset + (el.clientHeight - inset) / 2 + anchor.top,
-          z: (before * flipShownZ) / s,
+          ay: pivotY + anchor.top,
+          z,
           tx: 0,
-          ty: 0,
+          ty,
           anim: null,
           stallSafe: true,
           // Beside the panel's slide: start on the same frame (no lead).

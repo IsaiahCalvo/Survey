@@ -7,6 +7,7 @@
    home-tags, home-shared-views, home-columns. */
 
 import { searchKey } from '../utils/searchText.js';
+import { dateWords } from '../utils/dateWords.js';
 
 /** A file's size, the same words in Documents and in Archive (#2607). */
 export const formatSize = (bytes) => {
@@ -179,7 +180,7 @@ export function relativeTime(ms, now = Date.now()) {
     const months = Math.max(1, Math.floor(days / 30.44));
     return `${months} month${months === 1 ? '' : 's'} ago`;
   }
-  return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  return dateWords(new Date(t), undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 /* List sizes (Drawboard's view menu: Large list, Medium list, Compact list,
