@@ -34,7 +34,10 @@ test('no phone app pins one mode any more', () => {
   assert.doesNotMatch(plist, /<key>UIUserInterfaceStyle<\/key>/);
   assert.match(plist, /<key>UIViewControllerBasedStatusBarAppearance<\/key>\s*<true\/>/);
   assert.match(read('../ios/App/App/Base.lproj/Main.storyboard'), /customClass="SurveyViewController" customModule="App"/);
-  assert.match(read('../android/app/src/main/java/com/kalvoe/survey/MainActivity.java'), /applySaved\(base\);\s*super\.attachBaseContext\(base\)/);
+  assert.match(read('../android/app/src/main/java/com/kalvoe/survey/MainActivity.java'), /registerPlugin\(SurveyAppearancePlugin\.class\);\s*super\.onCreate/);
+  // On Android the page asks the phone's own mode for Match system: only the bars take the choice.
+  assert.doesNotMatch(read('../android/app/src/main/java/com/kalvoe/survey/SurveyAppearancePlugin.java'), /setDefaultNightMode/);
+  assert.match(read('../mobile-expo/App.tsx'), /if \(Platform\.OS === 'ios'\) Appearance\.setColorScheme/);
   assert.equal(JSON.parse(read('../mobile-expo/app.json')).expo.userInterfaceStyle, 'automatic');
   assert.match(read('../mobile-expo/App.tsx'), /<StatusBar style=\{theme === 'light' \? 'dark' : 'light'\} \/>/);
 });

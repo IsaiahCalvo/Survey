@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Appearance, AppState, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Animated, Appearance, AppState, BackHandler, Linking, Platform, Pressable, Keyboard, StatusBar as ClockBar, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as AuthSession from 'expo-auth-session';
 import { discovery as googleDiscovery } from 'expo-auth-session/providers/google';
@@ -44,13 +44,27 @@ function useShellAppearance() {
     }).catch(() => {});
   }, []);
   useEffect(() => {
-    Appearance.setColorScheme(appearance === 'system' ? 'unspecified' : appearance);
+    // Not on Android: there it hides the phone's own mode from the page, which
+    // asks for it in Match system.
+    if (Platform.OS === 'ios') Appearance.setColorScheme(appearance === 'system' ? 'unspecified' : appearance);
   }, [appearance]);
+  const theme: 'light' | 'dark' = appearance === 'system' ? (phoneScheme === 'light' ? 'light' : 'dark') : appearance;
+  // On an iPhone the keyboard brings back the clock colour the app started
+  // with, black on a dark app after a change from Light: set it again. The
+  // other colour goes first, since iOS skips a colour it thinks is on.
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return undefined;
+    const again = () => {
+      ClockBar.setBarStyle(theme === 'light' ? 'light-content' : 'dark-content');
+      ClockBar.setBarStyle(theme === 'light' ? 'dark-content' : 'light-content');
+    };
+    const subs = (['keyboardWillShow', 'keyboardDidShow', 'keyboardDidHide'] as const).map((name) => Keyboard.addListener(name, again));
+    return () => subs.forEach((sub) => sub.remove());
+  }, [theme]);
   const choose = (next: ShellAppearance) => {
     setAppearance(next);
     AsyncStorage.setItem(APPEARANCE_KEY, next).catch(() => {});
   };
-  const theme: 'light' | 'dark' = appearance === 'system' ? (phoneScheme === 'light' ? 'light' : 'dark') : appearance;
   return { theme, choose };
 }
 

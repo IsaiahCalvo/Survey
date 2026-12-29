@@ -122,6 +122,11 @@ body:has([data-marks-not-loaded]) [data-marks-hidden-chip] { display: none; }
 /* Phones: both chips sit above the bottom bar, so with marks hidden the
    scale chip steps up over the Marks hidden chip instead of covering it. */
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  /* In one line with the notices above: the middle of the page's part. */
+  .measure-no-scale-chip {
+    left: calc(50% + var(--mobile-rail-w, 36px) / 2);
+    max-width: calc(100vw - var(--mobile-rail-w, 36px) - 16px);
+  }
   html[data-marks-hidden] .measure-no-scale-chip {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 128px);
   }

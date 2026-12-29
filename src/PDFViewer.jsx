@@ -2,6 +2,7 @@ import { checkCounterSeriesEdit } from './utils/counterSeriesActions.js';
 import { exportFailureMessage } from './utils/exportFailureMessage.js';
 import { PRINT_DOCUMENT_EVENT, redactionOutlinesToast } from './utils/exportPdfModes.js';
 import { UNREADABLE_PDF_ERROR } from './home/pdfPickCheck.js';
+import { pdfServerTrouble } from './utils/pdfServerTrouble.js';
 import { createTemplateCloudIdTracker } from './utils/cloudTemplateId.js';
 // PDFViewer — the document viewer (pdf.js canvas, annotation overlays,
 // zoom/scroll lifecycle, save/sync, history). Extracted verbatim from App.jsx.
@@ -23505,8 +23506,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const deviceOnlineRef = useRef(deviceOnline);
   // An open that failed with no signal says so, instead of "may be corrupted"
   // (file-model.md follow-up, 2026-11-10).
-  const pdfLoadFailedOffline = Boolean(pdfLoadError) && pdfLoadError.kind !== 'pdfjs'
-    && (!deviceOnline || /failed to fetch|network|offline|internet|connection may have dropped/i.test(String(pdfLoadError.message || '')));
+  const pdfLoadFailedOffline = Boolean(pdfLoadError) && pdfLoadError.kind !== 'pdfjs' && !deviceOnline;
   const offlineNoticeShown = !deviceOnline && isActive && !!cloudSyncEnabled
     && !!pdfFile?.id && !isDeviceDocumentId(pdfFile?.id) && !annotationOfflineCopy && !pdfLoadFailedOffline;
   const retryPdfLoad = () => {
@@ -41128,7 +41128,7 @@ ${pageBlocks}
                   ? 'Type its password to open it. The file keeps its password unless you change its pages.'
                 : pdfLoadError.kind === 'missing'
                   ? 'Survey can’t find this file. It may have been deleted, or you may no longer have access to it.'
-                : UNREADABLE_PDF_ERROR}
+                : pdfServerTrouble(pdfLoadError.message) || UNREADABLE_PDF_ERROR}
             </div>
             {pdfLoadError.kind === 'locked' && !pdfLoadFailedOffline ? (
               <LockedPdfForm onUnlock={unlockLockedPdf} onBack={leaveFailedPdf} />
