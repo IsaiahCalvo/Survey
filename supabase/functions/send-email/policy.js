@@ -35,6 +35,9 @@ export const USER_TEMPLATES = [
   'access-removed',
   'company-invite',
   'plot-invite',
+  // A Project shared from Walkthru: the same invite row as Survey's and
+  // Plot's, so the same plan gate and the same link to the invite page.
+  'walkthru-project-invite',
   // Walkthru's server sends these as the signed-in person. Walkthru has its
   // own plans, so they are not invite-class (no Survey Pro gate); the hourly
   // cap still applies.
@@ -44,7 +47,7 @@ export const USER_TEMPLATES = [
 
 // Invite-class templates additionally require a paid tier ("Free users cannot
 // create invites" — KAL-31 locked spec, previously UI-only).
-export const INVITE_TEMPLATES = ['document-invite', 'document-shared', 'company-invite', 'plot-invite'];
+export const INVITE_TEMPLATES = ['document-invite', 'document-shared', 'company-invite', 'plot-invite', 'walkthru-project-invite'];
 
 // Per-user sends per rolling hour (see claim_email_send). Generous enough for
 // bulk team invites, far too small for a spam relay.
@@ -133,7 +136,7 @@ export async function authorizeUserSend({ template, to, data = {} }, deps) {
     // see (owners and admins of that company only, by RLS).
     bound = typeof deps.findCompanyInviteForRecipient === 'function'
       && !!(await deps.findCompanyInviteForRecipient(recipient));
-  } else if (template === 'document-invite' || template === 'plot-invite') {
+  } else if (template === 'document-invite' || template === 'plot-invite' || template === 'walkthru-project-invite') {
     // A pending (unrevoked, unaccepted, unexpired) invite must exist.
     bound = inviteIsFresh;
   } else if (template === 'document-shared') {
@@ -287,6 +290,8 @@ export function userTemplateSubject(template, data = {}) {
       return `${subjectName(data?.inviterName, 'Someone')} shared ${subjectName(data?.walkthroughName, 'a walk')} with you on Walkthru`;
     case 'walkthru-company-invite':
       return `${subjectName(data?.inviterName, 'Someone')} invited you to join ${subjectName(data?.companyName, 'a Company')} on Walkthru`;
+    case 'walkthru-project-invite':
+      return `${subjectName(data?.inviterName, 'Someone')} shared ${subjectName(data?.projectName, 'a project')} with you on Walkthru`;
     case 'plot-invite':
       return `${subjectName(data?.inviterName, 'Someone')} shared ${subjectName(data?.projectName, 'a Plot job')} with you on Plot`;
     default:
@@ -306,7 +311,8 @@ export function sharedThing(documentName) {
  * file:// / capacitor:// from the desktop and phone apps) is moved onto
  * https://survey.kalvoe.com with the same query and hash. Unparseable → '#'. */
 export function pinLinkToApp(value, template = '') {
-  const walkthru = String(template).startsWith('walkthru-');
+  // A Project invite from Walkthru is accepted on Survey's invite page.
+  const walkthru = String(template).startsWith('walkthru-') && template !== 'walkthru-project-invite';
   const origins = walkthru ? WALKTHRU_LINK_ORIGINS : LINK_ORIGINS;
   const home = walkthru ? WALKTHRU_ORIGIN : APP_ORIGIN;
   if (typeof value !== 'string' || !value.trim()) return '#';
