@@ -199,11 +199,25 @@ function textMark(mark, points, look, page) {
   };
 }
 
+/**
+ * A callout's words sit 6 pt off its sides here; Plot keeps 1.77 pt. In a snug
+ * box a word then dropped to a second line, so the box takes the difference on
+ * both sides. A box with room to spare (a generous guess at the longest line)
+ * keeps its size.
+ */
+function roomForWords(box, text, style) {
+  const room = TEXT_PADDING - (Number.isFinite(style.padding) ? style.padding : TEXT_PADDING);
+  const longest = Math.max(...text.split('\n').map((line) => line.length));
+  if (room <= 0 || longest * style.fontSize * (style.bold ? 0.75 : 0.7) <= box.width - TEXT_PADDING * 2) return box;
+  return { ...box, left: box.left - room, width: box.width + room * 2 };
+}
+
 function calloutMark(mark, points, look, page, pageNumber) {
   const { style, text } = mark;
   const corners = onPage(mark.box, page);
   if (points.length < 3 || typeof text !== 'string') return null;
-  const box = corners.length === 4 ? framed(corners) : { left: points[2].x, top: points[2].y, width: 120, height: 24 };
+  const drawn = corners.length === 4 ? framed(corners) : { left: points[2].x, top: points[2].y, width: 120, height: 24 };
+  const box = roomForWords(drawn, text, style);
   const fraction = ({ x, y }) => ({ x: x / page.width, y: y / page.height });
   const border = hex(style.border, look.strokeColor);
   return calloutToAnnotationObject({

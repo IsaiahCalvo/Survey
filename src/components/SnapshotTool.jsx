@@ -15,6 +15,7 @@ import {
   isBigEnough,
   renderTargetPx,
 } from '../utils/snapshotArea.js';
+import { preloadAnnotationImages } from '../utils/annotationImageCache.js';
 import { showToast } from '../utils/toast.js';
 import { pointerMayUseTool } from '../utils/pencilMode.js';
 import './SnapshotTool.css';
@@ -37,6 +38,8 @@ export async function snapshotBlob({ pdfDoc, pageNumber, box, markup }) {
   const base = await renderPageToCanvas(page, { target: renderTargetPx(view.width, view.height) });
   let full = null;
   try {
+    // Stamps and symbols are pictures: they can't be drawn before they are decoded.
+    await preloadAnnotationImages(markup?.objects);
     full = composeThumbnail(base, markup || {});
   } finally {
     releaseCanvas(base.canvas);

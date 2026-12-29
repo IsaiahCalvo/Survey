@@ -44,3 +44,19 @@ test('the viewer saves it when the number of pages changes, not for a turn or a 
   const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   assert.match(viewer, /if \(pagesBefore\?\.length !== pages\.length && !isDeviceDocumentId\(file\?\.id\)\) saveDocumentPageCount\(/);
 });
+
+test('a count that could not be saved is sent at the next start (KAL-1044)', async () => {
+  const kept = new Map();
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) };
+  try {
+    await saveDocumentPageCount(fakeClient(() => ({ error: { message: 'Failed to fetch', code: '' } })), 'closed', 2);
+    assert.equal(kept.get('survey_page_counts_waiting'), '{"closed":2}');
+    // A new start knows nothing but what is kept.
+    const fresh = await import('../src/services/documentPageCount.js?next-start');
+    const client = fakeClient(() => ({ error: null }));
+    fresh.followDocumentPageCounts(() => {}, client)();
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual(client.sent, [['documents', 'closed', { page_count: 2 }]]);
+    assert.equal(kept.size, 0);
+  } finally { delete globalThis.localStorage; }
+});

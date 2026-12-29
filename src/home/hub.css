@@ -1022,7 +1022,7 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   font-weight: 600;
 }
 
-.survey-hub .archive-sort-menu-label:not(:first-child) {
+.survey-hub .archive-sort-menu-label:not(.menu-glide + *) {
   margin-top: 3px;
   /* UX 2026-09-22: the group separator inside the menu. The menu's own plate is
      --ink-700 (--surface-2), so the old --ink-600 (--surface-3) rule measured

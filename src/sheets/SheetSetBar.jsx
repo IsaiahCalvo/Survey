@@ -7,6 +7,7 @@
 // stay). Rules: sheetSet.js. Shown only while the open document is one of
 // two or more current sheets in a project.
 
+import MenuGlide from '../components/MenuGlide.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ClearSearch from '../components/ClearSearch.jsx';
 import Icon from '../Icons';
@@ -110,6 +111,7 @@ export default function SheetSetBar({ sheets, currentId, view = 'single', onView
           </button>
           {viewMenu && (
             <div role="menu" aria-label="View mode" className="sheet-set-view-menu" data-sheet-view-menu-list>
+              <MenuGlide />
               {VIEWS.map((v) => (
                 <button
                   key={v.id}

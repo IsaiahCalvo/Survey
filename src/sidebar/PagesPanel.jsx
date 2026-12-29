@@ -6,6 +6,7 @@
  * click-to-navigate, drag reorder (onReorderPages), and a right-click context menu
  * for cut/copy/paste/duplicate/rotate/mirror/reset/delete. Honors pageTransformations.
  */
+import MenuGlide from '../components/MenuGlide.jsx';
 import { isInTabBehind } from '../utils/tabBehind.js';
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
@@ -2254,6 +2255,7 @@ const PagesPanel = ({
               actions that apply to them all. Owner 2026-10-06: an item with
               nothing to act on is disabled (Paste with an empty clipboard,
               Reset with nothing to undo, Delete on the only page). */}
+          {mobileMode ? null : <MenuGlide />}
           <PageMenuList
             key={`${contextMenu.pageNumber}:${contextMenu.pages ? contextMenu.pages.join(',') : ''}:${contextMenu.x}:${contextMenu.y}`}
             mobile={mobileMode}

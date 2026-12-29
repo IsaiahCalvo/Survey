@@ -246,3 +246,16 @@ test('every mark of a page with a turn lands where it was drawn', () => {
   // Page 1000 x 500 shown turned right: x runs down, y runs left.
   assert.deepEqual([mark.left, mark.top, mark.width, mark.height].map(Math.round), [300, 100, 100, 200]);
 });
+
+test('KAL-1044: a snug callout from Plot (words 1.77 pt off its sides) takes the difference; a roomy one keeps its size', async () => {
+  const { walkMarkToSurvey } = await import('../src/suite/walkMarkToSurvey.js');
+  const page = { width: 600, height: 800, rotation: 0 };
+  const boxOf = (right) => walkMarkToSurvey({
+    kind: 'markup', shape: 'callout', text: 'See note', color: '#112233', style: { fontSize: 12, padding: 1.77 },
+    points: [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.3 }, { x: 0.5, y: 0.4 }],
+    box: [{ x: 0.5, y: 0.4 }, { x: right, y: 0.4 }, { x: right, y: 0.43 }, { x: 0.5, y: 0.43 }],
+  }, { page, pageNumber: 1, id: 'c1' }).data.legacyCallout;
+  near(boxOf(0.6).textBoxWidth * 600, 60 + 2 * 4.23);
+  near(boxOf(0.6).textBoxPosition.x * 600, 300 - 4.23);
+  near(boxOf(0.7).textBoxWidth * 600, 120);
+});

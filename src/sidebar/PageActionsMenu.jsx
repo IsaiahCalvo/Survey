@@ -19,6 +19,7 @@ export const PageMenuItem = ({ mobile = false, icon, label, disabled = false, da
   <button
     type="button"
     role="menuitem"
+    className={danger ? 'is-danger' : undefined}
     disabled={disabled}
     data-page-menu-item={itemKey}
     aria-haspopup={ariaHasPopup}

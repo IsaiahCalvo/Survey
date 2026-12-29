@@ -53,7 +53,7 @@ test('interaction snapshots do not truncate visible annotations or callouts', ()
 test('Canvas2D presentation includes survey markers stored outside annotation objects', () => {
   assert.match(OVERLAY_SOURCE, /surveyMarkers = EMPTY_ARR/);
   assert.match(OVERLAY_SOURCE, /surveyMarkerObjects/);
-  assert.match(OVERLAY_SOURCE, /globalCompositeOperation: 'multiply'/);
+  assert.match(OVERLAY_SOURCE, /surveyMarkerPaintObjects\(surveyMarkers, visibilityContext\)/);
 });
 
 test('production viewer never starts a timer-based renderer handoff for pan or zoom', () => {

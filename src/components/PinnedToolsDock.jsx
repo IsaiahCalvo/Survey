@@ -26,6 +26,7 @@
  *   pin pops it in, unpinning shrinks it away, the dock's box eases to its new
  *   length, hiding shrinks the dock away. Nothing jumps a frame.
  */
+import MenuGlide from './MenuGlide.jsx';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import Icon from '../Icons.jsx';
@@ -1681,6 +1682,7 @@ function PinnedToolsMenu({
     if (!pin) return null;
     return (
       <div ref={menuRef} role="menu" aria-label={`Pinned ${pinDescription(pin)}`} className="pinned-dock-menu" style={style} data-pinned-tools-pin-menu="true" data-side={side}>
+        <MenuGlide />
         <button type="button" role="menuitem" onClick={() => onDuplicate(pin)}>
           <Icon name="duplicate" size={14} color="currentColor" /><span>Duplicate</span>
         </button>
@@ -1693,6 +1695,7 @@ function PinnedToolsMenu({
   if (menu.kind === 'settings') {
     return (
       <div ref={menuRef} role="menu" aria-label="Pinned tools menu" className="pinned-dock-menu" style={style} data-pinned-tools-settings="true" data-side={side}>
+        <MenuGlide />
         {pinSet === 'survey' ? (
           <p className="pinned-dock-menu__note" data-pin-set-note="survey">Survey pins: these show only in Survey mode.</p>
         ) : null}

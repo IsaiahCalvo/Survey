@@ -2,6 +2,7 @@
 
 .project-cover-thumb { display: inline-block; flex: none; border-radius: 8px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); box-sizing: border-box; }
 .project-cover-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.project-cover-thumb > svg { display: block; margin: calc(50% - 8px) auto 0; }
 .project-closed-chip {
   display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--border);
   color: var(--text-2); font-size: 11px; font-weight: 600; margin-left: 6px; vertical-align: middle;
