@@ -226,6 +226,9 @@ export function groupThreads(comments) {
     .sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
 }
 
+/** Whether one of the threads shows this comment. */
+export const threadShows = (threads, commentId) => threads.some((t) => t.id === commentId || t.replies.some((r) => r.id === commentId));
+
 export function personLabel(person) {
   if (!person) return 'Former member';
   return person.name || (person.email ? person.email.split('@')[0] : 'Someone');

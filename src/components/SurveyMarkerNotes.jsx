@@ -339,8 +339,21 @@ export default function SurveyMarkerNotes({
     });
   }, [canEdit, documentId, markerId, onUpdateNote]);
 
+  // Escape, another Survey Marker or a closed panel ends the take and keeps it
+  // (KAL-1043). It waits on this device first, so it lands on the marker even
+  // when the whole document is closed (services/waitingMarkerMedia.js).
+  const keepLeftTake = async (file, durationMs) => {
+    if (!documentId) { showToast('Save this document to your account before adding media.', 'warn'); return; }
+    try {
+      await keepMarkerMedia({ documentId, markerId, file, kind: 'audio', durationMs });
+      showToast('Recording saved on the Survey Marker.', 'success');
+    } catch {
+      uploadFiles([file], { durationMs });
+    }
+  };
   const recorder = useAudioRecorder({
-    onRecorded: (file, durationMs) => uploadFiles([file], { durationMs }),
+    keepOnLeave: canEdit,
+    onRecorded: (file, durationMs, { left } = {}) => (left ? keepLeftTake(file, durationMs) : uploadFiles([file], { durationMs })),
   });
 
   const removeItem = useCallback(async (item) => {

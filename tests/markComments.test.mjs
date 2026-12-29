@@ -17,6 +17,7 @@ import {
   personLabel,
   takePendingMarkCommentsFocus,
   requestMarkCommentsFocus,
+  threadShows,
 } from '../src/services/markComments.js';
 import {
   MENTION_EMAIL_WINDOW_MS,
@@ -221,4 +222,16 @@ test('resolve (KAL-415): migration, list read and panel wiring', () => {
   assert.match(panel, /label: 'Undo'/, 'resolve acts at once with an Undo, no confirm');
   // The right-click menu on a thread's first comment offers the same action.
   assert.match(panel, /canWrite && onResolve && \{ label: comment\.resolvedAt \? 'Reopen' : 'Resolve'/);
+});
+
+test('a link to a comment that was deleted since is not among the threads (KAL-1043)', () => {
+  const at = (n) => `2026-12-29T0${n}:00:00Z`;
+  const threads = groupThreads([
+    { id: 'a', createdAt: at(1) }, { id: 'a1', threadId: 'a', createdAt: at(2) },
+    { id: 'gone', createdAt: at(3), deletedAt: at(4) },
+  ]);
+  assert.equal(threadShows(threads, 'a'), true);
+  assert.equal(threadShows(threads, 'a1'), true);
+  assert.equal(threadShows(threads, 'gone'), false);
+  assert.equal(threadShows(threads, 'never'), false);
 });
