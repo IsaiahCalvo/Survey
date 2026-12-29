@@ -111,6 +111,7 @@ import {
   isFormFieldObject,
 } from './pdfFormFieldExport.js';
 import { isSurveyMarkerType } from './surveyMarkerType.js';
+import { WAITING_MODULE_ID } from '../suite/walkthruHandoff.js';
 import {
   ANNOTATION_VISIBILITY_SCOPE,
   getAnnotationVisibilityScope,
@@ -885,7 +886,8 @@ export function buildPdfExportAnnotationPlan({
     const isActiveModuleSurveyMarker = (
       item.source === 'survey-marker'
       && activeModuleId != null
-      && (activeModuleId === '*' || (item.moduleId ?? null) === activeModuleId)
+      // A device that waits for a Category shows in every module (KAL-1005).
+      && (activeModuleId === '*' || [activeModuleId, WAITING_MODULE_ID].includes(item.moduleId ?? null))
     );
     if (item.source === 'survey-marker' && !isActiveModuleSurveyMarker) {
       recordSkip(diagnostics, item, 'survey-marker-export-excluded');

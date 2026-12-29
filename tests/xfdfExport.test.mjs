@@ -179,3 +179,14 @@ test('every mark says when it was made, not when the file was exported', async (
   assert.match(mark.getAttribute('date'), /^D:20260304050607/);
   assert.match(mark.getAttribute('creationdate'), /^D:20260304050607/);
 });
+
+test('the message says when the file carries the open module only', async () => {
+  const { xfdfResultMessage } = await import('../src/utils/xfdfExport/runXfdfExport.js');
+  const { bundleResultMessage } = await import('../src/utils/annotationBundle/runAnnotationBundleExport.js');
+  const saved = { status: 'saved', fileName: 'a.xfdf', summary: { written: 1 }, manifest: { marks: { total: 1 } } };
+  for (const message of [xfdfResultMessage, bundleResultMessage]) {
+    assert.match(message({ ...saved, onlyModule: 'Final' }).text, /Only marks from Final are in it\. For every module, exit Survey first\.$/);
+    assert.doesNotMatch(message(saved).text, /Only marks/);
+    assert.equal(message({ status: 'empty', onlyModule: 'Final' }).text, 'No marks in Final to export. For every module, exit Survey first.');
+  }
+});

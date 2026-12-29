@@ -71,3 +71,10 @@ test('History: legend filters and rows take the hover fill; Spotlight me hovers 
   assert.match(jsx, /\.dh-row:not\(\.sel\):hover \{ background: var\(--hover\); \}/);
   assert.match(read('src/spotlight/spotlight.css'), /@media \(hover: hover\) \{ \.spotlight-me:hover \{ background: var\(--hover\); \} \}/);
 });
+
+test('"Add checklist item" keeps the caret in an empty line, so its click is not lost', () => {
+  const editor = read('src/home/TemplatesEditor.jsx');
+  assert.match(editor, /const keepBlankLine = \(e\) => \{[\s\S]{0,200}isBlank\(line\.value\)\) e\.preventDefault\(\);/);
+  assert.match(editor, /onMouseDown=\{keepBlankLine\}\s*onClick=\{\(\) => addItem\(i\)\}/);
+  assert.match(editor, /onMouseDown=\{keepBlankLine\} onClick=\{\(\) => addItem\(ci\)\}/);
+});

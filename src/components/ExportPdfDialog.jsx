@@ -387,6 +387,11 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
                 <MarkModePreview mode={exportMode} />
                 <p>{powerpoint && exportMode === 'flattened' ? 'Marks are burned into the slides.' : EXPORT_MARK_MODES.find((m) => m.id === exportMode)?.short}</p>
               </div>
+              {exportMode === 'annotated' && info?.onlyModule && (
+                <p className="pdft-help" data-export-one-module="">
+                  {`Only marks from ${info.onlyModule} go in, as on screen. For every module, exit Survey first or pick Flattened.`}
+                </p>
+              )}
             </div>
             <div className="xpdf-section">
               <span className="xpdf-label" id="export-pdf-pages">Pages</span>

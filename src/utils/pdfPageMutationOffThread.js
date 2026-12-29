@@ -48,6 +48,8 @@ export async function mutatePdfPagesOffThread(readBytes, operations) {
   const target = getWorker();
   if (!target) return onMainThread(await readBytes(), operations);
   const input = await readBytes();
+  // Its file could not be loaded (no internet) while the bytes were read.
+  if (target !== worker) return onMainThread(input, operations);
   const bytes = input instanceof ArrayBuffer ? input : input.buffer.slice(0);
   try {
     return await new Promise((resolve, reject) => {

@@ -12,6 +12,8 @@
 // No pdf-lib here, so the chrome can import it; the byte work is in
 // exportPdfBytes.js, loaded at export time.
 
+import { WAITING_MODULE_ID } from '../suite/walkthruHandoff.js';
+
 export const OPEN_EXPORT_PDF_EVENT = 'survey-open-export-pdf';
 /** The Share menu's "Print…": the open viewer prints, the same as Ctrl+P. */
 export const PRINT_DOCUMENT_EVENT = 'survey-print-document';
@@ -67,6 +69,27 @@ export function pagesWithMarks({ annotationsByPage = {}, callouts = [], surveyMa
   }
   return [...pages].sort((a, b) => a - b);
 }
+
+/**
+ * The open module's name when an Annotated export leaves out marks of another
+ * module (with the Survey panel open it carries the open module only, owner
+ * 2026-09-02), else null.
+ */
+export function onlyModuleExported({ moduleId = null, template = null, annotationsByPage = {}, surveyMarkers = {} } = {}) {
+  if (moduleId == null) return null;
+  const elsewhere = (mark) => {
+    const own = mark?.moduleId ?? mark?.spaceId ?? null;
+    return own != null && own !== moduleId && own !== WAITING_MODULE_ID;
+  };
+  const leftOut = Object.values(surveyMarkers || {}).some(elsewhere)
+    || Object.values(annotationsByPage || {}).some((page) => (page?.objects || []).some(elsewhere));
+  if (!leftOut) return null;
+  return (template?.modules || template?.spaces || []).find((module) => module.id === moduleId)?.name || 'the open module';
+}
+
+/** The same in the message after an export that has no window (review package, XFDF). */
+export const onlyModuleSentence = (name) => ` Only marks from ${name} are in it. For every module, exit Survey first.`;
+export const onlyModuleEmpty = (name) => `No marks in ${name} to export. For every module, exit Survey first.`;
 
 /**
  * The pages to keep, or null for every page. Returns { pages } or { error }.

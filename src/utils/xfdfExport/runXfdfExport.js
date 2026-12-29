@@ -3,14 +3,15 @@
 
 import { deliverGeneratedFile } from './deliverFile.js';
 import { exportAnnotationsAsXfdf, xfdfFileNameForPdf } from './index.js';
+import { onlyModuleEmpty, onlyModuleSentence } from '../exportPdfModes.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-export function xfdfResultMessage({ status, summary, fileName }) {
-  if (status === 'empty') return { text: 'No annotations to export yet.', kind: 'warn' };
+export function xfdfResultMessage({ status, summary, fileName, onlyModule = null }) {
+  if (status === 'empty') return { text: onlyModule ? onlyModuleEmpty(onlyModule) : 'No annotations to export yet.', kind: 'warn' };
   if (status === 'canceled') return null;
   const skipped = summary?.skipped || 0;
-  const saved = `Saved ${plural(summary?.written || 0, 'mark')} to ${fileName}.`;
+  const saved = `Saved ${plural(summary?.written || 0, 'mark')} to ${fileName}.${onlyModule ? onlyModuleSentence(onlyModule) : ''}`;
   if (!skipped) return { text: saved, kind: 'success' };
   return {
     text: `${saved} ${plural(skipped, 'mark')} could not go in this file type.`,

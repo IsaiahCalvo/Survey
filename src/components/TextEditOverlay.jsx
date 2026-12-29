@@ -127,6 +127,8 @@ const CALLOUT_SETTINGS_SELECTOR = [
   '[data-annotation-color-picker]',
 ].join(', ');
 
+const isPresslessClick = (event) => event.type === 'click' && event.detail === 0;
+
 const deepClone = (value) => JSON.parse(JSON.stringify(value));
 
 // Shared 2D context for the new-text tight-fit width measurement. Canvas
@@ -1090,8 +1092,14 @@ export default function TextEditOverlay({
         settingsPressRef.current = true;
         return;
       }
-      commitRef.current();
+      commitRef.current(isPresslessClick(e) ? { flush: true } : undefined);
     };
+    // VoiceOver, Voice Control and switches click with no press before it, so
+    // nothing above ends the typing: Undo then took back an older mark while
+    // the box stayed open. Commit at once, so the click acts on the page with
+    // these words already on it.
+    const onPresslessClick = (e) => { if (isPresslessClick(e)) onDocPointerDown(e); };
+    document.addEventListener('click', onPresslessClick, true);
     document.addEventListener('keydown', onKeyDown, true);
     // POINTERDOWN, not only mousedown. The editor can now be opened while the
     // Pan tool is armed (double-click to edit, 2026-09-15), and the pdf.js
@@ -1106,6 +1114,7 @@ export default function TextEditOverlay({
       document.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('pointerdown', onDocPointerDown, true);
       document.removeEventListener('mousedown', onDocPointerDown, true);
+      document.removeEventListener('click', onPresslessClick, true);
     };
   }, []);
 

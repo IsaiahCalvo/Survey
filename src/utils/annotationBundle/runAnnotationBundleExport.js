@@ -3,6 +3,7 @@
 
 import { deliverGeneratedFile } from '../xfdfExport/deliverFile.js';
 import { buildAnnotationBundle, bundleFileNameForPdf } from './index.js';
+import { onlyModuleEmpty, onlyModuleSentence } from '../exportPdfModes.js';
 
 const PAGE_SIZE = 500;
 const MAX_PAGES = 20; // 10,000 rows; History keeps 60 days, far fewer in practice
@@ -48,8 +49,8 @@ export async function loadAllHistoryRows(documentId, listEvents) {
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-export function bundleResultMessage({ status, manifest, fileName }) {
-  if (status === 'empty') return { text: 'No annotations or history to export yet.', kind: 'warn' };
+export function bundleResultMessage({ status, manifest, fileName, onlyModule = null }) {
+  if (status === 'empty') return { text: onlyModule ? onlyModuleEmpty(onlyModule) : 'No annotations or history to export yet.', kind: 'warn' };
   if (status === 'canceled') return null;
   const parts = [`Saved ${fileName}: ${plural(manifest?.marks?.total || 0, 'mark')}`];
   parts.push(`${plural(manifest?.history?.events || 0, 'change')}`);
@@ -64,6 +65,7 @@ export function bundleResultMessage({ status, manifest, fileName }) {
     text += ` ${plural(manifest.marks.notInXfdf, 'custom stamp')} ${manifest.marks.notInXfdf === 1 ? 'is' : 'are'} in the page pictures only; the XFDF cannot carry ${manifest.marks.notInXfdf === 1 ? 'its' : 'their'} picture.`;
   }
   if (manifest?.thumbnails?.truncated) text += ' Only the first 60 pages have pictures.';
+  if (onlyModule) text += onlyModuleSentence(onlyModule);
   return { text, kind: manifest?.history?.historyAvailable === false ? 'info' : 'success' };
 }
 
