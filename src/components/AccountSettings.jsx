@@ -257,6 +257,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   // Subscription state
   const [subscription, setSubscription] = useState(null);
   const [trialUsed, setTrialUsed] = useState(false);
+  const [holdsSuite, setHoldsSuite] = useState(false);
   // A paid company seat lifts the plan to Enterprise without touching the
   // person's own subscription row: { name, paid } or null.
   const [companySeat, setCompanySeat] = useState(null);
@@ -328,13 +329,18 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
       // so the button must not offer one.
       const pastPlanRequest = Promise.resolve(supabase.rpc('had_suite_plan'))
         .then(({ data: had }) => had === true, () => false);
+      // Whoever bought the whole Suite reads that name over the plans, not
+      // "Pro" alone, which looks like one app's plan.
+      const suiteRequest = Promise.resolve(supabase.rpc('holds_suite_plan'))
+        .then(({ data: held }) => held === true, () => false);
       const data = await resolveSubscriptionQuery(
         request,
         SUBSCRIPTION_TIMEOUT_MS,
       );
-      const [company, hadPlan] = await Promise.all([companyRequest, pastPlanRequest]);
+      const [company, hadPlan, suite] = await Promise.all([companyRequest, pastPlanRequest, suiteRequest]);
       if (requestId !== subscriptionRequestRef.current) return;
       setSubscription(data);
+      setHoldsSuite(suite);
       setTrialUsed(hadPlan || data?.status === 'canceled');
       setCompanySeat(company ? { name: company.name, paid: company.my_seat_paid === true } : null);
     } catch (err) {
@@ -1133,6 +1139,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                     {(() => {
                       if (!subscription || viaCompany) return null;
                       const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+                      const proName = holdsSuite ? 'Kal Voe Suite' : 'Pro';
                       let text = null;
                       if (subscription.tier === 'free' && subscription.status === 'canceled') {
                         const endedAt = Date.parse(subscription.current_period_end || subscription.updated_at || '');
@@ -1142,9 +1149,9 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                       } else if (subscription.tier === 'developer') {
                         text = 'Developer account — unlimited access for testing.';
                       } else if (subscription.status === 'trialing' && subscription.metadata?.cancel_at) {
-                        text = `Your Pro trial is canceled. You keep Pro until ${fmt(subscription.metadata.cancel_at)} and won't be charged.`;
+                        text = `Your ${proName} trial is canceled. You keep ${holdsSuite ? 'it' : 'Pro'} until ${fmt(subscription.metadata.cancel_at)} and won't be charged.`;
                       } else if (subscription.status === 'trialing' && subscription.trial_ends_at) {
-                        text = `Pro trial. You won't be charged if you cancel before ${fmt(subscription.trial_ends_at)}.`;
+                        text = `${proName} trial. You won't be charged if you cancel before ${fmt(subscription.trial_ends_at)}.`;
                       } else if (subscription.status === 'past_due') {
                         text = isPurchaseUiHidden()
                           ? 'Your last payment failed.'
@@ -1152,10 +1159,10 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                       } else if (subscription.status === 'active' && subscription.metadata?.cancel_at) {
                         // Cancellation scheduled: saying "renews" here would be
                         // false — the user cancelled (owner-hit 2026-08-30).
-                        const tierName = subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1);
+                        const tierName = holdsSuite && subscription.tier === 'pro' ? proName : subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1);
                         text = `${tierName} plan. Ends ${fmt(subscription.metadata.cancel_at)} and won't renew.`;
                       } else if (subscription.status === 'active' && subscription.current_period_end) {
-                        const tierName = subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1);
+                        const tierName = holdsSuite && subscription.tier === 'pro' ? proName : subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1);
                         text = `${tierName} plan. Renews ${fmt(subscription.current_period_end)}.`;
                       }
                       if (!text) return null;

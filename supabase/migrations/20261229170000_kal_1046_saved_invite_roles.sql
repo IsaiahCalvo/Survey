@@ -120,3 +120,26 @@ CREATE TRIGGER saved_invite_roles_on_walkthru_plan
     NEW.raw_app_meta_data ->> 'account_plan' IN ('pro', 'enterprise', 'developer')
     AND NEW.raw_app_meta_data ->> 'account_plan' IS DISTINCT FROM OLD.raw_app_meta_data ->> 'account_plan')
   EXECUTE FUNCTION public.tg_turn_on_saved_invite_roles();
+
+-- Whether the caller holds the whole Suite now, so Settings can name it. The
+-- row rule on suite_entitlements reads auth.users, which a signed-in person
+-- can't, so the app asks this instead of reading the table.
+create or replace function public.holds_suite_plan()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+      from public.suite_entitlements e
+      join auth.users u on lower(u.email::text) = e.email
+     where u.id = auth.uid()
+       and u.email_confirmed_at is not null
+       and e.plan = 'suite'
+       and e.status in ('active', 'trialing', 'past_due')
+  );
+$$;
+revoke all on function public.holds_suite_plan() from public, anon;
+grant execute on function public.holds_suite_plan() to authenticated;
