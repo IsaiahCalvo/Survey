@@ -66,21 +66,21 @@ export function requirementsGuide(apps) {
     desc: 'Check what each app runs on, what works offline and how large your files can be.',
     sections: [
       ['browsers', 'Browsers and devices', table('Where each app runs', ['App', 'Runs on'], [
-        [link(apps.survey.url, 'Survey'), 'The web app on computers, tablets and phones. Use a current version of Chrome, Edge or Safari. On a tablet, any stylus or Apple Pencil draws, and you can add Survey to your home screen.'],
-        [link(apps.walkthru.url, 'Walkthru'), 'The web app on phones, tablets and computers. You can install it to your home screen from the browser. Recording needs microphone access, and photos need camera access.'],
-        [link(apps.plot.url, 'Plot'), 'The web app in a current desktop browser. The first load is about 5MB. Plot has a phone layout for checking a drawing, but drawing work is easiest on a computer.'],
-      ]) + note('The apps don’t block other browsers, but Chrome, Edge and Safari are the ones we test.'), 'browser chrome edge safari firefox ipad android iphone mac windows phone tablet stylus'],
+        [link(apps.survey.url, 'Survey'), 'The web app on computers, tablets and phones, and an app for Mac and Windows. Use a current version of Chrome, Edge or Safari. On a tablet, any stylus or Apple Pencil draws, and you can add Survey to your home screen.'],
+        [link(apps.walkthru.url, 'Walkthru'), 'The web app on phones, tablets and computers, and an app for Mac and Windows. You can install it to your home screen from the browser. Recording needs microphone access, and photos need camera access.'],
+        [link(apps.plot.url, 'Plot'), 'The web app in a current desktop browser, and an app for Mac and Windows. The first load is about 5MB. Plot has a phone layout for checking a drawing, but drawing work is easiest on a computer.'],
+      ]) + note('The apps don’t block other browsers, but Chrome, Edge and Safari are the ones we test.') + p(`Download the desktop app: ${link(`${apps.survey.url}/desktop-app.html`, 'Survey')}, ${link(`${apps.walkthru.url}/desktop-app.html`, 'Walkthru')} or ${link(`${apps.plot.url}/desktop-app.html`, 'Plot')}. Each one opens, works and keeps your work with no internet, then sends it when you’re back online.`), 'browser chrome edge safari firefox ipad android iphone mac windows phone tablet stylus'],
       ['offline', 'Working without a signal', table('What works offline', ['App', 'Offline'], [
         ['Survey', 'Open a cloud document while connected and choose <strong>Make available offline</strong>. It then opens with no signal, and marks you make sync the next time you’re online. A document you haven’t kept on the device needs a connection to open.'],
         ['Walkthru', 'Recordings save to the device about once a second and upload when the connection is back. Photos and videos wait on the device marked “Waiting to upload”. Open the walkthrough while connected before you go somewhere with no signal.'],
-        ['Plot', 'Jobs are saved in the browser, so an open job keeps working without a connection. Reload the page only when you’re back online.'],
+        ['Plot', 'Jobs are saved in the browser, so an open job keeps working without a connection. In a browser, reload the page only when you’re back online. The Mac and Windows app also starts with no connection.'],
       ]), 'offline no signal basement airplane sync upload later'],
       ['file-limits', 'File size limits', table('Largest file each app accepts', ['App', 'Limit'], [
         ['Survey', '50MB per PDF, and 50MB per photo or audio file.'],
         ['Walkthru', '100MB per floor plan (PDF, PNG, JPG or HEIC) and 100MB per audio file. SVG floor plans aren’t supported.'],
         ['Plot', '40MB per plan image and 25MB per attached PDF. A job kept online can be up to 200MB.'],
       ]) + p(`Your plan’s total storage is on ${link('/docs/account#plans-and-limits', 'Accounts and billing')}.`), 'file size limit MB too large upload maximum'],
-      ['release-channels', 'Stable and Nightly', p('Each app has a stable release and a Nightly release. Nightly gets new features first and can change from day to day. Where a guide says a feature is in Nightly, it isn’t in the stable app yet.')],
+      ['release-channels', 'Stable and Nightly', p('Each app has a stable release and a Nightly release. Nightly is for our testers and can change from day to day. These guides describe the stable apps, unless a line says Nightly.')],
     ],
   };
 }
@@ -181,7 +181,7 @@ export function glossaryGuide() {
       ['suite-terms', 'Suite terms', terms([
         ['Kal Voe Suite', 'Walkthru, Plot and Survey under one subscription and one account.'],
         ['.kvjob', 'A job package that carries plans and items between the apps: Walkthru to Plot, Plot to Survey, and Survey back to Plot.'],
-        ['Nightly', 'The release of each app that gets new features first.'],
+        ['Nightly', 'The release of each app that our testers use to try unfinished work.'],
       ])],
       ['walkthru-terms', 'Walkthru terms', terms([
         ['Walkthrough', 'One site walk: its floor plans, Nodes, notes, photos and recordings.'],

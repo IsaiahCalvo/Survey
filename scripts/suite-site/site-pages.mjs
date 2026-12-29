@@ -53,6 +53,30 @@ ${prose('report', 'Report a security problem', `<p>If you find a security proble
 // Notable changes, newest first. Each line comes from a merged change in the
 // app's repository. Add new entries at the top.
 export const CHANGELOG = [
+  ['2026-12-29', [
+    ['suite', 'PDFs open in older browsers.'],
+    ['survey', 'Highlights tint the words on the page instead of fading them. Visio drawings and Excel sheets come in the way their own programs show them.'],
+    ['walkthru', 'Highlights tint the words here too, and form answers can be typed in any language.'],
+    ['plot', 'Plot says it is offline at once, and is back by itself seconds after the signal returns.'],
+  ]],
+  ['2026-12-27', [
+    ['suite', 'One text alignment button in all three apps: left, center or right, and top, middle or bottom.'],
+    ['plot', 'Ctrl+0 inside a Viewport fits and centers the plan.'],
+  ]],
+  ['2026-12-24', [
+    ['suite', 'The Share menu is the same in all three apps: share, send to the next app, export, save to a drive or download the job file. Every keyboard shortcut can be changed.'],
+    ['walkthru', 'Fill in a PDF’s form fields, add lined, grid or dotted pages, sign a page, and put a password on a guest link. PowerPoint and PDF exports hold every photo.'],
+    ['survey', 'Add a PDF that has a password: Survey asks for it once.'],
+  ]],
+  ['2026-12-23', [
+    ['suite', 'Survey, Walkthru and Plot have apps for Mac and Windows. They open and keep your work with no internet, then send it when you’re back online.'],
+  ]],
+  ['2026-12-22', [
+    ['suite', 'Send a job from Walkthru to Plot to Survey and back, now for everyone. Each device keeps its Tag, Building, Wing, Floor and Location.'],
+  ]],
+  ['2026-12-17', [
+    ['suite', 'Light mode in all three apps. Choose Light, Dark or Match system in Settings.'],
+  ]],
   ['2026-12-08', [
     ['survey', 'The desktop app asks you to save before closing with unsaved marks. Measuring tools are tidied, with new Highlight and Redact icons.'],
     ['walkthru', 'Save a PDF straight to Google Drive. iPhone HEIC photos are saved as JPEG. Walkthru checks for a suite plan as soon as it opens.'],
@@ -105,7 +129,7 @@ export function changelogPage() {
   <h2><time datetime="${iso}">${date(iso)}</time></h2>
   <ul>${items.map(([k, text]) => `<li>${appTag(k)}<span>${esc(text)}</span></li>`).join('')}</ul>
 </article>`).join('\n');
-  const body = `${hero('Changelog', 'What’s new in Survey, Walkthru and Plot. New features reach Nightly first, then the stable apps.')}
+  const body = `${hero('Changelog', 'What’s new in Survey, Walkthru and Plot.')}
 <section class="sec" style="padding-top:24px"><div class="wrap prose">
 ${entries}
 <p class="fine">Older Survey changes are on <a href="${APPS.survey.url}/whats-new">Survey’s What’s New page</a>.</p>
