@@ -11,6 +11,10 @@ Object.defineProperty(dom.window.navigator, 'onLine', { get: () => online });
 for (const key of ['window', 'document', 'HTMLElement', 'Node', 'CustomEvent', 'Event']) globalThis[key] = key === 'window' ? dom.window : dom.window[key];
 Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true });
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+// Timers are kept and run by hand, so nothing here waits for the clock.
+const timers = [];
+dom.window.setTimeout = (fn) => timers.push(fn);
+const warmedAhead = async () => { while (timers.length) { timers.shift()(); await settle(); } };
 
 const { act, createElement, Suspense } = await import('react');
 const { createRoot } = await import('react-dom/client');
@@ -56,6 +60,16 @@ test('a fetch that fails while online never throws to the page', async () => {
   const { Component } = lateDialog(async () => { throw new TypeError('Failed to fetch dynamically imported module'); }, 'Settings');
   const { host } = await shown(createElement(Component, { isOpen: true, onClose: () => { closed += 1; } }));
   assert.deepEqual([closed, host.textContent], [1, '']);
+});
+
+test('what was fetched ahead opens with no internet', async () => {
+  online = true;
+  const dialog = lateDialog(async () => ({ default: () => 'Settings window' }), 'Settings');
+  const Panel = latePanel(async () => ({ default: () => 'Search panel' }), 'Search');
+  await warmedAhead();
+  online = false;
+  assert.equal((await shown(createElement(dialog.Component, { isOpen: true }))).host.textContent, 'Settings window');
+  assert.equal((await shown(createElement(Panel))).host.textContent, 'Search panel');
 });
 
 test('no window goes back to a bare React.lazy', () => {

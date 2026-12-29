@@ -20,8 +20,10 @@ function warm() {
   warming = true;
   const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 200));
   const next = () => idle(() => {
-    // Offline, or a person saving data: leave them until they are asked for.
-    if (!canFetchChunksNow() || window.navigator?.connection?.saveData) { warming = false; return; }
+    // Offline: go on once the connection is back.
+    if (!canFetchChunksNow()) { warming = false; window.addEventListener('online', warm, { once: true }); return; }
+    // A person saving data: leave them until they are asked for.
+    if (window.navigator?.connection?.saveData) { warming = false; return; }
     const [importer] = importers;
     if (!importer) { warming = false; return; }
     importers.delete(importer);
@@ -45,13 +47,14 @@ if (typeof window !== 'undefined') window.addEventListener?.('unhandledrejection
 
 // Never asked for while offline: a browser remembers a failed fetch of code
 // for the life of the page. `undefined` is a stale deploy (lazyPanel.jsx).
+// Once it has come, it is there for good, offline too.
 function guarded(importer, pick) {
-  importers.add(importer);
-  warm();
+  let component = null;
   return () => {
+    if (component) return Promise.resolve(component);
     if (!canFetchChunksNow()) return Promise.reject(new Error('offline'));
     return importer().then((module) => {
-      const component = module && pick(module);
+      component = (module && pick(module)) || null;
       if (!component) throw new Error('This part of the app was updated.');
       return component;
     });
@@ -84,7 +87,10 @@ export function lateDialog(importer, name, pick = (module) => module.default) {
     }, [shut]);
     return null;
   }
-  return preloadedComponent(guarded(importer, pick), (component) => component, CouldNotOpen);
+  const late = preloadedComponent(guarded(importer, pick), (component) => component, CouldNotOpen);
+  // Through its own `load`, so the window knows its code is here.
+  warmLater(late.load);
+  return late;
 }
 
 /** A panel or a part of a page, under its caller's Suspense. It says why in its place. */
@@ -103,5 +109,6 @@ export function latePanel(importer, name, pick = (module) => module.default) {
     ]);
   }
   const load = guarded(importer, pick);
+  warmLater(load);
   return retryingLazy(() => load().then((component) => ({ default: component })), CouldNotShow);
 }
