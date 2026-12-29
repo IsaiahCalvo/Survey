@@ -1,6 +1,6 @@
 // electron-main.js
 // electron-main.js
-const { app, BrowserWindow, ipcMain: electronIpcMain, dialog, shell, Menu, nativeTheme, safeStorage, screen } = require('electron');
+const { app, BrowserWindow, ipcMain: electronIpcMain, dialog, shell, Menu, nativeTheme, safeStorage, screen, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { exec, spawn } = require('child_process');
@@ -2207,8 +2207,15 @@ app.on('before-quit', (event) => {
 let isQuitting = false;
 let quitAttempt = 0;
 
+const STORAGE_FLUSH_MS = 2000;
+
 app.whenReady().then(() => {
   if (!isFirstCopy) return;
+  // Chromium writes localStorage to disk 5 to 60 seconds late. Projects,
+  // documents and templates made with no internet wait there to be sent
+  // (services/offlineLibrary.js), so a crash or a power cut lost them. With
+  // nothing new to write this does nothing.
+  setInterval(() => session.defaultSession.flushStorageData(), STORAGE_FLUSH_MS).unref?.();
   createWindow();
   createAppMenu();
 });
