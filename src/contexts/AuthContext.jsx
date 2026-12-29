@@ -10,6 +10,7 @@
  * `features` gating flags.
  * Also pushes developer-mode state to the Electron main process.
  */
+import { noteSignOutAsked } from '../utils/signOutAsked.js';
 import { createLinkedIdentityActions } from '../utils/linkedIdentities.js';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -910,6 +911,7 @@ export const AuthProvider = ({ children }) => {
     // Persist before the network call and reload. Otherwise the dev relay sees
     // an empty session on the next boot and immediately signs the owner back in.
     setDevAuthAutoLoginSuppressed(true);
+    noteSignOutAsked();
 
     try {
       // This device only. The default scope ends every session the account
@@ -961,6 +963,7 @@ export const AuthProvider = ({ children }) => {
   const deleteAccount = async () => {
     if (!isSupabaseAvailable()) throw new Error('Supabase is not configured');
     setDevAuthAutoLoginSuppressed(true);
+    noteSignOutAsked();
     const goneId = userRef.current?.id;
     const files = accountFiles(goneId);
     const data = await requestAccountDeletion(supabase.functions);

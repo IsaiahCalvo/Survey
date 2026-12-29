@@ -1557,7 +1557,7 @@ export default function App({ devPreviewReturnTab = null }) {
   const [guestChoseSignIn, setGuestChoseSignIn] = useState(false);
   const guestJoinPending = Boolean(guestLinksEnabled && guestLinkToken && !user && !guestChoseSignIn);
   const proLocked = useProLock();
-  const { showAuthModal, setShowAuthModal, handleDismiss } = useOptionalAuth();
+  const { showAuthModal, setShowAuthModal, handleDismiss, signInReason } = useOptionalAuth();
   const docAccountChrome = useMemo(() => ({
     user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
     onSettings: () => { setDocSettingsTab(null); setDocSettingsOpen(true); },
@@ -7132,6 +7132,7 @@ export default function App({ devPreviewReturnTab = null }) {
       <AuthModal
         isOpen={showAuthModal && !guestJoinPending && !(guestFlagWait && !user)}
         initialMode={startsInSignUp() ? 'signup' : 'login'}
+        reason={signInReason}
         onClose={() => setShowAuthModal(false)}
         /* Every signed-out opening offers "Continue without an account", also
            from Guest > Sign in after the first card was closed (#2797). */

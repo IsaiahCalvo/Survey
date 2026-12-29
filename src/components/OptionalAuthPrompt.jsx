@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthModal } from './AuthModal';
+import { signInEndedReason } from '../utils/signOutAsked.js';
 
 /**
  * OptionalAuthPrompt Component
@@ -141,6 +142,14 @@ export const useOptionalAuth = () => {
   const { isAuthenticated, loading } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authPromptDismissed, setAuthPromptDismissed] = useState(visitorChoseNoAccount);
+  // The card covers the notice in an open document, so it says itself why it came.
+  const wasSignedInRef = useRef(false);
+  const [signInReason, setSignInReason] = useState('');
+  useEffect(() => {
+    if (loading) return;
+    setSignInReason(signInEndedReason({ wasSignedIn: wasSignedInRef.current, isAuthenticated }));
+    wasSignedInRef.current = isAuthenticated;
+  }, [loading, isAuthenticated]);
 
   // Clear dismissal flag for non-authenticated users on app load
   // Only authenticated users should have their dismissal remembered
@@ -192,10 +201,12 @@ export const useOptionalAuth = () => {
     // (a new tab or visit asks again for non-authenticated users)
     setAuthPromptDismissed(true);
     setShowAuthModal(false);
+    setSignInReason('');
   };
 
   return {
     showAuthModal,
+    signInReason,
     setShowAuthModal,
     handleDismiss,
     authPromptDismissed,

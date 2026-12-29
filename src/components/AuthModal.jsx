@@ -28,7 +28,7 @@ import { failureWords } from '../utils/failureWords.js';
 // Each opening gets a fresh form, including the password fields and challenge.
 export const AuthModal = props => props.isOpen ? <AuthForm {...props} /> : null;
 
-const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
+const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', reason = '' }) => {
   const [mode, changeMode] = useState(initialMode); // 'login', 'signup', 'confirm', 'sso', 'reset'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -348,7 +348,9 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
         </div>
 
         {error && <div role="alert" className="auth-error">{error}</div>}
-        {message && <div role="status" className="auth-message">{message}</div>}
+        {(message || (mode === 'login' && !error && reason)) && (
+          <div role="status" className="auth-message">{message || reason}</div>
+        )}
 
         {mode === 'confirm' && (
           <div className="auth-form">
