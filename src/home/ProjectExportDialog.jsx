@@ -36,7 +36,7 @@ function Check({ on, label, onToggle, attr }) {
   );
 }
 
-export default function ProjectExportDialog({ project, documents = [], lookupMember, onSend, onClose }) {
+export default function ProjectExportDialog({ project, documents = [], lookupMember, actorUserId = null, onSend, onClose }) {
   const { downloadDocument } = useStorage();
   const [marks, setMarks] = useState('marks');
   const [revisions, setRevisions] = useState('current');
@@ -69,6 +69,7 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
         options: { withMarks: marks === 'marks', allRevisions: revisions === 'all', comments, issues, restrict: restrictOn && restrict },
         download: downloadDocument,
         lookupMember,
+        actorUserId,
         onProgress: (p) => { if (!cancelled.current) setProgress(p); },
         isCancelled: () => cancelled.current,
       });
