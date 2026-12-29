@@ -189,11 +189,12 @@ const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
  * @param {Array<{name:string, floor:object}>} input.sheets  each file name with its walk floor
  * @param {(documentId:string)=>Promise<{markers:Record<string,object>, markupJobs:string[]}>} input.readMarks
  * @param {(path:string)=>Promise<Blob|null>} input.readFile
+ * @param {Array<{id:string,name:string,file_path:string}>} [input.files]  the job's own files when it is in no Project, newest first
  * @param {boolean} [input.sure]  the job was sent into this Project, so its one sheet with the name of a file here is that file
  * @returns {Promise<(floor:object, blob:Blob)=>Promise<{document:object|null, same:boolean}>>}
  */
-export async function openJobSheets({ supabase, projectId, jobId = null, jobName, sheets, readMarks, readFile, sure = false, loadPdfLib }) {
-  const files = await currentFiles(supabase, projectId);
+export async function openJobSheets({ supabase, projectId, jobId = null, jobName, sheets, readMarks, readFile, files: own = null, sure = false, loadPdfLib }) {
+  const files = own || await currentFiles(supabase, projectId);
   const devicesOn = (floor) => new Set((floor?.nodes || []).map((node) => node.suite_device_id).filter(Boolean));
   // A file that holds a device or mark this job put there.
   const fromThisJob = async (file, floor) => {

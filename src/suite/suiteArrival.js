@@ -19,15 +19,22 @@ async function inBatches(list, size, work) {
 /**
  * The Project's current files with their markers, newest first, and the
  * Templates linked to them (templates row id -> a file that has it).
+ * With no Project, `loose` says whose files and which walk or job: only its own
+ * drawings are read, so sending it again brings them up to date and does not
+ * add a second set.
  * @param {(documentId:string)=>Promise<object>} openDoc
  * @param {Array<object>} [templates]  a file can keep its own older version of these
+ * @param {{userId:string, walk:object}} [loose]
  */
-export async function readProjectFiles({ supabase, projectId, openDoc, templates = [] }) {
-  const { data, error } = await supabase.from('documents').select('id, name, file_path')
-    .eq('project_id', projectId).eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
+export async function readProjectFiles({ supabase, projectId, openDoc, templates = [], loose = null }) {
+  const names = loose ? jobNames(loose.walk) : [];
+  if (loose && !names.length) return { files: [], linkedTemplates: new Map() };
+  let query = supabase.from('documents').select('id, name, file_path');
+  query = loose ? query.is('project_id', null).eq('user_id', loose.userId) : query.eq('project_id', projectId);
+  const { data, error } = await query.eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
     .order('created_at', { ascending: false });
-  if (error) throw new Error('Could not read the Project’s files. Check your connection and try again.');
-  const rows = data || [];
+  if (error) throw new Error(`Could not read ${loose ? 'your' : 'the Project’s'} files. Check your connection and try again.`);
+  const rows = (data || []).filter((row) => !loose || names.some((name) => isNamedFor(row.name, name)));
   const ids = rows.map((row) => row.id);
   // Only a file someone has worked on holds markers; the rest need no opening.
   const worked = new Set();
@@ -58,7 +65,29 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
       await handle.destroy?.();
     }
   });
-  return { files, linkedTemplates };
+  return { files: loose ? files.filter(fromWalk(loose.walk)) : files, linkedTemplates };
+}
+
+const partsOf = (walk) => walk?.parts || [walk];
+const jobNames = (walk) => partsOf(walk).map((part) => String(part?.walk?.name || '').trim()).filter(Boolean);
+const isNamedFor = (fileName, name) => {
+  const base = String(fileName || '').replace(/\.pdf$/i, '');
+  return base === name || base.startsWith(`${name} - `) || base.startsWith(`${name} (`);
+};
+
+/**
+ * Whether a file came with this walk or job. A Plot sheet says which job it is of: a copy of the job has
+ * the same devices and is another job. Else it holds one of the devices, whichever way the walk came in.
+ */
+function fromWalk(walk) {
+  const jobIds = new Set(partsOf(walk).map((part) => part?.walk?.id).filter(Boolean));
+  const devices = new Set(partsOf(walk).flatMap((part) => part?.floors || []).flatMap((floor) => floor?.nodes || [])
+    .map((node) => node?.suite_device_id || node?.id).filter(Boolean));
+  return (file) => {
+    const { jobId } = file.plotJob || {};
+    if (jobId && (jobIds.has(jobId) || walk.source === 'Plot')) return jobIds.has(jobId);
+    return file.markupJobs.some((id) => jobIds.has(id)) || Object.values(file.markers).some((marker) => devices.has(marker?.suiteId));
+  };
 }
 
 /**

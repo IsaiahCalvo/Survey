@@ -88,7 +88,8 @@ export function fieldEvidence(marker, labelOf = () => null) {
       : typeof value !== 'boolean' && (typeof value !== 'string' || value === '')) continue;
     checklistAnswers.push({
       id,
-      label: (labelOf(marker, id) || id).slice(0, MAX_CHECKLIST_TEXT),
+      // A device that waits for a Category has no checklist here, so its answers bring their own words.
+      label: (labelOf(marker, id) || clean(response.label) || id).slice(0, MAX_CHECKLIST_TEXT),
       selection: typeof value === 'string' ? value.slice(0, MAX_CHECKLIST_TEXT) : value,
     });
     if (checklistAnswers.length === MAX_CHECKLIST_ANSWERS) break;
@@ -170,11 +171,12 @@ const PLACES = ['building', 'wing', 'floor'];
  * @param {(marker:object)=>({categoryName?:string|null, typeName?:string|null}|null)} [input.libraryOf]
  *   the Category and Category Type names of a marker made in the field
  * @param {Array<object>} [input.markups]  red lines, already in the job's markup shape
+ * @param {Set<string>} [input.keptMarkups]  the job's own marks still on their pages (keptJobMarkups)
  * @param {Map<string,{tag:string, pageId:string}>} [input.removed]  the job's devices the field deleted, by shared id
  * @param {string} [input.now]
  * @returns {{ manifest: object, counts: { moved:number, retagged:number, relocated:number, added:number, unchanged:number, notInSurvey:number, markups:number, notPlaced:number } }}
  */
-export function buildReturnManifest({ manifest, documents: projectDocuments = [], libraryOf = () => null, checklistLabelOf = () => null, markups = [], removed = new Map(), now = new Date().toISOString() }) {
+export function buildReturnManifest({ manifest, documents: projectDocuments = [], libraryOf = () => null, checklistLabelOf = () => null, markups = [], keptMarkups = new Set(), removed = new Map(), now = new Date().toISOString() }) {
   if (manifest?.format !== JOB_FORMAT) throw new Error('This is not a Kal Voe job file.');
   const documents = list(projectDocuments).filter((doc) => fromThisJob(doc, manifest));
   const items = list(manifest.items);
@@ -299,6 +301,11 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
     return true;
   });
   counts.markups = outMarkups.length;
+  // Plot deletes a mark it can look for and not find: name only the ones that came back or are gone.
+  const inspected = [...inspectedMarkups.values()].filter((mark) => {
+    const key = jobMarkupKey(mark);
+    return seen.has(key) || !keptMarkups.has(key);
+  });
 
   return {
     manifest: {
@@ -307,7 +314,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
       exportedAt: now,
       items: [...outItems, ...added],
       annotations: [...annotations, ...outMarkups],
-      inspectedMarkups: [...inspectedMarkups.values()],
+      inspectedMarkups: inspected,
       ...(removed.size ? { removed: [...removed].map(([suiteId, { tag, pageId }]) => ({ suiteId, tag, pageId })) } : {}),
     },
     counts,
@@ -680,6 +687,22 @@ export function collectJobMarkups(documents, manifest, marksByDoc, matchedPages 
       const originalId = importedById.get(mark.id);
       return originalId ? { ...mark, id: originalId } : mark;
     }));
+}
+
+const markId = (mark) => clean(mark?.data?.id) || clean(mark?.id) || clean(mark?.annotationId);
+
+/**
+ * The job's own marks that are still on their pages. A highlighter or a hidden
+ * mark never goes back as a red line, but the field did not delete it either.
+ */
+export function keptJobMarkups(documents, manifest, marksByDoc) {
+  const kept = new Set();
+  for (const doc of documents) {
+    const there = new Set(Object.values(marksByDoc.get(doc.documentId) || {})
+      .flatMap((page) => (Array.isArray(page) ? page : list(page?.objects))).filter((mark) => mark && !mark.deleted).map(markId));
+    for (const entry of importedJobMarkups(doc, manifest)) if (there.has(entry.id)) kept.add(entry.key);
+  }
+  return kept;
 }
 
 /** The file to send back: the job Plot sent, with the new package.json. */
