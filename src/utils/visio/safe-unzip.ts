@@ -1,11 +1,20 @@
-import { unzipSync } from "fflate";
+import { Unzip, UnzipInflate, unzipSync } from "fflate";
 
+// Bound how much compressed input the inflater can expand before calling ondata.
+const INPUT_CHUNK_BYTES = 4 * 1024;
 const MAX_ENTRIES = 1000;
 const MAX_UNCOMPRESSED_BYTES = 150 * 1024 * 1024;
 
 export class ArchiveLimitError extends Error {}
 
-/** Check the whole ZIP directory before allocating any entry output. */
+function checkEntryPath(name: string) {
+  const path = name.replace(/\/$/, "");
+  if (/[\\%:?#\x00-\x1f]/.test(path) || path.split("/").some((part) => !part || part === "." || part === "..")) {
+    throw new Error("Invalid Visio package entry path.");
+  }
+}
+
+/** Check the ZIP directory first, then enforce the same budget on streamed output. */
 export function safeUnzip(
   bytes: Uint8Array,
   include: (name: string) => boolean = () => true,
@@ -24,13 +33,45 @@ export function safeUnzip(
       declaredBytes += Math.max(file.originalSize, file.compression === 0 ? file.size : 0);
       if (declaredBytes > maxBytes) throw sizeError();
       if (names.has(file.name)) throw new Error("This ZIP contains duplicate file names.");
+      checkEntryPath(file.name);
       names.add(file.name);
       return false;
     },
   });
-  const files = unzipSync(bytes, { filter: (file) => include(file.name) });
+  const files: Record<string, Uint8Array> = Object.create(null);
   let actualBytes = 0;
-  for (const file of Object.values(files)) actualBytes += file.byteLength;
-  if (actualBytes > maxBytes) throw sizeError();
+  let pending = names.size;
+  const unzip = new Unzip((file) => {
+    checkEntryPath(file.name);
+    if (!names.delete(file.name)) throw new Error("ZIP entries do not match the directory.");
+    const keep = include(file.name);
+    const chunks: Uint8Array[] = [];
+    let entryBytes = 0;
+    file.ondata = (error, chunk, final) => {
+      if (error) throw error;
+      entryBytes += chunk.byteLength;
+      actualBytes += chunk.byteLength;
+      if (entryBytes > maxBytes || actualBytes > maxBytes) throw sizeError();
+      if (keep && chunk.byteLength) chunks.push(chunk);
+      if (!final) return;
+      pending--;
+      if (!keep) return;
+
+      const output = new Uint8Array(entryBytes);
+      let offset = 0;
+      for (const part of chunks) {
+        output.set(part, offset);
+        offset += part.byteLength;
+      }
+      files[file.name] = output;
+    };
+    file.start();
+  });
+  unzip.register(UnzipInflate);
+  for (let offset = 0; offset < bytes.length && pending; offset += INPUT_CHUNK_BYTES) {
+    const end = offset + INPUT_CHUNK_BYTES;
+    unzip.push(bytes.subarray(offset, end), end >= bytes.length);
+  }
+  if (pending) throw new Error("ZIP entries do not match the directory.");
   return files;
 }
