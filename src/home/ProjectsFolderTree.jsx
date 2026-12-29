@@ -2760,6 +2760,7 @@ export default function ProjectsFolderTree({
           project={exportProject}
           documents={localDocs.filter((d) => d.project_id === exportProject.id)}
           lookupMember={lookupMember}
+          actorUserId={user?.id}
           onSend={onSendProjectTransfer && projectRoleFor(exportProject) !== 'viewer' ? (app) => onSendProjectTransfer(exportProject, app) : null}
           onClose={() => setExportProject(null)}
         />

@@ -443,6 +443,7 @@ import { useAnnotationDoc } from './hooks/useAnnotationDoc.js';
 import useBrowserOnline from './hooks/useBrowserOnline.js';
 import { isTemplateWaiting } from './services/offlineLibrary.js';
 import { claimBodyReadOnly } from './utils/readOnlyBodyReasons.js';
+import { printFrame } from './utils/printFrame.js';
 import { readDocumentEditState, subscribeDocumentLockState } from './services/documentLockService.js';
 import { pageEditRefusal } from './utils/pageEditAccess.js';
 import { useAuth } from './contexts/AuthContext';
@@ -39715,8 +39716,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           frame.addEventListener('load', () => {
             setTimeout(() => {
               try {
-                frame.contentWindow?.focus();
-                frame.contentWindow?.print();
+                printFrame(frame);
                 console.log('[PrintPanel] blob-URL iframe.print() called');
               } catch (err) {
                 console.error('[PrintPanel] blob-URL print failed:', err);

@@ -118,6 +118,17 @@ export async function listQueuedSurveyMedia(documentId, markerId = null) {
     .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 }
 
+/** Every document with files waiting: Map(documentId -> Set of the accounts they wait for). */
+export async function listQueuedDocuments() {
+  const stored = await withStore('readonly', (store) => store.getAll());
+  const out = new Map();
+  for (const row of [...(Array.isArray(stored) ? stored : []), ...memory.values()]) {
+    if (!out.has(row.documentId)) out.set(row.documentId, new Set());
+    out.get(row.documentId).add(row.meta?.actorId ?? null);
+  }
+  return out;
+}
+
 export async function removeQueuedSurveyMedia(item) {
   if (!item?.key) return;
   memory.delete(item.key);
@@ -138,17 +149,22 @@ function asFile(item) {
  * Uploads this document's queued files, one at a time.
  *   upload(args)            uploadSurveyMedia
  *   addRef(markerId, ref)   returns true once the marker's note holds the ref
+ *                           'gone': the marker was deleted. The file stays (an Undo
+ *                           brings the marker back) and the next one is sent
  *   onDropped(item, error)  a file storage refused for good (it is removed)
+ *   onRemoved(ref)          a file taken off the queue while it was being sent
+ *   only(item)              false skips a file
  * Stops if storage is unreachable or the note cannot accept the ref yet.
  * One run per document at a time; a second call joins the running one.
  */
-export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped } = {}) {
+export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped, onRemoved, only } = {}) {
   if (!documentId || !upload || !addRef) return Promise.resolve({ uploaded: 0 });
   const running = flushing.get(documentId);
   if (running) return running;
   const run = (async () => {
     let uploaded = 0;
     for (const item of await listQueuedSurveyMedia(documentId)) {
+      if (only && !only(item)) continue;
       const file = asFile(item);
       if (!file) { await removeQueuedSurveyMedia(item); continue; }
       let ref;
@@ -161,6 +177,7 @@ export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped 
           durationMs: item.durationMs,
           mediaId: item.mediaId,
           meta: item.meta || null,
+          createdAt: item.createdAt,
           _allowExisting: true,
         });
       } catch (error) {
@@ -169,7 +186,13 @@ export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped 
         onDropped?.(item, error);
         continue;
       }
-      if (await addRef(item.markerId, ref) !== true) return { uploaded, attachmentPending: true };
+      if (!(await listQueuedSurveyMedia(documentId)).some((row) => row.key === item.key)) {
+        onRemoved?.(ref);
+        continue;
+      }
+      const added = await addRef(item.markerId, ref);
+      if (added === 'gone') continue;
+      if (added !== true) return { uploaded, attachmentPending: true };
       await removeQueuedSurveyMedia(item);
       uploaded += 1;
     }

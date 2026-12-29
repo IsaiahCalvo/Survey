@@ -54,7 +54,24 @@ async function marksHere(documentId, actorUserId, client) {
   }
 }
 
-async function readMarks(documentId, actorUserId, client) {
+/**
+ * Whether this device can hold marks the server has not seen, or must stand in
+ * for it with no internet: an open tab, a kept file, or unsent work. Asking
+ * first saves a second read of every other file.
+ */
+export async function marksHeldHere(documentId, actorUserId) {
+  if (!actorUserId) return false;
+  const [{ isAnnotationDocLive }, { unsentDocuments }] = await Promise.all([
+    import('../services/annotationDocSync.js'),
+    import('../services/offlineMarksSender.js'),
+  ]);
+  return isAnnotationDocLive(documentId, actorUserId)
+    || offlineDocuments().isPinned(actorUserId, documentId)
+    || Boolean(unsentDocuments(actorUserId)[documentId]);
+}
+
+/** A document's marks: the server's, joined with this device's own. The caller destroys it. */
+export async function readMarks(documentId, actorUserId, client) {
   const [{ createDetachedYDoc }, { loadStoredAnnotationDoc }, Y] = await Promise.all([
     import('../lib/collab/ydocRegistry.js'),
     import('../services/documentVersionMarks.js'),

@@ -305,6 +305,21 @@
   border-radius: 50%;
 }
 
+/* A file that waits on this device for a signal: a small cloud, and its
+   picture dimmed until it is sent. */
+.survey-media-tile__waiting {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 50%;
+}
+
 .survey-media-tile__audio {
   display: grid;
   justify-items: center;
@@ -348,7 +363,8 @@
   cursor: default;
 }
 
-.survey-media-thumb.is-pending .survey-media-tile > img {
+.survey-media-thumb.is-pending .survey-media-tile > img,
+.survey-media-thumb.is-waiting .survey-media-tile > :is(img, video) {
   opacity: 0.55;
 }
 

@@ -11,6 +11,7 @@
  * sign-in. Delete account (forgetDeletedAccount) takes everything of theirs,
  * since nothing can be sent for an account that is gone.
  */
+import { clearSurveyMediaCopies } from './surveyMediaCopies.js';
 import { thumbnailStore } from './thumbnailStore.js';
 import { forgetCrashLog } from '../utils/crashLog.js';
 import { forgetLoadTrace } from '../utils/loadTrace.js';
@@ -35,11 +36,13 @@ function forgetConsoleLog(storage) {
 
 /** Sign-out. Resolves when the pictures are gone; never rejects. */
 export async function forgetAccountTraces({ storage = local(), sessionStore = session(), thumbs = thumbnailStore() } = {}) {
+  const media = clearSurveyMediaCopies();
   forgetCrashLog(storage);
   forgetLoadTrace(storage);
   forgetSavedTabNames(storage);
   forgetConsoleLog(sessionStore);
   try { await thumbs.clear(); } catch { /* pictures only */ }
+  await media;
 }
 
 const storageKeys = (storage) => Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter(Boolean);

@@ -2949,7 +2949,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // file" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
   const packJobFile = async ({ project, documents: rows, readDocument = null }) => {
-    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }] = await Promise.all([
+    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }] = await Promise.all([
       import('./suite/surveyJobExport.js'),
       import('./suite/jobReturn.js'),
       import('./services/surveyMediaService.js'),
@@ -2957,29 +2957,37 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/walkthruHandoff.js'),
       import('./home/projectExportRun.js'),
+      import('./services/waitingMarkerMedia.js'),
     ]);
+    const waiting = new Map(); // photos and recordings not sent yet, by path
     const [{ MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }] = await Promise.all([import('./utils/measure/measureScale.js'), import('./utils/layers.js')]);
+    const readStored = async (row) => {
+      const pdf = await downloadFromStorage(row.file_path);
+      if (!pdf) throw new Error(`Could not download ${row.name}.`);
+      const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
+      try {
+        return {
+          ...(await shownForExport(handle, pdf)),
+          markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
+          measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY),
+          native: { annotationsByPage: handle.getByPage(), deletedPdfAnnotations: handle.getDeletedPdfAnnotations() },
+        };
+      } finally {
+        await handle.destroy?.();
+      }
+    };
     return exportSurveyJob({
       project, documents: rows, categoryOf: transferCategory,
       pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
       checklistLabelOf: checklistLabelsFrom(templates),
-      readMedia: readSurveyMedia,
+      readMedia: (ref) => waiting.get(ref.path) || readSurveyMedia(ref),
       onMediaLeftOut: (sentence) => showToast(sentence, 'warn'),
-      readDocument: readDocument || (async (row) => {
-        const pdf = await downloadFromStorage(row.file_path);
-        if (!pdf) throw new Error(`Could not download ${row.name}.`);
-        const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
-        try {
-          return {
-            ...(await shownForExport(handle, pdf)),
-            markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
-            measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY),
-            native: { annotationsByPage: handle.getByPage(), deletedPdfAnnotations: handle.getDeletedPdfAnnotations() },
-          };
-        } finally {
-          await handle.destroy?.();
-        }
-      }),
+      readDocument: async (row) => {
+        const doc = await (readDocument || readStored)(row);
+        const { markers, blobs } = await markersWithWaitingMedia(row.id, doc.markers, user?.id);
+        blobs.forEach((blob, path) => waiting.set(path, blob));
+        return { ...doc, markers };
+      },
     });
   };
   const buildAndUploadTransfer = async (project, targetApp, { originalFile, documentId, standalone }) => {
