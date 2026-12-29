@@ -12,6 +12,7 @@
 // numbers, so a sheet with no file of its name is looked for by its title
 // without the number, then by its number (a sheet that got a new title).
 
+import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { freeFileName } from './projectFileName.js';
 
 const pdfBase = (name) => String(name || '').trim().replace(/\.pdf$/i, '');
@@ -96,8 +97,11 @@ const NOT_DRAWN = new Set(['/Parent', '/P', '/Metadata', '/PieceInfo', '/LastMod
  */
 export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib'), keys = PAGE_KEYS) {
   try {
-    const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFStream } = await loadPdfLib();
+    const pdfLib = await loadPdfLib();
+    const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFStream } = pdfLib;
     const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
+    // A page alone and the same page in its set list different pictures and draw the same.
+    for (const page of doc.getPages()) keepOwnPictures(pdfLib, doc, page);
     const known = new Map();
     const say = async (object) => {
       if (object instanceof PDFRef) {

@@ -17,6 +17,7 @@
 // document already had plus the walk's markers) is written, so nothing the
 // document already holds is removed.
 
+import { keepOwnPictures } from './pdfOwnPictures.js';
 import {
   PLOT_JOB_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
@@ -662,7 +663,8 @@ export async function applyWalkFloorPageOrder({
     return { blob, nodes: filteredNodes, pageLocations: filteredLocations };
   }
 
-  const { PDFDocument, degrees } = await loadPdfLib();
+  const pdfLib = await loadPdfLib();
+  const { PDFDocument, degrees } = pdfLib;
   const srcBytes = new Uint8Array(await blob.arrayBuffer());
   const srcDoc = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
   const sourceCount = srcDoc.getPageCount();
@@ -710,6 +712,10 @@ export async function applyWalkFloorPageOrder({
   // No creation or change dates: the same walk must give the same bytes each
   // send, so the document dedupe (content_sha256) reuses the first copy (#2316).
   const outDoc = await PDFDocument.create({ updateMetadata: false });
+  // All pages in one copy: page by page, what they share went in once a page.
+  const wanted = [...new Set(plan.filter((item) => item.kind === 'source').map((item) => item.sourcePageIndex))];
+  for (const index of wanted) keepOwnPictures(pdfLib, srcDoc, srcDoc.getPage(index));
+  const ready = new Map((await outDoc.copyPages(srcDoc, wanted)).map((page, at) => [wanted[at], page]));
   const pageIndexMap = new Map();
   for (const item of plan) {
     let addedPage;
@@ -724,7 +730,8 @@ export async function applyWalkFloorPageOrder({
       }
       addedPage = outDoc.addPage([width, height]);
     } else {
-      const [copied] = await outDoc.copyPages(srcDoc, [item.sourcePageIndex]);
+      const copied = ready.get(item.sourcePageIndex) ?? (await outDoc.copyPages(srcDoc, [item.sourcePageIndex]))[0];
+      ready.delete(item.sourcePageIndex);
       addedPage = outDoc.addPage(copied);
     }
     if (item.rotation && typeof degrees === 'function') {

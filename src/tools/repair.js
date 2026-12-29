@@ -103,6 +103,15 @@ export async function copyReadablePages(bytes, progress) {
   } catch {
     return null;
   }
+  // All at once keeps what the pages share in the file once.
+  try {
+    const whole = await PDFDocument.create();
+    for (const [i, page] of (await whole.copyPages(src, src.getPageIndices())).entries()) {
+      progress?.(`Page ${i + 1} of ${total}`);
+      whole.addPage(page);
+    }
+    return { bytes: await whole.save({ useObjectStreams: true }), pages: total, how: 'copy' };
+  } catch { /* a page can't be read: go page by page */ }
   const out = await PDFDocument.create();
   let pages = 0;
   // One page at a time, so a single broken page doesn't sink the rest.

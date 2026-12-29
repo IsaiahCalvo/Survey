@@ -2,6 +2,7 @@
 // demand at export time, since pdf-lib is large.
 import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { clearCutPages, dropPointersToCutPages, dropUnreachableObjects, holdsDeletedPages } from './pdfCutPages.js';
+import { keepOwnPicturesEverywhere } from './pdfOwnPictures.js';
 import { applyFormFieldValuesToPdfDoc, collectFormFieldValues } from './pdfFormFieldExport.js';
 import { PDF_APP_LAYER_STATE_KEY } from './pdfAppAnnotationMetadata.js';
 import { readPdfLibText } from './pdfLibValueReaders.js';
@@ -126,7 +127,10 @@ export async function keepOnlyPages(src, pages) {
   if (layerState) doc.catalog.set(PDFName.of(PDF_APP_LAYER_STATE_KEY), pdfTextString(JSON.stringify(remapLayerStateToPages(layerState, pages))));
   const presentation = readJson(PRESENTATION_TAG);
   if (presentation) doc.catalog.set(PDFName.of(PRESENTATION_TAG), pdfTextString(JSON.stringify(renumberPageKeys(presentation, pages))));
-  if (cut) dropUnreachableObjects(doc);
+  if (cut) {
+    keepOwnPicturesEverywhere(doc);
+    dropUnreachableObjects(doc);
+  }
   return doc.save();
 }
 

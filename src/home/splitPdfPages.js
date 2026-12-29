@@ -1,6 +1,7 @@
 // Upload review's "One document per page" (Nightly flag 'upload-review'):
 // one page of a picked PDF as its own PDF file. pdf-lib loads only when a
 // split upload runs.
+import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 
 const loaded = new WeakMap(); // File -> Promise<PDFDocument>, one parse per file
 
@@ -18,9 +19,10 @@ async function sourceOf(file) {
 
 /** Page `page` (1-based) of `file` as a new File called `name`. */
 export async function pdfPageFile(file, page, name) {
-  const { PDFDocument } = await import('pdf-lib');
+  const pdfLib = await import('pdf-lib');
   const source = await sourceOf(file);
-  const out = await PDFDocument.create();
+  keepOwnPictures(pdfLib, source, source.getPage(page - 1));
+  const out = await pdfLib.PDFDocument.create();
   const [copied] = await out.copyPages(source, [page - 1]);
   out.addPage(copied);
   const bytes = await out.save({ useObjectStreams: true });

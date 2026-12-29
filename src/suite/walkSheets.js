@@ -10,6 +10,7 @@
 //     Project by the devices on it, also when it came the other way or now is
 //     a Plot sheet. An unchanged drawing is reused, a changed one becomes the
 //     new version of its file, and only a new one is added.
+import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { plainPdfBytes } from '../utils/plainPdf.js';
 import { pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
@@ -107,8 +108,10 @@ function homesOf(nodes, files) {
 }
 
 async function splitPages(blob, loadPdfLib) {
-  const { PDFDocument } = await loadPdfLib();
+  const pdfLib = await loadPdfLib();
+  const { PDFDocument } = pdfLib;
   const doc = await PDFDocument.load(await plainPdfBytes(await bytesOf(blob)), { updateMetadata: false });
+  for (const page of doc.getPages()) keepOwnPictures(pdfLib, doc, page);
   return Promise.all(doc.getPageIndices().map(async (index) => {
     const out = await PDFDocument.create({ updateMetadata: false });
     const [page] = await out.copyPages(doc, [index]);
