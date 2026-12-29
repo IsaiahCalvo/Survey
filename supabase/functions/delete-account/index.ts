@@ -136,7 +136,9 @@ async function ownedCompanies(admin: AdminClient, userId: string) {
     .eq('user_id', userId)
     .eq('role', 'owner');
   if (error) throw new Error(`Could not read the person's companies: ${error.message}`);
-  return Promise.all((mine ?? []).map(async (row: { organization_id: string; organizations: { billing_status: string | null } | null }) => {
+  // One company a row, but the untyped client calls the joined row a list.
+  const rows = (mine ?? []) as unknown as { organization_id: string; organizations: { billing_status: string | null } | null }[];
+  return Promise.all(rows.map(async (row) => {
     const others = (role?: string) => {
       const query = admin.from('organization_members')
         .select('user_id', { count: 'exact', head: true })
