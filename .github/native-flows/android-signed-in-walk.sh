@@ -42,7 +42,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk || fail "instal
 timeout 400 bash .github/native-flows/android-editor-project-menu.sh "$OUT" || fail "editor project menu"
 adb shell pm clear com.kalvoe.survey || fail "pm clear"
 maestro test --format junit --output "$OUT/report.xml" --test-output-dir "$OUT" .github/native-flows/android-signed-in.yaml || fail "signed-in flow"
-for step in pen-mode counter-after-arrow delete-point snap voice-mic undo-toast-check open-in-survey; do
+for step in pen-mode counter-after-arrow delete-point snap keyboard voice-mic undo-toast-check open-in-survey; do
   timeout 300 bash ".github/native-flows/android-$step.sh" "$OUT" || fail "$step"
 done
 adb reverse --remove-all
