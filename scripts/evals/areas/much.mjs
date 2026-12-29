@@ -1,0 +1,54 @@
+// Long lists of everything: how fast each opens, and that every row is there.
+const list = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
+const pour = async (t, table, all, size = 500) => { for (let i = 0; i < all.length; i += size) await t.rows(table, t.admin.from(table).insert(all.slice(i, i + size))); };
+const LONG = 'Averyveryverylongnamewithoutasinglespaceinitthatgoesonandonandon'.repeat(2);
+const tab = (page, name) => page.getByRole('tab', { name }).filter({ visible: true }).first();
+/** Press, then the time until `seen` holds. */
+async function timed(t, press, seen, ms = 15000) { const s = Date.now(); await press(); const ok = await t.until(seen, ms, 20); return ok == null ? null : Date.now() - s; }
+/** Letters typed one by one: the slowest one, to the next picture. */
+async function typing(page, field, words) {
+  await field.click(); let worst = 0;
+  for (const letter of words) { const s = Date.now(); await page.keyboard.type(letter); await page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); })); worst = Math.max(worst, Date.now() - s); await page.waitForTimeout(40); }
+  return worst;
+}
+const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+const says = (page, re) => page.evaluate((s) => new RegExp(s).test(document.body.innerText), re.source);
+
+export default [
+  { name: '300 projects: the list opens', kind: 'speed', async run(t) {
+    const user = await t.makeUser('much-projects'); const have = (await t.admin.from('projects').select('id').eq('user_id', user.id).limit(301)).data || [];
+    if (have.length < 300) await pour(t, 'projects', list(300 - have.length, (i) => ({ id: crypto.randomUUID(), user_id: user.id, name: i === 7 ? LONG : `Tower ${String(i).padStart(3, '0')}` })));
+    const page = await t.openWindow({ user }); await t.homeReady(page); const ms = await timed(t, () => t.button(page, /^Projects/).first().click(), () => says(page, /300 projects/)); await t.wait(600); await t.picture(page, 'much-projects');
+    return t.fast(ms ?? 9999, 700, 4000);
+  } },
+  { name: '300 projects: typing in search', kind: 'speed', async run(t) {
+    const user = await t.makeUser('much-projects'); const page = await t.openWindow({ user }); await t.homeReady(page); await t.button(page, /^Projects/).first().click(); await t.wait(1500); return t.fast(await typing(page, page.getByPlaceholder('Search projects').filter({ visible: true }).first(), 'tower 299'), 100, 600);
+  } },
+  { name: 'a project with 400 issues: the list opens whole', kind: 'speed', async run(t) {
+    const user = await t.makeUser('much-issues'); const name = `Issues ${Date.now() % 1e6}`; const id = await t.makeProject(user, name);
+    await pour(t, 'project_items', list(400, (i) => ({ project_id: id, kind: 'issue', number: i, title: i === 3 ? LONG : `Door ${i} does not close`, status: ['open', 'pending', 'in_review', 'closed'][i % 4], created_by: user.id })));
+    const page = await t.openWindow({ user }); await t.homeReady(page); await t.button(page, /^Projects/).first().click(); const row = page.getByText(name, { exact: true }).filter({ visible: true }).last(); await row.waitFor(); await row.click(); await t.wait(1200);
+    const ms = await timed(t, () => tab(page, /^Issues/).click(), () => says(page, /Door (400|1) does not close/)); await t.wait(500); await t.picture(page, 'much-issues'); return t.fast(ms ?? 9999, 700, 4000);
+  } },
+  { name: 'a document with 2,000 history lines: History opens', kind: 'speed', async run(t) {
+    const user = await t.makeUser('much-history'); const doc = await t.makeDoc(user, { name: `History ${Date.now() % 1e6}.pdf` });
+    await pour(t, 'document_history_events', list(2000, (i) => ({ document_id: doc.id, user_id: user.id, client_event_id: `eval:${doc.id}:${i}`, event_type: 'local_annotation_history_added', source: 'local annotation history', page_number: 1 + (i % 4), annotation_id: crypto.randomUUID(), summary: `Eval much-history created a rectangle on page ${1 + (i % 4)}`, payload: {}, occurred_at: new Date(Date.now() - i * 60000).toISOString() })));
+    const page = await t.openWindow({ user }); await t.openDoc(page, doc); await t.wait(1500); const ms = await timed(t, () => t.button(page, 'History').click(), () => says(page, /edited a mark/)); await t.wait(500); await t.picture(page, 'much-history'); return t.fast(ms ?? 9999, 500, 4000);
+  } },
+  { name: 'a document with 400 comments: Comments opens', kind: 'speed', async run(t) {
+    const user = await t.makeUser('much-comments'); const doc = await t.makeDoc(user, { name: `Comments ${Date.now() % 1e6}.pdf` });
+    await pour(t, 'mark_comments', list(400, (i) => ({ document_id: doc.id, author_id: user.id, page_number: 1 + (i % 4), body: i === 2 ? LONG : `Check the height of door ${i}`, pin_kind: 'comment', pin_x: 40 + (i % 20) * 30, pin_y: 40 + Math.floor(i / 20) * 24 })));
+    const page = await t.openWindow({ user }); await t.openDoc(page, doc); await t.wait(1500); const ms = await timed(t, () => t.button(page, 'Comments').click(), () => says(page, /height of door/)); await t.wait(500); await t.picture(page, 'much-comments'); return t.fast(ms ?? 9999, 500, 4000);
+  } },
+  { name: 'a template of 40 categories and 1,000 lines: opens to edit', kind: 'speed', async run(t) {
+    const user = await t.makeUser('much-template'); await t.admin.from('templates').delete().eq('user_id', user.id); const part = { id: 'm1', name: 'Whole building', categories: list(40, (c) => ({ id: `c${c}`, name: c === 2 ? LONG : `Category ${c}`, checklist: list(25, (i) => ({ id: `c${c}i${i}`, text: `Line ${i} of ${c}` })) })) };
+    await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Much template', config: { id: 't1', name: 'Much template', spaces: [part], modules: [part] } }));
+    const page = await t.openWindow({ user }); await t.homeReady(page); await t.button(page, /^Templates/).first().click(); const row = page.getByText('Much template', { exact: true }).filter({ visible: true }).first(); await row.waitFor(); await t.wait(500);
+    const ms = await timed(t, () => row.click(), () => page.evaluate(() => [...document.querySelectorAll('input,textarea')].some((el) => el.value === 'Category 1'))); await t.wait(600); await t.picture(page, 'much-template'); return t.fast(ms ?? 9999, 700, 4000);
+  } },
+  { name: 'long names never push the page sideways', kind: 'look', async run(t) {
+    const checks = {}; const user = await t.makeUser('much-long'); const id = await t.makeProject(user, LONG); const doc = await t.makeDoc(user, { name: `${LONG}.pdf`, projectId: id }); const page = await t.openWindow({ user, width: 1024, height: 768 }); await t.homeReady(page);
+    checks.Documents = !(await wide(page)); await t.button(page, /^Projects/).first().click(); await t.wait(1200); await page.getByText(LONG, { exact: true }).filter({ visible: true }).last().click(); await t.wait(800); checks.Projects = !(await wide(page)); await t.picture(page, 'much-long-project');
+    await t.openDoc(page, doc); await t.wait(800); checks['the document'] = !(await wide(page)); await t.picture(page, 'much-long-doc'); return t.share(checks);
+  } },
+];
