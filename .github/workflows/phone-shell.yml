@@ -20,7 +20,8 @@ permissions:
 
 concurrency:
   group: phone-shell-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # A label for another check must not stop this one.
+  cancel-in-progress: ${{ github.event.action != 'labeled' || github.event.label.name == 'phone-shell' }}
 
 defaults:
   run:
