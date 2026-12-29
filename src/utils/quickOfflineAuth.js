@@ -8,7 +8,12 @@
 //
 // While the server is known to be gone (serverReachable.js) both answer at
 // once with what they would say in the end. The renewal goes on behind it.
-import { AuthRetryableFetchError } from '@supabase/auth-js';
+//
+// A renewal that failed is remembered by the client for a minute (its
+// REFRESH_FAILURE_COOLDOWN_MS): with the server back, every read went out
+// signed out until that minute was over. So the first call after the server
+// is back forgets it and renews at once.
+import { AuthRetryableFetchError, isAuthRetryableFetchError } from '@supabase/auth-js';
 
 // auth-js renews this long before the end (its EXPIRY_MARGIN_MS).
 const RENEW_BEFORE_MS = 90_000;
@@ -20,10 +25,24 @@ export function withQuickOfflineAuth(client, { watch, readSaved, now = Date.now,
   const { auth } = client;
   const getSession = auth.getSession.bind(auth);
   let renewing = null;
+  let wasGone = false;
+  watch.subscribe(() => { wasGone ||= watch.isGone(); });
+  const isBack = () => {
+    if (!wasGone || isGone()) return false;
+    wasGone = false;
+    auth.lastRefreshFailure = null;
+    return true;
+  };
+  const renew = async () => {
+    isBack();
+    const answer = await getSession();
+    // It gave up on a try from before the server was back.
+    return isAuthRetryableFetchError(answer.error) && isBack() ? getSession() : answer;
+  };
   auth.getSession = async () => {
     const endsAt = () => Number(readSaved()?.expires_at) * 1000;
     if (!(endsAt() - now() < RENEW_BEFORE_MS)) return getSession(); // good for a while, or no sign-in
-    renewing ||= getSession().finally(() => { renewing = null; });
+    renewing ||= renew().finally(() => { renewing = null; });
     let stop = () => {};
     const gone = new Promise((resolve) => {
       if (isGone()) { resolve(); return; }

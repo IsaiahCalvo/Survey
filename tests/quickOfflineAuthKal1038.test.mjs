@@ -60,6 +60,25 @@ test('when the server is back the sign-in is renewed', async () => {
   assert.equal((await client.auth.getSession()).data.session.access_token, 'new');
 });
 
+test('a renewal that gave up is tried again as soon as the server is back, not a minute later', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() });
+  const wait = async (ms) => {
+    for (let gone = 0; gone < ms; gone += 100) { t.mock.timers.tick(100); await new Promise((resolve) => { setImmediate(resolve); }); }
+  };
+  const { client, net } = setup(-60);
+  client.auth.getSession();
+  await wait(35_000); // Supabase stops trying after 30 s
+  const tries = renewals(net);
+  await wait(5_000);
+  assert.equal(renewals(net), tries, 'it gave up');
+  net.up = true;
+  await wait(200);
+  let value;
+  client.auth.getSession().then((answer) => { value = answer; });
+  await wait(1_000);
+  assert.equal(value.data.session?.access_token, 'new');
+});
+
 test('a good sign-in and no sign-in are left to Supabase', async () => {
   assert.equal((await setup(3000).client.auth.getSession()).data.session.access_token, 'old');
   assert.deepEqual((await setup(null).client.auth.getSession()).data, { session: null });
