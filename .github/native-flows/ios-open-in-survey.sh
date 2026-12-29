@@ -16,7 +16,19 @@ xcrun simctl terminate "$UDID" com.kalvoe.survey 2>/dev/null
 for i in 1 2 3; do xcrun simctl openurl "$UDID" "http://127.0.0.1:8765/Level%202%20plan.pdf" && break; sleep 8; done
 sleep 12
 xcrun simctl io "$UDID" screenshot "$OUT/0-safari.png"
-maestro --device "$UDID" test --test-output-dir "$OUT" .github/native-flows/ios-open-in-survey.yaml && { echo "Open in Survey passed."; exit 0; }
+flow() { maestro --device "$UDID" test --test-output-dir "$OUT" ".github/native-flows/$1.yaml"; }
+running() { xcrun simctl spawn "$UDID" launchctl list | grep -q "UIKitApplication:com.kalvoe.survey"; }
+if flow ios-open-in-survey; then
+  sleep 5
+  if ! running; then
+    echo "The share sheet dropped the taps; clicking with the Mac's mouse."
+    open -a Simulator; sleep 6
+    swift .github/native-flows/sim-click.swift 0.39 0.74; sleep 6
+    screencapture -x "$OUT/mac-after-click.png"
+    xcrun simctl io "$UDID" screenshot "$OUT/after-click.png"
+  fi
+  running && flow ios-opened-in-survey && { echo "Open in Survey passed."; exit 0; }
+fi
 xcrun simctl io "$UDID" screenshot "$OUT/failed.png"
 maestro --device "$UDID" hierarchy > "$OUT/failed-hierarchy.json" 2>/dev/null
 grep -oE '"(accessibilityText|text|title|resource-id)" ?: ?"[^"]+"' "$OUT/failed-hierarchy.json" | sort -u | head -80

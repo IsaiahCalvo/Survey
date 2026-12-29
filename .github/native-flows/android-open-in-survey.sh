@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # "Open in Survey" (src/mobile/nativeOpenFile.js): a PDF tapped in the phone's
-# own Files app opens in Survey under its own name. Twice: with Survey already
+# own Files app opens in Survey under its own name, with its words drawn. Twice: with Survey already
 # running (appUrlOpen) and from a cold start (the launch url).
 # Usage: <script> OUT_DIR
 set -euo pipefail
@@ -56,13 +56,13 @@ expect_open() { # <name without .pdf> <shot name>
   attach
   local seen=''
   for _ in $(seq 1 90); do
-    seen=$(ev "(() => { const t = document.body.innerText + ' ' + document.title + ' ' + [...document.querySelectorAll('[aria-label]')].map(n => n.getAttribute('aria-label')).join(' '); const canvas = document.querySelector('.survey-pdfjs-page-canvas'); const page = canvas && canvas.width > 0 && !document.body.innerText.includes('Opening $1'); return (page ? 'page ' : 'no-page ') + (t.includes('$1') ? 'named' : 'unnamed'); })()" 2>/dev/null || true)
-    [ "$seen" = "page named" ] && break
+    seen=$(ev "(() => { const t = document.body.innerText + ' ' + document.title + ' ' + [...document.querySelectorAll('[aria-label]')].map(n => n.getAttribute('aria-label')).join(' '); const canvas = document.querySelector('.survey-pdfjs-page-canvas'); const page = canvas && canvas.width > 0 && !document.body.innerText.includes('Opening $1'); let ink = 0; if (page) { const copy = document.createElement('canvas'); copy.width = canvas.width; copy.height = canvas.height; const g = copy.getContext('2d'); g.drawImage(canvas, 0, 0); const px = g.getImageData(0, 0, copy.width, copy.height).data; for (let i = 0; i < px.length; i += 4) if (px[i] < 128 && px[i + 3] > 0) ink += 1; } return (page ? (ink > 50 ? 'words ' : 'blank ') : 'no-page ') + (t.includes('$1') ? 'named' : 'unnamed'); })()" 2>/dev/null || true)
+    [ "$seen" = "words named" ] && break
     sleep 1
   done
   adb exec-out screencap -p > "$OUT/$2.png"
   echo "$2: $seen"
-  [ "$seen" = "page named" ] && return 0
+  [ "$seen" = "words named" ] && return 0
   ev "document.body.innerText.slice(0, 800)" || true
   adb logcat -d | grep -E "Capacitor|chromium.*CONSOLE" | tail -20 || true
   echo "::error::$1.pdf did not open in Survey ($seen)"; return 1
@@ -88,7 +88,7 @@ left=$(ev "(() => { const b = [...document.querySelectorAll('[aria-label=\"Back 
 [ "$left" = "ok" ] || { echo "::error::no Back to documents button ($left)"; exit 1; }
 listed=''
 for _ in $(seq 1 60); do
-  listed=$(ev "document.body.innerText.includes('E2E Sample Drawing') && document.body.innerText.includes('Level 3 plan') ? 'listed' : 'not listed'" 2>/dev/null || true)
+  listed=$(ev "document.body.textContent.includes('E2E Sample Drawing') && document.body.textContent.includes('Level 3 plan') ? 'listed' : 'not listed'" 2>/dev/null || true)
   [ "$listed" = "listed" ] && break
   sleep 1
 done
