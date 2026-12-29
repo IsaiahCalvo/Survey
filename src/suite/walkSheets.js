@@ -270,6 +270,24 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
   });
 }
 
+/**
+ * Devices a Plot job brought here that someone deleted in Survey (KAL-1055), by
+ * shared id: each file keeps which ones it got, and none of the files holds
+ * them now. A job sent again leaves them out, and Plot is told.
+ * @param {Array<{markers:object, plotJob?:object|null}>} files
+ * @returns {Map<string, {tag:string, pageId:string}>}
+ */
+export function deletedJobDevices(files, jobId) {
+  const own = (files || []).filter((file) => jobId && file?.plotJob?.jobId === jobId);
+  const here = new Set((files || []).flatMap((file) => Object.entries(file?.markers || {})
+    .filter(([, marker]) => marker && !marker.deleted && !marker.deletedAt).map(([key, marker]) => marker.suiteId || key)));
+  const gone = new Map();
+  for (const file of own) {
+    for (const [suiteId, [tag, pageId]] of Object.entries(file.plotJob.devices || {})) if (!here.has(suiteId)) gone.set(suiteId, { tag, pageId });
+  }
+  return gone;
+}
+
 /** "Camera 4": the devices this walk or Plot job put in the Project and no longer has. */
 export function devicesGone(input) {
   const names = new Map(walkMarkers(input).filter(({ gone }) => gone).map(({ marker }) => [marker.suiteId, marker.name || 'no Tag']));

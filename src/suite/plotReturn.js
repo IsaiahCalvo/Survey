@@ -13,6 +13,7 @@ import {
   JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, jobMarkupKey, jobPagesOf,
   withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
+import { deletedJobDevices } from './walkSheets.js';
 import { PLOT_JOB_META } from './walkthruHandoff.js';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 
@@ -38,14 +39,31 @@ export async function readReturnDocuments({ client, projectId, documentId = null
         filePath: row.file_path,
         markers: handle.getSurveyMarkers() || {},
         importedMarkups: handle.getMeta(JOB_MARKUPS_META),
-        plotJob: handle.getMeta(PLOT_JOB_META) || null,
+        plotJob: structuredClone(handle.getMeta(PLOT_JOB_META) || null),
         marks: handle.getByPage() || {},
       });
     } finally {
       await handle.destroy?.();
     }
   }
+  await dropMovedDevices({ client, projectId, documents: documentId ? documents : [], openDoc });
   return documents;
+}
+
+/** One document sent by itself: a device moved to another drawing of the Project was not deleted. */
+async function dropMovedDevices({ client, projectId, documents, openDoc }) {
+  const [doc] = documents;
+  const gone = deletedJobDevices(documents, doc?.plotJob?.jobId);
+  if (!gone.size || !projectId) return;
+  const others = await rows(client.from('documents').select('id').eq('project_id', projectId).eq('archived', false).is('superseded_by', null));
+  for (const { id } of others.filter((other) => other.id !== doc.documentId)) {
+    const handle = await openDoc(id);
+    try {
+      for (const marker of Object.values(handle.getSurveyMarkers() || {})) if (gone.has(marker?.suiteId)) delete doc.plotJob.devices[marker.suiteId];
+    } finally {
+      await handle.destroy?.();
+    }
+  }
 }
 
 const arrived = (doc) => Object.values(doc.markers).some((marker) => words(marker?.suiteOrigin?.pageId));
@@ -155,6 +173,8 @@ async function withFieldPhotos({ zip, manifest, documents, readMedia, onMediaLef
 }
 
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+// jobReturn.js puts these on only when the field changed them.
+const PLACES = ['building', 'wing', 'floor'];
 const EVIDENCE = ['notes', 'description', 'checklist', 'checklistAnswers'];
 
 /** Only what the field changed on a Device, or null when it changed nothing and took no photo. */
@@ -163,8 +183,9 @@ function changesOnly(item, sent, photographed) {
   const moved = item.pageId !== sent.pageId || !same(item.position, sent.position);
   const retagged = item.tag !== sent.tag;
   const relocated = Boolean(item.location) && item.location !== sent.location;
+  const placed = PLACES.some((key) => item[key]);
   const noted = EVIDENCE.some((key) => !same(item[key], sent[key]));
-  if (!moved && !retagged && !relocated && !noted && !photographed) return null;
+  if (!moved && !retagged && !relocated && !placed && !noted && !photographed) return null;
   if (!moved) delete out.position;
   if (!retagged) delete out.tag;
   if (!relocated) delete out.location;
@@ -211,7 +232,7 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
   const marksByDoc = new Map(own.map((doc) => [doc.documentId, doc.marks || {}]));
   const { manifest: back } = buildReturnManifest({
     manifest, documents: own, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
-    markups: collectJobMarkups(own, manifest, marksByDoc), ...(now ? { now } : {}),
+    markups: collectJobMarkups(own, manifest, marksByDoc), removed: deletedJobDevices(documents, job.id), ...(now ? { now } : {}),
   });
   const photos = fieldPhotos(own);
   return {
@@ -268,7 +289,7 @@ export async function plotReturnFromFile({
   const marksByDoc = new Map(documents.map((doc) => [doc.documentId, doc.marks || {}]));
   const { manifest: back } = buildReturnManifest({
     manifest, documents, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
-    markups: collectJobMarkups(documents, manifest, marksByDoc, matchedPages),
+    markups: collectJobMarkups(documents, manifest, marksByDoc, matchedPages), removed: deletedJobDevices(documents, manifest.job?.suiteJobId),
   });
   return writeReturnJob(zip, await withFieldPhotos({ zip, manifest: back, documents, readMedia, onMediaLeftOut, used: size }));
 }
