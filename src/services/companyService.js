@@ -329,10 +329,11 @@ export function itSetupText({ companyName, links, domains = [] }) {
   ].filter((line, i, all) => line || all[i - 1]).join('\n');
 }
 
-// Seats on one bill. Enterprise is $20 per person a month with 3 at least,
+// Seats on one bill. Enterprise is $30 per person a month (or $25 paid yearly,
+// set up by mail) with 3 at least,
 // and never fewer seats than the people and open invites already holding one
 // (create-checkout-session checks the same).
-export const SEAT_PRICE_USD = 20;
+export const SEAT_PRICE_USD = 30;
 export const MIN_SEATS = 3;
 export const minSeatsFor = (company) => Math.max(MIN_SEATS, Number(company?.seats_used) || 0);
 export const seatsCost = (seats) => `$${(Math.max(0, Math.floor(Number(seats) || 0)) * SEAT_PRICE_USD).toLocaleString('en-US')} a month`;

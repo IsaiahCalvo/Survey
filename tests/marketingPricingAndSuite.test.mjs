@@ -14,9 +14,13 @@ test('Pricing page shows the tier ladder and the approved prices from scripts/pr
   order.forEach((i, n) => assert.ok(i > -1, `Pricing page missing tier ${n + 1}`));
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'Tiers appear in ladder order');
   assert.match(html, /Continue without an account/);
-  assert.match(html, /Enterprise is \$35 per user a month/);
+  assert.match(html, /Enterprise is \$25 a month per person, paid yearly \(\$30 paid monthly\), for 3 people or more/);
+  // Yearly first, said by the month, with what is paid at once beside it (KAL-1047).
+  assert.match(html, /data-m="\$24" data-y="\$20">\$20<\/span>/);
+  assert.match(html, /Paid yearly, \$240 a person\. Saves \$48 against \$24 paid monthly/);
+  assert.match(html, /aria-pressed="true" data-bill="y"/);
 
-  for (const snippet of ['$0', '$12', '$120', '$24', '$240', '$35', '$36', '7-day free trial']) {
+  for (const snippet of ['$0', '$12', '$120', '$20', '$24', '$240', '$25', '$30', '$300', '$36', '7-day free trial']) {
     assert.ok(html.includes(snippet), `Pricing page missing ${snippet}`);
   }
   assert.match(html, /href="https:\/\/kalvoe\.com\/buy\?app=survey"/);
@@ -35,7 +39,7 @@ test('No old prices remain on the marketing sites', () => {
   for (const dir of ['public/pricing', 'public/faq', 'public/welcome', 'public/compare', 'public/features', 'public/kal-voe']) walk(dir);
   for (const rel of files) {
     const text = read(rel);
-    for (const old of [/\$9\.99/, /\$99\b/, /\$25\b/, /\$29\b/, /\$290\b/, /\$45\b/, /\$58\b/, /no yearly/i]) {
+    for (const old of [/\$9\.99/, /\$99\b/, /\$35\b/, /1TB/, /\$29\b/, /\$290\b/, /\$45\b/, /\$58\b/, /no yearly/i]) {
       assert.ok(!old.test(text), `${rel} still shows ${old}`);
     }
   }

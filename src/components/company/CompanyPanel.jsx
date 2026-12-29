@@ -16,6 +16,7 @@ import { useConfirmDialog } from '../dialogPrompts';
 import ValueSelect from '../ValueSelect.jsx';
 import { deliverGeneratedFile } from '../../utils/xfdfExport/deliverFile.js';
 import {
+  SEAT_PRICE_USD,
   ACTIVITY_KINDS, ACTIVITY_PAGE_SIZE, acceptCompanyInvite, activitySentence, activityToCsv,
   cancelCompanyInvite, createCompany, declineCompanyInvite, deleteCompany, formatBytesShort,
   getMyCompany, inviteToCompany, leaveCompany, listCompanyActivity, listCompanyInvites,
@@ -425,7 +426,7 @@ function Billing({ company, paid, isOwner, setError }) {
         {valid ? `Pay for ${count} seats` : 'Pay for seats'}
       </button>
       <span className="company-note company-grow">
-        {valid ? `${seatsCost(count)}, $20 per person. ` : `At least ${least} seats. `}
+        {valid ? `${seatsCost(count)}, $${SEAT_PRICE_USD} per person. ` : `At least ${least} seats. `}
         Everyone in a seat gets Enterprise. Until then, people keep their own plan.
       </span>
     </form>

@@ -50,8 +50,9 @@
     document.dispatchEvent(new CustomEvent('kv:cycle', { detail: cycle }));
   };
   $$('.cycle button[data-cycle]').forEach((b) => b.addEventListener('click', () => setCycle(b.dataset.cycle)));
+  // Yearly first, as the page is built (owner 2026-12-29), unless the link says monthly.
   const startCycle = new URLSearchParams(location.search).get('cycle');
-  if ($('.cycle')) setCycle(startCycle === 'yearly' ? 'yearly' : 'monthly');
+  if ($('.cycle')) setCycle(startCycle === 'monthly' ? 'monthly' : 'yearly');
 
   /* ---------- Buy page ----------
      Suite, Walkthru Pro and Survey Pro go to a Stripe checkout made by

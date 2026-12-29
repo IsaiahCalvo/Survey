@@ -494,7 +494,7 @@ lookup key, so an amount can change in Stripe without a code change:
 | Walkthru Pro | `walkthru_pro_monthly` | `walkthru_pro_yearly` | $12 / $120 |
 | Plot Pro | `plot_pro_monthly` | `plot_pro_yearly` | not sold yet (Plot is free) |
 | Kal Voe Suite | `suite_monthly` | `suite_yearly` | $24 / $240 per user |
-| Enterprise | `enterprise_seat_monthly` | | $35 per user, through sales only |
+| Enterprise | `enterprise_seat_monthly` | `enterprise_seat_yearly` | $30 a person a month, or $300 a year, through sales only |
 
 - `suite-checkout` (public) starts a 7-day trial checkout for a plan, tied to
   the email the buyer pays with. Card and Link are offered.

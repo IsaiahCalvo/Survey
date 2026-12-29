@@ -54,9 +54,9 @@ test('the owner pays for seats; paid seats lift people to Enterprise', async ({ 
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('tab', { name: 'Company' }).click();
   await expect(page.getByText('Not paid yet')).toBeVisible();
-  await expect(page.getByText('$60 a month, $20 per person.', { exact: false })).toBeVisible();
+  await expect(page.getByText('$90 a month, $30 per person.', { exact: false })).toBeVisible();
   await page.getByLabel('Seats', { exact: true }).fill('5');
-  await expect(page.getByText('$100 a month', { exact: false })).toBeVisible();
+  await expect(page.getByText('$150 a month', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Pay for 5 seats' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Checkout answered by the test.' })).toBeVisible();
   expect(checkoutBody).toMatchObject({ tier: 'enterprise', orgId: org, seats: 5 });
