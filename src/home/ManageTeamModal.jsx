@@ -18,6 +18,7 @@
      --bone-100 #f4f1ea --bone-200 #e8e2d4 --gold #d8a84e
 */
 import { withUpgradeHint } from '../utils/accountPlatform.js';
+import SeePlansLink from './SeePlansLink.jsx';
 import React from 'react';
 import ClearSearch from '../components/ClearSearch.jsx';
 import { presenceInitials } from '../components/presenceIdentity.js';
@@ -418,7 +419,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
           </div>
           {(blockedReason || error) && (
             <div style={{ background: "var(--alert-danger-bg)", border: "var(--alert-danger-border)", borderRadius: "var(--alert-radius)", padding: "8px 10px", color: BONE_100, fontSize: 12 }}>
-              {blockedReason || error}
+              {blockedReason || error}{!canInvite && <SeePlansLink />}
             </div>
           )}
           {sendEntries && !blockedReason && (

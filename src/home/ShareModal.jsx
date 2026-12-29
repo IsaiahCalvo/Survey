@@ -19,6 +19,7 @@
  * UI structure is preserved from the approved design — do not redesign.
  */
 import { withUpgradeHint } from '../utils/accountPlatform.js';
+import SeePlansLink from './SeePlansLink.jsx';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useDialogExit } from '../hooks/useMenuExit.js';
 import { AuthContext } from '../contexts/AuthContext';
@@ -367,7 +368,7 @@ export default function ShareModal({
           <div data-share-notice="" style={{ minHeight: 35, display: 'flex', flexDirection: 'column', gap: 18 }}>
             {blockedReason && (
               <div style={{ background: 'var(--alert-danger-bg)', border: 'var(--alert-danger-border)', borderRadius: 'var(--alert-radius)', padding: '8px 10px', color: C.ink, fontSize: 12 }}>
-                {blockedReason}
+                {blockedReason}{!canInvite && <SeePlansLink />}
               </div>
             )}
             {error && !blockedReason && (
