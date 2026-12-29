@@ -238,7 +238,6 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const FIELD_OUTLINE_PAGE_UNITS = 1;
 const FIELD_OUTLINE_COLOR = 'rgba(60,130,255,0.55)';
 const TICK_COLOR = '#000';
-const RADIO_OUTLINE_COLOR = '#767676'; // a round button the PDF gives no outline
 
 const percentOf = (declared, total) => {
   const raw = String(declared || '').trim();
@@ -302,7 +301,7 @@ function installWidgetChrome(div, pageWidthPoints, pageHeightPoints, widgetMetaB
       controlColor = meta.visualStyle.borderColor || '#000';
     } else if (isRadio) {
       if (meta.background) control.style.setProperty('--pdf-widget-background', meta.background);
-      if (!containerBorder) { controlBorder = FIELD_OUTLINE_PAGE_UNITS; controlColor = RADIO_OUTLINE_COLOR; }
+      if (!containerBorder) controlBorder = FIELD_OUTLINE_PAGE_UNITS;
     } else if (control) {
       controlBorder = FIELD_OUTLINE_PAGE_UNITS;
     }
