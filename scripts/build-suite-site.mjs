@@ -213,7 +213,7 @@ function home() {
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="head"><h2>From site walk to closeout</h2><p class="lede">Project handoff is available in Walkthru and Survey Nightly and in Plot early access. <a href="/docs#suite-workflow">See how to move a job between apps</a>.</p></div>
+  <div class="head"><h2>From site walk to closeout</h2><p class="lede">Send a walk from Walkthru to Plot, and the finished drawings from Plot to Survey, without typing anything twice. <a href="/docs#suite-workflow">See how to move a job between apps</a>.</p></div>
   <div class="flow">${flow}</div>
 </div></section>
 
@@ -231,7 +231,7 @@ function home() {
 
 <section class="sec tight" id="account"><div class="wrap" style="max-width:820px">
   <h2>One Kal Voe account</h2>
-  <p>Sign in to Walkthru, Plot and Survey with Google, Microsoft or your email. It is the same account across all three apps, on the web and on your phone. Plot also works in your browser with no account, and you sign in when you want to share a Project. Each app can also be used on its own.</p>
+  <p>Sign in to Walkthru, Plot and Survey with Google, Microsoft or your email. It is the same account across all three apps, in the browser and in the Mac and Windows apps. Plot also works in your browser with no account, and you sign in when you want to share a Project. Each app can also be used on its own.</p>
   <p>Signing in with Google gives us your name, email address and profile picture, for your account. Read the <a href="/privacy.html">privacy policy</a> and <a href="/terms.html">terms</a>.</p>
   <p class="fine">Kal Voe LLC, New Jersey, United States. Questions? <a href="${MAIL}">Email us</a>.</p>
 </div></section>
@@ -276,6 +276,7 @@ const APP_PAGES = {
       ['Does it work on a phone?', 'Yes. Walkthru is made for walking a site on a phone or tablet, and you can pick the walk up on a computer later.'],
       ['Can the customer see the walk?', 'Only if you share it. You can invite teammates or the customer with a link.'],
       ['Is Walkthru free?', 'Yes. You can open a PDF and mark it up with no account. A free account adds walkthroughs, up to 2 active at a time, with 60 cloud transcription minutes a month.'],
+      ['Is there a desktop app?', `Yes, for Mac and Windows. It opens and keeps your work with no internet, then sends it when you’re back online. <a href="${APPS.walkthru.url}/desktop-app.html">Get Walkthru for your computer</a>.`],
       ['How much does it cost?', `Walkthru Pro is ${money(APPS.walkthru.monthly)} a month or ${money(APPS.walkthru.yearly)} a year on its own, with a ${TRIAL}, or included in the Kal Voe Suite for ${money(SUITE.monthly)} a month.`],
     ],
   },
@@ -304,6 +305,7 @@ const APP_PAGES = {
       ['What can I export?', 'Issued PDF sets with title blocks, and device schedules and a bill of materials as Excel spreadsheets.'],
       ['Does it handle more than one floor?', 'Yes. Devices are organized by floor, and the riser diagram shows how the floors connect.'],
       ['Is Plot free?', 'Yes, while Plot is in early access. It runs in your browser with no account, and your projects are saved on your device as .plt files.'],
+      ['Is there a desktop app?', `Yes, for Mac and Windows. It opens and keeps your work with no internet, then sends it when you’re back online. <a href="${APPS.plot.url}/desktop-app.html">Get Plot for your computer</a>.`],
       ['How much does it cost?', `Plot is free in full while it is in early access, and it is included in the Kal Voe Suite for ${money(SUITE.monthly)} a month. Sign in with your Kal Voe account to share Projects.`],
     ],
   },
@@ -331,6 +333,7 @@ const APP_PAGES = {
       ['Is Survey free?', `Yes. Open a PDF from your device and mark it up with no account, or sign up free for one project, five documents and every markup tool. Survey Pro is ${money(APPS.survey.monthly)} a month or ${money(APPS.survey.yearly)} a year.`],
       ['Do I need Walkthru or Plot?', 'No. Survey works on any PDF drawing. In the Kal Voe Suite, it also takes drawings from Plot and sends as-built notes back.'],
       ['What does the export look like?', 'Site surveys export as Excel (.xlsx) spreadsheets that open in Excel, Google Sheets, Numbers or LibreOffice.'],
+      ['Is there a desktop app?', `Yes, for Mac and Windows. It opens and keeps your work with no internet, then sends it when you’re back online. <a href="${APPS.survey.url}/desktop-app.html">Get Survey for your computer</a>.`],
       ['How much does it cost?', `Survey Pro is ${money(APPS.survey.monthly)} a month or ${money(APPS.survey.yearly)} a year on its own, with a ${TRIAL}, or included in the Kal Voe Suite for ${money(SUITE.monthly)} a month.`],
     ],
   },

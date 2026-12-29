@@ -4,6 +4,32 @@
 // Work still behind a feature flag stays off this list until it is on for all,
 // and beta features (Survey Nightly only, see src/featureFlags.js) never go here.
 export const WHATS_NEW = [
+  { date: '2026-12-29', items: [
+    'Highlights tint the words on the page instead of fading them.',
+    'Visio drawings and Excel sheets come in the way their own programs show them.',
+    'PDFs open in older browsers.',
+    'Photos and voice notes added with no signal are kept, shown and sent later.',
+  ] },
+  { date: '2026-12-27', items: [
+    'One text alignment button sets left, center or right, and top, middle or bottom.',
+    'Arabic, Hebrew and Thai words in marks export to the PDF as you see them.',
+  ] },
+  { date: '2026-12-24', items: [
+    'One Share menu: share, send to Walkthru or Plot, export, print, save to OneDrive or Google Drive, or download the job file.',
+    'A PDF with a password can be added. Survey asks for the password once.',
+    'When something fails, the message says what went wrong in plain words and offers Try again.',
+  ] },
+  { date: '2026-12-23', items: [
+    'Survey has an app for Mac and Windows. It opens and keeps your work with no internet, then sends it when you’re back online.',
+  ] },
+  { date: '2026-12-22', items: [
+    'Bring in a job from Walkthru or Plot, and send the field changes back to Plot.',
+    'Keep a document on this device with Make available offline.',
+    'Sheet Sets, document reviews, revisions and the mark library are on for everyone.',
+  ] },
+  { date: '2026-12-17', items: [
+    'Light mode. Choose Light, Dark or Match system in Settings, under Appearance.',
+  ] },
   { date: '2026-11-10', items: [
     'New pen ink keeps the opacity you picked.',
     'Pen and highlighter strokes stop at the page edge, like shapes do.',

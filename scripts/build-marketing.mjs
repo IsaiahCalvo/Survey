@@ -72,7 +72,7 @@ const FAQ = [
   ['How do site surveys work?', 'Build a checklist template once: the things you check and the questions you ask at each one. On site, drop a marker where each item is, answer Y, N or N/A, and add a note, a photo or a voice note. Export the data and you get a spreadsheet file (.xlsx) with one sheet per category plus a summary. It opens in Excel, Google Sheets, Numbers or LibreOffice. Link a Microsoft 365 workbook and edits made there come back onto the plan.'],
   ['What are spaces and regions?', 'A space is a named set of pages with a region drawn on each page. Turn it on and everything outside the region dims, so you work on one part of a sheet at a time. Markups made inside a space belong to it. We have not found this in any other PDF app.'],
   ['Which markup tools are free?', 'All of them: pen with pressure, highlighter, partial eraser, rectangle, ellipse, polygon, cloud, polyline, line, arrow, count markers, measuring, text, callouts, text highlight and strike-through, OCR and page tools. Drawboard PDF charges for callouts, measuring, OCR and page tools. Survey does not.'],
-  ['Do I need to install anything?', 'No. Survey runs in Chrome, Edge and Safari on computers, tablets and phones. Open survey.kalvoe.com and sign in.'],
+  ['Do I need to install anything?', 'No. Survey runs in Chrome, Edge and Safari on computers, tablets and phones. Open survey.kalvoe.com and sign in. There is also <a href="/desktop-app.html">an app for Mac and Windows</a> if you want one.'],
   ['Does it work with a pen on a tablet?', 'Yes. Apple Pencil or any stylus draws, and your fingers pan and zoom, so you never mark the page by mistake.'],
   ['How do count markers work?', 'Pick a category, tap each item on the plan, and Survey numbers the markers and keeps a running total for every category. Export the totals as a spreadsheet when you are done.'],
   ['Is Survey free?', `Yes. You can mark up a PDF with no sign-up: pick Continue without an account, or use the free PDF tools. A free account adds 1 project, 5 documents, 100MB of storage and every markup tool, with no card needed. Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, with a ${TRIAL}. Walkthru Pro is the same price, and Plot is free while in early access. The Kal Voe Suite has all three apps for ${SUITE_M} a month or ${SUITE_Y} a year, flat.`],
@@ -588,7 +588,8 @@ const devices = page({
 <section class="sec tight"><div class="wrap">${devs()}</div></section>
 <section class="sec"><div class="wrap head">
   <h2>Are there apps to download?</h2>
-  <p>Not yet. Phone, tablet and desktop apps are on the way. Until then the browser version does everything.</p>
+  <p>Yes, for Mac and Windows. The desktop app opens and keeps your work with no internet, then sends it when you’re back online. <a href="/desktop-app.html">Get the desktop app</a>.</p>
+  <p>Phone and tablet apps are on the way. Until then the browser version does everything.</p>
 </div></section>
 ${cta()}`,
 });
