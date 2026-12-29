@@ -54,5 +54,10 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 DOWN=$(look); echo "keyboard down: $DOWN"
 adb exec-out screencap -p > "$OUT/29-keyboard-down.png"
 [ "$(node -p 'JSON.parse(process.argv[1]).keys' "$DOWN")" = 0 ] || fail "the page still thinks the keyboard is up"
+# Keep the words with the tick: while you type, the first press elsewhere only ends the
+# typing (docs/DISMISS-RULES.md, R3), so the next walk's Back would be spent on that.
+[ "$(pick "Keep text")" = ok ] || fail "no tick beside the text box"
+sleep 2
+[ "$(ev "document.querySelector('[data-text-edit-overlay]') ? 'open' : 'shut'")" = shut ] || fail "the tick did not end the typing"
 adb shell settings put secure show_ime_with_hard_keyboard 0
 echo "Keyboard check passed."
