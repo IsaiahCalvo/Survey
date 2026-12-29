@@ -26389,6 +26389,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // who has marks here and which layers hold them, for the dialog's chips,
   // and how many comments the document has, for "Comments (.csv)".
   const [exportFiltersEnabled] = useState(() => isFeatureOn('export-filters'));
+  const exportOnlyModule = useCallback(async () => (await import('./utils/exportPdfModes.js')).onlyModuleExported({
+    moduleId: showSurveyPanel ? selectedModuleId : null,
+    template: selectedTemplate,
+    annotationsByPage: withoutHiddenLayers(annotationsByPage, hiddenLayerIds),
+    surveyMarkers,
+  }), [showSurveyPanel, selectedModuleId, selectedTemplate, annotationsByPage, hiddenLayerIds, surveyMarkers]);
   const exportPageInfo = useCallback(async () => {
     const [{ pagesWithMarks }, { buildExportableSurveyMarkers }] = await Promise.all([
       import('./utils/exportPdfModes.js'),
@@ -26405,6 +26411,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         annotationsByPage: shown,
         surveyMarkers: exportSurveyMarkers,
       }),
+      onlyModule: await exportOnlyModule(),
     };
     if (!exportFiltersEnabled) return info;
     const filters = await import('./utils/exportFilters.js');
@@ -26430,7 +26437,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       layers: layersEnabled ? filters.exportLayers({ annotationsByPage: shown }, layerState) : [],
       commentCount: comments.filter((c) => !c.deletedAt).length,
     };
-  }, [numPages, pageNum, annotationsByPage, hiddenLayerIds, surveyMarkers, exportFiltersEnabled, pdfFile?.id, user?.id, layersEnabled, layerState]);
+  }, [numPages, pageNum, annotationsByPage, hiddenLayerIds, surveyMarkers, exportOnlyModule, exportFiltersEnabled, pdfFile?.id, user?.id, layersEnabled, layerState]);
 
   // Comments (.csv) beside the exported PDF (export filters).
   const exportCommentsCsv = useCallback(async () => {
@@ -26615,7 +26622,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         },
       });
       console.log('[XfdfExport] ' + JSON.stringify({ status: result.status, summary: result.summary }));
-      const message = xfdfResultMessage(result);
+      const message = xfdfResultMessage({ ...result, onlyModule: await exportOnlyModule() });
       if (message) showToast(message.text, message.kind);
     } catch (err) {
       console.error('[XfdfExport] failed:', err);
@@ -26632,6 +26639,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     pdfFile,
     spaces,
     exportableSurveyMarkers,
+    exportOnlyModule,
     exportActiveModuleId,
     showSurveyPanel,
     selectedModuleId,
@@ -26668,7 +26676,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         },
       });
       console.log('[ReviewBundle] ' + JSON.stringify({ status: result.status, files: result.manifest?.files?.map((f) => f.name) || [] }));
-      const message = bundleResultMessage(result);
+      const message = bundleResultMessage({ ...result, onlyModule: await exportOnlyModule() });
       if (message) showToast(message.text, message.kind);
     } catch (err) {
       console.error('[ReviewBundle] failed:', err);
@@ -26685,6 +26693,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     pdfFile,
     spaces,
     exportableSurveyMarkers,
+    exportOnlyModule,
     exportActiveModuleId,
     showSurveyPanel,
     selectedModuleId,

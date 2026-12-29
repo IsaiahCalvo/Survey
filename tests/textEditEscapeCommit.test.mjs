@@ -171,3 +171,12 @@ test('the caret and preventScroll focus behaviour from the edit-modes work is in
   assert.match(overlaySrc, /editableRef\.current\?\.focus\(\{ preventScroll: true \}\)/);
   assert.match(overlaySrc, /const placeCaret = \(attempt\) => \{/);
 });
+
+test('a click with no press before it ends the typing, and first saves the words', () => {
+  // VoiceOver, Voice Control and switches send a click alone. Without this,
+  // Undo took back an older mark while the text box stayed open.
+  assert.match(overlaySrc, /isPresslessClick = \(event\) => event\.type === 'click' && event\.detail === 0/);
+  assert.match(overlaySrc, /commitRef\.current\(isPresslessClick\(e\) \? \{ flush: true \} : undefined\)/);
+  assert.match(overlaySrc, /document\.addEventListener\('click', onPresslessClick, true\)/);
+  assert.match(overlaySrc, /document\.removeEventListener\('click', onPresslessClick, true\)/);
+});

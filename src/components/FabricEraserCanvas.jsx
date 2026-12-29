@@ -538,6 +538,7 @@ const FabricEraserCanvas = memo(({
     };
     worker.onerror = (event) => {
       console.error('[EraserAuditWorker]', event?.message || 'audit worker failed');
+      if (eraseAuditWorkerRef.current === worker) eraseAuditWorkerRef.current = null;
     };
     return () => {
       eraseAuditWorkerRef.current = null;
@@ -579,6 +580,9 @@ const FabricEraserCanvas = memo(({
     document.addEventListener('visibilitychange', onVisibilityChange);
     worker.onerror = (event) => {
       const error = new Error(event?.message || 'Eraser planner worker failed');
+      // A worker whose file could not be loaded (no internet) never answers:
+      // the next erase waited for it until the tool changed. Plan here instead.
+      if (erasePlannerWorkerRef.current === worker) erasePlannerWorkerRef.current = null;
       for (const pending of erasePlannerRequestsRef.current.values()) {
         try {
           pending.resolve(planPageEraseLocally(pending.args, pending.blockedByIndex));

@@ -2160,6 +2160,13 @@ export default function TemplatesEditor({
     focusChecklistItem(id);
   };
   const addItem = (ci, options) => addItemToModule(openMod, ci, options);
+  /* A press on Add takes the focus from the empty line, which removes it and
+     moves the button from under the pointer: the click was lost and no line
+     was left to type in. Keep the caret in the empty line instead. */
+  const keepBlankLine = (e) => {
+    const line = document.activeElement;
+    if (line?.dataset?.checklistItemId && isBlank(line.value)) e.preventDefault();
+  };
   /* Enter on a line with text saves it and opens a new line under it, so a
      checklist is typed in one go; Enter on an empty new line ends the list
      (the blank line goes away on blur). */
@@ -3369,6 +3376,7 @@ export default function TemplatesEditor({
                             ))}
                             </SortableRearrangeList>
                             <button
+                              onMouseDown={keepBlankLine}
                               onClick={() => addItem(i)}
                               style={{
                                 width: '100%', padding: '6px 10px', marginTop: 6,
@@ -4076,7 +4084,7 @@ export default function TemplatesEditor({
                                       </SortableRearrangeRow>
                                     ))}
                                   </SortableRearrangeList>
-                                  <button type="button" className="templates-mobile-add-line" onClick={() => addItem(ci)}>+ Add checklist item</button>
+                                  <button type="button" className="templates-mobile-add-line" onMouseDown={keepBlankLine} onClick={() => addItem(ci)}>+ Add checklist item</button>
                                   {archivedItems.length > 0 ? (
                                     <div className="templates-mobile-archived" data-testid={`mobile-archived-items-${c.id}`}>
                                       <div>Archived ({archivedItems.length})</div>

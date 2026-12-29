@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
-import { exportFileName, pagesWithMarks, parsePageList, pickExportPages } from '../src/utils/exportPdfModes.js';
+import { exportFileName, onlyModuleExported, pagesWithMarks, parsePageList, pickExportPages } from '../src/utils/exportPdfModes.js';
+import { buildPdfExportAnnotationPlan } from '../src/utils/pdfAnnotationsPdfLib.js';
+import { WAITING_MODULE_ID } from '../src/suite/walkthruHandoff.js';
 import { keepOnlyPages, remapLayerStateToPages, stripMarkupAnnotations } from '../src/utils/exportPdfBytes.js';
 
 test('page lists: ranges, single pages, reversed ranges, duplicates', () => {
@@ -108,4 +110,24 @@ test('keepOnlyPages carries the hidden marks and page mirrors to the new page nu
   assert.deepEqual(Object.keys(state.layers.scopedAnnotationsByPage), ['1', '2']);
   assert.deepEqual(state.layers.surveyMarkers, { m1: { pageNumber: 2 }, m2: { pageNumber: 1 } });
   assert.deepEqual(catalogJson(out, 'SurveyPagePresentation'), { 2: { mirrorV: true } });
+});
+
+test('the window names the open module only when marks of another module stay out', () => {
+  const template = { modules: [{ id: 'rough', name: 'Rough-in' }, { id: 'final', name: 'Final' }] };
+  const surveyMarkers = { a: { moduleId: 'rough' }, b: { moduleId: 'final' } };
+  assert.equal(onlyModuleExported({ moduleId: 'final', template, surveyMarkers }), 'Final');
+  assert.equal(onlyModuleExported({ moduleId: null, template, surveyMarkers }), null);
+  assert.equal(onlyModuleExported({ moduleId: 'final', template, surveyMarkers: { b: surveyMarkers.b, w: { moduleId: WAITING_MODULE_ID } } }), null);
+  assert.equal(onlyModuleExported({ moduleId: 'final', template, annotationsByPage: { 1: { objects: [{ id: 'r', moduleId: 'rough' }] } } }), 'Final');
+  assert.equal(onlyModuleExported({ moduleId: 'final', template, annotationsByPage: { 1: { objects: [{ id: 'r' }] } } }), null);
+});
+
+test('a device that waits for a Category goes out with the open module, as on screen', () => {
+  const at = { pageNumber: 1, bounds: { x: 20, y: 20, width: 30, height: 30 } };
+  const plan = buildPdfExportAnnotationPlan({
+    pageSizes: { 1: { width: 400, height: 300 } },
+    surveyMarkers: { here: { ...at, moduleId: 'final' }, waits: { ...at, moduleId: WAITING_MODULE_ID }, other: { ...at, moduleId: 'rough' } },
+    activeModuleId: 'final',
+  });
+  assert.deepEqual(plan.items.map((item) => item.id).sort(), ['here', 'waits']);
 });

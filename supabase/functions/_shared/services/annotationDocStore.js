@@ -1235,6 +1235,11 @@ export function syncByPageToDoc(doc, byPage, {
   // w52: keys whose place in the page array is not the viewer's (a mark a
   // live overlay hid, put back at the end) — left out of the stacking order.
   stackOrderIgnoreKeys = null,
+  // Partly erased marks the caller just wrote onto a page themselves (moved
+  // there by a page change, or brought back by Undo). Their object is not
+  // written here (a lane owns it), but they still need their place in the
+  // page's stack, like every other mark that arrives on a page.
+  arrivedLaneKeys = null,
   // 2026-10-07 (first-open save): NEW marks whose key (or own id) is in
   // `bulkKeys` — a PDF's own markup being imported — are written in their own
   // transaction(s) with `bulkOrigin`, run through `bulkTransact(run)` (the
@@ -1340,7 +1345,14 @@ export function syncByPageToDoc(doc, byPage, {
       const id = String(resolveStorageKey(obj, page, embeddedId));
       present.add(id);
       keysOnPage?.add(id);
-      if (unchanged || isLaneProtected(id)) continue;
+      if (unchanged) continue;
+      if (isLaneProtected(id)) {
+        if (arrivedLaneKeys?.has(id)) {
+          if (!writesByPage.has(page)) writesByPage.set(page, []);
+          writesByPage.get(page).push({ key: id, pageKey: String(pageKey), placeOnly: true });
+        }
+        continue;
+      }
       if (viewer && isViewerUntouched(viewer, id, obj)) continue;
       if (!writesByPage.has(page)) writesByPage.set(page, []);
       writesByPage.get(page).push({
@@ -1419,7 +1431,14 @@ export function syncByPageToDoc(doc, byPage, {
     topZByPage.set(pageKey, next);
     return next;
   };
-  const writeEntry = (page, { key, object, pageKey }) => {
+  const writeEntry = (page, { key, object, pageKey, placeOnly }) => {
+    if (placeOnly) {
+      const placed = readAnnotationEntry(doc, key);
+      if (!placed || String(placed.p) !== String(page)) return false;
+      createdKeys.add(key);
+      writeAnnotationZ(doc, key, nextTopZ(String(pageKey)));
+      return false;
+    }
     const stored = readAnnotationEntry(doc, key);
     let base;
     let basePage;
