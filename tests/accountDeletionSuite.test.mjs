@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { runAccountDeletionStages } from '../supabase/functions/_shared/accountDeletion.ts';
+import { planOwnedCompanies, runAccountDeletionStages } from '../supabase/functions/_shared/accountDeletion.ts';
 import { groupWalkthruRows, isMissingTable } from '../supabase/functions/_shared/accountExportRows.ts';
 import { applyFunctionsUrlOverride, functionsUrlOverride } from '../src/utils/functionsUrlOverride.js';
 import { requestAccountExport } from '../src/services/accountExport.js';
@@ -42,6 +42,20 @@ test('delete-account prepares Walkthru and removes only files still the person\'
   assert.match(source, /cancelBilling:[\s\S]*prepareSuite:[\s\S]*deleteDatabaseRows:[\s\S]*removeStorage:[\s\S]*deleteAuthUser:/);
   assert.match(source, /'account_deletion_storage_objects_suite'/);
   assert.doesNotMatch(source, /'account_deletion_storage_objects'/);
+});
+
+test('the only owner of a company with people or a paid plan is refused; an empty unpaid company goes too (KAL-1016)', () => {
+  const company = (rest) => ({ id: 'c1', billingStatus: null, otherOwners: 0, otherPeople: 0, ...rest });
+  assert.deepEqual(planOwnedCompanies([]), { refuse: false, remove: [] });
+  assert.deepEqual(planOwnedCompanies([company({})]), { refuse: false, remove: ['c1'] });
+  assert.equal(planOwnedCompanies([company({ otherPeople: 2 })]).refuse, true);
+  for (const billingStatus of ['active', 'trialing', 'past_due']) {
+    assert.deepEqual(planOwnedCompanies([company({ billingStatus })]), { refuse: true, remove: [] });
+  }
+  // Someone else still owns it: it stays, and the person may go.
+  assert.deepEqual(planOwnedCompanies([company({ billingStatus: 'active', otherOwners: 1, otherPeople: 1 })]), { refuse: false, remove: [] });
+  const source = read('supabase/functions/delete-account/index.ts');
+  assert.match(source, /if \(companies\.refuse\) return json\(409[\s\S]*await runAccountDeletionStages\(/);
 });
 
 test('migration: a metric for a deleted person is skipped instead of failing the Auth delete', () => {

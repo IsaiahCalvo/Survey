@@ -19,6 +19,29 @@ export async function runAccountDeletionStages(stages: AccountDeletionStages) {
   await stages.deleteAuthUser();
 }
 
+export type OwnedCompany = {
+  id: string;
+  billingStatus: string | null;
+  otherOwners: number;
+  otherPeople: number;
+};
+
+export const COMPANY_OWNER_MESSAGE = "You're the only owner of a company. Make someone else an owner, or cancel its plan and delete it, then delete your account. Nothing was deleted.";
+
+const BILLED = new Set(['active', 'trialing', 'past_due']);
+
+// The rules leave_organization and delete_organization already keep. Without
+// them here, the last owner's account went and the company stayed: billed, with
+// nobody left who could cancel it or let anyone in.
+export function planOwnedCompanies(owned: OwnedCompany[]) {
+  const alone = owned.filter((company) => company.otherOwners === 0);
+  return {
+    refuse: alone.some((company) => company.otherPeople > 0 || BILLED.has(company.billingStatus ?? '')),
+    remove: alone.filter((company) => company.otherPeople === 0 && !BILLED.has(company.billingStatus ?? ''))
+      .map((company) => company.id),
+  };
+}
+
 export function isMissingStripeCustomer(error: unknown) {
   const value = error as { code?: string; statusCode?: number; type?: string } | null;
   return value?.code === 'resource_missing'

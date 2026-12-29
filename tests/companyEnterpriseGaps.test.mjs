@@ -9,7 +9,7 @@ import {
   handleSendInviteEmail, companyInviteUrl, CANONICAL_ORIGIN,
 } from '../supabase/functions/send-invite-email/handler.js';
 import { authorizeUserSend, userTemplateSubject, USER_TEMPLATES, INVITE_TEMPLATES } from '../supabase/functions/send-email/policy.js';
-import { inviteEmailSummary, describeActivity } from '../src/services/companyService.js';
+import { inviteEmailSummary, companyFileSlug, describeActivity } from '../src/services/companyService.js';
 import { companySignInRequiredMessage } from '../src/utils/companySignIn.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 import { csvCell, surveyItemsCsv, surveySummaryText, EXPORT_CSV_MAX_ROWS } from '../supabase/functions/_shared/surveyExportText.js';
@@ -114,6 +114,13 @@ test('invite banner says whether the email went out', () => {
     'Invited a@x.com. We emailed them; they join from Settings, Company.');
   assert.match(inviteEmailSummary([{ address: 'b@x.com', email: 'needs-plan' }]), /need Pro or a paid company plan/);
   assert.match(inviteEmailSummary([{ address: 'c@x.com', email: 'failed' }]), /did not go out/);
+  assert.match(inviteEmailSummary([{ address: 'd@x.com', email: 'recent' }]), /^We emailed d@x\.com a few minutes ago, so no second email went out/);
+});
+
+test('the activity log file is named after the company, letters kept', () => {
+  assert.equal(companyFileSlug('Bright & Söhne <Schools>'), 'bright-sohne-schools');
+  assert.equal(companyFileSlug('東京 Tech'), '東京-tech');
+  assert.equal(companyFileSlug('!!!'), 'company');
 });
 
 test('require-SSO log rows and the sign-in note read as words', () => {
