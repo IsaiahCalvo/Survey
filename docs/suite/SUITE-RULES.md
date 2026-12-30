@@ -775,11 +775,16 @@ leaves out a row it has no use for, never moves one:
 1. Invite people or copy link…
 2. Send to Survey, Send to Walkthru, Send to Plot (never the app you are in)
 3. Plot only: Issue Revision N…, the final PDF with its revision marked. Then
-   Export PDF…, Print…, then the app's other files (PowerPoint, Excel, Visio…)
+   Export PDF…, Print…, then the app's other files, in this order: PowerPoint,
+   Excel, Visio and CAD (Plot only), Survey's survey report, then the lists
+   (CSV, XFDF, ZIP)
 4. Save to OneDrive…, Save to Google Drive…
-5. Download job file (.kvjob)
+5. Save a copy of this job (Plot, a .plt file), Save a copy of this document
+   (Survey and Walkthru, a .kvjob file)
 
-The word is "Export", never "Download", but for the job file.
+The word is "Export", never "Download". Row 5 says what the file is for (owner
+2026-12-30, on "Download job file" and "Save backup": what are they for?). It is
+one row, never two, and the file opens again in the app that saved it.
 
 - **Row 1** says what it does (owner 2026-12-30, KAL-1071: he pressed "Share…"
   and looked for Google Drive there). It opens Document access: people by email
@@ -790,10 +795,11 @@ The word is "Export", never "Download", but for the job file.
   project; Plot leaves it out, a job is always one document), its Project
   ("No project" first, then yours, then New project…), Cancel and Send. It says
   "Sending…" in the button and shows a failure in the window. A file sent with
-  no project is its sender's alone.
+  no project is its sender's alone. In Plot the window also has "No internet?
+  Save a file" (a .kvjob), since Survey and Walkthru can't open a .plt.
 - **Someone who can only view** (an invite as Viewer, or a public link) gets
   Export PDF… and Print…, and with an invite the other files too. Share, Send
-  and the job file stay with the people who can edit.
+  and the saved copy stay with the people who can edit.
 - **Export PDF…** opens one window: which pages, and Annotated, Flattened or
   Original where the app has them. It ends with the toast "Exported <file>". A copy
   with marks on a PDF the person brought is `X-annotated.pdf` (Survey,
@@ -806,7 +812,16 @@ The word is "Export", never "Download", but for the job file.
   Template's row stay "Share".
 - **The live Excel list** is one row, "Sync Excel workbook" (Walkthru, Plot),
   with the rows that save to a drive. With no workbook yet, it asks which one,
-  or where to keep a new one.
+  or where to keep a new one. Survey's goes to Google too, so its row is "Sync
+  Excel or Google Sheets…"; it opens Survey with the live sync panel up.
+- **Share shows every file the app can make** (owner 2026-12-30: Survey's Excel
+  export was not there). Excel is in all three. Visio and CAD are Plot's only:
+  Walkthru and Survey mark up a PDF, they don't draw a plan. A row never hides
+  because a mode is off. When Survey's file would be empty, the row stays,
+  dimmed, and says why ("Add a survey item to export"). An empty list from
+  Walkthru or Plot keeps its headings, to fill in. A list that follows a
+  panel's own filters stays in that panel. With no account, Export PDF, Print
+  and PowerPoint still work.
 
 ### The New / Import window
 
@@ -877,7 +892,27 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Arrange: what sits over what on the page | Two overlapping boxes, one brought to the front (Lucide `bring-to-front`). Never the Layers stack, which means Layers and Move to layer | `arrange` in `src/Icons.jsx`, on the mark menu | Survey's own | `bringFront` in `src/shell/menu-icons.ts` |
 | Pages | An open book | `pages` in `src/Icons.jsx` | Survey's own | `pages` in `src/shell/icons.ts` |
 | Get the desktop app | Lucide `monitor-down`: a screen with an arrow down | `monitorDown` in `src/Icons.jsx` | `monitorDown` in `home-icons.tsx` | `sMonitorDown` in `src/shell/icons.ts` |
-| Send to Survey, Send to Walkthru, Send to Plot | The app it goes to: Lucide `clipboard-check` (Survey), `footprints` (Walkthru), `drafting-compass` (Plot) | Words only where its menus show no icons | `walkthrough-card-menu.tsx` (Home card menu), `share-menu-icons.tsx` (Share menu) | To change: Send to Survey and Send to Walkthru in `src/shell/head-menus.ts` still use `share` |
+| Survey, Walkthru, Plot: wherever an app is named beside an icon (Send to…, New / Import, a project's files) | That app's own mark, as on its tab icon. Never a clipboard, footprints or a compass | `surveyApp`, `walkthruApp`, `plotApp` in `src/Icons.jsx` | `SurveyAppRowIcon` and the rest in `share-menu-icons.tsx`; `home-icons.tsx` | `surveyApp`, `walkthruApp` in `src/shell/suite-icons.ts` |
+| OneDrive, Google Drive, Google Sheets, Excel, PowerPoint, Visio, Google, Microsoft | The maker's own logo | `oneDrive`, `googleDrive`, `excel` and the rest in `src/Icons.jsx` | `BrandLogo` | `SUITE_LOGOS` in `src/shell/suite-icons.ts` |
+| A PDF, CAD or CSV file | Our own page with a band: PDF red, CAD indigo, CSV green | `filePdf`, `fileCsv` | `FilePdfRowIcon`, `CsvRowIcon` | `filePdf`, `fileCad`, `fileCsv` |
+
+### Logos
+
+Owner, 2026-12-30 (KAL-1072): "it needs to be the right icon for Survey, Plot,
+same thing for Walkthru, in all three apps", and one icon for each kind of file.
+
+- Every logo comes from one file, `src/utils/brandLogos.js`. Survey holds the
+  source: `brand/logos/` has each maker's own file, with where it came from and
+  its rules of use in the README there. `scripts/build-brand-logos.mjs` makes
+  the file; Walkthru (`apps/web/src/vendor/survey-look/`) and Plot
+  (`src/vendor/survey-feel/`) carry it byte for byte.
+- Never redraw, recolour, crop or turn a maker's logo, and never type one in by
+  hand. A new maker: get the file from the maker's own site first.
+- Adobe's PDF mark and Autodesk's marks need a licence, so PDF and CAD wear our
+  own page. Don't put theirs in.
+- A logo is drawn 2px over the icons beside it (16 in a 14 slot) and takes the
+  same room. It fades when its row is off.
+- Two rows for one maker share its logo (Export Excel, Sync Excel workbook).
 
 ## Shared words
 

@@ -35,6 +35,9 @@ import { OPEN_VIEWER_SHARE_EVENT } from './utils/viewerShare.js';
 import { OPEN_EXPORT_PDF_EVENT, PRINT_DOCUMENT_EVENT } from './utils/exportPdfModes.js';
 import { printOnPhone } from './utils/printOnPhone.js';
 import { shareMenuRows } from './utils/shareMenuRows.js';
+import { surveyTemplateForShare } from './utils/surveyForShare.js';
+import { surveyMemoryDocumentKey } from './utils/surveyLastTemplate.js';
+import { askForSheetPanel } from './services/sheetPanelRequest.js';
 import { driveIcon, drivePlace } from './utils/driveLinks.js';
 import { PageGridMenu } from './components/PageGridSettings';
 import { PaperOverlayGlyph, PaperOverlayMenu } from './components/PaperOverlayMenu.jsx';
@@ -299,6 +302,8 @@ const PinnedToolsDockChunk = preloadedComponent(() => import('./components/Pinne
 const PinnedToolsDock = PinnedToolsDockChunk.Component;
 const ExportPdfDialogChunk = lateDialog(() => import('./components/ExportPdfDialog'), 'Export PDF');
 const ExportPdfDialog = ExportPdfDialogChunk.Component;
+const SurveyReportDialogChunk = lateDialog(() => import('./components/SurveyReportDialog.jsx'), 'Export survey report');
+const SurveyReportDialog = SurveyReportDialogChunk.Component;
 // What an export runs, so a PDF can also be exported with no internet.
 warmLater(() => import('./utils/exportPdfModes.js'), () => import('./utils/exportPdfBytes.js'), () => import('./utils/exportFilters.js'), () => import('./utils/pdfAnnotationsPdfLib'), () => import('./utils/pdfOutline.js'), () => import('./utils/exportMarkAuthors.js'));
 // Share from inside a document (Nightly 'viewer-share'): the Home share dialogs.
@@ -3031,6 +3036,7 @@ export default function App({ devPreviewReturnTab = null }) {
     if (!canFetchChunksNow()) return;
     if (pinnedToolsEnabled) PinnedToolsDockChunk.load().catch(() => {});
     ExportPdfDialogChunk.load().catch(() => {});
+    SurveyReportDialogChunk.load().catch(() => {});
     if (viewerShareEnabled) {
       ShareModalChunk.load().catch(() => {});
       AccessManagementModalChunk.load().catch(() => {});
@@ -3114,6 +3120,9 @@ export default function App({ devPreviewReturnTab = null }) {
   // a document opened from OneDrive writes its marked-up PDF back there.
   const [driveSyncEnabled] = useState(() => isFeatureOn('drive-sync-back'));
   const [driveSyncCardOpen, setDriveSyncCardOpen] = useState(false);
+  const [surveyReportOn] = useState(() => isFeatureOn('survey-report'));
+  const [sheetSyncOn] = useState(() => isFeatureOn('sheet-team-sync'));
+  const [surveyReportOpen, setSurveyReportOpen] = useState(false);
   const exportDriveBytes = useCallback(async () => {
     const result = await bottomToolbarApiRef.current?.exportPdfWithOptions?.({ mode: 'annotated', deliver: false });
     return result?.ok && result.bytes ? result.bytes : null;
@@ -3138,11 +3147,22 @@ export default function App({ devPreviewReturnTab = null }) {
     }
     dashboardRef.current?.sendDocumentTransfer(row, app);
   };
-  const surveyHasItems = (() => {
-    const template = rightRailApi?.pdfFile === activeTab?.file ? rightRailApi?.selectedTemplate : null;
-    const moduleIds = new Set((template?.modules || template?.spaces || []).map((module) => module.id));
-    return moduleIds.size > 0 && Object.values(rightRailApi?.surveyMarkers || {}).some((marker) => moduleIds.has(marker?.moduleId));
-  })();
+  // KAL-1001: Excel, the report and the live sheet are here with Survey off
+  // too. Excel always has its row; with no survey item yet it says so.
+  const surveyApi = rightRailApi?.pdfFile === activeTab?.file ? rightRailApi : null;
+  const shareSurveyTemplate = useMemo(() => surveyTemplateForShare({
+    selected: surveyApi?.selectedTemplate,
+    templates: surveyApi?.surveyTemplates,
+    markers: surveyApi?.surveyMarkers,
+    documentKey: surveyMemoryDocumentKey(surveyApi?.pdfFile),
+    versionOf: surveyApi?.surveyTemplateVersionForDocument,
+  }), [surveyApi?.selectedTemplate, surveyApi?.surveyTemplates, surveyApi?.surveyMarkers, surveyApi?.pdfFile]); // eslint-disable-line react-hooks/exhaustive-deps
+  const openLiveSheet = () => {
+    if (proLocked('survey')) return;
+    askForSheetPanel(activeTab?.file?.id);
+    setMobileSurveyRequestKey((key) => key + 1); // unfolds the Survey panel, on a computer too
+    if (!surveyApi?.showSurveyPanel) surveyApi?.handleSurveyToggle?.({ look: true });
+  };
   // A person who can only view gets the exports and Print, not Share, Send or
   // the job file (SUITE-RULES, "The Share menu").
   const shareViewOnly = bottomToolbarApi?.viewOnly === true;
@@ -3155,21 +3175,26 @@ export default function App({ devPreviewReturnTab = null }) {
     // The phone apps have no print window; their share sheet has Print in it.
     print: isNativeApp() ? (exportReady ? () => printOnPhone(bottomToolbarApi.exportPdfWithOptions) : null) : () => window.dispatchEvent(new CustomEvent(PRINT_DOCUMENT_EVENT)),
     exportPptx: exportReady ? () => setExportPdfDialogKind('pptx') : null,
-    exportXlsx: surveyHasItems && rightRailApi?.handleExportSurveyToExcel
-      ? () => { if (!proLocked('excel')) rightRailApi.handleExportSurveyToExcel(); } : null,
+    exportXlsx: surveyApi?.handleExportSurveyToExcel
+      ? () => { if (!surveyApi.isExporting && !proLocked('excel')) surveyApi.handleExportSurveyToExcel(null, { template: shareSurveyTemplate }); } : null,
+    surveyReport: shareSurveyTemplate && surveyReportOn ? () => { if (!proLocked('excel')) setSurveyReportOpen(true); } : null,
     exportXfdf: bottomToolbarApi?.exportXfdf,
     exportZip: bottomToolbarApi?.exportReviewBundle,
     pdfTools: openPdfToolsForActiveTab,
     saveOneDrive: exportReady ? withAccount(() => setExportPdfDialogKind('onedrive')) : null,
     saveGoogle: exportReady ? withAccount(() => setExportPdfDialogKind('google')) : null,
     driveSync: driveSync.enabled && driveSync.link ? () => setDriveSyncCardOpen(true) : null,
+    liveSheet: shareSurveyTemplate && sheetSyncOn && !shareViewOnly && activeTab?.file?.id ? withAccount(openLiveSheet) : null,
     jobFile: !shareViewOnly && typeof bottomToolbarApi?.readForJobFile === 'function' ? () => dashboardRef.current?.downloadJobFile?.({
       id: persistableDocumentId(activeTab) || activeTab?.file?.id || activeTab?.id,
       name: activeTab?.name || activeTab?.file?.name || '',
       projectId: activeTab?.file?.projectId ?? null,
       read: bottomToolbarApi.readForJobFile,
     }) : null,
-  }, driveSync.link ? { driveSync: { label: `Sync to ${drivePlace(driveSync.link)}…`, icon: driveIcon(driveSync.link) } } : {});
+  }, {
+    ...(driveSync.link ? { driveSync: { label: `Sync to ${drivePlace(driveSync.link)}…`, icon: driveIcon(driveSync.link) } } : {}),
+    ...(shareSurveyTemplate ? {} : { exportXlsx: { offReason: 'Add a survey item to export' } }),
+  });
 
   // Page grid spacing (Survey Nightly only, beta flag 'grid-settings').
   const [gridSettingsEnabled] = useState(() => isFeatureOn('grid-settings'));
@@ -4829,20 +4854,20 @@ export default function App({ devPreviewReturnTab = null }) {
                   typeof bottomToolbarApi.exportPdfWithOptions === 'function'
                     ? {
                       label: 'Export PDF…',
-                      icon: 'download',
+                      icon: 'filePdf',
                       title: 'Annotated, flattened or plain, and which pages.',
                       onSelect: () => setExportPdfDialogKind('pdf'),
                     }
-                    : { label: 'Export annotated PDF', icon: 'download', onSelect: bottomToolbarApi.exportAnnotatedPdf },
+                    : { label: 'Export annotated PDF', icon: 'filePdf', onSelect: bottomToolbarApi.exportAnnotatedPdf },
                   {
                     label: 'Export annotations (XFDF)',
-                    icon: 'download',
+                    icon: 'fileDown',
                     title: 'Your marks in a separate file for Acrobat or Bluebeam. Your PDF stays the same.',
                     onSelect: bottomToolbarApi.exportXfdf,
                   },
                   {
                     label: 'Export review package (ZIP)',
-                    icon: 'download',
+                    icon: 'fileArchive',
                     title: 'Your marks, a log of changes and page pictures in one ZIP file. Your PDF stays the same.',
                     onSelect: bottomToolbarApi.exportReviewBundle,
                   },
@@ -7320,6 +7345,15 @@ export default function App({ devPreviewReturnTab = null }) {
           connectMicrosoft={msLogin}
           fileName={activeTab?.name || activeTab?.file?.name || ''}
           onClose={() => setExportPdfDialogKind(null)}
+        />
+      )}
+      {surveyReportOpen && shareSurveyTemplate && (
+        <SurveyReportDialog
+          template={shareSurveyTemplate}
+          templates={surveyApi?.surveyTemplates}
+          markers={surveyApi?.surveyMarkers}
+          pdfFile={surveyApi?.pdfFile}
+          onClose={() => setSurveyReportOpen(false)}
         />
       )}
       {viewerShareEnabled && (

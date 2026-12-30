@@ -72,7 +72,7 @@ import { RAIL_CONTROL, RAIL_CONTROL_GLYPH, RAIL_GLYPH, getPDFId } from './viewer
 import { useViewerSideOccluderRef } from './utils/viewerSideOverlay.js';
 import { autoCompleteOn, resolveAutoCompleteEntity } from './utils/surveyAutoEntity.js';
 import { shownChecklist } from './services/conditionalLines.js';
-import { reportKitFor } from './services/reportKits/index.js';
+import { downloadSurveyReportAs, surveyReportKit } from './services/surveyReport.js';
 import { answerMeans, answerSetFor, answerTone, isItemIssue, itemKind, sameAnswer } from './services/answerSets.js';
 import TypedAnswerInput, { CHOICE_BUTTONS_MAX, ChoiceSelect } from './components/TypedAnswerInput.jsx';
 import SurveyReportMenu from './components/SurveyReportMenu.jsx';
@@ -695,21 +695,12 @@ const SurveySpacesRail = ({
   const [trackingFilter, setTrackingFilter] = useState(EMPTY_TRACKING_FILTER);
   const trackingPeople = useDocumentPeople(pdfFile?.id || null, { enabled: trackingOn });
   const [isReporting, setIsReporting] = useState(false);
-  // The report layout comes from the live template: it is an output choice,
-  // not part of the template version a document keeps.
-  const reportKitOf = () => reportKitFor(availableSurveyTemplates.find((t) => t.id === selectedTemplate?.id) || selectedTemplate);
+  const reportKitOf = () => surveyReportKit(selectedTemplate, availableSurveyTemplates);
   const handleSurveyReport = async (format = 'pptx') => {
     if (proLocked('excel') || isReporting) return;
     setIsReporting(true);
     try {
-      // people: names the assignee in each item's follow-up (marker tracking).
-      const input = { template: selectedTemplate, markers: surveyMarkers, documentName: pdfFile?.name || '', kit: reportKitOf(), people: trackingPeople };
-      let fileName;
-      // The PDF puts a crop of the plan beside each issue.
-      if (format === 'pdf') fileName = await (await import('./services/surveyReportPdf.js')).downloadSurveyReportPdf({ ...input, planFile: pdfFile });
-      else if (format === 'xlsx') fileName = await (await import('./services/surveyReportXlsx.js')).downloadSurveyReportXlsx(input);
-      else if (format === 'csv') fileName = (await import('./services/surveyReportCsv.js')).downloadSurveyReportCsv(input);
-      else fileName = await (await import('./services/surveyReportPptx.js')).downloadSurveyReport(input);
+      const fileName = await downloadSurveyReportAs(format, { template: selectedTemplate, templates: availableSurveyTemplates, markers: surveyMarkers, pdfFile, people: trackingPeople });
       // Say where it went, as Export data does.
       showToast(`Exported ${fileName}`, 'success');
     } catch (error) {
@@ -4705,7 +4696,7 @@ const SurveySpacesRail = ({
                       >
                         {isExporting
                           ? <Spinner size={mobileMode ? 16 : 14} color="var(--text-1)" trackColor="var(--surface-3)" />
-                          : <Icon name="download" size={mobileMode ? 16 : 14} color="currentColor" />}
+                          : <Icon name="excel" size={16} />}
                         <span>{isExporting ? 'Exporting\u2026' : 'Export data'}</span>
                       </button>
                       {surveyReportOn && (
@@ -4932,7 +4923,7 @@ const SurveySpacesRail = ({
                             className="survey-rail__menu-item"
                             {...keyboardControlProps(null, { role: 'menuitem' })}
                           >
-                            <Icon name="document" size={14} color="currentColor" />
+                            <Icon name="excel" size={16} />
                             Open Excel
                           </div>
                           {/* Push and Pull read and write the linked file, which only the

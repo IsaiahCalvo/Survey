@@ -16,6 +16,7 @@ const { code } = await transformWithOxc([
   'const useTooltip = () => () => ({}), useBackLayer = () => {}, watchLightPopover = () => () => {}, sheetLayoutInput = () => ({}), readClaim = () => null;',
   'const sheetSyncCall = (...args) => window.call(...args);',
   'const failureWords = (what) => what + ".";',
+  'const onSheetPanelRequest = () => () => {}, takeSheetPanelRequest = () => false;',
   client.match(/export const sheetTemplateId = .*;/)[0],
   source.replace(/^import .*$/gm, ''),
 ].join('\n'), 'SheetSyncButton.jsx', { lang: 'jsx' });

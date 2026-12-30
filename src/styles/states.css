@@ -14,6 +14,9 @@
    it from here. */
 html { -webkit-tap-highlight-color: transparent; }
 
+/* A logo keeps its own colours, so on a control that is off it fades. */
+:is(:disabled, [aria-disabled='true']) > [data-logo] { opacity: 0.45; }
+
 /* A ticked box wears the accent, as Walkthru's, never the browser's blue. */
 input:is([type='checkbox'], [type='radio']) {
   accent-color: var(--accent);

@@ -12,7 +12,9 @@
 // whatever mode is on, so an app's dark block can point at the dark value
 // with no change in light mode. --kv-<name> follows data-theme. Accents
 // carry the app: --kv-dark-walkthru-accent-hover. Motion: --kv-motion-<name>.
-// Sizes: --kv-size-<name>.
+// Sizes: --kv-size-<name>. The app marks' own colours come from
+// brand/icons/icons.mjs: --kv-logo-survey (Survey's icon gold is brighter in
+// light mode than its accent).
 //
 //   node scripts/build-suite-tokens.mjs           write the file
 //   node scripts/build-suite-tokens.mjs --check   fail if it is out of date
@@ -20,6 +22,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APPS, THEMES } from '../brand/icons/icons.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const RULES_PATH = join(root, 'docs/suite/SUITE-RULES.md');
@@ -117,6 +120,7 @@ export function renderSuiteTokens({ colours, accents, motion, sizes, easeOut, ea
     for (const a of accents.filter((x) => x.mode === mode)) {
       for (const v of a.values) out.push(`  --kv-${mode}-${a.app}-${v.name}: ${v.value};`);
     }
+    for (const app of APPS) out.push(`  --kv-${mode}-logo-${app}: ${THEMES[mode][app]};`);
   }
   for (const m of motion) out.push(`  --kv-motion-${m.name}: ${m.value};`);
   for (const z of sizes) out.push(`  --kv-size-${z.name}: ${z.value};`);
@@ -130,6 +134,7 @@ export function renderSuiteTokens({ colours, accents, motion, sizes, easeOut, ea
         out.push(`  --kv-${app}-${v.name}: var(--kv-${mode}-${app}-${v.name});`);
       }
     }
+    for (const app of APPS) out.push(`  --kv-logo-${app}: var(--kv-${mode}-logo-${app});`);
   };
   followMode('dark');
   out.push('}', '', 'html[data-theme="light"] {');

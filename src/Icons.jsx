@@ -18,8 +18,10 @@ import counterIconUrl from './assets/icons/counter.svg';
 import calloutIconUrl from './assets/icons/callout-arrow-outline.svg';
 import textBoxIconUrl from './assets/icons/text-box-selection.svg';
 import shapesIconUrl from './assets/icons/shapes.svg';
-import oneDriveLogoUrl from './assets/brand/onedrive-logo.svg';
-import googleDriveLogoUrl from './assets/brand/googledrive-logo.svg';
+import {
+  logoSurvey, logoWalkthru, logoPlot, logoPdf, logoCsv, logoOneDrive, logoGoogleDrive,
+  logoGoogleSheets, logoExcel, logoPowerPoint, logoMicrosoft, logoGoogle,
+} from './utils/brandLogos.js';
 
 /*
  * HOUSE ICON GEOMETRY — owner ruling 2026-09-16.
@@ -151,41 +153,40 @@ const HATCH_BOX = 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 
 const SHARE_FILE = 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z';
 const SHARE_FILE_FOLD = 'M14 2v4a2 2 0 0 0 2 2h4';
 
+/** A logo keeps its own colours. Only the page of a file icon takes `color`. */
+const renderLogo = (logo, size, color, style, className) => (logo.src
+  ? <img data-logo="" src={logo.src} alt="" aria-hidden="true" draggable={false} width={size} height={size} style={style} className={className} />
+  : (
+    <svg
+      data-logo=""
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox={logo.box}
+      xmlns="http://www.w3.org/2000/svg"
+      style={color && color !== 'currentColor' ? { color, ...style } : style}
+      className={className}
+      dangerouslySetInnerHTML={{ __html: logo.body }}
+    />
+  ));
+
 const ICON_RENDERERS = {
-    oneDrive: (size, _color, style, className) => (
-      <img
-        src={oneDriveLogoUrl}
-        alt=""
-        aria-hidden="true"
-        className={className}
-        style={{ ...style, width: size * 1.45, height: size, objectFit: 'contain' }}
-      />
-    ),
-    googleDrive: (size, _color, style, className) => (
-      <img
-        src={googleDriveLogoUrl}
-        alt=""
-        aria-hidden="true"
-        className={className}
-        style={{ ...style, width: size * 1.12, height: size, objectFit: 'contain' }}
-      />
-    ),
-    google: (size, _color, style, className) => (
-      <svg width={size} height={size} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
-        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-      </svg>
-    ),
-    microsoft: (size, _color, style, className) => (
-      <svg width={size} height={size} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
-        <path d="M2 2h9.5v9.5H2z" style={{ fill: 'var(--brand-microsoft-red)' }} />
-        <path d="M12.5 2H22v9.5h-9.5z" style={{ fill: 'var(--brand-microsoft-green)' }} />
-        <path d="M2 12.5h9.5V22H2z" style={{ fill: 'var(--brand-microsoft-blue)' }} />
-        <path d="M12.5 12.5H22V22h-9.5z" style={{ fill: 'var(--brand-microsoft-yellow)' }} />
-      </svg>
-    ),
+    // Logos (KAL-1072): the suite's own apps, other makers, and one icon for each
+    // kind of file. All from utils/brandLogos.js, which Walkthru and Plot copy.
+    ...Object.fromEntries(Object.entries({
+      surveyApp: logoSurvey,
+      walkthruApp: logoWalkthru,
+      plotApp: logoPlot,
+      oneDrive: logoOneDrive,
+      googleDrive: logoGoogleDrive,
+      googleSheets: logoGoogleSheets,
+      excel: logoExcel,
+      powerPoint: logoPowerPoint,
+      filePdf: logoPdf,
+      fileCsv: logoCsv,
+      google: logoGoogle,
+      microsoft: logoMicrosoft,
+    }).map(([name, logo]) => [name, (size, color, style, className) => renderLogo(logo, size, color, style, className)])),
     // Document/File icons
     document: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
@@ -1019,33 +1020,12 @@ const ICON_RENDERERS = {
         <path d="M4 9L9 4H20V15L15 20M15 9L20 4" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
-    // Send to Walkthru, Send to Plot: Lucide "footprints" and
-    // "drafting-compass" (ISC), as the other two apps draw them.
-    sendToWalkthru: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z',
-      'M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z',
-      'M16 17h4', 'M4 13h4',
-    ]),
-    sendToPlot: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'm12.99 6.74 1.93 3.44', 'M19.136 12a10 10 0 0 1-14.271 0', 'm21 21-2.16-3.84', 'm3 21 8.02-14.26',
-      'M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
-    ]),
-    // The Share menu's rows (KAL-1001): Lucide file-text, printer,
-    // presentation, file-spreadsheet, file-down, file-archive, cloud-upload,
-    // hard-drive-upload and package (ISC), the same picture for
-    // the same row in all three apps.
-    filePdf: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      SHARE_FILE, SHARE_FILE_FOLD, 'M10 9H8', 'M16 13H8', 'M16 17H8',
-    ]),
+    // The Share menu's rows that have no logo (KAL-1001): Lucide printer,
+    // file-down, file-archive, cloud-upload and package (ISC), the same picture
+    // for the same row in all three apps.
     printer: (size, color, style, className) => strokeGlyph(size, color, style, className, [
       'M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2', 'M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6',
       'M7 14h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1Z',
-    ]),
-    presentation: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'M2 3h20', 'M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3', 'm7 21 5-5 5 5',
-    ]),
-    fileSpreadsheet: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      SHARE_FILE, SHARE_FILE_FOLD, 'M8 13h2', 'M14 13h2', 'M8 17h2', 'M14 17h2',
     ]),
     fileDown: (size, color, style, className) => strokeGlyph(size, color, style, className, [
       SHARE_FILE, SHARE_FILE_FOLD, 'M12 18v-6', 'm9 15 3 3 3-3',
@@ -1055,9 +1035,6 @@ const ICON_RENDERERS = {
     ]),
     cloudUpload: (size, color, style, className) => strokeGlyph(size, color, style, className, [
       'M12 13v8', 'M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242', 'm8 17 4-4 4 4',
-    ]),
-    driveUpload: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'm16 6-4-4-4 4', 'M12 2v8', 'M4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z', 'M6 18h.01', 'M10 18h.01',
     ]),
     package: (size, color, style, className) => strokeGlyph(size, color, style, className, [
       'M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z',
