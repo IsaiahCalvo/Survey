@@ -67,7 +67,9 @@ export function describeInviteSendResult(email, result) {
     // Never show database words (r5b #1, 2026-11-24): a refusal by the
     // server's access rules means this person may not invite here.
     const refused = /row-level security|permission denied|42501/i.test(String(result?.error || ''));
-    const reason = refused ? 'Only the project owner can invite people.' : (asSentence(result?.error) || 'Try again.');
+    // The service's own lead would say it twice: "Couldn't invite x. Could not create the invite. …"
+    const why = asSentence(String(result?.error || '').replace(/^Could not create the invite\.\s*/, ''));
+    const reason = refused ? 'Only the project owner can invite people.' : (why || 'Try again.');
     return {
       email,
       state: 'failed',

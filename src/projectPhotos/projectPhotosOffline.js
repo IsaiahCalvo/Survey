@@ -27,14 +27,19 @@ export function deviceOnline() {
   return typeof navigator === 'undefined' ? true : navigator.onLine !== false;
 }
 
+// Our server is down: nothing is wrong with the photo. A full plan is not that.
+const isServerFault = (error) => [error.statusCode, error.status].some((n) => Number(n) >= 500)
+  && !/quota exceeded/i.test(String(error.message || ''));
+
 /**
- * True when a request failed for want of a signal, so the photo should wait
- * on the device. A server answer (a database code, a 4xx) is not a lost
- * signal: it would fail the same way later.
+ * True when a request failed for want of a signal or because our server is
+ * down, so the photo should wait on the device. Any other server answer (a
+ * database code, a 4xx) would come back the same later.
  */
 export function isNoSignalError(error, { online = deviceOnline() } = {}) {
   if (!error) return false;
   if (online === false) return true;
+  if (isServerFault(error)) return true;
   const code = String(error.code || '');
   if (/^(PGRST\d+|[0-9A-Z]{5})$/.test(code)) return false;
   const status = Number(error.status ?? error.statusCode);
@@ -80,7 +85,7 @@ export async function sendProjectPhoto(client, { projectId, photoId, blob, mime,
     }
   }
   if (ins?.error) {
-    const noSignal = isNoSignalError(ins.error);
+    const noSignal = isNoSignalError({ ...ins.error, message: ins.error.message, status: ins.status ?? ins.error.status });
     // A refusal leaves no file behind. With no signal the file stays for the retry.
     if (!noSignal) await Promise.resolve(client.storage.from(PROJECT_PHOTOS_BUCKET).remove([path])).catch(() => {});
     return { error: ins.error.message || 'save failed', noSignal };
@@ -97,7 +102,7 @@ export async function linkProjectPhoto(client, { projectId, photoId, itemId }) {
     res = { error };
   }
   if (!res?.error || String(res.error.code) === '23505') return { error: null };
-  return { error: res.error.message || 'link failed', noSignal: isNoSignalError(res.error) };
+  return { error: res.error.message || 'link failed', noSignal: isNoSignalError({ ...res.error, message: res.error.message, status: res.status ?? res.error.status }) };
 }
 
 /** Keeps a prepared photo on the device. Returns its waiting row. */

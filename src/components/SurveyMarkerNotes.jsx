@@ -322,11 +322,11 @@ export default function SurveyMarkerNotes({
         retrySurveyMediaDeletesSoon();
       }).catch(async (error) => {
         if (isWaitForSignalError(error)) {
-          // #1978: no signal. The file waits on this device and uploads when
-          // the signal is back (SurveySpacesRail flushes the queue).
+          // #1978: no signal, or our server is down. The file waits on this device and uploads when
+          // it can (SurveySpacesRail flushes the queue).
           const { onDevice } = await keepMarkerMedia({ documentId, markerId, file, kind, durationMs });
           finish();
-          showToast(waitingFileWords(`"${file.name || mediaKindLabel(kind).toLowerCase()}"`, onDevice), onDevice ? 'info' : 'warn', onDevice ? {} : { duration: 12000 });
+          showToast(waitingFileWords(`"${file.name || mediaKindLabel(kind).toLowerCase()}"`, onDevice, error), onDevice ? 'info' : 'warn', onDevice ? {} : { duration: 12000 });
           return;
         }
         finish();

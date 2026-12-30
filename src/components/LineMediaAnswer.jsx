@@ -219,7 +219,7 @@ export default function LineMediaAnswer({ item, value, onCommit, phone = false, 
       if (isWaitForSignalError(error)) {
         const { onDevice } = await keepMarkerMedia({ documentId, markerId, file, kind: 'photo', line: { id: item.id, kind, ...extra } });
         await answerWithWaiting();
-        showToast(waitingFileWords(`The ${kind === 'signature' ? 'signature' : 'photo'}`, onDevice), onDevice ? 'info' : 'warn', onDevice ? {} : { duration: 12000 });
+        showToast(waitingFileWords(`The ${kind === 'signature' ? 'signature' : 'photo'}`, onDevice, error), onDevice ? 'info' : 'warn', onDevice ? {} : { duration: 12000 });
         return true;
       }
       console.warn('[surveyMedia] line upload failed', error);

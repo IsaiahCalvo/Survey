@@ -87,12 +87,12 @@ export function onSurveyMediaQueueChange(fn) {
 }
 
 /**
- * True when an upload failed for want of a signal, so the file should wait
- * on the device. A refusal (no permission, too large, storage full) is not
+ * True when an upload failed for want of a signal, or because our server is
+ * down, so the file should wait on the device. A refusal (no permission, too large, storage full) is not
  * kept: it would fail the same way later.
  */
 export function isWaitForSignalError(error, { online = typeof navigator === 'undefined' ? true : navigator.onLine !== false } = {}) {
-  if (error?.code === 'network') return true;
+  if (error?.code === 'network' || error?.code === 'server') return true;
   return online === false && !['forbidden', 'too-large', 'quota', 'unsupported-type', 'not-set-up', 'no-document', 'no-marker', 'empty-file'].includes(error?.code);
 }
 
@@ -138,8 +138,13 @@ function askBeforeLeaving() {
   });
 }
 
-/** What to say about a file that waits for a signal. `what`: "The photo". */
-export function waitingFileWords(what, onDevice = true) {
+/** What to say about a file that waits. `what`: "The photo". `error`: why it did not go. */
+export function waitingFileWords(what, onDevice = true, error = null) {
+  if (error?.code === 'server') {
+    return onDevice
+      ? `Waiting for the server. ${what} is saved on this device and uploads by itself.`
+      : `The server is not answering, and this device has no room left. ${what} is not saved on it. Keep Survey open until it uploads, or free up space.`;
+  }
   return onDevice
     ? `No signal. ${what} is saved on this device and uploads when you're back online.`
     : `No signal, and this device has no room left. ${what} is not saved on it. Keep Survey open until you're back online, or free up space.`;
@@ -193,7 +198,8 @@ function asFile(item) {
  *   onDropped(item, error)  a file storage refused for good (it is removed)
  *   onRemoved(ref)          a file taken off the queue while it was being sent
  *   only(item)              false skips a file
- * Stops if storage is unreachable or the note cannot accept the ref yet.
+ * Stops if storage is unreachable or the note cannot accept the ref yet. A
+ * server fault may be about one file, so the next one gets its try.
  * One run per document at a time; a second call joins the running one. Tabs take
  * turns too: when two sent the same file at once, the slower one found it off
  * the queue, took that for "removed by the person" and deleted the photo the
@@ -207,6 +213,7 @@ export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped,
   const inTurn = (work) => (locks?.request ? locks.request(`${DB_NAME}:${documentId}`, work) : work());
   const run = inTurn(async () => {
     let uploaded = 0;
+    let faults = 0;
     for (const item of await listQueuedSurveyMedia(documentId)) {
       if (only && !only(item)) continue;
       const file = asFile(item);
@@ -225,6 +232,7 @@ export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped,
           _allowExisting: true,
         });
       } catch (error) {
+        if (error?.code === 'server' && (faults += 1) < 2) continue;
         if (isWaitForSignalError(error)) break;
         await removeQueuedSurveyMedia(item);
         onDropped?.(item, error);

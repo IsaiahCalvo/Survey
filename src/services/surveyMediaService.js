@@ -371,6 +371,10 @@ export function describeSurveyMediaStorageError(error, { action = 'upload', name
     return new SurveyMediaError(`Couldn't reach media storage. Check your connection and try again.`, 'network', error);
   }
   const verb = action === 'delete' ? 'remove' : action === 'read' ? 'open' : 'upload';
+  // The file is fine and our side is not: a picked file waits, as with no signal.
+  if ([error?.statusCode, error?.status].some((n) => Number(n) >= 500)) {
+    return new SurveyMediaError(`Couldn't ${verb} ${what}. The problem is on our side, not yours. Try again in a minute.`, 'server', error);
+  }
   return new SurveyMediaError(`Couldn't ${verb} ${what}${message ? `: ${message}` : '.'}`, `${verb}-failed`, error);
 }
 
@@ -643,7 +647,7 @@ async function putObject(client, path, blob, mime, onProgress) {
  * Upload one file for a Survey Marker. -> MediaRef.
  * Throws SurveyMediaError with a user-facing message (`code` says why:
  * 'not-set-up', 'no-document', 'unsupported-type', 'too-large', 'quota',
- * 'forbidden', 'network', 'upload-failed').
+ * 'forbidden', 'network', 'server', 'upload-failed').
  */
 export async function uploadSurveyMedia({ documentId, markerId, file, kind, durationMs, onProgress, mediaId, _allowExisting = false } = {}) {
   const client = getClient();
