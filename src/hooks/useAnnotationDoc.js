@@ -45,6 +45,8 @@ import {
   mergeOpeningKeyedEdits,
   mergeOpeningListEdits,
   mergeOpeningMarkEdits,
+  noteOpeningPaint,
+  openingBaselineAt,
 } from '../utils/openingEditsMerge.js';
 import { syncTrace, syncTraceEnabled } from '../services/syncTrace.js';
 import {
@@ -460,6 +462,8 @@ export function useAnnotationDoc({
   // the user's own edits are laid on top of it instead of painted over
   // (openingEditsMerge.js). `done` once the open finished.
   const openingEditsRef = useRef({ documentId: null, byPage: null, spaces: null, surveyMarkers: null, done: false });
+  // The last paint asked for while opening (noteOpeningPaint).
+  const openingPaintRef = useRef(null);
   // Callers that need the open store (an erase) wait here instead of failing
   // during the opening second: resolve(true) once hydrated, false otherwise.
   const openWaitersRef = useRef([]);
@@ -790,6 +794,7 @@ export function useAnnotationDoc({
               )
               : previewByPage;
             const openingBaseline = openingBaselineFor(documentId);
+            noteOpeningPaintNow(documentId, { byPage: projected, surveyMarkers: previewSurvey, spaces: previewSpaces });
             setAnnotationsByPage((previousByPage) => (
               preserveTransientPagePresentationState(
                 previousByPage,
@@ -1340,11 +1345,11 @@ export function useAnnotationDoc({
     const takeBaseline = () => {
       const current = openingEditsRef.current;
       if (current.documentId !== documentId || current.done || current.byPage) return;
+      const at = openingBaselineAt(openingPaintRef.current, documentId, openingScreen());
       openingEditsRef.current = {
+        ...at,
+        byPage: at.byPage || {},
         documentId,
-        byPage: byPageRef.current || {},
-        spaces: spacesRef.current,
-        surveyMarkers: surveyMarkersRef.current,
         done: false,
       };
     };
@@ -1362,6 +1367,7 @@ export function useAnnotationDoc({
   // and be written back: marks deleted last session came back (#1658). Move
   // the baseline to what the viewer painted; edits count from there.
   const rebaseOpeningEdits = useCallback((forDocumentId, byPage) => {
+    if (forDocumentId) noteOpeningPaintNow(forDocumentId, { byPage: byPage || {} });
     const current = openingEditsRef.current;
     if (!forDocumentId || current.documentId !== forDocumentId || current.done || !current.byPage) return;
     openingEditsRef.current = { ...current, byPage: byPage || {} };
@@ -1430,6 +1436,15 @@ export function useAnnotationDoc({
   function storeHeldImportMarks() {
     if (heldImportKeysRef.current.size === 0) return;
     captureIntoStoreRef.current?.(byPageRef.current, { drain: true });
+  }
+
+  function openingScreen() {
+    return { byPage: byPageRef.current, spaces: spacesRef.current, surveyMarkers: surveyMarkersRef.current };
+  }
+
+  // Called right before the paint is handed to React (openingEditsMerge.js).
+  function noteOpeningPaintNow(documentId, painted) {
+    openingPaintRef.current = noteOpeningPaint(openingPaintRef.current, documentId, openingScreen(), painted);
   }
 
   // The opening baseline for this document once the user has touched it, or
