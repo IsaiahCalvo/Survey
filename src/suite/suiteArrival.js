@@ -135,6 +135,18 @@ export function lockedWords(rows, userId) {
 }
 
 /**
+ * The pages of this walk or job with nothing on them, such as a Schedule, that `files` has no drawing of. Each is known
+ * by its whole title ("G06 Cable and other Schedules" is not the page "Schedules") and the job that sent it (KAL-1055).
+ */
+function barePages(walk, files) {
+  const isPage = (file, title) => [file.name, file.filedAs].some((name) => name && endsWith(name, title) && /(^| - )(\S*\d\S* )?$/.test(wholeName(name).slice(0, -title.length)));
+  const bare = new Set(floorsOf(walk).filter((floor) => !devicesOn(floor).length && !marksOn(floor).length).map((floor) => pageTitle(wholeName(floor.name)))
+    .filter((title) => title && !files.some((file) => isPage(file, title))));
+  const jobIds = partsOf(walk).map((part) => part?.walk?.id).filter(Boolean);
+  return { bare, titleOf: (file) => (jobIds.some((id) => file.sentAt?.[id]) ? [...bare].find((title) => isPage(file, title)) || null : null) };
+}
+
+/**
  * A drawing of this walk or job that its owner put in Archive comes back out when the walk or job is sent again, with
  * what the crew filled in on it: a second one would have each device twice once the first is taken out by hand
  * (KAL-1055). One whose devices are on another drawing here by now stays where it is. Only its owner sees it there.
@@ -150,25 +162,28 @@ export async function bringFromArchive({ supabase, projectId = null, userId, ope
   if (error || !data?.length) return none;
   // With no Project it is everything the person has in Archive, so only what has a name of this walk or job is opened.
   const names = jobNames(walk);
-  const titles = titlesNotIn([], walk);
+  const { bare, titleOf } = barePages(walk, here.files);
+  const titles = [...titlesNotIn([], walk), ...bare];
   const rows = projectId ? data : data.filter((row) => names.some((name) => isNamedFor(row.name, name)) || titles.some((title) => endsWith(row.name, title)));
   const isOurs = fromWalk(walk);
   const sent = new Set(floorsOf(walk).flatMap((floor) => [...devicesOn(floor), ...marksOn(floor)]));
   const holds = (file) => [...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
     .filter((id) => sent.has(id));
   const linkedTemplates = new Map();
-  const put = (await readFiles({ supabase, rows, openDoc, templates, linkedTemplates })).filter(isOurs);
+  const put = (await readFiles({ supabase, rows, openDoc, templates, linkedTemplates })).filter((file) => isOurs(file) || titleOf(file));
   const taken = new Set(here.files.filter(isOurs).flatMap(holds));
   const back = [];
-  const wanted = (file) => { const ids = holds(file); return ids.length > 0 && !ids.some((id) => taken.has(id)); };
+  const wanted = (file) => { const ids = holds(file); return ids.length ? !ids.some((id) => taken.has(id)) : Boolean(titleOf(file)); };
   const shut = put.filter((file) => file.locked_at && wanted(file));
   if (shut.length) throw new Error(lockedWords(shut, userId));
   for (const file of put) {
     if (!wanted(file)) continue;
     const ids = holds(file);
+    const title = ids.length ? null : titleOf(file);
     const { data: restored, error: failed } = await supabase.rpc('restore_document', { p_document_id: file.id });
     if (failed || restored?.ok !== true) continue;
     back.push(file);
+    bare.delete(title);
     ids.forEach((id) => taken.add(id));
   }
   if (!back.length) return none;
@@ -213,11 +228,7 @@ export async function movedDrawings({ supabase, projectId = null, userId = null,
   if (!here?.files) return null;
   const isOurs = fromWalk(walk);
   const ours = here.files.filter(isOurs);
-  const isPage = (file, title) => endsWith(file.name, title) || endsWith(file.filedAs || '', title);
-  // A page with nothing on it, such as a Schedule, is known by its title and the job that sent it.
-  const bare = new Set(floorsOf(walk).filter((floor) => !devicesOn(floor).length && !marksOn(floor).length).map((floor) => pageTitle(wholeName(floor.name)))
-    .filter((title) => title && !here.files.some((file) => isPage(file, title))));
-  const jobIds = partsOf(walk).map((part) => part?.walk?.id).filter(Boolean);
+  const { bare, titleOf } = barePages(walk, here.files);
   const titles = [...titlesNotIn(here.files, walk), ...bare];
   if (!titles.length) return null;
   const { data: mine } = await supabase.rpc('plot_my_projects');
@@ -244,7 +255,7 @@ export async function movedDrawings({ supabase, projectId = null, userId = null,
   const drawings = [];
   for (const file of await readFiles({ supabase, rows, openDoc, templates: [], linkedTemplates: new Map() })) {
     const ids = isOurs(file) ? holds(file) : [];
-    const title = ids.length || !jobIds.some((id) => file.sentAt?.[id]) ? null : [...bare].find((one) => isPage(file, one));
+    const title = ids.length ? null : titleOf(file);
     // A copy of a device shares its id, so one id that is here too doesn't say the drawing is.
     if ((ids.every((id) => taken.has(id)) && !title) || !cameHere(file)) continue;
     drawings.push(file);

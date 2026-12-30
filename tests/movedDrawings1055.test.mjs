@@ -54,6 +54,9 @@ test('a page with no device on it is known by its title and the job that sent it
   const one = { files: [file('First', 'a')], job, device: null };
   assert.equal((await look({ ...one, sentAt: { w: '2026-12-30' } })).moved.drawings.length, 1);
   assert.equal((await look({ ...one, sentAt: { x: '2026-12-30' } })).moved, null, 'another job’s page of that name');
+  const both = { ...job, floors: [floor('First', 'a'), floor('Schedules'), floor('Cable and other Schedules')] };
+  const longer = await look({ files: [file('First', 'a'), file('G06 Cable and other Schedules', 'z')], job: both, device: null, name: 'Harbor - G01 Schedules.pdf', sentAt: { w: '2026-12-30' } });
+  assert.equal(longer.moved.drawings.length, 1, 'a page whose title ends the same is another page');
 });
 
 test('with every drawing here nothing else is opened', async () => {
