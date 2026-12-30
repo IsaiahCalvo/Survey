@@ -200,8 +200,9 @@ export const DENSITY_ROW = {
 /* The list's columns for the room it has. With the extras on, Survey's
    fixed class templates give way to this: columns drop one at a time as the
    list narrows (Size, Project, Last edited, Tags), so the name keeps at least
-   220 px (most plan names in full; at 160 they were cut beside an empty
-   Size and Project) and the row's More button stays on screen. Created is off until it is
+   160 px and the row's More button stays on screen. Size goes sooner, while
+   the name has under 220 px (most plan names in full). Project says "On this
+   device" and Tags hold the labels, so those two stay as long as they fit. Created is off until it is
    ticked in Filter > Columns, so it goes last: a column just asked for that
    never showed read as a dead tick. */
 const COLUMN_WIDTH = { project: 120, opened: 108, created: 104, edited: 110, size: 72, tags: 156 };
@@ -211,7 +212,7 @@ const DROP_ORDER = ['size', 'project', 'edited', 'tags', 'opened', 'created'];
 // only the thumb left the grid 24 px wider than the list, so More hid
 // under the preview pane at 1440 px.
 const FIXED = 32 + 36 + 2;
-// The name can be 160 px at the least; a column only shows once the name has 220.
+// The name can be 160 px at the least; Size only shows once the name has 220.
 const NAME_MIN = 160;
 const NAME_ROOM = 220;
 
@@ -227,10 +228,10 @@ export function homeLedgerColumns({ width = 0, opened = false, created = false, 
   if (on('size')) keys.push('size');
   if (tags && on('tags')) keys.push('tags');
   const shown = new Set(keys);
-  const need = () => FIXED + thumb + 24 + NAME_ROOM + [...shown].reduce((sum, key) => sum + COLUMN_WIDTH[key], 0);
+  const need = (name) => FIXED + thumb + 24 + name + [...shown].reduce((sum, key) => sum + COLUMN_WIDTH[key], 0);
   if (width > 0) {
     for (const key of DROP_ORDER) {
-      if (need() <= width) break;
+      if (need(key === 'size' ? NAME_ROOM : NAME_MIN) <= width) continue;
       shown.delete(key);
     }
   }

@@ -87,11 +87,17 @@ test('relative times read like Drawboard', () => {
   assert.equal(relativeTime(0, now), '');
 });
 
-test('columns drop one at a time as the list narrows, the name keeps 220 px', () => {
+test('columns drop one at a time as the list narrows, the name keeps 160 px', () => {
   const wide = homeLedgerColumns({ width: 1400, opened: true, created: true, tags: true });
   assert.deepEqual(wide.keys, ['project', 'opened', 'created', 'edited', 'size', 'tags']);
   const mid = homeLedgerColumns({ width: 760, opened: true, created: true, tags: true });
   assert.ok(!mid.keys.includes('size') && !mid.keys.includes('project'));
+  // Size goes while the name still has 160 px; Project ("On this device") and
+  // Tags stay as long as they fit (KAL-1053).
+  const room = 32 + 36 + 2 + 54 + 24 + 160 + 120 + 108 + 110 + 156;
+  assert.deepEqual(homeLedgerColumns({ width: room, opened: true, tags: true }).keys, ['project', 'opened', 'edited', 'tags']);
+  assert.deepEqual(homeLedgerColumns({ width: room + 72 + 59, opened: true, tags: true }).keys, ['project', 'opened', 'edited', 'tags']);
+  assert.ok(homeLedgerColumns({ width: room + 72 + 60, opened: true, tags: true }).keys.includes('size'));
   // Created is off until it is ticked, so once asked for it goes last.
   assert.ok(mid.keys.includes('opened') && mid.keys.includes('created'));
   const narrow = homeLedgerColumns({ width: 380, opened: true, created: true, tags: true });
