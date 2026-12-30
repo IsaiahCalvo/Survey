@@ -227,7 +227,13 @@ export async function importReturnedMarkups(input) {
   const pageOf = new Map(Object.entries(handle.getByPage() || {}).flatMap(([page, entry]) => (entry?.objects || []).map((object) => [String(object?.data?.id || object?.id || ''), Number(page)])));
   // One sent from here and deleted since is still on the list, and stays out.
   for (const { id, sourceId, pageNumber } of listed) if (sourceId && sourceId === id && !pageOf.has(String(id))) pageOf.set(String(id), pageNumber);
+  // One that came here in a Plot job goes by the id Plot has for it.
+  const fromPlot = listed.filter(({ id, sourceId }) => sourceId && sourceId !== id);
   const throughPlot = [];
+  await Promise.all(fromPlot.map(async ({ id, sourceId }) => {
+    const name = await stableId('kalvoe-mark', jobId, sourceId);
+    if (arriving.has(name)) ownMarks.set(name, id);
+  }));
   await Promise.all([...pageOf].filter(([id]) => id).flatMap(([id, pageNumber]) => [
     stableId('kalvoe-mark', jobId, id).then((name) => { if (arriving.has(name)) ownMarks.set(name, id); }),
     ...walkIds.map(async (walkId) => {

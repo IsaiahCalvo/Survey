@@ -83,8 +83,18 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
 const deviceId = (node) => String(node?.suite_device_id || node?.id || '');
 const answered = (marker) => Object.keys(marker?.checklistResponses || {}).length > 0;
 
+/** Where the Plot sheet a walk's plan was made from is in the Project: the walk says which one it is (KAL-1055). `whole` when the printed page itself was the plan. */
+function sheetCameFrom(from, files) {
+  if (from?.app !== 'plot') return null;
+  for (const file of files) {
+    const page = file.plotJob?.jobId === from.jobId ? file.plotJob.pages?.find(({ nativeId }) => nativeId === from.nativeId) : null;
+    if (page) return { file, pageNumber: page.pageNumber || 1, score: 1, whole: from.part !== 'plan' };
+  }
+  return null;
+}
+
 /** pageIndex -> the file and page in the Project that hold most of its devices. A page with none goes by the marks its Plot sheet has. */
-function homesOf(nodes, files, markups = []) {
+function homesOf(nodes, files, markups = [], cameFrom = null) {
   const score = new Map();
   for (const node of nodes) {
     if (!Number.isInteger(node?.page_index) || !deviceId(node)) continue;
@@ -114,6 +124,8 @@ function homesOf(nodes, files, markups = []) {
     const file = files.find((entry) => entry.plotJob && Object.keys(entry.markPages || {}).some((id) => ids.has(markInWalk(id))));
     if (file) homes.set(index, { file, pageNumber: 1, score: 1 });
   }
+  const sheet = sheetCameFrom(cameFrom, files);
+  if (sheet) homes.set(0, sheet);
   return homes;
 }
 
@@ -176,7 +188,9 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
   const isSame = async (blob, file) => sameDrawing(await bytesOf(blob), await bytesOf(await read(file)), loadPdfLib);
   const partsOf = async ({ floor, name, blob, nodes, pageLocations }) => {
     const whole = { name, blob, nodes, pageLocations };
-    const homes = homesOf(nodes, files, floor.markups);
+    const homes = homesOf(nodes, files, floor.markups, floor.cameFrom);
+    // The job it was made from is here without this sheet: it was deleted here, and an empty page doesn't bring it back.
+    if (!homes.size && !nodes.length && floor.cameFrom && files.some(({ plotJob }) => plotJob?.jobId === floor.cameFrom.jobId)) return [];
     const reused = async (part) => {
       const file = files.find((entry) => entry.name === part.name && !entry.plotJob);
       if (!file) return part;
@@ -246,10 +260,19 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
           const at = holds(home.file, node) ? null : files.filter((entry) => holds(entry, node));
           if (at?.length === 1) elsewhere.set(at[0], [...(elsewhere.get(at[0]) || []), node]);
         }
-        const away = new Set([...elsewhere.values()].flat());
+        // On the very page Plot printed, a device the walker added has its spot, and so does a mark they drew.
+        const added = home.whole ? part.nodes.filter((node) => !files.some((entry) => holds(entry, node))) : [];
+        const away = new Set([...added, ...[...elsewhere.values()].flat()]);
         const words = (document, some, pageLocations = [], pages = []) => ({ ...part, pages, pageLocations, name: document.name, nodes: some, markups: [], document, same: true, keepSpots: true });
         parts.push(words(home.file, part.nodes.filter((node) => !away.has(node)), part.pageLocations, [[index + 1, home.pageNumber]]));
         for (const [entry, some] of elsewhere) parts.push(words(entry, some));
+        if (added.length || (home.whole && markups.length)) {
+          const at = home.pageNumber;
+          parts.push({
+            ...part, name: home.file.name, document: home.file, same: true, blob: await read(home.file), pages: [[index + 1, at]],
+            nodes: onPage(added, 0, at - 1), pageLocations: [], markups: markups.map((markup) => alone(markup, at, floor.id)),
+          });
+        }
         continue;
       }
       const there = await read(home.file);

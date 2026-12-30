@@ -19,6 +19,7 @@
 
 import { keepOwnPictures } from './pdfOwnPictures.js';
 import { shownPageSize } from './pdfShownBox.js';
+import { floorCameFrom } from './jobPackage.js';
 import {
   PLOT_JOB_META,
   WALK_DEVICES_META,
@@ -432,7 +433,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   if (!db) throw new Error('This copy of Survey cannot read Walkthru walks.');
   const [walks, floors, nodes, notes, mediaAssets, audioRecordings, pageLocations] = await Promise.all([
     rows(db.from('walkthroughs').select('id, name, page_order').eq('id', walkthroughId).limit(1), 'name'),
-    rows(db.from('floors').select('id, name, level_index, active_asset_id, updated_at')
+    rows(db.from('floors').select('id, name, level_index, active_asset_id, client_id, updated_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('level_index'), 'floors'),
     rows(db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null), 'nodes'),
@@ -557,6 +558,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
       return {
         ...floor,
         ...(pdfPageCount != null ? { page_count: pdfPageCount } : {}),
+        ...(pdfPageCount === 1 && floorCameFrom(floor.client_id) ? { cameFrom: floorCameFrom(floor.client_id) } : {}),
         asset,
         nodes: nodes.filter((n) => n.floor_id === floor.id),
         pageLocations: pageLocations.filter((loc) => loc.floor_id === floor.id),

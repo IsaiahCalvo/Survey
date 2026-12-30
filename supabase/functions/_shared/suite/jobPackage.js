@@ -146,6 +146,24 @@ function typicalsOnTheirOwn(manifest, typicals) {
     .flatMap(({ codes }) => [...codes].map((code) => `${key}|${code}`))));
 }
 
+/** The page of another app's job a walk's plan was made from (Walkthru brought-media.ts `CameFrom`). Null when it doesn't say. */
+export function pageCameFrom(from) {
+  const [app, jobId, nativeId] = [clean(from?.app), clean(from?.jobId), clean(from?.nativeId)];
+  return app && jobId && nativeId ? { app, jobId, nativeId, ...(from.part === 'plan' ? { part: 'plan' } : {}) } : null;
+}
+
+/** The same from the walk itself: Walkthru keeps it in the drawing's `client_id` (brought-media.ts `broughtPageClientId`). */
+export function floorCameFrom(clientId) {
+  const [, said] = String(clientId || '').match(/^job-page:(.*)$/s) || [];
+  if (!said) return null;
+  try {
+    const [app, jobId, nativeId, part] = JSON.parse(said);
+    return pageCameFrom({ app, jobId, nativeId, part });
+  } catch {
+    return null;
+  }
+}
+
 export function jobToWalk(manifest, library = []) {
   const job = manifest?.job || {};
   const entries = new Map(list(library).filter((e) => clean(e?.entryId)).map((e) => [clean(e.entryId), e]));
@@ -163,6 +181,8 @@ export function jobToWalk(manifest, library = []) {
         name: clean(page.title) || normalizeJobFloorLabel(page.floor) || file.replace(/^.*\//, '').replace(/\.pdf$/i, ''),
         asset: /\.pdf$/i.test(file) ? { storage_path: file, format: 'pdf' } : { storage_path: file, format: 'image' },
         nodes: [],
+        // The page of a job this plan was made from, in a walk of that job.
+        ...(manifest?.sourceApp === 'walkthru' && pageCameFrom(page.cameFrom) ? { cameFrom: pageCameFrom(page.cameFrom) } : {}),
       };
       floorByFile.set(file, floor);
       floors.push(floor);
