@@ -61,6 +61,7 @@ const electron = {
   BrowserWindow,
   dialog: withFallback({ showOpenDialog: async () => ({ canceled: false, filePaths: [nextPick] }) }),
   shell: loose(),
+  session: { defaultSession: loose() }, // its storage is written out every 2 s, which a slow run reaches
   Menu: loose(),
   safeStorage: loose(),
   nativeTheme: { shouldUseDarkColors: true, themeSource: 'system' },
