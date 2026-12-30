@@ -996,6 +996,13 @@ html[data-look='suite'] .chrome-pill[data-state='open'] { background: var(--surf
   color: var(--text-1);
   background: var(--surface-3);
 }
+/* The mouse never repaints it, nor when it holds a picture only (the eraser's
+   two kinds), where the tool bar's bare-hover rule took its fill away. */
+@media (hover: hover) {
+  .chrome-segmented.chrome-segmented.chrome-segmented > button[aria-pressed='true']:hover:not(:active) {
+    background: var(--surface-3) !important;
+  }
+}
 
 /* ==========================================================================
    SURVEY SUB-ROW (desktop, owner 2026-09-23: "doesn't look like the rest of

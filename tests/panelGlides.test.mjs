@@ -76,16 +76,17 @@ test('the card slides 8px and fades; the dock slides from under the rail; transf
 });
 
 test('the dock lies over the viewer as a side panel instead of taking 260px from it', () => {
+  const host = read('src/components/PropertiesPanelDockHost.jsx');
   const dock = block(panelCss, '.props-panel-dock');
   assert.match(dock, /position: absolute;/);
   assert.match(dock, /right: 48px;/);
   assert.match(dock, /width: 260px;/);
   assert.match(dock, /overflow: hidden;/);
   assert.doesNotMatch(dock, /flex: 0 0 260px|min-width: 260px/);
-  assert.match(panelJsx, /data-viewer-occluder=\{shown \? 'side' : undefined\}/);
-  assert.match(panelJsx, /const occluderRef = useViewerSideOccluderRef\(\);/);
-  assert.match(panelJsx, /const drawn = useStaysForExit\(shown, exitMs\('panel'\)\);/);
-  assert.match(panelJsx, /holdViewersForLayoutMotion\(\);/);
+  assert.match(host, /data-viewer-occluder=\{shown \? 'side' : undefined\}/);
+  assert.match(host, /const occluderRef = useViewerSideOccluderRef\(\);/);
+  assert.match(host, /const drawn = useStaysForExit\(shown, exitMs\('panel'\)\);/);
+  assert.match(host, /holdViewersForLayoutMotion\(\);/);
 });
 
 test('the viewer counts the docked panel as covering its right 260px, so the band re-fit glides the page', () => {

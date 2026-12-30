@@ -31,26 +31,13 @@ import {
   STAMP_FONT_SIZE,
   STAMP_LINE_GAP,
   STAMP_PRESET_COLOUR,
-  isStampPresetItem,
   stampPresetItems,
 } from '../markLibrary/drawboardStamps.js';
 import './SelectionPropertiesPanel.css';
 import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
 import './StampPickerCard.css';
+import { setStampPickerOpen, useStampPickerOpen } from './insertCardStore.js';
 import { useBackLayer } from '../utils/backNavigation.js';
-
-const listeners = new Set();
-let open = false;
-const subscribe = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
-export const isStampPickerOpen = () => open;
-export function setStampPickerOpen(next) {
-  const value = Boolean(next);
-  if (value === open) return;
-  open = value;
-  if (!value && isStampPresetItem(getArmedLibraryItem()?.item)) disarmLibraryItem();
-  listeners.forEach((listener) => listener());
-}
-export const useStampPickerOpen = () => useSyncExternalStore(subscribe, isStampPickerOpen, () => false);
 
 const useArmedId = () => useSyncExternalStore(
   subscribeLibraryPlacement,

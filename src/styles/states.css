@@ -320,6 +320,16 @@ html[data-focus-ring='pointer'] :is(.tab-strip-list__open, .hero-swatch, .docume
 [data-glyph-only][data-glyph-only]:not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:is([aria-label='Edit color'], [title='Edit color']):empty):active:is([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker, .documents-preview-share):not(:disabled) {
   background-color: var(--pressed) !important;
 }
+/* A button that shows a fill under the mouse shows a darker one while it is
+   pressed. Without this the fill went away on the press, so in the light look
+   the button got lighter under the finger: the bar over a picked mark, the
+   pinned tools' + and menu, and the View card. */
+:is(.selection-quick-bar__button, .pinned-dock__add, .pinned-dock__settings)[data-glyph-only][data-glyph-only]:not(:disabled):not([aria-disabled='true']):is(:active, [data-press]) {
+  background-color: var(--pressed) !important;
+}
+:is(.view-drawer__cell, .view-drawer__toggle)[data-glyph-only][data-glyph-only]:not(:disabled):not([aria-disabled='true']):is(:active, [data-press]) {
+  background-color: var(--pressed-2, var(--pressed)) !important;
+}
 [data-glyph-only] { -webkit-tap-highlight-color: transparent; }
 [data-glyph-only]:where(:not(#chrome-top-host *, #chrome-sub-toolbar-host *, .tab-bar *, [data-chrome-rail] *, .survey-rail__head *, .mobile-pdf-header *, .mobile-pdf-tools *, .mobile-pdf-dock *, .section-icon-btn)) > * { transition: transform 100ms var(--ease-out); }
 [data-glyph-only]:where(:not(#chrome-top-host *, #chrome-sub-toolbar-host *, .tab-bar *, [data-chrome-rail] *, .survey-rail__head *, .mobile-pdf-header *, .mobile-pdf-tools *, .mobile-pdf-dock *, .section-icon-btn, .documents-preview-share)):not(:disabled):active > * { transform: scale(0.88); }
@@ -883,3 +893,27 @@ html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar
    control's own cursor still wins. */
 :where(input[type='checkbox'], input[type='radio'], label:has(> input[type='checkbox'], > input[type='radio'])) { cursor: pointer; }
 :where(input:disabled, label:has(> input:disabled)) { cursor: not-allowed; }
+
+/* --------------------------------------------------------------------------
+   The cards of a page comment (PagePinsHost.jsx): written, read, replied to.
+   Their buttons are styled inline, so a hover has to outrank that.
+   -------------------------------------------------------------------------- */
+:is([data-pin-card], [data-pin-composer]) button {
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+@media (hover: hover) {
+  :is([data-pin-card], [data-pin-composer]) button:not(:disabled, [aria-selected='true'], [data-pin-status-pill], [data-pin-save], [data-pin-reply-send]):hover:not(:active) {
+    background-color: var(--hover) !important;
+  }
+  :is([data-pin-save], [data-pin-reply-send]):not(:disabled):hover:not(:active) {
+    background-color: var(--accent-light) !important;
+  }
+}
+:is([data-pin-card], [data-pin-composer]) button:active { transition-duration: 0s; }
+:is([data-pin-save], [data-pin-reply-send]) { --pressed: var(--accent-press); }
+
+/* The colours of a hyperlink (HyperlinkDialog.jsx): a ring, never a fill. */
+@media (hover: hover) {
+  [data-hyperlink-color][aria-pressed='false']:hover { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 3px var(--border-strong) !important; }
+}
+[data-hyperlink-color]:active { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 5px var(--border-strong) !important; }

@@ -132,7 +132,7 @@ test('Edit subject / Edit note look only in the live panel', () => {
 
 test('Home and a phone layout take the panel and its dock away at once', () => {
   assert.match(panelJsx, /if \(!enabled \|\| phone\) return null;\n\s*if \(!active \|\| \(!docked && !frame\)/);
-  const host = panelJsx.slice(panelJsx.indexOf('export function PropertiesPanelDockHost'));
+  const host = read('src/components/PropertiesPanelDockHost.jsx');
   assert.match(host, /if \(!drawn \|\| !enabled\) return null;/);
   // Only a pin or unpin while the viewer stays up holds the viewers, and
   // never under reduced motion.

@@ -14,8 +14,10 @@
  * own click-then-click placement drops them (markLibraryPlacement.js).
  */
 import { buildNewTextCommitJSON } from '../utils/textEditCommit.js';
+import { STAMP_PRESET_ID_PREFIX } from './stampPresetId.js';
 
-export const STAMP_PRESET_ID_PREFIX = 'stamp-preset:';
+export { STAMP_PRESET_ID_PREFIX, isStampPresetItem } from './stampPresetId.js';
+
 export const STAMP_PRESET_COLOUR = '#FF4F68';
 export const STAMP_BOX = Object.freeze({ width: 120, height: 60 });
 export const STAMP_FONT_SIZE = 11;
@@ -87,5 +89,3 @@ export function stampPresetItems() {
     };
   });
 }
-
-export const isStampPresetItem = (item) => typeof item?.id === 'string' && item.id.startsWith(STAMP_PRESET_ID_PREFIX);

@@ -23,8 +23,14 @@ const LIST = (within) => {
   }
   return out;
 };
-/** The controls that show no hover, no press or no hand. */
-async function scan(t, page, within) {
+/** The grey a control is filled with: the brightness most of its picture has. */
+const fillOf = (t, png) => {
+  const { data, width, height } = t.PNG.sync.read(png); const seen = new Map();
+  for (let y = 5; y < height - 5; y += 1) for (let x = 5; x < width - 5; x += 1) { const i = (y * width + x) * 4; const v = Math.round((data[i] + data[i + 1] + data[i + 2]) / 3); seen.set(v, (seen.get(v) || 0) + 1); }
+  return [...seen].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
+};
+/** The controls that show no hover, no press or no hand; a chosen one that loses its fill; a press that lightens. */
+async function scan(t, page, within, theme) {
   const away = [Math.round(page.viewportSize().width / 2), 2]; const wrong = []; const all = await page.evaluate(LIST, within);
   for (const [i, c] of all.entries()) {
     if (c.soft !== undefined) { if (c.soft) wrong.push(`${c.name}: ${c.soft}`); continue; }
@@ -34,6 +40,9 @@ async function scan(t, page, within) {
     await page.mouse.down(); await t.wait(30); const down = await picture(); await page.mouse.move(...away); await page.mouse.up();
     if (hand === 'moved away') { wrong.push(`${c.name}: moved away`); continue; }
     const no = [!c.chosen && rest.equals(over) && 'hover', over.equals(down) && 'press', !c.chosen && !/pointer|grab/.test(hand) && 'hand'].filter(Boolean); if (no.length) wrong.push(`${c.name}: no ${no.join(', no ')}`);
+    const [atRest, atOver, atDown] = [rest, over, down].map((png) => fillOf(t, png));
+    if (c.chosen && Math.abs(atRest - atOver) > 2) wrong.push(`${c.name}: chosen, and the mouse changes its fill (${atRest} to ${atOver})`);
+    if (theme === 'light' ? atDown > atOver + 2 : atDown > atRest + 2 && atDown > atOver) wrong.push(`${c.name}: a press makes it lighter (${atOver} to ${atDown})`);
   }
   return { count: all.length, wrong };
 }
@@ -77,6 +86,7 @@ const PARTS = {
     ['Add signature, typed', 'document', WINDOW, async (t, page) => { await insert(t, page, 'Insert', 'Signature'); await page.locator('.signature-card__add').click(); await t.wait(300); await page.getByRole('tab', { name: 'Type' }).click(); }],
     ['New hyperlink', 'document', WINDOW, async (t, page) => { await insert(t, page, 'Insert', 'Hyperlink'); await t.drag(page, await t.at(page, 0.4, 0.5), await t.at(page, 0.6, 0.6)); }],
     ['a comment being written', 'document', '[data-pin-composer]', async (t, page) => { await page.keyboard.press('Shift+N'); const at = await t.at(page, 0.3, 0.3); await page.mouse.click(at.x, at.y); await t.wait(500); await page.keyboard.type('Words'); }],
+    ['a comment, open', 'document', '[data-pin-card]', async (t, page) => { await page.keyboard.press('Shift+N'); const at = await t.at(page, 0.3, 0.3); await page.mouse.click(at.x, at.y); await t.wait(500); await page.keyboard.type('Words'); await page.keyboard.press('Control+Enter'); await t.wait(700); if (!await page.locator('[data-pin-card]').isVisible().catch(() => false)) await page.locator('[data-page-pin-anchor]').first().click(); await t.wait(400); }],
   ],
   'the settings of every tool': [['p', 'Pen'], ['h', 'Highlighter'], ['t', 'Text box'], ['r', 'Rectangle'], ['a', 'Arrow'], ['e', 'Eraser'], ['q', 'Callout'], ['o', 'Circle'], ['c', 'Counter'], ['l', 'Line']].map(([key, name]) => [name, 'document', '#chrome-sub-toolbar-host', async (t, page) => { await t.key(page, key, 500); }]),
   'the windows over a document': [
@@ -101,8 +111,8 @@ export default Object.entries(PARTS).flatMap(([part, scenes]) => ['dark', 'light
   const todo = [...scenes]; const next = async () => { while (todo.length) await one(todo.shift()); };
   const one = async ([name, where, within, go]) => {
     const page = await t.openWindow({ user, theme }); if (where === 'home') { await t.homeReady(page); await t.wait(2600); } else { await t.openDoc(page, await t.makeDoc(user, { name: `States ${name}.pdf`, pdf: await t.plainPdf(3) })); await t.drawn(page); }
-    await go(t, page); await t.wait(where === 'home' ? 1300 : 700); const got = await scan(t, page, within); count += got.count; wrong.push(...got.wrong.map((w) => `${name}, ${w}`)); if (!got.count) wrong.push(`${name}: nothing opened`); await page.context().close();
+    await go(t, page); await t.wait(where === 'home' ? 1300 : 700); const got = await scan(t, page, within, theme); count += got.count; wrong.push(...got.wrong.map((w) => `${name}, ${w}`)); if (!got.count) wrong.push(`${name}: nothing opened`); await page.context().close();
   };
   await Promise.all([next(), next(), next()]);
-  return { score: count ? Math.max(0, 1 - wrong.length / count) : 0, note: wrong.slice(0, 12).join('; ') || `${count} buttons` };
+  return { score: count ? Math.max(0, 1 - wrong.length / count) : 0, note: wrong.slice(0, 40).join('; ') || `${count} buttons` };
 } })));

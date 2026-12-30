@@ -45,23 +45,8 @@ import {
 import './SelectionPropertiesPanel.css';
 import './SignatureCard.css';
 import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
+import { SIGNATURE_ITEM_PREFIX, setSignatureCardOpen, useSignatureCardOpen } from './insertCardStore.js';
 import { useBackLayer } from '../utils/backNavigation.js';
-
-export const SIGNATURE_ITEM_PREFIX = 'signature:';
-
-const listeners = new Set();
-let open = false;
-const subscribe = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
-const isSignatureItem = (item) => String(item?.id || '').startsWith(SIGNATURE_ITEM_PREFIX);
-export const isSignatureCardOpen = () => open;
-export function setSignatureCardOpen(next) {
-  const value = Boolean(next);
-  if (value === open) return;
-  open = value;
-  if (!value && isSignatureItem(getArmedLibraryItem()?.item)) disarmLibraryItem();
-  listeners.forEach((listener) => listener());
-}
-export const useSignatureCardOpen = () => useSyncExternalStore(subscribe, isSignatureCardOpen, () => false);
 
 const useArmedId = () => useSyncExternalStore(
   subscribeLibraryPlacement,

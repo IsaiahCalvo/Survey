@@ -191,15 +191,13 @@ import { sanitizeZoomInput } from './utils/pageNavigationMath.js';
 import { showsColourRule, showsPaintSwatch, showsQuickColourDots } from './utils/toolbarColourGroup.js';
 import { FIVE_GROUP_SHAPE_IDS, isAreaEditing, REGION_TOOLBAR_OPENING_STATE, resolveToolBarGroup, showsFormatRow, showsSurveyRow } from './utils/toolbarRows.js';
 import { LINE_STYLE_SAMPLE_ICONS, lineStyleOptionsWith } from './utils/lineStyleOptions.js';
-import SelectionQuickBar from './components/SelectionQuickBar.jsx';
-import SelectionPropertiesPanel, { PropertiesPanelDockHost } from './components/SelectionPropertiesPanel.jsx';
-import StampPickerCard from './components/StampPickerCard.jsx';
-import SignatureCard from './components/SignatureCard.jsx';
+import './viewerCardStyles.js';
+import PropertiesPanelDockHost from './components/PropertiesPanelDockHost.jsx';
 import InsertImagePasteHost, { dropImageFiles } from './components/InsertImage.jsx';
 import { pageElementAt, placingBlockedReason } from './markLibrary/markLibraryPlacement.js';
 import { isPictureDrag } from './utils/fileDrop.js';
 import { LineEndingsMenu } from './components/LineEndingsPicker.jsx';
-import { PenTypeMenu } from './components/PenTypePicker.jsx';
+import { PenTypeMenu, loadPenTypeParts } from './components/penTypeParts.js';
 import OpacityMenu from './components/OpacityMenu.jsx';
 import { OPACITY_LABELS, suiteOpacityPills } from './utils/suiteOpacity.js';
 import { isToolGroupPressed } from './utils/toolbarToolPressed.js';
@@ -347,12 +345,26 @@ const MemoTabBar = memo(TabBar);
 // No props: these only change from their own state and window events.
 const MemoSaveLogBanner = memo(SaveLogBanner);
 const MemoToastHost = memo(ToastHost);
+// The bar over a picked mark, the Properties panel and the Stamp and Signature
+// cards are only ever seen in a document, so they load with it too. Their
+// stylesheets stay in the main one (viewerCardStyles.js).
+const SelectionQuickBarChunk = preloadedComponent(() => import('./components/SelectionQuickBar.jsx'));
+const SelectionQuickBar = SelectionQuickBarChunk.Component;
+const SelectionPropertiesPanelChunk = preloadedComponent(() => import('./components/SelectionPropertiesPanel.jsx'));
+const SelectionPropertiesPanel = SelectionPropertiesPanelChunk.Component;
+const StampPickerCardChunk = preloadedComponent(() => import('./components/StampPickerCard.jsx'));
+const StampPickerCard = StampPickerCardChunk.Component;
+const SignatureCardChunk = preloadedComponent(() => import('./components/SignatureCard.jsx'));
+const SignatureCard = SignatureCardChunk.Component;
+const VIEWER_CARDS = [SelectionQuickBarChunk, SelectionPropertiesPanelChunk, StampPickerCardChunk, SignatureCardChunk];
 // A rail chunk that fails to download (offline, stale deploy) must not stop the
 // viewer opening: its area just stays empty (and asks again when it next mounts).
 const loadPDFViewerModule = () => Promise.all([
   import('./PDFViewer'),
   PDFSidebarChunk.load().catch(() => null),
   SurveySpacesRailChunk.load().catch(() => null),
+  ...VIEWER_CARDS.map((chunk) => chunk.load().catch(() => null)),
+  loadPenTypeParts().catch(() => null),
 ]).then(([viewerModule]) => viewerModule);
 // If the viewer chunk itself fails, one quiet line sits where the document
 // would be instead of the app's crash screen (plain React.lazy kept the
@@ -2706,6 +2718,10 @@ export default function App({ devPreviewReturnTab = null }) {
     return () => window.removeEventListener(RENAME_OPEN_DOCUMENT_EVENT, rename);
   }, [signedInForRename, notMineToRename]);
   const isViewerVisible = activeTab && !activeTab.isHome && selectedPDF && currentView === 'viewer';
+  // The parts seen only over a document are put in place with the first one, so
+  // Home does not ask for their code as it starts. They stay after that.
+  const [viewerWasShown, setViewerWasShown] = useState(false);
+  if (isViewerVisible && !viewerWasShown) setViewerWasShown(true);
   // A See plans button over an open document (KAL-1046): Home is inert there,
   // so its own Settings would show but take no click. This one opens instead
   // (home/openSettings.js).
@@ -7216,7 +7232,7 @@ export default function App({ devPreviewReturnTab = null }) {
           same picker), and a Survey Marker's entity changes through the
           entity bar's write. On the phone it holds Duplicate and Delete only;
           colour and line stay on the phone's own selection strip. */}
-      <SelectionQuickBar
+      {viewerWasShown && <SelectionQuickBar
         enabled={Boolean(isViewerVisible && bottomToolbarApi)}
         phone={Boolean(isMobileViewer)}
         api={bottomToolbarApi}
@@ -7241,9 +7257,9 @@ export default function App({ devPreviewReturnTab = null }) {
         layerState={leftRailApi?.layerState || null}
         documentId={leftRailApi?.documentId || null}
         textFormat={textFormatSource}
-      />
+      />}
       {/* Nightly 'properties-panel': Drawboard's Expand menu card. */}
-      <SelectionPropertiesPanel
+      {viewerWasShown && <SelectionPropertiesPanel
         enabled={Boolean(isViewerVisible && bottomToolbarApi)}
         phone={Boolean(isMobileViewer)}
         api={bottomToolbarApi}
@@ -7254,10 +7270,10 @@ export default function App({ devPreviewReturnTab = null }) {
         documentId={leftRailApi?.documentId || null}
         tip={chromeTip}
         textFormat={textFormatSource}
-      />
+      />}
       {/* Nightly 'stamp-tool': Drawboard's Stamp card (the Text group's Stamp button opens it). */}
-      <StampPickerCard enabled={Boolean(isViewerVisible && isFeatureOn('stamp-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} />
-      <SignatureCard enabled={Boolean(isViewerVisible && isFeatureOn('signature-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} userId={user?.id || null} />
+      {viewerWasShown && <StampPickerCard enabled={Boolean(isViewerVisible && isFeatureOn('stamp-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} />}
+      {viewerWasShown && <SignatureCard enabled={Boolean(isViewerVisible && isFeatureOn('signature-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} userId={user?.id || null} />}
       {/* Nightly 'insert-image': a picture pasted from the clipboard becomes an image mark. */}
       <InsertImagePasteHost enabled={Boolean(isViewerVisible && isFeatureOn('insert-image'))} />
 

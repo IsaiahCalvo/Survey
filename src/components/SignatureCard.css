@@ -116,11 +116,17 @@
   background: #fff;
   text-align: left;
   cursor: pointer;
+  /* The press colour of the theme is no paper colour. */
+  --pressed: #fff;
+  --pressed-2: #fff;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* White paper in both themes, so a ring says it: see the Stamp card's tiles. */
+@media (hover: hover) { .signature-fonts__option:hover { box-shadow: 0 0 0 1px var(--border-strong); } }
 .signature-fonts__option[aria-checked='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.signature-fonts__option:is(:active, [aria-checked='true']:active) { box-shadow: 0 0 0 2px var(--border-strong); }
 
 /* Nightly 'phone-sign': the Phone tab (PhoneSignPanel.jsx) and /sign/<token>
    (PhoneSignPage.jsx). */
