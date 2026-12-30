@@ -167,7 +167,7 @@
          the bottom inset, so #root padding would double-count both edges.
          Scoped to the phone layout (a screen whose short side is under
          600px, src/utils/layoutMode.js) so desktop/iPad rendering is untouched. */
-      @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+      @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
         html.survey-viewer-open #root {
           padding-top: 0;
           padding-bottom: 0;
@@ -187,7 +187,7 @@
          public card page (/sign/, /invite/, /reset-password, ...) or a
          restored document gets the bar alone, as before. */
       .boot-frame { display: none; }
-      @media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+      @media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) {
         .boot-frame,
         html[data-look="suite"] .boot-frame {
           display: block;
@@ -217,7 +217,7 @@
          818/2732 (0.2994) of the screen's longer side. The SVG is drawn in
          that image's own pixels, framed to the mark. */
       .boot-mark { display: none; }
-      @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+      @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
         body:has(#root > .boot-frame:only-child) .boot-mark {
           display: flex;
           position: fixed;

@@ -7,7 +7,7 @@
  * away in one commit and nothing is left to animate. MotionPresence and
  * useMenuExit fix that one menu at a time; this catches the rest in one
  * place, the way keepOnScreen.js keeps every menu inside the window: when a
- * menu ([role="menu"] or .hub-menu) is taken out of the page, the same node is
+ * menu ([role="menu"], .hub-menu, a rail's .rail-flyout card or an AnchoredPopover) is taken out of the page, the same node is
  * laid back where it was, lifeless and marked closing, and removed once its
  * exit has played (hooks/useMenuExit.js playMenuExit). The observer runs
  * before the next paint, so the menu never blinks.
@@ -22,7 +22,7 @@
  */
 import { playMenuExit } from '../hooks/useMenuExit.js';
 
-export const MENU_EXIT_SELECTOR = '[role="menu"], .hub-menu';
+export const MENU_EXIT_SELECTOR = '[role="menu"], .hub-menu, .rail-flyout, [data-anchored-popover]';
 const SKIP_SELECTOR = '[data-motion-state], [data-annotation-context-menu], [data-menu-exit="off"]';
 
 /** Whether a node just taken out of the page should play the menu exit. Pure, for tests. */
@@ -30,7 +30,8 @@ export function wantsMenuExit(node) {
   if (!node || node.nodeType !== 1 || typeof node.matches !== 'function') return false;
   if (!node.matches(MENU_EXIT_SELECTOR)) return false;
   if (node.matches(SKIP_SELECTOR)) return false;
-  return !node.querySelector?.('[data-menu-exit="off"]');
+  // A card whose menu has just played its own exit (ExportMenu) goes at once.
+  return !node.querySelector?.('[data-menu-exit="off"], [data-motion-state="closing"]');
 }
 
 /** Watch the page; returns a function that stops watching. */

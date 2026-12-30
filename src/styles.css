@@ -2238,7 +2238,7 @@ input[type="text"].spaces-region__name-input:focus-visible {
 
 /* ---- The Spaces cards (Move or copy, Export): owner 2026-10-28, they DROP
    DOWN from their button over what is below, like every drop-down in the
-   app - the menu surface, edge, corner, shadow and 140ms slide of
+   app - the menu surface, edge, corner, shadow and slide of
    AnnotationDropdown's menu. AnchoredPopover hangs the card under a
    zero-size point centred on the button. ----------------------------------- */
 .spaces-dropdown-card {
@@ -2253,7 +2253,7 @@ input[type="text"].spaces-region__name-input:focus-visible {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
   font-family: var(--font-ui);
-  animation: surveySurfaceIn 140ms cubic-bezier(0.33, 1, 0.68, 1);
+  animation: surveySurfaceIn var(--motion-menu) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3893,7 +3893,7 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
    they appeared in a single frame with no cue about where they came from.
 
    These classes give every one of them the same short fade + small slide:
-   140ms in (inside Drawboard's 100-150ms band), 4-6px of travel from the
+   the menu time (100ms), 8px of travel from the
    direction the surface is anchored, and an ease that settles rather than
    overshoots. Surfaces that stay mounted and toggle a class (the mobile zoom
    menu) also get a 130ms fade OUT; surfaces that unmount on close only get
@@ -3905,13 +3905,13 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
    would wipe it out mid-flight.
    =========================================================================== */
 @keyframes surveySurfaceIn {
-  from { opacity: 0; translate: 0 -5px; }
+  from { opacity: 0; translate: 0 calc(var(--motion-menu-shift, 8px) * -1); }
   to { opacity: 1; translate: 0 0; }
 }
 
 /* Anchored below its trigger: slides down into place. */
 .survey-surface-in {
-  animation: surveySurfaceIn 140ms cubic-bezier(0.33, 1, 0.68, 1);
+  animation: surveySurfaceIn var(--motion-menu) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4039,7 +4039,7 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
    The stack spans the width (16px gutters) so a sentence wraps to 1-2 lines
    instead of a 3-line column; `!important` beats the host's desktop inline
    placement (bottom: 24, centred by translateX). Desktop is untouched. */
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   .app-toast-host {
     --app-toast-chrome-fallback: calc(env(safe-area-inset-top, 0px) + 96px);
     top: calc(max(
@@ -4097,7 +4097,7 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
    the tool-settings strip when one shows; the strip used to cover it). It starts
    right of the tool rail, as on desktop (#2415: at left 0 the rail hid
    "Do" of "Document locked."). */
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   html.survey-viewer-open .document-lock-banner {
     top: var(--app-banner-top, var(--app-chrome-top, 34px)) !important;
     left: var(--mobile-rail-w, 36px) !important;
@@ -4507,6 +4507,31 @@ html.survey-viewer-open #root {
 @media (max-height: 660px) {
   .left-rail__column {
     --rail-tab-pad-y: 7px;
+  }
+}
+/* Shorter still: a laptop at 150% leaves the page about 410px (KAL-1056). The
+   tabs close up once more, then scroll, and your picture stays at the foot. */
+@media (max-height: 560px) {
+  .left-rail__column {
+    --rail-tab-pad-y: 4px;
+    min-height: 0;
+  }
+
+  .left-rail__column > [role='toolbar'] {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .left-rail__column > [role='toolbar'] > * {
+    flex-shrink: 0;
+  }
+}
+/* Under this the tabs do scroll: the last one in view fades, so it shows. */
+@media (max-height: 460px) {
+  .left-rail__column > [role='toolbar'] {
+    padding-bottom: 14px !important;
+    mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
   }
 }
 

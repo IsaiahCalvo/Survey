@@ -37,7 +37,7 @@
 .suite-import-progress { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 13px; }
 .suite-import-error { color: var(--danger-text); font-size: 13px; overflow-wrap: anywhere; }
 .suite-import-list .suite-import-error { flex-basis: 100%; margin: 0; }
-@media (pointer: coarse), screen and (max-device-width: 599px) {
+@media (pointer: coarse) {
   .suite-import .hub-btn, .suite-import-link input { min-height: 44px; }
   .suite-import-drop-hint { display: none; }
 }

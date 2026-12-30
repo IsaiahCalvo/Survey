@@ -4,10 +4,12 @@
  * Owner: "A touchscreen laptop needs to get a laptop layout, not a phone
  * layout. Just like an iPad gets a laptop layout, not a phone layout."
  *
- * The layout follows the size of the SCREEN, never touch ability and never
- * the window width:
+ * The layout follows the size of the SCREEN, never the window width:
  *   - phone layout: the screen's short side is under 600 CSS px (every phone,
- *     upright or turned sideways — turning a phone keeps its short side);
+ *     upright or turned sideways — turning a phone keeps its short side) and a
+ *     finger is its main pointer. The size alone took computers for phones
+ *     (KAL-1056): Windows at 150% or 200% and Firefox's page zoom make a
+ *     laptop's screen that small in CSS px, but its main pointer is a mouse;
  *   - desktop layout: everything else — iPad (also iPadOS posing as a Mac),
  *     Android tablets, touchscreen laptops, desktops, and the Electron app
  *     always.
@@ -33,12 +35,12 @@
 export const PHONE_SCREEN_SHORT_SIDE_LIMIT = 600;
 
 /** The phone layout as a media query (screens only, never print). */
-export const PHONE_LAYOUT_MEDIA = 'screen and (max-device-width: 599px), screen and (max-device-height: 599px)';
+export const PHONE_LAYOUT_MEDIA = 'screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse)';
 
 /** Its exact opposite, for stylesheet rules that are desktop-only. */
-export const DESKTOP_LAYOUT_MEDIA = 'screen and (min-device-width: 600px) and (min-device-height: 600px)';
+export const DESKTOP_LAYOUT_MEDIA = 'screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse))';
 
-/** Pure rule: is a screen of this size a phone? */
+/** Is a screen of this size a phone's? Only for a browser with no matchMedia. */
 export function isPhoneScreen(width, height) {
   const w = Number(width);
   const h = Number(height);

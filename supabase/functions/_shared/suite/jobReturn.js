@@ -38,6 +38,10 @@ const list = (value) => (Array.isArray(value) ? value : []);
 const clamp01 = (n) => Math.min(1, Math.max(0, Number(n.toFixed(8))));
 
 export const JOB_MARKUPS_META = 'suite.jobMarkups';
+// What Plot calls a mark another app drew, before that app's own id (Plot field-changes.ts).
+export const PLOT_FIELD_MARK = 'field-mark-';
+// Plot draws one of those as more of its own at times: ink in pieces, words marked on two lines, a measurement's reading.
+export const PLOT_MARK_PIECE = /:(outline|line|reading)(:\d+)?$/;
 
 // A document another Plot job brought in has page ids of its own (both jobs have a B01).
 const fromThisJob = (doc, manifest) => {

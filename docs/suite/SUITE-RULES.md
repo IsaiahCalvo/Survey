@@ -219,7 +219,8 @@ Owner, 2026-12-23 (KAL-991): there is no phone web version. A phone installs
 the app; a computer uses the web or the desktop app. A tablet keeps the web.
 
 - `phone-gate.js`, the first script in each app's page, sends a phone's
-  browser (the phone rule: the screen's short side under 600px) to
+  browser (the phone rule: the screen's short side is under 600px and a finger
+  is its main pointer, so an enlarged laptop is never a phone, KAL-1056) to
   `get-app.html`, which goes straight on to the App Store or Google Play.
   Nobody is told to copy a link or find a computer (owner 2026-12-23). The
   page shows itself only if the store doesn't open or the browser holds work

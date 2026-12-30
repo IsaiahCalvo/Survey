@@ -11,7 +11,7 @@ import { markupsFromPage } from './jobReturn.js';
 import { createInkPathAffine } from '../utils/inkGeometryTransform.js';
 import { resolveLineEndingStyles } from '../utils/lineRenderHelpers.js';
 import { lineStyleForDash } from '../utils/lineStyleOptions.js';
-import { isLinkMark, normalizeLink } from '../utils/linkTool.js';
+import { LINK_SUBJECT, isLinkMark, normalizeLink } from '../utils/linkTool.js';
 import { markNoteOf } from '../utils/markNote.js';
 import { quadTurn } from '../utils/textMarkupTurn.js';
 import { resolveTextMarkupEditPaint } from '../utils/pdfTextMarkup.js';
@@ -170,6 +170,7 @@ function textMark(a) {
       dash: dashOf(a), cloud: cloudOf(a),
       wrap: textWrapsWords(a) ? undefined : 'anywhere',
       fit: a.data?.textAutoFit === true || undefined,
+      stamp: Boolean(a.data?.stamp || a.data?.stampPreset) || undefined,
     }),
   }];
 }
@@ -349,7 +350,7 @@ export function surveyMarkups(annotations, { pageId, page, pageIdOf = () => unde
         color: color || hexAndAlpha(a.stroke).hex || hexAndAlpha(a.fill).hex || undefined,
         author: words(a.author) || words(a.data?.author),
         createdAt: typeof when === 'string' ? words(when) : undefined,
-        subject: words(a.data?.subject),
+        subject: isLinkMark(a) && a.data.subject === LINK_SUBJECT ? undefined : words(a.data?.subject),
         note: a.data?.type === 'note' ? undefined : markNoteOf(a) || undefined,
         groupId: a.data?.groupId || callout?.groupId || undefined,
         locked: getMarkLockedBy(a) != null || undefined,

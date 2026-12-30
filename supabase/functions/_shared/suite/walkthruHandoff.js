@@ -786,6 +786,29 @@ function renumberedOrigin(marker, node, pageNumber) {
   return samePage ? { suiteOrigin: { ...origin, pageId } } : {};
 }
 
+/**
+ * A walk sent again to a device a Plot job brought. Plot owns its Tag, and its
+ * words are newer: a word the walk did not change since it last came stays as
+ * it is here. One it did change counts as a change made in the field, so it
+ * stays when the job comes again and goes back to Plot as a suggestion.
+ */
+function walkUnderPlot(priorMarker, fromWalk) {
+  const base = priorMarker.suiteWalkBaseline || {};
+  const merged = {};
+  const kept = {};
+  for (const field of WALK_EDITABLE_FIELDS) {
+    const now = clean(priorMarker[field]);
+    const incoming = clean(fromWalk[field]);
+    const last = base.walk?.[field];
+    const changed = field !== 'name' && incoming && last !== undefined && incoming !== clean(last);
+    const untouched = now === clean(base[field]) || now === clean(last);
+    merged[field] = (changed && untouched) || (!now && !clean(base[field]) && field !== 'name') ? incoming : priorMarker[field];
+    kept[field] = clean(field in base ? base[field] : priorMarker[field]);
+  }
+  if (merged.description == null) delete merged.description;
+  return { merged, suiteWalkBaseline: kept };
+}
+
 function mergeFieldEditedText(priorMarker, fromWalk) {
   const priorBaseline = priorMarker.suiteWalkBaseline && typeof priorMarker.suiteWalkBaseline === 'object'
     ? priorMarker.suiteWalkBaseline
@@ -806,7 +829,8 @@ function mergeFieldEditedText(priorMarker, fromWalk) {
       const baseValue = hasStoredBaseline
         ? clean(priorBaseline[field])
         : clean(field === 'name' ? origin.tag : origin.location);
-      const fieldEdited = clean(current) !== baseValue;
+      // Plot took a change made here once it sends the same word: from then on its next one counts.
+      const fieldEdited = clean(current) !== baseValue && clean(current) !== clean(incoming);
       merged[field] = fieldEdited ? current : incoming;
       nextBaseline[field] = fieldEdited ? baseValue : clean(incoming);
     } else if (nonEmpty(current)) {
@@ -879,6 +903,10 @@ export function buildWalkMarkers(input) {
     // suiteId -> the ids its new markers take (walkMarkerIds), so two imports
     // at the same moment write one marker and not two.
     markerIds = null,
+    // A walk is sending, not Plot; and the devices on this sheet that Plot sent.
+    fromWalkApp = false, plotDevices = null,
+    // newToJob(suiteId): a Plot job sends this device to a file it was on before Plot had it.
+    newToJob = null,
   } = input || {};
   const typeById = new Map((nodeTypes || []).map((t) => [t.id, t]));
   const categoriesByModule = new Map();
@@ -1007,7 +1035,12 @@ export function buildWalkMarkers(input) {
       // Keep what the field has done: answers, Entity, note, spot, and any
       // Tag or place fields edited in Survey (#1593). Backfill empty notes and
       // any newly carried Walkthru audio clips (#1872, #1873).
-      const movedByJob = Boolean(bounds && clean(node.origin_page_id) && untouchedJobSpot(prior.marker));
+      // It was here before Plot had it, and Plot sends it for the first time: from now on the spot is Plot's.
+      const takenOver = Boolean(bounds && clean(node.origin_page_id) && newToJob?.(suiteId));
+      const movedByJob = Boolean(bounds && clean(node.origin_page_id)
+        && (untouchedJobSpot(prior.marker) || (takenOver && (atWalkSpot(prior.marker, prior.marker.suiteWalkBaseline?.spot)
+          // Found in the field, and Plot took it where it was.
+          || atWalkSpot(prior.marker, { page: pageNumber, x: point[0], y: point[1] })))));
       // Plot owns the spot of a device it sent, so a walk moves only its own.
       const fromWalkOnly = !clean(node.origin_page_id) && !prior.marker.suiteOrigin;
       const spotBefore = prior.marker.suiteWalkBaseline?.spot;
@@ -1018,23 +1051,27 @@ export function buildWalkMarkers(input) {
       const keepSpot = !movedByJob && !movedByWalk && prior.marker.bounds && prior.marker.pageNumber != null;
       // It had no spot, or came over from another sheet: this is its first one here.
       const firstSpot = Boolean(bounds && clean(node.origin_page_id) && !prior.marker.bounds);
-      const { merged, suiteWalkBaseline } = mergeFieldEditedText(prior.marker, fromWalk);
+      const underPlot = fromWalkApp && Boolean(plotDevices?.[suiteId]);
+      const { merged, suiteWalkBaseline } = (underPlot ? walkUnderPlot : mergeFieldEditedText)(prior.marker, fromWalk);
       const priorBaseline = prior.marker.suiteWalkBaseline;
+      const walkWords = fromWalkApp ? walkBaselineOf(fromWalk, incomingNoteText) : priorBaseline?.walk;
+      // A walk's note that is not new says nothing over Plot's.
+      const noteText = underPlot && priorBaseline?.note !== undefined && incomingNoteText === (priorBaseline.walk?.note ?? incomingNoteText) ? '' : incomingNoteText;
       const baselineNote = priorBaseline && typeof priorBaseline === 'object' && Object.prototype.hasOwnProperty.call(priorBaseline, 'note')
         ? String(priorBaseline.note ?? '')
         : undefined;
       // A job file (Plot) sends every device's words each time, so a note it
       // no longer sends was cleared there: a marker still holding the note the
       // last send brought drops it (KAL-958). A note changed in Survey stays.
-      const clearedByJob = !incomingNoteText && Boolean(clean(node.origin_page_id))
+      const clearedByJob = !underPlot && !noteText && Boolean(clean(node.origin_page_id))
         && Boolean(baselineNote) && noteTextOf(prior.marker.note) === baselineNote;
       // Its own Category's checklist takes the answers, also when that isn't the one the job names.
       const settledIn = clean(prior.marker.categoryId) && !isWaitingMarker(prior.marker)
         ? categoriesOf(moduleOf(template, prior.marker.moduleId ?? moduleId)).find((c) => c.id === prior.marker.categoryId) : null;
       const answers = withAnswers(prior.marker.checklistResponses, node, settledIn || category, !settledIn && !target);
       answersLeft += answers.left;
-      const nextNote = (incomingNoteText || incomingAudioRefs.length)
-        ? mergeIncomingMarkerNote(prior.marker.note, incomingNoteText, incomingAudioRefs, baselineNote)
+      const nextNote = (noteText || incomingAudioRefs.length)
+        ? mergeIncomingMarkerNote(prior.marker.note, noteText, incomingAudioRefs, baselineNote)
         : clearedByJob ? withoutNoteText(prior.marker.note) : prior.marker.note;
       // Without a stored description baseline (a marker from before #956), a
       // description already on the marker stays, as before.
@@ -1044,12 +1081,14 @@ export function buildWalkMarkers(input) {
         ...prior.marker,
         ...fromWalk,
         ...keptCategory(prior.marker, fromWalk),
+        ...(underPlot && prior.marker.suiteCategory ? { suiteCategory: prior.marker.suiteCategory } : {}),
         ...merged,
         ...(keepDescription ? { description: prior.marker.description } : {}),
         ...(nextNote !== undefined ? { note: nextNote } : {}),
         suiteWalkBaseline: {
           ...suiteWalkBaseline,
-          note: incomingNoteText || (clearedByJob ? '' : baselineNote) || '',
+          note: (underPlot ? '' : noteText) || (clearedByJob ? '' : baselineNote) || '',
+          ...(walkWords ? { walk: walkWords } : {}),
           ...(nextSpot ? { spot: nextSpot } : {}),
           // The photos and voice notes already brought (deviceMedia.js).
           ...(Array.isArray(priorBaseline?.media) ? { media: priorBaseline.media } : {}),
@@ -1057,7 +1096,7 @@ export function buildWalkMarkers(input) {
         checklistResponses: answers.checklistResponses,
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
         bounds: keepSpot ? prior.marker.bounds : (bounds || prior.marker.bounds || null),
-        ...(movedByJob || firstSpot ? { suiteOrigin: originOf(node, page, bounds) } : renumberedOrigin(prior.marker, node, pageNumber)),
+        ...(underPlot ? {} : movedByJob || firstSpot || takenOver ? { suiteOrigin: originOf(node, page, bounds) } : renumberedOrigin(prior.marker, node, pageNumber)),
       };
       updated += 1;
       continue;
@@ -1075,6 +1114,7 @@ export function buildWalkMarkers(input) {
       ...fromWalk,
       suiteWalkBaseline: {
         ...walkBaselineOf(fromWalk, incomingNoteText),
+        ...(fromWalkApp ? { walk: walkBaselineOf(fromWalk, incomingNoteText) } : {}),
         ...(bounds && !clean(node.origin_page_id) ? { spot: walkSpotOf(bounds, pageNumber) } : {}),
       },
       checklistResponses: answers.checklistResponses,

@@ -123,7 +123,7 @@ html[data-undo-toast-open] .app-toast-host[data-bottom-clear="1"] {
 
 /* Phone: the stack hangs under the top bar, so a toast comes down from it
    and goes back up. */
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   .app-toast {
     animation-name: sv-toast-in-down;
   }
@@ -155,7 +155,7 @@ html[data-undo-toast-open] .app-toast-host[data-bottom-clear="1"] {
 
 /* ...and when the Undo toast is lifted over the Survey panel's footer
    (UndoToast.css, tablet + desktop) the stack stands above it again. */
-@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+@media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) {
   html[data-undo-toast-open]:has(.survey-rail__foot) .app-toast-host {
     bottom: 108px;
   }

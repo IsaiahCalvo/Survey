@@ -56,6 +56,31 @@ export default [
     },
   },
   {
+    // A field drawn anew while someone types loses the cursor, and the next
+    // letters are taken as tool keys (a fault Walkthru had).
+    name: 'a name cleared by hand: the cursor stays and the letters go in', kind: 'works',
+    async run(t) {
+      const { page } = await start(t, 'cleared'); await t.draw(page, 'r', [0.5, 0.5, 0.7, 0.6]); await t.idle(page); const checks = {};
+      const FIELDS = 'input:not([type]),input[type=text],input[type=search],textarea,[contenteditable=true]';
+      const clear = async (where) => {
+        for (const field of await page.locator(FIELDS).filter({ visible: true }).all()) {
+          if (await field.evaluate((e) => !!e.closest('[inert]') || e.readOnly || e.disabled).catch(() => true)) continue;
+          const name = await field.evaluate((e) => { window.evalField = e; return e.getAttribute('aria-label') || e.placeholder || 'words'; });
+          await field.click(); await t.key(page, 'Control+a', 60); await t.key(page, 'Backspace', 450);
+          for (const letter of 'vre') await t.key(page, letter, 90);
+          checks[`${where}: ${name}`] = await page.evaluate(() => { const e = document.activeElement; return e === window.evalField && (e.value ?? e.textContent).includes('vre'); });
+        }
+      };
+      for (const [panel, add] of [['Layers', 'Add layer'], ['Bookmarks', 'Add bookmark'], ['Spaces', 'Create space'], ['Annotations', null]]) {
+        await t.button(page, panel).click(); await t.wait(450); if (add) await t.button(page, add).click(); await t.wait(450); await clear(panel); await t.key(page, 'Escape'); await t.key(page, 'Escape');
+      }
+      await t.key(page, 'v'); const edge = await t.at(page, 0.5, 0.55); await page.mouse.click(edge.x, edge.y); await t.wait(500);
+      const expand = t.button(page, 'Expand menu'); if (await expand.isVisible().catch(() => false)) await expand.click(); await t.wait(600); await clear('Properties');
+      checks['at least 8 fields tried'] = Object.keys(checks).length >= 8;
+      return t.share(checks);
+    },
+  },
+  {
     name: 'words half typed are there after Back and after a reload', kind: 'works',
     async run(t) {
       const { page, doc } = await start(t, 'half'); page.on('dialog', (d) => d.accept()); const checks = {};

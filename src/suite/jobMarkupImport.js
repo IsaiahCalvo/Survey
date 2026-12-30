@@ -5,11 +5,13 @@ import {
   buildPolyShapeCommitJSON,
 } from '../utils/annotationCreationCommit.js';
 import { buildNewTextCommitJSON } from '../utils/textEditCommit.js';
-import { calloutToAnnotationObject } from '../utils/calloutAnnotationBridge.js';
+import { annotationObjectToCallout, calloutToAnnotationObject } from '../utils/calloutAnnotationBridge.js';
 import { pageToPoint } from './walkthruHandoff.js';
-import { JOB_MARKUPS_META, jobMarkupKey } from './jobReturn.js';
+import { JOB_MARKUPS_META, PLOT_FIELD_MARK, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { walkMarkToSurvey } from './walkMarkToSurvey.js';
 import { sameSpot } from './surveyMarkup.js';
+import { getAnnotationWorldAABB } from '../utils/svgBoundingBox.js';
+import { colourKey } from '../utils/selectionProperties.js';
 import {
   MEASURE_PRESETS, MEASURE_SCALES_META_KEY, isValidMeasureScale, metaScaleForPage, nextMeasureScaleMeta,
   normalizeMeasureScaleMeta, pageScaleFromObjects, sameMeasureScale, scaleFromPreset,
@@ -116,7 +118,7 @@ function inkInOnePiece(entries) {
 }
 
 /** 1/4" = 1' from paper inches to a real inch, under the name Survey has for it. */
-function scaleFromPaperInches(perRealInch) {
+export function scaleFromPaperInches(perRealInch) {
   const paperIn = Number(perRealInch) * 12;
   if (!(paperIn > 0) || !Number.isFinite(paperIn)) return null;
   const preset = MEASURE_PRESETS.find((one) => one.unit === 'ft' && Math.abs(one.paperIn / paperIn - 1) < 0.001);
@@ -155,6 +157,53 @@ function onItsOwnScale(object, pageScale) {
   return { ...object, data: { ...object.data, measure: { ...object.data.measure, ownScale: true } } };
 }
 
+/** Every word a mark shows: its own text, a callout's, a note's. */
+const wordsOf = (value) => (!value || typeof value !== 'object' ? '' : Object.entries(value)
+  .map(([key, part]) => (key === 'text' && typeof part === 'string' ? part.trim() : wordsOf(part))).filter(Boolean).join('\n'));
+
+const boxAround = (points) => {
+  const [xs, ys] = [points.map((p) => p.x), points.map((p) => p.y)];
+  const [left, top] = [Math.min(...xs), Math.min(...ys)];
+  return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
+};
+function calloutSpot(object, page) {
+  const spot = annotationObjectToCallout(object, page)?.textBoxPosition;
+  return { left: (spot?.x || 0) * page.width, top: (spot?.y || 0) * page.height };
+}
+const paints = (object) => [object?.stroke, object?.fill, ...(object?.objects || []).flatMap(paints)].filter((color) => typeof color === 'string' && color && color !== 'transparent');
+const inksOf = (object) => paints(object).map((color) => colourKey(color).split(',').slice(0, 3).join());
+
+// Points on the page: line widths and rounding take up this much.
+const SAME_WITHIN = 4;
+
+/**
+ * Plot's copy of a walk's mark shows what the mark here shows already: the same
+ * words, color, line and spot. The one here stays then, for it holds more: a round is
+ * a round, a measured length still measures, a voice note plays (KAL-1055).
+ */
+function showsTheSame(own, drawn, parts, page) {
+  if (wordsOf(own) !== wordsOf(drawn)) return false;
+  const [inks, theirs] = [inksOf(own), inksOf(drawn)];
+  if (inks.length && theirs.length && !theirs.some((ink) => inks.includes(ink))) return false;
+  const [thin, thick] = [Number(own.strokeWidth), Number(drawn.strokeWidth)].sort((one, two) => one - two);
+  if (thin > 0 && thick - thin > 1 && thick / thin > 1.5) return false;
+  const near = (a, b, sides) => sides.every((side) => Math.abs((Number(a[side]) || 0) - (Number(b[side]) || 0)) <= SAME_WITHIN);
+  if (own.data?.type === 'callout') return drawn.data?.type === 'callout' && near(calloutSpot(own, page), calloutSpot(drawn, page), ['left', 'top']);
+  const a = getAnnotationWorldAABB(own);
+  // Words fit a box of their own size in each app; a drawn shape has the same box in both.
+  if (wordsOf(own)) return near(a, getAnnotationWorldAABB(drawn), ['left', 'top']);
+  if (Array.isArray(own.polygons) && own.polygons.length !== parts.length) return false;
+  const points = parts.flatMap((mark) => (mark.points || []).map((p) => pageToPoint(p.x, p.y, page)).filter(Boolean)).map(([x, y]) => ({ x, y }));
+  if (!points.length) return false;
+  const b = boxAround(points);
+  if (own.data?.type !== 'text-markup') return near(a, b, ['left', 'top', 'width', 'height']);
+  // A line under words lies in the words' box.
+  return near(a, b, ['left', 'width']) && b.top >= a.top - SAME_WITHIN && b.top + b.height <= a.top + a.height + SAME_WITHIN;
+}
+
+/** The id of the mark this is, or is a piece of. */
+const wholeId = (mark) => String(mark?.id || '').replace(PLOT_MARK_PIECE, '');
+
 /** @returns {{marks:number, scales:number}} how many of each were added */
 export function importJobMarkups({ floor, ...rest }) {
   const isScale = ({ mark }) => mark?.shape === 'pageScale';
@@ -190,6 +239,8 @@ function importMarks({ handle, floor, pageSize, jobId, newId }) {
     return added.layer.id;
   };
   const target = new Set();
+  const kept = new Map();
+  const partsOf = (mark) => floor.markups.map((entry) => entry.mark).filter((one) => wholeId(one) === mark.id && !/:reading$/.test(one.id));
   let count = 0;
   let renumbered = false;
   for (const { mark, pageNumber, linkPage } of countersAsNumbered(inkInOnePiece(floor.markups))) {
@@ -206,20 +257,50 @@ function importMarks({ handle, floor, pageSize, jobId, newId }) {
     }
     const page = pageSize(pageNumber);
     if (!page) continue;
-    const id = newId();
+    // Plot made this sheet from the walk whose file it takes over: its marks are
+    // the walk's own, moved with the plan. One deleted here since stays out.
+    const walkId = String(mark.id || '').startsWith(PLOT_FIELD_MARK) ? mark.id.slice(PLOT_FIELD_MARK.length) : '';
+    // The mark this is a piece of stays as the walk drew it, so its pieces are not needed.
+    const whole = PLOT_MARK_PIECE.test(walkId) ? kept.get(wholeId(mark)) : null;
+    if (whole) {
+      imported.push({ key, id: whole, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id });
+      seen.add(key);
+      renumbered = true;
+      continue;
+    }
+    const fromWalk = walkId ? imported.find((entry) => entry.jobId !== jobId && entry.sourceId === walkId && entry.pageNumber === pageNumber) : null;
+    const walkMark = fromWalk ? (byPage[pageNumber]?.objects || []).find((object) => (object?.data?.id || object?.id) === fromWalk.id) : null;
+    if (fromWalk && !walkMark) {
+      imported.push({ ...fromWalk, key, jobId, pageId: mark.pageId, page, sourceId: mark.id });
+      seen.add(key);
+      renumbered = true;
+      continue;
+    }
+    const id = walkMark ? fromWalk.id : newId();
     // Walkthru says how each mark was painted; Plot's red lines are plain.
     const painted = Boolean(mark.style && typeof mark.style === 'object');
     const drawn = painted ? walkMarkToSurvey(mark, { page, pageNumber, id, linkPage, pageSize }) : editableMark(mark, page, pageNumber, id);
-    if (!drawn || isHere(mark, drawn, page)) continue;
+    if (!drawn || (!walkMark && isHere(mark, drawn, page))) continue;
     const object = onItsOwnScale(drawn, pageScaleFromObjects(byPage[pageNumber]?.objects) || metaScaleForPage(scales, pageNumber));
     if (!painted && ['rectangle', 'ellipse', 'cloud'].includes(mark.shape)) object.strokeWidth = 1;
     object.id = id;
     object.data = { ...object.data, id };
     if (typeof mark.layer === 'string' && mark.layer.trim()) object.layerId = layerFor(mark.layer);
-    count += 1;
     const entry = byPage[pageNumber] || {};
-    byPage[pageNumber] = { ...entry, objects: [...(entry.objects || []), object] };
-    imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id });
+    const objects = entry.objects || [];
+    // Words someone changed here stay beside Plot's.
+    const taking = walkMark && wordsOf(walkMark) === wordsOf(object);
+    if (taking && showsTheSame(walkMark, object, partsOf(mark), page)) {
+      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id });
+      seen.add(key);
+      kept.set(mark.id, id);
+      renumbered = true;
+      continue;
+    }
+    if (walkMark && !taking) { object.id = newId(); object.data = { ...object.data, id: object.id }; }
+    if (!taking) count += 1;
+    byPage[pageNumber] = { ...entry, objects: taking ? objects.map((one) => (one === walkMark ? { ...object, ...(one.layerId ? { layerId: one.layerId } : {}) } : one)) : [...objects, object] };
+    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id });
     seen.add(key);
     target.add(String(pageNumber));
   }

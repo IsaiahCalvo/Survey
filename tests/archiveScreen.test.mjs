@@ -908,8 +908,8 @@ test('the mobile card list is hidden on desktop and shown on a phone screen', ()
   assert.match(SCREEN, /className="archive-mobile-list slim-scroll"/);
   assert.match(SCREEN, /className="card archive-desktop-card"/);
   assert.match(CSS, /\.survey-hub \.archive-mobile-list \{\s*\n\s*display: none;/);
-  assert.match(CSS, /@media screen and \(max-device-width: 599px\), screen and \(max-device-height: 599px\)[\s\S]*?\.survey-hub \.archive-desktop-card \{[\s\S]*?display: none !important/);
-  assert.match(CSS, /@media screen and \(max-device-width: 599px\), screen and \(max-device-height: 599px\)[\s\S]*?\.survey-hub \.archive-mobile-list \{[\s\S]*?display: flex/);
+  assert.match(CSS, /@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\)[\s\S]*?\.survey-hub \.archive-desktop-card \{[\s\S]*?display: none !important/);
+  assert.match(CSS, /@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\)[\s\S]*?\.survey-hub \.archive-mobile-list \{[\s\S]*?display: flex/);
 });
 
 test('Archive transient controls follow the shared home interaction contract', () => {

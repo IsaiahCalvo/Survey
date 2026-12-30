@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import windowState from '../src/electron/windowState.cjs';
 
-const { openingBounds, readWindowState, writeWindowState } = windowState;
+const { openingBounds, smallestWindow, readWindowState, writeWindowState } = windowState;
 const SCREEN = { x: 0, y: 0, width: 1920, height: 1040 };
 const MIN = { minWidth: 800, minHeight: 700 };
 
@@ -38,4 +38,14 @@ test('a missing or broken file is a first start', () => {
     writeWindowState(file, { maximized: true });
     assert.deepEqual(readWindowState(file), { maximized: true });
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a small screen gets a window its own size, never one that hides its foot (KAL-1056)', () => {
+  const small = [{ x: 0, y: 0, width: 960, height: 500 }];
+  assert.deepEqual(smallestWindow(small, MIN), { minWidth: 800, minHeight: 500 });
+  assert.deepEqual(openingBounds({}, small, smallestWindow(small, MIN)), { width: 960, height: 500 });
+  const kept = openingBounds({ bounds: { x: 0, y: 0, width: 1400, height: 900 } }, small, smallestWindow(small, MIN));
+  assert.deepEqual(kept, { x: 0, y: 0, width: 960, height: 500 });
+  assert.deepEqual(smallestWindow([...small, SCREEN], MIN), MIN);
+  assert.deepEqual(smallestWindow([], MIN), MIN);
 });

@@ -552,18 +552,22 @@ test('KAL-1052: a mark made offline in one tab shows in the other tab that sends
   const tabA = await openAnnotationDoc({ ...options, doc: new Y.Doc() });
   const tabB = await openAnnotationDoc({ ...options, doc: new Y.Doc() });
   const ids = (byPage) => (byPage?.[1]?.objects || []).map((object) => object.data.id).sort();
-  let shownInA = [];
-  tabA.onChange((byPage) => { shownInA = ids(byPage); });
+  const shown = new Map();
+  for (const tab of [tabA, tabB]) tab.onChange((byPage) => { shown.set(tab, ids(byPage)); });
   tabA.applyByPage({ 1: { objects: [rect('a')] } });
   tabB.applyByPage({ 1: { objects: [rect('b')] } });
   await Promise.all([tabA.drain(), tabB.drain()]);
 
   connected = true;
-  for (let tries = 0; tries < 100 && !ids(tabA.getByPage()).includes('b'); tries += 1) {
+  // Both tabs try again on the same clock, so either can be the one that sends
+  // for both. Live updates are off here, so only that tab hears of the other's mark.
+  const sender = () => [tabA, tabB].find((tab) => ids(tab.getByPage()).length === 2);
+  for (let tries = 0; tries < 100 && !sender(); tries += 1) {
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
-  assert.deepEqual(ids(tabA.getByPage()), ['a', 'b'], 'the first tab holds both marks');
-  assert.deepEqual(shownInA, ['a', 'b'], 'and its screen was told');
+  assert.ok(sender(), 'the tab that sends holds both marks');
+  assert.deepEqual(ids(sender().getByPage()), ['a', 'b']);
+  assert.deepEqual(shown.get(sender()), ['a', 'b'], 'and its screen was told');
   await Promise.all([tabA.destroy(), tabB.destroy()]);
 });
 

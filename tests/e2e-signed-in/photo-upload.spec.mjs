@@ -5,7 +5,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen } from './helpers.mjs';
 
 // A 400x200 JPEG (red left half, blue right half) drawn in the browser, with
 // an EXIF orientation 6 block put in after the start marker.
@@ -34,7 +34,7 @@ async function sidewaysPhoto(page) {
 for (const size of [{ name: 'desktop', width: 1400, height: 900 }, { name: 'phone', width: 390, height: 844 }]) {
   test(`photo upload (${size.name}): a photo turns into an upright one-page PDF and opens`, async ({ page }) => {
     test.setTimeout(180_000);
-    await page.setViewportSize({ width: size.width, height: size.height });
+    await setScreen(page, { width: size.width, height: size.height });
     await page.addInitScript(() => {
       localStorage.setItem('survey.flag.photo-upload', '1');
       // upload-check and upload-review (stable) would stop to ask about the

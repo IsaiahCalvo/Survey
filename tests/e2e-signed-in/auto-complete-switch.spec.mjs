@@ -3,7 +3,7 @@
 // turns Complete by itself once every line is done; off, it keeps the entity
 // it had. The switch is saved with the template.
 import { E2E_ACCOUNTS, E2E_SURVEY } from './accounts.mjs';
-import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { adminClient, expect, signIn, test, setScreen } from './helpers.mjs';
 
 const COMPLETE = { id: 'e2e-ent-complete', name: 'Complete', color: '#548c71' };
 let original = null;
@@ -161,7 +161,7 @@ test('on a phone the switch sits under the Entities list', async ({ page }) => {
   await signIn(page, E2E_ACCOUNTS.owner);
   await page.getByRole('tab', { name: /Templates/ }).or(page.getByRole('button', { name: /^Templates$/ })).filter({ visible: true }).first().click();
   // The phone's Templates page, reached from the desktop one.
-  await page.setViewportSize({ width: 390, height: 844 });
+  await setScreen(page, { width: 390, height: 844 });
   await page.getByText(E2E_SURVEY.templateName, { exact: true }).filter({ visible: true }).first().click();
   await page.getByRole('button', { name: 'Entities', exact: true }).filter({ visible: true }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Entities' });

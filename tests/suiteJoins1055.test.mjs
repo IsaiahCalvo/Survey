@@ -3,14 +3,15 @@
 // Plot is told, and a changed Building, Wing or Floor goes back.
 import test from 'node:test';
 import JSZip from 'jszip';
+import { PDFDocument } from 'pdf-lib';
 import assert from 'node:assert/strict';
 import { jobToWalk, joinJobResults } from '../src/suite/jobPackage.js';
 import { sendWalkToProject } from '../src/suite/walkthruHandoffRun.js';
 import { PLOT_JOB_META, WALK_DEVICES_META } from '../src/suite/walkthruHandoff.js';
 import { plotReturnManifest, readReturnDocuments, withFieldChanges } from '../src/suite/plotReturn.js';
-import { deletedJobDevices, deviceHomes, drawingsGone } from '../src/suite/walkSheets.js';
+import { deletedJobDevices, deviceHomes, drawingsGone, openWalkSheets } from '../src/suite/walkSheets.js';
 import { connectWaiting } from '../src/suite/templateRule.js';
-import { jobMarkupKey } from '../src/suite/jobReturn.js';
+import { JOB_MARKUPS_META, jobMarkupKey } from '../src/suite/jobReturn.js';
 import { openJobSheets } from '../src/suite/jobSheets.js';
 import { arrivalWords, readProjectFiles, walkNoteOf } from '../src/suite/suiteArrival.js';
 import { sharedChecklist } from '../src/suite/typicalChecklists.js';
@@ -270,6 +271,76 @@ test('the answers of a device that waits for a Category keep their words', async
   const doors = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-door', name: 'Door', libraryEntryId: 'e-door', checklist: [{ id: 'own-7', text: 'Is the cable pulled?' }] }] }] };
   const [connected] = Object.values(connectWaiting({ [key]: doc.markers[key] }, doors));
   assert.deepEqual([connected.categoryId, connected.checklistResponses], ['c-door', { 'own-7': { selection: 'Y' } }]);
+});
+
+test('with no Project, a walk, its Plot job and that job renamed find each other under any name', async () => {
+  const setOf = (rows) => {
+    const documents = rows.map(([name], index) => ({ id: `f${index}`, name, file_path: `f${index}.pdf` }));
+    const opened = [];
+    const from = (table) => {
+      const query = { then: (done) => done({ data: table === 'documents' ? documents : documents.map(({ id }) => ({ document_id: id })), error: null }) };
+      for (const key of ['select', 'in', 'order', 'limit', 'eq', 'is']) query[key] = () => query;
+      return query;
+    };
+    const openDoc = async (id) => {
+      opened.push(id);
+      const [, { devices = [], jobId, marks = [] }] = rows[Number(id.slice(1))];
+      return {
+        getSurveyMarkers: () => Object.fromEntries(devices.map((suiteId) => [suiteId, { suiteId }])),
+        getMeta: (key) => (key === PLOT_JOB_META ? (jobId ? { jobId } : null) : key === JOB_MARKUPS_META ? marks.map((sourceId) => ({ sourceId, jobId: 'other', pageNumber: 1 })) : null),
+      };
+    };
+    return { opened, read: async (walk) => (await readProjectFiles({ supabase: { from }, openDoc, loose: { userId: 'me', walk } })).files.map((file) => file.name) };
+  };
+  const device = (id) => ({ suite_device_id: id });
+  const mark = (id) => ({ pageNumber: 1, mark: { id } });
+  const floors = (prefix) => [{ name: `${prefix[0]}Floor 1`, nodes: [device('cam-1')] }, { name: `${prefix[1]}Yard`, nodes: [], markups: [mark(`${prefix[2]}m1`)] }];
+  const job = { source: 'Plot', walk: { id: 'job-1', name: 'Hoboken School' }, floors: [{ name: 'A01 Cover Page' }, ...floors(['B01 ', 'B02 ', 'field-mark-'])] };
+
+  // The walk came first, as one file a drawing. Someone else's Floor 1 stays out.
+  const walkFiles = setOf([['Harbor - Yard.pdf', { marks: ['m1'] }], ['Harbor - Floor 1.pdf', { devices: ['cam-1'] }], ['Annex - Floor 1.pdf', { devices: ['cam-9'] }], ['Roof.pdf', {}]]);
+  assert.deepEqual(await walkFiles.read(job), ['Harbor - Yard.pdf', 'Harbor - Floor 1.pdf']);
+  assert.ok(!walkFiles.opened.includes('f3'));
+
+  // The job has another name now: its cover page comes along too. A copy of the job is another job.
+  const jobFiles = setOf([
+    ['Old - B02 Yard.pdf', { jobId: 'job-1', marks: ['field-mark-m1:line:0'] }], ['Old - B01 Floor 1.pdf', { jobId: 'job-1', devices: ['cam-1'] }],
+    ['Old - A01 Cover Page.pdf', { jobId: 'job-1' }], ['Copy - B01 Floor 1.pdf', { jobId: 'job-2', devices: ['cam-1'] }],
+  ]);
+  assert.deepEqual(await jobFiles.read(job), ['Old - B02 Yard.pdf', 'Old - B01 Floor 1.pdf', 'Old - A01 Cover Page.pdf']);
+
+  // The walk again, after the job took its drawings over.
+  const taken = setOf([['Old - B02 Yard, page 1.pdf', { jobId: 'job-1', marks: ['field-mark-m1'] }], ['Old - B01 Floor 1.pdf', { jobId: 'job-1', devices: ['cam-1'] }]]);
+  assert.deepEqual(await taken.read({ source: 'Walkthru', walk: { id: 'walk-9', name: 'Harbor' }, floors: floors(['', '', '']) }), ['Old - B02 Yard, page 1.pdf', 'Old - B01 Floor 1.pdf']);
+  // A walk of one drawing gives it the walk's name.
+  const one = setOf([['Old - B02 Harbor.pdf', { jobId: 'job-1', devices: ['cam-1'] }]]);
+  assert.deepEqual(await one.read({ source: 'Walkthru', walk: { id: 'walk-9', name: 'Harbor' }, floors: [{ name: 'Level 1', nodes: [device('cam-1')] }] }), ['Old - B02 Harbor.pdf']);
+
+  // Everything is here by its name: no other file is opened.
+  const named = setOf([['Harbor - Yard.pdf', { marks: ['m1'] }], ['Harbor - Floor 1.pdf', { devices: ['cam-1'] }], ['Annex - Floor 1.pdf', {}]]);
+  await named.read({ source: 'Walkthru', walk: { id: 'walk-9', name: 'Harbor' }, floors: floors(['', '', '']) });
+  assert.deepEqual(named.opened.sort(), ['f0', 'f1']);
+});
+
+test('a page with marks and no device finds its file too, from the walk and from the job renamed', async () => {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([200, 100]);
+  const blob = new Blob([await pdf.save()], { type: 'application/pdf' });
+  const sheet = { id: 'f1', name: 'Old - B01 Yard.pdf', file_path: 'f1.pdf', markers: {}, plotJob: { jobId: 'job-1' }, markupJobs: ['job-1'], markPages: { 'field-mark-m1': 1 } };
+  const floor = { name: 'Yard', nodes: [], markups: [{ pageNumber: 1, mark: { id: 'm1' } }] };
+  const place = openWalkSheets({ files: [sheet], readFile: async () => blob });
+  const parts = await place({ floor, name: 'Harbor - Yard.pdf', blob, nodes: [], pageLocations: [] });
+  // Plot owns its Sheet: the walk's page takes nothing off it and draws nothing twice.
+  assert.deepEqual(parts.map((part) => [part.document?.id, part.same, part.markups]), [['f1', true, []]]);
+
+  const floors = [{ name: 'B01 Yard', markups: [{ pageNumber: 1, mark: { id: 'field-mark-m1' } }] }, { name: 'A01 Cover Page' }];
+  const cover = { id: 'f2', name: 'Old - A01 Cover Page.pdf', file_path: 'f2.pdf' };
+  const find = await openJobSheets({
+    supabase: null, projectId: null, jobId: 'job-1', jobName: 'New', files: [sheet, cover], readFile: async () => blob,
+    readMarks: async (id) => (id === 'f1' ? sheet : { markers: {}, markupJobs: [], plotJob: { jobId: 'job-1' } }),
+    sheets: floors.map((one) => ({ name: `New - ${one.name}.pdf`, floor: one })),
+  });
+  assert.deepEqual([(await find(floors[0], blob)).document?.id, (await find(floors[1], blob)).document?.id], ['f1', 'f2']);
 });
 
 test('a job in no Project finds only its own drawings when it comes again', async () => {

@@ -16,6 +16,7 @@ import PasswordRequirements from './PasswordRequirements';
 import Spinner from './Spinner';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import Icon from '../Icons';
+import MotionPresence from './MotionPresence.jsx';
 import './AuthModal.css';
 import { isGoogleSignInHidden } from '../utils/accountPlatform';
 import { isFeatureOn } from '../featureFlags.js';
@@ -26,7 +27,13 @@ import { SUITE_ACCOUNT_NAME, SUITE_APPS_LINE } from '../suite/suiteName.js';
 import { failureWords } from '../utils/failureWords.js';
 
 // Each opening gets a fresh form, including the password fields and challenge.
-export const AuthModal = props => props.isOpen ? <AuthForm {...props} /> : null;
+// It leaves as it came: the card shrinks and the dim fades (MotionPresence).
+// The wrapper is the element the presence marks; it draws no box of its own.
+export const AuthModal = props => (
+  <MotionPresence open={Boolean(props.isOpen)}>
+    {props.isOpen ? <div className="auth-modal-presence" style={{ display: 'contents' }}><AuthForm {...props} /></div> : null}
+  </MotionPresence>
+);
 
 const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', reason = '' }) => {
   const [mode, changeMode] = useState(initialMode); // 'login', 'signup', 'confirm', 'sso', 'reset'

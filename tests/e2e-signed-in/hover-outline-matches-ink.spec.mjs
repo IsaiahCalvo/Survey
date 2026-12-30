@@ -15,7 +15,7 @@
 import { PNG } from 'pngjs';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { seedSheet } from './seedSheet.mjs';
-import { expect, pickMeasureTool, signIn, test } from './helpers.mjs';
+import { expect, pickMeasureTool, signIn, test, setScreen } from './helpers.mjs';
 
 const LAYOUTS = [
   { name: 'desktop', viewport: { width: 1400, height: 900 } },
@@ -210,7 +210,7 @@ function inkPoint(png) {
 for (const layout of LAYOUTS) {
   test(`${layout.name}: every mark's hover outline traces its ink; a picked callout has only tip, knee and box grabbers`, async ({ page }) => {
     test.setTimeout(240_000);
-    await page.setViewportSize(layout.viewport);
+    await setScreen(page, layout.viewport);
     const { sheet, pageDiv } = await open(page, `hover-outline-${layout.name}`);
     try {
       const box = await pageDiv.boundingBox();
