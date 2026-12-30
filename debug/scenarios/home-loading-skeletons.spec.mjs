@@ -550,12 +550,12 @@ test('desktop and mobile document Share controls preserve document semantics', a
   await page.setViewportSize({ width: 390, height: 844 });
   await openHub(page, 'documents', false, true);
   await page.locator('.mobile-doc-card', { hasText: viewerName }).getByLabel('More', { exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: 'Share' })).toBeDisabled();
+  await expect(page.getByRole('menuitem', { name: 'Invite people or copy link…' })).toBeDisabled();
   await page.keyboard.press('Escape');
   const mobileRow = page.locator('.mobile-doc-card', { hasText: ownerName });
   const mobileName = await mobileRow.locator('.mobile-card-title').textContent();
   await mobileRow.getByLabel('More', { exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Share' }).click();
+  await page.getByRole('menuitem', { name: 'Invite people or copy link…' }).click();
   expect(mobileName).toBe(ownerName);
   await checkDocumentInvite(mobileName);
 });

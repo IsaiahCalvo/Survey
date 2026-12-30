@@ -36,7 +36,7 @@ export function documentMoreItems({ docs, reason, addLabels, registerItems, merg
   return [
     // KAL-907 round 4: Download sits in the bulk menus too (a zip of the
     // picked documents with their marks, homeBulkDownload.js).
-    ...(download ? [{ key: 'download', icon: 'download', label: 'Download', reason, onClick: download }] : []),
+    ...(download ? [{ key: 'download', icon: 'download', label: docs.length > 1 ? 'Export PDFs' : 'Export PDF', reason, onClick: download }] : []),
     ...(addLabels ? [{ label: 'Add labels…', reason, onClick: addLabels }] : []),
     ...registerItems,
     ...(merge && docs.length > 1 ? [{ label: 'Merge into one PDF', reason, onClick: merge }] : []),

@@ -127,7 +127,7 @@ test('Documents preview rows without selection checks and list tools animate', a
   await expect(page.locator('.documents-row-check')).toHaveCount(0);
   await rows.first().click({ button: 'right' });
   await expect(page.getByRole('menuitem', { name: 'Preview & details' })).toHaveCount(0);
-  await expect(page.getByRole('menuitem', { name: 'Share', exact: true })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Invite people or copy link…', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.evaluate(() => { window.__listMorphFrames = []; const step = () => { window.__listMorphFrames.push(document.querySelectorAll('[data-loadout-morph]').length); if (window.__listMorphFrames.length < 35) requestAnimationFrame(step); }; step(); });
   await page.getByRole('button', { name: 'Select', exact: true }).click();

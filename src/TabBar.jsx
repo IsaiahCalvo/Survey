@@ -445,7 +445,7 @@ const TAB_MENU_ITEMS = [
   { action: 'closeOthers', label: 'Close other tabs' },
   { action: 'closeAll', label: 'Close all tabs' },
   null,
-  { action: 'download', label: 'Download' },
+  { action: 'download', label: 'Export PDF' },
   { action: 'rename', label: 'Rename document' },
 ];
 

@@ -74,10 +74,10 @@ test('only the row handed over in the same click is a download; a later open ope
   assert.equal(gate.takes({ id: 'a' }), false);
 });
 
-test('Home says Making, then Downloaded, and the viewer is not asked', () => {
+test('Home says Making, then Exported, and the viewer is not asked', () => {
   const dashboard = read('src/Dashboard.jsx');
   assert.match(dashboard, /`Making \$\{[^`]*\}’s PDF…`, 'info', \{ id, duration: 0 \}/);
-  assert.match(dashboard, /dismissToast\(id\);\s*if \(!result\.canceled\) showToast\('Downloaded the PDF', 'success'\)/);
+  assert.match(dashboard, /dismissToast\(id\);\s*if \(!result\.canceled\) showToast\('Exported the PDF', 'success'\)/);
   assert.match(dashboard, /homeDownloadGateRef\.current\.takes\(doc\)\) \{ void downloadFromHome\(doc\); return; \}/);
   assert.doesNotMatch(read('src/AppShell.jsx'), /HOME_DOWNLOAD_EVENT/);
 });

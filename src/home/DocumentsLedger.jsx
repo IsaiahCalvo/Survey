@@ -382,8 +382,8 @@ export default function DocumentsLedger({
       const result = await downloadDocumentsZip({ client: supabase, user, documents: files, download: downloadDocument });
       dismissToast(getting);
       if (!result.count) showToast('Survey could not download those files. Try again.', 'error');
-      else if (result.left.length) showToast(`Downloaded ${countLabel(result.count, 'file')}. ${countLabel(result.left.length, 'file')} could not be added.`, 'warn');
-      else if (result.saved) showToast(`Downloaded ${countLabel(result.count, 'file')}`, 'success');
+      else if (result.left.length) showToast(`Exported ${countLabel(result.count, 'file')}. ${countLabel(result.left.length, 'file')} could not be added.`, 'warn');
+      else if (result.saved) showToast(`Exported ${countLabel(result.count, 'file')}`, 'success');
     } catch (err) {
       dismissToast(getting);
       console.warn('[DocumentsLedger] bulk download failed', err);
@@ -1683,7 +1683,7 @@ export default function DocumentsLedger({
     if (extrasOn && homeView === 'shared-by-me') {
       return {
         icon: 'share', line: 'Nothing shared yet',
-        description: "Documents you share with others show here. To share one, open its More menu and choose Share.",
+        description: "Documents you share with others show here. To share one, open its More menu and choose “Invite people or copy link…”.",
         ...showAll,
       };
     }
@@ -2014,7 +2014,7 @@ export default function DocumentsLedger({
               <div className="documents-bulk-pane__actions">
                 {canDownloadSelection && (
                   <button type="button" className="hub-menu__item" data-home-bulk-download="" {...cloudActionProps(() => downloadDocuments(selectedRaw))}>
-                    <Icon name="download" size={15} color="var(--ink-200)" />Download
+                    <Icon name="download" size={15} color="var(--ink-200)" />Export PDFs
                   </button>
                 )}
                 <button type="button" className="hub-menu__item" {...cloudActionProps(() => startTransfer('move'), moveBlock(selectedRaw))}>
@@ -2042,7 +2042,7 @@ export default function DocumentsLedger({
                   </button>
                 )}
                 <button type="button" className="hub-menu__item" aria-disabled={selectionBlock('share') ? true : undefined} {...tip(selectionBlock('share') || '', 'above')} onClick={() => activateOrExplain(selectionBlock('share'), () => onShare && onShare(selectedRaw))}>
-                  <Icon name="share" size={15} color="var(--ink-200)" />Share
+                  <Icon name="share" size={15} color="var(--ink-200)" />Invite people or copy link…
                 </button>
                 <button type="button" className="hub-menu__item is-danger" aria-disabled={selectionBlock('delete') ? true : undefined} {...tip(selectionBlock('delete') || '', 'above')} onClick={() => activateOrExplain(selectionBlock('delete'), deleteSelected)}>
                   <Icon name="trash" size={15} color="currentColor" />{localOnly ? 'Delete from this device' : 'Delete'}
@@ -2119,9 +2119,9 @@ export default function DocumentsLedger({
               </div>
               <div style={{ display: 'flex', gap: 8, marginTop: 14, flex: 'none' }}>
                 <button className="btn primary" style={{ flex: 1, justifyContent: 'center' }} onClick={() => onOpenDocument && onOpenDocument(previewDoc.raw)}>Open file</button>
-                <button className="btn documents-preview-share" aria-disabled={shareBlockReason(previewDoc.raw, user?.id) ? true : undefined} {...tip(shareBlockReason(previewDoc.raw, user?.id) || 'Share', 'above')} onClick={() => activateOrExplain(shareBlockReason(previewDoc.raw, user?.id), () => onShare && onShare([previewDoc.raw]))} aria-label="Share"><Icon name="share" size={16} /></button>
+                <button className="btn documents-preview-share" aria-disabled={shareBlockReason(previewDoc.raw, user?.id) ? true : undefined} {...tip(shareBlockReason(previewDoc.raw, user?.id) || 'Invite people or copy link', 'above')} onClick={() => activateOrExplain(shareBlockReason(previewDoc.raw, user?.id), () => onShare && onShare([previewDoc.raw]))} aria-label="Invite people or copy link"><Icon name="share" size={16} /></button>
                 {homeDownloadOn && onOpenDocument && canDownloadDoc(previewDoc.raw) && (
-                  <button className="btn documents-preview-share" data-home-download="" {...tip('Download', 'above')} onClick={() => { requestHomeDownload(previewDoc.raw.id); onOpenDocument(previewDoc.raw); }} aria-label="Download"><Icon name="download" size={16} /></button>
+                  <button className="btn documents-preview-share" data-home-download="" {...tip('Export PDF', 'above')} onClick={() => { requestHomeDownload(previewDoc.raw.id); onOpenDocument(previewDoc.raw); }} aria-label="Export PDF"><Icon name="download" size={16} /></button>
                 )}
               </div>
               {/* The row's double-click opens the file too; say so (mouse only). */}
@@ -2240,9 +2240,9 @@ export default function DocumentsLedger({
                   for actions; phone and desktop match). */}
               <div className="documents-mobile-detail-actions">
                 <button type="button" className="btn primary" onClick={() => { setMobileDetailId(null); onOpenDocument && onOpenDocument(mobileDetailDoc.raw); }}>Open file</button>
-                <button type="button" className="btn documents-preview-share" aria-disabled={shareBlockReason(mobileDetailDoc.raw, user?.id) ? true : undefined} {...tip(shareBlockReason(mobileDetailDoc.raw, user?.id) || 'Share', 'above')} onClick={() => activateOrExplain(shareBlockReason(mobileDetailDoc.raw, user?.id), () => { setMobileDetailId(null); onShare && onShare([mobileDetailDoc.raw]); })} aria-label="Share"><Icon name="share" size={18} /></button>
+                <button type="button" className="btn documents-preview-share" aria-disabled={shareBlockReason(mobileDetailDoc.raw, user?.id) ? true : undefined} {...tip(shareBlockReason(mobileDetailDoc.raw, user?.id) || 'Invite people or copy link', 'above')} onClick={() => activateOrExplain(shareBlockReason(mobileDetailDoc.raw, user?.id), () => { setMobileDetailId(null); onShare && onShare([mobileDetailDoc.raw]); })} aria-label="Invite people or copy link"><Icon name="share" size={18} /></button>
                 {homeDownloadOn && onOpenDocument && canDownloadDoc(mobileDetailDoc.raw) && (
-                  <button type="button" className="btn documents-preview-share" data-home-download="" onClick={() => { setMobileDetailId(null); requestHomeDownload(mobileDetailDoc.raw.id); onOpenDocument(mobileDetailDoc.raw); }} aria-label="Download"><Icon name="download" size={18} /></button>
+                  <button type="button" className="btn documents-preview-share" data-home-download="" onClick={() => { setMobileDetailId(null); requestHomeDownload(mobileDetailDoc.raw.id); onOpenDocument(mobileDetailDoc.raw); }} aria-label="Export PDF"><Icon name="download" size={18} /></button>
                 )}
               </div>
             </section>
@@ -2302,8 +2302,8 @@ export default function DocumentsLedger({
             ...(tagsReady ? [{ label: 'Add labels…', reason: cloudBlock, onClick: () => openTags(selectedDocs, docMenu.rect || (docMenu.point ? { left: docMenu.point.x, right: docMenu.point.x, top: docMenu.point.y, bottom: docMenu.point.y } : null)) }] : []),
             ...registerBulkItems,
             ...(onPdfTools ? [{ label: 'Merge into one PDF', reason: cloudBlock, onClick: () => onPdfTools(selectedRaw, 'merge') }] : []),
-            ...(canDownloadSelection ? [{ label: 'Download', reason: cloudBlock, onClick: () => downloadDocuments(selectedRaw) }] : []),
-            { label: 'Share', reason: selectionBlock('share'), onClick: () => onShare && onShare(selectedRaw) },
+            ...(canDownloadSelection ? [{ label: 'Export PDFs', reason: cloudBlock, onClick: () => downloadDocuments(selectedRaw) }] : []),
+            { label: 'Invite people or copy link…', reason: selectionBlock('share'), onClick: () => onShare && onShare(selectedRaw) },
             { label: 'Move to project…', reason: moveBlock(selectedRaw), onClick: () => startTransfer('move') },
             { label: 'Copy to project…', reason: cloudBlock, onClick: () => startTransfer('copy') },
             { label: `Delete ${docMenu.ids.length} documents${localOnly ? ' from this device' : ''}`, danger: true, reason: selectionBlock('delete'), onClick: deleteSelected },
@@ -2323,14 +2323,14 @@ export default function DocumentsLedger({
             ...(onPdfTools ? [{ label: 'PDF tools…', onClick: () => onPdfTools([doc.raw]) }] : []),
             ...(tagsReady ? [{ label: doc.tags.length ? 'Edit labels…' : 'Add label…', onClick: () => openTags([doc], docMenu.rect || (docMenu.point ? { left: docMenu.point.x, right: docMenu.point.x, top: docMenu.point.y, bottom: docMenu.point.y } : null)) }] : []),
             ...(homeDownloadOn && onOpenDocument && canDownloadDoc(doc.raw) ? [{
-              label: 'Download',
+              label: 'Export PDF',
               onClick: () => { requestHomeDownload(doc.raw.id); onOpenDocument(doc.raw); },
             }] : []),
             ...(onSendDocument && canDownloadDoc(doc.raw) ? [
               { label: 'Send to Walkthru', onClick: () => onSendDocument(doc.raw, 'walkthru') },
               { label: 'Send to Plot', onClick: () => onSendDocument(doc.raw, 'plot') },
             ] : []),
-            { label: 'Share', reason: manageSelectionBlock([doc.raw], user?.id, 'share'), onClick: () => onShare && onShare([doc.raw]) },
+            { label: 'Invite people or copy link…', reason: manageSelectionBlock([doc.raw], user?.id, 'share'), onClick: () => onShare && onShare([doc.raw]) },
             ...(onMoveCopy ? [
               { label: 'Move to project…', reason: moveBlock([doc.raw]), onClick: () => startTransfer('move', [doc.raw]) },
               { label: 'Copy to project…', reason: cloudDocumentSelectionBlock([doc.raw], user?.id), onClick: () => startTransfer('copy', [doc.raw]) },

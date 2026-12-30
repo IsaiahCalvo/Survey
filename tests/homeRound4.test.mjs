@@ -195,13 +195,13 @@ test('Created, Last edited and Last opened: columns, sorts and preview facts', (
 });
 
 test('Download: row menu, preview footer and every bulk menu (a zip for two or more)', () => {
-  assert.match(LEDGER, /label: 'Download',\s*onClick: \(\) => \{ requestHomeDownload\(doc\.raw\.id\); onOpenDocument\(doc\.raw\); \}/);
+  assert.match(LEDGER, /label: 'Export PDF',\s*onClick: \(\) => \{ requestHomeDownload\(doc\.raw\.id\); onOpenDocument\(doc\.raw\); \}/);
   assert.match(LEDGER, /className="btn documents-preview-share" data-home-download=""/);
   assert.match(LEDGER, /data-home-bulk-download=""/);
   assert.match(LEDGER, /download: canDownloadSelection \? \(\) => downloadDocuments\(selectedRaw\) : null/);
-  assert.match(LEDGER, /\.\.\.\(canDownloadSelection \? \[\{ label: 'Download', reason: cloudBlock, onClick: \(\) => downloadDocuments\(selectedRaw\) \}\] : \[\]\)/);
+  assert.match(LEDGER, /\.\.\.\(canDownloadSelection \? \[\{ label: 'Export PDFs', reason: cloudBlock, onClick: \(\) => downloadDocuments\(selectedRaw\) \}\] : \[\]\)/);
   const items = documentMoreItems({ docs: [{ id: 'a' }, { id: 'b' }], registerItems: [], download: () => {} });
-  assert.equal(items[0].label, 'Download');
+  assert.equal(items[0].label, 'Export PDFs');
   assert.deepEqual(documentMoreItems({ docs: [{ id: 'a' }], registerItems: [] }), []);
   assert.equal(bulkZipName(3), 'Documents (3 files).zip');
   assert.equal(bulkZipName(1), 'Documents (1 file).zip');
