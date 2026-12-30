@@ -1794,7 +1794,7 @@ input[type="text"].space-card__name:focus-visible {
   width: var(--sp-knob);
   height: var(--sp-knob);
   border-radius: 50%;
-  background: var(--text-1);
+  background: var(--text-3);
   transform: translate(0, -50%);
   transition: transform 0.2s ease, background var(--state-time, 0.2s) var(--state-ease, ease);
   pointer-events: none;

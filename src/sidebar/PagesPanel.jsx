@@ -1909,6 +1909,8 @@ const PagesPanel = ({
                 margin: '0 auto',
                 background: '#ffffff',
                 borderRadius: '2px',
+                // The page's own edge: white paper on the light panel had none (KAL-1065).
+                boxShadow: '0 0 0 1px var(--border), 0 1px 3px var(--shadow-color)',
                 overflow: 'hidden'
               }}>
                 {/* Page number: on the page's top-right corner. */}

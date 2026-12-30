@@ -12,6 +12,7 @@
 /* One height from the start: the files come in under it, so the box never grows
    under the pointer (KAL-1001). */
 .suite-import-results { box-sizing: border-box; height: 206px; overflow-y: auto; padding: 8px 10px; }
+.suite-import-results > p:only-child { display: grid; place-content: center; height: 100%; text-align: center; color: var(--text-3); }
 .suite-import-failed { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; }
 .suite-import-list { list-style: none; margin: 0; padding: 0; }
 .suite-import-results .suite-import-list { padding: 2px 3px; }
@@ -40,6 +41,14 @@
 @media (pointer: coarse) {
   .suite-import .hub-btn, .suite-import-link input { min-height: 44px; }
   .suite-import-drop-hint { display: none; }
+}
+/* On a phone the buttons are two even columns, not a ragged wrap (KAL-1065).
+   A last one on its own takes the row. */
+@media (max-width: 600px) {
+  .suite-import-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .suite-import-actions > .hub-btn { width: 100%; padding-inline: 6px; white-space: normal; line-height: 16px; }
+  .suite-import-actions > .hub-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .suite-import-results { height: 148px; }
 }
 
 /* The other apps' files on a project (projectItems/ProjectAppFiles.jsx).

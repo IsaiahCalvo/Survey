@@ -11,6 +11,9 @@
   display: flex;
   align-items: center;
   gap: 2px;
+  /* From left: 50% the browser gives it only half the width to grow into, and
+     cut the sheet's name with room to spare (KAL-1065). */
+  width: max-content;
   max-width: calc(100% - 24px);
   padding: 3px;
   background: var(--panel-bg, var(--surface-2));
@@ -290,7 +293,7 @@ body:has(.selection-quick-bar[data-phone='true'][data-visible='true']) .sheet-se
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--text-1);
+  background: var(--text-3);
   transition: transform 120ms ease, background var(--state-time, 120ms) var(--state-ease, ease);
 }
 .sheet-set-view__auto.is-on .sheet-set-view__auto-track { background: var(--accent); box-shadow: none; }

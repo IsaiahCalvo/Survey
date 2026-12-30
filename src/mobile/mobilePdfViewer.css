@@ -1406,6 +1406,12 @@ html[data-mobile-viewport="locked"] .mobile-pdf-header__page-input {
   border-radius: 50%;
   font-size: 10px;
   font-weight: 600;
+  transition: opacity var(--motion-dialog) var(--ease-out);
+}
+/* The face is wider than the 8px a sheet leaves at the side, so a bright
+   sliver of it stuck out beside every open sheet (KAL-1065). */
+body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([data-sheet-parked]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .mobile-pdf-tools__avatar {
+  opacity: 0;
 }
 
 /* The status dot (Astryx AvatarStatusDot): a third of the face plus a 2px

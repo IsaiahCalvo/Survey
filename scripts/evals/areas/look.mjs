@@ -1,5 +1,6 @@
 // Every main screen, dark and light, wide and narrow: can all words be read,
 // is anything cut off, does anything lie on top of something else.
+import { finger } from '../use-look.mjs';
 
 /** Faults a person would see on what is on screen now. */
 const lookAt = (page) => page.evaluate(() => {
@@ -14,6 +15,8 @@ const lookAt = (page) => page.evaluate(() => {
   const shown = (e) => { const r = e.getBoundingClientRect(); const b = seenIn(getComputedStyle(e).position === 'fixed' ? null : e.parentElement); if (r.top >= b[3] - 1 || r.bottom <= b[1] + 1 || r.left >= b[2] - 1 || r.right <= b[0] + 1) return null; if (r.width < 2 || r.height < 2 || r.bottom <= 1 || r.right <= 1 || r.top >= innerHeight - 1 || r.left >= innerWidth - 1) return null; const c = getComputedStyle(e); return c.visibility === 'hidden' || +c.opacity === 0 ? null : r; };
   const onTop = (e, x, y) => { const t = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, x)), Math.min(innerHeight - 1, Math.max(0, y))); return t && (e === t || e.contains(t) || t.contains(e)); };
   const inPage = (e) => e.closest('.survey-pdfjs-page-div,canvas');
+  // A row of tabs a finger slides sideways is meant to run on.
+  const strip = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(x).overflowX) && x.scrollWidth > x.clientWidth + 1) return true; return false; };
   let checked = 0;
   // Words: contrast, cut off, broken values.
   for (const e of document.querySelectorAll('body *')) {
@@ -29,7 +32,7 @@ const lookAt = (page) => page.evaluate(() => {
     // Cut off with no "…"
     if (e.scrollWidth > e.clientWidth + 1 && ['hidden', 'clip'].includes(c.overflowX) && c.textOverflow !== 'ellipsis' && e.clientWidth > 0) say('words cut off', e, `${e.scrollWidth} in ${e.clientWidth}`);
     if (e.scrollHeight > e.clientHeight + 3 && ['hidden', 'clip'].includes(c.overflowY) && c.display !== 'inline' && c.webkitLineClamp === 'none') say('words cut off below', e, `${e.scrollHeight} in ${e.clientHeight}`);
-    if ((w.right > innerWidth + 1 || w.left < -1) && c.textOverflow !== 'ellipsis' && !e.closest('[class*=scroll]')) say('off the screen', e);
+    if ((w.right > innerWidth + 1 || w.left < -1) && c.textOverflow !== 'ellipsis' && !strip(e)) say('off the screen', e);
     if (parseFloat(c.fontSize) < 10 && !/^\p{Lu}{1,2}$/u.test(text)) say('tiny words', e, c.fontSize);
     // Contrast against every fill behind it.
     const group = e.parentElement?.parentElement; const near = [...(e.closest('label') || group || e).querySelectorAll('button,input')];
@@ -65,6 +68,41 @@ const lookAt = (page) => page.evaluate(() => {
     const seen = (e, r) => { const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return top && (e.contains(top) || top.contains(e)); };
     if (!seen(a, p) || !seen(b, q)) continue;
     if (Math.min(w * h / (p.width * p.height), w * h / (q.width * q.height)) > 0.02 && !a.closest('label')?.contains(b)) say('two controls overlap', a, `and "${(b.getAttribute('aria-label') || b.innerText || b.tagName).trim().slice(0, 30)}"`);
+  }
+  // A name cut to "…" in a floating bar that had room to grow.
+  for (const e of document.querySelectorAll('body *')) {
+    if (inPage(e) || e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).textOverflow !== 'ellipsis' || !shown(e)) continue;
+    const bar = e.closest('[role=toolbar],[data-floating],[class*=chip]'); if (!bar || !['absolute', 'fixed'].includes(getComputedStyle(bar).position)) continue;
+    const room = innerWidth - 32 - bar.getBoundingClientRect().width;
+    if (room > Math.min(60, e.scrollWidth - e.clientWidth)) say('a name cut with room to spare', bar, `${e.clientWidth} of ${e.scrollWidth} shown, ${Math.round(room)} free`);
+  }
+  // A shadow cut off by the box that holds it: it stands beside the thing as grey bars.
+  for (const e of document.querySelectorAll('body *')) {
+    const m = getComputedStyle(e).boxShadow.match(/^(rgba?\([^)]+\)) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px(?! inset)/); if (!m || inPage(e) || +m[4] < 6 || parse(m[1])[3] < 0.1 || !shown(e)) continue;
+    const r = e.getBoundingClientRect(); const reach = +m[4] / 2 + +m[5];
+    for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) {
+      if (getComputedStyle(x).position === 'fixed') break;
+      if (!['hidden', 'clip'].includes(getComputedStyle(x).overflowX)) continue;
+      const b = x.getBoundingClientRect(); const left = r.left - b.left; const right = b.right - r.right;
+      if (left > 1 && right > 1 && Math.min(left, right) < reach && b.width < 200) say('a shadow cut off', e, `${Math.round(left)}px of ${reach}`);
+      break;
+    }
+  }
+  // Buttons that wrap to rows of odd lengths.
+  for (const e of document.querySelectorAll('[role=dialog] *')) {
+    const c = getComputedStyle(e); if (c.display !== 'flex' || c.flexWrap !== 'wrap' || !shown(e)) continue;
+    const kids = [...e.children]; if (kids.length < 3 || !kids.every((k) => k.matches('button,a') && shown(k))) continue;
+    const rows = new Map(); for (const k of kids) { const r = k.getBoundingClientRect(); rows.set(Math.round(r.top), Math.max(rows.get(Math.round(r.top)) || 0, r.right)); }
+    const ends = [...rows.values()]; if (ends.length > 1 && Math.max(...ends) - Math.min(...ends) > 24) say('buttons in uneven rows', kids[0], `${ends.map(Math.round).join(', ')}`);
+  }
+  // A thin sliver of something bright left beside a drawer that covers it.
+  for (const sheet of document.querySelectorAll('.mobile-pdf-sheet,.mobile-pdf-tool-sheet')) {
+    const s = shown(sheet); if (!s || !sheet.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    for (const e of document.querySelectorAll('button *,button')) {
+      if (sheet.contains(e) || inPage(e) || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      const fill = parse(getComputedStyle(e).backgroundColor); const r = e.getBoundingClientRect(); const out = Math.max(s.left - r.left, r.right - s.right);
+      if (fill[3] > 0.5 && ratio(fill, parse(getComputedStyle(sheet).backgroundColor)) > 3 && r.bottom > s.top + 8 && r.top < s.bottom - 8 && r.width < 80 && r.left < s.right && r.right > s.left && out > 0 && out < r.width / 2) say('a sliver beside the drawer', e, `${Math.round(out)}px`);
+    }
   }
   if (document.documentElement.scrollWidth > innerWidth + 1) faults.push('the whole window scrolls sideways');
   return { faults: [...new Set(faults)], checked };
@@ -107,12 +145,31 @@ for (const [name, item] of Object.entries({ 'Share window': /^Share…/, 'Export
 VIEWER['Share menu'] = (t, p) => press(t, p, 'Share or export');
 VIEWER['A picked mark'] = async (t, p) => { await t.draw(p, 'r', [0.3, 0.3, 0.5, 0.45]); await t.idle(p); const a = await t.at(p, 0.3, 0.38); await p.mouse.click(a.x, a.y); await t.wait(600); const more = t.button(p, 'Expand menu'); if (await more.count()) { await more.click(); await t.wait(500); } };
 
+// The phone app's own screens, pressed with a finger: bottom drawers, cards and
+// full screens a computer never shows.
+const tap = async (t, page, name) => { await t.button(page, name).tap(); await t.wait(900); };
+const PHONE_HOME = {
+  Documents: async () => {},
+  'Documents and Projects menu': (t, p) => tap(t, p, 'Documents'),
+  Select: (t, p) => tap(t, p, 'Select'),
+  Sort: (t, p) => tap(t, p, 'Last edited'),
+  'New / Import': (t, p) => tap(t, p, 'New / Import'),
+  'Row menu': (t, p) => tap(t, p, 'More'),
+  'Account menu': (t, p) => tap(t, p, 'Open account menu'),
+  Settings: async (t, p) => { await tap(t, p, 'Open account menu'); await p.getByRole('menuitem', { name: /Settings/ }).tap(); await t.wait(900); },
+};
+const PHONE_VIEWER = { 'The document': async () => {} };
+for (const name of ['Jump to page', 'View', 'Draw', 'Shapes', 'Text', 'Measure', 'Insert', 'Share or export', 'More document options', 'History', /active user/, 'Pin a tool', 'Pinned tools menu', 'Open spaces', 'Open pages, search, and bookmarks', 'Open survey']) PHONE_VIEWER[String(name).replace(/\W+/g, ' ').trim()] = (t, p) => tap(t, p, name);
+for (const [name, item] of Object.entries({ 'Share window': /^Share…/, 'Export PDF window': /^Export PDF/ })) PHONE_VIEWER[name] = async (t, p) => { await tap(t, p, 'Share or export'); await p.getByRole('menuitem', { name: item }).tap(); await t.wait(1200); };
+PHONE_VIEWER['A picked mark'] = async (t, p) => { await tap(t, p, 'Shapes'); await tap(t, p, 'Rectangle'); const a = await t.at(p, 0.3, 0.4); const b = await t.at(p, 0.6, 0.55); await (await finger(p)).drag([a.x, a.y], [b.x, b.y]); await t.wait(700); };
+
 async function sweep(t, screens, open, tag) {
   const list = Object.entries(screens); let clean = 0; const notes = [];
   for (const [name, go] of list) {
     const page = await open();
     try {
       await go(t, page); const { faults, checked } = await lookAt(page);
+      if (process.env.EVAL_PICTURES) await t.picture(page, `look-${tag}-${name}`);
       if (!faults.length && checked) clean += 1;
       else { notes.push(`${name}: ${faults.slice(0, 4).join('; ') || 'nothing on screen'}${faults.length > 4 ? ` +${faults.length - 4}` : ''}`); await t.picture(page, `look-${tag}-${name}`); }
     } catch (error) { notes.push(`${name}: could not open (${error.message.split('\n')[0].slice(0, 90)})`); await t.picture(page, `look-${tag}-${name}`); }
@@ -127,6 +184,12 @@ for (const [theme, width, height] of [['dark', 1440, 900], ['light', 1440, 900],
   const parts = (screens, size) => { const all = Object.entries(screens); const out = []; for (let i = 0; i < all.length; i += size) out.push(Object.fromEntries(all.slice(i, i + size))); return out; };
   parts(HOME, 8).forEach((part, i) => cases.push({ name: `Home, menus and Settings ${i + 1}, ${theme} ${width}`, kind: 'look', once: true, run: async (t) => { const { user } = await people(t); return sweep(t, part, () => t.openWindow({ user, theme, width, height }), `home-${tag}`); } }));
   parts(VIEWER, 8).forEach((part, i) => cases.push({ name: `a document and its panels ${i + 1}, ${theme} ${width}`, kind: 'look', once: true, run: async (t) => { const { user, doc } = await people(t); return sweep(t, part, async () => { const page = await t.openWindow({ user, theme, width, height }); await t.openDoc(page, doc); return page; }, `doc-${tag}`); } }));
+}
+for (const theme of ['dark', 'light']) {
+  const context = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
+  const parts = (screens, size) => { const all = Object.entries(screens); const out = []; for (let i = 0; i < all.length; i += size) out.push(Object.fromEntries(all.slice(i, i + size))); return out; };
+  parts(PHONE_HOME, 8).forEach((part, i) => cases.push({ name: `phone, Home ${i + 1}, ${theme}`, kind: 'look', once: true, run: async (t) => { const { user } = await people(t); return sweep(t, part, async () => { const page = await t.openWindow({ user, theme, width: 440, height: 956, context }); await page.goto('/?nativeShell=expo'); await t.button(page, 'New / Import').waitFor(); await t.wait(900); return page; }, `phone-home-${theme}`); } }));
+  parts(PHONE_VIEWER, 7).forEach((part, i) => cases.push({ name: `phone, a document ${i + 1}, ${theme}`, kind: 'look', once: true, run: async (t) => { const { user, doc } = await people(t); return sweep(t, part, async () => { const page = await t.openWindow({ user, theme, width: 440, height: 956, context }); await page.goto(`/?docId=${doc.id}&nativeShell=expo`); await t.drawn(page, 1200); return page; }, `phone-doc-${theme}`); } }));
 }
 // A Galaxy with a pen lists no finger at all, and a phone with a mouse names the
 // mouse first. A laptop at 150% does that too, and may have a touch screen.

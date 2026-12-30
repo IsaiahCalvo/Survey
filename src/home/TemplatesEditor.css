@@ -373,7 +373,7 @@ html[data-look="suite"] .ed-scope .card-line { background: var(--surface-2); }
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--text-1);
+  background: var(--text-3);
   transition: transform 160ms ease;
 }
 .template-auto-complete__switch[aria-checked='true'] .template-auto-complete__track {

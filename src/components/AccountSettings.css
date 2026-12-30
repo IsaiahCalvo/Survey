@@ -561,7 +561,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--text-1);
+  background: var(--text-3);
   transition: transform 160ms ease, background var(--state-time, 160ms) var(--state-ease, ease);
 }
 
