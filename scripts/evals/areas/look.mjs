@@ -128,14 +128,14 @@ for (const [theme, width, height] of [['dark', 1440, 900], ['light', 1440, 900],
   parts(HOME, 8).forEach((part, i) => cases.push({ name: `Home, menus and Settings ${i + 1}, ${theme} ${width}`, kind: 'look', once: true, run: async (t) => { const { user } = await people(t); return sweep(t, part, () => t.openWindow({ user, theme, width, height }), `home-${tag}`); } }));
   parts(VIEWER, 8).forEach((part, i) => cases.push({ name: `a document and its panels ${i + 1}, ${theme} ${width}`, kind: 'look', once: true, run: async (t) => { const { user, doc } = await people(t); return sweep(t, part, async () => { const page = await t.openWindow({ user, theme, width, height }); await t.openDoc(page, doc); return page; }, `doc-${tag}`); } }));
 }
-// A Galaxy with a pen, or any phone with a mouse, says its main pointer is not
-// a finger. A laptop at 150% says the same, and may have a touch screen.
+// A Galaxy with a pen lists no finger at all, and a phone with a mouse names the
+// mouse first. A laptop at 150% does that too, and may have a touch screen.
 cases.push({ name: 'phones get the phone layout, pen or not, and small laptops the computer layout', kind: 'works', once: true, run: async (t) => {
   if (t.ENGINE !== 'chromium') return t.right(true, 'set up in Chromium only');
   const wrong = [];
-  const devices = [['a phone', 2, 2, 411, 914, 'phone'], ['a phone with a pen', 4, 6, 411, 914, 'phone'], ['the same, sideways', 4, 6, 914, 411, 'phone'],
-    ['a touch laptop at 150%', 4, 6, 911, 512, 'computer'], ['a laptop at 200%', 4, 4, 960, 540, 'computer'], ['a tablet with a pen', 4, 6, 800, 1280, 'computer']];
-  for (const [name, main, any, width, height, want] of devices) { const got = await t.layoutOf({ main, any, width, height }); if (got !== want) wrong.push(`${name} got the ${got} layout`); }
+  const devices = [['a phone', 2, 2, 1, 411, 914, 'phone'], ['a phone with a pen', 4, 4, 1, 411, 914, 'phone'], ['the same, sideways', 4, 4, 1, 914, 411, 'phone'], ['a phone with a mouse', 4, 6, 2, 411, 914, 'phone'],
+    ['a touch laptop at 150%', 4, 6, 2, 911, 512, 'computer'], ['a laptop at 200%', 4, 4, 2, 960, 540, 'computer'], ['a tablet with a pen', 4, 4, 1, 800, 1280, 'computer']];
+  for (const [name, main, any, hover, width, height, want] of devices) { const got = await t.layoutOf({ main, any, hover, width, height }); if (got !== want) wrong.push(`${name} got the ${got} layout`); }
   return { score: 1 - wrong.length / devices.length, note: wrong.join('; ') || `${devices.length} devices` };
 } });
 export default cases;

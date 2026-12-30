@@ -100,9 +100,9 @@ export async function launch() {
   browser ||= await playwright.chromium.launch({ args: ['--no-sandbox', '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests'], ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
   return browser;
 }
-/** Which layout a device gets. Chromium's own numbers: 2 a finger, 4 a mouse or pen, 6 both. */
-export async function layoutOf({ main, any, width, height }) {
-  const b = await playwright.chromium.launch({ args: ['--no-sandbox', `--blink-settings=primaryPointerType=${main},availablePointerTypes=${any}`], ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
+/** Which layout a device gets. Chromium's own numbers: pointers 2 a finger, 4 a mouse or pen, 6 both; hover 1 no, 2 yes. */
+export async function layoutOf({ main, any, hover, width, height }) {
+  const b = await playwright.chromium.launch({ args: ['--no-sandbox', `--blink-settings=primaryPointerType=${main},availablePointerTypes=${any},primaryHoverType=${hover},availableHoverTypes=${hover}`], ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
   try {
     const page = await (await b.newContext({ viewport: { width, height }, screen: { width, height }, baseURL: BASE })).newPage();
     await page.goto('/'); await page.locator('.survey-hub').first().waitFor();

@@ -25,7 +25,7 @@ const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 // A tiny media-query evaluator for the two strings this module exports, so the
 // pure rule and the CSS/matchMedia rule are checked against each other.
 const LONG = '((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5)))';
-function evaluateMedia(query, screen, finger = true, touch = finger) {
+function evaluateMedia(query, screen, finger = true, touch = finger, hover = !finger) {
   const { width: w, height: h } = screen;
   return query.split(',').some((whole) => {
     let alternative = whole;
@@ -33,6 +33,11 @@ function evaluateMedia(query, screen, finger = true, touch = finger) {
       if (touch && (w / h <= 5 / 9 || w / h >= 9 / 5)) return false;
       alternative = alternative.replace(`(not ${LONG})`, '');
     }
+    if (alternative.includes('(not (hover: none))')) {
+      if (!hover) return false;
+      alternative = alternative.replace('(not (hover: none))', '');
+    }
+    if (alternative.includes('(hover: none)') && hover) return false;
     if (alternative.includes('(any-pointer: coarse)') && !touch) return false;
     if (alternative.includes('(max-device-aspect-ratio: 5/9)') && w / h > 5 / 9) return false;
     if (alternative.includes('(min-device-aspect-ratio: 9/5)') && w / h < 9 / 5) return false;
@@ -53,6 +58,7 @@ const fakeWindow = ({
   touchPoints = 0,
   anyCoarse = false,
   finger = Math.min(screen.width, screen.height) < 600,
+  hover = !finger,
   userAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
   electronAPI,
   withMatchMedia = true,
@@ -68,7 +74,7 @@ const fakeWindow = ({
     win.matchMedia = (query) => ({
       get matches() {
         if (query === '(any-pointer: coarse)') return anyCoarse;
-        return evaluateMedia(query, win.screen, finger, finger || anyCoarse);
+        return evaluateMedia(query, win.screen, finger, finger || anyCoarse, hover);
       },
       addEventListener: (type, fn) => listeners.add(fn),
       removeEventListener: (type, fn) => listeners.delete(fn),
@@ -137,8 +143,14 @@ test('a laptop whose screen is scaled small keeps the laptop layout (KAL-1056)',
 });
 
 test('an Android phone with a pen or a mouse keeps the phone layout', () => {
-  // Its main pointer is the pen, so "(pointer: coarse)" says no (a Galaxy Ultra,
-  // the Android emulator). It is a touch screen longer than any laptop's.
+  // With a pen (a Galaxy Ultra, the Android emulator) Chromium lists the screen
+  // as a fine pointer only, no finger at all, and nothing that hovers.
+  for (const screen of [{ width: 411, height: 914 }, { width: 914, height: 411 }, { width: 360, height: 640 }]) {
+    assert.equal(isPhoneLayout(fakeWindow({ screen, finger: false, hover: false })), true, `pen, ${screen.width}x${screen.height}`);
+    assert.equal(evaluateMedia(DESKTOP_LAYOUT_MEDIA, screen, false, false, false), false);
+  }
+  // With a mouse the main pointer is the mouse, and it hovers. The screen is
+  // still a touch screen, and longer than any laptop's.
   for (const screen of [{ width: 411, height: 914 }, { width: 914, height: 411 }, { width: 384, height: 832 }, { width: 344, height: 882 }]) {
     assert.equal(isPhoneLayout(fakeWindow({ screen, anyCoarse: true, finger: false })), true, `${screen.width}x${screen.height}`);
     assert.equal(evaluateMedia(DESKTOP_LAYOUT_MEDIA, screen, false, true), false);
@@ -150,9 +162,9 @@ test('an Android phone with a pen or a mouse keeps the phone layout', () => {
   assert.equal(isPhoneLayout(fakeWindow({ screen: { width: 800, height: 1280 }, anyCoarse: true, finger: false })), false);
   for (let side = 300; side <= 700; side += 7) {
     for (let long = side; long <= 1500; long += 31) {
-      for (const [finger, touch] of [[true, true], [false, true], [false, false]]) {
+      for (const [finger, touch, hover] of [[true, true, false], [false, true, true], [false, false, true], [false, false, false]]) {
         for (const screen of [{ width: side, height: long }, { width: long, height: side }]) {
-          assert.notEqual(evaluateMedia(PHONE_LAYOUT_MEDIA, screen, finger, touch), evaluateMedia(DESKTOP_LAYOUT_MEDIA, screen, finger, touch), JSON.stringify({ screen, finger, touch }));
+          assert.notEqual(evaluateMedia(PHONE_LAYOUT_MEDIA, screen, finger, touch, hover), evaluateMedia(DESKTOP_LAYOUT_MEDIA, screen, finger, touch, hover), JSON.stringify({ screen, finger, touch, hover }));
         }
       }
     }

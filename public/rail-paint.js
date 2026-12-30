@@ -62,8 +62,8 @@
   function phone() {
     var w = window.screen.width, h = window.screen.height, short = Math.min(w, h);
     if (short >= 600) return false;
-    if (window.matchMedia('(pointer: coarse)').matches) return true;
-    // A pen or a mouse on a phone is its main pointer: a long touch screen is still a phone.
+    if (window.matchMedia('(pointer: coarse), (hover: none)').matches) return true;
+    // A mouse on a phone is its main pointer: a long touch screen is still a phone.
     return Math.max(w, h) / short >= 1.8 && window.matchMedia('(any-pointer: coarse)').matches;
   }
   function desk() { return !phone() && window.innerWidth >= 768; }

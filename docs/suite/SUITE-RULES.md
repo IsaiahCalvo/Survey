@@ -220,8 +220,8 @@ the app; a computer uses the web or the desktop app. A tablet keeps the web.
 
 - `phone-gate.js`, the first script in each app's page, sends a phone's
   browser (the phone rule: the screen's short side is under 600px and a finger
-  is its main pointer, or it is a touch screen of 9:5 or longer, for a phone
-  with a pen or a mouse; so an enlarged laptop is never a phone, KAL-1056) to
+  is its main pointer, or nothing on it hovers, for a phone with a pen, or it is
+  a touch screen of 9:5 or longer, for a phone with a mouse; so an enlarged laptop is never a phone, KAL-1056) to
   `get-app.html`, which goes straight on to the App Store or Google Play.
   Nobody is told to copy a link or find a computer (owner 2026-12-23). The
   page shows itself only if the store doesn't open or the browser holds work
