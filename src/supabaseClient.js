@@ -86,7 +86,9 @@ export const supabase = supabaseUrl && supabaseAnonKey
         persistSession: true,
         detectSessionInUrl: true,
         lock: clampedAuthLock,
-        ...(sharedAuthStorage ? { storage: sharedAuthStorage } : {}),
+        // Always named: left to itself, auth-js first tries a write, and on a
+        // device whose storage is full it then forgets the saved sign-in.
+        ...(typeof window === 'undefined' ? {} : { storage: sharedAuthStorage || createKalvoeSharedAuthStorage() }),
         ...(SUPABASE_AUTH_STORAGE_KEY ? { storageKey: SUPABASE_AUTH_STORAGE_KEY } : {}),
       },
       realtime: {

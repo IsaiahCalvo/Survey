@@ -1117,7 +1117,18 @@ export default function TextEditOverlay({
     const onLeave = () => commitRef.current({ flush: true });
     window.addEventListener('beforeunload', onLeave, true);
     window.addEventListener('pagehide', onLeave, true);
+    // A phone ends an app in the background with no word at all: going behind
+    // is the last it hears (KAL-1018). The box stays selected, so Edit text
+    // goes on from there. A computer keeps the page, and keeps typing.
+    const onBehind = () => {
+      if (document.visibilityState === 'hidden' && window.matchMedia?.('(pointer: coarse), (hover: none)')?.matches) {
+        commitRef.current({ flush: true, via: 'escape' });
+      }
+    };
+    // On window, first: the savers listen for the same event on the document.
+    window.addEventListener('visibilitychange', onBehind, true);
     return () => {
+      window.removeEventListener('visibilitychange', onBehind, true);
       window.removeEventListener('beforeunload', onLeave, true);
       window.removeEventListener('pagehide', onLeave, true);
       document.removeEventListener('keydown', onKeyDown, true);

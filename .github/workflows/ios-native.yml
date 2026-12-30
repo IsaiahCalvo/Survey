@@ -209,6 +209,8 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: true
+          # A camera and a microphone: the walk takes a photo and records a note.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
           script: |
             mkdir -p "$OUT"
             # A slow CI emulator pops "Pixel Launcher isn't responding" and
@@ -224,6 +226,13 @@ jobs:
             adb logcat -d > "$OUT/logcat.txt" || true
             adb shell pidof "$APP_ID" || { grep -E "AndroidRuntime|FATAL|ActivityManager.*(survey|Killing)|lowmemorykiller|chromium.*(crash|Renderer)" "$OUT/logcat.txt" | tail -40; echo "::error::the app is no longer running 45s after launch"; exit 1; }
             echo "App still running after 45s."
+            # One finger uses every tool of the app in turn, with no account.
+            adb shell settings put secure stylus_handwriting_enabled 0
+            node .github/native-flows/make-plan-pdf.mjs "$RUNNER_TEMP/page.pdf" "Page 1"
+            adb forward tcp:9222 "localabstract:webview_devtools_remote_$(adb shell pidof "$APP_ID" | tr -d '\r')"
+            # The phone ends the page to save memory: the app must bring it back.
+            bash .github/native-flows/android-page-ended.sh "$OUT" "$RUNNER_TEMP/page.pdf"
+            PDF="$RUNNER_TEMP/page.pdf" DEVTOOLS=http://127.0.0.1:9222 node .github/ios-sim/tools/run.mjs android
       - uses: actions/upload-artifact@v7
         if: always()
         with:

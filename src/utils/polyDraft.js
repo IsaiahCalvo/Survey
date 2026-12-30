@@ -74,7 +74,7 @@ export const POLY_FIRST_POINT_TOUCH_SNAP_RADIUS = 24;
 /**
  * Screen-pixel hit radii for a draft's chrome, chosen by pointer kind. Pure
  * so the touch/mouse split is testable without a DOM: `coarsePointer` is
- * `matchMedia('(pointer: coarse)').matches` on the caller's side.
+ * `matchMedia('(pointer: coarse), (hover: none)').matches` on the caller's side.
  */
 export function polyDraftHitRadii({ coarsePointer = false } = {}) {
   return coarsePointer

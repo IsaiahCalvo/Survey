@@ -41455,6 +41455,8 @@ ${pageBlocks}
           hostRef={pdfjsWrapperRef}
           selectedNote={selectedNoteForHost}
           onPatchSelectedNote={handlePatchSelectedNote}
+          documentId={pdfFile?.id || null}
+          userId={user?.id || null}
         />
       )}
       {measureScaleDialog && (

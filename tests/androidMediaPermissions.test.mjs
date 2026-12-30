@@ -12,3 +12,10 @@ test('Android manifest declares survey media capture permissions', () => {
   assert.match(manifest, /android\.hardware\.camera" android:required="false"/);
   assert.match(manifest, /android\.hardware\.microphone" android:required="false"/);
 });
+
+test('Android manifest names the camera app, so Take photo opens it and not the photo library', () => {
+  const queries = manifest.match(/<queries>[\s\S]*?<\/queries>/)?.[0] || '';
+  for (const action of ['IMAGE_CAPTURE', 'VIDEO_CAPTURE']) {
+    assert.match(queries, new RegExp(`<action android:name="android\\.media\\.action\\.${action}" />`));
+  }
+});

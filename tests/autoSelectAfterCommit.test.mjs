@@ -79,3 +79,7 @@ test('every drag-out and click-to-place tool the layer knows about has a ruling'
     assert.equal(ruled, true, `${tool} has no auto-select ruling`);
   }
 });
+
+test('a shape held with the Pen stays unpicked: the tool in hand decides, not the shape it became', () => {
+  assert.match(layerSource, /if \(shouldAutoSelectAfterCommit\(tool\)\) \{/);
+});
