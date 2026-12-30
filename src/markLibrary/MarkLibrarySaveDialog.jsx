@@ -33,7 +33,7 @@ function Pick({ phone, label, value, options, onChange }) {
   if (!phone) return <ValueSelect label={label} value={value} options={options} onChange={onChange} />;
   return (
     <select
-      className="dialog-prompt-input"
+      className="dialog-prompt-input phone-pick"
       aria-label={label}
       data-value={value ?? ''}
       value={value}

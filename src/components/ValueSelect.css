@@ -173,3 +173,18 @@ select:is(.item-native-select, .company-native-select, .doc-review-native, .phot
 select:is(.item-native-select, .company-native-select, .doc-review-native, .photo-filter-select):disabled {
   background-image: none;
 }
+/* The phone's other pick lists. Their boxes are styled in place with a
+   `background` and a `padding` of their own, which would wipe the arrow. */
+select.phone-pick {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 24px !important;
+  background-image: var(--select-arrow) !important;
+  background-position: right 8px center !important;
+  background-repeat: no-repeat !important;
+  background-size: 10px !important;
+  text-overflow: ellipsis;
+}
+select.phone-pick:disabled {
+  background-image: none !important;
+}

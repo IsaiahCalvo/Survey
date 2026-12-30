@@ -135,6 +135,7 @@ export default function AnswerSetEditor({ set, onCommit, onClose, phone = false,
           {toneDot(a.tone)}
           {phone ? (
             <select
+              className="phone-pick"
               aria-label={`Answer ${i + 1} counts as`}
               value={a.tone}
               onChange={(e) => update(draft.map((d, j) => (j === i ? { ...d, tone: e.target.value } : d)))}
@@ -324,6 +325,7 @@ export function ItemKindPicker({ item, onChange, phone = false, children = null 
       {phone ? (
         <select
           aria-label={`How "${name}" is answered`}
+          className="phone-pick"
           value={kind}
           onChange={(e) => {
             const v = e.target.value;
@@ -352,10 +354,11 @@ export function ItemKindPicker({ item, onChange, phone = false, children = null 
         <>
           {phone ? (
             <>
-              <select aria-label={`Score scale for "${name}"`} value={fields.scale} onChange={(e) => set({ scale: Number(e.target.value) })} style={selectStyle}>
+              <select className="phone-pick" aria-label={`Score scale for "${name}"`} value={fields.scale} onChange={(e) => set({ scale: Number(e.target.value) })} style={selectStyle}>
                 {SCORE_SCALES.map((n) => <option key={n} value={n}>1-{n}</option>)}
               </select>
               <select
+                className="phone-pick"
                 aria-label={`Issue at or below, for "${name}"`}
                 value={fields.issueAt ?? ''}
                 onChange={(e) => set({ issueAt: e.target.value ? Number(e.target.value) : undefined })}

@@ -125,7 +125,7 @@ export default function SurveyMarkerTracking({ marker, people = [], userId = nul
 
   const select = (key, label, value, options) => (phone ? (
     <select
-      className="survey-tracking__native"
+      className="survey-tracking__native phone-pick"
       aria-label={label}
       value={value}
       disabled={!canEdit}

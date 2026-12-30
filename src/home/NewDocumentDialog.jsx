@@ -164,7 +164,7 @@ export default function NewDocumentDialog({ existingNames = [], onCreate, onClos
               {phone ? (
                 <select
                   aria-label="Page size"
-                  className="dialog-prompt-input"
+                  className="dialog-prompt-input phone-pick"
                   style={DIALOG_FIELD_STYLE}
                   value={sizeId}
                   disabled={busy}
