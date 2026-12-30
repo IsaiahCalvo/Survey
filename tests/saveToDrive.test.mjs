@@ -191,3 +191,16 @@ test('a personal account is never offered SharePoint', async () => {
   assert.equal(w.at('[data-source=sites]').hidden, true);
   assert.equal(w.at('[data-source=mine]').hidden, false);
 });
+
+test('the list keeps the focus as folders open', async () => {
+  const w = open();
+  await tick();
+  await w.press(w.at('[aria-label="Change folder"]'));
+  w.at('.save-drive__step').focus();
+  await w.press(w.at('.save-drive__step'));
+  assert.equal(w.dom.window.document.activeElement, w.at('.save-drive__list'));
+  w.row('Jobs').focus();
+  await w.press(w.row('Jobs'));
+  assert.equal(w.way(), 'OneDrive › Jobs');
+  assert.equal(w.dom.window.document.activeElement, w.at('.save-drive__list'));
+});

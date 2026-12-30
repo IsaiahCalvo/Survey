@@ -5,7 +5,7 @@
 .save-drive { display: grid; grid-template-columns: minmax(0, 1fr); font-size: 13px; line-height: 16px; color: var(--text-1); }
 .save-drive [hidden], .save-drive-foot [hidden] { display: none; }
 .save-drive button { font-family: inherit; }
-.save-drive:focus { outline: none; }
+.save-drive:focus, .save-drive__list:focus { outline: none; }
 /* The drive's own mark beside the window's title. */
 .save-drive-title { display: inline-flex; align-items: center; gap: 10px; }
 .save-drive-title > :is(svg, img) { flex: none; }
