@@ -49,8 +49,20 @@ export function writeToolExtras(tool, more, io) {
   if (more.words) io.setTextStyle(tool, more.words);
 }
 
+const savedListeners = new Set();
+
+/**
+ * The viewer calls this once a tool's saved settings change. A slide of Width
+ * shows its number in the bar first and saves it on release; the number is
+ * the same by then, so nothing else tells the pin that it was saved.
+ */
+export function toolStyleSaved() {
+  savedListeners.forEach((listener) => listener());
+}
+
 /** The ones the viewer's own state does not hold tell the bar themselves. */
 export function subscribeToolExtras(listener) {
-  const stops = [subscribePenType(listener), subscribeLineEndingDefaults(listener), subscribeAnnotationPreferences(listener)];
+  savedListeners.add(listener);
+  const stops = [() => savedListeners.delete(listener), subscribePenType(listener), subscribeLineEndingDefaults(listener), subscribeAnnotationPreferences(listener)];
   return () => stops.forEach((stop) => stop());
 }
