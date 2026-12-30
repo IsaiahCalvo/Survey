@@ -17,6 +17,7 @@ import { annotationObjectToCallout, calloutToAnnotationObject } from '../utils/c
 import { turnMarkerBounds, turnPageObject } from '../utils/pageTurnMarks.js';
 import { TEXT_PADDING } from '../utils/textEditCommit.js';
 import { markPrint } from './surveyMarkup.js';
+import { SENT_PAGES_META } from '../utils/sentPages.js';
 import {
   MEASURE_SCALES_META_KEY, isValidMeasureScale, metaScaleForPage, nextMeasureScaleMeta, normalizeMeasureScaleMeta,
 } from '../utils/measure/measureScale.js';
@@ -28,6 +29,24 @@ function frameOn(walk, page) {
   const box = walk?.box;
   if (!page || !box || ![box.x, box.y].every(Number.isFinite) || !positive(box.width) || !positive(box.height)) return null;
   return { left: box.x * page.width, top: box.y * page.height, width: box.width * page.width, height: box.height * page.height, turn: walk.turn || 0, page };
+}
+
+/**
+ * How far Plot's plan is turned from the page here, clockwise. Someone may have
+ * turned the page and sent it again: Plot keeps the plan the way it first came.
+ * 0 when one of them doesn't say how its page was turned.
+ */
+const turnFrom = (from, walk) => (from && Number.isFinite(walk?.rotate) && Number.isFinite(from.rotate) ? (((walk.rotate - from.rotate) % 360) + 360) % 360 : 0);
+
+/** Plot's page of the walk, the way up the page here is: about the same middle. */
+function sameWayUp(walk, turn, page) {
+  if (!turn || !walk?.box) return walk;
+  const { rotate: _done, ...rest } = walk;
+  const next = { ...rest, turn: ((walk.turn || 0) + turn) % 360 };
+  if (turn === 180) return next;
+  const { x, y, width, height } = walk.box;
+  const [w, h] = [(height * page.height) / page.width, (width * page.width) / page.height];
+  return { ...next, box: { x: x + (width - w) / 2, y: y + (height - h) / 2, width: w, height: h }, widthPt: walk.heightPt, heightPt: walk.widthPt };
 }
 
 /** Each point turned clockwise about the middle of the plan. */
@@ -152,6 +171,11 @@ function pageHere(handle, pageNumber, jobId) {
   const marker = Object.values(handle.getSurveyMarkers() || {}).find((one) => one?.suiteOrigin?.page && (one.pageNumber ?? 1) === pageNumber);
   return mark?.page || marker?.suiteOrigin.page || null;
 }
+/** How the page here was turned in the file the other app got: what went from here says so, else what came with an import. */
+function cameTurned(handle, pageNumber, page) {
+  const rotate = handle.getMeta(SENT_PAGES_META)?.rotate?.[pageNumber - 1] ?? page?.rotation;
+  return Number.isFinite(rotate) ? { rotate } : null;
+}
 /** The plan Plot has is the page that is here. One of another size was put in its place there. */
 const sameSize = (walk, page) => !page || (Math.abs(walk?.widthPt - page.width) <= 1 && Math.abs(walk?.heightPt - page.height) <= 1);
 
@@ -184,11 +208,13 @@ export function movePlan({ handle, plotPages, pageSize, jobId }) {
   const before = handle.getMeta(PLOT_JOB_META);
   const ofWalk = !before && (Object.keys(handle.getMeta(WALK_DEVICES_META) || {}).length > 0
     || (handle.getMeta(JOB_MARKUPS_META) || []).some((entry) => entry.jobId !== jobId));
-  for (const { pageNumber, walk } of plotPages) {
+  for (const { pageNumber, walk: sent } of plotPages) {
     const page = pageSize(pageNumber);
     const was = before?.jobId === jobId ? before.pages?.find((one) => one.pageNumber === pageNumber) : null;
+    const came = ofWalk ? pageHere(handle, pageNumber, jobId) : null;
+    const walk = page ? sameWayUp(sent, turnFrom(ofWalk ? cameTurned(handle, pageNumber, came) : was?.walk, sent), page) : sent;
     // Before Plot, the walk's page was the whole file.
-    const own = ofWalk && positive(walk?.widthPt) && positive(walk?.heightPt) && sameSize(walk, pageHere(handle, pageNumber, jobId))
+    const own = ofWalk && positive(walk?.widthPt) && positive(walk?.heightPt) && sameSize(walk, came)
       ? { width: walk.widthPt, height: walk.heightPt } : null;
     // Another plan under the same sheet: nothing says where a spot on the old one went.
     if (was?.walk && !sameSize(walk, { width: was.walk.widthPt, height: was.walk.heightPt })) continue;
@@ -283,12 +309,14 @@ export function openWalkPages({ floors, files, openDoc, jobId }) {
   return async ({ floor, handle, documentId, plotPages, pageSize }) => {
     const from = plotPages.length === 1 ? pages.get(floor) : null;
     if (!from || from.documentId === documentId) return null;
-    const [{ pageNumber, walk }] = plotPages;
+    const [{ pageNumber, walk: sent }] = plotPages;
     const old = await openDoc(from.documentId);
     const close = async () => { await old.destroy?.(); };
     try {
       const page = pageSize(pageNumber);
-      const own = positive(walk?.widthPt) && positive(walk?.heightPt) && sameSize(walk, pageHere(old, from.pageNumber, jobId)) ? { width: walk.widthPt, height: walk.heightPt } : null;
+      const seen = pageHere(old, from.pageNumber, jobId);
+      const walk = page ? sameWayUp(sent, turnFrom(cameTurned(old, from.pageNumber, seen), sent), page) : sent;
+      const own = positive(walk?.widthPt) && positive(walk?.heightPt) && sameSize(walk, seen) ? { width: walk.widthPt, height: walk.heightPt } : null;
       const step = own && page ? stepBetween({ left: 0, top: 0, ...own, page: own }, frameOn(walk, page)) : null;
       if (!step) { await close(); return null; }
 

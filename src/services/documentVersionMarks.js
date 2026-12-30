@@ -160,7 +160,10 @@ export async function carryMarksToNewVersion({ client, fromDocumentId, toDocumen
       doc.transact(() => {
         if (pages) meta.set(PAGE_RECORDS_META_KEY, pages);
         // From here on the drawing has the other app's own pages.
-        meta.delete(SENT_PAGES_META);
+        // How they were turned when they went stays: what is on them turns by it (suite/planMove.js).
+        const { rotate } = meta.get(SENT_PAGES_META) || {};
+        if (rotate) meta.set(SENT_PAGES_META, { rotate });
+        else meta.delete(SENT_PAGES_META);
       }, CARRY_ORIGIN);
     }
     if (counts.total === 0 && tombstones === 0 && !pages) return counts;

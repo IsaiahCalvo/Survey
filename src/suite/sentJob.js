@@ -7,7 +7,7 @@ import { JOB_MARKUPS_META, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js'
 import { markPrint } from './surveyMarkup.js';
 import { PAGE_RECORDS_META_KEY } from '../utils/pageRecords.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
-import { pagesAreFromOutside, sentPagesValue } from './sourcePages.js';
+import { pageNameOf, pageNamed, pagesAreFromOutside, sentPagesValue } from './sourcePages.js';
 import { PLOT_JOB_META, SENT_TO_NEW_JOB, SENT_TO_PLOT_META, WALK_DEVICES_META, walkSpotOf } from './walkthruHandoff.js';
 
 const words = (value) => (typeof value === 'string' ? value.trim() : '');
@@ -29,9 +29,18 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
 
   // The other app counts the pages as they went (sourcePages.js).
   if (sha && !pagesAreFromOutside(handle)) {
-    const list = sentPages || sentPagesValue(handle.getMeta(PAGE_RECORDS_META_KEY), sha);
-    if (!same(handle.getMeta(SENT_PAGES_META), list)) {
+    // `rotate`: each page's own turn as it went. Plot keeps a plan the way it first came (planMove.js).
+    const rotate = [];
+    for (const { pageNumber, rotation } of pages.values()) rotate[pageNumber - 1] = rotation;
+    const list = { ...(sentPages || sentPagesValue(handle.getMeta(PAGE_RECORDS_META_KEY), sha)), rotate: Array.from(rotate, (one) => one || 0) };
+    const before = handle.getMeta(SENT_PAGES_META);
+    if (!same(before, list)) {
       handle.setMeta(SENT_PAGES_META, list);
+      // What went before is counted by the new pages too: 0 when its page was taken out here.
+      const marksSent = handle.getMeta(JOB_MARKUPS_META);
+      if (marksSent?.length && before?.sha === list.sha && !same(before.pages, list.pages)) {
+        handle.setMeta(JOB_MARKUPS_META, marksSent.map((entry) => ({ ...entry, pageNumber: pageNamed(list, pageNameOf(before, entry.pageNumber)) || 0 })));
+      }
       changed = true;
     }
   }

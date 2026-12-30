@@ -4,7 +4,8 @@
 // itself (KAL-1055).
 
 const nodesOf = (walk) => (walk?.floors || []).flatMap((floor) => floor?.nodes || []);
-const nameOf = (marker, own) => (marker?.suiteId ? `${marker.suiteId}:${marker.suiteWalkBaseline?.from || own}` : null);
+// Its own id here first: on a page copied in Survey both devices say the same walk's Node in `from`.
+const namesOf = (marker, own) => (marker?.suiteId ? [...new Set([own, marker.suiteWalkBaseline?.from].filter(Boolean))].map((id) => `${marker.suiteId}:${id}`) : []);
 const live = (marker) => marker?.suiteId && !marker.deleted && !marker.deletedAt;
 /** The ids Walkthru has for this device: in the walk that came last, and in each one before it. */
 const walkIdsOf = ({ suiteWalkBaseline: base }) => [base?.walkFrom, base?.from, ...Object.keys(base?.said || {})].filter(Boolean);
@@ -38,8 +39,8 @@ export async function takeCopyNames(walk, files, openDoc) {
     const plots = new Set([...inWalk].filter((id) => id.includes(':') && !here.has(id)));
     for (const file of files || []) {
       for (const [key, marker] of Object.entries(file.markers || {})) {
-        const name = nameOf(marker, marker?.id || key);
-        if (plots.has(name)) names.set(marker, name);
+        const name = namesOf(marker, marker?.id || key).find((one) => plots.has(one));
+        if (name) names.set(marker, name);
       }
     }
   }

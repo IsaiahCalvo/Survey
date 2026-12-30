@@ -42,7 +42,7 @@ function walkPageBox(walk) {
   const { widthPt, heightPt } = walk || {};
   if (![x, y].every(Number.isFinite) || ![width, height, widthPt, heightPt].every((n) => Number.isFinite(n) && n > 0)) return null;
   const turn = Number(walk.turn) || 0;
-  return { box: { x, y, width, height }, widthPt, heightPt, ...(turn ? { turn } : {}) };
+  return { box: { x, y, width, height }, widthPt, heightPt, ...(turn ? { turn } : {}), ...([0, 90, 180, 270].includes(walk.rotate) ? { rotate: walk.rotate } : {}) };
 }
 
 function parseJson(text, what) {

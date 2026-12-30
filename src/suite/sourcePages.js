@@ -71,7 +71,7 @@ const sentSizes = (sent, sizes) => (page) => {
  */
 export function pagesAreFromOutside(handle) {
   if (handle.getMeta(PLOT_JOB_META)) return true;
-  if (handle.getMeta(SENT_PAGES_META)) return false;
+  if (handle.getMeta(SENT_PAGES_META)?.sha) return false;
   return FROM_OUTSIDE.some((key) => Object.keys(handle.getMeta(key) || {}).length > 0);
 }
 
