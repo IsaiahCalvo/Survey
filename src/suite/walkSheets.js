@@ -14,6 +14,7 @@ import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from '../../su
 import { plainPdfBytes } from '../utils/plainPdf.js';
 import { markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
+import { asItWent, pageNamed } from './sourcePages.js';
 import { SENT_TO_NEW_JOB, copyKey } from './walkthruHandoff.js';
 import { categoryRenames } from './categoryChange.js';
 
@@ -93,12 +94,12 @@ const answered = (marker) => Object.keys(marker?.checklistResponses || {}).lengt
 /** Where the Plot sheet or the drawing here that a walk's plan was made from is in the Project: the walk says which one it is (KAL-1055). `whole` when the printed page itself was the plan. */
 function sheetCameFrom(from, files) {
   if (from?.app === 'survey') {
-    // surveyJobExport.js names a page `<document id>:<page number>`.
+    // surveyJobExport.js names a page `<document id>:<page name>` (sourcePages.js).
     const at = from.nativeId.lastIndexOf(':');
     const docId = from.nativeId.slice(0, at);
     const file = files.find(({ id, earlierIds }) => id === docId || earlierIds?.includes(docId));
-    const pageNumber = Number(from.nativeId.slice(at + 1));
-    return file && pageNumber >= 1 ? { file, pageNumber, score: 1, whole: true } : null;
+    const pageNumber = file && pageNamed(file.sentPages, from.nativeId.slice(at + 1));
+    return pageNumber ? { file, pageNumber, score: 1, whole: true } : null;
   }
   if (from?.app !== 'plot') return null;
   for (const file of files) {
@@ -290,7 +291,8 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
   const read = async (file) => {
     const blob = await readFile(file.file_path);
     if (!blob) throw new Error(`Could not read ${file.name} in the Project. Check your connection and try again.`);
-    return blob;
+    // One that went out as the crew's pages looked is on those pages in the walk too.
+    return file.sentPages?.pages ? asItWent(blob, file.sentPages) : blob;
   };
   const pagesIn = async (blob) => {
     const { PDFDocument } = await loadPdfLib();

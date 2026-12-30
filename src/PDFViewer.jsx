@@ -545,6 +545,7 @@ import { revealInOwnScroller } from './utils/revealInOwnScroller.js';
 import { FIVE_GROUP_INSERT_ARMED_TOOLS, FIVE_GROUP_SHAPE_IDS, fiveGroupRowForTool, resolveSurveyBarPush, resolveToolBarGroup, reviewRowFor, showsSurveyRow, TOOL_BAR_GROUPS, widestLoadoutTools } from './utils/toolbarRows.js';
 import { cycleLassoMode } from './utils/lassoSelection.js';
 import { pageCountChange, pageNumberAfterOperation, transformPageState } from './utils/pageAnnotationReindex.js';
+import { movePageKeyedMeta } from './utils/pageKeyedMeta.js';
 import { usePdfjsFormFieldPersistence } from './hooks/usePdfjsFormFieldPersistence.js';
 import { useRegionOverlayVisibility } from './hooks/useRegionOverlayVisibility.js';
 import { userRedo, userUndo } from './lib/collab/crdtUndoManager.js';
@@ -16047,6 +16048,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       rev,
       parent,
     }), 'local');
+    // Each page's scale and place go with it (utils/pageKeyedMeta.js).
+    if (pagesBefore && pagePresentationMetaGetRef.current) {
+      if (rec.parkedFor !== file?.id) Object.assign(rec, { parkedFor: file?.id, parked: new Map() });
+      movePageKeyedMeta({ getMeta: pagePresentationMetaGetRef.current, setMeta: (key, value) => setMeta(key, value, 'local'), before: pagesBefore, after: pages, parked: rec.parked });
+    }
     // A page change is a change for drive save-back too, though no mark moved.
     if (file?.id) announceLocalMarkEdit(file.id);
     if (pagesBefore?.length !== pages.length && !isDeviceDocumentId(file?.id)) saveDocumentPageCount(supabase, file?.id, pages.length);

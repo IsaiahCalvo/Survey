@@ -33,12 +33,16 @@ const fraction = (value) => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** Where the walk's page a Plot sheet was made from sits on that sheet (Plot kvjob.ts `plan.walk`). Null when it doesn't say. */
+/**
+ * Where the walk's page a Plot sheet was made from sits on that sheet (Plot kvjob.ts `plan.walk`). Null when it doesn't say.
+ * `turn`: degrees clockwise that Plot turned it, about the middle of the box; the box and the size are from before the turn.
+ */
 function walkPageBox(walk) {
   const { x, y, width, height } = walk?.box || {};
   const { widthPt, heightPt } = walk || {};
   if (![x, y].every(Number.isFinite) || ![width, height, widthPt, heightPt].every((n) => Number.isFinite(n) && n > 0)) return null;
-  return { box: { x, y, width, height }, widthPt, heightPt };
+  const turn = Number(walk.turn) || 0;
+  return { box: { x, y, width, height }, widthPt, heightPt, ...(turn ? { turn } : {}), ...([0, 90, 180, 270].includes(walk.rotate) ? { rotate: walk.rotate } : {}) };
 }
 
 function parseJson(text, what) {

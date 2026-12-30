@@ -8,6 +8,7 @@ import { MEASURE_UNITS, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFr
 import { DEFAULT_LAYER_ID, normalizeLayerState } from '../utils/layers.js';
 import { waitingTypeOf } from './templateRule.js';
 import { isWaitingMarker } from './waitingDevices.js';
+import { pageNameOf } from './sourcePages.js';
 
 const limit = 150 * 1024 * 1024;
 const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -26,7 +27,7 @@ function placeOfPage(saved, entries, index) {
 // A device that waits for a Category goes back under the name it came with.
 const incomingName = (marker) => (isWaitingMarker(marker) ? waitingTypeOf(marker).name : '');
 
-// readMedia(ref) gives a photo's Blob; onMediaLeftOut(sentence) says what stayed out; onPacked({ manifest, markers, objects }) says what is in it: the markers and marks by id, as they were when it was made.
+// readMedia(ref) gives a photo's Blob; onMediaLeftOut(sentence) says what stayed out; onPacked({ manifest, markers, objects, sentPages }) says what is in it: the markers, marks and page lists by id, as they were when it was made.
 export async function exportSurveyJob({ project, documents, readDocument, pageSizes, categoryOf, checklistLabelOf, readMedia = async () => null, onMediaLeftOut = () => {}, onPacked = () => {}, cut = null }) {
   const zip = new JSZip();
   const source = (nativeId) => ({ app: 'survey', nativeId, version: 1 });
@@ -34,13 +35,14 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
   const items = [];
   const annotations = [];
   const media = new Map();
-  const went = { markers: new Map(), objects: new Map() };
+  const went = { markers: new Map(), objects: new Map(), sentPages: new Map() };
   let bytes = 0;
 
   // Page 2 before page 10, whatever order the list came in.
   const inOrder = [...documents].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true }));
   for (const doc of inOrder) {
-    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions } = await readDocument(doc);
+    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions, sentPages } = await readDocument(doc);
+    went.sentPages.set(doc.id, sentPages);
     const wordsOf = checklistWords(checklistLabelOf, versions);
     bytes += pdf.size;
     if (bytes > limit) throw new Error('The project PDFs exceed the 150 MB transfer limit.');
@@ -51,9 +53,12 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
     const layerNames = new Map(normalizeLayerState(layers).layers.filter(({ id }) => id !== DEFAULT_LAYER_ID).map(({ id, name }) => [id, name]));
     const marks = [];
     const entries = Object.entries(markers || {});
+    const pageIdOf = (n) => `${doc.id}:${pageNameOf(sentPages, n)}`;
+    const pageNumbers = new Map();
     for (let index = 1; sizes(index); index += 1) {
       const page = sizes(index);
-      const pageId = `${doc.id}:${index}`;
+      const pageId = pageIdOf(index);
+      pageNumbers.set(pageId, index);
       const objects = annotationsByPage?.[index]?.objects;
       for (const object of objects || []) went.objects.set(String(object?.data?.id || object?.id || ''), object);
       const scale = metaScaleForPage(scales, index) || pageScaleFromObjects(objects);
@@ -73,7 +78,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
         const position = pointToPage(x, y, page);
         if (!position) continue;
         const suiteId = marker.suiteId || marker.id || key;
-        const own = markerMedia(marker, { suiteId, markerId: marker.id || key });
+        const own = markerMedia(marker, { suiteId, markerId: marker.id || key, stepOf: wordsOf.step });
         for (const record of own) if (!media.has(record.mediaId)) media.set(record.mediaId, record);
         went.markers.set(marker.id || key, marker);
         items.push({
@@ -90,7 +95,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
         });
       }
       marks.push(...surveyMarkups(annotationsByPage?.[index], {
-        pageId, page, scale, pageAt: sizes, pageIdOf: (n) => (sizes(n) ? `${doc.id}:${n}` : undefined), layerName: (id) => layerNames.get(id),
+        pageId, page, scale, pageAt: sizes, pageIdOf: (n) => (sizes(n) ? pageIdOf(n) : undefined), layerName: (id) => layerNames.get(id),
       }));
     }
     // What a redaction hides leaves neither in the page nor as a mark over it.
@@ -105,7 +110,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
     if (native) sent = await (await import('../utils/pdfAnnotationsPdfLib.js')).withoutNativeCopies(sent, native);
     if (boxes.size) {
       const cutRedactions = cut || (await import('../utils/cutRedactions.js')).cutRedactions;
-      sent = await cutRedactions(new Uint8Array(sent), [...boxes].map(([pageId, list]) => ({ pageNumber: Number(pageId.slice(pageId.lastIndexOf(':') + 1)), boxes: list })));
+      sent = await cutRedactions(new Uint8Array(sent), [...boxes].map(([pageId, list]) => ({ pageNumber: pageNumbers.get(pageId), boxes: list })));
     }
     zip.file(file, sent);
   }

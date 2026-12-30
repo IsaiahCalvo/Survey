@@ -5,6 +5,9 @@
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
 import { JOB_MARKUPS_META, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { markPrint } from './surveyMarkup.js';
+import { PAGE_RECORDS_META_KEY } from '../utils/pageRecords.js';
+import { SENT_PAGES_META } from '../utils/sentPages.js';
+import { pageNameOf, pageNamed, pagesAreFromOutside, sentPagesValue } from './sourcePages.js';
 import { PLOT_JOB_META, SENT_TO_NEW_JOB, SENT_TO_PLOT_META, WALK_DEVICES_META, walkSpotOf } from './walkthruHandoff.js';
 
 const words = (value) => (typeof value === 'string' ? value.trim() : '');
@@ -19,10 +22,28 @@ const asSent = (marker, id) => ({
   note: noteOf(marker.note), spot: walkSpotOf(marker.bounds, marker.pageNumber), from: id,
 });
 
-function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName }) {
+function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName, sha, sentPages }) {
   // A Plot sheet has all of this from Plot, and goes back as field changes.
   if (handle.getMeta(PLOT_JOB_META)) return false;
   let changed = false;
+
+  // The other app counts the pages as they went (sourcePages.js).
+  if (sha && !pagesAreFromOutside(handle)) {
+    // `rotate`: each page's own turn as it went. Plot keeps a plan the way it first came (planMove.js).
+    const rotate = [];
+    for (const { pageNumber, rotation } of pages.values()) rotate[pageNumber - 1] = rotation;
+    const list = { ...(sentPages || sentPagesValue(handle.getMeta(PAGE_RECORDS_META_KEY), sha)), rotate: Array.from(rotate, (one) => one || 0) };
+    const before = handle.getMeta(SENT_PAGES_META);
+    if (!same(before, list)) {
+      handle.setMeta(SENT_PAGES_META, list);
+      // What went before is counted by the new pages too: 0 when its page was taken out here.
+      const marksSent = handle.getMeta(JOB_MARKUPS_META);
+      if (marksSent?.length && before?.sha === list.sha && !same(before.pages, list.pages)) {
+        handle.setMeta(JOB_MARKUPS_META, marksSent.map((entry) => ({ ...entry, pageNumber: pageNamed(list, pageNameOf(before, entry.pageNumber)) || 0 })));
+      }
+      changed = true;
+    }
+  }
 
   // A device copied here shares its shared id with the copy, so each goes by its own id.
   const sent = new Map(items.map((item) => [item.source.nativeId, item]));
@@ -82,11 +103,12 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
 /**
  * Call once the file is on its way. It keeps what was in the file, not what someone changed since.
  * @param {object} input
- * @param {{manifest:object, markers:Map<string,object>, objects:Map<string,object>}} input.packed  from exportSurveyJob, onPacked
- * @param {(documentId:string)=>Promise<object>} input.openDoc
+ * @param {{manifest:object, markers:Map<string,object>, objects:Map<string,object>, sentPages?:Map<string,object>}} input.packed  from exportSurveyJob, onPacked
+ * @param {(documentId:string)=>Promise<object>} input.openDoc  the drawing as the crew has it, not openOnSourcePages
+ * @param {(documentId:string)=>(string|undefined)} [input.shaOf]  the stored PDF's content hash
  */
-export async function rememberSurveyJob({ packed, openDoc }) {
-  const { manifest, markers: sentMarkers, objects: sentObjects } = packed || {};
+export async function rememberSurveyJob({ packed, openDoc, shaOf = () => undefined }) {
+  const { manifest, markers: sentMarkers, objects: sentObjects, sentPages } = packed || {};
   const jobId = manifest?.job?.suiteJobId;
   if (!jobId) return;
   // Plot holds each shared id once: a copy gets its own id on the end (copyNames.js).
@@ -102,11 +124,11 @@ export async function rememberSurveyJob({ packed, openDoc }) {
   for (const [documentId, { pages }] of docs) {
     const items = manifest.items.filter((item) => pages.has(item.pageId));
     const marks = manifest.annotations.filter((mark) => pages.has(mark?.pageId));
-    if (!items.length && !marks.length) continue;
+    if (!items.length && !marks.length && !sentPages?.get(documentId)?.pages) continue;
     try {
       const handle = await openDoc(documentId);
       try {
-        if (rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName })) {
+        if (rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName, sha: shaOf(documentId), sentPages: sentPages?.get(documentId) })) {
           await handle.drain?.();
           await handle.flushSnapshot?.();
         }

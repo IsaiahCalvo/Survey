@@ -93,7 +93,7 @@ export async function withStoredMarks(client, documentId, bytes, { actorUserId =
 // the marks, over the PDF as stored. The marks sit on the listed pages, so the
 // file that leaves the app is built from the list (as the viewer's
 // getExportSourcePdf does). A list made for other bytes is not used.
-async function pagesAsShown(records, bytes) {
+export async function pagesAsShown(records, bytes) {
   if (!records) return bytes;
   const [{ pageRecordsFitBase, normalizePageRecords, isIdentityPageRecords, pageRecordsToOperations }, { computeContentSha256 }] = await Promise.all([
     import('../utils/pageRecords.js'),

@@ -12,8 +12,11 @@ const extensionOf = (item) => /\.([a-z0-9]{1,8})$/i.exec(item.path || '')?.[1]?.
   || { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/quicktime': 'mov' }[item.mime]
   || String(item.mime || '').split('/')[1]?.replace(/[^a-z0-9]/gi, '') || 'bin';
 
-/** A marker's media as job file records; `ref` is what to read, and isn't written. */
-export function markerMedia(marker, { suiteId, markerId }) {
+/**
+ * A marker's media as job file records; `ref` is what to read, and isn't written.
+ * `stepOf` gives a checklist step's words, which a photo taken for that step says.
+ */
+export function markerMedia(marker, { suiteId, markerId, stepOf = () => null }) {
   return normalizeNoteMedia(marker?.note)
     .filter((item) => (item.path || item.legacyDataUrl) && !isSignature(item))
     // Plot shows the first photo on the device: the marker's own before a checklist line's.
@@ -22,9 +25,11 @@ export function markerMedia(marker, { suiteId, markerId }) {
       // One that came with a walk or job keeps the id it had there, so the app it goes back to knows it.
       const nativeId = item.sourceId || (item.path ? item.id : `${markerId}-${item.id}`);
       const mediaId = nativeId.replace(/[^A-Za-z0-9-]/g, '-').replace(/^-+/, '') || 'media';
+      const step = item.lineId && !item.sourceId ? stepOf(marker, item.lineId) : null;
       return {
         mediaId, kind: item.kind, file: `media/${mediaId}.${extensionOf(item)}`,
         ...(item.createdAt ? { capturedAt: item.createdAt } : {}),
+        ...(step ? { caption: step } : {}),
         suiteId, source: { app: 'survey', nativeId, version: 1 },
         ref: item,
       };

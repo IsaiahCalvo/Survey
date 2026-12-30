@@ -30,6 +30,7 @@ import { resolveNextSurveyEntity } from '../survey/nextSurveyEntity.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
 import { isDrawing } from './picturePage.js';
 import { hasOtherCategory } from './categoryChange.js';
+import { saysStep } from './stepWords.js';
 import { WAITING_MODULE_ID, formatPlaceLabel, hasAnswers, isWaitingMarker, keepsToItsOwn, waitingCategoryId } from './waitingDevices.js';
 
 export * from './waitingDevices.js';
@@ -890,12 +891,11 @@ function withAnswers(kept, node, category, waiting, before = null) {
   const brought = {};
   const checklistResponses = { ...kept };
   const items = (category?.checklist || category?.items || []).filter((item) => item && typeof item === 'object');
-  const words = (value) => (clean(value) || '').toLowerCase();
   let left = 0;
   for (const answer of Array.isArray(node.checklist_answers) ? node.checklist_answers : []) {
     if (!answer || !['string', 'number', 'boolean'].includes(typeof answer.selection) || answer.selection === '') continue;
     const own = items.find((item) => String(item.id) === String(answer.id))
-      || items.find((item) => words(answer.label) && words(item.text ?? item.name) === words(answer.label));
+      || items.find((item) => saysStep(item, answer.label));
     // One the device already holds, to a step that is gone from the Template, is not lost.
     const id = own?.id ?? (waiting || kept?.[clean(answer.id)]?.selection != null ? clean(answer.id) : null);
     if (id == null) { left += 1; continue; }
@@ -1078,7 +1078,7 @@ export function buildWalkMarkers(input) {
           // Found in the field, and Plot took it where it was.
           || atWalkSpot(prior.marker, { page: pageNumber, x: point[0], y: point[1] })))));
       // Plot owns the spot of a device it sent, so a walk moves only its own.
-      const fromWalkOnly = !clean(node.origin_page_id) && !prior.marker.suiteOrigin;
+      const fromWalkOnly = (fromWalkApp || !clean(node.origin_page_id)) && !prior.marker.suiteOrigin;
       const spotBefore = prior.marker.suiteWalkBaseline?.spot;
       const movedByWalk = Boolean(bounds && fromWalkOnly && atWalkSpot(prior.marker, spotBefore));
       const walkSpot = fromWalkOnly ? walkSpotOf(bounds, pageNumber) : null;
@@ -1112,7 +1112,9 @@ export function buildWalkMarkers(input) {
       const other = !isTarget && !isWaitingMarker(prior.marker) && Boolean(clean(prior.marker.categoryId)) && hasOtherCategory(prior.marker, type, renames);
       const follow = other && !underPlot && Boolean(target) && priorBaseline?.category === prior.marker.categoryId && !hasAnswers(prior.marker);
       if (other && !follow) otherCategory.push({ name: clean(prior.marker.name) || clean(node.title) || 'No Tag', category: clean(type.doorType) || clean(type.name) });
-      const given = isTarget || follow || isWaitingMarker(prior.marker) ? category.id : priorBaseline?.category;
+      // One that waits goes on waiting for the Category Plot named, also when the walk has another word for it.
+      const waitsForPlot = underPlot && !target && isWaitingMarker(prior.marker);
+      const given = !waitsForPlot && (isTarget || follow || isWaitingMarker(prior.marker)) ? category.id : priorBaseline?.category;
       const answers = withAnswers(prior.marker.checklistResponses, node, (!follow && settledIn) || category, !settledIn && !target, priorBaseline?.answers);
       answersLeft += answers.left;
       const nextNote = (noteText || incomingAudioRefs.length)
@@ -1126,6 +1128,7 @@ export function buildWalkMarkers(input) {
         ...prior.marker,
         ...again.words,
         ...keptCategory(prior.marker, fromWalk, follow),
+        ...(waitsForPlot ? { categoryId: prior.marker.categoryId, libraryEntryId: prior.marker.libraryEntryId ?? fromWalk.libraryEntryId } : {}),
         // One that keeps its own stays under the name that one came with, and is named again the next time.
         ...((underPlot || (other && !follow)) && prior.marker.suiteCategory ? { suiteCategory: prior.marker.suiteCategory } : {}),
         ...merged,

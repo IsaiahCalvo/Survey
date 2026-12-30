@@ -323,7 +323,9 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
       const file = ofTheWalk.get(floor);
       const there = await readFile(file.file_path).catch(() => null);
       const pages = there && await pdfPageDrawings(await bytesOf(there), loadPdfLib);
-      if (pages?.length === 1) document = file;
+      // The crew may have added pages before it went out: then it had more than its PDF has.
+      const went = (await readMarks(file.id)).sentPages?.pages?.length ?? 1;
+      if (pages?.length === 1 && went === 1) document = file;
     }
     if (!document) return { document: null, same: false };
     // A file that can't be read is treated as changed: the new sheet goes in

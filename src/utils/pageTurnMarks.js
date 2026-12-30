@@ -38,11 +38,10 @@ export function quarterTurnPoint(delta, { width, height }) {
     : (p) => ({ x: p.y, y: width - p.x });
 }
 
-function turnCallout(obj, turn, size) {
+function turnCallout(obj, turn, size, next) {
   const callout = annotationObjectToCallout(obj, size);
   if (!callout?.arrowTip || !callout?.textBoxPosition) return null;
   const px = (p) => ({ x: p.x * size.width, y: p.y * size.height });
-  const next = { width: size.height, height: size.width };
   const frac = (p) => ({ x: p.x / next.width, y: p.y / next.height });
   const boxW = (callout.textBoxWidth || 0) * size.width;
   const boxH = (callout.textBoxHeight || 0) * size.height;
@@ -62,12 +61,14 @@ function turnCallout(obj, turn, size) {
   return { ...obj, ...rebuilt, data: { ...(obj.data || {}), ...(rebuilt.data || {}) } };
 }
 
-/** One page mark (annotationsByPage[page].objects[i]) after the turn. */
-export function turnPageObject(obj, delta, size) {
+/**
+ * One page mark (annotationsByPage[page].objects[i]) after the turn. A plan that turns on a page that stays
+ * (suite/planMove.js) gives its own point map, `turn`, and the page's size after it, `next`.
+ */
+export function turnPageObject(obj, delta, size, { turn = quarterTurnPoint(delta, size), next: nextSize = { width: size.height, height: size.width } } = {}) {
   if (!obj || typeof obj !== 'object') return obj;
-  const turn = quarterTurnPoint(delta, size);
   const type = String(obj.type || '').toLowerCase();
-  if (obj?.data?.type === 'callout') return turnCallout(obj, turn, size) || obj;
+  if (obj?.data?.type === 'callout') return turnCallout(obj, turn, size, nextSize) || obj;
   // Text markup (highlight, underline, strikeout, squiggly, redact) draws from
   // its quads, in page space, and ignores left / top / angle: turn every quad
   // corner. Corner roles hold, since the words turn with the page.
@@ -136,9 +137,8 @@ export function turnPageObject(obj, delta, size) {
 }
 
 /** A Survey Marker's (or survey annotation's) bounds after the turn. */
-export function turnMarkerBounds(bounds, delta, size) {
+export function turnMarkerBounds(bounds, delta, size, turn = quarterTurnPoint(delta, size)) {
   if (!bounds || !Number.isFinite(Number(bounds.x))) return bounds;
-  const turn = quarterTurnPoint(delta, size);
   const w = Number(bounds.width) || 0;
   const h = Number(bounds.height) || 0;
   const c = turn({ x: Number(bounds.x) + w / 2, y: Number(bounds.y) + h / 2 });

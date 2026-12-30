@@ -26,6 +26,7 @@ import JSZip from 'jszip';
 import { collectNodePlainNote, copyKey, leftOutHere } from './walkthruHandoff.js';
 import { JOB_FORMAT } from './jobPackage.js';
 import { namesByCategory, pickedCategory } from './categoryChange.js';
+import { stepWords } from './stepWords.js';
 import { isWaitingMarker } from './waitingDevices.js';
 import { historyAnnotationBox } from '../utils/historyGeometry.js';
 import { createInkPathAffine } from '../utils/inkGeometryTransform.js';
@@ -79,7 +80,7 @@ export function checklistLabelsFrom(templates) {
   const labelOf = (marker, itemId) => {
     for (const steps of stepsOf(marker)) {
       const item = steps.find((it) => same(it.id, itemId));
-      const text = clean(typeof item?.text === 'string' ? item.text : item?.name);
+      const text = item ? stepWords(item) : '';
       if (text) return text;
     }
     return null;
@@ -95,10 +96,14 @@ const GONE_STEP = 'A step no longer in the Template';
  * The words for a drawing's answers. A drawing keeps the version of the Template it was filled in with (`versions`),
  * so the crew's words come first. An answer to a step deleted since says so, never the step's id.
  */
-export function checklistWords(labelOf, versions) {
+export function checklistWords(labelOf = () => null, versions) {
   const own = checklistLabelsFrom(versions);
-  return (marker, id) => own(marker, id) || labelOf(marker, id) || clean(marker?.checklistResponses?.[id]?.label)
+  const step = (marker, id) => own(marker, id) || labelOf(marker, id) || clean(marker?.checklistResponses?.[id]?.label) || null;
+  const wordsOf = (marker, id) => step(marker, id)
     || (own.has(marker) || labelOf.has?.(marker) || isWaitingMarker(marker) ? GONE_STEP : null);
+  /** The step's own words, or null when it is gone: for a photo taken for it. */
+  wordsOf.step = step;
+  return wordsOf;
 }
 
 export function fieldEvidence(marker, labelOf = () => null) {
