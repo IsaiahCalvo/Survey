@@ -3,7 +3,7 @@
 import { finger } from '../use-look.mjs';
 
 /** Faults a person would see on what is on screen now. */
-const lookAt = (page) => page.evaluate(() => {
+export const lookAt = (page) => page.evaluate(() => {
   const faults = [];
   const say = (kind, e, extra = '') => faults.push(`${kind}: "${(e.getAttribute?.('aria-label') || e.innerText || e.placeholder || e.className || e.tagName).toString().trim().replace(/\s+/g, ' ').slice(0, 40)}"${extra ? ` ${extra}` : ''}`);
   const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (m) { const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v[3] ?? 1]; } const s = c.match(/color\(srgb ([^)]+)\)/); if (s) { const v = s[1].split(/[ /]+/).filter(Boolean).map(Number); return [v[0] * 255, v[1] * 255, v[2] * 255, v[3] ?? 1]; } return [0, 0, 0, 0]; };
