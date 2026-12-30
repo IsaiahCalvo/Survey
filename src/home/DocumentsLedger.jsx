@@ -52,7 +52,7 @@ import PaperTemplatesDialog, { createNotebookPaperFile } from './PaperTemplatesD
 import { useSampleDrawing } from './useSampleDrawing.js';
 import useFileDropZone from '../hooks/useFileDropZone';
 import FileDropOverlay from '../components/FileDropOverlay';
-import { showToast } from '../utils/toast';
+import { dismissToast, showToast } from '../utils/toast';
 import {
   DOCUMENT_DRAG_TYPE,
   movedToProjectMessage,
@@ -401,14 +401,16 @@ export default function DocumentsLedger({
     if (files.length === 1) { requestHomeDownload(files[0].id); onOpenDocument(files[0]); return; }
     if (bulkDownloadBusyRef.current) return;
     bulkDownloadBusyRef.current = true;
-    showToast(`Getting ${countLabel(files.length, 'file')} ready to download…`, 'info');
+    const getting = showToast(`Getting ${countLabel(files.length, 'file')} ready to download…`, 'info', { duration: 0 });
     try {
       const { downloadDocumentsZip } = await import('./homeBulkDownload.js');
       const result = await downloadDocumentsZip({ client: supabase, user, documents: files, download: downloadDocument });
+      dismissToast(getting);
       if (!result.count) showToast('Survey could not download those files. Try again.', 'error');
       else if (result.left.length) showToast(`Downloaded ${countLabel(result.count, 'file')}. ${countLabel(result.left.length, 'file')} could not be added.`, 'warn');
       else if (result.saved) showToast(`Downloaded ${countLabel(result.count, 'file')}`, 'success');
     } catch (err) {
+      dismissToast(getting);
       console.warn('[DocumentsLedger] bulk download failed', err);
       showToast('Survey could not download those files. Try again.', 'error');
     } finally {

@@ -3261,11 +3261,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
     // It also tries again by itself once the lists load again (the signal is back): the last failure is over then.
     dismissToast(SHARED_JOB_FAILED);
-    showToast('Importing the shared job…', 'info');
+    const importing = showToast('Importing the shared job…', 'info', { duration: 0 });
     const receive = async () => {
       const { bytes, transfer } = await downloadSuiteTransfer({ client: supabase, ...link });
       arrivalWantsPlan.current = false;
-      const result = await arrive(await openJobFile(bytes), project);
+      const job = await openJobFile(bytes);
+      dismissToast(importing); // what comes next has its own window
+      const result = await arrive(job, project);
       if (!result) {
         // See plans was pressed: the link stays in the address, so the job is asked about again on the way back from checkout (KAL-1046).
         if (arrivalWantsPlan.current) {
@@ -3282,6 +3284,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       open(documentId);
     };
     receive().catch((error) => {
+      dismissToast(importing);
       if (receivedTransfer.current !== link.transferId) return;
       receivedTransfer.current = null;
       showToast(failureWords('Could not import the shared job.', error), 'error', {
@@ -3565,7 +3568,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const saveDeviceFile = async (row, { stayHome = false } = {}) => {
     if (!user) { onShowAuthModal(); return false; }
     if (!row?.id) return false;
-    showToast(`Saving ${row.name || 'document'} to your account…`, 'info');
+    const saving = showToast(`Saving ${row.name || 'document'} to your account…`, 'info', { duration: 0 });
     let uploaded = null;
     let addedNew = false;
     // An upload of bytes already in the account can come back 'added' with
@@ -3584,6 +3587,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           return file.id || null;
         },
       });
+      dismissToast(saving);
       if (result.ok) {
         showToast(result.deviceCopyLeft
           ? `${row.name || 'Document'} is saved to your account. Its copy on this device couldn’t be removed; you can delete it.`
@@ -3622,6 +3626,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         }
       }
     } catch (error) {
+      dismissToast(saving);
       console.error('[deviceFiles] save to account failed', error);
       showToast('Couldn’t save it to your account. It is still on this device.', 'warn');
     }
