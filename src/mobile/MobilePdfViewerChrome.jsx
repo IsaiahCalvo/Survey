@@ -1,3 +1,4 @@
+import { OPEN_TOOL_SETTINGS_EVENT } from '../pinnedTools/toolSettingsEvent.js';
 import CloudBumpInput from '../components/CloudBumpInput.jsx';
 import { CounterSeriesPicker } from '../components/CounterSeriesMenu.jsx';
 import { EQUATION_OPEN_EVENT } from '../utils/equation.js';
@@ -1758,6 +1759,21 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
   const textMarkup = getMobileTextMarkupPresentation(api);
   const liveTextEditing = Boolean(api?.richTextEditor);
   const wasLiveTextEditingRef = useRef(liveTextEditing);
+  // A pinned tool's Settings (KAL-1066): the pin is armed, and this is the
+  // sheet its changes go through. Arming it can switch the tool a moment
+  // later, which must not shut the sheet that was asked for.
+  const settingsAskedAtRef = useRef(0);
+  useEffect(() => {
+    const onAsk = (event) => {
+      settingsAskedAtRef.current = Date.now();
+      setColorPicker(null);
+      setTextShapeColorSection(event.detail?.tool === 'counter' ? 'fill' : 'stroke');
+      setTextDefaultsTab('shape');
+      setTextDefaultsOpen(true);
+    };
+    window.addEventListener(OPEN_TOOL_SETTINGS_EVENT, onAsk);
+    return () => window.removeEventListener(OPEN_TOOL_SETTINGS_EVENT, onAsk);
+  }, []);
 
   useEffect(() => {
     // Close every tool-scoped popover/sheet when the active tool changes so a
@@ -1771,7 +1787,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
     // unmount has no slide. Those sheets close on a real dismiss only.
     const editContinues = wasLiveTextEditingRef.current && liveTextEditing;
     wasLiveTextEditingRef.current = liveTextEditing;
-    if (editContinues) return;
+    if (editContinues || Date.now() - settingsAskedAtRef.current < 500) return;
     setColorPicker(null);
     setTextDefaultsOpen(false);
     api?.setShowAnnotationColorPicker?.(false);
