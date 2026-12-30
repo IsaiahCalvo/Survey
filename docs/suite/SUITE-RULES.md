@@ -587,7 +587,7 @@ first, in all three repos.
 
 | Thing | Where | Survey | Walkthru | Plot |
 | --- | --- | --- | --- | --- |
-| Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built. At the right end of the tab strip across the top, left of Issue (KAL-908). File's Export… keeps the format picker. |
+| Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built. At the right end of the tab strip across the top (KAL-908), with Issue inside it (KAL-1071). File's Export… keeps the format picker. |
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
 | Pin a tool | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: Survey's own bar and picker (KAL-990), with Walkthru's Node tool in the list | No pinned tools |
 | Your picture and account menu | Only at the bottom left: the foot of Home's rail and the foot of an open document's left rail. Never at the top right, in any app (owner 2026-12-24, KAL-999). | Built | Built | Built |
@@ -746,17 +746,20 @@ source (`src/utils/squareSnap.js`), Walkthru
 One order in all three apps (KAL-1001), a thin line between the groups. An app
 leaves out a row it has no use for, never moves one:
 
-1. Share…
+1. Invite people or copy link…
 2. Send to Survey, Send to Walkthru, Send to Plot (never the app you are in)
-3. Export PDF…, Print…, then the app's other files (PowerPoint, Excel, Visio…)
+3. Plot only: Issue Revision N…, the final PDF with its revision marked. Then
+   Export PDF…, Print…, then the app's other files (PowerPoint, Excel, Visio…)
 4. Save to OneDrive…, Save to Google Drive…
 5. Download job file (.kvjob)
 
 The word is "Export", never "Download", but for the job file.
 
-- **Share…** opens Document access: people by email with a role, then guest
-  links with an end date and an optional password. In Plot a job is shared
-  through its Project; New project… in that window shares one job on its own.
+- **Row 1** says what it does (owner 2026-12-30, KAL-1071: he pressed "Share…"
+  and looked for Google Drive there). It opens Document access: people by email
+  with a role, then guest links with an end date and an optional password. In
+  Plot a job is shared through its Project; New project… in that window shares
+  one job on its own.
 - **Send** opens one window: the file, what to send (this document or the whole
   project; Plot leaves it out, a job is always one document), its Project
   ("No project" first, then yours, then New project…), Cancel and Send. It says
@@ -769,6 +772,28 @@ The word is "Export", never "Download", but for the job file.
   Original where the app has them. It ends with the toast "Exported <file>". A copy
   with marks on a PDF the person brought is `X-annotated.pdf` (Survey,
   Walkthru); one with no marks, and every Plot file, is `X.pdf`.
+
+### The New / Import window
+
+Owner, 2026-12-30 (KAL-1067): "optimize this for what theoretically is going to
+be used the most". One small window, 400px wide on a computer, never the whole
+screen on a phone:
+
+- **New document** (Survey, Walkthru): the page size and a button that turns
+  the page, then Blank, Notebook, Grid and Dots. One press makes the paper and
+  opens it. **More** holds every other paper, the name and the number of pages.
+  The size and turn picked last are kept on the device. Plot has one New
+  document row: its pages are print sheets.
+- **Import**: one row each for Choose a file, OneDrive / SharePoint and Google
+  Drive. A file can be dropped anywhere on the window.
+- **Another app is a row only when the account has work there**: a document,
+  a walk, or a Plot job in a Project. Never a tab or a box that says there is
+  nothing. Its files open as a list in the same window, with the transfer link
+  under them.
+- New project is on the Projects page, not here.
+- Survey holds the source: `src/home/newImport.js` and `newImport.css`.
+  Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
+  (`src/vendor/survey-feel/home/`) carry them byte for byte.
 
 ### Dialogs
 

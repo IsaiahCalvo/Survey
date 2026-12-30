@@ -1,5 +1,5 @@
 // The Share menu of an open document (KAL-1001): one list, one order, in
-// Survey, Walkthru and Plot. Share, Send to the other two apps, every export,
+// Survey, Walkthru and Plot. Invite or link, Send to the other two apps, every export,
 // Save to a drive, then the job file, with a thin line between the groups.
 // The word is "Export", never "Download", except for the job file. The desktop
 // top bar and the phone's rail both draw these rows; a row whose handler is
@@ -7,7 +7,7 @@
 
 const GROUPS = Object.freeze([
   [
-    { id: 'share', label: 'Share…', icon: 'share', title: 'Invite people or copy a link to this document.' },
+    { id: 'share', label: 'Invite people or copy link…', icon: 'share', title: 'Choose who can open this document, or get a link to send.' },
   ],
   [
     { id: 'sendWalkthru', label: 'Send to Walkthru', icon: 'sendToWalkthru' },

@@ -133,9 +133,8 @@ test('a written-out "rev" wins over a bare R tag; same revisions keep the file b
   const modal = readFileSync(new URL('../src/components/DuplicateUploadModal.jsx', import.meta.url), 'utf8');
   assert.match(modal, /\{ id: 'keep-both', label: 'Keep as its own file', primary: sameRevision \}/);
   assert.match(modal, /\{ id: 'new-version', label: 'Upload as new version', primary: !sameRevision \}/);
-  const ledger = readFileSync(new URL('../src/home/DocumentsLedger.jsx', import.meta.url), 'utf8');
-  assert.match(ledger, /onDropFiles\(\[file\], \{ projectId: null, open, newDocument: true \}\)/);
   const dash = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dash, /: \{ projectId: null, open, newDocument: true \}\);/);
   assert.match(dash, /askDuplicates: !newDocument,/);
 });
 
@@ -146,9 +145,7 @@ test('a new document the server refuses keeps its window and its name, and says 
   assert.match(dash, /if \(newDocument && refusal\) \{\s*if \(added \+ opened === 0\) throw new Error\(refusal\);/);
   // A plan limit closes it: trying again can't help, and its message has See plans.
   assert.match(dash, /else if \(!limit\) refusal = text;/);
-  for (const file of ['home/NewDocumentDialog.jsx', 'home/PaperTemplatesDialog.jsx']) {
-    assert.match(read(file), /setError\(failureWords\('Couldn’t make the document', err\)\);\s*setBusy\(false\);/);
-  }
+  assert.match(read('home/PaperTemplatesDialog.jsx'), /setError\(failureWords\('Couldn’t make the document', err\)\);\s*setBusy\(false\);/);
   // On a phone the card stands at the top with the other messages, off the tabs.
   assert.match(read('styles.css'), /\.home-error-card \{\s*top: calc\([^;]+!important;\s*bottom: auto !important;/);
 });

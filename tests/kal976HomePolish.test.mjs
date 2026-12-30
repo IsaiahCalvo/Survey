@@ -64,8 +64,10 @@ test('project lists load as grey rows, not a line of words', () => {
   assert.match(read('projectItems/ProjectActivityPanel.jsx'), /<ListRowsSkeleton rows=\{4\} bare label="Loading activity…" \/>/);
 });
 
-test('both new-document dialogs share one choice button, with hover and press', () => {
-  assert.match(read('home/NewDocumentDialog.jsx'), /paper-template-choice/);
+test('every new-page dialog shares one choice button, with hover and press', () => {
+  assert.match(read('home/ChoiceRow.jsx'), /paper-template-choice/);
+  assert.match(read('home/PaperTemplatesDialog.jsx'), /<ChoiceRow /);
+  assert.match(read('components/BlankPageDialog.jsx'), /<ChoiceRow /);
   const css = read('home/paperTemplates.css');
   assert.match(css, /\.paper-template-choice:not\(\.is-picked\):not\(:disabled\):hover \{ background: var\(--hover\)/);
   assert.match(css, /\.paper-template-choice:not\(\.is-picked\):not\(:disabled\):active \{ background: var\(--pressed\)/);

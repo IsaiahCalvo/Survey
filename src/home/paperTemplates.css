@@ -1,5 +1,5 @@
-/* Home > New > Other templates (flag home-templates). NewDocumentDialog's
-   Orientation and Paper buttons share .paper-template-choice. */
+/* New / Import > More (flag home-templates). ChoiceRow's buttons share
+   .paper-template-choice. */
 .paper-template-groups { display: grid; gap: 12px; }
 .paper-template-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
 .paper-template-tile {
@@ -41,3 +41,4 @@
 .paper-tone--major { stroke: #7a9ecc; }
 .paper-tone--margin { stroke: #e07373; }
 .paper-tone--ink { stroke: #5a5a61; }
+.paper-tone--dot { stroke: #8fa9cc; stroke-width: 1.4; stroke-linecap: round; }

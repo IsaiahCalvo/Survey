@@ -25,7 +25,7 @@ test('both ways in count each drawing, reused ones too, and hold one upload', ()
 
 test('an import that asks nothing says it in the New / Import window', () => {
   const modal = fs.readFileSync(new URL('../src/home/SuiteImportModal.jsx', import.meta.url), 'utf8');
-  assert.match(modal, /\{progress \|\| 'Importing into Survey…'\}/);
+  assert.match(modal, / : progress \|\| 'Importing into Survey…'\}/);
   assert.match(dashboard, /progress=\{arrivingWords\}/);
   assert.match(dashboard, /onStep \}\)\.finally\(\(\) => setArrivingWords\(''\)\)/);
 });

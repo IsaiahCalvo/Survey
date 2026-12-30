@@ -1,0 +1,106 @@
+/* New / Import, the small window (KAL-1067). Survey holds the one copy;
+   Walkthru and Plot carry it byte for byte. Only names all three apps have:
+   the surfaces, text, border, state and motion tokens. */
+.new-import { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); font-size: 13px; line-height: 16px; color: var(--text-1); }
+.new-import h3 { margin: 0; color: var(--text-1); font-size: 13px; font-weight: 600; line-height: 16px; }
+.new-import p { margin: 0; }
+.new-import small { display: block; color: var(--text-3); font-size: 12px; font-weight: 400; line-height: 16px; }
+.new-import button { font-family: inherit; }
+.new-import :is(button, a, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+
+/* The two pages of the window share one room: a list opens over the first
+   page at its size, so nothing jumps. */
+.new-import__main, .new-import__list { grid-area: 1 / 1; min-width: 0; }
+.new-import__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.new-import[data-page='list'] > .new-import__main { visibility: hidden; }
+
+/* New document: the size and the turn on the heading's line, then the papers. */
+.new-import__head { display: flex; align-items: center; gap: 6px; min-height: 32px; margin-bottom: 6px; }
+.new-import__head > h3 { flex: 1 1 auto; white-space: nowrap; }
+.new-import__size { flex: 0 1 auto; min-width: 0; }
+.new-import__turn { flex: none; display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: var(--hover); color: var(--text-1); cursor: pointer; }
+.new-import__turn > span { width: 10px; height: 14px; border: 1.5px solid currentColor; border-radius: 2px; box-sizing: border-box; transition: transform var(--motion-state) var(--ease-out); }
+.new-import__turn[aria-pressed='true'] > span { transform: rotate(90deg); }
+
+/* The phone's own list, drawn as the box beside it: the words are 13px, the
+   real list lies over them at 16px, since iOS zooms the page on less. */
+.new-import__pick { position: relative; display: flex; align-items: center; box-sizing: border-box; height: 32px; min-width: 0; padding: 0 24px 0 10px; border-radius: 6px; background: var(--hover) var(--select-arrow) no-repeat right 8px center / 10px; color: var(--text-1); }
+.new-import__pick > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.new-import__pick > select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; }
+.new-import__pick:focus-within { outline: 2px solid var(--focus); }
+
+.new-import__papers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0 -6px; }
+.new-import__paper { display: grid; justify-items: center; gap: 6px; box-sizing: border-box; min-width: 0; padding: 8px 2px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font-size: 12px; line-height: 16px; cursor: pointer; }
+.new-import__sheet { display: grid; place-items: center; width: 44px; height: 44px; color: var(--text-2); }
+/* Paper is paper in both modes. */
+.new-import__sheet > .is-paper { display: block; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px var(--border-strong); }
+.new-import__sheet .is-rule { stroke: #b8cce6; }
+.new-import__sheet .is-margin { stroke: #e07373; }
+.new-import__sheet .is-dot { stroke: #8fa9cc; stroke-width: 1.4; stroke-linecap: round; }
+
+/* Import: one row for each place a file can come from. */
+.new-import__from { padding-top: 14px; border-top: 1px solid var(--border); }
+.new-import__from:first-child { padding-top: 0; border-top: 0; }
+.new-import__from > h3 { margin-bottom: 4px; }
+.new-import__row { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: calc(100% + 16px); min-height: 40px; margin: 0 -8px; padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--text-1); font-size: 13px; line-height: 16px; text-align: left; text-decoration: none; cursor: pointer; }
+.new-import__icon { flex: none; display: grid; place-items: center; width: 20px; height: 20px; color: var(--text-2); }
+.new-import__words { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.new-import__side { flex: none; display: flex; align-items: center; gap: 6px; color: var(--text-3); font-size: 12px; }
+/* A file held over the window: this is where it goes. */
+.new-import__row[data-dragging='true'] { background: var(--surface-3); outline: 2px solid var(--accent); outline-offset: 0; }
+/* Rows that come after the window opened (the first time only) glide in. */
+.new-import__late { display: grid; animation: new-import-late var(--motion-panel) var(--ease-out); }
+.new-import__late > div { min-height: 0; margin: 0 -8px; padding: 0 8px; overflow: hidden; }
+@keyframes new-import-late { from { grid-template-rows: 0fr; opacity: 0; } to { grid-template-rows: 1fr; opacity: 1; } }
+
+/* The list of one app's files, in the same window. */
+.new-import__list { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; animation: new-import-in var(--motion-state) var(--ease-out); }
+@keyframes new-import-in { from { opacity: 0; } }
+.new-import__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px -8px; }
+.new-import__back { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--text-1); font-size: 13px; font-weight: 600; cursor: pointer; }
+.new-import__bar > a, .new-import__link-out { color: var(--text-2); font-size: 12px; text-underline-offset: 3px; }
+.new-import__files { flex: 1 1 0; min-height: 0; margin: 0 -8px; padding: 2px; overflow-y: auto; }
+.new-import__files > p:only-child { display: grid; place-content: center; height: 100%; text-align: center; color: var(--text-3); }
+.new-import__files ul { list-style: none; margin: 0; padding: 0; }
+.new-import__files .new-import__row { width: 100%; margin: 0; padding-inline: 6px; }
+.new-import__files .new-import__row.is-still { cursor: default; }
+.new-import__files > .new-import__note { padding: 6px; color: var(--text-3); font-size: 12px; }
+.new-import__failed { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 4px 6px; }
+.new-import__transfer { flex: none; display: flex; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+.new-import__transfer > input { flex: 1 1 0; box-sizing: border-box; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-1); color: var(--text-1); font: inherit; }
+.new-import__transfer > input::placeholder { color: var(--text-3); opacity: 1; }
+.new-import__button { flex: none; box-sizing: border-box; min-height: 32px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 6px; background: transparent; color: var(--text-1); font-size: 13px; font-weight: 500; cursor: pointer; }
+
+/* One line, always there, so words that come never grow the window. More
+   lines go up over what is above. */
+.new-import__said { position: relative; height: 16px; margin: 4px 0 -6px; }
+.new-import__said > p { position: absolute; inset: auto -8px 0; display: flex; align-items: center; gap: 8px; padding: 6px 8px 0; background: var(--panel-bg, var(--surface-2)); font-size: 12px; line-height: 16px; color: var(--text-2); }
+.new-import__said > p[role='alert'] { color: var(--danger-text); overflow-wrap: anywhere; }
+
+/* Hover, press and off, as every control (SUITE-RULES, "The states"). */
+.new-import :is(.new-import__turn, .new-import__paper, .new-import__row, .new-import__back, .new-import__button) { transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .new-import :is(.new-import__turn, .new-import__paper, .new-import__row, .new-import__back, .new-import__button):not(:disabled, .is-still):hover { background: var(--hover); color: var(--text-1); }
+  .new-import .new-import__turn:not(:disabled):hover { background: var(--surface-3); }
+  .new-import a:not(.new-import__row):hover { color: var(--text-1); }
+}
+.new-import :is(.new-import__turn, .new-import__paper, .new-import__row, .new-import__back, .new-import__button):not(:disabled, .is-still):active { background: var(--pressed); transition-duration: 0s; }
+.new-import .new-import__turn:not(:disabled):active { background: var(--pressed-2, var(--pressed)); }
+.new-import :is(.new-import__turn, .new-import__paper, .new-import__row, .new-import__back, .new-import__button):disabled { color: var(--text-3); cursor: not-allowed; }
+.new-import[data-busy='true'] :is(button, input):disabled { cursor: progress; }
+
+@media (pointer: coarse) {
+  .new-import__head { min-height: 44px; margin-bottom: 2px; }
+  /* 36px to look at, 44px to touch. */
+  .new-import__turn { position: relative; width: 36px; height: 36px; }
+  .new-import__turn::after { content: ''; position: absolute; inset: -5px; }
+  .new-import__pick { height: 36px; }
+  .new-import__pick > select { inset: -5px 0; height: 46px; }
+  .new-import__back, .new-import__transfer > input, .new-import__button { height: 44px; }
+  .new-import__transfer > input { font-size: 16px; }
+  .new-import__row { min-height: 44px; }
+  .new-import__bar > a { padding: 14px 0 14px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-import__late, .new-import__list { animation: none; }
+}
