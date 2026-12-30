@@ -6159,7 +6159,9 @@ const SVGAnnotationLayerBody = memo(({
               onHandleDrag={(e, handleId) => handleSurveyMarkerHandlePointerDown(e, entry, handleId)}
               onBodyPress={(e) => handleSurveyMarkerPointerDown(e, entry)}
               isGroupSelection={false}
-              hideBoundingBox={false}
+              // A box marker shows its own outline, as a picked rectangle does: a
+              // dashed frame on top of its dashes ran out of step with them.
+              hideBoundingBox={!projectedShape}
               padding={0}
               // w58: Cmd / Ctrl held hides the resize grabbers (rotate stays).
               hideResizeHandles={modifierMoveActive}
@@ -9731,9 +9733,7 @@ const SVGAnnotationLayerBody = memo(({
           stroke={marqueeDirection === 'window'
             ? 'rgba(0, 100, 255, 0.8)'
             : 'rgba(0, 200, 100, 0.8)'}
-          strokeWidth={1}
-          strokeDasharray={marqueeDirection === 'window' ? undefined : '5,5'}
-          vectorEffect="non-scaling-stroke"
+          style={screenLine(1, inverseScale, marqueeDirection === 'window' ? null : [5, 5])}
           pointerEvents="none"
         />
       )}
@@ -9761,12 +9761,10 @@ const SVGAnnotationLayerBody = memo(({
             stroke={lassoMode === 'window'
               ? 'rgba(0, 100, 255, 0.8)'
               : lassoMode === 'crossing' ? 'rgba(0, 200, 100, 0.8)' : 'rgba(245, 174, 38, 1)'}
-            strokeWidth={1}
+            style={screenLine(1, inverseScale, lassoMode === 'window' ? null : lassoMode === 'crossing' ? [5, 5] : [3, 4])}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeDasharray={lassoMode === 'window' ? undefined : lassoMode === 'crossing' ? '5,5' : '3,4'}
             fillRule="evenodd"
-            vectorEffect="non-scaling-stroke"
           />
         </g>
       )}
