@@ -683,9 +683,20 @@ export function jobPagesOf(projectDocuments, manifest = null) {
   return pages;
 }
 
+/**
+ * Plot's own id for each of its marks here. Plot can draw one mark in pieces (a measurement and its number, ink with a
+ * hole): the mark goes back as itself, never as one of its pieces.
+ */
+export function sentMarkIds(documents, manifest) {
+  const ids = new Map();
+  for (const entry of documents.flatMap((doc) => importedJobMarkups(doc, manifest))) {
+    if (!ids.has(entry.id) || !PLOT_MARK_PIECE.test(entry.sourceId)) ids.set(entry.id, entry.sourceId);
+  }
+  return ids;
+}
+
 export function collectJobMarkups(documents, manifest, marksByDoc, matchedPages = jobPagesOf(documents, manifest)) {
-  const importedById = new Map(documents.flatMap((doc) =>
-    importedJobMarkups(doc, manifest).map((entry) => [entry.id, entry.sourceId])));
+  const importedById = sentMarkIds(documents, manifest);
   return [...matchedPages.values()].flatMap((at) =>
     markupsFromPage(marksByDoc.get(at.documentId)?.[at.pageNumber], at).map((mark) => {
       const originalId = importedById.get(mark.id);

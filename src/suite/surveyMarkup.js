@@ -378,3 +378,25 @@ export function sameSpot(object, mark, page) {
     .some((own) => near(own.points, mark.points || []));
 }
 
+const rounded = (value) => {
+  if (typeof value === 'number') return Math.round(value * 1e4) / 1e4 || 0;
+  if (Array.isArray(value)) return value.map(rounded);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().filter((key) => value[key] !== undefined).map((key) => [key, rounded(value[key])]));
+  return value;
+};
+
+/**
+ * How a mark sits and looks, in a few letters. Kept with a mark a Plot job
+ * brought in, so the way back can say nobody touched it (KAL-1055). Its layer,
+ * lock, group and note don't count: Plot is never asked to change those.
+ */
+export function markPrint(object, page) {
+  const forms = surveyMarkups([object], { pageId: '', page })
+    .map(({ shape, points, bleed, box, boxes, rings, quads, text, color, rotationDeg, style }) => rounded({ shape, points: bleed || points, box, boxes, rings, quads, text, color, rotationDeg, style }));
+  let [a, b] = [0x811c9dc5, 0x1000193];
+  for (const letter of JSON.stringify(forms)) {
+    a = Math.imul(a ^ letter.codePointAt(0), 0x01000193);
+    b = Math.imul(b ^ letter.codePointAt(0), 0x5bd1e995);
+  }
+  return forms.length ? (a >>> 0).toString(36) + (b >>> 0).toString(36) : '';
+}
