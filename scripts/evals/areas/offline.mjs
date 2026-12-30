@@ -43,7 +43,8 @@ export default [
       for (const [name, open] of Object.entries(boxes)) {
         n += 1; const word = `Quick ${n}`;
         if (part) { await page.evaluate(() => { for (const key of Object.keys(localStorage)) if (/surveyTypedWords_|[Ss]idebar|[Pp]anel/.test(key)) localStorage.removeItem(key); }).catch(() => {}); await t.openDoc(page, doc); await t.wait(1800); }
-        await open(t, page); await t.wait(60); await page.keyboard.type(word, { delay: 25 });
+        try { await open(t, page); } catch { checks[`${name}: opens`] = false; await t.picture?.(page, name); await t.idle(page); continue; }
+        await t.wait(60); await page.keyboard.type(word, { delay: 25 });
         const first = await typedAt(page, word); await t.wait(2500); checks[name] = first && await typedAt(page, word);
         await t.key(page, 'Escape', 200); await t.key(page, 'Escape', 200);
         if (part === 0) await page.getByPlaceholder(/Search/).filter({ visible: true }).first().fill('');
