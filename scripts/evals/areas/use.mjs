@@ -363,4 +363,14 @@ export default [
   ...[true, false].map((phone) => ({ name: `${phone ? 'phone' : 'computer'}: arrowheads fit their arrows`, kind: 'look', once: true, run: (t) => arrows(t, phone) })),
   ...[true, false].map((phone) => ({ name: `${phone ? 'phone' : 'computer'}: near a square comes out square`, kind: 'works', once: true, run: (t) => square(t, phone) })),
   ...[true, false].flatMap((phone) => Object.keys(GROUPS).map((group) => ({ name: `${phone ? 'phone' : 'computer'}: drawers of ${group}`, kind: 'look', once: true, run: (t) => drawers(t, phone, group) }))),
+  {
+    name: 'Comment pressed again puts the caret back in its box', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('again'); const doc = await t.makeDoc(user, { name: 'Again.pdf' }); const page = await t.openWindow({ user }); await t.openDoc(page, doc);
+      await t.draw(page, 'r', [0.2, 0.2, 0.3, 0.3]); await t.idle(page); await t.key(page, 'v', 150); const at = await t.at(page, 0.25, 0.2); await page.mouse.click(at.x, at.y); await t.wait(600);
+      const press = async () => { await page.locator('[data-selection-quick-comment]').first().click(); await t.wait(600); }; const words = () => page.evaluate(() => [document.activeElement.tagName, document.activeElement.value].join(' '));
+      await press(); await page.keyboard.type('ab'); const first = await words(); await page.evaluate(() => document.activeElement.blur()); await press(); await page.keyboard.type('cd'); const again = await words();
+      return t.share({ [`the box opens with the caret in it (${first})`]: first === 'TEXTAREA ab', [`pressed again it goes on (${again})`]: again === 'TEXTAREA abcd' });
+    },
+  },
 ];

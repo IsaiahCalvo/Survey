@@ -18,7 +18,6 @@ import { useProLock } from '../hooks/useProLock.js';
 import UsageIndicator from './UsageIndicator';
 import './AccountSettings.css';
 import PasswordRequirements from './PasswordRequirements';
-import Spinner from './Spinner';
 import { AUTH_SERVER_HICCUP_MESSAGE, authErrorMessage, passwordMeetsRequirements } from './authFlow';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import Icon from '../Icons';
@@ -1050,10 +1049,15 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                   <div className="account-pref-row account-action-row account-data-export">
                     <div className="account-pref-copy">
                       <div className="account-pref-title">Your data</div>
-                      <p className="account-pref-description">
-                        One ZIP file with your Survey documents, Plot jobs and Walkthru walks, with their marks, photos and audio, and your account details.{' '}
-                        <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy policy</a>
-                      </p>
+                      {/* The progress takes the place of the words, at their
+                          size, so the row and its button hold still. */}
+                      <div className="account-export-words">
+                        <p className="account-pref-description" style={exportProgress !== null ? { visibility: 'hidden' } : undefined}>
+                          One ZIP file with your Survey documents, Plot jobs and Walkthru walks, with their marks, photos and audio, and your account details.{' '}
+                          <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy policy</a>
+                        </p>
+                        {exportProgress !== null && <p className="account-pref-description" role="status">{exportProgress.total ? `Downloading files: ${exportProgress.done} of ${exportProgress.total}` : 'Gathering your data…'}</p>}
+                      </div>
                     </div>
                     <button
                       className="account-btn-secondary account-btn-sm"
@@ -1061,12 +1065,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                       disabled={loading || exportProgress !== null}
                       onClick={handleDownloadMyData}
                     >
-                      {exportProgress !== null && <Spinner size={14} />}
-                      {exportProgress === null
-                        ? 'Download my data'
-                        : exportProgress.total
-                          ? `Downloading files ${exportProgress.done} of ${exportProgress.total}…`
-                          : 'Gathering your data…'}
+                      <BusyLabel busy={exportProgress !== null} doing="Downloading…">Download my data</BusyLabel>
                     </button>
                   </div>
                   <div className="account-pref-row account-action-row">

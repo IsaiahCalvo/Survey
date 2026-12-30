@@ -46,6 +46,8 @@ import { NIGHTLY_COLOR } from './nightlyBrand.js';
 import { useTooltip, withOwnHandlers } from './components/Tooltip';
 import DismissBarrier from './components/DismissBarrier';
 import { canRenameTab } from './tabs/tabStrip.js';
+import { heldTab, TAB_LIFT_MS } from './tabs/heldTab.js';
+import { swallowRestOfPress } from './components/dismissRules.js';
 import { cancelTabFlip, playTabFlip, snapshotTabs } from './tabs/tabStripFlip.js';
 import './TabBar.css';
 import { dragGlide } from './reorder/dragMotion.js';
@@ -176,6 +178,8 @@ function TabItem({
       // Chunk C: right-click opens the tab menu at the pointer (Drawboard).
       onContextMenu={isHome ? undefined : (e) => {
         e.preventDefault();
+        // A finger's long press is handled when it lets go (handleTabDragEnd).
+        if (e.nativeEvent?.pointerType === 'touch') return;
         // The Menu key / Shift+F10 already opened it (onKeyDown); the
         // browser's own contextmenu event that follows is not a second open.
         if (performance.now() - keyboardMenuAtRef.current < 600) return;
@@ -637,7 +641,7 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
   const homeTab = tabs.find(t => t.isHome);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 160, tolerance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: TAB_LIFT_MS, tolerance: 5 } }),
     // Space picks a tab up to reorder it; Enter is left free to open the tab.
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
@@ -649,9 +653,32 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
     createTabBoundsModifier(),
   ], []);
 
+  const openMenu = useCallback((tabId, point, tabNode, viaKeyboard = false) => {
+    setListAnchor(null);
+    setMenu({
+      tabId,
+      x: point.x,
+      y: point.y,
+      returnFocus: tabNode || null,
+      viaKeyboard,
+    });
+  }, []);
   const noteTabDrop = useDropSettle('data-pdf-tab-id');
-  const handleTabDragEnd = useCallback(({ active, over }) => {
+  const fingerLiftAtRef = useRef(null);
+  const handleTabDragEnd = useCallback((event) => {
+    const { active, over } = event;
     noteTabDrop(active.id);
+    const held = heldTab(event, performance.now() - (fingerLiftAtRef.current ?? 0));
+    fingerLiftAtRef.current = null;
+    if (held === 'open') { onTabClick(active.id); return; }
+    if (held === 'menu') {
+      // The click that ends this press would count as a press outside.
+      swallowRestOfPress({ type: 'pointerup' });
+      const rect = active.rect.current.initial;
+      const finger = event.activatorEvent.touches?.[0];
+      openMenu(active.id, { x: finger?.clientX ?? rect?.left ?? 0, y: rect?.bottom ?? finger?.clientY ?? 0 });
+      return;
+    }
     if (!over || active.id === over.id) return;
 
     const fromIndex = pdfTabs.findIndex((tab) => tab.id === active.id);
@@ -663,18 +690,8 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
     flushSync(() => {
       onTabReorder(homeTab ? [homeTab, ...reorderedPdfTabs] : reorderedPdfTabs);
     });
-  }, [homeTab, noteTabDrop, onTabReorder, pdfTabs]);
+  }, [homeTab, noteTabDrop, onTabClick, onTabReorder, openMenu, pdfTabs]);
 
-  const openMenu = useCallback((tabId, point, tabNode, viaKeyboard = false) => {
-    setListAnchor(null);
-    setMenu({
-      tabId,
-      x: point.x,
-      y: point.y,
-      returnFocus: tabNode || null,
-      viaKeyboard,
-    });
-  }, []);
   const closeMenu = useCallback(() => setMenu(null), []);
   const closeList = useCallback(() => setListAnchor(null), []);
 
@@ -810,7 +827,10 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
             modifiers={tabModifiers}
             autoScroll={CALM_STRIP_AUTO_SCROLL}
             // A tab picked up mid-glide follows the pointer at once.
-            onDragStart={() => cancelTabFlip(scrollerRef.current)}
+            onDragStart={({ activatorEvent }) => {
+              fingerLiftAtRef.current = activatorEvent?.type?.startsWith('touch') ? performance.now() : null;
+              cancelTabFlip(scrollerRef.current);
+            }}
             onDragEnd={handleTabDragEnd}
           >
             <SortableContext items={pdfTabs.map((tab) => tab.id)} strategy={horizontalListSortingStrategy}>

@@ -1385,7 +1385,7 @@ export default function DocumentsLedger({
   /* KAL-73: cloud uploads run in the background after the picker closes; the
      Upload button is the one fixed point that can show that work honestly.
      A ring over the words, disabled until the bytes are durable. */
-  const uploadButtonBody = <BusyLabel busy={uploadBusy} doing="Uploading…"><Icon name="upload" size={12} />Upload</BusyLabel>;
+  const uploadButtonBody = <BusyLabel busy={uploadBusy} doing="Uploading…">{onSuiteImport ? <><Icon name="plus" size={12} />New / Import</> : <><Icon name="upload" size={12} />Upload</>}</BusyLabel>;
   const searchLabel = tagsReady ? 'Search documents and labels' : 'Search documents';
   const actions = (
     <>
@@ -1408,7 +1408,7 @@ export default function DocumentsLedger({
       )}
       {(onSuiteImport || onUpload) && (
         <button className="btn primary documents-desktop-upload" data-home-new={onSuiteImport ? 'desktop' : undefined} disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>
-          {onSuiteImport && !uploadBusy ? <><Icon name="plus" size={12} />New / Import</> : uploadButtonBody}
+          {uploadButtonBody}
         </button>
       )}
       {newDocOpen && (
@@ -1762,7 +1762,7 @@ export default function DocumentsLedger({
             <div>
               {/* KAL-907 round 4: the review and register chip rows moved
                   into the Filter popover (Review status, Sheet details). */}
-              {!viewIsEmpty && <div className={gridClass} style={{ ...ledgerHeader, display: 'grid', gridTemplateColumns: grid, position: 'sticky', top: 0, zIndex: 3 }}>
+              {!viewIsEmpty && mapped.length > 0 && <div className={gridClass} style={{ ...ledgerHeader, display: 'grid', gridTemplateColumns: grid, position: 'sticky', top: 0, zIndex: 3 }}>
                 {!showTiles && <span className="documents-ledger-head-check" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {docSelectMode && docs.length > 0 && (
                     <button

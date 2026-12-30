@@ -32,7 +32,7 @@ async function begin(t, size) {
   const ONE = size === 'phone' ? [0.25, 0.2, 0.5, 0.26] : [0.3, 0.2, 0.42, 0.26]; const TWO = size === 'phone' ? [0.25, 0.4, 0.5, 0.46] : [0.3, 0.36, 0.42, 0.42]; const side = (r) => t.at(page, r[0], (r[1] + r[3]) / 2);
   for (const r of [ONE, TWO]) { await t.key(page, 'r', 350); await slide(await t.at(page, r[0], r[1]), await t.at(page, r[2], r[3])); await t.key(page, 'Escape', 150); await t.key(page, 'Escape', 150); }
   const clear = async () => { for (let i = 0; i < 3; i += 1) await t.key(page, 'Escape', 120); await page.keyboard.press('Control+0'); await t.wait(500); await page.evaluate(() => { let e = document.querySelector('.survey-pdfjs-page-div'); while (e && e.scrollHeight <= e.clientHeight + 40) e = e.parentElement; e?.scrollTo(e.scrollLeft, 0); }); await t.wait(150); await t.key(page, 'v', 200); };
-  return { page, zoom, slide, look, same, clear, spots: { 'bare page': () => t.at(page, 0.65, 0.5), 'the picked mark': () => side(ONE), 'another mark': () => side(TWO), 'words on the page': () => t.at(page, 0.15, 0.06) } };
+  return { page, send, zoom, slide, look, same, clear, spots: { 'bare page': () => t.at(page, 0.65, 0.5), 'the picked mark': () => side(ONE), 'another mark': () => side(TWO), 'words on the page': () => t.at(page, 0.15, 0.06) } };
 }
 const only = (t) => (t.ENGINE && t.ENGINE !== 'chromium' ? { score: 1, note: 'real touches need Chromium' } : null);
 const TOOLS = { Pan: 'm', Select: 'v', Pen: 'p', Highlighter: 'h', Eraser: 'e', Rectangle: 'r', Line: 'l', Polygon: 'g', Polyline: 'k', 'Text box': 't', Callout: 'q', Comment: 'Shift+N' };
@@ -105,4 +105,18 @@ for (const size of Object.keys(SIZES)) {
     },
   });
 }
+cases.push({
+  name: 'tablet: a finger on a file tab opens it, held on it opens the menu, dragged it moves the tab', kind: 'works',
+  async run(t) {
+    const skip = only(t); if (skip) return skip; const user = await t.makeUser('twotablet'); await t.admin.from('documents').delete().eq('user_id', user.id); const other = await t.makeDoc(user, { name: 'Other.pdf' }); const w = await begin(t, 'tablet'); const share = {}; const { page, send } = w;
+    await t.openDoc(page, other); await t.wait(500);
+    const tab = (name) => page.evaluate((n) => { const e = [...document.querySelectorAll('[data-pdf-tab-id]')].find((x) => x.getAttribute('aria-label') === n); const r = e.getBoundingClientRect(); return { x: r.x + 60, y: r.y + r.height / 2, left: r.x, active: e.dataset.tabActive === 'true' }; }, name);
+    const menu = () => page.locator('[role=menu]').filter({ visible: true }).count(); let at = 'Fingers.pdf'; let from = 'Other.pdf';
+    for (const rest of [30, 120, 200, 300]) { const spot = await tab(at); await send('touchStart', [spot]); await t.wait(rest); await send('touchEnd', []); await t.wait(600); share[`a tap that rests ${rest} ms opens the tab`] = (await tab(at)).active && !await menu(); [at, from] = [from, at]; }
+    const spot = await tab(at); await send('touchStart', [spot]); await t.wait(650); await send('touchEnd', []); await t.wait(700); share['held for 650 ms, the menu is up and stays'] = await menu() > 0; await t.key(page, 'Escape', 400); share['Escape shuts it'] = !await menu();
+    const a = await tab('Fingers.pdf'); const b = await tab('Other.pdf'); await send('touchStart', [a]); await t.wait(220); for (let i = 1; i <= 8; i += 1) { await send('touchMove', [{ x: a.x + (b.x - a.x) * i / 8, y: a.y }]); await t.wait(30); } await send('touchEnd', []); await t.wait(600);
+    const c = await tab('Fingers.pdf'); const d = await tab('Other.pdf'); share['a drag swaps the two'] = (a.left < b.left) !== (c.left < d.left) && !await menu();
+    return t.share(share);
+  },
+});
 export default cases;

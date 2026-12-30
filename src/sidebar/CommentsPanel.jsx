@@ -407,6 +407,16 @@ export default function CommentsPanel({
     }
   }, [pendingMarkRequest, status, threads, canWrite, pageNum]); // eslint-disable-line react-hooks/exhaustive-deps
   const closeDraft = () => { setDraft(null); setPendingMarkRequest(null); };
+  // Comment pressed again while its box is open puts the caret back in the box
+  // (a box that opens takes it by itself).
+  useEffect(() => {
+    if (!focusRequest || focusRequest.commentId || !canWrite) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const box = listRef.current?.querySelector('[data-comment-draft] textarea') || listRef.current?.querySelector('textarea');
+      if (box && box !== document.activeElement) box.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest, canWrite]);
 
   // A linked comment in a resolved thread opens the Resolved list (and back),
   // once per link: later list changes never pull the list back to it.
