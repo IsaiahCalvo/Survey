@@ -16,10 +16,13 @@ import { PinIcon, getPinnedToolsStore, usePinnedTools } from './pinnedTools/pinn
 import { ToolbarsGlyph, ToolbarsMenu } from './components/ToolbarsMenu.jsx';
 import { applyLayerFocusCss, layerFocusCss, useLayerFocus } from './utils/layerFocus.js';
 import PagesPanel from './sidebar/PagesPanel';
+import { canFetchChunksNow } from './utils/preloadedComponent.js';
 import { safeLazyPanel, SidebarPanelErrorBoundary } from './sidebar/lazyPanel.jsx';
 // Lazy so pdf.js (statically imported by SearchTextPanel for text-layer rendering)
-// stays out of the first-paint bundle; it loads only when Search is opened (#1819).
+// stays out of the first-paint bundle (#1819). It is fetched a moment after the
+// rail is up, so Ctrl+F puts the first letter typed in the box, not on the page.
 const SearchTextPanel = safeLazyPanel(() => import('./sidebar/SearchTextPanel'), 'Search');
+const SEARCH_PANEL_WARM_MS = 1500;
 import BookmarksPanel from './sidebar/BookmarksPanel';
 import SpacesPanel from './sidebar/SpacesPanel';
 import LayersPanel from './sidebar/LayersPanel';
@@ -308,6 +311,10 @@ const PDFSidebar = React.forwardRef(({
   pdfDisplayName = '',
 }, ref) => {
   const commentsOn = Boolean(commentsEnabled && documentId);
+  React.useEffect(() => {
+    const warm = window.setTimeout(() => { if (canFetchChunksNow()) SearchTextPanel.load().catch(() => {}); }, SEARCH_PANEL_WARM_MS);
+    return () => window.clearTimeout(warm);
+  }, []);
   // Flags load async: read them at mount, never at module level.
   const [toolbarSettingsOn] = useState(() => isFeatureOn('toolbar-settings'));
   const [pinnedToolsOn] = useState(() => isFeatureOn('pinned-tools'));

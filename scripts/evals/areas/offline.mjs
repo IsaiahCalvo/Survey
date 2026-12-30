@@ -6,7 +6,51 @@ const start = async (t, name, options = {}) => {
   await t.openDoc(page, doc); return { user, doc, page };
 };
 const row = (page, doc) => page.getByText(doc.name, { exact: true }).filter({ visible: true }).first();
+// Each box opens with the server 1.5 s away, and the person types at once: every letter must land in it.
+const press = (t, page, name) => t.button(page, name).first().click({ timeout: 4000 });
+const menuRow = async (t, page, name) => { await t.wait(200); await page.getByRole('menuitem').filter({ hasText: name }).filter({ visible: true }).first().click({ timeout: 3000 }); };
+const pickMark = async (t, page) => { await t.draw(page, 'r', [0.3, 0.3, 0.45, 0.42]); await t.key(page, 'v', 60); const p = await t.at(page, 0.3, 0.36); await page.mouse.click(p.x, p.y); await t.wait(150); return p; };
+const panelThen = (panel, name) => async (t, page) => { await press(t, page, panel); await t.wait(300); await press(t, page, name); };
+const markRow = (name) => async (t, page) => { const p = await pickMark(t, page); await page.mouse.click(p.x, p.y, { button: 'right' }); await menuRow(t, page, name); };
+const homeMenu = (tab, thing, name) => async (t, page) => { await press(t, page, tab); await t.wait(300); await page.getByText(thing, { exact: true }).filter({ visible: true }).first().click({ button: 'right' }); await menuRow(t, page, name); };
+const BOXES = {
+  'in Home': {
+    'search': async (t, page) => { await page.getByPlaceholder(/Search/).filter({ visible: true }).first().click(); },
+    'rename a file': homeMenu(/^Documents/, 'Type.pdf', 'Rename'), 'add a label': homeMenu(/^Documents/, 'Type.pdf', 'Add label'),
+    'new project': panelThen(/^Projects/, 'New project'), 'rename a project': async (t, page) => { await press(t, page, /^Projects/); await t.wait(300); await page.getByText('Tower', { exact: true }).filter({ visible: true }).last().click({ button: 'right' }); await menuRow(t, page, 'Rename'); },
+    'new template': panelThen(/^Templates/, /New template/),
+  },
+  'in a side panel': {
+    'search text, its button': (t, page) => press(t, page, 'Search text'), 'search text, Ctrl+F': (t, page) => page.keyboard.press('Control+f'),
+    'bookmark': panelThen('Bookmarks', 'Add bookmark'), 'space': panelThen('Spaces', 'Create space'), 'layer': panelThen('Layers', /(New|Add|Create) layer/),
+  },
+  'over the page': {
+    'a comment on a mark': async (t, page) => { await pickMark(t, page); await page.locator('[data-selection-quick-bar]').getByRole('button', { name: /comment/i }).first().click(); },
+    'a page comment': async (t, page) => { await page.keyboard.press('Shift+N'); const p = await t.at(page, 0.3, 0.6); await page.mouse.click(p.x, p.y); },
+    'a mark’s note': markRow('Edit note'), 'a mark’s subject': markRow('Edit subject'),
+    'a text box': (t, page) => t.draw(page, 't', [0.3, 0.6, 0.5, 0.7]), 'a callout': (t, page) => t.draw(page, 'q', [0.6, 0.6, 0.7, 0.7]),
+  },
+};
+const typedAt = (page, word) => page.evaluate((w) => [...document.querySelectorAll('input, textarea, [contenteditable]')].some((e) => e.checkVisibility() && [w, `${w}.pdf`].includes((e.value ?? e.innerText).trim())), word);
+
 export default [
+  ...Object.entries(BOXES).map(([where, boxes], part) => ({
+    name: `a slow server: each box ${where} keeps the first letter typed`, kind: 'works',
+    async run(t) {
+      const user = await t.makeUser(`typing${part}`); if (part === 0) await t.makeProject(user, 'Tower'); const doc = await t.makeDoc(user, { name: 'Type.pdf', pdf: await t.plainPdf(2) });
+      const page = await t.openWindow({ user, width: 1440, height: 900 }); await page.context().route(/(rest|storage|functions|auth)\/v1\//, async (r) => { await t.wait(1500); await r.continue().catch(() => {}); }); const checks = {}; let n = 0;
+      if (part === 0) { await page.goto(t.BASE); await t.homeReady(page); await t.wait(1500); }
+      for (const [name, open] of Object.entries(boxes)) {
+        n += 1; const word = `Quick ${n}`;
+        if (part) { await page.evaluate(() => { for (const key of Object.keys(localStorage)) if (/surveyTypedWords_|[Ss]idebar|[Pp]anel/.test(key)) localStorage.removeItem(key); }).catch(() => {}); await t.openDoc(page, doc); await t.wait(1800); }
+        await open(t, page); await t.wait(60); await page.keyboard.type(word, { delay: 25 });
+        const first = await typedAt(page, word); await t.wait(2500); checks[name] = first && await typedAt(page, word);
+        await t.key(page, 'Escape', 200); await t.key(page, 'Escape', 200);
+        if (part === 0) await page.getByPlaceholder(/Search/).filter({ visible: true }).first().fill('');
+      }
+      return t.share(checks);
+    },
+  })),
   {
     name: 'marks made offline stay after a reload and reach the server once', kind: 'works',
     async run(t) {
