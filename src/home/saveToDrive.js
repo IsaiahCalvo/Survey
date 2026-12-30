@@ -153,6 +153,12 @@ export function mountSaveToDrive({ body, foot }, o) {
     el('span', { class: 'save-drive__label' }, label), words, action);
   const fold = (key, ...inside) => {
     const node = el('div', { class: 'save-drive__fold', id: `${id}-${key}`, 'data-fold': key, inert: true }, el('div', {}, ...inside));
+    // In a window too short for it (a phone on its side), the window moves up as it opens.
+    if (typeof ResizeObserver === 'function') {
+      const grows = new ResizeObserver(() => { if (open === key) node.scrollIntoView({ block: 'nearest' }); });
+      grows.observe(node);
+      undo.push(() => grows.disconnect());
+    }
     return node;
   };
   const opener = (key, label) => el('button', {
