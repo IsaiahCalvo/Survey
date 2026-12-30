@@ -9,7 +9,7 @@ import { annotationObjectToCallout, calloutToAnnotationObject } from '../utils/c
 import { SENT_TO_PLOT_META, WALK_DEVICES_META, pageToPoint, stableId } from './walkthruHandoff.js';
 import { JOB_MARKUPS_META, PLOT_FIELD_MARK, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { walkMarkToSurvey } from './walkMarkToSurvey.js';
-import { markPrint, sameSpot } from './surveyMarkup.js';
+import { markPrint, sameSpot, surveyMarkups } from './surveyMarkup.js';
 import { getAnnotationWorldAABB } from '../utils/svgBoundingBox.js';
 import { colourKey } from '../utils/selectionProperties.js';
 import {
@@ -219,7 +219,7 @@ const wordsKept = (object) => { const words = wordsOf(object); return words ? { 
  * What the sender says of a mark, in a few letters: where it is and how it looks. Its page id, layer and place in the
  * pile don't count. Kept with each mark (`sent`), so one the sender changed since is told from one only sent again.
  */
-function sentPrint({ id: _id, pageId: _page, layer: _layer, groupId: _group, author: _author, createdAt: _made, updatedAt: _changed, untouched: _same, style, ...mark }) {
+function sentPrint({ id: _id, pageId: _page, layer: _layer, groupId: _group, author: _author, createdAt: _made, updatedAt: _changed, untouched: _same, changedHere: _theirs, style, ...mark }) {
   const { stackOrder: _order, ...look } = style || {};
   return inFewLetters(JSON.stringify([mark, look], (key, value) => (typeof value === 'number' ? Math.round(value * 1e5) / 1e5 : value)));
 }
@@ -292,7 +292,8 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     const own = here.get(id);
     return Boolean(own) && ((near(own.left, object.left) && near(own.top, object.top)) || sameSpot(own, mark, page));
   };
-  const sentMarks = new Set(handle.getMeta(SENT_TO_PLOT_META)?.[jobId]?.marks || []);
+  const { marks: marksThatWent, prints: printsThatWent } = handle.getMeta(SENT_TO_PLOT_META)?.[jobId] || {};
+  const sentMarks = new Set(marksThatWent || []);
   // A mark goes on the layer it was on, by name.
   let layers = handle.getMeta(LAYERS_META_KEY);
   const layerFor = (name) => {
@@ -320,17 +321,32 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     object.data = { ...object.data, id };
     return object;
   };
+  // Plot keeps words closer to their box's edge, so a box it draws anew gets the difference here. One the designer
+  // left at its own size keeps it, or it would grow at every change (KAL-1055).
+  const drawnOver = (own, mark, at) => {
+    const boxOf = (one) => surveyMarkups([one], { pageId: '', page: at.page })[0]?.box;
+    const [was, now] = [boxOf(own), mark.box].map((box) => (box?.length === 4 ? [Math.hypot((box[1].x - box[0].x) * at.page.width, (box[1].y - box[0].y) * at.page.height), Math.hypot((box[3].x - box[0].x) * at.page.width, (box[3].y - box[0].y) * at.page.height)] : null));
+    const kept = was && now && was.every((side, i) => Math.abs(side - now[i]) < 0.5);
+    return drawnFrom(kept ? { ...mark, style: { ...mark.style, padding: undefined } } : mark, at);
+  };
+  const replace = (pageNumber, own, object) => {
+    if (own.layerId) object.layerId = own.layerId;
+    if (own.data?.groupId) object.data = { ...object.data, groupId: own.data.groupId };
+    byPage[pageNumber] = { ...byPage[pageNumber], objects: byPage[pageNumber].objects.map((one) => (one === own ? object : one)) };
+    target.add(String(pageNumber));
+    changed += 1;
+  };
   // One that came before and that its sender changed since: it changes here too, unless someone changed it here (KAL-1055).
   const asChanged = (at, { mark, pageNumber, linkPage }) => {
     const entry = imported[at];
     const sent = sentPrint(mark);
-    if (!entry.print || entry.pageNumber !== pageNumber || entry.sent === sent) return;
+    if (!(entry.print || entry.sent) || entry.pageNumber !== pageNumber || entry.sent === sent) return;
     imported[at] = { ...entry, sent };
     renumbered = true;
     const page = pageSize(pageNumber);
     const objects = byPage[pageNumber]?.objects || [];
     const own = entry.sent && page && objects.find((object) => (object?.data?.id || object?.id) === entry.id);
-    const object = own && drawnFrom(mark, { page, pageNumber, linkPage, id: entry.id });
+    const object = own && drawnOver(own, mark, { page, pageNumber, linkPage, id: entry.id });
     if (!object) return;
     const print = markPrint(object, page);
     if (print === entry.print) return;
@@ -339,12 +355,8 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
       if (showsTheSame(own, object, partsOf(mark), page)) imported[at].print = markPrint(own, page);
       return;
     }
-    if (own.layerId) object.layerId = own.layerId;
-    if (own.data?.groupId) object.data = { ...object.data, groupId: own.data.groupId };
-    byPage[pageNumber] = { ...byPage[pageNumber], objects: objects.map((one) => (one === own ? object : one)) };
+    replace(pageNumber, own, object);
     Object.assign(imported[at], { print, ...wordsKept(object) });
-    target.add(String(pageNumber));
-    changed += 1;
   };
   const listedAt = new Map(imported.flatMap((entry, at) => (entry.jobId === jobId ? [[entry.key, at]] : [])));
   for (const { mark, pageNumber, linkPage } of countersAsNumbered(inkInOnePiece(floor.markups))) {
@@ -388,12 +400,18 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
       renumbered = true;
       continue;
     }
-    // A red line the field drew here, back from Plot: it is on this very page, so it only gets Plot's name for it. It stays
-    // as it is, since the field may have changed it after Plot took it. It has no print, so Plot looks for itself.
+    // A red line the field drew here, back from Plot: it is on this very page, so it gets Plot's name for it and stays as
+    // it is. Only one the designer changed, and the field did not since it went, takes the designer's look. One the field
+    // changed after it went has no print, so Plot looks for itself.
     const drawnHere = walkId && !imported.some((entry) => entry.sourceId === walkId)
       ? (byPage[pageNumber]?.objects || []).find((object) => (object?.data?.id || object?.id) === walkId) : null;
     if (drawnHere) {
-      imported.push({ key, id: walkId, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id });
+      const went = printsThatWent?.[walkId];
+      const asWent = Boolean(went?.print) && markPrint(drawnHere, went.page) === went.print;
+      const theirs = asWent && mark.changedHere ? drawnOver(drawnHere, mark, { page, pageNumber, linkPage, id: walkId }) : null;
+      const shown = theirs || drawnHere;
+      if (theirs) replace(pageNumber, drawnHere, theirs);
+      imported.push({ key, id: walkId, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, sent: sentPrint(mark), ...(asWent ? { print: markPrint(shown, page) } : {}) });
       seen.add(key);
       kept.set(mark.id, walkId);
       renumbered = true;

@@ -392,14 +392,24 @@ async function rememberSent({ manifest, documents, openDoc }) {
   const jobId = manifest.job?.suiteJobId;
   if (!jobId || !openDoc) return;
   const made = new Map(manifest.items.filter((item) => item.source?.app === 'survey').map((item) => [item.suiteId, item]));
-  const drawn = new Set(manifest.annotations.map((mark) => mark?.id).filter(Boolean));
+  const drawn = new Map(manifest.annotations.filter((mark) => mark?.id).map((mark) => [mark.id, mark.pageId]));
+  const pages = new Map(manifest.pages.map((page) => [page.pageId, { width: page.widthPt, height: page.heightPt, rotation: page.rotation || 0 }]));
   await fewAtOnce(documents, async (doc) => {
     const fromJob = new Set((doc.importedMarkups || []).map((entry) => entry.id));
-    const here = Object.values(doc.marks || {}).flatMap((page) => (Array.isArray(page) ? page : page?.objects) || []).map((mark) => String(mark?.data?.id || mark?.id || ''));
-    const marks = here.filter((id) => drawn.has(id) && !fromJob.has(id));
+    const went = Object.values(doc.marks || {}).flatMap((page) => (Array.isArray(page) ? page : page?.objects) || [])
+      .map((mark) => [String(mark?.data?.id || mark?.id || ''), mark]).filter(([id]) => drawn.has(id) && !fromJob.has(id));
+    const marks = went.map(([id]) => id);
+    // How each looked when it went. One that went twice and looked different could be in Plot either way, so it says nothing.
+    const printsWith = (before) => Object.fromEntries(went.flatMap(([id, mark]) => {
+      const page = pages.get(drawn.get(id));
+      const print = page ? markPrint(mark, page) : '';
+      const was = before.prints?.[id];
+      return [[id, print && (was ? was.print === print : !before.marks?.includes(id)) ? { print, page } : { print: '' }]];
+    }));
     const found = Object.entries(doc.markers).map(([key, marker]) => made.get(words(marker?.suiteId) || words(marker?.id) || key)).filter(Boolean);
     const add = (before = {}) => ({
       marks: [...new Set([...(before.marks || []), ...marks])],
+      prints: { ...before.prints, ...printsWith(before) },
       devices: { ...before.devices, ...Object.fromEntries(found.map((item) => [item.suiteId, [item.tag || '', item.pageId]])) },
     });
     if ((!marks.length && !found.length) || same(add(doc.sentToPlot?.[jobId]), doc.sentToPlot?.[jobId])) return;
