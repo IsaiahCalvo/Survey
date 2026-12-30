@@ -26,14 +26,15 @@ function placeOfPage(saved, entries, index) {
 // A device that waits for a Category goes back under the name it came with.
 const incomingName = (marker) => (isWaitingMarker(marker) ? waitingTypeOf(marker).name : '');
 
-// readMedia(ref) gives a photo's Blob; onMediaLeftOut(sentence) says what stayed out.
-export async function exportSurveyJob({ project, documents, readDocument, pageSizes, categoryOf, checklistLabelOf, readMedia = async () => null, onMediaLeftOut = () => {}, cut = null }) {
+// readMedia(ref) gives a photo's Blob; onMediaLeftOut(sentence) says what stayed out; onPacked({ manifest, markers, objects }) says what is in it: the markers and marks by id, as they were when it was made.
+export async function exportSurveyJob({ project, documents, readDocument, pageSizes, categoryOf, checklistLabelOf, readMedia = async () => null, onMediaLeftOut = () => {}, onPacked = () => {}, cut = null }) {
   const zip = new JSZip();
   const source = (nativeId) => ({ app: 'survey', nativeId, version: 1 });
   const pages = [];
   const items = [];
   const annotations = [];
   const media = new Map();
+  const went = { markers: new Map(), objects: new Map() };
   let bytes = 0;
 
   // Page 2 before page 10, whatever order the list came in.
@@ -53,6 +54,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
       const page = sizes(index);
       const pageId = `${doc.id}:${index}`;
       const objects = annotationsByPage?.[index]?.objects;
+      for (const object of objects || []) went.objects.set(String(object?.data?.id || object?.id || ''), object);
       const scale = metaScaleForPage(scales, index) || pageScaleFromObjects(objects);
       pages.push({
         pageId, pageIndex: index - 1, file, title: doc.name,
@@ -72,6 +74,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
         const suiteId = marker.suiteId || marker.id || key;
         const own = markerMedia(marker, { suiteId, markerId: marker.id || key });
         for (const record of own) if (!media.has(record.mediaId)) media.set(record.mediaId, record);
+        went.markers.set(marker.id || key, marker);
         items.push({
           suiteId, tag: marker.name || '', pageId,
           position: { x: clamp(position.x), y: clamp(position.y) },
@@ -110,10 +113,12 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
   const inFile = new Set(packed.map((record) => record.mediaId));
   for (const item of items) item.mediaIds = item.mediaIds.filter((id) => inFile.has(id));
   if (left) onMediaLeftOut(left);
-  zip.file('package.json', JSON.stringify({
+  const manifest = {
     format: JOB_FORMAT, version: JOB_VERSION, sourceApp: 'survey', exportedAt: new Date().toISOString(),
     job: { suiteJobId: project.id, name: project.name || 'Survey project', source: source(project.id) },
     pages, items, annotations, media: packed,
-  }));
+  };
+  zip.file('package.json', JSON.stringify(manifest));
+  onPacked({ manifest, ...went });
   return zip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
 }

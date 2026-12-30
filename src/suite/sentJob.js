@@ -1,0 +1,121 @@
+// A job that starts in Survey and goes to Plot (KAL-1055). Plot makes its own sheets of the drawings, and its job file
+// brings every device and mark back under the id it left with. Each drawing here keeps what went, the way a walk's
+// drawing keeps what the walk brought: so Plot's sheets take the place of these drawings, no device is here twice, and
+// a word changed in one app since is told from one changed in the other.
+import { extractWalkthruNoteText } from './walkthruNoteText.js';
+import { JOB_MARKUPS_META, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
+import { markPrint } from './surveyMarkup.js';
+import { PLOT_JOB_META, SENT_TO_NEW_JOB, SENT_TO_PLOT_META, WALK_DEVICES_META, walkSpotOf } from './walkthruHandoff.js';
+
+const words = (value) => (typeof value === 'string' ? value.trim() : '');
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const wholeId = (id) => String(id || '').replace(PLOT_MARK_PIECE, '');
+
+const noteOf = (note) => extractWalkthruNoteText((typeof note === 'string' ? note : note?.text) ?? '');
+
+/** What this device was when it went. */
+const asSent = (marker, id) => ({
+  ...Object.fromEntries(['name', 'building', 'wing', 'floor', 'location', 'description'].map((field) => [field, words(marker[field])])),
+  note: noteOf(marker.note), spot: walkSpotOf(marker.bounds, marker.pageNumber), from: id,
+});
+
+function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName }) {
+  // A Plot sheet has all of this from Plot, and goes back as field changes.
+  if (handle.getMeta(PLOT_JOB_META)) return false;
+  let changed = false;
+
+  // A device copied here shares its shared id with the copy, so each goes by its own id.
+  const sent = new Map(items.map((item) => [item.source.nativeId, item]));
+  const markers = handle.getSurveyMarkers() || {};
+  const next = { ...markers };
+  const devices = {};
+  const names = {};
+  for (const [key, marker] of Object.entries(markers)) {
+    const own = words(marker?.id) || key;
+    const item = sent.get(own);
+    if (!item || marker.deleted || marker.deletedAt) continue;
+    // One a walk or a job brought keeps what that brought.
+    if (marker.suiteOrigin || (marker.suiteWalkBaseline && marker.suiteWalkBaseline.from !== own)) continue;
+    const { suiteId } = item;
+    devices[suiteId] = [item.tag || '', item.pageId, ...(devices[suiteId]?.slice(2) || []), own];
+    names[plotName(item)] = [item.tag || '', item.pageId];
+    const { media } = marker.suiteWalkBaseline || {};
+    const suiteWalkBaseline = { ...asSent(sentMarkers.get(own) || marker, own), ...(media ? { media } : {}) };
+    if (marker.suiteId === suiteId && same(marker.suiteWalkBaseline, suiteWalkBaseline)) continue;
+    next[key] = { ...marker, suiteId, suiteWalkBaseline };
+    changed = true;
+  }
+  if (changed) handle.applySurveyMarkers(next);
+  const before = handle.getMeta(WALK_DEVICES_META);
+  if (Object.keys(devices).length && !same(before?.[jobId], devices)) {
+    handle.setMeta(WALK_DEVICES_META, { ...before, [jobId]: devices });
+    changed = true;
+  }
+
+  const sentBefore = handle.getMeta(SENT_TO_PLOT_META);
+  const list = { devices: { ...sentBefore?.[SENT_TO_NEW_JOB]?.devices, ...names } };
+  if (Object.keys(list.devices).length && !same(list, sentBefore?.[SENT_TO_NEW_JOB])) {
+    handle.setMeta(SENT_TO_PLOT_META, { ...sentBefore, [SENT_TO_NEW_JOB]: list });
+    changed = true;
+  }
+
+  const listed = handle.getMeta(JOB_MARKUPS_META) || [];
+  const others = listed.filter((entry) => entry.jobId !== jobId);
+  const went = new Map();
+  for (const mark of marks) {
+    const id = wholeId(mark.id);
+    const page = pages.get(mark.pageId);
+    if (!id || !page || went.has(id)) continue;
+    const { pageNumber, ...size } = page;
+    const object = sentObjects.get(id);
+    if (object) went.set(id, { key: jobMarkupKey({ ...mark, id }), id, jobId, pageNumber, pageId: mark.pageId, page: size, sourceId: id, print: markPrint(object, size) });
+  }
+  // One deleted here since an earlier send stays on the list, so Plot's copy of it stays out.
+  const entries = [...others, ...listed.filter((entry) => entry.jobId === jobId && !went.has(entry.id)), ...went.values()];
+  if (went.size && !same(entries, listed)) {
+    handle.setMeta(JOB_MARKUPS_META, entries);
+    changed = true;
+  }
+  return changed;
+}
+
+/**
+ * Call once the file is on its way. It keeps what was in the file, not what someone changed since.
+ * @param {object} input
+ * @param {{manifest:object, markers:Map<string,object>, objects:Map<string,object>}} input.packed  from exportSurveyJob, onPacked
+ * @param {(documentId:string)=>Promise<object>} input.openDoc
+ */
+export async function rememberSurveyJob({ packed, openDoc }) {
+  const { manifest, markers: sentMarkers, objects: sentObjects } = packed || {};
+  const jobId = manifest?.job?.suiteJobId;
+  if (!jobId) return;
+  // Plot holds each shared id once: a copy gets its own id on the end (copyNames.js).
+  const first = new Map();
+  for (const { suiteId, source } of manifest.items) if (!first.has(suiteId)) first.set(suiteId, source.nativeId);
+  const plotName = ({ suiteId, source }) => (first.get(suiteId) === source.nativeId ? suiteId : `${suiteId}:${source.nativeId}`);
+  const docs = new Map();
+  for (const page of manifest.pages) {
+    const documentId = page.pageId.slice(0, page.pageId.lastIndexOf(':'));
+    if (!docs.has(documentId)) docs.set(documentId, { pages: new Map() });
+    docs.get(documentId).pages.set(page.pageId, { pageNumber: page.pageIndex + 1, width: page.widthPt, height: page.heightPt, rotation: page.rotation || 0 });
+  }
+  for (const [documentId, { pages }] of docs) {
+    const items = manifest.items.filter((item) => pages.has(item.pageId));
+    const marks = manifest.annotations.filter((mark) => pages.has(mark?.pageId));
+    if (!items.length && !marks.length) continue;
+    try {
+      const handle = await openDoc(documentId);
+      try {
+        if (rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName })) {
+          await handle.drain?.();
+          await handle.flushSnapshot?.();
+        }
+      } finally {
+        await handle.destroy?.();
+      }
+    } catch (error) {
+      // Someone who can't edit the drawing can still send it.
+      console.warn('[suite] could not keep what went to Plot', error);
+    }
+  }
+}

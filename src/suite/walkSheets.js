@@ -14,7 +14,7 @@ import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPi
 import { plainPdfBytes } from '../utils/plainPdf.js';
 import { markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
-import { copyKey } from './walkthruHandoff.js';
+import { SENT_TO_NEW_JOB, copyKey } from './walkthruHandoff.js';
 
 const PAGE_FILE = 'walk:';
 const pdfBase = (name) => String(name || '').trim().replace(/\.pdf$/i, '');
@@ -51,11 +51,14 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
     drawing.nodes.push(...floor.nodes.map((node) => ({ ...node, page_index: index })));
     drawing.markups.push(...(floor.markups || []).map((markup) => ({ ...markup, pageNumber: index + 1 })));
   }
-  // A link to a page of the same drawing goes by that page's number again.
-  for (const drawing of drawings.values()) {
-    drawing.markups = drawing.markups.map(({ linkPage: _own, ...markup }) => {
-      const index = markup.mark.link?.pageId ? drawing.pageIds.indexOf(markup.mark.link.pageId) : -1;
-      return index < 0 ? markup : { ...markup, linkPage: index + 1 };
+  // A link to a page of the same drawing goes by that page's number again, one to another drawing by both.
+  const pageAt = new Map([...drawings.values()].flatMap((drawing) => drawing.files.map((file, index) => [file, { floorId: drawing.id, pageNumber: index + 1 }])));
+  for (const floor of floors) {
+    if (!floor.markups?.length) continue;
+    floor.markups = floor.markups.map(({ linkPage: own, linkTo, ...markup }) => {
+      const to = linkTo ? pageAt.get(linkTo.floorId) || linkTo : null;
+      if (!to) return own ? { ...markup, linkPage: floor.files ? markup.pageNumber : own } : markup;
+      return to.floorId === floor.id ? { ...markup, linkPage: to.pageNumber } : { ...markup, linkTo: to };
     });
   }
   return {
@@ -147,8 +150,10 @@ async function samePages(blob, there, loadPdfLib) {
   return { at, free: then.length - taken.size, count: then.length };
 }
 
-// A page in a file of its own: a link still finds it, and no other page.
-const alone = ({ linkPage, ...markup }, to) => ({ ...markup, pageNumber: to, ...(linkPage === markup.pageNumber ? { linkPage: to } : {}) });
+// A page in a file of its own: a link to it still finds it, and one to another page is told where that is (pageLinks.js).
+const alone = ({ linkPage, ...markup }, to, floorId) => ({
+  ...markup, pageNumber: to, ...(linkPage === markup.pageNumber ? { linkPage: to } : linkPage ? { linkTo: { floorId, pageNumber: linkPage } } : {}),
+});
 const onPage = (rows, index, to = 0) => rows.filter((row) => (row?.page_index ?? row?.pageIndex) === index)
   .map((row) => ({ ...row, page_index: to, ...('pageIndex' in row ? { pageIndex: to } : {}) }));
 
@@ -179,13 +184,13 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
       // Only its form boxes changed: a new version of that file, not a second one.
       return await sameUnderTheForm(await bytesOf(await read(file)), await bytesOf(part.blob), loadPdfLib) ? { ...part, document: file } : part;
     };
-    const pageMarkups = (index) => (floor.markups || []).filter((markup) => markup.pageNumber === index + 1).map((markup) => alone(markup, 1));
+    const pageMarkups = (index) => (floor.markups || []).filter((markup) => markup.pageNumber === index + 1).map((markup) => alone(markup, 1, floor.id));
     if (!homes.size) {
       if (!floor.pageNames) return [await reused(whole)];
       // A job file's own pages, each its own file as it was sent.
       const pages = await splitPages(blob, loadPdfLib);
       return Promise.all(pages.map((page, index) => reused({
-        name: floor.pageNames[index] || name, blob: page, nodes: onPage(nodes, index), pageLocations: onPage(pageLocations, index), markups: pageMarkups(index),
+        name: floor.pageNames[index] || name, blob: page, nodes: onPage(nodes, index), pageLocations: onPage(pageLocations, index), markups: pageMarkups(index), pages: [[index + 1, 1]],
       })));
     }
     const used = [...homes.values()];
@@ -220,7 +225,7 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
     const pages = await splitPages(blob, loadPdfLib);
     for (const [index, page] of pages.entries()) {
       const markups = pageMarkups(index);
-      const part = { name, blob: page, nodes: onPage(nodes, index), pageLocations: onPage(pageLocations, index), markups };
+      const part = { name, blob: page, nodes: onPage(nodes, index), pageLocations: onPage(pageLocations, index), markups, pages: [[index + 1, 1]] };
       const pageName = `${pdfBase(name)}, page ${index + 1}.pdf`;
       const sibling = oneFilePerPage ? `${pdfBase(file.name).replace(/, page \d+( \(\d+\))?$/, '')}, page ${index + 1}.pdf` : pageName;
       const byName = files.find((entry) => entry.name === sibling);
@@ -242,8 +247,8 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
           if (at?.length === 1) elsewhere.set(at[0], [...(elsewhere.get(at[0]) || []), node]);
         }
         const away = new Set([...elsewhere.values()].flat());
-        const words = (document, some, pageLocations = []) => ({ ...part, pageLocations, name: document.name, nodes: some, markups: [], document, same: true, keepSpots: true });
-        parts.push(words(home.file, part.nodes.filter((node) => !away.has(node)), part.pageLocations));
+        const words = (document, some, pageLocations = [], pages = []) => ({ ...part, pages, pageLocations, name: document.name, nodes: some, markups: [], document, same: true, keepSpots: true });
+        parts.push(words(home.file, part.nodes.filter((node) => !away.has(node)), part.pageLocations, [[index + 1, home.pageNumber]]));
         for (const [entry, some] of elsewhere) parts.push(words(entry, some));
         continue;
       }
@@ -257,7 +262,7 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
         parts.push({
           ...part, name: home.file.name, blob: there, document: home.file, same: true,
           nodes: onPage(nodes, index, to), pageLocations: onPage(pageLocations, index, to),
-          markups: markups.map((markup) => alone(markup, home.pageNumber)),
+          markups: markups.map((markup) => alone(markup, home.pageNumber, floor.id)), pages: [[index + 1, home.pageNumber]],
         });
       }
     }
@@ -289,7 +294,8 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
     const own = file.plotJob || !isWalk ? file.plotJob?.jobId === jobId
       : touched.has(file.id) || markers.some(([, marker]) => marker.suiteWalkBaseline && incoming.has(marker.suiteId));
     if (!own) return [];
-    return markers.filter(([, marker]) => marker.suiteWalkBaseline)
+    // One made here and sent (sentJob.js) that never came back under another id was never the walk's or the job's to lose.
+    return markers.filter(([key, marker]) => marker.suiteWalkBaseline && marker.suiteWalkBaseline.from !== (marker.id || key))
       .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: !incoming.has(marker.suiteId) || copyGone(marker) }));
   });
 }
@@ -299,7 +305,7 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
  * file keeps which ones it got, and none of the files holds them now. Sent again, they
  * stay out (leftOutHere), and Plot is told. A copy has the shared id of the device it was
  * made from, so it is told from it by the job's own id for it (`nativeId`).
- * @param {Array<{markers:object, plotJob?:object|null, walkDevices?:object|null}>} files
+ * @param {Array<{markers:object, plotJob?:object|null, walkDevices?:object|null, sentToPlot?:object|null}>} files
  * @returns {Map<string, {suiteId:string, tag:string, pageId:string, nativeId?:string}>} by shared id, a second one by copyKey
  */
 export function deletedJobDevices(files, jobId) {
@@ -326,6 +332,12 @@ export function deletedJobDevices(files, jobId) {
       for (const nativeId of ids.filter((id) => !live.includes(id) && gone.get(suiteId)?.nativeId !== id)) {
         gone.set(gone.has(suiteId) ? copyKey(suiteId, nativeId) : suiteId, { suiteId, tag, pageId, nativeId });
       }
+    }
+  }
+  // Found here, sent to Plot and deleted since: Plot may have taken it.
+  for (const file of jobId ? files || [] : []) {
+    for (const [suiteId, [tag, pageId]] of Object.entries({ ...file?.sentToPlot?.[SENT_TO_NEW_JOB]?.devices, ...file?.sentToPlot?.[jobId]?.devices })) {
+      if (!here.has(suiteId) && !gone.has(suiteId)) gone.set(suiteId, { suiteId, tag, pageId });
     }
   }
   return gone;

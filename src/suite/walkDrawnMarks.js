@@ -61,7 +61,7 @@ export function walkDrawnMarks(rows, { cut } = {}) {
     rowsOf(floorId) {
       const own = marks.filter((mark) => mark.floor_id === floorId);
       // The pages its links go to are followed to where they end up, too.
-      const targets = new Set(own.map(({ stroke }) => stroke?.link).filter((link) => link?.floorId === floorId).map((link) => link.pageIndex));
+      const targets = new Set(marks.map(({ stroke }) => stroke?.link).filter((link) => link?.floorId === floorId).map((link) => link.pageIndex));
       return [...own, ...[...targets].map((index) => ({ id: `page:${index}`, page_index: index, stroke: null }))];
     },
     /**
@@ -91,6 +91,8 @@ export function walkDrawnMarks(rows, { cut } = {}) {
       }
       return {
         blob: out,
+        // Which page each of these is now, for a link from another drawing.
+        pageNumbers,
         markups: found.filter(({ mark }) => stays.has(mark)).map((entry) => {
           const linkPage = pageNumbers.get(entry.mark.link?.pageId);
           return linkPage ? { ...entry, linkPage } : entry;

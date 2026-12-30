@@ -7,8 +7,8 @@ import { PDFDocument } from 'pdf-lib';
 import assert from 'node:assert/strict';
 import { jobPhotos, jobRecordings, jobToWalk, joinJobResults } from '../src/suite/jobPackage.js';
 import { sendWalkToProject } from '../src/suite/walkthruHandoffRun.js';
-import { PLOT_JOB_META, WALK_DEVICES_META } from '../src/suite/walkthruHandoff.js';
-import { plotReturnManifest, readReturnDocuments, withFieldChanges } from '../src/suite/plotReturn.js';
+import { PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META } from '../src/suite/walkthruHandoff.js';
+import { buildPlotReturn, plotReturnManifest, readReturnDocuments, withFieldChanges } from '../src/suite/plotReturn.js';
 import { deletedJobDevices, deviceHomes, drawingsGone, markDevicesGone, openWalkSheets } from '../src/suite/walkSheets.js';
 import { connectWaiting } from '../src/suite/templateRule.js';
 import { deviceKeys, JOB_MARKUPS_META, jobMarkupKey } from '../src/suite/jobReturn.js';
@@ -35,11 +35,11 @@ function project() {
   const openDoc = async (id) => {
     const doc = docs.get(id);
     return {
-      getSurveyMarkers: () => doc.markers, applySurveyMarkers: (next) => { doc.markers = next; }, getByPage: () => ({}),
+      getSurveyMarkers: () => doc.markers, applySurveyMarkers: (next) => { doc.markers = next; }, getByPage: () => doc.byPage || {}, applyByPage: (next) => { doc.byPage = next; },
       getMeta: (key) => doc.meta[key] ?? null, setMeta: (key, value) => { doc.meta[key] = value; },
     };
   };
-  const files = () => [...docs.values()].map((doc) => ({ id: doc.id, markers: doc.markers, plotJob: doc.meta[PLOT_JOB_META] || null, walkDevices: doc.meta[WALK_DEVICES_META] || null }));
+  const files = () => [...docs.values()].map((doc) => ({ id: doc.id, markers: doc.markers, plotJob: doc.meta[PLOT_JOB_META] || null, walkDevices: doc.meta[WALK_DEVICES_META] || null, sentToPlot: doc.meta[SENT_TO_PLOT_META] || null }));
   const bring = (job, more = {}) => sendWalkToProject({
     supabase: null, walk: jobToWalk(job, []), template, moduleId: 'm1', ...more, categoryFor: { 'entry:e-cam': 'c-cam' },
     deletedHere: deletedJobDevices(files(), 'job-1'), homes: deviceHomes(files(), 'job-1'),
@@ -65,8 +65,13 @@ function project() {
   const keyOf = (doc, suiteId) => Object.keys(docs.get(doc).markers).find((key) => docs.get(doc).markers[key].suiteId === suiteId);
   const read = (documentId = null) => readReturnDocuments({ client, projectId: 'p1', documentId, openDoc });
   const sendBack = async (documentId) => plotReturnManifest({ job: { id: 'job-1', name: 'Hoboken' }, documents: await read(documentId) });
+  const send = async (documentId = null) => {
+    const documents = await read(documentId);
+    const file = await buildPlotReturn({ client, projectId: 'p1', documents, templates: [template], openDoc, libraryOf: () => ({ categoryName: 'Camera' }) });
+    return JSON.parse(await (await JSZip.loadAsync(await file.arrayBuffer())).file('package.json').async('string'));
+  };
   const ids = () => [...docs.values()].flatMap((doc) => Object.values(doc.markers).map((marker) => marker.suiteId)).sort();
-  return { docs, bring, keyOf, sendBack, ids };
+  return { docs, bring, keyOf, sendBack, send, ids, openDoc };
 }
 
 test('a device deleted in Survey stays out when the job comes again, and Plot is told', async () => {
@@ -568,4 +573,53 @@ test('a drawing that changed is a new document: what the job no longer has is sa
     openDoc: async (id) => { opened.push(id); return { getSurveyMarkers: () => ({}), applySurveyMarkers: () => {} }; },
   });
   assert.deepEqual(opened, ['new']);
+});
+
+test('what the crew made, sent to Plot and deleted since stays out when Plot sends it back', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const doc = p.docs.get('doc-1');
+  const made = (id, x) => ({ id, name: id, categoryId: 'c-cam', pageNumber: 1, bounds: { x, y: 300, width: 20, height: 20 } });
+  Object.assign(doc.markers, { f1: made('f1', 300), f2: made('f2', 400) });
+  const line = (id, left) => ({ id, type: 'Rect', tool: 'rect', left, top: 300, width: 80, height: 40, stroke: '#ff0000', strokeWidth: 2, fill: 'transparent', data: { id, type: 'rect' } });
+  doc.byPage = { 1: { objects: [line('red-1', 100), line('red-2', 200)] } };
+  const sent = await p.send();
+  assert.deepEqual(sent.items.map((one) => one.suiteId), ['f1', 'f2']);
+  assert.deepEqual(sent.annotations.map((mark) => mark.id), ['red-1', 'red-2']);
+  assert.deepEqual(doc.meta[SENT_TO_PLOT_META]['job-1'], { marks: ['red-1', 'red-2'], devices: { f1: ['f1', 'B01'], f2: ['f2', 'B01'] } });
+
+  // Gone here while the as-built is on its way.
+  delete doc.markers.f2;
+  doc.byPage = { 1: { objects: [line('red-1', 100)] } };
+  const found = (id, x) => ({ ...item(1), suiteId: id, tag: id, position: { x, y: 0.6 }, source: { app: 'plot', nativeId: `plot-${id}` } });
+  const job = plotJob([item(1), item(2), item(3), item(4, 'B02'), found('f1', 0.3), found('f2', 0.4)]);
+  assert.deepEqual((await p.bring(job)).deletedHere, ['f2']);
+  assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4', 'f1']);
+  const back = (id) => ({ mark: { ...sent.annotations.find((mark) => mark.id === id), id: `field-mark-${id}` }, pageNumber: 1 });
+  const bringMarks = async (marks) => importJobMarkups({ handle: await p.openDoc('doc-1'), floor: { markups: marks }, pageSize: () => PAGE, jobId: 'job-1', newId: () => 'new' });
+  await bringMarks([back('red-1'), back('red-2'), back('red-2')]);
+  assert.deepEqual(doc.byPage[1].objects.map((one) => one.id), ['red-1']);
+  // Another crew's red line, never sent from here, comes in.
+  const other = back('red-1');
+  await bringMarks([{ ...other, mark: { ...other.mark, id: 'field-mark-theirs', points: other.mark.points.map(({ x, y }) => ({ x: x + 0.3, y })) } }]);
+  assert.equal(doc.byPage[1].objects.length, 2);
+
+  // Plot is told of both.
+  const told = await p.send();
+  assert.deepEqual(told.removed.map((one) => one.suiteId), ['f2']);
+  assert.ok(told.inspectedMarkups.some((mark) => mark.id === 'field-mark-red-2'));
+  assert.ok(!told.annotations.some((mark) => mark.id === 'field-mark-red-2'));
+});
+
+test('a found device moved to another drawing after it was sent is not told as deleted', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const [one, two] = [p.docs.get('doc-1'), p.docs.get('doc-2')];
+  one.markers.f1 = { id: 'f1', name: 'f1', categoryId: 'c-cam', pageNumber: 1, bounds: { x: 300, y: 300, width: 20, height: 20 } };
+  await p.send();
+  two.markers.f1 = one.markers.f1;
+  delete one.markers.f1;
+  assert.equal((await p.send('doc-1')).removed, undefined);
+  delete two.markers.f1;
+  assert.deepEqual((await p.send('doc-1')).removed.map((gone) => gone.suiteId), ['f1']);
 });

@@ -95,6 +95,8 @@ export function linkGoToLabel(link) {
   if (link.kind === 'page') return `Go to page ${link.page}`;
   if (link.kind === 'area') return 'Go to area';
   if (link.kind === 'url') {
+    // Another drawing in Survey (utils/documentLink.js).
+    if (/^https:\/\/survey\.kalvoe\.com\/\?docId=[^&]+(&page=\d+)?$/.test(link.href)) return 'Go to drawing';
     const text = String(link.href || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
     return `Go to ${text.length > 32 ? `${text.slice(0, 31)}…` : text}`;
   }
