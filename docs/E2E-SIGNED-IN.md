@@ -93,9 +93,16 @@ To click around by hand with the same data:
 `npx vite --mode e2e --host 127.0.0.1 --port 5199` and sign in with an account above.
 
 Not part of `npm test` / `scripts/run-node-tests.mjs` (it needs Docker). CI runs
-it in `.github/workflows/e2e-signed-in.yml` (manual dispatch, and pull requests
-that touch app/migration/E2E files). That workflow is informational: deploys do
-not depend on it.
+it in `.github/workflows/e2e-signed-in.yml`: by hand, or on a pull request that
+is not a draft and touches app, migration or E2E files
+(`scripts/ci-browser-tests.mjs` holds the list). "Build and tests" starts it once
+its own checks are green, so nothing waits on a machine (KAL-1077). It is
+informational: a red one does not hold a merge or a deploy.
+
+GitHub runs 20 jobs at once for Survey, Walkthru and Plot together, and this
+suite takes eight of them for about 15 minutes. Keep a pull request a draft until
+it is finished, then push once: on Dec 30 a push made while these tests ran threw
+away 26 machine hours.
 
 CI splits the specs across eight machines at once (35 minute cap each), each with its own stack, and
 the `Signed-in E2E` check turns green only when every shard passed. The split
