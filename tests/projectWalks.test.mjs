@@ -129,6 +129,9 @@ test('#2631: a walk that came through Plot counts its own pages, from its own dr
   // A page hidden in Walkthru is not one of the walk's pages.
   const hidden = { page_order: [{ floorId: 'f1', pageIndex: 1, hidden: true }] };
   assert.equal(await countWalkPages(client, { floors: [floor], walkthrough: hidden }, async () => pdfjs), 2);
+  // A plan that is a photo is one page, and nothing is read for it.
+  const photo = { id: 'f2', active_asset_id: 'pic', floor_assets: [{ id: 'pic', format: 'jpeg', storage_path: 'u/pic.jpg' }] };
+  assert.equal(await countWalkPages(client, { floors: [floor, photo], walkthrough: { page_order: null } }, async () => pdfjs), 4);
   // A drawing that can't be read leaves the count out, never wrong.
   const refused = { storage: { from: () => ({ createSignedUrl: async () => ({ error: { message: 'no' } }) }) } };
   assert.equal(await countWalkPages(refused, { floors: [floor] }, async () => pdfjs), null);

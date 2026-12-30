@@ -28,6 +28,11 @@
 import { buildDotMarkerBounds, buildPolygonMarkerBounds } from '../survey/markerShapes.js';
 import { resolveNextSurveyEntity } from '../survey/nextSurveyEntity.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
+import { isDrawing } from './picturePage.js';
+import { hasOtherCategory } from './categoryChange.js';
+import { WAITING_MODULE_ID, formatPlaceLabel, hasAnswers, isWaitingMarker, keepsToItsOwn, waitingCategoryId } from './waitingDevices.js';
+
+export * from './waitingDevices.js';
 
 export const WALKTHRU_ASSETS_BUCKET = 'walkthrough-assets';
 // Which Plot job and Sheets a document holds, kept in the document itself so a
@@ -39,61 +44,9 @@ export const WALK_DEVICES_META = 'suite.walkDevices';
 export const SENT_TO_PLOT_META = 'suite.sentToPlot';
 /** In that list, what went before there was a Plot job: the job Plot makes of it has an id of its own. */
 export const SENT_TO_NEW_JOB = 'new';
-export const SUITE_PAGE_LOCATIONS_META_KEY = 'suitePageLocations';
 
 const nonEmpty = (value) => typeof value === 'string' && value.trim() !== '';
 const clean = (value) => (nonEmpty(value) ? value.trim() : null);
-
-// A device whose Category is in no Template here waits for one (KAL-1005). It
-// is a marker like any other, on its page, under an id that says what it waits
-// for. Devices imported before this carry the same ids, so they wait too.
-export const WAITING_MODULE_ID = 'suite-transfer';
-
-/** True for a marker no Template Category has taken yet. */
-export function isWaitingMarker(marker) {
-  return /^suite:/.test(String(marker?.categoryId ?? ''));
-}
-
-export function waitingCategoryId(type) {
-  const name = [clean(type?.doorCode), clean(type?.doorType)].filter(Boolean).join(' ') || clean(type?.name);
-  return name ? `suite:name:${name}` : `suite:${type?.id ?? 'unknown'}`;
-}
-
-// A Category can also leave: its Template was deleted or archived, or the
-// Category was taken out of it. A device that came with a walk or a job and
-// still points there must not vanish with it (KAL-1005).
-const cameWithSuite = (marker) => Boolean(marker) && !marker.deleted && !marker.deletedAt
-  && Boolean(marker.suiteCategory || marker.suiteWalkBaseline || marker.suiteOrigin);
-
-/** The Categories of these walk or job devices that are not in `known` (a Set of ids). */
-export function unseenCategoryIds(markers, known) {
-  const ids = new Set();
-  for (const marker of Object.values(markers || {})) {
-    if (!cameWithSuite(marker) || !marker.categoryId || isWaitingMarker(marker)) continue;
-    if (!known.has(marker.categoryId)) ids.add(marker.categoryId);
-  }
-  return ids;
-}
-
-/**
- * The markers with every walk or job device of these Categories waiting; its
- * answers stay. `suiteLeft` keeps the Category it had, so a Template that comes
- * back from the Archive gets its devices again, also one from before KAL-1005
- * that has no Category name to be found by (templateRule.js connectWaiting).
- */
-export function withWaitingFor(markers, ids) {
-  let next = markers;
-  if (!ids?.size) return next;
-  for (const [key, marker] of Object.entries(markers || {})) {
-    if (!cameWithSuite(marker) || !ids.has(marker.categoryId)) continue;
-    if (next === markers) next = { ...markers };
-    next[key] = {
-      ...marker, categoryId: waitingCategoryId(marker.suiteCategory), moduleId: WAITING_MODULE_ID,
-      suiteLeft: { categoryId: marker.categoryId, ...(marker.moduleId != null ? { moduleId: marker.moduleId } : {}) },
-    };
-  }
-  return next;
-}
 
 const AUDIO_EXTENSION_MIME = {
   m4a: 'audio/x-m4a',
@@ -143,25 +96,6 @@ function buildPageLocationLookup(pageLocations) {
     const key = pageLocationKey(floorId, pageIndex);
     return (key && exact.get(key)) || byPage.get(Number(pageIndex)) || null;
   };
-}
-
-/**
- * Format Building / Wing / Floor / Location as a concise place string.
- * Deduplicates segments so e.g. building="Numbat Hall" + location="Numbat Hall · Level 1"
- * never repeats itself.
- */
-export function formatPlaceLabel({ building = null, wing = null, floor = null, location = null } = {}) {
-  const parts = [];
-  const seen = new Set();
-  for (const raw of [building, wing, floor, location]) {
-    const val = clean(raw);
-    if (!val) continue;
-    const norm = val.toLowerCase();
-    if (seen.has(norm)) continue;
-    seen.add(norm);
-    parts.push(val);
-  }
-  return parts.join(' · ');
 }
 
 /** Convert remapped 0-based floor pageLocations to 1-based Yjs document meta. */
@@ -445,8 +379,7 @@ export function summarizeWalkPreview(walk) {
 
   for (const floor of floors) {
     if (!floor) continue;
-    const format = String(floor.asset?.format || '').toLowerCase();
-    const isPdf = Boolean(floor.asset?.storage_path && format === 'pdf');
+    const isPdf = isDrawing(floor.asset);
     if (isPdf) drawings += 1;
     else {
       skippedDrawings += 1;
@@ -924,8 +857,10 @@ function mergeFieldEditedText(priorMarker, fromWalk) {
 }
 
 // Once a device has a Category in Survey, a send never changes it: its answers
-// belong to that Category's checklist (KAL-1005).
-function keptCategory(marker, fromWalk) {
+// belong to that Category's checklist (KAL-1005). `follow`: it has no answers and
+// still the Category the last send gave it, so it takes the one it has there now.
+function keptCategory(marker, fromWalk, follow) {
+  if (follow) return { libraryTypeEntryId: fromWalk.libraryTypeEntryId ?? null };
   if (!clean(marker.categoryId) || isWaitingMarker(marker)) return {};
   const moduleId = marker.moduleId ?? fromWalk.moduleId;
   const same = marker.categoryId === fromWalk.categoryId && moduleId === fromWalk.moduleId;
@@ -961,7 +896,8 @@ function withAnswers(kept, node, category, waiting, before = null) {
     if (!answer || !['string', 'number', 'boolean'].includes(typeof answer.selection) || answer.selection === '') continue;
     const own = items.find((item) => String(item.id) === String(answer.id))
       || items.find((item) => words(answer.label) && words(item.text ?? item.name) === words(answer.label));
-    const id = own?.id ?? (waiting ? clean(answer.id) : null);
+    // One the device already holds, to a step that is gone from the Template, is not lost.
+    const id = own?.id ?? (waiting || kept?.[clean(answer.id)]?.selection != null ? clean(answer.id) : null);
     if (id == null) { left += 1; continue; }
     const label = !own && waiting ? clean(answer.label) : null;
     brought[id] = answer.selection;
@@ -985,6 +921,8 @@ export function buildWalkMarkers(input) {
     fromWalkApp = false, plotDevices = null,
     // newToJob(suiteId): a Plot job sends this device to a file it was on before Plot had it.
     newToJob = null,
+    // categoryRenames(): with it, a device that got another Category in the walk or job is told apart and followed or named.
+    renames = null,
   } = input || {};
   const typeById = new Map((nodeTypes || []).map((t) => [t.id, t]));
   const categoriesByModule = new Map();
@@ -998,7 +936,7 @@ export function buildWalkMarkers(input) {
       categoriesByModule.set(target.moduleId, new Map(categoriesOf(moduleOf(template, target.moduleId)).map((c) => [c.id, c])));
     }
     const category = categoriesByModule.get(target.moduleId).get(target.categoryId);
-    return category ? { category, moduleId: target.moduleId } : null;
+    return category ? { category, moduleId: target.moduleId, ...(target.broad ? { broad: true } : {}) } : null;
   };
   const entity = resolveNextSurveyEntity(template?.entities, entityId);
   const lookupPageLocation = buildPageLocationLookup(pageLocations);
@@ -1069,13 +1007,15 @@ export function buildWalkMarkers(input) {
   let defaultNodes = 0;
   let unplaced = 0;
   let answersLeft = 0;
+  const otherCategory = [];
 
   for (const node of nodes || []) {
     if (!node) continue;
     if (node.node_type_id == null) { defaultNodes += 1; continue; }
     const type = typeById.get(node.node_type_id);
-    const target = targetOf(node.node_type_id);
     const suiteId = deviceIdOf(node);
+    const fits = targetOf(node.node_type_id);
+    const target = fits?.broad && (bySuiteId.get(suiteId) || []).some(({ marker }) => keepsToItsOwn(marker)) ? null : fits;
     const settled = suiteId && (bySuiteId.get(suiteId) || []).some(({ marker }) => clean(marker.categoryId) && !isWaitingMarker(marker));
     if (!target && !settled) {
       const entry = missing.get(node.node_type_id) || {
@@ -1167,7 +1107,13 @@ export function buildWalkMarkers(input) {
       // Its own Category's checklist takes the answers, also when that isn't the one the job names.
       const settledIn = clean(prior.marker.categoryId) && !isWaitingMarker(prior.marker)
         ? categoriesOf(moduleOf(template, prior.marker.moduleId ?? moduleId)).find((c) => c.id === prior.marker.categoryId) : null;
-      const answers = withAnswers(prior.marker.checklistResponses, node, settledIn || category, !settledIn && !target, priorBaseline?.answers);
+      // Another Category there than the last time it came. Plot owns the ones it sent, so a walk only says so.
+      const isTarget = Boolean(target) && prior.marker.categoryId === category.id;
+      const other = !isTarget && !isWaitingMarker(prior.marker) && Boolean(clean(prior.marker.categoryId)) && hasOtherCategory(prior.marker, type, renames);
+      const follow = other && !underPlot && Boolean(target) && priorBaseline?.category === prior.marker.categoryId && !hasAnswers(prior.marker);
+      if (other && !follow) otherCategory.push({ name: clean(prior.marker.name) || clean(node.title) || 'No Tag', category: clean(type.doorType) || clean(type.name) });
+      const given = isTarget || follow || isWaitingMarker(prior.marker) ? category.id : priorBaseline?.category;
+      const answers = withAnswers(prior.marker.checklistResponses, node, (!follow && settledIn) || category, !settledIn && !target, priorBaseline?.answers);
       answersLeft += answers.left;
       const nextNote = (noteText || incomingAudioRefs.length)
         ? mergeIncomingMarkerNote(prior.marker.note, noteText, incomingAudioRefs, baselineNote)
@@ -1179,8 +1125,9 @@ export function buildWalkMarkers(input) {
       markers[prior.key] = {
         ...prior.marker,
         ...again.words,
-        ...keptCategory(prior.marker, fromWalk),
-        ...(underPlot && prior.marker.suiteCategory ? { suiteCategory: prior.marker.suiteCategory } : {}),
+        ...keptCategory(prior.marker, fromWalk, follow),
+        // One that keeps its own stays under the name that one came with, and is named again the next time.
+        ...((underPlot || (other && !follow)) && prior.marker.suiteCategory ? { suiteCategory: prior.marker.suiteCategory } : {}),
         ...merged,
         ...(keepDescription ? { description: prior.marker.description } : {}),
         ...(nextNote !== undefined ? { note: nextNote } : {}),
@@ -1194,6 +1141,8 @@ export function buildWalkMarkers(input) {
           // The answers the last job file brought, so a send back says only the ones changed here.
           ...(fromJob ? { answers: answers.brought } : priorBaseline?.answers ? { answers: priorBaseline.answers } : {}),
           ...(nextSpot ? { spot: nextSpot } : {}),
+          // The Category a send gave it, to know one picked in Survey from it.
+          ...(given ? { category: given } : {}),
           // The photos and voice notes already brought (deviceMedia.js).
           ...(Array.isArray(priorBaseline?.media) ? { media: priorBaseline.media } : {}),
         },
@@ -1218,6 +1167,7 @@ export function buildWalkMarkers(input) {
       ...fromWalk,
       suiteWalkBaseline: {
         ...walkBaselineOf(fromWalk, incomingNoteText),
+        category: category.id,
         ...(fromWalkApp ? { walk: walkBaselineOf(fromWalk, incomingNoteText) } : {}),
         ...(bounds && !clean(node.origin_page_id) ? { spot: walkSpotOf(bounds, pageNumber) } : {}),
         ...(clean(node.origin_page_id) ? { answers: answers.brought } : {}),
@@ -1244,6 +1194,7 @@ export function buildWalkMarkers(input) {
     defaultNodes,
     unplaced,
     answersLeft,
+    otherCategory,
     notInModule: [...missing.values()],
     doubles,
   };

@@ -1,5 +1,6 @@
 import { LineCapStyle, PDFArray, PDFDict, PDFDocument, PDFName, degrees, rgb } from 'pdf-lib';
 import { normalizePresentationPdf } from './pdfPagePresentation.js';
+import { keepLayers, noteLayers } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { shownPageSize } from '../../supabase/functions/_shared/suite/pdfShownBox.js';
 import { blankPageReferencePage } from './blankPageSize.js';
 import { drawPaperOnPdfPage, pagePaperMarks } from './blankPagePaper.js';
@@ -57,6 +58,16 @@ function takeMarksOffCopy(pdf, page) {
     && !(String(dictOf(ref)?.lookup(PDFName.of('Subtype'))) === '/Popup' && gone.has(dictOf(ref).get(PDFName.of('Parent')))))));
 }
 
+const PARTS = { PDFArray, PDFDict, PDFName };
+
+/** One page of `from` for `pdf`. The layers its maker switched off stay off. */
+async function pageCopy(pdf, from, index) {
+  noteLayers(PARTS, from);
+  const [copied] = await pdf.copyPages(from, [index]);
+  keepLayers(PARTS, pdf);
+  return copied;
+}
+
 async function applyOperation(pdf, operation) {
   const count = pdf.getPageCount();
   const type = operation?.type;
@@ -87,7 +98,7 @@ async function applyOperation(pdf, operation) {
       if (!operation.baseBytes) throw new Error('restore needs the document as first opened');
       const baseSource = await normalizePresentationPdf(operation.baseBytes);
       const base = await PDFDocument.load(baseSource.bytes);
-      const [copied] = await pdf.copyPages(base, [Number(entry.src) - 1]);
+      const copied = await pageCopy(pdf, base, Number(entry.src) - 1);
       copied.setRotation(degrees((((copied.getRotation().angle + extra) % 360) + 360) % 360));
       pdf.insertPage(afterPage, copied);
       if (entry.copy) takeMarksOffCopy(pdf, copied);
@@ -95,7 +106,7 @@ async function applyOperation(pdf, operation) {
   } else if (type === 'duplicate' || type === 'copy') {
     const source = pageNumber(operation.page ?? operation.source, count, 'source');
     const afterPage = slotNumber(operation.afterPage ?? operation.page ?? operation.target, count, 'afterPage');
-    const [copied] = await pdf.copyPages(pdf, [source - 1]);
+    const copied = await pageCopy(pdf, pdf, source - 1);
     pdf.insertPage(afterPage, copied);
     takeMarksOffCopy(pdf, copied);
   } else if (type === 'copy-only') {

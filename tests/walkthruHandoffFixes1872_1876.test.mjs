@@ -456,6 +456,7 @@ test('#1872/#1873/#1875/#1876: readWalk fetches notes, media_assets, audio_recor
       is: () => chain,
       in: () => chain,
       order: () => chain,
+      range: () => chain,
       limit: () => chain,
       then: (resolve) => resolve({ data: tables[table] || [], error: null }),
     };

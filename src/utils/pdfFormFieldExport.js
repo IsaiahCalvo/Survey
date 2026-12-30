@@ -84,6 +84,7 @@ export const collectFormFieldValues = (annotationsByPage = {}) => {
         fieldId: String(fieldId),
         fieldName: data.fieldName ?? null,
         fieldType: data.fieldType ?? null,
+        rect: Array.isArray(data.rect) ? data.rect : null,
         value: data.value,
       });
     });
@@ -131,6 +132,40 @@ const fullyQualifiedFieldName = (context, widgetDict) => {
     node = parent ? context.lookupMaybe(parent, PDFDict) : null;
   }
   return parts.length ? parts.join('.') : null;
+};
+
+const sameRect = (context, widgetDict, rect) => {
+  const own = context.lookup(widgetDict.get(PDFName.of('Rect')));
+  const numbers = own?.asArray?.().map((value) => context.lookup(value)?.asNumber?.());
+  const edges = (r) => [Math.min(r[0], r[2]), Math.min(r[1], r[3]), Math.max(r[0], r[2]), Math.max(r[1], r[3])];
+  return numbers?.length === 4 && edges(numbers).every((value, i) => Math.abs(value - edges(rect)[i]) < 0.5);
+};
+
+/**
+ * The box an answer belongs to. Its number finds it, but a PDF its maker locked
+ * gets new numbers when the lock comes off: the old one then names no box, or
+ * another thing altogether. So the box must have the answer's name (and place,
+ * when known), else it is looked for by those (KAL-1055).
+ */
+const findWidget = (pdfDoc, entry) => {
+  const { context } = pdfDoc;
+  const fits = (dict) => dict instanceof PDFDict
+    && (!entry.fieldName || fullyQualifiedFieldName(context, dict) === entry.fieldName);
+  const ref = parseWidgetRef(entry.fieldId);
+  const own = ref ? context.lookup(ref) : null;
+  if (fits(own) && own.has(PDFName.of('Rect')) && (!entry.rect || sameRect(context, own, entry.rect))) return own;
+  const last = own instanceof PDFDict ? own : null;
+  if (!entry.fieldName) return last;
+  const onPage = (page) => (page.node.Annots()?.asArray() || []).map((annot) => context.lookup(annot)).filter(fits);
+  const pages = pdfDoc.getPages();
+  const page = pages[entry.pageNumber - 1];
+  const named = page ? onPage(page) : [];
+  const boxes = named.length ? named : pages.flatMap(onPage);
+  const placed = entry.rect ? boxes.find((box) => sameRect(context, box, entry.rect)) : null;
+  if (placed || boxes.length < 2) return placed || boxes[0] || last;
+  if (fits(own)) return own;
+  // Boxes of one name that each stand for another answer can't be told apart by it.
+  return new Set(boxes.map((box) => widgetOnStateName(context, box))).size > 1 ? null : boxes[0];
 };
 
 /** The nearest dictionary carrying /FT — the terminal field for this widget. */
@@ -422,8 +457,7 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = [], { fallbacks =
   const context = pdfDoc.context;
   values.forEach((entry) => {
     diagnostics.formFieldValuesConsidered += 1;
-    const ref = parseWidgetRef(entry.fieldId);
-    const widgetDict = ref ? context.lookupMaybe(ref, PDFDict) : null;
+    const widgetDict = findWidget(pdfDoc, entry);
     if (!widgetDict) {
       recordFormSkip(diagnostics, 'widget-not-found-in-pdf');
       return;
@@ -509,11 +543,23 @@ export async function withFormAnswers(bytes, annotationsByPage) {
   return fillFormFields(bytes, collectFormFieldValues(annotationsByPage));
 }
 
+// plainPdfBytes gives a locked PDF's boxes new numbers; this keeps the ones the answers name.
+async function unlockedAsNumbered(bytes) {
+  const { looksEncrypted } = await import('../tools/qpdf.js');
+  if (!looksEncrypted(bytes)) return bytes;
+  try {
+    const locked = await import('@cantoo/pdf-lib');
+    const doc = await locked.PDFDocument.load(bytes, { password: '', updateMetadata: false });
+    return await doc.save({ updateFieldAppearances: false, addDefaultPage: false });
+  } catch {
+    return (await import('./plainPdf.js')).plainPdfBytes(bytes);
+  }
+}
+
 /** The PDF with these answers in its form boxes, or the bytes untouched when none fits. */
 export async function fillFormFields(bytes, answers) {
   if (!answers.length) return bytes;
-  const { plainPdfBytes } = await import('./plainPdf.js');
-  const pdfDoc = await PDFDocument.load(await plainPdfBytes(new Uint8Array(bytes)), { updateMetadata: false });
+  const pdfDoc = await PDFDocument.load(await unlockedAsNumbered(new Uint8Array(bytes)), { updateMetadata: false });
   const { formFieldValuesWritten } = applyFormFieldValuesToPdfDoc(pdfDoc, answers, { fallbacks: await fontsForAnswers(pdfDoc, answers) });
   return formFieldValuesWritten ? pdfDoc.save({ addDefaultPage: false, updateFieldAppearances: false, ...keepTagInSight(pdfDoc) }) : bytes;
 }

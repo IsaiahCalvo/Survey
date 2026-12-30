@@ -28,3 +28,9 @@ export async function askGoneCategories({ client, documentId, ids }) {
     return new Set();
   }
 }
+
+/** The versions of these Templates a document keeps: the ones its answers were given in. `handle` is the open document. */
+export function templateVersions(handle, templates) {
+  return (templates || []).map((template) => handle.getMeta(`surveyTemplateBinding:${template?.id}`))
+    .filter((binding) => binding?.used && binding.snapshot).map((binding) => binding.snapshot);
+}

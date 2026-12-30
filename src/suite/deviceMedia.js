@@ -44,13 +44,16 @@ const photoRef = (photo, row, now) => ({
 
 /** The Walkthru assets with these ids this person can open: id -> storage path. */
 async function walkAssetPaths(supabase, ids) {
-  if (!ids.length || typeof supabase?.schema !== 'function') return new Map();
-  try {
-    const { data } = await supabase.schema('walkthru').from('media_assets').select('id, storage_path, duration_ms').in('id', ids);
-    return new Map(list(data).filter((row) => row.storage_path).map((row) => [row.id, row]));
-  } catch {
-    return new Map();
+  const found = new Map();
+  if (typeof supabase?.schema !== 'function') return found;
+  // The ids go in the address, which has a limit: a hundred at a time.
+  for (let at = 0; at < ids.length; at += 100) {
+    try {
+      const { data } = await supabase.schema('walkthru').from('media_assets').select('id, storage_path, duration_ms').in('id', ids.slice(at, at + 100));
+      for (const row of list(data)) if (row.storage_path) found.set(row.id, row);
+    } catch { /* these are not known here */ }
   }
+  return found;
 }
 
 /**

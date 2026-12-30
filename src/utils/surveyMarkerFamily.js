@@ -37,7 +37,7 @@
 import { isBBoxFullyContained, isBBoxOverlapping } from './marqueeSelection.js';
 import { suiteFieldsForCopy } from '../survey/suiteMarkerFields.js';
 import { isFeatureOn } from '../featureFlags.js';
-import { isWaitingMarker } from '../suite/walkthruHandoff.js';
+import { isWaitingMarker } from '../suite/waitingDevices.js';
 import {
   doesGeometryCrossLasso,
   isGeometryFullyInsideLasso,

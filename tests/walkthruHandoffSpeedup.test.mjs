@@ -42,6 +42,7 @@ function makeQuery(getRows) {
     is: () => chain,
     in: () => chain,
     order: () => chain,
+    range: () => chain,
     limit: () => chain,
     then: (resolve) => resolve({ data: getRows(), error: null }),
   };

@@ -25,6 +25,8 @@
 import JSZip from 'jszip';
 import { collectNodePlainNote, copyKey, leftOutHere } from './walkthruHandoff.js';
 import { JOB_FORMAT } from './jobPackage.js';
+import { namesByCategory, pickedCategory } from './categoryChange.js';
+import { isWaitingMarker } from './waitingDevices.js';
 import { historyAnnotationBox } from '../utils/historyGeometry.js';
 import { createInkPathAffine } from '../utils/inkGeometryTransform.js';
 
@@ -67,19 +69,36 @@ function importedJobMarkups(doc, manifest) {
 export function checklistLabelsFrom(templates) {
   const same = (a, b) => a != null && b != null && String(a) === String(b);
   const modulesOf = (t) => t?.modules || t?.spaces || t?.config?.modules || t?.config?.spaces || [];
-  return (marker, itemId) => {
-    if (!marker) return null;
+  const stepsOf = (marker) => {
+    if (!marker) return [];
     const modules = list(templates).flatMap((template) => list(modulesOf(template)));
     const ordered = [...modules.filter((m) => same(m?.id, marker.moduleId)), ...modules.filter((m) => !same(m?.id, marker.moduleId))];
-    for (const module of ordered) {
-      const category = list(module?.categories || module?.cats).find((c) => same(c?.id, marker.categoryId));
-      if (!category) continue;
-      const item = list(category.checklist || category.items).find((it) => it && typeof it === 'object' && same(it.id, itemId));
+    return ordered.map((module) => list(module?.categories || module?.cats).find((c) => same(c?.id, marker.categoryId)))
+      .map((category) => list(category?.checklist || category?.items).filter((it) => it && typeof it === 'object'));
+  };
+  const labelOf = (marker, itemId) => {
+    for (const steps of stepsOf(marker)) {
+      const item = steps.find((it) => same(it.id, itemId));
       const text = clean(typeof item?.text === 'string' ? item.text : item?.name);
       if (text) return text;
     }
     return null;
   };
+  /** Whether these Templates have this marker's checklist, so a step not in it was deleted. */
+  labelOf.has = (marker) => stepsOf(marker).some((steps) => steps.length > 0);
+  return labelOf;
+}
+
+const GONE_STEP = 'A step no longer in the Template';
+
+/**
+ * The words for a drawing's answers. A drawing keeps the version of the Template it was filled in with (`versions`),
+ * so the crew's words come first. An answer to a step deleted since says so, never the step's id.
+ */
+export function checklistWords(labelOf, versions) {
+  const own = checklistLabelsFrom(versions);
+  return (marker, id) => own(marker, id) || labelOf(marker, id) || clean(marker?.checklistResponses?.[id]?.label)
+    || (own.has(marker) || labelOf.has?.(marker) || isWaitingMarker(marker) ? GONE_STEP : null);
 }
 
 export function fieldEvidence(marker, labelOf = () => null) {
@@ -217,8 +236,10 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
   const pageOf = jobPagesOf(documents, manifest);
 
   const back = new Map();
+  const cameAs = namesByCategory(documents);
   const added = [];
   for (const doc of documents) {
+    const wordsOf = checklistWords(checklistLabelOf, doc?.versions);
     for (const [key, marker] of Object.entries(doc?.markers || {})) {
       if (!marker) continue;
       const suiteId = clean(marker.suiteId) || clean(marker.id) || clean(key);
@@ -236,7 +257,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
           : origin ? spotNow(marker, origin) : null;
         const tag = clean(marker.name) || sent.tag;
         const location = clean(marker.location);
-        const evidence = fieldEvidence(marker, checklistLabelOf);
+        const evidence = fieldEvidence(marker, wordsOf);
         const evidenceNow = { ...evidence };
         // Keep the original wire values when the displayed text was untouched.
         if (evidence.notes === collectNodePlainNote({ notes: sent.notes })) delete evidence.notes;
@@ -265,6 +286,8 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
             else delete item[key];
           }
         }
+        const picked = pickedCategory(marker, libraryOf, cameAs);
+        if (picked) item.library = picked;
         // A Building, Wing or Floor goes back only when the field changed it.
         const base = marker.suiteWalkBaseline;
         for (const key of PLACES) {
@@ -277,7 +300,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         if (moved) counts.moved += 1;
         if (retagged) counts.retagged += 1;
         if (relocated) counts.relocated += 1;
-        if (!moved && !retagged && !relocated) counts.unchanged += 1;
+        if (!moved && !retagged && !relocated && !picked) counts.unchanged += 1;
         back.set(keyOf(sent), item);
         continue;
       }
@@ -290,7 +313,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
       const names = libraryOf(marker) || {};
       added.push({
         suiteId,
-        ...fieldEvidence(marker, checklistLabelOf),
+        ...fieldEvidence(marker, wordsOf),
         tag: clean(marker.name) || '',
         library: {
           ...(clean(marker.libraryEntryId) ? { categoryEntryId: clean(marker.libraryEntryId) } : {}),

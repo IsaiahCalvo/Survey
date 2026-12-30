@@ -49,7 +49,7 @@ test('the preview names a page with no PDF drawing before Add walk (#2186)', asy
     floors: [
       floor('First floor', null),
       floor('Roof', { storage_path: 'a/roof.pdf', format: 'pdf' }),
-      floor('', { storage_path: 'a/photo.png', format: 'png' }),
+      floor('', { storage_path: 'a/photo.heic', format: 'heic' }),
     ],
   });
   assert.equal(preview.drawings, 1);

@@ -45,11 +45,12 @@ test('a marker photo goes into media/ and its device names it', async () => {
   assert.deepEqual(said, []);
 });
 
-test('photos that take the job over 150 MB stay out, in one sentence, and the job still goes', async () => {
-  const markers = { a: { id: 'a', name: 'C1', pageNumber: 1, bounds, note: { media: [photo('big', { size: 151 * 1024 * 1024 })] } } };
-  const { manifest, said } = await send(markers, { readMedia: async () => assert.fail('a photo that cannot fit was downloaded') });
-  assert.deepEqual([manifest.items[0].mediaIds, manifest.media, manifest.items[0].tag], [[], [], 'C1']);
-  assert.deepEqual(said, ['Photos and videos were left out: with them the job is over 150 MB.']);
+test('photos that take the job over 150 MB stay out, in one sentence, and the rest of the job still goes', async () => {
+  const big = photo('big', { size: 151 * 1024 * 1024 });
+  const markers = { a: { id: 'a', name: 'C1', pageNumber: 1, bounds, note: { media: [big, photo('small')] } }, b: { id: 'b', name: 'C2', pageNumber: 1, bounds, note: { media: [photo('big2', { size: 151 * 1024 * 1024 })] } } };
+  const { manifest, said } = await send(markers, { readMedia: async (ref) => (ref.id.startsWith('big') ? assert.fail('a photo that cannot fit was downloaded') : new Blob(['x'])) });
+  assert.deepEqual([manifest.items[0].mediaIds, manifest.items[1].mediaIds, manifest.items[1].tag], [['small'], [], 'C2']);
+  assert.deepEqual(said, ['2 photos or videos did not fit in one send, so they were left out.']);
 });
 
 test('a photo that cannot be read is left out and counted', async () => {

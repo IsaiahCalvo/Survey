@@ -1,13 +1,13 @@
 import JSZip from 'jszip';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
-import { markerMedia, packMedia } from './jobMedia.js';
-import { fieldEvidence, pointToPage } from './jobReturn.js';
+import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
+import { checklistWords, fieldEvidence, pointToPage } from './jobReturn.js';
 import { surveyMarkups } from './surveyMarkup.js';
 import { takeRedactions } from './walkMarkup.js';
 import { MEASURE_UNITS, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects } from '../utils/measure/measureScale.js';
 import { DEFAULT_LAYER_ID, normalizeLayerState } from '../utils/layers.js';
 import { waitingTypeOf } from './templateRule.js';
-import { isWaitingMarker } from './walkthruHandoff.js';
+import { isWaitingMarker } from './waitingDevices.js';
 
 const limit = 150 * 1024 * 1024;
 const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -40,7 +40,8 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
   // Page 2 before page 10, whatever order the list came in.
   const inOrder = [...documents].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true }));
   for (const doc of inOrder) {
-    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native } = await readDocument(doc);
+    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions } = await readDocument(doc);
+    const wordsOf = checklistWords(checklistLabelOf, versions);
     bytes += pdf.size;
     if (bytes > limit) throw new Error('The project PDFs exceed the 150 MB transfer limit.');
     const sizes = await pageSizes(pdf);
@@ -83,7 +84,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
             ...(marker.libraryEntryId ? { categoryEntryId: marker.libraryEntryId } : {}),
             ...(marker.libraryTypeEntryId ? { typeEntryId: marker.libraryTypeEntryId } : {}),
           },
-          ...fieldEvidence(marker, checklistLabelOf),
+          ...fieldEvidence(marker, wordsOf),
           building: marker.building, wing: marker.wing, floor: marker.floor, location: marker.location,
           mediaIds: own.map((record) => record.mediaId), source: source(marker.id || key),
         });
@@ -109,7 +110,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
     zip.file(file, sent);
   }
   if (!pages.length) throw new Error('Add a PDF to the project before sending it.');
-  const { packed, left } = await packMedia({ zip, media: [...media.values()], read: readMedia, room: limit - bytes });
+  const { packed, left } = await packMedia({ zip, media: [...media.values()], read: readMedia, room: Math.max(0, MEDIA_ROOM - bytes) });
   const inFile = new Set(packed.map((record) => record.mediaId));
   for (const item of items) item.mediaIds = item.mediaIds.filter((id) => inFile.has(id));
   if (left) onMediaLeftOut(left);

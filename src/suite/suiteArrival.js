@@ -5,7 +5,7 @@
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
 import { PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
-import { askGoneCategories, knownCategoryIds } from './goneCategories.js';
+import { askGoneCategories, knownCategoryIds, templateVersions } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { markInWalk, pageTitle } from './jobSheets.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
@@ -34,7 +34,7 @@ async function inBatches(list, size, work) {
 export async function readProjectFiles({ supabase, projectId, openDoc, templates = [], loose = null }) {
   const names = loose ? jobNames(loose.walk) : [];
   if (loose && !names.length) return { files: [], linkedTemplates: new Map() };
-  let query = supabase.from('documents').select('id, name, file_path');
+  let query = supabase.from('documents').select('id, name, file_path, content_sha256');
   query = loose ? query.is('project_id', null).eq('user_id', loose.userId) : query.eq('project_id', projectId);
   const { data, error } = await query.eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
     .order('created_at', { ascending: false });
@@ -77,6 +77,21 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
 }
 
 /**
+ * The files that came into the Project while the person was still picking, put in `here` the moment they press Send: with
+ * the list read when the window opened, a job would bring a colleague's walk in a second time (KAL-1055).
+ */
+export async function readLateFiles({ supabase, projectId, openDoc, templates = [], here }) {
+  if (!projectId || !here?.files) return here;
+  const { data, error } = await supabase.from('documents').select('id').eq('project_id', projectId)
+    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
+  if (error || !data) return here;
+  const known = new Set(here.files.map((file) => file.id));
+  if (data.length === known.size && data.every((row) => known.has(row.id))) return here;
+  const { files, linkedTemplates } = await readProjectFiles({ supabase, projectId, openDoc, templates });
+  return { ...here, files, linkedTemplates: new Map([...linkedTemplates, ...(here.linkedTemplates || [])]) };
+}
+
+/**
  * The one Project that already has drawings of this walk or job, for a file opened from Documents: its own name
  * or a page's title, and one of its devices or marks (KAL-1055). Null when none has, or more than one.
  * @param {Array<string>} projectIds  the Projects this person can add to
@@ -84,7 +99,7 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
  */
 export async function projectWithJob({ supabase, projectIds, openDoc, walk }) {
   if (!projectIds.length) return null;
-  const { data, error } = await supabase.from('documents').select('id, name, file_path, project_id').in('project_id', projectIds)
+  const { data, error } = await supabase.from('documents').select('id, name, file_path, content_sha256, project_id').in('project_id', projectIds)
     .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
   if (error) return null;
   const names = jobNames(walk);
@@ -135,8 +150,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
         jobMarks: marksStillHere(handle),
         markPages: Object.fromEntries((handle.getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.sourceId).map((entry) => [entry.sourceId, entry.pageNumber])),
-        versions: templates.map((template) => handle.getMeta(`surveyTemplateBinding:${template.id}`))
-          .filter((binding) => binding?.used && binding.snapshot).map((binding) => binding.snapshot),
+        versions: templateVersions(handle, templates),
       };
     } finally {
       await handle.destroy?.();
@@ -310,13 +324,20 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (!said.length) said.push('Nothing new: all of it was already here.');
   if (result.answersLeft) said.push(`${count(result.answersLeft, 'checklist answer')} had no matching item in the template.`);
   if (waiting) said.push(`${count(waiting, 'device waits', 'devices wait')} for a Category.`);
+  const other = result.otherCategory || [];
+  if (other.length) {
+    const named = someNames(other.map(({ name, category }) => `${name} (${category})`));
+    said.push(other.length === 1
+      ? `1 device has another Category in the ${isWalk ? 'walk' : 'job'} now and keeps its own here: ${named}. Change it here if that is right.`
+      : `${other.length} devices have another Category in the ${isWalk ? 'walk' : 'job'} now and keep their own here: ${named}. Change them here if that is right.`);
+  }
   const gone = result.gone || [];
   if (gone.length) {
     said.push(`${count(gone.length, 'device is', 'devices are')} no longer in the ${isWalk ? 'walk' : 'job'}: ${someNames(gone)}.`);
   }
   if (result.goneMarks) said.push(`${count(result.goneMarks, 'annotation is', 'annotations are')} no longer in the walk and ${result.goneMarks === 1 ? 'stays' : 'stay'} in Survey.`);
   const old = result.goneDrawings || [];
-  if (old.length) said.push(`${count(old.length, 'drawing is', 'drawings are')} no longer in the job and ${old.length === 1 ? 'stays' : 'stay'} in Survey: ${someNames(old)}.`);
+  if (old.length) said.push(`${count(old.length, 'drawing is', 'drawings are')} no longer in the ${isWalk ? 'walk' : 'job'} and ${old.length === 1 ? 'stays' : 'stay'} in Survey: ${someNames(old)}.`);
   const kept = result.deletedHere || [];
   if (kept.length) said.push(`${count(kept.length, 'device', 'devices')} deleted in Survey ${kept.length === 1 ? 'stays' : 'stay'} out: ${someNames(kept)}. History can bring ${kept.length === 1 ? 'it' : 'them'} back.`);
   if ((added || result.drawings) && result.closets) said.push(`${count(result.closets, 'closet stays', 'closets stay')} in the ${isWalk ? 'walk' : 'job'}: Survey has no closets.`);
@@ -327,7 +348,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
     said.push(`Other people here can’t open these devices until ${template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.`);
   }
   if (result.photos?.failed) said.push(`${count(result.photos.failed, 'photo')} could not be added.`);
-  return { text: said.join(' '), tone: waiting || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
+  return { text: said.join(' '), tone: waiting || other.length || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
 }
 
 /** The drawing to open after an import: the first with devices, else the first. */

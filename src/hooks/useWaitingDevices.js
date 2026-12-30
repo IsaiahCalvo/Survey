@@ -10,9 +10,9 @@
 // out) waits again, with its answers. When the Category is only out of this
 // person's sight, the device shows as waiting and its stored Category stays.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { supabase } from '../supabaseClient';
-import { connectWaiting, loadProjectLinks, waitingTypeOf } from '../suite/templateRule.js';
-import { isWaitingMarker, unseenCategoryIds, withWaitingFor } from '../suite/walkthruHandoff.js';
+import { supabase } from '../supabaseClient.js';
+import { connectWaiting, inMovedModule, loadProjectLinks, waitingTypeOf } from '../suite/templateRule.js';
+import { isWaitingMarker, unseenCategoryIds, withWaitingFor } from '../suite/waitingDevices.js';
 import { askGoneCategories, knownCategoryIds } from '../suite/goneCategories.js';
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -88,9 +88,24 @@ export default function useWaitingDevices({
     setMarkers((prev) => ({ ...prev, ...connectWaiting(prev, template, { kept }) }));
   }, [ready, canEdit, markers, setMarkers, template, projectId]);
 
-  // What the page and the panel show: an unseen Category's devices as waiting.
+  // A Category that was moved to another Module on Home takes its marks along. Each goes to a Module once a visit:
+  // someone who still has the drawing's older version open would send it back, and so on without end.
+  const movedRef = useRef(new Set());
+  const moved = useMemo(() => (ready && template ? inMovedModule(markers, template) : {}), [ready, markers, template]);
+  useEffect(() => {
+    if (!canEdit) return;
+    const keyOf = ([key, marker]) => `${documentId} ${key} ${marker.moduleId}`;
+    const next = Object.entries(moved).filter((entry) => !movedRef.current.has(keyOf(entry)));
+    if (!next.length) return;
+    for (const entry of next) movedRef.current.add(keyOf(entry));
+    const keys = new Set(next.map(([key]) => key));
+    setMarkers((prev) => ({ ...prev, ...Object.fromEntries(Object.entries(inMovedModule(prev, template)).filter(([key]) => keys.has(key))) }));
+  }, [canEdit, documentId, moved, setMarkers, template]);
+
+  // What the page and the panel show: a moved Category's marks in its Module, and an unseen Category's devices as waiting.
   return useMemo(() => {
-    if (missing === '[]' || !missing || answer.documentId !== documentId || answer.missing !== missing) return markers;
-    return withWaitingFor(markers, new Set(JSON.parse(missing)));
-  }, [markers, missing, answer, documentId]);
+    const shown = Object.keys(moved).length ? { ...markers, ...moved } : markers;
+    if (missing === '[]' || !missing || answer.documentId !== documentId || answer.missing !== missing) return shown;
+    return withWaitingFor(shown, new Set(JSON.parse(missing)));
+  }, [markers, moved, missing, answer, documentId]);
 }

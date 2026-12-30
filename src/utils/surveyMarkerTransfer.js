@@ -12,7 +12,7 @@
 //           look, no answers and no Excel identity (like a pasted copy).
 
 import { SURVEY_MARKER_COPIED_FIELDS } from './surveyMarkerFamily.js';
-import { suiteFieldsForCopy } from '../survey/suiteMarkerFields.js';
+import { SUITE_LINK_FIELDS, suiteFieldsForCopy } from '../survey/suiteMarkerFields.js';
 import { isFeatureOn } from '../featureFlags.js';
 
 const modulesOf = (template) => (template?.modules || template?.spaces || []);
@@ -96,6 +96,8 @@ export function planSurveyMarkerTransfer({ mode, markers, ids, moduleId, categor
       if (record.moduleId === moduleId && record.categoryId === categoryId) continue;
       const after = { ...record, moduleId, categoryId };
       if (record.spaceId !== undefined) after.spaceId = moduleId;
+      // The library entry is the old category's: another app would read it as that one (KAL-1055).
+      if (record.categoryId !== categoryId) for (const field of SUITE_LINK_FIELDS) if (record[field]) after[field] = null;
       changes.push({ id, before: record, after });
       resultIds.push(id);
     }

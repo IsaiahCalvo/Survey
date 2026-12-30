@@ -208,6 +208,13 @@ export function jobToWalk(manifest, library = []) {
       : group;
     order.forEach((page, index) => pageInFile.set(page, index));
   }
+  // A page's own place, for one with no device to say it (KAL-1055). One with none says so too: it may have had one.
+  for (const page of pages) {
+    const floor = floorFor(page);
+    (floor.pageLocations ??= []).push({
+      floor_id: floor.id, page_index: pageInFile.get(page), building: clean(page.building), wing: clean(page.wing), floor_label: normalizeJobFloorLabel(page.floor),
+    });
+  }
   // Plot's own Sheets keep the page id Plot knows them by, for the send back.
   if (manifest?.sourceApp === 'plot' && clean(job.suiteJobId)) {
     for (const page of pages) {
@@ -324,7 +331,7 @@ export function jobToWalk(manifest, library = []) {
   return {
     walk: { id: clean(job.suiteJobId), name: clean(job.name) || 'Job file', ...(clean(job.note) ? { note: clean(job.note) } : {}),
       // The walk this one was duplicated from.
-      ...(clean(job.copiedFrom) ? { copiedFrom: clean(job.copiedFrom) } : {}),
+      ...(clean(job.copiedFrom) ? { copiedFrom: clean(job.copiedFrom), gone: list(job.gone).map(clean).filter(Boolean) } : {}),
       // The walks a Plot job was made from.
       ...(list(job.walkIds).some(clean) ? { walkIds: list(job.walkIds).map(clean).filter(Boolean) } : {}) },
     nodeTypes: [...nodeTypes.values()],
@@ -391,6 +398,7 @@ export function joinJobResults(results) {
     added: sum('added'), updated: sum('updated'), marks: sum('marks'), marksChanged: sum('marksChanged'), goneMarks: sum('goneMarks'), scales: sum('scales'), answersLeft: sum('answersLeft'), unchanged: sum('unchanged'),
     ...(results.some((result) => result.drawings != null) ? { drawings: sum('drawings') } : {}), waiting: sum('waiting'), defaultNodes: sum('defaultNodes'), unplaced: sum('unplaced'),
     gone: [...new Set(results.flatMap((result) => list(result.gone)))],
+    otherCategory: results.flatMap((result) => list(result.otherCategory)),
     deletedHere: results.flatMap((result) => list(result.deletedHere)), goneDrawings: results.flatMap((result) => list(result.goneDrawings)), closets: sum('closets'), note: results.map((result) => result.note).filter(Boolean).join(' ') || null,
     ...(results.some((result) => result.templateNotLinked) ? { templateNotLinked: true } : {}),
     ...(photos.length ? { photos: { ...photos[0], added: photos.reduce((n, p) => n + (p.added || 0), 0), failed: photos.reduce((n, p) => n + (p.failed || 0), 0) } } : {}),

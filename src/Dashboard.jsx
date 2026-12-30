@@ -2592,7 +2592,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
   const finishArrival = async ({ result, walk, template, here, isWalk, links, project, newIds }) => {
-    const [{ devicesGone, markDevicesGone, marksGone }, { linksToKeep, saveProjectLinks }, { walkNoteOf }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js'), import('./suite/suiteArrival.js')]);
+    const [{ devicesGone, markDevicesGone, marksGone, walkDrawingsGone }, { linksToKeep, saveProjectLinks }, { walkNoteOf }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js'), import('./suite/suiteArrival.js')]);
     saveProjectLinks(project?.id, linksToKeep(links, walk));
     if (template?.id) for (const doc of result.documents) rememberLastSurveyTemplate(doc.documentId, template.id);
     const arrived = { walk, files: here?.files || [], touchedIds: result.documents.map((doc) => doc.documentId), isWalk };
@@ -2605,6 +2605,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       isWalk,
       gone: devicesGone(arrived),
       goneMarks: marksGone({ ...arrived, newIds, result }),
+      ...(isWalk ? { goneDrawings: walkDrawingsGone({ ...arrived, result }) } : {}),
       closets: isWalk ? walk.extras?.closets || 0 : 0,
       note: walkNoteOf(walk),
     };
@@ -2634,7 +2635,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendWalkthruWalk = async ({ walk, template, categoryFor, links = [], project = walkthruTargetProject, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import from Walkthru.');
-    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { deletedJobDevices, deviceHomes, openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importReturnedMarkups }, { linkPages }, { readFormAnswers, walkFormFiller }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { bytesTaken, categoriesRenamed, deletedJobDevices, deviceHomes, openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importReturnedMarkups }, { linkPages }, { readFormAnswers, walkFormFiller }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./utils/pdfWorkerConfig.js'),
       import('./suite/walkSheets.js'),
@@ -2673,13 +2674,16 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       goneCategories: here?.gone,
       unseenCategories: here?.unseen,
       deletedHere: deletedJobDevices(here?.files, walk.walk?.id, walk.walk),
+      renames: here ? categoriesRenamed(here.files, walk) : null,
       homes: deviceHomes(here?.files, walk.walk?.id),
+      taken: bytesTaken(here?.files, walk),
       place: here ? openWalkSheets({ files: here.files, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       drawnMarks: drawn,
       fillForm: walkFormFiller(answers),
       importMarkups: importReturnedMarkups,
       linkPages,
+      plainPdf: async (bytes) => (await import('./utils/plainPdf.js')).plainPdfBytes(bytes),
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       addPdfToProject: async (sentFile, _name, _floor, replaced) => {
@@ -2777,7 +2781,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendOneJob = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
-    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importReturnedMarkups }, { linkPages }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { deletedJobDevices, deviceHomes, drawingsGone, openWalkSheets }, { movePlan, openWalkPages }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importReturnedMarkups }, { linkPages }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { bytesTaken, categoriesRenamed, deletedJobDevices, deviceHomes, drawingsGone, openWalkSheets }, { movePlan, openWalkPages }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/jobOutlines.js'),
       import('./utils/pdfWorkerConfig.js'),
@@ -2833,7 +2837,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       goneCategories: here?.gone,
       unseenCategories: here?.unseen,
       deletedHere: deletedJobDevices(here?.files, walk.walk?.id, walk.walk),
+      renames: here ? categoriesRenamed(here.files, walk) : null,
       homes: deviceHomes(here?.files, walk.walk?.id, { fromPlot: walk.source === 'Plot' }),
+      taken: bytesTaken(here?.files, walk),
       place: here && isWalk ? openWalkSheets({ files: here.files, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       download: walk.download,
@@ -2906,11 +2912,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // nothing is imported until the person goes on. Null when they cancel.
   const [arrivalAsk, setArrivalAsk] = useState(null);
   // A walk or job is many uploads: New / Import says "Uploading…" from the
-  // first to the last, not on and off between them.
+  // first to the last, not on and off between them. The window can stand open
+  // while someone else sends the same walk, so what is here is read again first.
   const asOneUpload = (send) => async (pick) => {
     setActiveUploads((count) => count + 1);
     try {
-      return await send(pick);
+      const { readLateFiles } = await import('./suite/suiteArrival.js');
+      const { id: projectId } = pick.project || walkthruTargetProject || jobTargetProject || {};
+      return await send({ ...pick, here: await readLateFiles({ supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [], here: pick.here || null }) });
     } finally {
       setActiveUploads((count) => Math.max(0, count - 1));
     }
@@ -2977,7 +2986,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (!category) continue;
         const type = (category.types || []).find((item) => item.libraryEntryId
           && item.libraryEntryId === marker.libraryTypeEntryId);
-        return { categoryName: category.name, typeName: type?.name };
+        return { categoryName: category.name, typeName: type?.name, categoryEntryId: category.libraryEntryId };
       }
     }
     return null;
@@ -2995,7 +3004,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const readPageSizes = (pdf) => readPdfPageSizes(pdf, loadPdfjs);
     const picked = file ? await (await import('./suite/jobPackage.js')).openJobFile(file) : null;
     const openDoc = (id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false });
-    const documents = await ret.readReturnDocuments({ client: supabase, projectId: project?.id || null, documentId, openDoc });
+    const documents = await ret.readReturnDocuments({ client: supabase, projectId: project?.id || null, documentId, openDoc, templates });
     if (picked) return ret.plotReturnFromFile({ ...picked, size: file.size, documents, libraryOf: transferCategory, templates, readPageSizes, openDoc, ...photos });
     return ret.buildPlotReturn({
       client: supabase, projectId: project?.id || null, documents, libraryOf: transferCategory, templates, openDoc, ...photos,
@@ -3049,7 +3058,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // file" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
   const packJobFile = async ({ project, documents: rows, readDocument = null, onPacked }) => {
-    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }] = await Promise.all([
+    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }] = await Promise.all([
       import('./suite/surveyJobExport.js'),
       import('./suite/jobReturn.js'),
       import('./services/surveyMediaService.js'),
@@ -3058,6 +3067,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./suite/walkthruHandoff.js'),
       import('./home/projectExportRun.js'),
       import('./services/waitingMarkerMedia.js'),
+      import('./suite/goneCategories.js'),
     ]);
     const waiting = new Map(); // photos and recordings not sent yet, by path
     const [{ MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }, { EMBEDDED_IMPORT_MARKER_KEY }] = await Promise.all([import('./utils/measure/measureScale.js'), import('./utils/layers.js'), import('./utils/embeddedImportGate.js')]);
@@ -3069,7 +3079,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return {
           ...(await shownForExport(handle, pdf)),
           markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
-          measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY),
+          measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY), versions: templateVersions(handle, templates),
           native: {
             annotationsByPage: handle.getByPage(), surveyMarkers: handle.getSurveyMarkers(),
             importMarker: handle.getMeta(EMBEDDED_IMPORT_MARKER_KEY) || null, deletedPdfAnnotations: handle.getDeletedPdfAnnotations(),

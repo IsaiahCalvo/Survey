@@ -201,7 +201,8 @@ function showsTheSame(own, drawn, parts, page) {
   return near(a, b, ['left', 'width']) && b.top >= a.top - SAME_WITHIN && b.top + b.height <= a.top + a.height + SAME_WITHIN;
 }
 
-const MADE_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+// An id an app made, alone or in one that Plot gave the mark; no two marks have the same by chance.
+const MADE_ID = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i;
 
 /** The id of the mark this is, or is a piece of. */
 const wholeId = (mark) => String(mark?.id || '').replace(PLOT_MARK_PIECE, '');
@@ -235,7 +236,7 @@ function deviceStandIns(handle) {
  */
 export async function importReturnedMarkups(input) {
   const { handle, floor, jobId, walkIds = [] } = input;
-  const arriving = new Set(floor.markups.map(({ mark }) => wholeId({ id: String(mark?.id || '') })));
+  const arriving = new Set(floor.markups.flatMap(({ mark }) => [String(mark?.id || ''), wholeId({ id: String(mark?.id || '') })]));
   const ownMarks = new Map();
   const listed = handle.getMeta(JOB_MARKUPS_META) || [];
   const pageOf = new Map(Object.entries(handle.getByPage() || {}).flatMap(([page, entry]) => (entry?.objects || []).map((object) => [String(object?.data?.id || object?.id || ''), Number(page)])));
@@ -248,7 +249,7 @@ export async function importReturnedMarkups(input) {
     const name = await stableId('kalvoe-mark', jobId, sourceId);
     if (arriving.has(name)) ownMarks.set(name, id);
   }));
-  // A duplicated walk has the first one's marks, by the same ids. One deleted here since stays out.
+  // A duplicated walk or Plot job has the first one's marks, by the same ids. One deleted here since stays out.
   for (const { id, sourceId, jobId: other } of listed) if (other !== jobId && MADE_ID.test(sourceId || '') && arriving.has(sourceId)) ownMarks.set(sourceId, id);
   await Promise.all([...pageOf].filter(([id]) => id).flatMap(([id, pageNumber]) => [
     stableId('kalvoe-mark', jobId, id).then((name) => { if (arriving.has(name)) ownMarks.set(name, id); }),
@@ -360,11 +361,14 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     const page = pageSize(pageNumber);
     if (!page) continue;
     // Drawn here before the drawing went to Walkthru: it stays as it is here, or deleted.
-    const own = ownMarks?.get(wholeId({ id: String(mark.id || '') }));
+    const own = ownMarks?.get(String(mark.id || '')) || ownMarks?.get(wholeId({ id: String(mark.id || '') }));
     if (own) {
-      imported.push({ key, id: own, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id });
+      // One a duplicated job brought before: what the copy changed on it since comes in too.
+      const first = imported.filter((entry) => entry.jobId !== jobId && entry.id === own && entry.sourceId === mark.id && entry.print && entry.sent).pop();
+      imported.push({ key, id: own, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, ...(first ? { print: first.print, sent: first.sent } : {}) });
       seen.add(key);
       renumbered = true;
+      if (first) asChanged(imported.length - 1, { mark, pageNumber, linkPage });
       continue;
     }
     // Plot made this sheet from the walk whose file it takes over: its marks are

@@ -12,7 +12,7 @@
 // No pdf-lib here, so the chrome can import it; the byte work is in
 // exportPdfBytes.js, loaded at export time.
 
-import { WAITING_MODULE_ID } from '../suite/walkthruHandoff.js';
+import { WAITING_MODULE_ID } from '../suite/waitingDevices.js';
 
 export const OPEN_EXPORT_PDF_EVENT = 'survey-open-export-pdf';
 /** The Share menu's "Print…": the open viewer prints, the same as Ctrl+P. */

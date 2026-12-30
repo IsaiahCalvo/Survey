@@ -1,6 +1,7 @@
 // A native .plt stores PDF underlays, while a Plot export contains the drawn
 // sheets and devices. Copy only the original PDF pages actually used in the job.
-import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
+import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
+import { plainPdfBytes } from '../utils/plainPdf.js';
 
 const SHARED_FILE = 'plot-file:';
 const PDF_HEADER = [37, 80, 68, 70, 45];
@@ -50,14 +51,20 @@ export async function readPlotJobDrawing(bytes, fileName) {
   for (const [encoded, { name, pages }] of sources) {
     try {
       const pdfBytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
-      const original = await PDFDocument.load(pdfBytes, { updateMetadata: false });
+      const original = await PDFDocument.load(await plainPdfBytes(pdfBytes), { updateMetadata: false });
       const indices = [...pages].sort((a, b) => a - b);
       if (indices.length === original.getPageCount() && indices.at(-1) === indices.length - 1) {
         files.push(pdfFile(pdfBytes, name));
       } else {
         const used = await PDFDocument.create();
-        for (const index of indices) keepOwnPictures(pdfLib, original, original.getPage(index));
+        const kept = indices.map((index) => original.getPage(index));
+        for (const page of kept) {
+          keepOwnPictures(pdfLib, original, page);
+          dropLinksAway(pdfLib, original, page, kept);
+        }
+        noteLayers(pdfLib, original);
         for (const page of await used.copyPages(original, indices)) used.addPage(page);
+        keepLayers(pdfLib, used);
         files.push(pdfFile(await used.save(), name));
       }
     } catch {

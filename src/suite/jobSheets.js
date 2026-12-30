@@ -13,7 +13,8 @@
 // without the number, then as the same part of a list ("1 of 2" is now
 // "1 of 3"), then by its number (a sheet that got a new title).
 
-import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
+import { dropLinksAway, keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
+import { plainPdfBytes } from '../utils/plainPdf.js';
 import { freeFileName } from './projectFileName.js';
 import { PLOT_FIELD_MARK, PLOT_MARK_PIECE } from './jobReturn.js';
 
@@ -75,7 +76,7 @@ const hex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).pa
 export async function pdfDrawingHash(bytes, loadPdfLib = () => import('pdf-lib')) {
   try {
     const { PDFDocument, PDFName } = await loadPdfLib();
-    const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    const doc = await PDFDocument.load(await plainPdfBytes(bytes), { updateMetadata: false });
     const { trailerInfo } = doc.context;
     if (trailerInfo.Info) doc.context.delete(trailerInfo.Info);
     delete trailerInfo.Info;
@@ -107,9 +108,12 @@ export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib'
   try {
     const pdfLib = await loadPdfLib();
     const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFStream } = pdfLib;
-    const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true, parseSpeed: PARSE_SPEED });
-    // A page alone and the same page in its set list different pictures and draw the same.
-    for (const page of doc.getPages()) keepOwnPictures(pdfLib, doc, page);
+    const doc = await PDFDocument.load(await plainPdfBytes(bytes), { updateMetadata: false, ignoreEncryption: true, parseSpeed: PARSE_SPEED });
+    // A page alone and the same page in its set list different pictures, fonts and links, and draw the same.
+    for (const page of doc.getPages()) {
+      keepOwnPictures(pdfLib, doc, page);
+      dropLinksAway(pdfLib, doc, page);
+    }
     const known = new Map();
     const say = async (object) => {
       if (object instanceof PDFRef) {
@@ -143,7 +147,8 @@ export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib'
       const parts = [];
       for (const key of keys) {
         const value = page.node.getInheritableAttribute(PDFName.of(key));
-        if (value) parts.push(`${key} ${await say(value)}`);
+        // A page that says it isn't turned lies as one that says nothing.
+        if (value && !(key === 'Rotate' && page.getRotation().angle % 360 === 0)) parts.push(`${key} ${await say(value)}`);
       }
       pages.push(parts.join('\n'));
     }

@@ -57,7 +57,7 @@ import {
   predecodeImage,
   takePriorityJob,
 } from './pagesPanelThumbnailCache.js';
-import { formatPlaceLabel } from '../suite/walkthruHandoff.js';
+import { formatPlaceLabel } from '../suite/waitingDevices.js';
 import { endsClickedPageHold, holdsClickedPick, shownCurrentKey, stillCoasting, WHEEL_COAST_GAP_MS } from './clickedPageHold.js';
 import PageMarksOverlay from './PageMarksOverlay.jsx';
 import { whenViewersStill } from '../utils/viewerMotion.js';

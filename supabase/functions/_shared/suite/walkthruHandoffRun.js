@@ -17,9 +17,10 @@
 // document already had plus the walk's markers) is written, so nothing the
 // document already holds is removed.
 
-import { keepOwnPictures } from './pdfOwnPictures.js';
+import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from './pdfOwnPictures.js';
 import { shownPageSize } from './pdfShownBox.js';
 import { floorCameFrom } from './jobPackage.js';
+import { isDrawing, isPicture, pictureToPdf } from './picturePage.js';
 import {
   PLOT_JOB_META,
   WALK_DEVICES_META,
@@ -383,6 +384,18 @@ async function rows(query, what) {
   return data || [];
 }
 
+// The database gives at most 1,000 rows an answer and says nothing of the rest, so a long list is read in parts.
+const PART = 1000;
+const inParts = (makeQuery) => (async () => {
+  const list = [];
+  for (;;) {
+    const { data, error } = await makeQuery().order('id').range(list.length, list.length + PART - 1);
+    if (error) return { data: null, error };
+    list.push(...(data || []));
+    if ((data || []).length < PART) return { data: list, error: null };
+  }
+})();
+
 async function optionalRows(makeQuery) {
   try {
     const query = makeQuery();
@@ -421,9 +434,59 @@ async function toUint8Array(blob) {
 }
 
 /**
+ * A device copied in Walkthru keeps the shared id of the one it was made from. Walkthru's own job file gives each copy
+ * its own node id for one (resolveUniqueSuiteIds in walk-package.ts), and so must a walk read straight from Walkthru:
+ * Plot gets the file, and its job would bring every copy in a second time (KAL-1055). The first one made keeps the id,
+ * also when it stays behind: deleted (`gone`), on a hidden page, or with no Category now.
+ * In a duplicated walk a node goes by the one it is a copy of (`firstOf`), made when that one was (`madeAt`).
+ * @returns {string[]} the names of the deleted ones
+ */
+export function nameNodeCopies({ nodes, gone = [], floors = [], pageOrder = null, firstOf = new Map(), madeAt = new Map() }) {
+  const hidden = new Set((Array.isArray(pageOrder) ? pageOrder : []).filter((entry) => entry?.hidden === true).map((entry) => `${entry.floorId}:${entry.pageIndex}`));
+  const place = new Map(floors.map((floor, at) => [floor.id, at]));
+  const travels = (node) => !node.deleted_at && node.node_type_id != null && !hidden.has(`${node.floor_id}:${node.page_index ?? 0}`);
+  const made = (node) => madeAt.get(firstOf.get(node.id)) || node.created_at || '';
+  const goneNames = [];
+  const groups = new Map();
+  for (const node of [...nodes, ...gone]) {
+    // A page copied inside the duplicated walk keeps the column, but its nodes are new devices with an id of their own.
+    if (firstOf.get(node.id) && node.suite_device_id !== node.id) node.copied_from = firstOf.get(node.id);
+    if (node.suite_device_id) groups.set(node.suite_device_id, [...(groups.get(node.suite_device_id) || []), node]);
+  }
+  for (const [shared, all] of groups) {
+    // Cut and pasted, a device is a new node made after the old one went: it is still that device.
+    const group = all.filter((node) => !node.deleted_at || all.some((other) => !other.deleted_at && Date.parse(made(other)) <= Date.parse(node.deleted_at)));
+    if (group.length < 2) {
+      if (group[0]?.deleted_at) goneNames.push(shared);
+      continue;
+    }
+    const taken = new Set();
+    const list = group.map((node) => {
+      const own = node.copied_from && !taken.has(node.copied_from) ? node.copied_from : node.id;
+      taken.add(own);
+      return { node, own, rank: [own === shared ? 0 : 1, made(node), node.page_index > 1_000_000 ? 1 : 0, travels(node) ? 0 : 1, place.get(node.floor_id) ?? 0, node.page_index ?? 0, own] };
+    });
+    const [first] = list.sort((a, b) => {
+      const at = a.rank.findIndex((value, i) => value !== b.rank[i]);
+      return at < 0 ? 0 : a.rank[at] < b.rank[at] ? -1 : 1;
+    });
+    for (const { node, own } of list) {
+      if (node.deleted_at) goneNames.push(node === first.node ? shared : own);
+      else if (node !== first.node && travels(node)) node.suite_device_id = own;
+    }
+  }
+  return goneNames;
+}
+
+// Walkthru's own rule for a closet's name (closet-names.ts there, KAL-1010).
+const CLOSET_NAME = /^(?:(?:mdf|idf)(?:\s?\/\s?(?:mdf|idf))?(?: (?:room|closet))?|(?:it|network|data|telecom|server) (?:room|closet))(?:[\s#-]*(?:\d{1,3}[a-z]?|[a-z])(?:[.-]\d{1,3}[a-z]?)?)?$/i;
+/** The IT closets of a walk: Nodes with a closet's name and no Category. Survey has none, and says they stay behind. */
+export const walkClosets = (nodes) => nodes.filter((node) => node.node_type_id == null && CLOSET_NAME.test(String(node.title || '').trim().replace(/\s+/g, ' '))).length;
+
+/**
  * One walk: its floors with their current PDF, its nodes, Categories, notes,
  * media assets (photos/videos/node audio), walk recordings and page locations.
- * Only PDFs travel; an image floor is reported, not sent.
+ * A PDF or a photo of a plan travels; a floor with any other file is reported, not sent.
  * Reads each PDF floor's real page count from storage when available so the
  * preview count matches the imported PDFs even for drawings without saved
  * page_order, devices, or places (#1907).
@@ -436,18 +499,33 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
     rows(db.from('walkthroughs').select('*').eq('id', walkthroughId).limit(1), 'name'),
     rows(db.from('floors').select('id, name, level_index, active_asset_id, client_id, updated_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('level_index'), 'floors'),
-    rows(db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location')
-      .eq('walkthrough_id', walkthroughId).is('deleted_at', null), 'nodes'),
-    optionalRows(() => db.from('notes').select('id, node_id, floor_id, text, updated_at')
-      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('updated_at', { ascending: true })),
-    optionalRows(() => db.from('media_assets').select('id, client_id, kind, node_id, floor_id, storage_path, captured_at_ms, duration_ms, created_at')
-      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('captured_at_ms', { ascending: true })),
+    rows(inParts(() => db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location, created_at')
+      .eq('walkthrough_id', walkthroughId).is('deleted_at', null)), 'nodes'),
+    optionalRows(() => inParts(() => db.from('notes').select('id, node_id, floor_id, text, updated_at')
+      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('updated_at', { ascending: true }))),
+    optionalRows(() => inParts(() => db.from('media_assets').select('id, client_id, kind, node_id, floor_id, storage_path, captured_at_ms, duration_ms, created_at')
+      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('captured_at_ms', { ascending: true }))),
     optionalRows(() => db.from('audio_recordings').select('id, duration_ms, storage_path, started_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('started_at', { ascending: false })),
     optionalRows(() => db.from('page_locations').select('floor_id, page_index, building, wing, floor_label')
       .eq('walkthrough_id', walkthroughId)),
   ]);
   if (!walks[0]) throw new Error('That walk was not found, or you cannot open it.');
+  const walkNodes = (id, columns, only = (query) => query) => inParts(() => only(db.from('nodes').select(columns).eq('walkthrough_id', id)));
+  // A device named after another node may be a copy of one that is gone.
+  const named = Boolean(walks[0].copied_from) || nodes.some((node) => node.suite_device_id && node.suite_device_id !== node.id);
+  const [firstNodes, goneHere, everyFirst] = await Promise.all([
+    walks[0].copied_from ? optionalRows(() => walkNodes(walkthroughId, 'id, copied_from', (query) => query.not('copied_from', 'is', null))) : [],
+    named ? optionalRows(() => walkNodes(walkthroughId, 'id, suite_device_id, created_at, deleted_at', (query) => query.not('deleted_at', 'is', null))) : [],
+    named && walks[0].copied_from ? optionalRows(() => walkNodes(walks[0].copied_from, 'id, suite_device_id, created_at, deleted_at')) : [],
+  ]);
+  const firstOf = new Map(firstNodes.map((n) => [n.id, n.copied_from]));
+  const copied = new Set(firstOf.values());
+  const goneNames = nameNodeCopies({
+    nodes, floors, pageOrder: walks[0].page_order, firstOf, madeAt: new Map(everyFirst.map((n) => [n.id, n.created_at])),
+    // Those deleted here, and those the first walk lost before it was duplicated.
+    gone: [...goneHere, ...everyFirst.filter((n) => n.deleted_at && !copied.has(n.id))],
+  });
   const assetIds = floors.map((f) => f.active_asset_id).filter(Boolean);
   const typeIds = [...new Set(nodes.map((n) => n.node_type_id).filter(Boolean))];
   const [assets, nodeTypes] = await Promise.all([
@@ -490,7 +568,8 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
     }
   }
 
-  const pageCountByAssetId = new Map();
+  // A plan that is a photo is one page.
+  const pageCountByAssetId = new Map(assets.filter(isPicture).map((asset) => [asset.id, 1]));
   if (downloadAsset && pendingDownloads.size > 0) {
     let pdfLibPromise = null;
     const getPdfLib = () => {
@@ -543,13 +622,14 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   }
 
   return {
-    walk: { id: walks[0].id, name: walks[0].name, page_order: walks[0].page_order, ...(walks[0].copied_from ? { copiedFrom: walks[0].copied_from } : {}) },
+    walk: { id: walks[0].id, name: walks[0].name, page_order: walks[0].page_order, ...(walks[0].copied_from ? { copiedFrom: walks[0].copied_from, gone: goneNames } : {}) },
     pageOrder: walkPageOrder,
     nodeTypes,
     notes,
     mediaAssets,
     audioRecordings,
     pageLocations,
+    ...(walkClosets(nodes) ? { extras: { closets: walkClosets(nodes) } } : {}),
     floors: floors.map((floor) => {
       const rawAsset = assetById.get(floor.active_asset_id) || null;
       const pdfPageCount = rawAsset ? (pageCountByAssetId.get(rawAsset.id) ?? null) : null;
@@ -589,11 +669,11 @@ function parsePageIndex(value) {
  * drawn mark from the page as it shows. On a sheet saved sideways the marks
  * would land in the wrong place without it (KAL-1000).
  */
-async function savedTurns({ blob, floorId, assetId, pageOrder, loadPdfLib = () => import('pdf-lib') }) {
+async function savedTurns({ blob, floorId, assetId, pageOrder, plainPdf = async (bytes) => bytes, loadPdfLib = () => import('pdf-lib') }) {
   let turns = [];
   try {
     const { PDFDocument } = await loadPdfLib();
-    const doc = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()), { ignoreEncryption: true, updateMetadata: false });
+    const doc = await PDFDocument.load(await plainPdf(new Uint8Array(await blob.arrayBuffer())), { ignoreEncryption: true, updateMetadata: false });
     turns = doc.getPages().map((page) => page.getRotation()?.angle || 0);
   } catch {
     // A PDF that can't be read here is taken as saved upright.
@@ -624,6 +704,8 @@ export async function applyWalkFloorPageOrder({
   pageOrder = null,
   nodes = [],
   pageLocations = [],
+  // Takes the lock off a PDF its maker locked against changes: its pages copy scrambled with it on.
+  plainPdf = async (bytes) => bytes,
   loadPdfLib = () => import('pdf-lib'),
 }) {
   const rawOrder = Array.isArray(pageOrder) ? pageOrder : [];
@@ -672,7 +754,7 @@ export async function applyWalkFloorPageOrder({
 
   const pdfLib = await loadPdfLib();
   const { PDFDocument, degrees } = pdfLib;
-  const srcBytes = new Uint8Array(await blob.arrayBuffer());
+  const srcBytes = await plainPdf(new Uint8Array(await blob.arrayBuffer()));
   const srcDoc = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
   const sourceCount = srcDoc.getPageCount();
   if (sourceCount <= 0) return { blob, nodes, pageLocations };
@@ -721,7 +803,12 @@ export async function applyWalkFloorPageOrder({
   const outDoc = await PDFDocument.create({ updateMetadata: false });
   // All pages in one copy: page by page, what they share went in once a page.
   const wanted = [...new Set(plan.filter((item) => item.kind === 'source').map((item) => item.sourcePageIndex))];
-  for (const index of wanted) keepOwnPictures(pdfLib, srcDoc, srcDoc.getPage(index));
+  const kept = wanted.map((index) => srcDoc.getPage(index));
+  for (const page of kept) {
+    keepOwnPictures(pdfLib, srcDoc, page);
+    dropLinksAway(pdfLib, srcDoc, page, kept);
+  }
+  noteLayers(pdfLib, srcDoc);
   const ready = new Map((await outDoc.copyPages(srcDoc, wanted)).map((page, at) => [wanted[at], page]));
   const pageIndexMap = new Map();
   for (const item of plan) {
@@ -748,6 +835,7 @@ export async function applyWalkFloorPageOrder({
     pageIndexMap.set(item.pageIndex, outDoc.getPageCount() - 1);
   }
 
+  keepLayers(pdfLib, outDoc);
   const outBytes = await outDoc.save();
   const outBlob = typeof Blob === 'function'
     ? new Blob([outBytes], { type: 'application/pdf' })
@@ -773,6 +861,24 @@ export async function applyWalkFloorPageOrder({
     });
   }
   return { blob: outBlob, nodes: remappedNodes, pageLocations: remappedPageLocations };
+}
+
+/**
+ * The file for one drawing of a walk or job. Two of them can be the very same PDF: a copied page, or the plan every
+ * floor of a building has. A Project keeps one document for the same bytes, so the second would land on the first with
+ * all its devices (KAL-1055). It gets a note after its last line, always the same one for the second, the third.
+ * @param {Map<string, string>} taken  hash -> the document another drawing of this walk or job already is
+ */
+async function fileOfItsOwn(blob, taken, documentId) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  for (let copy = 1; ; copy += 1) {
+    const note = copy > 1 ? new TextEncoder().encode(`\n%KalVoe copy ${copy}\n`) : new Uint8Array();
+    const out = new Uint8Array(bytes.length + note.length);
+    out.set(bytes);
+    out.set(note, bytes.length);
+    const sha = [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', out))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    if (!taken.has(sha) || taken.get(sha) === documentId) return { blob: copy > 1 ? new Blob([out], { type: 'application/pdf' }) : blob, sha };
+  }
 }
 
 async function refreshWalkAssets(supabase, walk) {
@@ -862,6 +968,11 @@ export async function sendWalkToProject({
   // Where each of its devices is now, by shared id (walkSheets.js deviceHomes): one that
   // went to another sheet takes its answers, photos and notes along.
   homes = null,
+  // The files its other drawings already are here, by the hash of their bytes (walkSheets.js bytesTaken).
+  taken = null,
+  // The Categories that only got a new name since it last came (categoryChange.js categoryRenames).
+  renames = null,
+  plainPdf = undefined,
   now = new Date().toISOString(),
 }) {
   const hasCustomDownload = typeof download === 'function';
@@ -872,11 +983,12 @@ export async function sendWalkToProject({
   const jobIds = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map((node) => node?.suite_device_id)));
   const jobNodes = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map((node) => String(node?.id ?? ''))));
   const totals = {
-    documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0, marks: 0, marksChanged: 0, markIds: [], scales: 0, answersLeft: 0, unchanged: 0,
+    documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0, marks: 0, marksChanged: 0, markIds: [], scales: 0, answersLeft: 0, unchanged: 0, otherCategory: [],
     notInModule: [], skippedFloors: [],
     ...(keepWaiting ? { waiting: 0 } : {}),
   };
   const missing = new Map();
+  const takenBytes = new Map(taken || []);
   const floors = walk.floors || [];
   const timesIn = new Map();
   for (const node of homes?.size ? floors.flatMap((floor) => floor?.nodes || []) : []) timesIn.set(node?.suite_device_id, (timesIn.get(node?.suite_device_id) || 0) + 1);
@@ -928,7 +1040,7 @@ export async function sendWalkToProject({
     const asset = hasConfirmedAsset
       ? refreshed.assetById.get(refreshedAssetId)
       : (refreshedAssetId === null ? null : floor.asset);
-    if (!asset?.storage_path || String(asset.format || '').toLowerCase() !== 'pdf') {
+    if (!isDrawing(asset)) {
       totals.skippedFloors.push({ floorId: floor.id, name: floor.name, reason: asset ? 'not a PDF' : 'no drawing' });
       countSkippedNodes(floor);
       continue;
@@ -964,6 +1076,12 @@ export async function sendWalkToProject({
       countSkippedNodes(floor);
       continue;
     }
+    if (isPicture(asset)) blob = await pictureToPdf(blob, asset.format);
+    if (!blob) {
+      totals.skippedFloors.push({ floorId: floor.id, name: floor.name, reason: 'not a PDF' });
+      countSkippedNodes(floor);
+      continue;
+    }
     const rawFloorLocations = Array.isArray(floor.pageLocations)
       ? floor.pageLocations
       : walkPageLocations.filter((loc) => loc?.floor_id === floor.id);
@@ -977,11 +1095,12 @@ export async function sendWalkToProject({
       pageOrder: walkPageOrder,
       nodes: marks.length ? [...(floor.nodes || []), ...marks] : floor.nodes,
       pageLocations: rawFloorLocations,
+      plainPdf,
     });
     const isMark = (row) => row?.stroke !== undefined;
     const prepared = { ...ordered, nodes: ordered.nodes.filter((row) => !isMark(row)) };
     if (marks.length) {
-      const turnOf = await savedTurns({ blob, floorId: floor.id, assetId, pageOrder: walkPageOrder });
+      const turnOf = await savedTurns({ blob, floorId: floor.id, assetId, pageOrder: walkPageOrder, plainPdf });
       const drawn = await drawnMarks.place({
         floorId: floor.id, blob: ordered.blob, rows: ordered.nodes.filter(isMark), before: marks, turnOf,
       });
@@ -997,7 +1116,8 @@ export async function sendWalkToProject({
     for (const part of parts) {
       const markups = part.markups || floor.markups;
       for (const { mark } of markups || []) if (mark?.id) totals.markIds.push(mark.id);
-      const { name, blob: floorBlob, nodes: floorNodes, pageLocations: floorPageLocations } = part;
+      const { name, nodes: floorNodes, pageLocations: floorPageLocations } = part;
+      const { blob: floorBlob, sha } = part.same ? { blob: part.blob, sha: part.document.content_sha256 } : await fileOfItsOwn(part.blob, takenBytes, part.document?.id);
       const pageLocationsMeta = buildPageLocationsMeta(floorPageLocations);
       const hasPageLocations = Object.keys(pageLocationsMeta).length > 0;
       const file = typeof File === 'function' ? new File([floorBlob], name, { type: 'application/pdf' }) : floorBlob;
@@ -1017,10 +1137,13 @@ export async function sendWalkToProject({
       }
       const doc = part.same ? part.document : await addPdfToProject(file, name, floor, part.document || null);
       if (!doc?.id) throw new Error(`Could not add "${name}".`);
+      if (sha) takenBytes.set(sha, doc.id);
       pageHomes.set(floor.id, [...(pageHomes.get(floor.id) || []), { documentId: doc.id, pages: part.pages ? new Map(part.pages) : null }]);
       if (linkPages && hasMarkups) awayLinks.push(...markups.filter(({ mark, linkPage }) => mark?.link?.pageId && !linkPage).map((markup) => ({ documentId: doc.id, ...markup })));
 
-      if (hasNodes || hasPageLocations || hasMarkups || plotPages.length || homes?.size) {
+      // A drawing that was here may still say a place its page no longer has.
+      const maySayPlace = Boolean(part.document && floorPageLocations?.length);
+      if (hasNodes || hasPageLocations || maySayPlace || hasMarkups || plotPages.length || homes?.size) {
         const handle = await openDoc(doc.id);
         let offThePage = null;
         try {
@@ -1055,6 +1178,7 @@ export async function sendWalkToProject({
               keepWaiting,
               fromWalkApp: walk.source !== 'Plot',
               plotDevices: jobHere?.devices || null,
+              renames,
               newToJob: (suiteId) => plotPages.length > 0 && (!jobHere || Boolean(jobHere.devices && !jobHere.devices[suiteId])),
             });
             if (attachMedia) await attachMedia({ documentId: doc.id, markers: out.markers });
@@ -1070,6 +1194,7 @@ export async function sendWalkToProject({
             totals.defaultNodes += out.defaultNodes;
             totals.unplaced += out.unplaced;
             totals.answersLeft += out.answersLeft;
+            totals.otherCategory.push(...out.otherCategory);
             totals.unchanged += Object.entries(out.markers).filter(([key, marker]) => stored[key] && markerWords(marker) === markerWords(stored[key])).length;
             for (const m of out.notInModule) {
               const entry = missing.get(m.nodeTypeId) || { ...m, count: 0 };
@@ -1097,11 +1222,13 @@ export async function sendWalkToProject({
             const { devices } = jobDevices({ before: before?.[walk.walk.id], nodes: floorNodes, markers: handle.getSurveyMarkers?.(), jobIds, jobNodes });
             if (devices) handle.setMeta(WALK_DEVICES_META, { ...before, [walk.walk.id]: devices });
           }
-          if (hasPageLocations && typeof handle.setMeta === 'function') {
-            const prevMeta = typeof handle.getMeta === 'function' ? handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) : null;
-            const mergedMeta = prevMeta && typeof prevMeta === 'object' && !Array.isArray(prevMeta)
-              ? { ...prevMeta, ...pageLocationsMeta }
-              : pageLocationsMeta;
+          const saidPages = (floorPageLocations || []).map((row) => String(Number(row?.page_index ?? row?.pageIndex) + 1));
+          const prevMeta = typeof handle.getMeta === 'function' ? handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) : null;
+          const hadPlaces = prevMeta && typeof prevMeta === 'object' && !Array.isArray(prevMeta);
+          if ((hasPageLocations || (hadPlaces && saidPages.some((page) => prevMeta[page]))) && typeof handle.setMeta === 'function') {
+            const mergedMeta = { ...(hadPlaces ? prevMeta : {}), ...pageLocationsMeta };
+            // A page whose place was taken off there has none here either.
+            for (const page of saidPages) if (!pageLocationsMeta[page]) delete mergedMeta[page];
             handle.setMeta(SUITE_PAGE_LOCATIONS_META_KEY, mergedMeta);
           }
           if (typeof handle.drain === 'function') await handle.drain();

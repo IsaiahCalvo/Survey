@@ -9,6 +9,7 @@
 
 import { walkthruAppUrl } from './suiteApps.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
+import { isDrawing, isPicture } from '../../supabase/functions/_shared/suite/picturePage.js';
 
 export const PROJECT_WALKS_EVENT = 'survey:project-walks-changed';
 export const WALKTHRU_ASSETS_BUCKET = 'walkthrough-assets';
@@ -265,11 +266,12 @@ export async function countWalkPages(client, bundle, loadPdfjs) {
   const floors = asList(bundle?.floors).map((floor) => ({
     ...floor,
     asset: asList(floor?.floor_assets).find((asset) => asset?.id === floor.active_asset_id) || null,
-  })).filter((floor) => floor.asset?.storage_path && String(floor.asset.format || '').toLowerCase() === 'pdf');
+  })).filter((floor) => isDrawing(floor.asset));
   if (!floors.length) return null;
   try {
     const [{ summarizeWalkPreview }, pdfjsLib] = await Promise.all([import('./walkthruHandoff.js'), loadPdfjs()]);
     const counted = await Promise.all(floors.map(async (floor) => {
+      if (isPicture(floor.asset)) return { ...floor, page_count: 1 };
       const url = await getWalkthruMediaSignedUrl(client, floor.asset.storage_path);
       if (!url) throw new Error('This drawing cannot be read.');
       const task = pdfjsLib.getDocument({ url, disableAutoFetch: true, disableStream: true, isEvalSupported: false });

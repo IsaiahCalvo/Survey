@@ -1,8 +1,8 @@
 // Walkthru migration of KAL-1055 (Dec 30), in a disposable local Postgres: it
 // skips cleanly without schema walkthru, and leaves a Duplicate it does not
 // know as it is. The new function itself was run on a full local copy of the
-// schema: a copy, and a copy of that copy, name the first walk, its floors, marks
-// and photos.
+// schema: a copy, and a copy of that copy, name the first walk, its floors, marks,
+// photos and nodes, the nodes in the order the first ones were made.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -11,6 +11,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const migration = readFileSync(resolve(import.meta.dirname, '../supabase/migrations/20261230063000_walkthru_kal_1055_copy_knows_its_first.sql'), 'utf8');
+const nodes = readFileSync(resolve(import.meta.dirname, '../supabase/migrations/20261230083000_walkthru_kal_1055_node_knows_its_first.sql'), 'utf8');
 const pgBinDirs = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin']
   .filter((dir) => existsSync(join(dir, 'initdb')));
 const env = { ...process.env, LC_ALL: 'C', LANG: 'C', PATH: [...pgBinDirs, process.env.PATH].join(':') };
@@ -43,10 +44,12 @@ test('a Duplicate this was not written for is left alone', { skip: !hasPostgres 
 
   // No schema walkthru: it skips and does not fail.
   assert.match(sql(migration).notes, /skipped/);
+  assert.match(sql(nodes).notes, /skipped/);
 
   sql(`create schema walkthru_private;
-    create schema walkthru; create table walkthru.walkthroughs(id uuid); create table walkthru.floors(id uuid); create table walkthru.annotations(id uuid);
+    create schema walkthru; create table walkthru.walkthroughs(id uuid); create table walkthru.floors(id uuid); create table walkthru.annotations(id uuid); create table walkthru.nodes(id uuid);
     create function walkthru_private.duplicate_walkthrough_internal(a uuid, b jsonb) returns int language sql as 'select 7';`);
   assert.match(sql(migration).notes, /unexpected walkthru_private\.duplicate_walkthrough_internal/);
+  assert.match(sql(nodes).notes, /unexpected walkthru_private\.duplicate_walkthrough_internal/);
   assert.equal(sql('select walkthru_private.duplicate_walkthrough_internal(null, null)').out, '7');
 });
