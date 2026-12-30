@@ -18,7 +18,7 @@
 // Node tests run it as it is.
 
 export { jobPhotos } from '../../supabase/functions/_shared/suite/jobPackage.js';
-import { stableId } from './walkthruHandoff.js';
+import { broughtMediaId, stableId } from './walkthruHandoff.js';
 
 const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -46,7 +46,8 @@ function walkMedia(walk, kind) {
   const out = [];
   const seen = new Set();
   for (const asset of list(walk?.mediaAssets ?? walk?.media_assets)) {
-    const key = clean(asset?.id);
+    const brought = broughtMediaId(asset);
+    const key = brought && !seen.has(brought) ? brought : clean(asset?.id);
     const file = clean(asset?.storage_path);
     const node = nodes.get(clean(asset?.node_id));
     if (!key || !file || seen.has(key) || clean(asset?.kind)?.toLowerCase() !== kind) continue;

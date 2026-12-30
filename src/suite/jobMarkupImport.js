@@ -6,7 +6,7 @@ import {
 } from '../utils/annotationCreationCommit.js';
 import { buildNewTextCommitJSON } from '../utils/textEditCommit.js';
 import { annotationObjectToCallout, calloutToAnnotationObject } from '../utils/calloutAnnotationBridge.js';
-import { SENT_TO_PLOT_META, WALK_DEVICES_META, pageToPoint } from './walkthruHandoff.js';
+import { SENT_TO_PLOT_META, WALK_DEVICES_META, pageToPoint, stableId } from './walkthruHandoff.js';
 import { JOB_MARKUPS_META, PLOT_FIELD_MARK, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { walkMarkToSurvey } from './walkMarkToSurvey.js';
 import { markPrint, sameSpot } from './surveyMarkup.js';
@@ -214,6 +214,24 @@ function deviceStandIns(handle) {
   return (mark) => String(mark?.id || '').startsWith(start) && here.has(mark.id.slice(start.length));
 }
 
+/**
+ * The same for a job whose drawings may have started here: Walkthru opens a file from Survey as a new walk, and names
+ * each mark after the walk and the id it had here (its import-walkthrough.ts), so a mark that comes back is known.
+ */
+export async function importReturnedMarkups(input) {
+  const { handle, floor, jobId } = input;
+  const arriving = new Set(floor.markups.map(({ mark }) => wholeId({ id: String(mark?.id || '') })));
+  const ownMarks = new Map();
+  const ids = Object.values(handle.getByPage() || {}).flatMap((entry) => (entry?.objects || []).map((object) => String(object?.data?.id || object?.id || '')));
+  // One sent from here and deleted since is still on the list, and stays out.
+  const sent = (handle.getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.sourceId && entry.sourceId === entry.id).map((entry) => String(entry.id));
+  await Promise.all([...new Set([...ids, ...sent])].filter(Boolean).map(async (id) => {
+    const name = await stableId('kalvoe-mark', jobId, id);
+    if (arriving.has(name)) ownMarks.set(name, id);
+  }));
+  return importJobMarkups({ ...input, ownMarks });
+}
+
 /** @returns {{marks:number, scales:number}} how many of each were added */
 export function importJobMarkups({ floor, ...rest }) {
   const isScale = ({ mark }) => mark?.shape === 'pageScale';
@@ -222,7 +240,7 @@ export function importJobMarkups({ floor, ...rest }) {
   return { marks: importMarks({ ...rest, floor: { ...floor, markups: floor.markups.filter((entry) => !isScale(entry) && !standsIn(entry.mark)) } }), scales };
 }
 
-function importMarks({ handle, floor, pageSize, jobId, newId }) {
+function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null }) {
   const byPage = { ...handle.getByPage() };
   const scales = normalizeMeasureScaleMeta(handle.getMeta(MEASURE_SCALES_META_KEY));
   const imported = [...(handle.getMeta(JOB_MARKUPS_META) || [])];
@@ -269,6 +287,14 @@ function importMarks({ handle, floor, pageSize, jobId, newId }) {
     }
     const page = pageSize(pageNumber);
     if (!page) continue;
+    // Drawn here before the drawing went to Walkthru: it stays as it is here, or deleted.
+    const own = ownMarks?.get(wholeId({ id: String(mark.id || '') }));
+    if (own) {
+      imported.push({ key, id: own, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id });
+      seen.add(key);
+      renumbered = true;
+      continue;
+    }
     // Plot made this sheet from the walk whose file it takes over: its marks are
     // the walk's own, moved with the plan. One deleted here since stays out.
     const walkId = String(mark.id || '').startsWith(PLOT_FIELD_MARK) ? mark.id.slice(PLOT_FIELD_MARK.length) : '';

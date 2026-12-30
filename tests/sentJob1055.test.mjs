@@ -160,3 +160,10 @@ test('a job file opened from Documents finds the one Project that has its drawin
   assert.equal(await ask(['p1', 'p3'], job('Ground floor')), null, 'in two Projects, the person picks');
   assert.equal(await ask([], job('Ground floor')), null);
 });
+
+test('marks and devices a walk brought are listed as sent, so ones deleted since stay out', async () => {
+  const doc = drawing({ a: marker('a', { suiteId: 'x', suiteWalkBaseline: { name: 'C-1', from: 'node' } }) }, [line('red')]);
+  await send(doc);
+  assert.deepEqual(Object.values(doc.meta[SENT_TO_PLOT_META]).flatMap((sent) => Object.keys(sent.devices || {})), ['x']);
+  assert.deepEqual(doc.meta[JOB_MARKUPS_META].map(({ id }) => id), ['red']);
+});
