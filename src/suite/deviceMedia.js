@@ -55,11 +55,12 @@ async function walkAssetPaths(supabase, ids) {
 
 /**
  * @param {object} input
- * @param {Array<{key:string,file:string,caption?:string,suiteId?:string}>} input.photos
+ * @param {Array<{key:string,file:string,caption?:string,suiteId?:string,deviceIds?:string[]}>} input.photos
  * @param {Array<{key:string,file:string,suiteId:string,walkthruId?:string,createdAt?:string}>} input.recordings
  *   voice notes and videos (`kind` 'video'); a walk read directly already has its voice notes on the nodes
  * @param {(file:string)=>Promise<Blob|null>} input.read
  * @param {boolean} [input.fromWalk]  `file` is a path in Walkthru's own storage
+ * @param {boolean} [input.isWalk]  Walkthru sent it, as a job file too
  * @param {Array<{markers:object}>} [input.files]  the Project's files as they are now
  * @param {(input:object)=>Promise<{added:number,failed:number}>} [input.addPhotos]  addPhotosToProject
  * @param {(input:object)=>Promise<object>} [input.upload]  uploadSurveyMedia
@@ -67,7 +68,7 @@ async function walkAssetPaths(supabase, ids) {
  */
 export async function openDeviceMedia({
   supabase, projectId = null, jobId = null, otherJobIds = [], photos = [], recordings = [], read,
-  fromWalk = false, files = [], addPhotos, upload, now = new Date().toISOString(),
+  fromWalk = false, isWalk = fromWalk, files = [], addPhotos, upload, now = new Date().toISOString(),
 }) {
   const refs = new Map(); // key -> ref
   const wanted = new Set([...photos, ...recordings].map((item) => item.key));
@@ -105,8 +106,11 @@ export async function openDeviceMedia({
   }
   const attach = async ({ documentId, markers }) => {
     for (const [key, marker] of Object.entries(markers)) {
-      const own = byDevice.get(marker?.suiteId);
-      if (!own) continue;
+      const from = marker?.suiteWalkBaseline?.from;
+      // A copy has the same shared id: each one gets its own. One Plot took over has Plot's id, so what a walk brings can't tell.
+      const unknown = !from || Boolean(isWalk && marker.suiteOrigin?.pageId);
+      const own = (byDevice.get(marker?.suiteId) || []).filter(({ deviceIds }) => !deviceIds || unknown || deviceIds.includes(from));
+      if (!own.length) continue;
       const brought = [];
       for (const item of own) {
         const known = refs.get(item.key);

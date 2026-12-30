@@ -5,13 +5,13 @@ import test from 'node:test';
 import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
 import assert from 'node:assert/strict';
-import { jobToWalk, joinJobResults } from '../src/suite/jobPackage.js';
+import { jobPhotos, jobRecordings, jobToWalk, joinJobResults } from '../src/suite/jobPackage.js';
 import { sendWalkToProject } from '../src/suite/walkthruHandoffRun.js';
 import { PLOT_JOB_META, WALK_DEVICES_META } from '../src/suite/walkthruHandoff.js';
 import { plotReturnManifest, readReturnDocuments, withFieldChanges } from '../src/suite/plotReturn.js';
-import { deletedJobDevices, deviceHomes, drawingsGone, openWalkSheets } from '../src/suite/walkSheets.js';
+import { deletedJobDevices, deviceHomes, drawingsGone, markDevicesGone, openWalkSheets } from '../src/suite/walkSheets.js';
 import { connectWaiting } from '../src/suite/templateRule.js';
-import { JOB_MARKUPS_META, jobMarkupKey } from '../src/suite/jobReturn.js';
+import { deviceKeys, JOB_MARKUPS_META, jobMarkupKey } from '../src/suite/jobReturn.js';
 import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { openJobSheets } from '../src/suite/jobSheets.js';
 import { arrivalWords, readProjectFiles, walkNoteOf } from '../src/suite/suiteArrival.js';
@@ -78,7 +78,7 @@ test('a device deleted in Survey stays out when the job comes again, and Plot is
   delete p.docs.get('doc-1').markers[key];
 
   const back = await p.sendBack();
-  assert.deepEqual(back.removed, [{ suiteId: 'cam-2', tag: 'C-1-02', pageId: 'B01' }]);
+  assert.deepEqual(back.removed, [{ suiteId: 'cam-2', tag: 'C-1-02', pageId: 'B01', nativeId: 'd2' }]);
   assert.equal(back.items.some((entry) => entry.suiteId === 'cam-2'), false);
 
   for (let again = 0; again < 2; again += 1) {
@@ -170,6 +170,18 @@ test('a Building, Wing or Floor goes back only when the field changed it', async
   assert.deepEqual({ suiteId, building, wing, floor }, { suiteId: 'cam-3', building: 'Annex', wing: 'East', floor: undefined });
 });
 
+test('a device of the walk that Plot had no Block for goes back with its Tag and Location, not as a device with no name', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const doc = p.docs.get('doc-1');
+  // As the walk left it: the sheet became Plot's, and Plot never sent this one.
+  delete doc.meta[PLOT_JOB_META].devices['cam-3'];
+  const marker = doc.markers[p.keyOf('doc-1', 'cam-3')];
+  Object.assign(marker, { location: 'Lobby', suiteCategory: { name: 'Water sensor' }, suiteWalkBaseline: { ...marker.suiteWalkBaseline, location: 'Lobby', walk: { name: 'C-1-03', location: 'Lobby' } }, suiteOrigin: { ...marker.suiteOrigin, pageId: 'P01' } });
+  const { items } = await p.sendBack();
+  assert.deepEqual(items.map(({ suiteId, tag, location, pageId }) => [suiteId, tag, location, pageId]), [['cam-3', 'C-1-03', 'Lobby', 'B01']]);
+});
+
 test('devices with no Typical still get plain steps', () => {
   const none = { code: null, items: [] };
   assert.deepEqual(sharedChecklist([none]), ['Is the device installed?']);
@@ -194,12 +206,13 @@ test('a drawing in no Project still says what the field changed', async () => {
   const doc = p.docs.get('doc-1');
   delete doc.markers[p.keyOf('doc-1', 'cam-2')];
   const back = await p.sendBack('doc-1');
-  assert.deepEqual(back.removed, [{ suiteId: 'cam-2', tag: 'C-1-02', pageId: 'B01' }]);
+  assert.deepEqual(back.removed, [{ suiteId: 'cam-2', tag: 'C-1-02', pageId: 'B01', nativeId: 'd2' }]);
 
   // Moved to another loose drawing of the job, it was not deleted.
   const other = p.docs.get('doc-2');
   const { markers } = other;
-  markers.moved = { ...Object.values(doc.markers)[0], suiteId: 'cam-2' };
+  const [any] = Object.values(doc.markers);
+  markers.moved = { ...any, suiteId: 'cam-2', suiteWalkBaseline: { ...any.suiteWalkBaseline, from: 'd2' } };
   assert.equal((await p.sendBack('doc-1')).removed, undefined);
 
   // In a second copy of the job, it was.
@@ -481,4 +494,78 @@ test('two crews on one job: a send back says what the note and answers were, and
   assert.deepEqual([marker().checklistResponses.plate.selection, marker().checklistResponses.cable.selection], ['N', 'N']);
   const [again] = (await p.sendBack()).items;
   assert.deepEqual(again.was, { notes: 'Desk note\nCrew one', answers: { plate: 'N' } });
+});
+
+// A device copied in Plot keeps its shared id, so each copy is told from the others by Plot's own id for it.
+const twin = (id, tag, pageId, x) => ({ ...item(1, pageId), tag, position: { x, y: 0.6 }, source: { app: 'plot', nativeId: id } });
+const copied = () => plotJob([item(1), twin('d1b', 'C-1-09', 'B01', 0.7), twin('d1c', 'C-2-01', 'B02', 0.1), item(2)]);
+const markerOf = (p, from) => [...p.docs.values()].flatMap((doc) => Object.values(doc.markers)).find((marker) => marker.suiteWalkBaseline.from === from);
+
+test('a device copied in Plot: each copy keeps its own words, and each goes back as itself', async () => {
+  const p = project();
+  await p.bring(copied());
+  assert.deepEqual(['d1', 'd1b', 'd1c'].map((id) => markerOf(p, id)?.name), ['C-1-01', 'C-1-09', 'C-2-01']);
+  for (const id of ['d1', 'd1b', 'd1c']) markerOf(p, id).note = { ...markerOf(p, id).note, text: `Crew at ${id}` };
+  markerOf(p, 'd1c').location = 'Lobby';
+
+  const told = async () => (await p.sendBack()).items.map((one) => [one.source.nativeId, one.copy, one.notes, one.location]);
+  const all = [['d1', true, 'Crew at d1', undefined], ['d1b', true, 'Crew at d1b', undefined], ['d1c', true, 'Crew at d1c', 'Lobby']];
+  assert.deepEqual(await told(), all);
+
+  // The job again, in another order: nothing swaps, nothing doubles.
+  const job = copied();
+  await p.bring({ ...job, items: [...job.items].reverse() });
+  assert.deepEqual(p.ids(), ['cam-1', 'cam-1', 'cam-1', 'cam-2']);
+  assert.deepEqual(await told(), all);
+});
+
+test('a copy deleted in Survey stays out, and the device it was made from stays in', async () => {
+  const p = project();
+  await p.bring(copied());
+  const [key] = Object.entries(p.docs.get('doc-1').markers).find(([, marker]) => marker.suiteWalkBaseline.from === 'd1b');
+  delete p.docs.get('doc-1').markers[key];
+  assert.deepEqual((await p.sendBack()).removed, [{ suiteId: 'cam-1', tag: 'C-1-09', pageId: 'B01', nativeId: 'd1b' }]);
+  assert.deepEqual((await p.bring(copied())).deletedHere, ['C-1-09']);
+  assert.deepEqual([markerOf(p, 'd1b'), markerOf(p, 'd1')?.name, markerOf(p, 'd1c')?.name], [undefined, 'C-1-01', 'C-2-01']);
+});
+
+test('a walk that comes again after Plot took its devices over deletes none of them', async () => {
+  const p = project();
+  const walk = (more = {}) => ({ ...plotJob([1, 2].map((n) => ({ ...item(n), ...(n === 1 ? more : {}), source: { app: 'walkthru', nativeId: `n${n}` } }))), sourceApp: 'walkthru' });
+  await p.bring(walk());
+  await p.bring(plotJob());
+  assert.equal(markerOf(p, 'd1')?.suiteId, 'cam-1', 'it has Plot\'s own id now');
+  const again = await p.bring(walk({ location: 'Late door' }));
+  assert.deepEqual(again.deletedHere, []);
+  assert.equal(markerOf(p, 'd1').location, 'Late door');
+  assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4']);
+});
+
+test('a copy whose Block is gone from the job is not taken for another copy on its page', () => {
+  const { itemOf } = deviceKeys([twin('d1b', 'C-1-09', 'B01', 0.7), twin('d1c', 'C-2-01', 'B02', 0.1)]);
+  const marker = (from, pageId) => ({ suiteId: 'cam-1', suiteOrigin: { pageId }, suiteWalkBaseline: { from } });
+  assert.equal(itemOf('cam-1', marker('d1', 'B01')), null);
+  assert.equal(itemOf('cam-1', marker('d1c', 'B01')).tag, 'C-2-01', 'one that moved is still itself');
+  // Brought in before Survey kept Plot's own id: its page says which.
+  assert.equal(itemOf('cam-1', marker(undefined, 'B02')).tag, 'C-2-01');
+});
+
+test('a job\'s photos and recordings say which copy they are of', () => {
+  const media = ['photo', 'audio'].map((kind) => ({ mediaId: `m-${kind}`, kind, suiteId: 'cam-1', file: `media/${kind}`, mimeType: kind === 'photo' ? 'image/jpeg' : 'audio/mp4' }));
+  const job = { ...copied(), media };
+  job.items[1].mediaIds = media.map((one) => one.mediaId);
+  assert.deepEqual([...jobPhotos(job), ...jobRecordings(job)].map((one) => one.deviceIds), [['d1b'], ['d1b']]);
+  const plain = { ...plotJob(), media };
+  plain.items[0].mediaIds = media.map((one) => one.mediaId);
+  assert.ok(jobPhotos(plain).every((one) => !one.deviceIds));
+});
+
+test('a drawing that changed is a new document: what the job no longer has is said there', async () => {
+  const opened = [];
+  await markDevicesGone({
+    files: [{ id: 'old', markers: { a: { suiteId: 'cam-9', name: 'C-9', suiteWalkBaseline: { from: 'd9' } } }, plotJob: { jobId: 'job-1' } }],
+    walk: jobToWalk(plotJob(), []), jobId: 'job-1', isWalk: false, touched: new Set(['old']), newIds: new Map([['old', 'new']]),
+    openDoc: async (id) => { opened.push(id); return { getSurveyMarkers: () => ({}), applySurveyMarkers: () => {} }; },
+  });
+  assert.deepEqual(opened, ['new']);
 });

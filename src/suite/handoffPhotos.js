@@ -38,8 +38,10 @@ export const walkVideos = (walk) => walkMedia(walk, 'video').map((video) => ({ .
 
 function walkMedia(walk, kind) {
   const nodes = new Map();
-  for (const floor of list(walk?.floors)) {
-    for (const node of list(floor?.nodes)) if (clean(node?.id)) nodes.set(node.id, node);
+  const times = new Map();
+  for (const node of list(walk?.floors).flatMap((floor) => list(floor?.nodes))) {
+    if (clean(node?.id)) nodes.set(node.id, node);
+    if (clean(node?.suite_device_id)) times.set(clean(node.suite_device_id), (times.get(clean(node.suite_device_id)) || 0) + 1);
   }
   const out = [];
   const seen = new Set();
@@ -51,7 +53,7 @@ function walkMedia(walk, kind) {
     if (!node || node.node_type_id == null) continue;
     seen.add(key);
     const suiteId = clean(node.suite_device_id) || node.id;
-    out.push({ key, file, caption: caption(node.title), suiteId });
+    out.push({ key, file, caption: caption(node.title), suiteId, ...(times.get(suiteId) > 1 ? { deviceIds: [node.id] } : {}) });
   }
   return out;
 }

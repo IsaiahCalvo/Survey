@@ -659,6 +659,18 @@ export async function stableId(...words) {
 }
 
 /**
+ * Copies of a device in one job share its shared id (docs/suite/SUITE-RULES.md), so there a device is its shared id
+ * with the id its own app has for it, which the marker keeps (`suiteWalkBaseline.from`).
+ */
+export const copyKey = (suiteId, id) => `${suiteId}\0${id}`;
+
+/** True for a device of the job that was deleted here (walkSheets.js deletedJobDevices), not for a copy of it. */
+export function leftOutHere(deletedHere, suiteId, id) {
+  const gone = deletedHere?.get?.(suiteId);
+  return Boolean(gone && (!gone.nativeId || !id || gone.nativeId === id)) || Boolean(id && deletedHere?.has?.(copyKey(suiteId, id)));
+}
+
+/**
  * The marker ids a walk's devices take in one document: suiteId -> ids, one for
  * each node that has it (a copied node keeps its shared id). null where the
  * browser can't make them (a page that is not on https).
@@ -966,7 +978,7 @@ export function buildWalkMarkers(input) {
   }
 
   // A copied node keeps its shared id, so one id can sit on several markers:
-  // each node takes the next unused marker with its id, in order.
+  // each node takes the one it made, else the next one no other node made.
   const bySuiteId = new Map();
   for (const [key, marker] of Object.entries(existingMarkers || {})) {
     if (!marker) continue;
@@ -987,6 +999,24 @@ export function buildWalkMarkers(input) {
     const first = untouchedMarkerText(list[0].marker);
     if (first) doubles.push(...list.slice(1).filter(({ marker }) => untouchedMarkerText(marker) === first).map(({ key }) => key));
   }
+
+  const nodeIds = new Set((nodes || []).map((node) => clean(node?.id)).filter(Boolean));
+  // A marker waits for its own node. Only the first of two that came from one node does: the other is free.
+  const kept = new Set();
+  for (const list of bySuiteId.values()) {
+    const seen = new Set();
+    for (const { key, marker } of list) {
+      const from = marker.suiteWalkBaseline?.from;
+      if (nodeIds.has(from) && !seen.has(from)) kept.add(key);
+      seen.add(from);
+    }
+  }
+  const markerFor = (suiteId, node) => {
+    const list = bySuiteId.get(suiteId) || [];
+    const own = list.findIndex(({ marker }) => clean(node.id) && marker.suiteWalkBaseline?.from === clean(node.id));
+    const at = own >= 0 ? own : list.findIndex(({ key }) => !kept.has(key));
+    return at < 0 ? null : list.splice(at, 1)[0];
+  };
 
   const markers = {};
   const missing = new Map();
@@ -1052,7 +1082,7 @@ export function buildWalkMarkers(input) {
       changedDate: now,
     };
 
-    const prior = suiteId ? (bySuiteId.get(suiteId) || []).shift() : null;
+    const prior = suiteId ? markerFor(suiteId, node) : null;
     if (prior) {
       // Keep what the field has done: answers, Entity, note, spot, and any
       // Tag or place fields edited in Survey (#1593). Backfill empty notes and
@@ -1112,6 +1142,7 @@ export function buildWalkMarkers(input) {
           ...suiteWalkBaseline,
           note: (underPlot ? '' : noteText) || (clearedByJob ? '' : baselineNote) || '',
           ...(walkWords ? { walk: walkWords } : {}),
+          ...(!underPlot && clean(node.id) ? { from: clean(node.id) } : priorBaseline?.from ? { from: priorBaseline.from } : {}),
           // The answers the last job file brought, so a send back says only the ones changed here.
           ...(fromJob ? { answers: answers.brought } : priorBaseline?.answers ? { answers: priorBaseline.answers } : {}),
           ...(nextSpot ? { spot: nextSpot } : {}),
@@ -1142,6 +1173,7 @@ export function buildWalkMarkers(input) {
         ...(fromWalkApp ? { walk: walkBaselineOf(fromWalk, incomingNoteText) } : {}),
         ...(bounds && !clean(node.origin_page_id) ? { spot: walkSpotOf(bounds, pageNumber) } : {}),
         ...(clean(node.origin_page_id) ? { answers: answers.brought } : {}),
+        ...(clean(node.id) ? { from: clean(node.id) } : {}),
       },
       checklistResponses: answers.checklistResponses,
       entityId: entity?.id ?? null,

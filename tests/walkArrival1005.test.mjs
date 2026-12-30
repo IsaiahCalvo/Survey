@@ -187,6 +187,22 @@ test('a job from a computer stores a voice note on its marker, once', async () =
   assert.equal(markers.a.note.media[0].sourceId, 'v1');
 });
 
+test('a copied device has its own photos, and one Plot took over loses none a walk brings', async () => {
+  const take = async (input, from, extra = {}) => {
+    const media = await openDeviceMedia({ ...input, read: async () => new Blob(['x']), upload: async ({ mediaId }) => ({ id: mediaId, kind: 'photo', bucket: 'survey-media', path: 'x' }) });
+    const markers = { a: { id: 'a', suiteId: 'd1', suiteWalkBaseline: { from }, ...extra } };
+    await media.attach({ documentId: 'doc', markers });
+    return (markers.a.note?.media || []).map((item) => item.sourceId);
+  };
+  const photos = [{ key: 'p1', file: 'media/p1.jpg', suiteId: 'd1', deviceIds: ['n1'] }, { key: 'p2', file: 'media/p2.jpg', suiteId: 'd1', deviceIds: ['n2'] }];
+  assert.deepEqual(await take({ photos }, 'n1'), ['p1']);
+  assert.deepEqual(await take({ photos }, 'n2'), ['p2']);
+  assert.deepEqual(await take({ photos }, undefined), ['p1', 'p2']);
+  const taken = { suiteOrigin: { pageId: 'B01' } };
+  assert.deepEqual(await take({ photos, isWalk: true }, 'plot-1', taken), ['p1', 'p2']);
+  assert.deepEqual(await take({ photos }, 'n1', taken), ['p1']);
+});
+
 test('a photo that comes back in its own job is not stored a second time', async () => {
   const markers = { m: { suiteId: 'm', note: { text: '', media: [{ id: 'p1', kind: 'photo', bucket: 'survey-media', path: 'doc/m/p1.jpg' }] } } };
   const media = await openDeviceMedia({
