@@ -53,7 +53,8 @@ import { shouldSnapToLinear, getMidpoint } from '../utils/lineGeometry.js';
 import { dimensionCaptionOffset, dimensionCaptionTurn, dimensionLeader, isDimensionMeasure, normalizeDimensionCaptionTurn, normalizeDimensionLeader } from '../utils/measure/dimensionLine.js';
 import { movePolyVertexPoints } from '../utils/polyDraft.js';
 import { insertSplineCorner, isBezierSpline, keepPivot, markBezierSpline, moveSplineCorner, moveSplineHandle, polySplineStep, splineSpanMidpoint, splineSpans } from '../utils/polySpline.js';
-import { collectEndpointCandidates, resolveDrawSnap, drawSnapEventOptions } from '../utils/drawSnap.js';
+import { collectEndpointCandidates, resolveDrawSnap, drawSnapEventOptions, isCoarseSnapPointer } from '../utils/drawSnap.js';
+import { getMarkGroup, markToolForAnnotation } from '../utils/markToolGroup.js';
 // UX 2026-09-09: a cloud polygon/polyline vertex drag replays the approved
 // studio's moveVertex(): only the dragged vertex's corner is re-fitted and the
 // resulting per-vertex memory rides on the annotation (data.pdfCloudVertexState)
@@ -86,7 +87,9 @@ import {
   lockAspectToBiggerMove,
   keepsProportions,
   calloutSnapBox,
+  withSquareGuide,
 } from '../utils/snapGuides.js';
+import { createSquareSnapGate, snapToSquare, squareGuide } from '../utils/squareSnap.js';
 // UX: 2026-04-20 — Group / Ungroup. Auto-expand-on-click reads each clicked
 // annotation's / callout's groupId and, if present, expands selection to
 // every member of that group on the page. Same helper module powers App's
@@ -304,6 +307,15 @@ function resetSnapIfNewDrag(ds) {
   ds.snapBox = undefined;
   ds.snapTargets = undefined;
   ds.resizeSnapTargets = undefined;
+  ds.squareGate = undefined;
+}
+
+// KAL-1061: the marks that settle on a square or circle (squareSnap.js): a
+// Rectangle or Ellipse, a cloud border included. Not a link box or a note.
+function isSquareSnapMark(obj) {
+  const type = String(obj?.type || '').toLowerCase();
+  return (type === 'rect' || type === 'ellipse' || type === 'circle')
+    && ['rect', 'ellipse'].includes(markToolForAnnotation(obj)) && getMarkGroup(obj) === 'shape';
 }
 
 // w59 — the same for a group move: every movable member's id and the boxes
@@ -4022,8 +4034,9 @@ export function useSVGInteraction({
         && !(keepsProportions(resizeObj) && affectsX && affectsY);
       let resizePtrX = svgPoint.x;
       let resizePtrY = svgPoint.y;
+      let resizeEdgeHeld = null;
+      resetSnapIfNewDrag(ds);
       if (resizeSnapOn) {
-        resetSnapIfNewDrag(ds);
         if (ds.resizeSnapTargets === undefined) {
           ds.resizeSnapTargets = collectSnapTargets({ indices: [ds.annotationIndex] });
         }
@@ -4035,6 +4048,7 @@ export function useSVGInteraction({
         }, ds.resizeSnapTargets, snapThreshold(inverseScale));
         resizePtrX += off.dx;
         resizePtrY += off.dy;
+        resizeEdgeHeld = off;
       }
       // Owner 2026-11-02 (copy Drawboard, utils/pageEdgeRules.js): the dragged
       // side of an upright mark stops at the page edge. The side sits at the
@@ -4169,6 +4183,47 @@ export function useSVGInteraction({
         }
       }
 
+      // KAL-1061: a Rectangle or Ellipse whose sides come close settles on a
+      // square or circle, at any turn, and lets go as the pull goes on.
+      let resizeSquare = false;
+      if (!e.shiftKey && !isAnnotationSnapFree(e) && isSquareSnapMark(resizeObj)) {
+        const rawW = ds.originalProps.width;
+        const rawH = ds.originalProps.height;
+        const pointer = { unitsPerPx: inverseScale, coarse: isCoarseSnapPointer(e) };
+        ds.squareGate ??= createSquareSnapGate({
+          width: rawW * ds.originalProps.scaleX,
+          height: rawH * ds.originalProps.scaleY,
+          corner: affectsX && affectsY,
+          ...pointer,
+        });
+        const askedW = Math.abs(rawW * newScaleX);
+        const askedH = Math.abs(rawH * newScaleY);
+        // An upright mark stays on the page (a tilted one resizes freely).
+        const upright = resizeAngleMod < 0.01 || resizeAngleMod > 359.99;
+        const room = (anchor, pageSize, growsLow, asked) => {
+          if (!upright || !(pageSize > 0)) return Infinity;
+          const free = fromCentre ? 2 * Math.min(anchor, pageSize - anchor) : growsLow ? anchor : pageSize - anchor;
+          return Math.max(free, asked);
+        };
+        const settled = snapToSquare({
+          width: askedW,
+          height: askedH,
+          affectsX,
+          affectsY,
+          heldX: !!resizeEdgeHeld?.snappedX,
+          heldY: !!resizeEdgeHeld?.snappedY,
+          maxWidth: room(worldAnchorX, pageWidth, isLeftHandle !== (newScaleX < 0), askedW),
+          maxHeight: room(worldAnchorY, pageHeight, isTopHandle !== (newScaleY < 0), askedH),
+          gate: ds.squareGate,
+          ...pointer,
+        });
+        if (settled.square) {
+          resizeSquare = true;
+          newScaleX = (newScaleX < 0 ? -settled.width : settled.width) / rawW;
+          newScaleY = (newScaleY < 0 ? -settled.height : settled.height) / rawH;
+        }
+      }
+
       // UX 2026-04-20: unified newLeft/newTop formula that pins the WORLD
       // anchor (the rendered position of the opposite handle) in place at
       // every rotation angle. Compute the new center by adding a locally-
@@ -4252,18 +4307,21 @@ export function useSVGInteraction({
         anchorY: resizeAnchorY,
       };
       setInteractionState('resizing');
+      const squareLine = resizeSquare
+        ? squareGuide({ left: newLeft, top: newTop, width: newWidth, height: newHeight, angle: origAngleDeg }, ds.handleId)
+        : null;
       if (resizeSnapOn) {
         // Guides for the edge(s) really being dragged (upright mark, so the
         // fixed side sits on the world anchor).
         const finalBox = { left: newLeft, top: newTop, width: newWidth, height: newHeight };
         const movingX = Math.abs(newLeft - worldAnchorX) < 1e-6 ? newLeft + newWidth : newLeft;
         const movingY = Math.abs(newTop - worldAnchorY) < 1e-6 ? newTop + newHeight : newTop;
-        applySnapGuides(buildSnapGuides(finalBox, {
+        applySnapGuides(withSquareGuide(buildSnapGuides(finalBox, {
           x: affectsX ? [{ kind: 'edge', value: movingX }] : [],
           y: affectsY ? [{ kind: 'edge', value: movingY }] : [],
-        }, ds.resizeSnapTargets));
+        }, ds.resizeSnapTargets), squareLine));
       } else {
-        applySnapGuides(null);
+        applySnapGuides(withSquareGuide(null, squareLine));
       }
 
       // UX 2026-04-19 diag: throttle-logged pointermove during resize so
