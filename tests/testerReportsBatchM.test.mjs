@@ -27,7 +27,7 @@ test('#1889: a stale tab cannot silently write over a project rename', () => {
   const dash = read('src/Dashboard.jsx');
   assert.match(dash, /\{ expectedName: project\.name \}/);
   assert.match(dash, /err\?\.code === 'PROJECT_NAME_CHANGED'/);
-  assert.match(dash, /notifyLibraryChangedInOtherTabs\(\);\n\s*await refetchProjects\(\);/);
+  assert.match(dash, /notifyLibraryChangedInOtherTabs\(\);\n\s*(?:\/\/.*\n\s*)?void refetchProjects\(\)/);
 });
 
 test('#1889: a rename in one tab makes the other tabs read their lists again', async () => {

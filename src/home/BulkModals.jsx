@@ -258,18 +258,22 @@ export function RenameModal({ open, onClose, title = 'Rename', fieldLabel = 'Nam
   // was made on the empty field and React then wrote the name in, which puts
   // the caret at the end (measured: 15,15 on "Sheet A-103.pdf").
   const [openedWith, setOpenedWith] = useState(null);
-  if (open && openedWith !== initialName) {
+  const [saving, setSaving] = useState(false);
+  // Once, as it opens: while the save runs the lists already show the new
+  // name, and put the old one back if it fails. What was typed stays.
+  if (open && openedWith === null) {
     setOpenedWith(initialName);
     setName(initialName);
+    setSaving(false);
   } else if (!open && openedWith !== null) {
     setOpenedWith(null);
   }
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (openedWith === null) return undefined;
     // Shell audit 2026-10-13 (Drawboard, Finder): the name is preselected
     // WITHOUT its ".pdf", so typing replaces the name and keeps the type.
-    const [start, end] = renameSelectionRange(initialName);
+    const [start, end] = renameSelectionRange(openedWith);
     const frame = requestAnimationFrame(() => {
       const input = inputRef.current;
       if (!input) return;
@@ -277,14 +281,24 @@ export function RenameModal({ open, onClose, title = 'Rename', fieldLabel = 'Nam
       try { input.setSelectionRange(start, end); } catch { input.select(); }
     });
     return () => cancelAnimationFrame(frame);
-  }, [initialName, open]);
+  }, [openedWith]);
 
   const trimmed = name.trim();
   // Owner 2026-10-02: only a real change is saved. The same name just closes.
-  const unchanged = trimmed === (initialName || '').trim();
-  const submit = () => {
-    if (!trimmed) return;
-    if (!unchanged) onConfirm?.(trimmed);
+  const unchanged = trimmed === (openedWith || '').trim();
+  // KAL-1018: the window stays up while it saves, and when it could not be
+  // saved (`false`), so the name does not have to be typed again.
+  const submit = async () => {
+    if (!trimmed || saving) return;
+    if (!unchanged) {
+      const result = onConfirm?.(trimmed);
+      if (typeof result?.then === 'function') {
+        setSaving(true);
+        const saved = await result.catch(() => false);
+        setSaving(false);
+        if (saved === false) return;
+      }
+    }
     onClose?.();
   };
 
@@ -297,10 +311,14 @@ export function RenameModal({ open, onClose, title = 'Rename', fieldLabel = 'Nam
       open={open}
       title={title}
       onClose={onClose}
+      busy={saving}
       footer={(
         <>
-          <button type="button" onClick={onClose} className="hub-btn dialog-touch-pad">Cancel</button>
-          <button type="button" disabled={!trimmed || unchanged} onClick={submit} className="hub-btn hub-btn--primary dialog-touch-pad">Save</button>
+          <button type="button" disabled={saving} onClick={onClose} className="hub-btn dialog-touch-pad">Cancel</button>
+          <button type="button" disabled={!trimmed || unchanged || saving} aria-busy={saving || undefined} onClick={submit} className="hub-btn hub-btn--primary dialog-touch-pad" style={{ position: 'relative' }}>
+            <span style={saving ? { visibility: 'hidden' } : undefined}>Save</span>
+            {saving && <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}><Spinner size={14} color="currentColor" /></span>}
+          </button>
         </>
       )}
     >

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
+import { failureWords } from '../src/utils/failureWords.js';
 
 // Exercise the real query builder with a synthetic transport. The app client
 // and JSX module otherwise require the Vite runtime.
@@ -82,9 +83,9 @@ function deletion(getCount) {
   const events = [];
   const item = { id: 'i_x', text: 'Inspect' };
   const remove = new Function('orderedMods', 'getChecklistItemUsageCount', 'showToast', 'setArchiveConfirm',
-    'hardDeleteItemInModule', 'console', deleteSource + '\nreturn deleteItemInModule;')(
+    'hardDeleteItemInModule', 'console', 'failureWords', deleteSource + '\nreturn deleteItemInModule;')(
     [{ categories: [{ items: [item] }] }], getCount,
-    message => events.push(message), info => events.push(['archive', info.usage]), () => events.push('delete'), { warn() {} });
+    message => events.push(message), info => events.push(['archive', info.usage]), () => events.push('delete'), { warn() {} }, failureWords);
   return { events, run: () => remove(0, 0, item.id) };
 }
 

@@ -17,6 +17,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import '../components/PdfToolsDialog.css';
 import '../components/ExportPdfDialog.css';
 import './projectExport.css';
+import { failureWords } from '../utils/failureWords.js';
 
 const MARKS = [
   { value: 'marks', label: 'With marks', ariaLabel: 'With marks. Each file as Download with marks gives it.' },
@@ -106,7 +107,7 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
       onClose();
     } catch (err) {
       console.warn('[projectExport] failed', err);
-      if (!cancelled.current) { setProgress(null); setError("The project couldn't be exported. Check your connection and try again."); }
+      if (!cancelled.current) { setProgress(null); setError(failureWords('The project couldn’t be exported', err)); }
     }
   };
 

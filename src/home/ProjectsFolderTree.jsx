@@ -859,15 +859,18 @@ export default function ProjectsFolderTree({
     setLocalProjects((prev) => prev.map((p) => (
       p.id === id ? { ...p, name, updated_at: new Date().toISOString() } : p
     )));
-    if (!project || !onRenameProject) return;
+    if (!project || !onRenameProject) return undefined;
     const seen = typeof expectedName === 'string' ? { ...project, name: expectedName } : project;
     // Not saved (no connection, no access): put the name back at once. The
     // parent re-reads the list too, but offline that read can't answer (#2208).
-    void Promise.resolve(onRenameProject(seen, name)).then((saved) => {
-      if (saved !== false) return;
+    return Promise.resolve(onRenameProject(seen, name)).then((saved) => {
+      if (saved !== false && saved !== 'changed') return true;
       setLocalProjects((prev) => prev.map((p) => (
         p.id === id && p.name === name ? { ...p, name: project.name, updated_at: project.updated_at } : p
       )));
+      // Renamed somewhere else meanwhile: the window closes, so the next try
+      // starts from the name it has now.
+      return saved === 'changed';
     });
   }, [localProjects, onRenameProject]);
 
@@ -1241,9 +1244,9 @@ export default function ProjectsFolderTree({
       const { setProjectClosed } = await loadProjectSettings();
       const res = await setProjectClosed(proj.id, closed);
       if (res.error) { patchProject(proj.id, before); showToast(failureWords('Could not save that change', res.error), 'error'); return; }
-    } catch {
+    } catch (err) {
       patchProject(proj.id, before);
-      showToast('Could not update the project. Check your connection and try again.', 'error');
+      showToast(failureWords('Could not save that change', err), 'error');
       return;
     }
     onProjectsChanged?.();
@@ -2828,13 +2831,10 @@ export default function ProjectsFolderTree({
         onConfirm={(name) => {
           const target = renameTarget;
           const next = String(name || '').trim();
-          if (!target || !next || next === target.name) return;
-          if (target.kind === 'project') {
-            renameProject(target.id, next, target.name);
-            return;
-          }
+          if (!target || !next || next === target.name) return undefined;
+          if (target.kind === 'project') return renameProject(target.id, next, target.name);
           const file = localDocs.find((d) => d.id === target.id);
-          if (file) void onRenameDocument?.(file, next);
+          return file ? onRenameDocument?.(file, next) : undefined;
         }}
       />
       <MoveCopyModal

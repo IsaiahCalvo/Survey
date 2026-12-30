@@ -2405,10 +2405,10 @@ export default function App({ devPreviewReturnTab = null }) {
   const handleRenameTabConfirm = async (nextName) => {
     const tab = tabsRef.current.find((t) => t.id === renameTabId);
     const documentId = persistableDocumentId(tab);
-    if (!tab || !documentId) return;
-    if (isDeviceDocumentId(documentId)) { await renameDeviceFile({ id: documentId, name: tab.name }, nextName); return; }
+    if (!tab || !documentId) return undefined;
+    if (isDeviceDocumentId(documentId)) return renameDeviceFile({ id: documentId, name: tab.name }, nextName);
     const row = documents.find((d) => String(d?.id) === String(documentId)) || { id: documentId, name: tab.name };
-    await dashboardRef.current?.renameDocument?.({ ...row, name: tab.name }, nextName);
+    return dashboardRef.current?.renameDocument?.({ ...row, name: tab.name }, nextName);
   };
 
   const handleTabMenuAction = (action, tabId) => {

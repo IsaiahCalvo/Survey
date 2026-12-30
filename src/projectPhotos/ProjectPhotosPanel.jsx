@@ -37,6 +37,8 @@ import {
 import { downloadPhotoBlob, useProjectPhotos } from './projectPhotosData.js';
 import Spinner from '../components/Spinner';
 import './projectPhotos.css';
+import { failureWords } from '../utils/failureWords.js';
+import { loadFailedWords } from '../utils/loadFailedWords.js';
 
 const canEditRole = (role) => role === 'owner' || role === 'editor';
 
@@ -265,7 +267,7 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
                 {index > 0 && (
                   <button type="button" className="hub-icon-btn photo-viewer-nav is-prev" aria-label="Previous photo" onClick={() => setIndex(index - 1)} {...tip('Previous photo')}><Icon name="chevronLeft" size={16} /></button>
                 )}
-                {broken ? <div className="photo-empty-note">Couldn’t open this photo. Check your connection and try again.</div>
+                {broken ? <div className="photo-empty-note">{loadFailedWords('Couldn’t open this photo')}</div>
                   : src ? <img src={src} alt="" data-photo-full onError={markBroken} /> : <div className="photo-empty-note">Loading…</div>}
                 {index < photos.length - 1 && (
                   <button type="button" className="hub-icon-btn photo-viewer-nav is-next" aria-label="Next photo" onClick={() => setIndex(index + 1)} {...tip('Next photo')}><Icon name="chevronRight" size={16} /></button>
@@ -368,8 +370,8 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
         if (res.error) showToast(`Survey could not add a photo. ${plainRequestError(res.error)}`, 'error');
         else if (res.queued) { waiting += 1; onlyHere ||= res.photo?._onlyHere === true; }
         else ok += 1;
-      } catch {
-        showToast('Survey could not add a photo. Check your connection and try again.', 'error');
+      } catch (err) {
+        showToast(failureWords('Survey could not add a photo', err), 'error');
       } finally {
         setUploading((n) => n - 1);
       }
@@ -567,10 +569,10 @@ function GalleryPicker({ photos, urls, already, onPick, onClose }) {
     try {
       const result = await onPick([...sel]);
       if (request.current !== id) return;
-      if (result.error) setFailure('Could not attach photos. ' + result.error);
+      if (result.error) setFailure(`Could not attach photos. ${plainRequestError(result.error)}`);
       else onClose();
-    } catch {
-      if (request.current === id) setFailure('Could not attach photos. Check your connection and try again.');
+    } catch (err) {
+      if (request.current === id) setFailure(failureWords('Could not attach photos', err));
     } finally {
       if (request.current === id) {
         request.current = null;
@@ -654,8 +656,8 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
         const res = await data.add(f, { itemId });
         if (res.error) showToast(`Survey could not add a photo. ${plainRequestError(res.error)}`, 'error');
         else if (res.queued) { waiting += 1; onlyHere ||= res.photo?._onlyHere === true; }
-      } catch {
-        showToast('Survey could not add a photo. Check your connection and try again.', 'error');
+      } catch (err) {
+        showToast(failureWords('Survey could not add a photo', err), 'error');
       }
     }
     if (waiting) showToast(`${waiting === 1 ? 'Photo' : `${waiting} photos`} waiting to upload. ${waitingNote(onlyHere)}`, onlyHere ? 'warn' : 'info');

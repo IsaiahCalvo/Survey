@@ -3263,7 +3263,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       dismissToast(making);
       console.error('[JobFile] download failed', error);
       showToast(isModuleLoadFailure(error) ? exportFailureMessage(error)
-        : error.message || 'Could not make the job file.', 'error');
+        : failureWords('Couldn’t make the job file', error), 'error');
     } finally {
       jobFileMaking.current = false;
     }
@@ -3806,8 +3806,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // The upload may still be pending, or the object may need recovery.
         showToast('The PDF file is unavailable. Your document and annotations were kept. Try again, or re-upload the original PDF to the same project.', 'error');
       } else {
-        // Network or other temporary error - show message
-        showToast('Unable to open document. Please check your connection and try again.', 'error');
+        showToast(failureWords('Couldn’t open the document', error, { alwaysSay: true }), 'error');
       }
     }
   };
@@ -3995,9 +3994,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     } catch (error) {
       console.error('[home-download] failed', error);
       dismissToast(id);
-      showToast(navigator.onLine === false
-        ? 'Survey couldn’t make the PDF. Check your connection and try again.'
-        : 'Survey couldn’t make the PDF. Try again.', 'error');
+      showToast(failureWords('Couldn’t make the PDF', error), 'error');
     } finally {
       homeDownloadBusyRef.current = false;
     }
@@ -4437,7 +4434,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       );
       if (saved?.waiting_to_send) return true; // on this device; sent later
       notifyLibraryChangedInOtherTabs();
-      await refetchProjects();
+      // Saved. The window that asked waits for this answer, not for the lists.
+      void refetchProjects().catch(() => null);
       return true;
     } catch (err) {
       if (err?.code === 'PROJECT_NAME_CHANGED') {
@@ -4446,7 +4444,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         showToast(current?.name
           ? `This project was renamed to “${current.name}” somewhere else, so your rename wasn’t saved. Rename it again if you still want to.`
           : 'This project changed somewhere else, so your rename wasn’t saved. Try again.', 'warn');
-        return false;
+        return 'changed';
       }
       console.error('[ProjectRename] survey-hub:error', serializeError(err));
       showToast(isNoEditAccessError(err) ? err.message
@@ -4479,8 +4477,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       // The saved row's updated_at is the database's own time; it orders
       // this rename against ones from other screens.
       confirmLocalRename(doc.id, renameToken, saved?.updated_at);
-      await refetchDocuments();
-      await refetchAllDocuments();
+      // Saved. The window that asked waits for this answer, not for the lists.
+      void refetchDocuments().then(() => refetchAllDocuments()).catch(() => null);
       return true;
     } catch (err) {
       console.error('[DocumentRename] survey-hub:error', serializeError(err));
@@ -4512,7 +4510,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         console.error('[PdfTools] download failed', err);
         throw new ToolError(globalThis.navigator?.onLine === false
           ? 'You’re offline. Open the document first, then use PDF tools from its menu.'
-          : 'Couldn’t get this document. Check your connection and try again.');
+          : failureWords('Couldn’t get this document', err));
       }
     },
   });

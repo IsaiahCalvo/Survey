@@ -9,6 +9,7 @@ import { getSurveyMediaUrl } from '../services/surveyMediaService';
 import { formatMediaDuration } from './SurveyMediaCapture';
 import { useTooltip } from './Tooltip';
 import { WAITING_MEDIA_WORDS } from './useWaitingMedia.js';
+import { loadFailedWords } from '../utils/loadFailedWords.js';
 import { onServerBack } from '../utils/serverReachable.js';
 
 const LONG_PRESS_MS = 500;
@@ -218,7 +219,7 @@ function MediaViewerStage({ item }) {
   if (failed) {
     return (
       <div className="survey-media-viewer__loading" role="alert">
-        <span>{item.unavailable ? "This file isn't stored on this device." : "Couldn't open this file. Check your connection and try again."}</span>
+        <span>{item.unavailable ? "This file isn't stored on this device." : loadFailedWords('Couldn’t open this file')}</span>
         {again ? <button type="button" className="btn btn-secondary" onClick={again}>Try again</button> : null}
       </div>
     );
