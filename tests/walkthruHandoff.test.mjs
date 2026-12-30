@@ -270,3 +270,16 @@ test('a node moved in the walk moves its marker, unless someone moved it in Surv
   const caught = send(at(0.2), { 'new-1': { ...first['new-1'], suiteWalkBaseline: older } });
   assert.deepEqual(caught['new-1'].suiteWalkBaseline.spot, first['new-1'].suiteWalkBaseline.spot);
 });
+
+test('a device made in Survey follows its node too, when its job file comes back from Walkthru (KAL-1055)', () => {
+  const send = (x, existingMarkers = {}, fromWalkApp = true) => buildWalkMarkers({
+    nodes: nodes.map((n) => (n.id === 'n1' ? { ...n, x_pct: x, origin_page_id: 'P01' } : n)), nodeTypes, template, moduleId: 'm1',
+    categoryFor: { 'nt-cam': 'c-cam' }, pageSize: page, existingMarkers, newId: ids(), fromWalkApp,
+  }).markers['new-1'];
+  const { suiteOrigin: _walkPage, ...made } = send(0.2);
+  const middle = (m) => ({ page: m.pageNumber, x: m.bounds.x + m.bounds.width / 2, y: m.bounds.y + m.bounds.height / 2 });
+  const sent = { ...made, suiteWalkBaseline: { ...made.suiteWalkBaseline, spot: middle(made) } };
+  assert.ok(middle(send(0.6, { 'new-1': sent })).x - middle(sent).x > 100);
+  const byHand = { ...sent, bounds: { ...sent.bounds, x: 5 } };
+  assert.equal(send(0.6, { 'new-1': byHand }).bounds.x, 5);
+});

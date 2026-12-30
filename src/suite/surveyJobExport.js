@@ -8,6 +8,7 @@ import { MEASURE_UNITS, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFr
 import { DEFAULT_LAYER_ID, normalizeLayerState } from '../utils/layers.js';
 import { waitingTypeOf } from './templateRule.js';
 import { isWaitingMarker } from './waitingDevices.js';
+import { pageNameOf } from './sourcePages.js';
 
 const limit = 150 * 1024 * 1024;
 const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -52,9 +53,12 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
     const layerNames = new Map(normalizeLayerState(layers).layers.filter(({ id }) => id !== DEFAULT_LAYER_ID).map(({ id, name }) => [id, name]));
     const marks = [];
     const entries = Object.entries(markers || {});
+    const pageIdOf = (n) => `${doc.id}:${pageNameOf(sentPages, n)}`;
+    const pageNumbers = new Map();
     for (let index = 1; sizes(index); index += 1) {
       const page = sizes(index);
-      const pageId = `${doc.id}:${index}`;
+      const pageId = pageIdOf(index);
+      pageNumbers.set(pageId, index);
       const objects = annotationsByPage?.[index]?.objects;
       for (const object of objects || []) went.objects.set(String(object?.data?.id || object?.id || ''), object);
       const scale = metaScaleForPage(scales, index) || pageScaleFromObjects(objects);
@@ -91,7 +95,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
         });
       }
       marks.push(...surveyMarkups(annotationsByPage?.[index], {
-        pageId, page, scale, pageAt: sizes, pageIdOf: (n) => (sizes(n) ? `${doc.id}:${n}` : undefined), layerName: (id) => layerNames.get(id),
+        pageId, page, scale, pageAt: sizes, pageIdOf: (n) => (sizes(n) ? pageIdOf(n) : undefined), layerName: (id) => layerNames.get(id),
       }));
     }
     // What a redaction hides leaves neither in the page nor as a mark over it.
@@ -106,7 +110,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
     if (native) sent = await (await import('../utils/pdfAnnotationsPdfLib.js')).withoutNativeCopies(sent, native);
     if (boxes.size) {
       const cutRedactions = cut || (await import('../utils/cutRedactions.js')).cutRedactions;
-      sent = await cutRedactions(new Uint8Array(sent), [...boxes].map(([pageId, list]) => ({ pageNumber: Number(pageId.slice(pageId.lastIndexOf(':') + 1)), boxes: list })));
+      sent = await cutRedactions(new Uint8Array(sent), [...boxes].map(([pageId, list]) => ({ pageNumber: pageNumbers.get(pageId), boxes: list })));
     }
     zip.file(file, sent);
   }

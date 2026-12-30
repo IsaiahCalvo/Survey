@@ -1078,7 +1078,7 @@ export function buildWalkMarkers(input) {
           // Found in the field, and Plot took it where it was.
           || atWalkSpot(prior.marker, { page: pageNumber, x: point[0], y: point[1] })))));
       // Plot owns the spot of a device it sent, so a walk moves only its own.
-      const fromWalkOnly = !clean(node.origin_page_id) && !prior.marker.suiteOrigin;
+      const fromWalkOnly = (fromWalkApp || !clean(node.origin_page_id)) && !prior.marker.suiteOrigin;
       const spotBefore = prior.marker.suiteWalkBaseline?.spot;
       const movedByWalk = Boolean(bounds && fromWalkOnly && atWalkSpot(prior.marker, spotBefore));
       const walkSpot = fromWalkOnly ? walkSpotOf(bounds, pageNumber) : null;

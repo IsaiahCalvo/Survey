@@ -81,6 +81,31 @@ export function sentPagesValue(records, sha) {
   return { sha, pages: list && !isAsStored(list.pages) ? list.pages : null };
 }
 
+/**
+ * What a page is called in a job file: its number in the stored PDF, or its own
+ * id when the crew made it. So it keeps its name when pages move, and a second
+ * send finds it. `sent` is null for a drawing on its stored pages.
+ */
+export function pageNameOf(sent, pageNumber) {
+  const record = sent?.pages?.[pageNumber - 1];
+  if (!record) return String(pageNumber);
+  return String(record.sheetId || record.src || `added-${pageNumber}`).replaceAll(':', '.');
+}
+/** The page that has this name in the file that went, or null. */
+export function pageNamed(sent, name) {
+  if (!sent?.pages) return Number(name) >= 1 ? Number(name) : null;
+  const index = sent.pages.findIndex((_record, at) => pageNameOf(sent, at + 1) === String(name));
+  return index < 0 ? null : index + 1;
+}
+
+/** The file that went out: the stored PDF with its pages as they looked then. Other bytes stay as they are. */
+export async function asItWent(blob, { sha, pages }) {
+  const { pagesAsShown } = await import('../home/projectExportRun.js');
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const went = await pagesAsShown(pageRecordsValue({ writer: 'suite', sha, path: null, pages, rev: sha, parent: null }), bytes);
+  return went === bytes ? blob : new Blob([went], { type: 'application/pdf' });
+}
+
 const countOf = (sizeOf) => {
   let count = 0;
   while (sizeOf(count + 1)) count += 1;

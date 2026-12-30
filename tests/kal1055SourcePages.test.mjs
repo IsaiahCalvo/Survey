@@ -1,11 +1,15 @@
 // The crew's page changes and the hand-offs (KAL-1055): marks and devices are read and written on the stored PDF's own pages.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PDFDocument, degrees } from 'pdf-lib';
 import * as Y from 'yjs';
 import { bytesToPgHex, pgHexToBytes } from '../src/services/annotationCheckpointCore.js';
 import { META_MAP, syncByPageToDoc } from '../src/services/annotationDocStore.js';
 import { carryMarksToNewVersion } from '../src/services/documentVersionMarks.js';
-import { openOnSourcePages, ownPagesWords, pageRecordsForNewFile } from '../src/suite/sourcePages.js';
+import { asItWent, openOnSourcePages, ownPagesWords, pageRecordsForNewFile, pagesAreFromOutside, sentPagesValue } from '../src/suite/sourcePages.js';
+import { rememberSurveyJob } from '../src/suite/sentJob.js';
+import { openWalkSheets } from '../src/suite/walkSheets.js';
+import { computeContentSha256 } from '../src/services/contentHash.js';
 import { transformPageState } from '../src/utils/pageAnnotationReindex.js';
 import { pageRecordsValue } from '../src/utils/pageRecords.js';
 import { keyedAfterPageChange, movePageKeyedMeta } from '../src/utils/pageKeyedMeta.js';
@@ -161,4 +165,91 @@ test('the page list goes with a job’s sheet in the same one write as its marks
   assert.deepEqual(await carry(forNew), written);
   // A file the user edited outside may have its pages changed already: its list stays with the old bytes.
   assert.equal(listIn(await carry()).base.sha, 'sha-1');
+});
+
+// A drawing that started in Survey goes out as it looks, so the other app counts the pages as they went.
+const blankPage = { src: null, rot: 0, blank: { width: 612, height: 792 }, sheetId: 'b' };
+const sent = (pages, sha = 'sha-1') => ({ 'suite.sentPages': { sha, pages } });
+
+test('what is kept of the pages that went: nothing when they are the stored ones or the list is for other bytes', () => {
+  const { pageRecords } = listOf([blankPage, { ...plain(1), rot: 90 }]);
+  assert.equal(sentPagesValue(pageRecords, 'sha-1').pages.length, 2);
+  assert.deepEqual(sentPagesValue(pageRecords, 'sha-2'), { sha: 'sha-2', pages: null });
+  assert.deepEqual(sentPagesValue(listOf([plain(1), plain(2)]).pageRecords, 'sha-1'), { sha: 'sha-1', pages: null });
+  assert.deepEqual(sentPagesValue(null, 'sha-1'), { sha: 'sha-1', pages: null });
+});
+
+test('a drawing goes out on its own pages only when another app knows them', () => {
+  const with_ = (meta) => pagesAreFromOutside({ getMeta: (key) => meta[key] ?? null });
+  assert.equal(with_({}), false);
+  assert.equal(with_({ 'suite.walkDevices': { w: { a: ['A'] } } }), true);
+  assert.equal(with_({ 'suite.walkDevices': { w: { a: ['A'] } }, ...sent(null) }), false);
+  assert.equal(with_({ 'suite.plotJob': { jobId: 'j' }, ...sent(null) }), true);
+});
+
+test('pages changed before a send are the other app’s own; only a change since is worked out', async () => {
+  const pages = [blankPage, { ...plain(1), rot: 90 }, plain(2)];
+  const same = docWith({ meta: { ...listOf(pages), ...sent(pages) } });
+  assert.equal(await same.open(), same.raw);
+
+  // Since the send the crew moved page 2 first and turned page 1 once more.
+  const { doc, open } = docWith({
+    meta: { ...listOf([plain(2), blankPage, { ...plain(1), rot: 180 }]), ...sent(pages) },
+    byPage: { 1: { objects: [rect('two', 2, 2)] }, 2: { objects: [rect('memo', 4, 4)] }, 3: { objects: [rect('one', 100, 50)] } },
+    markers: { b: marker('b', 1, 6, 6), a: marker('a', 3, 100, 50) },
+  });
+  const handle = await open();
+  const byPage = handle.getByPage();
+  assert.deepEqual([byPage[3].objects[0].id, byPage[1].objects[0].id, byPage[2].objects[0].id], ['two', 'memo', 'one']);
+  // Page 1 went out turned 90, so it is 600 wide there; turned 90 more is 1000 by 600 here.
+  const [one] = byPage[2].objects;
+  assert.ok(Math.abs(one.left + one.width / 2 - 60) < 1e-6 && Math.abs(one.top + one.height / 2 - (1000 - 120)) < 1e-6);
+  assert.equal(handle.getSurveyMarkers().b.pageNumber, 3);
+  const kept = structuredClone([doc.byPage, doc.markers]);
+  handle.applyByPage(handle.getByPage());
+  handle.applySurveyMarkers({ ...handle.getSurveyMarkers(), c: marker('c', 2, 0, 0) });
+  assert.equal(doc.markers.c.pageNumber, 3);
+  delete doc.markers.c;
+  assert.deepEqual([doc.byPage, doc.markers], kept);
+});
+
+test('the sheet that comes back has the pages that went, and the crew’s changes since stay', () => {
+  const sizes = (...all) => (page) => all[page - 1] || null;
+  const pages = [blankPage, { ...plain(1), rot: 90 }];
+  const { pageRecords } = listOf([{ ...plain(1), rot: 90 }, blankPage, { ...blankPage, sheetId: 'later' }]);
+  const next = pageRecordsForNewFile(pageRecords, { fromSha: 'sha-1', sha: 'sha-2', oldSize: sizes(SIZE), newSize: sizes({ width: 612, height: 792 }, { width: 600, height: 1000 }), sent: sent(pages)['suite.sentPages'] });
+  assert.deepEqual(next.pages.map(({ src, rot, blank }) => [src, rot, Boolean(blank)]), [[2, 0, false], [1, 0, false], [null, 0, true]]);
+});
+
+test('a send writes down its pages, and a drawing another app brought keeps that app’s', async () => {
+  const pages = [blankPage, plain(1)];
+  const packed = { manifest: { job: { suiteJobId: 'p' }, pages: [{ pageId: 'd:1', pageIndex: 0 }], items: [], annotations: [] }, markers: new Map(), objects: new Map(), sentPages: new Map([['d', { sha: 'sha-1', pages }]]) };
+  for (const [meta, want] of [[listOf(pages), { sha: 'sha-1', pages }], [{ ...listOf(pages), 'suite.walkDevices': { w: { a: ['A'] } } }, undefined]]) {
+    const { doc, raw } = docWith({ meta });
+    await rememberSurveyJob({ packed, openDoc: async () => raw, shaOf: () => 'sha-1' });
+    assert.deepEqual(doc.meta['suite.sentPages'], want);
+  }
+});
+
+test('a walk of a drawing with changed pages comes back onto those pages, not the stored ones', async () => {
+  const made = await PDFDocument.create();
+  for (const width of [400, 500]) made.addPage([width, 300]).drawLine({ start: { x: 10, y: 10 }, end: { x: width - 20, y: 200 }, thickness: 2 });
+  const stored = new Blob([await made.save()], { type: 'application/pdf' });
+  const sha = await computeContentSha256(new Uint8Array(await stored.arrayBuffer()));
+  const sentPages = { sha, pages: [{ ...plain(2), rot: 90 }, plain(1)] };
+  const shape = async (blob) => (await PDFDocument.load(await blob.arrayBuffer())).getPages().map((page) => [page.getWidth(), page.getRotation().angle]);
+  const went = await asItWent(stored, sentPages);
+  assert.deepEqual(await shape(went), [[500, 90], [400, 0]]);
+  assert.equal(await asItWent(stored, { ...sentPages, sha: 'other' }), stored);
+
+  const one = await PDFDocument.create();
+  const [page] = await one.copyPages(await PDFDocument.load(await went.arrayBuffer()), [0]);
+  one.addPage(page).setRotation(degrees(90));
+  const file = { id: 'd', name: 'Set.pdf', file_path: 'd.pdf', markers: { a: marker('a', 1, 5, 5) }, plotJob: null, walkDevices: { p: { a: ['A', 'd:1', 'a'] } }, sentPages };
+  const place = openWalkSheets({ files: [file], readFile: async () => stored });
+  const node = { id: 'n', suite_device_id: 'a', page_index: 0, x_pct: 0.5, y_pct: 0.5 };
+  const [part, ...more] = await place({ floor: { id: 'f', name: 'Set', cameFrom: { app: 'survey', jobId: 'p', nativeId: 'd:1' } }, name: 'Set.pdf', blob: new Blob([await one.save()]), nodes: [node], pageLocations: [] });
+  assert.equal(more.length, 0);
+  assert.deepEqual([part.same, part.document.id, part.nodes[0].page_index], [true, 'd', 0]);
+  assert.deepEqual((await shape(part.blob))[0], [500, 90]);
 });
