@@ -2741,6 +2741,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const newIds = new Map(); // a drawing that changed: its old document to the new one
     const sent = await sendWalkToProject({
       supabase,
+      projectId: project?.id || null,
       walk,
       template,
       categoryFor,
@@ -2909,6 +2910,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const newIds = new Map(); // a drawing that changed: its old document to the new one
     const sent = await sendWalkToProject({
       supabase,
+      projectId: project?.id || null,
       walk,
       template,
       categoryFor,
@@ -3004,23 +3006,70 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // first to the last, not on and off between them. The window can stand open
   // while someone else sends the same walk, so what is here is read again first,
   // and two sends into one Project never run at the same time.
-  const asOneUpload = (send) => async (pick) => {
+  // An older send than the one here puts devices back, so it goes on only when the person says so. Asked once for each send.
+  const olderSaidRef = useRef(null);
+  const olderIsFine = async (walk, files) => {
+    if (olderSaidRef.current === walk) return true;
+    const { olderSend, olderSendAsk } = await import('./suite/olderSend.js');
+    const older = olderSend({ walk, files });
+    if (older && !await askConfirm(olderSendAsk(older))) return false;
+    if (older) olderSaidRef.current = walk;
+    return true;
+  };
+  // Somebody moved some of these drawings to another Project (KAL-1055): back here, there, or as new files? `false`: neither;
+  // `{ back }`: they are here again; `{ there }`: the Project that has them all.
+  const askMoved = async ({ walk, project, here, there = false }) => {
+    const loose = !project?.id;
+    if (loose && !there) return {};
+    const { movedDrawings } = await import('./suite/suiteArrival.js');
+    // Offline, or with no answer, the send says what is wrong itself.
+    const moved = await movedDrawings({ supabase, projectId: project?.id, userId: user && !user.is_anonymous ? user.id : null, openDoc: openMarks, walk, here }).catch(() => null);
+    if (!moved) return {};
+    const { movedBackAsk, movedInAsk, movedRestAsk, movedThereAsk } = await import('./suite/movedDrawings.js');
+    const [home, ...more] = moved.projects;
+    // Some in one Project, some in another: with no Project to send to, nobody can say where the rest goes.
+    if (loose && more.length) return {};
+    const toThere = loose || (there && moved.all && !more.length && Boolean(home.id));
+    const ask = () => {
+      if (loose) return movedRestAsk(moved);
+      if (toThere) return movedThereAsk(moved, project.name);
+      return home.id || more.length ? movedBackAsk(moved) : movedInAsk(moved, project.name);
+    };
+    const answer = await askConfirm(ask());
+    if (!answer) return false;
+    if (answer !== 'save') return {};
+    // Before anything moves: a no here leaves every drawing where it is.
+    if (!await olderIsFine(walk, [...(here?.files || []), ...moved.drawings])) return false;
+    const [moves, to] = loose ? [moved.ours, home.id] : [moved.drawings, project.id];
+    if ((loose || !toThere) && !await hubMoveCopyDocuments(moves, to, 'move', { tells: false })) throw new Error('The drawings could not be moved. Nothing was added.');
+    return toThere ? { there: supabaseProjects?.find((row) => row.id === home.id) || home } : { back: true };
+  };
+  const asOneUpload = (send) => async ({ said = false, ...pick }) => {
+    if (!said) {
+      if (!await olderIsFine(pick.walk, pick.here?.files)) return null;
+      if (!await askMoved({ ...pick, project: pick.project || walkthruTargetProject || jobTargetProject })) return null;
+    }
     setActiveUploads((count) => count + 1);
     try {
       const [{ bringFromArchive, keepLate, readLateFiles, refuseLocked }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
       const { id: projectId } = pick.project || walkthruTargetProject || jobTargetProject || {};
-      return await inSendTurn({
+      const inTurn = () => inSendTurn({
         client: supabase, projectId, onWait: () => showToast(SEND_WAITS, 'info', { duration: 10000 }),
         work: async (waited) => {
           const read = { supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [] };
           const late = await readLateFiles({ ...read, here: pick.here || null, again: waited });
           await refuseLocked({ supabase, projectId, userId: user?.id, walk: pick.walk, here: late });
           const kept = await keepLate({ ...read, openAsItIs, walk: pick.walk, here: late, pack: packQuietly });
-          const { here, names } = await bringFromArchive({ ...read, userId: user?.id, walk: pick.walk, here: kept });
+          const { here, names, older } = await bringFromArchive({ ...read, userId: user?.id, walk: pick.walk, here: kept, olderSaid: olderSaidRef.current === pick.walk });
+          if (older) return { older };
           const result = await send({ ...pick, here });
           return result && names.length ? { ...result, fromArchive: names } : result;
         },
       });
+      const done = await inTurn();
+      // What is in Archive came with a newer send: asked with nobody else's send waiting, before anything is restored.
+      if (!done?.older) return done;
+      return await olderIsFine(pick.walk, done.older) ? await inTurn() : null;
     } finally {
       setActiveUploads((count) => Math.max(0, count - 1));
     }
@@ -3067,28 +3116,35 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const arrivalIn = async (walk, project) => {
     const arrival = await readArrival(walk, project);
-    if (project?.id || arrival.here.files.length) return arrival;
+    if (project?.id || arrival.here.files.length) {
+      const moved = await askMoved({ walk, project: arrival.project, here: arrival.here, there: true });
+      if (!moved) return null;
+      return moved.back || moved.there ? readArrival(walk, moved.there || project) : arrival;
+    }
     const home = await askJobProject(walk);
     if (home === false) return null;
-    return home ? readArrival(walk, home) : arrival;
+    return home ? arrivalIn(walk, home) : arrival;
   };
   const arrive = async (walk, toProject) => {
     const arrival = await arrivalIn(walk, toProject);
     if (!arrival) return null;
+    if (!await olderIsFine(walk, arrival.here.files)) return null;
     const { project } = arrival;
     const drawings = drawingCount(walk);
     let step = 0;
     const onStep = (at = null) => { if (!at) step += 1; setArrivingWords(addingWords({ step, drawings, job: Boolean(walk.download), ...at })); };
-    const send = (answer) => asOneUpload(walk.download ? sendJobFile : sendWalkthruWalk)({ walk, project, here: arrival.here, ...(walk.download ? { direct: true } : {}), ...answer });
+    const send = (answer) => asOneUpload(walk.download ? sendJobFile : sendWalkthruWalk)({ walk, project, here: arrival.here, ...(walk.download ? { direct: true } : {}), ...answer, said: true });
     const result = arrival.plan.waiting.length
       ? await new Promise((resolve) => { setArrivalAsk({ ...arrival, send, resolve }); })
       : await send({ template: arrival.plan.template, categoryFor: arrival.plan.categoryFor, onStep }).finally(() => setArrivingWords(''));
     if (!result) return null;
     if (!result.documents.length) throw new Error('No PDF drawings could be imported.');
+    const withDevices = new Set(walk.floors.filter((floor) => floor.nodes?.length).map((floor) => floor.id));
+    openWithSurvey(...result.documents.filter((doc) => withDevices.has(doc.floorId)).map((doc) => doc.documentId));
     const { arrivalWords } = await import('./suite/suiteArrival.js');
     const { text, tone } = arrivalWords(result, result);
     showToast(text, tone, tone === 'warn' || text.length > 90 ? { duration: 10000 } : undefined);
-    return result;
+    return { ...result, project };
   };
   const closeArrivalAsk = (result = null) => {
     arrivalAsk?.resolve(result);
@@ -3128,7 +3184,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const documents = await ret.readReturnDocuments({ client: supabase, projectId: project?.id || null, documentId, openDoc, templates });
     if (picked) return ret.plotReturnFromFile({ ...picked, size: file.size, documents, libraryOf: transferCategory, templates, readPageSizes, openDoc, ...photos });
     return ret.buildPlotReturn({
-      client: supabase, projectId: project?.id || null, documents, libraryOf: transferCategory, templates, openDoc, ...photos,
+      client: supabase, projectId: project?.id || null, documents, whole: !documentId, libraryOf: transferCategory, templates, openDoc, ...photos,
       pageSizesOf: async (doc) => {
         const pdf = await downloadFromStorage(doc.filePath);
         if (!pdf) throw new Error(`Could not download ${doc.name}.`);
@@ -3439,9 +3495,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       });
       return;
     }
-    const open = (documentId) => {
+    const open = (documentId, into = project) => {
       clearSuiteTransferLink(window, link);
-      showImported(project, documentId);
+      showImported(into, documentId);
     };
     const prior = findImportedTransfer({ ...link, userId: user.id });
     if (prior) {
@@ -3470,7 +3526,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const { arrivalDocument } = await import('./suite/suiteArrival.js');
       const documentId = arrivalDocument(result);
       rememberImportedTransfer({ ...link, userId: user.id, sourceApp: transfer.sourceApp, documentId });
-      open(documentId);
+      open(documentId, result.project);
     };
     receive().catch((error) => {
       dismissToast(importing);

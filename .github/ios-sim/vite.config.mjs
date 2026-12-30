@@ -26,8 +26,10 @@ const listen = (server) => {
 };
 
 export default async (env) => {
-  // Survey's Nightly look and tools, as on the owner's phone.
-  process.env.VITE_RELEASE_CHANNEL = 'nightly';
+  // The live app, not Nightly: what is checked is what people get.
+  process.env.VITE_RELEASE_CHANNEL = 'stable';
+  // As on survey.kalvoe.com, whose address Cloudflare's box doesn't know: none.
+  process.env.VITE_TURNSTILE_SITE_KEY = '';
   const app = await loadConfigFromFile(env, `${root}vite.config.js`, root);
   return mergeConfig(app.config, {
     root,

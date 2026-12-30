@@ -140,8 +140,10 @@ export function moveMark(mark, step) {
       fontSize: Math.max(1, Math.round((Number(object.fontSize) || 16) * scale * 10) / 10),
     };
   }
+  // A cloud's bumps keep their own size, whatever the scale of the cloud, so they are told.
+  const bumps = Number(object.data?.pdfCloudIntensity) > 0 ? { data: { ...object.data, pdfCloudUnitScale: (positive(Number(object.data.pdfCloudUnitScale)) ? Number(object.data.pdfCloudUnitScale) : 1) * scale } } : {};
   return {
-    ...object, ...line,
+    ...object, ...line, ...bumps,
     left: to.x - (middle.x - (object.left || 0)) * scale, top: to.y - (middle.y - (object.top || 0)) * scale,
     scaleX: (object.scaleX || 1) * scale, scaleY: (object.scaleY || 1) * scale,
   };

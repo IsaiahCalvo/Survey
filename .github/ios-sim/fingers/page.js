@@ -74,7 +74,9 @@
     addEventListener(type, heard, { capture: true, passive: true });
   }
 
-  // Past the sign-in form, wait for the plan, take the Pan tool, say so.
+  // Past the sign-in form, wait for the plan, take the Pan tool, say so. Only on an address that opens a plan: on Home
+  // the sign-in form is what a flow came to see, and this closed it within a second.
+  if (!PLAIN && !/[?&](iosSimPages|testPdf)=/.test(location.search)) return;
   const words = (el) => el.getAttribute("aria-label") || el.textContent.trim();
   const button = (name) => [...document.querySelectorAll("button, a, [role=button], [role=radio]")].find((el) => name.test(words(el)) && el.getClientRects().length);
   let tries = 0;

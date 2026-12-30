@@ -487,6 +487,9 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
   const ofOther = (suiteId) => walksOf.has(suiteId) && !walksOf.get(suiteId).includes(jobId);
   // But one deleted in the duplicate itself, on a second visit say, is gone.
   const lost = new Set(walk?.walk?.gone || []);
+  // A walk's device Plot has no Block for never was in the job. A file from before Survey kept the list can't tell.
+  const sentBy = files.map((file) => (!isWalk && file.plotJob?.jobId === jobId ? file.plotJob.devices : null)).filter(Boolean);
+  const neverIn = ({ suiteId }) => sentBy.length > 0 && !incoming.has(suiteId) && !sentBy.some((devices) => devices[suiteId]);
   // A copy the job no longer has, though the device it was made from is still in it.
   const nodes = isWalk ? [] : (walk?.floors || []).flatMap((floor) => floor?.nodes || []);
   const made = new Set(files.flatMap((file) => Object.values(file.markers || {}).map((marker) => marker?.suiteWalkBaseline?.from)));
@@ -499,8 +502,8 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
       : touched.has(file.id) || markers.some(([, marker]) => marker.suiteWalkBaseline && incoming.has(marker.suiteId));
     if (!own) return [];
     // One made here and sent (sentJob.js) that never came back under another id was never the walk's or the job's to lose.
-    return markers.filter(([key, marker]) => marker.suiteWalkBaseline && marker.suiteWalkBaseline.from !== (marker.id || key))
-      .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: (!incoming.has(marker.suiteId) && (lost.has(marker.suiteId) || !ofOther(marker.suiteId))) || copyGone(marker) }));
+    return markers.filter(([key, marker]) => marker.suiteWalkBaseline && marker.suiteWalkBaseline.from !== (marker.id || key) && (!neverIn(marker) || marker.suiteGone === 'job'))
+      .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: !neverIn(marker) && ((!incoming.has(marker.suiteId) && (lost.has(marker.suiteId) || !ofOther(marker.suiteId))) || copyGone(marker)) }));
   });
 }
 

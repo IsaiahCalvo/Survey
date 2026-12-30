@@ -6,9 +6,10 @@ import { PDFDocument } from 'pdf-lib';
 import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
 import { openJobSheets } from '../src/suite/jobSheets.js';
-import { movePlan, openWalkPages, walkPagesOf } from '../src/suite/planMove.js';
+import { moveMark, movePlan, openWalkPages, stepOf, walkPagesOf } from '../src/suite/planMove.js';
 import { PLOT_JOB_META, WALK_DEVICES_META, buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
 import { jobToWalk } from '../src/suite/jobPackage.js';
+import { surveyMarkups } from '../src/suite/surveyMarkup.js';
 import { calloutToAnnotationObject, annotationObjectToCallout } from '../src/utils/calloutAnnotationBridge.js';
 import { getAnnotationBBox } from '../src/utils/svgBoundingBox.js';
 import { MEASURE_SCALES_META_KEY, metaScaleForPage } from '../src/utils/measure/measureScale.js';
@@ -242,4 +243,23 @@ test("a page of a many-page walk file goes to its Plot sheet, and is off the wal
   assert.deepEqual([made.objects().length, made.meta[JOB_MARKUPS_META].length, closed], [2, 2, 2]);
   // Another plan was put under the sheet in Plot: nothing says where a spot went, so it stays.
   assert.equal(await openWalkPages({ floors: [floor], files, openDoc: async () => walkFile, jobId: 'job-1' })({ floor, handle: file().handle, documentId: 'sheet', plotPages: sheet({ ...BOX, widthPt: 500, heightPt: 400 }), pageSize: () => PAGE }), null);
+});
+
+test('a cloud on a plan made smaller has smaller bumps, here and in the file that goes out, and comes back the same', () => {
+  const frame = (width, height) => ({ page: PAGE, left: 0, top: 0, width, height });
+  const step = stepOf({ from: frame(1000, 800), to: frame(500, 400) });
+  const cloud = { ...drawnBox, data: { id: 'own', pdfCloudIntensity: 2 } };
+  const small = moveMark(cloud, step);
+  assert.deepEqual([small.data.pdfCloudIntensity, small.data.pdfCloudUnitScale], [2, 0.5]);
+  assert.equal(moveMark(small, step).data.pdfCloudUnitScale, 0.25);
+  assert.equal(moveMark(drawnBox, step).data.pdfCloudUnitScale, undefined, 'a plain box has no bumps');
+  const [out] = surveyMarkups([small], { pageId: 'p', page: PAGE });
+  assert.deepEqual([out.shape, out.style.cloud, out.style.cloudUnit], ['cloud', 2, 0.5]);
+  assert.equal(surveyMarkups([cloud], { pageId: 'p', page: PAGE })[0].style.cloudUnit, undefined);
+  let byPage = {}; const meta = {};
+  importJobMarkups({
+    handle: { getByPage: () => byPage, applyByPage: (next) => { byPage = next; }, getMeta: (key) => meta[key] || null, setMeta: (key, value) => { meta[key] = value; } },
+    floor: { markups: [{ pageNumber: 1, mark: { ...out, id: 'q', pageId: 'p' } }] }, pageSize: () => PAGE, jobId: 'job-1', newId: () => 'new-1',
+  });
+  assert.equal(byPage[1].objects[0].data.pdfCloudUnitScale, 0.5);
 });

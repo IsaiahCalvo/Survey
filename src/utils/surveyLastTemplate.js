@@ -105,17 +105,16 @@ export function templateForDocumentMarkers(markers, templates) {
 }
 
 // KAL-1005: a document that opens straight from an import opens with Survey
-// on, so the devices that just came in show. Asked for once, by its id.
-let surveyOpensWith = null;
+// on, so the devices that just came in show. Each document of the import, once,
+// whichever way it came: by a link, a job file or a pick in New / Import (KAL-1055).
+const surveyOpensWith = new Set();
 
-export function openWithSurvey(documentId) {
-  surveyOpensWith = documentId ? String(documentId) : null;
+export function openWithSurvey(...documentIds) {
+  for (const id of documentIds) if (id) surveyOpensWith.add(String(id));
 }
 
 export function takeOpenWithSurvey(documentId) {
-  if (!surveyOpensWith || surveyOpensWith !== String(documentId ?? '')) return false;
-  surveyOpensWith = null;
-  return true;
+  return surveyOpensWith.delete(String(documentId ?? ''));
 }
 
 // KAL-1005: Survey stays on from one document of a Project to the next, until

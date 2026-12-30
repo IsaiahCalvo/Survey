@@ -18,6 +18,7 @@
 
 import { dropLinksAway, keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { plainPdfBytes } from '../utils/plainPdf.js';
+import { everyRow } from '../../supabase/functions/_shared/suite/everyRow.js';
 import { freeFileName } from './projectFileName.js';
 import { PLOT_FIELD_MARK, PLOT_MARK_PIECE } from './jobReturn.js';
 
@@ -194,9 +195,9 @@ export async function ownDocumentOf({ floor, blob, documents, projectId = null, 
 
 /** The Project's current files (not archived, not an older version), newest first. */
 async function currentFiles(supabase, projectId) {
-  const { data, error } = await supabase.from('documents').select('id, name, file_path')
+  const { data, error } = await everyRow(() => supabase.from('documents').select('id, name, file_path')
     .eq('project_id', projectId).eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false }));
   if (error) throw new Error('Could not read the Project\'s files. Check your connection and try again.');
   return data || [];
 }

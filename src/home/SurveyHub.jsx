@@ -20,6 +20,7 @@ import { lateDialog, latePanel } from '../utils/lateWindow.js';
 import { slideScreens } from '../mobile/screenSlide.js';
 import { DOCUMENT_SHOWN_EVENT, isDocumentShown, OPEN_SETTINGS_EVENT } from './openSettings.js';
 import { ITEM_LINK_EVENT, readItemLink, requestItemLink, withoutItemLink } from '../projectItems/itemLink.js';
+import { openLinkedDocument } from '../utils/documentLink.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { notifyLibraryChanged, readLibraryOnReturn } from '../hooks/libraryChangeBus.js';
 import DocumentsLedger from './DocumentsLedger';
@@ -208,6 +209,7 @@ export default function SurveyHub({
   // 'item-assign-email'): show Projects once signed in; the project list opens
   // the item when that project is listed. The query goes, so a reload stays put.
   const linkedProjectRef = useRef(null);
+  const linkedDocRef = useRef(null);
   useEffect(() => {
     if (!user || typeof window === 'undefined') return;
     if (new URLSearchParams(window.location.search).has('transfer')) return;
@@ -215,15 +217,24 @@ export default function SurveyHub({
     if (!link) return;
     window.history.replaceState(window.history.state, '', withoutItemLink(window.location.href));
     linkedProjectRef.current = link.projectId;
+    linkedDocRef.current = link.docId;
     requestItemLink(link);
     setTab('projects');
   }, [user]);
+  // A drawing whose project isn't in the list may be in another one by now: it opens, or a toast says where it is.
+  const openElsewhere = (projectId, documentId) => {
+    if (projects.some((project) => project.id === projectId)) return false;
+    requestItemLink(null);
+    openLinkedDocument(documentId, { wait: 0 });
+    return true;
+  };
   // A link to a project that is archived, gone or not shared says so. It used
   // to show the first project in the list as if it were the one asked for (#2194).
   useEffect(() => {
     const id = linkedProjectRef.current;
     if (!id || !projectsLoaded) return;
     linkedProjectRef.current = null;
+    if (linkedDocRef.current && openElsewhere(id, linkedDocRef.current)) return;
     if (projects.some((project) => project.id === id)) return;
     requestItemLink(null);
     showToast('That link’s project is not in your list. It may be in Archive, or not shared with you.', 'info');
