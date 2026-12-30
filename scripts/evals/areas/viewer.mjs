@@ -252,4 +252,20 @@ export default [
       return t.share(checks);
     },
   },
+  {
+    name: 'a page that fits stays in the middle after every zoom, a side panel open or not', kind: 'look',
+    async run(t) {
+      const user = await t.makeUser('viewer-mid'); const page = await t.openWindow({ user }); await t.openDoc(page, await t.makeDoc(user, { name: 'Middle.pdf' }));
+      const off = () => page.evaluate(() => { const g = document.querySelector('.survey-pdfjs-page-div').getBoundingClientRect(); const p = document.querySelector('.left-rail__panel')?.getBoundingClientRect(); const a = p && p.width > 60 ? p.right : 48; return { fits: g.width <= 1392 - a, off: Math.round(Math.abs(g.x + g.width / 2 - (a + 1392) / 2)) }; });
+      const zoom = async (x, dy, n) => { await page.mouse.move(x, 420); await page.keyboard.down('Control'); for (let i = 0; i < n; i += 1) { await page.mouse.wheel(0, dy); await t.wait(30); } await page.keyboard.up('Control'); await t.wait(700); };
+      const checks = {};
+      for (const panel of [null, 'Pages']) {
+        if (panel) { await t.button(page, panel).click(); await t.wait(800); }
+        for (const [name, act] of [['out at the right edge', () => zoom(1330, 40, 6)], ['far in at the left, then out at the right', async () => { await zoom(480, -40, 10); await zoom(1330, 40, 14); }], ['out in small steps', async () => { await zoom(1330, -6, 25); await zoom(1330, 6, 60); }], ['the zoom buttons', async () => { for (const b of ['Zoom in', 'Zoom in', 'Zoom out']) { await t.button(page, b).click(); await t.wait(400); } }]]) {
+          await act(); const at = await off(); if (!at.fits) { checks[`${name}: the page never fitted`] = false; continue; } checks[`${name}${panel ? `, ${panel} open` : ''}: ${at.off} px off the middle`] = at.off <= 1;
+        }
+      }
+      return t.share(checks);
+    },
+  },
 ];

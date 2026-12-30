@@ -175,6 +175,16 @@
   padding: 6px 0 10px;
 }
 
+/* A finger picks an entity here in the field: the discs stand 12px apart and
+   each takes its half of the gap, 44px tall (KAL-1018). */
+.survey-place--sheet .survey-place__swatches {
+  --quick-style-hit-inset: -11px -6px;
+  gap: 12px;
+}
+.survey-place--sheet .survey-entitybar__swatch::after {
+  border-radius: 8px;
+}
+
 .survey-place--sheet .survey-place__hint {
   padding: 4px 0 6px;
 }

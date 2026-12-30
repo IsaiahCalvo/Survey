@@ -44,6 +44,7 @@ nothing else running on the machine.
 | `access` | roles, access taken away, a sign-in that ends, a full device |
 | `handoff` | Send to Plot and Walkthru, a job from Plot coming in |
 | `much` | long lists: 300 projects, 400 issues, 2,000 history lines, eight plan sets in tabs |
+| `wander` | a person who tries things in any order: after each of 45 steps the window must be whole, the rails still, no fault in the console; then undo, redo and a reload give the same page. `SEED=7` runs one walk again |
 
 `handoff` also needs the server functions on port 8000, started with
 `SUITE_TRANSFER_R2_ENDPOINT=https://qa-eval.r2.cloudflarestorage.com`,

@@ -112,3 +112,26 @@ export function limitHorizontalDelta(delta, scrollLeft, range) {
   const s = finite(scrollLeft);
   return Math.min(Math.max(s + d, Math.min(range.lo, s)), Math.max(range.hi, s)) - s;
 }
+
+/**
+ * Where scrollLeft may land in a zoom beside an open side panel. The panel
+ * gives the scroller extra room, so the page's own scroll range no longer
+ * keeps a page that fits in the middle: a zoom out left it up to 160 px off.
+ * A page that fits the band sits centred in it; a wider one covers it. A page
+ * that starts outside this (slid out from under a panel) keeps that much, and
+ * loses it on the way out, so nothing jumps.
+ * `centre` is the scrollLeft that centres the page, `from` the zoom's start.
+ */
+export function resolveZoomLeftRange({ centre = 0, width = 0, band = 0, margin = 0, maxLeft = Infinity, from = null } = {}) {
+  const half = (w) => { const over = Math.max(0, finite(w) - band); return over / 2 + Math.min(Math.max(0, finite(margin)), over); };
+  let off = 0;
+  if (from) {
+    const start = finite(from.left) - finite(from.centre);
+    off = start - Math.min(Math.max(start, -half(from.width)), half(from.width));
+    if (width < from.width) {
+      off *= from.width > band ? Math.max(0, (width - band) / (from.width - band)) : Math.max(0, 1 - 4 * (1 - width / from.width));
+    }
+  }
+  const inRange = (v) => Math.min(Math.max(0, v), Math.max(0, maxLeft));
+  return { lo: inRange(finite(centre) - half(width) + Math.min(0, off)), hi: inRange(finite(centre) + half(width) + Math.max(0, off)) };
+}

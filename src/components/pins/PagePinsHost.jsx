@@ -61,6 +61,7 @@ import { marksHidden, setMarksHidden } from '../../utils/marksHidden.js';
 import { MOTION_MS, prefersReducedMotion } from '../../utils/motion.js';
 import { lookWhileMoving } from '../../utils/lookWhileMoving.js';
 import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from '../../utils/keptWords.js';
+import { closeUnlessPinch } from '../../utils/endTypingAfterPress.js';
 
 const GUTTER = 12;
 const CARD_LAYER = ':is([data-pin-card], [data-pin-composer]) :is([role="menu"], [role="listbox"])';
@@ -683,7 +684,9 @@ export default function PagePinsHost({
     const onPointerDown = (event) => {
       if (!getPagePinsState().openId) return;
       if (event.target?.closest?.('[data-pin-card], [data-page-pin-anchor], [role="menu"], [role="listbox"]')) return;
-      setPagePinsState({ openId: null });
+      const { openId } = getPagePinsState();
+      // Two fingers zoom the page and leave the comment open.
+      closeUnlessPinch(event, () => { if (getPagePinsState().openId === openId) setPagePinsState({ openId: null }); });
     };
     document.addEventListener('pointerdown', onPointerDown, true);
     return () => document.removeEventListener('pointerdown', onPointerDown, true);

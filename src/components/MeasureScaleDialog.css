@@ -93,6 +93,16 @@
   min-width: 0;
 }
 
+.measure-scale__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
 .measure-scale__label {
   margin: 14px 0 6px;
   color: var(--text-3);

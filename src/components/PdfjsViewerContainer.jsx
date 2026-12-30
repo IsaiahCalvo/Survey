@@ -78,6 +78,7 @@ import {
   createAxisSnap,
   limitHorizontalDelta,
   resolveHorizontalPanRange,
+  resolveZoomLeftRange,
 } from '../utils/panAxisRules.js';
 import { trackSurveyAnalyticsEvent } from '../utils/surveyAnalytics';
 import PdfjsTextLayer from './PdfjsTextLayer';
@@ -2168,6 +2169,29 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     sideRight: sideRoomRef.current.right,
   }), [getColumnWidthAtScale]);
 
+  // Where a zoom may put scrollLeft at a scale: beside an open side panel a
+  // page that fits stays centred between the panels (resolveZoomLeftRange).
+  const zoomLeftRangeRef = useRef(null);
+  zoomLeftRangeRef.current = (pageIndex, nextScale, fromScale, fromLeft) => {
+    const maxLeft = getHorizontalScrollMax(nextScale);
+    const side = sideInsetRef.current;
+    if (!(side.left > 0 || side.right > 0) || spreadPlaceRef.current?.strip) return { lo: 0, hi: maxLeft };
+    const band = containerWRef.current - side.left - side.right;
+    const centreAt = (sc) => {
+      const box = rowBoxAtScaleRef.current(pageIndex, sc);
+      return box ? box.left + box.width / 2 - side.left - band / 2 : 0;
+    };
+    const widthAt = (sc) => widestPagePtRef.current * sc;
+    return resolveZoomLeftRange({
+      centre: centreAt(nextScale),
+      width: widthAt(nextScale),
+      band,
+      margin: layoutMetricsRef.current.padX,
+      maxLeft,
+      from: { centre: centreAt(fromScale), width: widthAt(fromScale), left: fromLeft },
+    });
+  };
+
   // Where scrollLeft puts a page across: centred in the band between the side
   // panels, or with its left margin showing when it is wider than the band.
   // A page jump and a Horizontal switch land a page here (KAL-713); in a
@@ -3729,9 +3753,17 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const gutterX = elastic ? (originContentX - anchorX) : 0;
     const freeLeftAt = (sc) => pointXAt(sc) - requestedCursor.x + gutterX * (sc / oldScale);
     const freeTopAt = (sc) => pointYAt(sc) - requestedCursor.y;
-    const maxLeft = getHorizontalScrollMax(targetScale);
+    const originScrollLeft = Number.isFinite(gesture.originScrollLeft)
+      ? gesture.originScrollLeft
+      : originContentX - gesture.originCursorX;
+    // Fingers may also drag the page aside: they keep the whole range, and a
+    // page that fits glides home when they lift.
+    const leftRangeAt = (sc) => (elastic
+      ? { lo: 0, hi: getHorizontalScrollMax(sc) }
+      : zoomLeftRangeRef.current(pageIndex, sc, oldScale, originScrollLeft));
     const maxTop = predictedMaxTopAt(targetScale);
-    const left = Math.min(Math.max(0, freeLeftAt(targetScale)), maxLeft);
+    const leftRange = leftRangeAt(targetScale);
+    const left = Math.min(Math.max(leftRange.lo, freeLeftAt(targetScale)), leftRange.hi);
     const top = Math.min(Math.max(0, freeTopAt(targetScale)), maxTop);
     let shownX = newX - left;
     let shownY = newY - top;
@@ -3740,18 +3772,15 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // either (docs/VIEWER-PAN-ZOOM-RULES.md): it zooms about its centre
       // line until it is wider than the band between the panels.
       const band = containerWRef.current - sideInsetRef.current.left - sideInsetRef.current.right;
-      const displayMaxLeft = getHorizontalScrollMax(displayScale);
+      const shown = leftRangeAt(displayScale);
       const shownLeft = widestPagePtRef.current * displayScale <= band + 0.5
-        ? Math.min(Math.max(0, freeLeftAt(displayScale)), displayMaxLeft)
-        : rubberClamp(freeLeftAt(displayScale), 0, displayMaxLeft, containerWRef.current);
+        ? Math.min(Math.max(shown.lo, freeLeftAt(displayScale)), shown.hi)
+        : rubberClamp(freeLeftAt(displayScale), shown.lo, shown.hi, containerWRef.current);
       const shownTop = rubberClamp(freeTopAt(displayScale), 0,
         predictedMaxTopAt(displayScale), containerHRef.current);
       shownX = pointXAt(displayScale) - shownLeft;
       shownY = pointYAt(displayScale) - shownTop;
     }
-    const originScrollLeft = Number.isFinite(gesture.originScrollLeft)
-      ? gesture.originScrollLeft
-      : originContentX - gesture.originCursorX;
     const originScrollTop = Number.isFinite(gesture.originScrollTop)
       ? gesture.originScrollTop
       : originContentY - gesture.originCursorY;
@@ -3823,7 +3852,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const fracY = (cY - topAt(i, oldScale)) / (dims[i].h * oldScale);
     const newX = leftAt(i, newScale) + fracX * dims[i].w * newScale;
     const newY = topAt(i, newScale) + fracY * dims[i].h * newScale;
-    pendingAnchorRef.current = { left: newX - cursorX, top: newY - cursorY, pageIndex: i };
+    const range = zoomLeftRangeRef.current(i, newScale, oldScale, el.scrollLeft);
+    pendingAnchorRef.current = { left: Math.min(Math.max(range.lo, newX - cursorX), range.hi), top: newY - cursorY, pageIndex: i };
     scaleRef.current = newScale;
     setScale(newScale);
   }, [isMobileSurface]);
@@ -4263,6 +4293,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     pendingAnchorRef.current = { left: preview.left, top: preview.top, elastic: Boolean(g.elastic || easingUnder) };
     scaleRef.current = newScale;
     setScale(newScale);
+    if (g.elastic) sideMeasureRef.current?.requestCentre();
     setLiveZoom(1);
   }, [releaseElastic, resolveGesturePreview, setZoomInteraction]);
 

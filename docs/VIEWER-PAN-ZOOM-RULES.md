@@ -24,6 +24,9 @@ the live app driven headless with mouse, touchpad (wheel) and drag input.
      be pushed back under.
    - A pinch on a page that fits zooms about the page's centre line; once the
      page is wider than the band it follows the fingers again.
+     Every zoom out that ends with a page that fits leaves it centred in the
+     band, with a side panel open too (`resolveZoomLeftRange`; before Dec 30
+     the panel's scroll room left it up to 160 px off).
    - Mixed sheet sizes share one centre line, so "fits" means the widest
      sheet fits (a portrait cover in a set of landscape sheets can still move
      sideways, because the landscape sheets can).

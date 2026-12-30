@@ -245,6 +245,14 @@
 .item-card__meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-2); min-width: 0; }
 .project-items.is-phone .project-items__bar { padding: 8px 10px 6px; flex-wrap: wrap; }
 .project-items.is-phone .item-search { flex: 1 1 100%; order: 3; width: auto; height: 36px; }
+/* On a phone each control in this bar draws 36px and takes a finger over 44
+   (KAL-1018): New issue the same size as New / Import above it, the dots the
+   same as Select, and the search field over its whole box. */
+.project-items.is-phone .item-search input { align-self: stretch; margin-block: -10px; }
+.survey-hub .project-items.is-phone .project-items__bar .hub-new-btn { position: relative; min-height: 36px; padding: 0 10px; font-size: 12px; }
+.project-items.is-phone .project-items__bar .hub-icon-btn { position: relative; width: 36px; height: 36px; }
+.project-items.is-phone .project-items__bar .hub-icon-btn > svg { width: 18px; height: 18px; }
+.project-items.is-phone .project-items__bar :is(.hub-new-btn, .hub-icon-btn)::after { content: ''; position: absolute; inset: -4px; }
 .project-items.is-phone .project-items__chips { padding: 2px 10px 8px; }
 .project-items.is-phone .item-chip { height: 32px; padding: 0 12px; border-radius: 16px; font-size: 13px; }
 .project-items.is-phone .item-assignee-filter { width: 150px; }
@@ -326,3 +334,16 @@
 .project-walk.is-phone .project-walk__folder-row { min-height: 48px; font-size: 14px; }
 .project-walk.is-phone .project-walk__item { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .project-walk__folder-row { transition: none; } }
+
+/* The dots in an item's head and a linked document's x take a finger over
+   40px; they draw as they are (KAL-1018). */
+@media (pointer: coarse) {
+  :is(.item-detail__head, .item-link-row) .hub-icon-btn { position: relative; }
+  .item-detail__head .hub-icon-btn { width: 36px; }
+  .item-detail__head .hub-icon-btn::after { content: ''; position: absolute; inset: -10px -2px; }
+  .item-link-row .hub-icon-btn::after { content: ''; position: absolute; inset: -6px -10px -6px -2px; }
+  :is(.item-tag, .item-comment) button { position: relative; }
+  .item-tag button::after { content: ''; position: absolute; inset: -14px -10px -14px -16px; }
+  .item-comment .hub-icon-btn::after { content: ''; position: absolute; inset: -8px; }
+  .item-detail.is-sheet .item-tags-field { gap: 8px; }
+}

@@ -40,7 +40,7 @@
         'survey-device-files-v1': ['meta'],
         'survey-agent': ['waiting']
       },
-      keys: /^survey\.(?:templatesDraft|offlineLibrary)\./
+      keys: /^survey\.(?:templatesDraft|offlineLibrary|projectItems\.outbox)\./
     },
     walkthru: {
       stores: {
@@ -55,11 +55,12 @@
     plot: { stores: {}, keys: /^plot\.site\.revisions\.v1$/ }
   }[app];
 
+  // A queue with nothing in it may still hold a list to show with no signal.
   function hasSavedKeys(pattern) {
     if (!pattern) return false;
     for (var i = 0; i < window.localStorage.length; i += 1) {
       var key = window.localStorage.key(i) || '';
-      if (pattern.test(key) && !/^(?:|\[\]|\{\}|null)$/.test(window.localStorage.getItem(key) || '')) return true;
+      if (pattern.test(key) && !/^(?:|\[\]|\{\}|null)$|^\{"ops":\[\]/.test(window.localStorage.getItem(key) || '')) return true;
     }
     return false;
   }

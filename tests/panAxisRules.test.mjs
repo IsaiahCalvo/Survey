@@ -10,6 +10,7 @@ import {
   createAxisSnap,
   limitHorizontalDelta,
   resolveHorizontalPanRange,
+  resolveZoomLeftRange,
 } from '../src/utils/panAxisRules.js';
 
 const drag = (snap, dx, dy, steps, t0 = 0) => {
@@ -127,4 +128,19 @@ test('a page exactly as wide as the band fits (no half-pixel wobble)', () => {
   const range = resolveHorizontalPanRange({ scrollLeft: 0, maxLeft: 0.3, pageLeft: 0.2, pageWidth: 1304.3, viewportWidth: 1304 });
   assert.equal(range.fits, true);
   assert.equal(range.hi - range.lo <= 0.3, true);
+});
+
+test('a zoom beside an open panel: a page that fits lands centred, a wider one covers the band', () => {
+  const band = 1000; const margin = 20;
+  assert.deepEqual(resolveZoomLeftRange({ centre: 160, width: 400, band, margin, maxLeft: 320, from: { centre: 160, width: 1600, left: 40 } }), { lo: 160, hi: 160 });
+  assert.deepEqual(resolveZoomLeftRange({ centre: 300, width: 1400, band, margin, maxLeft: 900 }), { lo: 80, hi: 520 });
+  // Just wider than the band it is all but centred: no jump as it starts to fit.
+  assert.deepEqual(resolveZoomLeftRange({ centre: 160, width: 1002, band, margin, maxLeft: 320 }), { lo: 157, hi: 163 });
+});
+
+test('a page that lay outside that range keeps its place as the zoom starts, and loses it on the way out', () => {
+  const at = (width) => resolveZoomLeftRange({ centre: 160, width, band: 1000, margin: 20, maxLeft: 320, from: { centre: 160, width: 1100, left: 10 } });
+  assert.equal(at(1100).lo, 10);
+  assert.ok(at(1050).lo > 60 && at(1050).lo < 120);
+  assert.equal(at(1000).lo, 160);
 });
