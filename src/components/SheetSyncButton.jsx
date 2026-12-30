@@ -102,6 +102,8 @@ function useSheetSync({ documentId, template, markers, enabled }) {
 
   const refresh = useCallback(async () => apply(await sheetSyncCall('status', ids)), [apply, ids]);
   refreshRef.current = refresh;
+  /** The first read failed: the card stayed on its words until the file was opened again. */
+  const readAgain = () => { setError(null); refresh(); };
 
   // "Sync now" pressed while a round runs (or the server says "too soon")
   // must still read the sheet fully once it can: the force rides along.
@@ -376,7 +378,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
 
   const linking = busy === 'link' ? busyFor : null;
   const connecting = busy === 'connect' ? busyFor : null;
-  return { status, busy, error, live, consentLink, connectNote, linking, connecting, connect, claimCode, link, folders, choose, putBackTab, chooseForLink, unlink, takeOver, relink, disconnect, syncNow };
+  return { status, busy, error, live, consentLink, connectNote, linking, connecting, connect, claimCode, link, folders, choose, putBackTab, chooseForLink, unlink, takeOver, relink, disconnect, syncNow, readAgain };
 }
 
 const GLYPH = { google: 'google', msgraph: 'microsoft' };
@@ -806,8 +808,13 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
     body = <div className="sheet-sync-body"><p className="sheet-sync-note">Save this PDF to your {SUITE_ACCOUNT_NAME} to sync it.</p></div>;
   } else if (!status) {
     body = (
-      <div className="sheet-sync-body" aria-busy="true">
-        {error ? <p className="sheet-sync-note">{error}</p> : (
+      <div className="sheet-sync-body" aria-busy={!error}>
+        {error ? (
+          <>
+            <p className="sheet-sync-note" role="alert">{error}</p>
+            <div className="sheet-sync-row"><button type="button" className="sheet-sync-btn" onClick={sync.readAgain}>Try again</button></div>
+          </>
+        ) : (
           <>
             <span className="sheet-sync-skeleton" />
             <span className="sheet-sync-skeleton is-short" />
