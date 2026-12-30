@@ -63,6 +63,7 @@ import {
 } from './markLibraryModel.js';
 import './MarkLibraryPanel.css';
 import { loadFailedWords } from '../utils/loadFailedWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 const LAYOUTS = [
   { id: 'large', label: 'Large grid' },
@@ -405,6 +406,7 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
   });
 
   const status = stampsTab ? 'ready' : bucket.status;
+  useLoadAgainWhenBack(status === 'error', () => void markLibraryStore.refresh());
   const libraryLoading = status === 'loading' || status === 'idle';
   const libraryEmpty = !stampsTab && status === 'ready' && items.length === 0;
   const emptyText = (() => {

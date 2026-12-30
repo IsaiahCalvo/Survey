@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 
 import { JSDOM } from 'jsdom';
 import React, { act } from 'react';
@@ -45,4 +46,18 @@ test('a box that failed asks again when the connection returns, and once more if
   await act(async () => root.unmount());
   t.mock.timers.tick(SECOND_TRY_MS);
   assert.equal(asked.length, 4, 'closed: no second try');
+});
+
+// KAL-1018: a list that failed with no signal
+// waited for a tap on Try again. A new failed box must load by itself too.
+test('every box that failed to load asks again by itself', () => {
+  const src = new URL('../src/', import.meta.url);
+  const byItself = /useLoadAgainWhenBack|useAutoRetryLoad|'online'|onServerBack|watchServer/;
+  const waiting = readdirSync(src, { recursive: true })
+    .filter((file) => file.endsWith('.jsx'))
+    .filter((file) => {
+      const text = readFileSync(new URL(file, src), 'utf8');
+      return text.includes('list-load-error') && />\s*Try again\s*</.test(text) && !byItself.test(text);
+    });
+  assert.deepEqual(waiting, []);
 });

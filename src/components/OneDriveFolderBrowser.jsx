@@ -20,6 +20,7 @@ import {
 } from '../services/excelGraphService';
 
 import { microsoftProblem } from '../services/microsoftProblem.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 // Navigation source types
 const SOURCE_TYPES = {
@@ -470,6 +471,7 @@ const OneDriveFolderBrowser = ({
     : selectedLibrary ? () => loadLibraryFolders(selectedLibrary.id, libraryPath[libraryPath.length - 1]?.id)
       : activeSource === SOURCE_TYPES.SHARED ? null
         : selectedSite ? () => loadSiteLibraries(selectedSite.id) : loadSharePointSites;
+  useLoadAgainWhenBack(Boolean(error && retry), () => retry());
 
   return (
     <div style={{
