@@ -3,7 +3,7 @@ import SurveyOverflowRow from './SurveyOverflowRow';
 import useSurveyRecents from '../hooks/useSurveyRecents';
 import { ChosenCheck } from './QuickStyleControls';
 import { HISTORY_PAGE_SELECTION_EVENT } from '../utils/historyMarkFilter.js';
-import { needsSwatchHairline, swatchCheckInk, swatchRingColour } from '../utils/quickStylePresets';
+import { needsSwatchHairline, swatchCheckInk, swatchRingColour, whiteSwatchEdge } from '../utils/quickStylePresets';
 import './QuickStyleControls.css';
 
 /**
@@ -108,7 +108,7 @@ export function SurveyEntitySwatch({ entity, current = false, tip, tipSide = 'be
       onMouseDown={(event) => event.stopPropagation()}
       onClick={() => onPick?.()}
     >
-      <span className={`quick-style__dot-fill hero-swatch__fill${needsSwatchHairline(colour) ? ' has-hairline' : ''}`}>
+      <span className={`quick-style__dot-fill hero-swatch__fill${needsSwatchHairline(colour) ? ' has-hairline' : ''}${whiteSwatchEdge(colour)}`}>
         {current && (
           <span className="quick-style__check hero-swatch__check" style={{ color: swatchCheckInk(colour) }} aria-hidden="true">
             <ChosenCheck />

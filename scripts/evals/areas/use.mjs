@@ -18,8 +18,7 @@ async function open(t, doc, phone, user, theme) {
   await t.drawn(page, 1200); return page;
 }
 /** One sheet set with one of every kind of mark on page 4, drawn once and kept. */
-async function everyMark(t, user) {
-  const name = 'Use every mark v3.pdf';
+async function everyMark(t, user, name = 'Use every mark v4.pdf') {
   const have = await t.rows('docs', t.admin.from('documents').select('id,name').eq('user_id', user.id).eq('name', name));
   if (have?.length) return have[0];
   const doc = await t.makeDoc(user, { name: 'being drawn.pdf', pdf: await t.plainPdf(7) });
@@ -78,11 +77,58 @@ async function panels(t, phone, theme) {
     const more = t.button(page, 'Expand menu'); if (await more.count()) { if (phone) await more.tap(); else await more.click(); await t.wait(600); }
     for (const part of ['top', 'foot']) {
       if (part === 'foot' && !await page.evaluate(() => { const e = [...document.querySelectorAll('.props-panel, .props-panel *, .mobile-pdf-sheet *, .mobile-pdf-tool-sheet *')].find((x) => x.checkVisibility() && x.scrollHeight > x.clientHeight + 8 && ['auto', 'scroll'].includes(getComputedStyle(x).overflowY)); if (e) e.scrollTop = e.scrollHeight; return Boolean(e); })) break;
-      await t.wait(200); const { faults } = await lookAt(page); if (process.env.EVAL_PICTURES || faults.length) await t.picture(page, `panel-${phone ? 'phone' : 'computer'}-${theme}-${name}-${part}`);
+      await t.wait(200); const { faults } = await lookAt(page);
+      const sliders = await page.evaluate(() => new Set([...document.querySelectorAll('.props-panel input[type="range"]')].map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.left / 2)} ${Math.round(r.width / 2)}`; })).size);
+      if (sliders > 1) faults.push('the sliders are not lined up under each other'); if (process.env.EVAL_PICTURES || faults.length) await t.picture(page, `panel-${phone ? 'phone' : 'computer'}-${theme}-${name}-${part}`);
       if (faults.length) for (const f of faults) checks[`${name}, ${part}: ${f}`] = false; else checks[`${name}, ${part}`] = true;
     }
     for (let n = 0; n < 3; n += 1) { await page.keyboard.press('Escape'); await t.wait(150); }
   }
+  return t.share(checks);
+}
+
+/** Two pictures nobody could tell apart: a redrawn edge is a shade or so off, a changed colour is not. */
+function sameToTheEye(a, b) {
+  if (a.width !== b.width || a.height !== b.height) return false; let off = 0;
+  for (let i = 0; i < a.data.length; i += 4) if (Math.max(...[0, 1, 2].map((c) => Math.abs(a.data[i + c] - b.data[i + c]))) > 40) off += 1;
+  return off < 4;
+}
+
+/** Every row of the panel, pressed once: the mark must change, no two rows may do the same, and one Undo must put it back. */
+async function rows(t, from, to) {
+  const user = await people(t); const doc = await everyMark(t, user, 'Use every row.pdf'); const page = await open(t, doc, false, user); const checks = {};
+  await page.evaluate((n) => document.querySelector(`.survey-pdfjs-page-div[data-page-number="${n}"]`).scrollIntoView({ block: 'center' }), PAGE);
+  await t.until(async () => (await inkOf(page, PAGE)).length >= KINDS.length, 15000); await t.key(page, 'v');
+  const press = async (x, y) => { await page.mouse.click(x, y); await t.wait(420); };
+  // One press a row: a button that isn't the current one (blue, so two colour rows can be told apart), or a slider's own keys.
+  const list = () => page.evaluate(() => [...document.querySelectorAll('.props-panel [data-props-section]')].filter((s) => !['subject', 'note', 'transform', 'colours'].includes(s.dataset.propsSection)).flatMap((s) => {
+    const sets = [...s.querySelectorAll('.props-panel__row, .props-panel__slider-row, .props-panel__tiles, .line-endings-grid')].filter((r) => r.checkVisibility() && !r.querySelector('.props-panel__tiles, .line-endings-grid'));
+    return sets.flatMap((r, i) => {
+      const slider = r.querySelector('input[type="range"]'); const buttons = [...r.querySelectorAll('button')].filter((b) => !b.disabled && !b.matches('.is-current, [aria-pressed="true"], [aria-checked="true"], [data-quick-colour-custom]'));
+      const it = slider || buttons.find((b) => /blue/i.test(b.getAttribute('aria-label') || '')) || buttons.at(-1); if (!it) return [];
+      it.dataset.evalRow = `${s.dataset.propsSection} ${i}`; return [{ key: it.dataset.evalRow, slider: Boolean(slider), at: slider ? (Number(slider.value) - Number(slider.min)) / (Number(slider.max) - Number(slider.min)) : 0, label: `${s.dataset.propsSection}: ${slider?.getAttribute('aria-label') || r.querySelector('.props-panel__row-label')?.textContent || r.getAttribute('aria-label') || 'choices'}` }];
+    });
+  }));
+  for (const [i, mark] of (await inkOf(page, PAGE)).entries()) {
+    if (i < from || i > to) continue; const name = KINDS[i]; const got = await pick(page, mark.id, press, undefined, PAGE); if (!got) { checks[`${name}: can't be pressed`] = false; continue; }
+    const more = t.button(page, 'Expand menu'); if (await more.count()) { await more.click(); await t.wait(600); }
+    const [l, u, r, d] = got.box; const clip = { x: l - 30, y: u - 30, width: r - l + 60, height: d - u + 60 }; const shot = async () => { await t.wait(260); return t.PNG.sync.read(await page.screenshot({ clip })); };
+    await page.mouse.move(1250, 140); const rest = await shot(); if (process.env.EVAL_PICTURES) await t.picture(page, `rest-${name}`); const seen = new Map();
+    for (const { key, slider, at, label } of await list()) {
+      await list(); const it = page.locator(`[data-eval-row="${key}"]`).first(); if (!await it.count()) continue; await it.scrollIntoViewIfNeeded();
+      if (slider) { const b = await it.boundingBox(); const y = b.y + b.height / 2; const x = (share) => b.x + 7 + (b.width - 14) * share; await t.drag(page, { x: x(at), y }, { x: x(at > 0.5 ? at - 0.5 : at + 0.4), y }); } else await it.click();
+      await page.mouse.move(1250, 140);
+      await t.wait(450); const now = await shot(); const twin = [...seen].find(([was]) => sameToTheEye(was, now))?.[1]; const quiet = sameToTheEye(now, rest);
+      if (quiet) checks[`${name}, ${label}: nothing on the mark changes`] = false; else if (twin) checks[`${name}, ${label}: does the same as ${twin}`] = false; else { checks[`${name}, ${label}`] = true; seen.set(now, label); }
+      if (process.env.EVAL_PICTURES) await t.picture(page, `row-${name}-${label.replace(/\W+/g, '_')}`);
+      if (quiet) continue;
+      await page.evaluate(() => document.activeElement?.blur()); await page.keyboard.press('Control+z'); await t.wait(300);
+      if (!await t.until(async () => sameToTheEye(await shot(), rest), 3000)) { checks[`${name}, ${label}: one Undo doesn't put it back`] = false; if (process.env.EVAL_PICTURES) await t.picture(page, `undo-${name}-${label.replace(/\W+/g, '_')}`); }
+    }
+    for (let n = 0; n < 3; n += 1) { await page.keyboard.press('Escape'); await t.wait(150); }
+  }
+  // Not back as it was: the next run draws its own.
+  if (Object.values(checks).includes(false)) { await t.settled(doc); await t.rows('name', t.admin.from('documents').update({ name: 'spent.pdf' }).eq('id', doc.id).select('id')); }
   return t.share(checks);
 }
 
@@ -190,6 +236,7 @@ async function square(t, phone) {
 
 export default [
   ...[true, false].flatMap((phone) => ['dark', 'light'].map((theme) => ({ name: `${phone ? 'phone' : 'computer'}: the panel of every kind of mark, ${theme}`, kind: 'look', once: true, run: (t) => panels(t, phone, theme) }))),
+  ...[[0, 3], [4, 7], [8, 9], [10, 13]].map(([from, to]) => ({ name: `computer: each row of the panel does its own job: ${KINDS.slice(from, to + 1).join(', ')}`, kind: 'works', once: true, run: (t) => rows(t, from, to) })),
   ...picks,
   ...[true, false].flatMap((phone) => [[0, 5], [6, 9], [10, 13]].map(([from, to]) => ({ name: `${phone ? 'phone' : 'computer'}: drag ${KINDS.slice(from, to + 1).join(', ')}`, kind: 'look', once: true, run: (t) => drags(t, phone, from, to) }))),
   ...[true, false].map((phone) => ({ name: `${phone ? 'phone' : 'computer'}: arrowheads fit their arrows`, kind: 'look', once: true, run: (t) => arrows(t, phone) })),

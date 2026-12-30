@@ -100,7 +100,15 @@ export const lookAt = (page) => page.evaluate(() => {
     if (inPage(e) || e.children.length < 4 || !shown(e)) continue;
     const kids = [...e.children].filter((k) => k.matches('button')); if (kids.length < 4 || !kids.every((k) => k.offsetWidth && Math.abs(k.offsetWidth - kids[0].offsetWidth) < 12 && k.offsetWidth < 90)) continue;
     const rows = []; for (const k of kids) { const mid = k.offsetTop + k.offsetHeight / 2; const row = rows.find((x) => Math.abs(x.mid - mid) < 6); if (row) row.n += 1; else rows.push({ mid, n: 1 }); }
-    if (rows.length > 1 && rows[0].n > 2 && rows.at(-1).n < rows[0].n) say('a short last row of tiles', kids.at(-1), rows.map((x) => x.n).join(' and '));
+    // Tiles with their names under them are a list, and a list ends where it ends.
+    if (rows.length > 1 && rows[0].n > 2 && rows.at(-1).n < rows[0].n && !kids.every((k) => k.innerText.trim().length > 2)) say('a short last row of tiles', kids.at(-1), rows.map((x) => x.n).join(' and '));
+  }
+  // A colour dot the panel swallows: white on a light panel, black on a dark one.
+  for (const e of document.querySelectorAll('[class*=swatch] span,[class*=swatch],[class*=dot],[class*=colour]')) {
+    if (inPage(e) || !shown(e) || e.offsetWidth > 40 || e.offsetWidth < 6) continue;
+    const c = getComputedStyle(e); const fill = parse(c.backgroundColor); if (fill[3] < 0.95 || c.backgroundImage !== 'none' || c.boxShadow !== 'none' || parseFloat(c.borderTopWidth) > 0 && parse(c.borderTopColor)[3] > 0.2) continue;
+    let under = e.parentElement; while (under && parse(getComputedStyle(under).backgroundColor)[3] < 0.95) under = under.parentElement;
+    if (under && parse(getComputedStyle(under).backgroundColor).slice(0, 3).every((v, i) => Math.abs(v - fill[i]) < 24) && e.closest('button')) say("a colour you can't see", e.closest('button'));
   }
   // A thin sliver of something bright left beside a drawer that covers it.
   for (const sheet of document.querySelectorAll('.mobile-pdf-sheet,.mobile-pdf-tool-sheet')) {

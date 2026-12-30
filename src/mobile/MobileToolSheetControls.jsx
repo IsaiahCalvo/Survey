@@ -22,6 +22,7 @@ import {
   normaliseQuickColour,
   swatchCheckInk,
   swatchRingColour,
+  whiteSwatchEdge,
 } from '../utils/quickStylePresets';
 import {
   normalizeAnnotationSize,
@@ -73,7 +74,7 @@ function SheetSwatch({ color, chosen, label, onPick }) {
       onClick={onPick}
     >
       <span
-        className={`hero-swatch__fill${needsSwatchHairline(color) ? ' has-hairline' : ''}`}
+        className={`hero-swatch__fill${needsSwatchHairline(color) ? ' has-hairline' : ''}${whiteSwatchEdge(color)}`}
         style={{ background: color }}
       >
         {chosen && (
@@ -118,7 +119,7 @@ export function SheetSwatchRow({ colors, value, ariaLabel, swatchLabel, customLa
       >
         {customChosen ? (
           <span
-            className={`hero-swatch__fill${needsSwatchHairline(value) ? ' has-hairline' : ''}`}
+            className={`hero-swatch__fill${needsSwatchHairline(value) ? ' has-hairline' : ''}${whiteSwatchEdge(value)}`}
             style={{ background: value }}
           >
             <span className="hero-swatch__check" style={{ color: swatchCheckInk(value) }} aria-hidden="true">

@@ -95,7 +95,7 @@ test('the bottom row is one joined field: eyedropper, hex, then a 42px opacity b
 test('the presets row and the grid mark the chosen colour in its own colour, never gold', () => {
   // The ring colour and the check ink both come from the one shared module, so
   // a picker cell and a toolbar disc can never disagree about "chosen".
-  assert.match(SOURCE, /import \{ swatchCheckInk, swatchRingColour, needsSwatchHairline, normaliseQuickColour \}/);
+  assert.match(SOURCE, /import \{ swatchCheckInk, swatchRingColour, needsSwatchHairline, normaliseQuickColour, whiteSwatchEdge \}/);
   // RULED 2026-09-23 (owner: copy HeroUI's ColorSwatchPicker): the chosen
   // ring is now the item's 2px border in the swatch's own colour with the fill
   // shrunk to 77% inside it (src/styles/swatches.css), not a box-shadow gap.

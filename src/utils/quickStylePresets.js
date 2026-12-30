@@ -64,14 +64,6 @@ export const QUICK_WIDTHS = Object.freeze([1, 2, 4]);
  * a readability floor rather than a style choice.
  */
 
-/**
- * The ring colour for a disc whose own colour cannot be seen against the panel
- * it sits on — pure black, and the grid's bottom row of near-blacks. Boards 17
- * and 19 draw exactly this: the chosen black disc and the chosen hsl(0 0% 8%)
- * cell both ring in #d7dce5 and keep the white check.
- */
-export const SWATCH_RING_FALLBACK = '#d7dce5';
-
 /** The check's ink on a light swatch (boards 17/19). White is used on dark. */
 export const CHECK_INK_ON_LIGHT = '#0b0d12';
 
@@ -127,15 +119,25 @@ const contrastWithPanel = (luminance) => {
 /**
  * The ring colour for a chosen swatch: its OWN colour, unless that ring would
  * be invisible against the panel, in which case the light fallback the boards
- * use. Never gold, on any path.
+ * use (17 and 19: #d7dce5 round black, in src/styles/swatches.css). Never gold.
  */
 export const swatchRingColour = (value) => {
   const luminance = relativeLuminance(value);
-  if (luminance === null) return SWATCH_RING_FALLBACK;
-  return contrastWithPanel(luminance) < RING_MIN_CONTRAST
-    ? SWATCH_RING_FALLBACK
-    : value;
+  if (luminance === null) return `var(--swatch-ring-for-dark, var(--border-strong))`;
+  // The dark panel hides a dark ring, the light one a white one, so each theme
+  // lifts only the colours it would lose (src/styles/swatches.css). KAL-1065.
+  if (contrastWithPanel(luminance) < RING_MIN_CONTRAST) return `var(--swatch-ring-for-dark, ${value})`;
+  return isNearWhite(value) ? `var(--swatch-ring-for-white, ${value})` : value;
 };
+
+/** White, or so close to it that a white panel swallows it. Yellow is not. */
+const isNearWhite = (value) => {
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(normaliseQuickColour(value));
+  return Boolean(match) && match.slice(1).every((part) => parseInt(part, 16) >= 0xe0);
+};
+
+/** The class that gives a near white swatch an edge in light mode, or ''. */
+export const whiteSwatchEdge = (value) => (isNearWhite(value) ? ' has-light-edge' : '');
 
 /** The check's ink on a swatch: dark on a light colour, white on a dark one. */
 export const swatchCheckInk = (value) => {
