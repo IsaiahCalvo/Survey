@@ -602,6 +602,8 @@ const hoverGlowStrokeInset = (obj) => {
 
 // w53: shared empty selection (stable identity keeps memo deps quiet).
 const EMPTY_SURVEY_MARKER_IDS = new Set();
+// Delete presses one page has answered, so no other page answers them too.
+const answeredDeletePresses = new WeakSet();
 
 import {
   buildMeasureLabel,
@@ -2370,15 +2372,33 @@ const SVGAnnotationLayerBody = memo(({
     };
   }, [polyVertexMenu]);
 
+  // w52: how many of the selected callouts sit on THIS page (the callout
+  // selection set is shared by every page's layer).
+  const countPageSelectedCallouts = useCallback(() => {
+    const ids = effectiveSelectedCalloutIds instanceof Set
+      ? effectiveSelectedCalloutIds
+      : new Set(Array.isArray(effectiveSelectedCalloutIds) ? effectiveSelectedCalloutIds : []);
+    if (ids.size === 0) return 0;
+    const wanted = new Set(Array.from(ids).map(String));
+    const objects = annotationsRef.current?.objects;
+    if (!Array.isArray(objects)) return 0;
+    let count = 0;
+    for (const object of objects) {
+      if (object?.data?.type === 'callout' && wanted.has(String(object?.data?.id))) count += 1;
+    }
+    return count;
+  }, [effectiveSelectedCalloutIds]);
+
+  const deleteKeyHandlerRef = useRef(null);
   useEffect(() => {
     // UX: KBD-01 — Delete/Backspace removes selected annotation OR callout.
     // Early-return when neither selection has entries. Matches combined-tools
     // focus-guard pattern (Index.tsx:31-49) and Phase 9 per-action undo via
     // existing deleteSelected() / Plan 14-03 setCallouts pipeline.
     // See 14-UI-SPEC.md Interaction Contract 2.
-    if (selectedIds.size === 0 && calloutSelectionSize === 0) return;
+    if (selectedIds.size === 0 && calloutSelectionSize === 0) return undefined;
 
-    const handleKeyDown = (e) => {
+    deleteKeyHandlerRef.current = (e) => {
       // UX: only Delete/Backspace — anything else is a no-op so other
       // shortcuts (copy/paste/cmd+z) flow through normally.
       if (e.key !== 'Delete' && e.key !== 'Backspace') return;
@@ -2422,6 +2442,21 @@ const SVGAnnotationLayerBody = memo(({
             : []
         : [];
 
+      // The picked callouts are shared by every page's layer, the shapes are
+      // not. A page that holds none of them leaves the press to the page that
+      // does: page 2 used to delete page 1's callout first, and the shapes
+      // picked with it stayed. It steps in only when no page took the press
+      // (the callout's page is scrolled away and not drawn).
+      if (!hasShapes && countPageSelectedCallouts() === 0) {
+        setTimeout(() => {
+          if (answeredDeletePresses.has(e)) return;
+          answeredDeletePresses.add(e);
+          effectiveDeleteCalloutsCallback(idsArray);
+        }, 0);
+        return;
+      }
+      answeredDeletePresses.add(e);
+
       if (hasShapes && hasCallouts && typeof onBeginBatchDelete === 'function') {
         onBeginBatchDelete(2, idsArray);
       }
@@ -2434,33 +2469,25 @@ const SVGAnnotationLayerBody = memo(({
         effectiveDeleteCalloutsCallback(idsArray);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => { deleteKeyHandlerRef.current = null; };
   }, [
     selectedIds,
     effectiveSelectedCalloutIds,
     calloutSelectionSize,
+    countPageSelectedCallouts,
     deleteSelected,
     effectiveDeleteCalloutsCallback,
     onBeginBatchDelete,
   ]);
-
-  // w52: how many of the selected callouts sit on THIS page (the callout
-  // selection set is shared by every page's layer).
-  const countPageSelectedCallouts = useCallback(() => {
-    const ids = effectiveSelectedCalloutIds instanceof Set
-      ? effectiveSelectedCalloutIds
-      : new Set(Array.isArray(effectiveSelectedCalloutIds) ? effectiveSelectedCalloutIds : []);
-    if (ids.size === 0) return 0;
-    const wanted = new Set(Array.from(ids).map(String));
-    const objects = annotationsRef.current?.objects;
-    if (!Array.isArray(objects)) return 0;
-    let count = 0;
-    for (const object of objects) {
-      if (object?.data?.type === 'callout' && wanted.has(String(object?.data?.id))) count += 1;
-    }
-    return count;
-  }, [effectiveSelectedCalloutIds]);
+  // One listener for as long as anything is picked: a listener swapped while
+  // the press is still going round the pages would miss it.
+  const listensForDelete = selectedIds.size > 0 || calloutSelectionSize > 0;
+  useEffect(() => {
+    if (!listensForDelete) return undefined;
+    const onKeyDown = (e) => deleteKeyHandlerRef.current?.(e);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [listensForDelete]);
 
   // UX: KBD-02 — single-shape annotation hotkeys: Cmd+C (copy), Cmd+X (cut),
   // and the Illustrator/Figma/Photoshop z-order block:

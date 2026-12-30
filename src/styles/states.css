@@ -673,10 +673,14 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
     cursor: grabbing !important;
   }
   /* The whole drag, over anything (suite rule): a row held inside its list
-     does not follow the pointer past the end, so the pointer leaves it. */
-  body.drag-rearrange-dragging,
-  body.drag-rearrange-dragging * {
+     does not follow the pointer past the end, so the pointer leaves it. Only the element
+     under the pointer is marked (src/reorder/dragCursor.js). */
+  [data-drag-cursor='grabbing'] {
     cursor: grabbing !important;
+  }
+  /* Copy-drag (Visio's Ctrl / Cmd + drag) while a drop would copy. */
+  [data-drag-cursor='copy'] {
+    cursor: copy !important;
   }
   [data-drag-lifted] :not(
     [data-drag-keep-fill], [data-drag-keep-fill] *,

@@ -157,8 +157,9 @@ export function getExcludedPdfTextMarkupIds({
   for (const annotation of annotations || []) {
     if (
       annotation?.isPdfImported
-      && annotation?.data?.type === 'text-markup'
-      && String(annotation?.pdfAnnotationType || '') === wantedSubtype
+      && (annotation?.data?.link
+        ? wantedSubtype === 'Link'
+        : annotation?.data?.type === 'text-markup' && String(annotation?.pdfAnnotationType || '') === wantedSubtype)
       && annotation?.pdfAnnotationId
     ) ids.add(String(annotation.pdfAnnotationId));
   }

@@ -34,7 +34,7 @@ const HOME = `
   </aside>`;
 
 // A small browser: jsdom lays nothing out, so each thing says its own box (x y w h).
-function browser({ stored = {}, page = null, body = '<div id="root"></div>', width = 1440, height = 900, path = '/' } = {}) {
+function browser({ stored = {}, page = null, body = '<div id="root"></div>', width = 1440, height = 900, path = '/', finger = Math.min(width, height) < 600 } = {}) {
   const dom = new JSDOM(`<!doctype html><html${page ? ` data-boot-page="${page}"` : ''}><head></head><body>${body}</body></html>`, {
     url: `https://survey.kalvoe.com${path}`, runScripts: 'outside-only', pretendToBeVisual: true,
   });
@@ -57,6 +57,7 @@ function browser({ stored = {}, page = null, body = '<div id="root"></div>', wid
   Object.defineProperty(window, 'innerWidth', { value: width });
   Object.defineProperty(window, 'innerHeight', { value: height });
   Object.defineProperty(window, 'screen', { value: { width, height } });
+  window.matchMedia = (query) => ({ matches: /pointer: coarse/.test(query) ? finger : false });
   Object.entries(stored).forEach(([key, value]) => window.localStorage.setItem(key, value));
   const tag = { getAttribute: (name) => ({ 'data-app': 'survey', 'data-regions': REGIONS })[name] ?? null };
   Object.defineProperty(window.document, 'currentScript', { value: tag, configurable: true });
@@ -247,6 +248,8 @@ test('a sign-in takes the drawing away', async () => {
 test('nothing is drawn on a phone, with nothing kept, or from a broken drawing', () => {
   const phone = browser({ page: 'doc', stored: { [KEY]: kept() }, width: 390, height: 844 });
   assert.equal(phone.drawn(), null);
+  // An enlarged laptop display is short, but it is worked with a mouse (KAL-1056).
+  assert.ok(browser({ page: 'doc', stored: { [KEY]: kept() }, width: 960, height: 540, finger: false }).drawn());
   for (const stored of [{}, { [KEY]: 'not json' }, { [KEY]: '{"regions":[{"name":"left"}]}' }]) {
     const b = browser({ page: 'doc', stored });
     assert.equal(b.drawn(), null);

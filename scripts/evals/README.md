@@ -14,7 +14,13 @@ npx vite preview --config scripts/e2e-preview.config.mjs --mode e2e --outDir dis
 node scripts/evals/run.mjs                 # all areas
 node scripts/evals/run.mjs marks look      # some areas
 ONLY="offline|reload" node scripts/evals/run.mjs offline   # some cases, by name
+EVAL_ENGINE=webkit node scripts/evals/run.mjs marks        # Safari's engine (or firefox)
 ```
+
+Safari's and Firefox's engines need more of Linux than a small machine has, so
+they run in Playwright's own container, with this repo's Playwright:
+`docker run -d --network host -v <node_modules/playwright-core>:/pwc mcr.microsoft.com/playwright:v<its version>-noble node /pwc/cli.js run-server --port 7801 --host 127.0.0.1`
+(`EVAL_WS` names another address). Speed numbers count in Chromium only.
 
 Results and pictures land in `test-results/evals`. Take speed numbers with
 nothing else running on the machine.

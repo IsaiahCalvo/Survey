@@ -25,6 +25,10 @@ import {
   resolveLegacyOutsideEdits,
 } from '../src/utils/pdfOutsideEdits.js';
 import { selectEmbeddedImportObjects } from '../src/utils/embeddedImportGate.js';
+import { buildLinkMark } from '../src/utils/linkTool.js';
+import { createTextMarkupAnnotation } from '../src/utils/pdfTextMarkup.js';
+import { calloutToAnnotationObject } from '../src/utils/calloutAnnotationBridge.js';
+import { importedObjectsWithCallouts } from '../src/utils/calloutImportAdapter.js';
 
 const PAGE = { width: 612, height: 792 };
 const fixture = (name) => readFileSync(new URL(`../debug/fixtures/roundtrip/${name}`, import.meta.url));
@@ -268,4 +272,117 @@ test('new version plan: take outside edits and deletions only where Survey did n
   // Another page is left alone.
   const other = planOutsideEditReconcile({ pageNumber: 2, imported: [], current: structuredClone(MARKS), exportedMarks: appLayerState.exportedMarks, rawIds: [] });
   assert.equal(other.remove.size, 0);
+});
+
+test('a callout another app moved, recoloured, retyped or deleted comes back that way', async () => {
+  const callout = (id, y, words) => ({
+    id, pageNumber: 1, text: words, arrowTip: { x: 0.1, y }, knee: { x: 0.2, y: y + 0.05 }, textBoxPosition: { x: 0.3, y },
+    textBoxWidth: 0.2, textBoxHeight: 0.05, style: { borderColor: '#c42747', fontColor: '#111111', fontSize: 12, lineThickness: 2 },
+  });
+  const callouts = [callout('C-moved', 0.1, 'Old note'), callout('C-gone', 0.4, 'Delete me'), callout('C-same', 0.7, 'Two  spaces')];
+  const bytes = await exportMarks([], { callouts: structuredClone(callouts) });
+
+  const clean = await reimport(bytes);
+  assert.deepEqual(clean.calloutEditsByPage, {}, 'nothing changed: nothing to take');
+  assert.deepEqual(clean.appLayerState.exportedMarks.map((m) => m.id).sort(), ['C-gone', 'C-moved', 'C-same']);
+
+  const { doc, entries } = await annotDicts(bytes);
+  const keep = [];
+  for (const { ref, dict } of entries) {
+    const name = text(doc, dict, 'NM');
+    if (name.startsWith('C-gone')) continue;
+    const shift = (key) => dict.set(PDFName.of(key), doc.context.obj(dict.get(PDFName.of(key)).asArray().map((n, i) => n.asNumber() + (i % 2 ? -79.2 : 61.2))));
+    if (name === 'C-moved-text') { shift('Rect'); dict.set(PDFName.of('Contents'), PDFString.of('New note')); }
+    if (name === 'C-moved-line2') { shift('Rect'); shift('L'); dict.set(PDFName.of('C'), doc.context.obj([0, 0, 1])); }
+    keep.push(ref);
+  }
+  doc.getPage(0).node.set(PDFName.of('Annots'), doc.context.obj(keep));
+  const back = await reimport(await doc.save());
+  const moved = back.calloutsByPage[1].find((c) => c.id === 'C-moved');
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 0.002, `${a} is not ${b}`);
+  assert.equal(moved.text, 'New note');
+  assert.equal(moved.style.borderColor, '#0000ff');
+  assert.equal(moved.style.fontSize, 12);
+  near(moved.textBoxPosition.x, 0.4); near(moved.textBoxPosition.y, 0.2); near(moved.textBoxWidth, 0.2);
+  near(moved.arrowTip.x, 0.2); near(moved.arrowTip.y, 0.2); near(moved.knee.x, 0.3); near(moved.knee.y, 0.25);
+  assert.deepEqual(Object.keys(back.calloutEditsByPage[1]), ['C-moved']);
+
+  const plan = (changed = (c) => c) => planOutsideEditReconcile({
+    pageNumber: 1,
+    imported: selectEmbeddedImportObjects(importedObjectsWithCallouts([], back.calloutsByPage[1], 1, PAGE), 1),
+    current: callouts.map((c) => ({ ...calloutToAnnotationObject(changed(structuredClone(c)), PAGE), id: c.id, layerId: 'layer-2' })),
+    exportedMarks: back.appLayerState.exportedMarks,
+    rawIds: back.rawAnnotationIdsByPage[1],
+    calloutEdits: back.calloutEditsByPage[1],
+  });
+  const { replace, remove } = plan();
+  assert.deepEqual([...replace.keys()], ['C-moved']);
+  assert.deepEqual([...remove], ['C-gone']);
+  assert.equal(replace.get('C-moved').layerId, 'layer-2', 'it stays on its layer');
+  assert.equal(replace.get('C-moved').data.legacyCallout.text, 'New note');
+  // Changed in Survey since: Survey's copy stays.
+  const kept = plan((c) => ({ ...c, text: `${c.text}!` }));
+  assert.equal(kept.replace.size + kept.remove.size, 0);
+});
+
+test('highlights, link boxes and counters keep who they are, and take what another app changed', async () => {
+  const quad = (y) => ({ x1: 100, y1: y, x2: 200, y2: y, x3: 100, y3: y + 12, x4: 200, y4: y + 12 });
+  const words = (id, markupType, y, color) => ({
+    ...createTextMarkupAnnotation({ id, pageNumber: 1, selectionGroupId: `group-${id}`, markupType, selectedText: 'pump', quads: [quad(y)], color, opacity: 0.5 }),
+    layerId: 'layer-2',
+  });
+  const counter = (id, left, number) => ({
+    id, type: 'circle', left, top: 500, radius: 12, fill: '#c42747', stroke: '#ffffff', strokeWidth: 1.5, layerId: 'layer-2',
+    data: { type: 'counter', id, displayNumber: number, pointerAngle: 225, seriesId: 'doors', seriesName: 'Doors' },
+  });
+  const link = (id, y) => ({ ...buildLinkMark({ id, box: { x: 300, y, width: 80, height: 30 }, link: { kind: 'url', href: 'https://example.com/a' }, style: 'dashed' }), layerId: 'layer-2' });
+  const marks = [
+    words('H-same', 'highlight', 100, '#ffcc00'), words('H-blue', 'highlight', 130, '#ffcc00'), words('U-gone', 'underline', 160, '#c42747'),
+    counter('N-same', 100, 1), counter('N-moved', 200, 2), counter('N-gone', 300, 3),
+    link('L-same', 100), link('L-new', 200), link('L-gone', 300),
+  ];
+  const plain = (list) => JSON.parse(JSON.stringify(list));
+  const bytes = await exportMarks(plain(marks));
+
+  const clean = await reimport(bytes);
+  const cleanObjects = clean.annotationsByPage[1].objects;
+  assert.deepEqual(cleanObjects.map((o) => o.id).sort(), marks.map((o) => o.id).sort());
+  assert.deepEqual(clean.appLayerState.exportedMarks.map((m) => m.id).sort(), marks.map((o) => o.id).sort());
+  assert.deepEqual(clean.calloutEditsByPage, {});
+  assert.equal(cleanObjects.some((o) => o.data?.appAnnotationMetadata?.outsideEdits), false);
+  const same = cleanObjects.find((o) => o.id === 'H-same');
+  assert.deepEqual([same.data.type, same.data.markupType, same.data.selectionGroupId, same.annotationId], ['text-markup', 'highlight', 'group-H-same', undefined]);
+  const cleanLink = cleanObjects.find((o) => o.id === 'L-same');
+  assert.deepEqual([cleanLink.data.link, cleanLink.data.linkStyle, cleanLink.stroke, cleanLink.left, cleanLink.width], [marks[6].data.link, 'dashed', marks[6].stroke, 300, 80]);
+
+  const { doc, entries } = await annotDicts(bytes);
+  const keep = [];
+  for (const { ref, dict } of entries) {
+    const name = text(doc, dict, 'NM');
+    if (name.endsWith('-gone')) continue;
+    if (name === 'H-blue') dict.set(PDFName.of('C'), doc.context.obj([0, 0, 1]));
+    if (name === 'L-new') dict.set(PDFName.of('A'), doc.context.obj({ S: 'URI', URI: PDFString.of('https://example.com/b') }));
+    if (name === 'N-moved') {
+      dict.set(PDFName.of('Rect'), doc.context.obj(dict.get(PDFName.of('Rect')).asArray().map((n, i) => n.asNumber() + (i % 2 ? 0 : 50))));
+      dict.set(PDFName.of('IC'), doc.context.obj([0, 0, 1]));
+    }
+    keep.push(ref);
+  }
+  doc.getPage(0).node.set(PDFName.of('Annots'), doc.context.obj(keep));
+  const back = await reimport(await doc.save());
+  const { replace, remove } = planOutsideEditReconcile({
+    pageNumber: 1,
+    imported: selectEmbeddedImportObjects(back.annotationsByPage[1].objects, 1),
+    current: plain(marks),
+    exportedMarks: back.appLayerState.exportedMarks,
+    rawIds: back.rawAnnotationIdsByPage[1],
+    calloutEdits: back.calloutEditsByPage[1],
+  });
+  assert.deepEqual([...replace.keys()].sort(), ['H-blue', 'L-new', 'N-moved']);
+  assert.deepEqual([...remove].sort(), ['L-gone', 'N-gone', 'U-gone']);
+  assert.ok([...replace.values()].every((o) => o.layerId === 'layer-2'), 'each stays on its layer');
+  assert.deepEqual([replace.get('H-blue').fill, replace.get('H-blue').opacity], ['#0000ff', 0.5]);
+  assert.equal(replace.get('L-new').data.link.href, 'https://example.com/b');
+  const moved = replace.get('N-moved');
+  assert.deepEqual([Math.round(moved.left), Math.round(moved.top), moved.radius, moved.fill, moved.data.displayNumber], [250, 500, 12, '#0000ff', 2]);
 });

@@ -58,7 +58,7 @@
   function theme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
   function keyOf(page) { return PREFIX + page + ':' + theme(); }
   // A phone has its own layouts, and its app its own launch screen.
-  function desk() { return Math.min(window.screen.width, window.screen.height) >= 600 && window.innerWidth >= 768; }
+  function desk() { return (Math.min(window.screen.width, window.screen.height) >= 600 || !window.matchMedia('(pointer: coarse)').matches) && window.innerWidth >= 768; }
   // rgba(0, 0, 0, 0) is clear; rgb(139, 101, 0) is Survey's gold.
   function clear(color) { return !color || color === 'transparent' || /^rgba\(.*,\s*0\)$|\/\s*0\)$/.test(color); }
   function round(n) { return Math.round(n * 100) / 100; }

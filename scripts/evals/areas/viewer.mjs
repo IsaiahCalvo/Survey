@@ -30,4 +30,15 @@ export default [
     name: 'a turned page: marks land where they are drawn', kind: 'works',
     async run(t) { const { doc, page } = await start(t, 'turn', `${t.FIX}/e2e/prog-04-rotated-pages.pdf`); await t.openDoc(page, doc); const checks = {}; const N = Math.min(4, await count(page)); for (let n = 1; n <= N; n += 1) { await page.evaluate((k) => [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${k}"]`)].find((e) => e.offsetParent)?.scrollIntoView({ block: 'center' }), n); await t.wait(900); const old = new Set((await t.marks(page, n)).map((m) => m.id)); await t.draw(page, 'r', [0.4, 0.45, 0.6, 0.55], n); await t.idle(page); const a = await t.at(page, 0.4, 0.45, n); const b = await t.at(page, 0.6, 0.55, n); const r = await page.evaluate(([k, ids]) => { const g = [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${k}"] [data-annotation-id][data-annotation-index]`)].find((e) => !ids.includes(e.getAttribute('data-annotation-id'))); if (!g) return null; const q = (g.querySelector('path,rect') || g).getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, [n, [...old]]); checks[`page ${n}`] = !!r && Math.abs(r[0] - a.x) < 6 && Math.abs(r[1] - a.y) < 6 && Math.abs(r[2] - b.x) < 6 && Math.abs(r[3] - b.y) < 6; } return t.share(checks); },
   },
+  {
+    name: 'a laptop with an enlarged display gets the laptop layout, a phone the phone layout', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('viewer'); const doc = await t.makeDoc(user, { name: `Small screen ${Date.now() % 1e6}.pdf` }); const checks = {};
+      const phone = (page) => page.evaluate(() => [...document.querySelectorAll('.mobile-pdf-header, [data-mobile-pdf-header]')].some((e) => e.checkVisibility()));
+      for (const [name, width, height, touch] of [['laptop at 125%', 1093, 526, false], ['laptop at 150%', 911, 512, false], ['laptop at 200%', 683, 384, false], ['phone upright', 393, 852, true], ['phone on its side', 852, 393, true]]) {
+        const page = await t.openWindow({ user, width, height, context: { screen: { width, height }, ...(touch ? { hasTouch: true, isMobile: t.ENGINE !== 'firefox' } : {}) } }); await t.openDoc(page, doc); await t.wait(1200); await t.picture(page, `viewer-${name.replace(/[ %]+/g, '-')}`); checks[name] = (await phone(page)) === touch; await page.context().close();
+      }
+      return t.share(checks);
+    },
+  },
 ];

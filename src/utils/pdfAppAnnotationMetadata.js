@@ -73,6 +73,14 @@ const DATA_ALLOWLIST = [
   // Nightly 'mark-note': the mark's note, written as /Contents too when
   // the mark has no words of its own.
   'note',
+  // The box hugs its words, so a retype may widen it.
+  'textAutoFit',
+  // Which marks over words were made together, and how they overlap.
+  'selectionGroupId',
+  'overlapMode',
+  // Where a link box goes, and how its border is drawn.
+  'link',
+  'linkStyle',
 ];
 
 const STYLE_KEYS = [
@@ -147,6 +155,8 @@ const GEOMETRY_KEYS = [
 // Survey-only data that describes a mark's shape; stale once another app
 // moved or reshaped the mark (pdfOutsideEdits.js).
 export const OUTSIDE_EDIT_STALE_DATA_KEYS = Object.freeze([
+  'textRange',
+  'textRangeModel',
   'pdfInkSourceGeometry',
   'pdfInkPresentationGeometry',
   'inkGeometrySpace',
@@ -155,6 +165,23 @@ export const OUTSIDE_EDIT_STALE_DATA_KEYS = Object.freeze([
   'pdfCloudInsets',
   'pdfCloudVertexState',
 ]);
+
+/**
+ * `next` (a mark read back from a PDF) with what only Survey knows about
+ * `existing`, the same mark in the document: its layer, lock, checklist...
+ * How it looks and where it is come from `next` alone.
+ */
+export function withSurveyOnlyParts(next, existing) {
+  const stale = new Set(OUTSIDE_EDIT_STALE_DATA_KEYS);
+  const looks = new Set([...STYLE_KEYS, ...GEOMETRY_KEYS]);
+  const missing = (from, to, skip) => Object.fromEntries(Object.entries(from || {})
+    .filter(([key, value]) => value !== undefined && to?.[key] === undefined && !skip.has(key)));
+  return {
+    ...next,
+    ...missing(existing, next, looks),
+    data: { ...missing(existing?.data, next?.data, stale), ...next?.data },
+  };
+}
 
 const OWNER_KEYS = [
   'authorId',
@@ -218,10 +245,16 @@ function pickData(data) {
   return out;
 }
 
+// A highlight over words has exportType 'highlight', the old name of a Survey
+// Marker, so it is told apart by its own type first.
+const isMarkOverWords = (fabricObj) => fabricObj?.data?.type === 'text-markup';
+const isMarker = (fabricObj, item) => !isMarkOverWords(fabricObj)
+  && (isSurveyMarkerType(item.type) || isSurveyMarkerType(fabricObj?.exportType));
+
 function resolveAppType(fabricObj, item = {}) {
   // Survey markers (formerly "surveyMarkers") — write the new type name; reading
   // still works via isSurveyMarkerType which accepts both old and new values.
-  if (isSurveyMarkerType(item.type) || isSurveyMarkerType(fabricObj?.exportType)) {
+  if (isMarker(fabricObj, item)) {
     return SURVEY_MARKER_TYPE;
   }
   if (fabricObj?.data?.type && fabricObj.data.type !== 'counter') return fabricObj.data.type;
@@ -240,8 +273,10 @@ export function buildPdfAppAnnotationMetadata(fabricObj, item = {}) {
 
   const pageNumber = Number(item.pageNumber ?? fabricObj.pageNumber);
   const data = pickData(fabricObj.data);
-  const style = pick(fabricObj, STYLE_KEYS);
-  const geometry = pick(fabricObj, GEOMETRY_KEYS, GEOMETRY_METADATA_ARRAY_LIMIT);
+  // A mark over words is all in the PDF's own /QuadPoints, /C and /CA.
+  const overWords = isMarkOverWords(fabricObj);
+  const style = overWords ? {} : pick(fabricObj, STYLE_KEYS);
+  const geometry = overWords ? {} : pick(fabricObj, GEOMETRY_KEYS, GEOMETRY_METADATA_ARRAY_LIMIT);
   const ownership = {
     ...pick(fabricObj, OWNER_KEYS),
     ...pick(fabricObj.meta, OWNER_KEYS),
@@ -270,7 +305,7 @@ export function buildPdfAppAnnotationMetadata(fabricObj, item = {}) {
       exportType: fabricObj.exportType || null,
       // New name written going forward; legacy PDFs carry isSurveyHighlight —
       // both are kept in DATA_ALLOWLIST so old blobs still parse correctly.
-      isSurveyMarker: isSurveyMarkerType(item.type) || isSurveyMarkerType(fabricObj.exportType),
+      isSurveyMarker: isMarker(fabricObj, item),
       lineEnding1: fabricObj.lineEnding1 || fabricObj.data?.lineEnding1 || null,
       lineEnding2: fabricObj.lineEnding2 || fabricObj.data?.lineEnding2 || null,
       arrowheadStyle: fabricObj.arrowheadStyle || fabricObj.data?.arrowheadStyle || null,
@@ -353,6 +388,8 @@ export function applyPdfAppAnnotationMetadata(fabricObj, metadata) {
     OUTSIDE_EDIT_STALE_DATA_KEYS.forEach((key) => { delete blobData[key]; });
   }
 
+  if (outside?.link) blobData.link = outside.link;
+
   const data = {
     ...(fabricObj.data || {}),
     ...blobData,
@@ -398,6 +435,8 @@ export function applyPdfAppAnnotationMetadata(fabricObj, metadata) {
     const value = outside[key];
     out[key] = value !== true && value !== undefined ? value : opaqueRgbaToHex(fabricObj[key]);
   });
+  // A mark over words has one colour, in both.
+  if (outside?.stroke && data.type === 'text-markup') out.fill = out.stroke;
   const outsideText = typeof outside?.text === 'string' ? outside.text : fabricObj.text;
   if (outside?.text && outsideText !== undefined) {
     // Words retyped elsewhere: keep the PDF's.
