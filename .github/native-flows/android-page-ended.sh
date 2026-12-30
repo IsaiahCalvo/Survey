@@ -24,13 +24,19 @@ wait_open() { # <shot name>
   adb logcat -d | grep -E "$APP|AndroidRuntime|RenderProcess" | grep -v "crashpad: " | tail -30 || true
   echo "::error::$1: the drawing is not open (${seen:-no answer})"; return 1
 }
+closed() { # <app pid>
+  adb logcat -d > "$OUT/page-ended-logcat.txt" || true
+  # Everything the app itself said last, and what Android said about it.
+  grep -E " $1 |$APP|AndroidRuntime|lowmemorykiller" "$OUT/page-ended-logcat.txt" | grep -v "crashpad: " | tail -60 || true
+  echo "::error::the whole app closed with its page"
+}
 end_page() { # <app pid>
   local page
   page=$(page_pid)
   [ -n "$page" ] || { echo "::error::no process of the page's own to end"; return 1; }
   adb shell su 0 kill -9 "$page"
   sleep 3
-  [ "$(adb shell pidof "$APP" | tr -d '\r')" = "$1" ] || { echo "::error::the whole app closed with its page"; return 1; }
+  [ "$(adb shell pidof "$APP" | tr -d '\r')" = "$1" ] || { closed "$1"; return 1; }
 }
 
 ev "[...document.querySelectorAll('button')].find((b) => /^Continue without an account\$/.test(b.textContent.trim()))?.click()" >/dev/null
