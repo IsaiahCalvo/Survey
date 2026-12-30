@@ -28,7 +28,7 @@ export default [
       await page.reload(); await t.drawn(page, 1500);
       const second = await t.marks(page);
       checks['same after a reload'] = t.sameMarks(first, second);
-      checks['no page errors'] = !page.faults.length;
+      checks[`no page errors${page.faults.length ? `: ${[...new Set(page.faults)].slice(0, 3).join(' | ')}` : ''}`] = !page.faults.length;
       return t.share(checks);
     },
   },

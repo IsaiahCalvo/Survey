@@ -36,7 +36,14 @@ test('group move and nudge carry the selected markers in the same save', () => {
 test('the viewer writes marker changes to their own store as one undo step', () => {
   const entry = viewer.slice(viewer.indexOf('const handleSaveAnnotations = useCallback'), viewer.indexOf('const handleSaveAnnotations = useCallback') + 1400);
   assert.match(entry, /saveContext\.surveyMarkerFamily/);
-  assert.match(entry, /commitSurveyMarkerFamilyPatchRef\.current\?\.\(surveyMarkerFamily\)/);
+  assert.match(entry, /withSurveyMarkerFamily\(saveContext, \(pageSaveContext\) => handleSaveAnnotations\(pageNumber, json, pageSaveContext\)\)/);
+  // A delete that also takes a highlight saves through its own path: the
+  // markers picked with it must go there too (KAL-1053).
+  const withHighlight = viewer.slice(viewer.indexOf('const handleSaveAnnotationsWithTextMarkupAtomicity = useCallback'), viewer.indexOf('const handleSaveAnnotationsWithTextMarkupAtomicity = useCallback') + 2600);
+  assert.match(withHighlight, /withSurveyMarkerFamily\(saveContext, save\)/);
+  assert.match(withHighlight, /withoutCoDeletedCallouts\(pageNumber, json\)/);
+  const family = viewer.slice(viewer.indexOf('const withSurveyMarkerFamily = useCallback'), viewer.indexOf('const withSurveyMarkerFamily = useCallback') + 1400);
+  assert.match(family, /commitSurveyMarkerFamilyPatchRef\.current\?\.\(surveyMarkerFamily\)/);
   assert.match(viewer, /\{ type: 'fabric:document-batch', actions: \[ownerScopedAction, familyCompanion\] \}/);
   assert.match(viewer, /collectSurveyMarkerHistoryActions\(scopedAction\)/);
 });
