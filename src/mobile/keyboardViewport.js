@@ -773,13 +773,27 @@ export function revealAboveKeyboard(field, { win = typeof window !== 'undefined'
   return revealNow(field, win, doc, inset, false);
 }
 
+/** The foot of the button that sends the form `field` is in; 0 with none on screen. */
+function formButtonBottom(field) {
+  const button = field.form?.querySelector?.('button[type="submit"], button:not([type]), input[type="submit"]');
+  const rect = button?.getBoundingClientRect?.();
+  return rect?.height > 0 ? rect.bottom : 0;
+}
+
 function revealNow(field, win, doc, inset, animate) {
   const target = field.closest?.(`[${KEYBOARD_REVEAL_TARGET_ATTR}]`) || field;
   // A target too tall for the room left keeps the field and what is under it
   // (its button) in sight; when even that is too tall, the field alone.
+  // In a plain form that is the button that sends it, when both fit.
   const targetRect = (room) => {
     const rect = target.getBoundingClientRect();
-    if (target === field || rect.height <= room) return rect;
+    if (target === field) {
+      const foot = formButtonBottom(field);
+      return foot > rect.bottom && foot - rect.top <= room
+        ? { top: rect.top, bottom: foot, height: foot - rect.top }
+        : rect;
+    }
+    if (rect.height <= room) return rect;
     const own = field.getBoundingClientRect();
     return rect.bottom - own.top <= room
       ? { top: own.top, bottom: rect.bottom, height: rect.bottom - own.top }
@@ -1259,6 +1273,40 @@ export function createKeyboardViewportController(options = {}) {
     animateLift(holder, -lift);
   };
 
+  /*
+   * A tall window whose buttons stand under its list (Project settings on a
+   * small phone) rises until they stand on the keyboard, as far as its field
+   * can go up; its title may leave by the top. False when that would leave the
+   * field covered, or when the field shows and the buttons can't come up: then
+   * the list scrolls, as before. Walkthru's raiseToFoot is the same (KAL-1018).
+   */
+  const FOOT_PX = 40; // less than this under the list is its padding, not buttons
+  const TALL_FIELD_PX = 64; // as much of a tall text box as must show
+  const raiseToFoot = (field) => {
+    const holder = field.closest?.('[role="dialog"], [role="alertdialog"]');
+    if (!holder || field.closest('[data-pin-card], [data-pin-composer]')) return false;
+    const box = holder.getBoundingClientRect();
+    if (box.height <= (Number(win.innerHeight) || 0) * LIFT_MAX_SHARE) return false;
+    const shown = liftOffsetOf(holder);
+    if (shown && !lifts.has(holder)) return false;
+    let list = field.parentElement;
+    while (list && list !== holder && !/auto|scroll|overlay/.test(win.getComputedStyle(list).overflowY)) list = list.parentElement;
+    if (!list || list === holder || box.bottom - list.getBoundingClientRect().bottom < FOOT_PX) return false;
+    revealAboveKeyboard(field, { win, inset: 0, animate: true }); // out from under the list's foot
+    const rect = field.getBoundingClientRect();
+    const top = rect.top - shown - (scrollTargetOf(list) - list.scrollTop) - flipOffsetOf(win, list);
+    const visibleBottom = (Number(win.innerHeight) || 0) - Math.max(0, inset);
+    const want = Math.round(box.bottom - shown + LIFT_TOP_GAP_PX - visibleBottom);
+    const lift = Math.round(Math.max(0, Math.min(want, top - LIFT_LABEL_PX - LIFT_TOP_GAP_PX)));
+    if (lift < want && top + rect.height + LIFT_TOP_GAP_PX <= visibleBottom) return false;
+    if (top + Math.min(rect.height, TALL_FIELD_PX) - lift + LIFT_TOP_GAP_PX > visibleBottom) return false;
+    dropLifts(holder);
+    if (lift < 1 || lifts.get(holder) === lift) return true;
+    lifts.set(holder, lift);
+    animateLift(holder, -lift);
+    return true;
+  };
+
   // PHONE: a window in the middle of the screen (Share, New hyperlink) is no
   // bottom sheet, so nothing raised it: the guest link's password and the
   // "Create" button sat under the keys (KAL-1018). It takes the desktop
@@ -1273,6 +1321,7 @@ export function createKeyboardViewportController(options = {}) {
     if (!field || !(inset > 0)) return;
     applyRooms(inset);
     const raises = desktop || inPhoneWindow(field);
+    if (raises && raiseToFoot(field)) return;
     // The lift does this much of the way by itself; its lists do the rest.
     const listInset = raises ? inset - wholeLiftLeft(field) : inset;
     if (raises) applyFieldRooms(field, listInset);

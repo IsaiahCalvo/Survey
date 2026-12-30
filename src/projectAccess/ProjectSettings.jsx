@@ -22,6 +22,7 @@ import {
 import './projectAccess.css';
 import { onServerBack } from '../utils/serverReachable.js';
 import { failureWords } from '../utils/failureWords.js';
+import { isPhoneLayout } from '../utils/layoutMode.js';
 
 const BUCKET = 'project-photos';
 const COVER_MAX_BYTES = 10 * 1024 * 1024;
@@ -238,6 +239,7 @@ export default function ProjectSettingsDialog({ project, projects = [], role, is
         busy={busy}
         width={Math.min(520, window.innerWidth - 24)}
         atRoot
+        avoidTextFields={isPhoneLayout()}
         cardProps={{ 'data-project-settings': project?.id }}
         footer={(
           <>
