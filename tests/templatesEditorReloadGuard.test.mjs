@@ -260,3 +260,11 @@ test('BL-23 tripwire: Dashboard hubSaveTemplates rethrows after notifying', () =
   assert.match(block, /if \(isTemplatePlanError\(e\)\) showTemplatesProNote\(\);\s*else showToast\('Failed to save templates\.', 'error'\);/);
   assert.match(block, /throw e;/);
 });
+
+test('KAL-1018: Save spins while its save is out and takes no second press', () => {
+  assert.match(editorSrc, /setSavingRev\(rev\);\s*dispatchTemplatesSave\(/);
+  assert.match(editorSrc, /\.finally\(\(\) => \{ if \(saveReqSeqRef\.current === req\) setSavingRev\(null\); \}\)/);
+  assert.match(editorSrc, /disabled=\{saving\}[\s\S]{0,200}onClick=\{handleSaveAll\}/);
+  // A newer edit during the save brings the button back at once.
+  assert.match(editorSrc, /const saving = savingRev !== null && savingRev === editRevisionRef\.current && !titleDirty;/);
+});
