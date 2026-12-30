@@ -1,0 +1,172 @@
+// accounts.kalvoe.com: the one place to sign in, make an account, or change a
+// password for Survey, Walkthru and Plot (KAL-1057). Signed in and sent here
+// by an app, the person goes straight back. Opened on its own, it shows the
+// account and the three apps.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { supabase } from '../supabaseClient';
+import { AuthForm } from '../components/AuthModal';
+import ResetPasswordPage from '../components/ResetPasswordPage';
+import Spinner from '../components/Spinner';
+import { SUITE_APPS } from '../utils/kalvoeAccounts.js';
+import { SUITE_ACCOUNT_NAME, SUITE_APPS_LINE, SUITE_NAME } from '../suite/suiteName.js';
+import { cameFromOtherEmailLink, expiredEmailLinkIn, isAuthServerHiccup } from '../components/authFlow.js';
+import ChangePasswordCard from './ChangePasswordCard.jsx';
+import { mayGoBackByItself, signInFailureIn } from './accountsRequest.js';
+
+const TITLES = {
+  create: 'Create account', forgot: 'Reset password', reset: 'Reset password', password: 'Change password',
+};
+const FORM_MODE = { create: 'signup', forgot: 'reset' };
+
+export function Brand() {
+  return (
+    <div className="accounts-brand">
+      <img src="/kal-voe/logo.svg" alt="" width="28" height="28" />
+      <span>{SUITE_NAME}</span>
+    </div>
+  );
+}
+
+function Card({ title, children }) {
+  return (
+    <div className="accounts-stage">
+      <main className="accounts-card" aria-labelledby="accounts-title">
+        <Brand />
+        <h1 id="accounts-title">{title}</h1>
+        {children}
+      </main>
+    </div>
+  );
+}
+
+// A spinner waits half a second, so a quick check never flashes one.
+function Waiting({ words }) {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), 500);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div className="accounts-stage" role="status">
+      {late && <p className="accounts-waiting"><Spinner size={14} /> {words}</p>}
+    </div>
+  );
+}
+
+function personName(user) {
+  const meta = user?.user_metadata || {};
+  return meta.full_name || meta.name || [meta.first_name, meta.last_name].filter(Boolean).join(' ') || '';
+}
+
+function AccountHome({ user, returnTo, app, onSignOut }) {
+  const name = personName(user);
+  const [leaving, setLeaving] = useState(false);
+  return (
+    <Card title="You're signed in">
+      <div className="accounts-person">
+        <span className="accounts-face" aria-hidden="true">{(name || user.email || '?').trim().charAt(0).toUpperCase()}</span>
+        <div className="accounts-person-words">
+          {name && <strong>{name}</strong>}
+          <span>{user.email}</span>
+        </div>
+      </div>
+      <p className="accounts-note">Your {SUITE_ACCOUNT_NAME} works in {SUITE_APPS_LINE}.</p>
+      {returnTo && <a className="accounts-main" href={returnTo}>Continue to {app.name}</a>}
+      <ul className="accounts-apps">
+        {SUITE_APPS.map((item) => (
+          <li key={item.id}>
+            <a href={item.home}>
+              <img src={`/kal-voe/brand/icons/${item.id}/icon-64.png`} alt="" width="24" height="24" />
+              <span>Open {item.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div className="accounts-foot">
+        <a href={`/password${window.location.search}`}>Change password</a>
+        <button type="button" disabled={leaving} onClick={() => { setLeaving(true); onSignOut(); }}>
+          {leaving ? 'Signing out…' : 'Sign out'}
+        </button>
+      </div>
+    </Card>
+  );
+}
+
+function PopupDone() {
+  useEffect(() => { window.close(); }, []);
+  return (
+    <Card title="You're signed in">
+      <p className="accounts-note">Close this window to go back to your work.</p>
+      <button type="button" className="accounts-main" onClick={() => window.close()}>Close</button>
+    </Card>
+  );
+}
+
+export default function AccountsApp({ request }) {
+  const { user, loading, restoringStoredSession, signOut } = useAuth();
+  const { page, returnTo, app, popup } = request;
+  // A guest from a share link has no account of their own yet.
+  const signedIn = Boolean(user && !user.is_anonymous);
+  const [atStart] = useState(() => ({
+    failure: signInFailureIn(window.location),
+    deadLink: expiredEmailLinkIn(window.location.hash) || expiredEmailLinkIn(window.location.search),
+  }));
+  const isReset = page === 'reset' || atStart.deadLink || cameFromOtherEmailLink(window.location.search);
+  const goesBack = signedIn && (popup || Boolean(returnTo)) && !isReset && page !== 'password';
+  const [stuck, setStuck] = useState(false);
+  const [popupDone, setPopupDone] = useState(false);
+  const asked = useRef(false);
+
+  useEffect(() => {
+    document.title = `${signedIn && page !== 'password' ? 'Your account' : TITLES[isReset ? 'reset' : page] || 'Sign in'} · ${SUITE_NAME}`;
+  }, [signedIn, page, isReset]);
+
+  // Ask the server first: a sign-in ended somewhere else still sits in the
+  // cookie, and the app would send the person straight back here.
+  useEffect(() => {
+    if (!goesBack || loading || restoringStoredSession || asked.current) return;
+    asked.current = true;
+    const leave = () => {
+      if (popup) setPopupDone(true);
+      else if (mayGoBackByItself(returnTo, { storage: window.sessionStorage })) window.location.replace(returnTo);
+      else setStuck(true);
+    };
+    supabase.auth.getUser().then(({ error }) => {
+      if (error && !isAuthServerHiccup(error)) signOut();
+      else leave();
+    }, leave);
+  }, [goesBack, loading, restoringStoredSession, returnTo, popup, signOut]);
+
+  const brand = useMemo(() => <Brand />, []);
+  const backLabel = signedIn ? `Continue to ${app ? app.name : 'your account'}` : 'Back to sign in';
+  const leave = () => window.location.assign(returnTo || '/');
+  const leaveReset = () => (signedIn ? leave() : window.location.assign(`/sign-in${window.location.search}`));
+
+  if (isReset) return <ResetPasswordPage productName={SUITE_ACCOUNT_NAME} backLabel={backLabel} onLeave={leaveReset} />;
+  if (loading || restoringStoredSession) return <Waiting words="Checking your sign-in…" />;
+  if (!signedIn) {
+    return (
+      <AuthForm
+        isOpen
+        page
+        brand={brand}
+        initialMode={FORM_MODE[page] || 'login'}
+        initialError={atStart.failure}
+        initialMessage={atStart.failure ? '' : request.reason}
+        onClose={() => {}}
+        onDismiss={request.noAccount ? leave : null}
+      />
+    );
+  }
+  if (page === 'password') {
+    return (
+      <Card title="Change password">
+        <ChangePasswordCard user={user} backLabel={backLabel} onLeave={leave} />
+      </Card>
+    );
+  }
+  if (popupDone) return <PopupDone />;
+  if (goesBack && !stuck) return <Waiting words={popup || !app ? 'Checking your sign-in…' : `Opening ${app.name}…`} />;
+  return <AccountHome user={user} returnTo={returnTo} app={app} onSignOut={signOut} />;
+}

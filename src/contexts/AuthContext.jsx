@@ -21,7 +21,8 @@ import {
   usesSharedKalvoeSignIn,
 } from '../supabaseClient';
 import { watchKalvoeAccount } from '../utils/kalvoeSharedAuthStorage.js';
-import { readStoredAuthUser } from '../utils/storedAuthUser.js';
+import { ACCOUNTS_PAGES, isAccountsHost, returnAddress } from '../utils/kalvoeAccounts.js';
+import { readStoredAuthSession, readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { requestAccountDeletion, unlinkOAuthProvider } from '../utils/accountPlatform';
 import { readLastKnownTier, tierAfterFailedRead, writeLastKnownTier } from '../services/lastKnownTier.js';
 import { retryAuthServerHiccups } from '../components/authFlow.js';
@@ -33,11 +34,21 @@ import { clearCompanySignInRequired, markCompanySignInRequired } from '../utils/
 import { createBackoffState } from '../utils/pollingBackoff.js';
 import { nativeShellAuth, signInThroughNativeSession } from '../utils/nativeOAuthSession.js';
 
+// On accounts.kalvoe.com every link and sign-in comes back to that page with
+// its query kept, so it still knows which app to send the person to.
+function accountsReturnAddress(page = 'signIn') {
+  const here = new URL(returnAddress(window.location.href));
+  return `${here.origin}${ACCOUNTS_PAGES[page]}${here.search}`;
+}
+
 // Where Supabase sends the browser back after a Google or company sign-in.
 // In Electron window.location.origin may be file://, which can't take a
 // redirect, so it returns to the current page instead.
 function authRedirectTarget() {
   if (window.electronAPI) return window.location.href.split('#')[0];
+  if (isAccountsHost()) {
+    return accountsReturnAddress(window.location.pathname === ACCOUNTS_PAGES.password ? 'password' : 'signIn');
+  }
   const params = new URLSearchParams(window.location.search);
   if (params.has('project') && params.has('transfer')) {
     const query = new URLSearchParams({ project: params.get('project'), transfer: params.get('transfer') });
@@ -224,6 +235,10 @@ export const AuthProvider = ({ children }) => {
   // We only swap `user` when its identity actually changes; the JWT itself
   // lives on `session`, which we keep fresh below.
   const userRef = useRef(null);
+  // Who was signed in here last: a session that ended by itself keeps it, a
+  // Sign out clears it.
+  const lastUserIdRef = useRef(null);
+  const [accountWatch, setAccountWatch] = useState(0);
 
   // Returns true when the incoming auth user differs from the one already in
   // state in any way a consumer keys on (id / email / user_metadata). A pure
@@ -245,6 +260,7 @@ export const AuthProvider = ({ children }) => {
   const setUserIfIdentityChanged = (nextUser) => {
     if (userIdentityChanged(userRef.current, nextUser)) {
       userRef.current = nextUser ?? null;
+      if (nextUser) lastUserIdRef.current = nextUser.id;
       setUser(nextUser ?? null);
     }
     // else: pure token refresh — keep the stable `user` reference so an
@@ -652,12 +668,19 @@ export const AuthProvider = ({ children }) => {
     // A sign-in kept anywhere else never matches the shared cookie, and the
     // page would reload once a second (#2452).
     if (loading || restoringStoredSession || !isSupabaseAvailable() || !usesSharedKalvoeSignIn) return undefined;
-    return watchKalvoeAccount(window, () => userRef.current?.id ?? null, () => {
+    return watchKalvoeAccount(window, () => userRef.current?.id ?? null, async () => {
+      // The same person signed back in from the Kal Voe sign-in page or from
+      // another app: take the new sign-in and leave their document as it is.
+      const back = userRef.current ? null : readStoredAuthSession(supabase.auth.storageKey);
+      if (back && back.user?.id === lastUserIdRef.current) {
+        const { error } = await supabase.auth.setSession(back).catch((failure) => ({ error: failure }));
+        if (!error) { setAccountWatch((round) => round + 1); return; }
+      }
       // Reopen from the new cookie through normal boot. This drops the old
       // account's in-memory documents and tabs without clearing the shared cookie.
       window.location.reload();
     });
-  }, [loading, restoringStoredSession]);
+  }, [loading, restoringStoredSession, accountWatch]);
 
   // 2026-04-26 — Tell the Electron main process whether to enable
   // developer mode (Reload + Toggle DevTools menu items, Cmd+R / Cmd+Shift+I
@@ -755,6 +778,7 @@ export const AuthProvider = ({ children }) => {
       password,
       options: {
         data: metadata,
+        ...(isAccountsHost() ? { emailRedirectTo: accountsReturnAddress() } : {}),
         ...(captchaToken ? { captchaToken } : {}),
       },
     });
@@ -936,6 +960,7 @@ export const AuthProvider = ({ children }) => {
 
     // Always clear local state and refresh, even if API call failed
     userRef.current = null;
+    lastUserIdRef.current = null;
     setUser(null);
     setSession(null);
 
@@ -973,6 +998,7 @@ export const AuthProvider = ({ children }) => {
     } catch { /* cache only */ }
     window.railPaint?.forget();
     userRef.current = null;
+    lastUserIdRef.current = null;
     setUser(null);
     setSession(null);
     window.location.reload();
@@ -989,6 +1015,7 @@ export const AuthProvider = ({ children }) => {
     const { data, error } = await supabase.auth.resend({
       type: 'signup',
       email,
+      ...(isAccountsHost() ? { options: { emailRedirectTo: accountsReturnAddress() } } : {}),
     });
 
     if (error) throw error;
@@ -1002,7 +1029,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: isAccountsHost() ? accountsReturnAddress('reset') : `${window.location.origin}/reset-password`,
       ...(captchaToken ? { captchaToken } : {}),
     });
 

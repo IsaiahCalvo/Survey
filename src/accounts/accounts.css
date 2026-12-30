@@ -1,0 +1,247 @@
+/* accounts.kalvoe.com (KAL-1057): the suite's shared greys, with the Kal Voe
+   site's own ink button in place of any one app's accent
+   (public/kal-voe/static/site-shell.css --ink-btn). */
+html[data-accounts][data-look="suite"] {
+  --accent: #e8e7e2;
+  --accent-light: #ffffff;
+  --accent-press: #d2d1cc;
+  --accent-text: #131315;
+  --accent-text-track: rgba(19, 19, 21, 0.22);
+  --accent-soft: rgba(232, 231, 226, 0.10);
+  --link: var(--text-1);
+  --link-hover: var(--text-2);
+}
+html[data-accounts][data-look="suite"][data-theme="light"] {
+  --accent: #131315;
+  --accent-light: #2c2c2f;
+  --accent-press: #000000;
+  --accent-text: #ffffff;
+  --accent-text-track: rgba(255, 255, 255, 0.32);
+  --accent-soft: rgba(19, 19, 21, 0.07);
+}
+
+html[data-accounts],
+html[data-accounts] body { min-height: 100%; }
+html[data-accounts] body {
+  margin: 0;
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The form as a page: no dim behind it, and the page scrolls, not the card. */
+.auth-modal-overlay.auth-page,
+.accounts-stage {
+  position: relative;
+  inset: auto;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-0);
+  animation: none;
+}
+.auth-page .auth-modal,
+.accounts-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 32px;
+  overflow: visible;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-dialog);
+  box-shadow: none;
+  animation: none;
+}
+
+.accounts-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.accounts-brand img { border-radius: var(--radius-sm); }
+
+.accounts-card h1,
+.auth-page .auth-modal-header h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+}
+.accounts-card h1 { margin-bottom: 20px; }
+.auth-page .auth-modal-subtitle { font-size: 13px; }
+
+.accounts-note {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+.accounts-waiting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.accounts-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.accounts-face {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-3);
+  font-weight: 600;
+}
+.accounts-person-words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  line-height: 18px;
+}
+.accounts-person-words > * { overflow-wrap: anywhere; }
+.accounts-person-words strong { font-weight: 600; }
+.accounts-person-words span { color: var(--text-3); }
+
+.accounts-main {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-text);
+  font: 700 13px/1 var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--motion-state) var(--ease-out);
+}
+.accounts-main:hover { background: var(--accent-light); }
+.accounts-main:active { background: var(--accent-press); transition: none; }
+
+.accounts-apps {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.accounts-apps li + li { border-top: 1px solid var(--border); }
+.accounts-apps a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--motion-state) var(--ease-out);
+}
+.accounts-apps a:hover { background: var(--hover); }
+.accounts-apps a:active { background: var(--pressed); transition: none; }
+.accounts-apps a:focus-visible { outline-offset: -2px; }
+.accounts-apps img { border-radius: var(--radius-xs); }
+
+.accounts-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+.accounts-foot a,
+.accounts-foot button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font: 500 13px/16px var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--motion-state) var(--ease-out);
+}
+.accounts-foot a:hover,
+.accounts-foot button:hover:not(:disabled) { color: var(--text-1); text-decoration: underline; }
+.accounts-foot button:disabled { cursor: progress; }
+
+.accounts-card :is(a, button):focus-visible,
+[data-reset-password-page] button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.accounts-apps a:focus-visible { outline-offset: -2px; }
+
+/* ResetPasswordPage's buttons are Home's (src/home/hub.css), which this page
+   does not load. */
+html[data-accounts] .hub-btn {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-1);
+  font: 600 13px/1 var(--font-ui);
+  cursor: pointer;
+  transition: background var(--motion-state) var(--ease-out);
+}
+html[data-accounts] .hub-btn:hover:not(:disabled) { background: var(--hover); }
+html[data-accounts] .hub-btn:active:not(:disabled) { background: var(--pressed); transition: none; }
+html[data-accounts] .hub-btn--primary { border-color: transparent; background: var(--accent); color: var(--accent-text); }
+html[data-accounts] .hub-btn--primary:hover:not(:disabled) { background: var(--accent-light); }
+html[data-accounts] .hub-btn--primary:active:not(:disabled) { background: var(--accent-press); }
+html[data-accounts] .hub-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+
+/* A phone: the card is the whole page, with finger-size rows. */
+@media (max-width: 599px) {
+  .auth-modal-overlay.auth-page,
+  .accounts-stage {
+    align-items: flex-start;
+    padding: 0;
+    background: var(--surface-2);
+  }
+  .auth-page .auth-modal,
+  .accounts-card {
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    padding: calc(24px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (pointer: coarse) {
+  .accounts-main,
+  .accounts-foot a,
+  .accounts-foot button { min-height: 44px; }
+  /* 16px words: iOS Safari zooms the page on focus under that. */
+  html[data-accounts] input:not([type="checkbox"]) { font-size: 16px; }
+}

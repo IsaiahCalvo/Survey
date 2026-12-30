@@ -74,7 +74,7 @@ const DEFAULT_APP_ORIGINS = [
   'http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5199', 'http://127.0.0.1:5199',
   // Walkthru shares this database and its users, and opens plans from the same
   // Microsoft sign-in; its own finish page hands the code back to its tab.
-  'https://walkthru.tools', 'https://www.walkthru.tools', 'https://walkthrough-ashen.vercel.app', 'https://walkthu-nightly.vercel.app',
+  'https://walkthru.tools', 'https://www.walkthru.tools', 'https://walkthu-nightly.vercel.app',
 ];
 
 export const corsHeaders = {

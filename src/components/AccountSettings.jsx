@@ -69,6 +69,7 @@ import { profileNameParts } from './profileNameParts.js';
 import { GUEST_LINK_DURATIONS, guestLinkDefaultDuration } from '../services/guestLinks.js';
 import { linkedAccountRows, unlinkConfirmWords } from './linkedAccountsModel.js';
 import { failureWords } from '../utils/failureWords.js';
+import { accountsUrl, usesAccountsPage } from '../utils/kalvoeAccounts.js';
 
 // "1 week" reads "1w" on the button; its full words are its name.
 const SHORT_DURATION = { '4 hours': '4h', '1 day': '1d', '1 week': '1w', '1 month': '1mo', '2 months': '2mo', '6 months': '6mo' };
@@ -252,6 +253,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaNonce, setCaptchaNonce] = useState(0);
   const [captchaBroken, setCaptchaBroken] = useState(false);
+  const [onAccountsPage] = useState(() => usesAccountsPage());
   const resetCaptcha = () => { setCaptchaToken(''); setCaptchaNonce((n) => n + 1); };
 
   // Subscription state
@@ -889,6 +891,19 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
 
                       <hr className="account-divider" />
 
+                      {onAccountsPage ? (
+                      <div className="account-subsection">
+                        <div className="account-subsection-header">
+                          <div className="account-subsection-title">Password</div>
+                          <p className="account-subsection-description">
+                            One password for Survey, Walkthru and Plot.
+                          </p>
+                        </div>
+                        <a className="account-text-link" style={{ fontSize: '12px', fontWeight: 600, textDecoration: 'underline' }} href={accountsUrl('password')}>
+                          Change password
+                        </a>
+                      </div>
+                      ) : (
                       <div className="account-subsection">
                         <div className="account-subsection-header">
                           <div className="account-subsection-title">Change password (optional)</div>
@@ -956,6 +971,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                           />
                         )}
                       </div>
+                      )}
 
                       <div className="account-btn-group">
                         {/* UX (KAL-73): saving the profile is a network round-trip

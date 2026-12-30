@@ -35,7 +35,9 @@ function goHome() {
   if (typeof window !== 'undefined') window.location.assign('/');
 }
 
-export default function ResetPasswordPage() {
+// `productName` and `onLeave`: on accounts.kalvoe.com the page belongs to all
+// three apps and goes back to the one the person came from.
+export default function ResetPasswordPage({ productName = 'Survey', backLabel = 'Back to Survey', onLeave = goHome }) {
   const auth = useContext(AuthContext) || {};
   const { session, loading, updatePassword, resetPassword } = auth;
 
@@ -144,7 +146,7 @@ export default function ResetPasswordPage() {
       case 'link-sent': return `If an account exists for ${resendEmail}, a ${otherLink ? 'new' : 'fresh reset'} link is on its way. Check your email.`;
       case 'invalid':
       default: return otherLink
-        ? 'It may have expired or already been used. If you already confirmed your email, go back to Survey and sign in. If not, enter your email and we\'ll send a link that confirms it and lets you choose a password.'
+        ? 'It may have expired or already been used. If you already confirmed your email, go back and sign in. If not, enter your email and we\'ll send a link that confirms it and lets you choose a password.'
         : 'The link may have expired or already been used. Enter your email and we\'ll send you a new one.';
     }
   })();
@@ -179,7 +181,7 @@ export default function ResetPasswordPage() {
         <div style={{ padding: '20px 22px 14px', borderBottom: `1px solid ${C.rule}`, display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ width: 4, height: 32, background: accent, borderRadius: 2, flex: 'none' }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 11, color: C.muted, fontWeight: 600 }}>{otherLink ? 'Survey · Email link' : 'Survey · Reset password'}</div>
+            <div style={{ fontSize: 11, color: C.muted, fontWeight: 600 }}>{`${productName} · ${otherLink ? 'Email link' : 'Reset password'}`}</div>
             <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', marginTop: 4 }}>{heading}</div>
           </div>
         </div>
@@ -223,7 +225,7 @@ export default function ResetPasswordPage() {
                 <button type="submit" disabled={submitting} className="hub-btn hub-btn--primary" data-reset-main="true">
                   {submitting ? 'Saving…' : 'Set new password'}
                 </button>
-                <button type="button" onClick={goHome} disabled={submitting} className="hub-btn">Cancel</button>
+                <button type="button" onClick={onLeave} disabled={submitting} className="hub-btn">Cancel</button>
               </div>
             </form>
           )}
@@ -254,14 +256,14 @@ export default function ResetPasswordPage() {
                 <button type="submit" disabled={submitting} className="hub-btn hub-btn--primary" data-reset-main="true">
                   {submitting ? 'Sending…' : 'Request a new link'}
                 </button>
-                <button type="button" onClick={goHome} disabled={submitting} className="hub-btn">Back to Survey</button>
+                <button type="button" onClick={onLeave} disabled={submitting} className="hub-btn">{backLabel}</button>
               </div>
             </form>
           )}
 
           {(phase === 'success' || phase === 'link-sent') && (
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-              <button type="button" onClick={goHome} className="hub-btn hub-btn--primary" data-reset-main="true">Back to Survey</button>
+              <button type="button" onClick={onLeave} className="hub-btn hub-btn--primary" data-reset-main="true">{backLabel}</button>
             </div>
           )}
 
