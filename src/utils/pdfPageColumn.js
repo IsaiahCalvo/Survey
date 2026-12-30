@@ -54,6 +54,17 @@ export function compensateScrollLeftForColumnWidth(scrollLeft, previousColumnWid
 }
 
 /**
+ * Where a page starts across in Across, before any side-panel room. Its one row
+ * holds the whole document, so a page's place depends on every page before it.
+ */
+export function stripPageLeft({ stack = [], dims = [], place = null, columnW = 0 } = {}, index = 0, scale = 1) {
+  const row = stack[place?.leader?.[index] ?? index];
+  const width = (row && !row.hidden ? row : dims[index])?.w;
+  return resolveCentredPageLeft({ pageWidth: finite(width) * scale, columnWidth: columnW })
+    + finite(place?.offsetX?.[index]) * scale;
+}
+
+/**
  * The page width a fit sizes to. Phone (first-run walk 2026-10-21, item 14):
  * a mixed document fitted to a portrait page 1 left its landscape sheets wider
  * than the screen, their left side off screen on open. On the phone, Fit page

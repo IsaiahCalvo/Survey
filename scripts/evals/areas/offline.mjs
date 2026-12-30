@@ -64,7 +64,7 @@ export default [
       for (let i = 0; i < 5; i += 1) await page.keyboard.press('Control+z'); const one = await count(1); checks[`one left (${one})`] = one === 1;
       for (let i = 0; i < 5; i += 1) await page.keyboard.press('Control+Shift+Z'); const six = await count(6); checks[`six again (${six})`] = six === 6;
       for (let i = 0; i < 5; i += 1) await page.keyboard.press('Control+z'); await count(1); await t.wait(9000); checks['still one'] = (await t.marks(page)).length === 1;
-      const other = await t.openWindow({ user }); await t.openDoc(other, doc); /* each step is sent in its turn, 1.5 s apart here */ await t.until(async () => t.sameMarks(await t.marks(other), await t.marks(page)), 45000); await t.wait(4000); checks['one in another window'] = t.sameMarks(await t.marks(other), await t.marks(page)); return t.share(checks);
+      const other = await t.openWindow({ user }); await t.openDoc(other, doc); /* each step is sent in its turn, 1.5 s apart here */ let since = null; /* it passes through one mark on the way: the same for 6 s means it is done */ await t.until(async () => { since = t.sameMarks(await t.marks(other), await t.marks(page)) ? since || Date.now() : null; return since && Date.now() - since > 6000; }, 60000); checks['one in another window'] = t.sameMarks(await t.marks(other), await t.marks(page)); return t.share(checks);
     },
   },
   {

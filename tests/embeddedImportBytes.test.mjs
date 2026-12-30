@@ -20,6 +20,6 @@ test('no bytes anywhere throws, so the import marker is never written', async ()
 test('PDFViewer\'s once-only embedded import uses the helper, not a null fallback', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
-  assert.match(src, /async function readMarksInsidePdf\(pdfFile, pdfDoc, isCancelled\) \{\n\s+const rawPdfBytes = await readOriginalPdfBytes\(pdfFile, pdfDoc\);\n\s+const imported = await importAnnotationsFromPdf\(pdfDoc, \{ rawPdfBytes \}\);/);
+  assert.match(src, /async function readMarksInsidePdf\(pdfFile, pdfDoc, isCancelled\) \{\n\s+const rawPdfBytes = await readOriginalPdfBytes\(pdfFile, pdfDoc\);\n\s+const imported = await importAnnotationsFromPdf\(pdfDoc, \{ rawPdfBytes, readRawAnnotations: readRawAnnotationsOffThread \}\);/);
   assert.match(src, /const read = await readMarksInsidePdf\(pdfFile, pdfDoc, \(\) => cancelled\);/);
 });
