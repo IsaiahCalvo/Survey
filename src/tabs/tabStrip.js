@@ -173,8 +173,8 @@ const VIEW_MODES = ['fitPage', 'fitWidth', 'fitHeight', 'manual'];
 
 /**
  * Where someone was in a document, or null at the start of it: { page, mode },
- * and with a zoom of their own also `scale` and the spot { x, y } of the page
- * that was in the middle of the view. Takes a tab's view state or a saved place.
+ * the spot { x, y } of the page that was in the middle of the view, and with a
+ * zoom of their own its `scale`. Takes a tab's view state or a saved place.
  */
 export function savedPlace(value) {
   const spot = value?.place || value;
@@ -183,9 +183,8 @@ export function savedPlace(value) {
   let mode = VIEW_MODES.includes(value?.mode ?? value?.zoomMode) ? value.mode ?? value.zoomMode : 'fitPage';
   if (mode === 'manual' && !(scale > 0 && Number.isFinite(scale))) mode = 'fitPage';
   if (!(page >= 1) || (page === 1 && mode === 'fitPage')) return null;
-  if (mode !== 'manual') return { page, mode };
   const at = Number.isFinite(spot.x) && Number.isFinite(spot.y) ? { x: spot.x, y: spot.y } : {};
-  return { page, mode, scale: Math.round(scale * 1e4) / 1e4, ...at };
+  return { page, mode, ...(mode === 'manual' ? { scale: Math.round(scale * 1e4) / 1e4 } : {}), ...at };
 }
 
 /** The open tabs as the small record kept in localStorage. */

@@ -419,6 +419,7 @@ import { pageOperationCheckpoint, pageOperationStepId } from './utils/pageOperat
 import { snapshotAnnotationPages } from './utils/historySnapshotShare';
 import { eraseTransitionChangedScreen as eraseTransitionChangedScreenWith, foldIntoCreateStep, getHistoryOrder, historyActionChangedPages, isTransientEraseHistoryFailure, legacyRestoreChangesState, runHistoryPress, scopeLegacyRestoreToOwnSlices, shouldRedoLocalBeforeLegacy, shouldUndoLocalBeforeLegacy } from './utils/historyStacks';
 import { countUnsupportedAnnotations, importAnnotationsFromPdf } from './utils/pdfAnnotationImporter';
+import { readRawAnnotationsOffThread } from './utils/pdfRawAnnotationsOffThread.js';
 import { withoutUnstoredFieldsByPage } from './services/annotationMarkCodec.js';
 import { isBlankCalloutText, resolveCommittedCalloutText, shouldDeleteBlankCalloutOnCommit } from './utils/calloutBlankCommit';
 import { materializeCalloutFromYMap } from './lib/collab/crdtAnnotationBridge.js';
@@ -781,7 +782,7 @@ export { default as YDocProvider } from './components/collab/YDocProvider.jsx';
 /** The marks a PDF carries inside it, in the shape the store keeps them. */
 async function readMarksInsidePdf(pdfFile, pdfDoc, isCancelled) {
   const rawPdfBytes = await readOriginalPdfBytes(pdfFile, pdfDoc);
-  const imported = await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes });
+  const imported = await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes, readRawAnnotations: readRawAnnotationsOffThread });
   const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, calloutStackByPage } = imported;
   if (isCancelled()) return null;
   // w33: the store keeps one geometry per imported mark, not the PDF's
@@ -6972,6 +6973,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     return () => clearTimeout(timer);
   }, [areViewStatesEqual, initialViewState, normalizeViewState, pdfDoc, usePdfjsRenderer]); // Run when PDF doc/viewer container is ready
 
+  const inFrontRef = useRef(isActive);
+  useEffect(() => { inFrontRef.current = isActive; }, [isActive]);
+
   // Emit view state changes
   useEffect(() => {
     if (!onViewStateChange || !containerRef.current) return;
@@ -6986,7 +6990,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         scrollMode,
         scrollLeft: containerRef.current.scrollLeft,
         scrollTop: containerRef.current.scrollTop,
-        place: zoomMode === ZOOM_MODES.MANUAL ? pdfjsViewerRef.current?.getPlace?.() : null
+        place: pdfjsViewerRef.current?.getPlace?.() || null
       });
       if (!nextViewState) return;
 
@@ -7019,6 +7023,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
 
     const container = containerRef.current;
     container.addEventListener('scroll', debouncedHandleScroll);
+    // A reload just after a scroll must not lose it: say the place now, and let
+    // the tab list be written before the window goes.
+    const emitOnLeaving = () => {
+      if (inFrontRef.current) flushSync(emitViewState);
+    };
+    window.addEventListener('pagehide', emitOnLeaving);
 
     // Also emit on page/zoom changes immediately, except a page change while
     // scrolling: each emit re-renders the whole app shell and this viewer,
@@ -7029,6 +7039,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
 
     return () => {
       container.removeEventListener('scroll', debouncedHandleScroll);
+      window.removeEventListener('pagehide', emitOnLeaving);
       clearTimeout(timeoutId);
     };
   }, [areViewStatesEqual, normalizeViewState, onViewStateChange, pageNum, scale, usePdfjsRenderer, zoomMode, scrollMode, tabId]);
@@ -27745,6 +27756,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           try {
             const { nativeLayerPolicyByPage } = await importAnnotationsFromPdf(pdf, {
               rawPdfBytes: arrayBuffer,
+              readRawAnnotations: readRawAnnotationsOffThread,
               diagnosticsOnly: true
             });
             if (isCancelled) return;
@@ -27774,7 +27786,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
             unsupportedCounts,
             nativeLayerPolicyByPage
           } = await importAnnotationsFromPdf(pdf, {
-            rawPdfBytes: arrayBuffer
+            rawPdfBytes: arrayBuffer,
+            readRawAnnotations: readRawAnnotationsOffThread
           });
           if (isCancelled) return;
           setPdfNativeAnnotationLayerPolicyByPage(nativeLayerPolicyByPage || {});

@@ -158,7 +158,7 @@ test('restore plan: saved order, deleted or unshared documents skipped, open one
 
 test('a document comes back on its page, at its zoom', () => {
   const zoomed = { ...cloud(1), viewState: { pageNum: 21, zoomMode: 'manual', scale: 1.38, place: { page: 22, x: 306, y: 785 } } };
-  const fitted = { ...cloud(2), viewState: { pageNum: 7, zoomMode: 'fitWidth', scale: 1.01, place: null } };
+  const fitted = { ...cloud(2), viewState: { pageNum: 7, zoomMode: 'fitWidth', scale: 1.01, place: { page: 7, x: 306, y: 410 } } };
   // Not brought to the front since the last start: it keeps the place it had.
   const waiting = { ...cloud(3), viewState: null, startAt: { page: 4, mode: 'fitPage' } };
   const untouched = { ...cloud(4), viewState: { pageNum: 1, zoomMode: 'fitPage', scale: 0.96 } };
@@ -167,7 +167,7 @@ test('a document comes back on its page, at its zoom', () => {
   const plan = planTabRestore(readTabSession(storage, 'user-a'), [1, 2, 3, 4].map((n) => ({ id: `doc-${n}` })));
   assert.deepEqual(plan.places, {
     'doc-1': { page: 22, mode: 'manual', scale: 1.38, x: 306, y: 785 },
-    'doc-2': { page: 7, mode: 'fitWidth' },
+    'doc-2': { page: 7, mode: 'fitWidth', x: 306, y: 410 },
     'doc-3': { page: 4, mode: 'fitPage' },
   });
   // A broken record opens at the start.

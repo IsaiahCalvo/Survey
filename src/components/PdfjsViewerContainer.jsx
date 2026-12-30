@@ -2348,6 +2348,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         // zoomToScale('fit') measures it, so page 1 is drawn once at its final
         // size instead of first at fit-width and again a moment later (owner
         // 2026-10-04: one draw, nothing jumps).
+        if (hasViewport) readTopStripsRef.current?.(el);
         const metrics = layoutMetricsRef.current;
         const side = sideInsetRef.current;
         // A kept Double / Cover view fits the first row: the pair's two widths
@@ -2897,6 +2898,25 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     }
   }, []);
 
+  // The strips' height now. An opening document reads it before its first fit:
+  // waiting for the observer below drew the page once at a size for the whole
+  // height and again, smaller, a moment later.
+  const readTopStrips = useCallback((el) => {
+    const strips = getViewerTopOverlays().filter((node) => node?.isConnected && !isInTabBehind(node));
+    topReserveRef.current = strips.some((node) => node.getAttribute?.('data-viewer-top-reserve') === 'true');
+    const inset = computeTopOverlayInset(
+      el.getBoundingClientRect(),
+      strips.map((node) => measureStripRect(node)),
+    );
+    if (inset !== topInsetRef.current) {
+      topInsetRef.current = inset;
+      syncTopRoom();
+    }
+    return strips;
+  }, [syncTopRoom]);
+  const readTopStripsRef = useRef(null);
+  readTopStripsRef.current = readTopStrips;
+
   // Measure the strips live: a ResizeObserver on each registered strip (a strip
   // hidden with display:none resizes to 0) and on the scroller itself.
   useEffect(() => {
@@ -2907,16 +2927,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const measure = () => {
       raf = 0;
       if (isInTabBehind(el) || !el.clientWidth || !el.clientHeight) return;
-      const strips = getViewerTopOverlays().filter((node) => node?.isConnected && !isInTabBehind(node));
-      topReserveRef.current = strips.some((node) => node.getAttribute?.('data-viewer-top-reserve') === 'true');
-      const inset = computeTopOverlayInset(
-        el.getBoundingClientRect(),
-        strips.map((node) => measureStripRect(node)),
-      );
-      if (inset !== topInsetRef.current) {
-        topInsetRef.current = inset;
-        syncTopRoom();
-      }
+      const strips = readTopStrips(el);
       // A push strip (the Survey bar) moves what was under it down instead of
       // covering it (desktop/tablet pass 2026-10-21, item 4).
       // The bar is also a strip, so it grows the room above the page, and the
@@ -2986,7 +2997,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // attached (found live 2026-09-23: the strips' room stayed 0). The COUNT,
     // not the pageSizes array, which is a new array on many renders and would
     // tear the observer down before its first measurement ran.
-  }, [paintLiveFrame, stepLayoutShift, syncTopRoom, pageSizes?.length || 0]);
+  }, [paintLiveFrame, stepLayoutShift, readTopStrips, pageSizes?.length || 0]);
 
   // Hold the page still when the room changes: move the scroll offset by the
   // same amount, in the same frame the content's top margin changes.
