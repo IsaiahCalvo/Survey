@@ -83,8 +83,16 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
 const deviceId = (node) => String(node?.suite_device_id || node?.id || '');
 const answered = (marker) => Object.keys(marker?.checklistResponses || {}).length > 0;
 
-/** Where the Plot sheet a walk's plan was made from is in the Project: the walk says which one it is (KAL-1055). `whole` when the printed page itself was the plan. */
+/** Where the Plot sheet or the drawing here that a walk's plan was made from is in the Project: the walk says which one it is (KAL-1055). `whole` when the printed page itself was the plan. */
 function sheetCameFrom(from, files) {
+  if (from?.app === 'survey') {
+    // surveyJobExport.js names a page `<document id>:<page number>`.
+    const at = from.nativeId.lastIndexOf(':');
+    const docId = from.nativeId.slice(0, at);
+    const file = files.find(({ id, earlierIds }) => id === docId || earlierIds?.includes(docId));
+    const pageNumber = Number(from.nativeId.slice(at + 1));
+    return file && pageNumber >= 1 ? { file, pageNumber, score: 1, whole: true } : null;
+  }
   if (from?.app !== 'plot') return null;
   for (const file of files) {
     const page = file.plotJob?.jobId === from.jobId ? file.plotJob.pages?.find(({ nativeId }) => nativeId === from.nativeId) : null;
@@ -125,7 +133,8 @@ function homesOf(nodes, files, markups = [], cameFrom = null) {
     if (file) homes.set(index, { file, pageNumber: 1, score: 1 });
   }
   const sheet = sheetCameFrom(cameFrom, files);
-  if (sheet) homes.set(0, sheet);
+  // A drawing made here can have gone on to Plot since: its devices say which sheet has them now.
+  if (sheet && !(cameFrom.app === 'survey' && homes.has(0))) homes.set(0, sheet);
   return homes;
 }
 
@@ -185,6 +194,16 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
     if (!blob) throw new Error(`Could not read ${file.name} in the Project. Check your connection and try again.`);
     return blob;
   };
+  const pagesIn = async (blob) => {
+    const { PDFDocument } = await loadPdfLib();
+    return (await PDFDocument.load(await bytesOf(blob), { ignoreEncryption: true, updateMetadata: false })).getPageCount();
+  };
+  /** One page of a drawing, on its page of a longer file here, which stays as it is. */
+  const ontoPage = (part, { file, pageNumber }, there, index, floorId) => ({
+    ...part, name: file.name, blob: there, document: file, same: true,
+    nodes: onPage(part.nodes, index, pageNumber - 1), pageLocations: onPage(part.pageLocations, index, pageNumber - 1),
+    markups: part.markups.map((markup) => alone(markup, pageNumber, floorId)), pages: [[index + 1, pageNumber]],
+  });
   const isSame = async (blob, file) => sameDrawing(await bytesOf(blob), await bytesOf(await read(file)), loadPdfLib);
   const partsOf = async ({ floor, name, blob, nodes, pageLocations }) => {
     const whole = { name, blob, nodes, pageLocations };
@@ -209,6 +228,16 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
     }
     const used = [...homes.values()];
     const { file } = used[0];
+    // A walk made from drawings here has each page as a plan of its own: one page of a longer PDF is never the whole of it.
+    if (floor.cameFrom?.app === 'survey' && homes.has(0) && !file.plotJob) {
+      const there = await read(file);
+      if (await pagesIn(there) > 1) {
+        const { pageNumber } = homes.get(0);
+        const loose = nodes.filter((node) => node?.page_index !== 0);
+        const part = ontoPage({ name, blob, nodes, pageLocations, markups: pageMarkups(0), pages: [[1, 1]] }, { file, pageNumber }, there, 0, floor.id);
+        return [{ ...part, nodes: [...part.nodes, ...loose] }];
+      }
+    }
     const isPageFile = (entry) => /, page \d+( \(\d+\))?$/.test(pdfBase(entry.name));
     const oneFilePerPage = isPageFile(file);
     if (!file.plotJob && !oneFilePerPage && [...homes].every(([index, home]) => home.file === file && home.pageNumber === index + 1)) {
@@ -276,17 +305,10 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
         continue;
       }
       const there = await read(home.file);
-      const { PDFDocument } = await loadPdfLib();
-      const count = (await PDFDocument.load(await bytesOf(there), { ignoreEncryption: true, updateMetadata: false })).getPageCount();
-      if (count === 1) {
+      if (await pagesIn(there) === 1) {
         parts.push({ ...part, name: home.file.name, document: home.file, same: await sameDrawing(await bytesOf(page), await bytesOf(there), loadPdfLib) });
       } else {
-        const to = home.pageNumber - 1;
-        parts.push({
-          ...part, name: home.file.name, blob: there, document: home.file, same: true,
-          nodes: onPage(nodes, index, to), pageLocations: onPage(pageLocations, index, to),
-          markups: markups.map((markup) => alone(markup, home.pageNumber, floor.id)), pages: [[index + 1, home.pageNumber]],
-        });
+        parts.push(ontoPage({ ...part, nodes, pageLocations }, home, there, index, floor.id));
       }
     }
     // A node on no page still travels, with no spot.

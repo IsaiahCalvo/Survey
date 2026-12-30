@@ -68,3 +68,36 @@ test('a mark of the Plot job is not drawn again by the walk made from it', async
   assert.deepEqual([await bring(), await bring()], [1, 0]);
   assert.deepEqual(byPage[1].objects.map(({ id }) => id), ['own', 'new']);
 });
+
+// The other way: drawings made here went to Walkthru, and the walk comes back with each page as a plan of its own.
+const ours = (nativeId) => ({ app: 'survey', jobId: 'project-1', nativeId });
+const drawing = (id, markers = {}, more = {}) => ({ id, name: `${id}.pdf`, file_path: id, markers, markPages: {}, plotJob: null, ...more });
+async function landInBook(files, floor, pages = 3) {
+  const doc = await PDFDocument.create();
+  for (let page = 0; page < pages; page += 1) doc.addPage([1000, 500]).drawRectangle({ x: 10 + page * 50, y: 10, width: 30, height: 30 });
+  const book = new Blob([await doc.save()]);
+  const one = await pdf();
+  const place = openWalkSheets({ files, readFile: async () => book });
+  const parts = await place({ floor: { id: 'floor-1', markups: [], ...floor }, name: 'Set, Page 1.pdf', blob: one, nodes: floor.nodes || [], pageLocations: [] });
+  return parts.map((part) => ({ on: part.document?.id || null, same: Boolean(part.same), whole: part.blob === book, pages: part.pages, nodes: part.nodes.map((node) => [node.suite_device_id, node.page_index]), marks: (part.markups || []).map(({ pageNumber }) => pageNumber) }));
+}
+
+test('page 1 of a long PDF comes back to page 1, and the PDF keeps its other pages', async () => {
+  const book = drawing('book', { a: { suiteId: 'cam-1', pageNumber: 1 } });
+  assert.deepEqual(await landInBook([book], { cameFrom: ours('book:1'), nodes: [node('cam-1')] }), [{ on: 'book', same: true, whole: true, pages: [[1, 1]], nodes: [['cam-1', 0]], marks: [] }]);
+});
+
+test('a page with no device goes back to its page, with what the walker drew on it', async () => {
+  assert.deepEqual(await landInBook([drawing('book')], { cameFrom: ours('book:3'), nodes: [node('new-1')], markups: [mark] }), [{ on: 'book', same: true, whole: true, pages: [[1, 3]], nodes: [['new-1', 2]], marks: [3] }]);
+});
+
+test('a drawing with a new name or a newer version here is still the one', async () => {
+  assert.equal((await landInBook([drawing('book', {}, { name: 'Another name.pdf' })], { cameFrom: ours('book:2') }, 1))[0].on, 'book');
+  assert.equal((await landInBook([drawing('newer', {}, { earlierIds: ['older', 'book'] })], { cameFrom: ours('book:1') }))[0].on, 'newer');
+  assert.equal((await landInBook([drawing('other')], { cameFrom: ours('book:1') }))[0].on, null, 'one that is gone comes in as a drawing of its own');
+});
+
+test('once Plot has the drawing, its devices are on Plot\u2019s sheet and stay there', async () => {
+  const parts = await landInBook([sheet('B01', 'sheet-plan', { a: camera }), drawing('book')], { cameFrom: ours('book:1'), nodes: [node('cam-1')] });
+  assert.deepEqual(parts.map(({ on, nodes }) => [on, nodes.length]), [['B01', 1]]);
+});

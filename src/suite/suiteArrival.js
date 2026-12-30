@@ -20,6 +20,7 @@ async function inBatches(list, size, work) {
 /**
  * The Project's current files with their markers, newest first, and the
  * Templates linked to them (templates row id -> a file that has it).
+ * `earlierIds` on a file: the versions of it that came before.
  * With no Project, `loose` says whose files and which walk or job: only its own
  * drawings are read, so sending it again brings them up to date and does not
  * add a second set. They are looked for by its name first. A Plot job has a name
@@ -40,7 +41,21 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
   if (error) throw new Error(`Could not read ${loose ? 'your' : 'the Project’s'} files. Check your connection and try again.`);
   const linkedTemplates = new Map();
   const read = (rows) => readFiles({ supabase, rows, openDoc, templates, linkedTemplates });
-  if (!loose) return { files: await read(data || []), linkedTemplates };
+  // What a walk names as the drawing it was made from can have a newer version here by now.
+  const replaced = supabase.from('documents').select('id, superseded_by');
+  const { data: before } = await (loose ? replaced.is('project_id', null).eq('user_id', loose.userId) : replaced.eq('project_id', projectId)).not('superseded_by', 'is', null);
+  const withEarlier = (files) => {
+    const next = new Map((before || []).map((row) => [row.id, row.superseded_by]));
+    const byId = new Map(files.map((file) => [file.id, file]));
+    for (const id of next.keys()) {
+      const seen = new Set();
+      let now = id;
+      while (next.has(now) && !seen.has(now)) { seen.add(now); now = next.get(now); }
+      if (byId.has(now)) (byId.get(now).earlierIds ||= []).push(id);
+    }
+    return files;
+  };
+  if (!loose) return { files: withEarlier(await read(data || [])), linkedTemplates };
 
   const isOurs = fromWalk(loose.walk);
   const rows = data || [];
@@ -58,7 +73,7 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
     found.push(...ofPages, ...(sets.length ? await ours((row) => sets.some((name) => row.name.startsWith(name))) : []));
   }
   const at = new Map(rows.map((row, index) => [row.id, index]));
-  return { files: found.sort((a, b) => at.get(a.id) - at.get(b.id)), linkedTemplates };
+  return { files: withEarlier(found.sort((a, b) => at.get(a.id) - at.get(b.id))), linkedTemplates };
 }
 
 /**
