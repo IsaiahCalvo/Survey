@@ -36,7 +36,9 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
   const media = new Map();
   let bytes = 0;
 
-  for (const doc of documents) {
+  // Page 2 before page 10, whatever order the list came in.
+  const inOrder = [...documents].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true }));
+  for (const doc of inOrder) {
     const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native } = await readDocument(doc);
     bytes += pdf.size;
     if (bytes > limit) throw new Error('The project PDFs exceed the 150 MB transfer limit.');
