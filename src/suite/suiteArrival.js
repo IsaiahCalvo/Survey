@@ -7,6 +7,7 @@ import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/
 import { PLOT_JOB_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
+import { markInWalk, pageTitle } from './jobSheets.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
 import { checklistItems, sharedChecklist } from './typicalChecklists.js';
 
@@ -21,7 +22,10 @@ async function inBatches(list, size, work) {
  * Templates linked to them (templates row id -> a file that has it).
  * With no Project, `loose` says whose files and which walk or job: only its own
  * drawings are read, so sending it again brings them up to date and does not
- * add a second set.
+ * add a second set. They are looked for by its name first. A Plot job has a name
+ * of its own, and a job can get a new one: a page still not found is looked for
+ * by its title, and a file that holds its devices or marks says what the rest of
+ * that set is called.
  * @param {(documentId:string)=>Promise<object>} openDoc
  * @param {Array<object>} [templates]  a file can keep its own older version of these
  * @param {{userId:string, walk:object}} [loose]
@@ -34,11 +38,33 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
   const { data, error } = await query.eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
     .order('created_at', { ascending: false });
   if (error) throw new Error(`Could not read ${loose ? 'your' : 'the Project’s'} files. Check your connection and try again.`);
-  const rows = (data || []).filter((row) => !loose || names.some((name) => isNamedFor(row.name, name)));
+  const linkedTemplates = new Map();
+  const read = (rows) => readFiles({ supabase, rows, openDoc, templates, linkedTemplates });
+  if (!loose) return { files: await read(data || []), linkedTemplates };
+
+  const isOurs = fromWalk(loose.walk);
+  const rows = data || [];
+  const opened = new Set();
+  const ours = async (wanted) => {
+    const some = rows.filter((row) => !opened.has(row.id) && wanted(row));
+    some.forEach((row) => opened.add(row.id));
+    return (await read(some)).filter(isOurs);
+  };
+  const found = await ours((row) => names.some((name) => isNamedFor(row.name, name)));
+  const titles = titlesNotIn(found, loose.walk);
+  if (titles.length) {
+    const ofPages = await ours((row) => titles.some((title) => endsWith(row.name, title)));
+    const sets = [...new Set(ofPages.map((file) => setName(file.name, titles)).filter(Boolean))];
+    found.push(...ofPages, ...(sets.length ? await ours((row) => sets.some((name) => row.name.startsWith(name))) : []));
+  }
+  const at = new Map(rows.map((row, index) => [row.id, index]));
+  return { files: found.sort((a, b) => at.get(a.id) - at.get(b.id)), linkedTemplates };
+}
+
+async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }) {
   const ids = rows.map((row) => row.id);
   // Only a file someone has worked on holds markers; the rest need no opening.
   const worked = new Set();
-  const linkedTemplates = new Map();
   await inBatches(Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100)), 3, async (some) => {
     const [snapshots, updates, links] = await Promise.all([
       supabase.from('annotation_snapshots').select('document_id').in('document_id', some),
@@ -49,7 +75,7 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
     for (const id of all ? some : [...(snapshots.data || []), ...(updates.data || [])].map((row) => row.document_id)) worked.add(id);
     for (const row of links.data || []) if (!linkedTemplates.has(row.template_id)) linkedTemplates.set(row.template_id, row.document_id);
   });
-  const files = await inBatches(rows, 6, async (row) => {
+  return inBatches(rows, 6, async (row) => {
     if (!worked.has(row.id)) return { ...row, markers: {}, plotJob: null, markupJobs: [] };
     const handle = await openDoc(row.id);
     try {
@@ -67,7 +93,6 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
       await handle.destroy?.();
     }
   });
-  return { files: loose ? files.filter(fromWalk(loose.walk)) : files, linkedTemplates };
 }
 
 const partsOf = (walk) => walk?.parts || [walk];
@@ -77,18 +102,45 @@ const isNamedFor = (fileName, name) => {
   return base === name || base.startsWith(`${name} - `) || base.startsWith(`${name} (`);
 };
 
+const floorsOf = (walk) => partsOf(walk).flatMap((part) => part?.floors || []);
+const devicesOn = (floor) => (floor?.nodes || []).map((node) => node?.suite_device_id || node?.id).filter(Boolean);
+const marksOn = (floor) => (floor?.markups || []).map(({ mark }) => markInWalk(mark?.id)).filter(Boolean);
+const marksIn = (file) => Object.keys(file.markPages || {}).map(markInWalk);
+
+/** The titles of the pages with a device or mark on them, none of which is in these files. */
+function titlesNotIn(files, walk) {
+  const here = new Set(files.flatMap((file) => [...Object.values(file.markers).map((marker) => marker?.suiteId), ...marksIn(file)]));
+  const missing = floorsOf(walk).filter((floor) => {
+    const on = [...devicesOn(floor), ...marksOn(floor)];
+    return on.length && !on.some((id) => here.has(id));
+  });
+  // A walk of one drawing gives it the walk's name.
+  const names = [...missing.map((floor) => floor.name), ...(missing.length && floorsOf(walk).length === 1 ? jobNames(walk) : [])];
+  return [...new Set(names.map((name) => pageTitle(wholeName(name))).filter(Boolean))];
+}
+/** "First Floor" of "First Floor, page 2 (2).pdf": one drawing is a file in one app and a file a page in the other. */
+const wholeName = (fileName) => String(fileName || '').replace(/\.pdf$/i, '').replace(/ \(\d+\)$/, '').replace(/, page \d+$/, '').toLowerCase();
+const endsWith = (fileName, title) => wholeName(fileName) === title || wholeName(fileName).endsWith(` ${title}`);
+/** "Harbor - " of "Harbor - B01 First Floor.pdf": how each file of its set starts. */
+function setName(fileName, titles) {
+  const title = titles.find((one) => endsWith(fileName, one)) || '';
+  const end = fileName.slice(0, wholeName(fileName).length - title.length).lastIndexOf(' - ');
+  return end > 0 ? fileName.slice(0, end + 3) : null;
+}
+
 /**
  * Whether a file came with this walk or job. A Plot sheet says which job it is of: a copy of the job has
- * the same devices and is another job. Else it holds one of the devices, whichever way the walk came in.
+ * the same devices and is another job. Else it holds one of the devices or marks, whichever way the walk came in.
  */
 function fromWalk(walk) {
   const jobIds = new Set(partsOf(walk).map((part) => part?.walk?.id).filter(Boolean));
-  const devices = new Set(partsOf(walk).flatMap((part) => part?.floors || []).flatMap((floor) => floor?.nodes || [])
-    .map((node) => node?.suite_device_id || node?.id).filter(Boolean));
+  const devices = new Set(floorsOf(walk).flatMap(devicesOn));
+  const marks = new Set(floorsOf(walk).flatMap(marksOn));
   return (file) => {
     const { jobId } = file.plotJob || {};
     if (jobId && (jobIds.has(jobId) || walk.source === 'Plot')) return jobIds.has(jobId);
-    return file.markupJobs.some((id) => jobIds.has(id)) || Object.values(file.markers).some((marker) => devices.has(marker?.suiteId));
+    return file.markupJobs.some((id) => jobIds.has(id)) || Object.values(file.markers).some((marker) => devices.has(marker?.suiteId))
+      || marksIn(file).some((id) => marks.has(id));
   };
 }
 

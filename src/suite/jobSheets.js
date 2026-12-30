@@ -189,6 +189,12 @@ async function currentFiles(supabase, projectId) {
 
 const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
 
+/** What a page or file is called without its sheet number: "B01 First Floor" is "first floor". */
+export const pageTitle = (name) => sheetWords(pdfBase(name)).title;
+
+/** A mark's id in the walk it was drawn in, also when Plot sends it on in pieces. */
+export const markInWalk = (id) => String(id || '').replace(PLOT_FIELD_MARK, '').replace(PLOT_MARK_PIECE, '');
+
 /** The walk's marks a Plot sheet has, by the id they had in the walk. */
 export const walkMarksOn = (floor) => new Set((floor?.markups || []).map(({ mark }) => String(mark?.id || ''))
   .filter((id) => id.startsWith(PLOT_FIELD_MARK)).map((id) => id.slice(PLOT_FIELD_MARK.length).replace(PLOT_MARK_PIECE, '')));
@@ -277,10 +283,10 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
     found = new Map();
   }
   if (!found.size && names.length > 1) {
-    // The job has a new name: the file that holds one of its devices says
+    // The job has a new name: the file that holds one of its devices or marks says
     // what it was called.
     for (const [floor, name] of nameOf) {
-      if (!devicesOn(floor).size) continue;
+      if (!devicesOn(floor).size && !floor?.markups?.length) continue;
       const label = ` - ${pdfBase(name).slice(jobName.length + 3)}`;
       let filedAs = null;
       for (const file of files) {
