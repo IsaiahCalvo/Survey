@@ -71,12 +71,13 @@ test('a mark from before Survey kept this stays the first time, and follows from
   assert.deepEqual(page.send([box('a', 0.3)]), [0, 1]);
 });
 
-test('marks the walker deleted are counted on the drawings that came, for a whole walk only', () => {
+test('marks the walker or the designer deleted are counted on the drawings that came, for a whole walk or job only', () => {
   const files = [{ id: 'f1', jobMarks: { 'walk-1': ['a', 'b'], 'job-1': ['x'] } }, { id: 'f2', jobMarks: { 'walk-1': ['c'] } }];
-  const count = (more = {}) => marksGone({ walk: { walk: { id: 'walk-1' } }, files, touchedIds: new Set(['f1']), newIds: new Map(), isWalk: true, result: { markIds: ['b'] }, ...more });
+  const count = (more = {}) => marksGone({ walk: { walk: { id: 'walk-1' } }, files, touchedIds: new Set(['f1']), newIds: new Map(), result: { markIds: ['b'] }, ...more });
   assert.equal(count(), 1);
   assert.equal(count({ touchedIds: new Set(['f1', 'f2']) }), 2);
-  assert.equal(count({ isWalk: false }), 0);
+  assert.equal(count({ walk: { walk: { id: 'job-1' } } }), 1);
+  assert.equal(count({ walk: { walk: { id: 'job-1' } }, result: { markIds: ['x'] } }), 0);
   assert.equal(count({ result: { markIds: ['b'], skippedFloors: ['Roof'] } }), 0);
 });
 
@@ -85,6 +86,7 @@ test('the words after a send say both', () => {
   assert.match(words({ marksChanged: 2 }).text, /2 annotations updated\./);
   assert.deepEqual([words({ goneMarks: 1 }).tone, /1 annotation is no longer in the walk and stays in Survey\./.test(words({ goneMarks: 1 }).text)], ['warn', true]);
   assert.match(words({ goneMarks: 3 }).text, /3 annotations are no longer in the walk and stay in Survey\./);
+  assert.match(arrivalWords({ documents: [], goneMarks: 1 }, { isWalk: false }).text, /1 annotation is no longer in the job and stays in Survey\./);
 });
 
 test('several job files opened as one add up', () => {

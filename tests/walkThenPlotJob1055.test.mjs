@@ -106,13 +106,67 @@ test('a walk mark moved or recoloured in Survey stays so when the Plot job comes
   assert.equal(objects()[0].stroke, '#00aa00', 'and when it comes again');
 });
 
-test('words changed on a walk mark in Survey stay beside Plot\u2019s', () => {
-  const { bring, objects, set } = page();
+test('a dash or an opacity given to a walk mark in Survey is there for Plot to see, though the mark sits where it sat', () => {
+  for (const look of [{ strokeDashArray: [6, 4] }, { opacity: 0.4 }]) {
+    const { bring, objects, set, meta } = page();
+    bring('walk-1', { id: 'm1', ...atTop });
+    set([{ ...objects()[0], ...look }]);
+    assert.equal(bring('job-1', { id: 'field-mark-m1', ...atTop }), 0);
+    const [now] = objects();
+    for (const [name, value] of Object.entries(look)) assert.deepEqual(now[name], value);
+    assert.notEqual(meta[JOB_MARKUPS_META].find(({ jobId }) => jobId === 'job-1').print, markPrint(now, PAGE));
+  }
+});
+
+test('a dash the designer gave a walk mark in Plot shows here when Plot says it changed it, unless the crew changed the mark', () => {
+  const plots = { id: 'field-mark-m1', ...atTop, style: { width: 2, dash: 'dashed' } };
+  const dashed = ({ strokeDashArray }) => Boolean(strokeDashArray?.length);
+  const { bring, objects } = page();
+  bring('walk-1', { id: 'm1', ...atTop });
+  const [{ id }] = objects();
+  assert.equal(bring('job-1', { ...plots, changedHere: true }), 0);
+  assert.deepEqual(objects().map((one) => [one.id, dashed(one)]), [[id, true]]);
+  const crew = page();
+  crew.bring('walk-1', { id: 'm1', ...atTop });
+  crew.set([{ ...crew.objects()[0], stroke: '#00aa00' }]);
+  crew.bring('job-1', { ...plots, changedHere: true });
+  assert.deepEqual(crew.objects().map((one) => [one.stroke, dashed(one)]), [['#00aa00', false]]);
+});
+
+const note = (bring, set, objects, { here, plot }) => {
   bring('walk-1', { id: 'm1', shape: 'text', text: 'Core here', ...atTop });
+  if (here) set(objects().map((one) => ({ ...one, text: here })));
+  return bring('job-1', { id: 'field-mark-m1', shape: 'text', text: plot || 'Core here', ...lower });
+};
+
+test('words changed on a walk mark in Survey stay when Plot has the walk\u2019s words still', () => {
+  const { bring, objects, set, meta } = page();
+  assert.equal(note(bring, set, objects, { here: 'Core here at 9 AM' }), 0);
+  assert.deepEqual(objects().map((one) => one.text), ['Core here at 9 AM']);
+  const entry = meta[JOB_MARKUPS_META].find(({ jobId }) => jobId === 'job-1');
+  assert.notEqual(entry.print, markPrint(objects()[0], PAGE), 'so Plot is asked');
+});
+
+test('words only Plot changed take the place of the walk\u2019s', () => {
+  const { bring, objects, set } = page();
+  assert.equal(note(bring, set, objects, { plot: 'Core moved' }), 0);
+  assert.deepEqual(objects().map((one) => one.text), ['Core moved']);
+});
+
+test('words changed in Survey and in Plot stay beside each other', () => {
+  const { bring, objects, set } = page();
+  assert.equal(note(bring, set, objects, { here: 'Core here at 9 AM', plot: 'Core moved' }), 1);
+  assert.deepEqual(objects().map((one) => one.text), ['Core here at 9 AM', 'Core moved']);
+  assert.equal(new Set(objects().map((one) => one.id)).size, 2);
+});
+
+test('a drawing filled before words were kept still has both when they differ', () => {
+  const { bring, objects, set, meta } = page();
+  bring('walk-1', { id: 'm1', shape: 'text', text: 'Core here', ...atTop });
+  meta[JOB_MARKUPS_META] = meta[JOB_MARKUPS_META].map(({ words: _words, ...entry }) => entry);
   set(objects().map((one) => ({ ...one, text: 'Core here at 9 AM' })));
   assert.equal(bring('job-1', { id: 'field-mark-m1', shape: 'text', text: 'Core here', ...lower }), 1);
-  assert.deepEqual(objects().map((one) => one.text), ['Core here at 9 AM', 'Core here']);
-  assert.equal(new Set(objects().map((one) => one.id)).size, 2);
+  assert.equal(objects().length, 2);
 });
 
 // The walk comes again after its Plot job.
