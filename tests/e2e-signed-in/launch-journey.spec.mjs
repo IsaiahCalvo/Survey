@@ -148,10 +148,10 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   await expect(upload).toHaveCount(1);
   if (phone) {
     await page.getByRole('button', { name: 'More', exact: true }).first().click();
-    await page.getByRole('menuitem', { name: 'Share', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Invite people or copy link…', exact: true }).click();
   } else {
     await page.getByText(FILE_NAME, { exact: true }).first().click();
-    await page.getByRole('button', { name: 'Share', exact: true }).click();
+    await page.getByRole('button', { name: 'Invite people or copy link', exact: true }).click();
   }
   // Share may open the access list first; Invite there opens the share dialog.
   const share = page.getByRole('dialog', { name: /^Share/ });

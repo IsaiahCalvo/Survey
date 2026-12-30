@@ -772,6 +772,15 @@ The word is "Export", never "Download", but for the job file.
   Original where the app has them. It ends with the toast "Exported <file>". A copy
   with marks on a PDF the person brought is `X-annotated.pdf` (Survey,
   Walkthru); one with no marks, and every Plot file, is `X.pdf`.
+- **On Home and on a document's tab** a document's rows say the same: "Invite
+  people or copy link…" and "Export PDF", which saves the PDF with its marks at
+  once ("Export PDFs" for two or more). Walkthru's Home saves the plan file as
+  it came, with no marks, so its row says "Export original". The short buttons
+  on the Select bar and under a swipe say "Share". A Project's and a
+  Template's row stay "Share".
+- **The live Excel list** is one row, "Sync Excel workbook" (Walkthru, Plot),
+  with the rows that save to a drive. With no workbook yet, it asks which one,
+  or where to keep a new one.
 
 ### Dialogs
 

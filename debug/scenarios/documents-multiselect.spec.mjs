@@ -297,8 +297,8 @@ test('desktop: right-click menu at the cursor, keyboard, bulk menu; rename prese
   await page.mouse.click(b2.x + 300, b2.y + b2.height / 2, { button: 'right' });
   const bulkItems = await menu.getByRole('menuitem').allInnerTexts();
   log('bulk menu', bulkItems);
-  expect(bulkItems).toEqual(['Move to project…', 'Copy to project…', 'Duplicate', 'Merge into one PDF', 'Share', 'Delete 2 documents']);
-  await expect(menu.getByRole('menuitem', { name: 'Share' })).toBeDisabled();
+  expect(bulkItems).toEqual(['Move to project…', 'Copy to project…', 'Duplicate', 'Merge into one PDF', 'Invite people or copy link…', 'Delete 2 documents']);
+  await expect(menu.getByRole('menuitem', { name: 'Invite people or copy link…' })).toBeDisabled();
   expect(await checked(page)).toEqual(['Sheet A-105', 'Sheet A-104']);
   await page.screenshot({ path: `${OUT}/after-desktop-bulk-context-menu.png` });
   await page.keyboard.press('Escape');

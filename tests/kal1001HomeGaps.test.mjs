@@ -13,8 +13,8 @@ const BULK = read('home/BulkModals.jsx');
 
 // PDF tools is Survey's own row and sits after Paste.
 const ORDER = [
-  'Open', 'Rename', 'Edit details…', 'Duplicate', 'Copy', 'Paste', 'PDF tools…', 'Download',
-  'Send to Walkthru', 'Send to Plot', 'Share', 'Move to project…', 'Copy to project…', 'Delete',
+  'Open', 'Rename', 'Edit details…', 'Duplicate', 'Copy', 'Paste', 'PDF tools…', 'Export PDF',
+  'Send to Walkthru', 'Send to Plot', 'Invite people or copy link…', 'Move to project…', 'Copy to project…', 'Delete',
 ];
 
 function labelsIn(source, from) {

@@ -4086,7 +4086,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const { downloadHomeDocument } = await import('./home/homeDownloadRun.js');
       const result = await downloadHomeDocument({ client: supabase, user, document: doc, download: downloadFromStorage });
       dismissToast(id);
-      if (!result.canceled) showToast('Downloaded the PDF', 'success');
+      if (!result.canceled) showToast('Exported the PDF', 'success');
     } catch (error) {
       console.error('[home-download] failed', error);
       dismissToast(id);

@@ -34,7 +34,7 @@ test('owner makes a guest link; a guest with no account joins and opens the docu
     await page.addInitScript(FLAG);
     await signIn(page, E2E_ACCOUNTS.owner);
     await page.getByText(name, { exact: true }).first().click();
-    await page.getByRole('button', { name: 'Share', exact: true }).filter({ visible: true }).first().click();
+    await page.getByRole('button', { name: 'Invite people or copy link', exact: true }).filter({ visible: true }).first().click();
     const access = page.getByRole('dialog', { name: `Document access: ${name}` });
     const section = access.getByTestId('guest-links');
     await expect(section).toBeVisible();
@@ -80,7 +80,7 @@ test('owner makes a guest link; a guest with no account joins and opens the docu
       const see = (n) => [...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || b.textContent).trim() === n && b.offsetParent && !b.closest('[inert]'));
       see('Done').click();
       await new Promise((r) => setTimeout(r, 40));
-      see('Share').click();
+      see('Invite people or copy link').click();
     });
     await expect(access.getByTestId('guest-links').locator('[data-guest-link]')).toContainText('Gus Guest');
 
