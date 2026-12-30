@@ -29,6 +29,13 @@ const fillOf = (t, png) => {
   for (let y = 5; y < height - 5; y += 1) for (let x = 5; x < width - 5; x += 1) { const i = (y * width + x) * 4; const v = Math.round((data[i] + data[i + 1] + data[i + 2]) / 3); seen.set(v, (seen.get(v) || 0) + 1); }
   return [...seen].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
 };
+/** A change a person can see: #f5f5f5 on #f4f4f6 is none. */
+const seen = (t, a, b) => {
+  if (a.equals(b)) return false;
+  const [one, two] = [a, b].map((png) => t.PNG.sync.read(png).data); let count = 0;
+  for (let i = 0; i < one.length; i += 4) if (Math.max(Math.abs(one[i] - two[i]), Math.abs(one[i + 1] - two[i + 1]), Math.abs(one[i + 2] - two[i + 2])) > 5 && (count += 1) > 8) return true;
+  return false;
+};
 /** The controls that show no hover, no press or no hand; a chosen one that loses its fill; a press that lightens. */
 async function scan(t, page, within, theme) {
   const away = [Math.round(page.viewportSize().width / 2), 2]; const wrong = []; const all = await page.evaluate(LIST, within);
@@ -39,7 +46,7 @@ async function scan(t, page, within, theme) {
     const hand = await page.evaluate((n) => { const e = document.querySelector(`[data-eval-state="${n}"]`); return e?.matches(':hover') ? getComputedStyle(e).cursor : 'moved away'; }, i); const over = await picture();
     await page.mouse.down(); await t.wait(30); const down = await picture(); await page.mouse.move(...away); await page.mouse.up();
     if (hand === 'moved away') { wrong.push(`${c.name}: moved away`); continue; }
-    const no = [!c.chosen && rest.equals(over) && 'hover', over.equals(down) && 'press', !c.chosen && !/pointer|grab/.test(hand) && 'hand'].filter(Boolean); if (no.length) wrong.push(`${c.name}: no ${no.join(', no ')}`);
+    const no = [!c.chosen && !seen(t, rest, over) && 'hover', !seen(t, over, down) && 'press', !c.chosen && !/pointer|grab/.test(hand) && 'hand'].filter(Boolean); if (no.length) wrong.push(`${c.name}: no ${no.join(', no ')}`);
     const [atRest, atOver, atDown] = [rest, over, down].map((png) => fillOf(t, png));
     if (c.chosen && Math.abs(atRest - atOver) > 2) wrong.push(`${c.name}: chosen, and the mouse changes its fill (${atRest} to ${atOver})`);
     if (theme === 'light' ? atDown > atOver + 2 : atDown > atRest + 2 && atDown > atOver) wrong.push(`${c.name}: a press makes it lighter (${atOver} to ${atDown})`);
@@ -106,6 +113,8 @@ const PARTS = {
 export default Object.entries(PARTS).flatMap(([part, scenes]) => ['dark', 'light'].map((theme) => ({ name: `every button shows its hover and its press: ${part}, ${theme}`, kind: 'look', run: async (t) => {
   const user = await t.makeUser('states'); if (!(await t.rows('projects', t.admin.from('projects').select('id').eq('user_id', user.id).limit(1))).length) await t.makeProject(user, 'Tower');
   if (!(await t.rows('documents', t.admin.from('documents').select('id').eq('user_id', user.id).eq('name', 'States.pdf').limit(1))).length) await t.makeDoc(user, { name: 'States.pdf', pdf: await t.plainPdf(3) });
+  // The files of earlier runs make Home slow and its list long.
+  await t.rows('old files', t.admin.from('documents').delete().eq('user_id', user.id).like('name', 'States %').lt('created_at', new Date(Date.now() - 36e5).toISOString()).select('id'));
   let count = 0; const wrong = [];
   // Three windows at a time: all at once is too much for a small machine.
   const todo = [...scenes]; const next = async () => { while (todo.length) await one(todo.shift()); };

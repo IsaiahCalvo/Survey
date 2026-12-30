@@ -148,7 +148,7 @@ input:is([type='checkbox'], [type='radio']) {
      plate paints a box that spills over its neighbours (the grip's plate
      covered the file icon beside it). These never paint a plate: the glyph
      brightens and grows a touch instead, matching the swatch hover. */
-  .survey-hub [data-glyph-only]:not(:where([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker, .documents-preview-share)):not(.hero-swatch):not([title='Edit color']):not([aria-label='Edit color']):not(:disabled):not([aria-disabled='true']):hover:not(:active) {
+  .survey-hub [data-glyph-only]:not(:where([aria-checked='true'], [aria-pressed='true'], [data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker, .documents-preview-share)):not(.hero-swatch):not([title='Edit color']):not([aria-label='Edit color']):not(:disabled):not([aria-disabled='true']):hover:not(:active) {
     background-color: transparent !important;
     color: var(--text-1);
   }

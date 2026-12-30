@@ -744,7 +744,8 @@
 }
 
 .account-btn-danger:not(:disabled):active {
-  background: color-mix(in srgb, var(--danger) 40%, transparent);
+  /* Darker than rest in the dark look, darker than hover in the light one. */
+  background: color-mix(in srgb, var(--danger-press) 22%, var(--pressed));
   border-color: var(--danger);
 }
 

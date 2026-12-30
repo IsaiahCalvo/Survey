@@ -282,6 +282,9 @@ html[data-theme="light"] .survey-hub {
 .survey-hub .btn:not(:disabled):hover { background: var(--hover); transform: none; box-shadow: none; }
 .hub-btn:not(:disabled):active,
 .survey-hub .btn:not(:disabled):active { background: var(--pressed); transform: none; box-shadow: none; }
+/* A chosen one keeps its fill under the mouse (KAL-1053). */
+.hub-btn[aria-pressed='true']:not(:disabled):hover { background: var(--surface-3); }
+.hub-btn[aria-pressed='true']:not(:disabled):active { background: var(--pressed-2); }
 /* #2393: a press shows at once (suite rules, Timing); release eases back to
    hover over the state time. Covers every variant's :active fill below. */
 .hub-btn:not(:disabled):active,

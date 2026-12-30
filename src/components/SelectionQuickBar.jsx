@@ -153,6 +153,12 @@ const HAIRLINE_PAD = 8;
 const GROUP_PARTS = 'rect, circle, ellipse, path, line, polyline, polygon, image, text';
 const controlRects = (element) => {
   const parts = element.tagName === 'g' ? Array.from(element.querySelectorAll(GROUP_PARTS), visibleRect).filter(Boolean) : [];
+  // Ctrl or Cmd held takes the grabbers off (Ctrl+C too): count the room they
+  // had, or the bar jumps 11 px toward the mark and back.
+  const box = parts.length && !element.querySelector('[data-resize-handle]') ? visibleRect((element.matches('.svg-selection-overlay') ? element : element.querySelector('.svg-selection-overlay'))?.querySelector(':scope > rect')) : null;
+  // A line's end grabbers stand out less than a shape's.
+  const room = element.querySelector('[data-rotation-handle]') ? 10 : 7;
+  if (box) parts.push({ left: box.left - room, top: box.top - room, right: box.right + room, bottom: box.bottom + room });
   return parts.length ? parts : [visibleRect(element)].filter(Boolean);
 };
 const cssEscape = (value) => String(value).replace(/["\\]/g, '\\$&');
