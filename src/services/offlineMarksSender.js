@@ -13,11 +13,13 @@
  * else is left for the viewer, which says why.
  */
 import { offlineDocuments, heldOfflineCopy, bytesSha256 } from './offlineDocuments.js';
+import { WENT_ON_META } from '../../supabase/functions/_shared/suite/wentOnMeta.js';
 import { forgetLateVersionWork, isLateWorkResting, lateVersionWork, noteLateVersionWork, restLateWork } from './lateVersionNotes.js';
 
 const KEY = 'survey.offlineUnsentMarks.v1';
 const SERVER_ANSWER_MS = 8_000;
 export const UNSENT_CHECK_MS = 30_000;
+const SAME_TIME_MS = 2 * 60_000; // two devices' clocks, and the way through the server
 
 function readAll() {
   try {
@@ -29,7 +31,7 @@ function writeAll(all) {
   try { globalThis.localStorage?.setItem(KEY, JSON.stringify(all)); } catch { /* blocked storage */ }
 }
 
-/** actorId's noted documents: { [documentId]: { copy: bool, sha: string } }. */
+/** actorId's noted documents: { [documentId]: { copy: bool, sha: string, since: number } }. */
 export function unsentDocuments(actorId) {
   return (actorId && readAll()[actorId]) || {};
 }
@@ -37,7 +39,7 @@ export function unsentDocuments(actorId) {
 function setEntry(actorId, documentId, entry) {
   const all = readAll();
   const mine = { ...all[actorId] };
-  if (entry) mine[documentId] = entry; else delete mine[documentId];
+  if (entry) mine[documentId] = { since: mine[documentId]?.since ?? Date.now(), ...entry }; else delete mine[documentId];
   if (Object.keys(mine).length > 0) all[actorId] = mine; else delete all[actorId];
   writeAll(all);
 }
@@ -62,17 +64,31 @@ export async function noteOfflineCopyOpen(actorId, documentId, store = offlineDo
   } catch { /* worked out again before sending */ }
 }
 
-const sentHere = new Set(); // documents this window sent marks to
+const sentHere = new Map(); // documents this window sent marks to -> { since, until }: when they were made
 
 export function forgetUnsentMarks(actorId, documentId) {
-  if (!actorId || !documentId || !unsentDocuments(actorId)[documentId]) return;
-  sentHere.add(documentId);
+  const entry = actorId && documentId && unsentDocuments(actorId)[documentId];
+  if (!entry) return;
+  const before = sentHere.get(documentId);
+  const since = entry.since || 0;
+  sentHere.set(documentId, { since: before && since - before.until < SAME_TIME_MS ? before.since : since, until: Date.now() });
   setEntry(actorId, documentId, null);
 }
 
 /** This document has a newer version now: what was done on it here may have come too late for that one. */
 export function noteWorkOnOlderVersion(actorId, documentId) {
   if (!actorId || !documentId || !(sentHere.delete(documentId) || unsentDocuments(actorId)[documentId])) return;
+  noteLateVersionWork(actorId, documentId);
+}
+
+const wentOnAt = (handle) => Date.parse(handle.getMeta?.(WENT_ON_META)?.at) || 0;
+
+/** Devices or pages of this document went on to other drawings: what was done on them here at that time goes after them. */
+export function noteWorkGoneOn(actorId, documentId, handle) {
+  const work = actorId && sentHere.get(documentId);
+  const at = work && wentOnAt(handle);
+  if (!at || work.since > at + SAME_TIME_MS || work.until < at - SAME_TIME_MS) return;
+  sentHere.delete(documentId);
   noteLateVersionWork(actorId, documentId);
 }
 
@@ -112,7 +128,7 @@ async function sameFile({ entry, row, actorId, store, fileStamp }) {
   return (await fileStamp(row.file_path).catch(() => null)) === copy.stamp;
 }
 
-async function sendOne({ supabase, actorId, documentId }) {
+async function sendOne({ supabase, actorId, documentId, since = 0 }) {
   const [{ openAnnotationDoc, isAnnotationDocLive }, { createDetachedYDoc }] = await Promise.all([
     import('./annotationDocSync.js'),
     import('../lib/collab/ydocRegistry.js'),
@@ -128,16 +144,19 @@ async function sendOne({ supabase, actorId, documentId }) {
     await handle.drain();
     const status = handle.getSyncStatus();
     sent = status.healthy !== false && status.queueSize === 0;
+    if (sent && wentOnAt(handle) + SAME_TIME_MS > since) noteLateVersionWork(actorId, documentId);
   } finally {
     await handle.destroy();
   }
   return sent;
 }
 
-/* Marks made on a version that has a newer one go on to that one (KAL-1055). */
+/* Marks made on a version that has a newer one go on to that one, and work on
+   what went to another drawing goes there (KAL-1055). */
 async function carryLateWork(args) {
-  const { carryLateVersionWork } = await import('./lateVersionWork.js');
-  return carryLateVersionWork(args);
+  const [{ carryLateVersionWork }, { carryLateWentOn }] = await Promise.all([import('./lateVersionWork.js'), import('../suite/lateWentOn.js')]);
+  await carryLateVersionWork(args);
+  await carryLateWentOn(args);
 }
 
 let running = null;
@@ -158,7 +177,7 @@ export function sendUnsentMarks({
       if (!answer.row || answer.row.locked_at) continue; // gone or locked: the viewer says so
       if (entry.copy && !(await sameFile({ entry, row: answer.row, actorId, store, fileStamp }))) continue;
       try {
-        if (await send({ supabase, actorId, documentId })) {
+        if (await send({ supabase, actorId, documentId, since: entry.since || 0 })) {
           if (answer.row.superseded_by) noteLateVersionWork(actorId, documentId);
           forgetUnsentMarks(actorId, documentId);
           count += 1;
@@ -170,7 +189,7 @@ export function sendUnsentMarks({
     for (const documentId of lateVersionWork(actorId)) {
       if (unsentDocuments(actorId)[documentId] || isLateWorkResting(documentId)) continue; // still on its way to the old version
       try {
-        await carryLate({ client: supabase, documentId });
+        await carryLate({ client: supabase, actorId, documentId });
         forgetLateVersionWork(actorId, documentId);
       } catch (error) {
         restLateWork(documentId);

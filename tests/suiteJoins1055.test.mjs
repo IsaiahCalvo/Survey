@@ -115,6 +115,15 @@ test('a device deleted in Survey stays out when the walk comes again', async () 
   assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4']);
 });
 
+test('a device somebody deletes while the job is on its way stays out too', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const linkTemplate = async (documentId) => { if (documentId === 'doc-1') delete p.docs.get('doc-2').markers[p.keyOf('doc-2', 'cam-4')]; };
+  assert.deepEqual((await p.bring(plotJob(), { linkTemplate })).deletedHere, ['C-1-04']);
+  assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3']);
+  assert.deepEqual((await p.sendBack()).removed.map(({ suiteId }) => suiteId), ['cam-4']);
+});
+
 test('a drawing whose sheet Plot deleted is said, and only that one', () => {
   const file = (id, jobId, name) => ({ id, name, plotJob: jobId ? { jobId } : null, markers: {} });
   const files = [file('a', 'job-1', 'Hoboken - B02 Floor 2.pdf'), file('b', 'job-1', 'Hoboken - B01 Floor 1.pdf'), file('c', 'job-2', 'Annex.pdf'), file('d', null, 'Photo.pdf'),

@@ -511,7 +511,7 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
  * @param {Array<{markers:object, plotJob?:object|null, walkDevices?:object|null, sentToPlot?:object|null}>} files
  * @returns {Map<string, {suiteId:string, tag:string, pageId:string, nativeId?:string}>} by shared id, a second one by copyKey
  */
-export function deletedJobDevices(files, jobId, { copiedFrom = null } = {}) {
+export function deletedJobDevices(files, jobId, { copiedFrom = null, walkIds: madeFrom = null } = {}) {
   const here = new Map();
   for (const [key, marker] of (files || []).flatMap((file) => Object.entries(file?.markers || {}))) {
     if (!marker || marker.deleted || marker.deletedAt) continue;
@@ -543,8 +543,8 @@ export function deletedJobDevices(files, jobId, { copiedFrom = null } = {}) {
       if (!here.has(suiteId) && !gone.has(suiteId)) gone.set(suiteId, { suiteId, tag, pageId });
     }
   }
-  // A duplicated walk has the first one's devices under ids of its own.
-  for (const { suiteId, tag, pageId } of copiedFrom ? deletedJobDevices(files, copiedFrom).values() : []) {
+  // A duplicated walk has the first one's devices under ids of its own, and so has a Plot job those of the walks it was made from.
+  for (const { suiteId, tag, pageId } of [copiedFrom, ...(madeFrom || [])].flatMap((id) => (id && id !== jobId ? [...deletedJobDevices(files, id).values()] : []))) {
     if (!here.has(suiteId) && !gone.has(suiteId)) gone.set(suiteId, { suiteId, tag, pageId });
   }
   return gone;

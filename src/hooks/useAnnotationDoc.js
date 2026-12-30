@@ -74,7 +74,7 @@ import { showToast } from '../utils/toast';
 import { offlineDocuments, isNetworkFailure, openedFromUnverifiedCopy, unverifiedCopySha, forgetUnverifiedCopy, holdOfflineCopy, heldOfflineCopy, heldOfflineCopySha, releaseOfflineCopy, OFFLINE_COPY_OPENED_EVENT } from '../services/offlineDocuments.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
 import { isDocumentWaiting, readWaiting, subscribeWaiting } from '../services/offlineLibrary.js';
-import { noteUnsentMarks, noteOfflineCopyOpen, forgetUnsentMarks } from '../services/offlineMarksSender.js';
+import { noteUnsentMarks, noteOfflineCopyOpen, forgetUnsentMarks, noteWorkGoneOn } from '../services/offlineMarksSender.js';
 import { sealCutoverIfCovered } from '../services/legacyCutoverSeal.js';
 import { loadAllNonSurveyMarkerAnnotations } from '../services/annotationCloudSync.js';
 import { invalidateDocumentMetadata, resolveDocumentMetadata } from '../services/documentMetadataResolver.js';
@@ -939,7 +939,7 @@ export function useAnnotationDoc({
         // if the app quits first and this document is not opened again.
         const unsent = Number(next.queueSize) > 0;
         if (unsent) noteUnsentMarks(userId, documentId);
-        else if (next.stage === 'idle' && next.healthy !== false) forgetUnsentMarks(userId, documentId);
+        else if (next.stage === 'idle' && next.healthy !== false) { forgetUnsentMarks(userId, documentId); noteWorkGoneOn(userId, documentId, handle); }
         setSyncStatus({
           stage: next.stage || (next.healthy === false ? 'error' : 'idle'),
           healthy: next.healthy !== false,
@@ -986,6 +986,7 @@ export function useAnnotationDoc({
       handle.onChange((byPage) => {
         if (cancelled) return;
         syncTrace('onchange');
+        noteWorkGoneOn(userId, documentId, handle);
         // Slice 6: callout groups ride INSIDE `byPage` (they live in the same
         // `annotations` Y.Map as every other object), carrying their verbatim
         // data.legacyCallout payloads. PDFViewer derives callouts[] from

@@ -21,7 +21,7 @@
 import * as Y from 'yjs';
 import { bytesToPgHex } from './annotationCheckpointCore.js';
 import {
-  META_MAP, SURVEY_MARKERS_MAP, docToByPage, docToSurveyMarkers, extractAnnotationId, syncByPageToDoc, syncSurveyMarkersToDoc,
+  META_MAP, SURVEY_MARKERS_MAP, docToByPage, docToMarkersGoneOn, docToSurveyMarkers, extractAnnotationId, setMarkersGoneOn, syncByPageToDoc, syncSurveyMarkersToDoc,
 } from './annotationDocStore.js';
 import { MARKS_MAP, readRawAnnotationEntry } from './annotationMarkStore.js';
 import { isEditedImport, loadStoredAnnotationDoc } from './documentVersionMarks.js';
@@ -98,6 +98,7 @@ export function mergeLateWork(doc, old) {
   const marks = doc.getMap(MARKS_MAP);
   const had = new Map([...meta.keys()].map((key) => [key, { value: meta.get(key), item: meta._map.get(key)?.id }]));
   const marksHad = new Set(marks.keys());
+  const hidden = docToMarkersGoneOn(doc);
   const oldKnows = Y.decodeStateVector(Y.encodeStateVector(old));
   const follow = lateWorkOnMovedPlan(doc, old);
   const parts = [];
@@ -126,6 +127,8 @@ export function mergeLateWork(doc, old) {
         const object = readRawAnnotationEntry(doc, key)?.o;
         if (object && isLegacyPdfImportedMark(object) && !isEditedImport(object)) marks.delete(key);
       }
+      // A device that is on the new version stays there, whatever the old one says of it.
+      setMarkersGoneOn(doc, Object.fromEntries(Object.keys(docToMarkersGoneOn(doc)).filter((key) => !hidden[key]).map((key) => [key, null])), ORIGIN);
     }, ORIGIN);
     follow?.();
   } finally {

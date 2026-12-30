@@ -20,6 +20,7 @@
 import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from './pdfOwnPictures.js';
 import { shownPageSize } from './pdfShownBox.js';
 import { floorCameFrom } from './jobPackage.js';
+import { WENT_ON_META, goneOn, withDevicesGone } from './wentOn.js';
 import { isDrawing, isPicture, pictureToPdf } from './picturePage.js';
 import {
   FILED_AS_META,
@@ -1005,6 +1006,8 @@ export async function sendWalkToProject({
   // Where each of its devices is now, by shared id (walkSheets.js deviceHomes): one that
   // went to another sheet takes its answers, photos and notes along.
   homes = null,
+  // The version this send put in a drawing's place, else the id itself.
+  newestOf = (id) => id,
   // The files its other drawings already are here, by the hash of their bytes (walkSheets.js bytesTaken).
   taken = null,
   // The Categories that only got a new name since it last came (categoryChange.js categoryRenames).
@@ -1039,6 +1042,7 @@ export async function sendWalkToProject({
     && (!home.marker.suiteWalkBaseline?.from || !marker.suiteWalkBaseline?.from || marker.suiteWalkBaseline.from === home.marker.suiteWalkBaseline.from);
   // Devices now on another sheet: where they were, and which file holds that drawing now.
   const movedFrom = new Set();
+  const deletedNow = new Set();
   // A send that was cut off can leave a device on both sheets: which drawings of this send have each marker, and where the job has it now (KAL-1055).
   const markerIn = new Map();
   const landedIn = new Map();
@@ -1204,15 +1208,21 @@ export async function sendWalkToProject({
             const markerIds = await walkMarkerIds(doc.id, floorNodes);
             const stored = handle.getSurveyMarkers() || {};
             const came = {};
+            // Somebody deleted it here after this send began.
+            const lost = new Set(floorNodes.filter((node) => {
+              const home = homes?.size ? homeOf(node) : null;
+              return home && newestOf(home.documentId) === doc.id && !Object.values(stored).some((marker) => isHome(home, marker));
+            }));
+            for (const node of lost) deletedNow.add(node);
             for (const node of part.keepSpots || !homes?.size ? [] : floorNodes) {
               const home = homeOf(node);
-              if (!home || Object.values(stored).some((marker) => isHome(home, marker))) continue;
+              if (!home || lost.has(node) || Object.values(stored).some((marker) => isHome(home, marker))) continue;
               movedFrom.add(home);
               came[home.key] = { ...home.marker, bounds: null, pageNumber: null };
             }
             const existing = withWaitingFor({ ...stored, ...came }, goneCategories);
             const out = buildWalkMarkers({
-              nodes: deletedHere?.size ? floorNodes.filter((node) => !leftOutHere(deletedHere, node?.suite_device_id, node?.id)) : floorNodes, nodeTypes: walk.nodeTypes, template, moduleId, categoryFor,
+              nodes: floorNodes.filter((node) => !lost.has(node) && !(deletedHere?.size && leftOutHere(deletedHere, node?.suite_device_id, node?.id))), nodeTypes: walk.nodeTypes, template, moduleId, categoryFor,
               pageSize: part.keepSpots ? null : pageSize, existingMarkers: existing, newId, markerIds, entityId, now, outlineFor,
               notes: walkNotes,
               mediaAssets: walkMediaAssets,
@@ -1328,6 +1338,7 @@ export async function sendWalkToProject({
         return why ? [{ key, marker, before: why.before, to: [...(landedIn.get(key)?.keys() || [])][0] || null }] : [];
       });
       const going = new Map();
+      const landed = new Map(); // as it is on its new drawing
       for (const to of new Set(off.map((one) => one.to))) {
         const here = off.filter((one) => one.to === to);
         const more = to ? here.filter(({ key, marker, before }) => markerWords(withMoreFrom(landedIn.get(key).get(to), marker, before)) !== markerWords(landedIn.get(key).get(to))) : [];
@@ -1342,22 +1353,32 @@ export async function sendWalkToProject({
             await closing(next);
           }
         }
-        for (const { key, marker, before } of here) if (!to || before || !hasMoreThan(marker, there[key] || landedIn.get(key).get(to))) going.set(key, markerWords(marker));
+        for (const { key, marker, before } of here) if (!to || before || !hasMoreThan(marker, there[key] || landedIn.get(key).get(to))) going.set(key, { words: markerWords(marker), to });
+        for (const { key } of to ? here : []) landed.set(key, there[key] || landedIn.get(key).get(to));
       }
       // One somebody changed again in the meantime stays: the next send takes it along.
       const markers = handle.getSurveyMarkers() || {};
-      handle.applySurveyMarkers(Object.fromEntries(Object.entries(markers).filter(([key, marker]) => !going.has(key) || going.get(key) !== markerWords(marker))));
+      const stays = ([key, marker]) => !going.has(key) || going.get(key).words !== markerWords(marker);
+      // One that is on another drawing now stays behind out of sight, for what somebody with no internet still fills in on it here.
+      const behind = Object.entries(markers).filter((one) => !stays(one) && going.get(one[0]).to && handle.getMarkersGoneOn);
+      handle.applySurveyMarkers({
+        ...Object.fromEntries(Object.entries(markers).filter(stays)),
+        ...Object.fromEntries(behind.map(([key, marker]) => [key, goneOn(marker, { documentId: going.get(key).to })])),
+      });
+      if (behind.length) handle.setMeta(WENT_ON_META, withDevicesGone(handle.getMeta(WENT_ON_META), new Date().toISOString(), behind.map(([key]) => [key, going.get(key).to, landed.get(key)])));
     } finally {
       await closing(handle);
     }
   }
+
+  await takePage?.done?.();
 
   if (totals.documents.length === 0 && firstDownloadError) {
     throw firstDownloadError;
   }
 
   totals.notInModule = [...missing.values()];
-  totals.deletedHere = floors.flatMap((floor) => floor.nodes || []).filter((node) => leftOutHere(deletedHere, node?.suite_device_id, node?.id)).map((node) => node.title || 'No Tag');
+  totals.deletedHere = [...new Set([...floors.flatMap((floor) => floor.nodes || []).filter((node) => leftOutHere(deletedHere, node?.suite_device_id, node?.id)), ...deletedNow])].map((node) => node.title || 'No Tag');
   return totals;
 }
 

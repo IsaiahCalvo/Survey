@@ -2602,7 +2602,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // walk or job updates what is there. src/suite/suiteArrival.js.
   const openMarks = async (documentId) => {
     const [{ openAnnotationDoc }, { openOnSourcePages }] = await Promise.all([import('./services/annotationDocSync.js'), import('./suite/sourcePages.js')]);
-    return openOnSourcePages((id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false }), {
+    return openOnSourcePages((id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false, writesWhole: true }), {
       supabase, pageSizesOf: async (row) => storedPageSizes(await downloadFromStorage(row.file_path)),
     })(documentId);
   };
@@ -2740,6 +2740,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       deletedHere: deletedJobDevices(here?.files, walk.walk?.id, walk.walk),
       renames: here ? categoriesRenamed(here.files, walk) : null,
       homes: deviceHomes(here?.files, walk.walk?.id),
+      newestOf: (id) => newIds.get(id) || id,
       taken: bytesTaken(here?.files, walk),
       place: here ? openWalkSheets({ files: here.files, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
@@ -2904,6 +2905,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       deletedHere: deletedJobDevices(here?.files, walk.walk?.id, walk.walk),
       renames: here ? categoriesRenamed(here.files, walk) : null,
       homes: deviceHomes(here?.files, walk.walk?.id, { fromPlot: walk.source === 'Plot' }),
+      newestOf: (id) => newIds.get(id) || id,
       taken: bytesTaken(here?.files, walk),
       place: here && isWalk ? openWalkSheets({ files: here.files, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
@@ -2946,7 +2948,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
-      takePage: here && !isWalk ? openWalkPages({ floors: walk.floors, files: here.files, openDoc: openMarks, jobId: walk.walk?.id }) : null,
+      takePage: here && !isWalk ? openWalkPages({
+        floors: walk.floors, files: here.files, openDoc: openMarks, jobId: walk.walk?.id, newestOf: (id) => newIds.get(id) || id,
+        later: async (id) => (await import('./services/lateVersionNotes.js')).noteLateVersionWork(user?.id, id),
+      }) : null,
       openDoc: openMarks,
       linkTemplate: await linkArrivalTemplate(template, here),
     });
