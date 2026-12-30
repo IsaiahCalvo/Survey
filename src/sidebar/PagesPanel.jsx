@@ -44,6 +44,7 @@ import { PageMenuList } from './PageActionsMenu.jsx';
 import { availableActions, buildPageMenuItems, runPageMenuAction } from './pageMenuItems.js';
 import { copyPagesAfter, duplicatePages, movePagesNextTo, movePagesToIndex } from '../utils/pageSelectionOperations.js';
 import { thumbnailBoxStyle } from './pageThumbnailBox.js';
+import { setReorderLive } from '../reorder/dragCursor.js';
 import { DRAG_GLIDE } from '../reorder/dragMotion.js';
 import { getPageViewBase, pageViewKey, pageViewUprightKey } from '../utils/pageViewDocument.js';
 import { thumbnailAnnotationsForWorker, thumbnailOperationsFilter } from '../utils/thumbnailWithoutMarks.js';
@@ -1535,7 +1536,7 @@ const PagesPanel = ({
     setDragActiveId(null);
     setDragBlock(null);
     dragLiveRef.current = false;
-    if (typeof document !== 'undefined') document.body.classList.remove('drag-rearrange-dragging');
+    setReorderLive(false);
   }, []);
   useEffect(() => endDrag, [endDrag]);
 
@@ -1555,7 +1556,7 @@ const PagesPanel = ({
     setDragActiveId(active.id);
     dragLiveRef.current = true;
     // Sheets and other gestures leave a live reorder alone (useMobileSheetMotion).
-    document.body.classList.add('drag-rearrange-dragging');
+    setReorderLive(true);
   }, [flushPendingDrop, mobileMode]);
 
   // Show `finalPages` now; run the page change once that frame is painted.

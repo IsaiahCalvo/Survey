@@ -4216,13 +4216,6 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
   opacity: var(--survey-pdf-content-opacity, 1);
 }
 
-/* Copy-drag (Visio's Ctrl / Cmd + drag): the copy cursor everywhere while a
-   drop would copy, whatever element holds the drag's pointer capture. */
-body.survey-copy-drag,
-body.survey-copy-drag * {
-  cursor: copy !important;
-}
-
 /* NO BLUR BEHIND A WINDOW (KAL-1001): one plain dark cover behind every
    dialog, sheet and card, the same as Walkthru and Plot. `!important` beats
    the inline backdropFilter some dialogs still set. */

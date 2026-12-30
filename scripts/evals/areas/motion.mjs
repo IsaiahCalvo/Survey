@@ -24,6 +24,17 @@ const menus = (t, page, names) => Object.fromEntries(names.map((n) => [n, { open
 const PANELS = ['Pages', 'Search text', 'Bookmarks', 'Spaces', 'Layers', 'Library', 'Comments', 'Annotations', 'History'];
 const MENUS = ['Toolbars', 'Keyboard shortcuts', 'Open account menu', 'Share or export', 'View', 'Pin a tool'];
 const warm = async (t, page, list) => { for (const x of Object.values(list)) { await x.open().catch(() => {}); await t.wait(450); await x.close().catch(() => {}); await t.wait(400); } };
+/** A 36-sheet set with its Pages panel open, and the second card to drag. */
+async function held(t) {
+  const user = await t.makeUser('motion'); const file = await t.makeDoc(user, { name: 'Drag.pdf', pdf: await t.plainPdf(36) }); const page = await t.openWindow({ user }); await t.openDoc(page, file); await t.button(page, 'Pages').click(); await t.wait(1800);
+  const b = await page.locator('[data-page-card]').filter({ visible: true }).nth(1).boundingBox(); const x = b.x + b.width / 2; const y = b.y + b.height / 2;
+  return { page, card: { grab: async () => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 5); await page.mouse.move(x, y + 12, { steps: 2 }); await t.wait(120); }, back: async () => { await page.mouse.move(x, y + 4, { steps: 6 }); await t.wait(250); } } };
+}
+/** The longest time between two frames while `act` runs and just after. */
+async function gap(t, page, act) {
+  await page.evaluate(() => { const g = { last: 0, worst: 0, on: true }; window.__gap = g; const tick = (now) => { if (!g.on) return; if (g.last) g.worst = Math.max(g.worst, now - g.last); g.last = now; requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  await t.wait(60); await act(); await t.wait(300); return page.evaluate(() => { window.__gap.on = false; return window.__gap.worst; });
+}
 export default [
   ...[['dark', 1440, 900], ['light', 1440, 900], ['dark', 1024, 700]].flatMap(([theme, width, height]) => [
     { name: `side panels open and close, ${theme} ${width}`, kind: 'look', once: true, async run(t) { const page = await doc(t, { theme, width, height }); const l = toggles(t, page, PANELS); await warm(t, page, l); return round(t, page, l); } },
@@ -43,5 +54,21 @@ export default [
   {
     name: 'Reduce motion: panels change at once', kind: 'look',
     async run(t) { const page = await doc(t, { context: { reducedMotion: 'reduce' } }); await t.button(page, 'Pages').click(); await t.wait(600); await t.button(page, 'Pages').click(); await t.wait(600); const moving = await page.evaluate(async () => { const b = [...document.querySelectorAll('button')].find((e) => e.getAttribute('aria-label') === 'Pages' && e.offsetParent); b.click(); await new Promise((r) => setTimeout(r, 60)); return document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getTiming().duration > 1 && a.effect.getTiming().iterations !== Infinity).map((a) => a.transitionProperty || a.animationName).slice(0, 5); }); return t.right(!moving.length, moving.length ? `still moving: ${moving.join(', ')}` : 'at once'); },
+  },
+  {
+    name: 'a dragged page: the closed hand over anything, and nothing left after', kind: 'look',
+    async run(t) {
+      const { page, card } = await held(t); const over = () => page.evaluate(() => { const l = document.querySelectorAll(':hover'); return getComputedStyle(l[l.length - 1]).cursor; });
+      const checks = {}; await card.grab(); checks['closed hand on the card'] = (await over()) === 'grabbing'; await page.mouse.move(820, 420, { steps: 5 }); await t.wait(150); checks['closed hand over the plan'] = (await over()) === 'grabbing'; await page.mouse.move(700, 14, { steps: 5 }); await t.wait(150); checks['closed hand over the tabs'] = (await over()) === 'grabbing';
+      await card.back(); await page.mouse.up(); await t.wait(700); await page.mouse.move(820, 420); await t.wait(200); checks['gone after the drop'] = (await over()) !== 'grabbing' && await page.evaluate(() => !document.querySelector('[data-drag-cursor], body.drag-rearrange-dragging')); return t.share(checks);
+    },
+  },
+  {
+    name: 'picking a page up and letting it go: longest frame', kind: 'speed',
+    async run(t) {
+      const { page, card } = await held(t); const worst = [];
+      for (let i = 0; i < 4; i += 1) { worst.push(await gap(t, page, () => card.grab())); await t.wait(300); worst.push(await gap(t, page, () => page.mouse.up())); await t.wait(500); }
+      return t.fast(t.middle(worst.slice(2)), 34, 150);
+    },
   },
 ];
