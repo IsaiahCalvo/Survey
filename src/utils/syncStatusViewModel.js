@@ -13,6 +13,9 @@ const BLOCKED_DETAIL = {
   denied: 'You can no longer edit this document. Your last change was not saved.',
 };
 
+// An error that names the way to the server, not the server's answer.
+const NO_REACH = /timed[_ -]?out|timeout|realtime|network|offline|fetch|connection|websocket|channel/;
+
 export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = false, { offline = browserReportsOffline() } = {}) {
   const stage = status?.stage || 'idle';
   const pendingCount = Math.max(0, Number(queueSize) || Number(status?.queueSize) || 0);
@@ -124,7 +127,10 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
     if (offline) detail = 'You are offline. Your changes are safe on this device and sync when you are back online.';
     return {
       state: 'offline',
-      label: pendingCount > 0 ? `Offline · ${pendingCount} saved locally` : (offline ? 'Offline' : 'Not saved'),
+      label: pendingCount > 0
+        // With a connection it is the server that didn't take them (KAL-1018).
+        ? (offline || NO_REACH.test(errorText) ? `Offline · ${pendingCount} saved locally` : 'Saved locally')
+        : (offline ? 'Offline' : 'Not saved'),
       detail,
       retryLabel: 'Backup is retrying automatically.',
     };

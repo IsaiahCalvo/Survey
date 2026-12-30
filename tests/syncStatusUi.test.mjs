@@ -293,6 +293,9 @@ test('losing the signal turns the sync light to Offline at once, not after a fai
   assert.equal(getSyncStatusViewModel({ stage: 'error', error: 'Failed to fetch' }, 0, false, { offline: true }).label, 'Offline');
   assert.equal(getSyncStatusViewModel({ stage: 'error', error: 'Failed to fetch' }, 0, false, { offline: false }).label, 'Not saved');
   assert.equal(getSyncStatusViewModel({ stage: 'error' }, 2, false, { offline: true }).label, 'Offline · 2 saved locally');
+  // With a connection and a server that says no, the marks wait here: that is not offline (KAL-1018).
+  assert.equal(getSyncStatusViewModel({ stage: 'error', error: 'Internal Server Error' }, 2, false, { offline: false }).label, 'Saved locally');
+  assert.equal(getSyncStatusViewModel({ stage: 'error', error: 'Failed to fetch' }, 2, false, { offline: false }).label, 'Offline · 2 saved locally');
   assert.match(getCompactSyncStatusMessage({ stage: 'idle' }, 0, { offline: true }), /offline/i);
   // The offline copy and device-file labels are unchanged.
   assert.equal(getSyncStatusViewModel({ stage: 'offline-copy' }, 0, false, { offline: true }).label, 'Offline copy');
