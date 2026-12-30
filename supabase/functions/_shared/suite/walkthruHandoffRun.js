@@ -421,6 +421,43 @@ async function toUint8Array(blob) {
 }
 
 /**
+ * A device copied in Walkthru keeps the shared id of the one it was made from. Walkthru's own job file gives each copy
+ * its own node id for one (resolveUniqueSuiteIds in walk-package.ts), and so must a walk read straight from Walkthru:
+ * Plot gets the file, and its job would bring every copy in a second time (KAL-1055). The first one made keeps the id.
+ * In a duplicated walk a node goes by the one it is a copy of (`firstOf`).
+ */
+export function nameNodeCopies({ nodes, floors = [], pageOrder = null, firstOf = new Map() }) {
+  const hidden = new Set((Array.isArray(pageOrder) ? pageOrder : []).filter((entry) => entry?.hidden === true).map((entry) => `${entry.floorId}:${entry.pageIndex}`));
+  const place = new Map(floors.map((floor, at) => [floor.id, at]));
+  const groups = new Map();
+  for (const node of nodes) {
+    // A page copied inside the duplicated walk keeps the column, but its nodes are new devices with an id of their own.
+    if (firstOf.get(node.id) && node.suite_device_id !== node.id) node.copied_from = firstOf.get(node.id);
+    if (!node.suite_device_id || node.node_type_id == null || hidden.has(`${node.floor_id}:${node.page_index ?? 0}`)) continue;
+    groups.set(node.suite_device_id, [...(groups.get(node.suite_device_id) || []), node]);
+  }
+  for (const [shared, group] of groups) {
+    if (group.length < 2) continue;
+    const taken = new Set();
+    const list = group.map((node) => {
+      const own = node.copied_from && !taken.has(node.copied_from) ? node.copied_from : node.id;
+      taken.add(own);
+      return { node, own, rank: [own === shared ? 0 : 1, node.created_at || '', node.page_index > 1_000_000 ? 1 : 0, place.get(node.floor_id) ?? 0, node.page_index ?? 0, own] };
+    });
+    const [first] = list.sort((a, b) => {
+      const at = a.rank.findIndex((value, i) => value !== b.rank[i]);
+      return at < 0 ? 0 : a.rank[at] < b.rank[at] ? -1 : 1;
+    });
+    for (const { node, own } of list) if (node !== first.node) node.suite_device_id = own;
+  }
+}
+
+// Walkthru's own rule for a closet's name (closet-names.ts there, KAL-1010).
+const CLOSET_NAME = /^(?:(?:mdf|idf)(?:\s?\/\s?(?:mdf|idf))?(?: (?:room|closet))?|(?:it|network|data|telecom|server) (?:room|closet))(?:[\s#-]*(?:\d{1,3}[a-z]?|[a-z])(?:[.-]\d{1,3}[a-z]?)?)?$/i;
+/** The IT closets of a walk: Nodes with a closet's name and no Category. Survey has none, and says they stay behind. */
+export const walkClosets = (nodes) => nodes.filter((node) => node.node_type_id == null && CLOSET_NAME.test(String(node.title || '').trim().replace(/\s+/g, ' '))).length;
+
+/**
  * One walk: its floors with their current PDF, its nodes, Categories, notes,
  * media assets (photos/videos/node audio), walk recordings and page locations.
  * Only PDFs travel; an image floor is reported, not sent.
@@ -436,7 +473,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
     rows(db.from('walkthroughs').select('*').eq('id', walkthroughId).limit(1), 'name'),
     rows(db.from('floors').select('id, name, level_index, active_asset_id, client_id, updated_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('level_index'), 'floors'),
-    rows(db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location')
+    rows(db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location, created_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null), 'nodes'),
     optionalRows(() => db.from('notes').select('id, node_id, floor_id, text, updated_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('updated_at', { ascending: true })),
@@ -448,6 +485,10 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
       .eq('walkthrough_id', walkthroughId)),
   ]);
   if (!walks[0]) throw new Error('That walk was not found, or you cannot open it.');
+  const firstNodes = walks[0].copied_from
+    ? await optionalRows(() => db.from('nodes').select('id, copied_from').eq('walkthrough_id', walkthroughId).is('deleted_at', null).not('copied_from', 'is', null))
+    : [];
+  nameNodeCopies({ nodes, floors, pageOrder: walks[0].page_order, firstOf: new Map(firstNodes.map((n) => [n.id, n.copied_from])) });
   const assetIds = floors.map((f) => f.active_asset_id).filter(Boolean);
   const typeIds = [...new Set(nodes.map((n) => n.node_type_id).filter(Boolean))];
   const [assets, nodeTypes] = await Promise.all([
@@ -550,6 +591,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
     mediaAssets,
     audioRecordings,
     pageLocations,
+    ...(walkClosets(nodes) ? { extras: { closets: walkClosets(nodes) } } : {}),
     floors: floors.map((floor) => {
       const rawAsset = assetById.get(floor.active_asset_id) || null;
       const pdfPageCount = rawAsset ? (pageCountByAssetId.get(rawAsset.id) ?? null) : null;

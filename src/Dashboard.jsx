@@ -2904,11 +2904,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // nothing is imported until the person goes on. Null when they cancel.
   const [arrivalAsk, setArrivalAsk] = useState(null);
   // A walk or job is many uploads: New / Import says "Uploading…" from the
-  // first to the last, not on and off between them.
+  // first to the last, not on and off between them. The window can stand open
+  // while someone else sends the same walk, so what is here is read again first.
   const asOneUpload = (send) => async (pick) => {
     setActiveUploads((count) => count + 1);
     try {
-      return await send(pick);
+      const { readLateFiles } = await import('./suite/suiteArrival.js');
+      const { id: projectId } = pick.project || walkthruTargetProject || jobTargetProject || {};
+      return await send({ ...pick, here: await readLateFiles({ supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [], here: pick.here || null }) });
     } finally {
       setActiveUploads((count) => Math.max(0, count - 1));
     }

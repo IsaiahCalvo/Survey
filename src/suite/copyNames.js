@@ -1,9 +1,13 @@
 // A device copied in Walkthru or in Survey keeps the shared id of the one it was made from (SUITE-RULES). Plot holds each
-// id once, so it calls the copy "<shared id>:<the copy's own id>", and that is how its job file names it. Here the copy
-// has to answer to that name, or it comes in a second time beside itself (KAL-1055).
+// id once, so it calls the copy "<shared id>:<the copy's own id>", and that is how its job file names it. Walkthru's file
+// calls it by the copy's own id alone. Here the copy has to answer to that name, or it comes in a second time beside
+// itself (KAL-1055).
 
 const nodesOf = (walk) => (walk?.floors || []).flatMap((floor) => floor?.nodes || []);
 const nameOf = (marker, own) => (marker?.suiteId ? `${marker.suiteId}:${marker.suiteWalkBaseline?.from || own}` : null);
+const live = (marker) => marker?.suiteId && !marker.deleted && !marker.deletedAt;
+/** The ids Walkthru has for this device: in the walk that came last, and in each one before it. */
+const walkIdsOf = ({ suiteWalkBaseline: base }) => [base?.walkFrom, base?.from, ...Object.keys(base?.said || {})].filter(Boolean);
 
 /**
  * Call before an import reads which devices are here. A Plot job gives the copies here Plot's name for them, in the
@@ -13,41 +17,49 @@ const nameOf = (marker, own) => (marker?.suiteId ? `${marker.suiteId}:${marker.s
  * @param {(documentId:string)=>Promise<object>} openDoc
  */
 export async function takeCopyNames(walk, files, openDoc) {
-  const here = new Set((files || []).flatMap((file) => Object.values(file.markers || {}).map((marker) => marker?.suiteId)).filter(Boolean));
-  if (walk?.source !== 'Plot') {
-    for (const node of nodesOf(walk)) {
-      const name = `${node.suite_device_id}:${node.id}`;
-      if (node.suite_device_id && node.id && here.has(name)) node.suite_device_id = name;
-    }
-    return;
+  const markers = (files || []).flatMap((file) => Object.values(file.markers || {})).filter(live);
+  const here = new Set(markers.map((marker) => marker.suiteId));
+  const nodes = nodesOf(walk).filter((node) => node.suite_device_id);
+  const inWalk = new Set(nodes.map((node) => node.suite_device_id));
+  const byWalkId = new Map();
+  for (const marker of markers) for (const id of new Set(walkIdsOf(marker))) byWalkId.set(id, byWalkId.has(id) ? null : marker);
+  // The name each device here is to have from now on, by the one it has and Walkthru's id for it.
+  const names = new Map();
+  for (const node of nodes) {
+    const name = node.suite_device_id;
+    if (here.has(name) && walk?.source === 'Plot') continue;
+    if (walk?.source !== 'Plot' && node.id && here.has(`${name}:${node.id}`)) { node.suite_device_id = `${name}:${node.id}`; continue; }
+    // A job file, Plot's too, has Walkthru's own id for a copy as its name.
+    const marker = (walk?.source !== 'Plot' && byWalkId.get(node.id)) || byWalkId.get(node.copied_from) || byWalkId.get(name);
+    if (!marker || marker.suiteId === name) continue;
+    if (walk?.source !== 'Plot' && !inWalk.has(marker.suiteId)) { inWalk.add(marker.suiteId); node.suite_device_id = marker.suiteId; } else if (!here.has(name)) names.set(marker, name);
   }
-  const names = new Set(nodesOf(walk).map((node) => node.suite_device_id).filter((id) => id?.includes(':') && !here.has(id)));
-  if (!names.size) return;
-  const rename = (markers) => {
-    const next = { ...markers };
-    let any = false;
-    for (const [key, marker] of Object.entries(markers || {})) {
-      const name = nameOf(marker, marker?.id || key);
-      if (!name || !names.has(name)) continue;
-      next[key] = { ...marker, suiteId: name };
-      any = true;
+  if (walk?.source === 'Plot') {
+    const plots = new Set([...inWalk].filter((id) => id.includes(':') && !here.has(id)));
+    for (const file of files || []) {
+      for (const [key, marker] of Object.entries(file.markers || {})) {
+        const name = nameOf(marker, marker?.id || key);
+        if (plots.has(name)) names.set(marker, name);
+      }
     }
-    return any ? next : null;
-  };
+  }
+  if (!names.size) return;
   for (const file of files || []) {
-    const next = rename(file.markers);
-    if (!next) continue;
+    const mine = Object.entries(file.markers || {}).filter(([, marker]) => names.has(marker)).map(([key, marker]) => [key, marker.suiteId, names.get(marker)]);
+    if (!mine.length) continue;
+    const rename = (all) => {
+      const next = { ...all };
+      for (const [key, was, name] of mine) if (next[key]?.suiteId === was) next[key] = { ...next[key], suiteId: name };
+      return next;
+    };
     const handle = await openDoc(file.id);
     try {
-      const fresh = rename(handle.getSurveyMarkers() || {});
-      if (fresh) {
-        handle.applySurveyMarkers(fresh);
-        await handle.drain?.();
-        await handle.flushSnapshot?.();
-      }
+      handle.applySurveyMarkers(rename(handle.getSurveyMarkers() || {}));
+      await handle.drain?.();
+      await handle.flushSnapshot?.();
     } finally {
       await handle.destroy?.();
     }
-    file.markers = next;
+    file.markers = rename(file.markers);
   }
 }
