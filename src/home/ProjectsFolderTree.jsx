@@ -75,6 +75,7 @@ import ProjectActivityPanel from '../projectItems/ProjectActivityPanel.jsx';
 import { useProjectWalks } from '../projectItems/ProjectWalkthruPanel.jsx';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { ITEM_LINK_EVENT, takePendingItemLink } from '../projectItems/itemLink.js';
+import { openLinkedDocument } from '../utils/documentLink.js';
 import { SHEET_VIEW_EVENT, openAllChoice, projectSheets, storedProjectOrder } from '../sheets/sheetSet.js';
 import { SheetViewGlyph } from '../sheets/SheetSetBar.jsx';
 import useMenuExit from '../hooks/useMenuExit.js';
@@ -682,6 +683,8 @@ export default function ProjectsFolderTree({
   // A tab pinned in Teams (teams/teamsPin.js) opens a list, or a drawing
   // once that drawing is listed.
   const pendingDocRef = useRef(null);
+  const stopAskingRef = useRef(null);
+  useEffect(() => () => stopAskingRef.current?.(), []);
   useEffect(() => {
     const take = () => {
       const link = takePendingItemLink(localProjects.map((p) => p.id));
@@ -695,6 +698,9 @@ export default function ProjectsFolderTree({
       setListTab(offered[link.list] ? link.list : 'files');
       setOpenItemId(link.itemId || null);
       pendingDocRef.current = link.docId ? { projectId: link.projectId, docId: link.docId } : null;
+      stopAskingRef.current?.();
+      // Not in that project any more: it opens where it is, or a toast says why not.
+      stopAskingRef.current = link.docId ? openLinkedDocument(link.docId, { onAsked: () => { pendingDocRef.current = null; } }) : null;
     };
     take();
     window.addEventListener(ITEM_LINK_EVENT, take);
@@ -706,6 +712,7 @@ export default function ProjectsFolderTree({
     const doc = localDocs.find((d) => d.id === want.docId && d.project_id === want.projectId);
     if (!doc) return;
     pendingDocRef.current = null;
+    stopAskingRef.current?.();
     onOpenDocument(doc);
   });
   const projectRoleFor = (proj) => {

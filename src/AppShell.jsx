@@ -31,6 +31,8 @@ import { useDriveSyncBack } from './hooks/useDriveSyncBack.js';
 import OlderVersionBar from './components/OlderVersionBar.jsx';
 import { requestMarkCommentsFocus } from './services/markCommentsFocus.js';
 import { onDocumentLink, readDocumentLink, showDocumentPage } from './utils/documentLink.js';
+import { archivedLinkWords, whereDocumentIs } from './utils/linkedDocument.js';
+import { failureWords } from './utils/failureWords.js';
 import { OPEN_VIEWER_SHARE_EVENT } from './utils/viewerShare.js';
 import { OPEN_EXPORT_PDF_EVENT, PRINT_DOCUMENT_EVENT } from './utils/exportPdfModes.js';
 import { printOnPhone } from './utils/printOnPhone.js';
@@ -120,6 +122,7 @@ import { createPortal } from 'react-dom';
 import { getNetworkLogSnapshot } from './utils/networkLogger';
 import { sanitizeConsoleLogText } from './utils/consoleLogFilter';
 import { showToast } from './utils/toast';
+import { notifyLibraryChanged } from './hooks/libraryChangeBus';
 import { randomUUID } from './utils/randomUUIDPolyfill';
 import { getDocumentOpenKey, isSameDocumentTab } from './utils/documentTabIdentity.js';
 import { schedulePdfViewerPrefetch } from './utils/pdfViewerPrefetch';
@@ -1872,13 +1875,53 @@ export default function App({ devPreviewReturnTab = null }) {
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A link on one drawing to another opens it in a tab, not in the browser (KAL-1055).
-  useEffect(() => onDocumentLink(({ documentId }) => {
+  useEffect(() => onDocumentLink(({ documentId, pageNumber }) => {
     const doc = documents.find((entry) => String(entry?.id) === documentId);
-    if (!doc) return false;
-    handleDocumentSelect(doc, doc.filePath || doc.file_path || null);
-    recordDocumentOpened(doc.id, { userId: user?.id });
+    if (doc) {
+      handleDocumentSelect(doc, doc.filePath || doc.file_path || null);
+      recordDocumentOpened(doc.id, { userId: user?.id });
+      return true;
+    }
+    if (!user?.id || documentsUserId !== user.id || !supabase) return false;
+    void followLinkedDocument(documentId, { pageNumber });
     return true;
   }));
+
+  // A link to a document that isn't in the list: it has a newer version, it is
+  // in Archive, or it is gone. Ask the server, then open it or say which.
+  const followLinkedDocument = async (documentId, { pageNumber = 1, commentId = null, stopped = () => false } = {}) => {
+    let found;
+    try { found = await whereDocumentIs(supabase, documentId); } catch (error) {
+      if (!stopped()) showToast(failureWords('Couldn’t open that document', error, { alwaysSay: true }), 'error');
+      return false;
+    }
+    if (stopped()) return false;
+    const { state, row } = found;
+    const open = () => {
+      showDocumentPage({ documentId: row.id, pageNumber });
+      if (commentId && isFeatureOn('mark-comments')) requestMarkCommentsFocus({ documentId: String(row.id), commentId });
+      stableDocumentSelect({ ...row, filePath: row.file_path, supabaseFilePath: row.file_path }, row.file_path);
+      recordDocumentOpened(row.id, { userId: user?.id });
+    };
+    if (state === 'here') {
+      open();
+      return true;
+    }
+    setHomeCovered(false);
+    if (state === 'gone') {
+      showToast('This document can’t be opened. It may have been deleted, or it isn’t shared with this account.', 'error', { duration: 12000 });
+      return true;
+    }
+    const { words, canRestore } = archivedLinkWords(row, user?.id);
+    showToast(words, 'info', { duration: 12000, ...(canRestore ? { action: { label: 'Restore and open', id: `linked-restore:${row.id}`, onClick: async () => {
+      const { restoreDocument } = await import('./services/documentArchiveService');
+      const restored = await restoreDocument(row.id);
+      if (!restored.success) { showToast(restored.error, 'error'); return; }
+      notifyLibraryChanged();
+      open();
+    } } } : {}) });
+    return true;
+  };
 
   // Someone who opened an invite link while signed out comes back here after
   // signing in; send them on to the invite page so the invite is accepted.
@@ -1929,24 +1972,25 @@ export default function App({ devPreviewReturnTab = null }) {
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
   }, [documents]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A link to a document that is gone, or that this person can't see, says so
-  // instead of leaving them on Home with no word (#2595). Ask the server first:
-  // a list that failed to load must not call a real document missing.
+  // A link to a document that isn't in the list opens its newest version, or
+  // says where it is instead of leaving them on Home with no word (#2595).
   useEffect(() => {
     const documentId = deepLinkDocumentIdRef.current;
     if (!documentId || !user?.id || documentsUserId !== user.id || !supabase) return undefined;
     let stopped = false;
-    supabase.from('documents').select('id').eq('id', documentId).maybeSingle().then(({ data, error }) => {
-      // 22P02: the address holds something that is not a document id at all.
-      if (stopped || deepLinkDocumentIdRef.current !== documentId || data || (error && error.code !== '22P02')) return;
+    const url = new URL(window.location.href);
+    void followLinkedDocument(documentId, {
+      pageNumber: readDocumentLink(url.href)?.pageNumber,
+      commentId: url.searchParams.get('comment'),
+      // The list may bring it first: then the effect above opens it.
+      stopped: () => stopped || deepLinkDocumentIdRef.current !== documentId,
+    }).then((answered) => {
+      if (!answered) return;
       deepLinkDocumentIdRef.current = null;
-      setHomeCovered(false);
-      const url = new URL(window.location.href);
-      url.searchParams.delete('comment');
-      url.searchParams.delete('docId');
-      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
-      showToast('This document can’t be opened. It may have been deleted, or it isn’t shared with this account.', 'error', { duration: 12000 });
-    }, () => {});
+      const here = new URL(window.location.href);
+      for (const key of ['comment', 'page', 'docId']) here.searchParams.delete(key);
+      window.history.replaceState({}, '', `${here.pathname}${here.search}${here.hash}`);
+    });
     return () => { stopped = true; };
   }, [documentsUserId, user?.id]);
 
