@@ -24,6 +24,7 @@ const RUN_LABELS = {
 };
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import Spinner from './Spinner';
+import { useTooltip } from './Tooltip.jsx';
 import ButtonGroup from './ButtonGroup.jsx';
 import MotionPresence from './MotionPresence.jsx';
 import { C } from '../uiPalette';
@@ -131,6 +132,7 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
   const [saved, setSaved] = useState(false);
   const [order, setOrder] = useState([]);
 
+  const tip = useTooltip();
   useFocusTrap(cardRef, open, { onEscape: busy ? undefined : onClose });
 
   const main = sources[0];
@@ -324,7 +326,7 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
               <div className="pdft-h">{title}</div>
               <div className="pdft-sub">{tool === 'merge' && sources.length > 1 ? `${sources.length} documents` : main.name}</div>
             </div>
-            <button type="button" className="hub-icon-btn dialog-touch-pad" aria-label="Close" onClick={onClose} disabled={Boolean(busy)}><Icon name="close" size={13} /></button>
+            <button type="button" className="hub-icon-btn dialog-touch-pad" aria-label="Close" {...tip('Close', 'below')} onClick={onClose} disabled={Boolean(busy)}><Icon name="close" size={13} /></button>
           </div>
           <div className="pdft-body" inert={Boolean(busy)}>
             {!tool && (

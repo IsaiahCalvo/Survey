@@ -363,7 +363,8 @@ export default function CommentsPanel({
 
   // Start a comment on a mark, or show one from a link. A mark that already
   // has a thread opens that thread (reply box ready) instead of a second one,
-  // as Drawboard does; the request waits until the comments have loaded.
+  // as Drawboard does. Until the comments have loaded we can't know, so the box
+  // opens at once and what is typed in it goes along to the thread.
   const [pendingMarkRequest, setPendingMarkRequest] = useState(null);
   useEffect(() => {
     if (!focusRequest) return;
@@ -376,10 +377,22 @@ export default function CommentsPanel({
     }
   }, [focusRequest]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!pendingMarkRequest || status === 'loading' || status === 'idle') return;
+    if (!pendingMarkRequest || status === 'idle') return;
     const markId = String(pendingMarkRequest.markId);
     const existing = threads.find((t) => t.markId != null && String(t.markId) === markId);
+    const openBox = () => setDraft((open) => (open?.markId === markId ? open : { markId, pageNumber: Number(pendingMarkRequest.pageNumber) || pageNum || 1 }));
+    if (!existing && status === 'loading') {
+      if (canWrite) openBox();
+      return;
+    }
     setPendingMarkRequest(null);
+    const draftKey = keptWordsKey(userId, documentId, `panel-${markId}`);
+    const typed = existing && draft?.markId === markId ? readKeptWords(draftKey) : null;
+    if (typed && existing.root.resolvedAt) return; // nowhere to reply: the words stay in their own box
+    if (typed) {
+      keepWords(keptWordsKey(userId, documentId, `reply-${existing.id}`), typed);
+      dropKeptWords(draftKey);
+    }
     if (existing) {
       setDraft(null);
       setActiveThreadId(existing.id);
@@ -387,9 +400,10 @@ export default function CommentsPanel({
       if (canWrite && !existing.root.resolvedAt) setReplyingTo(existing.id);
       setHighlightId(existing.root.id);
     } else if (canWrite) {
-      setDraft({ markId, pageNumber: Number(pendingMarkRequest.pageNumber) || pageNum || 1 });
+      openBox();
     }
-  }, [pendingMarkRequest, status, threads, canWrite, pageNum]);
+  }, [pendingMarkRequest, status, threads, canWrite, pageNum]); // eslint-disable-line react-hooks/exhaustive-deps
+  const closeDraft = () => { setDraft(null); setPendingMarkRequest(null); };
 
   // A linked comment in a resolved thread opens the Resolved list (and back),
   // once per link: later list changes never pull the list back to it.
@@ -668,16 +682,16 @@ export default function CommentsPanel({
             submitLabel="Post"
             autoFocus
             busy={busy}
-            onCancel={() => setDraft(null)}
+            onCancel={closeDraft}
             onSubmit={async (body, mentions) => {
               const ok = await post({ body, mentions, markId: draft.markId, pageNumber: draft.pageNumber });
-              if (ok) setDraft(null);
+              if (ok) closeDraft();
               return ok;
             }}
           />
         </div>
       )}
-      {status === 'loading' && threads.length === 0 && <div className="comments-empty">Loading comments…</div>}
+      {status === 'loading' && threads.length === 0 && !draft && <div className="comments-empty">Loading comments…</div>}
       {status === 'error' && (
         <div className="comments-empty">
           {loadFailedWords('Comments couldn’t load')}

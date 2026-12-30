@@ -23,6 +23,7 @@ import { Icon } from '../home/HubShell';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useDialogExit } from '../hooks/useMenuExit.js';
 import Spinner from './Spinner';
+import { useTooltip } from './Tooltip.jsx';
 import Expander from './Expander.jsx';
 import MotionPresence from './MotionPresence.jsx';
 import { C } from '../uiPalette';
@@ -134,6 +135,7 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
   const [conflict, setConflict] = useState(null);
   // An export waiting for Google to be connected (KAL-916).
   const [googleAsk, setGoogleAsk] = useState(null);
+  const tip = useTooltip();
   useFocusTrap(cardRef, open && !pending && !googleAsk, { onEscape: busy ? undefined : onClose });
 
   useEffect(() => {
@@ -355,7 +357,7 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
               <div className="pdft-h">{title}</div>
               {fileName ? <div className="pdft-sub">{fileName}</div> : null}
             </div>
-            <button type="button" className="hub-icon-btn dialog-touch-pad" aria-label="Close" onClick={onClose} disabled={busy}><Icon name="close" size={13} /></button>
+            <button type="button" className="hub-icon-btn dialog-touch-pad" aria-label="Close" {...tip('Close', 'below')} onClick={onClose} disabled={busy}><Icon name="close" size={13} /></button>
           </div>
           <div className="pdft-body xpdf-body">
             {remote && (

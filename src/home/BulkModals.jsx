@@ -85,7 +85,7 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
     <MotionPresence open>
     <div onClick={submitting ? undefined : onClose} style={overlay}>
       <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Move or copy documents" onClick={(e) => e.stopPropagation()} style={{ width: 420, maxWidth: '92vw', background: C.card, border: `1px solid ${C.rule}`, borderRadius: 'var(--radius-dialog)', boxShadow: 'var(--shadow-dialog)', color: C.ink, overflow: 'hidden' }}>
-        <div style={{ padding: '16px 18px 14px', borderBottom: `1px solid ${C.rule}`, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ padding: '16px 18px 14px', borderBottom: `1px solid ${C.rule}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div className="dialog-heading">
             <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600 }}>Move or copy</div>
             <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.015em', marginTop: 4, overflowWrap: 'anywhere' }}>{count === 1 && itemName ? itemName : `${count} ${count === 1 ? 'document' : 'documents'}`}</div>
