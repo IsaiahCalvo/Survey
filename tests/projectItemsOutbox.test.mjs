@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   applyOutbox, clashToastText, typedOverToastText, flushOutbox, isWaitForSignalError, mergeSentRows, outboxKey,
-  queueCreate, queueUpdate, readOutbox, settleOutbox, writeOutbox,
+  queueComment, queueCreate, queueUpdate, readOutbox, settleOutbox, waitingComments, writeOutbox,
 } from '../src/projectItems/projectItemsOutbox.js';
 import { itemCode } from '../src/projectItems/projectItems.js';
 
@@ -480,4 +480,37 @@ test('KAL-1052: with the sign-in gone, "not there" is no answer and the work kee
   }
   server.auth = { getSession: async () => ({ data: { session: {} } }) };
   assert.equal((await flushOutbox({ client: server, ops, columns: COLS, online: true })).refused.length, 1, 'signed in, it really is gone');
+});
+
+test('a comment written with no signal waits behind its new item and goes once (KAL-1018)', async () => {
+  const storage = memoryStorage();
+  let ops = queueCreate([], { id: 'n1', project_id: PROJECT, kind: 'issue', title: 'Made in the basement' });
+  ops = queueComment(ops, { id: 'c1', itemId: 'n1', body: 'Door is stuck', authorId: 'me' });
+  writeOutbox(storage, 'k', { ops });
+  ops = readOutbox(storage, 'k').ops;
+  assert.deepEqual(waitingComments(ops, 'n1').map((c) => [c.id, c.body, c.author_id, c.waiting]), [['c1', 'Door is stuck', 'me', true]]);
+  assert.deepEqual(waitingComments(ops, 'other'), []);
+  assert.equal(applyOutbox([], ops).length, 1, 'a comment is no item of the list');
+  const sent = [];
+  const client = (answers) => ({
+    from: (name) => ({
+      insert: (row) => {
+        const answer = answers.shift() ?? { data: { ...row, number: 7 }, error: null };
+        sent.push([name, row]);
+        return { select: () => ({ single: async () => answer }), then: (ok) => ok(answer) };
+      },
+    }),
+  });
+  const down = await flushOutbox({ client: client([undefined, { data: null, error: NO_SIGNAL }]), ops, columns: COLS });
+  assert.deepEqual([down.sent.length, down.remaining.length, down.waiting], [1, 1, true]);
+  ops = settleOutbox(ops, down);
+  assert.deepEqual(ops.map((op) => op.type), ['comment']);
+  // The answer to an earlier try was lost: the server has it already.
+  const again = await flushOutbox({ client: client([{ data: null, error: { code: '23505', message: 'duplicate key' } }]), ops, columns: COLS });
+  assert.equal(again.sent.length, 1);
+  assert.deepEqual(settleOutbox(ops, again), []);
+  assert.deepEqual(sent.at(-1), ['project_item_comments', { id: 'c1', item_id: 'n1', body: 'Door is stuck' }]);
+  // The item is gone: it is handed back, so the screen can say so.
+  const gone = await flushOutbox({ client: client([{ data: null, error: { code: '23503', message: 'no such item' } }]), ops, columns: COLS });
+  assert.equal(gone.refused[0].op.body, 'Door is stuck');
 });

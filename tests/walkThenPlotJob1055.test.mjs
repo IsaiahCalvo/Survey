@@ -6,6 +6,7 @@ import { PDFDocument } from 'pdf-lib';
 import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
 import { openJobSheets } from '../src/suite/jobSheets.js';
+import { markPrint } from '../src/suite/surveyMarkup.js';
 import { deviceHomes, openWalkSheets } from '../src/suite/walkSheets.js';
 import { buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
 import { suiteFieldsFromRowData } from '../src/survey/suiteMarkerFields.js';
@@ -87,6 +88,22 @@ test('a walk mark deleted in Survey stays out when the Plot job comes', () => {
   set([]);
   assert.equal(bring('job-1', { id: 'field-mark-m1', ...lower }), 0);
   assert.equal(objects().length, 0);
+});
+
+test('a walk mark moved or recoloured in Survey stays so when the Plot job comes, and Plot can see that it changed', () => {
+  const { bring, objects, set, meta } = page();
+  bring('walk-1', { id: 'm1', ...atTop });
+  const [drawn] = objects();
+  set([{ ...drawn, left: drawn.left + 40, stroke: '#00aa00' }]);
+  const plots = { id: 'field-mark-m1', ...lower };
+  assert.equal(bring('job-1', plots), 0);
+  assert.deepEqual(objects().map(({ id, left, stroke }) => ({ id, left, stroke })), [{ id: drawn.id, left: drawn.left + 40, stroke: '#00aa00' }]);
+  const entry = meta[JOB_MARKUPS_META].find(({ jobId }) => jobId === 'job-1');
+  assert.equal(entry.id, drawn.id);
+  assert.notEqual(entry.print, markPrint(objects()[0], PAGE));
+  bring('job-1', plots);
+  assert.equal(objects().length, 1);
+  assert.equal(objects()[0].stroke, '#00aa00', 'and when it comes again');
 });
 
 test('words changed on a walk mark in Survey stay beside Plot\u2019s', () => {

@@ -43,7 +43,9 @@ test('the desktop menu and the phone rail draw the same rows', () => {
 
 test('the job file is the package a send uploads', () => {
   const dash = read('src/Dashboard.jsx');
-  assert.equal((dash.match(/await packJobFile\(/g) || []).length, 2);
+  // The third call keeps no file: it reads what a drawing that was locked sent (KAL-1055).
+  assert.equal((dash.match(/await packJobFile\(\{[^\n]*quiet: true/g) || []).length, 1);
+  assert.equal((dash.match(/await packJobFile\(/g) || []).length, 3);
   assert.equal((dash.match(/exportSurveyJob\(/g) || []).length, 1);
 });
 

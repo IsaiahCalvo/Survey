@@ -145,7 +145,7 @@ test('get-app.html runs no inline script (the page rules block it) and names its
 });
 
 // What get-app.html does once it is open.
-async function land(target, { app = 'survey', agent = IPHONE, stores = {}, savedKey = null, touch = 0 } = {}) {
+async function land(target, { app = 'survey', agent = IPHONE, stores = {}, savedKey = null, savedValue = '{"a":1}', touch = 0 } = {}) {
   const result = { sentTo: null };
   const byId = new Map();
   const el = (id) => {
@@ -160,7 +160,7 @@ async function land(target, { app = 'survey', agent = IPHONE, stores = {}, saved
     location,
     navigator: { userAgent: agent, maxTouchPoints: touch },
     matchMedia: () => ({ matches: true }),
-    localStorage: { length: savedKey ? 1 : 0, key: () => savedKey, getItem: (k) => (k === savedKey ? '{"a":1}' : null) },
+    localStorage: { length: savedKey ? 1 : 0, key: () => savedKey, getItem: (k) => (k === savedKey ? savedValue : null) },
     sessionStorage: { getItem: (k) => stored[k] ?? null, setItem: (k, v) => { stored[k] = v; } },
     indexedDB: { databases: async () => [] },
     addEventListener: () => {},
@@ -209,6 +209,12 @@ test('work that is only in this browser stops the trip to the store', async () =
   page.el('openSaved').listeners.click();
   assert.equal(page.stored['kalvoe.phoneGate.open'], '1');
   assert.equal(page.location.href, 'https://survey.kalvoe.com/');
+});
+
+test('an Issue still waiting to go counts; its kept list alone does not (KAL-1018)', async () => {
+  const savedKey = 'survey.projectItems.outbox.v1:me:p1';
+  assert.equal((await land('/', { savedKey, savedValue: '{"ops":[{"type":"comment"}],"rows":[]}' })).sentTo, null);
+  assert.equal((await land('/', { savedKey, savedValue: '{"ops":[],"rows":[{"id":"a"}]}' })).sentTo, APP_STORE);
 });
 
 test('Plot says to use a computer; a preview before the stores says so', async () => {

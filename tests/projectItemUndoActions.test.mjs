@@ -17,6 +17,8 @@ function setup(t, max = 4, result = null) {
   const data = Object.fromEntries(['archive', 'unarchive', 'remove'].map(method => [
     method, async (ids) => { calls.push([method, ids]); return result ?? { confirmed: ids }; },
   ]));
+  // Nothing here waits for a signal, so every comment is on the server.
+  data.dropComment = () => false;
   let hidden = new Set();
   let selected = new Set(['a', 'b']);
   let hiddenComments = new Set();

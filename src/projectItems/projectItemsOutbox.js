@@ -42,7 +42,7 @@ export function readOutbox(storage, key) {
     if (!raw) return { ops: [], rows: null };
     const saved = JSON.parse(raw);
     return {
-      ops: Array.isArray(saved?.ops) ? saved.ops.filter((op) => op && op.id && (op.type === 'create' || op.type === 'update')) : [],
+      ops: Array.isArray(saved?.ops) ? saved.ops.filter((op) => op && op.id && ['create', 'update', 'comment'].includes(op.type)) : [],
       rows: Array.isArray(saved?.rows) ? saved.rows.filter(Boolean) : null,
     };
   } catch {
@@ -155,6 +155,17 @@ export function queueUpdate(ops, { id, patch, before }, { now = () => new Date()
   return [...ops, { opId: newOpId(), type: 'update', id, patch: { ...patch }, base, baseUpdatedAt: before?.updated_at || null, queuedAt: at }];
 }
 
+/** Adds a comment written with no signal (KAL-1018). `id` is the comment's own, made here. */
+export function queueComment(ops, { id, itemId, body, authorId }, { now = () => new Date().toISOString() } = {}) {
+  return [...ops, { opId: newOpId(), type: 'comment', id, itemId, body, authorId, queuedAt: now() }];
+}
+
+/** An item's comments still waiting on this device, as its thread shows them. */
+export function waitingComments(ops, itemId) {
+  return (ops || []).filter((op) => op.type === 'comment' && op.itemId === itemId)
+    .map((op) => ({ id: op.id, author_id: op.authorId, body: op.body, created_at: op.queuedAt, waiting: true }));
+}
+
 /** The server's list with this device's waiting work laid over it. */
 export function applyOutbox(rows, ops) {
   const list = Array.isArray(rows) ? rows.filter(Boolean) : [];
@@ -220,6 +231,14 @@ export async function flushOutbox({ client, ops, columns, online }) {
         if (got.data) { out.sent.push({ op, item: got.data }); continue; }
       }
       if (await signInGone()) { out.waiting = true; out.remaining = list.slice(i); return out; }
+      out.refused.push({ op, error: ins.error });
+      continue;
+    }
+    if (op.type === 'comment') {
+      const ins = await run(client.from('project_item_comments').insert({ id: op.id, item_id: op.itemId, body: op.body }));
+      // 23505: sent before, but its answer was lost.
+      if (!ins.error || String(ins.error.code) === '23505') { out.sent.push({ op }); continue; }
+      if (wait(ins.error) || await signInGone()) { out.waiting = true; out.remaining = list.slice(i); return out; }
       out.refused.push({ op, error: ins.error });
       continue;
     }
