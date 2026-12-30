@@ -3001,13 +3001,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const asOneUpload = (send) => async (pick) => {
     setActiveUploads((count) => count + 1);
     try {
-      const [{ bringFromArchive, readLateFiles }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
+      const [{ bringFromArchive, readLateFiles, refuseLocked }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
       const { id: projectId } = pick.project || walkthruTargetProject || jobTargetProject || {};
       return await inSendTurn({
         client: supabase, projectId, onWait: () => showToast(SEND_WAITS, 'info', { duration: 10000 }),
         work: async (waited) => {
           const read = { supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [] };
           const late = await readLateFiles({ ...read, here: pick.here || null, again: waited });
+          await refuseLocked({ supabase, projectId, userId: user?.id, walk: pick.walk, here: late });
           const { here, names } = await bringFromArchive({ ...read, userId: user?.id, walk: pick.walk, here: late });
           const result = await send({ ...pick, here });
           return result && names.length ? { ...result, fromArchive: names } : result;
