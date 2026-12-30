@@ -29463,7 +29463,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       setActiveCategoryDropdown('insert');
       // A Commenter can only leave Page comments: nothing else is armed.
       const shown = canRestoreFromHistory ? [
-        noteToolEnabled && 'sticky-note',
+        // Only a tool the row shows: Note is out of it where Page comment is in.
+        noteToolEnabled && !pinsDocOn && 'sticky-note',
         pinsDocOn && 'pin',
         linkToolOn && 'hyperlink',
         snapshotToolEnabled && 'snapshot',
