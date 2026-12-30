@@ -8,6 +8,7 @@
 // pdfjs worker is configured once at App.jsx module load; pdfjsLib is a shared
 // singleton in the Vite module graph, so no re-init is needed here.
 
+import { stampNewTemplates } from './services/templateMadeOrder';
 import { requestItemLink } from './projectItems/itemLink.js';
 import { clearSuiteTransferLink, readSuiteTransferLink, downloadSuiteTransfer, uploadSuiteTransfer } from './suite/suiteTransfer.js';
 import { sendToSuiteApp } from './suite/suiteTransferTab.js';
@@ -4073,7 +4074,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (user) {
         // Kal Voe suite (KAL-585, flag 'suite'): every named Category saves
         // itself into the library and keeps a link to its entry.
-        const freshRows = await persistTemplates(await linkTemplatesForSave(nextTemplates, {
+        const freshRows = await persistTemplates(await linkTemplatesForSave(stampNewTemplates(nextTemplates), {
           userId: user.id, ...(globalThis.navigator?.onLine === false ? { waitMs: 0 } : {}),
         }), editBases);
         updateTemplates(mapAuthoritativeTemplateRows(freshRows));

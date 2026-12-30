@@ -81,6 +81,7 @@ async function mount(t, hookName, { deferredReads = false, args = [], tablesForU
     import { coalesceRead } from ${JSON.stringify(new URL('../src/hooks/requestCoalescer.js', import.meta.url).href)};
     import { isScopedRequestCurrent } from ${JSON.stringify(new URL('../src/hooks/scopedRequestGuard.js', import.meta.url).href)};
     import { useLibraryListCache } from ${JSON.stringify(new URL('../src/hooks/useLibraryListCache.js', import.meta.url).href)};
+    import { newestTemplatesFirst } from ${JSON.stringify(new URL('../src/services/templateMadeOrder.js', import.meta.url).href)};
     import { readLibraryRows, readLibraryIdChunks, sortLibraryRows } from ${JSON.stringify(new URL('../src/hooks/libraryPagination.js', import.meta.url).href)};
     import { mergeOwnAndSharedTemplateRows, isSharedTemplateRow } from ${JSON.stringify(new URL('../src/services/sharedTemplates.js', import.meta.url).href)};
     import { followDocumentPageCounts } from ${JSON.stringify(new URL('../src/services/documentPageCount.js', import.meta.url).href)};
