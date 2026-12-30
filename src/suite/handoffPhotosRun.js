@@ -37,15 +37,16 @@ async function storedPhotos({ supabase, projectId, jobIds, photos }) {
 
 /**
  * read(path) -> Blob or null. onRow(photo, row): each photo now in the
- * Project. Returns {added, failed}; never throws: a photo that fails never
+ * Project. onStep({photo, photos}): which one it is on. Returns {added, failed}; never throws: a photo that fails never
  * stops the drawings and markers.
  */
-export async function addPhotosToProject({ supabase, projectId, jobId, otherJobIds = [], photos, read, onRow = null }) {
+export async function addPhotosToProject({ supabase, projectId, jobId, otherJobIds = [], photos, read, onRow = null, onStep = null }) {
   try {
     const rows = await storedPhotos({ supabase, projectId, jobIds: [...new Set([jobId, ...otherJobIds])], photos });
     return await addHandoffPhotos({
       stored: (photo) => rows.get(photo.key) || null,
       onRow,
+      onStep,
       projectId,
       jobId,
       photos,

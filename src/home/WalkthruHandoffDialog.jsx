@@ -263,13 +263,15 @@ export default function WalkthruHandoffDialog({
 
   // Which drawing is going in, so a long job says how far it has got.
   const [step, setStep] = useState(0);
+  const [photoAt, setPhotoAt] = useState(null);
   const drawings = drawingCount(walk);
   const send = async () => {
     setError('');
     setStep(0);
+    setPhotoAt(null);
     setBusy(true);
     try {
-      const out = await onSend({ walk, template, categoryFor, links, here: planned.here, onStep: () => { if (alive.current) setStep((n) => n + 1); } });
+      const out = await onSend({ walk, template, categoryFor, links, here: planned.here, onStep: (at = null) => { if (!alive.current) return; setPhotoAt(at); if (!at) setStep((n) => n + 1); } });
       if (onSent) onSent(out);
       else if (alive.current) setResult(out);
     } catch (err) {
@@ -317,7 +319,7 @@ export default function WalkthruHandoffDialog({
         <button type="button" data-autofocus="" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={onClose}>Done</button>
       ) : (
         <>
-          {busy && <span className="pdft-busy" role="status"><Spinner size={14} color="currentColor" /> {addingWords({ step, drawings, job: jobWords })}</span>}
+          {busy && <span className="pdft-busy" role="status"><Spinner size={14} color="currentColor" /> {addingWords({ step, drawings, job: jobWords, ...photoAt })}</span>}
           <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>Cancel</button>
           <button type="button" data-walkthru-handoff-send="" data-autofocus={arrival ? '' : undefined} className="hub-btn hub-btn--primary dialog-touch-pad" onClick={send} disabled={!ready}>
             <span>{jobWords ? 'Add job' : 'Add walk'}</span>

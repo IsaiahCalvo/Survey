@@ -2716,7 +2716,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const answers = await readFormAnswers(supabase, walk.walk?.id);
     await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
-      projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), recordings: walkVideos(walk), said: walkMediaSaid(walk), fromWalk: true, files: here?.files,
+      onStep, projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), recordings: walkVideos(walk), said: walkMediaSaid(walk), fromWalk: true, files: here?.files,
       otherJobIds: (here?.files || []).map((file) => file.plotJob?.jobId).filter(Boolean),
       read: async (path) => {
         const { data, error } = await downloadWalkthruMedia(supabase, path);
@@ -2878,7 +2878,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (here) await (await import('./suite/copyNames.js')).takeCopyNames(walk, here.files, openMarks);
     if (isWalk) await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
-      projectId: project?.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, recordings: walk.recordings, said: walk.mediaSaid, isWalk, files: here?.files,
+      onStep, projectId: project?.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, recordings: walk.recordings, said: walk.mediaSaid, isWalk, files: here?.files,
       otherJobIds: project?.id ? await projectWalkIds(project.id) : [],
       read: walk.readPhoto,
     });
@@ -3034,7 +3034,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const { project } = arrival;
     const drawings = drawingCount(walk);
     let step = 0;
-    const onStep = () => { step += 1; setArrivingWords(addingWords({ step, drawings, job: Boolean(walk.download) })); };
+    const onStep = (at = null) => { if (!at) step += 1; setArrivingWords(addingWords({ step, drawings, job: Boolean(walk.download), ...at })); };
     const send = (answer) => asOneUpload(walk.download ? sendJobFile : sendWalkthruWalk)({ walk, project, here: arrival.here, ...(walk.download ? { direct: true } : {}), ...answer });
     const result = arrival.plan.waiting.length
       ? await new Promise((resolve) => { setArrivalAsk({ ...arrival, send, resolve }); })

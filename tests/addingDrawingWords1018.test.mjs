@@ -12,6 +12,8 @@ test('a long import says which drawing it is on', () => {
   assert.equal(addingWords({ step: 5, drawings: 18, job: true }), 'Adding drawing 5 of 18…');
   assert.equal(addingWords({ step: 20, drawings: 18, job: true }), 'Adding drawing 18 of 18…');
   assert.equal(addingWords({ step: 1, drawings: 1, job: false }), 'Adding the walk…');
+  assert.equal(addingWords({ step: 0, drawings: 18, job: true, photo: 12, photos: 200 }), 'Adding photo 12 of 200…');
+  assert.equal(addingWords({ step: 0, drawings: 1, job: true, photo: 1, photos: 1 }), 'Adding the job…');
 });
 
 test('both ways in count each drawing, reused ones too, and hold one upload', () => {

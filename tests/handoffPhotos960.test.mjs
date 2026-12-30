@@ -91,3 +91,25 @@ test('addHandoffPhotos stores each photo and counts the ones it could not', asyn
   assert.deepEqual(failing, { added: 0, failed: 2 });
   assert.deepEqual(await addHandoffPhotos({ projectId: null, photos: jobPhotos(manifest) }), { added: 0, failed: 0 });
 });
+
+test('a job of many photos stores a few at the same time, each once, and says which one it is on', async () => {
+  const photos = Array.from({ length: 30 }, (_, n) => ({ key: `p${n}`, file: `p${n}.jpg`, caption: `C-${n}` }));
+  let now = 0;
+  let most = 0;
+  const steps = [];
+  const rows = [];
+  const result = await addHandoffPhotos({
+    projectId: 'proj-1', jobId: 'job-1', photos,
+    stored: (photo) => (photo.key === 'p3' ? { id: 'here' } : null),
+    read: async (file) => { now += 1; most = Math.max(most, now); await new Promise((done) => { setTimeout(done, 2); }); if (file === 'p7.jpg') { now -= 1; return null; } return new Blob([file]); },
+    prepare: async (blob) => ({ blob, mime: 'image/jpeg', width: 1, height: 1 }),
+    send: async ({ caption }) => { await new Promise((done) => { setTimeout(done, 1); }); now -= 1; return caption === 'C-9' ? { error: 'no' } : { row: { id: caption } }; },
+    onRow: (photo, row) => rows.push([photo.key, row.id]),
+    onStep: (at) => steps.push(at),
+  });
+  assert.deepEqual(result, { added: 27, failed: 2 });
+  assert.equal(most, 4);
+  assert.deepEqual(steps, photos.map((_, n) => ({ photo: n + 1, photos: 30 })));
+  assert.equal(new Set(rows.map(([key]) => key)).size, 28);
+  assert.ok(rows.every(([key, id]) => id === (key === 'p3' ? 'here' : `C-${key.slice(1)}`)));
+});

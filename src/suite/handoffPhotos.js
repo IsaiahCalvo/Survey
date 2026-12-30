@@ -85,36 +85,49 @@ export async function stablePhotoId(...words) {
   return stableId(...words);
 }
 
+/** How many photos go up at the same time: a job of 200 took minutes one by one. Each is a full picture in memory, so few. */
+const PHOTOS_AT_ONCE = 4;
+
 /**
- * Puts the photos in the Project's Photos tab, one at a time.
+ * Puts the photos in the Project's Photos tab.
  *   read(file)            -> Blob (null when the file is missing)
  *   prepare(blob, file)   -> {blob, mime, width, height} ready to store
  *   send({photoId, blob, mime, width, height, caption}) -> {row} | {error}
  *   stored(photo)         -> the row of a photo the Project already has, or null
  *   onRow(photo, row)     each photo that is in the Project now
+ *   onStep({photo, photos}) which photo it is on, of how many
  * A photo that can't be read or stored is counted, never thrown: the
  * drawings and markers are already in.
  * @returns {Promise<{added:number, failed:number}>}
  */
-export async function addHandoffPhotos({ projectId, jobId, photos, read, prepare, send, stored = null, onRow = null }) {
+export async function addHandoffPhotos({ projectId, jobId, photos, read, prepare, send, stored = null, onRow = null, onStep = null }) {
   const result = { added: 0, failed: 0 };
   if (!projectId || !list(photos).length) return result;
-  for (const photo of photos) {
+  const add = async (photo) => {
     try {
       const known = await stored?.(photo);
-      if (known) { onRow?.(photo, known); continue; }
+      if (known) { onRow?.(photo, known); return; }
       const blob = await read(photo.file);
-      if (!blob) { result.failed += 1; continue; }
+      if (!blob) { result.failed += 1; return; }
       const ready = await prepare(blob, photo.file);
       const photoId = await stablePhotoId('kalvoe-handoff-photo', projectId, jobId || '', photo.key);
       const sent = await send({ photoId, ...ready, caption: photo.caption });
-      if (sent?.error) { result.failed += 1; continue; }
+      if (sent?.error) { result.failed += 1; return; }
       result.added += 1;
       if (sent?.row) onRow?.(photo, sent.row);
     } catch (error) {
       console.warn('[suite] could not add a hand-off photo', error);
       result.failed += 1;
     }
-  }
+  };
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(PHOTOS_AT_ONCE, photos.length) }, async () => {
+    while (next < photos.length) {
+      const photo = photos[next];
+      next += 1;
+      onStep?.({ photo: next, photos: photos.length });
+      await add(photo);
+    }
+  }));
   return result;
 }
