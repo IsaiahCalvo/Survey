@@ -27,11 +27,19 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     }
   };
   const find = (name, last = false) => ask(`find(${JSON.stringify(name)}, ${last})`);
+  /** A button that has come to rest: a strip scrolls to it, and a window with a field slides up with the keys. */
+  const rested = async (name, last, why = `no button "${name}"`) => {
+    let was = await until(() => find(name, last), why);
+    return until(async () => {
+      await wait(250);
+      const now = await find(name, last);
+      const still = now && String(now.at) === String(was.at);
+      if (now) was = now;
+      return still && now;
+    }, why);
+  };
   const press = async (name, last) => {
-    await until(() => find(name, last), `no button "${name}"`);
-    // Read its place again: the strip may still have been scrolling to it.
-    await wait(250);
-    const found = await until(() => find(name, last), `no button "${name}"`);
+    const found = await rested(name, last);
     await tap(found.at);
     await wait(450);
     return found;
@@ -137,9 +145,8 @@ export async function walk(hand, { only, word = "Page" } = {}) {
         await pick(group, tool);
         // Wall area and Volume ask for the height or depth first.
         await wait(400);
-        const use = /^(Wall area|Volume)/.test(tool)
-          ? await until(() => find("^Use$"), "it never asked for the height or depth")
-          : await find("^Use$");
+        const use = (/^(Wall area|Volume)/.test(tool) || (await find("^Use$")))
+          && (await rested("^Use$", false, "it never asked for the height or depth"));
         if (use) { await tap(use.at); await wait(600); }
         const id = await adds(async () => {
           if (CORNERS.test(tool)) {
