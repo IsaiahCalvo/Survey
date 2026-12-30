@@ -8,7 +8,7 @@ import * as Y from 'yjs';
 import { bytesToPgHex } from '../../supabase/functions/_shared/pgBytea.js';
 import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, pickValue, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, pickValue, signIn, test, setScreen } from './helpers.mjs';
 
 async function sheetPdf(text) {
   const pdf = await PDFDocument.create();
@@ -129,7 +129,7 @@ test('document review: markup count, status and owner, filter chips', async ({ p
     expect(await must('stranger list', stranger.rpc('list_document_reviews', { p_document_ids: [docs.marked.id] }))).toEqual([]);
 
     // Phone width: chips scroll in one line, the row line shows under the name.
-    await page.setViewportSize({ width: 390, height: 844 });
+    await setScreen(page, { width: 390, height: 844 });
     const card = page.locator(`.mobile-doc-card[data-document-id="${docs.marked.id}"]`);
     await expect(card.locator('[data-doc-review-line]')).toContainText('2 marks', { timeout: 30_000 });
     await expect(chip('approved')).toBeVisible();

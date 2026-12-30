@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, pickMeasureTool, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, pickMeasureTool, signIn, test, setScreen } from './helpers.mjs';
 
 async function twoPagePdf() {
   const pdf = await PDFDocument.create();
@@ -212,7 +212,7 @@ test('phone: Markups is a hub tab and a row steps the sheet down to its mark', a
     await signIn(page, E2E_ACCOUNTS.owner);
     const box = await openOnePage(page, name);
     await drawRect(page, box, 300, 200);
-    await page.setViewportSize({ width: 390, height: 844 });
+    await setScreen(page, { width: 390, height: 844 });
     await page.waitForTimeout(800);
     await page.getByRole('button', { name: 'Open pages, search, and bookmarks' }).filter({ visible: true }).first().click();
     await page.getByRole('button', { name: 'Annotations', exact: true }).filter({ visible: true }).first().click();

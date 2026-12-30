@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen } from './helpers.mjs';
 
 const TAPE = '[data-overlay-page="1"] path[data-tape]';
 
@@ -161,7 +161,7 @@ test('phone size: Tape is in the Draw tools and draws a band', async ({ page }) 
   try {
     await signIn(page, E2E_ACCOUNTS.owner);
     await openDoc(page, name);
-    await page.setViewportSize({ width: 390, height: 844 });
+    await setScreen(page, { width: 390, height: 844 });
     await page.waitForTimeout(1200);
     await page.getByRole('button', { name: 'Draw', exact: true }).filter({ visible: true }).first().click();
     const tapeTool = page.getByRole('button', { name: 'Tape', exact: true }).filter({ visible: true });

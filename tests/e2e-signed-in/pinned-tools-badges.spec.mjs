@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen } from './helpers.mjs';
 
 async function seedDoc(admin, owner, label) {
   const ownerId = (await owner.auth.getUser()).data.user.id;
@@ -61,7 +61,7 @@ for (const layout of LAYOUTS) {
     const owner = await apiClientFor(E2E_ACCOUNTS.owner);
     const doc = await seedDoc(admin, owner, `Pin badges ${layout.name}`);
     try {
-      await page.setViewportSize(layout.viewport);
+      await setScreen(page, layout.viewport);
       await page.addInitScript(({ pins, app }) => {
         if (app) {
           window.Capacitor = { isNativePlatform: () => true, getPlatform: () => app, isPluginAvailable: () => false, Plugins: {} };

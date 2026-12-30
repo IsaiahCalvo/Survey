@@ -145,3 +145,15 @@ export async function pickMeasureTool(page, tool, { touch = false } = {}) {
     await (touch ? control.tap({ timeout: 2_000 }) : control.click({ timeout: 2_000 }));
   }).toPass({ timeout: 20_000 });
 }
+
+/**
+ * Make this page a phone or a computer part-way through a test. A phone is a
+ * small screen with a finger as its main pointer (src/utils/layoutMode.js), so
+ * a viewport size alone stays a computer. Chromium only.
+ */
+export async function setScreen(page, { width, height }) {
+  const phone = width < 600;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled', phone ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
+  await page.setViewportSize({ width, height });
+}

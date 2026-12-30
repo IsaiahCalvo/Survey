@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const css = readFileSync(new URL('../src/components/collab/UndoToast.css', import.meta.url), 'utf8');
-const phoneStart = css.indexOf('@media screen and (max-device-width: 599px)');
+const phoneStart = css.indexOf('@media screen and (max-device-width: 599px) and (pointer: coarse)');
 const phone = css.slice(phoneStart);
 
 test('phone media block exists', () => {

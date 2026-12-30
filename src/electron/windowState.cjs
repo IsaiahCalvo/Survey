@@ -23,10 +23,26 @@ function writeWindowState(file, state, { fsApi = nodeFs } = {}) {
   try { fsApi.writeFileSync(file, JSON.stringify(state)); } catch { /* opens at the normal size next time */ }
 }
 
+/** The smallest window, never more than the screen has (KAL-1056: a full HD
+    laptop at 200% is 960 x 540, and a 700 px window hid its own foot). */
+function smallestWindow(workAreas = [], { minWidth = 0, minHeight = 0 } = {}) {
+  const widest = Math.max(0, ...workAreas.map((a) => a.width));
+  const tallest = Math.max(0, ...workAreas.map((a) => a.height));
+  return {
+    minWidth: widest ? Math.min(minWidth, widest) : minWidth,
+    minHeight: tallest ? Math.min(minHeight, tallest) : minHeight,
+  };
+}
+
 /** The bounds to open with. A place that is on no screen now (a monitor taken away) is dropped. */
 function openingBounds(saved, workAreas = [], { minWidth = 0, minHeight = 0 } = {}) {
   const b = saved?.bounds;
-  if (!b || ![b.x, b.y, b.width, b.height].every(Number.isFinite)) return { ...DEFAULT_SIZE };
+  if (!b || ![b.x, b.y, b.width, b.height].every(Number.isFinite)) {
+    const first = workAreas[0];
+    return first
+      ? { width: Math.min(DEFAULT_SIZE.width, first.width), height: Math.min(DEFAULT_SIZE.height, first.height) }
+      : { ...DEFAULT_SIZE };
+  }
   const area = workAreas.find((a) => (
     Math.min(b.x + b.width, a.x + a.width) - Math.max(b.x, a.x) >= REACHABLE.width
     && b.y >= a.y - 1 && b.y + REACHABLE.height <= a.y + a.height
@@ -39,4 +55,4 @@ function openingBounds(saved, workAreas = [], { minWidth = 0, minHeight = 0 } = 
   return area ? { x: Math.round(b.x), y: Math.round(b.y), ...size } : size;
 }
 
-module.exports = { openingBounds, readWindowState, writeWindowState };
+module.exports = { openingBounds, smallestWindow, readWindowState, writeWindowState };

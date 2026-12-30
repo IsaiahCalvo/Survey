@@ -68,7 +68,7 @@ body:has([data-marks-not-loaded]) [data-marks-hidden-chip] { display: none; }
    (MarksHiddenChip.jsx): the phone's frame rules (hub.css, mobilePdfViewer.css)
    stretch every child of #root to the full screen, and one of them won here:
    the chip became a slab over the drawing (KAL-1018). */
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   /* In the middle of the page's part of the screen, beside the tool rail: a
      long notice went under the rail and lost its first letters (KAL-1018). */
   .marks-hidden-chip,
@@ -121,7 +121,7 @@ body:has([data-marks-not-loaded]) [data-marks-hidden-chip] { display: none; }
 
 /* Phones: both chips sit above the bottom bar, so with marks hidden the
    scale chip steps up over the Marks hidden chip instead of covering it. */
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   /* In one line with the notices above: the middle of the page's part. */
   .measure-no-scale-chip {
     left: calc(50% + var(--mobile-rail-w, 36px) / 2);

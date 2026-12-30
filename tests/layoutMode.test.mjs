@@ -1,7 +1,8 @@
 // Phone layout or desktop layout (owner 2026-10-13): "A touchscreen laptop
 // needs to get a laptop layout, not a phone layout. Just like an iPad gets a
-// laptop layout, not a phone layout." The screen's short side decides; touch
-// never does. src/utils/layoutMode.js.
+// laptop layout, not a phone layout." A phone is a small screen with a finger
+// as its main pointer; a small screen with a mouse is a scaled laptop
+// (KAL-1056). src/utils/layoutMode.js.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,10 +24,13 @@ const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 
 // A tiny media-query evaluator for the two strings this module exports, so the
 // pure rule and the CSS/matchMedia rule are checked against each other.
-function evaluateMedia(query, screen) {
+function evaluateMedia(query, screen, finger = true) {
   return query.split(',').some((alternative) => {
     const parts = [...alternative.matchAll(/\((min|max)-device-(width|height):\s*(\d+)px\)/g)];
-    assert.ok(parts.length > 0, `unparsed media query: ${alternative}`);
+    const mouseOnly = alternative.includes('(not (pointer: coarse))');
+    const fingerOnly = !mouseOnly && alternative.includes('(pointer: coarse)');
+    assert.ok(parts.length > 0 || mouseOnly, `unparsed media query: ${alternative}`);
+    if ((mouseOnly && finger) || (fingerOnly && !finger)) return false;
     return parts.every(([, bound, side, px]) => {
       const value = side === 'width' ? screen.width : screen.height;
       return bound === 'max' ? value <= Number(px) : value >= Number(px);
@@ -38,6 +42,7 @@ const fakeWindow = ({
   screen = { width: 1440, height: 900 },
   touchPoints = 0,
   anyCoarse = false,
+  finger = Math.min(screen.width, screen.height) < 600,
   userAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
   electronAPI,
   withMatchMedia = true,
@@ -53,7 +58,7 @@ const fakeWindow = ({
     win.matchMedia = (query) => ({
       get matches() {
         if (query === '(any-pointer: coarse)') return anyCoarse;
-        return evaluateMedia(query, win.screen);
+        return evaluateMedia(query, win.screen, finger);
       },
       addEventListener: (type, fn) => listeners.add(fn),
       removeEventListener: (type, fn) => listeners.delete(fn),
@@ -110,7 +115,18 @@ test('the boundary: a short side under 600 is a phone, 600 is not', () => {
   }
 });
 
-test('touch never picks the phone layout', () => {
+test('a laptop whose screen is scaled small keeps the laptop layout (KAL-1056)', () => {
+  // 1366 x 768 at 150%, 1920 x 1080 at 200%, and the same with a touch screen.
+  for (const screen of [{ width: 911, height: 512 }, { width: 960, height: 540 }]) {
+    for (const anyCoarse of [false, true]) {
+      assert.equal(isPhoneLayout(fakeWindow({ screen, anyCoarse, finger: false })), false);
+    }
+    assert.equal(evaluateMedia(PHONE_LAYOUT_MEDIA, screen, false), false);
+    assert.equal(evaluateMedia(DESKTOP_LAYOUT_MEDIA, screen, false), true);
+  }
+});
+
+test('touch alone never picks the phone layout', () => {
   const touchLaptop = fakeWindow({ screen: { width: 1440, height: 900 }, touchPoints: 10, anyCoarse: true });
   assert.equal(isPhoneLayout(touchLaptop), false);
   assert.equal(hasTouchInput(touchLaptop), true);
@@ -140,7 +156,7 @@ test('the Electron app is always desktop', () => {
 });
 
 test('subscribePhoneLayout reports a screen change and unsubscribes', () => {
-  const win = fakeWindow({ screen: { width: 1440, height: 900 } });
+  const win = fakeWindow({ screen: { width: 1440, height: 900 }, finger: true });
   const seen = [];
   const stop = subscribePhoneLayout((phone) => seen.push(phone), win);
   assert.equal(win.listeners.size, 1);

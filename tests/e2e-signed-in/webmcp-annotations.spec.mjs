@@ -10,7 +10,7 @@
 // agent-access.spec.mjs). So "the agent" here is the person's own browser
 // session, and "refusal for a viewer" is the role gate.
 import { E2E_ACCOUNTS } from './accounts.mjs';
-import { expect, openSampleDocument, signIn, test } from './helpers.mjs';
+import { expect, openSampleDocument, signIn, test, setScreen } from './helpers.mjs';
 
 // Install a capturing modelContext and turn the flag on BEFORE the app boots,
 // so installWebMcp (main.jsx, gated on document.modelContext) registers the
@@ -142,7 +142,7 @@ test('phone size: the agent can still add and the write lands', async ({ page })
   await armWebMcp(page);
   await signIn(page, E2E_ACCOUNTS.editor);
   await openSampleDocument(page);
-  await page.setViewportSize({ width: 390, height: 844 });
+  await setScreen(page, { width: 390, height: 844 });
   await waitForTools(page);
 
   const before = (await listAnnotations(page)).length;

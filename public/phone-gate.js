@@ -19,7 +19,9 @@
 // Shutting someone out of the phone app or a computer would be far worse than
 // letting one phone browser in, so anything unsure lets the page open.
 (function () {
-  var PHONE = 'screen and (max-device-width: 599px), screen and (max-device-height: 599px)';
+  // A small screen with a finger as its main pointer. By size alone a laptop at
+  // 150% or 200%, or zoomed in Firefox, was taken for a phone (KAL-1056).
+  var PHONE = 'screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse)';
   var KEEP = 'kalvoe.phoneGate.open';
   var PREVIEW = 'kalvoe.phoneGate.preview';
   // appStore, googlePlay: the app's store pages, empty until it is there, e.g.

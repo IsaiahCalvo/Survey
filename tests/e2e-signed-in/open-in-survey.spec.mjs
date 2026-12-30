@@ -6,7 +6,7 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen } from './helpers.mjs';
 
 async function onePagePdf(text) {
   const pdf = await PDFDocument.create();
@@ -16,7 +16,7 @@ async function onePagePdf(text) {
 }
 
 async function fakePhoneApp(page, { flagOn }) {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await setScreen(page, { width: 390, height: 844 });
   return page.addInitScript((on) => {
     if (on) localStorage.setItem('survey.flag.open-in-survey', '1');
     else localStorage.setItem('survey.flag.open-in-survey', '0');

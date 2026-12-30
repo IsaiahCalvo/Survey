@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen } from './helpers.mjs';
 
 async function seedDoc(admin, owner, label) {
   const ownerId = (await owner.auth.getUser()).data.user.id;
@@ -48,7 +48,7 @@ test('pin search (desktop): typing narrows the picker and Enter pins the first m
   const owner = await apiClientFor(E2E_ACCOUNTS.owner);
   const doc = await seedDoc(admin, owner, 'Pin search desk');
   try {
-    await page.setViewportSize({ width: 1400, height: 900 });
+    await setScreen(page, { width: 1400, height: 900 });
     await page.addInitScript(fresh);
     await signIn(page, E2E_ACCOUNTS.owner);
     await openDoc(page, doc);
@@ -80,7 +80,7 @@ test('pinned tools (phone): search without a pop-up keyboard, and the dock steps
   const owner = await apiClientFor(E2E_ACCOUNTS.owner);
   const doc = await seedDoc(admin, owner, 'Pin search phone');
   try {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await setScreen(page, { width: 390, height: 844 });
     await page.addInitScript(fresh);
     await signIn(page, E2E_ACCOUNTS.owner);
     await openDoc(page, doc);

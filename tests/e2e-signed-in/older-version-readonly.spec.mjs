@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen } from './helpers.mjs';
 import { chooseFileFromHome } from './homeNewImport.mjs';
 
 // Opening another version opens a second tab: always the front one.
@@ -118,7 +118,7 @@ test('phone: More lists Versions; an older version shows the bar under the heade
   const { data: { user } } = await api.auth.getUser();
   const { name, v1, v2 } = await linkedVersions(admin, api, user, 'Phone versions');
   try {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await setScreen(page, { width: 390, height: 844 });
     await page.addInitScript(() => localStorage.setItem('survey.flag.document-versions', '1'));
     await signIn(page, E2E_ACCOUNTS.owner);
     await page.getByText(name, { exact: true }).filter({ visible: true }).first().click();

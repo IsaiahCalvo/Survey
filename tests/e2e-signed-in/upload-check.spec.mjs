@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen } from './helpers.mjs';
 import { chooseFileFromHome, homeNewButton } from './homeNewImport.mjs';
 
 async function titledSheet(heading, sheet, rev) {
@@ -74,7 +74,7 @@ test('upload check: shows the title block reading, Cancel uploads nothing, edits
     ]);
 
     // Phone width: the card fits and the fields stay usable.
-    await page.setViewportSize({ width: 390, height: 844 });
+    await setScreen(page, { width: 390, height: 844 });
     await page.waitForTimeout(800);
     await page.goto('/');
     // A phone reopens the last drawing (#1723); New / Import is on Documents.
