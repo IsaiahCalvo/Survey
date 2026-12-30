@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { transformWithOxc } from 'vite';
 
 // Real form, simulated session and single-use challenges. No network or email.
-async function setup(t, captcha = true) {
+async function setup(t, captcha = true, accountsPage = false) {
   const dom = new JSDOM('<main></main>', { url: 'https://local.invalid/' });
   const calls = [];
   const auth = {
@@ -35,6 +35,7 @@ async function setup(t, captcha = true) {
   const fake = `
     const useFocusTrap = () => {}, useAuth = () => globalThis.recoveryAuth;
     const TURNSTILE_ENABLED = ${captcha};
+    const usesAccountsPage = () => ${accountsPage}, openAccountsWindow = () => { globalThis.recoveryAuth.openWindow(); return true; };
     function TurnstileWidget({onToken, action}) {
       return <button type="button" onClick={() => onToken(action + '-token')}>{action}</button>;
     }
@@ -156,4 +157,16 @@ test('a matching session change during sign-in still completes the original sign
   await render();
   await act(async () => finish({ user: auth.user }));
   assert.deepEqual(calls, [['success']]);
+});
+
+test('on an app\'s kalvoe.com address the password goes in on the one sign-in page, in its own window', async t => {
+  const { auth, calls, click } = await setup(t, true, true);
+  auth.openWindow = () => calls.push(['window']);
+  assert.equal(document.querySelector('input'), null, 'no password is typed on the app');
+  await click('Sign in');
+  assert.deepEqual(calls, [['window']]);
+  assert.match(document.querySelector('[role="dialog"]').textContent, /small window/);
+  await click('Open the window again');
+  await click('Close the document');
+  assert.deepEqual(calls, [['window'], ['window'], ['exit']]);
 });

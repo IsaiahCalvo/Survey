@@ -133,7 +133,9 @@ export function visitorChoseNoAccount() {
     return false;
   }
 }
-function rememberVisitorChoice() {
+// Also set on the way to the Kal Voe sign-in page: Back, or "Continue without
+// an account" there, returns to Home and not to the sign-in page again.
+export function rememberVisitorChoice() {
   clearExplicitAuthParams();
   try { globalThis.sessionStorage?.setItem(VISITOR_KEY, '1'); } catch { /* private window */ }
 }
@@ -179,6 +181,8 @@ export const useOptionalAuth = ({ documentOpen = false } = {}) => {
         if (dismissed === 'true') {
           setAuthPromptDismissed(true);
         }
+        // Signed in: a later sign-out in this tab asks again.
+        try { sessionStorage.removeItem(VISITOR_KEY); } catch { /* private window */ }
       }
     }
   }, [loading, isAuthenticated]);

@@ -76,6 +76,28 @@ you are testing. Sign out when you are done.
 Never write the link, a token or a password into a repo, a PR, Linear, Slack
 or a chat. The Walkthru and Plot repos are public.
 
+## One account, one sign-in page
+
+Owner, 2026-12-30 (KAL-1057): "I just want one account... you just create one,
+and it works everywhere", as Google, Microsoft and Adobe do it.
+
+- **One page:** `accounts.kalvoe.com`. In a browser on kalvoe.com, every "Sign
+  in", "Create account", "Forgot password" and "Change password" in the three
+  apps and their Nightlies opens it, and it sends the person back to the page
+  they came from. No app shows a password field of its own there, so a password
+  manager keeps one entry.
+- **One sign-in:** it is kept in the cookie `kv_sb_auth.*` on `.kalvoe.com`.
+  Signed in to one app is signed in to all of them, and signing out is the same.
+- **Who keeps the app's own form:** the desktop apps, the phone apps, Teams, a
+  browser with no connection, and any address off kalvoe.com.
+- **Where it lives:** Survey (`accounts/`, `src/accounts/`,
+  `functions/_middleware.js`). `src/utils/kalvoeAccounts.js` in Survey is the
+  source of who goes there and the way back; Walkthru and Plot carry it byte for
+  byte. A new address is added to `SUITE_APP_HOSTS` there and to
+  `scripts/supabase-auth-settings.mjs`.
+- The page wears no app's accent: its main button is ink on the shared greys.
+- Never build a second sign-in form, account table or account list.
+
 ## Standing rules
 
 - Each app can be bought and used alone. Every app works offline and syncs

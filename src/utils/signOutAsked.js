@@ -4,7 +4,7 @@ let asked = false;
 
 export const noteSignOutAsked = () => { asked = true; };
 
-/** The words Walkthru uses too (lib/web-runtime/action-client.ts). */
+/** The words accounts.kalvoe.com (src/accounts/accountsRequest.js) and Walkthru use too (lib/web-runtime/action-client.ts). */
 export const SIGN_IN_ENDED_WORDS = 'Your sign-in expired. Sign in again to keep saving.';
 
 /** Why the sign-in card opens: words when the sign-in ended by itself, else ''. */

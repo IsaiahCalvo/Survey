@@ -13,7 +13,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 function freeToolPages() {
-  const pages = { index: path.join(__dirname, 'index.html') };
+  const pages = {
+    index: path.join(__dirname, 'index.html'),
+    // accounts.kalvoe.com, the suite's one sign-in page (src/accounts).
+    accounts: path.join(__dirname, 'accounts/index.html'),
+  };
   const dir = path.join(__dirname, 'tools');
   if (!fs.existsSync(dir)) return pages;
   for (const entry of fs.readdirSync(dir, { recursive: true })) {
@@ -350,7 +354,7 @@ export default defineConfig(({ mode }) => {
       outDir: 'dist',
       chunkSizeWarningLimit: 1500,
       rollupOptions: {
-        // The app, plus the free PDF tool pages (tools/**/index.html, made by
+        // The app, the Kal Voe sign-in page, plus the free PDF tool pages (tools/**/index.html, made by
         // scripts/build-free-tools.mjs). They share the pdf-lib/pdf.js chunks.
         input: freeToolPages(),
         output: {
