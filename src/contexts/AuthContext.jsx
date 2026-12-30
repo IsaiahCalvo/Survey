@@ -35,12 +35,25 @@ import { clearCompanySignInRequired, markCompanySignInRequired } from '../utils/
 import { createBackoffState } from '../utils/pollingBackoff.js';
 import { nativeShellAuth, signInThroughNativeSession } from '../utils/nativeOAuthSession.js';
 import { kalvoeSignInStart } from '../utils/signInStart.js';
+import { comesBackToAccounts, providerSignInAddress } from '../accounts/providerSignIn.js';
 
 // Google or Microsoft in this window. A browser shows the address it goes to, so
 // it starts on accounts.kalvoe.com (KAL-1059). The desktop window has no address
 // bar, and it follows only the sign-in server itself (mainWindowAuthPolicy.cjs).
 async function goToProvider(provider, options) {
   const inBrowser = !window.electronAPI;
+  if (isAccountsHost() && comesBackToAccounts(provider)) {
+    let address = '';
+    try {
+      address = await providerSignInAddress(provider, options.redirectTo, {
+        origin: window.location.origin, storage: window.sessionStorage,
+      });
+    } catch { /* storage off: the older way below needs none */ }
+    if (address) {
+      window.location.assign(address);
+      return { provider, url: address };
+    }
+  }
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: { ...options, skipBrowserRedirect: inBrowser },
