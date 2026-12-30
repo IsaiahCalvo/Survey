@@ -864,17 +864,10 @@ const PDFSidebar = React.forwardRef(({
       {/* Phone: the sheet's grab handle - a swipe down anywhere closes it, as
           does a tap outside or its dock button again. Owner 2026-10-07: the
           invisible "Collapse sidebar" chevron that used to fill this row is
-          gone (no collapse arrow anywhere). */}
+          gone (no collapse arrow anywhere), and so is the line it drew under the
+          handle: no other sheet has one, and Drawboard has none. */}
       {mobileMode && (
-        <div className="mobile-pdf-sheet__handle" aria-hidden="true" style={{
-          height: '35px',
-          padding: '0 8px',
-          borderBottom: '1px solid var(--border)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'flex-end',
-          background: 'var(--panel-bg)'
-        }} />
+        <div className="mobile-pdf-sheet__handle" aria-hidden="true" />
       )}
 
       {/* Desktop: the rail itself - always on screen. Owner 2026-10-07
