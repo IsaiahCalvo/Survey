@@ -84,11 +84,16 @@ export const PageMenuHeader = ({ mobile = false, label }) => (
  * A "More" row (an item with `more`: the phone's compact menu,
  * buildPageMenuItems({ compact })) opens its rows in the same box, under a
  * "< Page 3" back row - like an iOS submenu. `onLayout` runs after the box
- * swaps its rows (the host re-places the menu for its new height).
+ * swaps its rows (the host re-places the menu for its new height), and
+ * `onOpenChange(open)` before it, for a host with rows of its own above.
  */
-export function PageMenuList({ items, mobile = false, onPick, hoverBg, dangerHoverBg, onLayout }) {
+export function PageMenuList({ items, mobile = false, onPick, hoverBg, dangerHoverBg, onLayout, onOpenChange }) {
   const [openKey, setOpenKey] = useState(null);
   const firstRef = useRef(false);
+  const openRow = (key) => {
+    onOpenChange?.(key !== null);
+    setOpenKey(key);
+  };
   const moreItem = openKey ? items.find((item) => item.key === openKey && Array.isArray(item.more)) : null;
   useLayoutEffect(() => {
     if (!firstRef.current) { firstRef.current = true; return; }
@@ -112,7 +117,7 @@ export function PageMenuList({ items, mobile = false, onPick, hoverBg, dangerHov
         hoverBg={rowHover(item)}
         trailingIcon={opensMore ? 'chevronRight' : null}
         ariaHasPopup={opensMore ? 'menu' : undefined}
-        onClick={item.disabled ? undefined : () => (opensMore ? setOpenKey(item.key) : onPick?.(item.key))}
+        onClick={item.disabled ? undefined : () => (opensMore ? openRow(item.key) : onPick?.(item.key))}
       />
     );
   });
@@ -125,7 +130,7 @@ export function PageMenuList({ items, mobile = false, onPick, hoverBg, dangerHov
         icon="chevronLeft"
         label={moreItem.backLabel || 'Back'}
         hoverBg={hoverBg || 'var(--hover)'}
-        onClick={() => setOpenKey(null)}
+        onClick={() => openRow(null)}
       />,
       <PageMenuDivider key="more-back-sep" />,
       ...rows(moreItem.more),

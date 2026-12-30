@@ -12,8 +12,8 @@
  *   Arrange                               ›        <- the four order items
  *
  * Only menus on marks (a shape, callout, Survey Marker or a selection) take
- * this layout; the short menus (text markup, Counter, the page) and the phone
- * menu keep their plain list. The items themselves (what they do, when they
+ * this layout, on a phone too; the short menus (text markup, Counter, the page)
+ * keep their plain list. The items themselves (what they do, when they
  * are greyed out) are unchanged: this file only sorts them.
  */
 

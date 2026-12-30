@@ -46,9 +46,11 @@ function rows(t, options = {}) {
     section(menu,'const groupMenuItems =','\n    };') + '};',
     'return { subjectItems, layerItems, groupMenuItems, flipItems, formatItems };',
   ].join('\n'), bindings);
-  const flatten = compile('return items => items.flatMap((it) => (it.submenu ' +
-    section(menu, '? it.submenu.map((sub)', ')).map((it) => (') + '));', {});
-  return { ...build, objects, document: window.document, calls, flatten };
+  // The phone's menu runs a row, or a row of its submenu, by key.
+  const pick = (items, key) => compile(section(menu, 'const pickMarkMenuItem =', 'const mobileTitle') + 'return pickMarkMenuItem;', {
+    phoneMarkRows: items.map((it) => ({ ...it, ...(it.submenu ? { more: it.submenu } : {}) })),
+  })(key);
+  return { ...build, objects, document: window.document, calls, pick };
 }
 
 test('Edit subject selects the live input, Edit note puts the caret last, phone omits both', t => {
@@ -80,18 +82,18 @@ test('group and ungroup preserve page and indices, skip singletons, marker group
   assert.deepEqual(rows(t,{ isFeatureOn: () => false }).groupMenuItems(objects,pick), []);
 });
 
-test('layer and flip submenus flatten for phone and keep disabled or locked targets inactive', t => {
-  const { objects, layerItems, flipItems, flatten, calls } = rows(t);
+test('layer and flip submenus run from the phone menu and keep disabled or locked targets inactive', t => {
+  const { objects, layerItems, flipItems, pick: run, calls } = rows(t);
   const pick = { indices:[0] };
-  const layers = layerItems(pick);
-  assert.equal(layers[0].label, 'Move to layer');
-  const flat = flatten([...layers,...flipItems(pick)]);
-  assert.equal(flat[0].onClick, undefined);
-  assert.deepEqual(flat.slice(1).map(it=>it.label), ['Move to Office (hidden)','Flip horizontal','Flip vertical']);
-  for (const item of flat.slice(1)) item.onClick();
+  const items = [...layerItems(pick), ...flipItems(pick)];
+  assert.deepEqual(items.map(it=>it.label), ['Move to layer','Flip']);
+  const subs = items.flatMap(it => it.submenu);
+  assert.equal(subs[0].onClick, undefined);
+  assert.deepEqual(subs.slice(1).map(it=>it.label), ['Office (hidden)','Horizontal','Vertical']);
+  for (const item of subs) run(items, item.key);
   assert.deepEqual(calls.filter(c => c[0] !== 'close'), [['layer',2,pick,'two'],['flip',2,pick,'horizontal'],['flip',2,pick,'vertical']]);
   objects[0].data.lockedBy = 'someone';
-  assert.ok(flatten(flipItems(pick)).every(it => it.disabled && !it.onClick));
+  assert.ok(flipItems(pick).every(it => it.disabled && it.submenu.every(sub => sub.disabled && !sub.onClick)));
 });
 
 test('Paste format requires a captured style and targets the original page and selection', t => {

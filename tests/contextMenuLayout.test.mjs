@@ -85,7 +85,10 @@ test('submenu opens right, or left when the right has no room', () => {
 
 test('wiring: the menu draws the layout, animates with the menu tokens, keeps touch rows', () => {
   const menu = readFileSync(new URL('../src/hooks/useAnnotationContextMenu.jsx', import.meta.url), 'utf8');
-  assert.match(menu, /const markLayout = !isMobileMenu && !pageMenuItems \? layoutContextMenuItems\(items\) : null;/);
+  assert.match(menu, /const markLayout = !pageMenuItems \? layoutContextMenuItems\(items\) : null;/);
+  // KAL-1018: the phone has the same icon row, and its submenus open in place.
+  assert.match(menu, /<PhoneMarkMenu/);
+  assert.match(menu, /more: it\.submenu, backLabel: it\.label/);
   assert.match(menu, /className="annotation-context-menu"/);
   assert.match(menu, /el\.dataset\.side = position\.top < ctx\.y - 0\.5 \? 'top' : 'bottom';/);
   assert.match(menu, /aria-haspopup="menu"/);
@@ -94,5 +97,5 @@ test('wiring: the menu draws the layout, animates with the menu tokens, keeps to
   assert.match(css, /animation: annotation-menu-in-down var\(--motion-menu, 100ms\) var\(--ease-out, cubic-bezier\(0\.33, 1, 0\.68, 1\)\)/);
   assert.match(css, /translate: 0 calc\(var\(--motion-menu-shift, 8px\) \* -1\)/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)/);
-  assert.match(css, /\[data-touch-rows='true'\] \.annotation-menu-icon \{[^}]*width: 44px;/);
+  assert.match(css, /\[data-touch-rows='true'\] \.annotation-menu-icon,\n\[data-phone-quick\] \.annotation-menu-icon \{[^}]*width: 44px;/);
 });

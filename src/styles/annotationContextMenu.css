@@ -13,6 +13,8 @@
      off look (states.css section 6).
    - Opened by a finger or pen (data-touch-rows): 44 px targets. The rows get
      their height from touchTargets.css; the icon buttons also get 44 px width.
+   - On a phone (KAL-1018): the same icon row at 44 px, the phone menu's rows
+     under it, and a submenu opens in the same box.
    ============================================================================ */
 
 @keyframes annotation-menu-in-down {
@@ -147,7 +149,8 @@
 }
 
 /* ---- opened by a finger or a pen: 44 px targets --------------------------- */
-[data-annotation-context-menu][data-touch-rows='true'] .annotation-menu-icon {
+[data-annotation-context-menu][data-touch-rows='true'] .annotation-menu-icon,
+[data-phone-quick] .annotation-menu-icon {
   width: 44px;
   min-width: 44px;
   height: 44px;
