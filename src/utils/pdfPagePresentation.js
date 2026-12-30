@@ -11,6 +11,13 @@ const hasTag = bytes => {
   return false;
 };
 
+/**
+ * Save options for a file that may hold the mirror tag: a tagged one is written
+ * without object streams. Packed inside one, the tag can't be seen at open, and
+ * a mirrored page brought back as a new version was mirrored twice.
+ */
+export const keepTagInSight = (pdf) => ({ useObjectStreams: !pdf.catalog.keys().some((key) => key.toString() === `/${TAG}`) });
+
 export function pageReflectionMatrix(page, state) {
   const { left, bottom, width, height } = shownPageBox(page);
   const turned = ((page.getRotation().angle % 180) + 180) % 180 !== 0;

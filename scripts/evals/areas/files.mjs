@@ -114,6 +114,21 @@ export default [
     },
   })),
   {
+    name: 'pages moved, turned and mirrored, exported and brought back: each once, marks in place', kind: 'works',
+    async run(t) {
+      const { user, doc, page } = await start(t, 'turned'); await t.admin.from('documents').delete().eq('user_id', user.id).neq('id', doc.id); const checks = {};
+      const show = async (n) => { await page.evaluate((k) => [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${k}"]`)].find((e) => e.checkVisibility({ visibilityProperty: true }))?.scrollIntoView({ block: 'center' }), n); await t.wait(700); await t.until(() => page.evaluate((k) => /Sheet/.test([...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${k}"]`)].find((e) => e.checkVisibility({ visibilityProperty: true }))?.innerText || ''), n), 5000); };
+      const act = async (n, item) => { if (!await t.button(page, `Page ${n}`).isVisible().catch(() => false)) { await t.button(page, 'Pages').click(); await t.wait(700); } await t.button(page, `Page ${n}`).click({ button: 'right' }); await t.wait(250); await page.getByRole('menuitem', { name: item, exact: true }).filter({ visible: true }).first().click(); await t.wait(1800); };
+      /** Each page: its shape, its words, and where its mark sits, in shares of the page. */
+      const look = async () => { const out = []; for (const n of [1, 2, 3, 4]) { await show(n); out.push(await page.evaluate((k) => { const div = [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${k}"]`)].find((e) => e.checkVisibility({ visibilityProperty: true })); const b = div.getBoundingClientRect(); const share = (e) => { const r = e.getBoundingClientRect(); return [(r.left - b.left) / b.width, (r.top - b.top) / b.height, (r.right - b.left) / b.width, (r.bottom - b.top) / b.height].map((v) => v.toFixed(2)).join(' '); }; return [b.width > b.height ? 'wide' : 'tall', div.innerText.match(/Sheet \d/)?.[0], [...div.querySelectorAll('[data-annotation-id][data-annotation-index]')].map((g) => share(g.querySelector('path,rect') || g)).join(' + ')].join(' | '); }, n)); } return out; };
+      for (const n of [1, 2, 3]) { await show(n); await t.draw(page, 'r', [0.15, 0.2, 0.35, 0.3], n); await t.idle(page); }
+      await act(1, 'Cut'); await act(2, 'Paste below'); await act(1, 'Rotate right'); await act(3, 'Mirror horizontally'); await t.settled(doc); const before = await look(); await show(3); await t.picture(page, 'files-turned-before'); checks[`moved and turned (${before.join(' / ')})`] = /^tall \| Sheet 2/.test(before[0]) && /Sheet 1/.test(before[1]);
+      const { bytes } = await exportPdf(page, t, 'Annotated'); const out = (await t.PDFDocument.load(bytes)).getPages().map((p) => p.getRotation().angle); checks[`the file is turned once (${out})`] = out[0] % 180 === 90 && !out[1];
+      if (!await newVersion(t, page, user, doc, bytes, checks)) return t.share(checks);
+      await page.getByText('v2', { exact: true }).filter({ visible: true }).first().waitFor({ timeout: 20000 }); await t.wait(2000); const after = await look(); await show(3); await t.picture(page, 'files-turned-after'); after.forEach((now, i) => { checks[`page ${i + 1}: ${before[i]} is ${now}`] = now === before[i]; }); return t.share(checks);
+    },
+  },
+  {
     name: 'a file with a password: skipped, a wrong password, the right one', kind: 'works',
     async run(t) {
       const user = await t.makeUser('files-in'); await t.admin.from('documents').delete().eq('user_id', user.id); const page = await t.openWindow({ user }); const checks = {}; const f = `/tmp/eval-lock-${process.pid}.pdf`; fs.writeFileSync(f, await t.plainPdf(2)); execFileSync('python3', ['-c', "import sys,pypdf;w=pypdf.PdfWriter(clone_from=sys.argv[1]);w.encrypt('open sesame');w.write(sys.argv[1])", f]); const locked = { name: 'Eval locked.pdf', buffer: fs.readFileSync(f), mimeType: 'application/pdf' }; fs.unlinkSync(f);

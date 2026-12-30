@@ -838,17 +838,19 @@ function createAppMenu() {
   const template = [
     ...(isMac
       ? [{
-        label: app.name,
+        // app.name stays "survey": the Mac keychain files the kept Microsoft
+        // sign-in under it. People read "Survey".
+        label: 'Survey',
         submenu: [
-          { role: 'about' },
+          { role: 'about', label: 'About Survey' },
           { type: 'separator' },
           { role: 'services' },
           { type: 'separator' },
-          { role: 'hide' },
+          { role: 'hide', label: 'Hide Survey' },
           { role: 'hideOthers' },
           { role: 'unhide' },
           { type: 'separator' },
-          { role: 'quit' }
+          { role: 'quit', label: 'Quit Survey' }
         ]
       }]
       : []),

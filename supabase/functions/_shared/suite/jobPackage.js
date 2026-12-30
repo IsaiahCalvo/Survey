@@ -287,7 +287,8 @@ export function jobToWalk(manifest, library = []) {
     // A link to a page of the same file goes by that page's number (KAL-1000).
     const target = pageById.get(clean(mark.link?.pageId));
     const linkPage = target && floorFor(target) === floor ? (pageInFile.get(target) ?? 0) + 1 : undefined;
-    (floor.markups ??= []).push({ mark, pageNumber: (pageInFile.get(page) ?? 0) + 1, ...(linkPage ? { linkPage } : {}) });
+    const linkTo = target && !linkPage ? { floorId: floorFor(target).id, pageNumber: (pageInFile.get(target) ?? 0) + 1 } : null;
+    (floor.markups ??= []).push({ mark, pageNumber: (pageInFile.get(page) ?? 0) + 1, ...(linkPage ? { linkPage } : {}), ...(linkTo ? { linkTo } : {}) });
   }
   // A page's plan scale travels with its marks, so it stays on its page.
   for (const page of pages) {

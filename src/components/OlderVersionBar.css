@@ -41,7 +41,7 @@
 .older-version-bar__action:hover { filter: brightness(1.05); }
 .older-version-bar__action:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-@media screen and (max-width: 599px), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
+@media screen and (max-width: 599px), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   .older-version-bar {
     left: calc(var(--mobile-rail-w, 36px) + 8px);
     right: 8px;

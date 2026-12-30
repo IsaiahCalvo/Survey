@@ -35,6 +35,10 @@ export const WALKTHRU_ASSETS_BUCKET = 'walkthrough-assets';
 export const PLOT_JOB_META = 'suite.plotJob';
 // The devices each walk put in a document, by walk id, so one deleted in Survey stays out.
 export const WALK_DEVICES_META = 'suite.walkDevices';
+/** By Plot job: the devices and red lines made here that went to Plot, so one deleted since stays out when Plot sends it back. */
+export const SENT_TO_PLOT_META = 'suite.sentToPlot';
+/** In that list, what went before there was a Plot job: the job Plot makes of it has an id of its own. */
+export const SENT_TO_NEW_JOB = 'new';
 export const SUITE_PAGE_LOCATIONS_META_KEY = 'suitePageLocations';
 
 const nonEmpty = (value) => typeof value === 'string' && value.trim() !== '';
@@ -796,7 +800,7 @@ const middleOf = (b) => ({ x: Number(b.x) + Number(b.width) / 2, y: Number(b.y) 
  * Where the walk put a marker, kept with what else it brought. A marker still
  * there was not moved in Survey, so it follows its node when the walk moves it.
  */
-function walkSpotOf(bounds, pageNumber) {
+export function walkSpotOf(bounds, pageNumber) {
   if (!bounds || pageNumber == null) return null;
   const { x, y } = middleOf(bounds);
   return Number.isFinite(x) && Number.isFinite(y) ? { page: pageNumber, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 } : null;

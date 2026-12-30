@@ -1,5 +1,6 @@
 import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { pdfTextString } from './pdfUnicodeText.js';
+import { keepTagInSight } from './pdfPagePresentation.js';
 
 /**
  * The PDF with `bookmarks` (the Bookmarks panel's list, 1-based pages) as its
@@ -8,7 +9,7 @@ import { pdfTextString } from './pdfUnicodeText.js';
 export async function withBookmarkOutline(bytes, bookmarks) {
   const doc = await PDFDocument.load(bytes, { updateMetadata: false });
   writeBookmarkOutline(doc, bookmarks);
-  return doc.save({ updateFieldAppearances: false, addDefaultPage: false });
+  return doc.save({ updateFieldAppearances: false, addDefaultPage: false, ...keepTagInSight(doc) });
 }
 
 export function writeBookmarkOutline(doc, bookmarks) {

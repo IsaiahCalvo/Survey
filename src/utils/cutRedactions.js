@@ -4,6 +4,7 @@
 //
 // Walkthru carries this file byte for byte.
 import { applyPermanentPdfRedactions } from './permanentPdfRedaction.js';
+import { keepTagInSight } from './pdfPagePresentation.js';
 
 /** A file may give a box's corners in either order; pdf-lib then reads a width below 0. */
 const upright = ({ x, y, width, height }) => ({
@@ -60,7 +61,7 @@ export async function cutRedactions(pdf, pages, { createEngine } = {}) {
   }
   if (!Object.keys(annotationsByPage).length) return pdf;
   return applyPermanentPdfRedactions({
-    annotatedPdfBytes: await doc.save({ addDefaultPage: false }),
+    annotatedPdfBytes: await doc.save({ addDefaultPage: false, ...keepTagInSight(doc) }),
     annotationsByPage,
     ...(createEngine ? { createEngine } : {}),
   });

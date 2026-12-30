@@ -170,7 +170,7 @@ html:not([data-focus-ring='pointer']) .documents-ledger-row:focus-visible::after
 /* Phone card tags: a line of chips under the details. */
 .survey-hub .mobile-card-tags { display: flex; gap: 4px; margin-top: 4px; overflow: hidden; }
 
-@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   .survey-hub .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px 10px 12px; gap: 10px; }
   .survey-hub .home-tile__thumb { height: 130px; }
   .survey-hub .home-tile__more { top: 136px; }

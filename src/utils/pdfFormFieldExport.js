@@ -53,6 +53,7 @@ import {
   showText,
 } from 'pdf-lib';
 import { autoMultilineFontSize } from '../components/pdfjsFormTextSizing.js';
+import { keepTagInSight } from './pdfPagePresentation.js';
 import {
   buildTextFontRuns, embedUnicodeFallbackFonts, encodeTextRun, fontCoversCodePoint, segmentGraphemes, widthOfTextRunsAtSize,
 } from './pdfUnicodeText.js';
@@ -514,5 +515,5 @@ export async function fillFormFields(bytes, answers) {
   const { plainPdfBytes } = await import('./plainPdf.js');
   const pdfDoc = await PDFDocument.load(await plainPdfBytes(new Uint8Array(bytes)), { updateMetadata: false });
   const { formFieldValuesWritten } = applyFormFieldValuesToPdfDoc(pdfDoc, answers, { fallbacks: await fontsForAnswers(pdfDoc, answers) });
-  return formFieldValuesWritten ? pdfDoc.save({ addDefaultPage: false, updateFieldAppearances: false }) : bytes;
+  return formFieldValuesWritten ? pdfDoc.save({ addDefaultPage: false, updateFieldAppearances: false, ...keepTagInSight(pdfDoc) }) : bytes;
 }

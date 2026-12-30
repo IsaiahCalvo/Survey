@@ -1,6 +1,6 @@
 {
   "name": "survey",
-  "version": "0.1.61",
+  "version": "0.1.62",
   "private": true,
   "main": "src/electron-main.js",
   "scripts": {
@@ -139,6 +139,7 @@
   },
   "build": {
     "appId": "com.kalvoe.survey",
+    "productName": "Survey",
     "icon": "build/icon.png",
     "extraMetadata": {
       "main": "src/electron-main.js"

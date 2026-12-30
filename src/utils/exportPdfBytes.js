@@ -7,7 +7,7 @@ import { applyFormFieldValuesToPdfDoc, collectFormFieldValues, fontsForAnswers }
 import { PDF_APP_LAYER_STATE_KEY } from './pdfAppAnnotationMetadata.js';
 import { readPdfLibText } from './pdfLibValueReaders.js';
 import { pdfTextString } from './pdfUnicodeText.js';
-import { normalizePresentationPdf, reflectPdfPagePresentations } from './pdfPagePresentation.js';
+import { keepTagInSight, normalizePresentationPdf, reflectPdfPagePresentations } from './pdfPagePresentation.js';
 
 const PRESENTATION_TAG = 'SurveyPagePresentation';
 
@@ -52,7 +52,7 @@ export async function stripMarkupAnnotations(src, { pageTransformations = null, 
   await reflectPdfPagePresentations(doc, pageTransformations || source.presentations || {});
   // Detaching annotations alone leaves their contents in the saved file.
   dropUnreachableObjects(doc);
-  return doc.save({ updateFieldAppearances: false });
+  return doc.save({ updateFieldAppearances: false, ...keepTagInSight(doc) });
 }
 
 /**
@@ -132,7 +132,7 @@ export async function keepOnlyPages(src, pages) {
     keepOwnPicturesEverywhere(doc);
     dropUnreachableObjects(doc);
   }
-  return doc.save();
+  return doc.save(keepTagInSight(doc));
 }
 
 /**

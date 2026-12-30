@@ -18,7 +18,7 @@ import {
   MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
 } from '../utils/measure/measureScale.js';
 import { deletedJobDevices } from './walkSheets.js';
-import { PLOT_JOB_META, copyKey, leftOutHere } from './walkthruHandoff.js';
+import { PLOT_JOB_META, SENT_TO_PLOT_META, copyKey, leftOutHere } from './walkthruHandoff.js';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 
 const words = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
@@ -104,6 +104,7 @@ export async function readReturnDocuments({ client, projectId, documentId = null
         markers: handle.getSurveyMarkers() || {},
         importedMarkups: handle.getMeta(JOB_MARKUPS_META),
         plotJob: structuredClone(handle.getMeta(PLOT_JOB_META) || null),
+        sentToPlot: structuredClone(handle.getMeta(SENT_TO_PLOT_META) || null),
         measureScales: handle.getMeta(MEASURE_SCALES_META_KEY) || null,
         marks: handle.getByPage() || {},
       });
@@ -129,8 +130,13 @@ async function dropMovedDevices({ client, projectId, documents, openDoc }) {
       // Another Plot job can have the same name, or be a copy of this one with the same devices.
       const otherJob = handle.getMeta(PLOT_JOB_META)?.jobId;
       if (otherJob && otherJob !== doc.plotJob.jobId) continue;
-      for (const { suiteId, suiteWalkBaseline: base } of Object.values(handle.getSurveyMarkers() || {}).filter(Boolean)) {
-        const sent = leftOutHere(gone, suiteId, base?.from) ? doc.plotJob.devices[suiteId] : null;
+      for (const [key, marker] of Object.entries(handle.getSurveyMarkers() || {})) {
+        if (!marker) continue;
+        const { suiteWalkBaseline: base } = marker;
+        const suiteId = marker.suiteId || key;
+        const found = doc.sentToPlot?.[doc.plotJob.jobId]?.devices;
+        if (found) delete found[suiteId];
+        const sent = leftOutHere(gone, suiteId, base?.from) ? doc.plotJob.devices?.[suiteId] : null;
         if (!sent) continue;
         const rest = base?.from ? sent.slice(2).filter((id) => id !== base.from) : [];
         if (rest.length) doc.plotJob.devices[suiteId] = [...sent.slice(0, 2), ...rest];
@@ -365,9 +371,45 @@ async function nameOlderSheets(documents, job, pageSizesOf) {
   }
 }
 
+/**
+ * Each drawing keeps which devices and red lines made here went to Plot. Plot's next job file holds them, and one the
+ * field deleted meanwhile must not come back with it (deletedJobDevices, importJobMarkups).
+ */
+async function rememberSent({ manifest, documents, openDoc }) {
+  const jobId = manifest.job?.suiteJobId;
+  if (!jobId || !openDoc) return;
+  const made = new Map(manifest.items.filter((item) => item.source?.app === 'survey').map((item) => [item.suiteId, item]));
+  const drawn = new Set(manifest.annotations.map((mark) => mark?.id).filter(Boolean));
+  for (const doc of documents) {
+    const fromJob = new Set((doc.importedMarkups || []).map((entry) => entry.id));
+    const here = Object.values(doc.marks || {}).flatMap((page) => (Array.isArray(page) ? page : page?.objects) || []).map((mark) => String(mark?.data?.id || mark?.id || ''));
+    const marks = here.filter((id) => drawn.has(id) && !fromJob.has(id));
+    const found = Object.entries(doc.markers).map(([key, marker]) => made.get(words(marker?.suiteId) || words(marker?.id) || key)).filter(Boolean);
+    const add = (before = {}) => ({
+      marks: [...new Set([...(before.marks || []), ...marks])],
+      devices: { ...before.devices, ...Object.fromEntries(found.map((item) => [item.suiteId, [item.tag || '', item.pageId]])) },
+    });
+    if ((!marks.length && !found.length) || same(add(doc.sentToPlot?.[jobId]), doc.sentToPlot?.[jobId])) continue;
+    try {
+      const handle = await openDoc(doc.documentId);
+      try {
+        const kept = handle.getMeta(SENT_TO_PLOT_META);
+        handle.setMeta(SENT_TO_PLOT_META, { ...kept, [jobId]: add(kept?.[jobId]) });
+        await handle.drain?.();
+        await handle.flushSnapshot?.();
+      } finally {
+        await handle.destroy?.();
+      }
+    } catch (error) {
+      // Someone who can't edit the drawing can still send it.
+      console.warn('[suite] could not keep what went to Plot', error);
+    }
+  }
+}
+
 /** The file to send Plot, or null when these documents came from no Plot job. */
 export async function buildPlotReturn({
-  client, projectId, documents, libraryOf, templates, pageSizesOf, readMedia = async () => null, onMediaLeftOut = () => {},
+  client, projectId, documents, libraryOf, templates, pageSizesOf, openDoc = null, readMedia = async () => null, onMediaLeftOut = () => {},
 }) {
   const job = await findPlotJob({ client, projectId, documents });
   if (!job) return null;
@@ -375,12 +417,14 @@ export async function buildPlotReturn({
   const manifest = plotReturnManifest({ job, documents, libraryOf, templates });
   if (!manifest) return null;
   const zip = new JSZip();
-  return writeReturnJob(zip, await withFieldPhotos({ zip, manifest, documents, readMedia, onMediaLeftOut }));
+  const file = await writeReturnJob(zip, await withFieldPhotos({ zip, manifest, documents, readMedia, onMediaLeftOut }));
+  await rememberSent({ manifest, documents, openDoc });
+  return file;
 }
 
 /** The send back made from the job file Plot sent, which the user picked; `size` is that file's. */
 export async function plotReturnFromFile({
-  zip, size = 0, manifest: sent, documents, libraryOf, templates, readPageSizes, readMedia = async () => null, onMediaLeftOut = () => {},
+  zip, size = 0, manifest: sent, documents, libraryOf, templates, readPageSizes, openDoc = null, readMedia = async () => null, onMediaLeftOut = () => {},
 }) {
   const manifest = await withReturnPageSizes(sent, async (path) => {
     const file = zip.file(path);
@@ -398,7 +442,9 @@ export async function plotReturnFromFile({
     markups: withMarkLooks(collectJobMarkups(documents, manifest, marksByDoc, matchedPages), documents, manifest, marksByDoc, matchedPages), keptMarkups: keptJobMarkups(documents, manifest, marksByDoc),
     removed: deletedJobDevices(documents, manifest.job?.suiteJobId),
   });
-  return writeReturnJob(zip, await withFieldPhotos({ zip, manifest: back, documents, readMedia, onMediaLeftOut, used: size }));
+  const file = await writeReturnJob(zip, await withFieldPhotos({ zip, manifest: back, documents, readMedia, onMediaLeftOut, used: size }));
+  await rememberSent({ manifest: back, documents, openDoc });
+  return file;
 }
 
 /** Where a job file holds what Survey changed in the Plot job its drawing came from. Plot reads it by this name. */

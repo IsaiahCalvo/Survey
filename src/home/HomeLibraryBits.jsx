@@ -13,6 +13,7 @@ import { useTooltip } from '../components/Tooltip';
 import PdfPageThumb from './PdfPageThumb';
 import { PdfThumb } from './HubShell';
 import { EDITED_RANGES, HOME_FILTER_TEXT, LIST_DENSITIES, allTags, hasTag, limitTagInput, parseTagInput } from './homeLibrary.js';
+import { RowsInTurn } from './rowsInTurn.js';
 import './homeLibrary.css';
 
 export const HOME_VIEW_LABEL = Object.freeze({ all: 'All files', 'shared-by-me': 'Shared by me', 'shared-with-me': 'Shared with me' });
@@ -287,7 +288,7 @@ export function HomeTiles({ docs, selectedIds, previewId, downloadDocument, meta
   const tip = useTooltip();
   return (
     <div className="home-tiles" data-home-tiles="">
-      {docs.map((d) => {
+      <RowsInTurn items={docs} render={(d) => {
         const selected = selectedIds.has(d.id) || d.id === previewId;
         const tags = tagsByDoc?.get(d.id) || [];
         return (
@@ -331,7 +332,7 @@ export function HomeTiles({ docs, selectedIds, previewId, downloadDocument, meta
             ><Icon name="more" size={14} /></button>
           </div>
         );
-      })}
+      }} />
     </div>
   );
 }

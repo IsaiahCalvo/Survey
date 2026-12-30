@@ -51,6 +51,7 @@ import { MoveCopyModal, RenameModal } from './BulkModals';
 import { PROJECT_NAME_MAX } from './projectNameRules.js';
 import { lockedBlock, manageSelectionBlock } from './documentPermissions.js';
 import { LockedBadge, OfflineBadge } from './DocumentsLedger';
+import { KeepPlace, placeStyle } from './keepPlace.js';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
 import { pickByIds } from './selectionById';
@@ -423,6 +424,7 @@ export default function ProjectsFolderTree({
   // Drawboard): over a project row they go into that project (the row gets
   // the outline); anywhere else on the tab they go into the open project.
   const openPaneRef = useRef(null);
+  const filesBoxRef = useRef(null);
   const { dropProps, overlay: dropOverlay } = useFileDropZone({
     enabled: Boolean(onDropFiles),
     resolveTarget: (event) => {
@@ -1659,7 +1661,8 @@ export default function ProjectsFolderTree({
               )) : (
               <div className="projects-open-body" style={{ display: 'grid', gap: 0, flex: 1, overflow: 'hidden' }}>
                 {/* Files */}
-                <div className="slim-scroll" style={{ padding: '10px 14px', overflow: 'auto', position: 'relative' }}>
+                <div ref={filesBoxRef} className="slim-scroll" style={{ padding: '10px 14px', overflow: 'auto', position: 'relative', ...placeStyle() }}>
+                  <KeepPlace key={open.id} items={shownFiles} box={filesBoxRef} />
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4, height: 28, marginBottom: 4, overflow: 'hidden', flexWrap: 'nowrap', justifyContent: 'space-between' }}>
                     <span className="hub-section-label" style={{ fontSize: 11, letterSpacing: 0, color: 'var(--ink-200)', fontWeight: 600 }}>Files<span className="hub-section-count">{shownFiles.length}</span></span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 'none' }}>
