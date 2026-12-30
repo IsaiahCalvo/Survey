@@ -1482,8 +1482,30 @@ export default function RevisionsPanel({
           lines, search on the right; the filters under it. */}
       <div className="dh-head">
         {(() => {
+        const searchButton = (
+          <button
+            type="button"
+            className="dh-ib"
+            data-glyph-only=""
+            aria-label={searchOpen ? 'Close search' : 'Search history'}
+            // In the rail's title row the close glyph would sit beside the
+            // panel's own close, so there it stays the search glyph, pressed.
+            aria-pressed={headActionsHost ? searchOpen : undefined}
+            onClick={() => {
+              if (searchOpen) { setQuery(''); setSearchOpen(false); } else {
+                setSearchOpen(true);
+                window.setTimeout(() => searchRef.current?.focus(), 0);
+              }
+            }}
+          >
+            <span><Icon name={searchOpen && !headActionsHost ? 'close' : 'search'} size={mobileMode ? 20 : 16 /* SectionIconButton desktop glyph */} /></span>
+          </button>
+        );
+        // In the rail's title row the glyph comes first, so it holds still when
+        // the field opens beside it (KAL-1053).
         const headRow = (
         <div className="dh-headrow">
+          {headActionsHost && searchButton}
           {searchOpen ? (
             <input
               ref={searchRef}
@@ -1514,23 +1536,7 @@ export default function RevisionsPanel({
               <span data-testid="document-history-count">{!hasLoadedRef.current && historyEvents.length === 0 ? '' : feed.groupCount === 1 ? '1 entry' : `${feed.groupCount}${hasOlder ? '+' : ''} entries`}</span>
             </span>
           )}
-          <button
-            type="button"
-            className="dh-ib"
-            data-glyph-only=""
-            aria-label={searchOpen ? 'Close search' : 'Search history'}
-            // In the rail's title row the close glyph would sit beside the
-            // panel's own close, so there it stays the search glyph, pressed.
-            aria-pressed={headActionsHost ? searchOpen : undefined}
-            onClick={() => {
-              if (searchOpen) { setQuery(''); setSearchOpen(false); } else {
-                setSearchOpen(true);
-                window.setTimeout(() => searchRef.current?.focus(), 0);
-              }
-            }}
-          >
-            <span><Icon name={searchOpen && !headActionsHost ? 'close' : 'search'} size={mobileMode ? 20 : 16 /* SectionIconButton desktop glyph */} /></span>
-          </button>
+          {!headActionsHost && searchButton}
           {!embedded && (
             <button
               type="button"

@@ -23,3 +23,10 @@ test('Annotations, Comments and History all make room this way', async () => {
     assert.match(src, /data-glide=/, file);
   }
 });
+
+test('what stands in a line that moves goes along with it, and moves by itself only for the rest', () => {
+  const box = (top, inside) => ({ top, left: 0, height: 38, inside });
+  const before = new Map([['one', box(0)], ['add one', box(40, 'one')], ['two', box(90)], ['add two', box(130, 'two')]]);
+  const after = new Map([['one', box(0)], ['add one', box(75, 'one')], ['two', box(125)], ['add two', box(165, 'two')], ['three', box(200)], ['add three', box(240, 'three')]]);
+  assert.deepEqual(listGlideMoves(before, after), [{ key: 'add one', x: 0, y: -35 }, { key: 'two', x: 0, y: -35 }, { key: 'three', fresh: true }]);
+});

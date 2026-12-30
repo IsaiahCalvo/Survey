@@ -312,7 +312,7 @@ html.survey-viewer-open:has(.mobile-pdf-sheet:not(.is-collapsed)) .unsupported-a
 }
 
 /* History's count and search toggle in the title row (RevisionsPanel draws
-   them here on desktop): [History] [n entries] [search] ... [close], the
+   them here on desktop): [History] [search] [n entries] ... [close], the
    search glyph in the same --text-2 ink as the other panels' header icons. */
 .left-rail__head .dh-headrow {
   flex: 1 1 auto;

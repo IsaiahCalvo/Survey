@@ -34,6 +34,7 @@ nothing else running on the machine.
 | `states` | every button shows its hover and its press, in both looks |
 | `motion` | panels, menus and tool rows: no flash, no jump, no slow frame |
 | `steady` | handles, buttons and readings keep one size in a zoom, the bar goes with its mark, a screen at rest costs nothing |
+| `snap` | every button pressed in Documents, Projects, Templates and an open file, filmed: nothing that stays may jump |
 | `fingers` | two fingers zoom and change nothing else, with every tool, wherever the first one lands, at tablet and phone size (real touches, Chromium only) |
 | `home` | lists, search, sort, 300 files |
 | `viewer` | open, scroll, zoom, find, pages, a 36-sheet set |

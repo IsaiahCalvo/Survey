@@ -45,6 +45,7 @@ async function mount(t, docs) {
     .replace("from 'react'", `from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
     .replace("import { loadPdfjs } from '../utils/pdfWorkerConfig';", 'const loadPdfjs = async () => { globalThis.__thumbnailLazyState.renders++; throw new Error("no pdf.js in this test"); };')
     .replace("import { readBlobAsArrayBuffer } from '../utils/blobArrayBuffer';", 'const readBlobAsArrayBuffer = async () => new ArrayBuffer(1);')
+    .replace("from '../hooks/useDialogGrow.js'", `from ${JSON.stringify(new URL('../src/hooks/useDialogGrow.js', import.meta.url).href)}`)
     .replace("from '../utils/pdfjsAssets.js'", `from ${JSON.stringify(new URL('../src/utils/pdfjsAssets.js', import.meta.url).href)}`)
     .replace("from '../services/deviceFiles.js'", `from ${JSON.stringify(new URL('../src/services/deviceFiles.js', import.meta.url).href)}`)
     .replace("from '../services/thumbnailAspects.js'", `from ${JSON.stringify(new URL('../src/services/thumbnailAspects.js', import.meta.url).href)}`)

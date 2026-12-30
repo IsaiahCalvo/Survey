@@ -20,12 +20,15 @@ function scrollerOf(node) {
 /** Where each thing must start, from its old place to its new one (pure). */
 export function listGlideMoves(before, after, { from = 0, to = Infinity } = {}) {
   const moves = [];
+  const gone = (key, side) => (before.has(key) && after.has(key) ? before.get(key)[side] - after.get(key)[side] : 0);
   after.forEach((now, key) => {
     const was = before.get(key);
     if (now.top > to || now.top + now.height < from) return;
+    // What stands in a line that is new, or moves, comes along with it.
+    if (now.inside && !before.has(now.inside)) return;
     if (!was) { moves.push({ key, fresh: true }); return; }
-    const x = Math.round((was.left - now.left) * 10) / 10;
-    const y = Math.round((was.top - now.top) * 10) / 10;
+    const x = Math.round((gone(key, 'left') - gone(now.inside, 'left')) * 10) / 10;
+    const y = Math.round((gone(key, 'top') - gone(now.inside, 'top')) * 10) / 10;
     if (Math.abs(x) >= 1 || Math.abs(y) >= 1) moves.push({ key, x, y });
   });
   return moves;
@@ -42,14 +45,15 @@ function readLines(root) {
     const key = node.getAttribute('data-glide');
     const r = node.getBoundingClientRect();
     nodes.set(key, node);
-    places.set(key, { top: r.top - top, left: r.left - left, height: r.height });
+    const outer = node.parentElement.closest('[data-glide]');
+    places.set(key, { top: r.top - top, left: r.left - left, height: r.height, inside: outer && root.contains(outer) ? outer.getAttribute('data-glide') : undefined });
   }
   return { nodes, places };
 }
 
 /**
  * `rootRef` holds the list; every child with `data-glide="<its own name>"` is
- * carried (never one inside another). `when` is what the list is made of;
+ * carried, one inside another too. `when` is what the list is made of;
  * `still` is what the person just typed or chose, which changes the list at
  * once.
  */

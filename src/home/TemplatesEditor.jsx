@@ -403,7 +403,7 @@ function AutoCompleteSwitch({ template, onToggle, onAddComplete, phone = false }
       <p className="template-auto-complete__hint">
         {!complete ? (
           <>
-            Turns items Complete once every line is answered and none is an issue. Needs a Complete entity
+            Works once this template has a Complete entity
             {onAddComplete ? (
               <>
                 {': '}
@@ -1519,6 +1519,10 @@ export default function TemplatesEditor({
   }, []);
 
   const tpl = rich.find((t) => t.id === selectedId) || visibleTemplates[0] || rich[0] || null;
+  // A category or line that is added or taken away moves the rest in one glide.
+  const categoriesRef = useRef(null);
+  const linesKey = (tpl?.modules || []).flatMap((mod) => (mod.categories || []).flatMap((cat) => [cat.id, ...(cat.items || []).map((it) => `${it.id}${it.archived ? '-' : ''}`)])).join(' ');
+  useListGlide(categoriesRef, linesKey, `${tpl?.id} ${openMod} ${openCat} ${search}`);
   const orderedMods = tpl ? tpl.modules : [];
 
   /* Cancel can take away the module that was open (one just added). With no
@@ -3218,7 +3222,7 @@ export default function TemplatesEditor({
               </div>
 
               {/* Expandable category list */}
-              <div className="slim-scroll" style={{ overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6, paddingRight: 4, flex: 1, minHeight: 0 }}>
+              <div ref={categoriesRef} className="slim-scroll" style={{ overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6, paddingRight: 4, flex: 1, minHeight: 0 }}>
                 {visibleCats.length === 0 && (
                   <div className="meta" style={{ padding: '16px 4px', fontSize: 12 }}>{templateCategoryEmptyText(orderedMods.length)}</div>
                 )}
@@ -3247,6 +3251,7 @@ export default function TemplatesEditor({
                     >
                       {({ attributes, listeners, isDragging }) => (
                     <div
+                      data-glide={c.id}
                       className="card-line"
                       style={{
                         overflow: 'hidden',
@@ -3371,6 +3376,7 @@ export default function TemplatesEditor({
                               <SwipeActionsRow label={it.text || 'Checklist item'} actions={buildSwipeActions({ onDelete: () => deleteItem(i, it.id) })} style={{ '--swipe-row-bg': 'var(--paper-deep)' }}>
                               <div
                                 data-drag-rearrange-row
+                                data-glide={it.id}
                                 style={{
                                   display: 'grid', gridTemplateColumns: '24px minmax(0, 1fr) 16px',
                                   alignItems: 'center', gap: 6, padding: '3px 0',
@@ -3412,6 +3418,7 @@ export default function TemplatesEditor({
                             ))}
                             </SortableRearrangeList>
                             <button
+                              data-glide={`add ${c.id}`}
                               onMouseDown={keepBlankLine}
                               onClick={() => addItem(i)}
                               style={{
