@@ -10,7 +10,9 @@ test('an empty Archive drops the column heads, type filter and search', () => {
   assert.match(screen, /const archiveEmpty = !loading && items\.length === 0;/);
   assert.match(screen, /actions=\{archiveEmpty \? null : headerActions\}/);
   assert.match(screen, /\{!archiveEmpty && <div style=\{\{ \.\.\.ledgerHeader,/);
-  assert.match(screen, /description=\{`Things you delete wait here for \$\{ARCHIVE_RETENTION_DAYS\} days, so you can restore them\.`\}/);
+  assert.match(screen, /\? `Things you delete wait here for \$\{ARCHIVE_RETENTION_DAYS\} days, so you can restore them\.`/);
+  // With no account a file is deleted at once, so nothing may promise 30 days.
+  assert.match(screen, /description=\{user\?\.id\s+\?[^:]+: 'Files kept on this device are deleted at once/);
 });
 
 test('no match offers Clear search or Show all types, working on the first press', () => {

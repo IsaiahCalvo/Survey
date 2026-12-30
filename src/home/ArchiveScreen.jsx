@@ -1095,7 +1095,11 @@ export default function ArchiveScreen({
     <EmptyState
       icon="clock"
       line="Nothing in Archive"
-      description={`Things you delete wait here for ${ARCHIVE_RETENTION_DAYS} days, so you can restore them.`}
+      /* With no account nothing is kept here: a file leaves the device at once
+         (Walkthru says the same). */
+      description={user?.id
+        ? `Things you delete wait here for ${ARCHIVE_RETENTION_DAYS} days, so you can restore them.`
+        : 'Files kept on this device are deleted at once, with a few seconds to undo it. With an account, documents you delete wait here.'}
       actionIcon="doc"
       actionLabel="Go to documents"
       onAction={() => onNav && onNav('documents')}
