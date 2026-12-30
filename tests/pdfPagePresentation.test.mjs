@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { PDFDocument, PDFName, PDFArray, degrees, rgb } from 'pdf-lib';
 import { createCanvas } from '@napi-rs/canvas';
 import { reflectPdfPagePresentations, normalizePresentationPdf } from '../src/utils/pdfPagePresentation.js';
+import { withBookmarkOutline } from '../src/utils/pdfOutline.js';
+import { keepOnlyPages, stripMarkupAnnotations } from '../src/utils/exportPdfBytes.js';
 import { clientPointInPageFrame } from '../src/utils/pagePresentation.js';
 import { clientRectToPageQuad } from '../src/utils/pdfTextMarkup.js';
 
@@ -83,4 +85,26 @@ test('editable app annotation export preserves original geometry through tagged 
   assert.equal(metadata.geometry.top,mark.top);
   assert.equal(metadata.geometry.width,mark.width);
   assert.equal(metadata.geometry.height,mark.height);
+});
+
+test('every step after the mirror leaves its tag where opening the file can see it', async () => {
+  const mirror = { 1: { mirrorH: true, mirrorV: false } };
+  const made = async (state) => {
+    const pdf = await fixture();
+    await reflectPdfPagePresentations(pdf, state);
+    return pdf.save({ useObjectStreams: false });
+  };
+  const steps = {
+    bookmarks: (bytes) => withBookmarkOutline(bytes, [{ id: 'a', name: 'First', pageIds: [1] }]),
+    'picked pages': (bytes) => keepOnlyPages(bytes, [1]),
+  };
+  for (const [name, step] of Object.entries(steps)) {
+    const { presentations } = await normalizePresentationPdf(await step(await made(mirror)));
+    assert.equal(presentations?.[1]?.mirrorH, true, name);
+    // A file with no mirror still packs its objects.
+    const plain = Buffer.from(await step(await made({}))).toString('latin1');
+    assert.ok(plain.includes('/ObjStm'), `${name}, no mirror`);
+  }
+  const stripped = await stripMarkupAnnotations(await made({}), { pageTransformations: mirror });
+  assert.equal((await normalizePresentationPdf(stripped)).presentations?.[1]?.mirrorH, true, 'plain export');
 });

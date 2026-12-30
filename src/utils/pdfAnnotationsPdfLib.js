@@ -70,7 +70,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { DIMENSION_CAPTION_BG_PAD_PT, DIMENSION_EXTENSION_PT, isDimensionMeasure } from './measure/dimensionLine.js';
 import { dimensionMarkLayout } from './measure/dimensionLayout.js';
 import { PDF_MEASURE_INTENT_BY_SUBTYPE, SURVEY_KIND_BY_PDF_SUBTYPE, pdfMeasureEntriesForScale } from './measure/pdfMeasureDict.js';
-import { normalizePresentationPdf, reflectPdfPagePresentations } from './pdfPagePresentation.js';
+import { keepTagInSight, normalizePresentationPdf, reflectPdfPagePresentations } from './pdfPagePresentation.js';
 import {
   PDF_COUNTER_METADATA_KEY,
   PDF_COUNTER_SUBJECT,
@@ -5184,7 +5184,7 @@ export async function withoutNativeCopies(bytes, { annotationsByPage = {}, delet
   const copies = dropSurveyCopies(pdfDoc, { annotationsByPage, surveyMarkers, importMarker });
   const found = { editedImportedNativeCopiesRemoved: 0, editedImportedNativeCopiesRemoveMisses: 0, deletedImportedNativeCopiesRemoved: 0, deletedImportedNativeCopiesRemoveMisses: 0 };
   applyNativePdfAnnotationRemovalPlan({ pdfDoc, requests, annotationsByPage, exportDiagnostics: found });
-  return copies || found.editedImportedNativeCopiesRemoved || found.deletedImportedNativeCopiesRemoved ? pdfDoc.save({ addDefaultPage: false }) : bytes;
+  return copies || found.editedImportedNativeCopiesRemoved || found.deletedImportedNativeCopiesRemoved ? pdfDoc.save({ addDefaultPage: false, ...keepTagInSight(pdfDoc) }) : bytes;
 }
 
 const PDF_ANNOTATION_FLAG_INVISIBLE = 1;

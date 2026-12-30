@@ -1,3 +1,4 @@
+import { keepTagInSight } from './pdfPagePresentation.js';
 import {
   PDFArray,
   PDFDict,
@@ -266,7 +267,7 @@ export async function separateSharedArt(bytes, pageNumbers) {
     const resources = node?.Resources();
     if (resources) node.set(RESOURCES, ownResources(resources, new Map()));
   });
-  return changed ? doc.save({ addDefaultPage: false }) : bytes;
+  return changed ? doc.save({ addDefaultPage: false, ...keepTagInSight(doc) }) : bytes;
 }
 
 async function restoreSelectedRedactionAppearanceAndEmbeddedFiles(sourceBytes, redactedBytes) {
@@ -297,7 +298,7 @@ async function restoreSelectedRedactionAppearanceAndEmbeddedFiles(sourceBytes, r
     }
   }
   deleteUnreachableObjects(output);
-  return output.save({ addDefaultPage: false });
+  return output.save({ addDefaultPage: false, ...keepTagInSight(output) });
 }
 
 /**

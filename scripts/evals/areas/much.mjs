@@ -16,7 +16,29 @@ const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth 
 const cut = (page) => page.evaluate(() => { const out = new Set(); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!/Averyvery/.test(n.data)) continue; const el = n.parentElement; if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; const r = document.createRange(); r.selectNodeContents(n); const box = r.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight) continue; let a = el; let dots = false; let edge = innerWidth; while (a && a !== document.body) { const c = getComputedStyle(a); if (c.overflowX !== 'visible') { if (c.textOverflow === 'ellipsis' || c.webkitLineClamp !== 'none') dots = true; edge = Math.min(edge, a.getBoundingClientRect().right); if (box.right > edge + 1) break; } a = a.parentElement; } if (box.right > edge + 1 && !dots) out.add(String(el.className).slice(0, 40)); } return [...out]; });
 const says = (page, re) => page.evaluate((s) => new RegExp(s).test(document.body.innerText), re.source);
 
+/** Someone with 900 files on Home. */
+async function files900(t) {
+  const user = await t.makeUser('much-files'); const { count } = await t.admin.from('documents').select('id', { count: 'exact', head: true }).eq('user_id', user.id);
+  if (count < 900) await pour(t, 'documents', list(900 - count, (i) => { const id = crypto.randomUUID(); return { id, user_id: user.id, name: i === 5 ? `${LONG}.pdf` : `Floor plan ${String(i).padStart(3, '0')}.pdf`, file_path: `${user.id}/${id}.pdf`, file_size: 48000 + i, page_count: 1 + (i % 9), content_sha256: id.replaceAll('-', '').repeat(2) }; }));
+  return user;
+}
+
 export default [
+  { name: 'Home with 900 files: the first rows, and the longest the page stands still', kind: 'speed', async run(t) {
+    const user = await files900(t); const page = await t.openWindow({ user }); await page.addInitScript(() => { window.stood = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.stood = Math.max(window.stood, e.duration); }).observe({ type: 'longtask', buffered: true }); });
+    await page.reload(); const start = Date.now(); await t.until(() => says(page, /Floor plan 0?\d\d/), 20000, 20); const ms = Date.now() - start; await t.wait(2500); const all = await page.evaluate(() => [...document.querySelectorAll('.documents-ledger-scroll')].find((e) => e.checkVisibility())?.scrollHeight); const stood = await page.evaluate(() => Math.round(window.stood)); await t.picture(page, 'much-files');
+    if (!(all > 900 * 30)) return { score: 0, note: `the list is ${all}px tall` };
+    const a = t.fast(ms, 900, 6000), b = t.fast(stood, 250, 2000); return a.score < b.score ? a : { ...b, note: `rows ${ms} ms, still ${stood} ms` };
+  } },
+  { name: 'Home with 900 files: the line you read stays when files arrive above', kind: 'look', async run(t) {
+    const user = await files900(t); const page = await t.openWindow({ user }); await t.homeReady(page); await t.wait(2500);
+    const line = () => page.evaluate(() => { const row = document.querySelector('.eval-line'); return row?.isConnected ? Math.round(row.getBoundingClientRect().top) : null; });
+    const got = await page.evaluate(() => { const box = [...document.querySelectorAll('.documents-ledger-scroll')].find((e) => e.checkVisibility()); box.scrollTop = 4000; return box.scrollTop; }); await t.wait(700);
+    await page.evaluate(() => { const box = [...document.querySelectorAll('.documents-ledger-scroll')].find((e) => e.checkVisibility()).getBoundingClientRect(); let row = document.elementFromPoint(box.left + 200, box.top + box.height / 2); while (row.parentElement && row.parentElement.getBoundingClientRect().height < 120) row = row.parentElement; row.classList.add('eval-line'); });
+    const was = await line(); const name = `Newest ${Date.now() % 1e6}.pdf`; await t.makeDoc(user, { name }); await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); });
+    const came = await t.until(() => page.evaluate((n) => document.body.textContent.includes(n), name), 20000); await t.wait(800); const now = await line(); await t.picture(page, 'much-files-stay');
+    return t.share({ [`scrolled (${got})`]: got > 3000, 'the new file came': came != null, [`the line stayed (${was} to ${now})`]: now != null && Math.abs(now - was) <= 2 });
+  } },
   { name: '300 projects: the list opens', kind: 'speed', async run(t) {
     const user = await t.makeUser('much-projects'); const have = (await t.admin.from('projects').select('id').eq('user_id', user.id).limit(301)).data || [];
     if (have.length < 300) await pour(t, 'projects', list(300 - have.length, (i) => ({ id: crypto.randomUUID(), user_id: user.id, name: i === 7 ? LONG : `Tower ${String(i).padStart(3, '0')}` })));
