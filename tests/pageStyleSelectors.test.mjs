@@ -65,3 +65,23 @@ test('the per-page overlay renders no <style> of its own', () => {
   // The policy itself stays readable for tests and diagnostics.
   assert.match(head, /data-native-pdf-annotation-layer-hidden=/);
 });
+
+// Chrome keeps one list of all that follows any `:has()`. Each change under an
+// element with such a rule restyles whatever is on that list, wherever it is.
+// `… :has(…) > span:first-child` on a phone's Template page put `span` on it,
+// so each change on a sheet restyled every span in the app (Plot had the same
+// with `button` and `.ic`: 200 parts, up to nine times per page turn). Put the
+// :has() on the last step instead, or end in a class few parts wear.
+test('no CSS rule ends in a bare tag or `*` after a :has()', () => {
+  const hits = [];
+  for (const { rel, text } of files.filter((file) => file.rel.endsWith('.css'))) {
+    for (const [, head] of text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{/g)) {
+      if (head.trim().startsWith('@')) continue;
+      // Commas and spaces inside brackets belong to one step of the selector.
+      let flat = head;
+      while (/\([^()]*\)/.test(flat)) flat = flat.replace(/\([^()]*\)/g, '');
+      if (flat.split(',').some((one) => /:has\b.*[\s>+~](?:\*|[a-z][\w-]*)(?::[\w-]+)*$/.test(one.trim()))) hits.push(`${rel}: ${head.trim()}`);
+    }
+  }
+  assert.deepEqual(hits, []);
+});
