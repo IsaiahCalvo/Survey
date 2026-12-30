@@ -35,7 +35,7 @@ export default [
     const line = () => page.evaluate(() => { const row = document.querySelector('.eval-line'); return row?.isConnected ? Math.round(row.getBoundingClientRect().top) : null; });
     const got = await page.evaluate(() => { const box = [...document.querySelectorAll('.documents-ledger-scroll')].find((e) => e.checkVisibility()); box.scrollTop = 4000; return box.scrollTop; }); await t.wait(700);
     await page.evaluate(() => { const box = [...document.querySelectorAll('.documents-ledger-scroll')].find((e) => e.checkVisibility()).getBoundingClientRect(); let row = document.elementFromPoint(box.left + 200, box.top + box.height / 2); while (row.parentElement && row.parentElement.getBoundingClientRect().height < 120) row = row.parentElement; row.classList.add('eval-line'); });
-    const was = await line(); const name = `Newest ${Date.now() % 1e6}.pdf`; await t.makeDoc(user, { name }); await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); });
+    const was = await line(); const name = `Newest ${Date.now() % 1e6}.pdf`; await t.makeDoc(user, { name }); await page.evaluate(() => window.dispatchEvent(new CustomEvent('survey:document-versions-changed', { detail: { restored: true } })));
     const came = await t.until(() => page.evaluate((n) => document.body.textContent.includes(n), name), 20000); await t.wait(800); const now = await line(); await t.picture(page, 'much-files-stay');
     return t.share({ [`scrolled (${got})`]: got > 3000, 'the new file came': came != null, [`the line stayed (${was} to ${now})`]: now != null && Math.abs(now - was) <= 2 });
   } },

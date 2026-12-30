@@ -7,10 +7,13 @@
 //
 // While a document covers Home, the rest waits until Home is in front.
 
-import { startTransition, useEffect, useState, useSyncExternalStore } from 'react';
+import { startTransition, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 // More than the tallest window shows in the tightest list.
 export const FIRST_ROWS = 40;
+// The rows of one later turn. With 900 files the rest in one go held the page
+// still for 0.8 s: no scroll, no press.
+export const TURN_ROWS = 120;
 // A link whose document never opens must not leave the list short.
 export const LINK_WAIT_MS = 8000;
 
@@ -47,23 +50,44 @@ function subscribe(listener) {
   return () => listeners.delete(listener);
 }
 
-/** How many of `count` rows to draw now. Pure, for tests. */
-export function rowsToDraw(count, all) {
-  return all ? count : Math.min(count, FIRST_ROWS);
+/** How many of `count` rows to draw when `turn` turns have come after the first. Pure, for tests. */
+export function rowsToDraw(count, turn) {
+  return Math.min(count, FIRST_ROWS + turn * TURN_ROWS);
 }
 
-export function useRowsInTurn(count) {
+function useRowsInTurn(count) {
   const behind = useSyncExternalStore(subscribe, isHomeCovered, isHomeCovered);
-  const [all, setAll] = useState(false);
-  const due = !all && !behind && count > FIRST_ROWS;
+  const [turn, setTurn] = useState(0);
+  // Once a list has been drawn whole, rows added later show at once.
+  const [whole, setWhole] = useState(false);
+  const due = !whole && !behind && count > FIRST_ROWS;
   useEffect(() => {
     if (!due) return undefined;
-    // After the first rows are on screen, and only if Home is still in front.
+    // After the rows of the last turn are on screen, and only if Home is still in front.
     let timer = null;
     const frame = requestAnimationFrame(() => {
-      timer = setTimeout(() => { if (!isHomeCovered()) startTransition(() => setAll(true)); }, 0);
+      timer = setTimeout(() => {
+        if (isHomeCovered()) return;
+        startTransition(() => (rowsToDraw(count, turn) < count ? setTurn(turn + 1) : setWhole(true)));
+      }, 0);
     });
     return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
-  }, [due]);
-  return rowsToDraw(count, all);
+  }, [due, count, turn]);
+  return whole ? count : rowsToDraw(count, turn);
+}
+
+/**
+ * The rows of a long list, some at a time. A turn makes only its own rows: the
+ * ones above keep the element they had, so React passes them by. A new `items`
+ * or `render` (anything the rows show changed) makes them all again.
+ * `room(left)`: what holds the room of the rows still to come.
+ */
+export function RowsInTurn({ items, render, room = null }) {
+  const drawn = useRowsInTurn(items.length);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new list of rows for new items or a new render
+  const rows = useMemo(() => [], [items, render]);
+  for (let i = rows.length; i < drawn; i += 1) rows.push(render(items[i]));
+  const shown = rows.slice(0, drawn);
+  if (room && drawn < items.length) shown.push(room(items.length - drawn));
+  return shown;
 }
