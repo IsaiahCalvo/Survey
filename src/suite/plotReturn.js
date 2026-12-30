@@ -13,7 +13,7 @@ import JSZip from 'jszip';
 import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
 import {
   JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, checklistWords, collectJobMarkups, deviceKeys, jobMarkupKey, jobPagesOf, keptJobMarkups,
-  sentMarkIds, withReturnPageSizes, writeReturnJob,
+  PLOT_MARK_PIECE, sentMarkIds, withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
 import { movedStaysWords } from './movedDrawings.js';
 import { ownPagesWords, stayedWords } from './sourcePages.js';
@@ -30,6 +30,7 @@ const words = (value) => (typeof value === 'string' && value.trim() ? value.trim
 const baseName = (name) => String(name || '').trim().replace(/\.(pdf|kvjob)$/i, '');
 const SHEET = /^([A-Z]{1,3}\d{1,3}(?:\.\d+)?)(?=\s|$)/i;
 
+const idOf = (object) => String(object?.data?.id || object?.id || '');
 const WORD_MARKS = new Set(['highlight', 'underline', 'strikeout', 'squiggly']);
 
 /**
@@ -40,6 +41,7 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
   const sentAs = sentMarkIds(documents, manifest);
   const jobId = manifest?.job?.suiteJobId;
   const looks = new Map();
+  const inks = new Map();
   const untouched = new Set();
   const fromWalk = new Map();
   const prints = new Map();
@@ -50,7 +52,7 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
     const pages = new Map([...matchedPages.values()].filter((at) => at.documentId === doc.documentId).map((at) => [Number(at.pageNumber), at.page]));
     for (const [number, page] of Object.entries(marksByDoc.get(doc.documentId) || {})) {
       for (const object of (Array.isArray(page) ? page : page?.objects) || []) {
-        const id = String(object?.data?.id || object?.id || '');
+        const id = idOf(object);
         const entry = known.get(id);
         const size = entry?.page || pages.get(Number(number));
         const print = id && size ? markPrint(object, size) : '';
@@ -64,7 +66,15 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
   for (const at of matchedPages.values()) {
     const page = marksByDoc.get(at.documentId)?.[at.pageNumber];
     const scale = pageScaleFromObjects(Array.isArray(page) ? page : page?.objects) || metaScaleForPage(scales.get(at.documentId), at.pageNumber);
+    // Ink that is only its own edge, as the eraser left it: every piece with its holes, as rings of one mark.
+    const edges = new Set((Array.isArray(page) ? page : page?.objects || []).filter((one) => one?.polygons?.length && !one.paperCenterlineRuns?.length && !one.paperCenterline?.length).map(idOf));
     for (const form of surveyMarkups(page, { ...at, scale })) {
+      const whole = String(form.id || '').replace(PLOT_MARK_PIECE, '');
+      if (form.style?.ink && form.rings && edges.has(whole)) {
+        const key = jobMarkupKey({ ...form, id: sentAs.get(whole) || whole });
+        const first = inks.get(key);
+        inks.set(key, first ? { ...first, rings: [...first.rings, ...form.rings] } : form);
+      }
       if (form.id && form.style) looks.set(jobMarkupKey({ ...form, id: sentAs.get(form.id) || form.id }), form);
     }
   }
@@ -82,6 +92,8 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
     const form = mark.id ? looks.get(jobMarkupKey(mark)) : null;
     // Plot draws a mark on words its own way, so it only has to know which it is.
     if (form && WORD_MARKS.has(form.shape)) return { ...mark, wordMark: form.shape };
+    const ink = mark.id && mark.shape === 'pen' ? inks.get(jobMarkupKey(mark)) : null;
+    if (ink) return { ...mark, shape: 'polygon', points: ink.points, rings: ink.rings, style: ink.style, ...(ink.color ? { color: ink.color } : {}) };
     if (!form || form.shape !== mark.shape) return mark;
     return {
       ...mark, style: form.style,

@@ -104,15 +104,17 @@ function countersAsNumbered(entries) {
   return changed.size ? entries.map((entry) => changed.get(entry) || entry) : entries;
 }
 
-/** Ink the eraser left in pieces is one mark: its other pieces ride on the first. */
-function inkInOnePiece(entries) {
+/** Ink the eraser left in pieces is one mark: its other pieces ride on the first. One an older file made a mark of its own here (`idHere`) stays one. */
+function inkInOnePiece(entries, idHere) {
   const first = new Map(entries.filter(({ mark }) => mark?.style?.ink && mark.id).map((entry) => [`${entry.pageNumber}:${entry.mark.id}`, entry]));
   const more = new Map();
   const rest = entries.filter((entry) => {
     const [, id] = String(entry.mark?.id || '').match(/^(.*):outline:\d+$/) || [];
     const whole = id && entry.mark.style?.ink && first.get(`${entry.pageNumber}:${id}`);
-    if (whole) more.set(whole, [...(more.get(whole) || []), entry.mark.rings]);
-    return !whole;
+    const own = whole && idHere(entry.mark);
+    if (!whole || (own && own !== idHere(whole.mark))) return true;
+    more.set(whole, [...(more.get(whole) || []), entry.mark.rings]);
+    return false;
   });
   return more.size ? rest.map((entry) => (more.has(entry) ? { ...entry, mark: { ...entry.mark, pieces: more.get(entry) } } : entry)) : rest;
 }
@@ -367,7 +369,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     Object.assign(imported[at], { print, ...wordsKept(object) });
   };
   const listedAt = new Map(imported.flatMap((entry, at) => (entry.jobId === jobId ? [[entry.key, at]] : [])));
-  for (const { mark, pageNumber, linkPage } of countersAsNumbered(inkInOnePiece(floor.markups))) {
+  for (const { mark, pageNumber, linkPage } of countersAsNumbered(inkInOnePiece(floor.markups, (mark) => imported[listedAt.get(jobMarkupKey(mark))]?.id))) {
     const key = jobMarkupKey(mark);
     if (seen.has(key)) {
       if (listedAt.has(key)) asChanged(listedAt.get(key), { mark, pageNumber, linkPage });
