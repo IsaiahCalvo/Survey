@@ -41,6 +41,9 @@ Owner 2026-10-04: the tool buttons too (Pan, Select and its modes, the group
 buttons and every tool in a group, desktop bar and phone rail — they carry
 `data-tool-switch`): one press commits the text box or callout AND arms that
 tool.
+The side rails' panel buttons (Pages, Search, Bookmarks and so on) are openers
+like any other: they carry `data-dismiss-opener` (KAL-1065). Without it, the
+Bookmarks menu with its name field in focus ate the first press on Layers.
 
 **R4 Blocking windows block.** Modal dialogs and sheets with a backdrop
 (confirm delete, share, settings and account windows, phone bottom sheets, the

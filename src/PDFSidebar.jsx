@@ -932,6 +932,9 @@ const PDFSidebar = React.forwardRef(({
                 // A tab is a disclosure for its panel: it says whether its
                 // panel is the one showing.
                 aria-expanded={isPanelTab ? isOpenTab : undefined}
+                // It opens a panel, so it works at once while you type (R3,
+                // docs/DISMISS-RULES.md): the press ends the typing too.
+                data-dismiss-opener="true"
                 aria-controls={isOpenTab ? 'left-rail-panel' : undefined}
                 // The open tab is marked like an armed tool - gold glyph, no
                 // plate (src/styles/states.css section 5).

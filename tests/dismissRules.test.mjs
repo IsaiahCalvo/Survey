@@ -353,3 +353,31 @@ test('toggle: a right-click forgets the last pressed control, so a context menu 
   press($('line-tool'), { button: 2 });
   assert.equal(recentPressedControl(), null);
 });
+
+test('KAL-1065: typing in an open menu, press a side panel button -> the menu closes AND the panel opens in the same press', async () => {
+  const s = spies();
+  const rail = document.createElement('button');
+  rail.id = 'layers-tab';
+  rail.setAttribute('data-dismiss-opener', 'true');
+  document.body.append(rail);
+  const closed = [];
+  $('hex').focus();
+  const stop = registerLightPopover({
+    kind: 'popover',
+    contains: (target) => Boolean(target.closest('#picker')),
+    typingField: () => (document.activeElement === $('hex') ? $('hex') : null),
+    close: () => closed.push('menu'),
+  });
+  // The menu's own outside press (DismissBarrier) closes it.
+  const outside = (event) => { if (!event.target.closest('#picker')) closed.push('menu'); };
+  document.addEventListener('pointerdown', outside, true);
+  try {
+    const { down, click } = press(rail);
+    assert.equal(down.defaultPrevented, false);
+    assert.equal(click.defaultPrevented, false);
+    assert.deepEqual(closed, ['menu']);
+  } finally { document.removeEventListener('pointerdown', outside, true); stop(); s.stop(); rail.remove(); }
+  const { readFileSync } = await import('node:fs');
+  const sidebar = readFileSync(new URL('../src/PDFSidebar.jsx', import.meta.url), 'utf8');
+  assert.match(sidebar, /aria-label=\{tab\.label\}[\s\S]{0,600}data-dismiss-opener="true"/, 'each rail tab carries it');
+});
