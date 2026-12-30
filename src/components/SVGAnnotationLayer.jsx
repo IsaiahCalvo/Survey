@@ -140,7 +140,8 @@ import {
   buildPolyShapeCommitJSON,
   composeAnnotationColor,
 } from '../utils/annotationCreationCommit.js';
-import { createHoldWatch, fitStroke, fittedPreviewPoints, keepFitOnPage, isHoldToShapeEnabled } from '../utils/holdToShape.js';
+import { createHoldWatch, fitStroke, fittedPreviewPoints, keepFitOnPage } from '../utils/holdToShape.js';
+import { isHoldToShapeEnabled } from '../utils/holdToShapeSetting.js';
 import { adjustHeldShape } from '../utils/heldShapeAdjust.js';
 import { highlighterInkOpacity } from '../utils/suiteOpacity.js';
 import { getRulerPlace, projectOntoEdge, rulerEdgeNear } from '../utils/ruler.js';

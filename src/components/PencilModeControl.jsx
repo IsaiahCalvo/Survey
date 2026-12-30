@@ -10,7 +10,7 @@ import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import {
   DRAW_MODE_OPTIONS, getPencilModeState, setDrawMode, subscribePencilMode,
 } from '../utils/pencilMode.js';
-import { isHoldToShapeEnabled, setHoldToShapeEnabled } from '../utils/holdToShape.js';
+import { isHoldToShapeEnabled, setHoldToShapeEnabled } from '../utils/holdToShapeSetting.js';
 import './pencilModeControl.css';
 
 export function usePencilMode() {

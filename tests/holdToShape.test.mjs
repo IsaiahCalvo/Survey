@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { fitStroke, fittedPreviewPoints, isHoldToShapeEnabled, setHoldToShapeEnabled,
+import { isHoldToShapeEnabled, setHoldToShapeEnabled } from '../src/utils/holdToShapeSetting.js';
+import { fitStroke, fittedPreviewPoints,
   SMART_INK_HOLD_MS, SMART_INK_STILL_PX, createHoldWatch } from '../src/utils/holdToShape.js';
 
 const path = (vertices) => vertices.map(([x, y]) => ({ x, y }));
