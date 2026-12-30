@@ -163,7 +163,7 @@ import {
   markPolyDraftOpen,
   updatePolyDraftPreview,
 } from '../utils/polyDraft.js';
-import { collectEndpointCandidates, nearestEndpoint, resolveDrawSnap, drawSnapEventOptions } from '../utils/drawSnap.js';
+import { collectEndpointCandidates, nearestEndpoint, resolveDrawSnap, drawSnapEventOptions, isCoarseSnapPointer } from '../utils/drawSnap.js';
 import {
   getAnnotationRenderIdentity,
   stampAnnotationCreationIdentity,
@@ -196,7 +196,7 @@ import { withMarkSubject } from '../utils/markSubject.js';
 import { withMarkNote } from '../utils/markNote.js';
 import { getAnnotationBBox, getAnnotationWorldAABB, getGroupBBox, isImportedPath, isAbsoluteCoordPath, getLineEndpoints, computeLineBboxCenter } from '../utils/svgBoundingBox';
 import { resolveMidpointHandlePosition } from '../utils/lineDragMath.js';
-import { buildArrowheadRenderSpec, resolveLineEndingStyles, arrowheadShapePathD } from '../utils/lineRenderHelpers.js';
+import { buildArrowheadRenderSpec, curvedLineLength, groupArrowHeadSize, resolveLineEndingStyles, arrowheadShapePathD } from '../utils/lineRenderHelpers.js';
 import { lineEndingCreateOptions } from '../utils/lineEndingDefaults.js';
 import { activePenType, penWidthFactors, smoothPenInputPoints } from '../utils/penTypes.js';
 import { smoothInkCenterline } from '../utils/inkSmoothing.js';
@@ -291,8 +291,9 @@ import { hasPassedShapeDragThreshold } from '../utils/dragThreshold.js';
 import { hasPressTravelled, pressStartFacts } from '../utils/moveCommit.js';
 import SnapGuidesLayer from './SnapGuidesLayer.jsx';
 import {
-  isSnapFreeModifier, isAnnotationSnapFree, snapThreshold, snapMoveFrame, snapResizePoint, buildSnapGuides, snapRotationDegrees,
+  isSnapFreeModifier, isAnnotationSnapFree, snapThreshold, snapMoveFrame, snapResizePoint, buildSnapGuides, snapRotationDegrees, withSquareGuide,
 } from '../utils/snapGuides.js';
+import { createSquareSnapGate, snapDrawToSquare, snapToSquare, squareGuide } from '../utils/squareSnap.js';
 
 // Screen px between a selected counter's nub tip and the edge of its turn
 // grabber, so the grabber's hit pad stays off the pin itself.
@@ -3050,6 +3051,20 @@ const SVGAnnotationLayerBody = memo(({
   // ---------------------------------------------------------------------------
   // Unified renderer phase 2 — SVG-native creation commit + gesture effects.
   // ---------------------------------------------------------------------------
+  // KAL-1061 (squareSnap.js): a drawn Rectangle, Ellipse or Survey Marker
+  // whose sides come close settles on a square or circle, and lets go as the
+  // pull goes on. The preview and the commit both ask here.
+  const settleDrawnSquare = (tool, start, point, e) => {
+    if (!start || !point || !['rect', 'ellipse', 'survey-marker'].includes(tool) || e.shiftKey || isAnnotationSnapFree(e)) {
+      return { point, square: false };
+    }
+    return snapDrawToSquare(start, point, {
+      pageWidth: width, pageHeight: height, unitsPerPx: inverseScale, coarse: isCoarseSnapPointer(e),
+    });
+  };
+  const settleDrawnSquareRef = useRef(settleDrawnSquare);
+  settleDrawnSquareRef.current = settleDrawnSquare;
+
   // Commit the in-flight creation gesture. `finalClientPoint` (client coords)
   // refines drag-out shapes with the release position; freehand reads its
   // accumulated page-space samples from the ref. Emits JSON byte-identical to
@@ -3211,6 +3226,8 @@ const SVGAnnotationLayerBody = memo(({
     end = keepDrawnArrowOnPage(tool, state.start, end, { arrowheadStyle, strokeWidth, pageWidth: width, pageHeight: height });
     if (finalClientPoint?.shiftKey && state.start && (tool === 'rect' || tool === 'ellipse') && shiftSquareOn()) {
       end = squareShapeEnd(state.start, end, width, height);
+    } else if (finalClientPoint) {
+      end = settleDrawnSquareRef.current(tool, state.start, end, finalClientPoint).point;
     }
 
     if (tool === 'survey-marker') {
@@ -3758,9 +3775,12 @@ const SVGAnnotationLayerBody = memo(({
         if (point && e.shiftKey && draft?.start && (draft.tool === 'rect' || draft.tool === 'ellipse') && shiftSquareOn()) {
           point = squareShapeEnd(draft.start, point, width, height);
         }
+        const settled = settleDrawnSquareRef.current(draft?.tool, draft?.start, point, e);
+        point = settled.point;
         setShapeCreation((prev) => (prev ? {
           ...prev,
           ...(point ? { current: point } : {}),
+          square: settled.square,
           ...(prev.mode === 'drag' ? { dragging: true } : {}),
         } : prev));
       }
@@ -5488,7 +5508,7 @@ const SVGAnnotationLayerBody = memo(({
     return normalizeSurveyMarkerBoundsValue(bounds);
   }, []);
 
-  const resizeSurveyMarkerBoundsRotated = useCallback((bounds, handleId, point) => {
+  const resizeSurveyMarkerBoundsRotated = useCallback((bounds, handleId, point, settle = null) => {
     const affectsX = !['mt', 'mb'].includes(handleId);
     const affectsY = !['ml', 'mr'].includes(handleId);
     const isLeftHandle = ['tl', 'ml', 'bl'].includes(handleId);
@@ -5537,8 +5557,9 @@ const SVGAnnotationLayerBody = memo(({
     if (affectsX) scaleX = clampResizeScale(scaleX, { rawSize: bounds.width, allowFlip: true });
     if (affectsY) scaleY = clampResizeScale(scaleY, { rawSize: bounds.height, allowFlip: true });
 
-    const nextWidth = affectsX ? bounds.width * Math.abs(scaleX) : bounds.width;
-    const nextHeight = affectsY ? bounds.height * Math.abs(scaleY) : bounds.height;
+    let nextWidth = affectsX ? bounds.width * Math.abs(scaleX) : bounds.width;
+    let nextHeight = affectsY ? bounds.height * Math.abs(scaleY) : bounds.height;
+    if (settle) ({ width: nextWidth, height: nextHeight } = settle({ width: nextWidth, height: nextHeight, affectsX, affectsY, mirrored: (scaleX < 0) !== (scaleY < 0) }));
 
     let offsetFromAnchorX = 0;
     let offsetFromAnchorY = 0;
@@ -5732,10 +5753,28 @@ const SVGAnnotationLayerBody = memo(({
       const snapped = upright && !annotationSnapFree && !e.shiftKey
         ? snapResizePoint(point, drag.handleId, drag.snapTargets, snapThreshold(inverseScale))
         : null;
-      nextBounds = resizeSurveyMarkerBoundsRotated(ob, drag.handleId, snapped || point);
+      // KAL-1061: a Survey Marker settles on a square too (squareSnap.js).
+      let square = false;
+      let mirrored = false;
+      const settle = annotationSnapFree || e.shiftKey ? null : (asked) => {
+        const pointer = { unitsPerPx: inverseScale, coarse: isCoarseSnapPointer(e) };
+        drag.squareGate ??= createSquareSnapGate({ width: ob.width, height: ob.height, corner: asked.affectsX && asked.affectsY, ...pointer });
+        const size = snapToSquare({
+          ...asked,
+          heldX: !!snapped && snapped.x !== point.x,
+          heldY: !!snapped && snapped.y !== point.y,
+          gate: drag.squareGate,
+          ...pointer,
+        });
+        square = size.square;
+        mirrored = asked.mirrored;
+        return size;
+      };
+      nextBounds = resizeSurveyMarkerBoundsRotated(ob, drag.handleId, snapped || point, settle);
       if (snapped) {
         guides = buildSnapGuides({ left: nextBounds.x, top: nextBounds.y, width: nextBounds.width, height: nextBounds.height }, snapped.features, drag.snapTargets);
       }
+      if (square) guides = withSquareGuide(guides, squareGuide({ ...nextBounds, left: nextBounds.x, top: nextBounds.y }, drag.handleId, mirrored));
     } else {
       let mdx = dx;
       let mdy = dy;
@@ -6233,6 +6272,7 @@ const SVGAnnotationLayerBody = memo(({
         headStyle, atX, atY,
         Math.atan2(atY - conn.line2Start.y, atX - conn.line2Start.x) * 180 / Math.PI,
         HANDLE_RING, lineThickness,
+        { length: Math.hypot(atX - conn.line2Start.x, atY - conn.line2Start.y) },
       );
     return (
       <g
@@ -7496,11 +7536,17 @@ const SVGAnnotationLayerBody = memo(({
                   const startAngleDeg = __isCurved
                     ? getCurveEndAngle({ x: ep.x2, y: ep.y2 }, { x: ep.x1, y: ep.y1 }, __mp)
                     : (Math.atan2(ep.y1 - ep.y2, ep.x1 - ep.x2) * 180 / Math.PI);
+                  const from = { x: ep.x1, y: ep.y1 };
+                  const to = { x: ep.x2, y: ep.y2 };
+                  const headOptions = {
+                    geometry: endings.geometry,
+                    length: __isCurved ? curvedLineLength(from, to, __mp) : Math.hypot(to.x - from.x, to.y - from.y),
+                  };
                   const endSpec = endings.endStyle && endings.endStyle !== ARROWHEAD_STYLES.NONE
-                    ? buildArrowheadRenderSpec(endings.endStyle, ep.x2, ep.y2, arrowAngleDeg, '#4a90e2', lineSw, { geometry: endings.geometry })
+                    ? buildArrowheadRenderSpec(endings.endStyle, ep.x2, ep.y2, arrowAngleDeg, '#4a90e2', lineSw, headOptions)
                     : null;
                   const startSpec = endings.startStyle && endings.startStyle !== ARROWHEAD_STYLES.NONE
-                    ? buildArrowheadRenderSpec(endings.startStyle, ep.x1, ep.y1, startAngleDeg, '#4a90e2', lineSw, { geometry: endings.geometry })
+                    ? buildArrowheadRenderSpec(endings.startStyle, ep.x1, ep.y1, startAngleDeg, '#4a90e2', lineSw, headOptions)
                     : null;
                   return (
                     <g
@@ -7683,7 +7729,7 @@ const SVGAnnotationLayerBody = memo(({
               const dx = x2 - x1;
               const dy = y2 - y1;
               const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
-              const headSize = Math.max(6, (renderObj.strokeWidth || 2) * 3);
+              const headSize = groupArrowHeadSize(renderObj.strokeWidth || 2, Math.hypot(dx, dy));
               const lineEndX = arrowHead ? x2 - (headSize / 3) * Math.cos(angleDeg * Math.PI / 180) : x2;
               const lineEndY = arrowHead ? y2 - (headSize / 3) * Math.sin(angleDeg * Math.PI / 180) : y2;
               const hitStrokeWidth = markHitBand((renderObj.strokeWidth || 2) / inverseScale, 1);
@@ -9654,6 +9700,14 @@ const SVGAnnotationLayerBody = memo(({
         />
       )}
       {!liftedMarks.length && <SnapGuidesLayer guides={snapGuides} inverseScale={inverseScale} />}
+      {shapeCreation?.square && shapeCreation.start && shapeCreation.current && (
+        <SnapGuidesLayer
+          guides={withSquareGuide(null, {
+            x1: shapeCreation.start.x, y1: shapeCreation.start.y, x2: shapeCreation.current.x, y2: shapeCreation.current.y,
+          })}
+          inverseScale={inverseScale}
+        />
+      )}
       {drawSnapEndpoint && (
         <SnapGuidesLayer guides={{ lines: [], points: [], endpoint: drawSnapEndpoint }} inverseScale={inverseScale} />
       )}

@@ -23,6 +23,7 @@ import {
   SNAP_MARK_HALF_PX,
   SNAP_CONTENT_COLOR,
 } from '../utils/snapGuides.js';
+import { SQUARE_GUIDE_STROKE_PX } from '../utils/squareSnap.js';
 
 export const SNAP_GUIDE_COLOR = HANDLE_RING;
 
@@ -52,7 +53,28 @@ function ContentSnapMark({ endpoint, k }) {
 
 const fmt = (n) => (Math.round(n * 1000) / 1000);
 
+/** KAL-1061: a shape held at a square or circle (squareSnap.js) shows a thin
+ * solid line from corner to corner, as Drawboard does. */
+function SquareGuide({ line, k }) {
+  const { x1, y1, x2, y2 } = line;
+  return (
+    <g data-snap-guides="true" pointerEvents="none" style={{ pointerEvents: 'none' }}>
+      <line data-square-guide="true" x1={x1} y1={y1} x2={x2} y2={y2} stroke={SNAP_GUIDE_COLOR} strokeWidth={SQUARE_GUIDE_STROKE_PX * k} fill="none" />
+    </g>
+  );
+}
+
 export default function SnapGuidesLayer({ guides, inverseScale = 1 }) {
+  if (!guides?.square) return <AlignGuides guides={guides} inverseScale={inverseScale} />;
+  return (
+    <>
+      <SquareGuide line={guides.square} k={clampInverseScale(inverseScale)} />
+      <AlignGuides guides={guides} inverseScale={inverseScale} />
+    </>
+  );
+}
+
+function AlignGuides({ guides, inverseScale }) {
   const k = clampInverseScale(inverseScale);
   // Endpoint snap (drawSnap.js): a small ring on the line end / corner the
   // drawn or dragged point locked onto.

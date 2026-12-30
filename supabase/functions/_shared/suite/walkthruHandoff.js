@@ -849,6 +849,40 @@ function walkUnderPlot(priorMarker, fromWalk) {
   return { merged, suiteWalkBaseline: kept };
 }
 
+/**
+ * A walk that comes again after another walk with the same device in it (someone duplicated it for a second visit):
+ * a word it did not change since it last came itself is an old one, so what the other walk brought stays (KAL-1055).
+ * @returns {{marker:object, words:object, noteText:string}} the marker and the walk's words, to compare as usual
+ */
+function afterOtherWalk(marker, fromWalk, noteText, nodeId, underPlot) {
+  const base = marker.suiteWalkBaseline;
+  const said = nodeId && lastWalkOf(marker) !== nodeId ? base?.said?.[nodeId] : null;
+  if (!said) return { marker, words: fromWalk, noteText };
+  // Under Plot the walk's words are held against its own last ones as it is.
+  if (underPlot) return { marker: { ...marker, suiteWalkBaseline: { ...base, walk: said } }, words: fromWalk, noteText };
+  const words = { ...fromWalk };
+  for (const field of WALK_EDITABLE_FIELDS) if (clean(words[field]) === clean(said[field])) words[field] = clean(base[field]);
+  if (words.description == null) delete words.description;
+  return { marker, words, noteText: noteText === (said.note || '') ? base.note || '' : mergedNote(said.note, base.note, noteText) };
+}
+
+/** The Node of the walk that last brought this device. Plot's own id for it stands in `from` once Plot has it. */
+const lastWalkOf = ({ suiteWalkBaseline: base }) => base?.walkFrom || (base?.walk ? base.from : null) || null;
+
+/** Kept beside `from` only where that is Plot's id for the device. */
+function walkNodeOf(marker, nodeId, { fromWalkApp, underPlot }) {
+  const id = fromWalkApp ? (underPlot ? nodeId : null) : marker.suiteWalkBaseline?.walkFrom || (marker.suiteOrigin ? null : lastWalkOf(marker));
+  return id ? { walkFrom: id } : {};
+}
+
+/** What each walk but the last one said of this device, by the walk's own id for it. */
+function saidBefore(marker, nodeId) {
+  const last = lastWalkOf(marker);
+  const base = marker.suiteWalkBaseline;
+  const { [nodeId]: _now, ...others } = { ...base?.said, ...(last && last !== nodeId ? { [last]: base.walk } : {}) };
+  return Object.keys(others).length ? { said: others } : {};
+}
+
 function mergeFieldEditedText(priorMarker, fromWalk) {
   const priorBaseline = priorMarker.suiteWalkBaseline && typeof priorMarker.suiteWalkBaseline === 'object'
     ? priorMarker.suiteWalkBaseline
@@ -1115,11 +1149,13 @@ export function buildWalkMarkers(input) {
       const firstSpot = Boolean(bounds && clean(node.origin_page_id) && !prior.marker.bounds);
       const fromJob = Boolean(clean(node.origin_page_id));
       const underPlot = fromWalkApp && Boolean(plotDevices?.[suiteId]);
-      const { merged, suiteWalkBaseline } = (underPlot ? walkUnderPlot : mergeFieldEditedText)(prior.marker, fromWalk);
-      const priorBaseline = prior.marker.suiteWalkBaseline;
+      const nodeId = clean(node.id);
+      const again = fromWalkApp ? afterOtherWalk(prior.marker, fromWalk, incomingNoteText, nodeId, underPlot) : { marker: prior.marker, words: fromWalk, noteText: incomingNoteText };
+      const { merged, suiteWalkBaseline } = (underPlot ? walkUnderPlot : mergeFieldEditedText)(again.marker, again.words);
+      const priorBaseline = again.marker.suiteWalkBaseline;
       const walkWords = fromWalkApp ? walkBaselineOf(fromWalk, incomingNoteText) : priorBaseline?.walk;
       // A walk's note that is not new says nothing over Plot's.
-      const noteText = underPlot && priorBaseline?.note !== undefined && incomingNoteText === (priorBaseline.walk?.note ?? incomingNoteText) ? '' : incomingNoteText;
+      const noteText = underPlot && priorBaseline?.note !== undefined && incomingNoteText === (priorBaseline.walk?.note ?? incomingNoteText) ? '' : again.noteText;
       const baselineNote = priorBaseline && typeof priorBaseline === 'object' && Object.prototype.hasOwnProperty.call(priorBaseline, 'note')
         ? String(priorBaseline.note ?? '')
         : undefined;
@@ -1142,7 +1178,7 @@ export function buildWalkMarkers(input) {
         && !(priorBaseline && typeof priorBaseline === 'object' && Object.prototype.hasOwnProperty.call(priorBaseline, 'description'));
       markers[prior.key] = {
         ...prior.marker,
-        ...fromWalk,
+        ...again.words,
         ...keptCategory(prior.marker, fromWalk),
         ...(underPlot && prior.marker.suiteCategory ? { suiteCategory: prior.marker.suiteCategory } : {}),
         ...merged,
@@ -1152,7 +1188,9 @@ export function buildWalkMarkers(input) {
           ...suiteWalkBaseline,
           note: (underPlot ? '' : noteText) || (clearedByJob ? '' : baselineNote) || '',
           ...(walkWords ? { walk: walkWords } : {}),
-          ...(!underPlot && clean(node.id) ? { from: clean(node.id) } : priorBaseline?.from ? { from: priorBaseline.from } : {}),
+          ...(!underPlot && nodeId ? { from: nodeId } : priorBaseline?.from ? { from: priorBaseline.from } : {}),
+          ...(fromWalkApp ? saidBefore(prior.marker, nodeId) : priorBaseline?.said ? { said: priorBaseline.said } : {}),
+          ...walkNodeOf(prior.marker, nodeId, { fromWalkApp, underPlot }),
           // The answers the last job file brought, so a send back says only the ones changed here.
           ...(fromJob ? { answers: answers.brought } : priorBaseline?.answers ? { answers: priorBaseline.answers } : {}),
           ...(nextSpot ? { spot: nextSpot } : {}),

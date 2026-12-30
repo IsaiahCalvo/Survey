@@ -22,13 +22,12 @@
   cursor: pointer;
 }
 .line-endings__side.is-current { background: rgba(64, 100, 244, 0.28); box-shadow: inset 0 0 0 1px rgba(64, 100, 244, 0.75); }
-.line-endings__row, .line-endings__grid { display: grid; grid-template-columns: repeat(5, 40px) auto; gap: 4px; align-items: center; }
-.line-endings__grid { grid-template-columns: repeat(5, 40px); }
-.line-endings__tile, .line-endings__more {
+.line-endings__grid { display: grid; grid-template-columns: repeat(5, minmax(40px, 1fr)); gap: 4px; }
+.line-endings__tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  width: 100%;
   height: 32px;
   padding: 0;
   border: 1px solid transparent;
@@ -37,9 +36,7 @@
   color: inherit;
   cursor: pointer;
 }
-.line-endings__more { width: 28px; background: transparent; }
-.line-endings__more.is-open svg { transform: rotate(180deg); }
-.line-endings__tile:hover, .line-endings__more:hover { background: rgba(127, 127, 127, 0.2); }
+.line-endings__tile:hover { background: rgba(127, 127, 127, 0.2); }
 .line-endings__tile.is-current { background: rgba(64, 100, 244, 0.22); border-color: rgba(64, 100, 244, 0.75); }
 .line-endings--compact { min-width: 0; }
 .line-endings-popover { padding: 10px; }
@@ -48,32 +45,34 @@
   .line-endings { gap: 4px; min-width: 0; font-size: 12px; }
   .line-endings__switch { padding: 1px; }
   .line-endings__side { min-width: 38px; height: 22px; padding: 0 5px; }
-  .line-endings__row, .line-endings__grid { grid-template-columns: repeat(5, 30px) 24px; gap: 3px; }
-  .line-endings__grid { grid-template-columns: repeat(5, 30px); }
-  .line-endings__tile, .line-endings__more { width: 30px; height: 26px; }
+  .line-endings__grid { grid-template-columns: repeat(5, minmax(30px, 1fr)); gap: 3px; }
+  .line-endings__tile { height: 26px; }
   .line-endings__tile > svg { width: 24px; }
-  .line-endings__more { width: 24px; }
   .line-endings-popover { padding: 6px; }
 }
 
-/* The phone sheet has room for full touch targets. Wrap on narrow
-   screens instead of shrinking the buttons or clipping the last one. */
+/* The phone sheet: two rows of five from edge to edge, 44px tall, with the
+   title and the switch the size of the sheet's other rows. */
 .mobile-tool-sheet .line-endings {
   min-width: 0;
   width: 100%;
 }
-.mobile-tool-sheet .line-endings__row,
-.mobile-tool-sheet .line-endings__grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+.mobile-tool-sheet .line-endings__title {
+  color: var(--text-2);
+  font: 600 13px/16px var(--font-ui);
 }
-.mobile-tool-sheet .line-endings__grid { max-width: 236px; }
-.mobile-tool-sheet .line-endings__side,
-.mobile-tool-sheet .line-endings__tile,
-.mobile-tool-sheet .line-endings__more {
-  min-width: 44px;
-  height: 44px;
+.mobile-tool-sheet .line-endings__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mobile-tool-sheet .line-endings__tile { height: 44px; }
+.mobile-tool-sheet .line-endings__side {
+  position: relative;
+  min-width: 72px;
+  height: 24px;
+  font: 600 13px/16px var(--font-ui);
+}
+.mobile-tool-sheet .line-endings__side::after {
+  content: '';
+  position: absolute;
+  inset: -10px 0;
 }
 
 [data-look="suite"] .line-endings__switch {

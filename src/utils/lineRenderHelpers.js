@@ -157,6 +157,54 @@ const DRAWBOARD_BODY_INSET = {
   [ARROWHEAD_STYLES.R_CLOSED_ARROW]: 4.85,
   [ARROWHEAD_STYLES.DIAMOND]: 5.8,
 };
+const FILLED_DRAWBOARD_HEADS = new Set([ARROWHEAD_STYLES.SOLID_TRIANGLE, ARROWHEAD_STYLES.R_CLOSED_ARROW]);
+
+/**
+ * A head never takes more than this share of its line (owner, 2026-12-30,
+ * KAL-1060: "the arrow head is proportional to the arrow line as it gets
+ * resized"). Its size still comes from the line's width, so a normal arrow
+ * looks as it always did; on a line too short to carry that size the head
+ * shrinks with the line. Two heads still leave a quarter of the line between
+ * them. Every surface passes the line's length: the straight length, the
+ * length along a bend, or the whole run of a polyline (a callout uses the leg
+ * its head sits on). No length (a picker's sample) means no cap.
+ */
+export const HEAD_LENGTH_SHARE = 0.375;
+// The longest Drawboard head, the open arrow: arms 8w at 30 deg.
+const DRAWBOARD_LONGEST_HEAD = 8 * Math.cos(ARM_SPREAD_RAD);
+
+const isLength = (length) => typeof length === 'number' && Number.isFinite(length) && length >= 0;
+
+/** Size of a classic head: max(8, 3 x width), held to its share of the line. */
+export function classicHeadSize(sw, length) {
+  const size = Math.max(8, sw * 3);
+  return isLength(length) ? Math.min(size, HEAD_LENGTH_SHARE * length) : size;
+}
+
+/** Outline width of a classic head: at least 2, thinner on a head that shrank. */
+export function classicHeadStroke(sw, headSize) {
+  return Math.max(sw, Math.min(2, headSize / 4));
+}
+
+/** Head size of the oldest arrows, saved as a line and a triangle in a group. */
+export function groupArrowHeadSize(sw, length) {
+  return Math.min(Math.max(6, sw * 3), HEAD_LENGTH_SHARE * length);
+}
+
+/** Drawboard's unit (the line width), held so the head keeps to its share. */
+function drawboardUnit(w, length) {
+  return isLength(length) ? Math.min(w, (HEAD_LENGTH_SHARE * length) / DRAWBOARD_LONGEST_HEAD) : w;
+}
+
+/** Length of a run of points, for the head's share of a polyline. */
+export function pathLength(points) {
+  if (!Array.isArray(points)) return 0;
+  let total = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    total += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+  }
+  return total;
+}
 
 /** Outward reach of any Drawboard head past its end point, in units of w. */
 export const DRAWBOARD_HEAD_REACH = 6.5;
@@ -193,7 +241,7 @@ export function arrowheadShapePathD(shape) {
  * Build an arrowhead render spec for one of 6 styles.
  *
  * Geometry locked per 15-UI-SPEC §"Section C.1-C.6". Head-size formula
- * max(8, sw*3) per UI-SPEC §"Section D" — preserves pre-Phase-15 arrow visuals
+ * max(8, sw*3), held to HEAD_LENGTH_SHARE of options.length, per UI-SPEC §"Section D" — preserves pre-Phase-15 arrow visuals
  * (legacy PAL createArrowhead used max(12, sw*3); we intentionally DO NOT
  * inherit that 12-floor — Phase 15 standardizes on the 8-floor used at
  * svgAnnotationRenderers.jsx:163 pre-Phase-15).
@@ -208,6 +256,8 @@ export function arrowheadShapePathD(shape) {
  * @param {number} angleDeg - Rotation angle in degrees (tangent at t=1 for curved)
  * @param {string} color - Stroke/fill color
  * @param {number} sw - Base line strokeWidth
+ * @param {object} [options] - { fill, geometry, length }: length is the line's
+ *                     own length, so a short line gets a smaller head
  * @returns {object} - Spec with `.kind` ∈ {none, solidTriangle, openTriangle,
  *                     openCircle, vShape, horizontalLine, diamond, slash} + primitive attrs
  */
@@ -222,19 +272,19 @@ export function buildArrowheadRenderSpec(style, tipX, tipY, angleDeg, color, sw,
   // UX: Head-size formula floors at 8 (not 12) to preserve pre-Phase-15 arrow
   // visuals per UI-SPEC §D. Stroke-width floor of 2 on the 5 non-SOLID_TRIANGLE
   // styles ensures visibility on 1px lines (lifted from legacy PAL createArrowhead).
-  const headSize = Math.max(8, sw * 3);
-  const strokeWidth = Math.max(2, sw);
+  const headSize = classicHeadSize(sw, options?.length);
+  const strokeWidth = classicHeadStroke(sw, headSize);
   const angleRad = (angleDeg * Math.PI) / 180;
   const transform = `translate(${tipX},${tipY}) rotate(${angleDeg})`;
 
   // Shared imperative args embedded on every spec — useful for tests that want
   // to re-derive geometry without duplicating the inputs.
-  const shared = { tipX, tipY, angleDeg, color, sw };
+  const shared = { tipX, tipY, angleDeg, color, sw, headSize };
 
   // Nightly 'line-endings': Drawboard's sizes, in units of the line width.
   if (options?.geometry === LINE_ENDING_SET_DRAWBOARD) {
     const w = Math.max(0.25, Number(sw) || 1);
-    return buildShapesSpec(style, tipX, tipY, angleDeg, color, w, w, interiorFill, shared);
+    return buildShapesSpec(style, tipX, tipY, angleDeg, color, drawboardUnit(w, options.length), w, interiorFill, shared);
   }
   // The two reverse heads only exist in that grid; on a classic mark they take
   // the classic size (an 8-unit open arrow arm is one headSize).
@@ -447,6 +497,12 @@ const quadControlPoint = (start, end, midpoint) => ({
   x: 2 * midpoint.x - 0.5 * start.x - 0.5 * end.x,
   y: 2 * midpoint.y - 0.5 * start.y - 0.5 * end.y,
 });
+/** Length of a bent (quadratic) line, along the bend. */
+export function curvedLineLength(start, end, midpoint) {
+  const c = quadControlPoint(start, end, midpoint);
+  const steps = 64;
+  return pathLength(Array.from({ length: steps + 1 }, (_, i) => quadPointAt(start, c, end, i / steps)));
+}
 const quadPointAt = (p0, c, p2, t) => {
   const u = 1 - t;
   return {
@@ -531,10 +587,22 @@ export function insetOpenPolylinePoints(points, startInset = 0, endInset = 0) {
  * near edge plus the round cap. V and bar endings meet the shaft at the tip by
  * design (an open "->" or a "-|" terminator).
  */
-export function lineEndingBodyInset(style, sw, geometry = null) {
-  const width = Number(sw) || 2;
-  if (geometry === LINE_ENDING_SET_DRAWBOARD) return (DRAWBOARD_BODY_INSET[style] || 0) * Math.max(0.25, width);
-  const headSize = Math.max(8, width * 3);
+export function lineEndingBodyInset(style, sw, geometry = null, length = undefined) {
+  const inset = fullBodyInset(style, Number(sw) || 2, geometry, length);
+  // Two hollow heads on a stub of a line: their round caps must not cross.
+  return isLength(length) ? Math.min(inset, length / 2) : inset;
+}
+
+function fullBodyInset(style, width, geometry, length) {
+  if (geometry === LINE_ENDING_SET_DRAWBOARD) {
+    const reach = DRAWBOARD_BODY_INSET[style] || 0;
+    if (!reach) return 0;
+    const w = Math.max(0.25, width);
+    const unit = drawboardUnit(w, length);
+    // A hollow head's half cap keeps the line's width when the head shrinks.
+    return reach * unit + (FILLED_DRAWBOARD_HEADS.has(style) ? 0 : (w - unit) / 2);
+  }
+  const headSize = classicHeadSize(width, length);
   if (style === ARROWHEAD_STYLES.R_CLOSED_ARROW) return 4.85 * (headSize / 8);
   if (style === ARROWHEAD_STYLES.SOLID_TRIANGLE) return headSize / 3;
   if (style === ARROWHEAD_STYLES.OPEN_TRIANGLE) return headSize / 3 + width / 2;
@@ -551,11 +619,11 @@ export function buildLineRenderSpec(obj) {
   const strokeColor = obj.stroke || '#000';
   const sw = obj.strokeWidth || 2;
   const { startStyle, endStyle: effectiveStyle, interiorColor, geometry } = resolveLineEndingStyles(obj);
-  const headOptions = { fill: interiorColor, geometry };
-
   const midpoint = obj.data?.midpoint;
   const isCurved = !!midpoint
     && distanceToLineSegment(midpoint, start, end) > 1;
+  const length = isCurved ? curvedLineLength(start, end, midpoint) : Math.hypot(x2 - x1, y2 - y1);
+  const headOptions = { fill: interiorColor, geometry, length };
 
   if (isCurved) {
     // UX: each arrowhead sits on the tangent of the curve at ITS OWN end (the
@@ -566,7 +634,7 @@ export function buildLineRenderSpec(obj) {
     // the circle again").
     const body = buildCurvedLineBody(
       start, end, midpoint,
-      lineEndingBodyInset(startStyle, sw, geometry), lineEndingBodyInset(effectiveStyle, sw, geometry),
+      lineEndingBodyInset(startStyle, sw, geometry, length), lineEndingBodyInset(effectiveStyle, sw, geometry, length),
     );
     const angleDeg = body.endAngleDeg;
     return {
@@ -599,8 +667,8 @@ export function buildLineRenderSpec(obj) {
   const angleRad = Math.atan2(dy, dx);
   const angleDeg = angleRad * (180 / Math.PI);
 
-  const startInset = lineEndingBodyInset(startStyle, sw, geometry);
-  const endInset = lineEndingBodyInset(effectiveStyle, sw, geometry);
+  const startInset = lineEndingBodyInset(startStyle, sw, geometry, length);
+  const endInset = lineEndingBodyInset(effectiveStyle, sw, geometry, length);
   const lineStartX = x1 + startInset * Math.cos(angleRad);
   const lineStartY = y1 + startInset * Math.sin(angleRad);
   const lineEndX = x2 - endInset * Math.cos(angleRad);
