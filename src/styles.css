@@ -995,6 +995,15 @@ html[data-look='suite'] .chrome-pill[data-state='open'] { background: var(--surf
 .chrome-segmented > button[aria-pressed='true'] {
   color: var(--text-1);
   background: var(--surface-3);
+  /* In the light look --pressed is this same grey: one step on. */
+  --pressed: var(--pressed-2);
+}
+/* The mouse never repaints it, nor when it holds a picture only (the eraser's
+   two kinds), where the tool bar's bare-hover rule took its fill away. */
+@media (hover: hover) {
+  #chrome-sub-toolbar-host .chrome-segmented.chrome-segmented > button[aria-pressed='true'][data-glyph-only][data-glyph-only]:not(:disabled):hover:not(:active) {
+    background: var(--surface-3) !important;
+  }
 }
 
 /* ==========================================================================

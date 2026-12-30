@@ -295,8 +295,9 @@
     <script>
       /* Right after a release the site can serve this page about a minute
          before all its files (seen on Plot, 2026-12-22). Until Survey has
-         drawn its first screen, a missing file loads the page again: soon,
-         then every ten seconds for two minutes. Then it says so. The desktop
+         drawn its first screen, a missing file loads the page again: once
+         soon, then as soon as the file is there (asked every two seconds, past
+         the browser's own copy), for two minutes. Then it says so. The desktop
          and phone apps carry their files, so they never need this. */
       (function () {
         if (!/^https?:$/.test(window.location.protocol) || window.Capacitor) return;
@@ -324,7 +325,19 @@
           note.append(words, button);
           root.append(note);
         }
-        function miss() {
+        /* The site answers a missing file with the page itself, as text/html. */
+        function whenThere(file, until) {
+          function ask() {
+            if (!starting()) return;
+            if (Date.now() > until) { say(); return; }
+            window.fetch(file, { method: 'HEAD', cache: 'no-store' }).then(function (answer) {
+              if (answer.ok && !/text\/html/.test(answer.headers.get('content-type') || '')) again();
+              else setTimeout(ask, 2000);
+            }, function () { setTimeout(ask, 2000); });
+          }
+          setTimeout(ask, 2000);
+        }
+        function miss(file) {
           if (waiting || !starting()) return;
           waiting = true;
           if (window.navigator.onLine === false) { window.addEventListener('online', again); return; }
@@ -335,16 +348,19 @@
             if (now - first > 600000) { first = now; window.sessionStorage.setItem(KEY, String(now)); }
           } catch (e) { /* no memory between loads, so never loop */ }
           if (now - first > 120000) { say(); return; }
-          setTimeout(again, now === first ? 1500 : 10000);
+          if (now !== first && file && window.fetch) whenThere(file, first + 120000);
+          else setTimeout(again, now === first ? 1500 : 10000);
         }
         window.addEventListener('error', function (event) {
           var el = event.target;
           if (!el || el === window || !el.tagName) return;
           var file = el.tagName === 'SCRIPT' ? el.src : el.tagName === 'LINK' && /modulepreload|stylesheet/.test(el.rel) ? el.href : '';
-          if (file && file.indexOf(window.location.origin + '/') === 0) miss();
+          if (file && file.indexOf(window.location.origin + '/') === 0) miss(file);
         }, true);
         window.addEventListener('unhandledrejection', function (event) {
-          if (LOAD.test(String((event.reason && event.reason.message) || ''))) miss();
+          var words = String((event.reason && event.reason.message) || '');
+          var file = (words.match(/https?:\/\/\S+/) || [''])[0];
+          if (LOAD.test(words)) miss(file.indexOf(window.location.origin + '/') === 0 ? file : '');
         });
       })();
     </script>

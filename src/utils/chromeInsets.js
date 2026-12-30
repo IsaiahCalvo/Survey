@@ -23,6 +23,9 @@
 const VARS = {
   left: '--app-sidebar-width',
   right: '--app-right-rail-width',
+  // Where the Survey panel is going, said as it starts to slide: what stands
+  // beside it glides with it (watchRightCardFrame).
+  rightLanding: '--app-right-rail-landing',
   // The Properties panel on the right, floating or docked (r5b #13: the
   // notice ends at it, so its Retry and close stay in reach).
   rightPanel: '--app-right-panel-width',
@@ -30,7 +33,7 @@ const VARS = {
   bannerTop: '--app-banner-top',
 };
 
-let insets = Object.freeze({ left: null, right: null, rightPanel: null, top: null, bannerTop: null });
+let insets = Object.freeze({ left: null, right: null, rightLanding: null, rightPanel: null, top: null, bannerTop: null });
 const listeners = new Set();
 
 export function getChromeInsets() {
@@ -42,7 +45,7 @@ export function subscribeChromeInsets(listener) {
   return () => listeners.delete(listener);
 }
 
-/** key: 'left' | 'right' | 'rightPanel' | 'top' | 'bannerTop'; value: a CSS length, or null to clear. */
+/** key: 'left' | 'right' | 'rightLanding' | 'rightPanel' | 'top' | 'bannerTop'; value: a CSS length, or null to clear. */
 export function publishChromeInset(key, value) {
   if (!(key in VARS)) return;
   const next = value == null ? null : String(value);

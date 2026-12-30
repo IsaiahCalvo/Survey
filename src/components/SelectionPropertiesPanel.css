@@ -62,7 +62,10 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out);
 }
+@media (hover: hover) { .props-panel__section-head:hover { background: var(--hover); } }
+.props-panel__section-head:active { background: var(--pressed); transition-duration: 0s; }
 .props-panel__section-body { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; }
 .props-panel__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .props-panel__field { display: flex; align-items: center; gap: 6px; }
@@ -92,7 +95,7 @@
 .props-panel__row, .props-panel__slider-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .props-panel__row-label { opacity: 0.75; min-width: 64px; }
 .props-panel__sub { margin-top: 4px; }
-.props-panel__slider-row input[type='range'] { flex: 1; min-width: 80px; accent-color: var(--accent); }
+.props-panel__slider-row input[type='range'] { flex: 1; min-width: 80px; accent-color: var(--accent); cursor: pointer; }
 .props-panel__value { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; opacity: 0.85; }
 /* The width buttons fill a line of their own, so the reading sits beside the
    word above them, on the right like the other readings. */
@@ -102,6 +105,7 @@
 .props-panel__colour { width: 18px; height: 18px; padding: 0; border: none; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border-strong); cursor: pointer; }
 .props-panel__colour:disabled { cursor: default; }
 .props-panel__colour.is-current { box-shadow: inset 0 0 0 1px var(--border-strong), 0 0 0 2px var(--panel-bg), 0 0 0 3.5px var(--ink-ring-strong); }
+@media (hover: hover) { .props-panel__colour:not(.is-current):hover { box-shadow: inset 0 0 0 1px var(--border-strong), 0 0 0 2px var(--panel-bg), 0 0 0 3.5px var(--border-strong); } }
 .props-panel__colour:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .props-panel__recolour { margin-top: 8px; }
 .props-panel__chips, .props-panel__tiles { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -186,6 +190,18 @@
 @keyframes props-dock-out { to { translate: 100% 0; } }
 .props-panel--glides {
   animation: props-panel-in var(--motion-panel) var(--ease-out);
+}
+/* Pinned tools in a column on the right keep their place, and the card stands
+   beside them: 38px of column, its 14px from the edge. It lay over the pins,
+   so none could be pressed while a mark was picked. The Stamp and Signature
+   cards stand in the same place and do the same. */
+body:has(.pinned-dock-shell.is-right:not(.is-phone)) .props-panel:not(.props-panel--docked) {
+  --card-pins: -52px;
+}
+.props-panel:not(.props-panel--docked) {
+  /* --card-slide: the open Survey panel's width (watchRightCardFrame). */
+  transform: translateX(calc(var(--card-slide, 0px) + var(--card-pins, 0px)));
+  transition: transform var(--motion-panel) var(--ease-out);
 }
 .props-panel--glides[data-motion-state="closing"] {
   animation: props-panel-out calc(var(--motion-panel) * 0.75) var(--ease-in) forwards;

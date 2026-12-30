@@ -1,3 +1,4 @@
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 // Every main screen, dark and light, wide and narrow: can all words be read,
 // is anything cut off, does anything lie on top of something else.
 import { finger } from '../use-look.mjs';
@@ -197,6 +198,70 @@ async function sweep(t, screens, open, tag) {
 }
 
 const cases = [];
+
+/** Every button of `selector` that something else lies over, by what covers it. */
+const covered = (page, selector) => page.evaluate((sel) => {
+  const box = [...document.querySelectorAll(sel)].find((el) => el.checkVisibility({ visibilityProperty: true }));
+  if (!box) return ['not on screen'];
+  const frame = box.getBoundingClientRect(); const out = [];
+  for (const el of box.querySelectorAll('button, input, a')) {
+    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const r = el.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2;
+    if (r.width < 2 || y > frame.bottom || y < frame.top || y > innerHeight) continue;
+    const top = document.elementFromPoint(x, y);
+    if (top && !box.contains(top)) out.push(`${el.getAttribute('aria-label') || el.textContent.trim().slice(0, 24) || 'a button'} under ${top.closest('[aria-label]')?.getAttribute('aria-label') || top.tagName}`);
+  }
+  return out;
+}, selector);
+
+for (const width of [1440, 1024, 911]) {
+  cases.push({
+    name: `nothing covers the pinned tools or the Survey panel: Properties, Stamp, Signature, a picked mark’s bar, ${width} wide`, kind: 'look',
+    async run(t) {
+      const user = await t.makeUser('cards');
+      const doc = await t.makeDoc(user, { name: 'Cards.pdf' });
+      const page = await t.openWindow({ user, width, height: width === 911 ? 512 : 800 });
+      await t.openDoc(page, doc);
+      const checks = {}; let a0;
+      const look = async (card, survey) => {
+        await t.wait(500);
+        const shown = await page.evaluate(() => [...document.querySelectorAll('.props-panel')].some((el) => el.checkVisibility()));
+        const over = [...await covered(page, '.pinned-dock'), ...(survey ? await covered(page, '#survey-rail-panel') : [])];
+        checks[`${card}${survey ? ', Survey panel open' : ''}${over.length ? ` (${over.slice(0, 2).join('; ')})` : ''}`] = shown && over.length === 0;
+      };
+      for (const survey of [false, true]) {
+        if (survey) { await press(t, page, 'Survey'); await t.wait(500); }
+        for (const card of ['Stamp', 'Signature']) {
+          await press(t, page, 'Insert').catch(() => {});
+          if (!await t.button(page, card).isVisible().catch(() => false)) await press(t, page, 'Text');
+          await press(t, page, card); await look(card, survey);
+          await t.button(page, 'Close').click().catch(() => {}); await t.wait(250);
+        }
+        await t.idle(page);
+        if (!survey) await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.45]);
+        await t.idle(page); a0 = await t.at(page, 0.3, 0.38); await page.mouse.click(a0.x, a0.y); await t.wait(500);
+        const more = t.button(page, 'Expand menu'); if (await more.isVisible().catch(() => false)) await more.click();
+        await look('Properties', survey);
+        const behind = await page.evaluate(() => { const bar = document.querySelector('[data-selection-quick-bar]'); const card = [...document.querySelectorAll('.props-panel')].find((el) => el.checkVisibility()); if (bar?.dataset.visible !== 'true' || !card) return false; const b = bar.getBoundingClientRect(); const c = card.getBoundingClientRect(); return b.right > c.left + 1 && b.left < c.right - 1 && b.bottom > c.top && b.top < c.bottom; });
+        checks[`the mark’s bar and Properties apart${survey ? ', Survey panel open' : ''}`] = !behind;
+        await t.idle(page);
+      }
+      // Properties shut again: now the bar over a picked mark, close to the pins.
+      await press(t, page, 'Survey'); await t.wait(700);
+      a0 = await t.at(page, 0.3, 0.38); await page.mouse.click(a0.x, a0.y); await t.wait(500);
+      const less = t.button(page, 'Collapse menu'); if (await less.isVisible().catch(() => false)) await less.click();
+      for (const y of [0.12, 0.35, 0.5, 0.65]) {
+        await t.draw(page, 'r', [0.84, y - 0.03, 0.95, y + 0.03]); await t.idle(page);
+        const edge = await t.at(page, 0.84, y); await page.mouse.click(edge.x, edge.y); await t.wait(450);
+        const bar = await page.evaluate(() => document.querySelector('[data-selection-quick-bar]')?.dataset.visible === 'true');
+        const over = await covered(page, '.pinned-dock');
+        checks[`the bar at ${y}${bar ? '' : ' (not shown)'}${over.length ? ` (${over[0]})` : ''}`] = bar && !over.length;
+        await t.idle(page);
+      }
+      return t.share(checks);
+    },
+  });
+}
 for (const [theme, width, height] of [['dark', 1440, 900], ['light', 1440, 900], ['dark', 1024, 700], ['dark', 911, 512]]) {
   const tag = `${theme}-${width}`;
   const parts = (screens, size) => { const all = Object.entries(screens); const out = []; for (let i = 0; i < all.length; i += size) out.push(Object.fromEntries(all.slice(i, i + size))); return out; };
@@ -218,5 +283,75 @@ cases.push({ name: 'phones get the phone layout, pen or not, and small laptops t
     ['a touch laptop at 150%', 4, 6, 2, 911, 512, 'computer'], ['a laptop at 200%', 4, 4, 2, 960, 540, 'computer'], ['a tablet with a pen', 4, 4, 1, 800, 1280, 'computer']];
   for (const [name, main, any, hover, width, height, want] of devices) { const got = await t.layoutOf({ main, any, hover, width, height }); if (got !== want) wrong.push(`${name} got the ${got} layout`); }
   return { score: 1 - wrong.length / devices.length, note: wrong.join('; ') || `${devices.length} devices` };
+} });
+// Every menu and window a person can open from the frame, in a short window (a
+// laptop at 150%): nothing cut off by the window, nothing lying over a control.
+/** The open menus and windows with a control the window cuts, or another part covers. */
+const cutOrCovered = (page) => page.evaluate(() => {
+  const POP = '[role=menu],[role=dialog],[class*=popover],[class*=-card],[class*=flyout],.left-rail__panel'; const seen = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !e.closest('[inert],[aria-hidden=true]'); const wrong = []; let open = 0;
+  for (const pop of document.querySelectorAll(POP)) {
+    if (!seen(pop) || pop.getBoundingClientRect().width < 60 || pop.parentElement.closest(POP) || pop.matches('.documents-desktop-card')) continue; open += 1;
+    for (const c of pop.querySelectorAll('button,input,select,[role^=menuitem],a')) {
+      const r = c.getBoundingClientRect(); if (!r.width || !seen(c)) continue;
+      let scrolled = false; for (let p = c.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) { const q = p.getBoundingClientRect(); if (r.bottom > q.bottom + 1 || r.top < q.top - 1) scrolled = true; }
+      if (scrolled) continue; const name = (c.getAttribute('aria-label') || c.textContent.trim()).slice(0, 24);
+      if (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.top < -1 || r.left < -1) wrong.push(`${name} is cut off`);
+      else { const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (top && !c.contains(top) && !top.contains(c) && !c.closest('label')?.contains(top)) wrong.push(`${name} is covered`); }
+    }
+  }
+  return { open, wrong };
+});
+for (const [part, opens, opener = null] of [
+  ['the rails and the page', ['Share or export', 'Toolbars', 'Keyboard shortcuts', 'History', 'Open account menu', 'Pin a tool', 'Pinned tools menu', 'View', 'corner']],
+  ['Share or export', ['Share…', 'Send to Walkthru', 'Send to Plot', 'Export PDF…', 'Export PowerPoint', 'Save to OneDrive…', 'Save to Google Drive…'], 'Share or export'],
+  ['the account menu', ['Settings', 'Connected Storage', 'Help & support'], 'Open account menu'],
+]) cases.push({ name: `every menu and window fits a short window: ${part}`, kind: 'look', run: async (t) => {
+  const user = await t.makeUser('look-short'); const doc = await t.makeDoc(user, { name: `Short ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) }); const page = await t.openWindow({ user, width: 911, height: 512 }); await t.openDoc(page, doc); await t.drawn(page); const checks = {};
+  for (const name of opens) {
+    const spots = name === 'corner' ? [[0.03, 0.03], [0.97, 0.03], [0.03, 0.95], [0.97, 0.95]] : [null];
+    for (const spot of spots) {
+      if (spot) { const q = await t.at(page, ...spot); await page.mouse.click(q.x, q.y, { button: 'right' }); } else { await t.button(page, opener || name).click(); if (opener) { await t.wait(300); await page.getByRole('menuitem').filter({ hasText: name }).filter({ visible: true }).first().click(); await t.wait(500); } }
+      await t.wait(400); const { open, wrong } = await cutOrCovered(page); checks[`${name}${spot ? ` ${spot.join(' ')}` : ''}: ${open ? wrong.slice(0, 2).join(', ') || 'fits' : 'nothing opened'}`] = open > 0 && !wrong.length;
+      for (let i = 0; i < 2; i += 1) await t.key(page, 'Escape', 200);
+      const shut = page.locator('.left-rail__close').filter({ visible: true }).first(); if (await shut.isVisible().catch(() => false)) { await shut.click(); await t.wait(300); }
+    }
+  }
+  return t.share(checks);
+} });
+cases.push({ name: 'the bar over a picked mark shows wherever the mark lies: corners, a tiny one, one that fills the page, zoomed in', kind: 'look', run: async (t) => {
+  const user = await t.makeUser('look-bar'); const doc = await t.makeDoc(user, { name: `Bar ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(2) }); const checks = {};
+  const page = await t.openWindow({ user, width: 1200, height: 760 }); await t.openDoc(page, doc); await t.drawn(page);
+  const seen = async (name) => { const at = await t.until(() => page.evaluate(() => { const bar = document.querySelector('.selection-quick-bar[data-visible=true]'); const r = bar?.getBoundingClientRect();
+    if (!r?.width) return false; const b = bar.querySelector('button').getBoundingClientRect(); const top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return r.x >= 0 && r.y >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && bar.contains(top); }), 2500); checks[name] = at !== null; };
+  const pick = async ([x0, y0, , y1]) => { const p = await t.at(page, x0 + 0.001, (y0 + y1) / 2); await page.mouse.click(p.x, p.y); };
+  for (const [name, box] of [['top left', [0.01, 0.01, 0.06, 0.07]], ['top right', [0.93, 0.01, 0.99, 0.07]], ['bottom left', [0.01, 0.86, 0.06, 0.93]], ['bottom right', [0.93, 0.86, 0.99, 0.93]], ['tiny', [0.45, 0.45, 0.47, 0.47]], ['fills the page', [0.02, 0.02, 0.98, 0.96]]]) {
+    await t.draw(page, 'r', box); await t.key(page, 'v', 300); await pick(box); await seen(name);
+    if (name === 'fills the page') { await page.mouse.move(600, 420); await page.keyboard.down('Control'); for (let i = 0; i < 8; i += 1) { await page.mouse.wheel(0, -120); await t.wait(60); } await page.keyboard.up('Control'); await t.wait(900); await seen('zoomed in on it'); }
+    else { await t.key(page, 'Delete', 300); await t.key(page, 'Escape', 200); }
+  }
+  return t.share(checks);
+} });
+cases.push({ name: 'New / Import opens at its top in a short window', kind: 'look', run: async (t) => {
+  const user = await t.makeUser('look-new'); await t.makeDoc(user, { name: 'One.pdf' }); const page = await t.openWindow({ user, width: 911, height: 420 }); await t.homeReady(page); await t.button(page, 'New / Import').click(); await t.wait(700);
+  const at = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('[data-home-new-sheet], [data-home-new-sheet] *')].map((e) => e.scrollTop))); return t.right(at === 0, `scrolled down ${at} px`);
+} });
+// Words picked near every edge of the page, and beside the pinned tools.
+cases.push({ name: 'the menu over picked words stays in the window, off the words and off the pinned tools', kind: 'look', run: async (t) => {
+  const file = await PDFDocument.create(); const font = await file.embedFont(StandardFonts.Helvetica); const sheet = file.addPage([792, 612]); const checks = {};
+  const spots = [[30, 588, 'Top left words'], [660, 588, 'Top right words'], [672, 330, 'By tools'], [664, 290, 'Near tools'], [30, 14, 'Bottom left words'], [660, 14, 'Bottom right words']]; for (const [x, y, words] of spots) sheet.drawText(words, { x, y, size: 13, font });
+  const user = await t.makeUser('look-words'); const pdf = Buffer.from(await file.save());
+  for (const [width, height] of [[1440, 900], [911, 640]]) {
+    const doc = await t.makeDoc(user, { name: `Words ${width}.pdf`, pdf }); const page = await t.openWindow({ user, width, height }); await t.openDoc(page, doc); await t.drawn(page); await t.button(page, 'View').last().click(); await t.wait(400); await page.getByRole('radio', { name: 'Fit width', exact: true }).filter({ visible: true }).first().click(); await t.wait(500); await t.key(page, 'Escape', 300); await t.key(page, 'm');
+    for (const [x, y, words] of spots) {
+      const a = await t.at(page, (x + 1) / 792, 1 - (y + 5) / 612); const z = await t.at(page, (x + font.widthOfTextAtSize(words, 13) - 1) / 792, 1 - (y + 5) / 612); if (a.y < 90 || a.y > height - 12) continue;
+      await page.mouse.move(a.x - 3, a.y); await page.mouse.move(a.x, a.y); await t.wait(480); await t.drag(page, a, z); await t.wait(450);
+      const bad = await page.evaluate(([y0, x0, x1]) => {
+        const menu = [...document.querySelectorAll('.text-selection-quick-menu')].find((e) => e.dataset.visible === 'true'); if (!menu) return `no menu for "${getSelection()}"`; const m = menu.getBoundingClientRect();
+        const pins = [...document.querySelectorAll('.pinned-dock')].find((e) => e.checkVisibility())?.getBoundingClientRect(); const over = (r) => r && m.right > r.left && m.left < r.right && m.bottom > r.top && m.top < r.bottom;
+        return [over(pins) && 'over the pinned tools', over({ left: x0, right: x1, top: y0 - 5, bottom: y0 + 5 }) && 'over the words', (m.left < 0 || m.top < 0 || m.right > innerWidth || m.bottom > innerHeight) && 'cut off'].filter(Boolean).join(', ');
+      }, [a.y, a.x, z.x]); checks[`${words} at ${width}: ${bad || 'fine'}`] = !bad; await t.key(page, 'Escape', 200);
+    }
+  }
+  return t.share(checks);
 } });
 export default cases;

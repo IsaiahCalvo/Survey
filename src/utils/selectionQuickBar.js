@@ -131,6 +131,7 @@ export function fitSelectionQuickBar(bar, room) {
 export function computeSelectionQuickBarPosition({
   selectionRect,
   keepOut = [],
+  avoid = [],
   dock = null,
   preferBelow = false,
   bounds,
@@ -182,7 +183,43 @@ export function computeSelectionQuickBarPosition({
     { left: Math.ceil(guards.right + QUICK_MENU_GAP), top, side: 'right' },
     { left: Math.floor(guards.left - QUICK_MENU_GAP - width), top, side: 'left' },
   ];
-  return candidates.find((spot) => fits(spot.left, spot.top) && clear(spot.left, spot.top)) || null;
+  const good = (spot) => fits(spot.left, spot.top) && clear(spot.left, spot.top);
+  // Off the pinned tools too: where the bar would lie over them it slides
+  // sideways, else takes another side. Over them beats no bar at all.
+  const solid = (avoid || []).filter(Boolean);
+  const hit = (spot) => solid.find((r) => spot.left < r.right + QUICK_MENU_GAP && spot.left + width > r.left - QUICK_MENU_GAP
+    && spot.top < r.bottom + QUICK_MENU_GAP && spot.top + height > r.top - QUICK_MENU_GAP);
+  for (const spot of solid.length ? candidates : []) {
+    const over = hit(spot);
+    const tries = over ? [
+      { ...spot, left: Math.floor(over.left - QUICK_MENU_GAP - width) },
+      { ...spot, left: Math.ceil(over.right + QUICK_MENU_GAP) },
+    ].sort((a, b) => Math.abs(a.left - spot.left) - Math.abs(b.left - spot.left)) : [spot];
+    const free = tries.find((next) => good(next) && !hit(next));
+    if (free) return free;
+  }
+  const beside = candidates.find(good);
+  if (beside) return beside;
+  // The pick fills the view (a big mark, or zoomed in on one): no spot beside
+  // it is left. The docked bar stays where it is; else the bar lies inside the
+  // mark, near the top of what shows, off its handles and its rotate grabber.
+  // With no bar at all, colour, Delete and More were gone just then.
+  const offGrabbers = (spot) => !(keepOut || []).some((r) => r && spot.left < r.right + QUICK_MENU_GAP
+    && spot.left + width > r.left - QUICK_MENU_GAP && spot.top < r.bottom + QUICK_MENU_GAP
+    && spot.top + height > r.top - QUICK_MENU_GAP);
+  if (dock && offGrabbers(dock)) return dock;
+  const inset = 2 * QUICK_MENU_GAP;
+  const inner = {
+    left: Math.max(minLeft, sel.left + inset),
+    right: Math.min(box.right - margin, sel.right - inset) - width,
+    top: Math.max(minTop, Math.ceil(sel.top + inset)),
+    bottom: Math.min(box.bottom - margin, sel.bottom - inset) - height,
+  };
+  if (inner.right < inner.left || inner.bottom < inner.top) return null;
+  const inside = [inner.top, Math.floor(inner.bottom)].map((y, i) => ({
+    left: Math.round(Math.max(inner.left, Math.min(inner.right, centre - width / 2))), top: y, side: i ? 'above' : 'below',
+  })).filter(offGrabbers);
+  return inside.find((spot) => !hit(spot)) || inside[0] || null;
 }
 
 /** The selection frame: the union of the page layers' selection overlays. */

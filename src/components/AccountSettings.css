@@ -744,7 +744,8 @@
 }
 
 .account-btn-danger:not(:disabled):active {
-  background: color-mix(in srgb, var(--danger) 40%, transparent);
+  /* Darker than rest in the dark look, darker than hover in the light one. */
+  background: color-mix(in srgb, var(--danger-press) 22%, var(--pressed));
   border-color: var(--danger);
 }
 
@@ -1130,7 +1131,7 @@
 
 /* UX: same as the sidebar nav - the tab lifts a surface step and brightens
    its label; --text-3 on both sides was no hover. */
-.account-subscription-tab:hover {
+.account-subscription-tab:not(.active):hover {
   color: var(--text-1);
   background: var(--hover);
 }

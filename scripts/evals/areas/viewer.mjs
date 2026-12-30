@@ -7,28 +7,28 @@ const pageMenu = async (t, page, n, item) => { if (!await t.button(page, `Page $
 const count = (page) => page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('.survey-pdfjs-page-div[data-page-number]')].filter((e) => e.offsetParent).map((e) => +e.dataset.pageNumber)));
 const words = (page, n) => page.evaluate((num) => [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${num}"] .pdfjsTextLayer`)].map((e) => e.textContent).join(' '), n);
 const mixedSet = async () => { const pdf = await PDFDocument.create(); const font = await pdf.embedFont(StandardFonts.Helvetica); for (let i = 1; i <= 30; i += 1) pdf.addPage(i % 3 === 0 ? [1224, 792] : i % 5 === 0 ? [400, 600] : [612, 792]).drawText(`Sheet ${i}`, { x: 60, y: 300, size: 60, font }); return Buffer.from(await pdf.save()); };
+const reloads = (sets) => async (t) => {
+  const user = await t.makeUser('viewer'); const checks = {}; const plain = await t.plainPdf(24); const mixed = await mixedSet();
+  const spot = (page) => page.evaluate(() => { const v = [...document.querySelectorAll('[data-viewer-tab]')].find((e) => !e.dataset.tabBehind); const mx = innerWidth / 2; const my = innerHeight / 2; const away = (r) => Math.hypot(Math.max(r.left - mx, 0, mx - r.right), Math.max(r.top - my, 0, my - r.bottom)); const near = [...(v?.querySelectorAll('.survey-pdfjs-page-div[data-page-number]') || [])].map((e) => ({ n: +e.dataset.pageNumber, r: e.getBoundingClientRect() })).sort((a, b) => away(a.r) - away(b.r) || a.n - b.n)[0]; return near ? [near.n, Math.round(near.r.x), Math.round(near.r.y), Math.round(near.r.width)] : null; });
+  const one = async ([name, pdf, picks]) => {
+    const doc = await t.makeDoc(user, { name: `Layout ${name} ${Date.now() % 1e6}.pdf`, pdf }); const page = await t.openWindow({ user }); await t.openDoc(page, doc); await t.wait(1200);
+    const go = async () => { await page.mouse.move(700, 500); const across = picks.includes('Across'); if (picks.includes('Page by page')) for (let i = 0; i < 4; i += 1) { await page.keyboard.press('PageDown'); await t.wait(400); } else for (let i = 0; i < 30; i += 1) { await page.mouse.wheel(across ? 250 : 0, across ? 0 : 250); await t.wait(20); } await t.wait(900); };
+    if (picks[0] === 'at the place') await go();
+    for (const pick of picks.filter((p) => p !== 'at the place')) { if (pick === 'own zoom') { await page.mouse.move(700, 500); await page.keyboard.down('Control'); for (let i = 0; i < 3; i += 1) { await page.mouse.wheel(0, -60); await t.wait(120); } await page.keyboard.up('Control'); await t.wait(900); continue; } await page.getByRole('button', { name: 'View', exact: true }).filter({ visible: true }).last().click(); await t.wait(400); await page.getByRole('radio', { name: pick, exact: true }).filter({ visible: true }).first().click(); await t.wait(500); await page.keyboard.press('Escape'); await t.wait(700); }
+    if (picks[0] !== 'at the place') await go();
+    const was = await spot(page); await page.goto('/'); const seen = []; let end = Date.now() + 15000; while (Date.now() < end) { const at = await spot(page).catch(() => null); if (at && !seen.length) end = Date.now() + 3000; if (at && JSON.stringify(at) !== JSON.stringify(seen.at(-1))) seen.push(at); await t.wait(40); }
+    checks[`${name}: page ${was} to ${seen.join(' then ') || 'nothing'}`] = was?.[0] > 1 && seen.length === 1 && seen[0].every((n, i) => Math.abs(n - was[i]) <= (i ? 2 : 0)); await page.context().close();
+  };
+  const all = sets(plain, mixed);
+  for (let i = 0; i < all.length; i += 3) await Promise.all(all.slice(i, i + 3).map(one));
+  return t.share(checks);
+};
 export default [
   { name: 'a press on Open to a drawn page', kind: 'speed', async run(t) { const { doc, page } = await start(t, 'open'); const times = []; for (let i = 0; i < 3; i += 1) { await page.goto('/'); await t.homeReady(page); await t.wait(800); const row = page.getByText(doc.name, { exact: true }).filter({ visible: true }).first(); await row.click(); await t.wait(300); const s = Date.now(); await row.dblclick(); await page.locator('.survey-pdfjs-page-div canvas').filter({ visible: true }).first().waitFor({ timeout: 20000 }); times.push(Date.now() - s); } return t.fast(t.middle(times), 900, 4000); } },
   // The start's drawing of the last screen (rail-paint.js) must go once the document is up.
-  {
-    name: 'after a reload the page stands where it was, in every page layout', kind: 'works',
-    async run(t) {
-      const user = await t.makeUser('viewer'); const checks = {}; const plain = await t.plainPdf(24); const mixed = await mixedSet();
-      const spot = (page) => page.evaluate(() => { const v = [...document.querySelectorAll('[data-viewer-tab]')].find((e) => !e.dataset.tabBehind); const mx = innerWidth / 2; const my = innerHeight / 2; const away = (r) => Math.hypot(Math.max(r.left - mx, 0, mx - r.right), Math.max(r.top - my, 0, my - r.bottom)); const near = [...(v?.querySelectorAll('.survey-pdfjs-page-div[data-page-number]') || [])].map((e) => ({ n: +e.dataset.pageNumber, r: e.getBoundingClientRect() })).sort((a, b) => away(a.r) - away(b.r) || a.n - b.n)[0]; return near ? [near.n, Math.round(near.r.x), Math.round(near.r.y), Math.round(near.r.width)] : null; });
-      const one = async ([name, pdf, picks]) => {
-        const doc = await t.makeDoc(user, { name: `Layout ${name} ${Date.now() % 1e6}.pdf`, pdf }); const page = await t.openWindow({ user }); await t.openDoc(page, doc); await t.wait(1200);
-        const go = async () => { await page.mouse.move(700, 500); const across = picks.includes('Across'); if (picks.includes('Page by page')) for (let i = 0; i < 4; i += 1) { await page.keyboard.press('PageDown'); await t.wait(400); } else for (let i = 0; i < 30; i += 1) { await page.mouse.wheel(across ? 250 : 0, across ? 0 : 250); await t.wait(20); } await t.wait(900); };
-        if (picks[0] === 'at the place') await go();
-        for (const pick of picks.filter((p) => p !== 'at the place')) { await page.getByRole('button', { name: 'View', exact: true }).filter({ visible: true }).last().click(); await t.wait(400); await page.getByRole('radio', { name: pick, exact: true }).filter({ visible: true }).first().click(); await t.wait(500); await page.keyboard.press('Escape'); await t.wait(700); }
-        if (picks[0] !== 'at the place') await go();
-        const was = await spot(page); await page.goto('/'); const seen = []; const end = Date.now() + 5000; while (Date.now() < end) { const at = await spot(page).catch(() => null); if (at && JSON.stringify(at) !== JSON.stringify(seen.at(-1))) seen.push(at); await t.wait(40); }
-        checks[`${name}: page ${was} to ${seen.join(' then ') || 'nothing'}`] = was?.[0] > 1 && seen.length === 1 && seen[0].every((n, i) => Math.abs(n - was[i]) <= (i ? 2 : 0)); await page.context().close();
-      };
-      const all = [['Single', plain, []], ['Double', plain, ['Double']], ['Cover', plain, ['Cover']], ['Grid', plain, ['Grid']], ['Across', plain, ['Across']], ['Double, across', plain, ['Double', 'Across']], ['Page by page', plain, ['Page by page']], ['Fit width', plain, ['Fit width']], ['sheets of mixed sizes', mixed, []], ['mixed sizes, a wide sheet fitted', mixed, ['at the place', 'Fit page']]];
-      for (let i = 0; i < all.length; i += 3) await Promise.all(all.slice(i, i + 3).map(one));
-      return t.share(checks);
-    },
-  },
+  { name: 'after a reload the page stands where it was, in every page layout', kind: 'works', run: reloads((plain, mixed) => [['Single', plain, []], ['Double', plain, ['Double']], ['Cover', plain, ['Cover']], ['Grid', plain, ['Grid']], ['Across', plain, ['Across']], ['Double, across', plain, ['Double', 'Across']], ['Page by page', plain, ['Page by page']], ['Fit width', plain, ['Fit width']], ['sheets of mixed sizes', mixed, []], ['mixed sizes, a wide sheet fitted', mixed, ['at the place', 'Fit page']]]) },
+  // The last sheets' sizes come in after the kept place is taken: letting go of it too soon left a Grid 59 px to the side.
+  { name: 'after a reload at a zoom of your own the page stands where it was, with sheets of mixed sizes', kind: 'works', run: reloads((plain, mixed) => [['mixed sizes, Grid, own zoom', mixed, ['Grid', 'own zoom']], ['mixed sizes, Double, own zoom', mixed, ['Double', 'own zoom']], ['mixed sizes, Across, own zoom', mixed, ['Across', 'own zoom']]]) },
   // The sizes of the later sheets come in after the first is drawn: nothing may be fitted or placed by the first one's size.
   {
     name: 'sheets of mixed sizes: opens on the first, turns to the seventh and comes back to it, in every page layout', kind: 'works',
@@ -48,6 +48,17 @@ export default [
       const all = [['Double'], ['Grid'], ['Across'], ['Double', 'Across'], ['Page by page'], ['Cover', 'Page by page']];
       for (let i = 0; i < all.length; i += 3) await Promise.all(all.slice(i, i + 3).map(one));
       return t.share(checks);
+    },
+  },
+  {
+    name: 'open tabs keep their order after a drag, a reload and a link', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('viewer'); const pdf = await t.plainPdf(2); const page = await t.openWindow({ user }); const docs = []; for (const n of ['AAA', 'BBB', 'CCC']) docs.push(await t.makeDoc(user, { name: `${n} ${Date.now() % 1e6}.pdf`, pdf }));
+      for (const [i, doc] of docs.entries()) { if (i) { await page.mouse.click(16, 16); await t.wait(700); } await t.openDoc(page, doc); await t.wait(900); }
+      const order = () => page.evaluate(() => [...document.querySelectorAll('[data-pdf-tab-id]')].filter((e) => e.checkVisibility() && /AAA|BBB|CCC/.test(e.textContent)).map((e) => [e.textContent.match(/AAA|BBB|CCC/)[0], e.getBoundingClientRect().left]).sort((a, b) => a[1] - b[1]).map((e) => e[0]).join(' '));
+      const checks = {}; const has = async (what, want) => { const now = await order(); checks[`${what}: ${now}`] = now === want; }; await has('opened', 'AAA BBB CCC');
+      const box = (n) => page.locator('[data-pdf-tab-id]', { hasText: n }).filter({ visible: true }).first().boundingBox(); const from = await box('BBB'); const to = await box('AAA'); await page.mouse.move(from.x + 40, from.y + 10); await page.mouse.down(); for (let i = 1; i <= 15; i += 1) { await page.mouse.move(from.x + 40 + ((to.x - 10 - from.x) * i) / 15, from.y + 10); await t.wait(20); } await page.mouse.up(); await t.wait(900); await has('dragged', 'BBB AAA CCC');
+      await page.reload(); await t.drawn(page, 3000); await has('reloaded', 'BBB AAA CCC'); await page.goto(`/?docId=${docs[2].id}`); await t.drawn(page, 3500); await has('opened by a link to the last', 'BBB AAA CCC'); return t.share(checks);
     },
   },
   // Each way to go to a place turns to its page, and a side panel that closes keeps the page you read.

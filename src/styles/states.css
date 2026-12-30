@@ -91,6 +91,13 @@ input:is([type='checkbox'], [type='radio']) {
   background-color: var(--pressed) !important;
 }
 
+/* A bookmark row paints its own hover inline and is left out above by
+   [data-keyboard-control], so a press on it showed nothing. Not while one of
+   its own buttons or its name field is pressed. The lift outranks this. */
+[data-bookmark-drag-row][role='button']:active:not(:has(:is(button, input, [data-drag-rearrange-handle]):active)) {
+  background-color: var(--pressed-2, var(--pressed)) !important;
+}
+
 /* A chosen item already wears --surface-3, which in the light one look is
    the same grey as --pressed, so its press showed nothing. It takes the next
    step, --pressed-2 (suite colour table). Same exclusions as above; the old
@@ -113,6 +120,15 @@ input:is([type='checkbox'], [type='radio']) {
 /* --------------------------------------------------------------------------
    2. HOVER for the controls that had none. Desktop pointer only.
    -------------------------------------------------------------------------- */
+/* What lies on the grey ground (Home's rail and page header, Settings, a well
+   in a window) takes the ground's own hover and press: the panel's hover is
+   #f5f5f5 on #f4f4f6 in light, too close to see, and its press is the ground
+   itself in dark. White parts inside take the panel's back. */
+:is(.survey-hub .side, .survey-hub .main.paper > .header, .account-settings-sidebar, .account-settings-content, .suite-import-account, .suite-import-drop) {
+  --hover: var(--hover-ground); --pressed: var(--pressed-ground);
+}
+.account-settings-content .button-group { --hover: var(--hover-panel); --pressed: var(--pressed-panel); }
+
 @media (hover: hover) and (pointer: fine) {
   /* The home hub. Some of its row "More", close and mini buttons hard-code
      `background: 'transparent'` INLINE, which is why 25 classless hub buttons measured no hover at all.
@@ -141,7 +157,7 @@ input:is([type='checkbox'], [type='radio']) {
      plate paints a box that spills over its neighbours (the grip's plate
      covered the file icon beside it). These never paint a plate: the glyph
      brightens and grows a touch instead, matching the swatch hover. */
-  .survey-hub [data-glyph-only]:not(:where([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker, .documents-preview-share)):not(.hero-swatch):not([title='Edit color']):not([aria-label='Edit color']):not(:disabled):not([aria-disabled='true']):hover:not(:active) {
+  .survey-hub [data-glyph-only]:not(:where([aria-checked='true'], [aria-pressed='true'], [data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker, .documents-preview-share)):not(.hero-swatch):not([title='Edit color']):not([aria-label='Edit color']):not(:disabled):not([aria-disabled='true']):hover:not(:active) {
     background-color: transparent !important;
     color: var(--text-1);
   }
@@ -312,6 +328,24 @@ html[data-focus-ring='pointer'] :is(.tab-strip-list__open, .hero-swatch, .docume
 }
 [data-glyph-only][data-glyph-only]:not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:is([aria-label='Edit color'], [title='Edit color']):empty):active:is([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker, .documents-preview-share):not(:disabled) {
   background-color: var(--pressed) !important;
+}
+/* 2026-12-30: that press now shows a fill after all, as the bars, the rails and
+   Home already do ("a press must always show", KAL-1001). These buttons show a
+   fill under the mouse, so taking it away on the press made them LIGHTER under
+   the finger in the light look, and a chosen or gold one lost its colour: the
+   bar over a picked mark, the View card, a card's close and More, the
+   signature's inks and pens. Left out: colour swatches (their fill is the
+   user's colour), switches, tick boxes and grips. (`#root` is there for its
+   weight; body is what matches.) */
+:is(#root, body) [data-glyph-only]:not(:disabled, [aria-disabled='true'], .mobile-pdf-dock__side, .mobile-pdf-dock__center, .hero-swatch, .quick-style__dot, [data-quick-colour-preset], [data-quick-colour-custom], [data-quick-paint-swatch], [data-ink-swatch], [data-color-picker-hue], [data-color-picker-opacity], [data-color-picker-spectrum], [aria-label='Edit color'], [title='Edit color'], [role='switch'], [role='checkbox'], [data-drag-rearrange-handle], [aria-roledescription='sortable'], [data-keyboard-control], [data-doc-account-menu]):is(:active, [data-press]) {
+  background-color: var(--pressed) !important;
+  transition-duration: 0s;
+}
+:is(#root, body) [data-glyph-only][data-glyph-only]:is([aria-checked='true'], [aria-pressed='true'], [aria-selected='true'], .is-active, .view-drawer__cell):not(:disabled, [aria-disabled='true'], .hero-swatch, .quick-style__dot, [data-quick-colour-preset], [data-quick-colour-custom], [data-quick-paint-swatch], [data-ink-swatch], [data-hyperlink-color], [aria-label='Edit color'], [title='Edit color'], [role='switch'], [role='checkbox'], [data-drag-rearrange-handle], [aria-roledescription='sortable'], [data-keyboard-control]):is(:active, [data-press]) {
+  background-color: var(--pressed-2, var(--pressed)) !important;
+}
+:is(#root, body) [data-glyph-only][data-glyph-only][data-glyph-only]:is(.primary, .btn-primary, .hub-btn--primary, .btn-ink, .space-add-pages-icon-button):not(:disabled, [aria-disabled='true'], .is-danger):is(:active, [data-press]) {
+  background-color: var(--accent-press) !important;
 }
 [data-glyph-only] { -webkit-tap-highlight-color: transparent; }
 [data-glyph-only]:where(:not(#chrome-top-host *, #chrome-sub-toolbar-host *, .tab-bar *, [data-chrome-rail] *, .survey-rail__head *, .mobile-pdf-header *, .mobile-pdf-tools *, .mobile-pdf-dock *, .section-icon-btn)) > * { transition: transform 100ms var(--ease-out); }
@@ -841,3 +875,63 @@ html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar
   transition-duration: 0s;
   background-color: var(--pressed) !important;
 }
+
+/* --------------------------------------------------------------------------
+   The cross and the tick over a text box being typed in (TextEditOverlay.jsx).
+   They lie on the page, so they keep the page's own light colours in both
+   themes. The 44px pad round each is for a finger: with a mouse the two discs
+   stand side by side inside their pads.
+   -------------------------------------------------------------------------- */
+[data-text-edit-action] {
+  --pressed: transparent;
+  --pressed-2: transparent;
+  padding: 0;
+  justify-content: center;
+  outline: none;
+}
+[data-text-edit-action] > span {
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+[data-text-edit-action]:focus-visible > span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-text-edit-action='discard'] { justify-content: flex-end; }
+  [data-text-edit-action='keep'] { justify-content: flex-start; }
+  [data-text-edit-action='discard']:hover { --disc-fill: #e2e8f0; }
+  [data-text-edit-action='keep']:hover { --disc-fill: #1d4ed8; }
+}
+[data-text-edit-action='discard']:active { --disc-fill: #cbd5e1; }
+[data-text-edit-action='keep']:active { --disc-fill: #1e40af; }
+[data-text-edit-action]:active > span { transition: none; }
+
+/* Every tick box and the words beside it show the hand. No weight, so a
+   control's own cursor still wins. */
+:where(input[type='checkbox'], input[type='radio'], label:has(> input[type='checkbox'], > input[type='radio'])) { cursor: pointer; }
+:where(input:disabled, label:has(> input:disabled)) { cursor: not-allowed; }
+
+/* --------------------------------------------------------------------------
+   The cards of a page comment (PagePinsHost.jsx): written, read, replied to.
+   Their buttons are styled inline, so a hover has to outrank that.
+   -------------------------------------------------------------------------- */
+:is([data-pin-card], [data-pin-composer]) button {
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+@media (hover: hover) {
+  :is([data-pin-card], [data-pin-composer]) button:not(:disabled, [aria-selected='true'], [data-pin-status-pill], [data-pin-save], [data-pin-reply-send]):hover:not(:active) {
+    background-color: var(--hover) !important;
+  }
+  :is([data-pin-save], [data-pin-reply-send]):not(:disabled):hover:not(:active) {
+    background-color: var(--accent-light) !important;
+  }
+}
+:is([data-pin-card], [data-pin-composer]) button:active { transition-duration: 0s; }
+[data-pin-card] button[aria-label='More']:active { background-color: var(--pressed) !important; }
+:is([data-pin-save], [data-pin-reply-send]) { --pressed: var(--accent-press); }
+
+/* The colours of a hyperlink (HyperlinkDialog.jsx): a ring, never a fill. */
+@media (hover: hover) {
+  [data-hyperlink-color][aria-pressed='false']:hover { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 3px var(--border-strong) !important; }
+}
+[data-hyperlink-color][data-hyperlink-color][data-hyperlink-color]:active { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 5px var(--border-strong) !important; }

@@ -172,4 +172,41 @@ export default [
       return t.share(checks);
     },
   },
+  {
+    name: 'a picture dropped on a page lands there; with a PDF, or beside the page, it opens', kind: 'works',
+    async run(t) {
+      const { page, doc } = await setup(t, 'drop');
+      const carry = (types, point, drop) => page.evaluate(async ({ types: kinds, point: p, drop: let_go }) => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: 300, height: 200 });
+        canvas.getContext('2d').fillRect(0, 0, 300, 200);
+        const bytes = await new Promise((done) => { canvas.toBlob(done, 'image/png'); });
+        const data = new DataTransfer();
+        kinds.forEach((type, i) => data.items.add(new File([bytes], `p${i}.${type.split('/')[1]}`, { type })));
+        const fire = (name) => document.elementFromPoint(p.x, p.y).dispatchEvent(new DragEvent(name, { bubbles: true, cancelable: true, dataTransfer: data, clientX: p.x, clientY: p.y }));
+        fire('dragenter'); fire('dragover');
+        await new Promise((done) => { setTimeout(done, 150); });
+        const kind = document.querySelector('[data-testid=file-drop-overlay]')?.dataset.dropKind;
+        fire(let_go ? 'drop' : 'dragleave');
+        return kind;
+      }, { types, point, drop });
+      const spot = await t.at(page, 0.4, 0.4);
+      const checks = {};
+      checks['with a PDF it opens'] = await carry(['image/png', 'application/pdf'], spot, false) === 'viewer';
+      const beside = await page.evaluate(() => { const r = document.querySelector('.survey-pdfjs-page-div[data-page-number="1"]').getBoundingClientRect(); return { x: r.left - 40, y: r.top + r.height / 2 }; });
+      checks['beside the page it opens'] = await carry(['image/png'], beside, false) === 'viewer';
+      checks['on the page it says so'] = await carry(['image/png'], spot, true) === 'viewer-picture';
+      checks['one picture'] = (await t.until(async () => (await t.marks(page)).length === 1)) != null;
+      const [mark] = await t.marks(page);
+      const [left, top, width, height] = (mark?.box || '').split(',').map(Number);
+      const size = await page.evaluate(() => { const v = document.querySelector('svg[data-svg-annotation-layer="1"]').viewBox.baseVal; return { width: v.width, height: v.height }; });
+      checks['its middle where it was let go'] = Math.abs(left + width / 2 - size.width * 0.4) < 2 && Math.abs(top + height / 2 - size.height * 0.4) < 2;
+      await carry(['image/png', 'image/jpeg'], await t.at(page, 0.7, 0.7), true);
+      checks['two at once'] = (await t.until(async () => (await t.marks(page)).length === 3)) != null;
+      const before = await t.marks(page);
+      checks.saved = await t.settled(doc);
+      await page.reload(); await t.drawn(page, 1500);
+      checks['same after a reload'] = t.sameMarks(before, await t.marks(page));
+      return t.share(checks);
+    },
+  },
 ];

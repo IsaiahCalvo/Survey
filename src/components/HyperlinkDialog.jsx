@@ -154,6 +154,9 @@ export default function HyperlinkDialog({
                 height: 24,
                 borderRadius: '50%',
                 background: c.color,
+                // A press must not paint over the colour (states.css).
+                '--pressed': c.color,
+                '--pressed-2': c.color,
                 border: '1px solid var(--ink-ring)',
                 boxShadow: on ? '0 0 0 2px var(--surface-2), 0 0 0 4px var(--text-1)' : 'none',
                 padding: 0,

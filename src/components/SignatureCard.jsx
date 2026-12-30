@@ -18,7 +18,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from './DialogCard.jsx';
-import { viewerBounds, watchViewerBounds } from './SelectionQuickBar.jsx';
+import MotionPresence from './MotionPresence.jsx';
+import { watchRightCardFrame } from './SelectionQuickBar.jsx';
 import { withOwnHandlers } from './Tooltip.jsx';
 import {
   armLibraryItem,
@@ -44,23 +45,8 @@ import {
 import './SelectionPropertiesPanel.css';
 import './SignatureCard.css';
 import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
+import { SIGNATURE_ITEM_PREFIX, setSignatureCardOpen, useSignatureCardOpen } from './insertCardStore.js';
 import { useBackLayer } from '../utils/backNavigation.js';
-
-export const SIGNATURE_ITEM_PREFIX = 'signature:';
-
-const listeners = new Set();
-let open = false;
-const subscribe = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
-const isSignatureItem = (item) => String(item?.id || '').startsWith(SIGNATURE_ITEM_PREFIX);
-export const isSignatureCardOpen = () => open;
-export function setSignatureCardOpen(next) {
-  const value = Boolean(next);
-  if (value === open) return;
-  open = value;
-  if (!value && isSignatureItem(getArmedLibraryItem()?.item)) disarmLibraryItem();
-  listeners.forEach((listener) => listener());
-}
-export const useSignatureCardOpen = () => useSyncExternalStore(subscribe, isSignatureCardOpen, () => false);
 
 const useArmedId = () => useSyncExternalStore(
   subscribeLibraryPlacement,
@@ -174,7 +160,7 @@ export function AddSignatureDialog({ onClose, onSaved, userId = null }) {
               options={SIGNATURE_WIDTHS}
               value={widthId}
               onChange={setWidthId}
-              render={(option) => <span className="signature-width" style={{ height: Math.max(1, option.px) }} />}
+              render={(option) => <span className="signature-width" data-width={option.id} />}
             />
           )}
           {tab === 'draw' && (
@@ -238,6 +224,9 @@ export function AddSignatureDialog({ onClose, onSaved, userId = null }) {
 const closeCard = () => setSignatureCardOpen(false);
 const PRESS_OUTSIDE = { cardSelector: '[data-signature-card]', toggleLabel: 'Signature' };
 
+// The copy that plays the exit is found by nothing.
+const LEAVING_PROPS = Object.freeze({ 'data-signature-card': undefined, 'data-mark-library-panel': undefined });
+
 export default function SignatureCard({ enabled = false, phone = false, tip = null, userId = null }) {
   const isOpen = useSignatureCardOpen();
   const armedId = useArmedId();
@@ -253,11 +242,7 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
 
   useEffect(() => {
     if (!active) return undefined;
-    const place = () => {
-      const b = viewerBounds(phone);
-      setFrame({ top: b.top + 10, right: Math.max(10, window.innerWidth - b.right + 10) });
-    };
-    return watchViewerBounds(place);
+    return watchRightCardFrame(phone, setFrame);
   }, [active, phone]);
 
   useEffect(() => {
@@ -286,17 +271,24 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
     else armLibraryItem(item, { keep: true });
   }, [phone]);
 
-  if (!active || !frame || typeof document === 'undefined') return null;
+  if (!enabled || typeof document === 'undefined') return null;
+  const shown = Boolean(active && frame);
+  // It glides in and out as the Properties card does.
+  const presence = (card) => createPortal(
+    <MotionPresence open={shown} kind="panel" closingProps={LEAVING_PROPS}>{card}</MotionPresence>,
+    document.body,
+  );
+  if (!shown) return <>{presence(null)}</>;
   const chip = typeof tip === 'function' ? tip : () => ({});
   return (
     <>
-      {createPortal(
+      {presence(
         <section
-          className="props-panel signature-card"
+          className="props-panel props-panel--glides signature-card"
           data-signature-card=""
           data-mark-library-panel=""
           aria-label="Signature"
-          style={{ top: frame.top, right: frame.right }}
+          style={{ top: frame.top, right: frame.right, '--card-slide': `${-frame.slide}px` }}
         >
           <header className="props-panel__header">
             <div className="props-panel__heading"><div className="props-panel__count">Signature</div></div>
@@ -370,7 +362,6 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
             </div>
           </div>
         </section>,
-        document.body,
       )}
       {adding && (
         <AddSignatureDialog

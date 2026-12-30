@@ -15,6 +15,7 @@ import {
   readTabSession,
   savedPlace,
   serializeTabSession,
+  stripInSavedOrder,
   tabIdsForCloseAction,
   tabSessionStorageKey,
   tabsWithUnsavedWork,
@@ -156,6 +157,15 @@ test('restore plan: saved order, deleted or unshared documents skipped, open one
   assert.deepEqual(planTabRestore(null, library, [home]), { rows: [], activeDocumentId: null, skipped: [] });
 });
 
+test('a document opened by a link takes its saved place in the strip, a new one goes last', () => {
+  const order = ['doc-2', 'doc-1', 'doc-3'];
+  const ids = (tabs) => stripInSavedOrder(tabs, order).map((tab) => tab.id);
+  assert.deepEqual(ids([home, cloud(1), cloud(2), cloud(3)]), [HOME, 't2', 't1', 't3'], 'doc 1 came by link, before the others');
+  assert.deepEqual(ids([home, cloud(9), cloud(2), cloud(1), cloud(3)]), [HOME, 't2', 't1', 't3', 't9'], 'doc 9 was not in the strip');
+  assert.deepEqual(ids([home, local(5), cloud(2)]), [HOME, 't2', 't5'], 'a file with no id keeps going');
+  assert.deepEqual(stripInSavedOrder([home, cloud(1)]), [home, cloud(1)]);
+});
+
 test('a document comes back on its page, at its zoom', () => {
   const zoomed = { ...cloud(1), viewState: { pageNum: 21, zoomMode: 'manual', scale: 1.38, place: { page: 22, x: 306, y: 785 } } };
   const fitted = { ...cloud(2), viewState: { pageNum: 7, zoomMode: 'fitWidth', scale: 1.01, place: { page: 7, x: 306, y: 410 } } };
@@ -175,6 +185,10 @@ test('a document comes back on its page, at its zoom', () => {
   assert.deepEqual(savedPlace({ pageNum: 3, zoomMode: 'fitPage', scale: 0.76, place: { page: 3, x: 1, y: 2, fit } }), { page: 3, mode: 'fitPage', x: 1, y: 2, fit });
   assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', x: 1, y: 2, fit }), { page: 3, mode: 'fitPage', x: 1, y: 2, fit });
   assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', fit: { scale: 0, w: 1440, h: 868 } }), { page: 3, mode: 'fitPage' });
+  // A set of mixed sheets keeps their sizes; a broken list is left out.
+  const sizes = [[612, 792, 2], [1224, 792, 1]];
+  assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', sizes }), { page: 3, mode: 'fitPage', sizes });
+  for (const bad of [[[612, 792, 2]], [[612, 792, 2], [0, 792, 1]], [[612, 792, 2], [612, 792, 1.5]], 'x']) assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', sizes: bad }), { page: 3, mode: 'fitPage' });
   // A broken record opens at the start.
   for (const bad of [null, {}, { page: 0 }, { page: 'x', mode: 'manual', scale: 2 }, { page: 1, mode: 'manual', scale: 0 }]) assert.equal(savedPlace(bad), null);
 });

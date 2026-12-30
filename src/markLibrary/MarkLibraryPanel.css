@@ -191,12 +191,14 @@ html[data-look="suite"] .mark-library__tabs { background: var(--surface-2); }
 }
 
 .mark-library__tile.is-armed,
-.mark-library__tile.is-selected { background: var(--pressed); border-color: var(--border-strong); }
+.mark-library__tile.is-selected { background: var(--surface-3); border-color: var(--border-strong); }
 .mark-library__tile.is-armed .mark-library__name { color: var(--text-1); font-weight: 600; }
 
 @media (hover: hover) {
   .mark-library__tile:not(.is-armed):not(.is-selected):hover { background: var(--hover); }
 }
+/* The press shows on the whole tile, picked or not (suite states table). */
+.mark-library__tile.mark-library__tile.mark-library__tile:has(> .mark-library__trigger:active) { background: var(--pressed-2, var(--pressed)); }
 
 .mark-library__tile:focus-visible,
 .mark-library__trigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
@@ -345,6 +347,9 @@ html[data-look="suite"] .mark-library__tabs { background: var(--surface-2); }
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mark-library__link:hover { color: var(--text-1); }
 }
 
 .mark-library__tokens {

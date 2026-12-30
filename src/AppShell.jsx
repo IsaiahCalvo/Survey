@@ -97,7 +97,7 @@ import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
 import { HubChromeContext } from './home/HubShell.jsx';
 import { expectDocumentOverHome, setHomeCovered } from './home/rowsInTurn.js';
 import { useConfirmDialog } from './components/dialogPrompts';
-import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, hasMarksOnlyInOpenTab, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, hasMarksOnlyInOpenTab, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, stripInSavedOrder, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
 import { useVisitorDocument } from './tabs/useVisitorDocument.js';
 import {
@@ -192,13 +192,13 @@ import { sanitizeZoomInput } from './utils/pageNavigationMath.js';
 import { showsColourRule, showsPaintSwatch, showsQuickColourDots } from './utils/toolbarColourGroup.js';
 import { FIVE_GROUP_SHAPE_IDS, isAreaEditing, REGION_TOOLBAR_OPENING_STATE, resolveToolBarGroup, showsFormatRow, showsSurveyRow } from './utils/toolbarRows.js';
 import { LINE_STYLE_SAMPLE_ICONS, lineStyleOptionsWith } from './utils/lineStyleOptions.js';
-import SelectionQuickBar from './components/SelectionQuickBar.jsx';
-import SelectionPropertiesPanel, { PropertiesPanelDockHost } from './components/SelectionPropertiesPanel.jsx';
-import StampPickerCard from './components/StampPickerCard.jsx';
-import SignatureCard from './components/SignatureCard.jsx';
-import InsertImagePasteHost from './components/InsertImage.jsx';
+import './viewerCardStyles.js';
+import PropertiesPanelDockHost from './components/PropertiesPanelDockHost.jsx';
+import InsertImagePasteHost, { dropImageFiles } from './components/InsertImage.jsx';
+import { pageElementAt, placingBlockedReason } from './markLibrary/markLibraryPlacement.js';
+import { isPictureDrag } from './utils/fileDrop.js';
 import { LineEndingsMenu } from './components/LineEndingsPicker.jsx';
-import { PenTypeMenu } from './components/PenTypePicker.jsx';
+import { PenTypeMenu, loadPenTypeParts } from './components/penTypeParts.js';
 import OpacityMenu from './components/OpacityMenu.jsx';
 import { OPACITY_LABELS, suiteOpacityPills } from './utils/suiteOpacity.js';
 import { isToolGroupPressed } from './utils/toolbarToolPressed.js';
@@ -220,6 +220,8 @@ import { SHEET_VIEW_EVENT, narrowSheets, onSheetBarButton, parseGridColumns, pro
 import { openDeviceFile, renameDeviceFile, replaceDeviceFilePages } from './home/deviceFileActions.js';
 import { DOCUMENT_GONE_EVENT } from './services/documentGone.js';
 import { DEVICE_ACTOR_ID, DEVICE_FILE_LEAVE_EVENT, isDeviceDocumentId } from './services/deviceFiles.js';
+import { fileIsThere, lateFileOf, mayReloadForLateFile } from './utils/lateFile.js';
+import { newerBuildIsOut } from './utils/newerBuild.js';
 import { canReachServer } from './utils/serverReachable.js';
 
 // Nightly 'page-spreads': Drawboard's View settings names (pageSpreads.js).
@@ -344,16 +346,30 @@ const MemoTabBar = memo(TabBar);
 // No props: these only change from their own state and window events.
 const MemoSaveLogBanner = memo(SaveLogBanner);
 const MemoToastHost = memo(ToastHost);
+// The bar over a picked mark, the Properties panel and the Stamp and Signature
+// cards are only ever seen in a document, so they load with it too. Their
+// stylesheets stay in the main one (viewerCardStyles.js).
+const SelectionQuickBarChunk = preloadedComponent(() => import('./components/SelectionQuickBar.jsx'));
+const SelectionQuickBar = SelectionQuickBarChunk.Component;
+const SelectionPropertiesPanelChunk = preloadedComponent(() => import('./components/SelectionPropertiesPanel.jsx'));
+const SelectionPropertiesPanel = SelectionPropertiesPanelChunk.Component;
+const StampPickerCardChunk = preloadedComponent(() => import('./components/StampPickerCard.jsx'));
+const StampPickerCard = StampPickerCardChunk.Component;
+const SignatureCardChunk = preloadedComponent(() => import('./components/SignatureCard.jsx'));
+const SignatureCard = SignatureCardChunk.Component;
+const VIEWER_CARDS = [SelectionQuickBarChunk, SelectionPropertiesPanelChunk, StampPickerCardChunk, SignatureCardChunk];
 // A rail chunk that fails to download (offline, stale deploy) must not stop the
 // viewer opening: its area just stays empty (and asks again when it next mounts).
 const loadPDFViewerModule = () => Promise.all([
   import('./PDFViewer'),
   PDFSidebarChunk.load().catch(() => null),
   SurveySpacesRailChunk.load().catch(() => null),
+  ...VIEWER_CARDS.map((chunk) => chunk.load().catch(() => null)),
+  loadPenTypeParts().catch(() => null),
 ]).then(([viewerModule]) => viewerModule);
 // If the viewer chunk itself fails, one quiet line sits where the document
 // would be instead of the app's crash screen (plain React.lazy kept the
-// failure and rethrew it on every open). Tapping it reloads the page: Chromium
+// failure and rethrew it on every open). Pressing it reloads the page: Chromium
 // and WebKit both remember a failed module download for the life of the page
 // and never ask the network again (checked 2026-10-06), so retrying in place
 // cannot succeed there. In a production build main.jsx's vite:preloadError
@@ -363,36 +379,48 @@ const viewerLoadFailedStyle = {
   background: 'var(--surface-0)', color: 'var(--text-3)', font: 'inherit',
   fontSize: 13, lineHeight: '18px', cursor: 'pointer',
 };
-function ViewerLoadFailed() {
+function ViewerLoadFailed({ error }) {
   // 2026-10-07 (phone loading): the page reloads by itself instead of waiting
-  // for the tap - at once when the device is online (shares main.jsx's
-  // once-per-20 s guard, so it can never loop), otherwise as soon as the
-  // connection comes back. "Online" with no real signal waits too (KAL-977).
+  // for the press - at once when the device is online (shares main.jsx's
+  // once-per-20 s guard), otherwise as soon as the connection comes back.
+  // "Online" with no real signal waits too (KAL-977). Right after an update the
+  // file may still be on its way (KAL-1053): then it asks for the file every
+  // two seconds and reloads once it is there, a few times at most.
   useEffect(() => {
     let live = true;
+    let timer = 0;
+    const file = lateFileOf(error);
+    const until = Date.now() + 120000;
     const reload = async () => {
-      if (!(await canReachServer(import.meta.env.VITE_SUPABASE_URL, { timeoutMs: 4000 })) || !live) return;
+      clearTimeout(timer);
+      let since;
       try {
-        const last = Number(window.sessionStorage.getItem('__vite_preload_reloaded_at') || 0);
-        if (Number.isFinite(last) && Date.now() - last < 20000) return;
-        window.sessionStorage.setItem('__vite_preload_reloaded_at', String(Date.now()));
+        since = Date.now() - (Number(window.sessionStorage.getItem('__vite_preload_reloaded_at')) || 0);
       } catch {
         // Storage unavailable: the guard can't be recorded, so an automatic
-        // reload could loop. Leave it to the tap below.
+        // reload could loop. Leave it to the press below.
         return;
       }
-      window.location.reload();
+      const there = Boolean(file) && since > 3000 && await fileIsThere(file);
+      const ready = there || (since >= 20000 && await canReachServer(import.meta.env.VITE_SUPABASE_URL, { timeoutMs: 4000 })
+        && (!file || await newerBuildIsOut()));
+      if (!live) return;
+      if (ready && mayReloadForLateFile(window.sessionStorage)) {
+        window.sessionStorage.setItem('__vite_preload_reloaded_at', String(Date.now()));
+        window.location.reload();
+      } else if (!ready && Date.now() < until) timer = setTimeout(reload, since < 20000 ? 2000 : 5000);
     };
     window.addEventListener('online', reload);
     reload();
     return () => {
       live = false;
+      clearTimeout(timer);
       window.removeEventListener('online', reload);
     };
-  }, []);
+  }, [error]);
   return (
     <button type="button" onClick={() => window.location.reload()} style={viewerLoadFailedStyle}>
-      Couldn&rsquo;t open this file. Tap to try again.
+      Couldn&rsquo;t open this file yet. Survey keeps trying. Press to try now.
     </button>
   );
 }
@@ -2432,10 +2460,10 @@ export default function App({ devPreviewReturnTab = null }) {
         restorePending: true,
       };
     });
-    setTabs((prev) => [
+    setTabs((prev) => stripInSavedOrder([
       ...prev,
       ...restored.filter((t) => !prev.some((open) => isSameDocumentTab(open, t.file, t.filePath))),
-    ]);
+    ], plan.order));
     const target = plan.activeDocumentId
       ? restored.find((t) => t.documentId === plan.activeDocumentId)
       : null;
@@ -2693,6 +2721,10 @@ export default function App({ devPreviewReturnTab = null }) {
     return () => window.removeEventListener(RENAME_OPEN_DOCUMENT_EVENT, rename);
   }, [signedInForRename, notMineToRename]);
   const isViewerVisible = activeTab && !activeTab.isHome && selectedPDF && currentView === 'viewer';
+  // The parts seen only over a document are put in place with the first one, so
+  // Home does not ask for their code as it starts. They stay after that.
+  const [viewerWasShown, setViewerWasShown] = useState(false);
+  if (isViewerVisible && !viewerWasShown) setViewerWasShown(true);
   // A See plans button over an open document (KAL-1046): Home is inert there,
   // so its own Settings would show but take no click. This one opens instead
   // (home/openSettings.js).
@@ -3187,8 +3219,19 @@ export default function App({ devPreviewReturnTab = null }) {
   const viewerDropAreaRef = useRef(null);
   const { dropProps: viewerDropProps, overlay: viewerDropOverlay } = useFileDropZone({
     enabled: Boolean(isViewerVisible && !isNarrowShell),
-    resolveTarget: () => ({ key: 'viewer', kind: 'viewer', el: viewerDropAreaRef.current }),
-    onDropFiles: (files) => dashboardRef.current?.uploadDroppedFiles?.(files, { open: true }),
+    // A picture held over a page goes on that page, as a pasted one does. Beside
+    // the pages it still opens as a document of its own.
+    resolveTarget: (event) => {
+      const page = isPictureDrag(event.dataTransfer) && isFeatureOn('insert-image') && !placingBlockedReason()
+        ? pageElementAt(viewerDropAreaRef.current, event.clientX, event.clientY)
+        : null;
+      if (page) return { key: `page:${page.dataset.pageNumber}`, kind: 'viewer-picture', el: page, at: { clientX: event.clientX, clientY: event.clientY } };
+      return { key: 'viewer', kind: 'viewer', el: viewerDropAreaRef.current };
+    },
+    onDropFiles: (files, target) => {
+      if (target?.kind === 'viewer-picture') { dropImageFiles(files, target.at); return; }
+      dashboardRef.current?.uploadDroppedFiles?.(files, { open: true });
+    },
   });
 
   // w42 (2026-09-26, owner report from an 840px split view): the desktop tool
@@ -7192,7 +7235,7 @@ export default function App({ devPreviewReturnTab = null }) {
           same picker), and a Survey Marker's entity changes through the
           entity bar's write. On the phone it holds Duplicate and Delete only;
           colour and line stay on the phone's own selection strip. */}
-      <SelectionQuickBar
+      {viewerWasShown && <SelectionQuickBar
         enabled={Boolean(isViewerVisible && bottomToolbarApi)}
         phone={Boolean(isMobileViewer)}
         api={bottomToolbarApi}
@@ -7217,9 +7260,9 @@ export default function App({ devPreviewReturnTab = null }) {
         layerState={leftRailApi?.layerState || null}
         documentId={leftRailApi?.documentId || null}
         textFormat={textFormatSource}
-      />
+      />}
       {/* Nightly 'properties-panel': Drawboard's Expand menu card. */}
-      <SelectionPropertiesPanel
+      {viewerWasShown && <SelectionPropertiesPanel
         enabled={Boolean(isViewerVisible && bottomToolbarApi)}
         phone={Boolean(isMobileViewer)}
         api={bottomToolbarApi}
@@ -7230,10 +7273,10 @@ export default function App({ devPreviewReturnTab = null }) {
         documentId={leftRailApi?.documentId || null}
         tip={chromeTip}
         textFormat={textFormatSource}
-      />
+      />}
       {/* Nightly 'stamp-tool': Drawboard's Stamp card (the Text group's Stamp button opens it). */}
-      <StampPickerCard enabled={Boolean(isViewerVisible && isFeatureOn('stamp-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} />
-      <SignatureCard enabled={Boolean(isViewerVisible && isFeatureOn('signature-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} userId={user?.id || null} />
+      {viewerWasShown && <StampPickerCard enabled={Boolean(isViewerVisible && isFeatureOn('stamp-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} />}
+      {viewerWasShown && <SignatureCard enabled={Boolean(isViewerVisible && isFeatureOn('signature-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} userId={user?.id || null} />}
       {/* Nightly 'insert-image': a picture pasted from the clipboard becomes an image mark. */}
       <InsertImagePasteHost enabled={Boolean(isViewerVisible && isFeatureOn('insert-image'))} />
 

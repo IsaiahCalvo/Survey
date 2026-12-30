@@ -126,8 +126,25 @@ test('keep-out: a tall selection and all its grabbers stay clear', () => {
   assert.ok(!hits(barRect(p), grabber));
 });
 
-test('placement: hides if the pick fills the viewer or the bar itself cannot fit', () => {
-  assert.equal(computeSelectionQuickBarPosition({ selectionRect: VIEWER, bounds: VIEWER, ...BAR }), null);
+test('placement: a pick that fills the view holds the bar inside, near its top, off its grabbers', () => {
+  const fills = computeSelectionQuickBarPosition({ selectionRect: VIEWER, bounds: VIEWER, ...BAR });
+  assert.deepEqual(fills, { left: Math.round((VIEWER.left + VIEWER.right - BAR.barWidth) / 2), top: VIEWER.top + 2 * QUICK_MENU_GAP, side: 'below' });
+  // Zoomed in, with every edge out of sight.
+  const huge = { left: -4000, top: -4000, right: 6000, bottom: 6000 };
+  const zoomed = computeSelectionQuickBarPosition({ selectionRect: huge, bounds: VIEWER, ...BAR });
+  assert.equal(zoomed.top, VIEWER.top + QUICK_BAR_MARGIN);
+  // A grabber where the bar would lie: the foot of the view instead.
+  const grabber = { left: 700, top: 110, right: 740, bottom: 150 };
+  const foot = computeSelectionQuickBarPosition({ selectionRect: huge, keepOut: [grabber], bounds: VIEWER, ...BAR });
+  assert.deepEqual([foot.top, foot.side], [VIEWER.bottom - QUICK_BAR_MARGIN - BAR.barHeight, 'above']);
+});
+
+test('placement: a docked bar stays docked over a pick that fills the view', () => {
+  const dock = dockedBarPosition(VIEWER, BAR.barWidth, BAR.barHeight);
+  assert.equal(computeSelectionQuickBarPosition({ selectionRect: { left: -4000, top: -4000, right: 6000, bottom: 6000 }, dock, bounds: VIEWER, ...BAR }), dock);
+});
+
+test('placement: hides if the bar itself cannot fit', () => {
   assert.equal(computeSelectionQuickBarPosition({ selectionRect: VIEWER, bounds: VIEWER, barWidth: 2000, barHeight: 36 }), null);
 });
 
@@ -456,4 +473,23 @@ test('a bar too wide for the page area gives parts up until it fits', () => {
   const noMore = makeBar(false);
   fitSelectionQuickBar(noMore, 200);
   assert.equal(noMore.attrs['data-tight'], 'count words', 'without More, Duplicate and Delete stay');
+});
+
+test('the bar never lies over the pinned tools: it slides beside them, or takes another side', () => {
+  const pins = { left: 1340, top: 350, right: 1378, bottom: 456 };
+  const over = (p) => p.left < pins.right && p.left + BAR.barWidth > pins.left && p.top < pins.bottom && p.top + BAR.barHeight > pins.top;
+  const sel = { left: 1290, top: 420, right: 1330, bottom: 440 };
+  const plain = computeSelectionQuickBarPosition({ selectionRect: sel, bounds: VIEWER, ...BAR });
+  assert.equal(over(plain), true, 'without them it stands there');
+  const beside = computeSelectionQuickBarPosition({ selectionRect: sel, avoid: [pins], bounds: VIEWER, ...BAR });
+  assert.equal(over(beside), false);
+  assert.equal(beside.top, plain.top, 'the same height, only further left');
+  // Pins on the left send it right; far from any pin nothing changes.
+  const leftPins = { left: 60, top: 350, right: 98, bottom: 456 };
+  const nearLeft = computeSelectionQuickBarPosition({ selectionRect: { left: 104, top: 420, right: 140, bottom: 440 }, avoid: [leftPins], bounds: VIEWER, ...BAR });
+  assert.ok(nearLeft.left >= leftPins.right);
+  const far = { selectionRect: { left: 600, top: 600, right: 700, bottom: 650 }, bounds: VIEWER, ...BAR };
+  assert.deepEqual(computeSelectionQuickBarPosition({ ...far, avoid: [pins] }), computeSelectionQuickBarPosition(far));
+  // Nowhere else to go: over them, and still shown.
+  assert.ok(computeSelectionQuickBarPosition({ ...far, avoid: [{ left: 0, top: 0, right: 2000, bottom: 2000 }] }));
 });

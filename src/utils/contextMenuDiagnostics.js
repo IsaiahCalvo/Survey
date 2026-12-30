@@ -17,6 +17,7 @@ import { resolveAnnotationAt } from './annotationHitTest.js';
 import { selectionUsesPdfTextLayer } from './pdfNativeTextInteraction.js';
 import { isTypingTarget } from './listContextMenu.js';
 import { isInTabBehind, queryFrontTab } from './tabBehind.js';
+import { findNearestSurveyMarkerAt, markerPaintsAbove } from './surveyMarkerHitTest.js';
 
 /**
  * w56 (live two-user test 2026-09-28): right-clicking a mark that is PART of
@@ -264,10 +265,7 @@ function diag(line) {
     // of a bigger selection opens the selection's (group) menu, exactly like
     // right-clicking inside any multi-selection's frame. (Until w53 a
     // right-click on a marker was swallowed: no menu at all.)
-    const markerNode = e.target && typeof e.target.closest === 'function'
-      ? e.target.closest('[data-survey-marker-id]')
-      : null;
-    if (markerNode) {
+    const openMarkerMenu = (markerNode) => {
       const surveyMarkerId = markerNode.getAttribute('data-survey-marker-id');
       const wrapper = markerNode.closest('[data-diag-svg-wrapper]');
       const markerPage = wrapper ? Number(wrapper.getAttribute('data-diag-svg-wrapper')) : null;
@@ -289,10 +287,25 @@ function diag(line) {
       } else {
         handler({ pageNumber: markerPage, annotationIndex: null, calloutId: null, kind: 'surveyMarker', surveyMarkerId, event: e });
       }
+    };
+    const markerNode = e.target && typeof e.target.closest === 'function'
+      ? e.target.closest('[data-survey-marker-id]')
+      : null;
+    if (markerNode) {
+      openMarkerMenu(markerNode);
       return;
     }
 
     let hit = resolveAnnotationAt(e);
+    // Under Pan a marker takes no pointer events, so the event lands on the page
+    // below it and opened the page's menu, with Delete page in it. A press there
+    // picks the marker, so its right-click is the marker's too.
+    const marker = hit.pageNumber != null ? findNearestSurveyMarkerAt(e) : null;
+    if (marker?.element && marker.pageNumber === hit.pageNumber
+        && (hit.kind === 'page' || hit.kind === 'group' || markerPaintsAbove(marker, hit))) {
+      openMarkerMenu(marker.element);
+      return;
+    }
     // A visible single-selection frame owns right-clicks in its empty interior.
     // Ordinary clicks keep the ink-accurate hit test used by the canvas.
     if (hit.kind === 'page') {

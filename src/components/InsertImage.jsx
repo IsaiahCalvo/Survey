@@ -93,6 +93,22 @@ export async function insertImageFile(file, where = { center: true }) {
   return Boolean(item) && placeLibraryItem(item, where);
 }
 
+const DROP_STEP_PX = 24;
+
+/** Pictures dropped on a page land where they were let go; several step down and right. */
+export async function dropImageFiles(files, { clientX, clientY }) {
+  let placed = 0;
+  for (const file of files) {
+    const item = await imageItemFromFile(file);
+    if (!item) continue;
+    const step = placed * DROP_STEP_PX;
+    // A step past the page's edge goes back to the spot itself.
+    if (placeLibraryItem(item, { clientX: clientX + step, clientY: clientY + step })
+      || placeLibraryItem(item, { clientX, clientY })) placed += 1;
+  }
+  return placed;
+}
+
 // Only a mouse (or trackpad) as the main pointer aims: the picture waits on it for a click.
 // A phone or tablet drops it mid-page at once. "Has a pen" is no answer: on a phone with
 // one, nothing showed after a photo was taken or picked (KAL-1018).

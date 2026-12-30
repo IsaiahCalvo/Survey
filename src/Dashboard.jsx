@@ -3335,7 +3335,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         id: SHARED_JOB_FAILED,
         action: { label: 'Try again', onClick: () => setTransferRetry((attempt) => attempt + 1) },
       });
-    });
+    }).finally(() => dismissToast(importing));
     // Wait for the signed-in project and template lists before consuming the link.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, projectsInitialLoading, templatesInitialLoading, supabaseProjects, transferRetry]);

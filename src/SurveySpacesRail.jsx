@@ -810,9 +810,10 @@ const SurveySpacesRail = ({
     // For the notice only (chromeInsets.js): a custom property on :root
     // restyled the whole document on every change.
     publishChromeInset('right', mobileMode ? '0px' : `${desktopSurveyPanelShown ? 48 + 320 : 48}px`);
+    publishChromeInset('rightLanding', mobileMode ? '0px' : `${isSurveyPanelCollapsed ? 48 : 48 + 320}px`);
     // The left panel's width limit reads the same cover (panelLayoutStore.js).
     publishSideRoom({ rightCover: mobileMode ? 0 : (desktopSurveyPanelShown ? 48 + 320 : 48) });
-  }, [mobileMode, desktopSurveyPanelShown, tabActive]);
+  }, [mobileMode, desktopSurveyPanelShown, isSurveyPanelCollapsed, tabActive]);
   // Desktop/tablet pass 2026-10-21 (item 1): the left panel was just opened
   // beside this panel on a window too narrow for both - this one gives way
   // (PDFSidebar, resolveNarrowPanelYield). Survey itself stays on.
@@ -830,6 +831,7 @@ const SurveySpacesRail = ({
     publishSideRoom({ rightCover: 48 });
     // Gone: later UI reading the width falls back to its own default.
     publishChromeInset('right', null);
+    publishChromeInset('rightLanding', null);
   }, []);
   const [openEntityDropdownId, setOpenEntityDropdownId] = useState(null);
   // The template switcher (owner 2026-10-01, "hybrid" design): the template

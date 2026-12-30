@@ -142,18 +142,20 @@ test('offline, the viewer prefetch waits and no stale-deploy reload fires', () =
   assert.equal(loads, 1, 'the prefetch runs once the connection is back');
 
   assert.match(MAIN, /if \(window\.navigator\?\.onLine === false\) return;/);
-  assert.match(APP_SHELL, /function ViewerLoadFailed\(\) \{[\s\S]*?window\.addEventListener\('online', reload\)/);
+  assert.match(APP_SHELL, /function ViewerLoadFailed\(\{ error \}\) \{[\s\S]*?window\.addEventListener\('online', reload\)/);
   // KAL-977: onLine may say true with no signal, so both ask the server before
   // they reload; a reload with no signal leaves a blank page.
   assert.match(MAIN, /newerBuildIsOut\(\)\.then\(\(ok\) => \{\s*if \(ok\) window\.location\.reload\(\);/);
-  assert.match(APP_SHELL, /if \(!\(await canReachServer\([^)]*\)\) \|\| !live\) return;/);
+  assert.match(APP_SHELL, /const there = Boolean\(file\) && since > 3000 && await fileIsThere\(file\);/);
+  assert.match(APP_SHELL, /since >= 20000 && await canReachServer\([^)]*\)/);
+  assert.match(APP_SHELL, /if \(!live\) return;\s*if \(ready && mayReloadForLateFile\(window\.sessionStorage\)\)/);
 });
 
 test('the viewer fallback never auto-reloads when its loop guard cannot be stored', () => {
   // Codex review (#811): with sessionStorage blocked, reloading anyway could
-  // loop forever on a viewer that keeps failing; only the tap reloads then.
-  const body = /function ViewerLoadFailed\(\) \{([\s\S]*?)\n\}/.exec(APP_SHELL)[1];
-  assert.match(body, /catch \{[\s\S]*?return;\s*\}\s*window\.location\.reload\(\);/);
+  // loop forever on a viewer that keeps failing; only the press reloads then.
+  const body = /function ViewerLoadFailed\(\{ error \}\) \{([\s\S]*?)\n\}/.exec(APP_SHELL)[1];
+  assert.match(body, /sessionStorage\.getItem\([\s\S]*?catch \{[\s\S]*?return;\s*\}[\s\S]*?mayReloadForLateFile[\s\S]*?window\.location\.reload\(\);/);
   assert.doesNotMatch(body, /still reload once/);
 });
 

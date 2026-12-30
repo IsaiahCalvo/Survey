@@ -62,22 +62,31 @@ test('the card slides 8px and fades; the dock slides from under the rail; transf
   assert.match(panelCss, /@keyframes props-dock-in \{ from \{ translate: 100% 0; \} \}/);
   assert.match(block(panelCss, '.props-panel--glides'), /animation: props-panel-in var\(--motion-panel\) var\(--ease-out\);/);
   assert.match(panelCss, /@media \(prefers-reduced-motion: reduce\) \{\s*\.props-panel--glides,\s*\.props-panel--glides\[data-motion-state="closing"\] \{\s*animation: none;/);
-  // The Signature and Stamp cards share .props-panel but not its glide.
-  assert.doesNotMatch(read('src/components/SignatureCard.jsx'), /props-panel--glides/);
-  assert.doesNotMatch(read('src/components/StampPickerCard.jsx'), /props-panel--glides/);
+  // The Signature and Stamp cards stand in the same place and move the same way, out as well as in.
+  for (const file of ['src/components/SignatureCard.jsx', 'src/components/StampPickerCard.jsx']) {
+    assert.match(read(file), /props-panel props-panel--glides/, file);
+    assert.match(read(file), /<MotionPresence open=\{shown\} kind="panel" closingProps=\{LEAVING_PROPS\}>/, file);
+    assert.match(read(file), /watchRightCardFrame\(phone, setFrame\)/, `${file}: beside the Survey panel, not over it`);
+  }
+  assert.match(read('src/components/SelectionPropertiesPanel.jsx'), /watchRightCardFrame\(false, setFrame\)/);
+  assert.match(panelCss, /body:has\(\.pinned-dock-shell\.is-right:not\(\.is-phone\)\) \.props-panel:not\(\.props-panel--docked\) \{\s*--card-pins: -52px;/, 'and beside the pinned tools');
+  // Beside the Survey panel by a transform, so it glides with it both ways.
+  assert.match(panelCss, /transform: translateX\(calc\(var\(--card-slide, 0px\) \+ var\(--card-pins, 0px\)\)\);/);
+  assert.match(read('src/SurveySpacesRail.jsx'), /publishChromeInset\('rightLanding', mobileMode \? '0px' : `\$\{isSurveyPanelCollapsed \? 48 : 48 \+ 320\}px`\);/);
 });
 
 test('the dock lies over the viewer as a side panel instead of taking 260px from it', () => {
+  const host = read('src/components/PropertiesPanelDockHost.jsx');
   const dock = block(panelCss, '.props-panel-dock');
   assert.match(dock, /position: absolute;/);
   assert.match(dock, /right: 48px;/);
   assert.match(dock, /width: 260px;/);
   assert.match(dock, /overflow: hidden;/);
   assert.doesNotMatch(dock, /flex: 0 0 260px|min-width: 260px/);
-  assert.match(panelJsx, /data-viewer-occluder=\{shown \? 'side' : undefined\}/);
-  assert.match(panelJsx, /const occluderRef = useViewerSideOccluderRef\(\);/);
-  assert.match(panelJsx, /const drawn = useStaysForExit\(shown, exitMs\('panel'\)\);/);
-  assert.match(panelJsx, /holdViewersForLayoutMotion\(\);/);
+  assert.match(host, /data-viewer-occluder=\{shown \? 'side' : undefined\}/);
+  assert.match(host, /const occluderRef = useViewerSideOccluderRef\(\);/);
+  assert.match(host, /const drawn = useStaysForExit\(shown, exitMs\('panel'\)\);/);
+  assert.match(host, /holdViewersForLayoutMotion\(\);/);
 });
 
 test('the viewer counts the docked panel as covering its right 260px, so the band re-fit glides the page', () => {

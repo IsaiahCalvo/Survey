@@ -25,7 +25,7 @@ test('account actions are rows, Delete last', () => {
 test('Settings buttons: no hover lift, press at once, red press stays red', () => {
   assert.ok(!/translateY\(-1px\)/.test(css), 'hover is a colour step, nothing moves');
   assert.ok(!/\.account-btn-(primary|secondary|danger) \{[^}]*transition: all/.test(css), 'no catch-all transition');
-  assert.match(css, /\.account-btn-danger:not\(:disabled\):active \{\s*background: color-mix\(in srgb, var\(--danger\) 40%/);
+  assert.match(css, /\.account-btn-danger:not\(:disabled\):active \{[^}]*background: color-mix\(in srgb, var\(--danger-press\) 22%, var\(--pressed\)/);
   const greyPress = states.split('\n').filter((l) => l.startsWith(":where(button, [role='button'], [role='tab'], [role='option'])"));
   assert.ok(greyPress.length >= 2);
   for (const l of greyPress) assert.ok(l.includes(':not(.account-btn-danger)'), 'the grey press skips the red button');

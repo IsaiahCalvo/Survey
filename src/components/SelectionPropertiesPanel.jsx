@@ -20,14 +20,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import { QuickColourDots } from './QuickStyleControls';
-import { useSelectedItems, viewerBounds, watchViewerBounds } from './SelectionQuickBar.jsx';
+import { useSelectedItems, watchRightCardFrame } from './SelectionQuickBar.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import { typedFieldJustLeft } from '../utils/typingTarget.js';
 import { showToast } from '../utils/toast.js';
-import { getChromeInsets, publishChromeInset, subscribeChromeInsets } from '../utils/chromeInsets.js';
-import { exitMs, prefersReducedMotion } from '../utils/motion.js';
-import { useViewerSideOccluderRef } from '../utils/viewerSideOverlay.js';
-import { holdViewersForLayoutMotion } from '../utils/viewerMotion.js';
+import { publishChromeInset } from '../utils/chromeInsets.js';
 import useStaysForExit from '../hooks/useStaysForExit.js';
 import MotionPresence from './MotionPresence.jsx';
 import { LINE_STYLE_SAMPLE_ICONS, lineStyleOptionsWith } from '../utils/lineStyleOptions.js';
@@ -39,7 +36,6 @@ import { authorLabel, markAuthorId, markCreatedAt, pdfAuthorNameOf } from '../ut
 import { MARK_SUBJECT_MAX, sharedMarkSubject } from '../utils/markSubject.js';
 import { MARK_NOTE_MAX, sharedMarkNote } from '../utils/markNote.js';
 import {
-  setPropertiesDockElement,
   setPropertiesPanelOpen,
   setPropertiesPanelPinned,
   usePropertiesDockElement,
@@ -477,16 +473,7 @@ export default function SelectionPropertiesPanel({
   // so a panel just unpinned (no frame yet this session) never blinks out.
   useLayoutEffect(() => {
     if (!active || docked) return undefined;
-    const place = () => {
-      // The on-screen viewer (a tab behind keeps its own), under the tool bars.
-      const b = viewerBounds(false);
-      // Beside the Survey panel while it is open, never over its rows.
-      const rail = parseFloat(getChromeInsets().right) || 0;
-      setFrame({ top: b.top + 10, right: Math.max(0, window.innerWidth - b.right, rail) + 10, bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
-    };
-    const unwatch = watchViewerBounds(place);
-    const unsubscribe = subscribeChromeInsets(place);
-    return () => { unwatch(); unsubscribe(); };
+    return watchRightCardFrame(false, setFrame);
   }, [active, docked]);
 
   // Callouts and Survey Markers are boxes in the page layer, not page objects,
@@ -664,7 +651,7 @@ export default function SelectionPropertiesPanel({
       data-properties-panel="true"
       data-properties-panel-docked={docked ? 'true' : undefined}
       aria-label="Properties"
-      style={docked ? undefined : { top: frame.top, right: frame.right, bottom: frame.bottom }}
+      style={docked ? undefined : { top: frame.top, right: frame.right, bottom: frame.bottom, '--card-slide': `${-frame.slide}px` }}
       onMouseDown={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
     >
@@ -1027,51 +1014,5 @@ export default function SelectionPropertiesPanel({
       </fieldset>
       )}
     </aside>,
-  );
-}
-
-// AppShell's dock: the 260px beside the right rail where the pinned panel
-// sits. It lies OVER the viewer's right edge, as the Survey panel does, and
-// counts as a side panel (viewerSideOverlay.js): the viewer keeps its size and
-// its own band re-fit glides the page into the room left of the panel while
-// the panel slides in. It used to be a flex column that took 260px from the
-// viewer in one frame, so the page jumped (owner 2026-12-02). It stays drawn,
-// no longer a side panel, while the docked panel slides back out.
-export function PropertiesPanelDockHost({ enabled }) {
-  const flagOn = useMemo(() => isFeatureOn('properties-panel'), []);
-  const pinned = usePropertiesPanelPinned();
-  const shown = Boolean(flagOn && enabled && pinned);
-  const drawn = useStaysForExit(shown, exitMs('panel'));
-  const occluderRef = useViewerSideOccluderRef();
-  const ref = useCallback((el) => {
-    setPropertiesDockElement(el);
-    occluderRef(el);
-  }, [occluderRef]);
-  // The panel's slide and the page's glide get the frames: text layers and
-  // thumbnails wait, and the page's scroll bars stay hidden (viewerMotion.js),
-  // as for the left rail's panels. Not on the first render (a reload).
-  // Only a pin or unpin inside the viewer moves the page: going Home or to a
-  // phone layout (enabled turns false) moves nothing, and under reduced
-  // motion nothing slides or glides (as PDFSidebar.jsx).
-  const shownBeforeRef = useRef(shown);
-  const enabledBeforeRef = useRef(enabled);
-  useLayoutEffect(() => {
-    const wasShown = shownBeforeRef.current;
-    const wasEnabled = enabledBeforeRef.current;
-    shownBeforeRef.current = shown;
-    enabledBeforeRef.current = enabled;
-    if (wasShown === shown || !enabled || !wasEnabled || prefersReducedMotion()) return;
-    holdViewersForLayoutMotion();
-  }, [shown, enabled]);
-  // Home hides the right rail and a phone layout has none: the dock goes at
-  // once instead of sliding its panel out over the home screen.
-  if (!drawn || !enabled) return null;
-  return (
-    <div
-      ref={ref}
-      className="props-panel-dock"
-      data-properties-dock={shown ? 'true' : undefined}
-      data-viewer-occluder={shown ? 'side' : undefined}
-    />
   );
 }

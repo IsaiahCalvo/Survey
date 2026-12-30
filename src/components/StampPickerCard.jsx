@@ -15,7 +15,8 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
-import { viewerBounds, watchViewerBounds } from './SelectionQuickBar.jsx';
+import MotionPresence from './MotionPresence.jsx';
+import { watchRightCardFrame } from './SelectionQuickBar.jsx';
 import { withOwnHandlers } from './Tooltip.jsx';
 import {
   armLibraryItem,
@@ -30,26 +31,13 @@ import {
   STAMP_FONT_SIZE,
   STAMP_LINE_GAP,
   STAMP_PRESET_COLOUR,
-  isStampPresetItem,
   stampPresetItems,
 } from '../markLibrary/drawboardStamps.js';
 import './SelectionPropertiesPanel.css';
 import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
 import './StampPickerCard.css';
+import { setStampPickerOpen, useStampPickerOpen } from './insertCardStore.js';
 import { useBackLayer } from '../utils/backNavigation.js';
-
-const listeners = new Set();
-let open = false;
-const subscribe = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
-export const isStampPickerOpen = () => open;
-export function setStampPickerOpen(next) {
-  const value = Boolean(next);
-  if (value === open) return;
-  open = value;
-  if (!value && isStampPresetItem(getArmedLibraryItem()?.item)) disarmLibraryItem();
-  listeners.forEach((listener) => listener());
-}
-export const useStampPickerOpen = () => useSyncExternalStore(subscribe, isStampPickerOpen, () => false);
 
 const useArmedId = () => useSyncExternalStore(
   subscribeLibraryPlacement,
@@ -85,6 +73,9 @@ function StampTile({ item }) {
 const closeCard = () => setStampPickerOpen(false);
 const PRESS_OUTSIDE = { cardSelector: '[data-stamp-picker]', toggleLabel: 'Stamp' };
 
+// The copy that plays the exit is found by nothing.
+const LEAVING_PROPS = Object.freeze({ 'data-stamp-picker': undefined, 'data-mark-library-panel': undefined });
+
 export default function StampPickerCard({ enabled = false, phone = false, tip = null }) {
   const isOpen = useStampPickerOpen();
   const armedId = useArmedId();
@@ -97,11 +88,7 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
 
   useEffect(() => {
     if (!active) return undefined;
-    const place = () => {
-      const b = viewerBounds(phone);
-      setFrame({ top: b.top + 10, right: Math.max(10, window.innerWidth - b.right + 10) });
-    };
-    return watchViewerBounds(place);
+    return watchRightCardFrame(phone, setFrame);
   }, [active, phone]);
 
   // Esc lets go of a picked preset (the placement layer's own Esc) and then
@@ -124,7 +111,15 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
   // on and the card came back over the top bar with the next document.
   useEffect(() => { if (!enabled) setStampPickerOpen(false); }, [enabled]);
 
-  if (!active || !frame || typeof document === 'undefined') return null;
+  // It glides in and out as the Properties card does; Home or no document
+  // takes it away at once.
+  if (!enabled || typeof document === 'undefined') return null;
+  const shown = Boolean(active && frame);
+  const presence = (card) => createPortal(
+    <MotionPresence open={shown} kind="panel" closingProps={LEAVING_PROPS}>{card}</MotionPresence>,
+    document.body,
+  );
+  if (!shown) return presence(null);
   const chip = typeof tip === 'function' ? tip : () => ({});
   const pick = (item) => {
     if (pointerTypeRef.current === 'touch' || phone) {
@@ -134,13 +129,13 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
     if (armedId === item.id) disarmLibraryItem();
     else armLibraryItem(item, { keep: true });
   };
-  return createPortal(
+  return presence(
     <section
-      className="props-panel stamp-card"
+      className="props-panel props-panel--glides stamp-card"
       data-stamp-picker=""
       data-mark-library-panel=""
       aria-label="Stamp"
-      style={{ top: frame.top, right: frame.right }}
+      style={{ top: frame.top, right: frame.right, '--card-slide': `${-frame.slide}px` }}
     >
       <header className="props-panel__header">
         <div className="props-panel__heading"><div className="props-panel__count">Stamp</div></div>
@@ -187,6 +182,5 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
         </div>
       </div>
     </section>,
-    document.body,
   );
 }

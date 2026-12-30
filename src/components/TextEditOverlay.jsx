@@ -1466,6 +1466,7 @@ export default function TextEditOverlay({
               // edit away.
               {...tip('Discard changes', 'below')}
               aria-label="Discard changes"
+              data-text-edit-action="discard"
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); cancelRef.current(); }}
               style={ACTION_TAP_PAD_STYLE}
             >
@@ -1480,6 +1481,7 @@ export default function TextEditOverlay({
               // guess. Drawboard reference: round tick under the open text box.
               {...tip('Keep text', 'below')}
               aria-label="Keep text"
+              data-text-edit-action="keep"
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); commitRef.current({ flush: true }); }}
               style={ACTION_TAP_PAD_STYLE}
             >
@@ -1496,19 +1498,17 @@ export default function TextEditOverlay({
 }
 
 // The 44px tap target itself is invisible — the user sees only the 24px disc
-// the button wraps (see ACTION_* constants and the Drawboard note above).
+// the button wraps (see ACTION_* constants and the Drawboard note above). Its
+// hover, press, focus ring and where the disc sits in it: states.css.
 const ACTION_TAP_PAD_STYLE = {
   width: ACTION_TOUCH_TARGET,
   height: ACTION_TOUCH_TARGET,
-  padding: 0,
   margin: 0,
   border: 'none',
   background: 'transparent',
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'center',
   cursor: 'pointer',
-  outline: 'none',
   WebkitTapHighlightColor: 'transparent',
 };
 
@@ -1517,7 +1517,7 @@ function actionDiscStyle(background, borderColor) {
     width: ACTION_BUTTON_VISUAL,
     height: ACTION_BUTTON_VISUAL,
     borderRadius: '50%',
-    background,
+    background: `var(--disc-fill, ${background})`,
     border: `1px solid ${borderColor}`,
     boxSizing: 'border-box',
     display: 'flex',
