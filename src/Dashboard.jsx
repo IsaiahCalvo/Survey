@@ -3138,6 +3138,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       : await send({ template: arrival.plan.template, categoryFor: arrival.plan.categoryFor, onStep }).finally(() => setArrivingWords(''));
     if (!result) return null;
     if (!result.documents.length) throw new Error('No PDF drawings could be imported.');
+    const withDevices = new Set(walk.floors.filter((floor) => floor.nodes?.length).map((floor) => floor.id));
+    openWithSurvey(...result.documents.filter((doc) => withDevices.has(doc.floorId)).map((doc) => doc.documentId));
     const { arrivalWords } = await import('./suite/suiteArrival.js');
     const { text, tone } = arrivalWords(result, result);
     showToast(text, tone, tone === 'warn' || text.length > 90 ? { duration: 10000 } : undefined);
