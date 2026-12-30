@@ -24,6 +24,9 @@ test('Safari and Firefox load errors are caught too', () => {
 
 test('other errors keep their words, minus any URL', () => {
   assert.equal(exportFailureMessage(new Error('No pages to export'), { offline: false }), 'Export failed: No pages to export');
-  assert.equal(exportFailureMessage(new Error('Bad file at https://x.test/a.pdf'), { offline: false }), 'Export failed: Bad file at');
-  assert.equal(exportFailureMessage(null, { offline: false }), 'Export failed.');
+  assert.equal(exportFailureMessage(new Error('Bad file at https://x.test/a.pdf'), { offline: false }), 'Export failed. Try again.');
+  assert.equal(exportFailureMessage(null, { offline: false }), 'Export failed. Try again.');
+  // The server's own words are never shown (KAL-1018).
+  assert.equal(exportFailureMessage(new Error('Internal Server Error'), { offline: false }), 'Export failed. The problem is on our side, not yours. Try again in a minute.');
+  assert.equal(exportFailureMessage(new TypeError('Failed to fetch'), { offline: true }), 'Export failed. You’re offline. Connect and try again.');
 });

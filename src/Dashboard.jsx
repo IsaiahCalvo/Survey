@@ -3215,7 +3215,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       dismissToast(making);
       console.error('[JobFile] download failed', error);
       showToast(isModuleLoadFailure(error) ? exportFailureMessage(error)
-        : error.message || 'Could not make the job file.', 'error');
+        : failureWords('Couldn’t make the job file', error), 'error');
     } finally {
       jobFileMaking.current = false;
     }
