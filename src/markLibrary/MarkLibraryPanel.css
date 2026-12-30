@@ -365,10 +365,18 @@ html[data-look="suite"] .mark-library__tabs { background: var(--surface-2); }
   .mark-library__tab { height: 36px; }
   .mark-library__search { height: 40px; font-size: 16px; }
   .mark-library-tag-chip { height: 32px; padding: 0 12px; }
-  .mark-library__more { width: 36px; height: 36px; }
+  /* A finger-sized box with its dots level with the name, not up on the picture. */
+  .mark-library__more { right: -5px; bottom: -3px; width: 36px; height: 36px; }
 }
 
 .mark-library__retry { display: block; margin: 8px auto 0; }
 .mobile-pdf-sheet .mark-library__empty { font-size: 14px; }
 /* Same side gutter as Layers and Comments in the phone sheet. */
 .mobile-pdf-sheet .mark-library { padding: 8px 16px 16px; }
+/* The words' own line stays 11px; the finger gets the 44px round them. */
+.mobile-pdf-sheet .mark-library__link { position: relative; }
+.mobile-pdf-sheet .mark-library__link::after { content: ''; position: absolute; inset: -14px -10px; }
+/* The open list of tokens scrolls, so a row of the saved marks stays in sight. */
+.mobile-pdf-sheet .mark-library:has(.mark-library__tokens) .mark-library__body { min-height: 144px; }
+.mobile-pdf-sheet .mark-library :is(.mark-library__head, .mark-library__search) { flex: none; }
+.mobile-pdf-sheet .mark-library__hint:has(.mark-library__tokens) { min-height: 0; overflow-y: auto; }

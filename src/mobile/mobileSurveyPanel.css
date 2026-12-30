@@ -910,6 +910,22 @@
   color: var(--text-1);
 }
 
+/* While its Survey Markers are being picked, five controls share the line with
+   the name: at 375 it read "D...". The chevron steps out and the five stand
+   closer, so a short name shows whole. */
+.mobile-survey-sheet .survey-marker-category-row:has(.survey-marker-category-select-actions[role='toolbar']) .mobile-survey-category-chevron {
+  display: none;
+}
+
+.mobile-survey-sheet .survey-marker-category-row:has(.survey-marker-category-select-actions[role='toolbar']) .survey-marker-category-main {
+  padding-right: 4px;
+}
+
+.mobile-survey-sheet .survey-marker-category-select-actions[role='toolbar'],
+.mobile-survey-sheet .survey-marker-category-select-actions[role='toolbar'] .section-icon-actions__loadout {
+  gap: 2px;
+}
+
 /* "+ Place": a small quiet pill at the end of the category line (the rail's
    discs still place too). The pill is 28px; a transparent pad below makes the
    finger target the line's full 44px (it measured 28 - a tap 9px above or

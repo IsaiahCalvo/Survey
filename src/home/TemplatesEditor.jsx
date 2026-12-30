@@ -2727,10 +2727,12 @@ export default function TemplatesEditor({
         {saveError ? <span role="alert" className="templates-save-error">{saveError}</span> : null}
       </span>
       <span className="templates-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-        <span className="templates-mobile-count">
-          <b>{mobileTemplateOpen && tpl ? orderedMods.length : visibleTemplates.length}</b> {mobileTemplateOpen && tpl
-            ? (orderedMods.length === 1 ? 'module' : 'modules')
-            : (visibleTemplates.length === 1 ? 'template' : 'templates')}
+        <span className="templates-mobile-count" aria-live="polite">
+          {!(mobileTemplateOpen && tpl) && tplEdit
+            ? <><b>{visibleTemplates.filter((t) => selTpls.has(t.id)).length}</b> selected</>
+            : <><b>{mobileTemplateOpen && tpl ? orderedMods.length : visibleTemplates.length}</b> {mobileTemplateOpen && tpl
+              ? (orderedMods.length === 1 ? 'module' : 'modules')
+              : (visibleTemplates.length === 1 ? 'template' : 'templates')}</>}
         </span>
         {!mobileTemplateOpen ? mobileTemplateSelectRow : null}
       </span>

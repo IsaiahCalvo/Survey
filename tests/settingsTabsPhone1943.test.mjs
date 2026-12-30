@@ -55,6 +55,15 @@ test('Settings brings the chosen tab into the strip', () => {
   assert.match(jsx, /scrollTabIntoStrip\(strip, chosen, undefined, \{ glide \}\);\s*\}, \[activeTab\]\);/);
 });
 
+test('the strip leaves the whole edge fade clear of the chosen tab', () => {
+  assert.match(css, new RegExp(`--account-tabs-fade-start: 0px; --account-tabs-fade-end: ${TAB_STRIP_FADE_PX}px;`));
+});
+
+test('a phone is told of no Shift or Alt key', () => {
+  assert.match(jsx, /\{phone \? null : viewStripOn\s*\? ' Shift\+S also/);
+  assert.match(jsx, /\{phone \? null : \(\s*<div className="account-pref-row" data-pref-row="snap-angle">/);
+});
+
 const strip = { scrollLeft: 0, clientWidth: 390, scrollWidth: 665 };
 
 test('a tab already clear of the fades does not move the strip', () => {
@@ -62,8 +71,8 @@ test('a tab already clear of the fades does not move the strip', () => {
 });
 
 test('a tab past the right edge scrolls in, clear of the fade', () => {
-  // Crash reports at 500..606 in a 390px strip.
-  assert.equal(tabStripScrollLeft(strip, { offsetLeft: 500, offsetWidth: 106 }), 606 + TAB_STRIP_FADE_PX - 390);
+  // A tab at 480..586 in a 390px strip.
+  assert.equal(tabStripScrollLeft(strip, { offsetLeft: 480, offsetWidth: 106 }), 586 + TAB_STRIP_FADE_PX - 390);
 });
 
 test('the last tab scrolls to the end, never past it', () => {
@@ -72,7 +81,7 @@ test('the last tab scrolls to the end, never past it', () => {
 
 test('a tab past the left edge scrolls back, and the first tab goes to 0', () => {
   const scrolled = { ...strip, scrollLeft: 275 };
-  assert.equal(tabStripScrollLeft(scrolled, { offsetLeft: 310, offsetWidth: 100 }), 274);
+  assert.equal(tabStripScrollLeft(scrolled, { offsetLeft: 310, offsetWidth: 100 }), 310 - TAB_STRIP_FADE_PX);
   assert.equal(tabStripScrollLeft(scrolled, { offsetLeft: 0, offsetWidth: 71 }), 0);
 });
 

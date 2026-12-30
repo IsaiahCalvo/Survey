@@ -139,8 +139,11 @@ export const useFocusTrap = (containerRef, isOpen, { onEscape, autoFocus = true,
           ? (focusable.find((el) => !TEXT_FIELD.test(el.tagName))
             || (container.hasAttribute('tabindex') ? container : null))
           : (focusable.find((el) => TEXT_FIELD.test(el.tagName)) || focusable[0]));
-      // A sheet still sliding in must not be scrolled by the focus move.
-      preferred?.focus?.(avoidTextFields ? { preventScroll: true } : undefined);
+      // A sheet still sliding in must not be scrolled by the focus move. Nor may
+      // a tick box low in a long card pull it down: Set page scale opened on a
+      // small phone with its first choices out of sight (KAL-1018).
+      const holdStill = avoidTextFields || /^(checkbox|radio)$/.test(preferred?.type || '');
+      preferred?.focus?.(holdStill ? { preventScroll: true } : undefined);
       return Boolean(preferred);
     };
     if (autoFocus && !moveFocusIn()) {

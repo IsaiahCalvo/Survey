@@ -26715,7 +26715,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       return;
     }
     try {
-      showToast('Making the review package…', 'info');
+      showToast('Making the review package…', 'info', { id: 'review-package', duration: Infinity });
       const { runAnnotationBundleExport, bundleResultMessage } = await import('./utils/annotationBundle/runAnnotationBundleExport.js');
       const sourcePdf = await getExportSourcePdf();
       const result = await runAnnotationBundleExport({
@@ -26739,8 +26739,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       });
       console.log('[ReviewBundle] ' + JSON.stringify({ status: result.status, files: result.manifest?.files?.map((f) => f.name) || [] }));
       const message = bundleResultMessage({ ...result, onlyModule: await exportOnlyModule() });
+      dismissToast('review-package');
       if (message) showToast(message.text, message.kind);
     } catch (err) {
+      dismissToast('review-package');
       console.error('[ReviewBundle] failed:', err);
       showToast(exportFailureMessage(err), 'error');
     }

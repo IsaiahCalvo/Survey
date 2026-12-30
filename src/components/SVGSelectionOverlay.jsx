@@ -12,19 +12,18 @@
  *
  * Phase 9 Plan 01: Selection overlay foundation.
  */
-import { memo, useLayoutEffect, useRef, useState } from 'react';
+import { memo } from 'react';
 import { clampInverseScale } from '../utils/svgTransformMath';
-import { resizeHandleCursor, ROTATE_HANDLE_CURSOR } from '../utils/handleCursors.js';
+import { resizeHandleCursor } from '../utils/handleCursors.js';
 import { getHandlePositions } from '../utils/svgBoundingBox';
 import {
   getAdaptiveSelectionHandleSpec,
   getHandleZoomScale,
   getSelectionHandleVisualMetrics,
 } from '../utils/selectionHandleVisibility.js';
-import rotateIconSvg from '../assets/rotate-icon.svg';
 import { HANDLE_FILL, HANDLE_RING, PICK_FRAME_FILL, HANDLE_EDGE } from '../utils/handleStyle';
 import usePhoneLayout from '../hooks/usePhoneLayout.js';
-import { grabberSpotFree, guardRotateFlip, resolveRotateAbove } from '../utils/rotateGrabberRoom.js';
+import { RotateMoveHandles } from './HandlePair.jsx';
 import { loneCornerHitPadRect, loneCornerPressMovesMark, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
 import useInputModality from '../hooks/useInputModality.js';
 
@@ -109,53 +108,6 @@ const SVGSelectionOverlay = memo(({
   // soft grey edge and shadow instead of the blue ring, and rotate BELOW the
   // frame. Only the sizes differ: a phone's grabbers are larger.
   const phone = usePhoneLayout();
-  // The rotate grabber flips above the frame while the view's chrome (the
-  // sheet bar at the view's foot) covers its spot below (rotateGrabberRoom.js).
-  // A state ref, so the check reruns when the grabber first mounts.
-  const [rotateCircle, setRotateCircle] = useState(null);
-  const [rotateAbove, setRotateAbove] = useState(false);
-  const rotateFlipGuardRef = useRef({ key: null, flips: 0 });
-  const rotateRoomKey = bbox ? `${bbox.left},${bbox.top},${bbox.width},${bbox.height},${inverseScale}` : '';
-  useLayoutEffect(() => {
-    const circle = rotateCircle;
-    const doc = circle?.ownerDocument;
-    const viewer = circle?.closest?.('.survey-pdfjs-viewer');
-    if (!circle || !doc || !viewer || typeof circle.getScreenCTM !== 'function') return undefined;
-    const check = () => {
-      const ctm = circle.getScreenCTM();
-      const turn = circle.parentElement;
-      if (!ctm || !turn) return;
-      const toScreen = (x, y) => ({ x: ctm.a * x + ctm.c * y + ctm.e, y: ctm.b * x + ctm.d * y + ctm.f });
-      const current = toScreen(Number(circle.getAttribute('cx')), Number(circle.getAttribute('cy')));
-      const centre = toScreen(Number(turn.getAttribute('data-turn-cx')), Number(turn.getAttribute('data-turn-cy')));
-      const radius = circle.getBoundingClientRect().height / 2;
-      const wanted = resolveRotateAbove({
-        isAbove: rotateAbove,
-        current,
-        centre,
-        radius,
-        spotFree: (x, y, r) => grabberSpotFree(doc, viewer, x, y, r),
-      });
-      const place = `${rotateRoomKey}|${Math.round(viewer.scrollLeft)},${Math.round(viewer.scrollTop)}`;
-      const next = guardRotateFlip(rotateFlipGuardRef.current, place, rotateAbove, wanted);
-      if (next !== rotateAbove) setRotateAbove(next);
-    };
-    check();
-    // Once more after the frame settles: on the first paint of a pick the
-    // page's screen transform can still be moving into place.
-    let frame = requestAnimationFrame(() => { frame = 0; check(); });
-    const settle = setTimeout(check, 250);
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => { frame = 0; check(); });
-    };
-    viewer.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      viewer.removeEventListener('scroll', onScroll);
-      if (frame) cancelAnimationFrame(frame);
-      clearTimeout(settle);
-    };
-  }, [rotateCircle, rotateRoomKey, rotateAbove]);
   if (!bbox) return null;
   const handleRing = HANDLE_EDGE;
   const partAttrs = (id) => (typeof handlePartAttributes === 'function' ? (handlePartAttributes(id) || {}) : {});
@@ -200,13 +152,7 @@ const SVGSelectionOverlay = memo(({
   // 'dot' = this frame cannot hold the 28-unit edge pills, so the edge
   // grabbers render as corner-sized circles pushed clear of their neighbours.
   const edgeHandlesAreDots = handleSpec.edgeHandleShape === 'dot';
-  const baseHandles = { ...getHandlePositions(bbox, padding), ...(handleAnchors || {}) };
-  const handles = {
-    ...baseHandles,
-    mtr: rotateAbove
-      ? { x: baseHandles.mt.x, y: baseHandles.mt.y - handleSpec.rotationOffset }
-      : { x: baseHandles.mb.x, y: baseHandles.mb.y + handleSpec.rotationOffset },
-  };
+  const handles = { ...getHandlePositions(bbox, padding), ...(handleAnchors || {}) };
 
   // Center of the bounding box for rotation transform. `rotationCenter`
   // (when supplied) overrides the geometric center so the rotation
@@ -227,7 +173,6 @@ const SVGSelectionOverlay = memo(({
   // Shadow filter strings
   const cornerShadow = `drop-shadow(0 ${1 * is}px ${4 * is}px rgba(0,0,0,0.28))`;
   const pillShadow = `drop-shadow(0 ${1 * is}px ${4 * is}px rgba(0,0,0,0.28))`;
-  const rotationShadow = `drop-shadow(0 ${1 * is}px ${5 * is}px rgba(0,0,0,0.25))`;
 
   // Corner handle IDs
   const cornerHandles = ['tl', 'tr', 'bl', 'br'];
@@ -323,8 +268,9 @@ const SVGSelectionOverlay = memo(({
     neighbourSpacingPageUnits: resizeHandleSpacing,
     minPadPageUnits: handleMetrics.cornerR * 2,
   });
-  // The rotation grabber sits `rotationOffset` clear of the top edge, so its
-  // only close neighbour is whatever grabber is on that edge.
+  // The rotation grabber sits `rotationOffset` clear of the frame's edge, so
+  // its close neighbour is whatever grabber is on that edge. The Move grip
+  // beside it stands further off (moveGripRoom.handlePairGap).
   const rotationHitPad = resolveHandleHitPadPageSize({
     inputKind,
     inverseScale: visualInverseScale,
@@ -575,49 +521,21 @@ const SVGSelectionOverlay = memo(({
 
           {/* Rotation handle (mtr) */}
           {!horizontalResizeOnly && !hideRotationHandle && (
-          <g
-            className="rotation-handle"
-            data-rotation-handle="mtr"
-            data-rotate-side={rotateAbove ? 'above' : 'below'}
-            // The turning point, so the selection quick bar can tell which
-            // side the grabber (and its degree box) is on.
-            data-turn-cx={cx}
-            data-turn-cy={cy}
-          >
-            {/* Invisible hit pad — same grab area rule as the resize
-                grabbers, drawn under the visible circle. */}
-            {renderHitPad('mtr', handles.mtr, rotationHitPad, ROTATE_HANDLE_CURSOR)}
-            {/* UX 2026-10-02 (owner): no connector line to the box — the
-                grabber floats on its own; position and hit pad unchanged. */}
-            {/* Rotation circle */}
-            <circle
-              ref={setRotateCircle}
-              cx={handles.mtr.x}
-              cy={handles.mtr.y}
-              r={handleMetrics.rotationR}
-              fill={HANDLE_FILL}
-              stroke={handleRing}
-              strokeWidth={1 * is}
-              style={{
-                filter: rotationShadow,
-                cursor: ROTATE_HANDLE_CURSOR,
-                pointerEvents: 'auto',
-              }}
-              onPointerDown={(e) => {
+            <RotateMoveHandles
+              top={handles.mt}
+              bottom={handles.mb}
+              offset={handleSpec.rotationOffset}
+              centre={{ x: cx, y: cy }}
+              turn={cursorAngle}
+              metrics={handleMetrics}
+              inverseScale={inverseScale}
+              handleScale={is}
+              renderHitPad={(id, pos, cursor) => renderHitPad(id, pos, rotationHitPad, cursor)}
+              onRotatePress={(e) => {
                 e.stopPropagation();
                 onHandleDrag?.(e, 'mtr');
               }}
             />
-            {/* Rotation icon image (70% of circle diameter) */}
-            <image
-              href={rotateIconSvg}
-              x={handles.mtr.x - handleMetrics.rotationIconSize / 2}
-              y={handles.mtr.y - handleMetrics.rotationIconSize / 2}
-              width={handleMetrics.rotationIconSize}
-              height={handleMetrics.rotationIconSize}
-              style={{ pointerEvents: 'none' }}
-            />
-          </g>
           )}
         </>
       )}

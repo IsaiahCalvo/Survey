@@ -57,7 +57,7 @@ export default function SurveyMarkerTransferDialog({
     event.preventDefault();
     const result = onConfirm(pick);
     if (result?.ok) onClose();
-    else setError(result?.reason || `Could not ${verb.toLowerCase()} them.`);
+    else setError(result?.reason || `Could not ${verb.toLowerCase()} ${count === 1 ? 'it' : 'them'}.`);
   };
 
   const blocked = !pick.categoryId || unchanged;
@@ -68,8 +68,8 @@ export default function SurveyMarkerTransferDialog({
         as="form"
         title={`${verb} ${count} ${noun}`}
         message={mode === 'copy'
-          ? 'Each copy keeps its name and place on the page, with no answers yet.'
-          : 'They keep their answers, notes and place on the page.'}
+          ? `${count === 1 ? 'The' : 'Each'} copy keeps its name and place on the page, with no answers yet.`
+          : `${count === 1 ? 'It keeps its' : 'They keep their'} answers, notes and place on the page.`}
         onClose={onClose}
         width={420}
         zIndex={Z_INDEX.modalOverlay}

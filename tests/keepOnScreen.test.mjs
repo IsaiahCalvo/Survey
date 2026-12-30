@@ -15,6 +15,14 @@ test('a menu past the bottom right slides back in', () => {
   assert.equal(fit.dy, 800 - 8 - 300 - 700);
 });
 
+test('a menu keeps clear of the phone clock and camera when each side has its own margin', () => {
+  const edge = () => ({ left: 67, top: 62, right: 8, bottom: 42 });
+  const tall = keepOnScreenFit({ rect: { left: 8, top: 8, width: 180, height: 740 }, viewportWidth: 375, viewportHeight: 667, edge });
+  assert.deepEqual(tall, { dx: 59, dy: 54, maxHeight: 667 - 62 - 42, maxWidth: null });
+  const low = keepOnScreenFit({ rect: { left: 100, top: 500, width: 180, height: 200 }, viewportWidth: 375, viewportHeight: 667, edge });
+  assert.equal(low.dy, 667 - 42 - 200 - 500);
+});
+
 test('a menu taller than the window is capped and sits 8px from the top', () => {
   const fit = keepOnScreenFit({ rect: { left: 10, top: 127, width: 180, height: 674 }, viewportWidth: 1280, viewportHeight: 500 });
   assert.equal(fit.maxHeight, 484);

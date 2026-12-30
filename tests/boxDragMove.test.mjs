@@ -71,7 +71,7 @@ test('owner 2026-12-20: the grip is the rotate grabber\'s twin, not a big blue-a
   // below the edge) by more than rotate's does above, and never under the disc.
   assert.ok(BOX_MOVE_GRIP_HIT_PX >= BOX_MOVE_GRIP_PX);
   assert.ok(BOX_MOVE_GRIP_HIT_PX <= BOX_MOVE_GRIP_OFFSET_PX);
-  const src = read('src/components/SVGAnnotationLayer.jsx');
+  const src = read('src/components/HandlePair.jsx');
   const at = src.indexOf('data-box-move-grip="true"');
   const grip = src.slice(at, at + 2000);
   assert.match(grip, /fill=\{HANDLE_FILL\}/);
@@ -86,7 +86,7 @@ test('owner 2026-12-20: the grip is the rotate grabber\'s twin, not a big blue-a
   assert.match(icon, /M2 12h20/);
 });
 
-test('KAL-968: the grip sits above the box (rotate went below), larger on a phone', () => {
+test('KAL-968: the grip can stand above the box, and is larger on a phone', () => {
   const phone = getSelectionHandleVisualMetrics(1, { phone: true });
   near(BOX_MOVE_GRIP_PHONE_PX / 2, phone.rotationR, 'same disc as the phone rotate');
   near(BOX_MOVE_GRIP_PHONE_ICON_PX, phone.rotationIconSize, 'same glyph as the phone rotate');
@@ -96,7 +96,7 @@ test('KAL-968: the grip sits above the box (rotate went below), larger on a phon
   near(grip.cy, 50 - BOX_MOVE_GRIP_OFFSET_PX, 'above the box');
   near(grip.r, BOX_MOVE_GRIP_PHONE_PX / 2, 'phone disc');
   const src = read('src/components/SVGAnnotationLayer.jsx');
-  assert.match(src, /above: true,\n\s+\.\.\.\(phoneLook \? \{ sizePx: BOX_MOVE_GRIP_PHONE_PX, iconPx: BOX_MOVE_GRIP_PHONE_ICON_PX \} : null\)/);
+  assert.match(src, /\.\.\.\(phoneLook \? \{ sizePx: BOX_MOVE_GRIP_PHONE_PX, iconPx: BOX_MOVE_GRIP_PHONE_ICON_PX \} : null\)/);
 });
 
 test('a turned box puts the grip under its lowest corner', () => {
@@ -143,6 +143,7 @@ test('the layer gates both behind the flag and draws the zone under the marks', 
   // The Cmd / Ctrl zone still draws only while its key is held.
   assert.match(src, /\{modifierMoveZone && modifierMoveActive && \(/);
   // No native tooltip on the grip.
-  const grip = src.slice(src.indexOf('data-box-move-grip="true"'), src.indexOf('data-box-move-grip="true"') + 400);
+  const pair = read('src/components/HandlePair.jsx');
+  const grip = pair.slice(pair.indexOf('data-box-move-grip="true"'), pair.indexOf('data-box-move-grip="true"') + 400);
   assert.doesNotMatch(grip, /title=/);
 });

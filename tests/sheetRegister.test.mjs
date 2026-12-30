@@ -127,3 +127,11 @@ test('the CSV quotes, never runs formulas, and uses CRLF', () => {
   assert.equal(lines[2], '');
   assert.match(registerCsvName(Date.UTC(2026, 10, 12, 15)), /^Documents 2026-11-1\d\.csv$/);
 });
+
+test('a list that comes back starts from the last read, so its rows do not grow', async () => {
+  const loader = readFileSync(new URL('../src/home/sheetRegisterData.js', import.meta.url), 'utf8');
+  assert.match(loader, /useState\(\(\) => \(enabled \? rowsOfLastRead\(client, \[\.\.\.ids\]\) : new Map\(\)\)\)/);
+  assert.match(loader, /keepRead\(client, next\)/);
+  // Only the documents asked for, and only for the same connection.
+  assert.match(loader, /if \(lastRead\.client !== client\) return new Map\(\);[\s\S]{0,120}ids\.filter\(\(id\) => lastRead\.rows\.has\(id\)\)/);
+});

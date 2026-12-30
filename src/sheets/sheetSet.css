@@ -45,7 +45,10 @@
 [data-sheet-set-host]:has(.pinned-dock-shell.is-bottom) .sheet-set-bar { bottom: 60px; }
 .sheet-set-bar.is-phone {
   bottom: calc(var(--mobile-dock-bar-height, 46px) + 8px);
-  max-width: calc(100% - 16px);
+  /* As wide as its name, clear of the 36px rail. Left at 50% it took half the
+     screen at most, and the name read "E2..." beside free room (KAL-1018). */
+  width: max-content;
+  max-width: calc(100% - 88px);
   z-index: 5450;
   /* Owner 2026-12-08: back only once the sheet has nearly left, rising its
      8px as it fades in (as the pinned dock, PinnedToolsDock.css). */
