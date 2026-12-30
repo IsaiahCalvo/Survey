@@ -194,7 +194,7 @@
   .project-photos__bar :is(.item-chip, .hub-btn)::after, .project-photos__bulk .hub-btn::after { inset: -9px 0; }
   .photo-filter-card { gap: 4px; }
   .photo-filter-row { min-height: 40px; font-size: 13px; }
-  .photo-filter-people .item-chip { height: 36px; border-radius: 18px; }
+  .photo-filter-people .item-chip { height: 36px; }
   .photo-filter-card :is(.photo-filter-select, .photo-filter-range input) { flex: none; height: 40px; }
   .photo-filter-range input { flex: 1; }
   .photo-filter-clear { padding: 12px 0 8px; }
