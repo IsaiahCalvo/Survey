@@ -21,7 +21,9 @@
 //   - .planning/phases/35-per-user-delete-authority-confirm-before-wipe/35-05-PLAN.md
 //     Task 3 — minimal Review surface, count + first 5 IDs + Clean up + Close
 
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 import './CleanupResidueReviewPanel.css';
 
 /**
@@ -44,6 +46,8 @@ import './CleanupResidueReviewPanel.css';
  *   uses; YDocProvider owns the wiring).
  */
 export function CleanupResidueReviewPanel({ isOpen, residueIds, onClose, onCleanupAll }) {
+  const dialogRef = useRef(null);
+  useFocusTrap(dialogRef, Boolean(isOpen), { onEscape: onClose });
   if (!isOpen) return null;
   const ids = Array.isArray(residueIds) ? residueIds : [];
   const sample = ids.slice(0, 5);
@@ -57,6 +61,7 @@ export function CleanupResidueReviewPanel({ isOpen, residueIds, onClose, onClean
   // app, as the toasts' and tooltips' are.
   const node = (
     <div
+      ref={dialogRef}
       className="cleanup-residue-review__backdrop"
       // role="dialog" + aria-modal="true" — same accessibility shape as
       // ConfirmDeleteModal so screen readers treat the panel as a focused
@@ -94,6 +99,7 @@ export function CleanupResidueReviewPanel({ isOpen, residueIds, onClose, onClean
           <button
             type="button"
             className="cleanup-residue-review__action cleanup-residue-review__action--secondary"
+            data-autofocus
             onClick={onClose}
             aria-label="Close review panel"
           >

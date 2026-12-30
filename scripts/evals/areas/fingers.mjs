@@ -8,7 +8,7 @@ const SIZES = {
 async function begin(t, size) {
   const { width, height, shell, context } = SIZES[size]; const user = await t.makeUser(`two${size}`); const doc = await t.makeDoc(user, { name: 'Fingers.pdf' });
   const page = await t.openWindow({ user, width, height, context });
-  if (shell) { await page.goto(`/?docId=${doc.id}&nativeShell=expo`, { waitUntil: 'domcontentloaded' }); await t.drawn(page); } else await t.openDoc(page, doc);
+  if (shell) { const open = () => page.goto(`/?docId=${doc.id}&nativeShell=expo`, { waitUntil: 'domcontentloaded' }); await open().catch(open); await t.drawn(page); } else await t.openDoc(page, doc);
   await t.wait(1200); const cdp = await page.context().newCDPSession(page);
   const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map((p, id) => ({ x: p.x, y: p.y, id: id + 1 })) });
   const slide = async (from, to, end = true) => { await send('touchStart', [from]); for (let i = 1; i <= 8; i += 1) { await send('touchMove', [{ x: from.x + (to.x - from.x) * i / 8, y: from.y + (to.y - from.y) * i / 8 }]); await t.wait(16); } if (end) { await send('touchEnd', []); await t.wait(500); } };
@@ -71,6 +71,21 @@ for (const size of Object.keys(SIZES)) {
       await w.clear(); await t.key(page, 'k', 300); await tap(0.55, 0.2); await tap(0.75, 0.2); await check('A polyline with two corners', { spot: 'another mark' });
       await w.clear(); await t.key(page, 't', 300); await w.slide(await t.at(page, 0.55, 0.2), await t.at(page, 0.85, 0.28)); await page.keyboard.type('Half'); await t.wait(300); await check('Words being typed', { typing: true });
       await w.clear(); await t.key(page, 'Shift+N', 350); await tap(0.55, 0.3); await page.keyboard.type('Half'); await t.wait(400); await check('A comment being written', { typing: true });
+      return t.share(share);
+    },
+  });
+  cases.push({
+    name: `${size}: with Text Select in hand, a zoom keeps the picked words and their menu`, kind: 'works',
+    async run(t) {
+      const skip = only(t); if (skip) return skip; const w = await begin(t, size); const share = {}; const { page } = w;
+      const words = () => page.evaluate(() => ({ text: String(getSelection()), menu: [...document.querySelectorAll('[data-text-selection-quick-menu][data-visible="true"]')].length > 0 }));
+      for (const on of ['bare page', 'words on the page']) for (const [late, out] of [[40, false], [110, false], [40, true]]) {
+        await w.clear(); await page.evaluate(() => getSelection().removeAllRanges()); await t.key(page, 'Shift+V', 500);
+        await page.evaluate(() => { const line = [...document.querySelectorAll('.pdfjsTextLayer span, .textLayer span')].find((e) => /Sheet/.test(e.textContent)); const r = document.createRange(); r.selectNodeContents(line); getSelection().removeAllRanges(); getSelection().addRange(r); }); await t.wait(1200);
+        const a = { ...await words(), wide: (await w.look()).wide }; await w.zoom(await w.spots[on](), { late, out }); await t.wait(700); const b = { ...await words(), wide: (await w.look()).wide };
+        const off = []; if (!a.text || !a.menu) off.push(`before: ${JSON.stringify(a)}`); if (Math.abs(b.wide - a.wide) < 20) off.push('the page did not zoom'); if (b.text !== a.text) off.push('the words were let go'); await page.keyboard.press('Control+0'); await t.wait(700); await page.evaluate(() => { let e = document.querySelector('.survey-pdfjs-page-div'); while (e && !(e.scrollTop > 0)) e = e.parentElement; if (e) e.scrollTop = 0; }); await t.wait(1000); /* the words may stand out of sight, and the menu with them */ if (!(await words()).menu) off.push('the menu went');
+        share[`first finger on ${on}, ${late} ms, ${out ? 'out' : 'in'}: ${off.join('; ') || 'same'}`] = !off.length;
+      }
       return t.share(share);
     },
   });

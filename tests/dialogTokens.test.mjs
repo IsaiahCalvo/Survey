@@ -41,7 +41,6 @@ test('the dialog corner token exists and the dialog cards use it', () => {
     'components/collab/ConfirmDeleteModal.css',
     'components/collab/ReSignInModal.css',
     'components/SaveLogBanner.jsx',
-    'components/revisions/RevisionsPanel.jsx',
     'home/AccessManagementModal.jsx',
     'home/BulkModals.jsx',
     'home/InviteAcceptPage.jsx',
@@ -57,7 +56,8 @@ test('the dialog corner token exists and the dialog cards use it', () => {
     assert.match(file.text, /var\(--radius-dialog\)/, rel);
   }
   // The Excel, OneDrive, category, overwrite, duplicate and space-picker
-  // dialogs moved onto DialogCard (2026-10-26), which carries the token itself.
+  // dialogs moved onto DialogCard (2026-10-26), and History's "Restore both"
+  // question on 2026-12-30: the card carries the token itself.
   for (const rel of ['KeyboardShortcutsOverlay', 'DialogCard']) {
     const file = files.find(({ path }) => path.endsWith(`${rel}.jsx`));
     assert.match(file.text, /borderRadius: (BORDERS\.radius\.dialog|'var\(--radius-dialog\)')/, rel);
@@ -71,7 +71,7 @@ test('the dialog shadow token exists and the drifted dialog cards use it', () =>
   const theme = files.find(({ path }) => path.endsWith('theme.js')).text;
   assert.match(theme, /xl: 'var\(--shadow-dialog\)'/);
   for (const rel of ['AccountSettings.css', 'ReSignInModal.css', 'CleanupResidueReviewPanel.css', 'DialogCard.jsx',
-    'SaveLogBanner.jsx', 'RevisionsPanel.jsx', 'AccessManagementModal.jsx']) {
+    'SaveLogBanner.jsx', 'AccessManagementModal.jsx']) {
     const file = files.find(({ path }) => path.endsWith(rel));
     assert.match(file.text, /var\(--shadow-dialog\)/, rel);
   }

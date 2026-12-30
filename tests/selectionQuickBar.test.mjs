@@ -475,6 +475,18 @@ test('a bar too wide for the page area gives parts up until it fits', () => {
   assert.equal(noMore.attrs['data-tight'], 'count words', 'without More, Duplicate and Delete stay');
 });
 
+test('who made the mark goes before any button when the bar is too wide', () => {
+  const attrs = {};
+  const bar = {
+    setAttribute: (k, v) => { attrs[k] = v; },
+    removeAttribute: (k) => { delete attrs[k]; },
+    querySelector: () => ({}),
+    get offsetWidth() { return (attrs['data-tight'] || '').includes('author') ? 311 : 448; },
+  };
+  assert.equal(fitSelectionQuickBar(bar, 384), 1);
+  assert.equal(attrs['data-tight'], 'author');
+});
+
 test('the bar never lies over the pinned tools: it slides beside them, or takes another side', () => {
   const pins = { left: 1340, top: 350, right: 1378, bottom: 456 };
   const over = (p) => p.left < pins.right && p.left + BAR.barWidth > pins.left && p.top < pins.bottom && p.top + BAR.barHeight > pins.top;
