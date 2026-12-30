@@ -52,6 +52,7 @@ import { PROJECT_NAME_MAX } from './projectNameRules.js';
 import { lockedBlock, manageSelectionBlock } from './documentPermissions.js';
 import { LockedBadge, OfflineBadge } from './DocumentsLedger';
 import { KeepPlace, placeStyle } from './keepPlace.js';
+import { useListGlide } from '../utils/listGlide.js';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
 import { pickByIds } from './selectionById';
@@ -455,6 +456,10 @@ export default function ProjectsFolderTree({
     const q = searchKey(fileSearch).trim();
     return q ? openFiles.filter((d) => searchKey(d.name).includes(q)) : openFiles;
   }, [openFiles, fileSearch]);
+  // A project or file that comes or goes lets the others glide.
+  const sideListRef = useRef(null);
+  useListGlide(sideListRef, filtered, `${search} ${showClosed}`);
+  useListGlide(filesBoxRef, shownFiles, `${open?.id} ${fileSearch}`);
   const mobileDrillProject = mobileDrillOpenId
     ? filtered.find((p) => p.id === mobileDrillOpenId) || null
     : null;
@@ -1424,7 +1429,7 @@ export default function ProjectsFolderTree({
               )}
             </div>
           </div>
-          <div className="slim-scroll hub-side-list" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 0, overflow: 'auto', paddingRight: 4 }}>
+          <div ref={sideListRef} className="slim-scroll hub-side-list" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 0, overflow: 'auto', paddingRight: 4 }}>
             {/* Polish round 2 (2026-10-04): with no projects at all the
                 detail pane's empty state already says "No projects yet", so
                 the list stays quiet (as on the phone); it still says when a
@@ -1452,6 +1457,7 @@ export default function ProjectsFolderTree({
                   <div
                     data-drag-rearrange-row
                     data-project-id={p.id}
+                    data-glide={p.id}
                     className={`projects-list-row${(jobsEdit ? isSel : isOpen) ? ' is-selected' : ''}`}
                     onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setTeamMenu({ id: p.id, rect: { left: event.clientX, right: event.clientX + 184, top: event.clientY, bottom: event.clientY } }); setFileMenu(null); }}
                     onClick={() => { if (jobsEdit) toggleProjSel(p.id); else setOpenId(p.id); }}
@@ -1761,6 +1767,7 @@ export default function ProjectsFolderTree({
                           <div
                             data-drag-rearrange-row
                             data-document-id={f.id}
+                            data-glide={f.id}
                             className="projects-file-grid"
         onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setFileMenu({ id: f.id, rect: { left: event.clientX, right: event.clientX + 168, top: event.clientY, bottom: event.clientY } }); setTeamMenu(null); }}
                             onClick={() => { if (fileSelect) { toggleFileSel(f.id); return; } onOpenDocument && onOpenDocument(f); }}

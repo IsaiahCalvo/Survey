@@ -76,6 +76,7 @@ import {
 import { useHomeExtras } from './homeLibraryData.js';
 import { RowsInTurn } from './rowsInTurn.js';
 import { KeepPlace, placeStyle } from './keepPlace.js';
+import { useListGlide } from '../utils/listGlide.js';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
 import { clearDocumentsViewRequest, peekDocumentsViewRequest, publishDocumentsRail } from './documentsRail.js';
 import { HOME_VIEW_LABEL, HomeFilterButton, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
@@ -628,6 +629,10 @@ export default function DocumentsLedger({
     return arr;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapped, search, sortKey, sortDir, extrasOn, columnsOn, homeView, tagFilters, projectFilter, editedFilter, sharedViewsOn, tagsReady, homeExtras.sharedByMeIds, reviewOn, reviews, reviewFilter, user?.id, registerOn, infoById, register.extras, registerFilter]);
+  // A file that comes or goes lets the others glide; what the person typed, sorted or filtered shows at once.
+  const listChosen = useMemo(() => ({}), [search, sortKey, sortDir, homeView, tagFilters, projectFilter, editedFilter, reviewFilter, registerFilter, density]); // eslint-disable-line react-hooks/exhaustive-deps
+  useListGlide(listScrollRef, docs, listChosen);
+  useListGlide(mobileListRef, docs, listChosen);
   const mobileDetailDoc = docs.find((d) => d.id === mobileDetailId) || null;
 
   /* Idle thumbnail backfill (2026-09-23): fills missing thumbnails one at a
@@ -1544,6 +1549,7 @@ export default function DocumentsLedger({
       <SwipeActionsRow key={`mobile-${d.id}`} label={d.name} disabled={docSelectMode} actions={documentSwipeActions(d)} className="mobile-doc-swipe">
       <div
         data-document-id={d.id}
+        data-glide={d.id}
         className={`mobile-doc-card${docSelectMode && isChecked ? ' is-selected' : ''}`}
         {...rowHold.props(d, !docSelectMode)}
         onPointerDown={(event) => {
@@ -1877,6 +1883,7 @@ export default function DocumentsLedger({
                   <SwipeActionsRow key={d.id} label={d.name} disabled={docSelectMode} actions={documentSwipeActions(d)}>
                   <div
                     data-document-id={d.id}
+                    data-glide={d.id}
                     className={`documents-ledger-row ${gridClass}${isFilled ? ' is-selected' : ''}${isDragging ? ' is-dragging' : ''}${homeCols ? ` is-density-${density}` : ''}`}
                     // KAL-66: data-, not aria-selected - a plain div may not
                     // carry aria-selected (axe aria-allowed-attr); the row's

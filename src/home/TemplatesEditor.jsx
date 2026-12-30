@@ -98,6 +98,7 @@ import {
 import CompactColorPicker from '../components/CompactColorPicker';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
+import { useListGlide } from '../utils/listGlide.js';
 import { dragGlide } from '../reorder/dragMotion.js';
 import useDropSettle from '../reorder/useDropSettle.js';
 import {
@@ -1481,6 +1482,9 @@ export default function TemplatesEditor({
     return rich.filter((template) => templateMatchesSearch(template, q));
   }, [rich, search]);
   const selTpls = useVisibleSelection(visibleTemplates, templatePicks, setSelTpls);
+  // A template that comes or goes lets the others glide.
+  const sideListRef = useRef(null);
+  useListGlide(sideListRef, visibleTemplates.map((template) => template.id).join(' '), search);
 
   useEffect(() => {
     if (!visibleTemplates.length || selectedId == null) return;
@@ -2934,7 +2938,7 @@ export default function TemplatesEditor({
                 )}
               </div>
             </div>
-            <div className="slim-scroll hub-side-list" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 0, overflow: 'auto', paddingRight: 4 }}>
+            <div ref={sideListRef} className="slim-scroll hub-side-list" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 0, overflow: 'auto', paddingRight: 4 }}>
               {/* Polish round 2 (2026-10-04): with no templates at all the
                   centre empty state already says "No templates yet", so the
                   list stays quiet (as on the phone); it still says when a
@@ -2958,6 +2962,7 @@ export default function TemplatesEditor({
                     <SwipeActionsRow label={t.name} disabled={tplEdit} actions={templateSwipeActions(t)} className="tpl-swipe-row">
                     <div
                       data-drag-rearrange-row
+                      data-glide={t.id}
                       className={`tpl-list-row${(tplEdit ? isSel : active) ? ' is-selected' : ''}`}
                       onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setTplMenu({ id: t.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                       onClick={() => { if (tplEdit) toggleTplSel(t.id); else { setSelected(t.id); setOpenCat(-1); setOpenMod(0); } }}

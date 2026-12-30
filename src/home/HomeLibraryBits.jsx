@@ -295,6 +295,7 @@ export function HomeTiles({ docs, selectedIds, previewId, downloadDocument, meta
           <div
             key={d.id}
             data-document-id={d.id}
+            data-glide={d.id}
             className={`home-tile${selected ? ' is-selected' : ''}`}
             onContextMenu={(event) => onContextMenu(event, d)}
           >

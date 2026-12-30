@@ -31,41 +31,50 @@ export function listGlideMoves(before, after, { from = 0, to = Infinity } = {}) 
   return moves;
 }
 
+/** Every named line of the list, and where it is drawn now. */
+function readLines(root) {
+  const nodes = new Map();
+  const places = new Map();
+  // Out of sight (another tab is up), it has no places to glide from.
+  if (!root?.querySelectorAll || !root.getClientRects().length) return { nodes, places };
+  const { top, left } = root.getBoundingClientRect();
+  for (const node of root.querySelectorAll('[data-glide]')) {
+    const key = node.getAttribute('data-glide');
+    const r = node.getBoundingClientRect();
+    nodes.set(key, node);
+    places.set(key, { top: r.top - top, left: r.left - left, height: r.height });
+  }
+  return { nodes, places };
+}
+
 /**
- * `rootRef` holds the list; every child with `data-glide="<its own name>"`
- * is carried (never one inside another). `when` is what the list is made of; `still` is what the person
- * just typed or chose, which changes the list at once.
+ * `rootRef` holds the list; every child with `data-glide="<its own name>"` is
+ * carried (never one inside another). `when` is what the list is made of;
+ * `still` is what the person just typed or chose, which changes the list at
+ * once.
  */
 export function useListGlide(rootRef, when, still = '') {
-  const last = useRef({ places: new Map(), still });
+  const seen = useRef({ when, still, before: null });
+  /* The old places are read while the old list still stands, just before the
+     new one is put in: a place kept from an earlier change would be wrong
+     after a resize, and a glide cut short goes on from where it is drawn. */
+  if (seen.current.when !== when || seen.current.still !== still) {
+    // A dropped row has its own glide (dragMotion.js).
+    const glides = seen.current.still === still && !prefersReducedMotion() && !document.body.classList.contains('drag-rearrange-dragging');
+    seen.current = { when, still, before: glides ? readLines(rootRef.current).places : null };
+  }
   useLayoutEffect(() => {
+    const { before } = seen.current;
+    seen.current.before = null;
     const root = rootRef.current;
-    const { places: before, still: wasStill } = last.current;
-    if (!root?.querySelectorAll) { last.current = { places: new Map(), still }; return; }
-    const { top, left } = root.getBoundingClientRect();
-    const nodes = new Map();
-    const drawn = new Map();
+    if (!before?.size || !root || scrollerOf(root)?.scrollTop > 0) return;
     for (const node of root.querySelectorAll('[data-glide]')) {
-      const key = node.getAttribute('data-glide');
-      nodes.set(key, node);
-      const running = node.getAnimations?.().filter((a) => a.id === GLIDE_ID) || [];
-      if (!running.length) continue;
-      // Caught on its way: it goes on from where it is drawn now.
-      const shown = node.getBoundingClientRect();
-      running.forEach((a) => a.cancel());
-      const rest = node.getBoundingClientRect();
-      drawn.set(key, { x: shown.left - rest.left, y: shown.top - rest.top });
+      node.getAnimations?.().forEach((a) => { if (a.id === GLIDE_ID) a.cancel(); });
     }
-    const after = new Map();
-    nodes.forEach((node, key) => { const r = node.getBoundingClientRect(); after.set(key, { top: r.top - top, left: r.left - left, height: r.height }); });
-    last.current = { places: after, still };
-    if (!before.size || !after.size || still !== wasStill || prefersReducedMotion()) return;
-    const box = scrollerOf(root);
-    if (box?.scrollTop > 0) return;
-    const start = new Map(before);
-    drawn.forEach(({ x, y }, key) => { const was = start.get(key); if (was) start.set(key, { ...was, left: was.left + x, top: was.top + y }); });
+    const { nodes, places } = readLines(root);
+    const { top } = root.getBoundingClientRect();
     const options = { duration: MOTION_MS.panel, easing: EASE_OUT, id: GLIDE_ID };
-    for (const move of listGlideMoves(start, after, { from: -top, to: window.innerHeight - top })) {
+    for (const move of listGlideMoves(before, places, { from: -top, to: window.innerHeight - top })) {
       const node = nodes.get(move.key);
       if (typeof node.animate !== 'function') return;
       node.animate(move.fresh ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: `translate(${move.x}px, ${move.y}px)` }, { transform: 'none' }], options);
