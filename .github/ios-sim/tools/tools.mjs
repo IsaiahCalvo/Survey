@@ -370,9 +370,11 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     if ((await ask("total()")) < 3) return "only one page to go to";
     await pick("Insert", "Hyperlink");
     await drag([at(0.1, 0.3), at(0.5, 0.6)]);
-    // A slow phone may still be bringing the field up: type once it has the caret.
-    await press("^Page number", true);
-    await until(() => run(`document.activeElement?.tagName === "INPUT"`), "the page number took no caret");
+    // The window puts the caret in the field by itself, then slides up over the
+    // keys: a press on the way lands beside it. Press only if no caret came.
+    const caret = () => run(`document.activeElement?.tagName === "INPUT"`);
+    await until(caret, "no caret by itself", 5000).catch(() => press("^Page number", true));
+    await until(caret, "the page number took no caret");
     await wait(400);
     await type("3");
     await press("^Create$", true);
