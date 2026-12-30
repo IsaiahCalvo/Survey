@@ -148,11 +148,16 @@ export function suiteFieldsFromRowData(annotationData) {
       hasAny = true;
     }
     // What the walk itself last said, kept beside Plot's words for a device both sent.
-    const said = walkBaseline.walk;
-    if (said && typeof said === 'object' && !Array.isArray(said)) {
-      picked.walk = Object.fromEntries(['name', ...SUITE_PLACE_FIELDS, 'description', 'note']
-        .filter((key) => key in said).map((key) => [key, typeof said[key] === 'string' ? said[key] : null]));
-    }
+    const wordsOf = (said) => (said && typeof said === 'object' && !Array.isArray(said)
+      ? Object.fromEntries(['name', ...SUITE_PLACE_FIELDS, 'description', 'note']
+        .filter((key) => key in said).map((key) => [key, typeof said[key] === 'string' ? said[key] : null])) : null);
+    const last = wordsOf(walkBaseline.walk);
+    if (last) picked.walk = last;
+    // Which Node that was, and what the other walks with this device said: a walk and its duplicate (KAL-1055).
+    if (nonEmpty(walkBaseline.walkFrom)) picked.walkFrom = walkBaseline.walkFrom;
+    const others = Object.entries(walkBaseline.said && typeof walkBaseline.said === 'object' ? walkBaseline.said : {})
+      .map(([id, said]) => [id, wordsOf(said)]).filter(([, said]) => said);
+    if (others.length) picked.said = Object.fromEntries(others);
     // The sending app's own id for it, which tells copies of a device apart (KAL-1055).
     if (nonEmpty(walkBaseline.from)) {
       picked.from = walkBaseline.from;

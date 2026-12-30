@@ -207,6 +207,15 @@ jobs:
           # on a dev server next to it.
           E2E_SERVE: ${{ inputs.serve || 'build' }}
 
+      # The functions container has stopped in the middle of a shard, and the
+      # report can't say why (Survey PR 2896).
+      - name: Functions container's state and log
+        if: ${{ failure() }}
+        run: |
+          docker ps -a --format '{{.Names}} {{.Status}}'
+          docker logs --tail 80 "$(docker ps -aq --filter name=edge_runtime | head -1)" 2>&1 | cut -c1-400 || true
+          free -m
+
       # Times Home and the first page on a production build; fails on a big
       # slowdown (budgets in tests/e2e-speed/budget.mjs, times on the summary).
       # Shard 1 only; the split gives that shard less of the suite to make room.

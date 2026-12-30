@@ -24,16 +24,20 @@ function onHiddenLayer(state) {
 export async function readDrawnMarks(supabase, walkthroughId) {
   const db = supabase.schema('walkthru');
   const marks = [];
-  const walk = await db.from('walkthroughs').select('annotation_layers').eq('id', walkthroughId).maybeSingle();
+  const walk = await db.from('walkthroughs').select('*').eq('id', walkthroughId).maybeSingle();
   if (walk.error) throw new Error(`Could not read the walk's layers: ${walk.error.message || walk.error}`);
   const off = onHiddenLayer(walk.data?.annotation_layers);
+  // In a duplicated walk a mark goes by the one it is a copy of, so it is known here (KAL-1055). A page copied
+  // since has the same marks a second time: those go by their own ids.
+  const named = new Set();
+  const nameOf = (mark, first) => { if (!first || named.has(first)) return mark; named.add(first); return { ...mark, id: first }; };
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await db.from('annotations')
-      .select('id, floor_id, page_index, kind, stroke, created_at')
+      .select(`id, floor_id, page_index, kind, stroke, created_at${walk.data?.copied_from ? ', copied_from' : ''}`)
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null)
       .order('created_at').order('id').range(from, from + PAGE - 1);
     if (error) throw new Error(`Could not read the walk's marks: ${error.message || error}`);
-    marks.push(...(data || []).map((mark) => (off(mark) ? { ...mark, off: true } : mark)));
+    marks.push(...(data || []).map(({ copied_from: first, ...mark }) => nameOf(off(mark) ? { ...mark, off: true } : mark, first)));
     if ((data || []).length < PAGE) return marks;
   }
 }
