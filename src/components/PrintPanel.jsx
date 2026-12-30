@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useDialogExit } from '../hooks/useMenuExit.js';
 import DismissBarrier from './DismissBarrier';
 import Icon from '../Icons';
 import { useTooltip, withOwnHandlers } from './Tooltip';
@@ -989,6 +990,11 @@ export default function PrintPanel({
     return () => ro.disconnect();
   }, [open, bigPreviewOpen]);
 
+  const backdropRef = useRef(null);
+  const rootRef = useRef(null);
+  useDialogExit(backdropRef, open);
+  useDialogExit(rootRef, open);
+
   if (!open) return null;
 
   // ─── Render helpers ───────────────────────────────────────────────────
@@ -1308,11 +1314,13 @@ export default function PrintPanel({
   return createPortal(
     <>
       <div
+        ref={backdropRef}
         className="pp-backdrop"
         onClick={() => handleCancel('backdrop click')}
         onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
       />
       <section
+        ref={rootRef}
         className="pp-root"
         role="dialog"
         aria-label="Print"

@@ -156,6 +156,13 @@
   }
 }
 
+/* The menu is laid back in the page to play its exit, which starts every
+   animation in it again: its rows left the card and came in once more while
+   it faded. They stay as they stand. */
+[data-motion-state="closing"][data-motion-kind="menu"] * {
+  animation: none !important;
+}
+
 /* A closing element never takes a click or a key (pointer-events also under
    reduced motion, where it is gone at once anyway). */
 [data-motion-state="closing"],

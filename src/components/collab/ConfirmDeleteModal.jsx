@@ -16,12 +16,15 @@
 import { useRef } from 'react';
 import Icon from '../../Icons.jsx';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
+import { useDialogExit } from '../../hooks/useMenuExit.js';
 import { useTooltip } from '../Tooltip';
 import './ConfirmDeleteModal.css';
 
 export function ConfirmDeleteModal({ plan, onConfirm, onCancel }) {
   const tip = useTooltip();
   const cardRef = useRef(null);
+  const scrimRef = useRef(null);
+  useDialogExit(scrimRef, Boolean(plan));
 
   // Match the app's shared modal contract: trap Tab, Escape cancels, restore
   // focus to the opener, and keep Cancel as the safe default focus target.
@@ -46,6 +49,7 @@ export function ConfirmDeleteModal({ plan, onConfirm, onCancel }) {
 
   return (
     <div
+      ref={scrimRef}
       className="confirm-delete-modal__backdrop"
       onClick={handleBackdropClick}
     >

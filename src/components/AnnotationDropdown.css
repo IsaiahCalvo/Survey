@@ -191,19 +191,19 @@
 @keyframes annotation-dropdown-suite-out {
   to { opacity: 0; }
 }
-html[data-look="suite"] .annotation-dropdown__popover {
+html[data-look="suite"] :is(.annotation-dropdown__popover, .annotation-size-control__popover) {
   animation: annotation-dropdown-suite-in var(--motion-menu) var(--ease-out);
 }
-html[data-look="suite"] .annotation-dropdown__popover[data-side='top'] {
+html[data-look="suite"] :is(.annotation-dropdown__popover, .annotation-size-control__popover)[data-side='top'] {
   animation-name: annotation-dropdown-suite-in-up;
 }
-html[data-look="suite"] .annotation-dropdown__popover[data-side='left'] {
+html[data-look="suite"] :is(.annotation-dropdown__popover, .annotation-size-control__popover)[data-side='left'] {
   animation-name: annotation-dropdown-suite-in-left;
 }
-html[data-look="suite"] .annotation-dropdown__popover[data-side='right'] {
+html[data-look="suite"] :is(.annotation-dropdown__popover, .annotation-size-control__popover)[data-side='right'] {
   animation-name: annotation-dropdown-suite-in-right;
 }
-html[data-look="suite"] .annotation-dropdown__popover[data-state='closed'] {
+html[data-look="suite"] :is(.annotation-dropdown__popover, .annotation-size-control__popover)[data-state='closed'] {
   animation: annotation-dropdown-suite-out var(--motion-menu-exit) var(--ease-in) forwards;
   pointer-events: none;
 }
@@ -215,7 +215,7 @@ html[data-look="suite"] :is(.annotation-dropdown__chevron, .annotation-size-cont
 @media (prefers-reduced-motion: reduce) {
   .annotation-dropdown__popover,
   html[data-look="suite"] .annotation-dropdown__popover,
-  html[data-look="suite"] .annotation-dropdown__popover[data-state] { animation: none; }
+  html[data-look="suite"] :is(.annotation-dropdown__popover, .annotation-size-control__popover)[data-state] { animation: none; }
 }
 
 /* w42 (2026-09-26): the desktop tool bar's More (⋯) card. Same surface, radius
