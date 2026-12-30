@@ -489,6 +489,9 @@ import { installNativeContextMenuGuard } from './utils/nativeContextMenuGuard.js
 // with actions open the app's menu, text gets Cut / Copy / Paste, empty space
 // gets nothing. See the module's note.
 if (typeof window !== 'undefined') installNativeContextMenuGuard(window);
+import { installHeldRowMenu } from './utils/heldRowMenu.js';
+// A finger held on a row opens its right-click menu: an iPad sends none.
+if (typeof window !== 'undefined') installHeldRowMenu(window);
 import AppContextMenuHost from './components/AppContextMenuHost.jsx';
 // Its own root, so the standalone pages (invite, reset password, flags ...)
 // get the text-field menu too, not only the app.

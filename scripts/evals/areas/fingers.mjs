@@ -145,4 +145,26 @@ cases.push({
     return t.share(share);
   },
 });
+cases.push({
+  name: 'tablet: a finger held on a row in a side panel opens the menu a right click opens', kind: 'works',
+  async run(t) {
+    const skip = only(t); if (skip) return skip; const user = await t.makeUser('twotablet'); await t.admin.from('templates').delete().eq('user_id', user.id);
+    await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Tabs', config: { id: 't1', name: 'Tabs', spaces: PARTS, modules: PARTS } }));
+    const { page, send } = await begin(t, 'tablet'); const rest = rests(t, send); const share = {};
+    await t.draw(page, 'r', [0.2, 0.2, 0.3, 0.3]); await t.idle(page);
+    const menu = () => page.evaluate(() => [...document.querySelectorAll('[role=menu]')].filter((e) => e.getBoundingClientRect().width > 2 && e.checkVisibility({ opacityProperty: true })).map((e) => [...e.querySelectorAll('[role^=menuitem]')].map((x) => x.innerText.trim()).join(', '))[0] || '');
+    const row = async (what, css, spot = [0.5, 0.5]) => {
+      const box = await page.locator(css).filter({ visible: true }).first().boundingBox({ timeout: 4000 }).catch(() => null); if (!box) { share[`${what}: a row to hold`] = false; return; }
+      const at = { x: box.x + box.width * spot[0], y: box.y + box.height * spot[1] }; await page.mouse.click(at.x, at.y, { button: 'right' }); await t.wait(400); const mouse = await menu(); await t.key(page, 'Escape', 400); await page.mouse.move(700, 790);
+      await rest(at, 700); const finger = await menu(); share[`${what}: a finger’s menu is the mouse’s (${mouse || 'none'} / ${finger || 'none'})`] = Boolean(mouse) && finger === mouse; if (finger) await t.key(page, 'Escape', 400);
+      await send('touchStart', [at]); await t.wait(60); for (let i = 1; i <= 6; i += 1) { await send('touchMove', [{ x: at.x, y: at.y + i * 6 }]); await t.wait(20); } await t.wait(500); share[`${what}: a finger that moves opens no menu`] = !await menu(); await send('touchEnd', []); await t.wait(300);
+    };
+    await t.button(page, 'Annotations').click(); await t.wait(700); await row('a mark', '.markups-panel__row');
+    await t.button(page, 'Layers').click(); await t.wait(700); await row('a layer', '.layers-row');
+    await t.button(page, 'Bookmarks').click(); await t.wait(500); await t.button(page, 'Add bookmark').click(); await t.wait(300); await page.keyboard.type('Plan'); await page.keyboard.press('Enter'); await t.wait(700); await row('a bookmark', '[data-bookmark-drag-row]');
+    await t.button(page, 'Spaces').click(); await t.wait(500); await t.button(page, 'Create space').click(); await t.wait(500); await page.keyboard.type('Lobby'); await page.keyboard.press('Enter'); await t.wait(900); await row('a Space', '.space-card__head', [0.8, 0.5]);
+    await t.button(page, 'Survey').click(); await t.wait(1200); if (await page.getByText('Choose a survey template', { exact: true }).isVisible().catch(() => false)) { await page.getByText('Tabs', { exact: true }).filter({ visible: true }).last().click(); await t.wait(1500); }
+    await row('a Category in Survey', '.survey-marker-category-row', [0.6, 0.5]); return t.share(share);
+  },
+});
 export default cases;

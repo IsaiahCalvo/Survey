@@ -360,6 +360,7 @@ export default function MarkupsPanel({
                     if (!add) onRequestSheetClose?.();
                     onOpenMark?.(row, add ? { add: true, toggle } : undefined);
                   }}
+                  data-held-menu=""
                   onContextMenu={(event) => {
                     const point = listMenuPointFrom(event);
                     if (point) setRowMenu({ row, ...point });

@@ -35,6 +35,8 @@
 import { contextMenuPointerType, noteContextMenuPress, pointInsideSelection, textEntryFieldOf } from './listContextMenu.js';
 
 export const APP_CONTEXT_MENU_EVENT = 'survey-app-context-menu';
+/** On the event heldRowMenu.js sends: it reads whether a row took it. */
+export const HELD_ROW_EVENT = '__surveyHeldRow';
 
 // How long the desktop app's text-box menu waits for Chromium's spelling
 // answer before it opens without fixes (the answer comes within a frame).
@@ -163,7 +165,7 @@ export function installNativeContextMenuGuard(win = typeof window !== 'undefined
   const onContextMenuStart = () => cancelAwaiting();
 
   const onContextMenu = (event) => {
-    if (win.__nativeContextMenu === true) return;
+    if (win.__nativeContextMenu === true || event[HELD_ROW_EVENT]) return;
     const plan = nativeMenuPlan(event, { desktopSpelling: hasDesktopSpelling(win) });
     if (plan.nativeField) { focusField(plan.nativeField); return; }
     if (plan.awaitSpelling) {
