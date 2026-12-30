@@ -71,7 +71,9 @@ async function pickInSystemWindow(path) {
     const [x, y, width, height] = ['X', 'Y', 'WIDTH', 'HEIGHT'].map((key) => Number(box.match(new RegExp(`^${key}=(-?\\d+)`, 'm'))[1]));
     execFileSync('xdotool', ['mousemove', String(x + width - 40), String(y + height - 22), 'click', '1']);
   } else {
-    powershell(`Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('${path}'); Start-Sleep -Milliseconds 800; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')`);
+    // SendKeys reads ~ as Enter, and Windows' short paths hold one (RUNNER~1).
+    const keys = path.replace(/[+^%~(){}[\]]/g, '{$&}');
+    powershell(`Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('${keys}'); Start-Sleep -Milliseconds 800; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')`);
   }
 }
 

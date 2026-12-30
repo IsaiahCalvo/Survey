@@ -171,7 +171,7 @@ export async function key(page, k, ms = 180) { await page.keyboard.press(k); awa
 export async function idle(page) { await key(page, 'Escape', 90); await key(page, 'Escape', 90); await key(page, 'v', 120); await key(page, 'Escape', 60); await page.mouse.move(720, 60); await wait(220); }
 /** A place on a page: 0 to 1 across and down. */
 export const at = (page, x, y, n = 1) => page.evaluate(([fx, fy, num]) => {
-  const el = [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${num}"]`)].find((e) => e.offsetParent);
+  const el = [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${num}"]`)].find((e) => e.offsetParent && e.checkVisibility({ visibilityProperty: true }));
   const r = el.getBoundingClientRect(); return { x: r.x + fx * r.width, y: r.y + fy * r.height };
 }, [x, y, n]);
 export async function drag(page, a, b, { steps = 6, after = 320 } = {}) {
@@ -183,7 +183,7 @@ export async function draw(page, tool, [x0, y0, x1, y1], n = 1) { await key(page
 
 /** The marks drawn on page n: id, box and a print of the paint, in stack order. */
 export const marks = (page, n = 1) => page.evaluate((num) => {
-  const el = [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${num}"]`)].find((e) => e.offsetParent);
+  const el = [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${num}"]`)].find((e) => e.offsetParent && e.checkVisibility({ visibilityProperty: true }));
   const svg = el?.querySelector('svg[data-svg-annotation-layer]');
   if (!svg) return null;
   return [...svg.querySelectorAll('[data-annotation-id][data-annotation-index],[data-callout-id]')]

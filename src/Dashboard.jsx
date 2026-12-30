@@ -3017,7 +3017,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./services/waitingMarkerMedia.js'),
     ]);
     const waiting = new Map(); // photos and recordings not sent yet, by path
-    const [{ MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }] = await Promise.all([import('./utils/measure/measureScale.js'), import('./utils/layers.js')]);
+    const [{ MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }, { EMBEDDED_IMPORT_MARKER_KEY }] = await Promise.all([import('./utils/measure/measureScale.js'), import('./utils/layers.js'), import('./utils/embeddedImportGate.js')]);
     const readStored = async (row) => {
       const pdf = await downloadFromStorage(row.file_path);
       if (!pdf) throw new Error(`Could not download ${row.name}.`);
@@ -3027,7 +3027,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           ...(await shownForExport(handle, pdf)),
           markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
           measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY),
-          native: { annotationsByPage: handle.getByPage(), deletedPdfAnnotations: handle.getDeletedPdfAnnotations() },
+          native: {
+            annotationsByPage: handle.getByPage(), surveyMarkers: handle.getSurveyMarkers(),
+            importMarker: handle.getMeta(EMBEDDED_IMPORT_MARKER_KEY) || null, deletedPdfAnnotations: handle.getDeletedPdfAnnotations(),
+          },
         };
       } finally {
         await handle.destroy?.();

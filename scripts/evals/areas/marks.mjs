@@ -1,4 +1,6 @@
 // Draw, change, undo, keep. Each tool's mark must come back the same.
+import { everyKind } from '../kinds.mjs';
+
 const setup = async (t, name) => {
   const user = await t.makeUser('marks');
   const doc = await t.makeDoc(user, { name: `Marks ${name} ${Date.now() % 1e6}.pdf` });
@@ -6,7 +8,7 @@ const setup = async (t, name) => {
   await t.openDoc(page, doc);
   return { user, doc, page };
 };
-const TOOLS = { rectangle: 'r', ellipse: 'o', line: 'l', arrow: 'a', cloud: 'c', pen: 'p', highlighter: 'h' };
+const TOOLS = { rectangle: 'r', ellipse: 'o', line: 'l', arrow: 'a', counter: 'c', pen: 'p', highlighter: 'h' };
 
 export default [
   {
@@ -70,6 +72,19 @@ export default [
       const boxes = (await t.marks(page)).map((m) => m.box); checks['copies stand apart'] = new Set(boxes).size === 3;
       await t.key(page, 'Control+a', 400); await t.key(page, 'Delete', 500); checks['delete all'] = (await t.marks(page)).length === 0;
       await t.key(page, 'Control+z', 600); checks['undo brings all back'] = (await t.marks(page)).length === 3;
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'every kind picked with Select all: Delete and Cut take all of them, Undo and Paste bring all back', kind: 'works',
+    async run(t) {
+      const { page, doc } = await setup(t, 'every kind'); await everyKind(t, page); await t.settled(doc); const ids = async (n = 1) => [...new Set((await t.marks(page, n)).map((m) => m.id))].sort(); const had = await ids(); const checks = { 'all drawn': had.length >= 17 };
+      const all = async () => { await t.key(page, 'v'); const p = await t.at(page, 0.95, 0.95); await page.mouse.click(p.x, p.y); await t.key(page, 'Control+a', 500); };
+      const same = async (name) => { const now = await ids(); checks[`${name} (${now.length} of ${had.length})`] = JSON.stringify(now) === JSON.stringify(had); }; const none = async (name) => { const now = await ids(); checks[`${name}${now.length ? ` (left: ${now.map((id) => id.slice(0, 9))})` : ''}`] = !now.length; };
+      await all(); await t.key(page, 'Delete', 1500); await none('Delete takes all'); await t.key(page, 'Control+z', 1200); await same('one Undo brings all back');
+      await all(); await page.locator('[data-selection-quick-delete]').filter({ visible: true }).first().click(); await t.wait(1500); await none('the bin in the bar takes all'); await t.key(page, 'Control+z', 1200); await same('Undo after the bin');
+      await all(); const on = await t.at(page, 0.08, 0.14); await page.mouse.click(on.x, on.y, { button: 'right' }); await t.wait(500); await t.picture(page, 'marks-every-kind-menu'); await page.getByRole('menuitem', { name: /^Delete/ }).filter({ visible: true }).first().click(); await t.wait(1500); await none('Delete in the right-click menu takes all'); await t.key(page, 'Control+z', 1200); await same('Undo after the menu');
+      await all(); await t.key(page, 'Control+x', 1500); await none('Cut takes all'); await t.key(page, 'Control+v', 1500); const back = (await ids()).length; checks[`Paste brings as many (${back} of ${had.length})`] = back === had.length; await t.picture(page, 'marks-every-kind-pasted');
       return t.share(checks);
     },
   },

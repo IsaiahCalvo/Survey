@@ -16309,6 +16309,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     rebuiltExportSources.add(rebuilt);
     return rebuilt;
   }, [flushPageOperations, pageRecordsBase, pdfFile, readPageMutationPdfBytes]);
+  // The whole document, for the copies of Survey's marks the file itself may
+  // hold (dropSurveyCopies in pdfAnnotationsPdfLib.js). Read at export time.
+  const documentMarksForExport = useCallback(() => ({
+    annotationsByPage: annotationsByPageRef.current || {},
+    surveyMarkers: surveyMarkersRef.current || {},
+    importMarker: excelSyncMetaGetRef.current?.(EMBEDDED_IMPORT_MARKER_KEY) || null,
+  }), []);
   // PDF tools opened from the viewer work on the pages and form answers as
   // shown (r4c #1-#3). Read through refs: the left rail API keeps the first
   // function it was given.
@@ -16337,7 +16344,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     pageLocations: suitePageLocationsRef.current,
     measureScales: measureScaleMetaRef.current,
     layers: layerStateRef.current,
-    native: { annotationsByPage: annotationsByPageRef.current, deletedPdfAnnotations: deletedPdfAnnotationsRef.current },
+    native: { ...documentMarksForExport(), deletedPdfAnnotations: deletedPdfAnnotationsRef.current },
   }), []);
   const handleMirrorPage = useCallback((...args) => {
     if (!canRestoreFromHistoryRef.current) {
@@ -26313,6 +26320,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           activeModuleId: exportActiveModuleId,
           spaces,
           deletedPdfAnnotations,
+          documentMarks: documentMarksForExport(),
           onRedactionsSanitized: (count) => { redactionsSanitizedForExport = count; },
         }
       );
@@ -26539,6 +26547,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           // copy of an imported one would be burned in.
           screenAnnotationsByPage: flattenedMarks.annotationsByPage,
           deletedPdfAnnotations,
+          documentMarks: documentMarksForExport(),
         });
       } else {
         const { savePDFWithAnnotationsPdfLib } = await import('./utils/pdfAnnotationsPdfLib');
@@ -26564,6 +26573,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             activeModuleId: exportActiveModuleId,
             spaces,
             deletedPdfAnnotations,
+            documentMarks: documentMarksForExport(),
             onRedactionsSanitized: (count) => { redactionsSanitized = count; },
           }
         );
@@ -26645,6 +26655,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           activeModuleId: exportActiveModuleId,
           spaces,
           deletedPdfAnnotations,
+          documentMarks: documentMarksForExport(),
           pageTransformations,
         },
       });
@@ -26699,6 +26710,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           activeModuleId: exportActiveModuleId,
           spaces,
           deletedPdfAnnotations,
+          documentMarks: documentMarksForExport(),
           pageTransformations,
         },
       });
@@ -26769,6 +26781,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           activeModuleId: isSurveyVisibilityContext({ showSurveyPanel, selectedModuleId }) ? selectedModuleId : null,
           spaces,
           deletedPdfAnnotations,
+          documentMarks: documentMarksForExport(),
         },
       );
       const baseName = (pdfDisplayNameRef.current || 'document').replace(/\.pdf$/i, '');
@@ -30897,47 +30910,49 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
   }, [clearLegacyRedoForNewStep, documentOwnerId, pushHistoryDebugEvent, user, pdfFile?.id, yjsUndoCtx?.userId, isBulkJournaledAnnotationId]);
 
+  // w53: a family action that also moves / restacks / creates / deletes Survey
+  // Markers (saveContext.surveyMarkerFamily). The markers are written to
+  // their own store first; their undo half rides the page's step (or is the
+  // step, when the page did not change).
+  const withSurveyMarkerFamily = useCallback((saveContext, savePage) => {
+    const { surveyMarkerFamily, ...pageSaveContext } = saveContext;
+    // Markers change only with a step that can be undone (never on a
+    // preview frame or while Undo / Redo is replaying).
+    const recordsStep = String(pageSaveContext.checkpointPolicy || '').toLowerCase() !== 'skip'
+      && !isUndoingRef.current;
+    const companion = recordsStep
+      ? (commitSurveyMarkerFamilyPatchRef.current?.(surveyMarkerFamily) || null)
+      : null;
+    surveyMarkerFamilyCompanionRef.current = companion;
+    try {
+      return savePage(pageSaveContext);
+    } finally {
+      const unclaimed = surveyMarkerFamilyCompanionRef.current;
+      surveyMarkerFamilyCompanionRef.current = null;
+      if (unclaimed) pushLocalAnnotationHistoryAction(unclaimed);
+    }
+  }, [pushLocalAnnotationHistoryAction]);
+  // R2.2 Slice 4 — mixed marquee co-delete: the combined bulk-delete runner
+  // arms calloutCoDeleteRef around the shape half's runDelete(); strip the
+  // claimed callout groups from the incoming JSON here so shapes + callouts
+  // land in ONE save (one fabric:batch undo entry — a single Cmd+Z restores
+  // both halves). Single-shot: consumed on first matching save.
+  const withoutCoDeletedCallouts = useCallback((pageNumber, json) => {
+    const coDelete = calloutCoDeleteRef.current;
+    if (!coDelete || Number(coDelete.pageNumber) !== Number(pageNumber) || !Array.isArray(json?.objects)) return json;
+    calloutCoDeleteRef.current = null;
+    return {
+      ...json,
+      objects: json.objects.filter((obj) => !(obj?.data?.type === 'callout' && coDelete.ids.has(obj.data.id))),
+    };
+  }, []);
   const handleSaveAnnotations = useCallback((pageNumber, json, saveContext = null) => {
     noteMarksOnOldPages(pageNumber, json);
-    // w53: a family action that also moves / restacks / creates Survey
-    // Markers (saveContext.surveyMarkerFamily). The markers are written to
-    // their own store first; their undo half rides the page's step (or is the
-    // step, when the page did not change).
     if (saveContext && typeof saveContext === 'object' && saveContext.surveyMarkerFamily) {
-      const { surveyMarkerFamily, ...pageSaveContext } = saveContext;
-      // Markers change only with a step that can be undone (never on a
-      // preview frame or while Undo / Redo is replaying).
-      const recordsStep = String(pageSaveContext.checkpointPolicy || '').toLowerCase() !== 'skip'
-        && !isUndoingRef.current;
-      const companion = recordsStep
-        ? (commitSurveyMarkerFamilyPatchRef.current?.(surveyMarkerFamily) || null)
-        : null;
-      surveyMarkerFamilyCompanionRef.current = companion;
-      try {
-        handleSaveAnnotations(pageNumber, json, pageSaveContext);
-      } finally {
-        const unclaimed = surveyMarkerFamilyCompanionRef.current;
-        surveyMarkerFamilyCompanionRef.current = null;
-        if (unclaimed) pushLocalAnnotationHistoryAction(unclaimed);
-      }
+      withSurveyMarkerFamily(saveContext, (pageSaveContext) => handleSaveAnnotations(pageNumber, json, pageSaveContext));
       return;
     }
-    // R2.2 Slice 4 — mixed marquee co-delete: the combined bulk-delete runner
-    // arms calloutCoDeleteRef around the shape half's runDelete(); strip the
-    // claimed callout groups from the incoming JSON here so shapes + callouts
-    // land in ONE save (one fabric:batch undo entry — a single Cmd+Z restores
-    // both halves). Single-shot: consumed on first matching save.
-    const calloutCoDelete = calloutCoDeleteRef.current;
-    if (calloutCoDelete
-      && Number(calloutCoDelete.pageNumber) === Number(pageNumber)
-      && Array.isArray(json?.objects)) {
-      calloutCoDeleteRef.current = null;
-      json = {
-        ...json,
-        objects: json.objects.filter((obj) => !(obj?.data?.type === 'callout'
-          && calloutCoDelete.ids.has(obj.data.id))),
-      };
-    }
+    json = withoutCoDeletedCallouts(pageNumber, json);
     // RULED 2026-09-28 owner: open editing + lock. The lock's last wall: every
     // page save passes here, so a path that forgot to check the lock still
     // cannot move / resize / restyle / cut / delete / erase a locked mark
@@ -31646,6 +31661,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     yjsDoc,
     yjsUndoManager,
     commitEraserMutationToDoc,
+    withoutCoDeletedCallouts,
+    withSurveyMarkerFamily,
   ]);
   // R2.2 Slice 3: keep the TDZ ref bridge current so commitCalloutMutation
   // (declared next to the setCallouts adapter, far above) always calls this
@@ -31777,6 +31794,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [commitTextMarkupDocumentTransaction]);
 
   const handleSaveAnnotationsWithTextMarkupAtomicity = useCallback((pageNumber, json, saveContext = null) => {
+    // A delete that also takes a highlight goes through here, not through
+    // handleSaveAnnotations: the callouts and Survey Markers picked with it
+    // go in the same step.
+    json = withoutCoDeletedCallouts(pageNumber, json);
     const transaction = buildAtomicTextMarkupPageMutation({
       annotationsByPage: annotationsByPageRef.current || {},
       pageNumber,
@@ -31795,19 +31816,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       notifyLockedMarkBlocked();
       return { lockedBlocked: true };
     }
-    if (transaction && commitTextMarkupDocumentTransaction(transaction, saveContext)) {
-      setSelectedToolbarAnnotation(null);
-      setPendingSvgSelection({
-        pageNumber: null,
-        annotationIndex: null,
-        clearAll: true,
-        reason: 'text-markup-selection-group-delete',
-        tick: Date.now(),
-      });
-      return { atomicTextMarkupGroup: true };
-    }
-    return handleSaveAnnotations(pageNumber, json, saveContext);
-  }, [commitTextMarkupDocumentTransaction, markDocumentOwnerId, markViewerId, handleSaveAnnotations, notifyLockedMarkBlocked, user?.id]);
+    const save = (pageSaveContext) => {
+      if (transaction && commitTextMarkupDocumentTransaction(transaction, pageSaveContext)) {
+        setSelectedToolbarAnnotation(null);
+        setPendingSvgSelection({
+          pageNumber: null,
+          annotationIndex: null,
+          clearAll: true,
+          reason: 'text-markup-selection-group-delete',
+          tick: Date.now(),
+        });
+        return { atomicTextMarkupGroup: true };
+      }
+      return handleSaveAnnotations(pageNumber, json, pageSaveContext);
+    };
+    return transaction && saveContext?.surveyMarkerFamily ? withSurveyMarkerFamily(saveContext, save) : save(saveContext);
+  }, [commitTextMarkupDocumentTransaction, markDocumentOwnerId, markViewerId, handleSaveAnnotations, notifyLockedMarkBlocked, user?.id, withoutCoDeletedCallouts, withSurveyMarkerFamily]);
 
   // KAL-313: Space restore — re-inserts a deleted space into live spaces state
   // exactly as captured at delete time (full object incl. assignedPages).
@@ -32490,7 +32514,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       try {
         const read = await readMarksInsidePdf(pdfFile, pdfDoc, () => cancelled);
         if (cancelled || !read) return;
-        const { importedAnnotations, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage } = read;
+        const { importedAnnotations, nativeLayerPolicyByPage, appLayerState, rawAnnotationIdsByPage, calloutEditsByPage } = read;
         // Another screen may have finished the import while this one parsed.
         if (excelSyncMetaGet(EMBEDDED_IMPORT_MARKER_KEY)) return;
 
@@ -32531,6 +32555,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                 exportedMarks,
                 rawIds: rawAnnotationIdsByPage ? (rawAnnotationIdsByPage[pageNumber] || []) : null,
                 pageUnreadable: unreadablePages.has(pageNumber),
+                calloutEdits: calloutEditsByPage?.[pageNumber],
               })
               : { replace: new Map(), remove: new Set() };
             if (stamped.length === 0 && replace.size === 0 && remove.size === 0) return;
@@ -39813,6 +39838,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                   printableDiagnostics: printableRegularPayload.diagnostics,
                   screenAnnotationsByPage: withoutHiddenLayers(annotationsByPageRef.current || {}, hiddenLayerIdsRef.current),
                   deletedPdfAnnotations,
+                  documentMarks: documentMarksForExport(),
                 }
               );
               const annotatedBlob = new Blob([annotatedBytes], { type: 'application/pdf' });
@@ -41015,6 +41041,7 @@ ${pageBlocks}
       pageSizes={pageSizes}
       pageTransformations={pageTransformations}
       deletedPdfAnnotations={deletedPdfAnnotations}
+      getDocumentMarks={documentMarksForExport}
     />
   );
 

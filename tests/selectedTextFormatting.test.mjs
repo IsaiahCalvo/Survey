@@ -25,6 +25,7 @@ import {
   readTextboxTextStyle,
   refitCalloutToText,
   refitTextboxToText,
+  refitTextboxToOutsideText,
   resolveFontSizeDraft,
   resolveTextStyleWrite,
   TEXT_BOX_PADDING,
@@ -762,4 +763,26 @@ test('the Aa row comes back from the saved tool settings; odd values are left ou
   assert.equal(next.callout, rows.callout);
   // What was just written is already on the row: no new object, no render loop.
   assert.equal(withSavedTextStyles(next, { text: { textStyle: next.text } }), next);
+});
+
+test('words retyped in another PDF app widen a one-line box, or grow it down (KAL-1053)', () => {
+  // 10 px a letter; lines break at the inner width.
+  const measure = ({ query, text, innerWidth }) => {
+    const wide = String(text).length * 10;
+    return query === 'oneLine' ? wide : Math.max(1, Math.ceil(wide / innerWidth)) * 20;
+  };
+  const box = { type: 'Textbox', text: 'New words', left: 100, top: 50, width: 94, height: 32, fontSize: 16, lineHeight: 1, data: { textAutoFit: true } };
+  const hugged = refitTextboxToOutsideText(box, 'Old word', measure, { page: { width: 600, height: 800 } });
+  assert.equal(hugged.width, 104);
+  assert.equal(hugged.height, 32);
+  // Sized by hand: the width stays and the words go on to a second line.
+  const sized = refitTextboxToOutsideText({ ...box, data: {} }, 'Old word', measure, { page: { width: 600, height: 800 } });
+  assert.equal(sized.width, 94);
+  assert.equal(sized.height, 52);
+  // No room to the right of it: as wide as the page lets it, then down.
+  const tight = refitTextboxToOutsideText({ ...box, left: 504 }, 'Old word', measure, { page: { width: 600, height: 800 } });
+  assert.equal(tight.width, 96);
+  assert.equal(tight.height, 52);
+  const oval = { type: 'Ellipse', text: 'x' };
+  assert.equal(refitTextboxToOutsideText(oval, 'y', measure), oval);
 });

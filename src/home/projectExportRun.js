@@ -173,6 +173,7 @@ async function withDrawnMarksFrom(doc, documentId, storedBytes, { authorNameFor 
     { LAYERS_META_KEY, hiddenLayerIdSet, withoutHiddenLayers },
     { PAGE_PRESENTATION_META_KEY, normalizePagePresentations },
     { PAGE_RECORDS_META_KEY },
+    { EMBEDDED_IMPORT_MARKER_KEY },
   ] = await Promise.all([
     import('../services/annotationDocStore.js'),
     import('../services/legacyMarksCarryOver.js'),
@@ -182,6 +183,7 @@ async function withDrawnMarksFrom(doc, documentId, storedBytes, { authorNameFor 
     import('../utils/layers.js'),
     import('../utils/pagePresentation.js'),
     import('../utils/pageRecords.js'),
+    import('../utils/embeddedImportGate.js'),
   ]);
   const bytes = await pagesAsShown(store.getMetaValue(doc, PAGE_RECORDS_META_KEY), storedBytes);
   const pageTransformations = normalizePagePresentations(store.getMetaValue(doc, PAGE_PRESENTATION_META_KEY));
@@ -232,6 +234,7 @@ async function withDrawnMarksFrom(doc, documentId, storedBytes, { authorNameFor 
       ...(authorNameFor ? { authorNameFor } : {}),
       spaces: [],
       deletedPdfAnnotations,
+      documentMarks: { annotationsByPage: allByPage, surveyMarkers: rawMarkers, importMarker: store.getMetaValue(doc, EMBEDDED_IMPORT_MARKER_KEY) || null },
       requireCompleteAnnotations: true,
     },
   );
