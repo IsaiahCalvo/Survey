@@ -11,11 +11,12 @@
    Discussion and Activity. Survey's way where it reads better: changes save
    as you go, and Archive / Delete act at once with an Undo toast instead of a
    confirm (Survey rule). */
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTooltip } from '../components/Tooltip';
 import { Icon, Avatar, EmptyState } from '../home/HubShell';
 import MenuRows from '../components/MenuRows.jsx';
+import Spinner from '../components/Spinner.jsx';
 import { ListRowsSkeleton } from '../components/Skeleton.jsx';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
 import DismissBarrier from '../components/DismissBarrier';
@@ -42,13 +43,13 @@ import {
   itemCode, itemsCsv, localDay, parseItemTags, readItemsSort, registerFileName, sortItems, statusInfo, statusesFor, timeAgo, writeItemsSort,
 } from './projectItems.js';
 import {
-  useProjectItems, loadItemEvents, loadItemComments, addItemComment, deleteItemComment, loadLatestComments,
+  useProjectItems, loadItemEvents, loadItemComments, deleteItemComment, loadLatestComments,
   notifyItemAssignee, findItemPin,
 } from './projectItemsData.js';
 import { COMMENT_LIVE_TABLES, applyLiveComment } from './projectLiveSync.js';
 import { useProjectLive } from './useProjectLive.js';
 import { supabase } from '../supabaseClient';
-import { clashToastText, typedOverToastText } from './projectItemsOutbox.js';
+import { clashToastText, typedOverToastText, waitingComments } from './projectItemsOutbox.js';
 import {
   createSafeLazyExport, ItemDetailErrorBoundary, ItemSectionErrorBoundary,
 } from './ItemDetailBoundary.jsx';
@@ -58,7 +59,10 @@ import { requestMarkCommentsFocus } from '../services/markCommentsFocus.js';
 import './projectItems.css';
 
 // #2481: a change made with no signal waits on this device.
-const SAVED_ON_DEVICE = 'Saved on this device. It syncs when you are back online.';
+// With a signal but no answer from the server, the signal is not to blame.
+const savedOnDevice = () => (navigator.onLine === false
+  ? 'Saved on this device. It syncs when you are back online.'
+  : 'Saved on this device. We can’t reach the server. Survey will try again.');
 const SAVED_TOAST_ID = 'project-items-saved-on-device';
 
 // Nightly 'project-photos': loads only when an item opens with the flag on.
@@ -199,7 +203,7 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
 function ItemDetail({
   item, kind, lookup, members, documents, userId, canEdit, canDelete, phone, project, photosOn = false,
   onUpdate, onClose, onDuplicate, onArchive, onUnarchive, onDelete, onOpenDocument,
-  hiddenComments, onDeleteComment,
+  hiddenComments, onDeleteComment, onAddComment, pending,
 }) {
   const tip = useTooltip();
   const [tab, setTab] = useState('discussion');
@@ -207,7 +211,13 @@ function ItemDetail({
   const [events, setEvents] = useState([]);
   const [loadedComments, setComments] = useState([]);
   // A deleted comment hides at once, while its Undo is up.
-  const comments = useMemo(() => loadedComments.filter((c) => !hiddenComments?.has(c.id)), [loadedComments, hiddenComments]);
+  const waiting = useMemo(() => waitingComments(pending, item.id), [pending, item.id]);
+  const comments = useMemo(() => [...loadedComments, ...waiting.filter((w) => !loadedComments.some((c) => c.id === w.id))]
+    .filter((c) => !hiddenComments?.has(c.id)), [loadedComments, waiting, hiddenComments]);
+  // An item made with no signal has nothing on the server to read yet.
+  const onlyHere = safeArray(pending).some((op) => op.type === 'create' && op.id === item.id);
+  const onlyHereRef = useRef(onlyHere);
+  onlyHereRef.current = onlyHere;
   const [commentStatus, setCommentStatus] = useState('loading');
   const [activityFailed, setActivityFailed] = useState(false);
   const [commentDraft, setCommentDraft] = useState('');
@@ -226,6 +236,7 @@ function ItemDetail({
   const eventsReadRef = useRef(0);
   const refreshEvents = useCallback(async () => {
     const read = ++eventsReadRef.current;
+    if (onlyHereRef.current) { setActivityFailed(false); return; }
     const raw = await loadItemEvents(item.id).catch(() => ({ error: true }));
     if (read !== eventsReadRef.current) return;
     setActivityFailed(Boolean(raw?.error));
@@ -239,6 +250,7 @@ function ItemDetail({
   const readingCommentsRef = useRef(false);
   const refreshComments = useCallback(async ({ quiet = false } = {}) => {
     const read = ++commentsReadRef.current;
+    if (onlyHereRef.current) { setCommentStatus('ready'); return; }
     readingCommentsRef.current = true;
     if (!quiet) setCommentStatus('loading');
     const res = await loadItemComments(item.id).catch(() => ({ error: true }));
@@ -272,13 +284,28 @@ function ItemDetail({
       commentsReadRef.current += 1;
     };
   }, [item.id, refreshComments, refreshEvents]);
+  // A waiting comment that went stays where it was, and what could not be
+  // read with no signal is read once there is one.
+  const wasWaitingRef = useRef(waiting);
+  useLayoutEffect(() => {
+    const went = wasWaitingRef.current.filter((w) => !waiting.some((c) => c.id === w.id));
+    wasWaitingRef.current = waiting;
+    if (!went.length) return;
+    setComments((cur) => [...cur, ...went.filter((w) => !cur.some((c) => c.id === w.id)).map((w) => ({ ...w, waiting: false }))]);
+    refreshComments({ quiet: true });
+  }, [waiting, refreshComments]);
+  useEffect(() => {
+    const again = () => { refreshComments({ quiet: true }); refreshEvents(); };
+    window.addEventListener('online', again);
+    return () => window.removeEventListener('online', again);
+  }, [refreshComments, refreshEvents]);
   // A saved change adds a line to the Activity tab.
   useEffect(() => { refreshEvents(); }, [item.updated_at, refreshEvents]);
 
   const save = async (patch) => {
     const res = await onUpdate(item.id, patch);
     if (res?.error) showToast(`Survey could not save that change. ${plainRequestError(res.error)}`, 'error');
-    else if (res?.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
+    else if (res?.queued) showToast(savedOnDevice(), 'info', { id: SAVED_TOAST_ID });
     return res;
   };
   // Two people typing in one box: the last save stays, and it says what it
@@ -324,9 +351,10 @@ function ItemDetail({
     const body = withoutTextFlips(commentDraft).trim();
     if (!body || sending) return;
     setSending(true);
-    const res = await addItemComment(item.id, body);
+    const res = await onAddComment(item.id, body);
     setSending(false);
     if (res.error) { showToast('Survey could not send that comment. Try again.', 'error'); return; }
+    if (res.queued) showToast(savedOnDevice(), 'info', { id: SAVED_TOAST_ID });
     setCommentDraft((current) => current === commentDraft ? '' : current);
     if (res.comment) setComments((cur) => cur.some(c => c.id === res.comment.id) ? cur : [...cur, res.comment]);
   };
@@ -468,7 +496,7 @@ function ItemDetail({
         )}
         <div className="item-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'discussion'} className={tab === 'discussion' ? 'is-on' : ''} onClick={() => setTab('discussion')}>
-            Discussion<b className="hub-section-count">{comments.length}</b>
+            Discussion{(comments.length > 0 || commentStatus === 'ready') && <b className="hub-section-count">{comments.length}</b>}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'activity'} className={tab === 'activity' ? 'is-on' : ''} onClick={() => setTab('activity')}>Activity</button>
         </div>
@@ -481,10 +509,10 @@ function ItemDetail({
               <div key={c.id ?? idx} className="item-comment">
                 <Avatar initials={presenceInitials(lookup(c.author_id)?.name || 'Teammate')} id={c.author_id} size={22} />
                 <div className="item-comment__text">
-                  <div className="item-comment__meta"><b>{lookup(c.author_id)?.name || 'Teammate'}</b> · {timeAgo(c.created_at)}</div>
+                  <div className="item-comment__meta"><b>{lookup(c.author_id)?.name || 'Teammate'}</b> · {c.waiting ? 'Waiting to send' : timeAgo(c.created_at)}</div>
                   <div className="item-comment__body">{c.body}</div>
                 </div>
-                {canEdit && commentStatus === 'ready' && c.author_id === userId && (
+                {canEdit && (commentStatus === 'ready' || c.waiting) && c.author_id === userId && (
                   <button
                     type="button"
                     className="hub-icon-btn"
@@ -505,7 +533,7 @@ function ItemDetail({
                 value={commentDraft}
                 onChange={(e) => setCommentDraft(e.target.value)}
               />
-              <button type="button" className="btn primary" data-testid="item-comment-send" disabled={!commentDraft.trim() || sending || commentStatus !== 'ready'} onClick={send}>Send</button>
+              <button type="button" className="btn primary" data-testid="item-comment-send" disabled={!commentDraft.trim() || sending || commentStatus === 'loading'} onClick={send}>Send</button>
             </div>}
           </div>
         ) : (
@@ -562,7 +590,9 @@ export default function ProjectItemsPanel({
     }
     for (const r of result.refused) {
       const msg = r.error?.message ? plainRequestError(r.error.message) : 'The server refused it.';
-      if (r.op.type === 'create') {
+      if (r.op.type === 'comment') {
+        showToast(`Survey could not send the comment "${r.op.body}". ${msg}`, 'error', { duration: Infinity });
+      } else if (r.op.type === 'create') {
         const one = (ITEM_KINDS[r.op.row?.kind] || ITEM_KINDS.issue).one.toLowerCase();
         showToast(`Survey could not add the ${one} "${r.op.row?.title || ''}" made offline. ${msg}`, 'error', { duration: Infinity });
       } else {
@@ -676,7 +706,7 @@ export default function ProjectItemsPanel({
     if (res.stale) return;
     setCreateBusy(false);
     if (res.error) { showToast(`Survey could not add the ${k.one.toLowerCase()}. ${plainRequestError(res.error)}`, 'error'); return; }
-    if (res.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
+    if (res.queued) showToast(savedOnDevice(), 'info', { id: SAVED_TOAST_ID });
     setCreateDraft(null);
     setArchived(false);
     setOpenId(res.item.id);
@@ -765,6 +795,7 @@ export default function ProjectItemsPanel({
     afterUndoWindow(async () => {
       dismissToast(toastId);
       if (undone) return;
+      if (data.dropComment(id)) return;
       const res = await deleteItemComment(id);
       if (res.error) { unhide(); showToast('Survey could not delete that comment.', 'error'); }
     }, 5000);
@@ -776,7 +807,7 @@ export default function ProjectItemsPanel({
     if (res.error) { showToast(`Survey could not duplicate that. ${plainRequestError(res.error)}`, 'error'); return; }
     setArchived(false);
     setOpenId(res.item.id);
-    if (res.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
+    if (res.queued) showToast(savedOnDevice(), 'info', { id: SAVED_TOAST_ID });
     else showToast(`${itemCode(res.item.kind, res.item.number)} added`, 'success');
   };
 
@@ -867,7 +898,7 @@ export default function ProjectItemsPanel({
       canEdit={canEdit} canDelete={canDelete} phone={!split} project={project} photosOn={photosOn}
       onUpdate={data.update} onClose={closeDetails} onDuplicate={duplicateItem}
       onArchive={archiveIds} onUnarchive={unarchiveIds} onDelete={deleteIds} onOpenDocument={onOpenDocument}
-      hiddenComments={hiddenComments} onDeleteComment={deleteComment}
+      hiddenComments={hiddenComments} onDeleteComment={deleteComment} onAddComment={data.comment} pending={data.pending}
     />
   );
   const detailSheet = (
@@ -913,6 +944,7 @@ export default function ProjectItemsPanel({
           <span style={{ flex: 1 }} />
           {canEdit && !nothingOpen && <SectionIconButton
             action="select"
+            phone={phone}
             label={selecting ? 'Done' : 'Select'}
             nothingToSelect={visible.length === 0}
             active={selecting}
@@ -1152,8 +1184,8 @@ export default function ProjectItemsPanel({
         footer={(
           <>
             <button type="button" className="hub-btn dialog-touch-pad" disabled={createBusy} onClick={() => setCreateDraft(null)}>Cancel</button>
-            <button type="submit" className="hub-btn hub-btn--primary dialog-touch-pad" disabled={createBusy || !createDraft?.title?.trim()}>
-              {createBusy ? 'Creating…' : `Create ${k.one.toLowerCase()}`}
+            <button type="submit" className="hub-btn hub-btn--primary dialog-touch-pad" style={{ minWidth: 92 }} disabled={createBusy || !createDraft?.title?.trim()}>
+              {createBusy ? (<><Spinner size={12} color="currentColor" />Creating…</>) : `Create ${k.one.toLowerCase()}`}
             </button>
           </>
         )}

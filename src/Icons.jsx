@@ -1408,6 +1408,13 @@ const ICON_RENDERERS = {
       'M8 7h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z',
       'M11 12v4a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2',
     ]),
+    // Arrange, the stacking order (Lucide bring-to-front). It wore the Layers
+    // stack, so Arrange and Move to layer read the same on one menu (KAL-1018).
+    arrange: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M10 8h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z',
+      'M4 10a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2',
+      'M14 20a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2',
+    ]),
     ungroup: (size, color, style, className) => strokeGlyph(size, color, style, className, [
       'M6 4h6a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z',
       'M12 14h6a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z',

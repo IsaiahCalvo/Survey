@@ -36,6 +36,16 @@ export const LOCAL_ONLY_STORES = [
   { db: 'survey-tools-handoff', stores: ['files'] },
 ];
 
+// Issues, Tasks and comments still waiting to go (projectItemsOutbox.js).
+const WAITING_ITEMS = /^survey\.projectItems\.outbox\./;
+const hasWaitingItems = (storage) => {
+  for (let i = 0; i < (storage?.length || 0); i += 1) {
+    const key = storage.key(i) || '';
+    if (WAITING_ITEMS.test(key) && !/^(?:|\{"ops":\[\].*)$/s.test(storage.getItem(key) || '')) return true;
+  }
+  return false;
+};
+
 const readParams = (location) => {
   const params = new URLSearchParams(location?.search || '');
   const hash = String(location?.hash || '').replace(/^#/, '');
@@ -143,9 +153,10 @@ const countRows = (idb, dbName, storeNames) => new Promise((resolve, reject) => 
  * True when this browser holds work that exists only on this address, or
  * when that can't be told (no database list, an error, a slow answer).
  */
-export const hasLocalOnlyWork = async (idb, { timeoutMs = 2000 } = {}) => {
+export const hasLocalOnlyWork = async (idb, { timeoutMs = 2000, storage = null } = {}) => {
   if (!idb || typeof idb.databases !== 'function' || typeof idb.open !== 'function') return true;
   try {
+    if (hasWaitingItems(storage)) return true;
     const listed = await withTimeout(idb.databases(), timeoutMs);
     const names = new Set((listed || []).map((entry) => entry?.name).filter(Boolean));
     for (const { db, stores } of LOCAL_ONLY_STORES) {
@@ -172,7 +183,11 @@ export const moveToNewAddressIfSafe = async (win = typeof window === 'undefined'
     return false;
   }
   if (!plan) return false;
-  if (plan.needsDataCheck && await hasLocalOnlyWork(win.indexedDB)) return false;
+  if (plan.needsDataCheck) {
+    let storage = null;
+    try { storage = win.localStorage; } catch { /* storage is off: nothing waits in it */ }
+    if (await hasLocalOnlyWork(win.indexedDB, { storage })) return false;
+  }
   try {
     win.location.replace(plan.target);
     return true;

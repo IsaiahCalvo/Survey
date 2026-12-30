@@ -1118,7 +1118,7 @@ export default function ProjectsFolderTree({
           placeholder={mobileDrillProject ? 'Search files' : 'Search projects'}
           width="100%"
           value={mobileDrillProject ? fileSearch : search}
-          onChange={mobileDrillProject ? setFileSearch : setSearch}
+          onChange={mobileDrillProject ? (value) => { setFileSearch(value); setListTab('files'); } : setSearch}
         />
         {/* Cancel / Save take the gold action's place at the right end of this
             row while a project name is being edited — the same slot "New
@@ -1167,7 +1167,8 @@ export default function ProjectsFolderTree({
       })()}
     </div>
   );
-  const mobileFileSelectRow = mobileDrillProject ? (
+  // Files only: Issues, Tasks and Photos have a Select of their own (KAL-1018).
+  const mobileFileSelectRow = mobileDrillProject && listTab === 'files' ? (
     <div className="projects-mobile-select-row mobile-header-select-row">
       <SectionIconButton
         action="select"
@@ -1222,7 +1223,7 @@ export default function ProjectsFolderTree({
       <span className="projects-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
         {/* Select mode counts the picks, as Documents and Archive do. */}
         <span className="projects-mobile-count" aria-live="polite">
-          {(mobileDrillProject ? fileSelect : jobsEdit)
+          {(mobileDrillProject ? fileSelect && listTab === 'files' : jobsEdit)
             ? <><b>{mobileDrillProject ? mobileDrillFiles.filter((f) => selFiles.has(f.id)).length : selCount}</b> selected</>
             : <><b>{mobileDrillProject ? mobileDrillFiles.length : filtered.length}</b> {mobileDrillProject
               ? (mobileDrillFiles.length === 1 ? 'file' : 'files')

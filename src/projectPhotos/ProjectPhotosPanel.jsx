@@ -680,7 +680,8 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
     ? menu.bottom + 4 : Math.max(8, menu.top - menuHeight - 4));
   return (
     <div ref={rootRef} className="item-photos" data-item-photos={item.id}>
-      <span className="item-field-label item-block-label">Photos<b className="hub-section-count">{linked.length}</b></span>
+      <span className="item-field-label item-block-label">Photos{(linked.length > 0 || (!data.loading && !data.error)) && <b className="hub-section-count">{linked.length}</b>}</span>
+      {data.error && <div role="alert" className="list-load-error">Could not load photos. <button className="btn" type="button" onClick={data.reload}>Try again</button></div>}
       <div className="item-photos-strip">
         {linked.map((p, i) => {
           const url = data.urls.get(shownPath(p));

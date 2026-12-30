@@ -208,3 +208,10 @@ test('moveToNewAddressIfSafe replaces the page only when safe', async () => {
   assert.equal(await moveToNewAddressIfSafe(newHome), false);
   assert.equal(await moveToNewAddressIfSafe(null), false);
 });
+
+test('an Issue still waiting to go keeps the visit on this address (KAL-1018)', async () => {
+  const storage = (value) => ({ length: 1, key: () => 'survey.projectItems.outbox.v1:me:p1', getItem: () => value });
+  const visit = (value) => fakeWindow('https://surveytool.app/', { indexedDB: fakeIdb({}), localStorage: storage(value) });
+  assert.equal(await moveToNewAddressIfSafe(visit('{"ops":[{"type":"create"}],"rows":[]}')), false);
+  assert.equal(await moveToNewAddressIfSafe(visit('{"ops":[],"rows":[{"id":"a"}]}')), true);
+});

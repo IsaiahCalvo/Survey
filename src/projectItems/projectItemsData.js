@@ -14,7 +14,7 @@ import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClien
 import { duplicateFields } from './projectItems.js';
 import { writeRefusedError } from '../lib/writeRefused.js';
 import {
-  applyOutbox, flushOutbox, isWaitForSignalError, mergeSentRows, newerOrSame, outboxKey, queueCreate, queueUpdate,
+  applyOutbox, flushOutbox, isWaitForSignalError, mergeSentRows, newerOrSame, outboxKey, queueComment, queueCreate, queueUpdate,
   readOutbox, safeStorage, settleOutbox, writeOutbox,
 } from './projectItemsOutbox.js';
 
@@ -415,10 +415,29 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     },
   });
 
+  // A comment written with no signal, or on an item still waiting to go,
+  // waits on this device behind it (KAL-1018).
+  const comment = useCallback(async (itemId, body) => {
+    const id = newId();
+    const keep = () => keepOps(queueComment(readOutbox(storage, key).ops, { id, itemId, body, authorId: userId }));
+    if (!deviceOnline() || readOutbox(storage, key).ops.some((op) => op.id === itemId || op.itemId === itemId)) {
+      return keep() ? { queued: true } : { error: KEEP_FAILED };
+    }
+    const res = await addItemComment(itemId, body, { client, id });
+    if (res.error && isWaitForSignalError(res.cause) && keep()) return { queued: true };
+    return res;
+  }, [client, keepOps, key, storage, userId]);
+  /** Takes a waiting comment back. False when it is not waiting (it went). */
+  const dropComment = useCallback((id) => {
+    const { ops } = readOutbox(storage, key);
+    if (!ops.some((op) => op.type === 'comment' && op.id === id)) return false;
+    return keepOps(ops.filter((op) => op.id !== id));
+  }, [keepOps, key, storage]);
+
   const duplicate = useCallback(async (item) => create(item.kind, duplicateFields(item)), [create]);
 
   return {
-    live, items, loading, error, reload, create, update, remove, duplicate, pending, flush,
+    live, items, loading, error, reload, create, update, remove, duplicate, comment, dropComment, pending, flush,
     archive: (ids) => setArchived(ids, true),
     unarchive: (ids) => setArchived(ids, false),
   };
@@ -459,15 +478,15 @@ export async function loadItemComments(itemId, { client = defaultClient } = {}) 
   }
 }
 
-export async function addItemComment(itemId, body, { client = defaultClient } = {}) {
+export async function addItemComment(itemId, body, { client = defaultClient, id } = {}) {
   if (!client || !itemId) return { error: 'offline' };
   try {
     const { data, error } = await client.from('project_item_comments')
-      .insert({ item_id: itemId, body })
+      .insert({ ...(id ? { id } : {}), item_id: itemId, body })
       .select('id, author_id, body, created_at').single();
-    return error || !data?.id ? { error: error?.message || 'Comment not saved' } : { comment: data };
+    return error || !data?.id ? { error: error?.message || 'Comment not saved', cause: error } : { comment: data };
   } catch (err) {
-    return { error: err?.message || 'save failed' };
+    return { error: err?.message || 'save failed', cause: err };
   }
 }
 
