@@ -85,6 +85,23 @@ test('the first walk\u2019s marks are not drawn again, and one deleted here stay
   assert.equal(await run([], [own]), 1, 'one that never came here is new');
 });
 
+test('a Plot job and its duplicate draw each mark once, and what the copy changed on one comes in', async () => {
+  let [byPage, made] = [{ 1: { objects: [] } }, 0]; const meta = {};
+  const handle = { getByPage: () => byPage, applyByPage: (next) => { byPage = next; }, getMeta: (key) => meta[key] ?? null, setMeta: (key, value) => { meta[key] = value; } };
+  const mark = (id, color = '#ff0000') => ({ pageNumber: 1, mark: { kind: 'markup', shape: 'rectangle', pageId: 'B01', id, color, points: [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.3 }] } });
+  const take = (jobId, ...markups) => importReturnedMarkups({ handle, pageSize: () => ({ width: 612, height: 792, rotation: 0 }), jobId, newId: () => `new-${made += 1}`, floor: { markups } });
+  const [red, plain] = [`field-mark-${INK}`, 'shape-1'];
+  assert.equal((await take('job-a', mark(red), mark(plain))).marks, 2);
+  // An id that is only a count says nothing about another job's mark.
+  assert.deepEqual(await take('job-b', mark(red)), { marks: 0, changed: 0, scales: 0 });
+  assert.equal((await take('job-b', mark(red, '#00aa55'))).changed, 1);
+  assert.equal(byPage[1].objects.length, 2);
+  // The first job, sent again as it was, does not undo it.
+  assert.deepEqual(await take('job-a', mark(red), mark(plain)), { marks: 0, changed: 0, scales: 0 });
+  assert.equal((await take('job-c', mark(red, '#0000ff'))).changed, 1);
+  assert.equal(byPage[1].objects.length, 2);
+});
+
 test('the first walk\u2019s id comes in the job file', () => {
   const walk = (copiedFrom) => jobToWalk({ sourceApp: 'walkthru', job: { suiteJobId: COPY, copiedFrom }, pages: [], items: [] }).walk;
   assert.equal(walk(FIRST).copiedFrom, FIRST);

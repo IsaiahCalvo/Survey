@@ -480,9 +480,11 @@ export function deviceHomes(files, jobId, { fromPlot = false } = {}) {
 /** The Plot job's drawings that are here and were not in the job this time: their sheets were deleted in Plot. */
 export function drawingsGone(files, jobId, stillIn) {
   const own = (files || []).filter((file) => jobId && file.plotJob?.jobId === jobId);
-  // An older double of a drawing that is still in the job has its name.
-  const still = new Set(own.filter((file) => stillIn.has(file.id)).map((file) => file.name));
-  return drawingNames(own.filter((file) => !still.has(file.name)));
+  // An older double of a drawing that is still in the job has its name; one somebody duplicated here has its sheet (KAL-1055).
+  const pagesOf = (file) => (file.plotJob.pages || []).map((page) => page?.nativeId).filter(Boolean);
+  const inJob = own.filter((file) => stillIn.has(file.id));
+  const [names, sheets] = [new Set(inJob.map((file) => file.name)), new Set(inJob.flatMap(pagesOf))];
+  return drawingNames(own.filter((file) => !names.has(file.name) && !pagesOf(file).some((id) => sheets.has(id))));
 }
 
 const drawingNames = (files) => [...new Set(files.map((file) => file.name).filter(Boolean))]

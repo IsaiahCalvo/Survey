@@ -126,6 +126,12 @@ test('a drawing whose sheet Plot deleted is said, and only that one', () => {
   assert.equal(tone, 'warn');
 });
 
+test('a drawing somebody duplicated in Survey is not called gone from the job', () => {
+  const file = (id, name, nativeId) => ({ id, name, plotJob: { jobId: 'job-1', pages: [{ page: 1, nativeId }] }, markers: {} });
+  const files = [file('a', 'Oak - B01.pdf', 's1'), file('b', 'Oak - B01 (Copy).pdf', 's1'), file('c', 'Oak - B02 (Copy).pdf', 's2')];
+  assert.deepEqual(drawingsGone(files, 'job-1', new Set(['a'])), ['Oak - B02 (Copy)']);
+});
+
 test('a drawing whose page the walker deleted is said, and only that one', () => {
   const file = (id, name, walkDevices, more) => ({ id, name, plotJob: null, markers: {}, walkDevices, ...more });
   const files = [file('a', 'Oak - Page 1.pdf', { 'walk-1': { d1: [] } }), file('b', 'Oak - Page 2.pdf', { 'walk-1': { d2: [] } }), file('c', 'Oak - Page 3.pdf', null, { jobMarks: { 'walk-1': ['m3'] } }),
