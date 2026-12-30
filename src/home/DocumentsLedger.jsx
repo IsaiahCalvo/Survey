@@ -1858,6 +1858,7 @@ export default function DocumentsLedger({
                 />
               ) : <RowsInTurn
                 items={docs}
+                box={listScrollRef}
                 // The rows still to come hold their room, so the scroll bar stays put.
                 room={(left) => <div key="room" aria-hidden="true" style={{ height: left * (homeCols ? ledgerRowHeight(densityRow) : 50) }} />}
                 render={(d) => {
@@ -2202,7 +2203,7 @@ export default function DocumentsLedger({
             // wait for them under the loading rows, so a card never grows by
             // a label row and pushes the ones under it down.
             ? <DocumentsSkeleton rows={Math.min(8, docs.length)} label="Loading labels…" />
-            : <RowsInTurn items={docs} render={renderMobileCard} />))}
+            : <RowsInTurn items={docs} box={mobileListRef} render={renderMobileCard} />))}
         </div>
         {/* The sheet leaves on the dialog exit (120 ms fade, card to 0.98),
             as it came in, instead of vanishing in one frame. */}

@@ -7,7 +7,7 @@
 //
 // While a document covers Home, the rest waits until Home is in front.
 
-import { startTransition, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { startTransition, useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 // More than the tallest window shows in the tightest list.
 export const FIRST_ROWS = 40;
@@ -50,44 +50,73 @@ function subscribe(listener) {
   return () => listeners.delete(listener);
 }
 
-/** How many of `count` rows to draw when `turn` turns have come after the first. Pure, for tests. */
-export function rowsToDraw(count, turn) {
-  return Math.min(count, FIRST_ROWS + turn * TURN_ROWS);
+/** How many of `count` rows to draw next, with `reach` drawn so far. Pure, for tests. */
+export function nextReach(reach, count) {
+  return Math.max(FIRST_ROWS, Math.min(count, count > reach ? reach + TURN_ROWS : reach));
 }
 
 function useRowsInTurn(count) {
   const behind = useSyncExternalStore(subscribe, isHomeCovered, isHomeCovered);
-  const [turn, setTurn] = useState(0);
-  // Once a list has been drawn whole, rows added later show at once.
-  const [whole, setWhole] = useState(false);
-  const due = !whole && !behind && count > FIRST_ROWS;
+  // A search that leaves twelve rows takes it down with them, so clearing the
+  // search draws the long list in turns again.
+  const [reach, setReach] = useState(FIRST_ROWS);
+  const next = nextReach(reach, count);
+  const due = next !== reach && !(behind && count > reach);
   useEffect(() => {
     if (!due) return undefined;
     // After the rows of the last turn are on screen, and only if Home is still in front.
     let timer = null;
     const frame = requestAnimationFrame(() => {
       timer = setTimeout(() => {
-        if (isHomeCovered()) return;
-        startTransition(() => (rowsToDraw(count, turn) < count ? setTurn(turn + 1) : setWhole(true)));
+        if (!isHomeCovered() || next < reach) startTransition(() => setReach(next));
       }, 0);
     });
     return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
-  }, [due, count, turn]);
-  return whole ? count : rowsToDraw(count, turn);
+  }, [due, next, reach]);
+  return Math.min(count, reach);
+}
+
+/** The first and last row in sight, by their places in the box, or null when it can't be told. */
+function inSight(box) {
+  const rows = box?.querySelectorAll('[data-document-id]');
+  if (!rows?.length) return null;
+  const { top, bottom } = box.getBoundingClientRect();
+  if (!(bottom > top)) return null;
+  // The rows stand one under the other (tiles: line by line), so halve the way there.
+  const firstWith = (test) => {
+    let low = 0; let high = rows.length;
+    while (low < high) { const at = (low + high) >> 1; if (test(rows[at].getBoundingClientRect())) high = at; else low = at + 1; }
+    return low;
+  };
+  return [firstWith((r) => r.bottom > top) - 8, firstWith((r) => r.top >= bottom) + 8];
 }
 
 /**
  * The rows of a long list, some at a time. A turn makes only its own rows: the
- * ones above keep the element they had, so React passes them by. A new `items`
- * or `render` (anything the rows show changed) makes them all again.
+ * ones above keep the element they had, so React passes them by.
+ *
+ * A new `render` (a pick, a menu, a label: anything the rows show) makes the
+ * rows in sight at once and the others a moment later, when `box` (the ref of
+ * what scrolls them) is given. With 900 files a pick took 0.25 s to show.
  * `room(left)`: what holds the room of the rows still to come.
  */
-export function RowsInTurn({ items, render, room = null }) {
+export function RowsInTurn({ items, render, box = null, room = null }) {
   const drawn = useRowsInTurn(items.length);
+  const later = useDeferredValue(render);
+  const settled = box ? later : render;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a new list of rows for new items or a new render
-  const rows = useMemo(() => [], [items, render]);
-  for (let i = rows.length; i < drawn; i += 1) rows.push(render(items[i]));
+  const rows = useMemo(() => [], [items, settled]);
+  const fresh = rows.length === 0;
+  const sight = render === settled || fresh ? null : inSight(box.current);
+  if (render !== settled && !sight) {
+    // New items, or no telling what is in sight: all of them now.
+    const all = items.slice(0, drawn).map(render);
+    if (room && drawn < items.length) all.push(room(items.length - drawn));
+    return all;
+  }
+  for (let i = rows.length; i < drawn; i += 1) rows.push(settled(items[i]));
   const shown = rows.slice(0, drawn);
+  if (sight) for (let i = Math.max(0, sight[0]); i < Math.min(drawn, sight[1]); i += 1) shown[i] = render(items[i]);
   if (room && drawn < items.length) shown.push(room(items.length - drawn));
   return shown;
 }

@@ -1,17 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { FIRST_ROWS, TURN_ROWS, rowsToDraw, setHomeCovered, expectDocumentOverHome, isHomeCovered } from '../src/home/rowsInTurn.js';
+import { FIRST_ROWS, TURN_ROWS, nextReach, setHomeCovered, expectDocumentOverHome, isHomeCovered } from '../src/home/rowsInTurn.js';
 
 const ledger = fs.readFileSync(new URL('../src/home/DocumentsLedger.jsx', import.meta.url), 'utf8');
 const tiles = fs.readFileSync(new URL('../src/home/HomeLibraryBits.jsx', import.meta.url), 'utf8');
 const shell = fs.readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
 
 test('a long list starts with the first rows, a short one is whole at once', () => {
-  assert.equal(rowsToDraw(900, 0), FIRST_ROWS);
-  assert.equal(rowsToDraw(900, 1), FIRST_ROWS + TURN_ROWS);
-  assert.equal(rowsToDraw(900, 50), 900);
-  assert.equal(rowsToDraw(12, 0), 12);
+  assert.equal(nextReach(FIRST_ROWS, 900), FIRST_ROWS + TURN_ROWS);
+  assert.equal(nextReach(880, 900), 900);
+  assert.equal(nextReach(900, 900), 900);
+  // A search takes it down with it, so clearing the search goes in turns again.
+  assert.equal(nextReach(900, 12), FIRST_ROWS);
+  assert.equal(nextReach(FIRST_ROWS, 12), FIRST_ROWS);
 });
 
 test('Home is covered while a document is on it, and a link holds it until the shell says otherwise', () => {
