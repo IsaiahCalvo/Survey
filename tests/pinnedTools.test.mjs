@@ -535,3 +535,23 @@ test('pinned tools: each pin puts its own pen type on, an older pin the tool\'s 
   endPinSession(session);
   assert.deepEqual([tool.strokeColor, tool.more.penType], ['#ff0000', 'calligraphy']);
 });
+
+test('pinned tools: a slid width, saved on release with its number already shown, reaches the pin', async () => {
+  const { subscribeToolExtras, toolStyleSaved } = await import('../src/pinnedTools/toolExtras.js');
+  const pin = makePin('pen', { strokeColor: '#0000ff', strokeWidth: 3 }, 'blue');
+  let tool = { ...pin.style };
+  const api = { __ownerToken: 'v', activeTool: 'pen', lineBorderStyle: 'solid', setActiveTool: () => {}, readToolStyle: () => tool, writeToolStyle: () => {} };
+  const session = armPin(api, null, pin, 0);
+  let saved = null;
+  const stop = subscribeToolExtras(() => { saved = pinEditFromViewer(session, pin, api, 5000); });
+  tool = { ...tool, strokeWidth: 11 };
+  assert.equal(saved, null, 'nothing told the pin yet');
+  toolStyleSaved();
+  assert.equal(saved.strokeWidth, 11);
+  saved = null;
+  stop();
+  toolStyleSaved();
+  assert.equal(saved, null, 'a closed bar no longer listens');
+  const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+  assert.match(viewer, /toolStyleSaved\(\); \}, \[toolPreferences, eraserSize\]\)/);
+});
