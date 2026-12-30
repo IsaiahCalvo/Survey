@@ -39,6 +39,7 @@ import { useStorage } from '../hooks/useDatabase';
 import { failureWords } from '../utils/failureWords';
 import { showToast } from '../utils/toast';
 import { ARCHIVE_RETENTION_DAYS, DELETE_FOREVER_COPY, deleteForeverMessage } from '../services/archiveContract';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 import {
   ARCHIVE_FILTERS,
   DEFAULT_ARCHIVE_SORT,
@@ -172,6 +173,7 @@ export default function ArchiveScreen({
 }) {
   const tip = useTooltip();
   const [filter, setFilter] = useState('all');
+  useLoadAgainWhenBack(Boolean(error), () => onRetry?.());
   const [sortKey, setSortKey] = useState(DEFAULT_ARCHIVE_SORT.sortKey);
   const [sortDir, setSortDir] = useState(DEFAULT_ARCHIVE_SORT.sortDir);
   const [archivePicks, setSelectedIds] = useState(() => new Set());

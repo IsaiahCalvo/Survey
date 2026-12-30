@@ -86,6 +86,7 @@ import { attachTooltip, useTooltip } from '../Tooltip';
 import { usePromptDialog } from '../dialogPrompts.jsx';
 import DialogCard from '../DialogCard.jsx';
 import { failureWords } from '../../utils/failureWords.js';
+import useLoadAgainWhenBack from '../../hooks/useLoadAgainWhenBack.js';
 
 const DRAWER_WIDTH = 360;
 // w55: named versions ("Save version" / "Open read-only" / "Restore vN") are
@@ -428,6 +429,8 @@ export default function RevisionsPanel({
     // Opening (or reopening) the panel reads the newest page from scratch.
     if (shouldLoadHistory) refresh({ full: true, silent: hasLoadedRef.current });
   }, [shouldLoadHistory, refresh]);
+
+  useLoadAgainWhenBack(shouldLoadHistory && Boolean(err), () => refresh({ full: !hasLoadedRef.current, silent: true }));
 
   // With no connection and a sign-in older than an hour the client waits on the
   // sign-in and never sends the request, so the read neither ends nor fails.

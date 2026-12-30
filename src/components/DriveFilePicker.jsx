@@ -16,6 +16,7 @@ import { connectForDrive, driveCall } from '../services/driveFilesClient.js';
 import { ClaimCodeBox } from './SheetSyncButton.jsx';
 import './SheetSyncButton.css';
 import { failureWords } from '../utils/failureWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 const isPlace = (folder) => String(folder || '').startsWith('~');
 
@@ -161,6 +162,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
   }, [at, call, round]);
 
   const connected = listing !== null && !problem;
+  useLoadAgainWhenBack(Boolean(problem), () => setRound((n) => n + 1));
   useEffect(() => {
     if (!connected || recent) return undefined;
     let live = true;

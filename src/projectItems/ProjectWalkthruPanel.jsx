@@ -20,6 +20,7 @@ import {
 import { loadPdfjs } from '../utils/pdfWorkerConfig.js';
 import { timeAgo } from './projectItems.js';
 import { failureWords } from '../utils/failureWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 import './projectItems.css';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -185,6 +186,7 @@ export function WalkDetails({ walk, projectId, documents = [], phone = false, cl
       setState('failed');
     }
   };
+  useLoadAgainWhenBack(state === 'failed', () => void readWalk());
 
   const folders = bundle ? projectWalkFolders(bundle) : null;
   const c = walk.counts || {};

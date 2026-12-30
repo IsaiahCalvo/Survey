@@ -14,6 +14,7 @@ import {
 } from '../../services/companyService.js';
 import { txtRecordName, txtRecordValue } from '../../../supabase/functions/_shared/companySso.js';
 import { failureWords } from '../../utils/failureWords.js';
+import useLoadAgainWhenBack from '../../hooks/useLoadAgainWhenBack.js';
 
 function CopyRow({ label, value, onCopied }) {
   return (
@@ -45,6 +46,7 @@ export default function CompanySignOn({ company, reload, setError, setMessage })
     try { setDomains(await listCompanyDomains(company.id)); setUnread(''); } catch (err) { setUnread(failureWords('Could not load your domains', err)); }
   }, [company.id]);
   useEffect(() => { load(); }, [load]);
+  useLoadAgainWhenBack(Boolean(unread), load);
 
   const act = async (fn) => {
     setBusy(true); setError(''); setMessage('');
