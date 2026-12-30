@@ -171,6 +171,36 @@ async function samePages(blob, there, loadPdfLib) {
   return { at, free: then.length - taken.size, count: then.length };
 }
 
+const turnOf = (page) => ((page.getRotation().angle % 360) + 360) % 360;
+
+/**
+ * `blob` with its pages turned the way the same pages of `there` are, or null
+ * when they already are. A page turned in Walkthru is the same drawing: taking
+ * the turn too would leave the marks and markers it has in Survey where they
+ * were on the page that lay the other way. Only a page of the same size counts,
+ * so a drawing its maker turned stays as they made it. Pages go by their place.
+ */
+async function turnedAs(blob, there, loadPdfLib) {
+  try {
+    const { PDFDocument, degrees } = await loadPdfLib();
+    const [mine, theirs] = await Promise.all([blob, there].map(async (file) => PDFDocument.load(await bytesOf(file), { ignoreEncryption: true, updateMetadata: false, parseSpeed: 1500 })));
+    if (mine.isEncrypted) return null;
+    const pages = theirs.getPages();
+    let turned = false;
+    for (const [index, page] of mine.getPages().entries()) {
+      const other = pages[index];
+      if (!other || turnOf(page) === turnOf(other)) continue;
+      const [a, b] = [page.getMediaBox(), other.getMediaBox()];
+      if (Math.abs(a.width - b.width) > 1 || Math.abs(a.height - b.height) > 1) continue;
+      page.setRotation(degrees(turnOf(other)));
+      turned = true;
+    }
+    return turned ? pdfBlob(await mine.save({ updateFieldAppearances: false })) : null;
+  } catch {
+    return null;
+  }
+}
+
 // A page in a file of its own: a link to it still finds it, and one to another page is told where that is (pageLinks.js).
 const alone = ({ linkPage, ...markup }, to, floorId) => ({
   ...markup, pageNumber: to, ...(linkPage === markup.pageNumber ? { linkPage: to } : linkPage ? { linkTo: { floorId, pageNumber: linkPage } } : {}),
@@ -205,7 +235,13 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     nodes: onPage(part.nodes, index, pageNumber - 1), pageLocations: onPage(part.pageLocations, index, pageNumber - 1),
     markups: part.markups.map((markup) => alone(markup, pageNumber, floorId)), pages: [[index + 1, pageNumber]],
   });
-  const isSame = async (blob, file) => sameDrawing(await bytesOf(blob), await bytesOf(await read(file)), loadPdfLib);
+  /** The drawing as it lies in that file (turnedAs), and if it is still the same one. */
+  const against = async (blob, there) => {
+    const other = await bytesOf(there);
+    if (await sameDrawing(await bytesOf(blob), other, loadPdfLib)) return { blob, same: true };
+    const turned = await turnedAs(blob, there, loadPdfLib);
+    return turned ? { blob: turned, same: await sameDrawing(await bytesOf(turned), other, loadPdfLib) } : { blob, same: false };
+  };
   const partsOf = async ({ floor, name, blob, nodes, pageLocations }) => {
     const whole = { name, blob, nodes, pageLocations };
     const homes = homesOf(nodes, files, floor.markups, floor.cameFrom);
@@ -216,13 +252,16 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
       if (!file && copy && floor.name) {
         const ends = ` - ${pdfBase(floor.name)}.pdf`;
         for (const entry of files.filter(({ name: own, plotJob }) => !plotJob && own?.endsWith(ends))) {
-          if (await isSame(part.blob, entry)) return { ...part, name: entry.name, document: entry, same: true };
+          const found = await against(part.blob, await read(entry));
+          if (found.same) return { ...part, ...found, name: entry.name, document: entry };
         }
       }
       if (!file) return part;
-      if (await isSame(part.blob, file)) return { ...part, document: file, same: true };
+      const there = await read(file);
+      const found = await against(part.blob, there);
+      if (found.same) return { ...part, ...found, document: file };
       // Only its form boxes changed: a new version of that file, not a second one.
-      return await sameUnderTheForm(await bytesOf(await read(file)), await bytesOf(part.blob), loadPdfLib) ? { ...part, document: file } : part;
+      return await sameUnderTheForm(await bytesOf(there), await bytesOf(found.blob), loadPdfLib) ? { ...part, blob: found.blob, document: file } : part;
     };
     const pageMarkups = (index) => (floor.markups || []).filter((markup) => markup.pageNumber === index + 1).map((markup) => alone(markup, 1, floor.id));
     if (!homes.size) {
@@ -248,7 +287,7 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     const isPageFile = (entry) => /, page \d+( \(\d+\))?$/.test(pdfBase(entry.name));
     const oneFilePerPage = isPageFile(file);
     if (!file.plotJob && !oneFilePerPage && [...homes].every(([index, home]) => home.file === file && home.pageNumber === index + 1)) {
-      return [{ ...whole, document: file, same: await isSame(blob, file) }];
+      return [{ ...whole, document: file, ...await against(blob, await read(file)) }];
     }
     const parts = [];
     // A file here is the whole drawing, but its devices are not on the pages they
@@ -259,11 +298,12 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     let placed = null;
     if (main) {
       const there = await read(main);
-      const found = await samePages(blob, there, loadPdfLib);
+      const turned = await turnedAs(blob, there, loadPdfLib);
+      const found = await samePages(turned || blob, there, loadPdfLib);
       if (found && used.every((home) => home.file === main)) {
         const { at, free, count } = found;
         if (at.length === count && at.every((to, index) => to == null || to === index)) {
-          return [{ ...whole, document: main, same: at.every((to) => to != null) }];
+          return [{ ...whole, ...(turned ? { blob: turned } : {}), document: main, same: at.every((to) => to != null) }];
         }
         // Pages changed and moved at once: nothing says which is which, so the
         // drawing comes in as a file of its own, as it did before.
@@ -313,7 +353,7 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
       }
       const there = await read(home.file);
       if (await pagesIn(there) === 1) {
-        parts.push({ ...part, name: home.file.name, document: home.file, same: await sameDrawing(await bytesOf(page), await bytesOf(there), loadPdfLib) });
+        parts.push({ ...part, name: home.file.name, document: home.file, ...await against(page, there) });
       } else {
         parts.push(ontoPage({ ...part, nodes, pageLocations }, home, there, index, floor.id));
       }
