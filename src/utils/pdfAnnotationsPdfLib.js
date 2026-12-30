@@ -137,7 +137,7 @@ import { createInkPathAffine } from './inkGeometryTransform.js';
 // Callout leader arrowheads export via the SAME shared spec the arrow tool,
 // SVG renderer, and canvas painter consume — one home for the head math
 // (buildArrowheadRenderSpec in lineRenderHelpers.js). Pure JS, Node-safe.
-import { ARROWHEAD_STYLES, DRAWBOARD_HEAD_REACH, LINE_ENDING_SET_DRAWBOARD, arrowheadShapePathD, buildArrowheadRenderSpec, buildCurvedLineBody, calloutLineDashArray, insetOpenPolylinePoints, lineEndingBodyInset, resolveLineEndingStyles } from './lineRenderHelpers.js';
+import { ARROWHEAD_STYLES, DRAWBOARD_HEAD_REACH, LINE_ENDING_SET_DRAWBOARD, arrowheadShapePathD, buildArrowheadRenderSpec, buildCurvedLineBody, calloutLineDashArray, curvedLineLength, insetOpenPolylinePoints, lineEndingBodyInset, pathLength, resolveLineEndingStyles } from './lineRenderHelpers.js';
 import { polySplineStep, smoothPolylinePoints, trimPointsByLength } from './polySpline.js';
 import { drawnDashArray, growDash } from './lineStyleOptions.js';
 import { getCounterLabelLayout } from './counterGeometry.js';
@@ -5946,7 +5946,7 @@ function drawFlattenedArrowheadSpec(page, spec, pageHeight) {
   }
   if (spec.kind === 'solidTriangle' || spec.kind === 'openTriangle') {
     // Same local triangle + rotation the shared spec's SVG transform encodes.
-    const headSize = Math.max(8, (spec.sw || 0) * 3);
+    const { headSize } = spec;
     const angleRad = ((spec.angleDeg || 0) * Math.PI) / 180;
     const cos = Math.cos(angleRad);
     const sin = Math.sin(angleRad);
@@ -6308,8 +6308,6 @@ const drawFlattenedLine = (page, obj, pageHeight, fonts = null, pageSize = null)
   // Shaft insets, round caps and bent bodies follow the screen exactly
   // (buildLineRenderSpec → lineEndingBodyInset / buildCurvedLineBody).
   const endingStyles = resolveLineEndingStyles(obj);
-  const startInset = lineEndingBodyInset(endingStyles.startStyle, width, endingStyles.geometry);
-  const endInset = lineEndingBodyInset(endingStyles.endStyle, width, endingStyles.geometry);
   const midpoint = resolvedMidpoint;
   const midpointOffset = midpoint
     ? (() => {
@@ -6321,6 +6319,11 @@ const drawFlattenedLine = (page, obj, pageHeight, fonts = null, pageSize = null)
       })()
     : 0;
   const isCurved = midpointOffset > 1;
+  const length = isCurved
+    ? curvedLineLength({ x: x1, y: y1 }, { x: x2, y: y2 }, { x: Number(midpoint.x), y: Number(midpoint.y) })
+    : Math.hypot(x2 - x1, y2 - y1);
+  const startInset = lineEndingBodyInset(endingStyles.startStyle, width, endingStyles.geometry, length);
+  const endInset = lineEndingBodyInset(endingStyles.endStyle, width, endingStyles.geometry, length);
   let startAngleDeg;
   let endAngleDeg;
   if (isCurved) {
@@ -6359,7 +6362,7 @@ const drawFlattenedLine = (page, obj, pageHeight, fonts = null, pageSize = null)
   // shared resolver as the screen, so print matches the screen).
   // Each head sits on the tangent at its own end (bent lines differ per end).
   const strokeHex = typeof obj?.stroke === 'string' ? obj.stroke : '#000000';
-  const headOptions = { fill: endingStyles.interiorColor, geometry: endingStyles.geometry };
+  const headOptions = { fill: endingStyles.interiorColor, geometry: endingStyles.geometry, length };
   drawFlattenedArrowheadSpec(page, buildArrowheadRenderSpec(endingStyles.endStyle, x2, y2, endAngleDeg, strokeHex, width, headOptions), pageHeight);
   drawFlattenedArrowheadSpec(page, buildArrowheadRenderSpec(endingStyles.startStyle, x1, y1, startAngleDeg, strokeHex, width, headOptions), pageHeight);
 };
@@ -6371,7 +6374,7 @@ const drawFlattenedPolylineEndings = (page, obj, pageHeight) => {
   if (points.length < 2) return;
   const { startStyle, endStyle, interiorColor, geometry } = resolveLineEndingStyles(obj);
   if (startStyle === ARROWHEAD_STYLES.NONE && endStyle === ARROWHEAD_STYLES.NONE) return;
-  const headOptions = { fill: interiorColor, geometry };
+  const headOptions = { fill: interiorColor, geometry, length: pathLength(points) };
   const width = Math.max(0.5, Number(obj?.strokeWidth) || 1);
   const strokeHex = typeof obj?.stroke === 'string' ? obj.stroke : '#000000';
   const first = points[0]; const second = points[1];
@@ -7208,10 +7211,11 @@ const drawFlattenedPolygon = (page, obj, pageHeight, closePath = true) => {
   const plEndings = closePath ? null : resolveLineEndingStyles(obj);
   // A finely cut curve is made of tiny pieces: trim it along its length.
   const insetPoints = !closePath && polySplineStep(obj) ? trimPointsByLength : insetOpenPolylinePoints;
+  const plLength = closePath ? undefined : pathLength(rawPoints);
   const points = closePath ? rawPoints : insetPoints(
     rawPoints,
-    lineEndingBodyInset(plEndings.startStyle, Number(obj?.strokeWidth) || 1, plEndings.geometry),
-    lineEndingBodyInset(plEndings.endStyle, Number(obj?.strokeWidth) || 1, plEndings.geometry),
+    lineEndingBodyInset(plEndings.startStyle, Number(obj?.strokeWidth) || 1, plEndings.geometry, plLength),
+    lineEndingBodyInset(plEndings.endStyle, Number(obj?.strokeWidth) || 1, plEndings.geometry, plLength),
   );
   // GOTCHA (drawSvgPath origin trap — see drawFlattenedArrowheadSpec):
   // origin {x: 0, y: pageHeight} + RAW app-space (y-down) coordinates; the
@@ -7837,6 +7841,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
   ) / Math.PI;
   const arrowheadSpec = buildArrowheadRenderSpec(
     arrowheadStyle, arrowTip.x, arrowTip.y, arrowAngleDeg, stroke, strokeWidth,
+    { length: Math.hypot(arrowTip.x - knee.x, arrowTip.y - knee.y) },
   );
   let line2EndX = arrowTip.x;
   let line2EndY = arrowTip.y;
@@ -7844,7 +7849,7 @@ const calloutFlattenParts = (calloutObj, fonts = null) => {
     || arrowheadStyle === ARROWHEAD_STYLES.OPEN_TRIANGLE) {
     // Shorten line2 into the back of the head so the tail doesn't poke
     // through the point — same formula as the SVG/canvas surfaces.
-    const headSize = Math.max(8, strokeWidth * 3);
+    const { headSize } = arrowheadSpec;
     const angleRad = (arrowAngleDeg * Math.PI) / 180;
     line2EndX = arrowTip.x - (headSize / 3) * Math.cos(angleRad);
     line2EndY = arrowTip.y - (headSize / 3) * Math.sin(angleRad);
