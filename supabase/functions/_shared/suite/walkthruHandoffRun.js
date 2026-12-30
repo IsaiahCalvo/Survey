@@ -438,7 +438,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null), 'nodes'),
     optionalRows(() => db.from('notes').select('id, node_id, floor_id, text, updated_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('updated_at', { ascending: true })),
-    optionalRows(() => db.from('media_assets').select('id, kind, node_id, floor_id, storage_path, captured_at_ms, duration_ms, created_at')
+    optionalRows(() => db.from('media_assets').select('id, client_id, kind, node_id, floor_id, storage_path, captured_at_ms, duration_ms, created_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('captured_at_ms', { ascending: true })),
     optionalRows(() => db.from('audio_recordings').select('id, duration_ms, storage_path, started_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('started_at', { ascending: false })),
@@ -1074,7 +1074,7 @@ export async function sendWalkToProject({
             }
           }
           if (hasMarkups) {
-            const brought = importMarkups({ handle, floor: { ...floor, markups }, pageSize, jobId: walk.walk.id, newId });
+            const brought = await importMarkups({ handle, floor: { ...floor, markups }, pageSize, jobId: walk.walk.id, newId, walkIds: walk.walk.walkIds });
             totals.marks += brought?.marks || 0;
             totals.scales += brought?.scales || 0;
           }

@@ -6,7 +6,7 @@ import {
 } from '../utils/annotationCreationCommit.js';
 import { buildNewTextCommitJSON } from '../utils/textEditCommit.js';
 import { annotationObjectToCallout, calloutToAnnotationObject } from '../utils/calloutAnnotationBridge.js';
-import { SENT_TO_PLOT_META, WALK_DEVICES_META, pageToPoint } from './walkthruHandoff.js';
+import { SENT_TO_PLOT_META, WALK_DEVICES_META, pageToPoint, stableId } from './walkthruHandoff.js';
 import { JOB_MARKUPS_META, PLOT_FIELD_MARK, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { walkMarkToSurvey } from './walkMarkToSurvey.js';
 import { markPrint, sameSpot } from './surveyMarkup.js';
@@ -214,6 +214,30 @@ function deviceStandIns(handle) {
   return (mark) => String(mark?.id || '').startsWith(start) && here.has(mark.id.slice(start.length));
 }
 
+/**
+ * The same for a job whose drawings may have started here: Walkthru opens a file from Survey as a new walk, and names
+ * each mark after the walk and the id it had here (its import-walkthrough.ts), so a mark that comes back is known.
+ * It is known too when that walk went on to Plot, and Plot's job is the first to come back: `walkIds` are its walks.
+ */
+export async function importReturnedMarkups(input) {
+  const { handle, floor, jobId, walkIds = [] } = input;
+  const arriving = new Set(floor.markups.map(({ mark }) => wholeId({ id: String(mark?.id || '') })));
+  const ownMarks = new Map();
+  const listed = handle.getMeta(JOB_MARKUPS_META) || [];
+  const pageOf = new Map(Object.entries(handle.getByPage() || {}).flatMap(([page, entry]) => (entry?.objects || []).map((object) => [String(object?.data?.id || object?.id || ''), Number(page)])));
+  // One sent from here and deleted since is still on the list, and stays out.
+  for (const { id, sourceId, pageNumber } of listed) if (sourceId && sourceId === id && !pageOf.has(String(id))) pageOf.set(String(id), pageNumber);
+  const throughPlot = [];
+  await Promise.all([...pageOf].filter(([id]) => id).flatMap(([id, pageNumber]) => [
+    stableId('kalvoe-mark', jobId, id).then((name) => { if (arriving.has(name)) ownMarks.set(name, id); }),
+    ...walkIds.map(async (walkId) => {
+      const name = await stableId('kalvoe-mark', walkId, id);
+      if (arriving.has(PLOT_FIELD_MARK + name) && !listed.some((entry) => entry.sourceId === name)) throughPlot.push({ key: `walk:${name}`, id, jobId: walkId, pageNumber, sourceId: name });
+    }),
+  ]));
+  return importJobMarkups({ ...input, ownMarks, throughPlot });
+}
+
 /** @returns {{marks:number, scales:number}} how many of each were added */
 export function importJobMarkups({ floor, ...rest }) {
   const isScale = ({ mark }) => mark?.shape === 'pageScale';
@@ -222,10 +246,10 @@ export function importJobMarkups({ floor, ...rest }) {
   return { marks: importMarks({ ...rest, floor: { ...floor, markups: floor.markups.filter((entry) => !isScale(entry) && !standsIn(entry.mark)) } }), scales };
 }
 
-function importMarks({ handle, floor, pageSize, jobId, newId }) {
+function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, throughPlot = [] }) {
   const byPage = { ...handle.getByPage() };
   const scales = normalizeMeasureScaleMeta(handle.getMeta(MEASURE_SCALES_META_KEY));
-  const imported = [...(handle.getMeta(JOB_MARKUPS_META) || [])];
+  const imported = [...(handle.getMeta(JOB_MARKUPS_META) || []), ...throughPlot];
   const seen = new Set(imported.filter((entry) => entry.jobId === jobId).map((entry) => entry.key));
   // A job file made here and opened again: its marks are still on this very file,
   // on a hidden layer too, and a second copy would lie on top of each. One that
@@ -269,6 +293,14 @@ function importMarks({ handle, floor, pageSize, jobId, newId }) {
     }
     const page = pageSize(pageNumber);
     if (!page) continue;
+    // Drawn here before the drawing went to Walkthru: it stays as it is here, or deleted.
+    const own = ownMarks?.get(wholeId({ id: String(mark.id || '') }));
+    if (own) {
+      imported.push({ key, id: own, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id });
+      seen.add(key);
+      renumbered = true;
+      continue;
+    }
     // Plot made this sheet from the walk whose file it takes over: its marks are
     // the walk's own, moved with the plan. One deleted here since stays out.
     const walkId = String(mark.id || '').startsWith(PLOT_FIELD_MARK) ? mark.id.slice(PLOT_FIELD_MARK.length) : '';
