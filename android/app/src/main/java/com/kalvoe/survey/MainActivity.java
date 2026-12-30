@@ -25,6 +25,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SurveyAppearancePlugin.class);
         super.onCreate(savedInstanceState);
         if (getBridge() == null) return;
+        // Android enlarges a page's words with the phone's own text size, the
+        // words drawn on a drawing too. An iPhone does not.
+        getBridge().getWebView().getSettings().setTextZoom(100);
         getBridge()
             .addWebViewListener(
                 new WebViewListener() {
