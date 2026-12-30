@@ -143,4 +143,15 @@ export default [
     share[`the bar over the box for ${drawing} frames`] = drawing <= 1; share[`the bar in ${places} place${places === 1 ? '' : 's'} after`] = places === 1;
     return t.share(share);
   } },
+  { name: 'every drawing tool: the mouse says what a press does on the grabbers of what it just made', kind: 'look', async run(t) {
+    const share = {}; const user = await t.makeUser('steady-hand'); const doc = await t.makeDoc(user, { name: `Hand ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(2) }); const page = await t.openWindow({ user }); await t.openDoc(page, doc);
+    for (const k of ['r', 'o', 'l', 't', 'q', 'c']) {
+      await t.key(page, 'Escape', 150); await t.key(page, k, 250); await t.drag(page, await t.at(page, 0.4, 0.4), await t.at(page, 0.6, 0.5)); if (k === 't' || k === 'q') { await page.keyboard.type('Door 4'); await t.key(page, 'Escape', 300); } await t.wait(500);
+      const parts = await page.evaluate(() => [...document.querySelectorAll('[data-resize-handle]:not([data-handle-hit-pad]),[data-line-grabber],[data-callout-grabber],[data-rotation-handle="mtr"],[data-counter-rotate-grabber]')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 3).map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.resizeHandle || 'grabber', r.x + r.width / 2, r.y + r.height / 2]; }));
+      const wrong = []; for (const [what, x, y] of parts) { await page.mouse.move(x - 2, y); await page.mouse.move(x, y); await t.wait(60); const cursor = await page.evaluate(([a, b]) => getComputedStyle(document.elementFromPoint(a, b)).cursor, [x, y]); if (!/resize$|pointer$|move$|grab$/.test(cursor)) wrong.push(`${what}: ${cursor.slice(-20)}`); }
+      const plain = await t.at(page, 0.8, 0.8); await page.mouse.move(plain.x, plain.y); await t.wait(80); const own = await page.evaluate(([a, b]) => getComputedStyle(document.elementFromPoint(a, b)).cursor, [plain.x, plain.y]); if (/resize$|pointer$|move$/.test(own)) wrong.push(`bare page: ${own.slice(-20)}`);
+      share[`tool ${k}, ${parts.length} grabbers${wrong.length ? `: ${wrong.join(', ')}` : ''}`] = parts.length > 0 && !wrong.length; await t.key(page, 'Delete', 200);
+    }
+    return t.share(share);
+  } },
 ];

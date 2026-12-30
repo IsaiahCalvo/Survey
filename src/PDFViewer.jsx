@@ -537,7 +537,7 @@ import { SUITE_PAGE_LOCATIONS_META_KEY } from './suite/waitingDevices.js';
 import { mutatePdfPagesOffThread } from './utils/pdfPageMutationOffThread.js';
 import { destroyPdfDocument, pdfOrDestroy } from './utils/destroyPdfDocument.js';
 import { getSelectFamilyTransition, getToolSwitchSelectionClearReason, isSelectFamilyTool, loadSelectMode, resolveEscape, resolveTextDoubleClick, resolveToolPress, saveSelectMode, selectionGestureRunning, shouldBackdropPressDeselect, shouldEscapeDeselect, shouldShowHoverHalo } from './utils/selectModes.js';
-import { classifyPagePress, ownGroupMarkFilter } from './utils/toolPressRouting.js';
+import { classifyPagePress, ownGroupMarkFilter, showCursorBelow } from './utils/toolPressRouting.js';
 import { CALLOUT_MARK_GROUP, getMarkGroup } from './utils/markToolGroup.js';
 import { dropStashedSelection, hasAnyPageSelection, isItemSelected, pageHasSelection } from './utils/pageSelectionPresence.js';
 import { isSelectionGrabPress, noteOverlayTapPick } from './hooks/useSelectionGrabHandoff.js';
@@ -43199,7 +43199,7 @@ ${pageBlocks}
                                   }}
                                   onPointerMove={(e) => {
                                     const drag = textToolDragRef.current;
-                                    if (!drag) return;
+                                    if (!drag) { showCursorBelow(e, 'text'); return; }
                                     const el = e.currentTarget.querySelector('[data-text-preview]');
                                     if (!el) return;
                                     const dx = Math.abs(e.clientX - drag.startX);
@@ -43499,7 +43499,7 @@ ${pageBlocks}
                                   }}
                                   onPointerMove={(e) => {
                                     const drag = counterDragRef.current;
-                                    if (!drag || !drag.active) return;
+                                    if (!drag || !drag.active) { showCursorBelow(e, 'crosshair'); return; }
                                     if (drag.pageKey !== pageNumber) {
                                       return;
                                     }
