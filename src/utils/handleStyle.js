@@ -27,8 +27,8 @@ export const HANDLE_RING = '#4a90e2';
 // the user sees the problem during the drag, not as a surprise on mouse-up.
 export const HANDLE_RING_INVALID = '#ef4444';
 
-// Ring thickness for SVG handles (px). Drawn with non-scaling-stroke so it
-// stays visually constant across zoom.
+// Ring thickness for SVG handles (px). Sized in page units by the same scale as
+// the radius, so it holds in a zoom too (liveHandleZoom.js, screenLine).
 export const HANDLE_RING_WIDTH = 1.5;
 
 // Base radius for every primary draggable handle (shape corners, callout

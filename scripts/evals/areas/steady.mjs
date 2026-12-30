@@ -1,26 +1,35 @@
 // Things that must hold still: parts of a fixed size on the screen keep it in
 // every frame of a zoom, and a screen nobody touches costs the computer nothing.
-const PARTS = '[data-resize-handle],[data-rotation-handle],[data-line-grabber],[data-add-vertex],.selection-quick-bar,[data-text-edit-action],[data-page-pin-anchor],.poly-creation-preview [data-hold-size],[data-measure-for]';
+const PARTS = '[data-resize-handle],[data-rotation-handle],[data-line-grabber],[data-add-vertex] > circle,.selection-quick-bar,[data-text-edit-action],[data-page-pin-anchor],.poly-creation-preview [data-hold-size],[data-measure-for]';
+// Lines of a fixed thickness: a grabber's ring, a pick's frame. A box as Chrome gives it leaves the ring out, so it is read on its own.
+const LINES = '[data-line-grabber],[data-handle="midpoint"],[data-resize-handle^="vertex-"]:not([data-handle-hit-pad]),[data-callout-grabber],[data-box-move-grip] > circle,[data-rotation-handle] > circle:last-of-type,[data-counter-rotate-grabber] > circle:last-of-type,[data-pick-frame],[data-cloud-frame]';
 /** Zoom in and out with a pinch; every part's size on each painted frame, as the most it strayed from where it began. */
 async function pinch(t, page) {
-  await page.evaluate((sel) => {
+  await page.evaluate(([sel, lines]) => {
     const seen = {}; const wide = []; const ids = new Map();
     const read = () => {
       for (const el of document.querySelectorAll(sel)) {
         const inner = el.matches('[data-measure-for]') ? el.querySelector('rect') : el; const r = inner.getBoundingClientRect(); if (!r.width) continue;
         if (!ids.has(el)) { const a = [...el.attributes].find((x) => /^data-(?!hold|page-anch)/.test(x.name)); ids.set(el, `${a ? a.name.slice(5) : 'part'} ${ids.size}`); }
-        // A turned reading's box is as wide as it is long: its text height tells the size.
-        (seen[ids.get(el)] ??= []).push(el.matches('[data-measure-for]') ? el.querySelector('text').getBoundingClientRect().height : Math.max(r.width, r.height));
+        // A reading keeps its pill's height (Firefox rounds the box of its words, not what it paints).
+        (seen[ids.get(el)] ??= []).push(el.matches('[data-measure-for]') ? r.height : Math.max(r.width, r.height));
+      }
+      for (const el of document.querySelectorAll(lines)) {
+        const cs = getComputedStyle(el); const svg = el.ownerSVGElement; const box = svg.getBoundingClientRect(); if (cs.stroke === 'none' || !box.width) continue;
+        const grown = new DOMMatrix(cs.transform).a * (el.closest('[data-handle-pair]') ? new DOMMatrix(getComputedStyle(el.closest('[data-handle-pair]')).transform).a : 1);
+        const px = parseFloat(cs.strokeWidth) * (cs.vectorEffect === 'non-scaling-stroke' ? box.width / svg.clientWidth : grown * box.width / svg.viewBox.baseVal.width);
+        if (!ids.has(el)) ids.set(el, `line ${ids.size}`);
+        (seen[`${ids.get(el)} thickness of ${[...el.attributes].find((x) => x.name.startsWith('data-'))?.name.slice(5) ?? 'handle'}`] ??= []).push(px);
       }
       wide.push([...document.querySelectorAll('.survey-pdfjs-page-div')].find((d) => d.checkVisibility() && d.getBoundingClientRect().bottom > 300).getBoundingClientRect().width);
     };
     const port = new MessageChannel(); port.port1.onmessage = read; let on = true; const step = () => { port.port2.postMessage(0); if (on) requestAnimationFrame(step); }; step();
     window.pinched = () => { on = false; return { seen, grew: Math.max(...wide) / Math.min(...wide) }; };
-  }, PARTS);
+  }, [PARTS, LINES]);
   for (const by of [-25, -25, -25, -25, -25, 25, 25, 25, 25, 25]) { await page.evaluate((d) => document.elementFromPoint(700, 420).dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: d, clientX: 700, clientY: 420 })), by); await t.wait(45); }
   await t.wait(1300); const { seen, grew } = await page.evaluate(() => window.pinched());
-  const off = Object.entries(seen).map(([name, sizes]) => [name, Math.max(...sizes) - Math.min(...sizes)]).filter(([, by]) => by > 1.6);
-  return { parts: Object.keys(seen).length, grew, off };
+  const off = Object.entries(seen).map(([name, sizes]) => [name, Math.max(...sizes) - Math.min(...sizes)]).filter(([name, by]) => by > (/thickness/.test(name) ? 0.6 : 1.6));
+  return { parts: Object.keys(seen).filter((n) => !/thickness/.test(n)).length, names: Object.keys(seen), grew, off };
 }
 const fit = async (t, page) => { for (let i = 0; i < 3; i += 1) { await t.key(page, 'Escape', 150); } await page.keyboard.press('Control+0'); await t.wait(600); };
 const setScale = async (t, page) => { await page.locator('[data-measure-no-scale]').getByRole('button', { name: 'Set scale' }).click(); const d = page.getByRole('dialog', { name: 'Set page scale' }); await d.locator('[data-measure-preset-option="1/4"]').click(); await d.locator('[data-measure-apply]').click(); await t.wait(500); };
@@ -42,6 +51,20 @@ export default [
       await t.key(page, 'g', 300); await press([0.35, 0.5], [0.45, 0.5], [0.45, 0.58]); await film('A polygon being drawn', 4);
       await tool('Area'); await setScale(t, page); await press([0.55, 0.5], [0.65, 0.5], [0.65, 0.58]); await film('An area being measured', 5);
       await tool('Area'); await press([0.55, 0.5], [0.65, 0.5], [0.65, 0.58]); await t.key(page, 'Enter', 400); await t.idle(page); await film('A saved reading and the scale bar', 2);
+      return t.share(share);
+    },
+  },
+  {
+    name: 'rings and frames of every kind of pick keep one thickness in every frame of a pinch', kind: 'look',
+    async run(t) {
+      const user = await t.makeUser('rings'); const page = await t.openWindow({ user, context: { hasTouch: true } }); await t.openDoc(page, await t.makeDoc(user, { name: 'Rings.pdf' })); const share = {};
+      const film = async (name) => { const r = await pinch(t, page); const rings = r.names.filter((n) => /thickness/.test(n)).length; share[`${name}: ${rings} lines, page grew ${r.grew.toFixed(1)}x${r.off.length ? `, changed: ${r.off.map(([n, by]) => `${n} by ${by.toFixed(1)}`).join(', ')}` : ''}`] = rings > 0 && r.grew > 2 && !r.off.length; await fit(t, page); };
+      const pick = async (x, y, finger) => { await t.key(page, 'v', 300); const q = await t.at(page, x, y); if (finger) await page.touchscreen.tap(q.x, q.y); else await page.mouse.click(q.x, q.y); await t.wait(500); };
+      await t.draw(page, 'r', [0.3, 0.2, 0.5, 0.26]); await pick(0.3, 0.23, true); await film('A box picked with a finger');
+      await t.draw(page, 'a', [0.55, 0.2, 0.7, 0.24]); await pick(0.6, 0.2133, true); await film('An arrow picked with a finger');
+      await t.key(page, 't', 300); await t.drag(page, await t.at(page, 0.3, 0.4), await t.at(page, 0.5, 0.45)); await page.keyboard.type('Words'); await t.key(page, 'Escape', 400); await pick(0.31, 0.41); await film('A picked text box');
+      await t.key(page, 'q', 300); await t.drag(page, await t.at(page, 0.55, 0.4), await t.at(page, 0.7, 0.45)); await page.keyboard.type('Note'); await t.key(page, 'Escape', 400); await pick(0.71, 0.455); await film('A picked callout');
+      await t.key(page, 'g', 300); for (const [x, y] of [[0.35, 0.55], [0.5, 0.55], [0.5, 0.63]]) { const q = await t.at(page, x, y); await page.mouse.click(q.x, q.y); await t.wait(250); } await t.key(page, 'Enter', 400); await pick(0.42, 0.55); await film('A picked polygon');
       return t.share(share);
     },
   },

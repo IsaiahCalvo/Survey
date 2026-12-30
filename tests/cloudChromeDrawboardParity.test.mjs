@@ -783,7 +783,7 @@ test('poly cloud single click: vertex dots PLUS the padded dashed frame, and no 
     'the single-click branch must resolve the cloud frame');
   assert.match(branchBody, /data-cloud-frame="true"/,
     'a cloud must show its padded dashed frame on single click');
-  assert.match(branchBody, /strokeDasharray="4,4"/, 'same dashed treatment as the bbox frame');
+  assert.match(branchBody, /screenLine\(2, inverseScale, \[4, 4\]\)/, 'same dashed treatment as the bbox frame');
   // Vertex dots stay the ONLY grabbers in single-click mode.
   const handleAttrs = branchBody.match(/data-resize-handle=\{?`?([^}`"]*)/g) || [];
   for (const attr of handleAttrs) {

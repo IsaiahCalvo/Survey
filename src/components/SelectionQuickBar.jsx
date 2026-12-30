@@ -228,6 +228,13 @@ const RIGHT_RAIL_W = 48;
  * change; returns the undo. The pinned tools are kept clear in SelectionPropertiesPanel.css.
  */
 export function watchRightCardFrame(phone, setFrame) {
+  // A card that opens beside the Survey panel opens there: its first place is
+  // no glide, or it flew in across that panel from the window's edge.
+  const cards = Array.from(document.querySelectorAll('.props-panel'));
+  cards.forEach((card) => { card.style.transition = 'none'; });
+  let settle = requestAnimationFrame(() => {
+    settle = requestAnimationFrame(() => cards.forEach((card) => { card.style.transition = ''; }));
+  });
   const place = () => {
     const b = viewerBounds(phone);
     const landing = phone ? 0 : parseFloat(getChromeInsets().rightLanding) || 0;
@@ -236,7 +243,12 @@ export function watchRightCardFrame(phone, setFrame) {
   };
   const unwatch = watchViewerBounds(place);
   const unsubscribe = subscribeChromeInsets(place);
-  return () => { unwatch(); unsubscribe(); };
+  return () => {
+    unwatch();
+    unsubscribe();
+    cancelAnimationFrame(settle);
+    cards.forEach((card) => { card.style.transition = ''; });
+  };
 }
 
 /**
@@ -254,8 +266,12 @@ function besideSidePanels(bounds) {
   // little in from the edge, clear of the pinned tools: the strip between is no
   // room for a bar either. In a narrow window with the Survey panel open it
   // takes over half the page, so it is not read as a panel by its share.
-  for (const rect of shown('.props-panel')) {
-    if (rect.left > bounds.left && rect.left < right) right = rect.left;
+  for (const card of document.querySelectorAll('.props-panel')) {
+    if (isInTabBehind(card) || card.getClientRects().length === 0) continue;
+    // Where it comes to rest, not where its opening slide has got to.
+    const slid = /^(-?[\d.]+)px/.exec(getComputedStyle(card).translate);
+    const left = card.getBoundingClientRect().left - (slid ? Number(slid[1]) : 0);
+    if (left > bounds.left && left < right) right = left;
   }
   if (!insets.left && right === bounds.right) return bounds;
   return { ...bounds, left: bounds.left + insets.left, right };
@@ -609,6 +625,11 @@ export default function SelectionQuickBar({
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(schedule, MOTION_MS.panel + 40);
     });
+    // The properties panel came to rest: the bar was placed beside where it
+    // was on the way, and could end up behind it.
+    const onRest = (event) => { if (event.target?.matches?.('.props-panel')) schedule(); };
+    document.addEventListener('transitionend', onRest);
+    document.addEventListener('animationend', onRest);
     window.addEventListener('scroll', onAny, true);
     window.addEventListener('resize', onAny);
     window.addEventListener('pointerdown', onPress, true);
@@ -656,6 +677,8 @@ export default function SelectionQuickBar({
       stopSideRoom();
       stopLooking();
       window.clearTimeout(settleTimer);
+      document.removeEventListener('transitionend', onRest);
+      document.removeEventListener('animationend', onRest);
       window.removeEventListener('scroll', onAny, true);
       window.removeEventListener('resize', onAny);
       window.removeEventListener('pointerdown', onPress, true);

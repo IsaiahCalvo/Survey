@@ -218,6 +218,27 @@ test('R3: typing in the text editor, press a toolbar button that is not a tool -
   } finally { stop(); s.stop(); }
 });
 
+test('R3 with a finger: the typing ends as the finger lifts, and two fingers that zoom end nothing', () => {
+  let ended = 0;
+  const stop = registerLightPopover({
+    kind: 'typing', close: () => {}, contains: (el) => Boolean(el.closest('[data-text-edit-overlay]')),
+    typingField: () => $('editable'), keepsTypingInPinch: true, endTyping: () => { ended += 1; },
+  });
+  const finger = { pointerType: 'touch' };
+  try {
+    pointer('pointerdown', $('page-canvas'), finger);
+    assert.equal(ended, 0, 'the finger may be the first of two');
+    window.dispatchEvent(new window.Event('survey-pdfjs-pinch-start'));
+    pointer('pointerup', $('page-canvas'), finger);
+    $('page-canvas').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    assert.equal(ended, 0, 'a zoom keeps the typing');
+    press($('page-canvas'), finger);
+    assert.equal(ended, 1, 'a tap ends it');
+    press($('page-canvas'));
+    assert.equal(ended, 2, 'a mouse press ends it at once');
+  } finally { stop(); }
+});
+
 test('R3 exception (owner 2026-10-04): typing, press a TOOL button -> the press goes through (the editor commits on its own outside press, the click arms the tool)', () => {
   const s = spies();
   const ended = [];

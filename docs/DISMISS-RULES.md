@@ -85,6 +85,8 @@ for the first).
   opens only at release and lasts 300ms — so a long press still loses its
   click and a drag never leaves a blocker behind. Used ONLY for R2, R3 and
   R4 — never for an ordinary R1 outside press.
+- With a finger on the page, the text editor's R3 waits for the finger to lift:
+  it may be the first of two that zoom, and a zoom ends no typing.
 - When R3 ends the typing it also closes any light popover open beside the
   text (e.g. the colour picker), since the consumed press never reaches that
   popover's own outside handler.

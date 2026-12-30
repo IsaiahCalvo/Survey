@@ -247,9 +247,12 @@ for (const width of [1440, 1024, 911]) {
         }
         await t.idle(page);
         if (!survey) await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.45]);
-        await t.idle(page); a0 = await t.at(page, 0.3, 0.38); await page.mouse.click(a0.x, a0.y); await t.wait(500);
+        await t.idle(page); a0 = await t.at(page, 0.3, 0.38);
+        await page.evaluate(() => { const seen = []; let on = true; const step = () => { const card = [...document.querySelectorAll('.props-panel')].find((el) => el.checkVisibility()); if (card) seen.push(card.getBoundingClientRect().left); if (on) requestAnimationFrame(step); }; step(); window.opened = () => { on = false; return seen.length ? Math.max(...seen) - Math.min(...seen) : 0; }; });
+        await page.mouse.click(a0.x, a0.y); await t.wait(500);
         const more = t.button(page, 'Expand menu'); if (await more.isVisible().catch(() => false)) await more.click();
         await look('Properties', survey);
+        const flew = Math.round(await page.evaluate(() => window.opened())); checks[`Properties opens in its place${survey ? ', Survey panel open' : ''} (moved ${flew} px)`] = flew <= 12;
         const behind = await page.evaluate(() => { const bar = document.querySelector('[data-selection-quick-bar]'); const card = [...document.querySelectorAll('.props-panel')].find((el) => el.checkVisibility()); if (bar?.dataset.visible !== 'true' || !card) return false; const b = bar.getBoundingClientRect(); const c = card.getBoundingClientRect(); return b.right > c.left + 1 && b.left < c.right - 1 && b.bottom > c.top && b.top < c.bottom; });
         checks[`the mark’s bar and Properties apart${survey ? ', Survey panel open' : ''}`] = !behind;
         await t.idle(page);

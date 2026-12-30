@@ -223,6 +223,8 @@ const openPopovers = [];
  *   defaults to blurring typingField().
  * @param {(target: Element) => boolean} [entry.passes] — R3 exceptions of this
  *   surface: controls that act on the text, which keep working while you type.
+ * @param {boolean} [entry.keepsTypingInPinch] — R3 with a finger on the page
+ *   waits for its lift, so two fingers that zoom leave the typing open.
  * @param {boolean} [entry.escape=true] — false when the surface owns Escape.
  * @param {boolean} [entry.blurFieldOnEscape=true] — false to close on the first
  *   Escape even with a focused field. Outside presses still follow R3.
@@ -316,6 +318,23 @@ function typingPressToEnd(target) {
   return null;
 }
 
+/** Run `end` when this finger lifts, unless a second one makes it a pinch first. */
+function endUnlessPinch(pointerId, end) {
+  const stop = () => {
+    window.removeEventListener('pointerup', onLift, true);
+    window.removeEventListener('pointercancel', onLift, true);
+    window.removeEventListener('survey-pdfjs-pinch-start', stop);
+  };
+  function onLift(event) {
+    if (event.pointerId !== pointerId) return;
+    stop();
+    end();
+  }
+  window.addEventListener('pointerup', onLift, true);
+  window.addEventListener('pointercancel', onLift, true);
+  window.addEventListener('survey-pdfjs-pinch-start', stop);
+}
+
 const onWindowPointerDown = (event) => {
   // A right-click (context menu) has no opener control: forget the last one,
   // so a menu it opens never treats an earlier button as its toggle.
@@ -332,15 +351,23 @@ const onWindowPointerDown = (event) => {
   if (typing) {
     // R3: this press only ends the typing (commits). Nothing else happens.
     consumeEvent(event);
+    const end = () => {
+      if (typing.entry.endTyping) typing.entry.endTyping(event);
+      else typing.field.blur?.();
+      // The consumed press never reaches the popovers' own outside handlers
+      // (no mousedown follows a cancelled pointerdown), so close any light
+      // popover left open beside the text — the typing it served is over.
+      for (const entry of openPopovers.filter((other) => other !== typing.entry && other.kind !== 'typing').reverse()) {
+        entry.close(event, 'typing-ended');
+      }
+    };
+    // A finger on the page may be the first of two that zoom, and a zoom ends
+    // no typing: wait for the finger to lift. Set before the rest of the press
+    // is swallowed, or its release would never come here.
+    const waits = event.pointerType === 'touch' && typing.entry.keepsTypingInPinch && target?.closest?.('[data-mobile-pdf-surface]');
+    if (waits) endUnlessPinch(event.pointerId, () => { if (openPopovers.includes(typing.entry)) end(); });
     swallowRestOfPress(event);
-    if (typing.entry.endTyping) typing.entry.endTyping(event);
-    else typing.field.blur?.();
-    // The consumed press never reaches the popovers' own outside handlers
-    // (no mousedown follows a cancelled pointerdown), so close any light
-    // popover left open beside the text — the typing it served is over.
-    for (const entry of openPopovers.filter((other) => other !== typing.entry && other.kind !== 'typing').reverse()) {
-      entry.close(event, 'typing-ended');
-    }
+    if (!waits) end();
     return;
   }
   const popovers = openPopovers.filter((entry) => entry.kind !== 'typing');

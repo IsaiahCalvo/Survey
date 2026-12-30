@@ -1085,6 +1085,9 @@ export default function TextEditOverlay({
       }
     };
     const onDocPointerDown = (e) => {
+      // The second finger of a zoom ends no typing (the first one is judged in
+      // dismissRules.js, on its release).
+      if (e.pointerType === 'touch' && e.isPrimary === false) return;
       const t = e.target;
       if (!(t instanceof Element)) return;
       if (t.closest('[data-text-edit-overlay]')) return;
@@ -1156,6 +1159,7 @@ export default function TextEditOverlay({
     close: () => commitRef.current(),
     contains: (target) => Boolean(target?.closest?.('[data-text-edit-overlay]')),
     typingField: () => (committedRef.current ? null : editableRef.current),
+    keepsTypingInPinch: true,
     endTyping: (event) => commitRef.current(event?.key === 'Escape' ? { via: 'escape' } : undefined),
     passes: (target) => Boolean(target?.closest?.('[data-rich-text-toolbar], [data-mini-toolbar], [data-font-color-picker]'))
       || (isCallout && Boolean(target?.closest?.(CALLOUT_SETTINGS_SELECTOR))),

@@ -763,10 +763,14 @@ export function useSVGInteraction({
   // event before live pinch zoom starts. Drop the transient trail so the PDF
   // can take over without committing a selection.
   useEffect(() => {
-    const onPinchStart = () => cancelLasso();
+    const onPinchStart = () => {
+      cancelLasso();
+      // Nor a box a finger had begun: left open, it ate the next Escape.
+      if (marqueeStateRef.current) applyMarqueeState(null);
+    };
     window.addEventListener('survey-pdfjs-pinch-start', onPinchStart);
     return () => window.removeEventListener('survey-pdfjs-pinch-start', onPinchStart);
-  }, [cancelLasso]);
+  }, [cancelLasso, applyMarqueeState]);
 
   // UX: a tool switch ends the old gesture at once. This prevents a hotkey
   // from arming a second tool while the lasso still owns pointer capture.
@@ -6251,6 +6255,14 @@ export function useSVGInteraction({
     setVisualTransform(null);
     setInteractionState('idle');
   }, [applySnapGuides, dropActiveMoveDrag]);
+
+  // Two fingers zoom: the pinch keeps the first finger's release from this
+  // layer, so a move, resize or turn that finger had begun ends here, unsaved.
+  useEffect(() => {
+    const onPinchStart = () => { if (!dropActiveHandleDrag()) handlePointerCancel({}); };
+    window.addEventListener('survey-pdfjs-pinch-start', onPinchStart);
+    return () => window.removeEventListener('survey-pdfjs-pinch-start', onPinchStart);
+  }, [handlePointerCancel, dropActiveHandleDrag]);
 
   // Canvas audit chunk 2: a guide never outlives its drag (Escape, a lost
   // pointer, a cross-page hand-off all end in 'idle').

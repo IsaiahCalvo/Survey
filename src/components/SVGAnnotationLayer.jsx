@@ -107,6 +107,7 @@ import { broadcastPageSelection } from '../utils/historyMarkFilter.js';
 // BUILDS each callout; it is drawn in its slot of the page's one stacking order
 // (stackedMarks), interleaved with every other mark.
 import { HANDLE_FILL, HANDLE_RING, HANDLE_RING_INVALID, HANDLE_RADIUS, HANDLE_RADIUS_SECONDARY, HANDLE_EDGE } from '../utils/handleStyle';
+import { screenLine } from '../utils/liveHandleZoom.js';
 import { getMarkHitBandWidth, getSvgMatrixMaxScale, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
 import { clampResizeScale, signedLineResizeScale } from '../utils/resizeMinimum.js';
 import { shouldAutoSelectAfterCommit } from '../utils/autoSelectAfterCommit.js';
@@ -122,6 +123,7 @@ import { useSelectionGrabHandoff } from '../hooks/useSelectionGrabHandoff.js';
 import { useRotateHandleClick } from '../hooks/useRotateHandleClick.js';
 import { useSelectionMoveCursor } from '../hooks/useSelectionMoveCursor.js';
 import { DRAWN_CENTERED_STROKE_CONTRACT } from '../utils/shapeCommitGeometry.js';
+import usePinchKeepsPick from '../hooks/usePinchKeepsPick.js';
 import { useSVGInteraction } from '../hooks/useSVGInteraction';
 import useInputModality from '../hooks/useInputModality.js';
 // Plan 14-03 Task 3 (CREATE-01 callout half): factory for constructing a
@@ -1345,6 +1347,13 @@ const SVGAnnotationLayerBody = memo(({
     if (indices.length) selectAnnotations(indices);
     if (stash.markerIds.size) setSelectedSurveyMarkerIds(new Set(stash.markerIds));
   }, [annotations, pageNumber, documentId, selectAnnotations, keepSelectionAcrossRemount]);
+
+  // Two fingers that zoom leave the pick as it was.
+  usePinchKeepsPick([
+    { value: selectedIds, set: selectAnnotations },
+    { value: selectedCalloutIds, set: onSelectedCalloutIdsChange },
+    { value: selectedSurveyMarkerIds, set: setSelectedSurveyMarkerIds },
+  ]);
 
   useLayoutEffect(() => {
     if (!pendingSelection) return;
@@ -3619,6 +3628,28 @@ const SVGAnnotationLayerBody = memo(({
   // them commits its value on blur, which is what "Enter commits the field AND
   // finishes the draft" means. Escape blurs first as well, then cancels.
   const polyPointerTypeRef = useRef('mouse');
+  // The finger that placed the last corner, while it is still down (a second
+  // finger's own corner counts to the same press).
+  const polyTouchPressRef = useRef(null);
+  useEffect(() => {
+    const lift = () => { polyTouchPressRef.current = null; };
+    // Two fingers zoom: the corner the first one just placed comes off again.
+    const onPinchStart = () => {
+      const press = polyTouchPressRef.current;
+      polyTouchPressRef.current = null;
+      if (!press || polyDraftRef.current?.points?.length !== press.corners) return;
+      polyDraftRef.current = press.before;
+      setPolyDraft(press.before);
+    };
+    window.addEventListener('pointerup', lift);
+    window.addEventListener('pointercancel', lift);
+    window.addEventListener('survey-pdfjs-pinch-start', onPinchStart);
+    return () => {
+      window.removeEventListener('pointerup', lift);
+      window.removeEventListener('pointercancel', lift);
+      window.removeEventListener('survey-pdfjs-pinch-start', onPinchStart);
+    };
+  }, []);
   const stepBackPolyDraft = useCallback(() => {
     if (!polyDraftRef.current) return false;
     const next = removeLastPolyDraftPoint(polyDraftRef.current, { keepPreview: polyPointerTypeRef.current === 'mouse' });
@@ -6476,8 +6507,7 @@ const SVGAnnotationLayerBody = memo(({
               r={calloutHandleR}
               fill={HANDLE_FILL}
               stroke={ringColor}
-              strokeWidth={1.5}
-              vectorEffect="non-scaling-stroke"
+              strokeWidth={1.5 * clampInverseScale(inverseScale)}
               style={{
                 filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.15))',
                 pointerEvents: 'none',
@@ -6490,8 +6520,7 @@ const SVGAnnotationLayerBody = memo(({
               r={calloutHandleR}
               fill={HANDLE_FILL}
               stroke={ringColor}
-              strokeWidth={1.5}
-              vectorEffect="non-scaling-stroke"
+              strokeWidth={1.5 * clampInverseScale(inverseScale)}
               style={{
                 filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.15))',
                 pointerEvents: 'none',
@@ -8894,11 +8923,13 @@ const SVGAnnotationLayerBody = memo(({
                 const next = created ? { ...created, gestureId } : null;
                 polyDraftRef.current = next;
                 setPolyDraft(next);
+                polyTouchPressRef.current = e.pointerType === 'touch' ? { before: null, corners: 1 } : null;
               } else {
                 const last = draft.points?.[draft.points.length - 1] || null;
                 const next = addPolyDraftPoint(draft, resolveCreationSnap(last, point, e));
                 polyDraftRef.current = next;
                 setPolyDraft(next);
+                polyTouchPressRef.current = e.pointerType === 'touch' ? { before: polyTouchPressRef.current ? polyTouchPressRef.current.before : draft, corners: next.points.length } : null;
                 touchPolyDraftUndo(stepBackPolyDraft, polyDraftOwner);
                 // Nightly 'measure-angle': an Angle is done on its third click.
                 if (measureMode === 'angle' && next?.points?.length >= ANGLE_MEASURE_POINTS) commitPolyDraft('finish');
@@ -9921,8 +9952,7 @@ const SVGAnnotationLayerBody = memo(({
                 r={handleR}
                 fill={HANDLE_FILL}
                 stroke={besideGrip ? HANDLE_EDGE : HANDLE_RING}
-                strokeWidth={besideGrip ? 1 : 1.5}
-                vectorEffect="non-scaling-stroke"
+                strokeWidth={(besideGrip ? 1 : 1.5) * is}
                 style={{
                   // The pad under it takes the press. This circle carries no grip
                   // name, so with Pan on a press on it moved the page (KAL-1065).
@@ -10296,9 +10326,7 @@ const SVGAnnotationLayerBody = memo(({
                     x1={captionTurnGrab.stemX} y1={captionTurnGrab.stemY}
                     x2={captionTurnGrab.x} y2={captionTurnGrab.y}
                     stroke={HANDLE_RING}
-                    strokeWidth={1}
-                    vectorEffect="non-scaling-stroke"
-                    style={{ pointerEvents: 'none' }}
+                    style={{ ...screenLine(1, inverseScale), pointerEvents: 'none' }}
                   />
                   <circle
                     data-handle="dim-caption-turn"
@@ -10308,8 +10336,7 @@ const SVGAnnotationLayerBody = memo(({
                     r={HANDLE_RADIUS_SECONDARY * handleIs}
                     fill={HANDLE_FILL}
                     stroke={HANDLE_RING}
-                    strokeWidth={1.5}
-                    vectorEffect="non-scaling-stroke"
+                    strokeWidth={1.5 * handleIs}
                     style={{ cursor: 'grab', pointerEvents: 'auto', touchAction: 'none' }}
                     onPointerDown={(e) => { e.stopPropagation(); handleHandlePointerDown(e, 'dim-caption-turn'); }}
                   />
@@ -10324,8 +10351,7 @@ const SVGAnnotationLayerBody = memo(({
                 r={handleR}
                 fill={HANDLE_FILL}
                 stroke={HANDLE_RING}
-                strokeWidth={1.5}
-                vectorEffect="non-scaling-stroke"
+                strokeWidth={1.5 * handleIs}
                 style={handleStyle}
                 onPointerDown={(e) => { if (lineToolChainsFromEnd(e, 'p1')) return; e.stopPropagation(); handleHandlePointerDown(e, 'p1'); }}
               />
@@ -10336,8 +10362,7 @@ const SVGAnnotationLayerBody = memo(({
                 r={handleR}
                 fill={HANDLE_FILL}
                 stroke={HANDLE_RING}
-                strokeWidth={1.5}
-                vectorEffect="non-scaling-stroke"
+                strokeWidth={1.5 * handleIs}
                 style={handleStyle}
                 onPointerDown={(e) => { if (lineToolChainsFromEnd(e, 'p2')) return; e.stopPropagation(); handleHandlePointerDown(e, 'p2'); }}
               />
@@ -10359,8 +10384,7 @@ const SVGAnnotationLayerBody = memo(({
                     rx={leaderPill.h / 2}
                     fill={HANDLE_FILL}
                     stroke={HANDLE_RING}
-                    strokeWidth={1.5}
-                    vectorEffect="non-scaling-stroke"
+                    strokeWidth={1.5 * handleIs}
                     style={handleStyle}
                     onPointerDown={(e) => { e.stopPropagation(); handleHandlePointerDown(e, 'leader'); }}
                   />
@@ -10373,8 +10397,7 @@ const SVGAnnotationLayerBody = memo(({
                 r={midpointR}
                 fill={HANDLE_FILL}
                 stroke={HANDLE_RING}
-                strokeWidth={1.5}
-                vectorEffect="non-scaling-stroke"
+                strokeWidth={1.5 * handleIs}
                 style={handleStyle}
                 onPointerDown={(e) => { e.stopPropagation(); handleHandlePointerDown(e, 'midpoint'); }}
               >
@@ -10653,13 +10676,10 @@ const SVGAnnotationLayerBody = memo(({
                   height={polyCloudChrome.frame.height}
                   fill="none"
                   stroke="#4a90e2"
-                  strokeWidth={2}
-                  strokeDasharray="4,4"
-                  vectorEffect="non-scaling-stroke"
                   transform={polyCloudChrome.angle
                     ? `rotate(${polyCloudChrome.angle}, ${polyCloudChrome.rotationCenter.x}, ${polyCloudChrome.rotationCenter.y})`
                     : undefined}
-                  style={{ pointerEvents: 'none' }}
+                  style={{ ...screenLine(2, inverseScale, [4, 4]), pointerEvents: 'none' }}
                 />
               )}
               {!modifierMoveActive && interactionState === 'idle' && worldPoints.length > 1 && (
@@ -10715,7 +10735,7 @@ const SVGAnnotationLayerBody = memo(({
                       const id = `curve-handle-${si}-${which}`;
                       return (
                         <g key={id}>
-                          <line x1={a.x} y1={a.y} x2={c.x} y2={c.y} stroke="#4a90e2" strokeWidth={1} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" opacity={0.8} pointerEvents="none" />
+                          <line x1={a.x} y1={a.y} x2={c.x} y2={c.y} stroke="#4a90e2" style={screenLine(1, inverseScale, [4, 4])} opacity={0.8} pointerEvents="none" />
                           {vTouchHitR > 0 && (
                             <circle data-handle-hit-pad={id} cx={c.x} cy={c.y} r={vTouchHitR * 0.8} fill="transparent" stroke="none" style={{ pointerEvents: 'auto', cursor: GRAB_HANDLE_CURSOR }} onPointerDown={(e) => { if (e.button === 2) return; e.stopPropagation(); handleHandlePointerDown(e, id); }} />
                           )}
@@ -10730,8 +10750,7 @@ const SVGAnnotationLayerBody = memo(({
                             r={ctrlR}
                             fill="#4a90e2"
                             stroke="#ffffff"
-                            strokeWidth={1.5}
-                            vectorEffect="non-scaling-stroke"
+                            strokeWidth={1.5 * vHandleIs}
                             style={vHandleStyle}
                             onPointerDown={(e) => { if (e.button === 2) return; e.stopPropagation(); handleHandlePointerDown(e, id); }}
                           />
@@ -10768,8 +10787,7 @@ const SVGAnnotationLayerBody = memo(({
                     r={vHandleR}
                     fill={vertexFocused(i) ? '#4a90e2' : '#ffffff'}
                     stroke="#4a90e2"
-                    strokeWidth={1.5}
-                    vectorEffect="non-scaling-stroke"
+                    strokeWidth={1.5 * vHandleIs}
                     style={vHandleStyle}
                     onPointerDown={onVertexPointerDown(i)}
                     onContextMenu={onVertexContextMenu(i)}
