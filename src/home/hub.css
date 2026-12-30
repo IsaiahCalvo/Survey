@@ -875,10 +875,6 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   }
 }
 
-.survey-hub .profile-menu-signout:hover {
-  background: var(--danger-soft) !important;
-}
-
 .survey-hub .profile-signout-confirm {
   display: flex;
   flex-direction: column;

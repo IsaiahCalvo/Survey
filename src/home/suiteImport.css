@@ -2,7 +2,10 @@
 .suite-import > section + section { border-top: 1px solid var(--border); padding-top: 14px; }
 .suite-import h3 { margin: 0 0 8px; color: var(--text-1); font-size: 13px; font-weight: 650; }
 .suite-import p, .suite-import-feedback p { margin: 0; }
-.suite-import a { color: var(--text-1); text-underline-offset: 3px; }
+.suite-import a { color: var(--link); text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .suite-import a:hover { color: var(--link-hover); }
+}
 .suite-import-actions, .suite-import-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .suite-import .hub-btn { min-height: 36px; }
 .suite-import-account { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-sm); }

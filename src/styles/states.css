@@ -86,6 +86,13 @@ input:is([type='checkbox'], [type='radio']) {
   background-color: var(--pressed) !important;
 }
 
+/* A bookmark row paints its own hover inline and is left out above by
+   [data-keyboard-control], so a press on it showed nothing. Not while one of
+   its own buttons or its name field is pressed. The lift outranks this. */
+[data-bookmark-drag-row][role='button']:active:not(:has(:is(button, input, [data-drag-rearrange-handle]):active)) {
+  background-color: var(--pressed-2, var(--pressed)) !important;
+}
+
 /* A chosen item already wears --surface-3, which in the light one look is
    the same grey as --pressed, so its press showed nothing. It takes the next
    step, --pressed-2 (suite colour table). Same exclusions as above; the old

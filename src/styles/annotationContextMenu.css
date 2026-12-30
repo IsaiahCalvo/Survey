@@ -118,6 +118,11 @@
 .annotation-menu-row:focus-visible {
   background: var(--surface-3);
 }
+/* The gliding strip takes the press of the menu's own rows (MenuGlide.css). A
+   row that opens a submenu, and the rows in it, are not its siblings. */
+.annotation-menu-subhost .annotation-menu-row:not([aria-disabled='true']):active {
+  background: var(--pressed-2, var(--pressed));
+}
 .annotation-menu-icon:focus,
 .annotation-menu-row:focus {
   outline: none;

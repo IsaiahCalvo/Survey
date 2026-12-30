@@ -1,0 +1,79 @@
+// Every button, tab and menu row a mouse can reach: it must change when the
+// mouse is over it, change again when it is pressed, and show the hand
+// (SUITE-RULES "One look for every control"). Read off the painted picture, so
+// a strip that glides behind a row, or a glyph that shrinks, counts too.
+const LIST = (within) => {
+  const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest('[inert],[aria-hidden=true]') && !e.disabled && e.getAttribute('aria-disabled') !== 'true';
+  const out = [];
+  for (const e of document.querySelectorAll('button,[role=button],[role=menuitem],[role=tab],[role=option],[role=radio]')) {
+    if (!seen(e) || (within && !e.closest(within))) continue; const r = e.getBoundingClientRect(); const x = r.x + r.width / 2; const y = r.y + r.height / 2;
+    if (r.width < 6 || r.height < 6 || x < 0 || y < 0 || x > innerWidth || y > innerHeight || !e.contains(document.elementFromPoint(x, y))) continue;
+    // A colour swatch keeps its colour under the finger, on purpose. A grip is held, not pressed.
+    if (e.matches('[aria-label="Edit color"],[title="Edit color"],.hero-swatch') || /^(Drag to|Move pinned)/.test(e.getAttribute('aria-label') || '')) continue;
+    const chosen = ['aria-pressed', 'aria-selected', 'aria-checked'].some((a) => e.getAttribute(a) === 'true') || e.hasAttribute('aria-current') || /\b(is-)?(active|selected)\b/.test(e.className);
+    e.dataset.evalState = out.length; out.push({ x, y, w: r.width, h: r.height, chosen, name: (e.getAttribute('aria-label') || e.textContent.trim() || '?').slice(0, 30) });
+  }
+  return out;
+};
+/** The controls that show no hover, no press or no hand. */
+async function scan(t, page, within) {
+  const away = [Math.round(page.viewportSize().width / 2), 2]; const wrong = []; const all = await page.evaluate(LIST, within);
+  for (const [i, c] of all.entries()) {
+    const picture = () => page.screenshot({ clip: { x: Math.max(0, c.x - c.w / 2 - 3), y: Math.max(0, c.y - c.h / 2 - 3), width: c.w + 6, height: c.h + 6 } });
+    await page.mouse.move(...away); await t.wait(170); const rest = await picture(); await page.mouse.move(c.x, c.y); await t.wait(190);
+    const hand = await page.evaluate((n) => { const e = document.querySelector(`[data-eval-state="${n}"]`); return e?.matches(':hover') ? getComputedStyle(e).cursor : 'moved away'; }, i); const over = await picture();
+    await page.mouse.down(); await t.wait(30); const down = await picture(); await page.mouse.move(...away); await page.mouse.up();
+    if (hand === 'moved away') { wrong.push(`${c.name}: moved away`); continue; }
+    const no = [!c.chosen && rest.equals(over) && 'hover', over.equals(down) && 'press', !c.chosen && !/pointer|grab/.test(hand) && 'hand'].filter(Boolean); if (no.length) wrong.push(`${c.name}: no ${no.join(', no ')}`);
+  }
+  return { count: all.length, wrong };
+}
+const PANEL = '.left-rail__panel'; const MENU = '[role=menu],[data-annotation-context-menu]'; const WINDOW = '[role=dialog]';
+const right = async (t, page, x, y) => { const at = await t.at(page, x, y); await page.mouse.click(at.x, at.y, { button: 'right' }); };
+const row = (page, name) => page.getByRole('menuitem').filter({ hasText: name }).filter({ visible: true }).first();
+const panel = (name, then) => [name, 'document', PANEL, async (t, page) => { await t.button(page, name).first().click(); await t.wait(600); if (then) await then(t, page); }];
+/** [name, where it stands, only inside, how to get there] */
+const PARTS = {
+  'Home': [
+    ['Documents', 'home', null, async () => {}],
+    ['a project', 'home', null, async (t, page) => { await t.button(page, /^Projects/).first().click(); await t.wait(900); await page.getByText('Tower', { exact: true }).filter({ visible: true }).last().click(); }],
+    ['Archive', 'home', null, async (t, page) => { await t.button(page, /^Archive/).first().click(); }],
+  ],
+  'Templates and the windows over Home': [
+    ['a new template', 'home', null, async (t, page) => { await t.button(page, /^Templates/).first().click(); await t.wait(600); await t.button(page, /New template/).first().click(); await t.wait(500); }],
+    ['Settings', 'home', WINDOW, async (t, page) => { await t.button(page, 'Open account menu').first().click(); await t.wait(300); await row(page, 'Settings').click(); }],
+    ['New / Import', 'home', '[data-home-new-sheet]', async (t, page) => { await t.button(page, 'New / Import').click(); }],
+  ],
+  'menus': [
+    ['the account menu', 'home', MENU, async (t, page) => { await t.button(page, 'Open account menu').first().click(); }],
+    ['a file’s menu', 'home', MENU, async (t, page) => { await page.getByText('States.pdf').filter({ visible: true }).first().click({ button: 'right' }); }],
+    ['Share', 'document', MENU, async (t, page) => { await t.button(page, 'Share or export').click(); }],
+    ['the page’s menu', 'document', MENU, async (t, page) => { await right(t, page, 0.6, 0.5); }],
+    ['a menu in the page’s menu', 'document', '.annotation-menu-submenu', async (t, page) => { await right(t, page, 0.6, 0.5); await t.wait(300); await row(page, 'Insert page').hover(); }],
+    ['a mark’s menu', 'document', MENU, async (t, page) => { await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.5]); await t.idle(page); await right(t, page, 0.3, 0.4); }],
+  ],
+  'a document’s bars': [
+    ['the frame', 'document', null, async () => {}],
+    ['the pen’s settings', 'document', '#chrome-sub-toolbar-host', async (t, page) => { await t.key(page, 'p'); }],
+    ['a picked mark’s bar', 'document', '[class*=selection-quick]', async (t, page) => { await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.5]); await t.key(page, 'v', 400); const at = await t.at(page, 0.3, 0.4); await page.mouse.click(at.x, at.y); }],
+    ['View', 'document', '.view-drawer', async (t, page) => { await t.button(page, 'View').last().click(); }],
+    ['Pin a tool', 'document', '.pinned-dock-menu', async (t, page) => { await t.button(page, 'Pin a tool').click(); }],
+  ],
+  'a document’s panels': [
+    panel('Pages'), panel('Layers'), panel('Annotations', async (t, page) => { await t.draw(page, 'r', [0.2, 0.2, 0.4, 0.4]); await t.idle(page); }),
+    panel('Bookmarks', async (t, page) => { await t.button(page, 'Add bookmark').click(); await t.wait(300); await page.keyboard.type('Plan'); await page.keyboard.press('Enter'); }),
+    panel('Spaces', async (t, page) => { await t.button(page, 'Create space').click(); await t.wait(400); await page.keyboard.press('Enter'); }),
+    panel('Library', async (t, page) => { await page.getByText('Stamps', { exact: true }).filter({ visible: true }).first().click(); }),
+    panel('Search text', async (t, page) => { await page.keyboard.type('Sheet'); await t.wait(600); }),
+  ],
+};
+export default Object.entries(PARTS).flatMap(([part, scenes]) => ['dark', 'light'].map((theme) => ({ name: `every button shows its hover and its press: ${part}, ${theme}`, kind: 'look', run: async (t) => {
+  const user = await t.makeUser('states'); if (!(await t.rows('projects', t.admin.from('projects').select('id').eq('user_id', user.id).limit(1))).length) await t.makeProject(user, 'Tower');
+  if (!(await t.rows('documents', t.admin.from('documents').select('id').eq('user_id', user.id).eq('name', 'States.pdf').limit(1))).length) await t.makeDoc(user, { name: 'States.pdf', pdf: await t.plainPdf(3) });
+  let count = 0; const wrong = [];
+  await Promise.all(scenes.map(async ([name, where, within, go]) => {
+    const page = await t.openWindow({ user, theme }); if (where === 'home') { await t.homeReady(page); await t.wait(2600); } else { await t.openDoc(page, await t.makeDoc(user, { name: `States ${name}.pdf`, pdf: await t.plainPdf(3) })); await t.drawn(page); }
+    await go(t, page); await t.wait(where === 'home' ? 1300 : 700); const got = await scan(t, page, within); count += got.count; wrong.push(...got.wrong.map((w) => `${name}, ${w}`)); if (!got.count) wrong.push(`${name}: nothing opened`);
+  }));
+  return { score: count ? Math.max(0, 1 - wrong.length / count) : 0, note: wrong.slice(0, 8).join('; ') || `${count} buttons` };
+} })));

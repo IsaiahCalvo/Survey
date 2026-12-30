@@ -30,6 +30,7 @@ nothing else running on the machine.
 | `marks` | drawing, moving, undo, copies, pen speed |
 | `keys` | every tool key, focus ring, menus by keyboard |
 | `look` | sizes, contrast, overlap, light and dark, two window sizes |
+| `states` | every button shows its hover and its press, in both looks |
 | `motion` | panels, menus and tool rows: no flash, no jump, no slow frame |
 | `home` | lists, search, sort, 300 files |
 | `viewer` | open, scroll, zoom, find, pages, a 36-sheet set |

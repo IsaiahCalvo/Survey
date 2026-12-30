@@ -57,6 +57,12 @@
   transition-property: opacity, transform, width, height;
 }
 
+/* Delete, Sign out: the same press, one step deeper red. */
+.menu-glide[data-danger]:has(~ :is([role='menuitem'], [role='option'], [role='menuitemradio'], [role='menuitemcheckbox']):active:not(:disabled):not([aria-disabled='true'])) {
+  background: color-mix(in srgb, var(--danger) 32%, transparent);
+  transition-property: opacity, transform, width, height;
+}
+
 .menu-glide[data-danger] .menu-glide__bar {
   background: var(--danger-text);
 }
