@@ -18,6 +18,7 @@ import {
   buildBulkFailureMessage,
   buildBulkOutcomeMessage,
   daysRemainingLabel,
+  deletesInLabel,
   fileSizeLabel,
   defaultExpandedIds,
   defaultPreviewCollapsedIds,
@@ -286,6 +287,9 @@ test('days remaining and type labels read plainly', () => {
   assert.equal(daysRemainingLabel(1), '1 day');
   assert.equal(daysRemainingLabel(0), 'Today');
   assert.equal(daysRemainingLabel(-4), 'Today');
+  // A phone's card has no column head, so the days say what they count to.
+  assert.equal(deletesInLabel(29), 'Deletes in 29 days');
+  assert.equal(deletesInLabel(0), 'Deletes today');
   assert.equal(archiveTypeLabel('document'), 'Document');
   assert.equal(archiveTypeLabel('project'), 'Project');
   assert.equal(archiveTypeLabel('template'), 'Template');

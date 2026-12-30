@@ -2775,7 +2775,7 @@ export default function TemplatesEditor({
           >
             {/* Owner 2026-10-02: back is chevronLeft, as everywhere else (it
                 was a right arrow turned round by .templates-mobile-back-icon). */}
-            <span style={{ display: 'inline-flex' }}><Icon name="chevronLeft" size={13} /></span>Templates
+            <span style={{ display: 'inline-flex' }}><Icon name="chevronLeft" size={11} /></span>Templates
           </button>
         ) : null}
         <Search
@@ -3909,23 +3909,27 @@ export default function TemplatesEditor({
                     </SectionIconActions>
                   </div>
                 </div>
-                <div className="templates-mobile-module-tabs">
-                  <SortableModuleTabs
-                    modules={orderedMods}
-                    openMod={openMod}
-                    modRename={modRename}
-                    onOpenModule={(mi) => {
-                      setOpenMod(mi);
-                      setOpenCat(-1);
-                    }}
-                    onStartRename={setModRename}
-                    onRenameModule={renameModule}
-                    onCancelRename={() => setModRename(null)}
-                    onReorderModules={reorderMods}
-                    onOpenMenu={(id, rect) => setModMenu({ id, rect })}
-                    showCounts={false}
-                  />
-                </div>
+                {orderedMods.length === 0 ? (
+                  <div className="templates-mobile-empty">No modules yet. Tap + to add one.</div>
+                ) : (
+                  <div className="templates-mobile-module-tabs">
+                    <SortableModuleTabs
+                      modules={orderedMods}
+                      openMod={openMod}
+                      modRename={modRename}
+                      onOpenModule={(mi) => {
+                        setOpenMod(mi);
+                        setOpenCat(-1);
+                      }}
+                      onStartRename={setModRename}
+                      onRenameModule={renameModule}
+                      onCancelRename={() => setModRename(null)}
+                      onReorderModules={reorderMods}
+                      onOpenMenu={(id, rect) => setModMenu({ id, rect })}
+                      showCounts={false}
+                    />
+                  </div>
+                )}
               </section>
 
               <section className="templates-mobile-section templates-mobile-categories-section">

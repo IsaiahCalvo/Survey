@@ -52,6 +52,7 @@ import {
   collaboratorInitials,
   collaboratorColorId,
   daysRemainingLabel,
+  deletesInLabel,
   defaultExpandedIds,
   defaultPreviewCollapsedIds,
   fileSizeLabel,
@@ -1052,7 +1053,7 @@ export default function ArchiveScreen({
           <div style={{ minWidth: 0 }}>
             <div className="mobile-card-title">{item.name}</div>
             <div className="mobile-card-meta">
-              {[archiveTypeLabel(item.type), archivedDateLabel(item.archivedAt), daysRemainingLabel(item.daysRemaining)].join(' · ')}
+              {[archiveTypeLabel(item.type), archivedDateLabel(item.archivedAt), deletesInLabel(item.daysRemaining)].join(' · ')}
             </div>
           </div>
           {/* Trailing cell — the same type art the desktop row shows, in the

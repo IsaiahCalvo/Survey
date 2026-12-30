@@ -1,0 +1,94 @@
+name: Published phone app check
+
+# Opens the phone app as Expo serves it to people's phones, in Expo Go on an
+# iPhone simulator: the published files themselves over the live Survey, not a
+# build of this branch (that is phone-shell.yml). It passes when the app starts
+# and Google sign-in asks to use kalvoe.com. It signs nobody in and uses no
+# token. Walkthru has the same check (ios-published.yml there).
+#
+# To run it after `npm run mobile:phone`: Actions > Published phone app check >
+# Run workflow, or add the label `phone-published` to a pull request.
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: Which of GitHub's Macs to wait for. Pick the other when one has none free.
+        type: choice
+        options: [macos-26, macos-15]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EXPO_GO_VERSION: "58.0.9"
+  MAESTRO_CLI_NO_ANALYTICS: "1"
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
+
+jobs:
+  open:
+    name: Open the published app on an iPhone
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.label.name == 'phone-published'
+    runs-on: ${{ inputs.mac || 'macos-26' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Boot an iPhone with Expo Go
+        run: |
+          OUT="$RUNNER_TEMP/published"; mkdir -p "$OUT"; echo "OUT=$OUT" >> "$GITHUB_ENV"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          runtime=$(xcrun simctl list -j runtimes | jq -r '[.runtimes[] | select(.isAvailable and (.identifier | test("iOS")))] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
+          UDID=$(xcrun simctl create published "iPhone 16" "$runtime")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          echo "iPhone 16 on $runtime" | tee "$OUT/device.txt"
+          xcrun simctl boot "$UDID"
+          curl -fsSL https://get.maestro.mobile.dev | bash > "$OUT/maestro-install.log" 2>&1
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          xcrun simctl bootstatus "$UDID" -b
+          mkdir "$RUNNER_TEMP/ExpoGo.app"
+          curl -fsSL "https://github.com/expo/expo-go-releases/releases/download/Expo-Go-$EXPO_GO_VERSION/Expo-Go-$EXPO_GO_VERSION.tar.gz" | tar -xz -C "$RUNNER_TEMP/ExpoGo.app"
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/ExpoGo.app"
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuIsOnboardingFinished -bool true || true
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuShowFloatingActionButton -bool false || true
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Open the app
+        run: |
+          # The link the owner's Expo Go opens (scripts/publish-phone-update.mjs).
+          project=$(jq -r .expo.extra.eas.projectId mobile-expo/app.json)
+          branch=$(grep -oE "BRANCH_ID = '[^']+'" scripts/publish-phone-update.mjs | cut -d"'" -f2)
+          set +e
+          for try in 1 2; do
+            maestro --device "$UDID" test --test-output-dir "$OUT/flow" --debug-output "$OUT/flow/debug" --flatten-debug-output \
+              -e APP_LINK="exp://u.expo.dev/$project/branch/$branch" \
+              .github/ios-published/open.yaml 2>&1 | tee "$OUT/out.txt"
+            rc=${PIPESTATUS[0]}
+            [ "$rc" -eq 0 ] && break
+            # Maestro losing its own driver is not a test result (the app was
+            # never opened): one more try, as in ios-sim.yml.
+            grep -qiE "IOSDriverTimeoutException|driver not ready" "$OUT/out.txt" || break
+          done
+          xcrun simctl io "$UDID" screenshot "$OUT/end.png" > /dev/null 2>&1 || true
+          exit "$rc"
+
+      - name: Keep the results
+        if: always() && env.OUT != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: phone-published-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.OUT }}
+          retention-days: 7
