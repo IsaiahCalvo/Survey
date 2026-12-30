@@ -15,6 +15,7 @@ import { plotImportLabel } from '../suite/plotImports.js';
 import { plotAppUrl, plotJobUrl, walkthruAppUrl } from '../suite/suiteApps.js';
 import { readSuiteTransferLink } from '../suite/suiteTransfer.js';
 import { readUnits } from '../utils/annotationPreferences.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 import { BLANK_PAGE_SIZES, blankPageBox, buildBlankPdf, uniqueDocumentName } from '../utils/blankPdf.js';
 import { isFileDrag, nextDragDepth } from '../utils/fileDrop.js';
 import { failureWords } from '../utils/failureWords.js';
@@ -95,6 +96,8 @@ export default function SuiteImportModal({
   const asked = useRef({});
   const [drives, setDrives] = useState(null);
   const [doing, setDoing] = useState(null); // the paper, row or file being worked on
+  // Android's Back goes out of an app's list first, then out of the window.
+  useBackLayer(Boolean(app), () => { if (!doing) { setError(''); setApp(null); } });
   const [error, setError] = useState('');
   const [link, setLink] = useState('');
   const [dragDepth, setDragDepth] = useState(0);

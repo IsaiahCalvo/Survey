@@ -58,7 +58,7 @@
 @keyframes new-import-in { from { opacity: 0; } }
 .new-import__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px -8px; }
 .new-import__back { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--text-1); font-size: 13px; font-weight: 600; cursor: pointer; }
-.new-import__bar > a, .new-import__link-out { color: var(--text-2); font-size: 12px; text-underline-offset: 3px; }
+.new-import__bar > a, .new-import__link-out { color: var(--text-2); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
 .new-import__files { flex: 1 1 0; min-height: 0; margin: 0 -8px; padding: 2px; overflow-y: auto; }
 .new-import__files > p:only-child { display: grid; place-content: center; height: 100%; text-align: center; color: var(--text-3); }
 .new-import__files ul { list-style: none; margin: 0; padding: 0; }
