@@ -329,7 +329,30 @@ async function otherMenus(t, where) {
   }
   return t.share(checks);
 }
+// While a box has the keyboard, a mouse press elsewhere must do its job the first time.
+const FIELDS = {
+  'the text search': async (t, page, b) => { await b('Search text').click(); await t.wait(300); await page.keyboard.type('Sheet'); },
+  'a comment': async (t, page) => { await t.draw(page, 'r', [0.3, 0.3, 0.45, 0.42]); await t.key(page, 'v', 60); const p = await t.at(page, 0.3, 0.36); await page.mouse.click(p.x, p.y); await t.wait(250); await page.locator('[data-selection-quick-bar]').getByRole('button', { name: /comment/i }).first().click(); await t.wait(300); await page.keyboard.type('Hello'); },
+  'a space’s name': async (t, page, b) => { await b('Spaces').click(); await t.wait(300); await b('Create space').click(); await t.wait(200); await page.keyboard.type('Lobby'); },
+  'a bookmark’s name': async (t, page, b) => { await b('Bookmarks').click(); await t.wait(300); await b('Add bookmark').click(); await t.wait(200); await page.keyboard.type('Plan'); },
+  'a layer’s name': async (t, page, b) => { await b('Layers').click(); await t.wait(300); await b(/(New|Add|Create) layer/).click(); await t.wait(200); await page.keyboard.type('Red'); },
+  'the page number': async (t, page, b) => { await b(/click to jump/).click(); await t.wait(200); await page.keyboard.type('2'); },
+  'the zoom': async (t, page) => { await page.locator('[data-rail-zoom-button]').filter({ visible: true }).first().click(); await t.wait(200); await page.keyboard.type('90'); },
+  'a page comment': async (t, page) => { await page.keyboard.press('Shift+N'); const p = await t.at(page, 0.6, 0.6); await page.mouse.click(p.x, p.y); await t.wait(300); await page.keyboard.type('Hi'); },
+};
+async function onePress(t, names) {
+  const user = await t.makeUser(`onepress${names.length}${names[0].length}`); const doc = await t.makeDoc(user, { name: 'Press.pdf', pdf: await t.plainPdf(3) }); const page = await t.openWindow({ user, width: 1440, height: 900 }); await t.openDoc(page, doc); await t.wait(1200);
+  const b = (name) => t.button(page, name).first(); const checks = {};
+  for (const field of names) for (const press of ['Pages', 'Pan', 'View', 'Zoom in']) {
+    await t.idle(page); const shut = page.locator('[data-rail-panel-close]').filter({ visible: true }).first(); if (await shut.count()) await shut.click(); await t.wait(250);
+    await FIELDS[field](t, page, b); await t.wait(150); const target = press === 'View' ? t.button(page, press).last() : b(press);
+    await target.evaluate((e) => { window.pressed = 0; e.addEventListener('click', () => { window.pressed += 1; }, { once: true }); }); await target.click(); await t.wait(300);
+    checks[`${press}, typing in ${field}`] = await page.evaluate(() => window.pressed === 1); if (press === 'View') await t.button(page, press).last().click();
+  }
+  return t.share(checks);
+}
 export default [
+  ...[0, 4].map((from) => Object.keys(FIELDS).slice(from, from + 4)).map((names) => ({ name: `computer: one press works while typing in ${names.join(', ')}`, kind: 'works', once: true, run: (t) => onePress(t, names) })),
   ...['document in Home', 'project in Home', 'template in Home', 'document’s tab', 'page in the Pages panel'].map((where) => ({ name: `computer: every row of the menu of a ${where} does something`, kind: 'works', once: true, run: (t) => otherMenus(t, where) })),
   ...Object.keys(MENU_SPOTS).map((where) => ({ name: `computer: every row of the right-click menu of a ${where} does something`, kind: 'works', once: true, run: (t) => menuRows(t, where) })),
   { name: 'computer: one press with a menu open', kind: 'works', once: true, run: menus },

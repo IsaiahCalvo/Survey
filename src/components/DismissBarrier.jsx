@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import {
   OPENER_OR_FIELD_SELECTOR,
+  mousePressesButton,
   TOOL_SWITCH_SELECTOR,
   TYPING_SELECTOR,
   consumeEvent,
@@ -99,7 +100,7 @@ export default function DismissBarrier({
     const dismiss = (event) => propsRef.current.onDismiss?.(event);
     const passesOwn = (target) => {
       const selector = propsRef.current.passthroughSelector;
-      return Boolean(selector && elementOf(target)?.closest(selector));
+      return Boolean(selector && elementOf(target)?.closest(selector)) || mousePressesButton(target);
     };
     const passesThrough = (target) => {
       const element = elementOf(target);
