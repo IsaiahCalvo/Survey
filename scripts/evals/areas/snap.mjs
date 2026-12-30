@@ -20,7 +20,7 @@ const FILM = () => {
   };
   wire.port1.onmessage = look; look();
 };
-const SNAPS = () => Object.entries(window.film.moves).map(([name, steps]) => ({ name, far: steps.reduce((a, d) => a + d, 0), most: Math.max(...steps), steps: steps.length })).filter((m) => m.far >= 6 && m.steps < 3 && m.most > m.far * 0.7).map((m) => `${m.name} ${Math.round(m.far)} px`);
+const SNAPS = () => Object.entries(window.film.moves).map(([name, steps]) => ({ name, far: steps.reduce((a, d) => a + d, 0), most: Math.max(...steps), steps: steps.length })).filter((m) => m.far >= 2 && m.steps < 3 && m.most > m.far * 0.7).map((m) => `${m.name} ${Math.round(m.far)} px`);
 const BUTTONS = (only) => [...document.querySelectorAll('button,[role=tab],[role=switch]')].filter((e) => { const r = e.getBoundingClientRect(); if ((only && !e.closest(only)) || r.width < 8 || r.height < 8 || e.disabled || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false; const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return at && e.contains(at); }).map((e) => { const r = e.getBoundingClientRect(); return { name: (e.getAttribute('aria-label') || e.innerText).trim().replace(/\s+/g, ' ').slice(0, 40), x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
 const FLOATS = () => [...document.querySelectorAll('[role=dialog],[role=menu],[role=listbox]')].some((e) => e.checkVisibility() && !e.closest('.left-rail__panel'));
 
@@ -42,7 +42,7 @@ export default ['Documents', 'Projects', 'Templates', 'a document', 'a project',
       if (where === 'Settings' || where === 'a picked mark') await place();
       const next = (await page.evaluate(BUTTONS, where === 'Settings' ? '[role=dialog]' : where === 'a picked mark' ? '[data-selection-quick-bar],[data-selection-quick-bar-popover]' : '')).find((b) => b.name && !NOT.test(b.name) && !pressed.has(b.name)); if (!next) { const section = where === 'Settings' && sections.shift(); if (!section) break; await page.getByRole('dialog').getByText(section, { exact: true }).first().click({ timeout: 1500 }).catch(() => {}); await t.wait(300); }
       if (!next) continue; pressed.add(next.name);
-      await page.evaluate(FILM); await page.mouse.click(next.x, next.y); await t.wait(420); for (const s of await page.evaluate(SNAPS)) wrong.push(`${next.name}: ${s}`);
+      await page.evaluate(FILM); await page.mouse.click(next.x, next.y, { delay: 70 }); await t.wait(420); for (const s of await page.evaluate(SNAPS)) wrong.push(`${next.name}: ${s}`);
       if (where !== 'Settings' && await page.evaluate(FLOATS)) { await page.evaluate(FILM); await t.key(page, 'Escape', 250); for (const s of await page.evaluate(SNAPS)) wrong.push(`${next.name}, shut: ${s}`); }
       if (!inDoc && pressed.size % 6 === 0) { await place(); await t.wait(400); }
     }

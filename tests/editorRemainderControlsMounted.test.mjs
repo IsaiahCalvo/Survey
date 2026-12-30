@@ -36,7 +36,7 @@ const { code } = await transformWithOxc([
   const useSortable=()=>({}), useSensors=()=>[], useSensor=()=>null, useDropSettle=()=>()=>{}, dragGlide=()=>null,
     CSS={Translate:{toString:()=>''}}, DndContext=pass, SortableContext=pass, closestCenter=null,
     horizontalListSortingStrategy=null, restrictToHorizontalAxis=null, sortableKeyboardCoordinates=null,
-    MouseSensor=null, KeyboardSensor=null, TouchSensor=null, CALM_STRIP_AUTO_SCROLL=false,
+    MouseSensor=null, TAB_LIFT_MS=160, useHeldTab=()=>({ lifted() {}, meant: () => null }), KeyboardSensor=null, TouchSensor=null, CALM_STRIP_AUTO_SCROLL=false,
     useTabOverflow=({ids})=>({visible:ids.slice(0,2),hidden:ids.slice(2)}),
     ListItemContextMenu=({items})=>items.map(it=><button key={it.label} onClick={it.onClick}>{it.label}</button>),
     SectionIconButton=({label,nothingToSelect,onClick})=><button disabled={nothingToSelect} onClick={onClick}>{label}</button>;

@@ -102,6 +102,8 @@ import { useListGlide } from '../utils/listGlide.js';
 import BusyLabel from '../components/BusyLabel';
 import { dragGlide } from '../reorder/dragMotion.js';
 import useDropSettle from '../reorder/useDropSettle.js';
+import { TAB_LIFT_MS, useHeldTab } from '../tabs/heldTab.js';
+import { swallowRestOfPress } from '../components/dismissRules.js';
 import {
   archiveChecklistItem,
   isActiveChecklistItem,
@@ -686,7 +688,7 @@ function SortableModuleTabs({
   const indexOf = new Map(modules.map((mod, mi) => [mod.id, mi]));
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 160, tolerance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: TAB_LIFT_MS, tolerance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
@@ -703,10 +705,24 @@ function SortableModuleTabs({
   ], []);
 
   const noteDrop = useDropSettle('data-module-tab-id');
-  const handleDragEnd = useCallback(({ active, over }) => {
+  const { lifted, meant } = useHeldTab();
+  const handleDragEnd = useCallback((event) => {
+    const { active, over } = event;
     setActiveId(null);
     dragClampBoundsRef.current = null;
     noteDrop(active.id);
+    // A finger that rested on the tab lifted it: it still does what a tap does,
+    // and held on it opens the tab's menu.
+    const held = meant(event);
+    if (held) {
+      const index = modules.findIndex((mod) => mod.id === active.id);
+      const box = active.rect.current.initial;
+      if (index >= 0 && onOpenMenu && box && (held === 'menu' || index === openMod)) {
+        swallowRestOfPress({ type: 'pointerup' });
+        onOpenMenu(active.id, box);
+      } else if (index >= 0) onOpenModule(index);
+      return;
+    }
     if (!over || active.id === over.id) return;
     const fromIndex = modules.findIndex((mod) => mod.id === active.id);
     const toIndex = modules.findIndex((mod) => mod.id === over.id);
@@ -714,7 +730,7 @@ function SortableModuleTabs({
     flushSync(() => {
       onReorderModules(fromIndex, toIndex);
     });
-  }, [modules, noteDrop, onReorderModules]);
+  }, [meant, modules, noteDrop, onOpenMenu, onOpenModule, onReorderModules, openMod]);
 
   return (
     <DndContext
@@ -723,6 +739,7 @@ function SortableModuleTabs({
       modifiers={modifiers}
       autoScroll={CALM_STRIP_AUTO_SCROLL}
       onDragStart={({ active }) => {
+        lifted();
         dragClampBoundsRef.current = getModuleTabClampBounds(active.id);
         setActiveId(active.id);
       }}

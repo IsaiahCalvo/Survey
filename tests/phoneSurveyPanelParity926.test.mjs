@@ -33,7 +33,7 @@ test("an open category's Select works on the phone; a picked Survey Marker line 
 
 test('the phone module tabs reorder by a held drag and still scroll by a swipe', () => {
   assert.match(rail, /<PhoneSurveyModuleTabs[\s\S]*?onReorder=\{canEditSurveyCategories \? reorderSurveyModules : undefined\}/);
-  assert.match(tabs, /useSensor\(TouchSensor, \{ activationConstraint: \{ delay: 160, tolerance: 5 \} \}\)/);
+  assert.match(tabs, /useSensor\(TouchSensor, \{ activationConstraint: \{ delay: TAB_LIFT_MS, tolerance: 5 \} \}\)/);
   assert.match(tabs, /touchAction: 'manipulation'/);
   assert.match(tabs, /<div className="mobile-survey-module-tabs" role="tablist" aria-label="Modules" data-phone-module-tabs="">/);
 });

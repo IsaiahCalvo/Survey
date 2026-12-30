@@ -46,7 +46,7 @@ import { NIGHTLY_COLOR } from './nightlyBrand.js';
 import { useTooltip, withOwnHandlers } from './components/Tooltip';
 import DismissBarrier from './components/DismissBarrier';
 import { canRenameTab } from './tabs/tabStrip.js';
-import { heldTab, TAB_LIFT_MS } from './tabs/heldTab.js';
+import { TAB_LIFT_MS, useHeldTab } from './tabs/heldTab.js';
 import { swallowRestOfPress } from './components/dismissRules.js';
 import { cancelTabFlip, playTabFlip, snapshotTabs } from './tabs/tabStripFlip.js';
 import './TabBar.css';
@@ -664,12 +664,11 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
     });
   }, []);
   const noteTabDrop = useDropSettle('data-pdf-tab-id');
-  const fingerLiftAtRef = useRef(null);
+  const { lifted, meant } = useHeldTab();
   const handleTabDragEnd = useCallback((event) => {
     const { active, over } = event;
     noteTabDrop(active.id);
-    const held = heldTab(event, performance.now() - (fingerLiftAtRef.current ?? 0));
-    fingerLiftAtRef.current = null;
+    const held = meant(event);
     if (held === 'open') { onTabClick(active.id); return; }
     if (held === 'menu') {
       // The click that ends this press would count as a press outside.
@@ -690,7 +689,7 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
     flushSync(() => {
       onTabReorder(homeTab ? [homeTab, ...reorderedPdfTabs] : reorderedPdfTabs);
     });
-  }, [homeTab, noteTabDrop, onTabClick, onTabReorder, openMenu, pdfTabs]);
+  }, [homeTab, meant, noteTabDrop, onTabClick, onTabReorder, openMenu, pdfTabs]);
 
   const closeMenu = useCallback(() => setMenu(null), []);
   const closeList = useCallback(() => setListAnchor(null), []);
@@ -827,8 +826,8 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
             modifiers={tabModifiers}
             autoScroll={CALM_STRIP_AUTO_SCROLL}
             // A tab picked up mid-glide follows the pointer at once.
-            onDragStart={({ activatorEvent }) => {
-              fingerLiftAtRef.current = activatorEvent?.type?.startsWith('touch') ? performance.now() : null;
+            onDragStart={() => {
+              lifted();
               cancelTabFlip(scrollerRef.current);
             }}
             onDragEnd={handleTabDragEnd}

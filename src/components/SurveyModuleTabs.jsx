@@ -13,6 +13,7 @@ import { restrictToHorizontalAxis } from '../reorder/axisLock.js';
 import useTabOverflow from '../reorder/useTabOverflow.js';
 import { dragGlide } from '../reorder/dragMotion.js';
 import useDropSettle from '../reorder/useDropSettle.js';
+import { TAB_LIFT_MS, useHeldTab } from '../tabs/heldTab.js';
 import ListItemContextMenu from './ListItemContextMenu';
 import Icon from '../Icons';
 
@@ -190,16 +191,20 @@ export function PhoneSurveyModuleTabs({ modules, activeId, onSelect, onReorder }
   const ids = useMemo(() => modules.map((module) => module.id), [modules]);
   const canDrag = typeof onReorder === 'function' && modules.length > 1;
   const sensors = useSensors(
-    useSensor(TouchSensor, { activationConstraint: { delay: 160, tolerance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: TAB_LIFT_MS, tolerance: 5 } }),
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
   const noteDrop = useDropSettle('data-survey-module-tab');
-  const handleDragEnd = useCallback(({ active, over }) => {
+  const { lifted, meant } = useHeldTab();
+  const handleDragEnd = useCallback((event) => {
+    const { active, over } = event;
     noteDrop(active.id);
+    // A tap that rested on the tab lifted it: it still picks the module.
+    if (meant(event)) { onSelect(active.id); return; }
     if (!over || active.id === over.id) return;
     flushSync(() => onReorder?.(active.id, over.id));
-  }, [noteDrop, onReorder]);
+  }, [meant, noteDrop, onReorder, onSelect]);
   return (
     <div className="mobile-survey-module-tabs" role="tablist" aria-label="Modules" data-phone-module-tabs="">
       <DndContext
@@ -207,6 +212,7 @@ export function PhoneSurveyModuleTabs({ modules, activeId, onSelect, onReorder }
         collisionDetection={closestCenter}
         modifiers={[restrictToHorizontalAxis]}
         autoScroll={CALM_STRIP_AUTO_SCROLL}
+        onDragStart={lifted}
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={ids} strategy={horizontalListSortingStrategy}>

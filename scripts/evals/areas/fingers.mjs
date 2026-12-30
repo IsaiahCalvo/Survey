@@ -119,4 +119,30 @@ cases.push({
     return t.share(share);
   },
 });
+const PARTS = ['One', 'Two', 'Three'].map((name, i) => ({ id: `m${i}`, name: `Module ${name}`, categories: [{ id: `c${i}`, name: 'Doors', checklist: [{ id: `i${i}`, text: 'Closer fitted' }] }] }));
+const rests = (t, send) => async (spot, ms) => { await send('touchStart', [spot]); await t.wait(ms); await send('touchEnd', []); await t.wait(700); };
+const middle = (page, css, n = 0) => page.locator(css).filter({ visible: true }).nth(n).boundingBox().then((b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 }));
+const MENU = '[role=menu]';
+cases.push({
+  name: 'tablet: a finger that rests on a page picture or a template’s module tab still does what a tap does', kind: 'works',
+  async run(t) {
+    const skip = only(t); if (skip) return skip; const user = await t.makeUser('twotablet'); await t.admin.from('templates').delete().eq('user_id', user.id); await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Tabs', config: { id: 't1', name: 'Tabs', spaces: PARTS, modules: PARTS } }));
+    const w = await begin(t, 'tablet'); const { page, send } = w; const share = {}; const rest = rests(t, send); const menu = () => page.locator(MENU).filter({ visible: true }).count();
+    await t.button(page, 'Pages').click(); await t.wait(900); const now = () => page.evaluate(() => document.querySelector('[data-page-card].is-active')?.dataset.pageNumber);
+    for (const [ms, n] of [[60, 1], [340, 2], [340, 0]]) { await rest(await middle(page, '[data-page-card]', n), ms); share[`a page picture, ${ms} ms, goes to page ${n + 1} (${await now()})`] = await now() === String(n + 1) && !await menu(); }
+    await rest(await middle(page, '[data-page-card]', 1), 700); share['a page picture held shows its menu'] = await menu() > 0;
+    await t.key(page, 'Escape', 300); await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click(); await t.homeReady(page); await t.button(page, /^Templates/).first().click(); await t.wait(1200); const on = () => page.evaluate(() => [...document.querySelectorAll('[data-module-tab-id]')].findIndex((e) => Number(getComputedStyle(e.querySelector('button')).fontWeight) >= 500));
+    for (const [ms, n] of [[60, 1], [200, 2], [300, 0]]) { await rest(await middle(page, '[data-module-tab-id] button', n), ms); share[`a module tab, ${ms} ms, opens module ${n + 1} (${await on() + 1})`] = await on() === n && !await menu(); }
+    await rest(await middle(page, '[data-module-tab-id] button', 1), 700); share['a module tab held shows its menu'] = await menu() > 0; return t.share(share);
+  },
+}, {
+  name: 'phone: a finger that rests on a module tab in Survey picks the module', kind: 'works',
+  async run(t) {
+    const skip = only(t); if (skip) return skip; const user = await t.makeUser('twophone'); await t.admin.from('templates').delete().eq('user_id', user.id); await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Tabs', config: { id: 't1', name: 'Tabs', spaces: PARTS, modules: PARTS } }));
+    const { page, send } = await begin(t, 'phone'); const rest = rests(t, send); const share = {}; await t.button(page, 'Open survey').tap(); await t.wait(1500); const pick = page.getByText('Tabs', { exact: true }).filter({ visible: true }); if (await pick.count()) { await pick.last().tap(); await t.wait(1800); }
+    const on = () => page.evaluate(() => [...document.querySelectorAll('[data-phone-module-tabs] [role=tab]')].findIndex((e) => e.getAttribute('aria-selected') === 'true'));
+    for (const [ms, n] of [[60, 1], [200, 0], [320, 1], [600, 0]]) { await rest(await middle(page, '[data-phone-module-tabs] [role=tab]', n), ms); share[`${ms} ms picks module ${n + 1} (${await on() + 1})`] = await on() === n; }
+    return t.share(share);
+  },
+});
 export default cases;
