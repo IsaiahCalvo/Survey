@@ -3066,7 +3066,9 @@ const SVGAnnotationLayerBody = memo(({
       // index. Free-form ink is excluded on purpose (see autoSelectAfterCommit).
       // The selection is set in the same React batch as the save, so the layer
       // paints the committed shape and its handles in one frame.
-      if (shouldAutoSelectAfterCommit(committedTool)) {
+      // Asked of the tool in hand: a shape held with the Pen is still ink, and
+      // its handles would catch the next stroke (Walkthru does the same).
+      if (shouldAutoSelectAfterCommit(tool)) {
         justDrawnRef.current = { id: getAnnotationRenderIdentity(json).annotationId, tool: activeTool };
         selectAnnotation((current?.objects?.length || 0));
       }
