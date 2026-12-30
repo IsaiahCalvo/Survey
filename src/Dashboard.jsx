@@ -2957,13 +2957,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const photos = { readMedia: readSurveyMedia, onMediaLeftOut: (sentence) => showToast(sentence, 'warn') };
     const readPageSizes = (pdf) => readPdfPageSizes(pdf, loadPdfjs);
     const picked = file ? await (await import('./suite/jobPackage.js')).openJobFile(file) : null;
-    const documents = await ret.readReturnDocuments({
-      client: supabase, projectId: project?.id || null, documentId,
-      openDoc: (id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false }),
-    });
-    if (picked) return ret.plotReturnFromFile({ ...picked, size: file.size, documents, libraryOf: transferCategory, templates, readPageSizes, ...photos });
+    const openDoc = (id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false });
+    const documents = await ret.readReturnDocuments({ client: supabase, projectId: project?.id || null, documentId, openDoc });
+    if (picked) return ret.plotReturnFromFile({ ...picked, size: file.size, documents, libraryOf: transferCategory, templates, readPageSizes, openDoc, ...photos });
     return ret.buildPlotReturn({
-      client: supabase, projectId: project?.id || null, documents, libraryOf: transferCategory, templates, ...photos,
+      client: supabase, projectId: project?.id || null, documents, libraryOf: transferCategory, templates, openDoc, ...photos,
       pageSizesOf: async (doc) => {
         const pdf = await downloadFromStorage(doc.filePath);
         if (!pdf) throw new Error(`Could not download ${doc.name}.`);

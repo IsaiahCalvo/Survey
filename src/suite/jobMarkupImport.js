@@ -6,7 +6,7 @@ import {
 } from '../utils/annotationCreationCommit.js';
 import { buildNewTextCommitJSON } from '../utils/textEditCommit.js';
 import { annotationObjectToCallout, calloutToAnnotationObject } from '../utils/calloutAnnotationBridge.js';
-import { pageToPoint } from './walkthruHandoff.js';
+import { SENT_TO_PLOT_META, pageToPoint } from './walkthruHandoff.js';
 import { JOB_MARKUPS_META, PLOT_FIELD_MARK, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { walkMarkToSurvey } from './walkMarkToSurvey.js';
 import { markPrint, sameSpot } from './surveyMarkup.js';
@@ -228,6 +228,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId }) {
     const own = here.get(id);
     return Boolean(own) && ((near(own.left, object.left) && near(own.top, object.top)) || sameSpot(own, mark, page));
   };
+  const sentMarks = new Set(handle.getMeta(SENT_TO_PLOT_META)?.[jobId]?.marks || []);
   // A mark goes on the layer it was on, by name.
   let layers = handle.getMeta(LAYERS_META_KEY);
   const layerFor = (name) => {
@@ -277,6 +278,13 @@ function importMarks({ handle, floor, pageSize, jobId, newId }) {
       imported.push({ key, id: walkId, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id });
       seen.add(key);
       kept.set(mark.id, walkId);
+      renumbered = true;
+      continue;
+    }
+    // One that went to Plot from here and is gone since: the field deleted it. It stays out, and Plot is told.
+    if (walkId && sentMarks.has(wholeId({ id: walkId })) && !here.has(wholeId({ id: walkId })) && !imported.some((entry) => entry.sourceId === walkId)) {
+      imported.push({ key, id: wholeId({ id: walkId }), jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id });
+      seen.add(key);
       renumbered = true;
       continue;
     }

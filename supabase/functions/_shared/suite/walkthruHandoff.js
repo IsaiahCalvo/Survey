@@ -35,6 +35,8 @@ export const WALKTHRU_ASSETS_BUCKET = 'walkthrough-assets';
 export const PLOT_JOB_META = 'suite.plotJob';
 // The devices each walk put in a document, by walk id, so one deleted in Survey stays out.
 export const WALK_DEVICES_META = 'suite.walkDevices';
+/** By Plot job: the devices and red lines made here that went to Plot, so one deleted since stays out when Plot sends it back. */
+export const SENT_TO_PLOT_META = 'suite.sentToPlot';
 export const SUITE_PAGE_LOCATIONS_META_KEY = 'suitePageLocations';
 
 const nonEmpty = (value) => typeof value === 'string' && value.trim() !== '';

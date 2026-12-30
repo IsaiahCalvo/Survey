@@ -299,7 +299,7 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
  * file keeps which ones it got, and none of the files holds them now. Sent again, they
  * stay out (leftOutHere), and Plot is told. A copy has the shared id of the device it was
  * made from, so it is told from it by the job's own id for it (`nativeId`).
- * @param {Array<{markers:object, plotJob?:object|null, walkDevices?:object|null}>} files
+ * @param {Array<{markers:object, plotJob?:object|null, walkDevices?:object|null, sentToPlot?:object|null}>} files
  * @returns {Map<string, {suiteId:string, tag:string, pageId:string, nativeId?:string}>} by shared id, a second one by copyKey
  */
 export function deletedJobDevices(files, jobId) {
@@ -326,6 +326,12 @@ export function deletedJobDevices(files, jobId) {
       for (const nativeId of ids.filter((id) => !live.includes(id) && gone.get(suiteId)?.nativeId !== id)) {
         gone.set(gone.has(suiteId) ? copyKey(suiteId, nativeId) : suiteId, { suiteId, tag, pageId, nativeId });
       }
+    }
+  }
+  // Found here, sent to Plot and deleted since: Plot may have taken it.
+  for (const file of jobId ? files || [] : []) {
+    for (const [suiteId, [tag, pageId]] of Object.entries(file?.sentToPlot?.[jobId]?.devices || {})) {
+      if (!here.has(suiteId) && !gone.has(suiteId)) gone.set(suiteId, { suiteId, tag, pageId });
     }
   }
   return gone;
