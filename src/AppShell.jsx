@@ -2421,6 +2421,8 @@ export default function App({ devPreviewReturnTab = null }) {
         projectId: row.projectId ?? row.project_id ?? null,
         isHome: false,
         viewState: null,
+        // The page and zoom it was left at.
+        startAt: plan.places?.[String(row.id)] || null,
         restorePending: true,
       };
     });
@@ -6784,6 +6786,7 @@ export default function App({ devPreviewReturnTab = null }) {
                           onAnnotationsExistChange={stableAnnotationsExistChange}
                           onRequestCreateTemplate={stableCreateTemplateRequest}
                           initialViewState={tabViewState}
+                          startAt={tab.startAt || null}
                           onViewStateChange={stableViewStateChange}
                           templates={appTemplates}
                           onTemplatesChange={stableTemplatesChange}

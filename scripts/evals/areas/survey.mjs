@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { markWords } from '../kinds.mjs';
 
-async function start(t, name) {
+async function start(t, name, pdf) {
   const user = await t.makeUser('survey'); await t.admin.from('templates').delete().eq('user_id', user.id);
   const part = { id: 'm1', name: 'Doors walk', categories: [{ id: 'c1', name: 'Doors', checklist: [{ id: 'i1', text: 'Closer fitted' }, { id: 'i2', text: 'Lock model', kind: 'text' }] }] };
   await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Eval doors', config: { id: 't1', name: 'Eval doors', spaces: [part], modules: [part] } }));
-  const doc = await t.makeDoc(user, { name: `Walk ${name} ${Date.now() % 1e6}.pdf` }); const page = await t.openWindow({ user }); await t.openDoc(page, doc); await mode(t, page); return { user, doc, page };
+  const doc = await t.makeDoc(user, { name: `Walk ${name} ${Date.now() % 1e6}.pdf`, ...(pdf ? { pdf } : {}) }); const page = await t.openWindow({ user }); await t.openDoc(page, doc); if (!pdf) await mode(t, page); return { user, doc, page };
 }
 async function mode(t, page) { await t.button(page, 'Survey').click(); await t.wait(1200); const pick = page.getByText('Choose a survey template', { exact: true }); if (await pick.isVisible().catch(() => false)) { await page.getByText('Eval doors', { exact: true }).filter({ visible: true }).last().click(); await t.wait(1500); } }
 async function place(t, page, box, name) { await t.button(page, /^(Pinned )?Rectangle marker$/).click(); await t.wait(200); await t.drag(page, await t.at(page, box[0], box[1]), await t.at(page, box[2], box[3])); await t.wait(500); await page.keyboard.type(name); await page.keyboard.press('Enter'); await t.wait(600); }
@@ -40,6 +40,20 @@ export default [
       const { page } = await start(t, 'together'); await place(t, page, [0.2, 0.5, 0.3, 0.62], 'D-401'); await t.idle(page); await t.draw(page, 'r', [0.5, 0.5, 0.6, 0.6]); await t.draw(page, 'q', [0.4, 0.8, 0.5, 0.7]); await t.wait(400); await page.keyboard.type('Note'); await t.key(page, 'Escape', 300); await t.idle(page); await markWords(t, page, 'Highlight text');
       const count = async () => `${(await markers(page)).length} marker, ${new Set((await t.marks(page)).map((m) => m.id)).size} marks`; const had = await count(); await t.key(page, 'v'); const p = await t.at(page, 0.95, 0.95); await page.mouse.click(p.x, p.y); await t.drag(page, await t.at(page, 0.03, 0.01), await t.at(page, 0.8, 0.95)); await t.wait(500); await t.picture(page, 'survey-together-picked'); await t.key(page, 'Delete', 1500); const gone = await count(); await t.key(page, 'Control+z', 1500); const back = await count();
       return t.share({ [`all there (${had})`]: had === '1 marker, 3 marks', [`Delete takes all (${gone})`]: gone === '0 marker, 0 marks', [`one Undo (${back})`]: back === had });
+    },
+  },
+  {
+    name: 'a marker on page 14: it lands there, and "Locate on page" goes to it, in every page layout', kind: 'works',
+    async run(t) {
+      const checks = {}; const plain = await t.plainPdf(24);
+      for (const picks of [[], ['Double'], ['Grid'], ['Across'], ['Double', 'Across'], ['Page by page'], ['Double', 'Page by page']]) {
+        const name = picks.join(', ').toLowerCase() || 'single'; const { page } = await start(t, name, plain); await t.wait(800); const go = async (n) => { await t.button(page, /^Page \d+, click to jump/).click(); await t.wait(200); await page.keyboard.type(String(n)); await page.keyboard.press('Enter'); await t.wait(1200); };
+        for (const pick of picks) { await page.getByRole('button', { name: 'View', exact: true }).filter({ visible: true }).last().click(); await t.wait(400); await page.getByRole('radio', { name: pick, exact: true }).filter({ visible: true }).first().click(); await t.wait(500); await page.keyboard.press('Escape'); await t.wait(700); }
+        const spot = () => page.evaluate(() => { const r = [...document.querySelectorAll('.survey-pdfjs-page-div[data-page-number="14"] [data-survey-marker-id]')].map((e) => e.getBoundingClientRect()).find((b) => b.width > 2); return r ? [r.x + r.width / 2, r.y + r.height / 2].map(Math.round) : null; });
+        await go(14); await mode(t, page); await t.button(page, /^(Pinned )?Rectangle marker$/).click(); await t.wait(200); await t.drag(page, await t.at(page, 0.3, 0.3, 14), await t.at(page, 0.4, 0.42, 14)); await t.wait(600); await page.keyboard.type('D-14'); await page.keyboard.press('Enter'); await t.wait(700); checks[`${name}: on page 14`] = Boolean(await spot());
+        await go(2); await t.button(page, 'Locate on page').click(); await t.wait(1800); const at = await spot(); checks[`${name}: found (${at})`] = Boolean(at) && at[0] > 60 && at[0] < 1100 && at[1] > 110 && at[1] < 860; await page.context().close();
+      }
+      return t.share(checks);
     },
   },
   {
