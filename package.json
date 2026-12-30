@@ -139,6 +139,7 @@
   },
   "build": {
     "appId": "com.kalvoe.survey",
+    "productName": "Survey",
     "icon": "build/icon.png",
     "extraMetadata": {
       "main": "src/electron-main.js"
