@@ -159,6 +159,8 @@ jobs:
         run: |
           xcrun simctl spawn booted log show --last 5m --predicate 'process == "App"' > "$OUT/app.log" 2>/dev/null || true
       - uses: actions/upload-artifact@v7
+        # The pictures and logs are for a person to look at. GitHub failing to take them is not a failed test.
+        continue-on-error: true
         if: always()
         with:
           name: ios-native-results
@@ -234,6 +236,8 @@ jobs:
             bash .github/native-flows/android-page-ended.sh "$OUT" "$RUNNER_TEMP/page.pdf"
             PDF="$RUNNER_TEMP/page.pdf" DEVTOOLS=http://127.0.0.1:9222 node .github/ios-sim/tools/run.mjs android
       - uses: actions/upload-artifact@v7
+        # The pictures and logs are for a person to look at. GitHub failing to take them is not a failed test.
+        continue-on-error: true
         if: always()
         with:
           name: android-native-results
@@ -340,6 +344,8 @@ jobs:
           echo "::error::the Android signed-in walk failed (see the walk steps above)"
           exit 1
       - uses: actions/upload-artifact@v7
+        # The pictures and logs are for a person to look at. GitHub failing to take them is not a failed test.
+        continue-on-error: true
         if: always()
         with:
           name: android-signed-in-results
@@ -484,6 +490,8 @@ jobs:
         if: always()
         run: xcrun simctl spawn booted log show --last 10m --predicate 'process == "App"' > "$OUT/app.log" 2>/dev/null || true
       - uses: actions/upload-artifact@v7
+        # The pictures and logs are for a person to look at. GitHub failing to take them is not a failed test.
+        continue-on-error: true
         if: always()
         with:
           name: ios-signed-in-results
