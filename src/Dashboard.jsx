@@ -31,7 +31,7 @@ import SuiteSendDialog from './components/SuiteSendDialog.jsx';
 import CreateProjectModal from './home/CreateProjectModal';
 import { failureWords } from './utils/failureWords.js';
 import { DOCUMENT_NAME_MAX, DOCUMENT_NAME_TOO_LONG, renamedDocumentName } from './home/documentNameRules.js';
-import { cleanProjectName, documentRenameProblem, freeCopyName, isNameTooLongError, projectNameProblem, projectNameTaken, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
+import { archiveTrouble, cleanProjectName, documentRenameProblem, freeCopyName, isNameTooLongError, projectNameProblem, projectNameTaken, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
 import BodyPortal from './components/BodyPortal';
 
 // Renders closed until someone opens a PDF tool, so it stays off the first
@@ -4062,7 +4062,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       succeededIds = resolved.filter((row) => archivedRowIds.has(row.supabaseId)).map((row) => row.id);
       if (failed.length) {
         console.error('[TemplateArchive] survey-hub:partial', JSON.stringify(failed.map(f => f.error)));
-        showToast(failed[0].error, 'error');
+        showToast(archiveTrouble(failed, { many: 'templates' }), 'error');
       }
       // Drop the archived rows from the persisted-rows baseline immediately.
       // A save queued right behind this archive would otherwise diff against a
@@ -4099,7 +4099,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const { failed } = await restoreArchiveItems(succeeded);
       if (failed.length) {
         console.error('[TemplateArchive] survey-hub:undo-partial', JSON.stringify(failed.map(f => f.error)));
-        showToast(failed[0].error, 'error');
+        showToast(archiveTrouble(failed, { undo: true, many: 'templates' }), 'error');
       }
     } catch (err) {
       console.error('[TemplateArchive] survey-hub:undo-error', serializeError(err));
@@ -4283,7 +4283,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         const have = new Set(prev.map((doc) => doc.id));
         return [...rows.filter((doc) => restoredIds.has(doc.id) && !have.has(doc.id)), ...prev];
       });
-      if (failed.length) showToast(failed[0].error, 'error');
+      if (failed.length) showToast(archiveTrouble(failed, { undo: true, many: 'documents' }), 'error');
     } catch (err) {
       console.error('[DocumentArchive] survey-hub:undo-error', serializeError(err));
       if (sameLibrary()) showToast(failureWords('Couldn’t restore from Archive', err, { alwaysSay: true }), 'error');
@@ -4316,7 +4316,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (failed.length) {
           console.error('[ProjectArchive] survey-hub:partial', JSON.stringify(failed.map(f => f.error)));
           if (!succeeded.length) dismissArchiveUndo();
-          showToast(failed[0].error, 'error');
+          showToast(archiveTrouble(failed, { many: 'projects' }), 'error');
         }
         await refetchProjects();
         await refetchDocuments();

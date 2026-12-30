@@ -157,6 +157,23 @@ export function restoredRenameNote({ from, to }) {
 }
 
 /**
+ * What didn't go to Archive, or didn't come back, and why: "Couldn’t archive
+ * Lobby. The problem is on our side…" The reason alone never said (KAL-1018).
+ * '' when nothing failed.
+ */
+export function archiveTrouble(failed, { undo = false, many = 'items' } = {}) {
+  const list = failed || [];
+  if (!list.length) return '';
+  const { item, error } = list[0] || {};
+  const name = item?.name;
+  const reason = error || 'Try again.';
+  if (list.length === 1 && name && reason.includes(name)) return reason;
+  if (!name) return error || `Some ${many} could not be ${undo ? 'restored' : 'archived'}.`;
+  const subject = list.length === 1 ? name : `${list.length} ${many} including ${name}`;
+  return `Couldn’t ${undo ? 'restore' : 'archive'} ${subject}. ${reason}`;
+}
+
+/**
  * The toast after Undo on "moved to Archive": the first error when something
  * did not come back, and always any "restored as Name (2)" note (#2488), so a
  * project that came back under a new name is said even when another failed.
@@ -164,7 +181,7 @@ export function restoredRenameNote({ from, to }) {
  */
 export function undoRestoreToast({ failed = [], notes = [] } = {}) {
   const noteText = (notes || []).filter(Boolean).join(' ');
-  const firstError = (failed || []).length ? failed[0]?.error || 'Some items could not be restored.' : '';
+  const firstError = archiveTrouble(failed, { undo: true, many: 'projects' });
   if (firstError) return { message: noteText ? `${firstError} ${noteText}` : firstError, type: 'error' };
   if (noteText) return { message: noteText, type: 'info' };
   return null;
