@@ -492,6 +492,7 @@ import { heldForOtherDocument, useSharedSidebar } from './hooks/useSharedSidebar
 import { holdsOwnSidebar } from './utils/sharedSidebar.js';
 import { LINK_EDIT_EVENT, applyLinkEdit, selectedLinkOf } from './utils/linkTool.js';
 import { NOTE_EDIT_EVENT, applyNoteEdit, selectedNoteOf } from './utils/stickyNote.js';
+import { readToolExtras, subscribeToolExtras, writeToolExtras } from './pinnedTools/toolExtras.js';
 import { applyHatch, hatchPatternOf, hatchShapeKind } from './utils/hatchFill.js';
 import { applyKeepShape, keepsProportions } from './utils/snapGuides.js';
 import { EQUATION_EDIT_EVENT, EQUATION_OPEN_EVENT, applyEquationEdit, selectedEquationOf } from './utils/equation.js';
@@ -9373,12 +9374,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   // under the Cloud key while a cloud line is chosen (paintPreferenceKey).
   // Read through a ref so the published functions never go stale.
   const toolStyleIoRef = useRef(null);
-  toolStyleIoRef.current = { getToolPreference, updateToolPreference, lineBorderStyle, eraserSize };
+  toolStyleIoRef.current = {
+    getToolPreference, updateToolPreference, lineBorderStyle, eraserSize, eraserMode, textStyles: textStyleDefaultsByTool,
+    // While a mark is picked the bar shows ITS bump; the tool's own is the saved one.
+    get cloudIntensity() { return toolSettingsBeforePickRef.current?.cloudIntensity ?? cloudIntensity; },
+    setEraserMode, setCloudIntensity, setArrowheadStyle,
+    setTextStyle: (tool, textStyle) => {
+      setTextStyleDefaultsByTool((prev) => withSavedTextStyles(prev, { [tool]: { textStyle } }));
+      updateToolPreference(tool, { textStyle });
+    },
+  };
   const readToolStyle = useCallback((tool, lineStyle) => {
     const io = toolStyleIoRef.current;
     // The eraser's only setting is its size (the bar's Size box), kept as the
     // pin's width like every other tool's.
-    if (tool === 'eraser') return { strokeWidth: io.eraserSize };
+    const more = readToolExtras(tool, io);
+    if (tool === 'eraser') return { strokeWidth: io.eraserSize, more };
     const line = lineStyle || io.lineBorderStyle;
     const strokeKey = line === 'cloud' && toolSupportsCloudBorderStyle(tool) ? 'cloud' : tool;
     const own = io.getToolPreference(tool);
@@ -9390,10 +9401,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       fillColor: own.fillColor,
       fillOpacity: own.fillOpacity,
       lineStyle: line,
+      more,
     };
   }, []);
   const writeToolStyle = useCallback((tool, style = {}) => {
     const io = toolStyleIoRef.current;
+    writeToolExtras(tool, style.more, io);
     if (tool === 'eraser') {
       const size = Math.round(Number(style.strokeWidth));
       if (Number.isFinite(size)) {
@@ -30048,6 +30061,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       // Pinned tools dock: a tool's remembered settings, read and written.
       readToolStyle,
       writeToolStyle,
+      subscribeToolStyle: subscribeToolExtras,
+      clearPick: clearAnnotationSelectionForContextChange,
       setActiveCategoryDropdown,
       setTooltip,
       setShowAnnotationColorPicker,

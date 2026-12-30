@@ -62,14 +62,14 @@ export function setLineEndingDefault(tool, side, style) {
   listeners.forEach((fn) => fn());
 }
 
-function subscribe(fn) {
+export function subscribeLineEndingDefaults(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
 
 /** React hook: the tool's { start, end } (null for other tools). */
 export function useLineEndingDefaults(tool) {
-  const all = useSyncExternalStore(subscribe, current, current);
+  const all = useSyncExternalStore(subscribeLineEndingDefaults, current, current);
   return isEndingTool(tool) ? all[tool] : null;
 }
 

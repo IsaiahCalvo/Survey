@@ -49,10 +49,19 @@ export function armPin(api, session, pin, now = Date.now()) {
   const hasStyle = Object.keys(pin.style || {}).length > 0;
   const cls = settingsClass(next.perTool, pin.style);
   if (canStyle && hasStyle && !next.snapshots[cls]) {
-    next = { ...next, snapshots: { ...next.snapshots, [cls]: api.readToolStyle(tool, cls === 'cloud' ? 'cloud' : 'solid') } };
+    const own = api.readToolStyle(tool, cls === 'cloud' ? 'cloud' : 'solid');
+    // Only the line's settings are kept twice. A pin already armed has put its
+    // own fill and the rest in the tool's place, so those come from the first
+    // copy.
+    const first = Object.values(next.snapshots)[0];
+    const shared = first ? { fillColor: first.fillColor, fillOpacity: first.fillOpacity, more: first.more } : {};
+    next = { ...next, snapshots: { ...next.snapshots, [cls]: { ...own, ...shared } } };
   }
   next = { ...next, pinId: pin.id, armed: api.activeTool === tool, appliedAt: now, settled: false };
-  if (canStyle && hasStyle) api.writeToolStyle(tool, pin.style);
+  // What the pin was saved without (an older pin) is the tool's own, not the
+  // last pin's.
+  const more = { ...next.snapshots[cls]?.more, ...pin.style?.more };
+  if (canStyle && hasStyle) api.writeToolStyle(tool, Object.keys(more).length ? { ...pin.style, more } : pin.style);
   kind.onArm?.(pin, api);
   if (api.activeTool !== tool) api.setActiveTool(tool, { source: 'pinned-tool' });
   return next;

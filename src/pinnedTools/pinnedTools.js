@@ -137,6 +137,27 @@ const cleanNumber = (value, min, max) => {
   return Math.min(max, Math.max(min, Math.round(n * 100) / 100));
 };
 
+// The rest of a tool's settings (pen type, heads, text style...), as the app
+// names them: plain values under short names, one level of grouping. The app
+// that wrote them checks each value again before it uses it.
+const MORE_KEY = /^[a-z][A-Za-z]{0,31}$/;
+function cleanMore(raw, grouped = false) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const more = {};
+  for (const key of Object.keys(raw).filter((name) => MORE_KEY.test(name)).sort().slice(0, 32)) {
+    const value = raw[key];
+    if (typeof value === 'string') more[key] = value.slice(0, 80);
+    else if (typeof value === 'boolean' || value === null || Number.isFinite(value)) more[key] = value;
+    else if (!grouped) {
+      const group = cleanMore(value, true);
+      if (group) more[key] = group;
+    }
+  }
+  return Object.keys(more).length ? more : undefined;
+}
+// Keys are in one order, so equal settings read the same.
+const sameMore = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
 /**
  * A pin's settings from a tool's remembered settings (PDFViewer's
  * readToolStyle). Only the fields that kind of tool really uses are kept.
@@ -145,6 +166,8 @@ export function pinStyleFor(kindId, raw = {}) {
   const kind = pinKind(kindId);
   if (!kind || kind.survey || kind.action || kind.plain) return {};
   const style = {};
+  const more = cleanMore(raw.more);
+  if (more) style.more = more;
   if (SIZE_ONLY_TOOLS.has(kind.id)) {
     const size = cleanNumber(raw.strokeWidth, 1, 100);
     if (size !== undefined) style.strokeWidth = Math.round(size);
@@ -178,13 +201,17 @@ const STYLE_FIELDS = ['strokeColor', 'strokeOpacity', 'strokeWidth', 'fillColor'
 
 /** Whether `style` holds every setting `pinStyle` sets (it may hold more). */
 export function pinStyleCovers(style = {}, pinStyle = {}) {
-  return STYLE_FIELDS.every((field) => pinStyle[field] === undefined || style[field] === pinStyle[field]);
+  return STYLE_FIELDS.every((field) => pinStyle[field] === undefined || style[field] === pinStyle[field])
+    && Object.entries(pinStyle.more || {}).every(([key, value]) => sameMore(style.more?.[key], value));
 }
 
 /** Whether two pin styles hold the same settings. */
 export function pinStylesEqual(a = {}, b = {}) {
-  return STYLE_FIELDS.every((field) => (a[field] ?? null) === (b[field] ?? null));
+  return STYLE_FIELDS.every((field) => (a[field] ?? null) === (b[field] ?? null)) && sameMore(a.more, b.more);
 }
+
+/** Whether a pin has settings of its own to open (a Survey Marker or an image has none). */
+export const pinHasSettings = (pin) => Object.keys(pin?.style || {}).length > 0;
 
 /** The colour a pin's glyph is drawn in: a counter shows its fill. */
 export function pinFaceColor(pin) {
