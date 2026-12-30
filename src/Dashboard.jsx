@@ -2690,7 +2690,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendWalkthruWalk = async ({ walk, template, categoryFor, links = [], project = walkthruTargetProject, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import from Walkthru.');
-    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { bytesTaken, categoriesRenamed, deletedJobDevices, deviceHomes, openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importReturnedMarkups }, { linkPages }, { readFormAnswers, walkFormFiller }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { bytesTaken, categoriesRenamed, deletedJobDevices, deviceHomes, openWalkSheets }, { walkMediaSaid, walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importReturnedMarkups }, { linkPages }, { readFormAnswers, walkFormFiller }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./utils/pdfWorkerConfig.js'),
       import('./suite/walkSheets.js'),
@@ -2707,7 +2707,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const answers = await readFormAnswers(supabase, walk.walk?.id);
     await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
-      projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), recordings: walkVideos(walk), fromWalk: true, files: here?.files,
+      projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), recordings: walkVideos(walk), said: walkMediaSaid(walk), fromWalk: true, files: here?.files,
       otherJobIds: (here?.files || []).map((file) => file.plotJob?.jobId).filter(Boolean),
       read: async (path) => {
         const { data, error } = await downloadWalkthruMedia(supabase, path);
@@ -2800,14 +2800,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         console.warn('[suite] could not save the Category links', error);
       }
     }
-    return { ...result, alreadyHere, ...(media.photos ? { photos: media.photos } : {}), ...(linkOutcome ? { links: linkOutcome } : {}) };
+    return { ...result, alreadyHere, mediaOff: media.off, ...(media.photos ? { photos: media.photos } : {}), ...(linkOutcome ? { links: linkOutcome } : {}) };
   };
   // KAL-617 (Nightly 'suite'): a job file (.kvjob, from Plot before it joins
   // the shared database) into a Project. Same arrival rule as a walk; each
   // device's tag outline is looked up on its sheet (jobOutlines.js).
   const [jobTargetProject, setJobTargetProject] = useState(null);
   const openJobFile = async (file) => {
-    const [{ openJobFile: open, jobToWalk, jobFileDownload, jobPhotos, jobRecordings, splitJob }, { walkFromJobFile }] = await Promise.all([
+    const [{ openJobFile: open, jobToWalk, jobFileDownload, jobMediaSaid, jobPhotos, jobRecordings, splitJob }, { walkFromJobFile }] = await Promise.all([
       import('./suite/jobPackage.js'), import('./suite/walkSheets.js'),
     ]);
     const { manifest, library, zip } = await open(file);
@@ -2819,6 +2819,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // KAL-960: the job's photos go to the Project's Photos tab.
         photos: jobPhotos(part),
         recordings: jobRecordings(part),
+        mediaSaid: jobMediaSaid(part),
         readPhoto: async (path) => (zip.file(path) ? zip.file(path).async('blob') : null),
       };
     };
@@ -2867,7 +2868,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (here) await (await import('./suite/copyNames.js')).takeCopyNames(walk, here.files, openMarks);
     if (isWalk) await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
-      projectId: project?.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, recordings: walk.recordings, isWalk, files: here?.files,
+      projectId: project?.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, recordings: walk.recordings, said: walk.mediaSaid, isWalk, files: here?.files,
       otherJobIds: project?.id ? await projectWalkIds(project.id) : [],
       read: walk.readPhoto,
     });
@@ -2912,13 +2913,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           floor, blob: sentFile, documents: allDocuments || [], projectId: project?.id, readFile: downloadFromStorage,
         }) : null;
         if (own) return own;
-        const { document: replaced, same } = findSheet ? await findSheet(floor, sentFile) : { document: known };
+        const { document: replaced, same, keepName } = findSheet ? await findSheet(floor, sentFile) : { document: known };
         if (replaced) stillIn.add(replaced.id);
         if (same) saveKind(replaced.id, floor);
         if (same) alreadyHere.push(replaced.name);
         if (same) return replaced;
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
-        const file = replaced || !project ? sentFile : await withFreeProjectName(sentFile, { supabase, projectId: project.id });
+        // A drawing the crew gave its own name keeps it.
+        const file = keepName ? new File([sentFile], keepName, { type: 'application/pdf' })
+          : replaced || !project ? sentFile : await withFreeProjectName(sentFile, { supabase, projectId: project.id });
         const outcome = await uploadBrowserPdf(file, {
           projectId: project?.id || null, openAfterUpload: false, askDuplicates: false, waitForStorage: direct || Boolean(replaced),
           replaceDocId: replaced?.id || null,
@@ -2953,6 +2956,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       ...result,
       source: walk.source || null,
       alreadyHere,
+      mediaOff: media.off,
       ...(media.photos ? { photos: media.photos } : {}),
       ...(linkOutcome ? { links: linkOutcome } : {}),
     };

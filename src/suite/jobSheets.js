@@ -12,6 +12,9 @@
 // numbers, so a sheet with no file of its name is looked for by its title
 // without the number, then as the same part of a list ("1 of 2" is now
 // "1 of 3"), then by its number (a sheet that got a new title).
+//
+// Each file keeps which job it is from and what that job called it, so a job
+// or a file that got a new name is still found (KAL-1055).
 
 import { dropLinksAway, keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { plainPdfBytes } from '../utils/plainPdf.js';
@@ -43,15 +46,18 @@ function byUnique(list, keyOf) {
  * @param {string[]} names  the job's sheet file names
  * @param {Array<{id:string,name:string}>} files  the Project's current files, newest first
  * @param {string} jobName
+ * @param {(names:string[], files:object[])=>Map<string, object>} [byDevices]  asked before the titles: two sheets can swap those
  * @returns {Map<string, {id:string,name:string}>}  sheet name -> the file it already is
  */
-export function matchJobSheets(names, files, jobName) {
+export function matchJobSheets(names, files, jobName, byDevices = () => new Map()) {
   const found = new Map();
   const taken = new Set();
   const take = (name, file) => { found.set(name, file); taken.add(file.id); };
   const newest = new Map();
   for (const file of files) if (!newest.has(file.name)) newest.set(file.name, file);
   for (const name of names) if (newest.has(name)) take(name, newest.get(name));
+  const rest = names.filter((name) => !found.has(name));
+  for (const [name, file] of byDevices(rest, files.filter((one) => !taken.has(one.id)))) take(name, file);
 
   const labelled = (entry, name) => {
     const base = pdfBase(name);
@@ -259,6 +265,36 @@ async function filesOfTheWalk({ sheets, files, readMarks, jobId, titleOf }) {
   return out;
 }
 
+/** Whether the crew gave a file another name than the one it came with. Survey itself puts a number after a name that was taken. */
+export function crewNamed({ name, filedAs }) {
+  const [now, sent] = [pdfBase(name), pdfBase(filedAs)];
+  return Boolean(sent) && now !== sent && now.replace(/ \(\d+\)$/, '') !== sent;
+}
+
+/** What this job called a file here when it sent it, under the job's name of today. Null when it isn't this job's, or nobody wrote it down. */
+function calledInJob(file, { plotJob, filedAs }, { jobId, jobName }) {
+  if (!jobId || plotJob?.jobId !== jobId) return null;
+  const [now, job] = [pdfBase(file.name), String(plotJob.name || '').trim()];
+  const renamed = filedAs ? crewNamed({ name: file.name, filedAs }) : !(job && now.startsWith(job));
+  const base = renamed ? pdfBase(filedAs) : now;
+  return base ? { renamed, name: `${job && base.startsWith(job) ? `${jobName}${base.slice(job.length)}` : base}.pdf` } : null;
+}
+
+/** Most of the devices of each on the other, for sheets and files of one job. */
+function sameDevices(names, files, { devicesIn, devicesOn }) {
+  const found = new Map();
+  for (const name of names) {
+    const wanted = devicesOn(name);
+    const file = wanted.size && files.find((one) => {
+      const here = devicesIn(one);
+      const both = [...here].filter((id) => wanted.has(id)).length;
+      return both * 2 > here.size && both * 2 > wanted.size;
+    });
+    if (file && ![...found.values()].includes(file)) found.set(name, file);
+  }
+  return found;
+}
+
 /**
  * Where each sheet of a job lands in the Project.
  * @param {object} input
@@ -267,7 +303,7 @@ async function filesOfTheWalk({ sheets, files, readMarks, jobId, titleOf }) {
  * @param {(path:string)=>Promise<Blob|null>} input.readFile
  * @param {Array<{id:string,name:string,file_path:string}>} [input.files]  the job's own files when it is in no Project, newest first
  * @param {boolean} [input.sure]  the job was sent into this Project, so its one sheet with the name of a file here is that file
- * @returns {Promise<(floor:object, blob:Blob)=>Promise<{document:object|null, same:boolean}>>}
+ * @returns {Promise<(floor:object, blob:Blob)=>Promise<{document:object|null, same:boolean, keepName?:string}>>}  `keepName` is what the crew calls the file
  */
 export async function openJobSheets({ supabase, projectId, jobId = null, jobName, sheets, readMarks, readFile, files: own = null, sure = false, loadPdfLib }) {
   const files = own || await currentFiles(supabase, projectId);
@@ -284,7 +320,21 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
   const nameOf = new Map();
   for (const { name, floor } of sheets) nameOf.set(floor, freeFileName(name, nameOf.values()));
   const names = [...nameOf.values()];
-  let found = matchJobSheets(names, files, jobName);
+  // This job's own files first, each by the name the job knows it by.
+  const called = new Map();
+  const devices = new Map();
+  for (const file of files) {
+    const { plotJob, filedAs, markers } = await readMarks(file.id);
+    const name = calledInJob(file, { plotJob, filedAs }, { jobId, jobName });
+    if (name) called.set(file.id, name);
+    if (jobId && plotJob?.jobId === jobId) devices.set(file.id, new Set(Object.values(markers || {}).filter((marker) => marker?.suiteId && marker.suiteOrigin && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId)));
+  }
+  const fileOf = new Map(files.map((file) => [file.id, file]));
+  const inJob = [...files].sort((a, b) => called.has(b.id) - called.has(a.id)).map((file) => ({ ...file, name: called.get(file.id)?.name ?? file.name }));
+  const floorOf = new Map([...nameOf].map(([floor, name]) => [name, floor]));
+  let found = new Map([...matchJobSheets(names, inJob, jobName, (left, open) => sameDevices(left, open, {
+    devicesIn: (file) => devices.get(file.id) || new Set(), devicesOn: (name) => devicesOn(floorOf.get(name)),
+  }))].map(([name, { id }]) => [name, fileOf.get(id)]));
   if (names.length === 1 && found.size && !sure
     && !(await fromThisJob(found.get(names[0]), sheets[0].floor))) {
     // One drawing named like the job may be anyone's file: keep both.
@@ -330,8 +380,12 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
     if (!document) return { document: null, same: false };
     // A file that can't be read is treated as changed: the new sheet goes in
     // as its next version and nothing on the old one is lost.
-    const old = document.name === name ? await readFile(document.file_path).catch(() => null) : null;
-    return { document, same: Boolean(old) && await sameDrawing(await bytesOf(old), await bytesOf(blob), loadPdfLib) };
+    const inTheJob = called.get(document.id);
+    const old = (inTheJob?.renamed ? inTheJob.name : document.name) === name ? await readFile(document.file_path).catch(() => null) : null;
+    return {
+      document, same: Boolean(old) && await sameDrawing(await bytesOf(old), await bytesOf(blob), loadPdfLib),
+      ...(inTheJob?.renamed ? { keepName: document.name } : {}),
+    };
   };
 }
 

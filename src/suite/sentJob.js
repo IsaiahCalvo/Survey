@@ -60,8 +60,8 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
     if (marker.suiteOrigin || (marker.suiteWalkBaseline && marker.suiteWalkBaseline.from !== own)) continue;
     const { suiteId } = item;
     devices[suiteId] = [item.tag || '', item.pageId, ...(devices[suiteId]?.slice(2) || []), own];
-    const { media } = marker.suiteWalkBaseline || {};
-    const suiteWalkBaseline = { ...asSent(sentMarkers.get(own) || marker, own), ...(media ? { media } : {}) };
+    const { media, mediaFrom, mediaOff } = marker.suiteWalkBaseline || {};
+    const suiteWalkBaseline = { ...asSent(sentMarkers.get(own) || marker, own), ...(media ? { media } : {}), ...(mediaFrom ? { mediaFrom } : {}), ...(mediaOff ? { mediaOff } : {}) };
     if (marker.suiteId === suiteId && same(marker.suiteWalkBaseline, suiteWalkBaseline)) continue;
     next[key] = { ...marker, suiteId, suiteWalkBaseline };
     changed = true;

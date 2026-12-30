@@ -22,6 +22,7 @@ import { shownPageSize } from './pdfShownBox.js';
 import { floorCameFrom } from './jobPackage.js';
 import { isDrawing, isPicture, pictureToPdf } from './picturePage.js';
 import {
+  FILED_AS_META,
   PLOT_JOB_META,
   WALK_DEVICES_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
@@ -396,12 +397,13 @@ const inParts = (makeQuery) => (async () => {
   }
 })();
 
-async function optionalRows(makeQuery) {
+async function optionalRows(makeQuery, onRead = null) {
   try {
     const query = makeQuery();
     if (!query || typeof query.then !== 'function') return [];
     const { data, error } = await query;
     if (error) return [];
+    if (Array.isArray(data)) onRead?.();
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
@@ -494,6 +496,7 @@ export const walkClosets = (nodes) => nodes.filter((node) => node.node_type_id =
 export async function readWalk(supabase, walkthroughId, options = {}) {
   const db = walkthru(supabase);
   if (!db) throw new Error('This copy of Survey cannot read Walkthru walks.');
+  let mediaRead = false; // a list that could not be read is not an empty one
   const [walks, floors, nodes, notes, mediaAssets, audioRecordings, pageLocations] = await Promise.all([
     // All of it: a database from before `copied_from` has no such column to name.
     rows(db.from('walkthroughs').select('*').eq('id', walkthroughId).limit(1), 'name'),
@@ -504,7 +507,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
     optionalRows(() => inParts(() => db.from('notes').select('id, node_id, floor_id, text, updated_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('updated_at', { ascending: true }))),
     optionalRows(() => inParts(() => db.from('media_assets').select('id, client_id, kind, node_id, floor_id, storage_path, captured_at_ms, duration_ms, created_at')
-      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('captured_at_ms', { ascending: true }))),
+      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('captured_at_ms', { ascending: true })), () => { mediaRead = true; }),
     optionalRows(() => db.from('audio_recordings').select('id, duration_ms, storage_path, started_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('started_at', { ascending: false })),
     optionalRows(() => db.from('page_locations').select('floor_id, page_index, building, wing, floor_label')
@@ -627,6 +630,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
     nodeTypes,
     notes,
     mediaAssets,
+    mediaRead,
     audioRecordings,
     pageLocations,
     ...(walkClosets(nodes) ? { extras: { closets: walkClosets(nodes) } } : {}),
@@ -1174,6 +1178,7 @@ export async function sendWalkToProject({
               pageSize: part.keepSpots ? null : pageSize, existingMarkers: existing, newId, markerIds, entityId, now, outlineFor,
               notes: walkNotes,
               mediaAssets: walkMediaAssets,
+              jobId: walk.walk?.id || null,
               pageLocations: floorPageLocations,
               keepWaiting,
               fromWalkApp: walk.source !== 'Plot',
@@ -1208,6 +1213,8 @@ export async function sendWalkToProject({
             totals.marksChanged += brought?.changed || 0;
             totals.scales += brought?.scales || 0;
           }
+          const filedAs = part.filedAs || (plotPages.length || !part.document ? name : null);
+          if (filedAs && typeof handle.setMeta === 'function' && handle.getMeta?.(FILED_AS_META) !== filedAs) handle.setMeta(FILED_AS_META, filedAs);
           if (plotPages.length && typeof handle.setMeta === 'function') {
             const before = handle.getMeta?.(PLOT_JOB_META);
             handle.setMeta(PLOT_JOB_META, {

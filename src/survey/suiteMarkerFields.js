@@ -185,6 +185,13 @@ export function suiteFieldsFromRowData(annotationData) {
       picked.media = walkBaseline.media.filter(nonEmpty);
       hasAny = true;
     }
+    // Which of them each walk or job last had here, and which one took one off.
+    const kept = (value, use) => Object.entries(value && typeof value === 'object' && !Array.isArray(value) ? value : {})
+      .filter(([, one]) => use(one));
+    const from = kept(walkBaseline.mediaFrom, Array.isArray).map(([id, keys]) => [id, keys.filter(nonEmpty)]);
+    if (from.length) picked.mediaFrom = Object.fromEntries(from);
+    const off = kept(walkBaseline.mediaOff, nonEmpty);
+    if (off.length) picked.mediaOff = Object.fromEntries(off);
     if (hasAny) out.suiteWalkBaseline = picked;
   }
   return out;
