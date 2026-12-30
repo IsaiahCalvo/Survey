@@ -2828,7 +2828,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       download: walk.download,
       importMarkups: importJobMarkups,
       movePlan,
-      takePage: here && !isWalk ? openWalkPages({ floors: walk.floors, files: here.files, openDoc: openMarks, jobId: walk.walk?.id }) : null,
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       outlines: (blob, nodes) => readJobOutlines(blob, nodes, loadPdfjs),
@@ -2862,6 +2861,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
+      takePage: here && !isWalk ? openWalkPages({ floors: walk.floors, files: here.files, openDoc: openMarks, jobId: walk.walk?.id }) : null,
       openDoc: openMarks,
       linkTemplate: await linkArrivalTemplate(template, here),
     });
