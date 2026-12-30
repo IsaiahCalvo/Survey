@@ -1,4 +1,4 @@
-// A job that starts in Survey and goes to Plot (KAL-1055). Plot makes its own sheets of the drawings, and its job file
+// A job that starts in Survey and goes to Plot or Walkthru (KAL-1055). Plot makes its own sheets of the drawings, and its job file
 // brings every device and mark back under the id it left with. Each drawing here keeps what went, the way a walk's
 // drawing keeps what the walk brought: so Plot's sheets take the place of these drawings, no device is here twice, and
 // a word changed in one app since is told from one changed in the other.
@@ -34,11 +34,11 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
     const own = words(marker?.id) || key;
     const item = sent.get(own);
     if (!item || marker.deleted || marker.deletedAt) continue;
+    names[plotName(item)] = [item.tag || '', item.pageId];
     // One a walk or a job brought keeps what that brought.
     if (marker.suiteOrigin || (marker.suiteWalkBaseline && marker.suiteWalkBaseline.from !== own)) continue;
     const { suiteId } = item;
     devices[suiteId] = [item.tag || '', item.pageId, ...(devices[suiteId]?.slice(2) || []), own];
-    names[plotName(item)] = [item.tag || '', item.pageId];
     const { media } = marker.suiteWalkBaseline || {};
     const suiteWalkBaseline = { ...asSent(sentMarkers.get(own) || marker, own), ...(media ? { media } : {}) };
     if (marker.suiteId === suiteId && same(marker.suiteWalkBaseline, suiteWalkBaseline)) continue;
@@ -115,7 +115,7 @@ export async function rememberSurveyJob({ packed, openDoc }) {
       }
     } catch (error) {
       // Someone who can't edit the drawing can still send it.
-      console.warn('[suite] could not keep what went to Plot', error);
+      console.warn('[suite] could not keep what went', error);
     }
   }
 }

@@ -302,7 +302,9 @@ export function jobToWalk(manifest, library = []) {
   const recordings = jobRecordings(manifest);
   const broughtIn = new Set([...photoKeys, ...recordings.map((recording) => recording.key)]);
   return {
-    walk: { id: clean(job.suiteJobId), name: clean(job.name) || 'Job file', ...(clean(job.note) ? { note: clean(job.note) } : {}) },
+    walk: { id: clean(job.suiteJobId), name: clean(job.name) || 'Job file', ...(clean(job.note) ? { note: clean(job.note) } : {}),
+      // The walks a Plot job was made from.
+      ...(list(job.walkIds).some(clean) ? { walkIds: list(job.walkIds).map(clean).filter(Boolean) } : {}) },
     nodeTypes: [...nodeTypes.values()],
     floors,
     source: appName(manifest?.sourceApp || job.source),

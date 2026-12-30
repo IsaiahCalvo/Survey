@@ -2630,7 +2630,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendWalkthruWalk = async ({ walk, template, categoryFor, links = [], project = walkthruTargetProject, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import from Walkthru.');
-    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { deletedJobDevices, deviceHomes, openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importJobMarkups }, { linkPages }, { readFormAnswers, walkFormFiller }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { deletedJobDevices, deviceHomes, openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importReturnedMarkups }, { linkPages }, { readFormAnswers, walkFormFiller }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./utils/pdfWorkerConfig.js'),
       import('./suite/walkSheets.js'),
@@ -2674,7 +2674,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       attachMedia: media.attach,
       drawnMarks: drawn,
       fillForm: walkFormFiller(answers),
-      importMarkups: importJobMarkups,
+      importMarkups: importReturnedMarkups,
       linkPages,
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
@@ -2773,7 +2773,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendOneJob = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
-    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { linkPages }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { deletedJobDevices, deviceHomes, drawingsGone, openWalkSheets }, { movePlan, openWalkPages }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importReturnedMarkups }, { linkPages }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { deletedJobDevices, deviceHomes, drawingsGone, openWalkSheets }, { movePlan, openWalkPages }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/jobOutlines.js'),
       import('./utils/pdfWorkerConfig.js'),
@@ -2833,7 +2833,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       place: here && isWalk ? openWalkSheets({ files: here.files, readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       download: walk.download,
-      importMarkups: importJobMarkups,
+      importMarkups: importReturnedMarkups,
       linkPages,
       movePlan,
       newId: () => crypto.randomUUID(),
@@ -3122,7 +3122,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       client: supabase, projectId: project?.id || null, targetApp, title: job.name, blob, channel: releaseChannel(),
       metadata: { mode: fieldChanges ? 'field-changes' : 'import', ...(sourceId && !fieldChanges ? { sourceId } : {}) },
     });
-    if (packed && targetApp === 'plot') await keepWhatWent(packed);
+    if (packed) await keepWhatWent(packed);
     return transfer;
   };
   // Share > Download job file (.kvjob): the open document as one job file, the

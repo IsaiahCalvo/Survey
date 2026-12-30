@@ -206,6 +206,12 @@ export function collectNodePlainNote(node, notesByNodeId = new Map()) {
   return pieces.join('\n\n');
 }
 
+/**
+ * A photo or recording that came to Walkthru in a job file keeps the id it had there (Walkthru's brought-media.ts), so
+ * one that started in Survey is known when the walk brings it back.
+ */
+export const broughtMediaId = (asset) => /^job:([A-Za-z0-9-]{1,200})$/.exec(asset?.client_id || '')?.[1] || null;
+
 function collectNodeAudioRefs(node, audioByNodeId, now) {
   const rows = [];
   if (node?.id != null) {
@@ -223,7 +229,7 @@ function collectNodeAudioRefs(node, audioByNodeId, now) {
   rows.forEach((asset) => {
     const path = clean(asset?.storage_path ?? asset?.path);
     if (!path) return;
-    const assetId = asset?.id != null ? String(asset.id) : path;
+    const assetId = broughtMediaId(asset) || (asset?.id != null ? String(asset.id) : path);
     const id = assetId.startsWith('walkthru-audio-') ? assetId : `walkthru-audio-${assetId}`;
     if (seen.has(id) || seen.has(path)) return;
     seen.add(id);
@@ -298,7 +304,7 @@ function mergeIncomingMarkerNote(priorRawNote, incomingText, incomingAudioRefs, 
     : baselineText !== undefined && prevText && incomingText ? mergedNote(baselineText, incomingText, prevText)
       : (prevText || incomingText || '');
   const prevMedia = Array.isArray(prev.media) ? prev.media : [];
-  const existingIds = new Set(prevMedia.map((m) => m?.id).filter(Boolean));
+  const existingIds = new Set(prevMedia.flatMap((m) => [m?.id, m?.sourceId]).filter(Boolean).flatMap((id) => [id, `walkthru-audio-${id}`]));
   const existingPaths = new Set(prevMedia.map((m) => m?.path).filter(Boolean));
   const mergedMedia = [...prevMedia];
   for (const ref of incomingAudioRefs) {
