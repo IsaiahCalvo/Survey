@@ -7,7 +7,7 @@ import * as Y from 'yjs';
 import { bytesToPgHex } from '../../supabase/functions/_shared/pgBytea.js';
 import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen } from './helpers.mjs';
 
 async function seedDoc(admin, owner, label) {
   const ownerId = (await owner.auth.getUser()).data.user.id;
@@ -60,7 +60,7 @@ test('dark pages: desktop rail switch inverts only the page, and is remembered',
   const owner = await apiClientFor(E2E_ACCOUNTS.owner);
   const doc = await seedDoc(admin, owner, 'Dark desk');
   try {
-    await page.setViewportSize({ width: 1400, height: 900 });
+    await setScreen(page, { width: 1400, height: 900 });
     await page.addInitScript(() => {
       localStorage.setItem('survey.flag.dark-pages', '1');
       localStorage.removeItem('survey.darkPages.v1');
@@ -97,7 +97,7 @@ test('dark pages: phone zoom menu row, kept on while the menu is closed', async 
   const owner = await apiClientFor(E2E_ACCOUNTS.owner);
   const doc = await seedDoc(admin, owner, 'Dark phone');
   try {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await setScreen(page, { width: 390, height: 844 });
     await page.addInitScript(() => {
       localStorage.setItem('survey.flag.dark-pages', '1');
       localStorage.setItem('survey.darkPages.v1', '1');
@@ -129,7 +129,7 @@ test('dark pages: with the flag off there is no switch and a saved "on" does not
   const owner = await apiClientFor(E2E_ACCOUNTS.owner);
   const doc = await seedDoc(admin, owner, 'Dark off');
   try {
-    await page.setViewportSize({ width: 1400, height: 900 });
+    await setScreen(page, { width: 1400, height: 900 });
     await page.addInitScript(() => localStorage.setItem('survey.darkPages.v1', '1'));
     await signIn(page, E2E_ACCOUNTS.owner);
     await openDoc(page, doc);

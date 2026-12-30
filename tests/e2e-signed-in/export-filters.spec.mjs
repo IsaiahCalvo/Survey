@@ -9,7 +9,7 @@ import * as Y from 'yjs';
 import { bytesToPgHex } from '../../supabase/functions/_shared/pgBytea.js';
 import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen } from './helpers.mjs';
 
 async function sheetPdf() {
   const pdf = await PDFDocument.create();
@@ -135,7 +135,7 @@ test('export filters: leave one person out, save the comments as CSV', async ({ 
     expect(csv).toHaveLength(3);
 
     // Phone width: the same dialog fills the screen and the Who list scrolls into view.
-    await page.setViewportSize({ width: 390, height: 844 });
+    await setScreen(page, { width: 390, height: 844 });
     await page.waitForTimeout(800);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('survey-open-export-pdf')));
     dialog = page.getByRole('dialog', { name: 'Export PDF' });

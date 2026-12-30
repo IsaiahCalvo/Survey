@@ -45,7 +45,7 @@ function topLevelBlocks(css) {
 }
 
 const TOUCH_CSS = read('src/styles/touchTargets.css');
-const TIER2 = `@media ${DESKTOP_LAYOUT_MEDIA} and (pointer: coarse)`;
+const TIER2 = '@media screen and (min-device-width: 600px) and (min-device-height: 600px) and (pointer: coarse)';
 const CSS = stripComments(TOUCH_CSS);
 
 test('a desktop with a mouse matches nothing: every rule sits behind a touch query, except the touch-opened menu rows', () => {

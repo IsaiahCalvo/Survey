@@ -122,7 +122,7 @@ async function sweep(t, screens, open, tag) {
 }
 
 const cases = [];
-for (const [theme, width, height] of [['dark', 1440, 900], ['light', 1440, 900], ['dark', 1024, 700]]) {
+for (const [theme, width, height] of [['dark', 1440, 900], ['light', 1440, 900], ['dark', 1024, 700], ['dark', 911, 512]]) {
   const tag = `${theme}-${width}`;
   const parts = (screens, size) => { const all = Object.entries(screens); const out = []; for (let i = 0; i < all.length; i += size) out.push(Object.fromEntries(all.slice(i, i + size))); return out; };
   parts(HOME, 8).forEach((part, i) => cases.push({ name: `Home, menus and Settings ${i + 1}, ${theme} ${width}`, kind: 'look', once: true, run: async (t) => { const { user } = await people(t); return sweep(t, part, () => t.openWindow({ user, theme, width, height }), `home-${tag}`); } }));

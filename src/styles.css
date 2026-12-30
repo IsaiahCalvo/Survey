@@ -4039,7 +4039,7 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
    The stack spans the width (16px gutters) so a sentence wraps to 1-2 lines
    instead of a 3-line column; `!important` beats the host's desktop inline
    placement (bottom: 24, centred by translateX). Desktop is untouched. */
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   .app-toast-host {
     --app-toast-chrome-fallback: calc(env(safe-area-inset-top, 0px) + 96px);
     top: calc(max(
@@ -4097,7 +4097,7 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
    the tool-settings strip when one shows; the strip used to cover it). It starts
    right of the tool rail, as on desktop (#2415: at left 0 the rail hid
    "Do" of "Document locked."). */
-@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
   html.survey-viewer-open .document-lock-banner {
     top: var(--app-banner-top, var(--app-chrome-top, 34px)) !important;
     left: var(--mobile-rail-w, 36px) !important;
@@ -4507,6 +4507,31 @@ html.survey-viewer-open #root {
 @media (max-height: 660px) {
   .left-rail__column {
     --rail-tab-pad-y: 7px;
+  }
+}
+/* Shorter still: a laptop at 150% leaves the page about 410px (KAL-1056). The
+   tabs close up once more, then scroll, and your picture stays at the foot. */
+@media (max-height: 560px) {
+  .left-rail__column {
+    --rail-tab-pad-y: 4px;
+    min-height: 0;
+  }
+
+  .left-rail__column > [role='toolbar'] {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .left-rail__column > [role='toolbar'] > * {
+    flex-shrink: 0;
+  }
+}
+/* Under this the tabs do scroll: the last one in view fades, so it shows. */
+@media (max-height: 460px) {
+  .left-rail__column > [role='toolbar'] {
+    padding-bottom: 14px !important;
+    mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
   }
 }
 

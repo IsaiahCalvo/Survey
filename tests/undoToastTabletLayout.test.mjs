@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-const TABLET = '@media screen and (min-device-width: 600px) and (min-device-height: 600px)';
+const TABLET = '@media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse))';
 const block = (css) => {
   const start = css.indexOf(TABLET);
   assert.ok(start > 0, 'tablet/desktop media block');

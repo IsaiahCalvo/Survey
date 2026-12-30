@@ -6,7 +6,7 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen, expectDrawnPage } from './helpers.mjs';
 
 async function onePagePdf(text) {
   const pdf = await PDFDocument.create();
@@ -16,7 +16,7 @@ async function onePagePdf(text) {
 }
 
 async function fakePhoneApp(page, { flagOn }) {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await setScreen(page, { width: 390, height: 844 });
   return page.addInitScript((on) => {
     if (on) localStorage.setItem('survey.flag.open-in-survey', '1');
     else localStorage.setItem('survey.flag.open-in-survey', '0');
@@ -48,7 +48,7 @@ test('open in survey: a PDF from another app uploads and opens; a non-PDF gets a
       `content://com.android.externalstorage.documents/document/primary%3ADownload%2F${encodeURIComponent(fileName)}`,
       await onePagePdf(drawn),
     );
-    await expect(page.getByText(drawn)).toBeVisible({ timeout: 60_000 });
+    await expectDrawnPage(page);
     await expect.poll(async () => (await rows()).length, { timeout: 20_000 }).toBe(1);
     await page.screenshot({ path: test.info().outputPath('open-in-survey-opened.png') });
 
@@ -84,7 +84,7 @@ test('open in survey: with no account the PDF opens on this phone and the sign-i
   await expect(page.getByText('Welcome back')).toBeVisible({ timeout: 60_000 });
   const drawn = `Visitor plan ${RUN}`;
   await openFromOtherApp(page, `file:///var/mobile/Documents/Inbox/${encodeURIComponent(`Visitor ${RUN}.pdf`)}`, await onePagePdf(drawn));
-  await expect(page.getByText(drawn)).toBeVisible({ timeout: 60_000 });
+  await expectDrawnPage(page);
   await expect(page.getByText('Welcome back')).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath('open-in-survey-visitor.png') });
 });

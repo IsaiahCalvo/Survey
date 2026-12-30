@@ -10,7 +10,7 @@ const { writeFileAtomic } = require('./electron/atomicFileWriter.cjs');
 const { createTrustedIpcMain } = require('./electron/trustedIpc.cjs');
 const { excelLockNamesBeside, isAppDataPath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed } = require('./electron/fsPathGuard.cjs');
 const { createDialogPathStore } = require('./electron/dialogPathStore.cjs');
-const { openingBounds, readWindowState, writeWindowState } = require('./electron/windowState.cjs');
+const { openingBounds, smallestWindow, readWindowState, writeWindowState } = require('./electron/windowState.cjs');
 const { watchSheetSyncConsent } = require('./electron/sheetSyncConsent.cjs');
 const {
   resolveTrustedSupabaseOrigin,
@@ -507,18 +507,17 @@ function createWindow() {
   
   windowState = readWindowState(windowStatePath());
   nativeTheme.themeSource = ['light', 'system'].includes(windowState.appearance) ? windowState.appearance : 'dark';
+  const workAreas = screen.getAllDisplays().map((display) => display.workArea);
+  const smallest = smallestWindow(workAreas, { minWidth: MIN_WINDOW_WIDTH, minHeight: MIN_WINDOW_HEIGHT });
   const win = new BrowserWindow({
-    ...openingBounds(windowState, screen.getAllDisplays().map((display) => display.workArea), {
-      minWidth: MIN_WINDOW_WIDTH, minHeight: MIN_WINDOW_HEIGHT,
-    }),
+    ...openingBounds(windowState, workAreas, smallest),
     // The page's ground, so the window never flashes white before it draws.
     backgroundColor: windowGround(),
     // #2354: the layout fits down to 800 x 700 (Home's columns and Preview,
     // and the viewer's left rail down to History and the account button).
     // Below that things overlapped, so the window stops there, as Acrobat and
-    // Bluebeam do.
-    minWidth: MIN_WINDOW_WIDTH,
-    minHeight: MIN_WINDOW_HEIGHT,
+    // Bluebeam do. A smaller screen gets a window its own size.
+    ...smallest,
     icon: iconPath,
     webPreferences: {
       nodeIntegration: false,

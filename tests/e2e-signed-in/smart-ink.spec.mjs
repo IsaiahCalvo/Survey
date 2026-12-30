@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen } from './helpers.mjs';
 
 async function seedDoc(admin, owner, label) {
   const ownerId = (await owner.auth.getUser()).data.user.id;
@@ -88,7 +88,7 @@ for (const size of [{ name: 'desktop', width: 1400, height: 900 }, { name: 'phon
     const owner = await apiClientFor(E2E_ACCOUNTS.owner);
     const doc = await seedDoc(admin, owner, `Smart ink ${size.name}`);
     try {
-      await page.setViewportSize({ width: size.width, height: size.height });
+      await setScreen(page, { width: size.width, height: size.height });
       await signIn(page, E2E_ACCOUNTS.owner);
       await openDoc(page, doc);
       await page.keyboard.press('p');
@@ -126,7 +126,7 @@ test('hold to shape: with the preference off a resting stroke stays ink', async 
   const owner = await apiClientFor(E2E_ACCOUNTS.owner);
   const doc = await seedDoc(admin, owner, 'Smart ink off');
   try {
-    await page.setViewportSize({ width: 1400, height: 900 });
+    await setScreen(page, { width: 1400, height: 900 });
     await page.addInitScript(() => localStorage.setItem('survey:hold-to-shape', 'false'));
     await signIn(page, E2E_ACCOUNTS.owner);
     await openDoc(page, doc);
@@ -154,7 +154,7 @@ test('hold to shape, then drag: the line follows the pen and the box grows', asy
   const owner = await apiClientFor(E2E_ACCOUNTS.owner);
   const doc = await seedDoc(admin, owner, 'Smart ink drag');
   try {
-    await page.setViewportSize({ width: 1400, height: 900 });
+    await setScreen(page, { width: 1400, height: 900 });
     await signIn(page, E2E_ACCOUNTS.owner);
     await openDoc(page, doc);
     await page.keyboard.press('p');

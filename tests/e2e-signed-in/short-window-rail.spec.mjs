@@ -24,9 +24,10 @@ test('the whole left rail shows in a short window', async ({ page }) => {
       if (await toggle.isVisible()) await toggle.click();
     }
 
-    // Under 600px tall the app shows its phone layout instead.
-    for (const height of [625, 600]) {
-      await page.setViewportSize({ width: 1366, height });
+    // 512 and 410: a 1366 x 768 laptop at 150%, full screen and in a browser
+    // window. It keeps the laptop's rail (KAL-1056); at 410 its tabs scroll.
+    for (const [width, height] of [[1366, 625], [1366, 600], [911, 512], [911, 410]]) {
+      await page.setViewportSize({ width, height });
       await expect.poll(
         async () => (await foot.boundingBox()).y + (await foot.boundingBox()).height,
         { message: `the rail's foot at ${height}px tall` },
