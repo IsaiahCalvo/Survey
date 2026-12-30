@@ -345,7 +345,7 @@ export default function SurveyHub({
     >
       <div role="status" data-hub-guest-notice={tabName} style={{ display: 'grid', placeItems: 'center', minHeight: 220, padding: 24, textAlign: 'center' }}>
         <div>
-          <p style={{ margin: '0 0 12px', color: 'var(--ink-100)' }}>
+          <p style={{ margin: '0 0 12px', color: 'var(--text-1)' }}>
             Guests can only open what was shared with them.
           </p>
           <button type="button" className="btn primary" onClick={() => setTab('documents')}>Go to documents</button>
@@ -363,7 +363,7 @@ export default function SurveyHub({
     >
       <div role="alert" style={{ display: 'grid', placeItems: 'center', minHeight: 220, padding: 24, textAlign: 'center' }}>
         <div>
-          <p style={{ margin: '0 0 12px', color: 'var(--ink-100)' }}>
+          <p style={{ margin: '0 0 12px', color: 'var(--text-1)' }}>
             {failureWords(`Couldn’t load ${tabName}`, error)}
           </p>
           <button
