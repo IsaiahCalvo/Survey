@@ -347,6 +347,16 @@ export default function WalkthruHandoffDialog({
                 No longer in the {handoffRunWord(result)}: {result.gone.join(', ')}. {result.gone.length === 1 ? 'It stays' : 'They stay'} in Survey.
               </p>
             )}
+            {(result.goneDrawings || []).length > 0 && (
+              <p style={{ margin: '8px 0 0', color: 'var(--text-2)' }} data-job-drawings-gone="">
+                Drawings no longer in the job: {result.goneDrawings.join(', ')}. {result.goneDrawings.length === 1 ? 'It stays' : 'They stay'} in Survey.
+              </p>
+            )}
+            {(result.deletedHere || []).length > 0 && (
+              <p style={{ margin: '8px 0 0', color: 'var(--text-2)' }} data-deleted-here="">
+                Deleted in Survey, so left out: {result.deletedHere.join(', ')}. History can bring {result.deletedHere.length === 1 ? 'it' : 'them'} back.
+              </p>
+            )}
             {result.templateNotLinked && (
               <p style={{ margin: '8px 0 0', color: 'var(--text-2)' }}>
                 Other people here can’t open these devices until {template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.

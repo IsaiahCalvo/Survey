@@ -10,7 +10,8 @@
 // A sheet is found by its file name ("<job> - B01 First Floor Plan.pdf").
 // Plot renumbers sheets when one is put in between, and its page ids are those
 // numbers, so a sheet with no file of its name is looked for by its title
-// without the number, then by its number (a sheet that got a new title).
+// without the number, then as the same part of a list ("1 of 2" is now
+// "1 of 3"), then by its number (a sheet that got a new title).
 
 import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { freeFileName } from './projectFileName.js';
@@ -20,7 +21,10 @@ const SHEET_NUMBER = /^[A-Z]{1,3}\d{1,3}(?:\.\d+)?(?=\s|$)/i;
 
 function sheetWords(label) {
   const number = SHEET_NUMBER.exec(label)?.[0] || '';
-  return { number: number.toLowerCase(), title: label.slice(number.length).trim().toLowerCase() };
+  const title = label.slice(number.length).trim().toLowerCase();
+  // "Cable Schedule 2 of 3" is the second part, however many there are now.
+  const part = /^(.*\S) (\d+) of \d+$/.exec(title);
+  return { number: number.toLowerCase(), title, part: part ? `${part[1]} ${part[2]}` : title && `${title} 1` };
 }
 
 /** Entries whose key is used once, by that key. */
@@ -51,9 +55,10 @@ export function matchJobSheets(names, files, jobName) {
     const base = pdfBase(name);
     return base.startsWith(`${jobName} - `) ? { entry, ...sheetWords(base.slice(jobName.length + 3)) } : null;
   };
-  for (const key of ['title', 'number']) {
+  for (const key of ['title', 'part', 'number']) {
     const sheets = names.filter((name) => !found.has(name)).map((name) => labelled(name, name)).filter(Boolean);
-    const left = files.filter((file) => !taken.has(file.id)).map((file) => labelled(file, file.name)).filter(Boolean);
+    // A set that once came in twice has two files of each name: the newest is the one.
+    const left = [...newest.values()].filter((file) => !taken.has(file.id)).map((file) => labelled(file, file.name)).filter(Boolean);
     const leftBy = byUnique(left, (sheet) => sheet[key]);
     for (const [value, sheet] of byUnique(sheets, (entry) => entry[key])) {
       const file = sheet && leftBy.get(value);
@@ -189,11 +194,12 @@ const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
  * @param {Array<{name:string, floor:object}>} input.sheets  each file name with its walk floor
  * @param {(documentId:string)=>Promise<{markers:Record<string,object>, markupJobs:string[]}>} input.readMarks
  * @param {(path:string)=>Promise<Blob|null>} input.readFile
+ * @param {Array<{id:string,name:string,file_path:string}>} [input.files]  the job's own files when it is in no Project, newest first
  * @param {boolean} [input.sure]  the job was sent into this Project, so its one sheet with the name of a file here is that file
  * @returns {Promise<(floor:object, blob:Blob)=>Promise<{document:object|null, same:boolean}>>}
  */
-export async function openJobSheets({ supabase, projectId, jobId = null, jobName, sheets, readMarks, readFile, sure = false, loadPdfLib }) {
-  const files = await currentFiles(supabase, projectId);
+export async function openJobSheets({ supabase, projectId, jobId = null, jobName, sheets, readMarks, readFile, files: own = null, sure = false, loadPdfLib }) {
+  const files = own || await currentFiles(supabase, projectId);
   const devicesOn = (floor) => new Set((floor?.nodes || []).map((node) => node.suite_device_id).filter(Boolean));
   // A file that holds a device or mark this job put there.
   const fromThisJob = async (file, floor) => {

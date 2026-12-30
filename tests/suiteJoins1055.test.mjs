@@ -1,0 +1,305 @@
+// What the field does to a Plot job's devices reaches Plot and stays done
+// (KAL-1055): a device deleted in Survey stays out when the job comes again and
+// Plot is told, and a changed Building, Wing or Floor goes back.
+import test from 'node:test';
+import JSZip from 'jszip';
+import assert from 'node:assert/strict';
+import { jobToWalk, joinJobResults } from '../src/suite/jobPackage.js';
+import { sendWalkToProject } from '../src/suite/walkthruHandoffRun.js';
+import { PLOT_JOB_META, WALK_DEVICES_META } from '../src/suite/walkthruHandoff.js';
+import { plotReturnManifest, readReturnDocuments, withFieldChanges } from '../src/suite/plotReturn.js';
+import { deletedJobDevices, deviceHomes, drawingsGone } from '../src/suite/walkSheets.js';
+import { connectWaiting } from '../src/suite/templateRule.js';
+import { jobMarkupKey } from '../src/suite/jobReturn.js';
+import { openJobSheets } from '../src/suite/jobSheets.js';
+import { arrivalWords, readProjectFiles, walkNoteOf } from '../src/suite/suiteArrival.js';
+import { sharedChecklist } from '../src/suite/typicalChecklists.js';
+
+const PAGE = { width: 1000, height: 500, rotation: 0 };
+const page = (n) => ({ pageId: `B0${n}`, file: `pages/B0${n}.pdf`, pageIndex: n - 1, widthPt: 1000, heightPt: 500, title: `B0${n} Floor ${n}`, building: 'Main', floor: String(n), source: { app: 'plot', nativeId: `s${n}` } });
+const item = (n, pageId = 'B01') => ({
+  suiteId: `cam-${n}`, tag: `C-1-0${n}`, library: { categoryEntryId: 'e-cam', categoryName: 'Camera' }, pageId,
+  position: { x: n / 10, y: 0.2 }, mediaIds: [], source: { app: 'plot', nativeId: `d${n}` },
+});
+const plotJob = (items = [item(1), item(2), item(3), item(4, 'B02')]) => ({
+  format: 'kalvoe.job', version: 1, sourceApp: 'plot', job: { suiteJobId: 'job-1', name: 'Hoboken', source: { app: 'plot', nativeId: 'job-1' } },
+  pages: [page(1), page(2)], items, annotations: [],
+});
+const template = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-cam', name: 'Camera', libraryEntryId: 'e-cam' }] }] };
+
+function project() {
+  const docs = new Map();
+  let n = 0;
+  const openDoc = async (id) => {
+    const doc = docs.get(id);
+    return {
+      getSurveyMarkers: () => doc.markers, applySurveyMarkers: (next) => { doc.markers = next; }, getByPage: () => ({}),
+      getMeta: (key) => doc.meta[key] ?? null, setMeta: (key, value) => { doc.meta[key] = value; },
+    };
+  };
+  const files = () => [...docs.values()].map((doc) => ({ id: doc.id, markers: doc.markers, plotJob: doc.meta[PLOT_JOB_META] || null, walkDevices: doc.meta[WALK_DEVICES_META] || null }));
+  const bring = (job, more = {}) => sendWalkToProject({
+    ...more,
+    supabase: null, walk: jobToWalk(job, []), template, moduleId: 'm1', categoryFor: { 'entry:e-cam': 'c-cam' },
+    deletedHere: deletedJobDevices(files(), 'job-1'), homes: deviceHomes(files(), 'job-1'),
+    download: async () => ({ data: new Blob(['pdf']), error: null }),
+    addPdfToProject: async (_file, name) => {
+      const id = name.includes('B01') ? 'doc-1' : 'doc-2';
+      if (!docs.has(id)) docs.set(id, { id, name, file_path: `${id}.pdf`, markers: {}, meta: {} });
+      return { id };
+    },
+    pageSizes: async () => (at) => (at === 1 ? PAGE : null), openDoc, newId: () => `id-${++n}`,
+  });
+  const client = {
+    from: () => {
+      let list = [...docs.values()];
+      const query = {
+        select: () => query, is: () => query,
+        eq: (column, value) => { if (column === 'id') list = list.filter((doc) => doc.id === value); return query; },
+        then: (done, failed) => Promise.resolve({ data: list, error: null }).then(done, failed),
+      };
+      return query;
+    },
+  };
+  const keyOf = (doc, suiteId) => Object.keys(docs.get(doc).markers).find((key) => docs.get(doc).markers[key].suiteId === suiteId);
+  const read = (documentId = null) => readReturnDocuments({ client, projectId: 'p1', documentId, openDoc });
+  const sendBack = async (documentId) => plotReturnManifest({ job: { id: 'job-1', name: 'Hoboken' }, documents: await read(documentId) });
+  const ids = () => [...docs.values()].flatMap((doc) => Object.values(doc.markers).map((marker) => marker.suiteId)).sort();
+  return { docs, bring, keyOf, sendBack, ids };
+}
+
+test('a device deleted in Survey stays out when the job comes again, and Plot is told', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  assert.equal((await p.sendBack()).removed, undefined);
+  const key = p.keyOf('doc-1', 'cam-2');
+  const kept = p.docs.get('doc-1').markers[key];
+  delete p.docs.get('doc-1').markers[key];
+
+  const back = await p.sendBack();
+  assert.deepEqual(back.removed, [{ suiteId: 'cam-2', tag: 'C-1-02', pageId: 'B01' }]);
+  assert.equal(back.items.some((entry) => entry.suiteId === 'cam-2'), false);
+
+  for (let again = 0; again < 2; again += 1) {
+    const result = await p.bring(plotJob());
+    assert.deepEqual(result.deletedHere, ['C-1-02']);
+    assert.deepEqual(p.ids(), ['cam-1', 'cam-3', 'cam-4']);
+  }
+
+  // History puts it back: it is not a deleted device any more.
+  p.docs.get('doc-1').markers[key] = kept;
+  assert.equal((await p.sendBack()).removed, undefined);
+  assert.deepEqual((await p.bring(plotJob())).deletedHere, []);
+});
+
+test('a device deleted in Survey stays out when the walk comes again', async () => {
+  const p = project();
+  const walk = (items) => ({ ...plotJob(items), sourceApp: 'walkthru' });
+  await p.bring(walk());
+  assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4']);
+  assert.equal(p.docs.get('doc-1').meta[PLOT_JOB_META], undefined);
+  delete p.docs.get('doc-1').markers[p.keyOf('doc-1', 'cam-2')];
+  for (let again = 0; again < 2; again += 1) {
+    assert.deepEqual((await p.bring(walk())).deletedHere, ['C-1-02']);
+    assert.deepEqual(p.ids(), ['cam-1', 'cam-3', 'cam-4']);
+  }
+  // Out of the walk too, then a new one there: nothing is held back.
+  assert.deepEqual((await p.bring(walk([item(1), item(3), item(4, 'B02')]))).deletedHere, []);
+  await p.bring(walk());
+  assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4']);
+});
+
+test('a drawing whose sheet Plot deleted is said, and only that one', () => {
+  const file = (id, jobId, name) => ({ id, name, plotJob: jobId ? { jobId } : null, markers: {} });
+  const files = [file('a', 'job-1', 'Hoboken - B02 Floor 2.pdf'), file('b', 'job-1', 'Hoboken - B01 Floor 1.pdf'), file('c', 'job-2', 'Annex.pdf'), file('d', null, 'Photo.pdf'),
+    file('e', 'job-1', 'Hoboken - B01 Floor 1.pdf'), file('f', 'job-1', 'Hoboken - B02 Floor 2.pdf')];
+  assert.deepEqual(drawingsGone(files, 'job-1', new Set(['b'])), ['Hoboken - B02 Floor 2']);
+  assert.deepEqual(drawingsGone(files, null, new Set()), []);
+  const { text, tone } = arrivalWords({ changed: 1, documents: [], goneDrawings: ['Hoboken - B02 Floor 2'] }, { isWalk: false });
+  assert.equal(text, '1 drawing updated. 1 drawing is no longer in the job and stays in Survey: Hoboken - B02 Floor 2.');
+  assert.equal(tone, 'warn');
+});
+
+test('a device that went to another sheet takes its work along, from a job and from a walk', async () => {
+  for (const sourceApp of ['plot', 'walkthru']) {
+    const p = project();
+    await p.bring({ ...plotJob(), sourceApp });
+    const key = p.keyOf('doc-1', 'cam-2');
+    Object.assign(p.docs.get('doc-1').markers[key], { location: 'Lobby', note: { text: 'Ladder needed.', media: [{ id: 'photo-1' }] }, checklistResponses: { a: { selection: 'Y' } } });
+    // The other sheet comes first in the job, then last.
+    const result = await p.bring({ ...plotJob([item(1), item(2, 'B02'), item(3), item(4, 'B02')]), sourceApp });
+    assert.deepEqual([result.added, result.deletedHere], [0, []], sourceApp);
+    assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4']);
+    const moved = p.docs.get('doc-2').markers[p.keyOf('doc-2', 'cam-2')];
+    assert.deepEqual([moved.location, moved.note.text, moved.note.media[0].id, moved.checklistResponses.a.selection], ['Lobby', 'Ladder needed.', 'photo-1', 'Y']);
+    assert.ok(moved.bounds && moved.pageNumber === 1 && moved.suiteOrigin.pageId === 'B02');
+    await p.bring({ ...plotJob([item(1), item(2), item(3), item(4, 'B02')]), sourceApp });
+    assert.equal(p.docs.get('doc-1').markers[p.keyOf('doc-1', 'cam-2')].location, 'Lobby');
+    assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4']);
+  }
+});
+
+test('once Plot takes the device out too, Survey forgets it', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  delete p.docs.get('doc-1').markers[p.keyOf('doc-1', 'cam-2')];
+  await p.bring(plotJob([item(1), item(3), item(4, 'B02')]));
+  assert.equal((await p.sendBack()).removed, undefined);
+});
+
+test('a device moved to another drawing is not a deleted one, one document sent alone included', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const key = p.keyOf('doc-1', 'cam-2');
+  p.docs.get('doc-2').markers[key] = p.docs.get('doc-1').markers[key];
+  delete p.docs.get('doc-1').markers[key];
+  assert.equal((await p.sendBack()).removed, undefined);
+  assert.equal((await p.sendBack('doc-1')).removed, undefined);
+  assert.ok(p.docs.get('doc-1').meta[PLOT_JOB_META].devices['cam-2'], 'a send changes nothing in the document');
+});
+
+test('a Building, Wing or Floor goes back only when the field changed it', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const marker = p.docs.get('doc-1').markers[p.keyOf('doc-1', 'cam-3')];
+  Object.assign(marker, { building: 'Annex', wing: 'East' });
+  const { items } = await p.sendBack();
+  assert.equal(items.length, 1);
+  const [{ suiteId, building, wing, floor }] = items;
+  assert.deepEqual({ suiteId, building, wing, floor }, { suiteId: 'cam-3', building: 'Annex', wing: 'East', floor: undefined });
+});
+
+test('devices with no Typical still get plain steps', () => {
+  const none = { code: null, items: [] };
+  assert.deepEqual(sharedChecklist([none]), ['Is the device installed?']);
+  assert.deepEqual(sharedChecklist([{ ...none, lands: true }]), ['Is the cable pulled and labeled?', 'Is the device installed?', 'Is the cable landed on its port?', 'Does it work?']);
+  assert.deepEqual(sharedChecklist([none, { code: 'K1', items: ['One?'] }]), ['One?']);
+});
+
+test('an import says what stays behind', () => {
+  assert.equal(arrivalWords({ added: 4, documents: [], closets: 2, note: 'Ask for the key.' }).text,
+    '4 devices added. 2 closets stay in the walk: Survey has no closets. Its note says: “Ask for the key.”');
+  assert.equal(arrivalWords({ updated: 3, unchanged: 3, documents: [], closets: 2, note: 'Ask for the key.' }).text, 'Nothing new: all of it was already here.');
+  assert.equal(arrivalWords({ updated: 3, unchanged: 3, documents: [], deletedHere: ['C-1-02'] }, { isWalk: false }).text,
+    'Nothing new: all of it was already here. 1 device deleted in Survey stays out: C-1-02. History can bring it back.');
+  assert.equal(walkNoteOf({ walk: {}, notes: [{ text: 'On a device', node_id: 'n1' }, { text: 'After 6 PM', node_id: null, floor_id: null }] }), 'After 6 PM');
+  const joined = joinJobResults([{ deletedHere: ['A'], closets: 1, note: 'One.' }, { deletedHere: ['B'], closets: 2 }]);
+  assert.deepEqual([joined.deletedHere, joined.closets, joined.note], [['A', 'B'], 3, 'One.']);
+});
+
+test('a drawing in no Project still says what the field changed', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const doc = p.docs.get('doc-1');
+  delete doc.markers[p.keyOf('doc-1', 'cam-2')];
+  const back = await p.sendBack('doc-1');
+  assert.deepEqual(back.removed, [{ suiteId: 'cam-2', tag: 'C-1-02', pageId: 'B01' }]);
+
+  // Moved to another loose drawing of the job, it was not deleted.
+  const other = p.docs.get('doc-2');
+  const { markers } = other;
+  markers.moved = { ...Object.values(doc.markers)[0], suiteId: 'cam-2' };
+  assert.equal((await p.sendBack('doc-1')).removed, undefined);
+
+  // In a second copy of the job, it was.
+  other.meta[PLOT_JOB_META] = { ...other.meta[PLOT_JOB_META], jobId: 'job-2' };
+  assert.equal((await p.sendBack('doc-1')).removed?.length, 1);
+});
+
+test('a drawing sent on its own carries the changes inside the job file', async () => {
+  const outer = new JSZip();
+  outer.file('package.json', '{"sourceApp":"survey"}');
+  const blob = await outer.generateAsync({ type: 'blob' });
+  assert.equal(await withFieldChanges(blob, null), blob);
+  const both = await JSZip.loadAsync(await (await withFieldChanges(blob, new Blob(['changes']))).arrayBuffer());
+  assert.deepEqual(Object.keys(both.files).sort(), ['field-changes.kvjob', 'package.json']);
+  assert.equal(await both.file('field-changes.kvjob').async('string'), 'changes');
+});
+
+test('a mark that never goes back as a red line is not read as deleted', () => {
+  const sent = (id) => ({ jobId: 'job-1', pageId: 'B01', pageNumber: 1, page: PAGE, id: `here-${id}`, sourceId: id, key: jobMarkupKey({ pageId: 'B01', id }) });
+  const documents = [{
+    documentId: 'doc-1', name: 'Hoboken - B01 Floor 1.pdf', markers: {}, importedMarkups: ['pen', 'yellow', 'gone', 'hidden'].map(sent),
+    plotJob: { jobId: 'job-1', name: 'Hoboken', pages: [{ pageNumber: 1, pageId: 'B01', nativeId: 's1', page: PAGE }] },
+    marks: { 1: { objects: [
+      { type: 'line', id: 'here-pen', x1: 10, y1: 10, x2: 90, y2: 90, stroke: '#ff0000' },
+      { type: 'path', tool: 'highlighter', id: 'here-yellow', path: [['M', 1, 1], ['L', 50, 50]] },
+      { type: 'line', id: 'here-hidden', hidden: true, x1: 1, y1: 1, x2: 9, y2: 9 },
+    ] } },
+  }];
+  const back = plotReturnManifest({ job: { id: 'job-1', name: 'Hoboken' }, documents });
+  assert.deepEqual(back.annotations.map((mark) => mark.id), ['pen']);
+  assert.deepEqual(back.inspectedMarkups.map((mark) => mark.id), ['pen', 'gone']);
+});
+
+test('a red line goes back to Plot looking as it does in Survey', () => {
+  const at = { left: 100, top: 60 };
+  const objects = [
+    { id: 'note', type: 'textbox', ...at, width: 200, height: 24, text: 'Confirm height with owner', fill: '#ff0000', fontSize: 16, fontWeight: 'bold' },
+    { id: 'box', type: 'rect', ...at, width: 80, height: 40, stroke: '#ff0000', strokeWidth: 3, fill: '#ffee00' },
+    { id: 'tilted', type: 'rect', ...at, width: 80, height: 40, angle: 30, stroke: '#ff0000', strokeWidth: 1 },
+  ];
+  const documents = [{ documentId: 'd', name: 'Hoboken - B01.pdf', markers: {}, plotJob: { jobId: 'job-1', name: 'Hoboken', pages: [{ pageNumber: 1, pageId: 'B01', page: { width: 1000, height: 500 } }] }, marks: { 1: { objects } } }];
+  const { annotations } = plotReturnManifest({ job: { id: 'job-1', name: 'Hoboken' }, documents });
+  const [note, box, tilted] = ['note', 'box', 'tilted'].map((id) => annotations.find((mark) => mark.id === id));
+  assert.equal(note.style.fontSize, 16);
+  assert.equal(note.style.bold, true);
+  assert.equal(note.style.border, undefined, 'no border nobody drew');
+  assert.deepEqual(note.box.map(({ x }) => Math.round(x * 1000)), [100, 300, 300, 100]);
+  assert.equal(box.style.width, 3);
+  assert.equal(box.style.fill, '#ffee00');
+  assert.equal(tilted.rotationDeg, 30);
+  const [a, b, c, d] = tilted.points.map(({ x, y }) => [x * 1000, y * 500]);
+  assert.equal(tilted.points.length, 4);
+  assert.ok(Math.abs(Math.hypot(b[0] - a[0], b[1] - a[1]) - Math.hypot(c[0] - d[0], c[1] - d[1])) < 0.01, 'its own corners');
+  assert.ok(Math.abs(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI - 30) < 0.1);
+});
+
+test('the answers of a device that waits for a Category keep their words', async () => {
+  const p = project();
+  const answers = [{ id: 'i_1', label: 'Is the cable pulled?', selection: 'Y' }];
+  const job = plotJob([item(1), { ...item(2), library: { categoryEntryId: 'e-door', categoryName: 'Door' }, checklist: 'Is the cable pulled? Y', checklistAnswers: answers }]);
+  await p.bring(job, { keepWaiting: true });
+  const doc = p.docs.get('doc-1');
+  const key = p.keyOf('doc-1', 'cam-2');
+  assert.deepEqual(doc.markers[key].checklistResponses, { i_1: { selection: 'Y', label: 'Is the cable pulled?' } });
+  doc.markers[key].note = { text: 'Ladder needed' };
+  assert.deepEqual((await p.sendBack()).items.map((one) => [one.notes, one.checklistAnswers]), [['Ladder needed', answers]]);
+
+  // Once the Template has its Category, they go under that checklist's own step.
+  const doors = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-door', name: 'Door', libraryEntryId: 'e-door', checklist: [{ id: 'own-7', text: 'Is the cable pulled?' }] }] }] };
+  const [connected] = Object.values(connectWaiting({ [key]: doc.markers[key] }, doors));
+  assert.deepEqual([connected.categoryId, connected.checklistResponses], ['c-door', { 'own-7': { selection: 'Y' } }]);
+});
+
+test('a job in no Project finds only its own drawings when it comes again', async () => {
+  const names = ['Hoboken - B01 Floor 1.pdf', 'Hoboken - B01 Floor 1.pdf', 'Hoboken - C01 Riser.pdf', 'Hoboken Annex.pdf', 'Hoboken - photo of the roof.pdf'];
+  const documents = names.map((name, index) => ({ id: `f${index}`, name, file_path: `f${index}.pdf` }));
+  const meta = { f0: { jobId: 'job-2' }, f1: { jobId: 'job-1' }, f2: { jobId: 'job-1' } };
+  const asked = [];
+  const from = (table) => {
+    const query = { then: (done) => done({ data: table === 'documents' ? documents : documents.map(({ id }) => ({ document_id: id })), error: null }) };
+    for (const key of ['select', 'in', 'order', 'limit']) query[key] = () => query;
+    for (const key of ['eq', 'is']) query[key] = (column, value) => { if (table === 'documents') asked.push([column, value]); return query; };
+    return query;
+  };
+  const opened = [];
+  const openDoc = async (id) => {
+    opened.push(id);
+    return { getSurveyMarkers: () => (id === 'f0' ? { a: { suiteId: 'cam-1' } } : {}), getMeta: (key) => (key === PLOT_JOB_META ? meta[id] || null : null) };
+  };
+  const read = async (walk) => (await readProjectFiles({ supabase: { from }, openDoc, loose: { userId: 'me', walk } })).files.map((file) => file.id);
+  const walk = { source: 'Plot', walk: { id: 'job-1', name: 'Hoboken' }, floors: [{ nodes: [{ suite_device_id: 'cam-1' }] }] };
+  // f0 is a copy of the job with the same devices: another job.
+  assert.deepEqual(await read(walk), ['f1', 'f2']);
+  assert.deepEqual(asked.filter(([, value]) => value !== false), [['project_id', null], ['user_id', 'me'], ['user_archived_at', null], ['superseded_by', null]]);
+  assert.ok(!opened.includes('f3'));
+  // The walk the job was made from finds the drawing that holds its devices.
+  assert.deepEqual(await read({ ...walk, source: 'Walkthru', walk: { id: 'walk-9', name: 'Hoboken' } }), ['f0']);
+
+  const place = await openJobSheets({
+    supabase: null, projectId: null, jobId: 'job-1', jobName: 'Hoboken', files: [documents[1], documents[2]], readMarks: async () => ({ markers: {}, markupJobs: [] }),
+    readFile: async () => null, sheets: [{ name: 'Hoboken - B01 Floor 1.pdf', floor: walk.floors[0] }, { name: 'Hoboken - C02 New.pdf', floor: {} }],
+  });
+  assert.equal((await place(walk.floors[0], new Blob(['x']))).document.id, 'f1');
+});

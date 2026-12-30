@@ -3,7 +3,8 @@
 // rule (templateRule.js) answers what it can, and the person is asked only
 // about the rest. What happened is said in one line.
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
-import { PLOT_JOB_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
+import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
+import { PLOT_JOB_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
@@ -18,15 +19,22 @@ async function inBatches(list, size, work) {
 /**
  * The Project's current files with their markers, newest first, and the
  * Templates linked to them (templates row id -> a file that has it).
+ * With no Project, `loose` says whose files and which walk or job: only its own
+ * drawings are read, so sending it again brings them up to date and does not
+ * add a second set.
  * @param {(documentId:string)=>Promise<object>} openDoc
  * @param {Array<object>} [templates]  a file can keep its own older version of these
+ * @param {{userId:string, walk:object}} [loose]
  */
-export async function readProjectFiles({ supabase, projectId, openDoc, templates = [] }) {
-  const { data, error } = await supabase.from('documents').select('id, name, file_path')
-    .eq('project_id', projectId).eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
+export async function readProjectFiles({ supabase, projectId, openDoc, templates = [], loose = null }) {
+  const names = loose ? jobNames(loose.walk) : [];
+  if (loose && !names.length) return { files: [], linkedTemplates: new Map() };
+  let query = supabase.from('documents').select('id, name, file_path');
+  query = loose ? query.is('project_id', null).eq('user_id', loose.userId) : query.eq('project_id', projectId);
+  const { data, error } = await query.eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
     .order('created_at', { ascending: false });
-  if (error) throw new Error('Could not read the Project’s files. Check your connection and try again.');
-  const rows = data || [];
+  if (error) throw new Error(`Could not read ${loose ? 'your' : 'the Project’s'} files. Check your connection and try again.`);
+  const rows = (data || []).filter((row) => !loose || names.some((name) => isNamedFor(row.name, name)));
   const ids = rows.map((row) => row.id);
   // Only a file someone has worked on holds markers; the rest need no opening.
   const worked = new Set();
@@ -49,6 +57,7 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
         ...row,
         markers: handle.getSurveyMarkers() || {},
         plotJob: handle.getMeta(PLOT_JOB_META) || null,
+        walkDevices: handle.getMeta(WALK_DEVICES_META) || null,
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
         versions: templates.map((template) => handle.getMeta(`surveyTemplateBinding:${template.id}`))
           .filter((binding) => binding?.used && binding.snapshot).map((binding) => binding.snapshot),
@@ -57,7 +66,29 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
       await handle.destroy?.();
     }
   });
-  return { files, linkedTemplates };
+  return { files: loose ? files.filter(fromWalk(loose.walk)) : files, linkedTemplates };
+}
+
+const partsOf = (walk) => walk?.parts || [walk];
+const jobNames = (walk) => partsOf(walk).map((part) => String(part?.walk?.name || '').trim()).filter(Boolean);
+const isNamedFor = (fileName, name) => {
+  const base = String(fileName || '').replace(/\.pdf$/i, '');
+  return base === name || base.startsWith(`${name} - `) || base.startsWith(`${name} (`);
+};
+
+/**
+ * Whether a file came with this walk or job. A Plot sheet says which job it is of: a copy of the job has
+ * the same devices and is another job. Else it holds one of the devices, whichever way the walk came in.
+ */
+function fromWalk(walk) {
+  const jobIds = new Set(partsOf(walk).map((part) => part?.walk?.id).filter(Boolean));
+  const devices = new Set(partsOf(walk).flatMap((part) => part?.floors || []).flatMap((floor) => floor?.nodes || [])
+    .map((node) => node?.suite_device_id || node?.id).filter(Boolean));
+  return (file) => {
+    const { jobId } = file.plotJob || {};
+    if (jobId && (jobIds.has(jobId) || walk.source === 'Plot')) return jobIds.has(jobId);
+    return file.markupJobs.some((id) => jobIds.has(id)) || Object.values(file.markers).some((marker) => devices.has(marker?.suiteId));
+  };
 }
 
 /**
@@ -142,6 +173,12 @@ export function templateFromJob(walk, templates, newId) {
 
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** The walk's or job's own note, as plain words: Survey keeps notes on devices only, so the import says it. */
+export const walkNoteOf = (walk) => walk?.walk?.note || (walk?.notes || [])
+  .filter((note) => note && !note.node_id && !note.floor_id).map((note) => extractWalkthruNoteText(note.text)).filter(Boolean).join(' ') || null;
+
+const someNames = (names) => (names.length > 5 ? `${names.slice(0, 5).join(', ')} and ${names.length - 5} more` : names.join(', '));
+
 /**
  * What to say after an import: "14 devices added with the Security template."
  * @returns {{text:string, tone:'success'|'warn'}}
@@ -169,16 +206,21 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (waiting) said.push(`${count(waiting, 'device waits', 'devices wait')} for a Category.`);
   const gone = result.gone || [];
   if (gone.length) {
-    const names = gone.length > 5 ? `${gone.slice(0, 5).join(', ')} and ${gone.length - 5} more` : gone.join(', ');
-    said.push(`${count(gone.length, 'device is', 'devices are')} no longer in the ${isWalk ? 'walk' : 'job'}: ${names}.`);
+    said.push(`${count(gone.length, 'device is', 'devices are')} no longer in the ${isWalk ? 'walk' : 'job'}: ${someNames(gone)}.`);
   }
+  const old = result.goneDrawings || [];
+  if (old.length) said.push(`${count(old.length, 'drawing is', 'drawings are')} no longer in the job and ${old.length === 1 ? 'stays' : 'stay'} in Survey: ${someNames(old)}.`);
+  const kept = result.deletedHere || [];
+  if (kept.length) said.push(`${count(kept.length, 'device', 'devices')} deleted in Survey ${kept.length === 1 ? 'stays' : 'stay'} out: ${someNames(kept)}. History can bring ${kept.length === 1 ? 'it' : 'them'} back.`);
+  if ((added || result.drawings) && result.closets) said.push(`${count(result.closets, 'closet stays', 'closets stay')} in the ${isWalk ? 'walk' : 'job'}: Survey has no closets.`);
+  if ((added || result.drawings) && result.note) said.push(`Its note says: “${result.note.length > 160 ? `${result.note.slice(0, 159).trimEnd()}…` : result.note}”`);
   const skipped = result.skippedFloors?.length || 0;
   if (skipped) said.push(`${count(skipped, 'drawing')} could not be imported.`);
   if (result.templateNotLinked) {
     said.push(`Other people here can’t open these devices until ${template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.`);
   }
   if (result.photos?.failed) said.push(`${count(result.photos.failed, 'photo')} could not be added.`);
-  return { text: said.join(' '), tone: waiting || gone.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
+  return { text: said.join(' '), tone: waiting || gone.length || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
 }
 
 /** The drawing to open after an import: the first with devices, else the first. */

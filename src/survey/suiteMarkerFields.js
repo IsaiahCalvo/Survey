@@ -147,6 +147,12 @@ export function suiteFieldsFromRowData(annotationData) {
       picked.note = typeof walkBaseline.note === 'string' ? walkBaseline.note : '';
       hasAny = true;
     }
+    // Where the walk put it, so it follows its node until someone moves it here.
+    const { spot } = walkBaseline;
+    if (spot && [spot.page, spot.x, spot.y].every(Number.isFinite)) {
+      picked.spot = { page: spot.page, x: spot.x, y: spot.y };
+      hasAny = true;
+    }
     // The photos and voice notes the sends brought (suite/deviceMedia.js).
     if (Array.isArray(walkBaseline.media)) {
       picked.media = walkBaseline.media.filter(nonEmpty);

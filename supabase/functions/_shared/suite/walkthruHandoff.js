@@ -33,6 +33,8 @@ export const WALKTHRU_ASSETS_BUCKET = 'walkthrough-assets';
 // Which Plot job and Sheets a document holds, kept in the document itself so a
 // send back finds the job from any computer, however long after (Plot #882).
 export const PLOT_JOB_META = 'suite.plotJob';
+// The devices each walk put in a document, by walk id, so one deleted in Survey stays out.
+export const WALK_DEVICES_META = 'suite.walkDevices';
 export const SUITE_PAGE_LOCATIONS_META_KEY = 'suitePageLocations';
 
 const nonEmpty = (value) => typeof value === 'string' && value.trim() !== '';
@@ -758,6 +760,22 @@ function untouchedJobSpot(marker) {
   return Math.hypot(now.x - Number(then.x), now.y - Number(then.y)) <= 1;
 }
 
+const middleOf = (b) => ({ x: Number(b.x) + Number(b.width) / 2, y: Number(b.y) + Number(b.height) / 2 });
+
+/**
+ * Where the walk put a marker, kept with what else it brought. A marker still
+ * there was not moved in Survey, so it follows its node when the walk moves it.
+ */
+function walkSpotOf(bounds, pageNumber) {
+  if (!bounds || pageNumber == null) return null;
+  const { x, y } = middleOf(bounds);
+  return Number.isFinite(x) && Number.isFinite(y) ? { page: pageNumber, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 } : null;
+}
+function atWalkSpot(marker, spot) {
+  const now = walkSpotOf(marker?.bounds, marker?.pageNumber);
+  return Boolean(now && spot) && now.page === spot.page && Math.hypot(now.x - Number(spot.x), now.y - Number(spot.y)) <= 1;
+}
+
 // Plot renumbers its sheets, so a marker that keeps its own spot still takes
 // the sheet's new page id: a send back finds its page by it (#2632).
 function renumberedOrigin(marker, node, pageNumber) {
@@ -832,7 +850,7 @@ function landingOf(landing) {
  * The checklist answers a job file brings for a device, under the ids of its
  * Category's own checklist here: the same id, else the same words. An answer
  * already given in Survey is never changed. A device that waits for a Category
- * keeps its answers as they came.
+ * keeps its answers as they came, with their words: it has no checklist to say them.
  */
 function withAnswers(kept, node, category, waiting) {
   const checklistResponses = { ...kept };
@@ -845,7 +863,9 @@ function withAnswers(kept, node, category, waiting) {
       || items.find((item) => words(answer.label) && words(item.text ?? item.name) === words(answer.label));
     const id = own?.id ?? (waiting ? clean(answer.id) : null);
     if (id == null) { left += 1; continue; }
+    const label = !own && waiting ? clean(answer.label) : null;
     if (checklistResponses[id]?.selection == null) checklistResponses[id] = { ...checklistResponses[id], selection: answer.selection };
+    if (label && !checklistResponses[id].label) checklistResponses[id] = { ...checklistResponses[id], label };
   }
   return { checklistResponses, left };
 }
@@ -988,7 +1008,16 @@ export function buildWalkMarkers(input) {
       // Tag or place fields edited in Survey (#1593). Backfill empty notes and
       // any newly carried Walkthru audio clips (#1872, #1873).
       const movedByJob = Boolean(bounds && clean(node.origin_page_id) && untouchedJobSpot(prior.marker));
-      const keepSpot = !movedByJob && prior.marker.bounds && prior.marker.pageNumber != null;
+      // Plot owns the spot of a device it sent, so a walk moves only its own.
+      const fromWalkOnly = !clean(node.origin_page_id) && !prior.marker.suiteOrigin;
+      const spotBefore = prior.marker.suiteWalkBaseline?.spot;
+      const movedByWalk = Boolean(bounds && fromWalkOnly && atWalkSpot(prior.marker, spotBefore));
+      const walkSpot = fromWalkOnly ? walkSpotOf(bounds, pageNumber) : null;
+      // A marker from before spots were kept, still where the walk has it, starts to follow it now.
+      const nextSpot = movedByWalk || (!prior.marker.bounds && walkSpot) || (!spotBefore && atWalkSpot(prior.marker, walkSpot)) ? walkSpot : spotBefore;
+      const keepSpot = !movedByJob && !movedByWalk && prior.marker.bounds && prior.marker.pageNumber != null;
+      // It had no spot, or came over from another sheet: this is its first one here.
+      const firstSpot = Boolean(bounds && clean(node.origin_page_id) && !prior.marker.bounds);
       const { merged, suiteWalkBaseline } = mergeFieldEditedText(prior.marker, fromWalk);
       const priorBaseline = prior.marker.suiteWalkBaseline;
       const baselineNote = priorBaseline && typeof priorBaseline === 'object' && Object.prototype.hasOwnProperty.call(priorBaseline, 'note')
@@ -1021,13 +1050,14 @@ export function buildWalkMarkers(input) {
         suiteWalkBaseline: {
           ...suiteWalkBaseline,
           note: incomingNoteText || (clearedByJob ? '' : baselineNote) || '',
+          ...(nextSpot ? { spot: nextSpot } : {}),
           // The photos and voice notes already brought (deviceMedia.js).
           ...(Array.isArray(priorBaseline?.media) ? { media: priorBaseline.media } : {}),
         },
         checklistResponses: answers.checklistResponses,
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
         bounds: keepSpot ? prior.marker.bounds : (bounds || prior.marker.bounds || null),
-        ...(movedByJob ? { suiteOrigin: originOf(node, page, bounds) } : renumberedOrigin(prior.marker, node, pageNumber)),
+        ...(movedByJob || firstSpot ? { suiteOrigin: originOf(node, page, bounds) } : renumberedOrigin(prior.marker, node, pageNumber)),
       };
       updated += 1;
       continue;
@@ -1043,7 +1073,10 @@ export function buildWalkMarkers(input) {
     markers[id] = {
       id,
       ...fromWalk,
-      suiteWalkBaseline: walkBaselineOf(fromWalk, incomingNoteText),
+      suiteWalkBaseline: {
+        ...walkBaselineOf(fromWalk, incomingNoteText),
+        ...(bounds && !clean(node.origin_page_id) ? { spot: walkSpotOf(bounds, pageNumber) } : {}),
+      },
       checklistResponses: answers.checklistResponses,
       entityId: entity?.id ?? null,
       entityName: entity?.name ?? null,

@@ -10,9 +10,11 @@
 import JSZip from 'jszip';
 import { markerMedia, packMedia } from './jobMedia.js';
 import {
-  JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, jobMarkupKey, jobPagesOf,
+  JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, jobMarkupKey, jobPagesOf, keptJobMarkups,
   withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
+import { surveyMarkups } from './surveyMarkup.js';
+import { deletedJobDevices } from './walkSheets.js';
 import { PLOT_JOB_META } from './walkthruHandoff.js';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 
@@ -20,11 +22,41 @@ const words = (value) => (typeof value === 'string' && value.trim() ? value.trim
 const baseName = (name) => String(name || '').trim().replace(/\.(pdf|kvjob)$/i, '');
 const SHEET = /^([A-Z]{1,3}\d{1,3}(?:\.\d+)?)(?=\s|$)/i;
 
+/**
+ * The red lines with how each looks here: its width, dashes and Fill, and a note's type size and box. Plot sized a
+ * field note itself before, tiny and in a box nobody drew.
+ */
+export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedPages = jobPagesOf(documents, manifest)) {
+  const sentAs = new Map(documents.flatMap((doc) => (doc.importedMarkups || [])
+    .filter((entry) => entry.jobId === manifest?.job?.suiteJobId).map((entry) => [entry.id, entry.sourceId])));
+  const looks = new Map();
+  for (const at of matchedPages.values()) {
+    for (const form of surveyMarkups(marksByDoc.get(at.documentId)?.[at.pageNumber], at)) {
+      if (form.id && form.style) looks.set(jobMarkupKey({ ...form, id: sentAs.get(form.id) || form.id }), form);
+    }
+  }
+  const sent = new Set(sentAs.values());
+  return markups.map((mark) => {
+    const form = mark.id ? looks.get(jobMarkupKey(mark)) : null;
+    if (!form || form.shape !== mark.shape) return mark;
+    return {
+      ...mark, style: form.style,
+      ...(form.box ? { box: form.box } : {}),
+      // A box drawn at an angle goes with its own corners, not as the upright box around them.
+      ...(form.rotationDeg && !sent.has(mark.id) && ['rectangle', 'cloud'].includes(form.shape) ? { points: form.points.slice(0, 4), rotationDeg: form.rotationDeg } : {}),
+      // A Callout's line has its own color in the look, so its color here is its words'.
+      ...(form.shape === 'callout' && !sent.has(mark.id) ? { color: form.color } : {}),
+    };
+  });
+}
+
 /** The Project's current documents (or the one asked for) with their markers, marks and Plot job. */
 export async function readReturnDocuments({ client, projectId, documentId = null, openDoc }) {
   // Only current files: an older version of a sheet holds the same devices
   // with their old Tags, and the first one read would win (#2632).
-  let query = client.from('documents').select('id, name, file_path').eq('project_id', projectId).eq('archived', false);
+  // One document is read wherever it is: it may be in no Project, or go to another one.
+  let query = client.from('documents').select('id, name, file_path, project_id').eq('archived', false);
+  if (!documentId) query = query.eq('project_id', projectId);
   query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
   const { data: rows, error } = await query;
   if (error) throw error;
@@ -38,14 +70,36 @@ export async function readReturnDocuments({ client, projectId, documentId = null
         filePath: row.file_path,
         markers: handle.getSurveyMarkers() || {},
         importedMarkups: handle.getMeta(JOB_MARKUPS_META),
-        plotJob: handle.getMeta(PLOT_JOB_META) || null,
+        plotJob: structuredClone(handle.getMeta(PLOT_JOB_META) || null),
         marks: handle.getByPage() || {},
       });
     } finally {
       await handle.destroy?.();
     }
   }
+  if (documentId) await dropMovedDevices({ client, projectId: rows?.[0]?.project_id || null, documents, openDoc });
   return documents;
+}
+
+/** One document sent by itself: a device moved to another drawing of the job was not deleted. With no Project, those are found by the job's name. */
+async function dropMovedDevices({ client, projectId, documents, openDoc }) {
+  const [doc] = documents;
+  const gone = deletedJobDevices(documents, doc?.plotJob?.jobId);
+  if (!gone.size) return;
+  const here = client.from('documents').select('id, name').eq('archived', false).is('superseded_by', null);
+  const listed = await rows(projectId ? here.eq('project_id', projectId) : here.is('project_id', null));
+  const others = projectId ? listed : listed.filter((row) => isSheetOf(row, words(doc.plotJob.name)));
+  for (const { id } of others.filter((other) => other.id !== doc.documentId)) {
+    const handle = await openDoc(id);
+    try {
+      // Another Plot job can have the same name, or be a copy of this one with the same devices.
+      const otherJob = handle.getMeta(PLOT_JOB_META)?.jobId;
+      if (otherJob && otherJob !== doc.plotJob.jobId) continue;
+      for (const marker of Object.values(handle.getSurveyMarkers() || {})) if (gone.has(marker?.suiteId)) delete doc.plotJob.devices[marker.suiteId];
+    } finally {
+      await handle.destroy?.();
+    }
+  }
 }
 
 const arrived = (doc) => Object.values(doc.markers).some((marker) => words(marker?.suiteOrigin?.pageId));
@@ -69,7 +123,7 @@ export async function findPlotJob({ client, projectId, documents }) {
   for (const doc of documents) {
     if (doc.plotJob?.jobId) jobs.set(doc.plotJob.jobId, { id: doc.plotJob.jobId, name: doc.plotJob.name || '' });
   }
-  const older = documents.filter((doc) => !doc.plotJob?.jobId && arrived(doc));
+  const older = projectId ? documents.filter((doc) => !doc.plotJob?.jobId && arrived(doc)) : [];
   if (older.length) {
     const [catalog, transfers] = await Promise.all([
       rows(client.rpc('plot_list_jobs').eq('project_id', projectId)),
@@ -155,6 +209,8 @@ async function withFieldPhotos({ zip, manifest, documents, readMedia, onMediaLef
 }
 
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+// jobReturn.js puts these on only when the field changed them.
+const PLACES = ['building', 'wing', 'floor'];
 const EVIDENCE = ['notes', 'description', 'checklist', 'checklistAnswers'];
 
 /** Only what the field changed on a Device, or null when it changed nothing and took no photo. */
@@ -163,8 +219,9 @@ function changesOnly(item, sent, photographed) {
   const moved = item.pageId !== sent.pageId || !same(item.position, sent.position);
   const retagged = item.tag !== sent.tag;
   const relocated = Boolean(item.location) && item.location !== sent.location;
+  const placed = PLACES.some((key) => item[key]);
   const noted = EVIDENCE.some((key) => !same(item[key], sent[key]));
-  if (!moved && !retagged && !relocated && !noted && !photographed) return null;
+  if (!moved && !retagged && !relocated && !placed && !noted && !photographed) return null;
   if (!moved) delete out.position;
   if (!retagged) delete out.tag;
   if (!relocated) delete out.location;
@@ -211,7 +268,8 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
   const marksByDoc = new Map(own.map((doc) => [doc.documentId, doc.marks || {}]));
   const { manifest: back } = buildReturnManifest({
     manifest, documents: own, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
-    markups: collectJobMarkups(own, manifest, marksByDoc), ...(now ? { now } : {}),
+    markups: withMarkLooks(collectJobMarkups(own, manifest, marksByDoc), own, manifest, marksByDoc), keptMarkups: keptJobMarkups(own, manifest, marksByDoc),
+    removed: deletedJobDevices(documents, job.id), ...(now ? { now } : {}),
   });
   const photos = fieldPhotos(own);
   return {
@@ -268,7 +326,23 @@ export async function plotReturnFromFile({
   const marksByDoc = new Map(documents.map((doc) => [doc.documentId, doc.marks || {}]));
   const { manifest: back } = buildReturnManifest({
     manifest, documents, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
-    markups: collectJobMarkups(documents, manifest, marksByDoc, matchedPages),
+    markups: withMarkLooks(collectJobMarkups(documents, manifest, marksByDoc, matchedPages), documents, manifest, marksByDoc, matchedPages), keptMarkups: keptJobMarkups(documents, manifest, marksByDoc),
+    removed: deletedJobDevices(documents, manifest.job?.suiteJobId),
   });
   return writeReturnJob(zip, await withFieldPhotos({ zip, manifest: back, documents, readMedia, onMediaLeftOut, used: size }));
+}
+
+/** Where a job file holds what Survey changed in the Plot job its drawing came from. Plot reads it by this name. */
+export const FIELD_CHANGES_FILE = 'field-changes.kvjob';
+
+/**
+ * A drawing sent on its own is a whole job file, so Plot can open it where the
+ * Plot job isn't. With the changes inside it, Plot opens the job it has and asks
+ * which to take, instead of making a second one out of the printed Sheet.
+ */
+export async function withFieldChanges(blob, changes) {
+  if (!changes) return blob;
+  const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+  zip.file(FIELD_CHANGES_FILE, await changes.arrayBuffer());
+  return zip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
 }
