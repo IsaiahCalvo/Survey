@@ -296,25 +296,30 @@ async function menuRows(t, where) {
 /** The same for the menus of Home, of a document's tab and of a page in the Pages panel. Each row starts from a fresh screen, and a download counts. */
 async function otherMenus(t, where) {
   const user = await t.makeUser(`use-m${where.length}`); const name = `Menus ${Date.now() % 1e6}`; const doc = await t.makeDoc(user, { name: `${name}.pdf`, pdf: await t.plainPdf(4) });
+  const hub = { 'project in Home': 'Projects', 'template in Home': 'Templates' }[where]; if (hub === 'Projects') await t.makeProject(user, name);
+  if (hub === 'Templates') { const part = { id: 'm1', name: 'Doors', categories: [{ id: 'c1', name: 'Lock', checklist: [{ id: 'k1', text: 'Type' }] }] }; await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name, config: { id: 't1', name, spaces: [part], modules: [part] } })); }
   const page = await t.openWindow({ user, width: 1280 }); let files = 0; page.on('download', () => { files += 1; }); const checks = {};
-  const fresh = async () => { if (where === 'document in Home') { await page.goto('/'); await t.wait(500); const home = page.getByText('Home', { exact: true }).filter({ visible: true }).first(); if (await home.count()) await home.click(); await t.homeReady(page); await page.locator('.documents-ledger-name-cell').first().waitFor(); return; } await t.openDoc(page, doc); if (where === 'page in the Pages panel') { if (!await page.locator('.left-rail canvas, .left-rail img').filter({ visible: true }).count()) await t.button(page, 'Pages').click(); await t.wait(700); } };
+  const fresh = async () => { if (hub) { await page.goto('/'); await page.getByText(hub, { exact: true }).filter({ visible: true }).first().click({ timeout: 20000 }); await page.getByText(name, { exact: true }).filter({ visible: true }).first().waitFor(); await t.wait(400); return; } if (where === 'document in Home') { await page.goto('/'); await t.wait(500); const home = page.getByText('Home', { exact: true }).filter({ visible: true }).first(); if (await home.count()) await home.click(); await t.homeReady(page); await page.locator('.documents-ledger-name-cell').first().waitFor(); return; } await t.openDoc(page, doc); if (where === 'page in the Pages panel') { if (!await page.locator('.left-rail canvas, .left-rail img').filter({ visible: true }).count()) await t.button(page, 'Pages').click(); await t.wait(700); } };
   const spot = () => (where === 'page in the Pages panel' ? page.locator('.left-rail canvas, .left-rail img') : where === 'document in Home' ? page.locator('.documents-ledger-name-cell').getByText(name) : page.getByText(`${name}.pdf`)).filter({ visible: true }).first();
-  const open = async () => { await spot().click({ button: 'right' }); await t.wait(350); };
+  const open = async () => { await (hub ? page.getByText(name, { exact: true }).filter({ visible: true }).first() : spot()).click({ button: 'right' }); await t.wait(350); };
   const list = () => page.evaluate(() => [...document.querySelectorAll('[role=menu] [role=menuitem]')].filter((e) => e.checkVisibility()).map((e) => ({ name: (e.getAttribute('aria-label') || e.innerText).trim(), off: e.disabled || e.getAttribute('aria-disabled') === 'true' })));
   await fresh(); await open(); const rows = (await list()).filter((x) => !x.off); checks['the menu opens'] = rows.length > 3;
+  if (hub === 'Projects') rows.splice(rows.findIndex((x) => x.name === 'Open'), 1); // the only project is open already
   for (const row of rows) {
+    if (hub === 'Projects' && /^(Delete|Close)/.test(row.name)) { const made = await t.admin.from('projects').select('id,closed_at').eq('user_id', user.id).eq('name', name); if (!made.data?.some((x) => !x.closed_at)) await t.makeProject(user, name); }
     await fresh(); await page.mouse.move(640, 5); await t.wait(300); const before = await page.screenshot(); const got = files; await open();
     const at = page.getByRole('menuitem', { name: row.name, exact: true }).filter({ visible: true }).first(); if (!(await at.count())) { checks[`${row.name}: gone from the menu`] = false; continue; }
     await at.click({ timeout: 2000 }); await t.wait(900); await page.mouse.move(640, 5); await t.wait(250); let done = files > got || t.differ(before, await page.screenshot()).count > 40;
     if (!done && /^(Copy|Cut)$/.test(row.name)) { await open(); done = (await list()).some((x) => /^Paste/.test(x.name) && !x.off); }
     if (!done) done = await t.until(async () => files > got || t.differ(before, await page.screenshot()).count > 40, 4000).then(Boolean, () => false);
     checks[row.name] = done; const raw = await page.evaluate(() => (document.body.innerText.match(/\b(undefined|NaN|\[object)\b/) || [])[0]); if (raw) checks[`${row.name}: shows "${raw}"`] = false;
+    const bare = await page.evaluate(() => { const d = [...document.querySelectorAll('[role=dialog]')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 200).pop(); return Boolean(d) && !d.querySelector('[aria-label^="Close"]'); }); if (bare) checks[`${row.name}: its window has no Close`] = false;
     if (process.env.EVAL_PICTURES) await t.picture(page, `menu-${where}-${row.name}`);
   }
   return t.share(checks);
 }
 export default [
-  ...['document in Home', 'document’s tab', 'page in the Pages panel'].map((where) => ({ name: `computer: every row of the menu of a ${where} does something`, kind: 'works', once: true, run: (t) => otherMenus(t, where) })),
+  ...['document in Home', 'project in Home', 'template in Home', 'document’s tab', 'page in the Pages panel'].map((where) => ({ name: `computer: every row of the menu of a ${where} does something`, kind: 'works', once: true, run: (t) => otherMenus(t, where) })),
   ...Object.keys(MENU_SPOTS).map((where) => ({ name: `computer: every row of the right-click menu of a ${where} does something`, kind: 'works', once: true, run: (t) => menuRows(t, where) })),
   { name: 'computer: one press with a menu open', kind: 'works', once: true, run: menus },
   ...[true, false].flatMap((phone) => ['dark', 'light'].map((theme) => ({ name: `${phone ? 'phone' : 'computer'}: the panel of every kind of mark, ${theme}`, kind: 'look', once: true, run: (t) => panels(t, phone, theme) }))),

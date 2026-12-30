@@ -369,18 +369,17 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
 
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, ...(visibleBox ? { bottom: "auto", top: visibleBox.top, height: visibleBox.height } : null), background: "var(--overlay-scrim)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 130, fontFamily: "var(--font-ui)" }}>
-      <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Invite User" data-kal31-project-invite-modal="true" onClick={(e) => e.stopPropagation()} style={{ width: 440, maxWidth: "92vw", maxHeight: "calc(100% - 16px)", display: "flex", flexDirection: "column", background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden" }}>
+      <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Share project" data-kal31-project-invite-modal="true" onClick={(e) => e.stopPropagation()} style={{ width: 440, maxWidth: "92vw", maxHeight: "calc(100% - 16px)", display: "flex", flexDirection: "column", background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden" }}>
         <div style={{ padding: "16px 18px 14px", borderBottom: `1px solid ${INK_500}`, display: "flex", alignItems: "center", gap: 12, flex: "none" }}>
-          <span style={{ width: 3, height: 30, background: project.color || GOLD, borderRadius: 2, flex: "none", marginRight: 10 }}></span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 11, letterSpacing: 0, color: INK_200, fontWeight: 600 }}>Invite User</div>
+            <div style={{ fontSize: 11, letterSpacing: 0, color: INK_200, fontWeight: 600 }}>Share project</div>
             <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: -0.015, marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{project.name}</div>
           </div>
           <button onClick={onClose} aria-label="Close" {...tip('Close')} className="hub-icon-btn"><Icon name="close" size={13} /></button>
         </div>
         <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 18, flex: "0 1 auto", minHeight: 0, overflowY: "auto" }}>
           <div>
-            <div style={{ fontSize: 11, letterSpacing: 0, color: INK_200, fontWeight: 600, marginBottom: 8 }}>Share link</div>
+            <div style={{ fontSize: 11, letterSpacing: 0, color: INK_200, fontWeight: 600, marginBottom: 8 }}>Invite link</div>
             <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 96px 82px", gap: 6, alignItems: "stretch" }}>
               <div className="nums" style={{ fontFamily: activeInvite ? MONO_FONT : "inherit", flex: 1, minWidth: 0, background: INK_800, border: `1px solid ${INK_500}`, borderRadius: 6, boxSizing: "border-box", padding: "0 11px", minHeight: 30, display: "flex", alignItems: "center", fontSize: 12, color: activeInvite ? BONE_200 : INK_200 }}>
                 {/* The ellipsis needs a plain block: on the flex box the hint was cut mid-letter. */}
@@ -399,7 +398,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
                 <ValueSelect label="Email invite permission" value={emailRole} onChange={setEmailRole} options={ROLE_CHOICES_NOW()} size="sm" />
               </div>
             </div>
-            <div style={{ fontSize: 11, color: INK_200, marginTop: 8, lineHeight: 1.4 }}>Separate addresses with commas. Each invitee gets an email with a link to join as {emailRole}.</div>
+            <div style={{ fontSize: 11, color: INK_200, marginTop: 8, lineHeight: 1.4 }}>Separate addresses with commas. Each invitee gets an email with a link to join as {emailRole.toLowerCase()}.</div>
             {teamPlusOn && (
               <>
                 <textarea value={note} maxLength={INVITE_NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Add a note to the email (optional)" rows={2} aria-label="Note in the invite email" data-invite-note
@@ -446,7 +445,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
           {/* UX (KAL-73): invite sends are a network round-trip over 500ms, so the
               button takes the shared loading treatment — 14px ring on the left,
               present-participle label, disabled until the request resolves. */}
-          <button disabled={busy || (!emails.trim() && !csv?.rows?.length) || !!blockedReason} onClick={sendInvites} className="hub-btn hub-btn--primary share-dialog-touch-pad" data-invite-send>{busy && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}{busy ? "Sending invite…" : (sendCount ? `Send ${sendCount} ${sendCount === 1 ? 'invite' : 'invites'}` : `Send ${emailRole} invite`)}</button>
+          <button disabled={busy || (!emails.trim() && !csv?.rows?.length) || !!blockedReason} onClick={sendInvites} className="hub-btn hub-btn--primary share-dialog-touch-pad" data-invite-send>{busy && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}{busy ? "Sending invite…" : (sendCount ? `Send ${sendCount} ${sendCount === 1 ? 'invite' : 'invites'}` : `Send ${emailRole.toLowerCase()} invite`)}</button>
         </div>
       </div>
     </div>
@@ -827,7 +826,6 @@ function ManageTeamModalCard({
         <div ref={mainCardRef} role="dialog" aria-modal="true" aria-label="Manage team" data-kal31-manage-team="true" onClick={(e) => e.stopPropagation()} style={{ width: 560, maxWidth: "92vw", background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden", display: "flex", flexDirection: "column", maxHeight: "84vh" }}>
           {/* Header */}
           <div style={{ padding: "16px 18px 14px", borderBottom: `1px solid ${INK_500}`, display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ width: 3, height: 30, background: project.color || GOLD, borderRadius: 2, flex: "none" }}></span>
             <div className="dialog-heading" style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11, letterSpacing: 0, color: INK_200, fontWeight: 600 }}>Manage team</div>
               <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: -0.015, marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{project.name}</div>
@@ -846,6 +844,7 @@ function ManageTeamModalCard({
             ) : (
               <span data-team-owner-invites style={{ fontSize: 12, color: INK_200, whiteSpace: "nowrap" }}>Only the owner can invite</span>
             )}
+            <button onClick={onClose} aria-label="Close" {...tip('Close', 'below')} className="hub-icon-btn"><Icon name="close" size={13} /></button>
           </div>
 
           {/* Toolbar */}

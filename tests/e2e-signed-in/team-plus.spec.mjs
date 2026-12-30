@@ -91,7 +91,7 @@ for (const layout of LAYOUTS) {
 
         // Invite from a CSV with a note.
         await press(layout, team.getByRole('button', { name: 'Invite', exact: true }));
-        const invite = page.getByRole('dialog', { name: 'Invite User' });
+        const invite = page.getByRole('dialog', { name: 'Share project' });
         await invite.locator('[data-invite-note]').fill(note);
         await invite.locator('[data-invite-csv]').setInputFiles({
           name: 'crew.csv', mimeType: 'text/csv',
