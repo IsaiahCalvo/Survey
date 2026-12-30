@@ -20,8 +20,9 @@
  * entry is taken off again quietly, so back from home does not land on it.
  */
 import { useEffect, useRef } from 'react';
-import { closeTopLightPopover } from '../components/dismissRules.js';
+import { closeTopLightPopover, hasLightPopoverForBack, onLightPopoversChanged } from '../components/dismissRules.js';
 import { openModalStack } from '../hooks/modalStack.js';
+import { isPhoneLayout } from './layoutMode.js';
 
 const MARK = 'surveyViewerBack';
 const HOME_MARK = 'surveyHomeBack';
@@ -34,10 +35,14 @@ export function notifyBackLayersChanged() {
   layerListeners.forEach((listener) => { try { listener(); } catch { /* one bad listener */ } });
 }
 
-/** Register an open layer (a flyout with no Escape path); returns its removal. */
-export function pushBackLayer(close) {
+/**
+ * Register an open layer (a flyout with no Escape path); returns its removal.
+ * `page` is a whole screen, such as a project opened from the phone's list:
+ * a menu open over it closes first.
+ */
+export function pushBackLayer(close, { page = false } = {}) {
   // How many dialogs were open under it: one opened since stands on top.
-  const entry = { close, dialogsUnder: openModalStack.length };
+  const entry = { close, page, dialogsUnder: openModalStack.length };
   layers.push(entry);
   notifyBackLayersChanged();
   return () => {
@@ -48,20 +53,32 @@ export function pushBackLayer(close) {
 }
 
 /** While `open`, back closes this layer by calling `close`. */
-export function useBackLayer(open, close) {
+export function useBackLayer(open, close, { page = false } = {}) {
   const closeRef = useRef(close);
   closeRef.current = close;
   useEffect(() => {
     if (!open) return undefined;
-    return pushBackLayer(() => closeRef.current?.());
-  }, [open]);
+    return pushBackLayer(() => closeRef.current?.(), { page });
+  }, [open, page]);
 }
 
-/** Close the topmost open layer. True when something was open. */
-export function closeTopBackLayer(doc = typeof document !== 'undefined' ? document : null) {
-  const layer = layers[layers.length - 1];
+/**
+ * A whole screen or Select on a phone's Home: Android's Back goes back out of
+ * it instead of putting the app away. A computer keeps its own Back.
+ */
+export function usePhoneBackLayer(open, close) {
+  useBackLayer(open && isPhoneLayout(), close, { page: true });
+}
+
+/**
+ * Close the topmost open layer. True when something was open. A document
+ * passes `pages: false`: Home, with its open project, waits under it.
+ */
+export function closeTopBackLayer(doc = typeof document !== 'undefined' ? document : null, { pages = true } = {}) {
+  const layer = layers.filter((entry) => pages || !entry.page).pop();
   const dialogOnTop = doc && openModalStack.length > (layer ? layer.dialogsUnder : 0);
   if (layer && !dialogOnTop) {
+    if (layer.page && closeTopLightPopover()) return true;
     layer.close();
     return true;
   }
@@ -143,7 +160,7 @@ export function installViewerBack(win, onLeave) {
   }
   const onPop = () => {
     if (active !== session) return;
-    if (closeTopBackLayer(win.document) || closeTopLightPopover()) {
+    if (closeTopBackLayer(win.document, { pages: false }) || closeTopLightPopover()) {
       pushMark(win);
       return;
     }
@@ -163,6 +180,9 @@ export function installViewerBack(win, onLeave) {
  * closes the top one instead of leaving Survey or minimising the app with it
  * still open (Drawboard PDF Pro trial audit 2026-11-09, round 2). With
  * nothing open there is no entry, and back does what it always did.
+ *
+ * On a phone an open menu counts too (KAL-1018): Android's Back with a row's
+ * menu or Filter open put the whole app away.
  */
 export function installHomeBack(win) {
   if (!win?.history?.pushState) return () => {};
@@ -174,6 +194,7 @@ export function installHomeBack(win) {
   const hasHome = () => Boolean(win.history.state && win.history.state[HOME_MARK]);
   const owns = () => hasHome() && !leaving;
   let alive = true;
+  const openCount = () => backLayerCount() + (isPhoneLayout() && hasLightPopoverForBack() ? 1 : 0);
   const takeOff = () => {
     leaving = true;
     quietBack(win);
@@ -186,12 +207,12 @@ export function installHomeBack(win) {
     if (takeOffTimer) return;
     takeOffTimer = later(() => {
       takeOffTimer = null;
-      if (hasHome() && !leaving && (!alive || backLayerCount() === 0)) takeOff();
+      if (hasHome() && !leaving && (!alive || openCount() === 0)) takeOff();
     }, 300);
   };
   const sync = () => {
     if (!alive) return;
-    const open = backLayerCount() > 0;
+    const open = openCount() > 0;
     if (open && !hasHome() && quietBacks === 0) {
       win.history.pushState({ ...(win.history.state || {}), [HOME_MARK]: true }, '');
     } else if (!open && owns()) {
@@ -208,19 +229,21 @@ export function installHomeBack(win) {
   const onPop = () => {
     // Our entry was just taken off by back: close the top sheet. If more stay
     // open, the change it makes puts the entry back (sync).
-    if (hasHome() || backLayerCount() === 0) return;
-    closeTopBackLayer(win.document);
+    if (hasHome() || openCount() === 0) return;
+    if (!closeTopBackLayer(win.document)) closeTopLightPopover();
     // A dialog that is busy (New document while it creates) ignores the
     // Escape: it stays open with no entry under it, and a later back left
     // Survey (R3-Z). Look again once it has had time to close.
     win.setTimeout?.(sync, 250);
   };
   layerListeners.add(sync);
+  const stopPopovers = onLightPopoversChanged(sync);
   win.addEventListener('popstate', onPop);
   sync();
   return () => {
     alive = false;
     layerListeners.delete(sync);
+    stopPopovers();
     quietListeners.delete(afterQuiet);
     win.removeEventListener('popstate', onPop);
     if (owns()) scheduleTakeOff();

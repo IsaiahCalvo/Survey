@@ -32,7 +32,7 @@ function AppFileRow({ app, row, openUrl, blocked, hint, busy, importing, error, 
   return (
     <li data-app-file={row.id}>
       <div className="project-app-files__row">
-        <span className="project-app-files__thumb" aria-hidden="true"><Icon name="doc" size={16} /></span>
+        <span className="project-app-files__thumb" aria-hidden="true"><Icon name={app === 'Plot' ? 'plotApp' : 'walkthruApp'} size={16} /></span>
         {details ? (
           <button type="button" className="project-app-files__name" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             <span>{name}</span><Icon name={open ? 'chevronDown' : 'chevronRight'} size={12} />

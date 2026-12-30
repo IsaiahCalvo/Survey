@@ -15,6 +15,7 @@ import { plotImportLabel } from '../suite/plotImports.js';
 import { plotAppUrl, plotJobUrl, walkthruAppUrl } from '../suite/suiteApps.js';
 import { readSuiteTransferLink } from '../suite/suiteTransfer.js';
 import { readUnits } from '../utils/annotationPreferences.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 import { BLANK_PAGE_SIZES, blankPageBox, buildBlankPdf, uniqueDocumentName } from '../utils/blankPdf.js';
 import { isFileDrag, nextDragDepth } from '../utils/fileDrop.js';
 import { failureWords } from '../utils/failureWords.js';
@@ -24,7 +25,7 @@ import { QUICK_PAPERS, driveWord, keepPaper, lastPaper, sheetPaths, sheetSize } 
 
 const SIZE_OPTIONS = BLANK_PAGE_SIZES.map((size) => ({ value: size.id, label: size.label }));
 const APPS = ['Walkthru', 'Plot'];
-const APP_ICONS = { Walkthru: 'sendToWalkthru', Plot: 'sendToPlot' };
+const APP_ICONS = { Walkthru: 'walkthruApp', Plot: 'plotApp' };
 const deviceStorage = () => { try { return window.localStorage; } catch { return null; } };
 const startSize = () => (isFeatureOn('default-units') && readUnits() === 'metric' ? 'a4' : 'letter');
 
@@ -95,6 +96,8 @@ export default function SuiteImportModal({
   const asked = useRef({});
   const [drives, setDrives] = useState(null);
   const [doing, setDoing] = useState(null); // the paper, row or file being worked on
+  // Android's Back goes out of an app's list first, then out of the window.
+  useBackLayer(Boolean(app), () => { if (!doing) { setError(''); setApp(null); } });
   const [error, setError] = useState('');
   const [link, setLink] = useState('');
   const [dragDepth, setDragDepth] = useState(0);
@@ -324,11 +327,11 @@ export default function SuiteImportModal({
               />
             </>}
             <Row
-              icon="oneDrive" iconSize={14} words="OneDrive / SharePoint" side={driveWord({ signedIn, connected: microsoftLinked })} disabled={busy}
+              icon="oneDrive" words="OneDrive / SharePoint" side={driveWord({ signedIn, connected: microsoftLinked })} disabled={busy}
               onClick={() => leaveFor(signedIn ? () => onMicrosoft({ linked: microsoftLinked === true }) : onSignIn)}
             />
             <Row
-              icon="googleDrive" iconSize={16} words="Google Drive"
+              icon="googleDrive" words="Google Drive"
               disabled={busy || (signedIn && !onGoogle)}
               side={doing === 'google' ? <Spinner size={14} color="currentColor" /> : signedIn && !onGoogle ? 'Not in this build' : driveWord({ signedIn, connected: googleLinked })}
               onClick={() => (signedIn ? run('google', onGoogle) : leaveFor(onSignIn))}

@@ -9,7 +9,9 @@ import '../styles/motion.css';
 import '../styles/states.css';
 import './accounts.css';
 import AccountsApp from './AccountsApp.jsx';
+import ProviderReturn from './ProviderReturn.jsx';
 import { readAccountsRequest } from './accountsRequest.js';
+import { isProviderReturn } from './providerSignIn.js';
 
 installFocusRingSource(window);
 
@@ -20,8 +22,10 @@ if (request.company) markCompanySignInRequired(request.company);
 
 createRoot(document.getElementById('root')).render(
   <ErrorBoundary>
-    <AuthProvider>
-      <AccountsApp request={request} />
-    </AuthProvider>
+    {isProviderReturn(window.location) ? <ProviderReturn /> : (
+      <AuthProvider>
+        <AccountsApp request={request} />
+      </AuthProvider>
+    )}
   </ErrorBoundary>,
 );

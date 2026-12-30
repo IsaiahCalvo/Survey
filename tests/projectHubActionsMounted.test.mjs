@@ -210,7 +210,7 @@ for(const phone of [true,false]){
     const render=mount(t,phone);
     const Settings=(await load('projectAccess/ProjectSettings',{
       '../components/DialogCard.jsx':{default:dialog},'../home/HubShell':shell,'./projectAccess.js':access,
-      '../components/Tooltip':{useTooltip:()=>()=>({})},'../supabaseClient':{isSupabaseAvailable:()=>false},'../utils/collaboratorRoles.js':{roleNamesHighToLow:()=>['Owner','Editor','Commenter','Viewer']},
+      '../components/Tooltip':{useTooltip:()=>()=>({})},'../utils/layoutMode.js':{isPhoneLayout:()=>phone},'../supabaseClient':{isSupabaseAvailable:()=>false},'../utils/collaboratorRoles.js':{roleNamesHighToLow:()=>['Owner','Editor','Commenter','Viewer']},
     })).default;
     await render(Settings,{project,role:'viewer'});
     assert.ok(query('[data-project-settings-name]').disabled);

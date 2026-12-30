@@ -12,7 +12,9 @@
 }
 
 .survey-report__menu > button {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--menu-item-gap);
   width: 100%;
   text-align: left;
   padding: 7px 10px;

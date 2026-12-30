@@ -347,6 +347,7 @@ export function walkMarkToSurvey(mark, where) {
   if (!object) return null;
   object = withData(object, {
     ...(mark.measure ? { measure: structuredClone(mark.measure) } : {}),
+    ...(object.data?.pdfCloudIntensity && mark.style.cloudUnit > 0 ? { pdfCloudUnitScale: mark.style.cloudUnit } : {}),
     ...(mark.style.hatch ? { hatch: { pattern: mark.style.hatch } } : {}),
     ...(mark.subject ? { subject: mark.subject } : {}),
     // A stamp of words is drawn as a text box. This keeps its name here, and going out again.

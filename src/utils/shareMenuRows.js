@@ -1,34 +1,37 @@
 // The Share menu of an open document (KAL-1001): one list, one order, in
 // Survey, Walkthru and Plot. Invite or link, Send to the other two apps, every export,
-// Save to a drive, then the job file, with a thin line between the groups.
-// The word is "Export", never "Download", except for the job file. The desktop
+// Save to a drive and the live sheet, then a copy of the document, with a thin
+// line between the groups. The word is "Export", never "Download". The desktop
 // top bar and the phone's rail both draw these rows; a row whose handler is
-// missing is left out. Pure.
+// missing is left out. A row with an `offReason` (from `extra`) stays, dimmed,
+// and a press says why (KAL-1001). Pure.
 
 const GROUPS = Object.freeze([
   [
     { id: 'share', label: 'Invite people or copy link…', icon: 'share', title: 'Choose who can open this document, or get a link to send.' },
   ],
   [
-    { id: 'sendWalkthru', label: 'Send to Walkthru', icon: 'sendToWalkthru' },
-    { id: 'sendPlot', label: 'Send to Plot', icon: 'sendToPlot' },
+    { id: 'sendWalkthru', label: 'Send to Walkthru', icon: 'walkthruApp' },
+    { id: 'sendPlot', label: 'Send to Plot', icon: 'plotApp' },
   ],
   [
     { id: 'exportPdf', label: 'Export PDF…', icon: 'filePdf', title: 'Annotated, flattened or plain, and which pages.' },
     { id: 'print', label: 'Print…', icon: 'printer' },
-    { id: 'exportPptx', label: 'Export PowerPoint (.pptx)', icon: 'presentation', title: 'One slide a page, with the marks on it.' },
-    { id: 'exportXlsx', label: 'Export Excel (.xlsx)', icon: 'fileSpreadsheet', title: 'This survey as a spreadsheet.' },
+    { id: 'exportPptx', label: 'Export PowerPoint (.pptx)', icon: 'powerPoint', title: 'One slide a page, with the marks on it.' },
+    { id: 'exportXlsx', label: 'Export Excel (.xlsx)', icon: 'excel', title: 'Your survey items and their checklists as a spreadsheet.' },
+    { id: 'surveyReport', label: 'Export survey report…', icon: 'survey', title: 'A report of this survey as PowerPoint, PDF, Excel or CSV.' },
     { id: 'exportXfdf', label: 'Export annotations (XFDF)', icon: 'fileDown', title: 'Your marks in a separate file for Acrobat or Bluebeam. Your PDF stays the same.' },
     { id: 'exportZip', label: 'Export review package (ZIP)', icon: 'fileArchive', title: 'Your marks, a log of changes and page pictures in one ZIP file. Your PDF stays the same.' },
     { id: 'pdfTools', label: 'PDF tools…', icon: 'document', title: 'Merge, split, compress, make searchable and more. The result is saved as a new document.' },
   ],
   [
-    { id: 'saveOneDrive', label: 'Save to OneDrive…', icon: 'cloudUpload' },
-    { id: 'saveGoogle', label: 'Save to Google Drive…', icon: 'driveUpload' },
+    { id: 'saveOneDrive', label: 'Save to OneDrive…', icon: 'oneDrive' },
+    { id: 'saveGoogle', label: 'Save to Google Drive…', icon: 'googleDrive' },
     { id: 'driveSync' },
+    { id: 'liveSheet', label: 'Sync Excel or Google Sheets…', icon: 'excel', title: 'Keep this survey and a live workbook in step.' },
   ],
   [
-    { id: 'jobFile', label: 'Download job file (.kvjob)', icon: 'package', title: 'This document, its marks and its survey items in one file that Survey, Walkthru and Plot open.' },
+    { id: 'jobFile', label: 'Save a copy of this document', icon: 'package', title: 'The PDF, its marks and its survey items in one .kvjob file. Open it again in Survey, or in Walkthru or Plot.' },
   ],
 ]);
 

@@ -310,6 +310,43 @@ test('a window that fits above the keyboard is lifted whole: its list is not scr
   controller.dispose();
 });
 
+test('a tall window with its buttons under its list rises onto the keyboard when the field allows it (KAL-1018)', () => {
+  // Project settings on an iPhone SE: 16 to 648 of 667, its list to 596.
+  const open = (top, height) => {
+    const t = createFakeTablet({ height: 667 });
+    const dialog = {
+      style: { translate: '' },
+      getBoundingClientRect: () => ({ top: 16, bottom: 648, height: 632 }),
+      closest: () => null,
+    };
+    const list = {
+      computed: { overflowY: 'auto' },
+      style: { setProperty() {}, removeProperty() {} },
+      clientHeight: 530, scrollHeight: 530, scrollTop: 0,
+      getBoundingClientRect: () => ({ top: 66, bottom: 596, height: 530 }),
+      getClientRects: () => [{}], querySelector: () => null, setAttribute() {}, removeAttribute() {}, parentElement: dialog,
+    };
+    const field = fakeInput({
+      getBoundingClientRect: () => ({ top, bottom: top + height, height }),
+      closest: (selector) => (selector.includes('role="dialog"') ? dialog : null),
+      parentElement: list,
+    });
+    field.ownerDocument = t.win.document;
+    t.win.document.activeElement = field;
+    const base = t.win.getComputedStyle;
+    t.win.getComputedStyle = (el) => el.computed || base(el);
+    const controller = createKeyboardViewportController({ window: t.win, root: t.root, preventFocusPan: false });
+    t.keyboard(260);
+    const lifted = dialog.style.translate;
+    t.keyboard(0);
+    assert.equal(dialog.style.translate, '');
+    controller.dispose();
+    return lifted;
+  };
+  assert.equal(open(305, 90), '0 -249px', 'the description: its foot stands 8px over the keys');
+  assert.equal(open(237, 44), '', 'the name shows already and the foot can not come up: the title stays');
+});
+
 test('a panel-sized holder never moves', () => {
   const t = createFakeTablet({ height: 1024 });
   const panel = {

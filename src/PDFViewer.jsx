@@ -6881,9 +6881,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     if (linked !== selectedTemplate) setSelectedTemplate(linked);
   }, [appTemplates, selectedTemplate]);
 
-  const requireCurrentSurveyTemplate = useCallback(() => {
-    const latest = appTemplates.find((template) => template.id === selectedTemplate?.id);
-    if (!latest || templateFingerprint(latest) === templateFingerprint(selectedTemplate)) return true;
+  const requireCurrentSurveyTemplate = useCallback((version = selectedTemplate) => {
+    const latest = appTemplates.find((template) => template.id === version?.id);
+    if (!latest || templateFingerprint(latest) === templateFingerprint(version)) return true;
     const binding = readSurveyTemplateBinding(latest.id);
     if (binding?.used) setPendingTemplateVersion({ binding, latest });
     // An unused selection adopts latest before paint. Do not let an old
@@ -6901,12 +6901,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   const sharedWalkOpenRef = useRef(false); // set beside documentOwnerId, below
   // No plan for checklists here, but devices wait: Survey opens to look at them only (KAL-1005).
   const waitingOnlyRef = useRef(false);
-  const handleSurveyToggle = useCallback(() => {
+  const handleSurveyToggle = useCallback((options = null) => {
     if (!features?.advancedSurvey && !sharedWalkOpenRef.current && !waitingOnlyRef.current) {
       showSurveyNeedsPro();
       return;
     }
     if (!showSurveyPanel) {
+      // From Share: Survey opens to look, so Select stays armed.
+      if (options?.look === true) surveyOpensToLookRef.current = 'import';
       const remembered = waitingOnlyRef.current ? null
         : resolveLastSurveyTemplate(surveyMemoryDocKey, appTemplates)
           || templateForDocumentMarkers(surveyMarkersRef.current, appTemplates);
@@ -16378,7 +16380,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       pageTransformations: pageTransformationsRef.current,
     });
   }, []);
-  // Share > Download job file: the document as it is on screen (its PDF, marks,
+  // Share > Save a copy of this document: the document as it is on screen (its PDF, marks,
   // survey items and page places), for Dashboard's packJobFile. Reads through
   // refs, so it needs no account and no internet.
   const suitePageLocationsRef = useRef(suitePageLocations);
@@ -17301,8 +17303,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   const requestPushAfterPullRef = useRef(null);
   // Set below with the latest template and Microsoft client: the linked file's version.
   const readLinkedWorkbookVersionRef = useRef(async () => null);
+  const openSurveyTemplate = selectedTemplate;
   const handleExportSurveyToExcel = useCallback(async (targetPath = null, options = {}) => {
     const { silent = false, afterPull = false, pulledVersion = null, retried = false } = options;
+    // Share exports with Survey off too: it names the Template, since none is open (KAL-1001).
+    const selectedTemplate = openSurveyTemplate || options.template || null;
     if (!features?.excelExport) {
       if (!silent) showNeedsPro(withUpgradeHint('Excel export is part of the Pro plan.', 'Please upgrade to use this tool.'));
       return;
@@ -17323,7 +17328,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     // r5a #9 (2026-11-24): the template changed on the Templates page (say,
     // its Excel layout) since this document took it. Exporting now would use
     // the old layout without a word, so ask which version first.
-    if (!silent && !requireCurrentSurveyTemplate()) {
+    if (!silent && !requireCurrentSurveyTemplate(selectedTemplate)) {
       showToast('This template changed since you opened it. Pick which version to use, then export again.', 'info');
       return;
     }
@@ -18178,7 +18183,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
             buffer: workbookBuffer,
             fileName: fileName,
             identityRecords: identityRecordsByMarkerId,
-            workbookId: registeredWorkbookId
+            workbookId: registeredWorkbookId,
+            template: openSurveyTemplate ? null : selectedTemplate, // exported with Survey off
           });
           // Keep isExporting true - modal buttons will reset it when export completes
           setShowExportLocationModal(true);
@@ -18211,7 +18217,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       }
       showToast('Unable to create the Excel file. Please try again.', 'error');
     }
-  }, [selectedTemplate, items, surveyMarkers, graphClient, liveSyncEnabled, excelSessionId, oneDriveFileId, liveSyncStatus, markExcelSyncCheckpoint, requireCurrentSurveyTemplate, pdfDisplayName, pdfFile]);
+  }, [openSurveyTemplate, items, surveyMarkers, graphClient, liveSyncEnabled, excelSessionId, oneDriveFileId, liveSyncStatus, markExcelSyncCheckpoint, requireCurrentSurveyTemplate, pdfDisplayName, pdfFile]);
 
   const handleOpenExcel = useCallback(async () => {
     if (!selectedTemplate?.linkedExcelPath) {
@@ -18670,6 +18676,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   const performOneDriveExport = useCallback(async (selection = null) => {
     // Prevent multiple simultaneous exports
     if (isExportInProgressRef.current || !exportPendingData || !graphClient) return false;
+    const selectedTemplate = openSurveyTemplate || exportPendingData.template;
 
     isExportInProgressRef.current = true;
     setIsExportingToOneDrive(true);
@@ -18777,15 +18784,17 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         ...workbookLinkDriveFields(selection?.folder, savedLocation),
         lastSyncTime: new Date().toISOString()
       };
-      setSelectedTemplate(updatedTemplate);
+      if (openSurveyTemplate) { // Survey off: it reads the link when it opens
+        setSelectedTemplate(updatedTemplate);
 
-      // Update the oneDriveFileId state for Live Sync
-      if (oneDriveFileId) {
-        setOneDriveFileId(oneDriveFileId);
+        // Update the oneDriveFileId state for Live Sync
+        if (oneDriveFileId) {
+          setOneDriveFileId(oneDriveFileId);
+        }
+
+        // Mark that linked Excel file exists (enables dropdown menu)
+        setLinkedExcelExists(true);
       }
-
-      // Mark that linked Excel file exists (enables dropdown menu)
-      setLinkedExcelExists(true);
       markExcelExportSynced(updatedTemplate, exportPendingData?.identityRecords || null);
 
       // Persist to Supabase
@@ -18829,7 +18838,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       setPendingOneDriveExport(false);
       setOneDriveSaveSelection(null);
     }
-  }, [exportPendingData, graphClient, pdfFile, selectedTemplate, updateSupabaseTemplate, handleTemplatesChange, appTemplates, ensureFreshToken, markExcelSyncCheckpoint]);
+  }, [exportPendingData, graphClient, pdfFile, openSurveyTemplate, updateSupabaseTemplate, handleTemplatesChange, appTemplates, ensureFreshToken, markExcelSyncCheckpoint]);
 
   const handleOneDriveSave = useCallback(async (selection) => {
     if (!selection?.folder || !graphClient || isExportInProgressRef.current) return;
@@ -29476,7 +29485,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       setActiveCategoryDropdown('insert');
       // A Commenter can only leave Page comments: nothing else is armed.
       const shown = canRestoreFromHistory ? [
-        noteToolEnabled && 'sticky-note',
+        // Only a tool the row shows: Note is out of it where Page comment is in.
+        noteToolEnabled && !pinsDocOn && 'sticky-note',
         pinsDocOn && 'pin',
         linkToolOn && 'hyperlink',
         snapshotToolEnabled && 'snapshot',
@@ -46651,6 +46661,7 @@ ${pageBlocks}
                 onClick={async () => {
                   setShowExportLocationModal(false);
                   // Export to computer (local file)
+                  const exported = selectedTemplate || exportPendingData.template;
                   try {
                     const defaultName = `${exportPendingData.fileName}_export.xlsx`;
                     const result = await window.electronAPI.saveFile({
@@ -46662,15 +46673,15 @@ ${pageBlocks}
 
                     if (result && !result.canceled && result.filePath) {
                       const updatedTemplate = {
-                        ...selectedTemplate,
+                        ...exported,
                         linkedExcelPath: result.filePath,
                         isOneDrive: false,
                         lastSyncTime: new Date().toISOString()
                       };
-                      setSelectedTemplate(updatedTemplate);
+                      if (selectedTemplate) setSelectedTemplate(updatedTemplate);
 
                       // Persist to Supabase (store in config JSONB)
-                      const supabaseTemplateId = selectedTemplate?.supabaseId || selectedTemplate?.id;
+                      const supabaseTemplateId = exported?.supabaseId || exported?.id;
                       if (updateSupabaseTemplate && supabaseTemplateId) {
                         try {
                           const configPayload = sanitizeTemplateConfig(updatedTemplate);
@@ -46692,7 +46703,7 @@ ${pageBlocks}
                         handleTemplatesChange(updatedTemplates);
                       }
 
-                      setLinkedExcelExists(true);
+                      if (selectedTemplate) setLinkedExcelExists(true);
                       markExcelExportSynced(updatedTemplate, exportPendingData?.identityRecords || null);
                       // A brand-new LOCAL link written through the safe path —
                       // drain the local Row ID queue (read-back-verified).

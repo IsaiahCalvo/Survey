@@ -1,4 +1,5 @@
 import { OPEN_TOOL_SETTINGS_EVENT } from '../pinnedTools/toolSettingsEvent.js';
+import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import CloudBumpInput from '../components/CloudBumpInput.jsx';
 import { CounterSeriesPicker } from '../components/CounterSeriesMenu.jsx';
 import { EQUATION_OPEN_EVENT } from '../utils/equation.js';
@@ -3776,9 +3777,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   key={item.label}
                   type="button"
                   role="menuitem"
+                  aria-disabled={item.offReason ? true : undefined}
                   onClick={() => {
-                    setShareOpen(false);
-                    item.onSelect();
+                    if (!item.offReason) setShareOpen(false);
+                    activateOrExplain(item.offReason, item.onSelect);
                   }}
                 >
                   <Icon name={item.icon} size={16} color="currentColor" />
@@ -3855,7 +3857,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     bottomToolbarApi?.exportAnnotatedPdf?.();
                   }}
                 >
-                  <Icon name="download" size={16} color="currentColor" />
+                  <Icon name="filePdf" size={16} color="currentColor" />
                   Export annotated PDF
                 </button>
                 {/* KAL-393: the marks alone as an XFDF file; the PDF stays the same. */}
@@ -3868,7 +3870,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     bottomToolbarApi?.exportXfdf?.();
                   }}
                 >
-                  <Icon name="download" size={16} color="currentColor" />
+                  <Icon name="fileDown" size={16} color="currentColor" />
                   Export annotations (XFDF)
                 </button>
                 {/* KAL-410: marks, change log and page pictures in one ZIP. */}
@@ -3881,7 +3883,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     bottomToolbarApi?.exportReviewBundle?.();
                   }}
                 >
-                  <Icon name="download" size={16} color="currentColor" />
+                  <Icon name="fileArchive" size={16} color="currentColor" />
                   Export review package (ZIP)
                 </button>
                 </>

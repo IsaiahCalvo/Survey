@@ -10,6 +10,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import RailFlyout from '../RailFlyout.jsx';
 import '../PageGridSettings.css';
+import '../../styles/annotationContextMenu.css';
+import Icon from '../../Icons';
 import { useTooltip } from '../Tooltip';
 import { PinKindGlyph } from './PinGlyphs.jsx';
 import { setPagePinsState, usePagePins } from '../../services/pagePinsStore.js';
@@ -79,10 +81,13 @@ export function PinToolButton({ active, onArm, glyphSize = 18 }) {
           if (!active) { onArm(); return; }
           setOpen((o) => !o);
         }}
-        style={{ position: 'relative', paddingRight: 14 }}
+        style={{ position: 'relative' }}
       >
         <PinKindGlyph kind={kind} size={glyphSize} />
-        <span aria-hidden="true" style={{ position: 'absolute', right: 3, top: '50%', transform: 'translateY(-50%)', fontSize: 10, color: 'var(--text-3)' }}>▾</span>
+        {/* In the gap beside the glyph, so the glyph keeps its size and its place in the row. */}
+        <span aria-hidden="true" data-pin-tool-caret="true" style={{ position: 'absolute', right: -3, top: '50%', transform: 'translateY(-50%)', display: 'flex', pointerEvents: 'none' }}>
+          <Icon name="chevronDown" size={8} color="var(--text-3)" />
+        </span>
       </button>
       {open && rect && createPortal(
         <div
@@ -90,6 +95,7 @@ export function PinToolButton({ active, onArm, glyphSize = 18 }) {
           role="listbox"
           aria-label="Comment, issue or task"
           data-pin-kind-menu="true"
+          className="pin-kind-menu"
           style={{
             position: 'fixed',
             top: rect.bottom + 6,
@@ -115,21 +121,7 @@ export function PinToolButton({ active, onArm, glyphSize = 18 }) {
                 setOpen(false);
                 onArm();
               }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                width: '100%',
-                height: 36,
-                padding: '0 10px',
-                border: 'none',
-                borderRadius: 6,
-                background: k === kind ? 'var(--surface-3)' : 'transparent',
-                color: 'var(--text-1)',
-                fontSize: 13,
-                cursor: 'pointer',
-                textAlign: 'left',
-              }}
+              className="annotation-menu-row pin-kind-menu__row"
             >
               <PinKindGlyph kind={k} size={16} />
               {PIN_KIND_LABELS[k]}

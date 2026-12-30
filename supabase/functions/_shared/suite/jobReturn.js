@@ -280,6 +280,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         // and keeps what someone else sent it since.
         const had = marker.suiteWalkBaseline;
         delete item.was;
+        delete item.taken;
         if (had?.answers && typeof had.note === 'string') {
           const now = Object.fromEntries((evidenceNow.checklistAnswers || []).map(({ id, selection }) => [id, selection]));
           const changed = (evidenceNow.notes || '') !== had.note.trim() || clean(evidenceNow.description) !== clean(had.description)

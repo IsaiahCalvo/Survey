@@ -27,6 +27,7 @@ import { archiveDeleteTitle, sameArchiveTargets } from './archiveDeleteSelection
 import SectionIconButton, { SelectModeButtons } from '../components/SectionIconButton.jsx';
 import { DocumentActionMenu } from './DocumentsLedger';
 import { isPhoneLayout } from '../utils/layoutMode.js';
+import { usePhoneBackLayer } from '../utils/backNavigation.js';
 /* The app-wide icon set. Aliased because HubShell exports its own `Icon` for
    the hub's type glyphs; this one carries the shared chevrons. */
 import AppIcon from '../Icons';
@@ -249,6 +250,7 @@ export default function ArchiveScreen({
   useEffect(() => {
     if (selectMode && !loading && items.length === 0) setSelectMode(false);
   }, [selectMode, loading, items.length]);
+  usePhoneBackLayer(selectMode, () => { setSelectMode(false); setSelectedIds(new Set()); });
 
   const toggleRow = (id) => setSelectedIds((prev) => toggleSelection(prev, id));
   /* T1 deep test 2026-11-10: a tap on an archived card did nothing on a

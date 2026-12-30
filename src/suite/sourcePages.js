@@ -334,7 +334,12 @@ const many = (count, one) => `${count} ${one}${count === 1 ? '' : 's'}`;
 export function ownPagesWords(documents, app = 'Plot') {
   const sum = { pages: 0, marks: 0, markers: 0 };
   for (const { ownPages } of documents) for (const key of Object.keys(sum)) sum[key] += ownPages?.[key] || 0;
+  return stayedWords(sum, app, `${sum.pages === 1 ? 'a page' : 'pages'} added in Survey`);
+}
+
+/** "2 marks didn't go to Plot: they are on ..." */
+export function stayedWords(sum, app, where) {
   const what = [sum.markers && many(sum.markers, 'device'), sum.marks && many(sum.marks, 'mark')].filter(Boolean).join(' and ');
   if (!what) return '';
-  return `${what} didn’t go to ${app}: ${sum.markers + sum.marks === 1 ? 'it is' : 'they are'} on ${sum.pages === 1 ? 'a page' : 'pages'} added in Survey.`;
+  return `${what} didn’t go to ${app}: ${sum.markers + sum.marks === 1 ? 'it is' : 'they are'} on ${where}.`;
 }

@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PDFDocument, PDFName, PDFArray, decodePDFRawStream } from 'pdf-lib';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
+import { hatchIconLines } from '../src/utils/hatchLines.js';
+import { resolveCloudAnnotationGeometry } from '../src/utils/cloudAnnotationGeometry.js';
 import {
-  applyHatch, HATCH_PATTERNS, HATCH_SPACING, hatchOutline, hatchPaint, hatchPatternOf, hatchSegments, hatchShapeKind,
+  applyHatch, HATCH_LINE_WIDTH, HATCH_PATTERNS, HATCH_SPACING, hatchCloudOutline, hatchOutline, hatchPaint, hatchPatternOf, hatchSegments, hatchShapeKind,
 } from '../src/utils/hatchFill.js';
 import { savePDFWithAnnotationsPdfLib } from '../src/utils/pdfAnnotationsPdfLib.js';
 
@@ -53,6 +55,62 @@ test('every pattern stays inside the shape, and a crosshatch is two diagonal set
   const d = hatchSegments(hatchOutline(o), 'diagonal').length;
   const b = hatchSegments(hatchOutline(o), 'back-diagonal').length;
   assert.equal(hatchSegments(hatchOutline(o), 'crosshatch').length, d + b);
+});
+
+// KAL-1064, owner 2026-12-30: "some lines hug the shape edge closer than
+// others ... make sure it fits in there perfectly, intentionally".
+test('the clear space at each edge is the space between two lines, at any size, border and turn', () => {
+  for (const [w, h] of [[60, 30], [97, 61], [33.3, 47.9], [250, 18], [14, 11]]) {
+    for (const strokeWidth of [0, 1, 2, 9]) {
+      for (const angle of [0, 27, 90]) {
+        for (const [pattern, size] of [['horizontal', h], ['vertical', w]]) {
+          if (size - strokeWidth < 5) continue;
+          const at = `${pattern} ${w}x${h} border ${strokeWidth} turned ${angle}`;
+          const flat = applyHatch(rect({ width: w, height: h, strokeWidth, angle }), pattern);
+          const turn = ((angle + (pattern === 'vertical' ? 90 : 0)) * Math.PI) / 180;
+          const across = (p) => p.y * Math.cos(turn) - p.x * Math.sin(turn);
+          const edges = hatchOutline(flat).map(across);
+          const lines = hatchPaint(flat).segments.map((s) => across({ x: s.x1, y: s.y1 })).sort((a, b) => a - b);
+          const half = HATCH_LINE_WIDTH / 2;
+          const gaps = lines.slice(1).map((v, i) => v - lines[i] - HATCH_LINE_WIDTH);
+          gaps.push(lines[0] - half - (Math.min(...edges) + strokeWidth / 2), Math.max(...edges) - strokeWidth / 2 - lines.at(-1) - half);
+          assert.ok(Math.max(...gaps) - Math.min(...gaps) < 1e-6, `${at}: ${gaps.map((g) => g.toFixed(2))}`);
+        }
+      }
+    }
+  }
+});
+
+test('an ellipse is even at both ends and mirrors itself', () => {
+  const segs = hatchPaint(applyHatch({ type: 'ellipse', left: 10, top: 20, rx: 49, ry: 32, stroke: '#f00', strokeWidth: 2 }, 'horizontal')).segments;
+  const ys = segs.map((s) => s.y1).sort((a, b) => a - b);
+  ys.forEach((y, i) => assert.ok(Math.abs((y - 20) - (84 - ys.at(-1 - i))) < 1e-6));
+});
+
+test('no line hugs the inner side of an L', () => {
+  const L = { type: 'polygon', left: 0, top: 0, stroke: '#f00', strokeWidth: 1, points: [[0, 0], [40, 0], [40, 34], [100, 34], [100, 70], [0, 70]].map(([x, y]) => ({ x, y })) };
+  const near = (pattern, key, side) => Math.min(...hatchPaint(applyHatch(L, pattern)).segments.map((s) => Math.abs(s[key] - side)));
+  assert.ok(near('horizontal', 'y1', 34) > HATCH_SPACING * 0.25);
+  assert.ok(near('vertical', 'x1', 40) > HATCH_SPACING * 0.25);
+});
+
+test('a cloud is hatched to its bumps, wherever it is and however it is turned', () => {
+  const cloud = (extra) => applyHatch(rect({ width: 97, height: 61, data: { pdfCloudIntensity: 2 }, ...extra }), 'horizontal');
+  const flat = cloud();
+  const ring = hatchCloudOutline(resolveCloudAnnotationGeometry(flat));
+  const top = Math.min(...ring.map((p) => p.y));
+  assert.ok(top < -3, 'the bumps stand out past the box');
+  const lines = hatchPaint(flat).segments;
+  assert.ok(Math.min(...lines.map((s) => s.y1)) - 50 - top < HATCH_SPACING * 1.5, 'the first line is one gap in from the bumps');
+  assert.ok(lines.some((s) => s.x1 < 100 - 3), 'lines run on into the side bumps');
+  assert.equal(hatchPaint(cloud({ angle: 35 })).segments.length, lines.length, 'a turn moves the lines and changes none');
+});
+
+test('the hatch icons keep even gaps too', () => {
+  const ys = hatchIconLines('horizontal').map((d) => Number(d.match(/ ([\d.]+)L/)[1]));
+  const marks = [4, ...ys, 20];
+  marks.slice(1).forEach((y, i) => assert.ok(Math.abs(y - marks[i] - 16 / 3) < 0.02, marks.join(' ')));
+  for (const p of HATCH_PATTERNS) assert.ok(hatchIconLines(p.id).length >= 2, p.id);
 });
 
 test('a concave polygon gets its lines split around the notch', () => {
@@ -147,7 +205,7 @@ test('an exported hatched cloud carries the lines in its cloud appearance', asyn
   const hatched = await apText(await exportOne(applyHatch(cloud(), 'horizontal')));
   const lineOps = (text) => (text.match(/ m [\d.-]+ [\d.-]+ l/g) || []).length;
   assert.equal(lineOps(plain), 0);
-  const expected = hatchSegments([{ x: 0, y: 0 }, { x: 120, y: 0 }, { x: 120, y: 60 }, { x: 0, y: 60 }], 'horizontal').length;
+  const expected = hatchPaint(applyHatch(cloud(), 'horizontal')).segments.length;
   assert.ok(expected >= 9);
   assert.equal(lineOps(hatched), expected, 'the same lines the page draws');
   assert.match(hatched, /0\.75 w/);

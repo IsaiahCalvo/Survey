@@ -6,7 +6,7 @@
 
 import { markCreatedAt } from './markupList.js';
 import { getSurveyMarkerAuthorId } from '../lib/collab/permissionScope.js';
-import { HATCH_LINE_WIDTH, hatchColor, hatchPaint, hatchPatternOf, hatchSegments } from './hatchFill.js';
+import { HATCH_LINE_WIDTH, hatchBorder, hatchCloudOutline, hatchColor, hatchPaint, hatchPatternOf, hatchSegments } from './hatchFill.js';
 import {
   BlendMode,
   PDFArray,
@@ -2590,11 +2590,11 @@ const buildCloudAppearance = (pdfDoc, fabricObj, pageHeight, options = {}) => {
     if (band) content.push('Q');
   }
   // Nightly 'hatch-fill': the same lines the page draws, laid out in the
-  // cloud's own (unturned) frame from its base outline; the form's /Matrix
+  // cloud's own (unturned) frame from its bumps; the form's /Matrix
   // turns them with the cloud.
   const hatchPattern = hatchPatternOf(fabricObj);
   if (hatchPattern && Array.isArray(geometry.points) && geometry.points.length >= 3) {
-    const segments = hatchSegments(geometry.points, hatchPattern);
+    const segments = hatchSegments(hatchCloudOutline(geometry), hatchPattern, { border: hatchBorder(fabricObj), cloud: true });
     const hatchPaintColor = resolvedPdfPaint(hatchColor(fabricObj), '#000000');
     if (segments.length && hatchPaintColor) {
       content.push('q 0 J');

@@ -12,6 +12,7 @@ import { exitMs } from '../utils/motion.js';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
+import { activateOrExplain } from '../utils/disabledReasonToast.js';
 
 // Nightly 'share-export-one': with `triggerIcon`, the trigger is the top
 // bar's one Share button (a full-size glyph, its own label) instead of the
@@ -120,10 +121,11 @@ export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, t
                 role="menuitem"
                 className="hub-menu__item"
                 style={{ '--menu-row': index }}
-                {...tip(item.title, 'left')}
+                aria-disabled={item.offReason ? true : undefined}
+                {...tip(item.offReason || item.title, 'left')}
                 onClick={() => {
-                  setOpen(false);
-                  item.onSelect();
+                  if (!item.offReason) setOpen(false);
+                  activateOrExplain(item.offReason, item.onSelect);
                 }}
               >
                 {item.icon ? <Icon name={item.icon} size={14} color="currentColor" /> : null}

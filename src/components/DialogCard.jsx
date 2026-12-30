@@ -107,6 +107,8 @@ function playUnmountExit(overlay, parent) {
  *   the docks, which stayed lit and live round a modal question (KAL-975). A
  *   panel that closes on a press outside itself must leave a press in a
  *   dialog alone (isModalDialogPress).
+ * @param {boolean} [props.avoidTextFields=false] open with no field picked, so
+ *   a phone's keyboard stays down (a card you may only want to read)
  * @param {import('react').ReactNode} [props.children] the body, under the message
  * @param {import('react').ReactNode} [props.footer] the buttons, right-aligned
  * @param {'div'|'form'} [props.as='div'] a form submits on Enter
@@ -124,6 +126,7 @@ export default function DialogCard({
   width = 380,
   zIndex,
   atRoot = true,
+  avoidTextFields = false,
   children,
   footer,
   as: Card = 'div',
@@ -132,7 +135,7 @@ export default function DialogCard({
 }) {
   const tip = useTooltip();
   const cardRef = useRef(null);
-  useFocusTrap(cardRef, open, { onEscape: busy ? undefined : onClose });
+  useFocusTrap(cardRef, open, { onEscape: busy ? undefined : onClose, avoidTextFields });
   useDialogGrow(cardRef, open);
   const overlayRef = useRef(null);
   const shownRef = useRef(null); // { overlay, parent } while open

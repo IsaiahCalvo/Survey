@@ -116,6 +116,8 @@ html:not([data-focus-ring='pointer']) .documents-ledger-row:focus-visible::after
 @media (pointer: coarse) {
   .home-tag-popover__field { height: 44px; }
   .home-tag-popover__field input { align-self: stretch; height: auto; font-size: 16px; }
+  /* 16px words stop the phone zooming in; the hint fits its box at 14px. */
+  .home-tag-popover__field input::placeholder { font-size: 14px; }
   .home-tag-popover__field .hub-icon-btn { width: 44px; height: 44px; margin-right: -2px; }
   .home-tag-popover__chips { gap: 8px; }
   .home-tag-chip.is-toggle { height: 44px; padding: 0 14px; font-size: 13px; border-radius: var(--radius-pill); }

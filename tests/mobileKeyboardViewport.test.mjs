@@ -466,6 +466,31 @@ test('revealAboveKeyboard scrolls the field\'s own list by the smallest amount',
   assert.equal(revealAboveKeyboard(field, { win, inset: KEYBOARD_H }), false);
 });
 
+test('a field in a form comes up with the button that sends it, when both fit (KAL-1018)', () => {
+  const list = {
+    scrollTop: 0, scrollHeight: 2000, clientHeight: 400, parentElement: null,
+    getBoundingClientRect: () => ({ top: 100, bottom: 800 }),
+  };
+  const at = (top, bottom) => () => ({ top: top - list.scrollTop, bottom: bottom - list.scrollTop, height: bottom - top });
+  const win = {
+    innerHeight: PHONE_H,
+    getComputedStyle: (el) => ({ overflowY: el === list ? 'auto' : 'visible' }),
+    document: { body: {}, documentElement: {}, querySelectorAll: () => [] },
+  };
+  const field = (top, buttonTop) => ({
+    parentElement: list, closest: () => null, getAttribute: () => null, ownerDocument: win.document,
+    getBoundingClientRect: at(top, top + 40),
+    form: { querySelector: () => ({ getBoundingClientRect: at(buttonTop, buttonTop + 44) }) },
+  });
+  const strip = PHONE_H - KEYBOARD_H - 12;
+  revealAboveKeyboard(field(560, 700), { win, inset: KEYBOARD_H });
+  assert.equal(list.scrollTop, 744 - strip);
+  // Too far apart: the field alone, as before.
+  list.scrollTop = 0;
+  revealAboveKeyboard(field(560, 1300), { win, inset: KEYBOARD_H });
+  assert.equal(list.scrollTop, 600 - strip);
+});
+
 /*
  * OWNER 2026-10-01 (iPhone): "tapping the name of a marker, the whole app moves
  * up quickly, even the header ... a whole flicker". WebKit on an iPhone CENTRES

@@ -61,6 +61,7 @@ import { useSampleDrawing } from './useSampleDrawing.js';
 import { startProCheckout } from '../hooks/useProLock.js';
 import { PRO_LOCK_FLAG, proLockPrompt } from '../utils/proLock.js';
 import useMobileEdgeSwipeBack from './useMobileEdgeSwipeBack';
+import { usePhoneBackLayer } from '../utils/backNavigation.js';
 import useModalFocusTrap from './useModalFocusTrap';
 import { useVisibleProjectSelection as useVisibleSelection } from './useVisibleProjectSelection.js';
 import {
@@ -1373,6 +1374,10 @@ export default function TemplatesEditor({
     onBack: closeMobileTemplate,
     surfaceRef: mobileSwipeSurfaceRef,
   });
+  usePhoneBackLayer(tplEdit, () => { setTplEdit(false); setSelTpls(new Set()); });
+  usePhoneBackLayer(mobileTemplateOpen, closeMobileTemplate);
+  usePhoneBackLayer(mobileTemplateOpen && catEdit, () => { setCatEdit(false); setSelCats(new Set()); });
+  usePhoneBackLayer(mobileEntitiesOpen && entityEdit, () => { setEntityEdit(false); setSelEntities(new Set()); });
 
   useEffect(() => {
     if (!modEdit) setModSearch('');

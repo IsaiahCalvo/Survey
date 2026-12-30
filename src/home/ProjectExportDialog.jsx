@@ -141,8 +141,8 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
           </ul>
         )}
         {onSend && <div className="project-export__send">
-          <button type="button" className="hub-btn dialog-touch-pad" disabled={busy || !files} onClick={() => onSend('walkthru')}>Send to Walkthru</button>
-          <button type="button" className="hub-btn dialog-touch-pad" disabled={busy || !files} onClick={() => onSend('plot')}>Send to Plot</button>
+          <button type="button" className="hub-btn dialog-touch-pad" disabled={busy || !files} onClick={() => onSend('walkthru')}><Icon name="walkthruApp" size={14} />Send to Walkthru</button>
+          <button type="button" className="hub-btn dialog-touch-pad" disabled={busy || !files} onClick={() => onSend('plot')}><Icon name="plotApp" size={14} />Send to Plot</button>
         </div>}
         <div className="xpdf-section">
           <span className="xpdf-label" id="project-export-marks">Files</span>
