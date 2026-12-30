@@ -45,6 +45,18 @@ export const lookAt = (page) => page.evaluate(() => {
     const ink = over([...parse(c.color).slice(0, 3), parse(c.color)[3] * fade], back); const k = ratio(ink, back); const big = parseFloat(c.fontSize) >= 24 || (parseFloat(c.fontSize) >= 18.66 && +c.fontWeight >= 700);
     if (k < (big ? 3 : 4.5) - 0.05) say('hard to read', e, `${k.toFixed(2)}:1`);
   }
+  // Pictures: an icon that can be used, or that says something, stands out 3:1 from the fill behind it.
+  for (const e of document.querySelectorAll('svg')) {
+    if (inPage(e) || e.closest('[disabled],[aria-disabled="true"],[inert],[data-face],[class*=avatar],[class*=swatch],[data-quick-colour],[data-svg-annotation-layer]') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const r = shown(e); if (!r || r.width < 9 || r.width > 40 || r.height < 9 || !onTop(e, r.x + r.width / 2, r.y + r.height / 2)) continue;
+    let back = [0, 0, 0, 0]; let picture = false; let fade = 1;
+    for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); fade *= +c.opacity; if (c.backgroundImage !== 'none') { picture = true; break; } back = over(back, parse(c.backgroundColor)); if (back[3] > 0.99) break; }
+    if (picture || back[3] < 0.9) continue;
+    let best = 0;
+    for (const part of e.querySelectorAll('path,rect,circle,line,polyline,polygon,ellipse')) { const c = getComputedStyle(part); for (const paint of [c.stroke, c.fill]) { if (paint === 'none' || paint.startsWith('url')) continue; const v = parse(paint); const k = v[3] * fade * +c.opacity; if (k > 0.05) best = Math.max(best, ratio(over([...v.slice(0, 3), k], back), back)); } }
+    if (!best) continue;
+    checked += 1; if (best < 2.95) say('hard to see', e.closest('button,[role],a,label') || e.parentElement, `icon ${best.toFixed(2)}:1`);
+  }
   // Things that float and stay open side by side never lie on each other.
   const floats = [...document.querySelectorAll('.props-panel:not(.props-panel--docked),.sheet-set-bar,.pinned-dock,[data-selection-quick-bar][data-visible="true"]')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width > 8 && r.height > 8);
   for (const [i, [a, p]] of floats.entries()) for (const [b, q] of floats.slice(i + 1)) if (!a.contains(b) && !b.contains(a) && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) say('one bar under another', a, `and ${String(b.className).split(' ')[0]}`);
