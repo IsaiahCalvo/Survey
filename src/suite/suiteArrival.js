@@ -111,6 +111,30 @@ export async function readLateFiles({ supabase, projectId, openDoc, templates = 
 }
 
 /**
+ * A locked drawing takes no changes, and the server turns each one down. So a walk or job with one of its drawings
+ * locked stays out as a whole, and the person hears which to unlock: else the rest would come in, and a new plan
+ * would take the locked drawing's place with no lock on it (KAL-1055).
+ */
+export async function refuseLocked({ supabase, projectId = null, userId, walk, here }) {
+  if (!here?.files?.length || !walk) return;
+  let query = supabase.from('documents').select('id, name, user_id').is('superseded_by', null);
+  query = projectId ? query.eq('project_id', projectId) : query.is('project_id', null).eq('user_id', userId);
+  // Read now, not when the window opened: the person may have unlocked it since. With no answer the send goes on.
+  const { data } = await query.not('locked_at', 'is', null);
+  const locked = new Map((data || []).map((row) => [row.id, row]));
+  const shut = here.files.filter(fromWalk(walk)).map((file) => locked.get(file.id)).filter(Boolean);
+  if (shut.length) throw new Error(lockedWords(shut, userId));
+}
+
+export function lockedWords(rows, userId) {
+  const one = rows.length === 1;
+  const which = one ? `“${rows[0].name}” is locked` : `${rows.length} of these drawings are locked (${someNames(rows.map((row) => row.name))})`;
+  const them = one ? 'it' : 'them';
+  const next = rows.every((row) => row.user_id === userId) ? `Unlock ${them}` : `Ask ${one ? 'its owner' : 'their owners'} to unlock ${them}`;
+  return `${which}, so nothing was added. ${next}, then send this again.`;
+}
+
+/**
  * A drawing of this walk or job that its owner put in Archive comes back out when the walk or job is sent again, with
  * what the crew filled in on it: a second one would have each device twice once the first is taken out by hand
  * (KAL-1055). One whose devices are on another drawing here by now stays where it is. Only its owner sees it there.
@@ -119,7 +143,7 @@ export async function readLateFiles({ supabase, projectId, openDoc, templates = 
 export async function bringFromArchive({ supabase, projectId = null, userId, openDoc, templates = [], walk, here }) {
   const none = { here, names: [] };
   if (!here?.files || !userId || !walk) return none;
-  let query = supabase.from('documents').select('id, name, file_path, content_sha256, created_at').eq('user_id', userId);
+  let query = supabase.from('documents').select('id, name, file_path, content_sha256, created_at, user_id, locked_at').eq('user_id', userId);
   query = projectId ? query.eq('project_id', projectId) : query.is('project_id', null);
   const { data, error } = await query.eq('archived', false).not('user_archived_at', 'is', null).is('archive_group_id', null).is('superseded_by', null)
     .order('created_at', { ascending: false });
@@ -136,9 +160,12 @@ export async function bringFromArchive({ supabase, projectId = null, userId, ope
   const put = (await readFiles({ supabase, rows, openDoc, templates, linkedTemplates })).filter(isOurs);
   const taken = new Set(here.files.filter(isOurs).flatMap(holds));
   const back = [];
+  const wanted = (file) => { const ids = holds(file); return ids.length > 0 && !ids.some((id) => taken.has(id)); };
+  const shut = put.filter((file) => file.locked_at && wanted(file));
+  if (shut.length) throw new Error(lockedWords(shut, userId));
   for (const file of put) {
+    if (!wanted(file)) continue;
     const ids = holds(file);
-    if (!ids.length || ids.some((id) => taken.has(id))) continue;
     const { data: restored, error: failed } = await supabase.rpc('restore_document', { p_document_id: file.id });
     if (failed || restored?.ok !== true) continue;
     back.push(file);
