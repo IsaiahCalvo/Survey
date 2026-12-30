@@ -12,6 +12,7 @@ const { excelLockNamesBeside, isAppDataPath, isClearableDirectory, isOpenableSpr
 const { createDialogPathStore } = require('./electron/dialogPathStore.cjs');
 const { openingBounds, smallestWindow, readWindowState, writeWindowState } = require('./electron/windowState.cjs');
 const { watchSheetSyncConsent } = require('./electron/sheetSyncConsent.cjs');
+const { createBrowserSignIn } = require('./electron/browserSignIn.cjs');
 const {
   resolveTrustedSupabaseOrigin,
   isTrustedSignInHost,
@@ -1362,6 +1363,32 @@ ipcMain.handle('shell:openExternal', async (event, url) => {
   }
   return await shell.openExternal(url);
 });
+
+// KAL-1078: a sign-in opens in the person's own browser and answers on this
+// computer (src/electron/browserSignIn.cjs).
+const browserSignIn = createBrowserSignIn({
+  openExternal: (url) => shell.openExternal(url),
+  onConsent: (finish) => {
+    if (surveyMainWindow && !surveyMainWindow.isDestroyed()) surveyMainWindow.webContents.send('sheetSync:consent', finish);
+  },
+  onAnswer: () => {
+    if (!surveyMainWindow || surveyMainWindow.isDestroyed()) return;
+    if (surveyMainWindow.isMinimized()) surveyMainWindow.restore();
+    surveyMainWindow.show();
+    app.focus({ steal: true });
+    surveyMainWindow.focus();
+  },
+});
+function signInPage(url) {
+  const { protocol, hostname, href } = new URL(url);
+  const local = protocol === 'http:' && (hostname === '127.0.0.1' || hostname === 'localhost'); // a test server
+  if (protocol !== 'https:' && !local) throw new Error('Not a sign-in page');
+  return href;
+}
+ipcMain.handle('signIn:start', () => browserSignIn.start());
+ipcMain.handle('signIn:open', (_event, url) => browserSignIn.open(signInPage(url)));
+ipcMain.handle('signIn:openConsent', (_event, url) => browserSignIn.openConsent(signInPage(url)));
+ipcMain.handle('signIn:cancel', () => browserSignIn.cancel());
 
 // #2339: the page says which Survey account is signed in (null when none), so
 // only that account's dialog-picked files stay trusted.

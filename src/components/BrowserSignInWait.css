@@ -1,0 +1,47 @@
+.browser-sign-in-wait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 6px 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--hover);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+}
+
+.browser-sign-in-wait > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.browser-sign-in-wait > button {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+
+.browser-sign-in-wait > button:hover {
+  background: var(--surface-3);
+}
+
+.browser-sign-in-wait > button:active {
+  background: var(--pressed);
+  transition: none;
+}
+
+.browser-sign-in-wait > button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}

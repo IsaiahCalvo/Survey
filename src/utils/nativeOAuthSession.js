@@ -89,36 +89,10 @@ export function openNativeOAuthSession(url, { win = defaultWindow(), timeoutMs =
   });
 }
 
-// Signs in with Google or Microsoft through the shell's sign-in sheet.
-// `createSignInClient` makes a throwaway Supabase client in PKCE mode: it holds
-// the PKCE secret in memory for this one sign-in, and the finished session is
-// handed to the app's own client with setSession.
-export async function signInThroughNativeSession({
-  supabase,
-  createSignInClient,
-  provider,
-  redirectTo,
-  scopes,
-  queryParams,
-  win = defaultWindow(),
-}) {
-  const client = createSignInClient();
-  if (!client) throw new Error('Supabase is not configured');
-  const { data, error } = await client.auth.signInWithOAuth({
-    provider,
-    options: {
-      redirectTo,
-      skipBrowserRedirect: true,
-      ...(scopes ? { scopes } : {}),
-      ...(queryParams ? { queryParams } : {}),
-    },
-  });
-  if (error) throw error;
-  if (!data?.url) throw new Error('Could not open the sign-in page. Try again.');
-
-  const start = nativeShellAuth(win)?.kalvoeSignIn ? kalvoeSignInStart(data.url) : data.url;
-  const opened = await openNativeOAuthSession(start, { win });
+// The answer a sign-in page came back with, as the app's own session.
+async function finishSignIn({ supabase, client, opened }) {
   if (opened.cancelled) return { cancelled: true };
+  if (opened.timedOut) throw new Error('Sign-in timed out. Try again.');
 
   const answer = parseOAuthReturn(opened.url);
   if (!answer) throw new Error('Sign-in did not come back to Survey. Try again.');
@@ -136,4 +110,49 @@ export async function signInThroughNativeSession({
   });
   if (setError) throw setError;
   return signedIn;
+}
+
+// Signs in on a page outside the app and trades its one-time code for a
+// session. `createSignInClient` makes a throwaway Supabase client in PKCE mode:
+// it holds the PKCE secret in memory for this one sign-in, and the finished
+// session is handed to the app's own client with setSession.
+// `getPage(client)` asks the server for the page; `open(url)` shows it and
+// resolves { url } with the answer, or { cancelled }.
+export async function signInOutside({ supabase, createSignInClient, getPage, open }) {
+  const client = createSignInClient();
+  if (!client) throw new Error('Supabase is not configured');
+  const { data, error } = await getPage(client);
+  if (error) throw error;
+  if (!data?.url) throw new Error('Could not open the sign-in page. Try again.');
+  return finishSignIn({ supabase, client, opened: await open(data.url) });
+}
+
+// Google or Microsoft through the phone shell's sign-in sheet.
+export function signInThroughNativeSession({
+  supabase,
+  createSignInClient,
+  provider,
+  redirectTo,
+  scopes,
+  queryParams,
+  win = defaultWindow(),
+}) {
+  return signInOutside({
+    supabase,
+    createSignInClient,
+    getPage: (client) => client.auth.signInWithOAuth(providerPage({ provider, redirectTo, scopes, queryParams })),
+    open: (url) => openNativeOAuthSession(nativeShellAuth(win)?.kalvoeSignIn ? kalvoeSignInStart(url) : url, { win }),
+  });
+}
+
+export function providerPage({ provider, redirectTo, scopes, queryParams }) {
+  return {
+    provider,
+    options: {
+      redirectTo,
+      skipBrowserRedirect: true,
+      ...(scopes ? { scopes } : {}),
+      ...(queryParams ? { queryParams } : {}),
+    },
+  };
 }

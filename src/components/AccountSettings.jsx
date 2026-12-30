@@ -14,6 +14,7 @@ import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
 import { useMSGraph } from '../contexts/MSGraphContext';
 import { getSupabaseSession, supabase } from '../supabaseClient';
 import StripeCheckout from './StripeCheckout';
+import BrowserSignInWait from './BrowserSignInWait.jsx';
 import { driveCall } from '../services/driveFilesClient.js';
 import { useProLock } from '../hooks/useProLock.js';
 import UsageIndicator from './UsageIndicator';
@@ -1628,6 +1629,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                 <p className="account-section-description">
                   The accounts linked to your Kal Voe account.
                 </p>
+                <BrowserSignInWait />
                 {identityError && <p role="alert" className="account-connected-error">{identityError}</p>}
                 {guest && (
                   <div className="account-connected-account" data-linked-account="kalvoe" data-state="none">
@@ -1669,7 +1671,8 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                         if (proLocked('onedrive')) return;
                         if (await msLogin() === false) setIdentityError('Microsoft sign-in did not finish. Try again.');
                       } else if (row.action === 'link') {
-                        await linkGoogleAccount();
+                        // A web page leaves for Google; the desktop and phone apps stay here.
+                        if (!(await linkGoogleAccount())) setIdentities(await getLinkedIdentities());
                       } else if (row.action === 'unlink') {
                         const kept = drives[row.key];
                         if (kept?.connected) {

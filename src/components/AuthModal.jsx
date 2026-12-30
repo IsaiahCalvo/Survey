@@ -26,6 +26,7 @@ import { termsAcceptance } from '../legal/legalVersions';
 import { SUITE_ACCOUNT_NAME, SUITE_APPS_LINE } from '../suite/suiteName.js';
 import { failureWords } from '../utils/failureWords.js';
 import { usesAccountsPage } from '../utils/kalvoeAccounts.js';
+import BrowserSignInWait from './BrowserSignInWait.jsx';
 import AccountsHandOff from './AccountsHandOff.jsx';
 
 // Each opening gets a fresh form, including the password fields and challenge.
@@ -248,7 +249,9 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
         if (!domain) throw new Error('Enter your work email or company domain, like acme.com.');
         try {
           noteCompanySignInAttempt(domain);
-          await authAnswerWithin(signInWithSSO(domain, captchaToken));
+          const going = await authAnswerWithin(signInWithSSO(domain, captchaToken));
+          // The desktop app: the company's page is open in the browser.
+          if ((await going?.finish)?.cancelled) resetCaptcha();
         } catch (ssoError) {
           if (isAuthNoAnswer(ssoError)) throw ssoError;
           throw new Error(companySignInErrorMessage(ssoError, domain));
@@ -363,6 +366,7 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
           </p>
         </div>
 
+        <BrowserSignInWait />
         {error && <div role="alert" className="auth-error">{error}</div>}
         {(message || (mode === 'login' && !error && reason)) && (
           <div role="status" className="auth-message">{message || reason}</div>

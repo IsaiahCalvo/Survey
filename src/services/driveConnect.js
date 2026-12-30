@@ -1,6 +1,7 @@
 // The Microsoft or Google sign-in behind "Connect" in the OneDrive and Google
 // Drive dialogs (driveFilesClient.js connectForDrive).
 import { forgetClaim, readClaim, readClaimResult, tellClaimResult } from './sheetSyncClaim.js';
+import { desktopWayOut } from '../utils/desktopSignIn.js';
 import { openConsentTab, sendConsentTab } from './consentTab.js';
 
 const CONNECT_POLL_MS = 2000;
@@ -13,8 +14,8 @@ const REFUSED = {
 
 /**
  * Microsoft or Google sign-in, the same one live Excel / Sheets sync uses:
- * opens the consent page (the desktop app's own window, the system browser on
- * phones), claims the code it hands back, and resolves { ok } once the server
+ * opens the consent page (the person's own browser on a computer and a
+ * phone), claims the code it hands back, and resolves { ok } once the server
  * has the sign-in. Call it straight from the click: the web opens its tab
  * before anything is awaited.
  *
@@ -31,16 +32,17 @@ export async function runDriveConnect(provider, { call, kind, onPage, signal, op
   const closeTab = () => { try { tab?.close(); } catch { /* already closed */ } };
   // "Connected" only proves this sign-in worked when the account was not
   // connected before it: an old sign-in that has ended can still be listed.
+  const out = kind === 'desktop' ? await desktopWayOut() : null;
   const [res, before] = await Promise.all([
-    call('connect', { appOrigin: window.location.origin, provider, client: kind }),
+    call('connect', { appOrigin: window.location.origin, provider, client: kind, ...(out ? { back: out.back } : {}) }),
     call('status', {}),
   ]);
-  if (res?.error || !res?.url) { closeTab(); return { ok: false, error: res?.error || `Could not start ${company} sign-in.` }; }
-  if (signal?.aborted) { closeTab(); return stopped; }
+  if (res?.error || !res?.url) { closeTab(); out?.close(); return { ok: false, error: res?.error || `Could not start ${company} sign-in.` }; }
+  if (signal?.aborted) { closeTab(); out?.close(); return stopped; }
   const wasOff = Boolean(before) && !before.error && !isConnected(before);
   const started = Date.now();
   if (kind === 'web') onPage?.({ url: res.url, blocked: !sendConsentTab(tab, res.url) });
-  else window.open(res.url, '_blank', 'noopener');
+  else if (!(await out?.openConsent(res.url))) window.open(res.url, '_blank', 'noopener');
   let refused = null;
   const stopListening = window.electronAPI?.onSheetSyncConsent?.((finish) => {
     if (finish?.provider === provider && finish.result && finish.result !== 'finish' && finish.result !== 'connected') refused = finish.result;
@@ -68,6 +70,7 @@ export async function runDriveConnect(provider, { call, kind, onPage, signal, op
     }
     return { ok: false, error: `${company} sign-in did not finish. Try again.` };
   } finally {
+    out?.close();
     stopListening?.();
   }
 }

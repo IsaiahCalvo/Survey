@@ -22,6 +22,7 @@ import { failureWords } from '../utils/failureWords.js';
 import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 import { onSheetPanelRequest, takeSheetPanelRequest } from '../services/sheetPanelRequest.js';
+import { desktopWayOut } from '../utils/desktopSignIn.js';
 
 // While the survey is open. An Excel workbook's version moves within a
 // second or two of an edit, and checking it is one cheap read, so Excel is
@@ -259,18 +260,21 @@ function useSheetSync({ documentId, template, markers, enabled }) {
     // On the web the sign-in tab is opened now, while the click still counts
     // (consentTab.js).
     const tab = kind === 'web' ? openConsentTab(who) : null;
-    const res = await sheetSyncCall('connect', { appOrigin: window.location.origin, provider, client: kind });
+    // The desktop app opens the person's own browser and waits for its answer.
+    const out = kind === 'desktop' ? await desktopWayOut() : null;
+    const res = await sheetSyncCall('connect', { appOrigin: window.location.origin, provider, client: kind, ...(out ? { back: out.back } : {}) });
     if (res?.error || !res?.url) {
       try { tab?.close(); } catch { /* already closed */ }
+      out?.close();
       setError(failureWords(`Could not start ${who} sign-in`, res?.error));
       return;
     }
     setError(null);
     const started = Date.now();
     if (kind === 'web' && !sendConsentTab(tab, res.url)) setConsentLink({ provider, url: res.url });
-    if (kind !== 'web') window.open(res.url, '_blank', 'noopener');
-    // The consent page opens in its own tab (the desktop app's own window, the
-    // system browser on phones). Its code comes back on its own
+    if (kind !== 'web' && !(await out?.openConsent(res.url))) window.open(res.url, '_blank', 'noopener');
+    // The consent page opens in its own tab (the person's own browser from
+    // the desktop and phone apps). Its code comes back on its own
     // (sheetSyncClaim.js); claim it, then watch for the sign-in to land.
     let refused = null;
     const stopListening = window.electronAPI?.onSheetSyncConsent?.((finish) => {
@@ -306,6 +310,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
       }
       setError(`${who} sign-in did not finish. Try again.`);
     } finally {
+      out?.close();
       stopListening?.();
       setConsentLink(null);
       setConnectNote(null);
