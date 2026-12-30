@@ -19,6 +19,7 @@ import { buildRegionOutlinePathD, buildSmoothVertexLookup, getRegionSmoothFlags,
 import { isUndoKeyEvent, isRedoKeyEvent } from './utils/undoRedoHotkeys';
 import { calculateViewportSafePosition } from './utils/menuPositioning';
 import { HANDLE_FILL, HANDLE_RING, HANDLE_RADIUS } from './utils/handleStyle';
+import { holdScreenSize } from './utils/liveHandleZoom.js';
 // KAL-301 REDO: rotation chrome copies the day-one standard implementation.
 // - normalizeAngle: same drag math; Shift steps by the snap angle
 //   convention as useSVGInteraction.js's rotate branch (Phase 9/EDIT-11).
@@ -60,6 +61,12 @@ const MOUSE_CLICK_SLOP_PX = 4;
 // A pasted or duplicated area lands this many page units down-right.
 const AREA_PASTE_STEP = 12;
 const REGION_HANDLE_BLUE = HANDLE_RING;
+// The layer is laid out in screen px and scales with the page in a pinch, so
+// lines and grabbers grew to five times their size and snapped back. The layer
+// carries --screen-size-k while that lasts (utils/liveHandleZoom.js).
+const onScreen = (px) => `calc(${px}px * var(--screen-size-k, 1))`;
+const HANDLE_AT_POINT = 'translate(-50%, -50%) scale(var(--screen-size-k, 1))';
+const HELD_IN_PLACE = { transform: 'scale(var(--screen-size-k, 1))', transformBox: 'fill-box', transformOrigin: 'center' };
 // Unified white-fill / blue-ring handle look (shared with every other handle).
 const REGION_HANDLE_STROKE = HANDLE_RING;
 const REGION_HANDLE_FILL = HANDLE_FILL;
@@ -663,6 +670,9 @@ const RegionSelectionTool = ({
       `rect=${targetRect ? `${Math.round(targetRect.left)},${Math.round(targetRect.top)},${Math.round(targetRect.width)}x${Math.round(targetRect.height)}` : 'none'}`
     );
   }, [active, targetElement, currentPageId, currentSpaceId, activeTool]);
+
+  const layerShows = Boolean(active && canvasRect && targetElement);
+  useLayoutEffect(() => (layerShows ? holdScreenSize(containerRef.current) : undefined), [layerShows, targetElement]);
 
   // Layout effect: the first measurement of a (new) page lands before paint.
   useLayoutEffect(() => {
@@ -3513,7 +3523,7 @@ const RegionSelectionTool = ({
     top: `${cy}px`,
     width: `${TOUCH_HANDLE_HIT_PX}px`,
     height: `${TOUCH_HANDLE_HIT_PX}px`,
-    transform: 'translate(-50%, -50%)',
+    transform: HANDLE_AT_POINT,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -3607,8 +3617,7 @@ const RegionSelectionTool = ({
                 height={currentRect.height * displayScaleY}
                 fill={effectiveSelectionMode === REGION_OPERATIONS.SUBTRACT ? "rgba(226, 74, 74, 0.12)" : "rgba(74, 144, 226, 0.12)"}
                 stroke={effectiveSelectionMode === REGION_OPERATIONS.SUBTRACT ? "#E24A4A" : "#4A90E2"}
-                strokeWidth="2"
-                strokeDasharray="8 6"
+                style={{ strokeWidth: onScreen(2), strokeDasharray: `${onScreen(8)} ${onScreen(6)}` }}
               />
             )}
 
@@ -3624,8 +3633,7 @@ const RegionSelectionTool = ({
                   height={(box.bottom - box.top) * displayScaleY}
                   fill={crossing ? 'rgba(0, 200, 100, 0.15)' : 'rgba(0, 100, 255, 0.15)'}
                   stroke={crossing ? 'rgba(0, 200, 100, 0.8)' : 'rgba(0, 100, 255, 0.8)'}
-                  strokeWidth={1}
-                  strokeDasharray={crossing ? '5,5' : undefined}
+                  style={{ strokeWidth: onScreen(1), strokeDasharray: crossing ? onScreen(5) : undefined }}
                 />
               );
             })()}
@@ -3635,7 +3643,7 @@ const RegionSelectionTool = ({
                 d={polygonPreviewPath}
                 fill={effectiveSelectionMode === REGION_OPERATIONS.SUBTRACT ? "rgba(226, 74, 74, 0.12)" : "rgba(74, 144, 226, 0.12)"}
                 stroke={effectiveSelectionMode === REGION_OPERATIONS.SUBTRACT ? "#E24A4A" : "#4A90E2"}
-                strokeWidth="2"
+                style={{ strokeWidth: onScreen(2) }}
                 strokeLinejoin="round"
                 strokeLinecap="round"
               />
@@ -3655,7 +3663,7 @@ const RegionSelectionTool = ({
               const showChecks = pts.length >= REGION_POLYGON_MIN_CORNERS;
               const tickR = 4.6;
               const check = (point, action) => (
-                <g key={action} data-region-polygon-check={action}>
+                <g key={action} data-region-polygon-check={action} style={HELD_IN_PLACE}>
                   <circle cx={point.x} cy={point.y} r={POLY_FINISH_CONTROL_SCREEN_RADIUS} fill={subtract ? ink : POLY_FINISH_CONTROL_FILL} stroke={HANDLE_FILL} strokeWidth={2} />
                   <path
                     d={`M ${point.x - tickR} ${point.y + tickR * 0.05} L ${point.x - tickR * 0.26} ${point.y + tickR * 0.72} L ${point.x + tickR * 1.05} ${point.y - tickR * 0.85}`}
@@ -3670,12 +3678,12 @@ const RegionSelectionTool = ({
               return (
                 <g data-region-polygon-preview="true">
                   {ring.length > 2 && <path d={`${d} Z`} fill={subtract ? 'rgba(226, 74, 74, 0.12)' : 'rgba(74, 144, 226, 0.12)'} stroke="none" />}
-                  <path d={d} fill="none" stroke={ink} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+                  <path d={d} fill="none" stroke={ink} style={{ strokeWidth: onScreen(2) }} strokeLinejoin="round" strokeLinecap="round" />
                   {ring.length > 2 && (
-                    <path d={`M ${ring[ring.length - 1].x} ${ring[ring.length - 1].y} L ${pts[0].x} ${pts[0].y}`} fill="none" stroke={ink} strokeWidth="1.5" strokeDasharray="6 5" opacity="0.7" />
+                    <path d={`M ${ring[ring.length - 1].x} ${ring[ring.length - 1].y} L ${pts[0].x} ${pts[0].y}`} fill="none" stroke={ink} style={{ strokeWidth: onScreen(1.5), strokeDasharray: `${onScreen(6)} ${onScreen(5)}` }} opacity="0.7" />
                   )}
                   {pts.map((point, index) => (
-                    <circle key={index} cx={point.x} cy={point.y} r={3.5} fill="#fff" stroke={ink} strokeWidth="1.5" />
+                    <circle key={index} cx={point.x} cy={point.y} r={3.5} fill="#fff" stroke={ink} strokeWidth="1.5" style={HELD_IN_PLACE} />
                   ))}
                   {showChecks && check(pts[0], 'close')}
                   {showChecks && check(pts[pts.length - 1], 'finish')}
@@ -3744,8 +3752,7 @@ const RegionSelectionTool = ({
                       fill="rgba(74, 144, 226, 0.22)"
                       fillRule="evenodd"
                       stroke="#4A90E2"
-                      strokeWidth="2"
-                      style={{ pointerEvents: 'none' }} // Visual only
+                      style={{ strokeWidth: onScreen(2), pointerEvents: 'none' }} // Visual only
                     />
                   );
                 }
@@ -3772,8 +3779,8 @@ const RegionSelectionTool = ({
                     d={path}
                     fill="rgba(245, 166, 35, 0.18)"
                     stroke="#F5A623"
-                    strokeWidth={2.5}
                     style={{
+                      strokeWidth: onScreen(2.5),
                       pointerEvents: effectiveToolType === 'move' && !mobileMode ? 'visiblePainted' : 'none',
                       cursor: effectiveToolType === 'move' ? 'move' : 'default'
                     }}
@@ -3831,8 +3838,7 @@ const RegionSelectionTool = ({
                   height={(maxY - minY) * displayScaleY}
                   fill="none"
                   stroke={REGION_HANDLE_BLUE}
-                  strokeWidth={1}
-                  strokeDasharray="4 3"
+                  style={{ strokeWidth: onScreen(1), strokeDasharray: `${onScreen(4)} ${onScreen(3)}` }}
                   pointerEvents="none"
                 />
               );
@@ -3878,6 +3884,8 @@ const RegionSelectionTool = ({
                   <g
                     className="rotation-handle"
                     data-rotation-handle="mtr"
+                    // About the middle of the box's top edge, so its distance holds too.
+                    style={{ transform: 'scale(var(--screen-size-k, 1))', transformOrigin: `${mtX}px ${top}px` }}
                     onPointerEnter={handleRotHandleHoverEnter}
                     onPointerLeave={handleRotHandleHoverLeave}
                   >
@@ -3998,7 +4006,7 @@ const RegionSelectionTool = ({
                       width: `${width}px`,
                       height: `${height}px`,
                       background: 'transparent',
-                      border: `2px dashed ${REGION_HANDLE_BLUE}`,
+                      border: `${onScreen(2)} dashed ${REGION_HANDLE_BLUE}`,
                       borderRadius: '0px',
                       // Phone: the box is drawn only; a touch inside it reaches
                       // the page and handleMouseDown drags the area from there.
@@ -4034,7 +4042,7 @@ const RegionSelectionTool = ({
                       position: 'absolute',
                       left: `${x}px`,
                       top: `${y}px`,
-                      transform: 'translate(-50%, -50%)',
+                      transform: HANDLE_AT_POINT,
                       width: `${HANDLE_RADIUS * 2}px`,
                       height: `${HANDLE_RADIUS * 2}px`,
                       borderRadius: '50%',
@@ -4098,7 +4106,7 @@ const RegionSelectionTool = ({
                         position: 'absolute',
                         left: `${mx}px`,
                         top: `${my}px`,
-                        transform: 'translate(-50%, -50%)',
+                        transform: HANDLE_AT_POINT,
                         width: pillWidth,
                         height: pillHeight,
                         borderRadius: '4px',
@@ -4179,7 +4187,7 @@ const RegionSelectionTool = ({
                       width: `${width}px`,
                       height: `${height}px`,
                       background: 'transparent',
-                      border: `2px dashed ${REGION_HANDLE_BLUE}`,
+                      border: `${onScreen(2)} dashed ${REGION_HANDLE_BLUE}`,
                       borderRadius: '0px',
                       // Phone: the box is drawn only; a touch inside it reaches
                       // the page and handleMouseDown drags the area from there.
@@ -4221,7 +4229,7 @@ const RegionSelectionTool = ({
                           position: 'absolute',
                           left: `${left + (handle.offsetX * width)}px`,
                           top: `${top + (handle.offsetY * height)}px`,
-                          transform: 'translate(-50%, -50%)',
+                          transform: HANDLE_AT_POINT,
                           width: handleWidth,
                           height: handleHeight,
                           borderRadius: handleRadius,
