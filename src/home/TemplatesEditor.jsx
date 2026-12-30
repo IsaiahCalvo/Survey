@@ -140,6 +140,7 @@ import CategoryTypesRow from './CategoryTypesRow.jsx';
 import { categoryTypesOf, normalizeEntryName } from '../library/libraryModel.js';
 import useMenuExit from '../hooks/useMenuExit.js';
 import Spinner from '../components/Spinner.jsx';
+import { failureWords } from '../utils/failureWords.js';
 
 // Nightly 'own-excel-layouts': the dialog and its store load when first opened.
 const OwnExcelLayoutDialog = lateDialog(() => Promise.all([
@@ -2318,15 +2319,17 @@ export default function TemplatesEditor({
        responses keyed under it become true orphans, but the user explicitly
        asked. We still respect the host's reported usage count to be safe. */
     let usage = 0;
+    let trouble = null;
     if (typeof getChecklistItemUsageCount === 'function') {
       try {
         usage = await getChecklistItemUsageCount(itemId);
       } catch (err) {
         console.warn('[ChecklistArchive] usage probe failed:', err);
         usage = null;
+        trouble = err;
       }
       if (!Number.isSafeInteger(usage) || usage < 0) {
-        showToast('Couldn’t check for saved answers. The item is still here. Check your connection and try again.', 'warn');
+        showToast(failureWords('Couldn’t check for saved answers. The item is still here', trouble, { alwaysSay: true }), 'warn');
         return;
       }
     }

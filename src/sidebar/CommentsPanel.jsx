@@ -57,6 +57,7 @@ import { PIN_KIND_LABELS, pinCode } from '../utils/pagePins.js';
 import { failureWords } from '../utils/failureWords.js';
 import { marksHidden, setMarksHidden } from '../utils/marksHidden.js';
 import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from '../utils/keptWords.js';
+import { loadFailedWords } from '../utils/loadFailedWords.js';
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -679,7 +680,7 @@ export default function CommentsPanel({
       {status === 'loading' && threads.length === 0 && <div className="comments-empty">Loading comments…</div>}
       {status === 'error' && (
         <div className="comments-empty">
-          Comments couldn’t load. Check your connection.
+          {loadFailedWords('Comments couldn’t load')}
           <button type="button" className="hub-btn panel-empty__btn" onClick={reload}>Try again</button>
         </div>
       )}

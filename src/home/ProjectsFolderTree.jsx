@@ -1244,9 +1244,9 @@ export default function ProjectsFolderTree({
       const { setProjectClosed } = await loadProjectSettings();
       const res = await setProjectClosed(proj.id, closed);
       if (res.error) { patchProject(proj.id, before); showToast(failureWords('Could not save that change', res.error), 'error'); return; }
-    } catch {
+    } catch (err) {
       patchProject(proj.id, before);
-      showToast('Could not update the project. Check your connection and try again.', 'error');
+      showToast(failureWords('Could not save that change', err), 'error');
       return;
     }
     onProjectsChanged?.();

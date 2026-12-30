@@ -3758,8 +3758,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // The upload may still be pending, or the object may need recovery.
         showToast('The PDF file is unavailable. Your document and annotations were kept. Try again, or re-upload the original PDF to the same project.', 'error');
       } else {
-        // Network or other temporary error - show message
-        showToast('Unable to open document. Please check your connection and try again.', 'error');
+        showToast(failureWords('Couldn’t open the document', error, { alwaysSay: true }), 'error');
       }
     }
   };
@@ -3947,9 +3946,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     } catch (error) {
       console.error('[home-download] failed', error);
       dismissToast(id);
-      showToast(navigator.onLine === false
-        ? 'Survey couldn’t make the PDF. Check your connection and try again.'
-        : 'Survey couldn’t make the PDF. Try again.', 'error');
+      showToast(failureWords('Couldn’t make the PDF', error), 'error');
     } finally {
       homeDownloadBusyRef.current = false;
     }
@@ -4465,7 +4462,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         console.error('[PdfTools] download failed', err);
         throw new ToolError(globalThis.navigator?.onLine === false
           ? 'You’re offline. Open the document first, then use PDF tools from its menu.'
-          : 'Couldn’t get this document. Check your connection and try again.');
+          : failureWords('Couldn’t get this document', err));
       }
     },
   });
