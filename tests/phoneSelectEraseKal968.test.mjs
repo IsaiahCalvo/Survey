@@ -63,15 +63,15 @@ test('every pick: blue wash, white grabbers, rotate below; larger on a phone', a
   assert.ok(spec.rotationOffset >= 36);
   const overlay = read('../src/components/SVGSelectionOverlay.jsx');
   assert.match(overlay, /const phone = usePhoneLayout\(\);/);
-  // Below the frame, unless the view's chrome covers that spot (rotateGrabberRoom.js).
-  assert.match(overlay, /mtr: rotateAbove\n\s+\? \{ x: baseHandles\.mt\.x, y: baseHandles\.mt\.y - handleSpec\.rotationOffset \}\n\s+: \{ x: baseHandles\.mb\.x, y: baseHandles\.mb\.y \+ handleSpec\.rotationOffset \}/);
-  assert.match(overlay, /const \[rotateAbove, setRotateAbove\] = useState\(false\);/);
+  // Below the frame, unless the view's chrome covers that spot (moveGripRoom.js).
+  const { HANDLE_PAIR_SPOTS } = await import('../src/utils/moveGripRoom.js');
+  assert.deepEqual(HANDLE_PAIR_SPOTS[0], { above: false, slide: 0 });
   assert.match(overlay, /fill=\{PICK_FRAME_FILL\}\n\s+stroke="#4a90e2"/);
   assert.match(overlay, /\{hideBoundingBox && \(\n\s+<rect\n\s+data-pick-wash="true"/);
   assert.match(overlay, /const handleRing = HANDLE_EDGE;/);
   const head = overlay.slice(0, overlay.indexOf('export function SelectionLockBadge'));
   assert.equal((head.match(/stroke=\{HANDLE_RING\}/g) || []).length, 0);
-  assert.equal((head.match(/stroke=\{handleRing\}/g) || []).length, 4);
+  assert.equal((head.match(/stroke=\{handleRing\}/g) || []).length, 3);
 });
 
 // With rotate below the frame, a turn counts from where the grabber was
@@ -90,20 +90,21 @@ test('every shape turns from the grab, not from the pointer\'s bearing', async (
 // (the sheet bar at the view's foot) covers its spot below, or that spot is
 // out of the view; it comes back below as soon as the spot is free.
 test('the rotate grabber flips above only when its spot below is covered', async () => {
-  const { resolveRotateAbove, grabberSpotFree } = await import('../src/utils/rotateGrabberRoom.js');
-  const centre = { x: 100, y: 100 };
-  const below = { x: 100, y: 160 };
-  const above = { x: 100, y: 40 };
-  const freeExcept = (taken) => (x, y) => !(Math.abs(x - taken.x) < 1 && Math.abs(y - taken.y) < 1);
-  assert.equal(resolveRotateAbove({ isAbove: false, current: below, centre, spotFree: () => true }), false);
-  assert.equal(resolveRotateAbove({ isAbove: false, current: below, centre, spotFree: freeExcept(below) }), true);
+  const { grabberSpotFree } = await import('../src/utils/rotateGrabberRoom.js');
+  const { handlePairPlaces, pickHandlePairPlace } = await import('../src/utils/moveGripRoom.js');
+  const middle = { x: 100, y: 100 };
+  const places = handlePairPlaces({ top: middle, bottom: middle, offset: 60, gap: 40, move: false });
+  const above = (current, spotFree) => places[pickHandlePairPlace({ places, current, spotFree })].above;
+  const notBelow = (_x, y) => y < 100;
+  assert.equal(above(0, () => true), false);
+  assert.equal(above(0, notBelow), true);
   // Flipped, it comes back below once the spot is free...
-  assert.equal(resolveRotateAbove({ isAbove: true, current: above, centre, spotFree: () => true }), false);
+  assert.equal(above(1, () => true), false);
   // ...stays above while it is not...
-  assert.equal(resolveRotateAbove({ isAbove: true, current: above, centre, spotFree: freeExcept(below) }), true);
-  // ...and never flips when both spots are taken.
-  assert.equal(resolveRotateAbove({ isAbove: false, current: below, centre, spotFree: () => false }), false);
-  assert.equal(resolveRotateAbove({ isAbove: true, current: above, centre, spotFree: () => false }), true);
+  assert.equal(above(1, notBelow), true);
+  // ...and never flips when every spot is taken.
+  assert.equal(above(0, () => false), false);
+  assert.equal(above(1, () => false), true);
 
   const rect = { top: 0, bottom: 500, left: 0, right: 800 };
   const inside = { contains: (el) => el === 'page' };
@@ -111,6 +112,7 @@ test('the rotate grabber flips above only when its spot below is covered', async
   const docAt = (el) => ({ elementFromPoint: () => el });
   assert.equal(grabberSpotFree(docAt('page'), viewer, 100, 100, 10), true);
   assert.equal(grabberSpotFree(docAt('page'), viewer, 100, 495, 10), false, 'past the view foot');
+  assert.equal(grabberSpotFree(docAt('page'), viewer, 795, 100, 10), false, 'half past the view side');
   const sheetBar = { closest: () => null };
   assert.equal(grabberSpotFree(docAt(sheetBar), viewer, 100, 100, 10), false, 'under the sheet bar');
   const quickBar = { closest: (sel) => (sel.includes('data-selection-quick-bar') ? {} : null) };

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { grabberSpotFree, guardRotateFlip, MAX_FLIPS_PER_PLACE, resolveRotateAbove } from '../src/utils/rotateGrabberRoom.js';
+import { grabberSpotFree, guardRotateFlip, MAX_FLIPS_PER_PLACE } from '../src/utils/rotateGrabberRoom.js';
+import { pickHandlePairPlace } from '../src/utils/moveGripRoom.js';
 import { isPressOnOverhangingGrip } from '../src/utils/toolPressRouting.js';
 import { createToolKeyBurst } from '../src/utils/toolKeyBurst.js';
 import { SHAPE_KEY_TOOLS } from '../src/utils/cloudShapeTool.js';
@@ -29,13 +30,13 @@ test('a bar under the quick bar still counts as covering the spot', () => {
 
 test('the rotate grabber settles even when every flip changes the answer', () => {
   const guard = { key: null, flips: 0 };
-  const centre = { x: 100, y: 100 };
   let isAbove = false;
   let flips = 0;
   for (let look = 0; look < 60; look += 1) {
     // Below reads taken while the grabber is there and free once it left.
-    const spotFree = (_x, y) => (y > centre.y ? isAbove : true);
-    const wanted = resolveRotateAbove({ isAbove, current: { x: 100, y: isAbove ? 40 : 160 }, centre, spotFree });
+    const places = [{ rotate: { x: 100, y: 160 } }, { rotate: { x: 100, y: 40 } }];
+    const spotFree = (_x, y) => (y > 100 ? isAbove : true);
+    const wanted = pickHandlePairPlace({ places, current: isAbove ? 1 : 0, spotFree }) === 1;
     assert.notEqual(wanted, isAbove, 'the two looks disagree for ever');
     const next = guardRotateFlip(guard, 'same place', isAbove, wanted);
     if (next !== isAbove) flips += 1;
