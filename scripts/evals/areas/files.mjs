@@ -144,4 +144,12 @@ export default [
     name: 'an Annotated copy of a 36-sheet set, from the press to the file', kind: 'speed',
     async run(t) { const { page } = await start(t, 'big', `${t.FIX}/package2-rev4.pdf`); await t.draw(page, 'r', [0.1, 0.1, 0.25, 0.25]); await t.idle(page); return t.fast((await exportPdf(page, t, 'Annotated')).ms, 3000, 15000); },
   },
+  {
+    name: 'the message that a package is being made leaves when the answer comes', kind: 'look',
+    async run(t) {
+      const { page } = await start(t, 'message'); await t.button(page, 'Share or export').click(); await t.wait(350); await page.getByRole('menuitem', { name: /review package/ }).filter({ visible: true }).first().click();
+      const up = () => page.locator('.app-toast').allTextContents(); const answered = await t.until(async () => (await up()).some((words) => /to export yet/.test(words)), 15000); await t.wait(500); const left = await up();
+      return t.share({ 'an answer comes': Boolean(answered), [`only the answer is left: ${left.join(' + ')}`]: left.length === 1 && /to export yet/.test(left[0]) });
+    },
+  },
 ];

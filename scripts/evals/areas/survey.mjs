@@ -33,6 +33,10 @@ export default [
     },
   },
   {
+    name: 'a right click on a marker opens its own menu, in Pan and in Rectangle Select', kind: 'works',
+    async run(t) { const { page } = await start(t, 'menu'); await place(t, page, [0.6, 0.3, 0.75, 0.45], 'D-401'); const checks = {}; for (const tool of ['Pan', 'Rectangle Select']) for (const [spot, x, want] of [['its middle', 0.675, 'Survey Marker actions'], ['its edge', 0.6, 'Survey Marker actions'], ['the page beside it', 0.4, 'Page 1 actions']]) { await page.keyboard.press('Escape'); await t.key(page, 'Escape', 250); await t.button(page, tool).click(); await t.wait(200); const q = await t.at(page, x, 0.375); await page.mouse.click(q.x, q.y, { button: 'right' }); await t.wait(350); const got = await page.getByRole('menu').filter({ visible: true }).first().getAttribute('aria-label', { timeout: 1500 }).catch(() => 'nothing'); checks[`${tool}, ${spot}: ${got}`] = got === want; } return t.share(checks); },
+  },
+  {
     name: 'undo takes back a marker, redo brings it back', kind: 'works',
     async run(t) { const { page } = await start(t, 'undo'); await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-301'); const checks = { placed: (await markers(page)).length === 1 }; const a = await t.at(page, 0.8, 0.8); await page.mouse.move(a.x, a.y); let gone = false; for (let i = 0; i < 3 && !gone; i += 1) { await t.key(page, 'Control+z', 700); gone = !(await markers(page)).length; } checks['undo takes it back'] = gone; for (let i = 0; i < 3 && !(await markers(page)).length; i += 1) await t.key(page, 'Control+Shift+Z', 700); checks['redo brings it back'] = (await markers(page)).length === 1; return t.share(checks); },
   },

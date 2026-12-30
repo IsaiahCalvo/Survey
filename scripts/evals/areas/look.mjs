@@ -199,4 +199,41 @@ cases.push({ name: 'phones get the phone layout, pen or not, and small laptops t
   for (const [name, main, any, hover, width, height, want] of devices) { const got = await t.layoutOf({ main, any, hover, width, height }); if (got !== want) wrong.push(`${name} got the ${got} layout`); }
   return { score: 1 - wrong.length / devices.length, note: wrong.join('; ') || `${devices.length} devices` };
 } });
+// Every menu and window a person can open from the frame, in a short window (a
+// laptop at 150%): nothing cut off by the window, nothing lying over a control.
+/** The open menus and windows with a control the window cuts, or another part covers. */
+const cutOrCovered = (page) => page.evaluate(() => {
+  const POP = '[role=menu],[role=dialog],[class*=popover],[class*=-card],[class*=flyout],.left-rail__panel'; const seen = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !e.closest('[inert],[aria-hidden=true]'); const wrong = []; let open = 0;
+  for (const pop of document.querySelectorAll(POP)) {
+    if (!seen(pop) || pop.getBoundingClientRect().width < 60 || pop.parentElement.closest(POP) || pop.matches('.documents-desktop-card')) continue; open += 1;
+    for (const c of pop.querySelectorAll('button,input,select,[role^=menuitem],a')) {
+      const r = c.getBoundingClientRect(); if (!r.width || !seen(c)) continue;
+      let scrolled = false; for (let p = c.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) { const q = p.getBoundingClientRect(); if (r.bottom > q.bottom + 1 || r.top < q.top - 1) scrolled = true; }
+      if (scrolled) continue; const name = (c.getAttribute('aria-label') || c.textContent.trim()).slice(0, 24);
+      if (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.top < -1 || r.left < -1) wrong.push(`${name} is cut off`);
+      else { const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (top && !c.contains(top) && !top.contains(c) && !c.closest('label')?.contains(top)) wrong.push(`${name} is covered`); }
+    }
+  }
+  return { open, wrong };
+});
+for (const [part, opens, opener = null] of [
+  ['the rails and the page', ['Share or export', 'Toolbars', 'Keyboard shortcuts', 'History', 'Open account menu', 'Pin a tool', 'Pinned tools menu', 'View', 'corner']],
+  ['Share or export', ['Share…', 'Send to Walkthru', 'Send to Plot', 'Export PDF…', 'Export PowerPoint', 'Save to OneDrive…', 'Save to Google Drive…'], 'Share or export'],
+  ['the account menu', ['Settings', 'Connected Storage', 'Help & support'], 'Open account menu'],
+]) cases.push({ name: `every menu and window fits a short window: ${part}`, kind: 'look', run: async (t) => {
+  const user = await t.makeUser('look-short'); const doc = await t.makeDoc(user, { name: `Short ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) }); const page = await t.openWindow({ user, width: 911, height: 512 }); await t.openDoc(page, doc); await t.drawn(page); const checks = {};
+  for (const name of opens) {
+    const spots = name === 'corner' ? [[0.03, 0.03], [0.97, 0.03], [0.03, 0.95], [0.97, 0.95]] : [null];
+    for (const spot of spots) {
+      if (spot) { const q = await t.at(page, ...spot); await page.mouse.click(q.x, q.y, { button: 'right' }); } else { await t.button(page, opener || name).click(); if (opener) { await t.wait(300); await page.getByRole('menuitem').filter({ hasText: name }).filter({ visible: true }).first().click(); await t.wait(500); } }
+      await t.wait(400); const { open, wrong } = await cutOrCovered(page); checks[`${name}${spot ? ` ${spot.join(' ')}` : ''}: ${open ? wrong.slice(0, 2).join(', ') || 'fits' : 'nothing opened'}`] = open > 0 && !wrong.length;
+      for (let i = 0; i < 2; i += 1) await t.key(page, 'Escape', 200);
+    }
+  }
+  return t.share(checks);
+} });
+cases.push({ name: 'New / Import opens at its top in a short window', kind: 'look', run: async (t) => {
+  const user = await t.makeUser('look-new'); await t.makeDoc(user, { name: 'One.pdf' }); const page = await t.openWindow({ user, width: 911, height: 420 }); await t.homeReady(page); await t.button(page, 'New / Import').click(); await t.wait(700);
+  const at = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('[data-home-new-sheet], [data-home-new-sheet] *')].map((e) => e.scrollTop))); return t.right(at === 0, `scrolled down ${at} px`);
+} });
 export default cases;
