@@ -30,6 +30,12 @@ const IGNORE = (what) => `If you didn&#8217;t ${what}, you can safely ignore thi
 const NOT_YOU =
   `<p style="${MUTED}" class="em-mut"><strong>If this wasn&#8217;t you:</strong> reset your password immediately from the sign-in screen &#8212; someone may have access to your account.</p>`;
 
+// Every link opens on accounts.kalvoe.com, which answers for the sign-in server
+// (functions/_lib/accountsAuth.js, KAL-1059). {{ .ConfirmationURL }} is the same
+// link on the server's own address, which a person should never see.
+// urlquery keeps the whole way back in the copy-and-paste line too.
+const linkFor = (type) => `https://accounts.kalvoe.com/auth/v1/verify?token={{ .TokenHash }}&type=${type}&redirect_to={{ .RedirectTo | urlquery }}`;
+
 // Subjects are managed alongside contents so one PATCH sets both.
 export const TEMPLATES = {
   confirmation: {
@@ -41,7 +47,7 @@ export const TEMPLATES = {
       footerReason: `You're receiving this because this address was used to create a ${ACCOUNT}.`,
       bodyHtml:
         `<p style="${P}">You&#8217;re almost in. Confirm this email address to finish creating your ${ACCOUNT}. ${ONE_ACCOUNT}</p>` +
-        emailButton('Confirm email', '{{ .ConfirmationURL }}') +
+        emailButton('Confirm email', linkFor('signup')) +
         `<p style="${FINE}" class="em-mut">${IGNORE(`create a ${ACCOUNT}`)}</p>`,
     }),
   },
@@ -54,7 +60,7 @@ export const TEMPLATES = {
       footerReason: `You're receiving this because someone invited this address to ${SUITE_NAME}.`,
       bodyHtml:
         `<p style="${P}">Accept the invitation to create your ${ACCOUNT} and see what&#8217;s been shared with you. ${ONE_ACCOUNT}</p>` +
-        emailButton('Accept invitation', '{{ .ConfirmationURL }}') +
+        emailButton('Accept invitation', linkFor('invite')) +
         `<p style="${FINE}" class="em-mut">${IGNORE('expect this invitation')}</p>`,
     }),
   },
@@ -67,7 +73,7 @@ export const TEMPLATES = {
       footerReason: `You're receiving this because a sign-in link was requested for this address.`,
       bodyHtml:
         `<p style="${P}">Use the button below to sign in. This link expires in one hour and can be used once.</p>` +
-        emailButton('Sign in', '{{ .ConfirmationURL }}') +
+        emailButton('Sign in', linkFor('magiclink')) +
         `<p style="${FINE}" class="em-mut">${IGNORE('request this link')}</p>`,
     }),
   },
@@ -80,7 +86,7 @@ export const TEMPLATES = {
       footerReason: `You're receiving this because a password reset was requested for this address.`,
       bodyHtml:
         `<p style="${P}">Choose a new password using the button below. This link expires in one hour. If you didn&#8217;t ask for this, you can safely ignore this email &#8212; your password won&#8217;t change.</p>` +
-        emailButton('Reset password', '{{ .ConfirmationURL }}'),
+        emailButton('Reset password', linkFor('recovery')),
     }),
   },
   email_change: {
@@ -92,7 +98,7 @@ export const TEMPLATES = {
       footerReason: `You're receiving this because an email change was requested on your ${ACCOUNT}.`,
       bodyHtml:
         `<p style="${P}">A request was made to change your ${SUITE_NAME} sign-in email from <strong>{{ .Email }}</strong> to <strong>{{ .NewEmail }}</strong>. Confirm to complete the change.</p>` +
-        emailButton('Confirm email change', '{{ .ConfirmationURL }}') +
+        emailButton('Confirm email change', linkFor('email_change')) +
         `<p style="${FINE}" class="em-mut">${IGNORE('request this change')}</p>`,
     }),
   },
@@ -218,7 +224,8 @@ if (previewIdx !== -1) {
   const previewDir = process.argv[previewIdx + 1];
   mkdirSync(previewDir, { recursive: true });
   const SUBS = {
-    '{{ .ConfirmationURL }}': 'https://survey.kalvoe.com/auth/v1/verify?token=abc123',
+    '{{ .TokenHash }}': 'abc123',
+    '{{ .RedirectTo | urlquery }}': 'https://accounts.kalvoe.com/sign-in',
     '{{ .Email }}': 'isaiah@rivertoncivil.com',
     '{{ .NewEmail }}': 'i.calvo@rivertoncivil.com',
     '{{ .OldEmail }}': 'old@rivertoncivil.com',

@@ -115,7 +115,7 @@ never re-cased. Every template must keep working when optional data is missing
 6. `node --test tests/emailLayout.test.mjs` guards the frame invariants.
 
 Auth mailer templates follow the same frame but keep Supabase's Go-template
-variables (`{{ .ConfirmationURL }}`, `{{ .Token }}`, `{{ .Email }}`, …) intact.
+variables (`{{ .TokenHash }}`, `{{ .RedirectTo }}`, `{{ .Token }}`, `{{ .Email }}`, …) intact.
 Never touch any `smtp_*` field in the auth config — the SMTP setup is
 owner-managed.
 

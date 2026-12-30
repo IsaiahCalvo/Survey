@@ -14,8 +14,13 @@
 //                   (an installed build; false in Expo Go)
 //   consentPages    true when the shell also takes Google's and Microsoft's own
 //                   pages (linking an account, Google Drive, OneDrive)
+//   kalvoeSignIn    true when the shell opens a sign-in that starts on
+//                   accounts.kalvoe.com (KAL-1059): the phone's own question
+//                   ("Wants to Use ... to Sign In") names that address
 //   files           see src/mobile/expoShellFiles.js
 // An older shell sets none of this and keeps its old behaviour.
+
+import { kalvoeSignInStart } from './signInStart.js';
 
 export const NATIVE_OAUTH_REQUEST = 'survey:oauth-session';
 export const NATIVE_OAUTH_RESULT_EVENT = 'survey-native-oauth-result';
@@ -33,6 +38,7 @@ export function nativeShellAuth(win = defaultWindow()) {
     oauthRedirectTo: redirectTo,
     googleIdToken: caps.googleIdToken === true,
     consentPages: caps.consentPages === true,
+    kalvoeSignIn: caps.kalvoeSignIn === true,
   };
 }
 
@@ -110,7 +116,8 @@ export async function signInThroughNativeSession({
   if (error) throw error;
   if (!data?.url) throw new Error('Could not open the sign-in page. Try again.');
 
-  const opened = await openNativeOAuthSession(data.url, { win });
+  const start = nativeShellAuth(win)?.kalvoeSignIn ? kalvoeSignInStart(data.url) : data.url;
+  const opened = await openNativeOAuthSession(start, { win });
   if (opened.cancelled) return { cancelled: true };
 
   const answer = parseOAuthReturn(opened.url);

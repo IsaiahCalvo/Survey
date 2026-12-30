@@ -96,6 +96,12 @@ and it works everywhere", as Google, Microsoft and Adobe do it.
   byte. A new address is added to `SUITE_APP_HOSTS` there and to
   `scripts/supabase-auth-settings.mjs`.
 - The page wears no app's accent: its main button is ink on the shared greys.
+- **The address a person sees is Kal Voe's** (owner 2026-12-30, KAL-1059). A
+  sign-in with Google or Microsoft, and every link in an account email, starts
+  on `accounts.kalvoe.com/auth/v1/…`, which answers for the sign-in server
+  (Survey `functions/_lib/accountsAuth.js`). On a phone or in a browser open
+  `kalvoeSignInStart(url)`, never the `supabase.co` address. A desktop window
+  has no address bar and goes direct.
 - Never build a second sign-in form, account table or account list.
 
 ## Standing rules

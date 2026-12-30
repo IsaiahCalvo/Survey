@@ -34,6 +34,21 @@ import { isFeatureOn } from '../featureFlags.js';
 import { clearCompanySignInRequired, markCompanySignInRequired } from '../utils/companySignIn.js';
 import { createBackoffState } from '../utils/pollingBackoff.js';
 import { nativeShellAuth, signInThroughNativeSession } from '../utils/nativeOAuthSession.js';
+import { kalvoeSignInStart } from '../utils/signInStart.js';
+
+// Google or Microsoft in this window. A browser shows the address it goes to, so
+// it starts on accounts.kalvoe.com (KAL-1059). The desktop window has no address
+// bar, and it follows only the sign-in server itself (mainWindowAuthPolicy.cjs).
+async function goToProvider(provider, options) {
+  const inBrowser = !window.electronAPI;
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { ...options, skipBrowserRedirect: inBrowser },
+  });
+  if (error) throw error;
+  if (inBrowser && data?.url) window.location.assign(kalvoeSignInStart(data.url));
+  return data;
+}
 
 // On accounts.kalvoe.com every link and sign-in comes back to that page with
 // its query kept, so it still knows which app to send the person to.
@@ -847,23 +862,16 @@ export const AuthProvider = ({ children }) => {
     const redirectTo = authRedirectTarget();
 
     try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: redirectTo,
-          skipBrowserRedirect: false, // Let the browser/Electron handle the redirect
-          // UX (2026-08-19, owner request): ALWAYS show Google's account chooser.
-          // Without this, Google silently reuses the browser's signed-in account
-          // (or a remembered choice), so a user with several Google accounts
-          // cannot pick which one to sign in with. `select_account` forces the
-          // picker on every click; it does not affect users with one account
-          // beyond a single extra confirmation click.
-          queryParams: { prompt: 'select_account' },
-        },
+      return await goToProvider('google', {
+        redirectTo,
+        // UX (2026-08-19, owner request): ALWAYS show Google's account chooser.
+        // Without this, Google silently reuses the browser's signed-in account
+        // (or a remembered choice), so a user with several Google accounts
+        // cannot pick which one to sign in with. `select_account` forces the
+        // picker on every click; it does not affect users with one account
+        // beyond a single extra confirmation click.
+        queryParams: { prompt: 'select_account' },
       });
-
-      if (error) throw error;
-      return data;
     } catch (err) {
       console.error('OAuth error:', err);
       throw err;
@@ -890,19 +898,13 @@ export const AuthProvider = ({ children }) => {
         queryParams: { prompt: 'select_account' },
       });
     }
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'azure',
-      options: {
-        redirectTo: authRedirectTarget(),
-        skipBrowserRedirect: false,
-        // Supabase needs the email scope from Microsoft to make the account.
-        scopes: 'email',
-        // Same as Google: always let the person pick which account.
-        queryParams: { prompt: 'select_account' },
-      },
+    return goToProvider('azure', {
+      redirectTo: authRedirectTarget(),
+      // Supabase needs the email scope from Microsoft to make the account.
+      scopes: 'email',
+      // Same as Google: always let the person pick which account.
+      queryParams: { prompt: 'select_account' },
     });
-    if (error) throw error;
-    return data;
   };
 
   // Sign in with SSO

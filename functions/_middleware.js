@@ -1,4 +1,5 @@
 import { proxyMcp } from './mcp/[[path]].js';
+import { answerAccountsAuth } from './_lib/accountsAuth.js';
 import { applySecurityHeaders } from './_lib/securityHeaders.js';
 
 const KAL_VOE_HOST = 'kalvoe.com';
@@ -190,6 +191,11 @@ export async function onRequest(context) {
     url.hostname = KAL_VOE_HOST;
     url.port = '';
     return applySecurityHeaders(Response.redirect(url.toString(), 308), pathname);
+  }
+
+  if (url.hostname === ACCOUNTS_HOST) {
+    const signIn = await answerAccountsAuth(request);
+    if (signIn) return applySecurityHeaders(signIn, ACCOUNTS_FILE);
   }
 
   if (url.hostname === ACCOUNTS_HOST && (request.method === 'GET' || request.method === 'HEAD') && env?.ASSETS?.fetch) {
