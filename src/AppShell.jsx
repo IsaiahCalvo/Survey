@@ -220,6 +220,8 @@ import { SHEET_VIEW_EVENT, narrowSheets, onSheetBarButton, parseGridColumns, pro
 import { renameDeviceFile, replaceDeviceFilePages } from './home/deviceFileActions.js';
 import { DOCUMENT_GONE_EVENT } from './services/documentGone.js';
 import { DEVICE_ACTOR_ID, DEVICE_FILE_LEAVE_EVENT, isDeviceDocumentId } from './services/deviceFiles.js';
+import { fileIsThere, lateFileOf, mayReloadForLateFile } from './utils/lateFile.js';
+import { newerBuildIsOut } from './utils/newerBuild.js';
 import { canReachServer } from './utils/serverReachable.js';
 
 // Nightly 'page-spreads': Drawboard's View settings names (pageSpreads.js).
@@ -353,7 +355,7 @@ const loadPDFViewerModule = () => Promise.all([
 ]).then(([viewerModule]) => viewerModule);
 // If the viewer chunk itself fails, one quiet line sits where the document
 // would be instead of the app's crash screen (plain React.lazy kept the
-// failure and rethrew it on every open). Tapping it reloads the page: Chromium
+// failure and rethrew it on every open). Pressing it reloads the page: Chromium
 // and WebKit both remember a failed module download for the life of the page
 // and never ask the network again (checked 2026-10-06), so retrying in place
 // cannot succeed there. In a production build main.jsx's vite:preloadError
@@ -363,36 +365,48 @@ const viewerLoadFailedStyle = {
   background: 'var(--surface-0)', color: 'var(--text-3)', font: 'inherit',
   fontSize: 13, lineHeight: '18px', cursor: 'pointer',
 };
-function ViewerLoadFailed() {
+function ViewerLoadFailed({ error }) {
   // 2026-10-07 (phone loading): the page reloads by itself instead of waiting
-  // for the tap - at once when the device is online (shares main.jsx's
-  // once-per-20 s guard, so it can never loop), otherwise as soon as the
-  // connection comes back. "Online" with no real signal waits too (KAL-977).
+  // for the press - at once when the device is online (shares main.jsx's
+  // once-per-20 s guard), otherwise as soon as the connection comes back.
+  // "Online" with no real signal waits too (KAL-977). Right after an update the
+  // file may still be on its way (KAL-1053): then it asks for the file every
+  // two seconds and reloads once it is there, a few times at most.
   useEffect(() => {
     let live = true;
+    let timer = 0;
+    const file = lateFileOf(error);
+    const until = Date.now() + 120000;
     const reload = async () => {
-      if (!(await canReachServer(import.meta.env.VITE_SUPABASE_URL, { timeoutMs: 4000 })) || !live) return;
+      clearTimeout(timer);
+      let since;
       try {
-        const last = Number(window.sessionStorage.getItem('__vite_preload_reloaded_at') || 0);
-        if (Number.isFinite(last) && Date.now() - last < 20000) return;
-        window.sessionStorage.setItem('__vite_preload_reloaded_at', String(Date.now()));
+        since = Date.now() - (Number(window.sessionStorage.getItem('__vite_preload_reloaded_at')) || 0);
       } catch {
         // Storage unavailable: the guard can't be recorded, so an automatic
-        // reload could loop. Leave it to the tap below.
+        // reload could loop. Leave it to the press below.
         return;
       }
-      window.location.reload();
+      const there = Boolean(file) && since > 3000 && await fileIsThere(file);
+      const ready = there || (since >= 20000 && await canReachServer(import.meta.env.VITE_SUPABASE_URL, { timeoutMs: 4000 })
+        && (!file || await newerBuildIsOut()));
+      if (!live) return;
+      if (ready && mayReloadForLateFile(window.sessionStorage)) {
+        window.sessionStorage.setItem('__vite_preload_reloaded_at', String(Date.now()));
+        window.location.reload();
+      } else if (!ready && Date.now() < until) timer = setTimeout(reload, since < 20000 ? 2000 : 5000);
     };
     window.addEventListener('online', reload);
     reload();
     return () => {
       live = false;
+      clearTimeout(timer);
       window.removeEventListener('online', reload);
     };
-  }, []);
+  }, [error]);
   return (
     <button type="button" onClick={() => window.location.reload()} style={viewerLoadFailedStyle}>
-      Couldn&rsquo;t open this file. Tap to try again.
+      Couldn&rsquo;t open this file yet. Survey keeps trying. Press to try now.
     </button>
   );
 }

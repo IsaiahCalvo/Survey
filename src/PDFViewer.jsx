@@ -3,6 +3,7 @@ import { exportFailureMessage } from './utils/exportFailureMessage.js';
 import { selectPageText } from './utils/selectPageText.js';
 import { PRINT_DOCUMENT_EVENT, redactionOutlinesToast } from './utils/exportPdfModes.js';
 import { UNREADABLE_PDF_ERROR } from './home/pdfPickCheck.js';
+import { nextAutoRetryDelay } from './home/useAutoRetryLoad.js';
 import { pdfServerTrouble } from './utils/pdfServerTrouble.js';
 import { createTemplateCloudIdTracker } from './utils/cloudTemplateId.js';
 // PDFViewer — the document viewer (pdf.js canvas, annotation overlays,
@@ -23566,6 +23567,20 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     setPdfjsCommittedPageScales({});
     setLoadRetryToken((t) => t + 1);
   };
+  // The server can't be reached, or a file of the app is late after an update
+  // (KAL-1053): it tries again by itself, further and further apart.
+  const serverRetriesRef = useRef(0);
+  useEffect(() => {
+    if (!pdfLoadError) {
+      if (!isLoadingPDF) serverRetriesRef.current = 0;
+      return undefined;
+    }
+    if (!isActive || !deviceOnline || serverRetriesRef.current >= 8 || !pdfServerTrouble(pdfLoadError.message)) return undefined;
+    const timer = setTimeout(retryPdfLoad, nextAutoRetryDelay(serverRetriesRef.current));
+    serverRetriesRef.current += 1;
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pdfLoadError, isLoadingPDF, isActive, deviceOnline]);
   // A file that could not open with no signal opens by itself once it is back.
   const reopenWhenOnlineRef = useRef(null);
   reopenWhenOnlineRef.current = pdfLoadError && !['pdfjs', 'locked'].includes(pdfLoadError.kind) ? retryPdfLoad : null;
