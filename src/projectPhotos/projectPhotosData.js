@@ -9,6 +9,7 @@ import { normalizeMediaMime, preparePhotoForUpload } from '../services/surveyMed
 import { writeRefusedError } from '../lib/writeRefused.js';
 import { onSurveyMediaQueueChange } from '../services/surveyMediaUploadQueue.js';
 import { showToast } from '../utils/toast';
+import { failureWords } from '../utils/failureWords.js';
 import {
   PHOTO_LIVE_TABLES, applyLivePhoto, applyLivePhotoLink, applySavedMarkup,
 } from '../projectItems/projectLiveSync.js';
@@ -187,7 +188,7 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     if (!live || !deviceOnline()) return;
     flushWaitingProjectPhotos(projectId, {
       client,
-      onDropped: (_item, err) => showToast(`Survey could not upload a photo that was waiting. ${err?.message || ''}`.trim(), 'error'),
+      onDropped: (_item, err) => showToast(failureWords('Survey couldn’t upload a photo that was waiting', err, { alwaysSay: true }), 'error'),
       onLinkDropped: () => showToast('A photo that was waiting is in project Photos, but Survey could not add it to its issue or task.', 'error'),
     }).catch(() => {});
   }, [client, live, projectId]);

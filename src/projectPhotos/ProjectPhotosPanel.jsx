@@ -567,7 +567,7 @@ function GalleryPicker({ photos, urls, already, onPick, onClose }) {
     try {
       const result = await onPick([...sel]);
       if (request.current !== id) return;
-      if (result.error) setFailure('Could not attach photos. ' + result.error);
+      if (result.error) setFailure(`Could not attach photos. ${plainRequestError(result.error)}`);
       else onClose();
     } catch {
       if (request.current === id) setFailure('Could not attach photos. Check your connection and try again.');
