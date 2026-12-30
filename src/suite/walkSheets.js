@@ -186,7 +186,7 @@ const turnOf = (page) => ((page.getRotation().angle % 360) + 360) % 360;
 async function turnedAs(blob, there, loadPdfLib) {
   try {
     const { PDFDocument, degrees } = await loadPdfLib();
-    const [mine, theirs] = await Promise.all([blob, there].map(async (file) => PDFDocument.load(await bytesOf(file), { ignoreEncryption: true, updateMetadata: false, parseSpeed: 1500 })));
+    const [mine, theirs] = await Promise.all([blob, there].map(async (file) => PDFDocument.load(await plainPdfBytes(await bytesOf(file)), { ignoreEncryption: true, updateMetadata: false, parseSpeed: 1500 })));
     if (mine.isEncrypted) return null;
     const pages = theirs.getPages();
     let turned = false;

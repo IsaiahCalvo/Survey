@@ -2678,6 +2678,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       fillForm: walkFormFiller(answers),
       importMarkups: importReturnedMarkups,
       linkPages,
+      plainPdf: async (bytes) => (await import('./utils/plainPdf.js')).plainPdfBytes(bytes),
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       addPdfToProject: async (sentFile, _name, _floor, replaced) => {

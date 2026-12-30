@@ -669,11 +669,11 @@ function parsePageIndex(value) {
  * drawn mark from the page as it shows. On a sheet saved sideways the marks
  * would land in the wrong place without it (KAL-1000).
  */
-async function savedTurns({ blob, floorId, assetId, pageOrder, loadPdfLib = () => import('pdf-lib') }) {
+async function savedTurns({ blob, floorId, assetId, pageOrder, plainPdf = async (bytes) => bytes, loadPdfLib = () => import('pdf-lib') }) {
   let turns = [];
   try {
     const { PDFDocument } = await loadPdfLib();
-    const doc = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()), { ignoreEncryption: true, updateMetadata: false });
+    const doc = await PDFDocument.load(await plainPdf(new Uint8Array(await blob.arrayBuffer())), { ignoreEncryption: true, updateMetadata: false });
     turns = doc.getPages().map((page) => page.getRotation()?.angle || 0);
   } catch {
     // A PDF that can't be read here is taken as saved upright.
@@ -704,6 +704,8 @@ export async function applyWalkFloorPageOrder({
   pageOrder = null,
   nodes = [],
   pageLocations = [],
+  // Takes the lock off a PDF its maker locked against changes: its pages copy scrambled with it on.
+  plainPdf = async (bytes) => bytes,
   loadPdfLib = () => import('pdf-lib'),
 }) {
   const rawOrder = Array.isArray(pageOrder) ? pageOrder : [];
@@ -752,7 +754,7 @@ export async function applyWalkFloorPageOrder({
 
   const pdfLib = await loadPdfLib();
   const { PDFDocument, degrees } = pdfLib;
-  const srcBytes = new Uint8Array(await blob.arrayBuffer());
+  const srcBytes = await plainPdf(new Uint8Array(await blob.arrayBuffer()));
   const srcDoc = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
   const sourceCount = srcDoc.getPageCount();
   if (sourceCount <= 0) return { blob, nodes, pageLocations };
@@ -946,6 +948,7 @@ export async function sendWalkToProject({
   // Where each of its devices is now, by shared id (walkSheets.js deviceHomes): one that
   // went to another sheet takes its answers, photos and notes along.
   homes = null,
+  plainPdf = undefined,
   now = new Date().toISOString(),
 }) {
   const hasCustomDownload = typeof download === 'function';
@@ -1067,11 +1070,12 @@ export async function sendWalkToProject({
       pageOrder: walkPageOrder,
       nodes: marks.length ? [...(floor.nodes || []), ...marks] : floor.nodes,
       pageLocations: rawFloorLocations,
+      plainPdf,
     });
     const isMark = (row) => row?.stroke !== undefined;
     const prepared = { ...ordered, nodes: ordered.nodes.filter((row) => !isMark(row)) };
     if (marks.length) {
-      const turnOf = await savedTurns({ blob, floorId: floor.id, assetId, pageOrder: walkPageOrder });
+      const turnOf = await savedTurns({ blob, floorId: floor.id, assetId, pageOrder: walkPageOrder, plainPdf });
       const drawn = await drawnMarks.place({
         floorId: floor.id, blob: ordered.blob, rows: ordered.nodes.filter(isMark), before: marks, turnOf,
       });
