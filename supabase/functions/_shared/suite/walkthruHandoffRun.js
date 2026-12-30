@@ -432,7 +432,8 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   const db = walkthru(supabase);
   if (!db) throw new Error('This copy of Survey cannot read Walkthru walks.');
   const [walks, floors, nodes, notes, mediaAssets, audioRecordings, pageLocations] = await Promise.all([
-    rows(db.from('walkthroughs').select('id, name, page_order').eq('id', walkthroughId).limit(1), 'name'),
+    // All of it: a database from before `copied_from` has no such column to name.
+    rows(db.from('walkthroughs').select('*').eq('id', walkthroughId).limit(1), 'name'),
     rows(db.from('floors').select('id, name, level_index, active_asset_id, client_id, updated_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('level_index'), 'floors'),
     rows(db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location')
@@ -542,7 +543,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   }
 
   return {
-    walk: walks[0],
+    walk: { id: walks[0].id, name: walks[0].name, page_order: walks[0].page_order, ...(walks[0].copied_from ? { copiedFrom: walks[0].copied_from } : {}) },
     pageOrder: walkPageOrder,
     nodeTypes,
     notes,
@@ -1076,7 +1077,7 @@ export async function sendWalkToProject({
             }
           }
           if (hasMarkups) {
-            const brought = await importMarkups({ handle, floor: { ...floor, markups }, pageSize, jobId: walk.walk.id, newId, walkIds: walk.walk.walkIds });
+            const brought = await importMarkups({ handle, floor: { ...floor, markups }, pageSize, jobId: walk.walk.id, newId, walkIds: [...(walk.walk.walkIds || []), walk.walk.copiedFrom].filter(Boolean) });
             totals.marks += brought?.marks || 0;
             totals.scales += brought?.scales || 0;
           }

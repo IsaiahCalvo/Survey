@@ -186,9 +186,10 @@ const holds = (file, node) => Object.values(file.markers || {}).some((marker) =>
  * @param {Array<{id:string,name:string,file_path:string,markers:object,plotJob:object|null}>} files
  *   the Project's current files, newest first
  * @param {(path:string)=>Promise<Blob|null>} readFile
+ * @param {boolean} [copy] the walk is a duplicate of another, whose files may be here under that one's name
  * @param {(name:string)=>void} [onReuse] told of each part a file here already holds, unchanged
  */
-export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => import('pdf-lib') }) {
+export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdfLib = () => import('pdf-lib') }) {
   const read = async (file) => {
     const blob = await readFile(file.file_path);
     if (!blob) throw new Error(`Could not read ${file.name} in the Project. Check your connection and try again.`);
@@ -212,6 +213,12 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
     if (!homes.size && !nodes.length && floor.cameFrom && files.some(({ plotJob }) => plotJob?.jobId === floor.cameFrom.jobId)) return [];
     const reused = async (part) => {
       const file = files.find((entry) => entry.name === part.name && !entry.plotJob);
+      if (!file && copy && floor.name) {
+        const ends = ` - ${pdfBase(floor.name)}.pdf`;
+        for (const entry of files.filter(({ name: own, plotJob }) => !plotJob && own?.endsWith(ends))) {
+          if (await isSame(part.blob, entry)) return { ...part, name: entry.name, document: entry, same: true };
+        }
+      }
       if (!file) return part;
       if (await isSame(part.blob, file)) return { ...part, document: file, same: true };
       // Only its form boxes changed: a new version of that file, not a second one.
@@ -328,6 +335,10 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
   const incoming = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map(deviceId)));
   const touched = new Set(touchedIds);
   const jobId = walk?.walk?.id;
+  // One that another walk brought, a duplicate of this one say, was never this walk's to lose.
+  const walksOf = new Map();
+  for (const file of isWalk ? files : []) for (const [id, devices] of Object.entries(file.walkDevices || {})) for (const suiteId of Object.keys(devices)) walksOf.set(suiteId, [...(walksOf.get(suiteId) || []), id]);
+  const ofOther = (suiteId) => walksOf.has(suiteId) && !walksOf.get(suiteId).includes(jobId);
   // A copy the job no longer has, though the device it was made from is still in it.
   const nodes = isWalk ? [] : (walk?.floors || []).flatMap((floor) => floor?.nodes || []);
   const made = new Set(files.flatMap((file) => Object.values(file.markers || {}).map((marker) => marker?.suiteWalkBaseline?.from)));
@@ -341,7 +352,7 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
     if (!own) return [];
     // One made here and sent (sentJob.js) that never came back under another id was never the walk's or the job's to lose.
     return markers.filter(([key, marker]) => marker.suiteWalkBaseline && marker.suiteWalkBaseline.from !== (marker.id || key))
-      .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: !incoming.has(marker.suiteId) || copyGone(marker) }));
+      .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: (!incoming.has(marker.suiteId) && !ofOther(marker.suiteId)) || copyGone(marker) }));
   });
 }
 
@@ -353,7 +364,7 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
  * @param {Array<{markers:object, plotJob?:object|null, walkDevices?:object|null, sentToPlot?:object|null}>} files
  * @returns {Map<string, {suiteId:string, tag:string, pageId:string, nativeId?:string}>} by shared id, a second one by copyKey
  */
-export function deletedJobDevices(files, jobId) {
+export function deletedJobDevices(files, jobId, { copiedFrom = null } = {}) {
   const here = new Map();
   for (const [key, marker] of (files || []).flatMap((file) => Object.entries(file?.markers || {}))) {
     if (!marker || marker.deleted || marker.deletedAt) continue;
@@ -384,6 +395,10 @@ export function deletedJobDevices(files, jobId) {
     for (const [suiteId, [tag, pageId]] of Object.entries({ ...file?.sentToPlot?.[SENT_TO_NEW_JOB]?.devices, ...file?.sentToPlot?.[jobId]?.devices })) {
       if (!here.has(suiteId) && !gone.has(suiteId)) gone.set(suiteId, { suiteId, tag, pageId });
     }
+  }
+  // A duplicated walk has the first one's devices under ids of its own.
+  for (const { suiteId, tag, pageId } of copiedFrom ? deletedJobDevices(files, copiedFrom).values() : []) {
+    if (!here.has(suiteId) && !gone.has(suiteId)) gone.set(suiteId, { suiteId, tag, pageId });
   }
   return gone;
 }

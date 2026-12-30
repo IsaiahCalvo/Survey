@@ -1,0 +1,113 @@
+// Someone duplicates a walk for a second visit and sends it to the same Project: the copy has the same devices, drawings
+// and marks under ids of its own, and each is there once (KAL-1055).
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { PDFDocument } from 'pdf-lib';
+import { importReturnedMarkups } from '../src/suite/jobMarkupImport.js';
+import { jobToWalk } from '../src/suite/jobPackage.js';
+import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
+import { readDrawnMarks } from '../src/suite/walkDrawnMarks.js';
+import { buildWalkMarkers, stableId } from '../src/suite/walkthruHandoff.js';
+import { deletedJobDevices, devicesGone, openWalkSheets } from '../src/suite/walkSheets.js';
+import { suiteFieldsFromRowData } from '../src/survey/suiteMarkerFields.js';
+
+const FIRST = '11111111-1111-4111-8111-111111111111';
+const COPY = '22222222-2222-4222-8222-222222222222';
+const INK = '33333333-3333-4333-8333-333333333333';
+const TEMPLATE = { id: 't', entities: [], modules: [{ id: 'm1', name: 'Module', categories: [{ id: 'c1', name: 'Camera', checklist: [] }] }] };
+
+const arrive = (nodeId, words, existing = {}, more = {}) => buildWalkMarkers({
+  nodes: [{ id: nodeId, suite_device_id: 'cam', node_type_id: 'n1', page_index: 0, x_pct: 0.5, y_pct: 0.5, title: 'C-1', ...words }],
+  nodeTypes: [{ id: 'n1', name: 'Camera' }], template: TEMPLATE, moduleId: 'm1', categoryFor: { n1: 'c1' },
+  pageSize: () => ({ width: 612, height: 792, rotation: 0 }), existingMarkers: existing, newId: () => 'k1', now: 'now', fromWalkApp: true, ...more,
+}).markers;
+/** As it reads back once the file is saved. */
+const saved = ({ k1 }) => ({ k1: { ...k1, suiteWalkBaseline: suiteFieldsFromRowData(k1).suiteWalkBaseline } });
+
+test('the first walk sent again does not undo what the copy brought', () => {
+  const first = saved(arrive('a', { location: 'Lobby', notes: 'Dim.' }));
+  const both = saved(arrive('b', { location: 'Roof', notes: 'Dim.\nNow lit.' }, first));
+  assert.deepEqual([both.k1.location, both.k1.note.text], ['Roof', 'Dim.\nNow lit.']);
+  const again = saved(arrive('a', { location: 'Lobby', notes: 'Dim.' }, both));
+  assert.deepEqual([again.k1.location, again.k1.note.text], ['Roof', 'Dim.\nNow lit.']);
+  // And the copy after it, back and forth.
+  const last = saved(arrive('b', { location: 'Roof', notes: 'Dim.\nNow lit.' }, again));
+  assert.deepEqual([last.k1.location, last.k1.note.text], ['Roof', 'Dim.\nNow lit.']);
+});
+
+test('a word the first walk did change since still comes in', () => {
+  const both = saved(arrive('b', { location: 'Roof' }, saved(arrive('a', { location: 'Lobby', wing: 'East' }))));
+  const again = arrive('a', { location: 'Lobby', wing: 'North' }, both);
+  assert.deepEqual([again.k1.location, again.k1.wing], ['Roof', 'North']);
+});
+
+const file = (id, name, markers, more = {}) => ({ id, name, file_path: id, plotJob: null, walkDevices: {}, markers, ...more });
+const cam = (suiteId) => ({ suiteId, pageNumber: 1, suiteWalkBaseline: { from: `n-${suiteId}` } });
+
+test('a device only the copy has is not named as gone when the first walk comes again', () => {
+  const files = [file('f1', 'Walk - Level 1.pdf', { x: cam('cam'), y: cam('added') }, { walkDevices: { [FIRST]: { cam: ['C-1', 'P01'] }, [COPY]: { cam: ['C-1', 'P01'], added: ['C-2', 'P01'] } } })];
+  const goneFrom = (id, ...ids) => devicesGone({ walk: { walk: { id }, floors: [{ nodes: ids.map((one) => ({ suite_device_id: one })) }] }, files, touchedIds: ['f1'], isWalk: true });
+  assert.deepEqual(goneFrom(FIRST, 'cam'), []);
+  assert.equal(goneFrom(COPY, 'cam').length, 1, 'the copy lost its own');
+});
+
+test('a device deleted here stays out when the copy brings it', () => {
+  const files = [file('f1', 'Walk - Level 1.pdf', { x: cam('cam') }, { walkDevices: { [FIRST]: { cam: ['C-1', 'P01'], out: ['C-9', 'P01'] } } })];
+  assert.deepEqual([...deletedJobDevices(files, COPY, { copiedFrom: FIRST }).keys()], ['out']);
+  assert.equal(deletedJobDevices(files, COPY).size, 0, 'another walk is a walk of its own');
+});
+
+const pdf = async (width) => { const doc = await PDFDocument.create(); doc.addPage([width, 100]); return new Blob([await doc.save()]); };
+
+test('the copy lands on the first walk\u2019s drawing, not on another one with that floor name', async () => {
+  const files = [file('other', 'Old - Level 1.pdf', {}), file('f1', 'Walk - Level 1.pdf', { x: cam('cam') })];
+  const blobs = { other: await pdf(50), f1: await pdf(200) };
+  const on = async (copy, width = 200) => {
+    const place = openWalkSheets({ files, copy, readFile: async (path) => blobs[path] });
+    const parts = await place({ floor: { name: 'Level 1' }, name: 'Walk copy - Level 1.pdf', blob: await pdf(width), nodes: [], pageLocations: [] });
+    return parts.map((part) => part.document?.id || null);
+  };
+  assert.deepEqual([await on(true), await on(false), await on(true, 300)], [['f1'], [null], [null]]);
+});
+
+test('the first walk\u2019s marks are not drawn again, and one deleted here stays out', async () => {
+  const run = async (listed, objects) => {
+    let byPage = { 1: { objects } };
+    const meta = { [JOB_MARKUPS_META]: listed };
+    const handle = { getByPage: () => byPage, applyByPage: (next) => { byPage = { ...byPage, ...next }; }, getMeta: (key) => meta[key] || null, setMeta: (key, value) => { meta[key] = value; } };
+    const mark = (id) => ({ pageNumber: 1, mark: { id, pageId: 'f1', shape: 'rectangle', color: '#00ff00', style: { width: 2 }, points: [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.2 }] } });
+    return (await importReturnedMarkups({ handle, pageSize: () => ({ width: 612, height: 792, rotation: 0 }), jobId: COPY, walkIds: [FIRST], newId: () => 'new', floor: { markups: [mark(INK), mark(await stableId('kalvoe-mark', FIRST, 'own'))] } })).marks;
+  };
+  const own = { id: 'own', type: 'rect', data: { id: 'own' } };
+  const listed = [{ key: 'k', id: 'old', sourceId: INK, jobId: FIRST, pageNumber: 1 }];
+  assert.equal(await run(listed, [own, { id: 'old', type: 'rect', data: { id: 'old' } }]), 0);
+  assert.equal(await run(listed, [own]), 0, 'deleted here');
+  assert.equal(await run([], [own]), 1, 'one that never came here is new');
+});
+
+test('the first walk\u2019s id comes in the job file', () => {
+  const walk = (copiedFrom) => jobToWalk({ sourceApp: 'walkthru', job: { suiteJobId: COPY, copiedFrom }, pages: [], items: [] }).walk;
+  assert.equal(walk(FIRST).copiedFrom, FIRST);
+  assert.equal('copiedFrom' in walk(undefined), false);
+});
+
+function database(walk, annotations) {
+  const asked = [];
+  const from = (table) => {
+    const query = { select: (what) => { asked.push(what); return query; } };
+    for (const step of ['eq', 'is', 'order']) query[step] = () => query;
+    query.maybeSingle = async () => ({ data: walk, error: null });
+    query.range = async () => ({ data: table === 'annotations' ? annotations : [], error: null });
+    return query;
+  };
+  return { asked, schema: () => ({ from }) };
+}
+
+test('a mark of a copy goes by the first one\u2019s id, a second one of it by its own', async () => {
+  const rows = [{ id: 'm1', copied_from: INK }, { id: 'm2', copied_from: INK }, { id: 'm3', copied_from: null }];
+  const copied = database({ id: COPY, copied_from: FIRST }, rows);
+  assert.deepEqual((await readDrawnMarks(copied, COPY)).map((mark) => mark.id), [INK, 'm2', 'm3']);
+  const plain = database({ id: FIRST }, [{ id: 'm1' }]);
+  assert.deepEqual((await readDrawnMarks(plain, FIRST)).map((mark) => mark.id), ['m1']);
+  assert.equal(plain.asked.some((what) => what.includes('copied_from')), false, 'a database without the column is never asked for it');
+});

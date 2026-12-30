@@ -201,6 +201,8 @@ function showsTheSame(own, drawn, parts, page) {
   return near(a, b, ['left', 'width']) && b.top >= a.top - SAME_WITHIN && b.top + b.height <= a.top + a.height + SAME_WITHIN;
 }
 
+const MADE_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 /** The id of the mark this is, or is a piece of. */
 const wholeId = (mark) => String(mark?.id || '').replace(PLOT_MARK_PIECE, '');
 
@@ -234,10 +236,13 @@ export async function importReturnedMarkups(input) {
     const name = await stableId('kalvoe-mark', jobId, sourceId);
     if (arriving.has(name)) ownMarks.set(name, id);
   }));
+  // A duplicated walk has the first one's marks, by the same ids. One deleted here since stays out.
+  for (const { id, sourceId, jobId: other } of listed) if (other !== jobId && MADE_ID.test(sourceId || '') && arriving.has(sourceId)) ownMarks.set(sourceId, id);
   await Promise.all([...pageOf].filter(([id]) => id).flatMap(([id, pageNumber]) => [
     stableId('kalvoe-mark', jobId, id).then((name) => { if (arriving.has(name)) ownMarks.set(name, id); }),
     ...walkIds.map(async (walkId) => {
       const name = await stableId('kalvoe-mark', walkId, id);
+      if (arriving.has(name)) ownMarks.set(name, id);
       if (arriving.has(PLOT_FIELD_MARK + name) && !listed.some((entry) => entry.sourceId === name)) throughPlot.push({ key: `walk:${name}`, id, jobId: walkId, pageNumber, sourceId: name });
     }),
   ]));
