@@ -81,6 +81,7 @@ import { MOTION_MS } from '../utils/motion.js';
 import { subscribeSideRoom } from '../sidebar/panelLayoutStore.js';
 import { SELECTION_CONTROLS } from '../utils/markMenuPlacement.js';
 import { isTypingTarget } from '../utils/typingTarget.js';
+import { ownPressOnly } from '../utils/ownPress.js';
 import { liftScaleChipOverBar } from '../utils/phoneBarChip.js';
 import './SelectionQuickBar.css';
 
@@ -488,12 +489,15 @@ export default function SelectionQuickBar({
         next.tight = fold.tight;
         fitSelectionQuickBar(bar, clearWidth);
         // Still too wide (another mark's long bar): over the panel is better
-        // than no bar at all.
+        // than no bar at all. Not with the full properties panel open: it lies
+        // over the bar and holds the same settings, so half a bar would stick
+        // out from behind it.
         const bounds = bar.offsetWidth > clearWidth ? area : clear;
         if (bounds !== clear) fitSelectionQuickBar(bar, area.right - area.left - 2 * QUICK_BAR_MARGIN);
         // On a phone the page runs on under the foot bars; no spot may.
         const room = phoneNow ? aboveOwnPinnedDock(bounds) : bounds;
-        const placed = fold.tight && !tightLookRef.current ? null : computeSelectionQuickBarPosition({
+        const behindPanel = bounds !== clear && Boolean(shownElement('.props-panel'));
+        const placed = behindPanel || (fold.tight && !tightLookRef.current) ? null : computeSelectionQuickBarPosition({
           dock: dockedNow ? dockedBarPosition(room, bar.offsetWidth, bar.offsetHeight) : null,
           selectionRect: selection.frame,
           keepOut: selection.keepOut,
@@ -1393,6 +1397,7 @@ export default function SelectionQuickBar({
     <div
       ref={barRef}
       className="selection-quick-bar"
+      {...ownPressOnly}
       data-selection-quick-bar="true"
       data-visible={visible ? 'true' : 'false'}
       data-side={look.side}

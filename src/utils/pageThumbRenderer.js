@@ -12,7 +12,7 @@ export function pageThumbWorkerSupported(env = globalThis) {
   if (typeof env.createImageBitmap !== 'function') return false;
   const cores = Number(env.navigator?.hardwareConcurrency) || 2;
   let touch = false;
-  try { touch = Boolean(env.matchMedia?.('(pointer: coarse)')?.matches); } catch { touch = false; }
+  try { touch = Boolean(env.matchMedia?.('(pointer: coarse), (hover: none)')?.matches); } catch { touch = false; }
   return cores >= 4 && !touch;
 }
 

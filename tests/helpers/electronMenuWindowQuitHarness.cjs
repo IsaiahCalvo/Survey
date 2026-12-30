@@ -79,6 +79,7 @@ const electron = {
   BrowserWindow,
   dialog: withFallback({ showMessageBox: async (_win, options) => { log.prompts.push(options); return { response: promptResponse }; } }),
   shell: loose(),
+  session: { defaultSession: loose() }, // its storage is written out every 2 s, which a slow run reaches
   Menu: { buildFromTemplate: (t) => { template = t; return {}; }, setApplicationMenu: noop },
   safeStorage: loose(),
   nativeTheme: { shouldUseDarkColors: true, themeSource: 'system' },

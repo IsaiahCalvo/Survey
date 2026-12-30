@@ -35,7 +35,7 @@ const TAP_SLOP_PX = 10;
 
 const isCoarsePointer = () => {
   try {
-    return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);
+    return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: coarse), (hover: none)')?.matches);
   } catch {
     return false;
   }

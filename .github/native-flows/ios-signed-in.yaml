@@ -55,26 +55,69 @@ name: ios-signed-in
     timeout: 60000
 # #1002: a Counter right after an Arrow is a full marker. iOS has no web view
 # inspector in CI, so this one is checked by screenshot; Android measures it.
-- tapOn: "Shapes"
+# This test Mac is slow and now and then drops a press, so each group of tools
+# is pressed again if it did not open. (On Dec 30 Measure opened 29 times of 29
+# on a browser slowed down 12 times.)
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            notVisible: "^Arrow$"
+          commands:
+            - tapOn: "Shapes"
+      - extendedWaitUntil:
+          visible: "^Arrow$"
+          timeout: 30000
 - tapOn: "Arrow"
 - swipe:
     start: 35%, 60%
     end: 60%, 50%
     duration: 400
-- tapOn: "Measure"
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            notVisible: "^Counter$"
+          commands:
+            - tapOn: "Measure"
+      - extendedWaitUntil:
+          visible: "^Counter$"
+          timeout: 30000
 - tapOn: "Counter"
 - tapOn:
     point: 40%, 40%
 - takeScreenshot: 04-counter-after-arrow
 # #1055: revision cloud in Shapes and the separate Measure strip.
-- tapOn: "Shapes"
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            notVisible: "^Cloud$"
+          commands:
+            - tapOn: "Shapes"
+      - extendedWaitUntil:
+          visible: "^Cloud$"
+          timeout: 30000
 - tapOn: "Cloud"
 - swipe:
     start: 30%, 70%
     end: 60%, 78%
     duration: 400
 - takeScreenshot: 04b-revision-cloud
-- tapOn: "Measure"
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            notVisible: "^Page scale$"
+          commands:
+            - tapOn: "Measure"
+      - extendedWaitUntil:
+          visible: "^Page scale$"
+          timeout: 30000
 - assertVisible: "Page scale"
 - assertVisible: "Length"
 - takeScreenshot: 04c-measure-strip

@@ -156,6 +156,10 @@ html[data-undo-toast-open] .app-toast-host[data-bottom-clear="1"] {
 /* ...and when the Undo toast is lifted over the Survey panel's footer
    (UndoToast.css, tablet + desktop) the stack stands above it again. */
 @media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5)))) {
+  /* Its own width: from `left: 50%` a box may only grow to half the window. */
+  .app-toast-host {
+    width: max-content;
+  }
   html[data-undo-toast-open]:has(.survey-rail__foot) .app-toast-host {
     bottom: 108px;
   }

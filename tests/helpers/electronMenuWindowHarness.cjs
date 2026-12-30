@@ -77,6 +77,7 @@ const electron = {
   BrowserWindow,
   dialog: loose(),
   shell: loose(),
+  session: { defaultSession: loose() }, // its storage is written out every 2 s, which a slow run reaches
   Menu: { buildFromTemplate: (t) => { template = t; return {}; }, setApplicationMenu: noop, sendActionToFirstResponder: (name) => log.edits.push(name) },
   safeStorage: loose(),
   nativeTheme: { shouldUseDarkColors: true, themeSource: 'system' },

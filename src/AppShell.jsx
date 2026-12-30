@@ -99,6 +99,7 @@ import { expectDocumentOverHome, setHomeCovered } from './home/rowsInTurn.js';
 import { useConfirmDialog } from './components/dialogPrompts';
 import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, hasMarksOnlyInOpenTab, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, stripInSavedOrder, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
+import { useVisitorDocument } from './tabs/useVisitorDocument.js';
 import {
   MobilePdfViewerDock,
   MobilePdfViewerHeader,
@@ -217,7 +218,7 @@ import SpotlightOverlay from './spotlight/SpotlightOverlay.jsx';
 import useSpotlight from './spotlight/useSpotlight.js';
 import { clearSpotlightGo, setSpotlightDocument, setSpotlightIdentity } from './services/annotationSpotlight.js';
 import { SHEET_VIEW_EVENT, narrowSheets, onSheetBarButton, parseGridColumns, projectSheets, sheetStepForKey, steppedSheet, storedProjectOrder } from './sheets/sheetSet.js';
-import { renameDeviceFile, replaceDeviceFilePages } from './home/deviceFileActions.js';
+import { openDeviceFile, renameDeviceFile, replaceDeviceFilePages } from './home/deviceFileActions.js';
 import { DOCUMENT_GONE_EVENT } from './services/documentGone.js';
 import { DEVICE_ACTOR_ID, DEVICE_FILE_LEAVE_EVENT, isDeviceDocumentId } from './services/deviceFiles.js';
 import { fileIsThere, lateFileOf, mayReloadForLateFile } from './utils/lateFile.js';
@@ -687,6 +688,8 @@ const BLEND_MODE_SAMPLES = Object.freeze({
 // The phone hub's panels: the dock's middle button names and lights the one
 // that is open (beta panels show in the hub's tab row when their flag is on).
 const MOBILE_HUB_PANELS = Object.freeze(['pages', 'search', 'bookmarks', 'layers', 'library', 'comments', 'markups']);
+
+const readVisitorFile = (id) => openDeviceFile({ id });
 
 export default function App({ devPreviewReturnTab = null }) {
   useEffect(() => schedulePdfViewerPrefetch(loadPDFViewerModule), []);
@@ -1575,7 +1578,7 @@ export default function App({ devPreviewReturnTab = null }) {
   const [guestChoseSignIn, setGuestChoseSignIn] = useState(false);
   const guestJoinPending = Boolean(guestLinksEnabled && guestLinkToken && !user && !guestChoseSignIn);
   const proLocked = useProLock();
-  const { showAuthModal, setShowAuthModal, handleDismiss } = useOptionalAuth({ documentOpen: activeTabId !== HOME_TAB_ID });
+  const { showAuthModal, setShowAuthModal, handleDismiss, signInReason } = useOptionalAuth({ documentOpen: activeTabId !== HOME_TAB_ID });
   const docAccountChrome = useMemo(() => ({
     user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
     onSettings: () => { setDocSettingsTab(null); setDocSettingsOpen(true); },
@@ -2462,6 +2465,15 @@ export default function App({ devPreviewReturnTab = null }) {
     // tapping Back sets activeTabId to HOME_TAB_ID (saving active: null), so
     // reloading from Projects stays on Projects and leaving phone mode stays clean.
     enabled: true,
+  });
+  // The same with no account: the file a visitor had open comes back.
+  const openVisitorId = tabs.find((t) => t.id === activeTabId)?.file?.id;
+  useVisitorDocument({
+    loading: authLoading,
+    signedIn: Boolean(user?.id),
+    documentId: isDeviceDocumentId(openVisitorId) ? openVisitorId : null,
+    read: readVisitorFile,
+    onReopen: (file) => handleDocumentSelect(file),
   });
   // Bring the restored front tab up - unless the person already moved on.
   useEffect(() => {
@@ -7191,6 +7203,7 @@ export default function App({ devPreviewReturnTab = null }) {
       <AuthModal
         isOpen={showAuthModal && !guestJoinPending && !(guestFlagWait && !user)}
         initialMode={startsInSignUp() ? 'signup' : 'login'}
+        reason={signInReason}
         onClose={() => setShowAuthModal(false)}
         /* Every signed-out opening offers "Continue without an account", also
            from Guest > Sign in after the first card was closed (#2797). */

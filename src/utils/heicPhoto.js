@@ -110,3 +110,34 @@ export async function decodePicture(blob, options) {
   }
   return bitmap;
 }
+
+/**
+ * The picked photo, its bytes read once and held here. A phone lends a picked
+ * file for a moment only, and each look at it asks the phone again: a later
+ * one can fail on a good photo, and so can the first (seen on Android 15 and
+ * 16). The same look then goes on failing, so each further try asks in another
+ * way. When all fail the error says `notHandedOver`: the picture is not at
+ * fault, and picking it again helps (KAL-1018).
+ */
+const WAYS_TO_READ = [
+  [0, (file) => file.arrayBuffer()],
+  // A cut of the file is a file of its own to the browser.
+  [400, (file) => file.slice(0, file.size, file.type).arrayBuffer()],
+  [1200, (file) => new Response(file).arrayBuffer()],
+];
+
+export async function holdPicture(file) {
+  const failures = [];
+  for (const [pause, read] of WAYS_TO_READ) {
+    if (pause) await new Promise((done) => { setTimeout(done, pause); });
+    try {
+      const bytes = await read(file);
+      if (bytes.byteLength) {
+        if (failures.length) console.warn(`[picked photo] handed over on try ${failures.length + 1}`, failures.join('; '));
+        return new File([bytes], file.name || 'picture', { type: file.type });
+      }
+      failures.push('no bytes');
+    } catch (error) { failures.push(String(error)); }
+  }
+  throw Object.assign(new Error('The phone did not hand the photo over', { cause: failures.join('; ') }), { notHandedOver: true });
+}

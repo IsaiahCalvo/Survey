@@ -123,7 +123,7 @@ const idle = (timeout) => new Promise((resolve) => {
 function defaultSideReaders() {
   const cores = Number(globalThis.navigator?.hardwareConcurrency) || 2;
   let touch = false;
-  try { touch = Boolean(globalThis.matchMedia?.('(pointer: coarse)')?.matches); } catch { touch = false; }
+  try { touch = Boolean(globalThis.matchMedia?.('(pointer: coarse), (hover: none)')?.matches); } catch { touch = false; }
   return cores >= 4 && !touch ? 2 : 1;
 }
 

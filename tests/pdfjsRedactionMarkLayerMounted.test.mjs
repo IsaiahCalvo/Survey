@@ -75,7 +75,7 @@ async function mountLayer({ coarse = false } = {}) {
     configurable: true,
     value: (query) => ({
       media: query,
-      matches: query === '(pointer: coarse)' && coarse,
+      matches: query === '(pointer: coarse), (hover: none)' && coarse,
       addEventListener(_type, listener) { mediaListeners.add(listener); },
       removeEventListener(_type, listener) { mediaListeners.delete(listener); },
     }),

@@ -12,14 +12,14 @@ import { useEffect, useState } from 'react';
 export const hasCoarsePointer = () => (
   typeof window !== 'undefined'
   && typeof window.matchMedia === 'function'
-  && window.matchMedia('(pointer: coarse)').matches
+  && window.matchMedia('(pointer: coarse), (hover: none)').matches
 );
 
 export default function useCoarsePointer() {
   const [isCoarsePointer, setIsCoarsePointer] = useState(hasCoarsePointer);
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
-    const coarseQuery = window.matchMedia('(pointer: coarse)');
+    const coarseQuery = window.matchMedia('(pointer: coarse), (hover: none)');
     const update = () => setIsCoarsePointer(coarseQuery.matches);
     update();
     coarseQuery.addEventListener?.('change', update);

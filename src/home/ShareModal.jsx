@@ -44,7 +44,7 @@ import { freeInviteNote, roleNamesHighToLow } from '../utils/collaboratorRoles.j
 import { cleanInviteMessage, INVITE_MESSAGE_MAX } from './accessRows.js';
 
 // A phone's keyboard has no Shift+Enter, so the hint stays off touch screens.
-const hasKeyboard = () => !(typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches);
+const hasKeyboard = () => !(typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse), (hover: none)')?.matches);
 
 
 const KIND_LABEL = { document: 'document', project: 'project', template: 'template' };
