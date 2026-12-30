@@ -92,7 +92,8 @@ export async function readReturnDocuments({ client, projectId, documentId = null
   // with their old Tags, and the first one read would win (#2632).
   // One document is read wherever it is: it may be in no Project, or go to another one.
   let query = client.from('documents').select('id, name, file_path, project_id').eq('archived', false);
-  if (!documentId) query = query.eq('project_id', projectId);
+  // What is in Archive stays here.
+  if (!documentId) query = query.eq('project_id', projectId).is('user_archived_at', null);
   query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
   const { data: rows, error } = await query;
   if (error) throw error;
@@ -116,35 +117,40 @@ export async function readReturnDocuments({ client, projectId, documentId = null
       await handle.destroy?.();
     }
   }, 6);
-  if (documentId) await dropMovedDevices({ client, projectId: rows?.[0]?.project_id || null, documents, openDoc });
+  await dropMovedDevices({ client, projectId: documentId ? rows?.[0]?.project_id || null : projectId, documents, openDoc, whole: !documentId });
   return documents;
 }
 
-/** One document sent by itself: a device moved to another drawing of the job was not deleted. With no Project, those are found by the job's name. */
-async function dropMovedDevices({ client, projectId, documents, openDoc }) {
-  const [doc] = documents;
-  const gone = deletedJobDevices(documents, doc?.plotJob?.jobId);
-  if (!gone.size) return;
-  const here = client.from('documents').select('id, name').eq('archived', false).is('superseded_by', null);
-  const listed = await rows(projectId ? here.eq('project_id', projectId) : here.is('project_id', null));
-  const others = projectId ? listed : listed.filter((row) => isSheetOf(row, words(doc.plotJob.name)));
-  await fewAtOnce(others.filter((other) => other.id !== doc.documentId), async ({ id }) => {
+/**
+ * One document sent by itself: a device moved to another drawing of the job was not deleted. With no Project, those are
+ * found by the job's name. A whole Project: nor was one on a drawing in Archive.
+ */
+async function dropMovedDevices({ client, projectId, documents, openDoc, whole }) {
+  const missing = documents.map((doc) => [doc, deletedJobDevices(documents, doc.plotJob?.jobId)]).filter(([, gone]) => gone.size);
+  if (!missing.length) return;
+  const here = client.from('documents').select('id, name, user_archived_at').eq('archived', false).is('superseded_by', null);
+  const listed = (await rows(projectId ? here.eq('project_id', projectId) : here.is('project_id', null))).filter((row) => !whole || row.user_archived_at);
+  const others = projectId ? listed : listed.filter((row) => isSheetOf(row, words(documents[0].plotJob.name)));
+  await fewAtOnce(others.filter((other) => !documents.some((doc) => doc.documentId === other.id)), async ({ id }) => {
     const handle = await openDoc(id);
     try {
-      // Another Plot job can have the same name, or be a copy of this one with the same devices.
       const otherJob = handle.getMeta(PLOT_JOB_META)?.jobId;
-      if (otherJob && otherJob !== doc.plotJob.jobId) return;
-      for (const [key, marker] of Object.entries(handle.getSurveyMarkers() || {})) {
-        if (!marker) continue;
-        const { suiteWalkBaseline: base } = marker;
-        const suiteId = marker.suiteId || key;
-        const found = doc.sentToPlot?.[doc.plotJob.jobId]?.devices;
-        if (found) delete found[suiteId];
-        const sent = leftOutHere(gone, suiteId, base?.from) ? doc.plotJob.devices?.[suiteId] : null;
-        if (!sent) continue;
-        const rest = base?.from ? sent.slice(2).filter((id) => id !== base.from) : [];
-        if (rest.length) doc.plotJob.devices[suiteId] = [...sent.slice(0, 2), ...rest];
-        else delete doc.plotJob.devices[suiteId];
+      const markers = Object.entries(handle.getSurveyMarkers() || {});
+      for (const [doc, gone] of missing) {
+        // Another Plot job can have the same name, or be a copy of this one with the same devices.
+        if (otherJob && otherJob !== doc.plotJob.jobId) continue;
+        for (const [key, marker] of markers) {
+          if (!marker) continue;
+          const { suiteWalkBaseline: base } = marker;
+          const suiteId = marker.suiteId || key;
+          const found = doc.sentToPlot?.[doc.plotJob.jobId]?.devices;
+          if (found) delete found[suiteId];
+          const sent = leftOutHere(gone, suiteId, base?.from) ? doc.plotJob.devices?.[suiteId] : null;
+          if (!sent) continue;
+          const rest = base?.from ? sent.slice(2).filter((id) => id !== base.from) : [];
+          if (rest.length) doc.plotJob.devices[suiteId] = [...sent.slice(0, 2), ...rest];
+          else delete doc.plotJob.devices[suiteId];
+        }
       }
     } finally {
       await handle.destroy?.();

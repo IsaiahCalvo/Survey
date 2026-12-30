@@ -111,6 +111,45 @@ export async function readLateFiles({ supabase, projectId, openDoc, templates = 
 }
 
 /**
+ * A drawing of this walk or job that its owner put in Archive comes back out when the walk or job is sent again, with
+ * what the crew filled in on it: a second one would have each device twice once the first is taken out by hand
+ * (KAL-1055). One whose devices are on another drawing here by now stays where it is. Only its owner sees it there.
+ * @returns {Promise<{here:object, names:Array<string>}>}  the files with the ones that came back
+ */
+export async function bringFromArchive({ supabase, projectId = null, userId, openDoc, templates = [], walk, here }) {
+  const none = { here, names: [] };
+  if (!here?.files || !userId || !walk) return none;
+  let query = supabase.from('documents').select('id, name, file_path, content_sha256, created_at').eq('user_id', userId);
+  query = projectId ? query.eq('project_id', projectId) : query.is('project_id', null);
+  const { data, error } = await query.eq('archived', false).not('user_archived_at', 'is', null).is('archive_group_id', null).is('superseded_by', null)
+    .order('created_at', { ascending: false });
+  if (error || !data?.length) return none;
+  // With no Project it is everything the person has in Archive, so only what has a name of this walk or job is opened.
+  const names = jobNames(walk);
+  const titles = titlesNotIn([], walk);
+  const rows = projectId ? data : data.filter((row) => names.some((name) => isNamedFor(row.name, name)) || titles.some((title) => endsWith(row.name, title)));
+  const isOurs = fromWalk(walk);
+  const sent = new Set(floorsOf(walk).flatMap((floor) => [...devicesOn(floor), ...marksOn(floor)]));
+  const holds = (file) => [...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
+    .filter((id) => sent.has(id));
+  const linkedTemplates = new Map();
+  const put = (await readFiles({ supabase, rows, openDoc, templates, linkedTemplates })).filter(isOurs);
+  const taken = new Set(here.files.filter(isOurs).flatMap(holds));
+  const back = [];
+  for (const file of put) {
+    const ids = holds(file);
+    if (!ids.length || ids.some((id) => taken.has(id))) continue;
+    const { data: restored, error: failed } = await supabase.rpc('restore_document', { p_document_id: file.id });
+    if (failed || restored?.ok !== true) continue;
+    back.push(file);
+    ids.forEach((id) => taken.add(id));
+  }
+  if (!back.length) return none;
+  const files = [...here.files, ...back].sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0));
+  return { here: { ...here, files, linkedTemplates: new Map([...linkedTemplates, ...(here.linkedTemplates || [])]) }, names: back.map((file) => file.name) };
+}
+
+/**
  * The one Project that already has drawings of this walk or job, for a file opened from Documents: its own name
  * or a page's title, and one of its devices or marks (KAL-1055). Null when none has, or more than one.
  * @param {Array<string>} projectIds  the Projects this person can add to
@@ -353,6 +392,8 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   const here = added || updated ? [] : [...new Set(result.alreadyHere || [])];
   if (here.length) said.push(here.length === 1 ? `${here[0]} is already in Survey.` : `${here.length} drawings are already in Survey.`);
   if (!said.length) said.push('Nothing new: all of it was already here.');
+  const back = result.fromArchive || [];
+  if (back.length) said.push(`${count(back.length, 'drawing')} came back from Archive: ${someNames(back)}.`);
   if (result.answersLeft) said.push(`${count(result.answersLeft, 'checklist answer')} had no matching item in the template.`);
   if (waiting) said.push(`${count(waiting, 'device waits', 'devices wait')} for a Category.`);
   const other = result.otherCategory || [];

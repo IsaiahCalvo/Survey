@@ -343,6 +343,11 @@ export default function WalkthruHandoffDialog({
                 No longer in the {handoffRunWord(result)}: {result.gone.join(', ')}. {result.gone.length === 1 ? 'It stays' : 'They stay'} in Survey.
               </p>
             )}
+            {(result.fromArchive || []).length > 0 && (
+              <p style={{ margin: '8px 0 0', color: 'var(--text-2)' }} data-job-from-archive="">
+                Back from Archive: {result.fromArchive.join(', ')}.
+              </p>
+            )}
             {(result.goneDrawings || []).length > 0 && (
               <p style={{ margin: '8px 0 0', color: 'var(--text-2)' }} data-job-drawings-gone="">
                 Drawings no longer in the {handoffRunWord(result)}: {result.goneDrawings.join(', ')}. {result.goneDrawings.length === 1 ? 'It stays' : 'They stay'} in Survey.
