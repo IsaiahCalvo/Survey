@@ -92,6 +92,22 @@ export default [
     },
   },
   {
+    // Walkthru drew it behind the box on the screen and in front in the export.
+    name: 'a mark over a filled box that came with the PDF shows on top', kind: 'look',
+    async run(t) {
+      const { PDFName, PDFString } = await import('pdf-lib'); const pdf = await t.PDFDocument.create(); const sheet = pdf.addPage([792, 612]); sheet.drawText('Sheet 1', { x: 60, y: 560 });
+      const look = pdf.context.register(pdf.context.stream('0.2 0.5 0.9 rg 0 0 200 150 re f', { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 200, 150] }));
+      const box = pdf.context.register(pdf.context.obj({ Type: 'Annot', Subtype: 'Square', Rect: [200, 250, 400, 400], C: [0.2, 0.5, 0.9], IC: [0.2, 0.5, 0.9], F: 4, NM: PDFString.of('eval-box'), BS: { W: 1 }, AP: { N: look } }));
+      sheet.node.set(PDFName.of('Annots'), pdf.context.obj([box]));
+      const user = await t.makeUser('marks-over'); const doc = await t.makeDoc(user, { name: `Over ${Date.now() % 1e6}.pdf`, pdf: Buffer.from(await pdf.save()) }); const page = await t.openWindow({ user }); await t.openDoc(page, doc); await t.drawn(page, 2000);
+      const p = await t.at(page, 300 / 792, 1 - 325 / 612); const clip = { x: p.x - 60, y: p.y - 40, width: 120, height: 80 }; const before = await page.screenshot({ clip });
+      await t.draw(page, 'l', [0.3, 0.47, 0.46, 0.47]); await t.idle(page); await page.mouse.move(p.x + 400, p.y + 200); await t.wait(500); const after = await page.screenshot({ clip }); await t.picture(page, 'marks-over-a-filled-box');
+      const blue = await page.evaluate(async (b64) => { const i = new Image(); i.src = `data:image/png;base64,${b64}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(2, 2, 1, 1).data; return d[2] > d[0] + 60; }, before.toString('base64'));
+      await t.settled(doc); await page.reload(); await t.drawn(page, 2000); await page.mouse.move(p.x + 400, p.y + 200); await t.wait(400); const again = await page.screenshot({ clip });
+      return t.share({ 'the box shows': blue, 'the line shows over it': t.differ(before, after).count > 60, 'and after a reload': t.differ(before, again).count > 60 });
+    },
+  },
+  {
     name: 'first move of the pen to ink on the page', kind: 'speed',
     async run(t) {
       const { page } = await setup(t, 'ink'); await t.key(page, 'p', 400); const times = [];
