@@ -167,3 +167,8 @@ test('an invite to your own address is stopped, in any letter case', async () =>
   assert.equal(ownInviteEmailText(['b@x.io'], 'me@x.io'), '');
   assert.equal(ownInviteEmailText(['b@x.io'], undefined), '');
 });
+
+test('a failed invite says what failed once (KAL-1018)', () => {
+  const { text } = describeInviteSendResult('a@b.test', { success: false, error: 'Could not create the invite. The problem is on our side, not yours. Try again in a minute.' });
+  assert.equal(text, "Couldn't invite a@b.test. The problem is on our side, not yours. Try again in a minute.");
+});
