@@ -849,7 +849,27 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Arrange: what sits over what on the page | Two overlapping boxes, one brought to the front (Lucide `bring-to-front`). Never the Layers stack, which means Layers and Move to layer | `arrange` in `src/Icons.jsx`, on the mark menu | Survey's own | `bringFront` in `src/shell/menu-icons.ts` |
 | Pages | An open book | `pages` in `src/Icons.jsx` | Survey's own | `pages` in `src/shell/icons.ts` |
 | Get the desktop app | Lucide `monitor-down`: a screen with an arrow down | `monitorDown` in `src/Icons.jsx` | `monitorDown` in `home-icons.tsx` | `sMonitorDown` in `src/shell/icons.ts` |
-| Send to Survey, Send to Walkthru, Send to Plot | The app it goes to: Lucide `clipboard-check` (Survey), `footprints` (Walkthru), `drafting-compass` (Plot) | Words only where its menus show no icons | `walkthrough-card-menu.tsx` (Home card menu), `share-menu-icons.tsx` (Share menu) | To change: Send to Survey and Send to Walkthru in `src/shell/head-menus.ts` still use `share` |
+| Survey, Walkthru, Plot: wherever an app is named beside an icon (Send to…, New / Import, a project's files) | That app's own mark, as on its tab icon. Never a clipboard, footprints or a compass | `surveyApp`, `walkthruApp`, `plotApp` in `src/Icons.jsx` | `SurveyAppRowIcon` and the rest in `share-menu-icons.tsx`; `home-icons.tsx` | `surveyApp`, `walkthruApp` in `src/shell/suite-icons.ts` |
+| OneDrive, Google Drive, Google Sheets, Excel, PowerPoint, Visio, Google, Microsoft | The maker's own logo | `oneDrive`, `googleDrive`, `excel` and the rest in `src/Icons.jsx` | `BrandLogo` | `SUITE_LOGOS` in `src/shell/suite-icons.ts` |
+| A PDF, CAD or CSV file | Our own page with a band: PDF red, CAD indigo, CSV green | `filePdf`, `fileCsv` | `FilePdfRowIcon`, `CsvRowIcon` | `filePdf`, `fileCad`, `fileCsv` |
+
+### Logos
+
+Owner, 2026-12-30 (KAL-1072): "it needs to be the right icon for Survey, Plot,
+same thing for Walkthru, in all three apps", and one icon for each kind of file.
+
+- Every logo comes from one file, `src/utils/brandLogos.js`. Survey holds the
+  source: `brand/logos/` has each maker's own file, with where it came from and
+  its rules of use in the README there. `scripts/build-brand-logos.mjs` makes
+  the file; Walkthru (`apps/web/src/vendor/survey-look/`) and Plot
+  (`src/vendor/survey-feel/`) carry it byte for byte.
+- Never redraw, recolour, crop or turn a maker's logo, and never type one in by
+  hand. A new maker: get the file from the maker's own site first.
+- Adobe's PDF mark and Autodesk's marks need a licence, so PDF and CAD wear our
+  own page. Don't put theirs in.
+- A logo is drawn 2px over the icons beside it (16 in a 14 slot) and takes the
+  same room. It fades when its row is off.
+- Two rows for one maker share its logo (Export Excel, Sync Excel workbook).
 
 ## Shared words
 
