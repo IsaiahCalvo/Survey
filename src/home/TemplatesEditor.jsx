@@ -3485,7 +3485,7 @@ export default function TemplatesEditor({
               {/* One header line (owner 2026-10-01): ENTITIES n ... [Select] [+ Entity].
                   In select mode the bulk actions fill the line and Done keeps
                   the right edge; the label steps aside so they fit the rail. */}
-              <div className="hub-section-head" style={{ padding: '8px 8px 8px 8px', borderBottom: '1px solid var(--rule)', flex: 'none', minHeight: 64, boxSizing: 'border-box' }}>
+              <div className="hub-section-head" style={{ padding: '8px 8px 8px 12px', borderBottom: '1px solid var(--rule)', flex: 'none', minHeight: 64, boxSizing: 'border-box' }}>
                 {!entityEdit ? (
                   <p className="micro hub-section-label" style={{ margin: 0 }}>Entities<span className="hub-section-count">{tpl ? tpl.roster.length : 0}</span></p>
                 ) : null}
@@ -3525,7 +3525,7 @@ export default function TemplatesEditor({
                 {/* Only an open template can have no entities; with no
                     template open there is nothing to say here. */}
                 {tpl && tpl.roster.length === 0 && (
-                  <div className="meta" style={{ fontSize: 12, padding: '12px 2px' }}>No entities on this template yet.</div>
+                  <div className="meta" style={{ fontSize: 12, padding: '12px 4px' }}>No entities on this template yet.</div>
                 )}
                 {tpl && (
                 <SortableRearrangeList ids={tpl.roster.map((r) => r.id)} onReorder={reorderEntities} gap={4}>
