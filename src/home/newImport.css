@@ -73,8 +73,10 @@
 
 /* One line, always there, so a line that comes never grows the window. A
    longer one adds its own lines: over the last row it hid that row's words
-   (KAL-1018). In a window that scrolls it stays at the foot, in sight. */
-.new-import__said { position: sticky; bottom: 10px; display: grid; min-height: 16px; margin: 4px 0 -6px; }
+   (KAL-1018). In a window that scrolls it stays at the foot, in sight. The
+   foot is where it rests with no scrolling: higher, and it sits on the last
+   row (KAL-1067). A window whose padding is not on what scrolls says its own. */
+.new-import__said { position: sticky; bottom: var(--new-import-foot, -6px); display: grid; min-height: 16px; margin: 4px 0 -6px; }
 .new-import__said > p { display: flex; align-items: center; gap: 8px; margin: -4px -8px -10px; padding: 4px 8px 10px; background: var(--panel-bg, var(--surface-2)); font-size: 12px; line-height: 16px; color: var(--text-2); }
 .new-import__said > p[role='alert'] { color: var(--danger-text); overflow-wrap: anywhere; }
 
