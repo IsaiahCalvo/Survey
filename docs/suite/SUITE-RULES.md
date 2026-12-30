@@ -642,6 +642,18 @@ file. A new shared size is added here first.
 Its icons are 16px and its line samples 18px (18 and 20 under a finger), and
 the bar is 36px tall.
 
+### The Move and Rotate handles
+
+Owner, 2026-12-30 (KAL-1063): "the move and rotate handles need to be next to
+each other always". Under a finger a picked mark has a Move handle and a
+Rotate handle. They are one pair: the same size, on one line, 40px from middle
+to middle, below the mark. When a bar covers that spot, or it is off the
+screen, both go to the next free spot together, never one alone. A mark that
+can't turn (a line, a polygon, a Callout) has Move alone, in the middle. A
+mouse drags the mark itself, so it sees Rotate alone. Plot has no Move handle.
+Survey holds the source of the spots (`src/utils/moveGripRoom.js`); Walkthru
+carries it byte for byte.
+
 ### Text alignment
 
 - A Text box with no saved choice starts at the top left. A new
