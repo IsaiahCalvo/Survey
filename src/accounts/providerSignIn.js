@@ -12,18 +12,17 @@ export const PROVIDER_RETURN_PATH = '/auth/callback';
 const PENDING_KEY = 'kalvoe.accounts.provider';
 const MICROSOFT = 'https://login.microsoftonline.com/common/oauth2/v2.0';
 
-// A provider is on once accounts.kalvoe.com/auth/callback is on its own list
-// of return addresses. Google's list does not have it yet.
+// accounts.kalvoe.com/auth/callback is on each provider's own list of return
+// addresses. Microsoft answers with a one-time code; Google, which gives a web
+// page no code without a secret, with the signed answer itself.
 const PROVIDERS = {
   azure: {
-    on: true,
     authorize: `${MICROSOFT}/authorize`,
     clientId: '0da81a9e-2b05-46ee-b826-5efc5114c765',
     scope: 'openid email',
     code: true,
   },
   google: {
-    on: false,
     authorize: 'https://accounts.google.com/o/oauth2/v2/auth',
     clientId: '88293580204-c72jvgepa1fns35acq8mrgcfnu3a8isc.apps.googleusercontent.com',
     scope: 'openid email profile',
@@ -31,7 +30,7 @@ const PROVIDERS = {
   },
 };
 
-export const comesBackToAccounts = (provider) => Object.hasOwn(PROVIDERS, provider) && PROVIDERS[provider].on;
+export const comesBackToAccounts = (provider) => Object.hasOwn(PROVIDERS, provider);
 
 const base64Url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const secret = () => base64Url(crypto.getRandomValues(new Uint8Array(32)));

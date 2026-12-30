@@ -50,9 +50,24 @@ test('Microsoft is asked to come back to accounts.kalvoe.com and nothing names t
   assert.equal(isProviderReturn(new URL(`${ORIGIN}/sign-in`)), false);
 });
 
-test('Google keeps the older way until its list has the new address', () => {
+test('Google comes back the same way, with the signed answer itself', async () => {
+  const storage = memory();
+  const asked = new URL(await providerSignInAddress('google', BACK, { origin: ORIGIN, storage }));
+  assert.equal(asked.origin + asked.pathname, 'https://accounts.google.com/o/oauth2/v2/auth');
+  assert.equal(asked.searchParams.get('redirect_uri'), `${ORIGIN}/auth/callback`);
+  assert.equal(asked.searchParams.get('response_type'), 'id_token');
+  assert.equal(asked.searchParams.get('code_challenge'), null);
+  const { next, sent } = await comeBack(storage, `id_token=fromGoogle&state=${asked.searchParams.get('state')}`);
+  assert.deepEqual(next, { goTo: BACK });
+  assert.equal(sent.url, undefined);
+  assert.equal(sent.given.provider, 'google');
+  assert.equal(sent.given.token, 'fromGoogle');
+  assert.equal(sha(sent.given.nonce, 'hex'), asked.searchParams.get('nonce'));
+});
+
+test('any other provider keeps the older way', () => {
   assert.equal(comesBackToAccounts('azure'), true);
-  assert.equal(comesBackToAccounts('google'), false);
+  assert.equal(comesBackToAccounts('google'), true);
   assert.equal(comesBackToAccounts('constructor'), false);
 });
 
