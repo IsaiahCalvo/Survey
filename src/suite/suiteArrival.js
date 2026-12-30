@@ -100,14 +100,17 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
 /**
  * The files that came into the Project while the person was still picking, put in `here` the moment they press Send: with
  * the list read when the window opened, a job would bring a colleague's walk in a second time (KAL-1055).
+ * `again`: another send just ended, so what is on the files it left in place is old too.
  */
-export async function readLateFiles({ supabase, projectId, openDoc, templates = [], here }) {
+export async function readLateFiles({ supabase, projectId, openDoc, templates = [], here, again = false }) {
   if (!projectId || !here?.files) return here;
-  const { data, error } = await supabase.from('documents').select('id').eq('project_id', projectId)
-    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
-  if (error || !data) return here;
-  const known = new Set(here.files.map((file) => file.id));
-  if (data.length === known.size && data.every((row) => known.has(row.id))) return here;
+  if (!again) {
+    const { data, error } = await supabase.from('documents').select('id').eq('project_id', projectId)
+      .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
+    if (error || !data) return here;
+    const known = new Set(here.files.map((file) => file.id));
+    if (data.length === known.size && data.every((row) => known.has(row.id))) return here;
+  }
   const { files, linkedTemplates } = await readProjectFiles({ supabase, projectId, openDoc, templates });
   return { ...here, files, linkedTemplates: new Map([...linkedTemplates, ...(here.linkedTemplates || [])]) };
 }

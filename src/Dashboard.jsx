@@ -2987,13 +2987,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const [arrivalAsk, setArrivalAsk] = useState(null);
   // A walk or job is many uploads: New / Import says "Uploading…" from the
   // first to the last, not on and off between them. The window can stand open
-  // while someone else sends the same walk, so what is here is read again first.
+  // while someone else sends the same walk, so what is here is read again first,
+  // and two sends into one Project never run at the same time.
   const asOneUpload = (send) => async (pick) => {
     setActiveUploads((count) => count + 1);
     try {
-      const { readLateFiles } = await import('./suite/suiteArrival.js');
+      const [{ readLateFiles }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
       const { id: projectId } = pick.project || walkthruTargetProject || jobTargetProject || {};
-      return await send({ ...pick, here: await readLateFiles({ supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [], here: pick.here || null }) });
+      return await inSendTurn({
+        client: supabase, projectId, onWait: () => showToast(SEND_WAITS, 'info', { duration: 10000 }),
+        work: async (waited) => send({ ...pick, here: await readLateFiles({ supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [], here: pick.here || null, again: waited }) }),
+      });
     } finally {
       setActiveUploads((count) => Math.max(0, count - 1));
     }

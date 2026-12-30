@@ -1318,7 +1318,12 @@ export async function sendWalkToProject({
   // Off the sheet it was on, now that it is on the other one. What the crew filled in there while this ran goes along.
   const leaving = new Map();
   const leaves = (documentId, isGone, before = null) => leaving.set(documentId, [...(leaving.get(documentId) || []), { isGone, before }]);
-  for (const home of movedFrom) leaves(leftIn.get(home)?.[0] || home.documentId, (key, marker) => isHome(home, marker), home.marker);
+  const leftBehind = new Map(); // drawing -> the devices that were on it when this send began
+  for (const home of movedFrom) {
+    const documentId = leftIn.get(home)?.[0] || newestOf(home.documentId);
+    leaves(documentId, (key, marker) => isHome(home, marker), home.marker);
+    leftBehind.set(documentId, [...(leftBehind.get(documentId) || []), home]);
+  }
   for (const [id, landed] of landedIn) {
     for (const documentId of markerIn.get(id)?.keys() || []) if (!landed.has(documentId)) leaves(documentId, (key) => key === id);
   }
@@ -1330,9 +1335,25 @@ export async function sendWalkToProject({
       await handle.destroy?.();
     }
   };
+  // Deleted on its old drawing while this ran, so it goes from the new one too, unless somebody did something on it there.
+  const deletedMeanwhile = async (keys) => {
+    for (const to of new Set(keys.flatMap((key) => [...(landedIn.get(key)?.keys() || [])]))) {
+      const next = await openDoc(to);
+      try {
+        const markers = next.getSurveyMarkers() || {};
+        const off = keys.filter((key) => markers[key] && landedIn.get(key)?.has(to) && markerWords(markers[key]) === markerWords(landedIn.get(key).get(to)));
+        if (off.length) next.applySurveyMarkers(Object.fromEntries(Object.entries(markers).filter(([key]) => !off.includes(key))));
+        for (const key of off) deletedNow.add({ title: markers[key].name });
+      } finally {
+        await closing(next);
+      }
+    }
+  };
   for (const [documentId, gone] of leaving) {
     const handle = await openDoc(documentId);
     try {
+      const keysHere = leftBehind.has(documentId) && handle.getSurveyMarkerKeys ? new Set(handle.getSurveyMarkerKeys()) : null;
+      if (keysHere) await deletedMeanwhile(leftBehind.get(documentId).map((home) => home.key).filter((key) => !keysHere.has(key)));
       const off = Object.entries(handle.getSurveyMarkers() || {}).flatMap(([key, marker]) => {
         const why = gone.find(({ isGone }) => isGone(key, marker));
         return why ? [{ key, marker, before: why.before, to: [...(landedIn.get(key)?.keys() || [])][0] || null }] : [];

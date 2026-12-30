@@ -35,7 +35,7 @@ function project() {
   const openDoc = async (id) => {
     const doc = docs.get(id);
     return {
-      getSurveyMarkers: () => doc.markers, applySurveyMarkers: (next) => { doc.markers = next; }, getByPage: () => doc.byPage || {}, applyByPage: (next) => { doc.byPage = next; },
+      getSurveyMarkers: () => doc.markers, getSurveyMarkerKeys: () => Object.keys(doc.markers), applySurveyMarkers: (next) => { doc.markers = next; }, getByPage: () => doc.byPage || {}, applyByPage: (next) => { doc.byPage = next; },
       getMeta: (key) => doc.meta[key] ?? null, setMeta: (key, value) => { doc.meta[key] = value; },
     };
   };
@@ -122,6 +122,14 @@ test('a device somebody deletes while the job is on its way stays out too', asyn
   assert.deepEqual((await p.bring(plotJob(), { linkTemplate })).deletedHere, ['C-1-04']);
   assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3']);
   assert.deepEqual((await p.sendBack()).removed.map(({ suiteId }) => suiteId), ['cam-4']);
+});
+
+test('one deleted on its old drawing while the job takes it to another stays out of that one too', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const linkTemplate = async (documentId) => { if (documentId === 'doc-1') delete p.docs.get('doc-2').markers[p.keyOf('doc-2', 'cam-4')]; };
+  assert.deepEqual((await p.bring(plotJob([1, 2, 3, 4].map((n) => item(n))), { linkTemplate })).deletedHere, ['C-1-04']);
+  assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3']);
 });
 
 test('a drawing whose sheet Plot deleted is said, and only that one', () => {

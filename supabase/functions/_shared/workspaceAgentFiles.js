@@ -1,6 +1,7 @@
 import { openJobFile, jobFileDownload, jobToWalk } from './suite/jobPackage.js';
 import { buildReturnManifest, jobPagesOf, markupsFromPage, returnFileName, withReturnPageSizes, writeReturnJob } from './suite/jobReturn.js';
 import { matchCategories } from './suite/walkthruHandoff.js';
+import { SEND_STILL_WAITS, inSendTurn } from './suite/sendTurn.js';
 import { sendWalkToProject } from './suite/walkthruHandoffRun.js';
 import { withFreeProjectName } from './suite/projectFileName.js';
 import { readColumnMap, readSheetMap } from './services/excelSheetMap.js';
@@ -317,7 +318,7 @@ export async function importWorkspaceJob(db, userId, args, openDoc) {
     await pagesFor(blob);
     inputs.set(floor.asset.storage_path, { data: blob, error: null });
   }
-  const result = await sendWalkToProject({
+  const send = () => sendWalkToProject({
     // This is an offline package. Keep a job id from resolving live Walkthru
     // assets with the same id in the signed-in person's account.
     supabase: null, walk, template, moduleId: args.module_id, categoryFor,
@@ -341,6 +342,13 @@ export async function importWorkspaceJob(db, userId, args, openDoc) {
       }
     } : null,
   });
+  // One send into a Project at a time (KAL-1055); a tool call can't wait as long as a person's window.
+  let result;
+  try {
+    result = await inSendTurn({ client: db, projectId: args.project_id, longest: 45_000, work: send });
+  } catch (error) {
+    throw error?.message === SEND_STILL_WAITS ? new WorkspaceToolError(SEND_STILL_WAITS) : error;
+  }
   const categories = categoriesOf(module).length;
   return { ...result, source: walk.source, extras: walk.extras, categories };
 }
