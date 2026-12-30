@@ -40,7 +40,7 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
     let drawing = drawings.get(drawingId);
     if (!drawing) {
       // Not the walk's own id for it: these pages already are in the walk's order.
-      drawing = { ...floor, id: `${PAGE_FILE}${drawingId}`, name: floor.name.replace(/, page \d+$/, ''), files: [], pageNames: [], pageIds: [], nodes: [], markups: [] };
+      drawing = { ...floor, id: `${PAGE_FILE}${drawingId}`, name: floor.name.replace(/, page \d+$/, ''), files: [], pageNames: [], pageIds: [], nodes: [], markups: [], pageLocations: [] };
       drawings.set(drawingId, drawing);
       floors.push(drawing);
     }
@@ -50,6 +50,7 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
     drawing.pageNames.push(pdfName(walk.walk?.name, floor, walk.floors.length));
     drawing.asset = { storage_path: drawing.files.length > 1 ? `${PAGE_FILE}${drawingId}` : floor.id, format: 'pdf' };
     drawing.nodes.push(...floor.nodes.map((node) => ({ ...node, page_index: index })));
+    drawing.pageLocations.push(...(floor.pageLocations || []).map((row) => ({ ...row, floor_id: drawing.id, page_index: index })));
     drawing.markups.push(...(floor.markups || []).map((markup) => ({ ...markup, pageNumber: index + 1 })));
   }
   // A link to a page of the same drawing goes by that page's number again, one to another drawing by both.

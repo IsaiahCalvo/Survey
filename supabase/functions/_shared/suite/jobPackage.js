@@ -208,6 +208,13 @@ export function jobToWalk(manifest, library = []) {
       : group;
     order.forEach((page, index) => pageInFile.set(page, index));
   }
+  // A page's own place, for one with no device to say it (KAL-1055). One with none says so too: it may have had one.
+  for (const page of pages) {
+    const floor = floorFor(page);
+    (floor.pageLocations ??= []).push({
+      floor_id: floor.id, page_index: pageInFile.get(page), building: clean(page.building), wing: clean(page.wing), floor_label: normalizeJobFloorLabel(page.floor),
+    });
+  }
   // Plot's own Sheets keep the page id Plot knows them by, for the send back.
   if (manifest?.sourceApp === 'plot' && clean(job.suiteJobId)) {
     for (const page of pages) {

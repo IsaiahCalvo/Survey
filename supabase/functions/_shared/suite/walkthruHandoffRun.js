@@ -1141,7 +1141,9 @@ export async function sendWalkToProject({
       pageHomes.set(floor.id, [...(pageHomes.get(floor.id) || []), { documentId: doc.id, pages: part.pages ? new Map(part.pages) : null }]);
       if (linkPages && hasMarkups) awayLinks.push(...markups.filter(({ mark, linkPage }) => mark?.link?.pageId && !linkPage).map((markup) => ({ documentId: doc.id, ...markup })));
 
-      if (hasNodes || hasPageLocations || hasMarkups || plotPages.length || homes?.size) {
+      // A drawing that was here may still say a place its page no longer has.
+      const maySayPlace = Boolean(part.document && floorPageLocations?.length);
+      if (hasNodes || hasPageLocations || maySayPlace || hasMarkups || plotPages.length || homes?.size) {
         const handle = await openDoc(doc.id);
         let offThePage = null;
         try {
@@ -1220,11 +1222,13 @@ export async function sendWalkToProject({
             const { devices } = jobDevices({ before: before?.[walk.walk.id], nodes: floorNodes, markers: handle.getSurveyMarkers?.(), jobIds, jobNodes });
             if (devices) handle.setMeta(WALK_DEVICES_META, { ...before, [walk.walk.id]: devices });
           }
-          if (hasPageLocations && typeof handle.setMeta === 'function') {
-            const prevMeta = typeof handle.getMeta === 'function' ? handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) : null;
-            const mergedMeta = prevMeta && typeof prevMeta === 'object' && !Array.isArray(prevMeta)
-              ? { ...prevMeta, ...pageLocationsMeta }
-              : pageLocationsMeta;
+          const saidPages = (floorPageLocations || []).map((row) => String(Number(row?.page_index ?? row?.pageIndex) + 1));
+          const prevMeta = typeof handle.getMeta === 'function' ? handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) : null;
+          const hadPlaces = prevMeta && typeof prevMeta === 'object' && !Array.isArray(prevMeta);
+          if ((hasPageLocations || (hadPlaces && saidPages.some((page) => prevMeta[page]))) && typeof handle.setMeta === 'function') {
+            const mergedMeta = { ...(hadPlaces ? prevMeta : {}), ...pageLocationsMeta };
+            // A page whose place was taken off there has none here either.
+            for (const page of saidPages) if (!pageLocationsMeta[page]) delete mergedMeta[page];
             handle.setMeta(SUITE_PAGE_LOCATIONS_META_KEY, mergedMeta);
           }
           if (typeof handle.drain === 'function') await handle.drain();

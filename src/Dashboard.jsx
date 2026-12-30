@@ -22,7 +22,7 @@ import LockedPdfDialog from './home/LockedPdfDialog.jsx';
 import UploadReviewModal from './components/UploadReviewModal.jsx';
 import Icon from './Icons';
 import DismissBarrier from './components/DismissBarrier';
-import { forwardRef, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { lateDialog, warmLater } from './utils/lateWindow.js';
 import SurveyHub from './home/SurveyHub';
 import SuiteImportModal from './home/SuiteImportModal.jsx';
@@ -115,10 +115,6 @@ import { readWaiting } from './services/offlineLibrary.js';
 import { ToolError } from './tools/errors.js';
 import { LOCAL_FILE_REOPEN_EVENT, linkPickedFile } from './services/localFileLink.js';
 import { FONT_FAMILY, hexToRgba, hasNameConflict } from './viewerShared.js';
-
-// Loads when somebody sends or brings in a walk or a job, with the whole hand-off behind it.
-const HandoffDialog = lazy(() => import('./home/WalkthruHandoffDialog.jsx'));
-const WalkthruHandoffDialog = (props) => <Suspense fallback={null}><HandoffDialog {...props} /></Suspense>;
 
 // Stable for the dialog's effects; the work module loads on first use.
 // #2434: the import stands alone so Vite's preload wrapper covers only the
