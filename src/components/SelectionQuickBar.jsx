@@ -617,7 +617,14 @@ export default function SelectionQuickBar({
     const root = shownElement('[data-testid="pdf-container"]')
       || shownElement('[data-mobile-pdf-surface="false"]')
       || document.body;
-    const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(onAny);
+    // The page moves (a zoom step): the bar goes with it before this frame is
+    // painted, once a frame, or it trails the mark by a frame at every step.
+    const onPageChange = () => {
+      if (frameRef.current || phoneRef.current || heldGestureRef.current) { schedule(); return; }
+      place();
+      schedule();
+    };
+    const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(onPageChange);
     observer?.observe(root, {
       subtree: true,
       childList: true,
