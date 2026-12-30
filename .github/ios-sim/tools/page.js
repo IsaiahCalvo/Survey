@@ -58,6 +58,12 @@
       const box = document.querySelector(`.survey-pdfjs-page-div[data-page-number="${n}"]`)?.getBoundingClientRect();
       return box ? [box.left, box.top, box.width, box.height] : null;
     },
+    /** The place to sign in the signature window. */
+    pad: () => { const box = document.querySelector(".signature-pad")?.getBoundingClientRect(); return box?.width ? [box.left, box.top, box.width, box.height] : null; },
+    /** Pictures placed on the page that really show. */
+    pictures: () => [...document.querySelectorAll("svg image")].filter((el) => el.getBoundingClientRect().width > 4 && (el.getAttribute("href") || el.getAttribute("xlink:href"))).length,
+    /** How many pages the document has, as the bar at the top says. */
+    total: () => Number(document.querySelector('[aria-label="Jump to page"]')?.innerText.split("/")[1]),
     pages: () => document.querySelectorAll(".survey-pdfjs-page-div").length,
     text: () => document.body.innerText.replace(/\s+/g, " "),
     typing: () => { const el = document.activeElement; return el?.matches("input, textarea, [contenteditable]:not([contenteditable=false])") ? el.tagName + " " + name(el).slice(0, 40) : null; },

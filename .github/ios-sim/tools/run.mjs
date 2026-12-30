@@ -5,6 +5,7 @@
 //
 // The page is asked through wire.js, which the test server puts into it. With
 // DEVTOOLS set (its address), an Android page is asked through its debugger.
+// APP_ID: an installed Android app; its recorder, camera and photos are tried too.
 // PDF: a file to open from Home first. WORD: a word that stands in the document.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -12,7 +13,7 @@ import { createServer } from "node:http";
 import { walk } from "./tools.mjs";
 
 const [, , phone, address] = process.argv;
-const { UDID, OUT = "/tmp", WDA = "http://127.0.0.1:8100", DEVTOOLS } = process.env;
+const { UDID, OUT = "/tmp", WDA = "http://127.0.0.1:8100", DEVTOOLS, APP_ID } = process.env;
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 mkdirSync(OUT, { recursive: true });
 
@@ -121,6 +122,30 @@ if (phone === "iphone") {
     shot: (name) => picture(name, "adb", ["exec-out", "screencap", "-p"]),
     clear: async () => {},
   };
+  if (APP_ID) {
+    // A picture among the phone's own, to pick.
+    try {
+      adb("sh", "-c", "'mkdir -p /sdcard/Pictures && screencap -p > \"/sdcard/Pictures/Site photo.png\"'");
+      adb("am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Pictures/Site%20photo.png");
+    } catch (error) { console.log(`no picture to pick: ${String(error).slice(0, 200)}`); }
+    /** Presses a button outside the page: the phone's own windows. */
+    hand.outside = async (wanted, ms) => {
+      let seen = "";
+      for (const end = Date.now() + ms; Date.now() < end; await wait(700)) {
+        try { adb("uiautomator", "dump", "/sdcard/window.xml"); seen = adb("cat", "/sdcard/window.xml"); } catch { continue; }
+        for (const [node] of seen.matchAll(/<node [^>]*>/g)) {
+          const said = (key) => node.match(new RegExp(` ${key}="([^"]*)"`))?.[1] ?? "";
+          if (said("package") === APP_ID || !["text", "content-desc", "resource-id"].some((key) => said(key) && wanted.test(said(key)))) continue;
+          const [x0, y0, x1, y1] = said("bounds").match(/\d+/g).map(Number);
+          if (x1 <= x0 || y1 <= y0) continue;
+          adb("input", "tap", Math.round((x0 + x1) / 2), Math.round((y0 + y1) / 2));
+          await wait(1200);
+          return;
+        }
+      }
+      throw new Error(`the phone never showed ${wanted}: ${[...new Set([...seen.matchAll(/ (?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]))].join(", ").slice(0, 200)}`);
+    };
+  }
   if (!DEVTOOLS) execFileSync("adb", ["reverse", "tcp:4198", "tcp:4198"]);
   if (address) await run(`setTimeout(() => location.assign(${JSON.stringify(address)}), 100)`);
   await wait(3000);

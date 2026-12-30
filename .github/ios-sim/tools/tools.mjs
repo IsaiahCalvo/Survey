@@ -9,6 +9,8 @@ const exact = (name) => `^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
 const CORNERS = /^(Polyline|Polygon|Area|Wall area|Perimeter|Volume|Angle|Polylength|Path|Curve)\b/;
 // Not a drawing tool: a window, or a step of its own below.
 const OWN_STEP = /^(Page scale|Ruler|Eraser|Partial Eraser|Image|Audio note|Signature|Stamp|Hyperlink|Link|Page comment|Note|Copy area.*|Lasso.*|Redact area)$/;
+// What Android says when it asks for the camera or the microphone.
+const ALLOW = /^(While using the app|WHILE USING THE APP|Allow|ALLOW)$/;
 const GROUPS = ["Draw", "Shapes", "Text", "Measure", "Insert"];
 
 export async function walk(hand, { only, word = "Page" } = {}) {
@@ -132,6 +134,7 @@ export async function walk(hand, { only, word = "Page" } = {}) {
   const says = (words, ms) => until(async () => new RegExp(words, "i").test(await ask("text()")), `the screen never said "${words}"`, ms);
 
   const clear = async () => {
+    if (!(await count())) return;
     await press("^Rectangle Select$");
     await drag([at(0, 0.01), at(1, 0.99)], 700);
     await press("^Delete");
@@ -222,5 +225,160 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await says("\\b[1-9]\\d* (result|match)|of [1-9]", 10000);
     await shot("tools-search");
   });
+  // Shuts the sheet: the same button that opened it.
+  const HUB = "^Open pages, search, and bookmarks$";
+  const list = async (tab) => {
+    if (!(await find("^Bookmarks$"))) await press(HUB);
+    await press(exact(tab));
+    await until(async () => (await find(exact(tab)))?.on !== false, `${tab} was not the one picked`);
+  };
+  const unlist = async () => {
+    if (await find("^Bookmarks$")) await press(HUB);
+    await until(async () => !(await find("^Bookmarks$")), "the sheet stayed open");
+  };
+  await step("Annotations list: a mark's row picks it", async () => {
+    await unlist();
+    await clear();
+    const c = free();
+    await pick("Shapes", "Rectangle");
+    await adds(() => drag([c(0, 0), c(1, 1)]));
+    await away();
+    await list("Annotations");
+    await press("^Rectangle .*p\\. 1$");
+    await unlist();
+    await until(() => find("^Delete"), "the row did not pick the mark");
+    await shot("tools-list");
+  });
+  await step("Layers: hide and show", async () => {
+    const c = free();
+    await pick("Shapes", "Rectangle");
+    await adds(() => drag([c(0, 0), c(1, 1)]));
+    await away();
+    const drawn = () => count();
+    const had = await drawn();
+    await list("Layers");
+    await press("^Hide Default layer$");
+    await until(async () => (await drawn()) < had, "the marks still show");
+    await press("^Show Default layer$");
+    await until(async () => (await drawn()) === had, "the marks did not come back");
+    await unlist();
+  });
+  await step("Bookmarks: add one", async () => {
+    await list("Bookmarks");
+    await press("^Add bookmark$");
+    await until(() => ask("typing()"), "no field for its name");
+    await type("Lobby");
+    await press("^(Add|Save|Save bookmark|Add bookmark|Create)$", true);
+    await until(async () => !(await ask("typing()")) && /Lobby/.test(await ask("text()")), "it is not in the list");
+    await shot("tools-bookmarks");
+    await unlist();
+  });
+  await step("Pages: copy one, turn it, delete it", async () => {
+    const total = () => ask("total()");
+    const had = await total();
+    await list("Pages");
+    await press("^Page 1 actions$");
+    await press("^Duplicate$", true);
+    await until(async () => (await total()) === had + 1, "no page was added");
+    const flat = async () => { const [, , w, h] = await ask("page()"); return w > h; };
+    const was = await flat();
+    await press("^Page 1 actions$");
+    await press("^Rotate right$", true);
+    await until(async () => (await flat()) !== was, "the page did not turn");
+    await press("^Page 1 actions$");
+    await press("^Rotate left$", true);
+    await until(async () => (await flat()) === was, "the page did not turn back");
+    await press("^Page 2 actions$");
+    await press("^Delete$", true);
+    await until(async () => (await total()) === had, "the page is still there");
+    await shot("tools-pages");
+    await unlist();
+    return `${had} pages`;
+  });
+  await step("View card: dark pages", async () => {
+    await press("^View$");
+    const was = (await until(() => find("^Dark pages$"), "no Dark pages in the card")).on;
+    await press("^Dark pages$");
+    await until(async () => (await find("^Dark pages$"))?.on !== was, "it did not switch");
+    await shot("tools-view");
+    await press("^Dark pages$");
+    await until(async () => (await find("^Dark pages$"))?.on === was, "it did not switch back");
+    await press("^View$");
+    await until(async () => !(await find("^Dark pages$")), "the card stayed");
+  });
+  await step("Stamp", async () => {
+    const had = await count();
+    await pick("Insert", "Stamp");
+    await press("^APPROVED$");
+    if ((await count()) === had) await tap(free()(0.5, 0.5));
+    await until(async () => (await count()) > had, "no stamp on the page");
+    await shot("tools-stamp");
+    await away();
+  });
+  await step("Signature: draw one and place it", async () => {
+    const had = await count();
+    await pick("Insert", "Signature");
+    await press("^Add signature$");
+    const pad = await until(() => ask("pad()"), "no place to sign");
+    const on = (x, y) => [pad[0] + pad[2] * x, pad[1] + pad[3] * y];
+    await drag([on(0.2, 0.6), on(0.8, 0.35)]);
+    await shot("tools-sign");
+    await press("^(Add|Save|Done|Use|Create|Save signature|Add signature)$", true);
+    await wait(800);
+    if ((await count()) === had) { const own = await find("^(Signature|Use signature|My signature).*", true); if (own) await tap(own.at); await wait(600); }
+    if ((await count()) === had) await tap(free()(0.5, 0.5));
+    await until(async () => (await count()) > had, "no signature on the page");
+    await away();
+  });
+  // These leave the page for the phone's own windows, so only an installed
+  // app that says it can (run.mjs, APP_ID) takes them.
+  if (hand.outside) {
+    await step("Audio note: record, stop, keep", async () => {
+      await clear();
+      await pick("Insert", "Audio note");
+      await press("^Record$");
+      await hand.outside(ALLOW, 6000).catch(() => {});
+      await until(() => find("^Stop$"), "it never recorded", 15000);
+      await wait(3000);
+      await shot("tools-recording");
+      await press("^Stop$");
+      await until(() => find("^Record again$"), "it never stopped");
+      await adds(() => press("^(Save|Add|Done|Insert)$", true));
+      await until(() => find("^Play audio note$"), "there is nothing to play");
+    });
+    const pictures = () => ask("pictures()");
+    await step("Take a photo", async () => {
+      await clear();
+      const had = await pictures();
+      await pick("Insert", "Image");
+      await press("^Take photo", true);
+      await hand.outside(ALLOW, 15000).catch(() => {});
+      await wait(3000);
+      // A slow phone answers late: the page then says to tap once more.
+      if (/camera is ready/i.test(await ask("text()"))) {
+        await away();
+        await pick("Insert", "Image");
+        await press("^Take photo", true);
+        await wait(3000);
+      }
+      await shot("tools-camera");
+      // The camera's own first questions, then its shutter and its tick.
+      await hand.outside(/^(NEXT|Next|Got it|While using the app)$/, 4000).catch(() => {});
+      await hand.outside(/^(Shutter.*|Take picture|Take photo)$|shutter_button$/, 40000);
+      await hand.outside(/^(Done|OK)$|done_button$/, 40000);
+      await until(async () => (await pictures()) > had, "the photo is not on the page", 40000);
+      await shot("tools-photo-taken");
+      await away();
+    });
+    await step("Pick a photo", async () => {
+      const had = await pictures();
+      await pick("Insert", "Image");
+      await press("^Upload image", true);
+      await hand.outside(/^Site photo(\.png)?$|^Photo taken/, 40000);
+      await until(async () => (await pictures()) > had, "the photo is not on the page", 40000);
+      await shot("tools-photo-picked");
+      await away();
+    });
+  }
   return rows;
 }
