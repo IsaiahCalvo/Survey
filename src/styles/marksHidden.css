@@ -119,6 +119,29 @@ body:has([data-marks-not-loaded]) [data-marks-hidden-chip] { display: none; }
   font-size: var(--font-size-sm, 13px);
 }
 
+/* Tablet and desktop: an open side panel lies over the page and cut these
+   notices off ("...cale set. Lengths read 1:1."). They stand in the middle of
+   the page beside the panels, in the panels' own time, as the sheet bar does
+   (sheetSet.css, the same widths), and step left of the Properties card only
+   as far as they must. 48px is a rail; 50% is half the notice. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5)))) {
+  .marks-hidden-chip, .measure-no-scale-chip {
+    --chip-left: 0px;
+    --chip-survey: 0px;
+    --chip-card: 0px;
+    transform: translateX(calc(-50% + min((var(--chip-left) - var(--chip-survey)) / 2, 50vw - 60px - 50% - var(--chip-survey) - var(--chip-card))));
+    max-width: calc(100vw - 120px - var(--chip-left) - var(--chip-survey) - var(--chip-card));
+    transition: transform var(--motion-panel, 200ms) var(--ease-out, ease-out);
+  }
+  .marks-hidden-chip[data-marks-not-loaded] { max-width: min(560px, calc(100vw - 120px - var(--chip-left) - var(--chip-survey) - var(--chip-card))); }
+  body:has(.left-rail[data-viewer-occluder="side"]) :is(.marks-hidden-chip, .measure-no-scale-chip) { --chip-left: 320px; }
+  body:has(#survey-rail-panel:not(.is-collapsed)) :is(.marks-hidden-chip, .measure-no-scale-chip) { --chip-survey: 320px; }
+  body:has(.props-panel:not(.props-panel--docked):not([data-motion-state="closing"])) :is(.marks-hidden-chip, .measure-no-scale-chip) { --chip-card: 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marks-hidden-chip, .measure-no-scale-chip { transition: none; }
+}
+
 /* Phones: both chips sit above the bottom bar, so with marks hidden the
    scale chip steps up over the Marks hidden chip instead of covering it. */
 @media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {

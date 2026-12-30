@@ -167,6 +167,30 @@ test('a drag hides the bar at once, and its frames read nothing more off the pag
   assert.equal(bar.getAttribute('data-visible'), 'true');
 });
 
+test('a selection box drawn from a mark: the bar waits for the box, and reads nothing while it grows', async () => {
+  const { svg, bar } = await mountBar();
+  const press = (type) => act(async () => { window.dispatchEvent(new Event(type)); });
+  await press('pointerdown');
+  const sweep = document.createElementNS(SVG_NS, 'rect');
+  sweep.setAttribute('data-marquee-selection-preview', 'true');
+  sweep.getClientRects = () => [box(400, 400, 10, 10)];
+  await act(async () => { svg.appendChild(sweep); });
+  await frame();
+  assert.equal(bar.getAttribute('data-visible'), 'false', 'hidden while the box is drawn');
+  queries.count = 0;
+  queries.on = true;
+  for (let step = 1; step <= 10; step += 1) {
+    await act(async () => { sweep.setAttribute('width', String(step * 10)); });
+    await frame();
+  }
+  queries.on = false;
+  assert.equal(queries.count, 0, `selector queries while the box grows: ${queries.count}`);
+  await press('pointerup');
+  await act(async () => { sweep.remove(); });
+  await frame();
+  assert.equal(bar.getAttribute('data-visible'), 'true', 'back once the box is done');
+});
+
 test('a new pick mid-gesture reads the page again, and a lock badge it finds is kept', async () => {
   const { svg, bar, pick } = await mountBar();
   await act(async () => { svg.setAttribute('data-selection-gesture', 'true'); });

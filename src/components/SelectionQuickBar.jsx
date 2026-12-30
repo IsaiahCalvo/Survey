@@ -320,6 +320,9 @@ function turnCentre(grabber) {
  */
 function readSelection(items, { measureEdit = false } = {}) {
   const pages = [...new Set(items.map((item) => item.pageNumber))];
+  // Looked up once a page, not once a mark: 500 picked marks meant 500 looks
+  // through the whole page at every step of a scroll.
+  const layers = new Map();
   const rects = [];
   const handles = [];
   let gesture = false;
@@ -329,6 +332,7 @@ function readSelection(items, { measureEdit = false } = {}) {
   for (const page of pages) {
     const svg = pageLayer(page);
     if (!svg) continue;
+    layers.set(page, svg);
     if (svg.getAttribute('data-selection-gesture') === 'true') {
       gesture = true;
       gestureLayer = gestureLayer || svg;
@@ -354,7 +358,7 @@ function readSelection(items, { measureEdit = false } = {}) {
   // Callout leaders and line ends can extend beyond the selection frame.
   for (const item of items) {
     const selector = selectionItemSelector(item);
-    const element = selector ? pageLayer(item.pageNumber)?.querySelector(selector) : null;
+    const element = selector ? layers.get(item.pageNumber)?.querySelector(selector) : null;
     const rect = visibleRect(element) || hairlineRect(element);
     if (rect) rects.push(rect);
   }
@@ -369,7 +373,7 @@ function readSelection(items, { measureEdit = false } = {}) {
   // A picked measurement's caption pill sits off its line: keep it in view
   // too, so a caption being edited (Measurement popover) is never covered.
   for (const item of measureEdit ? items : []) {
-    const caption = pageLayer(item.pageNumber)?.querySelector(`[data-measure-for="${cssEscape(item.id)}"]`);
+    const caption = layers.get(item.pageNumber)?.querySelector(`[data-measure-for="${cssEscape(item.id)}"]`);
     const rect = visibleRect(caption);
     if (rect) open.push(rect);
   }
@@ -382,11 +386,13 @@ function readSelection(items, { measureEdit = false } = {}) {
 // and that read scans the whole viewer (a document-wide query per page, three
 // more over every mark of the layer): about 2 ms a frame on a dense sheet.
 // So the pass only checks that one flag until the gesture ends.
-const gestureStillHeld = (held, items) => Boolean(held
+// A selection box or lasso being drawn is held the same way, by its own shape.
+const gestureStillHeld = (held, items) => (held?.sweep ? held.sweep.isConnected : Boolean(held
   && held.items === items
   && held.layer.isConnected
   && held.layer.getAttribute('data-selection-gesture') === 'true'
-  && held.layer.getClientRects().length > 0);
+  && held.layer.getClientRects().length > 0));
+const SWEEP = '[data-marquee-selection-preview], [data-lasso-selection-preview]';
 
 const sameLook = (a, b) => a.visible === b.visible && a.side === b.side && a.locked === b.locked && a.readOnly === b.readOnly
   && Boolean(a.tight) === Boolean(b.tight);
@@ -482,6 +488,7 @@ export default function SelectionQuickBar({
   const popoverOpenRef = useRef(false);
   popoverOpenRef.current = Boolean(lineOpen || kindOpen || measureOpen || authorsOpen);
   const heldGestureRef = useRef(null);
+  const pressedRef = useRef(false);
   const foldRef = useRef({ tight: false, needed: 0 });
   const foldableRef = useRef(false);
   const tightLookRef = useRef(false);
@@ -492,6 +499,13 @@ export default function SelectionQuickBar({
     if (!bar) return;
     const readOnly = document.body?.getAttribute('data-readonly') === 'true';
     let next = { visible: false, side: 'above', locked: false, readOnly };
+    // A press on a mark picks it, and a selection box drawn from there showed
+    // that mark's bar over the box, then swapped it for the bar of what the box
+    // took. The bar waits for the box, as for a move.
+    if (activeRef.current && pressedRef.current && !gestureStillHeld(heldGestureRef.current, itemsRef.current)) {
+      const sweep = shownElement(SWEEP);
+      if (sweep) heldGestureRef.current = { sweep };
+    }
     if (activeRef.current && !readOnly && gestureStillHeld(heldGestureRef.current, itemsRef.current)) {
       // Hidden, as the full read would leave it; the pick (so its lock) is
       // the one that read saw when the gesture started.
@@ -586,6 +600,19 @@ export default function SelectionQuickBar({
     observer.observe(bar);
     return () => observer.disconnect();
   }, [active, schedule]);
+  // Heard with nothing picked too: the press that picks is the one that counts.
+  useEffect(() => {
+    const down = () => { pressedRef.current = true; };
+    const up = () => { pressedRef.current = false; };
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+    return () => {
+      window.removeEventListener('pointerdown', down, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+    };
+  }, []);
   useEffect(() => {
     if (!active) return undefined;
     const onAny = () => schedule();
