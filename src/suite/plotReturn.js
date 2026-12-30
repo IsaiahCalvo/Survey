@@ -10,7 +10,7 @@
 import JSZip from 'jszip';
 import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
 import {
-  JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, deviceKeys, jobMarkupKey, jobPagesOf, keptJobMarkups,
+  JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, checklistWords, collectJobMarkups, deviceKeys, jobMarkupKey, jobPagesOf, keptJobMarkups,
   sentMarkIds, withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
 import { markPrint, surveyMarkups } from './surveyMarkup.js';
@@ -221,9 +221,10 @@ function sentItem(marker, id, names) {
  * The photos taken in the field, by device (deviceKeys): every one on it that
  * did not come from Plot or Walkthru, which have those already.
  */
-function fieldPhotos(documents, { shared, keyOf, itemOf }) {
+function fieldPhotos(documents, { shared, keyOf, itemOf }, labelOf) {
   const photos = new Map();
   for (const doc of documents) {
+    const wordsOf = checklistWords(labelOf, doc.versions);
     for (const [key, marker] of Object.entries(doc.markers)) {
       if (!marker || marker.deleted) continue;
       const suiteId = words(marker.suiteId) || words(marker.id) || key;
@@ -231,7 +232,7 @@ function fieldPhotos(documents, { shared, keyOf, itemOf }) {
       if (shared(suiteId) && !sent) continue;
       const device = sent ? keyOf(sent) : suiteId;
       const own = photos.get(device) || new Map();
-      for (const item of markerMedia(marker, { suiteId, markerId: marker.id || key })) {
+      for (const item of markerMedia(marker, { suiteId, markerId: marker.id || key, stepOf: wordsOf.step })) {
         if (item.kind === 'photo' && !item.ref.sourceId && !item.ref.source && !own.has(item.mediaId)) own.set(item.mediaId, item);
       }
       if (own.size) photos.set(device, own);
@@ -241,9 +242,9 @@ function fieldPhotos(documents, { shared, keyOf, itemOf }) {
 }
 
 /** The manifest with the field's photos, and their files in the zip. */
-async function withFieldPhotos({ zip, manifest, documents, readMedia, onMediaLeftOut, used = 0 }) {
+async function withFieldPhotos({ zip, manifest, documents, labelOf, readMedia, onMediaLeftOut, used = 0 }) {
   const keys = deviceKeys(manifest.items);
-  const photos = fieldPhotos(documents, keys);
+  const photos = fieldPhotos(documents, keys, labelOf);
   const sent = new Set((manifest.media || []).map((entry) => entry.mediaId));
   const media = manifest.items.flatMap((item) => [...(photos.get(keys.keyOf(item))?.values() || [])]).filter((item) => !sent.has(item.mediaId));
   if (!media.length) return manifest;
@@ -345,7 +346,7 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
     removed: deletedJobDevices(documents, job.id), ...(now ? { now } : {}),
   });
   const keys = deviceKeys(manifest.items);
-  const photos = fieldPhotos(own, keys);
+  const photos = fieldPhotos(own, keys, checklistLabelsFrom(templates));
   const sentOf = new Map(manifest.items.map((item) => [keys.keyOf(item), item]));
   return {
     ...back,
@@ -417,7 +418,7 @@ export async function buildPlotReturn({
   const manifest = plotReturnManifest({ job, documents, libraryOf, templates });
   if (!manifest) return null;
   const zip = new JSZip();
-  const file = await writeReturnJob(zip, await withFieldPhotos({ zip, manifest, documents, readMedia, onMediaLeftOut }));
+  const file = await writeReturnJob(zip, await withFieldPhotos({ zip, manifest, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut }));
   await rememberSent({ manifest, documents, openDoc });
   return file;
 }
@@ -442,7 +443,7 @@ export async function plotReturnFromFile({
     markups: withMarkLooks(collectJobMarkups(documents, manifest, marksByDoc, matchedPages), documents, manifest, marksByDoc, matchedPages), keptMarkups: keptJobMarkups(documents, manifest, marksByDoc),
     removed: deletedJobDevices(documents, manifest.job?.suiteJobId),
   });
-  const file = await writeReturnJob(zip, await withFieldPhotos({ zip, manifest: back, documents, readMedia, onMediaLeftOut, used: size }));
+  const file = await writeReturnJob(zip, await withFieldPhotos({ zip, manifest: back, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut, used: size }));
   await rememberSent({ manifest: back, documents, openDoc });
   return file;
 }

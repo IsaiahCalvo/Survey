@@ -73,7 +73,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
         const position = pointToPage(x, y, page);
         if (!position) continue;
         const suiteId = marker.suiteId || marker.id || key;
-        const own = markerMedia(marker, { suiteId, markerId: marker.id || key });
+        const own = markerMedia(marker, { suiteId, markerId: marker.id || key, stepOf: wordsOf.step });
         for (const record of own) if (!media.has(record.mediaId)) media.set(record.mediaId, record);
         went.markers.set(marker.id || key, marker);
         items.push({

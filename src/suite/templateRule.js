@@ -14,6 +14,7 @@
 // Pure, so the Node tests run it as it is.
 import { WAITING_MODULE_ID, isWaitingMarker, keepsToItsOwn, sameCategoryName } from './walkthruHandoff.js';
 import { categoryRenames, hasOtherCategory } from './categoryChange.js';
+import { saysStep } from '../../supabase/functions/_shared/suite/stepWords.js';
 
 const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const lower = (value) => (clean(value) || '').toLowerCase();
@@ -264,7 +265,7 @@ function answersFor(responses, category) {
   const out = { ...responses };
   for (const [id, { label, ...answer }] of Object.entries(responses || {}).filter(([, one]) => clean(one?.label))) {
     const own = items.some((item) => String(item.id) === id) ? id
-      : items.find((item) => lower(clean(item.text ?? item.name)) === lower(clean(label)))?.id;
+      : items.find((item) => saysStep(item, label))?.id;
     if (own == null) continue;
     delete out[id];
     out[own] = out[own]?.selection == null ? { ...out[own], ...answer } : out[own];

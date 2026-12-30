@@ -30,6 +30,7 @@ import { resolveNextSurveyEntity } from '../survey/nextSurveyEntity.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
 import { isDrawing } from './picturePage.js';
 import { hasOtherCategory } from './categoryChange.js';
+import { saysStep } from './stepWords.js';
 import { WAITING_MODULE_ID, formatPlaceLabel, hasAnswers, isWaitingMarker, keepsToItsOwn, waitingCategoryId } from './waitingDevices.js';
 
 export * from './waitingDevices.js';
@@ -890,12 +891,11 @@ function withAnswers(kept, node, category, waiting, before = null) {
   const brought = {};
   const checklistResponses = { ...kept };
   const items = (category?.checklist || category?.items || []).filter((item) => item && typeof item === 'object');
-  const words = (value) => (clean(value) || '').toLowerCase();
   let left = 0;
   for (const answer of Array.isArray(node.checklist_answers) ? node.checklist_answers : []) {
     if (!answer || !['string', 'number', 'boolean'].includes(typeof answer.selection) || answer.selection === '') continue;
     const own = items.find((item) => String(item.id) === String(answer.id))
-      || items.find((item) => words(answer.label) && words(item.text ?? item.name) === words(answer.label));
+      || items.find((item) => saysStep(item, answer.label));
     // One the device already holds, to a step that is gone from the Template, is not lost.
     const id = own?.id ?? (waiting || kept?.[clean(answer.id)]?.selection != null ? clean(answer.id) : null);
     if (id == null) { left += 1; continue; }
