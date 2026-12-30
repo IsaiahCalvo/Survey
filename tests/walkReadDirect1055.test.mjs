@@ -1,6 +1,8 @@
 // A walk Survey reads straight from Walkthru, with no job file in between (KAL-1055): it must say the same as the file.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PDFDocument } from 'pdf-lib';
+import { isDrawing, jpegOrientation, pictureToPdf } from '../supabase/functions/_shared/suite/picturePage.js';
 import { takeCopyNames } from '../src/suite/copyNames.js';
 import { readLateFiles } from '../src/suite/suiteArrival.js';
 import { nameNodeCopies, readWalk, walkClosets } from '../src/suite/walkthruHandoffRun.js';
@@ -97,4 +99,21 @@ test('files that came in while the window stood open are read when Send is press
   assert.deepEqual(now.files.map((file) => file.id), ['one', 'two']);
   assert.deepEqual([now.gone, now.linkedTemplates.get('t')], [here.gone, 'one']);
   assert.equal(await readLateFiles({ supabase, projectId: null, openDoc, here }), here);
+});
+
+/** The head of a 400 by 200 JPEG, with the turn a camera writes: all a PDF reads of it. */
+function jpeg(turn) {
+  const tiff = [0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, turn, 0, 0, 0, 0, 0, 0];
+  const exif = [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff];
+  const size = [8, 0, 200, 0x01, 0x90, 3, 1, 0x11, 0, 2, 0x11, 0, 3, 0x11, 0];
+  return new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0, exif.length + 2, ...exif, 0xff, 0xc0, 0, size.length + 2, ...size, 0xff, 0xd9]);
+}
+
+test('a plan that is a photo becomes a page the size and way up it is shown', async () => {
+  const pageOf = async (bytes, format) => (await PDFDocument.load(await (await pictureToPdf(new Blob([bytes]), format)).arrayBuffer())).getPage(0).getSize();
+  assert.equal(jpegOrientation(jpeg(6)), 6);
+  assert.deepEqual(await pageOf(jpeg(1), 'jpeg'), { width: 300, height: 150 });
+  assert.deepEqual(await pageOf(jpeg(6), 'jpeg'), { width: 150, height: 300 });
+  assert.equal(await pictureToPdf(new Blob(['not a picture']), 'png'), null);
+  assert.deepEqual(['pdf', 'png', 'jpeg', 'webp', 'heic'].map((format) => isDrawing({ storage_path: 'a', format })), [true, true, true, false, false]);
 });

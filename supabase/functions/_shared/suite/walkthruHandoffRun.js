@@ -20,6 +20,7 @@
 import { keepOwnPictures } from './pdfOwnPictures.js';
 import { shownPageSize } from './pdfShownBox.js';
 import { floorCameFrom } from './jobPackage.js';
+import { isDrawing, isPicture, pictureToPdf } from './picturePage.js';
 import {
   PLOT_JOB_META,
   WALK_DEVICES_META,
@@ -460,7 +461,7 @@ export const walkClosets = (nodes) => nodes.filter((node) => node.node_type_id =
 /**
  * One walk: its floors with their current PDF, its nodes, Categories, notes,
  * media assets (photos/videos/node audio), walk recordings and page locations.
- * Only PDFs travel; an image floor is reported, not sent.
+ * A PDF or a photo of a plan travels; a floor with any other file is reported, not sent.
  * Reads each PDF floor's real page count from storage when available so the
  * preview count matches the imported PDFs even for drawings without saved
  * page_order, devices, or places (#1907).
@@ -531,7 +532,8 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
     }
   }
 
-  const pageCountByAssetId = new Map();
+  // A plan that is a photo is one page.
+  const pageCountByAssetId = new Map(assets.filter(isPicture).map((asset) => [asset.id, 1]));
   if (downloadAsset && pendingDownloads.size > 0) {
     let pdfLibPromise = null;
     const getPdfLib = () => {
@@ -970,7 +972,7 @@ export async function sendWalkToProject({
     const asset = hasConfirmedAsset
       ? refreshed.assetById.get(refreshedAssetId)
       : (refreshedAssetId === null ? null : floor.asset);
-    if (!asset?.storage_path || String(asset.format || '').toLowerCase() !== 'pdf') {
+    if (!isDrawing(asset)) {
       totals.skippedFloors.push({ floorId: floor.id, name: floor.name, reason: asset ? 'not a PDF' : 'no drawing' });
       countSkippedNodes(floor);
       continue;
@@ -1003,6 +1005,12 @@ export async function sendWalkToProject({
       const detail = downloadError?.message || (typeof downloadError === 'string' && downloadError) || 'no file';
       if (!firstDownloadError) firstDownloadError = new Error(`Could not download "${floor.name}": ${detail}`);
       totals.skippedFloors.push({ floorId: floor.id, name: floor.name, reason: `could not download: ${detail}` });
+      countSkippedNodes(floor);
+      continue;
+    }
+    if (isPicture(asset)) blob = await pictureToPdf(blob, asset.format);
+    if (!blob) {
+      totals.skippedFloors.push({ floorId: floor.id, name: floor.name, reason: 'not a PDF' });
       countSkippedNodes(floor);
       continue;
     }

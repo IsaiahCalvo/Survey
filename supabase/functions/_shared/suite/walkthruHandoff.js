@@ -28,6 +28,7 @@
 import { buildDotMarkerBounds, buildPolygonMarkerBounds } from '../survey/markerShapes.js';
 import { resolveNextSurveyEntity } from '../survey/nextSurveyEntity.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
+import { isDrawing } from './picturePage.js';
 
 export const WALKTHRU_ASSETS_BUCKET = 'walkthrough-assets';
 // Which Plot job and Sheets a document holds, kept in the document itself so a
@@ -445,8 +446,7 @@ export function summarizeWalkPreview(walk) {
 
   for (const floor of floors) {
     if (!floor) continue;
-    const format = String(floor.asset?.format || '').toLowerCase();
-    const isPdf = Boolean(floor.asset?.storage_path && format === 'pdf');
+    const isPdf = isDrawing(floor.asset);
     if (isPdf) drawings += 1;
     else {
       skippedDrawings += 1;
