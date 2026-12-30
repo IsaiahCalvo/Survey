@@ -3003,7 +3003,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // first to the last, not on and off between them. The window can stand open
   // while someone else sends the same walk, so what is here is read again first,
   // and two sends into one Project never run at the same time.
-  const asOneUpload = (send) => async (pick) => {
+  // An older send than the one here puts devices back, so it goes on only when the person says so.
+  const olderIsFine = async (walk, files) => {
+    const { olderSend, olderSendAsk } = await import('./suite/olderSend.js');
+    const older = olderSend({ walk, files });
+    return !older || askConfirm(olderSendAsk(older));
+  };
+  const asOneUpload = (send) => async ({ olderSaid = false, ...pick }) => {
+    if (!olderSaid && !await olderIsFine(pick.walk, pick.here?.files)) return null;
     setActiveUploads((count) => count + 1);
     try {
       const [{ bringFromArchive, keepLate, readLateFiles, refuseLocked }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
@@ -3074,11 +3081,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const arrive = async (walk, toProject) => {
     const arrival = await arrivalIn(walk, toProject);
     if (!arrival) return null;
+    if (!await olderIsFine(walk, arrival.here.files)) return null;
     const { project } = arrival;
     const drawings = drawingCount(walk);
     let step = 0;
     const onStep = (at = null) => { if (!at) step += 1; setArrivingWords(addingWords({ step, drawings, job: Boolean(walk.download), ...at })); };
-    const send = (answer) => asOneUpload(walk.download ? sendJobFile : sendWalkthruWalk)({ walk, project, here: arrival.here, ...(walk.download ? { direct: true } : {}), ...answer });
+    const send = (answer) => asOneUpload(walk.download ? sendJobFile : sendWalkthruWalk)({ walk, project, here: arrival.here, ...(walk.download ? { direct: true } : {}), ...answer, olderSaid: true });
     const result = arrival.plan.waiting.length
       ? await new Promise((resolve) => { setArrivalAsk({ ...arrival, send, resolve }); })
       : await send({ template: arrival.plan.template, categoryFor: arrival.plan.categoryFor, onStep }).finally(() => setArrivingWords(''));

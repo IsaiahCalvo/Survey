@@ -43,6 +43,8 @@ export const PLOT_JOB_META = 'suite.plotJob';
 export const FILED_AS_META = 'suite.filedAs';
 // The devices each walk put in a document, by walk id, so one deleted in Survey stays out.
 export const WALK_DEVICES_META = 'suite.walkDevices';
+/** When the last send of each walk or job was made, by its id, so an older one opened later is asked about (olderSend.js). */
+export const SENT_AT_META = 'suite.sentAt';
 /** By Plot job: the devices and red lines made here that went to Plot, so one deleted since stays out when Plot sends it back. */
 export const SENT_TO_PLOT_META = 'suite.sentToPlot';
 /** In that list, what went before there was a Plot job: the job Plot makes of it has an id of its own. */

@@ -5,7 +5,7 @@
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
-import { FILED_AS_META, PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
+import { FILED_AS_META, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds, templateVersions } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
@@ -249,6 +249,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         plotJob: handle.getMeta(PLOT_JOB_META) || null,
         filedAs: handle.getMeta(FILED_AS_META) || null,
         walkDevices: handle.getMeta(WALK_DEVICES_META) || null,
+        sentAt: handle.getMeta(SENT_AT_META) || null,
         sentToPlot: handle.getMeta(SENT_TO_PLOT_META) || null,
         sentPages: handle.getMeta(SENT_PAGES_META) || null,
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),

@@ -26,6 +26,7 @@ import { isDrawing, isPicture, pictureToPdf } from './picturePage.js';
 import {
   FILED_AS_META,
   PLOT_JOB_META,
+  SENT_AT_META,
   WALK_DEVICES_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
   buildPageLocationsMeta,
@@ -1297,6 +1298,8 @@ async function sendDrawings({
               const { devices } = jobDevices({ before: before?.[walk.walk.id], nodes: floorNodes, markers: handle.getSurveyMarkers?.(), jobIds, jobNodes });
               if (devices) handle.setMeta(WALK_DEVICES_META, { ...before, [walk.walk.id]: devices });
             }
+            // A walk read straight from Walkthru is as it is now.
+            if (walk.walk?.id && typeof handle.setMeta === 'function') handle.setMeta(SENT_AT_META, { ...handle.getMeta?.(SENT_AT_META), [walk.walk.id]: walk.sentAt || new Date().toISOString() });
             const saidPages = (floorPageLocations || []).map((row) => String(Number(row?.page_index ?? row?.pageIndex) + 1));
             const prevMeta = typeof handle.getMeta === 'function' ? handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) : null;
             const hadPlaces = prevMeta && typeof prevMeta === 'object' && !Array.isArray(prevMeta);

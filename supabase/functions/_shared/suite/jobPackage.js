@@ -341,6 +341,7 @@ export function jobToWalk(manifest, library = []) {
     nodeTypes: [...nodeTypes.values()],
     floors,
     source: appName(manifest?.sourceApp || job.source),
+    ...(clean(manifest?.exportedAt) ? { sentAt: clean(manifest.exportedAt) } : {}),
     extras: {
       // Photos go to the Project's Photos tab (KAL-960) and their device, and
       // voice notes and videos to their device (KAL-1005).
