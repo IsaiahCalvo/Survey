@@ -34,6 +34,7 @@ import CompanyPanel from './company/CompanyPanel.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import { makeSurveyAgentCaller } from '../agent/surveyAgentClient.js';
 import { scrollTabIntoStrip } from './settingsTabStrip.js';
+import usePhoneLayout from '../hooks/usePhoneLayout.js';
 import { COMPANY_FLAG, getMyCompany } from '../services/companyService.js';
 import { downloadMyData } from '../services/accountExport';
 import {
@@ -182,6 +183,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   const [snapContent, setSnapContent] = useState(() => readSnapContent());
   const [textboxAutoFit, setTextboxAutoFit] = useState(() => readTextboxAutoFit());
   const [snapAngle, setSnapAngle] = useState(() => readSnapAngle());
+  const phone = usePhoneLayout();
   const [defaultUnitsOn] = useState(() => isFeatureOn('default-units'));
   const [units, setUnits] = useState(() => readUnits());
   // Privacy tab. Usage statistics are per device; the learning opt-in lives on
@@ -1527,9 +1529,13 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                 <div className="account-pref-row">
                   <div className="account-pref-copy">
                     <div className="account-pref-title" id="account-pref-annotation-snapping">Snapping</div>
-                    <p className="account-pref-description">{viewStripOn
-                      ? 'Lines up marks with nearby annotations, pulls line ends onto other ends, and stops turns at right angles. Shift+S also turns it on and off. Hold Alt while dragging to skip it once.'
-                      : 'Lines up marks with nearby annotations, pulls line ends onto other ends, and stops turns at right angles. The magnet button beside the page controls, or Shift+S, also turns it on and off. Hold Alt while dragging to skip it once.'}</p>
+                    <p className="account-pref-description">
+                      {'Lines up marks with nearby annotations, pulls line ends onto other ends, and stops turns at right angles.'}
+                      {/* A phone has no Shift or Alt. */}
+                      {phone ? null : viewStripOn
+                        ? ' Shift+S also turns it on and off. Hold Alt while dragging to skip it once.'
+                        : ' The magnet button beside the page controls, or Shift+S, also turns it on and off. Hold Alt while dragging to skip it once.'}
+                    </p>
                   </div>
                   <button type="button" className="account-switch" role="switch" aria-checked={annotationSnapping} aria-labelledby="account-pref-annotation-snapping" data-pref="annotation-snapping" onClick={() => setAnnotationSnapping(writeAnnotationSnapping(!annotationSnapping))}>
                     <span className="account-switch-track" aria-hidden="true" />
@@ -1546,22 +1552,24 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                     </button>
                   </div>
                 )}
-                <div className="account-pref-row">
-                  <div className="account-pref-copy">
-                    <div className="account-pref-title" id="account-pref-snap-angle">Shift snap angle</div>
-                    <p className="account-pref-description">Hold Shift to keep lines, polygon sides and turns on these steps.</p>
+                {phone ? null : (
+                  <div className="account-pref-row" data-pref-row="snap-angle">
+                    <div className="account-pref-copy">
+                      <div className="account-pref-title" id="account-pref-snap-angle">Shift snap angle</div>
+                      <p className="account-pref-description">Hold Shift to keep lines, polygon sides and turns on these steps.</p>
+                    </div>
+                    <ButtonGroup
+                      size="sm"
+                      labelledBy="account-pref-snap-angle"
+                      className="account-pref-snap-angle"
+                      value={snapAngle}
+                      options={SNAP_ANGLE_CHOICES.map((deg) => ({ value: deg, label: `${deg}°`, ariaLabel: `${deg} degrees` }))}
+                      onChange={(deg) => setSnapAngle(writeSnapAngle(deg))}
+                    />
                   </div>
-                  <ButtonGroup
-                    size="sm"
-                    labelledBy="account-pref-snap-angle"
-                    className="account-pref-snap-angle"
-                    value={snapAngle}
-                    options={SNAP_ANGLE_CHOICES.map((deg) => ({ value: deg, label: `${deg}°`, ariaLabel: `${deg} degrees` }))}
-                    onChange={(deg) => setSnapAngle(writeSnapAngle(deg))}
-                  />
-                </div>
+                )}
                 {defaultUnitsOn && (
-                  <div className="account-pref-row">
+                  <div className="account-pref-row" data-pref-row="units">
                     <div className="account-pref-copy">
                       <div className="account-pref-title" id="account-pref-units">Units</div>
                       <p className="account-pref-description">Where Set page scale and new blank documents start: feet and Letter, or metres and A4. Scales you have set stay as they are.</p>

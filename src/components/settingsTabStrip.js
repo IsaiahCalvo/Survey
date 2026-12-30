@@ -1,8 +1,8 @@
 // #1943: the phone Settings tab strip scrolls sideways. Keep the chosen tab
-// fully in view, clear of the 36px edge fade (AccountSettings.css), by moving
+// fully in view, clear of the 64px edge fade (AccountSettings.css), by moving
 // the strip only as far as it needs. Changes the strip's scrollLeft and returns
 // the new value (null when nothing moved).
-export const TAB_STRIP_FADE_PX = 36;
+export const TAB_STRIP_FADE_PX = 64;
 
 export function tabStripScrollLeft({ scrollLeft, clientWidth, scrollWidth }, { offsetLeft, offsetWidth }, fade = TAB_STRIP_FADE_PX) {
   const max = Math.max(0, scrollWidth - clientWidth);
