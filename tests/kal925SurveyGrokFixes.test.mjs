@@ -31,6 +31,7 @@ import {
   projectNameWithSuffix,
   renameRestoredProjectIfTaken,
   restoredRenameNote,
+  archiveTrouble,
   undoRestoreToast,
 } from '../src/home/projectNameRules.js';
 import { runArchiveBulk } from '../src/services/archiveBulk.js';
@@ -290,6 +291,16 @@ test('#2488 review: Undo still says a project came back under a new name when an
   assert.deepEqual(undoRestoreToast({ failed: [{ error: 'Could not restore Plan.' }] }), { message: 'Could not restore Plan.', type: 'error' });
   assert.equal(undoRestoreToast({ failed: [], notes: [] }), null);
   assert.match(read('src/Dashboard.jsx'), /const undoToast = undoRestoreToast\(\{ failed, notes \}\);/);
+});
+
+test('KAL-1018: a failed Archive or Undo names what failed, then why', () => {
+  const why = 'The problem is on our side, not yours. Try again in a minute.';
+  const lobby = { item: { name: 'Lobby' }, error: why };
+  assert.equal(archiveTrouble([lobby], { many: 'templates' }), `Couldn’t archive Lobby. ${why}`);
+  assert.equal(archiveTrouble([lobby, lobby], { undo: true, many: 'templates' }), `Couldn’t restore 2 templates including Lobby. ${why}`);
+  assert.equal(archiveTrouble([{ item: { name: 'Lobby' }, error: 'Lobby could not be archived.' }]), 'Lobby could not be archived.');
+  assert.equal(archiveTrouble([]), '');
+  assert.doesNotMatch(read('src/Dashboard.jsx'), /showToast\(failed\[0\]\.error/);
 });
 
 test('#2488: restoreProject runs the name check after the restore', () => {

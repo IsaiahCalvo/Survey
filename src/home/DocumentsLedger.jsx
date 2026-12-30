@@ -2299,7 +2299,7 @@ export default function DocumentsLedger({
         // The dialog can turn a Copy into a Move.
         const blocked = mode === 'move' ? moveBlock(files) : null;
         if (blocked) throw new Error(blocked);
-        await onMoveCopy?.(files, destId, mode);
+        await onMoveCopy?.(files, destId, mode, { tells: false });
         clearSel();
       }}
     />

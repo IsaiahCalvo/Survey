@@ -9,6 +9,7 @@
  * Items are the normalized Archive items from src/services/archiveContract.js.
  */
 
+import { failureReason } from '../utils/failureWords.js';
 import { presenceInitials } from '../components/presenceIdentity.js';
 import { searchKey } from '../utils/searchText.js';
 import { dateWords } from '../utils/dateWords.js';
@@ -453,10 +454,10 @@ function nameList(items = [], max = 3) {
 }
 
 const ACTION_COPY = Object.freeze({
-  restore: { done: 'Restored', failed: 'could not be restored', failedLead: 'Could not restore' },
-  delete: { done: 'Deleted', failed: 'could not be deleted', failedLead: 'Could not delete' },
+  restore: { done: 'Restored', failed: 'could not be restored', failedLead: 'Couldn’t restore' },
+  delete: { done: 'Deleted', failed: 'could not be deleted', failedLead: 'Couldn’t delete' },
   // Undo of a restore.
-  archive: { done: 'Archived', failed: 'could not be archived', failedLead: 'Could not archive' },
+  archive: { done: 'Archived', failed: 'could not be archived', failedLead: 'Couldn’t archive' },
 });
 
 /**
@@ -494,7 +495,8 @@ export function buildBulkOutcomeMessage(action, { succeeded = [], failed = [], n
     return { message: `${copy.done} ${pluralItems(succeeded.length)}${extra ? `.${extra}` : ''}`, type: 'success' };
   }
   if (!succeeded.length) {
-    return { message: `${copy.failedLead} ${pluralItems(failed.length)}: ${nameList(failed)}.`, type: 'error' };
+    const what = failed.length === 1 ? `“${nameList(failed)}”` : `${pluralItems(failed.length)}: ${nameList(failed)}`;
+    return { message: `${copy.failedLead} ${what}.`, type: 'error' };
   }
   return {
     message: `${copy.done} ${pluralItems(succeeded.length)}. ${failed.length} ${copy.failed}: ${nameList(failed)}.${extra}`,
@@ -505,4 +507,17 @@ export function buildBulkOutcomeMessage(action, { succeeded = [], failed = [], n
 /** A rejection (or a thrown callback) means nothing landed. */
 export function buildBulkFailureMessage(action, items = []) {
   return buildBulkOutcomeMessage(action, { succeeded: [], failed: items });
+}
+
+/**
+ * Why the first one failed, after the toast's own words: "Could not restore
+ * 1 item: Site plan. The problem is on our side, …". A reason that only names
+ * the item again adds nothing (KAL-1018).
+ */
+export function withFailureReason(outcome, failed) {
+  const first = Array.isArray(failed) ? failed[0] : null;
+  if (!outcome || outcome.type !== 'error' || !first?.error) return outcome;
+  const reason = failureReason(first.error);
+  if (first.item?.name && reason.startsWith(first.item.name)) return outcome;
+  return { ...outcome, message: `${outcome.message} ${reason}` };
 }

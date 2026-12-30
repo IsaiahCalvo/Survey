@@ -36,6 +36,7 @@ import { clickableProps } from '../utils/keyActivate';
 import PdfPageThumb from './PdfPageThumb';
 import { ListRowsSkeleton } from '../components/Skeleton';
 import { useStorage } from '../hooks/useDatabase';
+import { failureWords } from '../utils/failureWords';
 import { showToast } from '../utils/toast';
 import { ARCHIVE_RETENTION_DAYS, DELETE_FOREVER_COPY, deleteForeverMessage } from '../services/archiveContract';
 import {
@@ -60,6 +61,7 @@ import {
   nextSelectAll,
   nextSortState,
   normalizeBulkResult,
+  withFailureReason,
   resolveArchivePreviewItem,
   resolveSelection,
   teamAvatarSlots,
@@ -269,16 +271,17 @@ export default function ArchiveScreen({
     if (!batch.length || !handler) return;
     setBusy(true);
     try {
-      const result = normalizeBulkResult(await handler(batch), batch);
-      const outcome = buildBulkOutcomeMessage(action, result);
+      const answer = await handler(batch);
+      const result = normalizeBulkResult(answer, batch);
+      const outcome = withFailureReason(buildBulkOutcomeMessage(action, result), answer?.failed);
       const undo = action === 'restore' && onArchiveAgain && result.succeeded.length > 0;
       if (outcome) {
         showToast(outcome.message, outcome.type, undo
           ? { action: { label: 'Undo', id: `archive-restore:${result.succeeded.map((item) => item.id).join()}`, onClick: () => { void undoRestore(result.succeeded); } } }
           : undefined);
       }
-    } catch (_e) {
-      const outcome = buildBulkFailureMessage(action, batch);
+    } catch (error) {
+      const outcome = withFailureReason(buildBulkFailureMessage(action, batch), [{ error }]);
       if (outcome) showToast(outcome.message, outcome.type);
     } finally {
       setBusy(false);
@@ -288,12 +291,12 @@ export default function ArchiveScreen({
   // Undo puts the same items back. The rows returning says it worked; only a
   // failure needs words.
   const undoRestore = async (restored) => {
-    const result = await Promise.resolve(onArchiveAgain(restored)).then(
-      (done) => normalizeBulkResult(done, restored),
-      () => ({ succeeded: [], failed: restored }),
+    const answer = await Promise.resolve(onArchiveAgain(restored)).catch(
+      (error) => ({ succeeded: [], failed: restored.map((item) => ({ item, error })) }),
     );
+    const result = normalizeBulkResult(answer, restored);
     if (!result.failed.length) return;
-    const outcome = buildBulkFailureMessage('archive', result.failed);
+    const outcome = withFailureReason(buildBulkFailureMessage('archive', result.failed), answer?.failed);
     showToast(outcome.message, outcome.type);
   };
 
@@ -1113,7 +1116,7 @@ export default function ArchiveScreen({
     <div role="alert" style={{ display: 'grid', placeItems: 'center', minHeight: 220, padding: 24, textAlign: 'center' }}>
       <div>
         <p style={{ margin: '0 0 12px', color: 'var(--text-1)' }}>
-          Couldn&apos;t load your archive. Check your connection and try again.
+          {failureWords('Couldn’t load your archive', error)}
         </p>
         <button type="button" className="btn primary" onClick={() => onRetry && onRetry()}>Try again</button>
       </div>

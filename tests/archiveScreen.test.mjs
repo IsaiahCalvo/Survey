@@ -29,6 +29,7 @@ import {
   nextSelectAll,
   nextSortState,
   normalizeBulkResult,
+  withFailureReason,
   pruneSelection,
   resolveSelection,
   resolveArchivePreviewItem,
@@ -303,7 +304,7 @@ test('bulk outcome copy names what succeeded and what did not', () => {
     message: 'Restored 2 items. 1 could not be restored: Site plan.', type: 'error',
   });
   assert.deepEqual(buildBulkOutcomeMessage('delete', { succeeded: [], failed: [doc] }), {
-    message: 'Could not delete 1 item: Site plan.', type: 'error',
+    message: 'Couldn’t delete “Site plan”.', type: 'error',
   });
   assert.deepEqual(buildBulkOutcomeMessage('delete', { succeeded: [doc], failed: [] }), {
     message: 'Deleted “Site plan”', type: 'success',
@@ -311,7 +312,7 @@ test('bulk outcome copy names what succeeded and what did not', () => {
   assert.equal(buildBulkOutcomeMessage('restore', { succeeded: [], failed: [] }), null);
   // A rejection means nothing landed.
   assert.deepEqual(buildBulkFailureMessage('restore', [doc, project]), {
-    message: 'Could not restore 2 items: Site plan, Atrium.', type: 'error',
+    message: 'Couldn’t restore 2 items: Site plan, Atrium.', type: 'error',
   });
 
   // A plain resolve (or undefined) counts as full success; a result object
@@ -321,6 +322,18 @@ test('bulk outcome copy names what succeeded and what did not', () => {
     normalizeBulkResult({ succeeded: [project], failed: [{ item: doc, error: new Error('nope') }] }, [project, doc]),
     { succeeded: [project], failed: [doc] },
   );
+});
+
+test('a failed Archive action says why, once', () => {
+  const outcome = buildBulkFailureMessage('restore', [doc]);
+  assert.equal(
+    withFailureReason(outcome, [{ item: doc, error: 'Internal Server Error' }]).message,
+    'Couldn’t restore “Site plan”. The problem is on our side, not yours. Try again in a minute.',
+  );
+  // Our own fallback only names the item again.
+  assert.equal(withFailureReason(outcome, [{ item: doc, error: 'Site plan could not be restored.' }]), outcome);
+  const done = { message: 'Restored “Site plan”', type: 'success' };
+  assert.equal(withFailureReason(done, []), done);
 });
 
 test('the screen wires the archive contract, confirmation and toasts', () => {

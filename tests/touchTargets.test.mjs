@@ -152,7 +152,7 @@ test('hover paints in the chrome sheets are behind @media (hover: hover), so a t
 
 test('the Move / Copy dialog picks its mode with the shared ButtonGroup, 44px tall on a touch screen', () => {
   const src = read('src/home/BulkModals.jsx');
-  assert.match(src, /<ButtonGroup[\s\S]{0,200}value=\{mode\}[\s\S]{0,260}onChange=\{setMode\}/);
+  assert.match(src, /<ButtonGroup[\s\S]{0,200}value=\{mode\}[\s\S]{0,260}onChange=\{\(next\) => \{ setMode\(next\);/);
   assert.doesNotMatch(src, /const modeBtn/);
   const group = stripComments(read('src/components/ButtonGroup.css'));
   assert.match(group, /@media \(pointer: coarse\)\s*\{[^}]*\.button-group > button[^}]*\{[^}]*min-height:\s*44px/);
