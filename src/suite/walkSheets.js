@@ -248,7 +248,13 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     // The job it was made from is here without this sheet: it was deleted here, and an empty page doesn't bring it back.
     if (!homes.size && !nodes.length && floor.cameFrom && files.some(({ plotJob }) => plotJob?.jobId === floor.cameFrom.jobId)) return [];
     const reused = async (part) => {
-      const file = files.find((entry) => entry.name === part.name && !entry.plotJob);
+      // Two drawings of a walk can have one name: each goes to the file that is the same.
+      const named = files.filter((entry) => entry.name === part.name && !entry.plotJob);
+      for (const entry of named.length > 1 ? named : []) {
+        const found = await against(part.blob, await read(entry));
+        if (found.same) return { ...part, ...found, document: entry };
+      }
+      const [file] = named;
       if (!file && copy && floor.name) {
         const ends = ` - ${pdfBase(floor.name)}.pdf`;
         for (const entry of files.filter(({ name: own, plotJob }) => !plotJob && own?.endsWith(ends))) {
@@ -379,6 +385,8 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
   const walksOf = new Map();
   for (const file of isWalk ? files : []) for (const [id, devices] of Object.entries(file.walkDevices || {})) for (const suiteId of Object.keys(devices)) walksOf.set(suiteId, [...(walksOf.get(suiteId) || []), id]);
   const ofOther = (suiteId) => walksOf.has(suiteId) && !walksOf.get(suiteId).includes(jobId);
+  // But one deleted in the duplicate itself, on a second visit say, is gone.
+  const lost = new Set(walk?.walk?.gone || []);
   // A copy the job no longer has, though the device it was made from is still in it.
   const nodes = isWalk ? [] : (walk?.floors || []).flatMap((floor) => floor?.nodes || []);
   const made = new Set(files.flatMap((file) => Object.values(file.markers || {}).map((marker) => marker?.suiteWalkBaseline?.from)));
@@ -392,7 +400,7 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
     if (!own) return [];
     // One made here and sent (sentJob.js) that never came back under another id was never the walk's or the job's to lose.
     return markers.filter(([key, marker]) => marker.suiteWalkBaseline && marker.suiteWalkBaseline.from !== (marker.id || key))
-      .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: (!incoming.has(marker.suiteId) && !ofOther(marker.suiteId)) || copyGone(marker) }));
+      .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: (!incoming.has(marker.suiteId) && (lost.has(marker.suiteId) || !ofOther(marker.suiteId))) || copyGone(marker) }));
   });
 }
 

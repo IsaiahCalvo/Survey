@@ -24,7 +24,8 @@ function walkthru(tables, asked = []) {
       eq: (key, value) => { if (key === 'id') list = list.filter((row) => row.id === value); return query; },
       in: (key, values) => { list = list.filter((row) => values.includes(row[key])); return query; },
       not: (key) => { list = list.filter((row) => row[key] != null); return query; },
-      is: () => query, order: () => query, limit: () => query, range: () => query,
+      is: (key) => { list = list.filter((row) => row[key] == null); return query; }, order: () => query, limit: () => query,
+      range: (first, last) => { list = list.slice(first, Math.min(last + 1, first + 1000)); return query; },
       then: (done, failed) => Promise.resolve({ data: list.map(pick), error: null }).then(done, failed),
     };
     return query;
@@ -37,16 +38,34 @@ test('copied devices take the names Walkthru’s job file gives them', () => {
   nameNodeCopies({ nodes, floors: [{ id: 'f1' }] });
   assert.deepEqual(names(nodes), ['b', 'a', 'x', 'other']);
 
-  // The one the id came from is gone: the copy made first has it now.
+  // None has it as its own id: the one made first keeps it.
   const left = [node('a', { created_at: '2026-12-03' }), node('b', { created_at: '2026-12-02' })];
   nameNodeCopies({ nodes: left });
   assert.deepEqual(names(left), ['a', 'x']);
 });
 
-test('a copy with no Category, or on a hidden page, has no say in the names', () => {
-  const nodes = [node('a', { node_type_id: null }), node('b', { page_index: 1 }), node('c')];
-  nameNodeCopies({ nodes, pageOrder: [{ floorId: 'f1', pageIndex: 1, hidden: true }] });
-  assert.deepEqual(names(nodes), ['x', 'x', 'x']);
+test('a copy never takes the name of a device that stayed behind', () => {
+  const gone = (id, more) => node(id, { deleted_at: '2026-12-05', ...more });
+  const named = (nodes, more) => { nameNodeCopies({ nodes, ...more }); return names(nodes); };
+  assert.deepEqual(named([node('a')], { gone: [gone('x')] }), ['a'], 'deleted');
+  assert.deepEqual(named([node('a', { created_at: '2026-12-02' })], { gone: [gone('b')] }), ['a'], 'deleted, and it came with a job: no node has the id as its own');
+  assert.deepEqual(named([node('a', { created_at: '2026-12-06' })], { gone: [gone('x')] }), ['x'], 'cut and pasted: the same device');
+  const hidden = { pageOrder: [{ floorId: 'f1', pageIndex: 1, hidden: true }] };
+  assert.deepEqual(named([node('x', { page_index: 1 }), node('a')], hidden), ['x', 'a'], 'on a hidden page');
+  assert.deepEqual(named([node('x', { node_type_id: null }), node('a')]), ['x', 'a'], 'with no Category now');
+});
+
+test('a walk reads its deleted devices only when a name could be one of theirs', async () => {
+  const read = async (nodes) => names((await readWalk(walkthru({
+    walkthroughs: [{ id: 'w', name: 'Office' }], floors: [{ id: 'f1', name: 'Plan' }], node_types: [{ id: 'camera', name: 'Camera' }], nodes,
+  }), 'w')).floors[0].nodes);
+  assert.deepEqual(await read([node('a'), node('x', { deleted_at: '2026-12-05' })]), ['a']);
+});
+
+test('a walk with more than 1,000 devices comes in whole', async () => {
+  const nodes = Array.from({ length: 2300 }, (_, i) => node(`n${i}`, { suite_device_id: `n${i}` }));
+  const walk = await readWalk(walkthru({ walkthroughs: [{ id: 'w', name: 'Campus' }], floors: [{ id: 'f1', name: 'Plan' }], node_types: [{ id: 'camera', name: 'Camera' }], nodes }), 'w');
+  assert.equal(walk.floors[0].nodes.length, 2300);
 });
 
 test('a duplicated walk calls its copied devices what the first walk did', async () => {

@@ -447,6 +447,7 @@ test('#1907 (two drawings): hidden page on drawing 1 + metadata-free 3-page draw
       is: () => chain,
       in: () => chain,
       order: () => chain,
+      range: () => chain,
       limit: () => chain,
       then: (resolve) => resolve({ data: tables[table] || [], error: null }),
     };
@@ -532,6 +533,7 @@ test('#1907 (partial saved order): 3-page PDF with page 1 listed, page 2 hidden,
       is: () => chain,
       in: () => chain,
       order: () => chain,
+      range: () => chain,
       limit: () => chain,
       then: (resolve) => resolve({ data: tables[table] || [], error: null }),
     };
@@ -608,6 +610,7 @@ test('#1907 (reopen after clearing saved order + storage fallback): preview stil
       is: () => chain,
       in: () => chain,
       order: () => chain,
+      range: () => chain,
       limit: () => chain,
       then: (resolve) => resolve({ data: makeTables()[table] || [], error: null }),
     };
@@ -681,6 +684,7 @@ test('#1907 (freshness during open preview): Add walk imports replaced asset ID 
       is: () => chain,
       in: () => chain,
       order: () => chain,
+      range: () => chain,
       limit: () => chain,
       then: (resolve) => {
         if (table === 'walkthroughs') return resolve({ data: [{ id: 'w-fresh', name: 'Fresh Walk', page_order: [] }], error: null });
@@ -791,6 +795,7 @@ test('#1907 (known page_count metadata): readWalk skips storage download when as
       is: () => chain,
       in: () => chain,
       order: () => chain,
+      range: () => chain,
       limit: () => chain,
       then: (resolve) => resolve({ data: tables[table] || [], error: null }),
     };
@@ -860,6 +865,7 @@ test('#1907 (HTTP cache bypass): preview and Add walk PDF downloads both pass fe
       is: () => chain,
       in: () => chain,
       order: () => chain,
+      range: () => chain,
       limit: () => chain,
       then: (resolve) => resolve({ data: tables[table] || [], error: null }),
     };

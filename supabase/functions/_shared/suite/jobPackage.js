@@ -324,7 +324,7 @@ export function jobToWalk(manifest, library = []) {
   return {
     walk: { id: clean(job.suiteJobId), name: clean(job.name) || 'Job file', ...(clean(job.note) ? { note: clean(job.note) } : {}),
       // The walk this one was duplicated from.
-      ...(clean(job.copiedFrom) ? { copiedFrom: clean(job.copiedFrom) } : {}),
+      ...(clean(job.copiedFrom) ? { copiedFrom: clean(job.copiedFrom), gone: list(job.gone).map(clean).filter(Boolean) } : {}),
       // The walks a Plot job was made from.
       ...(list(job.walkIds).some(clean) ? { walkIds: list(job.walkIds).map(clean).filter(Boolean) } : {}) },
     nodeTypes: [...nodeTypes.values()],

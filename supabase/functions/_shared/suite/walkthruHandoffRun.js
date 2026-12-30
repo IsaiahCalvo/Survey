@@ -384,6 +384,18 @@ async function rows(query, what) {
   return data || [];
 }
 
+// The database gives at most 1,000 rows an answer and says nothing of the rest, so a long list is read in parts.
+const PART = 1000;
+const inParts = (makeQuery) => (async () => {
+  const list = [];
+  for (;;) {
+    const { data, error } = await makeQuery().order('id').range(list.length, list.length + PART - 1);
+    if (error) return { data: null, error };
+    list.push(...(data || []));
+    if ((data || []).length < PART) return { data: list, error: null };
+  }
+})();
+
 async function optionalRows(makeQuery) {
   try {
     const query = makeQuery();
@@ -424,33 +436,46 @@ async function toUint8Array(blob) {
 /**
  * A device copied in Walkthru keeps the shared id of the one it was made from. Walkthru's own job file gives each copy
  * its own node id for one (resolveUniqueSuiteIds in walk-package.ts), and so must a walk read straight from Walkthru:
- * Plot gets the file, and its job would bring every copy in a second time (KAL-1055). The first one made keeps the id.
- * In a duplicated walk a node goes by the one it is a copy of (`firstOf`).
+ * Plot gets the file, and its job would bring every copy in a second time (KAL-1055). The first one made keeps the id,
+ * also when it stays behind: deleted (`gone`), on a hidden page, or with no Category now.
+ * In a duplicated walk a node goes by the one it is a copy of (`firstOf`), made when that one was (`madeAt`).
+ * @returns {string[]} the names of the deleted ones
  */
-export function nameNodeCopies({ nodes, floors = [], pageOrder = null, firstOf = new Map() }) {
+export function nameNodeCopies({ nodes, gone = [], floors = [], pageOrder = null, firstOf = new Map(), madeAt = new Map() }) {
   const hidden = new Set((Array.isArray(pageOrder) ? pageOrder : []).filter((entry) => entry?.hidden === true).map((entry) => `${entry.floorId}:${entry.pageIndex}`));
   const place = new Map(floors.map((floor, at) => [floor.id, at]));
+  const travels = (node) => !node.deleted_at && node.node_type_id != null && !hidden.has(`${node.floor_id}:${node.page_index ?? 0}`);
+  const made = (node) => madeAt.get(firstOf.get(node.id)) || node.created_at || '';
+  const goneNames = [];
   const groups = new Map();
-  for (const node of nodes) {
+  for (const node of [...nodes, ...gone]) {
     // A page copied inside the duplicated walk keeps the column, but its nodes are new devices with an id of their own.
     if (firstOf.get(node.id) && node.suite_device_id !== node.id) node.copied_from = firstOf.get(node.id);
-    if (!node.suite_device_id || node.node_type_id == null || hidden.has(`${node.floor_id}:${node.page_index ?? 0}`)) continue;
-    groups.set(node.suite_device_id, [...(groups.get(node.suite_device_id) || []), node]);
+    if (node.suite_device_id) groups.set(node.suite_device_id, [...(groups.get(node.suite_device_id) || []), node]);
   }
-  for (const [shared, group] of groups) {
-    if (group.length < 2) continue;
+  for (const [shared, all] of groups) {
+    // Cut and pasted, a device is a new node made after the old one went: it is still that device.
+    const group = all.filter((node) => !node.deleted_at || all.some((other) => !other.deleted_at && Date.parse(made(other)) <= Date.parse(node.deleted_at)));
+    if (group.length < 2) {
+      if (group[0]?.deleted_at) goneNames.push(shared);
+      continue;
+    }
     const taken = new Set();
     const list = group.map((node) => {
       const own = node.copied_from && !taken.has(node.copied_from) ? node.copied_from : node.id;
       taken.add(own);
-      return { node, own, rank: [own === shared ? 0 : 1, node.created_at || '', node.page_index > 1_000_000 ? 1 : 0, place.get(node.floor_id) ?? 0, node.page_index ?? 0, own] };
+      return { node, own, rank: [own === shared ? 0 : 1, made(node), node.page_index > 1_000_000 ? 1 : 0, travels(node) ? 0 : 1, place.get(node.floor_id) ?? 0, node.page_index ?? 0, own] };
     });
     const [first] = list.sort((a, b) => {
       const at = a.rank.findIndex((value, i) => value !== b.rank[i]);
       return at < 0 ? 0 : a.rank[at] < b.rank[at] ? -1 : 1;
     });
-    for (const { node, own } of list) if (node !== first.node) node.suite_device_id = own;
+    for (const { node, own } of list) {
+      if (node.deleted_at) goneNames.push(node === first.node ? shared : own);
+      else if (node !== first.node && travels(node)) node.suite_device_id = own;
+    }
   }
+  return goneNames;
 }
 
 // Walkthru's own rule for a closet's name (closet-names.ts there, KAL-1010).
@@ -474,22 +499,33 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
     rows(db.from('walkthroughs').select('*').eq('id', walkthroughId).limit(1), 'name'),
     rows(db.from('floors').select('id, name, level_index, active_asset_id, client_id, updated_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('level_index'), 'floors'),
-    rows(db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location, created_at')
-      .eq('walkthrough_id', walkthroughId).is('deleted_at', null), 'nodes'),
-    optionalRows(() => db.from('notes').select('id, node_id, floor_id, text, updated_at')
-      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('updated_at', { ascending: true })),
-    optionalRows(() => db.from('media_assets').select('id, client_id, kind, node_id, floor_id, storage_path, captured_at_ms, duration_ms, created_at')
-      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('captured_at_ms', { ascending: true })),
+    rows(inParts(() => db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location, created_at')
+      .eq('walkthrough_id', walkthroughId).is('deleted_at', null)), 'nodes'),
+    optionalRows(() => inParts(() => db.from('notes').select('id, node_id, floor_id, text, updated_at')
+      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('updated_at', { ascending: true }))),
+    optionalRows(() => inParts(() => db.from('media_assets').select('id, client_id, kind, node_id, floor_id, storage_path, captured_at_ms, duration_ms, created_at')
+      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('captured_at_ms', { ascending: true }))),
     optionalRows(() => db.from('audio_recordings').select('id, duration_ms, storage_path, started_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('started_at', { ascending: false })),
     optionalRows(() => db.from('page_locations').select('floor_id, page_index, building, wing, floor_label')
       .eq('walkthrough_id', walkthroughId)),
   ]);
   if (!walks[0]) throw new Error('That walk was not found, or you cannot open it.');
-  const firstNodes = walks[0].copied_from
-    ? await optionalRows(() => db.from('nodes').select('id, copied_from').eq('walkthrough_id', walkthroughId).is('deleted_at', null).not('copied_from', 'is', null))
-    : [];
-  nameNodeCopies({ nodes, floors, pageOrder: walks[0].page_order, firstOf: new Map(firstNodes.map((n) => [n.id, n.copied_from])) });
+  const walkNodes = (id, columns, only = (query) => query) => inParts(() => only(db.from('nodes').select(columns).eq('walkthrough_id', id)));
+  // A device named after another node may be a copy of one that is gone.
+  const named = Boolean(walks[0].copied_from) || nodes.some((node) => node.suite_device_id && node.suite_device_id !== node.id);
+  const [firstNodes, goneHere, everyFirst] = await Promise.all([
+    walks[0].copied_from ? optionalRows(() => walkNodes(walkthroughId, 'id, copied_from', (query) => query.not('copied_from', 'is', null))) : [],
+    named ? optionalRows(() => walkNodes(walkthroughId, 'id, suite_device_id, created_at, deleted_at', (query) => query.not('deleted_at', 'is', null))) : [],
+    named && walks[0].copied_from ? optionalRows(() => walkNodes(walks[0].copied_from, 'id, suite_device_id, created_at, deleted_at')) : [],
+  ]);
+  const firstOf = new Map(firstNodes.map((n) => [n.id, n.copied_from]));
+  const copied = new Set(firstOf.values());
+  const goneNames = nameNodeCopies({
+    nodes, floors, pageOrder: walks[0].page_order, firstOf, madeAt: new Map(everyFirst.map((n) => [n.id, n.created_at])),
+    // Those deleted here, and those the first walk lost before it was duplicated.
+    gone: [...goneHere, ...everyFirst.filter((n) => n.deleted_at && !copied.has(n.id))],
+  });
   const assetIds = floors.map((f) => f.active_asset_id).filter(Boolean);
   const typeIds = [...new Set(nodes.map((n) => n.node_type_id).filter(Boolean))];
   const [assets, nodeTypes] = await Promise.all([
@@ -586,7 +622,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   }
 
   return {
-    walk: { id: walks[0].id, name: walks[0].name, page_order: walks[0].page_order, ...(walks[0].copied_from ? { copiedFrom: walks[0].copied_from } : {}) },
+    walk: { id: walks[0].id, name: walks[0].name, page_order: walks[0].page_order, ...(walks[0].copied_from ? { copiedFrom: walks[0].copied_from, gone: goneNames } : {}) },
     pageOrder: walkPageOrder,
     nodeTypes,
     notes,

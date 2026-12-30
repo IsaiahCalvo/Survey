@@ -111,3 +111,17 @@ test('a mark of a copy goes by the first one\u2019s id, a second one of it by it
   assert.deepEqual((await readDrawnMarks(plain, FIRST)).map((mark) => mark.id), ['m1']);
   assert.equal(plain.asked.some((what) => what.includes('copied_from')), false, 'a database without the column is never asked for it');
 });
+
+test('a device deleted in the duplicate is named as gone, one it only never had is not', () => {
+  const files = [file('f1', 'Walk - Level 1.pdf', { x: cam('cam'), y: cam('out'), z: cam('later') }, { walkDevices: { [FIRST]: { cam: ['C-1', 'P01'], out: ['C-2', 'P01'], later: ['C-3', 'P01'] } } })];
+  const goneFrom = (gone) => devicesGone({ walk: { walk: { id: COPY, copiedFrom: FIRST, ...(gone ? { gone } : {}) }, floors: [{ nodes: [{ suite_device_id: 'cam' }] }] }, files, touchedIds: ['f1'], isWalk: true });
+  assert.deepEqual(goneFrom(), []);
+  assert.equal(goneFrom(['out']).length, 1);
+});
+
+test('two empty drawings with one name each find their own file again', async () => {
+  const files = [file('one', 'Plans.pdf', {}), file('two', 'Plans.pdf', {})];
+  const blobs = { one: await pdf(50), two: await pdf(200) };
+  const on = async (width) => (await openWalkSheets({ files, readFile: async (path) => blobs[path] })({ floor: { name: 'Plans' }, name: 'Plans.pdf', blob: await pdf(width), nodes: [], pageLocations: [] })).map((part) => [part.document?.id, part.same]);
+  assert.deepEqual([await on(50), await on(200)], [[['one', true]], [['two', true]]]);
+});
