@@ -83,8 +83,8 @@ test('Arrow draws an open arrow at 8 x its width; Start | End picks; a picked ar
     // tool both take it, so the next arrow carries both heads.
     await pill.click();
     const picker = endings(page);
-    await expect(picker.locator('.line-endings__row [data-line-ending]')).toHaveCount(5);
-    await picker.getByRole('button', { name: 'All endings' }).click();
+    // Each of the ten heads shows once.
+    await expect(picker.locator('[data-line-ending]')).toHaveCount(10);
     await expect(picker.locator('.line-endings__grid [data-line-ending]')).toHaveCount(10);
     expect(await picker.locator('.line-endings__grid [data-line-ending]').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))).toEqual([
       'None', 'Slash', 'Square', 'Open arrow', 'Reverse open arrow', 'Circle', 'Closed arrow', 'Reverse closed arrow', 'Diamond', 'Butt',
@@ -108,7 +108,6 @@ test('Arrow draws an open arrow at 8 x its width; Start | End picks; a picked ar
     await expect(pill).toBeVisible();
     await pill.click();
     await endings(page).locator('[data-line-ending-side="end"]').click();
-    await endings(page).getByRole('button', { name: 'All endings' }).click();
     await endings(page).locator('.line-endings__grid [data-line-ending="diamond"]').click();
     await expect.poll(async () => (await readLine(marks.first())).heads.some((h) => h.closed && h.points.length === 4)).toBe(true);
     await page.keyboard.press('Escape');
@@ -163,12 +162,18 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
         await page.getByRole('button', { name: 'More Arrow settings' }).filter({ visible: true }).first().tap();
         const picker = endings(page);
         await expect(picker).toBeVisible();
-        await expect(picker.locator('.line-endings__row [data-line-ending="vShape"]')).toHaveAttribute('aria-pressed', 'true');
+        await expect(picker.locator('.line-endings__grid [data-line-ending="vShape"]')).toHaveAttribute('aria-pressed', 'true');
         const pickerBox = await picker.boundingBox();
         expect(pickerBox.x).toBeGreaterThanOrEqual(0);
         expect(pickerBox.x + pickerBox.width).toBeLessThanOrEqual(390);
+        // Two rows of five, from edge to edge of the picker.
+        const tiles = await picker.locator('[data-line-ending]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map(({ left, right, top, height }) => ({ left, right, top, height })));
+        expect(tiles).toHaveLength(10);
+        expect(new Set(tiles.map((t) => Math.round(t.top))).size).toBe(2);
+        expect(Math.abs(tiles[0].left - pickerBox.x)).toBeLessThan(1);
+        expect(Math.abs(tiles[4].right - (pickerBox.x + pickerBox.width))).toBeLessThan(1);
+        expect(Math.min(...tiles.map((t) => t.height))).toBeGreaterThanOrEqual(44);
         await picker.locator('[data-line-ending-side="start"]').tap();
-        await picker.getByRole('button', { name: 'All endings' }).tap();
         await picker.locator('.line-endings__grid [data-line-ending="horizontalLine"]').tap();
         await expect(picker.locator('.line-endings__grid [data-line-ending="horizontalLine"]')).toHaveAttribute('aria-pressed', 'true');
         expect(await page.evaluate(() => JSON.parse(localStorage.getItem('survey.lineEndings')).arrow)).toEqual({ start: 'horizontalLine', end: 'vShape' });
