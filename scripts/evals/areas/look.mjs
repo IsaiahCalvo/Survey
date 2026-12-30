@@ -181,7 +181,7 @@ async function pinEverything(t, p) {
 const VIEWER = { 'The document': async () => {} };
 for (const panel of ['Pages', 'Search text', 'Bookmarks', 'Spaces', 'Layers', 'Library', 'Comments', 'Annotations', 'History', 'Survey', 'Toolbars', 'Keyboard shortcuts', 'View', 'Pin a tool']) VIEWER[panel] = (t, p) => press(t, p, panel);
 for (const group of ['Draw', 'Shapes', 'Text', 'Measure', 'Insert']) VIEWER[`${group} row`] = (t, p) => press(t, p, group);
-for (const [name, item] of Object.entries({ 'Share window': /^Share…/, 'Export PDF window': /^Export PDF/ })) VIEWER[name] = async (t, p) => { await press(t, p, 'Share or export'); await p.getByRole('menuitem', { name: item }).click(); await t.wait(1200); };
+for (const [name, item] of Object.entries({ 'Share window': /^Invite people/, 'Export PDF window': /^Export PDF/ })) VIEWER[name] = async (t, p) => { await press(t, p, 'Share or export'); await p.getByRole('menuitem', { name: item }).click(); await t.wait(1200); };
 VIEWER['Share menu'] = (t, p) => press(t, p, 'Share or export');
 VIEWER['A picked mark'] = async (t, p) => { await t.draw(p, 'r', [0.3, 0.3, 0.5, 0.45]); await t.idle(p); const a = await t.at(p, 0.3, 0.38); await p.mouse.click(a.x, a.y); await t.wait(600); const more = t.button(p, 'Expand menu'); if (await more.count()) { await more.click(); await t.wait(500); } };
 
@@ -200,7 +200,7 @@ const PHONE_HOME = {
 };
 const PHONE_VIEWER = { 'The document': async () => {} };
 for (const name of ['Jump to page', 'View', 'Draw', 'Shapes', 'Text', 'Measure', 'Insert', 'Share or export', 'More document options', 'History', /active user/, 'Pin a tool', 'Pinned tools menu', 'Open spaces', 'Open pages, search, and bookmarks', 'Open survey']) PHONE_VIEWER[String(name).replace(/\W+/g, ' ').trim()] = (t, p) => tap(t, p, name);
-for (const [name, item] of Object.entries({ 'Share window': /^Share…/, 'Export PDF window': /^Export PDF/ })) PHONE_VIEWER[name] = async (t, p) => { await tap(t, p, 'Share or export'); await p.getByRole('menuitem', { name: item }).tap(); await t.wait(1200); };
+for (const [name, item] of Object.entries({ 'Share window': /^Invite people/, 'Export PDF window': /^Export PDF/ })) PHONE_VIEWER[name] = async (t, p) => { await tap(t, p, 'Share or export'); await p.getByRole('menuitem', { name: item }).tap(); await t.wait(1200); };
 PHONE_VIEWER['A picked mark'] = async (t, p) => { await tap(t, p, 'Shapes'); await tap(t, p, 'Rectangle'); const a = await t.at(p, 0.3, 0.4); const b = await t.at(p, 0.6, 0.55); await (await finger(p)).drag([a.x, a.y], [b.x, b.y]); await t.wait(700); };
 
 async function sweep(t, screens, open, tag) {
@@ -328,7 +328,7 @@ const cutOrCovered = (page) => page.evaluate(() => {
 });
 for (const [part, opens, opener = null] of [
   ['the rails and the page', ['Share or export', 'Toolbars', 'Keyboard shortcuts', 'History', 'Open account menu', 'Pin a tool', 'Pinned tools menu', 'View', 'corner']],
-  ['Share or export', ['Share…', 'Send to Walkthru', 'Send to Plot', 'Export PDF…', 'Export PowerPoint', 'Save to OneDrive…', 'Save to Google Drive…'], 'Share or export'],
+  ['Share or export', ['Invite people', 'Send to Walkthru', 'Send to Plot', 'Export PDF…', 'Export PowerPoint', 'Save to OneDrive…', 'Save to Google Drive…'], 'Share or export'],
   ['the account menu', ['Settings', 'Connected Storage', 'Help & support'], 'Open account menu'],
 ]) cases.push({ name: `every menu and window fits a short window: ${part}`, kind: 'look', run: async (t) => {
   const user = await t.makeUser('look-short'); const doc = await t.makeDoc(user, { name: `Short ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) }); const page = await t.openWindow({ user, width: 911, height: 512 }); await t.openDoc(page, doc); await t.drawn(page); const checks = {};
