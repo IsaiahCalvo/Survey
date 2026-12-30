@@ -57,6 +57,7 @@ import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/Sortable
 import { pickByIds } from './selectionById';
 import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
 import useMobileEdgeSwipeBack from './useMobileEdgeSwipeBack';
+import { usePhoneBackLayer } from '../utils/backNavigation.js';
 import DismissBarrier from '../components/DismissBarrier';
 import { checkboxProps } from '../utils/keyActivate';
 import { isPhoneLayout } from '../utils/layoutMode.js';
@@ -471,6 +472,9 @@ export default function ProjectsFolderTree({
     onBack: closeMobileProject,
     surfaceRef: mobileSwipeSurfaceRef,
   });
+  usePhoneBackLayer(jobsEdit, () => { setJobsEdit(false); setSelProj(new Set()); });
+  usePhoneBackLayer(Boolean(mobileDrillProject), closeMobileProject);
+  usePhoneBackLayer(Boolean(mobileDrillProject) && fileSelect, () => { setFileSelect(false); setSelFiles(new Set()); });
   const mobileDrillAllFiles = useMemo(
     () => (mobileDrillProject ? localDocs.filter((d) => d.project_id === mobileDrillProject.id) : []),
     [localDocs, mobileDrillProject],
