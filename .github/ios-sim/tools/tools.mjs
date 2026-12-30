@@ -59,12 +59,26 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await wait(3000);
     await run(PAGE);
   };
+  let restarted = false;
   const step = async (name, act) => {
     if (only && !new RegExp(only).test(name)) return;
     let why = "";
     await stands();
     await layout();
-    try { why = (await act()) || ""; rows.push({ name, ok: true, why }); } catch (error) {
+    const go = async () => {
+      try { return (await act()) || ""; } catch (error) {
+        // The old web engine on a test Android can end a page by its own fault
+        // while the phone's screen is being read. Once, and said out loud: the
+        // plan must come back by itself, and the step then runs from its start.
+        if (!hand.oldEngine || restarted || !/started over/.test(error.message)) throw error;
+        restarted = true;
+        console.log(`RESTART | ${name} | the phone's web engine ended the page: the step runs again on the plan that came back`);
+        await stands();
+        await layout();
+        return `${(await act()) || ""} (again, after the web engine restarted)`.trim();
+      }
+    };
+    try { why = await go(); rows.push({ name, ok: true, why }); } catch (error) {
       why = String(error.message).split("\n")[0];
       rows.push({ name, ok: false, why });
       await shot(`missed-${name.replace(/\W+/g, "-")}`);
@@ -164,6 +178,9 @@ export async function walk(hand, { only, word = "Page" } = {}) {
 
   const clear = async () => {
     if (!(await count())) return;
+    // A followed link leaves the marks behind on page 1.
+    for (let i = 0; i < 12 && Number(await ask("at()")) > 1; i += 1) { await press("^Previous page$"); await wait(700); }
+    await layout();
     await press("^Rectangle Select$");
     // Right to left takes every mark it touches, not only whole ones.
     await drag([at(1, 0.99), at(0, 0.01)], 700);
@@ -402,6 +419,7 @@ export async function walk(hand, { only, word = "Page" } = {}) {
       await adds(() => press("^(Save|Add|Done|Insert)$", true));
       await until(() => find("^Play audio note$"), "there is nothing to play");
     });
+    // On the page by itself: no tap of the walk may have to place it.
     const pictures = () => ask("pictures()");
     await step("Take a photo", async () => {
       await clear();

@@ -133,6 +133,7 @@ if (phone === "iphone") {
   };
   hand = {
     scale: null, // the page knows it
+    oldEngine: true,
     tap: ([x, y]) => adb("input", "tap", x, y),
     drag: ([a, b], ms) => adb("input", "swipe", ...a, ...b, ms),
     type: (text) => adb("input", "text", `'${text.replaceAll(" ", "%s")}'`),

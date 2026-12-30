@@ -180,3 +180,11 @@ test('an SVG keeps its see-through parts, and a pasted picture is read once', ()
   const paste = source.slice(source.indexOf('const onPaste'), source.indexOf("addEventListener('pointermove'"));
   assert.equal(paste.match(/imageItemFromFile\(/g).length, 1, 'one read, so one message for a broken picture');
 });
+
+// KAL-1018: a phone that names a pen "aimed" the photo, so nothing showed after
+// one was taken or picked until the page was tapped.
+test('only a mouse as the main pointer aims a picked picture; a phone with a pen puts it on the page', () => {
+  const source = read('src/components/InsertImage.jsx');
+  assert.match(source, /matchMedia\?\.\('\(hover: hover\) and \(pointer: fine\)'\)/);
+  assert.doesNotMatch(source, /any-pointer/);
+});

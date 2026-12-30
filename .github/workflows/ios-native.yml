@@ -230,6 +230,8 @@ jobs:
             adb shell settings put secure stylus_handwriting_enabled 0
             node .github/native-flows/make-plan-pdf.mjs "$RUNNER_TEMP/page.pdf" "Page 1"
             adb forward tcp:9222 "localabstract:webview_devtools_remote_$(adb shell pidof "$APP_ID" | tr -d '\r')"
+            # The phone ends the page to save memory: the app must bring it back.
+            bash .github/native-flows/android-page-ended.sh "$OUT" "$RUNNER_TEMP/page.pdf"
             PDF="$RUNNER_TEMP/page.pdf" DEVTOOLS=http://127.0.0.1:9222 node .github/ios-sim/tools/run.mjs android
       - uses: actions/upload-artifact@v7
         if: always()

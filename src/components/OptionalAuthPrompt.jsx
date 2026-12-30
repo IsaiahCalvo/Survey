@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthModal } from './AuthModal';
 import { signInEndedReason } from '../utils/signOutAsked.js';
+import { visitorFileToReopen } from '../tabs/visitorDocument.js';
 
 /**
  * OptionalAuthPrompt Component
@@ -120,7 +121,9 @@ function clearExplicitAuthParams() {
   } catch { /* non-browser or restricted history */ }
 }
 
-// "Continue without an account", kept for this tab only (sessionStorage).
+// "Continue without an account", kept for this tab only (sessionStorage). In
+// the phone apps also over a file the phone closed a moment ago
+// (tabs/visitorDocument.js): that is the same visit.
 const VISITOR_KEY = 'survey.visitorNoAccount.v1';
 export function visitorChoseNoAccount() {
   try {
@@ -128,7 +131,10 @@ export function visitorChoseNoAccount() {
       globalThis.sessionStorage?.removeItem(VISITOR_KEY);
       return false;
     }
-    return globalThis.sessionStorage?.getItem(VISITOR_KEY) === '1';
+    if (globalThis.sessionStorage?.getItem(VISITOR_KEY) === '1') return true;
+    if (!visitorFileToReopen()) return false;
+    globalThis.sessionStorage?.setItem(VISITOR_KEY, '1');
+    return true;
   } catch {
     return false;
   }

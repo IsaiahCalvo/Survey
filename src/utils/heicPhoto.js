@@ -110,3 +110,22 @@ export async function decodePicture(blob, options) {
   }
   return bitmap;
 }
+
+/**
+ * The picked photo, its bytes read once and held here. A phone lends a picked
+ * file for a moment only, and each look at it asks the phone again: a later
+ * one can fail on a good photo. When even the first fails the error says
+ * `notHandedOver`: the picture is not at fault, and picking it again helps
+ * (KAL-1018).
+ */
+export async function holdPicture(file) {
+  let failure = null;
+  for (const pause of [0, 400]) {
+    if (pause) await new Promise((done) => { setTimeout(done, pause); });
+    try {
+      const bytes = await file.arrayBuffer();
+      if (bytes.byteLength) return new File([bytes], file.name || 'picture', { type: file.type });
+    } catch (error) { failure = error; }
+  }
+  throw Object.assign(new Error('The phone did not hand the photo over', { cause: failure }), { notHandedOver: true });
+}
