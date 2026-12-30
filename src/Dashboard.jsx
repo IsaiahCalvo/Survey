@@ -789,13 +789,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const { readPdfPageSizes } = await import('./suite/walkthruHandoffRun.js');
     return readPdfPageSizes(pdf, loadPdfjs);
   };
-  const pagesForNewSheet = async (list, oldId, newDoc, file) => {
+  const pagesForNewSheet = async (list, sent, oldId, newDoc, file) => {
     const { pageRecordsForNewFile } = await import('./suite/sourcePages.js');
     const { data: old, error } = await supabase.from('documents').select('file_path, content_sha256').eq('id', oldId).maybeSingle();
     if (error) throw error;
     if (!old || list?.base?.sha !== old.content_sha256) return null;
     const [oldSize, newSize] = await Promise.all([downloadFromStorage(old.file_path).then(storedPageSizes), storedPageSizes(file)]);
-    return pageRecordsForNewFile(list, { fromSha: old.content_sha256, sha: newDoc.content_sha256, path: newDoc.file_path, oldSize, newSize });
+    return pageRecordsForNewFile(list, { fromSha: old.content_sha256, sha: newDoc.content_sha256, path: newDoc.file_path, oldSize, newSize, sent });
   };
 
   // "Upload as new version": bring the old copy's marks and survey markers
@@ -815,8 +815,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         fromDocumentId: archiveDocId,
         toDocumentId: newDocId,
         // A job's own sheet sent again: the pages stay as the crew left them (KAL-1055).
-        pagesFor: sheetFile ? async (list) => {
-          const pages = await pagesForNewSheet(list, archiveDocId, newDoc, sheetFile);
+        pagesFor: sheetFile ? async (list, sent) => {
+          const pages = await pagesForNewSheet(list, sent, archiveDocId, newDoc, sheetFile);
           turnedPages = Boolean(pages?.turnedFrom);
           return pages;
         } : null,
@@ -3081,8 +3081,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // The job file itself (.kvjob): what a send uploads and what "Download job
   // file" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
-  const packJobFile = async ({ project, documents: rows, readDocument = null, onPacked }) => {
-    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }] = await Promise.all([
+  const packJobFile = async ({ project, documents: rows, readDocument = null, onPacked, appName = 'the job file' }) => {
+    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }, { ownPagesWords, pagesAreFromOutside, sentPagesValue }] = await Promise.all([
       import('./suite/surveyJobExport.js'),
       import('./suite/jobReturn.js'),
       import('./services/surveyMediaService.js'),
@@ -3092,16 +3092,34 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./home/projectExportRun.js'),
       import('./services/waitingMarkerMedia.js'),
       import('./suite/goneCategories.js'),
+      import('./suite/sourcePages.js'),
     ]);
     const waiting = new Map(); // photos and recordings not sent yet, by path
-    const [{ MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }, { EMBEDDED_IMPORT_MARKER_KEY }] = await Promise.all([import('./utils/measure/measureScale.js'), import('./utils/layers.js'), import('./utils/embeddedImportGate.js')]);
-    const readStored = async (row) => {
+    const [{ PAGE_RECORDS_META_KEY }, { MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }, { EMBEDDED_IMPORT_MARKER_KEY }] = await Promise.all([import('./utils/pageRecords.js'), import('./utils/measure/measureScale.js'), import('./utils/layers.js'), import('./utils/embeddedImportGate.js')]);
+    const stayed = []; // what is on pages the crew made in a drawing another app sent
+    // Its own pages, when they are not the ones on screen: the app it came from knows only those.
+    const openAsItCame = async (id) => {
+      const handle = await openMarks(id);
+      if (handle.ownPages && pagesAreFromOutside(handle)) return handle;
+      await handle.destroy?.();
+      return null;
+    };
+    const readStored = async (given, asItCame = null) => {
+      let row = given;
+      if (!row.file_path) {
+        const { data, error } = await supabase.from('documents').select('id,name,file_path,content_sha256').eq('id', given.id).single();
+        if (error) throw error;
+        row = data;
+      }
       const pdf = await downloadFromStorage(row.file_path);
       if (!pdf) throw new Error(`Could not download ${row.name}.`);
-      const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
+      const own = asItCame || await openAsItCame(row.id);
+      const handle = own || await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
+      if (own) stayed.push({ ownPages: own.ownPages() });
       try {
         return {
           ...(await shownForExport(handle, pdf)),
+          sentPages: own || !row.content_sha256 ? undefined : sentPagesValue(handle.getMeta(PAGE_RECORDS_META_KEY), row.content_sha256),
           markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
           measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY), versions: templateVersions(handle, templates),
           native: {
@@ -3113,7 +3131,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         await handle.destroy?.();
       }
     };
-    return exportSurveyJob({
+    const blob = await exportSurveyJob({
       project, documents: rows, categoryOf: transferCategory,
       pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
       checklistLabelOf: checklistLabelsFrom(templates),
@@ -3121,18 +3139,24 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       onMediaLeftOut: (sentence) => showToast(sentence, 'warn'),
       onPacked,
       readDocument: async (row) => {
-        const doc = await (readDocument || readStored)(row);
+        const asItCame = readDocument && user?.id && !user.is_anonymous ? await openAsItCame(row.id).catch(() => null) : null;
+        const doc = asItCame ? await readStored(row, asItCame) : await (readDocument || readStored)(row);
         const { markers, blobs } = await markersWithWaitingMedia(row.id, doc.markers, user?.id);
         blobs.forEach((blob, path) => waiting.set(path, blob));
         return { ...doc, markers };
       },
     });
+    const left = ownPagesWords(stayed, appName);
+    if (left) showToast(left, 'warn');
+    return blob;
   };
   // A job that starts here keeps what went, so Plot's sheets take these drawings' place (KAL-1055).
   const keepWhatWent = async (packed) => {
     try {
       const [{ rememberSurveyJob }, { openAnnotationDoc }] = await Promise.all([import('./suite/sentJob.js'), import('./services/annotationDocSync.js')]);
-      await rememberSurveyJob({ packed, openDoc: (id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false }) });
+      const ids = [...new Set(packed.manifest.pages.map(({ pageId }) => pageId.slice(0, pageId.lastIndexOf(':'))))];
+      const { data: stored } = await supabase.from('documents').select('id, content_sha256').in('id', ids);
+      await rememberSurveyJob({ packed, shaOf: (id) => stored?.find((row) => row.id === id)?.content_sha256, openDoc: (id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false }) });
     } catch (error) {
       console.warn('[suite] could not keep what went', error);
     }
@@ -3145,7 +3169,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const fieldChanges = Boolean(blob);
     let packed = null;
     if (!fieldChanges) {
-      let query = supabase.from('documents').select('id,name,file_path')
+      let query = supabase.from('documents').select('id,name,file_path,content_sha256')
         .eq('archived', false).order('name');
       if (!documentId) query = query.eq('project_id', project.id);
       query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
@@ -3153,7 +3177,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (error) throw error;
       if (rows?.length === 1) sourceId = rows[0].id;
       job = project || { id: documentId, name: String(rows?.[0]?.name || '').replace(/\.pdf$/i, '') };
-      blob = await packJobFile({ project: job, documents: rows || [], onPacked: (made) => { packed = made; } });
+      blob = await packJobFile({ project: job, documents: rows || [], appName: targetApp === 'plot' ? 'Plot' : 'Walkthru', onPacked: (made) => { packed = made; } });
       if (targetApp === 'plot' && standalone) {
         const { withFieldChanges } = await import('./suite/plotReturn.js');
         blob = await withFieldChanges(blob, await makePlotReturn(project, { documentId }));

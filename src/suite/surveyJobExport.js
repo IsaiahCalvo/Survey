@@ -26,7 +26,7 @@ function placeOfPage(saved, entries, index) {
 // A device that waits for a Category goes back under the name it came with.
 const incomingName = (marker) => (isWaitingMarker(marker) ? waitingTypeOf(marker).name : '');
 
-// readMedia(ref) gives a photo's Blob; onMediaLeftOut(sentence) says what stayed out; onPacked({ manifest, markers, objects }) says what is in it: the markers and marks by id, as they were when it was made.
+// readMedia(ref) gives a photo's Blob; onMediaLeftOut(sentence) says what stayed out; onPacked({ manifest, markers, objects, sentPages }) says what is in it: the markers, marks and page lists by id, as they were when it was made.
 export async function exportSurveyJob({ project, documents, readDocument, pageSizes, categoryOf, checklistLabelOf, readMedia = async () => null, onMediaLeftOut = () => {}, onPacked = () => {}, cut = null }) {
   const zip = new JSZip();
   const source = (nativeId) => ({ app: 'survey', nativeId, version: 1 });
@@ -34,13 +34,14 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
   const items = [];
   const annotations = [];
   const media = new Map();
-  const went = { markers: new Map(), objects: new Map() };
+  const went = { markers: new Map(), objects: new Map(), sentPages: new Map() };
   let bytes = 0;
 
   // Page 2 before page 10, whatever order the list came in.
   const inOrder = [...documents].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true }));
   for (const doc of inOrder) {
-    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions } = await readDocument(doc);
+    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions, sentPages } = await readDocument(doc);
+    went.sentPages.set(doc.id, sentPages);
     const wordsOf = checklistWords(checklistLabelOf, versions);
     bytes += pdf.size;
     if (bytes > limit) throw new Error('The project PDFs exceed the 150 MB transfer limit.');

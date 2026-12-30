@@ -30,6 +30,7 @@ import { bytesToPgHex, gunzipBytes, pgHexToBytes } from './annotationCheckpointC
 import { DELETED_PDF_ANNOTATIONS_MAP, META_MAP, SURVEY_MARKERS_MAP, docToByPage } from './annotationDocStore.js';
 import { MARKS_MAP, readRawAnnotationEntry } from './annotationMarkStore.js';
 import { carryOverLegacyMarks, isLegacyPdfImportedMark } from './legacyMarksCarryOver.js';
+import { SENT_PAGES_META } from '../utils/sentPages.js';
 import { PAGE_RECORDS_META_KEY } from '../utils/pageRecords.js';
 import { EMBEDDED_IMPORT_INCOMPLETE_KEY, EMBEDDED_IMPORT_MARKER_KEY } from '../utils/embeddedImportGate.js';
 
@@ -137,7 +138,7 @@ export function countDocumentMarks(doc) {
  * Returns the counts copied ({ total: 0 } when the old copy had none, and then
  * nothing is written). Throws when a read or the write fails.
  *
- * `pagesFor(list)` answers with the page list (utils/pageRecords.js) for the new
+ * `pagesFor(list, sentPages)` answers with the page list (utils/pageRecords.js) for the new
  * file, or null to leave it as it is. Only a job's own sheet sent again gives it
  * (KAL-1055): a file the user edited outside may have its pages changed already.
  */
@@ -152,9 +153,16 @@ export async function carryMarksToNewVersion({ client, fromDocumentId, toDocumen
     // Deleted PDF markup still travels: the new file may carry the same
     // annotations, and they stay deleted.
     const tombstones = doc.share.has(DELETED_PDF_ANNOTATIONS_MAP) ? doc.getMap(DELETED_PDF_ANNOTATIONS_MAP).size : 0;
-    const list = pagesFor && doc.getMap(META_MAP).get(PAGE_RECORDS_META_KEY);
-    const pages = list ? await pagesFor(list) : null;
-    if (pages) doc.transact(() => doc.getMap(META_MAP).set(PAGE_RECORDS_META_KEY, pages), CARRY_ORIGIN);
+    const meta = pagesFor && doc.getMap(META_MAP);
+    const list = meta?.get(PAGE_RECORDS_META_KEY);
+    const pages = list ? await pagesFor(list, meta.get(SENT_PAGES_META)) : null;
+    if (meta) {
+      doc.transact(() => {
+        if (pages) meta.set(PAGE_RECORDS_META_KEY, pages);
+        // From here on the drawing has the other app's own pages.
+        meta.delete(SENT_PAGES_META);
+      }, CARRY_ORIGIN);
+    }
     if (counts.total === 0 && tombstones === 0 && !pages) return counts;
     const { error } = await client.rpc('append_annotation_update', {
       p_document_id: toDocumentId,

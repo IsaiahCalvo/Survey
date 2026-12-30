@@ -6,6 +6,10 @@
  * writes marks and markers as they sit on the stored PDF's own pages, and they
  * go back onto the pages as the crew left them (KAL-1055).
  *
+ * A drawing that started here is different: it goes out as it looks, and the
+ * other app knows the pages it got. `suite.sentPages` keeps that list, and the
+ * hand-offs then read and write on those pages.
+ *
  * What sits on a page the crew made (a blank one, a second copy of a page) has
  * no page in the other apps. It stays where it is, and `ownPages()` counts it.
  */
@@ -13,7 +17,11 @@ import { PAGE_RECORDS_META_KEY, normalizePageRecords, pageRecordsFitBase, pageRe
 import { remapPageFields } from '../utils/pageAnnotationReindex.js';
 import { turnPageMarks } from '../utils/pageTurnMarks.js';
 import { MEASURE_SCALES_META_KEY } from '../utils/measure/measureScale.js';
+import { SENT_PAGES_META } from '../utils/sentPages.js';
 import { SUITE_PAGE_LOCATIONS_META_KEY } from './waitingDevices.js';
+
+const PLOT_JOB_META = 'suite.plotJob';
+const FROM_OUTSIDE = ['suite.walkDevices', 'suite.jobMarkups'];
 
 const plain = (record) => !record.blank && !record.rot;
 const isAsStored = (pages) => pages.every((record, index) => plain(record) && record.src === index + 1);
@@ -31,6 +39,48 @@ function placesOf(pages) {
   return places;
 }
 
+const identity = (record) => record.sheetId || `page ${record.src}`;
+const turnOf = (rot) => ((rot % 360) + 360) % 360;
+
+/**
+ * The page list as the app that got `sent` counts it: page 1 is the first page
+ * it got. A page it never got is the crew's own.
+ */
+function pagesSinceSent(pages, sent) {
+  const at = new Map(sent.map((record, index) => [identity(record), index]));
+  const first = new Map();
+  sent.forEach((record, index) => { if (record.src && !first.has(record.src)) first.set(record.src, index); });
+  return pages.map((record) => {
+    const same = at.get(identity(record));
+    const index = same ?? (record.blank ? undefined : first.get(record.src));
+    if (index === undefined) return { src: null, rot: record.rot, blank: record.blank || { width: 0, height: 0 }, sheetId: record.sheetId || `page:${record.src}` };
+    return { src: index + 1, rot: turnOf(record.rot - sent[index].rot), blank: null, ...(same === undefined ? { sheetId: record.sheetId || `page:${record.src}` } : {}) };
+  });
+}
+const sentPagesOf = (sent, sha) => (sent?.sha && sent.sha === sha && Array.isArray(sent.pages) ? sent.pages : null);
+/** Page sizes of the file that went, from those of the stored PDF. */
+const sentSizes = (sent, sizes) => (page) => {
+  const record = sent[page - 1];
+  const size = record && (record.blank || sizes(record.src));
+  return size ? sideways(size, record.rot) : null;
+};
+
+/**
+ * A drawing another app made, or whose file another app changed, goes out on
+ * its own pages, so that app knows them. One that started here goes as it looks.
+ */
+export function pagesAreFromOutside(handle) {
+  if (handle.getMeta(PLOT_JOB_META)) return true;
+  if (handle.getMeta(SENT_PAGES_META)) return false;
+  return FROM_OUTSIDE.some((key) => Object.keys(handle.getMeta(key) || {}).length > 0);
+}
+
+/** What to keep of the pages a job took along: { sha, pages }. `pages` is null when they were the stored PDF's own. */
+export function sentPagesValue(records, sha) {
+  const list = pageRecordsFitBase(records, sha) ? normalizePageRecords(records) : null;
+  return { sha, pages: list && !isAsStored(list.pages) ? list.pages : null };
+}
+
 const countOf = (sizeOf) => {
   let count = 0;
   while (sizeOf(count + 1)) count += 1;
@@ -46,12 +96,18 @@ const sameSize = (a, b) => Math.abs(a.width - b.width) < 0.5 && Math.abs(a.heigh
  * `turnedFrom` keeps the old size of a turned page that changes size: its marks
  * still sit where that size put them, until openOnSourcePages lays them again.
  */
-export function pageRecordsForNewFile(value, { fromSha, sha, path = null, oldSize, newSize }) {
-  const was = countOf(oldSize);
+export function pageRecordsForNewFile(value, { fromSha, sha, path = null, oldSize: storedSize, newSize, sent = null }) {
+  const stored = countOf(storedSize);
   const now = countOf(newSize);
-  const list = pageRecordsFitBase(value, fromSha, was) ? normalizePageRecords(value) : null;
+  const list = pageRecordsFitBase(value, fromSha, stored) ? normalizePageRecords(value) : null;
   if (!list || !sha || !(now > 0)) return null;
-  const pages = list.pages.map((record) => {
+  // The new file has the pages that went out, as they looked then.
+  const went = sentPagesOf(sent, fromSha);
+  const oldSize = went ? sentSizes(went, storedSize) : storedSize;
+  const was = went ? went.length : stored;
+  const seen = !went ? list.pages : pagesSinceSent(list.pages, went).map((record, index) => (
+    record.blank && !record.blank.width ? { ...record, blank: storedSize(list.pages[index].src) } : record));
+  const pages = seen.map((record) => {
     if (record.blank || record.src <= now) return record;
     const { width, height } = oldSize(record.src);
     return { src: null, rot: record.rot, blank: { width, height }, sheetId: record.sheetId || `gone:${record.src}` };
@@ -72,11 +128,17 @@ export function openOnSourcePages(openDoc, { supabase, pageSizesOf }) {
     try {
       const value = handle.getMeta(PAGE_RECORDS_META_KEY);
       const list = normalizePageRecords(value);
-      if (!list || isAsStored(list.pages)) return handle;
+      const went = list && sentPagesOf(handle.getMeta(SENT_PAGES_META), list.base.sha);
+      if (!list || (went ? isAsStored(pagesSinceSent(list.pages, went)) : isAsStored(list.pages))) return handle;
       const { data: row, error } = await supabase.from('documents').select('id, name, file_path, content_sha256').eq('id', documentId).maybeSingle();
       if (error) throw error;
       // A list made for other bytes shows nothing in the viewer, so it counts for nothing here.
       if (!row || !pageRecordsFitBase(value, row.content_sha256)) return handle;
+      if (went) {
+        const seen = pagesSinceSent(list.pages, went);
+        const sizes = seen.some((record) => !record.blank && record.rot) ? sentSizes(went, await pageSizesOf(row)) : null;
+        return onSourcePages(handle, value, seen, sizes, { pages: list.pages, went });
+      }
       const sizes = list.pages.some((record) => !record.blank && record.rot) ? await pageSizesOf(row) : null;
       if (value.turnedFrom && sizes) {
         const before = onSourcePages(handle, value, list.pages, (src) => value.turnedFrom[src] || sizes(src));
@@ -97,7 +159,8 @@ export function openOnSourcePages(openDoc, { supabase, pageSizesOf }) {
   };
 }
 
-function onSourcePages(handle, value, records, sizes) {
+/** `listed`: the list as it is kept, when `records` counts the pages that went out. */
+function onSourcePages(handle, value, records, sizes, { pages: listed = records, went = null } = {}) {
   let pages = records;
   let places = placesOf(pages);
   let last = value;
@@ -126,7 +189,8 @@ function onSourcePages(handle, value, records, sizes) {
   const placeFor = (src) => {
     if (!places.has(src)) {
       pages = [...pages, { src, rot: 0, blank: null }];
-      last = pageRecordsValue({ writer: 'suite', sha: last.base.sha, path: last.base.path, pages, rev: globalThis.crypto.randomUUID(), parent: last.rev || null });
+      listed = [...listed, went?.[src - 1] || { src, rot: 0, blank: null }];
+      last = pageRecordsValue({ writer: 'suite', sha: last.base.sha, path: last.base.path, pages: listed, rev: globalThis.crypto.randomUUID(), parent: last.rev || null });
       handle.setMeta(PAGE_RECORDS_META_KEY, last);
       places = placesOf(pages);
     }
@@ -147,6 +211,8 @@ function onSourcePages(handle, value, records, sizes) {
 
   return Object.assign(Object.create(handle), {
     getMeta(key) {
+      // Read through here the pages are the ones the other app has.
+      if (key === PAGE_RECORDS_META_KEY) return null;
       const held = handle.getMeta(key);
       if (key === SUITE_PAGE_LOCATIONS_META_KEY) return held && pagesToSource(held);
       return key === MEASURE_SCALES_META_KEY && held?.pages ? { ...held, pages: pagesToSource(held.pages) } : held;
