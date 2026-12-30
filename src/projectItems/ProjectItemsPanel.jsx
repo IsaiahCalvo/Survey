@@ -1184,7 +1184,7 @@ export default function ProjectItemsPanel({
         footer={(
           <>
             <button type="button" className="hub-btn dialog-touch-pad" disabled={createBusy} onClick={() => setCreateDraft(null)}>Cancel</button>
-            <button type="submit" className="hub-btn hub-btn--primary dialog-touch-pad" disabled={createBusy || !createDraft?.title?.trim()}>
+            <button type="submit" className="hub-btn hub-btn--primary dialog-touch-pad" style={{ minWidth: 92 }} disabled={createBusy || !createDraft?.title?.trim()}>
               {createBusy ? (<><Spinner size={12} color="currentColor" />Creating…</>) : `Create ${k.one.toLowerCase()}`}
             </button>
           </>
