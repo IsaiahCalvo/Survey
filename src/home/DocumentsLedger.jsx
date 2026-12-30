@@ -1900,6 +1900,7 @@ export default function DocumentsLedger({
                       if (event.key === 'Enter' && !docSelectMode && onOpenDocument) onOpenDocument(d.raw);
                       else event.currentTarget.click();
                     })}
+                    data-held-menu=""
                     onContextMenu={(event) => onDesktopRowContextMenu(event, d)}
                     onDoubleClick={(event) => {
                       if (docSelectMode || event.shiftKey || event.metaKey || event.ctrlKey) return;

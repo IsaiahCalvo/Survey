@@ -872,6 +872,7 @@ export default function ArchiveScreen({
           className={`documents-ledger-row${active ? ' is-selected' : ''}`}
           data-keyboard-control=""
           onClick={activate}
+          data-held-menu=""
           onContextMenu={(event) => onRowContextMenu(event, item)}
           role="button"
           tabIndex={0}

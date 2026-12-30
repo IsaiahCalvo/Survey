@@ -2986,6 +2986,7 @@ export default function TemplatesEditor({
                       data-drag-rearrange-row
                       data-glide={t.id}
                       className={`tpl-list-row${(tplEdit ? isSel : active) ? ' is-selected' : ''}`}
+                      data-held-menu=""
                       onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setTplMenu({ id: t.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                       onClick={() => { if (tplEdit) toggleTplSel(t.id); else { setSelected(t.id); setOpenCat(-1); setOpenMod(0); } }}
                       {...keyboardControlProps()}
@@ -3285,6 +3286,7 @@ export default function TemplatesEditor({
                       <SwipeActionsRow label={c.name} disabled={catEdit} actions={categorySwipeActions(c)}>
                       <div
                         data-drag-rearrange-row
+                        data-held-menu=""
                         onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setCatMenu({ id: c.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                         className={`tpl-cat-row${open ? ' is-open' : ''}${catEdit ? ' is-selecting' : ''}${catEdit && isSel ? ' is-selected' : ''}`}
                         onClick={() => { if (catEdit) toggleCatSel(c.id); else setOpenCat(open ? -1 : i); }}
@@ -3587,6 +3589,7 @@ export default function TemplatesEditor({
                       <div
                         data-drag-rearrange-row
                         data-entity-row
+                        data-held-menu=""
                         onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setEntityMenu({ id: r.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                         className={`card-line tpl-entity-row${isOpen ? ' is-open' : ''}${entityEdit ? ' is-selecting' : ''}${entityEdit && isSel ? ' is-selected' : ''}`}
                         aria-expanded={entityEdit ? undefined : isOpen}
@@ -3780,6 +3783,7 @@ export default function TemplatesEditor({
                               /* Selected takes the panel's cue: a --surface-3
                                  step and a 2px gold left edge, matching the
                                  desktop template list. */
+                              data-held-menu=""
                               onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setTplMenu({ id: t.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                               className={`templates-mobile-row reorderable${tplEdit && isSel ? ' is-selected' : ''}`}
                               onClick={() => {
@@ -4052,6 +4056,7 @@ export default function TemplatesEditor({
                               <SwipeActionsRow label={c.name} disabled={catEdit} actions={categorySwipeActions(c)}>
                               <div
                                 data-drag-rearrange-row
+                                data-held-menu=""
                                 onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setCatMenu({ id: c.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                                 className={`templates-mobile-category-row${open ? ' is-open' : ''}${catEdit ? ' is-selecting' : ''}${catEdit && isSel ? ' is-selected' : ''}`}
                                 aria-expanded={catEdit ? undefined : open}
@@ -4289,6 +4294,7 @@ export default function TemplatesEditor({
                               <div
                                 data-drag-rearrange-row
                                 data-entity-row
+                                data-held-menu=""
                                 onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setEntityMenu({ id: r.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                                 className={`templates-mobile-entity-row${isOpen ? ' is-open' : ''}${entityEdit ? ' is-selecting' : ''}${entityEdit && isSel ? ' is-selected' : ''}`}
                                 aria-expanded={entityEdit ? undefined : isOpen}

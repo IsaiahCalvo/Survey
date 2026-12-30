@@ -1128,6 +1128,7 @@ export default function ProjectItemsPanel({
                 className={`item-row${selecting ? ' has-check' : ''}${isSel ? ' is-selected' : ''}${item.id === openId ? ' is-open' : ''}`}
                 onClick={onRow}
                 onMouseDown={(e) => { if (selecting && e.shiftKey) e.preventDefault(); /* no text selection */ }}
+                data-held-menu=""
                 onContextMenu={(e) => { if (!menuItems.length) return; e.preventDefault(); setMenu({ rect: { left: e.clientX, right: e.clientX + 180, top: e.clientY, bottom: e.clientY }, items: menuItems }); }}
                 {...keyboardControlProps()}
               >

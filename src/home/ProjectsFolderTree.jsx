@@ -1331,6 +1331,7 @@ export default function ProjectsFolderTree({
       <SwipeActionsRow key={`${keyPrefix}-${f.id}`} label={f.name} disabled={fileSelect} actions={fileSwipeActions(f)}>
       <div
         data-document-id={f.id}
+        data-held-menu=""
         onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setFileMenu({ id: f.id, rect: { left: event.clientX, right: event.clientX + 168, top: event.clientY, bottom: event.clientY } }); setTeamMenu(null); }}
         className={`projects-mobile-file-row ${dragHandle ? 'reorderable' : ''}${fileSelect && isChecked ? ' is-selected' : ''}`}
         onClick={() => { if (fileSelect) { toggleFileSel(f.id); return; } onOpenDocument && onOpenDocument(f); }}
@@ -1459,6 +1460,7 @@ export default function ProjectsFolderTree({
                     data-project-id={p.id}
                     data-glide={p.id}
                     className={`projects-list-row${(jobsEdit ? isSel : isOpen) ? ' is-selected' : ''}`}
+                    data-held-menu=""
                     onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setTeamMenu({ id: p.id, rect: { left: event.clientX, right: event.clientX + 184, top: event.clientY, bottom: event.clientY } }); setFileMenu(null); }}
                     onClick={() => { if (jobsEdit) toggleProjSel(p.id); else setOpenId(p.id); }}
                     onFocus={(event) => { if (event.target === event.currentTarget) nameTip.onFocus?.(event); }}
@@ -1769,6 +1771,7 @@ export default function ProjectsFolderTree({
                             data-document-id={f.id}
                             data-glide={f.id}
                             className="projects-file-grid"
+        data-held-menu=""
         onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setFileMenu({ id: f.id, rect: { left: event.clientX, right: event.clientX + 168, top: event.clientY, bottom: event.clientY } }); setTeamMenu(null); }}
                             onClick={() => { if (fileSelect) { toggleFileSel(f.id); return; } onOpenDocument && onOpenDocument(f); }}
                             {...keyboardControlProps()}
@@ -2074,6 +2077,7 @@ export default function ProjectsFolderTree({
                           <div
                             data-drag-rearrange-row
                             data-project-id={p.id}
+                    data-held-menu=""
                     onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setTeamMenu({ id: p.id, rect: { left: event.clientX, right: event.clientX + 184, top: event.clientY, bottom: event.clientY } }); setFileMenu(null); }}
                             role="button"
                             tabIndex={0}

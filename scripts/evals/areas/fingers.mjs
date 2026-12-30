@@ -167,4 +167,24 @@ cases.push({
     await row('a Category in Survey', '.survey-marker-category-row', [0.6, 0.5]); return t.share(share);
   },
 });
+cases.push({
+  name: 'tablet: a finger held on a row in Home opens the menu a right click opens', kind: 'works',
+  async run(t) {
+    const user = await t.makeUser('holdhome'); for (const table of ['documents', 'projects', 'templates']) await t.admin.from(table).delete().eq('user_id', user.id);
+    const project = await t.makeProject(user, 'Alpha'); await t.makeDoc(user, { name: 'Held.pdf', projectId: project });
+    await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Tabs', config: { id: 't1', name: 'Tabs', spaces: PARTS, modules: PARTS } }));
+    const page = await t.openWindow({ user, width: 1180, height: 820, context: { hasTouch: true, isMobile: true, deviceScaleFactor: 1 } }); await t.homeReady(page); await t.wait(500); const share = {};
+    const cdp = await page.context().newCDPSession(page); const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points }); const rest = rests(t, send);
+    const menu = () => page.evaluate(() => [...document.querySelectorAll('[role=menu]')].filter((e) => e.getBoundingClientRect().width > 2 && e.checkVisibility({ opacityProperty: true })).map((e) => [...e.querySelectorAll('[role^=menuitem]')].map((x) => x.innerText.trim()).join(', '))[0] || '');
+    const row = async (what, find) => {
+      const box = await find.filter({ visible: true }).first().boundingBox({ timeout: 4000 }).catch(() => null); if (!box) { share[`${what}: a row to hold`] = false; return; }
+      const at = { x: box.x + Math.min(box.width / 2, 120), y: box.y + box.height / 2 }; await page.mouse.click(at.x, at.y, { button: 'right' }); await t.wait(400); const mouse = await menu(); await t.key(page, 'Escape', 400); await page.mouse.move(1170, 810);
+      await rest(at, 620); const finger = await menu(); share[`${what}: a finger’s menu is the mouse’s (${mouse || 'none'} / ${finger || 'none'})`] = Boolean(mouse) && finger === mouse; if (finger) await t.key(page, 'Escape', 400);
+    };
+    const words = (text) => page.getByText(text, { exact: true });
+    await row('a document', page.locator('[data-document-id]')); await t.button(page, /^Projects/).click(); await t.wait(800); await row('a project', page.locator('[data-project-id]'));
+    await words('Alpha').filter({ visible: true }).first().click(); await t.wait(800); await row('a file in a project', words('Held.pdf'));
+    await t.button(page, /^Templates/).click(); await t.wait(800); await row('a template', words('Tabs')); await words('Tabs').filter({ visible: true }).first().click(); await t.wait(800); await row('a Category', page.locator('.tpl-cat-row')); return t.share(share);
+  },
+});
 export default cases;
