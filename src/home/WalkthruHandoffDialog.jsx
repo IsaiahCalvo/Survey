@@ -349,7 +349,7 @@ export default function WalkthruHandoffDialog({
             )}
             {(result.goneDrawings || []).length > 0 && (
               <p style={{ margin: '8px 0 0', color: 'var(--text-2)' }} data-job-drawings-gone="">
-                Drawings no longer in the job: {result.goneDrawings.join(', ')}. {result.goneDrawings.length === 1 ? 'It stays' : 'They stay'} in Survey.
+                Drawings no longer in the {handoffRunWord(result)}: {result.goneDrawings.join(', ')}. {result.goneDrawings.length === 1 ? 'It stays' : 'They stay'} in Survey.
               </p>
             )}
             {(result.deletedHere || []).length > 0 && (

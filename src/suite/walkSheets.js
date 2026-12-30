@@ -474,8 +474,26 @@ export function drawingsGone(files, jobId, stillIn) {
   const own = (files || []).filter((file) => jobId && file.plotJob?.jobId === jobId);
   // An older double of a drawing that is still in the job has its name.
   const still = new Set(own.filter((file) => stillIn.has(file.id)).map((file) => file.name));
-  return [...new Set(own.map((file) => file.name).filter((name) => name && !still.has(name)))]
-    .map((name) => name.replace(/\.pdf$/i, '')).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return drawingNames(own.filter((file) => !still.has(file.name)));
+}
+
+const drawingNames = (files) => [...new Set(files.map((file) => file.name).filter(Boolean))]
+  .map((name) => name.replace(/\.pdf$/i, '')).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+/**
+ * The drawings this walk put devices or marks on and did not send this time: the walker deleted those pages (KAL-1055).
+ * One with devices of another walk, or one a Plot job took over, is not only this walk's to lose.
+ */
+export function walkDrawingsGone({ walk, files, touchedIds, isWalk, result }) {
+  const jobId = walk?.walk?.id;
+  if (!isWalk || !jobId || result?.skippedFloors?.length) return [];
+  const [touched, incoming, marks] = [new Set(touchedIds), new Set((walk.floors || []).flatMap((floor) => (floor?.nodes || []).map(deviceId))), new Set(result?.markIds)];
+  const hers = (lists) => Object.entries(lists || {}).filter(([, list]) => Object.keys(list || {}).length).map(([id]) => id);
+  return drawingNames((files || []).filter((file) => {
+    const from = new Set([...hers(file.walkDevices), ...hers(file.jobMarks)]);
+    if (file.plotJob || touched.has(file.id) || from.size !== 1 || !from.has(jobId)) return false;
+    return !Object.keys(file.walkDevices?.[jobId] || {}).some((id) => incoming.has(id)) && !(file.jobMarks?.[jobId] || []).some((id) => marks.has(id));
+  }));
 }
 
 /** "Camera 4": the devices this walk or Plot job put in the Project and no longer has. */

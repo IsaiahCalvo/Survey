@@ -316,7 +316,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   }
   if (result.goneMarks) said.push(`${count(result.goneMarks, 'annotation is', 'annotations are')} no longer in the walk and ${result.goneMarks === 1 ? 'stays' : 'stay'} in Survey.`);
   const old = result.goneDrawings || [];
-  if (old.length) said.push(`${count(old.length, 'drawing is', 'drawings are')} no longer in the job and ${old.length === 1 ? 'stays' : 'stay'} in Survey: ${someNames(old)}.`);
+  if (old.length) said.push(`${count(old.length, 'drawing is', 'drawings are')} no longer in the ${isWalk ? 'walk' : 'job'} and ${old.length === 1 ? 'stays' : 'stay'} in Survey: ${someNames(old)}.`);
   const kept = result.deletedHere || [];
   if (kept.length) said.push(`${count(kept.length, 'device', 'devices')} deleted in Survey ${kept.length === 1 ? 'stays' : 'stay'} out: ${someNames(kept)}. History can bring ${kept.length === 1 ? 'it' : 'them'} back.`);
   if ((added || result.drawings) && result.closets) said.push(`${count(result.closets, 'closet stays', 'closets stay')} in the ${isWalk ? 'walk' : 'job'}: Survey has no closets.`);

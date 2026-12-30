@@ -9,7 +9,7 @@ import { jobPhotos, jobRecordings, jobToWalk, joinJobResults } from '../src/suit
 import { sendWalkToProject } from '../src/suite/walkthruHandoffRun.js';
 import { PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META } from '../src/suite/walkthruHandoff.js';
 import { buildPlotReturn, plotReturnManifest, readReturnDocuments, withFieldChanges } from '../src/suite/plotReturn.js';
-import { deletedJobDevices, deviceHomes, drawingsGone, markDevicesGone, openWalkSheets } from '../src/suite/walkSheets.js';
+import { deletedJobDevices, deviceHomes, drawingsGone, markDevicesGone, openWalkSheets, walkDrawingsGone } from '../src/suite/walkSheets.js';
 import { connectWaiting } from '../src/suite/templateRule.js';
 import { deviceKeys, JOB_MARKUPS_META, jobMarkupKey } from '../src/suite/jobReturn.js';
 import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
@@ -124,6 +124,19 @@ test('a drawing whose sheet Plot deleted is said, and only that one', () => {
   const { text, tone } = arrivalWords({ changed: 1, documents: [], goneDrawings: ['Hoboken - B02 Floor 2'] }, { isWalk: false });
   assert.equal(text, '1 drawing updated. 1 drawing is no longer in the job and stays in Survey: Hoboken - B02 Floor 2.');
   assert.equal(tone, 'warn');
+});
+
+test('a drawing whose page the walker deleted is said, and only that one', () => {
+  const file = (id, name, walkDevices, more) => ({ id, name, plotJob: null, markers: {}, walkDevices, ...more });
+  const files = [file('a', 'Oak - Page 1.pdf', { 'walk-1': { d1: [] } }), file('b', 'Oak - Page 2.pdf', { 'walk-1': { d2: [] } }), file('c', 'Oak - Page 3.pdf', null, { jobMarks: { 'walk-1': ['m3'] } }),
+    file('d', 'Annex.pdf', { 'walk-2': { d4: [] } }), file('e', 'Both.pdf', { 'walk-1': { d5: [] }, 'walk-2': { d5: [] } }), file('f', 'B01.pdf', { 'walk-1': { d6: [] } }, { plotJob: { jobId: 'job-1' } }),
+    file('g', 'Moved.pdf', { 'walk-1': { d7: [] } }), file('h', 'Mine.pdf', null)];
+  const input = { walk: { walk: { id: 'walk-1' }, floors: [{ nodes: [{ id: 'd1' }, { id: 'd7' }] }] }, files, touchedIds: ['a'], isWalk: true };
+  assert.deepEqual(walkDrawingsGone({ ...input, result: {} }), ['Oak - Page 2', 'Oak - Page 3']);
+  assert.deepEqual(walkDrawingsGone({ ...input, result: { skippedFloors: ['x'] } }), []);
+  assert.deepEqual(walkDrawingsGone({ ...input, isWalk: false, result: {} }), []);
+  const { text } = arrivalWords({ documents: [], goneDrawings: ['Oak - Page 2'] }, { isWalk: true });
+  assert.match(text, /1 drawing is no longer in the walk and stays in Survey: Oak - Page 2\./);
 });
 
 test('a device that went to another sheet takes its work along, from a job and from a walk', async () => {
