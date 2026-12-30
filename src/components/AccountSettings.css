@@ -489,7 +489,7 @@
 
 /* Appearance (Light / Dark / Match system): on a narrow screen the three
    choices drop under their words instead of squeezing them to a sliver. */
-.account-pref-row:is([data-pref-row="appearance"], [data-pref-row="guest-link-expiry"]) {
+.account-pref-row:is([data-pref-row="appearance"], [data-pref-row="guest-link-expiry"], [data-pref-row="snap-angle"], [data-pref-row="units"]) {
   flex-wrap: wrap;
   row-gap: 10px;
 }

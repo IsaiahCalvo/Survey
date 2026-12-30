@@ -1217,10 +1217,13 @@ export default function ProjectsFolderTree({
         {projectSaveRow('hub-desktop-save-row')}
       </span>
       <span className="projects-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-        <span className="projects-mobile-count">
-          <b>{mobileDrillProject ? mobileDrillFiles.length : filtered.length}</b> {mobileDrillProject
-            ? (mobileDrillFiles.length === 1 ? 'file' : 'files')
-            : (filtered.length === 1 ? 'project' : 'projects')}
+        {/* Select mode counts the picks, as Documents and Archive do. */}
+        <span className="projects-mobile-count" aria-live="polite">
+          {(mobileDrillProject ? fileSelect : jobsEdit)
+            ? <><b>{mobileDrillProject ? mobileDrillFiles.filter((f) => selFiles.has(f.id)).length : selCount}</b> selected</>
+            : <><b>{mobileDrillProject ? mobileDrillFiles.length : filtered.length}</b> {mobileDrillProject
+              ? (mobileDrillFiles.length === 1 ? 'file' : 'files')
+              : (filtered.length === 1 ? 'project' : 'projects')}</>}
         </span>
         {mobileHeaderSelectRow}
       </span>

@@ -420,18 +420,19 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
   })();
 
   const headActions = (
-    <span className="mark-library__head-actions">
+    <span className={`mark-library__head-actions${phone ? ' is-phone' : ''}`}>
       {!stampsTab && (
       <SectionIconButton
         action="select"
         label={selectMode ? 'Done' : 'Select'}
         active={selectMode}
         nothingToSelect={!items.length}
+        phone={phone}
         onClick={() => setSelectMode((on) => !on)}
       />
       )}
       {!selectMode && (
-        <SectionIconButton icon="moreHorizontal" action="more" label="Library options" onClick={openPanelMenu} />
+        <SectionIconButton icon="moreHorizontal" action="more" label="Library options" phone={phone} onClick={openPanelMenu} />
       )}
     </span>
   );

@@ -26726,9 +26726,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       showToast('Open a PDF first.', 'warn');
       return;
     }
-    // Stays until the package is made: a big set took longer than a toast shows.
-    const making = showToast('Making the review package…', 'info', { duration: 0 });
     try {
+      showToast('Making the review package…', 'info', { id: 'review-package', duration: Infinity });
       const { runAnnotationBundleExport, bundleResultMessage } = await import('./utils/annotationBundle/runAnnotationBundleExport.js');
       const sourcePdf = await getExportSourcePdf();
       const result = await runAnnotationBundleExport({
@@ -26752,12 +26751,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       });
       console.log('[ReviewBundle] ' + JSON.stringify({ status: result.status, files: result.manifest?.files?.map((f) => f.name) || [] }));
       const message = bundleResultMessage({ ...result, onlyModule: await exportOnlyModule() });
+      dismissToast('review-package');
       if (message) showToast(message.text, message.kind);
     } catch (err) {
+      dismissToast('review-package');
       console.error('[ReviewBundle] failed:', err);
       showToast(exportFailureMessage(err), 'error');
-    } finally {
-      dismissToast(making);
     }
   }, [
     loadExportAuthorNameFor,

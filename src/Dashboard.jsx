@@ -8,6 +8,7 @@
 // pdfjs worker is configured once at App.jsx module load; pdfjsLib is a shared
 // singleton in the Vite module graph, so no re-init is needed here.
 
+import { stampNewTemplates } from './services/templateMadeOrder';
 import { requestItemLink } from './projectItems/itemLink.js';
 import { clearSuiteTransferLink, readSuiteTransferLink, downloadSuiteTransfer, uploadSuiteTransfer } from './suite/suiteTransfer.js';
 import { sendToSuiteApp } from './suite/suiteTransferTab.js';
@@ -38,6 +39,9 @@ import BodyPortal from './components/BodyPortal';
 // Picking a PDF needs these; with them here it also works with no internet.
 warmLater(() => import('./home/uploadCheck.js'), () => import('./home/uploadReview.js'), () => import('./home/readUploadTitleBlock.js'), loadPdfjs);
 const PdfToolsDialog = lateDialog(() => import('./components/PdfToolsDialog'), 'PDF tools').Component;
+const DriveFilePicker = lateDialog(() => import('./components/DriveFilePicker.jsx'), 'your files').Component;
+const DriveConnectDialog = lateDialog(() => import('./components/DriveFilePicker.jsx'), 'Google Drive', (m) => m.DriveConnectDialog).Component;
+const WalkthruHandoffDialog = lateDialog(() => import('./home/WalkthruHandoffDialog.jsx'), 'this').Component;
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
@@ -89,8 +93,7 @@ import { announcePlan, takeCheckoutReturn } from './utils/checkoutReturn.js';
 import { documentCreateFailure, jobRoomText } from './utils/documentCreateFailure.js';
 import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
 import { showTemplatesProNote } from './home/useTemplatesNeedPro.js';
-import DriveFilePicker, { DriveConnectDialog } from './components/DriveFilePicker.jsx';
-import WalkthruHandoffDialog, { addingWords, drawingCount } from './home/WalkthruHandoffDialog.jsx';
+import { addingWords, drawingCount } from './home/addingWords.js';
 import { openWithSurvey, rememberLastSurveyTemplate } from './utils/surveyLastTemplate.js';
 import { announceDriveLinkChanged, chooseGoogleDrivePdf, driveCall, fetchDrivePdf, googlePickerApiKey } from './services/driveFilesClient.js';
 import { findLinkedDocument } from './services/driveLinkedDocument.js';
@@ -3011,7 +3014,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     transferSending.current = true;
     const app = targetApp === 'plot' ? 'Plot' : 'Walkthru';
     // The Send window says "Sending…" itself, and shows what went wrong.
-    const preparing = inWindow ? null : showToast(`Preparing the project for ${app}…`, 'info', { duration: 0 });
+    // One message: what came of it takes its place.
+    const id = 'suite-send';
+    const say = (message, type, options) => { dismissToast(id); showToast(message, type, { ...options, id }); };
+    if (!inWindow) say(`Preparing the project for ${app}…`, 'info', { duration: 0 });
     // Survey stays open: the other app opens in a new tab (#2484). The tab is
     // opened now, inside the click, so the upload's wait can't get it blocked.
     try {
@@ -3019,7 +3025,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         browser: window,
         kind: isElectronApp() ? 'desktop' : isNativeApp() ? 'phone' : 'web',
         appName: app,
-        notify: (message, options) => showToast(message, 'success', options),
+        notify: (message, options) => say(message, 'success', options),
         upload: async () => buildAndUploadTransfer(project || await makeProject?.() || null, targetApp, { originalFile, documentId, standalone }),
       });
       return { done: true };
@@ -3033,10 +3039,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const problem = offline ? `You're offline. Sending to ${app} needs a connection.`
         : partMissing ? 'Part of Survey could not load. Reload the page and try again.'
         : failureWords(`Could not send the project to ${app}`, error);
-      if (!inWindow) showToast(problem, 'error');
+      if (!inWindow) say(problem, 'error');
       return { problem };
     } finally {
-      dismissToast(preparing);
       transferSending.current = false;
     }
   };
@@ -3265,7 +3270,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const { bytes, transfer } = await downloadSuiteTransfer({ client: supabase, ...link });
       arrivalWantsPlan.current = false;
       const job = await openJobFile(bytes);
-      dismissToast(importing); // From here its own window asks or counts.
+      dismissToast(importing); // what comes next has its own window
       const result = await arrive(job, project);
       if (!result) {
         // See plans was pressed: the link stays in the address, so the job is asked about again on the way back from checkout (KAL-1046).
@@ -3283,6 +3288,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       open(documentId);
     };
     receive().catch((error) => {
+      dismissToast(importing);
       if (receivedTransfer.current !== link.transferId) return;
       receivedTransfer.current = null;
       showToast(failureWords('Could not import the shared job.', error), 'error', {
@@ -3566,7 +3572,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const saveDeviceFile = async (row, { stayHome = false } = {}) => {
     if (!user) { onShowAuthModal(); return false; }
     if (!row?.id) return false;
-    showToast(`Saving ${row.name || 'document'} to your account…`, 'info');
+    const saving = showToast(`Saving ${row.name || 'document'} to your account…`, 'info', { duration: 0 });
     let uploaded = null;
     let addedNew = false;
     // An upload of bytes already in the account can come back 'added' with
@@ -3585,6 +3591,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           return file.id || null;
         },
       });
+      dismissToast(saving);
       if (result.ok) {
         showToast(result.deviceCopyLeft
           ? `${row.name || 'Document'} is saved to your account. Its copy on this device couldn’t be removed; you can delete it.`
@@ -3623,6 +3630,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         }
       }
     } catch (error) {
+      dismissToast(saving);
       console.error('[deviceFiles] save to account failed', error);
       showToast('Couldn’t save it to your account. It is still on this device.', 'warn');
     }
@@ -4069,7 +4077,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (user) {
         // Kal Voe suite (KAL-585, flag 'suite'): every named Category saves
         // itself into the library and keeps a link to its entry.
-        const freshRows = await persistTemplates(await linkTemplatesForSave(nextTemplates, {
+        const freshRows = await persistTemplates(await linkTemplatesForSave(stampNewTemplates(nextTemplates), {
           userId: user.id, ...(globalThis.navigator?.onLine === false ? { waitMs: 0 } : {}),
         }), editBases);
         updateTemplates(mapAuthoritativeTemplateRows(freshRows));

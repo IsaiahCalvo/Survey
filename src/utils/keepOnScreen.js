@@ -15,6 +15,9 @@
  * `translate` (centred cards) or opts out with data-keep-on-screen="off" is
  * left alone: those place themselves.
  *
+ * An app whose page runs under a phone's clock or camera passes `edge` as a
+ * function that answers { left, top, right, bottom }.
+ *
  * Installed once at the app root (main.jsx). Pure DOM, no React.
  */
 
@@ -27,26 +30,32 @@ export const KEEP_ON_SCREEN_SELECTOR = [
 
 const EDGE = 8;
 
+/** One number for all four sides, or each side its own; a function is asked each time. */
+function sidesOf(edge) {
+  const value = typeof edge === 'function' ? edge() : edge;
+  return typeof value === 'number' ? { left: value, top: value, right: value, bottom: value } : value;
+}
+
 /**
  * How far to slide a box, and whether to cap it, so it sits inside the window.
  * `rect` is where it is now with no slide of ours; `size` its full size.
  * Pure, for tests.
  */
 export function keepOnScreenFit({ rect, scrollHeight = rect.height, viewportWidth, viewportHeight, edge = EDGE }) {
-  const roomW = Math.max(0, viewportWidth - edge * 2);
-  const roomH = Math.max(0, viewportHeight - edge * 2);
+  const sides = sidesOf(edge);
+  const roomW = Math.max(0, viewportWidth - sides.left - sides.right);
+  const roomH = Math.max(0, viewportHeight - sides.top - sides.bottom);
   const maxHeight = scrollHeight > roomH + 0.5 ? roomH : null;
   const maxWidth = rect.width > roomW + 0.5 ? roomW : null;
   const height = maxHeight ?? rect.height;
   const width = maxWidth ?? rect.width;
-  const clamp = (start, size, room) => {
-    const min = edge;
-    const max = edge + Math.max(0, room - size);
+  const clamp = (start, size, room, min) => {
+    const max = min + Math.max(0, room - size);
     return Math.max(min, Math.min(start, max)) - start;
   };
   return {
-    dx: Math.round(clamp(rect.left, width, roomW)),
-    dy: Math.round(clamp(rect.top, height, roomH)),
+    dx: Math.round(clamp(rect.left, width, roomW, sides.left)),
+    dy: Math.round(clamp(rect.top, height, roomH, sides.top)),
     maxHeight,
     maxWidth,
   };
