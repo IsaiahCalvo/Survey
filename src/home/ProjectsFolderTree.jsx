@@ -1111,7 +1111,7 @@ export default function ProjectsFolderTree({
           >
             {/* Owner 2026-10-02: back is chevronLeft, as everywhere else. This
                 one was still a right arrow turned round by CSS. */}
-            <span style={{ display: 'inline-flex' }}><Icon name="chevronLeft" size={13} /></span>Projects
+            <span style={{ display: 'inline-flex' }}><Icon name="chevronLeft" size={11} /></span>Projects
           </button>
         ) : null}
         <Search

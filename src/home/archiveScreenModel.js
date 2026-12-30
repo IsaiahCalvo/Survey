@@ -358,6 +358,12 @@ export function daysRemainingLabel(days) {
   return `${n} days`;
 }
 
+/** The same days on a phone's card, which has no column head to name them. */
+export function deletesInLabel(days) {
+  const label = daysRemainingLabel(days);
+  return label === 'Today' ? 'Deletes today' : `Deletes in ${label}`;
+}
+
 /**
  * Countdown copy for the preview pane. Inside the final day "1 day" is too
  * coarse to act on — the user needs to know whether they have twenty hours or

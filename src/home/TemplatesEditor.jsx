@@ -2775,7 +2775,7 @@ export default function TemplatesEditor({
           >
             {/* Owner 2026-10-02: back is chevronLeft, as everywhere else (it
                 was a right arrow turned round by .templates-mobile-back-icon). */}
-            <span style={{ display: 'inline-flex' }}><Icon name="chevronLeft" size={13} /></span>Templates
+            <span style={{ display: 'inline-flex' }}><Icon name="chevronLeft" size={11} /></span>Templates
           </button>
         ) : null}
         <Search

@@ -1595,8 +1595,14 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
 
   .survey-hub .projects-mobile-search-actions .projects-mobile-back-button,
   .survey-hub .templates-mobile-search-actions .templates-mobile-back-button {
+    /* The row's own button, New project, in outline: the same words, corners
+       and height, and the edge of the search field beside it. */
     height: var(--mobile-header-row-h);
-    padding: 0 9px;
+    padding: 0 10px;
+    border-color: var(--border-strong);
+    border-radius: 6px;
+    font-size: var(--hub-mobile-primary-action-font-size, 11px);
+    font-weight: 600;
   }
 
   /* Keep the compact 28px header chrome, while its transparent hit layer is
@@ -6482,9 +6488,9 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
 }
 
 /* The phone header has no space under it, so the Library's first card
-   would touch its hairline. */
+   would touch its hairline. It stands 10px in, as the other tabs' cards. */
 @media (max-width: 860px), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
-  .survey-hub.hub-tab-library .library-body { --library-body-top: 8px; --library-field-height: 44px; }
+  .survey-hub.hub-tab-library .library-body { --library-body-top: 8px; --library-body-side: 10px; --library-field-height: 44px; }
 }
 
 /* One look, phone: the "< Projects" / "< Templates" back buttons rested on

@@ -226,7 +226,7 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
       userName={user?.name || user?.email?.split('@')[0] || 'You'}
       templatesLocked={templatesLocked}
     >
-      <div style={{ padding: 'var(--library-body-top, 0px) 8px 8px', flex: 1, minHeight: 0, overflow: 'auto' }} className="slim-scroll library-body">
+      <div style={{ padding: 'var(--library-body-top, 0px) var(--library-body-side, 8px) 8px', flex: 1, minHeight: 0, overflow: 'auto' }} className="slim-scroll library-body">
         {unlinked > 0 && onSaveTemplates ? (
           <div className="card library-note" role="status">
             <Icon name="infoCircle" size={14} className="library-note__icon" />
