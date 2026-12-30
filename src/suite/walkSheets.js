@@ -291,14 +291,16 @@ export function deletedJobDevices(files, jobId) {
 /**
  * Where each device this walk or Plot job brought is now, by shared id. One that
  * went to another sheet there goes to that sheet here too (KAL-1055). A device
- * on two of its files was copied in Survey, and stays as it is.
+ * on two of its files was copied in Survey, and stays as it is. A Plot job also
+ * takes over the devices of the walk it was made from: they carry the same ids.
  * @returns {Map<string, {documentId:string, key:string, marker:object}>}
  */
-export function deviceHomes(files, jobId) {
+export function deviceHomes(files, jobId, { fromPlot = false } = {}) {
   const homes = new Map();
   const twice = new Set();
   for (const file of jobId ? files || [] : []) {
-    if (file.plotJob?.jobId !== jobId && !file.walkDevices?.[jobId]) continue;
+    const walkOnly = fromPlot && !file.plotJob && Object.keys(file.walkDevices || {}).length > 0;
+    if (file.plotJob?.jobId !== jobId && !file.walkDevices?.[jobId] && !walkOnly) continue;
     for (const [key, marker] of Object.entries(file.markers || {})) {
       if (!marker?.suiteWalkBaseline || marker.deleted || marker.deletedAt || !marker.suiteId) continue;
       if (homes.has(marker.suiteId)) twice.add(marker.suiteId);

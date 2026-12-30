@@ -2821,7 +2821,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       goneCategories: here?.gone,
       unseenCategories: here?.unseen,
       deletedHere: deletedJobDevices(here?.files, walk.walk?.id),
-      homes: deviceHomes(here?.files, walk.walk?.id),
+      homes: deviceHomes(here?.files, walk.walk?.id, { fromPlot: walk.source === 'Plot' }),
       place: here && isWalk ? openWalkSheets({ files: here.files, readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       download: walk.download,

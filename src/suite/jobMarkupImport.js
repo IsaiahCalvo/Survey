@@ -155,6 +155,12 @@ function onItsOwnScale(object, pageScale) {
   return { ...object, data: { ...object.data, measure: { ...object.data.measure, ownScale: true } } };
 }
 
+// What Plot calls a mark another app drew, before that app's own id (Plot field-changes.ts).
+const PLOT_FIELD_MARK = 'field-mark-';
+/** Every word a mark shows: its own text, a callout's, a note's. */
+const wordsOf = (value) => (!value || typeof value !== 'object' ? '' : Object.entries(value)
+  .map(([key, part]) => (key === 'text' && typeof part === 'string' ? part.trim() : wordsOf(part))).filter(Boolean).join('\n'));
+
 /** @returns {{marks:number, scales:number}} how many of each were added */
 export function importJobMarkups({ floor, ...rest }) {
   const isScale = ({ mark }) => mark?.shape === 'pageScale';
@@ -206,20 +212,35 @@ function importMarks({ handle, floor, pageSize, jobId, newId }) {
     }
     const page = pageSize(pageNumber);
     if (!page) continue;
-    const id = newId();
+    // Plot made this sheet from the walk whose file it takes over: its marks are
+    // the walk's own, moved with the plan. One deleted here since stays out.
+    const walkId = String(mark.id || '').startsWith(PLOT_FIELD_MARK) ? mark.id.slice(PLOT_FIELD_MARK.length) : '';
+    const fromWalk = walkId ? imported.find((entry) => entry.jobId !== jobId && entry.sourceId === walkId && entry.pageNumber === pageNumber) : null;
+    const walkMark = fromWalk ? (byPage[pageNumber]?.objects || []).find((object) => (object?.data?.id || object?.id) === fromWalk.id) : null;
+    if (fromWalk && !walkMark) {
+      imported.push({ ...fromWalk, key, jobId, pageId: mark.pageId, page, sourceId: mark.id });
+      seen.add(key);
+      renumbered = true;
+      continue;
+    }
+    const id = walkMark ? fromWalk.id : newId();
     // Walkthru says how each mark was painted; Plot's red lines are plain.
     const painted = Boolean(mark.style && typeof mark.style === 'object');
     const drawn = painted ? walkMarkToSurvey(mark, { page, pageNumber, id, linkPage, pageSize }) : editableMark(mark, page, pageNumber, id);
-    if (!drawn || isHere(mark, drawn, page)) continue;
+    if (!drawn || (!walkMark && isHere(mark, drawn, page))) continue;
     const object = onItsOwnScale(drawn, pageScaleFromObjects(byPage[pageNumber]?.objects) || metaScaleForPage(scales, pageNumber));
     if (!painted && ['rectangle', 'ellipse', 'cloud'].includes(mark.shape)) object.strokeWidth = 1;
     object.id = id;
     object.data = { ...object.data, id };
     if (typeof mark.layer === 'string' && mark.layer.trim()) object.layerId = layerFor(mark.layer);
-    count += 1;
     const entry = byPage[pageNumber] || {};
-    byPage[pageNumber] = { ...entry, objects: [...(entry.objects || []), object] };
-    imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id });
+    const objects = entry.objects || [];
+    // Words someone changed here stay beside Plot's.
+    const taking = walkMark && wordsOf(walkMark) === wordsOf(object);
+    if (walkMark && !taking) { object.id = newId(); object.data = { ...object.data, id: object.id }; }
+    if (!taking) count += 1;
+    byPage[pageNumber] = { ...entry, objects: taking ? objects.map((one) => (one === walkMark ? { ...object, ...(one.layerId ? { layerId: one.layerId } : {}) } : one)) : [...objects, object] };
+    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id });
     seen.add(key);
     target.add(String(pageNumber));
   }
