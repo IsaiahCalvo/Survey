@@ -1,6 +1,7 @@
 // Two fingers zoom the page and change nothing else, wherever they land and
 // whatever tool is in hand. Real touches: the second finger lands a moment
 // after the first, as on a real screen. Chromium only (it alone takes them).
+import { byFinger, TABLET } from './wander.mjs';
 const SIZES = {
   tablet: { width: 1180, height: 820, context: { viewport: { width: 1180, height: 820 }, hasTouch: true } },
   phone: { width: 390, height: 844, shell: true, context: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
@@ -185,6 +186,38 @@ cases.push({
     await row('a document', page.locator('[data-document-id]')); await t.button(page, /^Projects/).click(); await t.wait(800); await row('a project', page.locator('[data-project-id]'));
     await words('Alpha').filter({ visible: true }).first().click(); await t.wait(800); await row('a file in a project', words('Held.pdf'));
     await t.button(page, /^Templates/).click(); await t.wait(800); await row('a template', words('Tabs')); await words('Tabs').filter({ visible: true }).first().click(); await t.wait(800); await row('a Category', page.locator('.tpl-cat-row')); return t.share(share);
+  },
+});
+// Every tool with a finger and no keyboard: picked from the bar, drawn, picked on the page, deleted from its bar, brought back.
+const BOX = [[0.3, 0.3], [0.5, 0.3], [0.5, 0.42]];
+const byTouch = (t, page) => {
+  const touch = async ([x, y]) => { const q = await t.at(page, x, y); await page.mouse.click(q.x, q.y); await t.wait(300); };
+  const twice = async ([x, y]) => { const q = await t.at(page, x, y); await page.mouse.dblclick(q.x, q.y); await t.wait(400); };
+  const pull = async () => t.drag(page, await t.at(page, 0.3, 0.3), await t.at(page, 0.5, 0.42)); const type = async () => { await pull(); await page.keyboard.type('Words'); };
+  const shut = async () => { for (const q of [...BOX, BOX[0]]) await touch(q); }; const open = async () => { await touch(BOX[0]); await touch(BOX[1]); await twice(BOX[2]); };
+  return {
+    Pen: ['Draw', pull], Highlighter: ['Draw', pull], Rectangle: ['Shapes', pull], Ellipse: ['Shapes', pull], Cloud: ['Shapes', pull], Line: ['Shapes', pull], Arrow: ['Shapes', pull], Polygon: ['Shapes', shut], Polyline: ['Shapes', open],
+    Text: ['Text', type], Callout: ['Text', type], Length: ['Measure', pull], Polylength: ['Measure', open], Perimeter: ['Measure', shut], Area: ['Measure', shut], Angle: ['Measure', async () => { for (const q of [[0.3, 0.3], [0.4, 0.4], [0.5, 0.3]]) await touch(q); }], Counter: ['Measure', () => touch([0.4, 0.36])],
+  };
+};
+for (const names of [['Pen', 'Highlighter', 'Rectangle', 'Ellipse', 'Cloud', 'Line'], ['Arrow', 'Polygon', 'Polyline', 'Text', 'Callout', 'Length'], ['Polylength', 'Perimeter', 'Area', 'Angle', 'Counter']]) cases.push({
+  name: `tablet, no keyboard: ${names.join(', ')}: drawn, picked, deleted and brought back by finger`, kind: 'works',
+  async run(t) {
+    const skip = only(t); if (skip) return skip; const user = await t.makeUser(`touchkinds${names.length}${names[0].toLowerCase()}`); const doc = await t.makeDoc(user, { name: `Touch ${Date.now() % 1e6}.pdf` });
+    const page = await t.openWindow({ user, ...TABLET }); await t.openDoc(page, doc); await byFinger(t, page); const tools = byTouch(t, page); const share = {}; const count = async () => (await t.marks(page)).length;
+    const tap = async (b) => { const q = await b.boundingBox({ timeout: 3000 }); await page.mouse.click(q.x + q.width / 2, q.y + q.height / 2); await t.wait(350); };
+    const picked = () => page.evaluate(() => [...document.querySelectorAll('[data-selection-quick-bar] button')].filter((e) => e.checkVisibility({ opacityProperty: true })).length > 3);
+    for (const name of names) {
+      const [group, draw] = tools[name]; const before = await count(); if (group === 'Text' || !await t.button(page, name).count()) await tap(t.button(page, group));
+      const all = page.getByRole('button', { name, exact: true }).filter({ visible: true }); await tap(name === 'Text' ? all.last() : all.first()); await draw(); await t.wait(300); await tap(t.button(page, 'Rectangle Select')); await t.wait(400);
+      const made = await count() - before; if (made !== (name === 'Callout' ? 2 : 1)) { // a Callout is its box and its line
+         share[`${name}: one mark is made (${made})`] = false; continue; }
+      for (const q of [[0.4, 0.36], [0.4, 0.3], [0.5, 0.36], [0.31, 0.31], [0.35, 0.33], [0.45, 0.39], [0.55, 0.43]]) { if (await picked()) break; const o = await t.at(page, ...q); await page.mouse.click(o.x, o.y); await t.wait(650); }
+      if (!await picked()) { share[`${name}: a tap picks it`] = false; continue; } const bin = page.locator('[data-selection-quick-bar] button[aria-label^="Delete"]').filter({ visible: true }).first();
+      if (!await bin.count()) { share[`${name}: Delete is on its bar`] = false; continue; } await tap(bin); await t.wait(300); share[`${name}: Delete takes it away`] = await count() === before;
+      await tap(t.button(page, 'Undo')); await t.wait(400); share[`${name}: Undo brings it back`] = await count() === before + made; await tap(t.button(page, 'Redo')); await t.wait(400); share[`${name}: Redo takes it away`] = await count() === before;
+    }
+    return t.share(share);
   },
 });
 export default cases;

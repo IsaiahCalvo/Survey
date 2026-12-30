@@ -101,7 +101,7 @@ async function wanderHome(t, page, seed, steps) {
   if (left.length) wrong.push(`after Escape five times still open: ${left.join(' | ')} (${did.slice(-6).join(', ')})`);
   return { did, wrong };
 }
-export { wander, dice };
+export { wander, dice, byFinger, TABLET };
 
 const seeds = process.env.SEED ? process.env.SEED.split(',').map(Number) : [1, 2, 3];
 export default [...[false, true].flatMap((touch) => seeds.map((seed) => ({
