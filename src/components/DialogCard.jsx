@@ -173,7 +173,7 @@ export default function DialogCard({
           {children ? (
             <div style={{ padding: '0 18px 16px', minWidth: 0, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', fontSize: 12, color: C.inkSoft, lineHeight: 1.5 }}>{children}</div>
           ) : null}
-          {footer ? <div style={DIALOG_FOOTER_STYLE}>{footer}</div> : null}
+          {footer ? <div data-on-ground="" style={DIALOG_FOOTER_STYLE}>{footer}</div> : null}
         </Card>
       </div>
     </MotionPresence>

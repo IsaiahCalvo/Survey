@@ -162,7 +162,7 @@ function SignaturePad({ title, phone, onSave, onClose }) {
           />
           <p className="micro" style={{ margin: '6px 0 0', color: 'var(--text-3)' }}>Sign above with a finger, pen or mouse.</p>
         </div>
-        <div style={{ padding: '12px 14px', borderTop: '1px solid var(--border)', background: 'var(--surface-1)', display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        <div data-on-ground="" style={{ padding: '12px 14px', borderTop: '1px solid var(--border)', background: 'var(--surface-1)', display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button type="button" onClick={clear} disabled={!inked || saving} className="hub-btn" style={{ marginRight: 'auto' }}>Clear</button>
           <button type="button" onClick={onClose} className="hub-btn">Cancel</button>
           <button type="button" onClick={save} disabled={!inked || saving} className="hub-btn hub-btn--primary">{saving ? 'Saving…' : 'Save'}</button>
