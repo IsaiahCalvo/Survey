@@ -33,6 +33,7 @@ import { requestMarkCommentsFocus } from './services/markCommentsFocus.js';
 import { onDocumentLink, readDocumentLink, showDocumentPage } from './utils/documentLink.js';
 import { OPEN_VIEWER_SHARE_EVENT } from './utils/viewerShare.js';
 import { OPEN_EXPORT_PDF_EVENT, PRINT_DOCUMENT_EVENT } from './utils/exportPdfModes.js';
+import { printOnPhone } from './utils/printOnPhone.js';
 import { shareMenuRows } from './utils/shareMenuRows.js';
 import { driveIcon, drivePlace } from './utils/driveLinks.js';
 import { PageGridMenu } from './components/PageGridSettings';
@@ -3150,8 +3151,8 @@ export default function App({ devPreviewReturnTab = null }) {
     sendWalkthru: shareViewOnly ? null : withAccount(() => sendOpenDocument('walkthru')),
     sendPlot: shareViewOnly ? null : withAccount(() => sendOpenDocument('plot')),
     exportPdf: exportReady ? () => setExportPdfDialogKind('pdf') : null,
-    // The phone apps have no print window.
-    print: isNativeApp() ? null : () => window.dispatchEvent(new CustomEvent(PRINT_DOCUMENT_EVENT)),
+    // The phone apps have no print window; their share sheet has Print in it.
+    print: isNativeApp() ? (exportReady ? () => printOnPhone(bottomToolbarApi.exportPdfWithOptions) : null) : () => window.dispatchEvent(new CustomEvent(PRINT_DOCUMENT_EVENT)),
     exportPptx: exportReady ? () => setExportPdfDialogKind('pptx') : null,
     exportXlsx: surveyHasItems && rightRailApi?.handleExportSurveyToExcel
       ? () => { if (!proLocked('excel')) rightRailApi.handleExportSurveyToExcel(); } : null,
