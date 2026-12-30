@@ -1,5 +1,5 @@
 // Owner 2026-12-21: "we only have toggle options, but we should be able to use
-// a slider" for the stroke width. One log-scale slider maths for the desktop
+// a slider" for the stroke width. One slider maths for the desktop
 // size card and the phone sheet (src/utils/annotationSize.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,9 +15,9 @@ test('the ends of the track are the first and last size', () => {
   assert.equal(sizeSliderValueAt(9, 1, 50, 1), 50);
 });
 
-test('thin widths get most of the track (log scale), on clean steps', () => {
+test('thin widths get most of the track, on clean steps', () => {
   // Half the track is about 7pt of a 1-50pt range, not 25.
-  assert.equal(sizeSliderValueAt(0.5, 1, 50, 1), 7);
+  assert.equal(sizeSliderValueAt(0.5, 1, 50, 1), 7.5);
   // A width that keeps a decimal moves in halves under 10, whole above.
   assert.equal(sizeSliderValueAt(0.1, 1, 50, 1), 1.5);
   assert.equal(sizeSliderValueAt(0.7, 1, 50, 1), 15);
@@ -61,14 +61,28 @@ test('the phone sheet Width slides on the same scale; Counter size keeps its sto
   assert.match(controls, /sizeSliderValueAt\(t, lo, hi, continuous\.decimals \?\? 0\)/);
 });
 
-test('the width slider marks are Drawboard\'s 1 2 5 10 20 50, placed on the log scale (KAL-965)', () => {
-  const marks = sizeSliderMarks(1, 50);
-  assert.deepEqual(marks.map((mark) => mark.value), [1, 2, 5, 10, 20, 50]);
-  assert.equal(marks[0].fraction, 0);
-  assert.equal(marks[5].fraction, 1);
-  for (const mark of marks) {
-    assert.equal(sizeSliderValueAt(mark.fraction, 1, 50, 1), mark.value);
+test('the width slider marks are Drawboard\'s 1 2 5 10 20 50 (KAL-965), at even gaps (KAL-1064)', () => {
+  assert.deepEqual(sizeSliderMarks(1, 50).map((mark) => mark.value), [1, 2, 5, 10, 20, 50]);
+  // Line width, eraser and tape: every number is one equal step on, and the
+  // knob on that number gives that size.
+  for (const [min, max] of [[1, 50], [1, 100], [10, 100]]) {
+    const marks = sizeSliderMarks(min, max);
+    assert.equal(marks[0].value, min);
+    assert.equal(marks.at(-1).value, max);
+    marks.forEach((mark, i) => {
+      assert.ok(Math.abs(mark.fraction - i / (marks.length - 1)) < 1e-9, `${mark.value} of ${min} to ${max}`);
+      assert.equal(sizeSliderValueAt(mark.fraction, min, max, 1), mark.value);
+    });
   }
-  // A narrower slider shows only the marks inside it.
-  assert.deepEqual(sizeSliderMarks(0.5, 12).map((mark) => mark.value), [1, 2, 5, 10]);
+  // A mark almost on an end gives way to it, so two numbers never touch.
+  assert.deepEqual(sizeSliderMarks(0.5, 12).map((mark) => mark.value), [1, 2, 5]);
+});
+
+test('the marks on the Properties panel\'s sliders stand at even gaps', () => {
+  const panel = read('../src/components/SelectionPropertiesPanel.jsx');
+  for (const name of ['OPACITY_TICKS', 'TEXT_SIZE_TICKS']) {
+    const ticks = JSON.parse(panel.match(new RegExp(`const ${name} = (\\[[^\\]]+\\])`))[1]);
+    const gaps = new Set(ticks.slice(1).map((tick, i) => tick - ticks[i]));
+    assert.equal(gaps.size, 1, `${name}: ${ticks}`);
+  }
 });

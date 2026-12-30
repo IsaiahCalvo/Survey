@@ -223,7 +223,7 @@ test('Selected colors: a swatch recolours every use of that colour in the pick, 
 
 test('Text section: Color, Opacity and Size go through the text bar\'s own setters', () => {
   const panel = read('src/components/SelectionPropertiesPanel.jsx');
-  assert.match(panel, /TEXT_SIZE_TICKS = \[10, 12, 16, 20, 42, 64\]/);
+  assert.match(panel, /TEXT_SIZE_TICKS = \[12, 24, 36, 48, 60, 72\]/);
   assert.match(panel, /<Section title="Text" id="text">/);
   assert.match(panel, /textFormat\.api\.setFontColor\?\.\(composeTextColor\(hex, textParts\.opacity\)\)/);
   assert.match(panel, /phase: 'preview'[\s\S]*phase: 'commit'/);
