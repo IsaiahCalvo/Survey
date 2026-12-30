@@ -42,7 +42,10 @@ async function walk(t, { phone, zoom, from = 0, to = 99, places }) {
   for (let turns = 0; turns < 12 && (await wide()) < first * zoom * 0.8; turns += 1) {
     if (phone) await hand.pinch([240, 480], 55, 110); else { await page.mouse.move(720, 480); await page.keyboard.down('Control'); await page.mouse.wheel(0, -30); await page.keyboard.up('Control'); await t.wait(400); }
   }
-  const [x0, y0, x1, y1] = (await snap(page)).view; const checks = {}; const list = await ready();
+  const [x0, y0, x1, foot] = (await snap(page)).view;
+  // The lowest a finger can reach a small mark: above the pinned bar, not under it.
+  const bar = await page.evaluate(() => { const e = document.querySelector('.pinned-dock'); const r = e?.checkVisibility() ? e.getBoundingClientRect() : null; return r && r.width > r.height ? r.top : null; }); const y1 = phone && bar ? Math.min(foot, bar) : foot;
+  const checks = {}; const list = await ready();
   for (const [i, mark] of list.entries()) {
     if (i < from || i > to) continue;
     for (const [where, fx, fy] of places) {
