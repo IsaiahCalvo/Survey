@@ -85,8 +85,8 @@ html:not([data-focus-ring='pointer']) .documents-ledger-row:focus-visible::after
   .survey-hub .documents-ledger-row.is-selected .home-tag-cell.is-empty,
   .survey-hub .home-tag-cell.is-empty:focus-visible { opacity: 1; }
 }
-/* On light, the plain press is the hover's own grey. */
-.survey-hub .documents-ledger-row .home-tag-cell:active { background: var(--pressed-2, var(--pressed)); }
+/* On light, the plain press (states.css) is this hover's own grey. */
+.home-tag-cell { --pressed: var(--pressed-2); }
 
 /* The Add tag popover (portalled to <body>). */
 .home-tag-popover {
