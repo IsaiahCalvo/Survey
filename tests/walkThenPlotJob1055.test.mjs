@@ -6,7 +6,9 @@ import { PDFDocument } from 'pdf-lib';
 import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
 import { openJobSheets } from '../src/suite/jobSheets.js';
-import { deviceHomes } from '../src/suite/walkSheets.js';
+import { deviceHomes, openWalkSheets } from '../src/suite/walkSheets.js';
+import { buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
+import { suiteFieldsFromRowData } from '../src/survey/suiteMarkerFields.js';
 
 const pdf = async (pages) => {
   const doc = await PDFDocument.create();
@@ -94,4 +96,47 @@ test('words changed on a walk mark in Survey stay beside Plot\u2019s', () => {
   assert.equal(bring('job-1', { id: 'field-mark-m1', shape: 'text', text: 'Core here', ...lower }), 1);
   assert.deepEqual(objects().map((one) => one.text), ['Core here at 9 AM', 'Core here']);
   assert.equal(new Set(objects().map((one) => one.id)).size, 2);
+});
+
+// The walk comes again after its Plot job.
+const TEMPLATE = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c1', name: 'Camera', checklist: [] }] }] };
+const arrive = ({ title, location = null, note = '', from, page }, existing = {}, plotDevices = null) => buildWalkMarkers({
+  nodes: [{ suite_device_id: 'cam', title, location, node_type_id: 'n1', ...(note ? { note } : {}), x_pct: 0.5, y_pct: 0.5, page_index: 0, ...(page ? { origin_page_id: page } : {}) }],
+  nodeTypes: [{ id: 'n1', name: 'Camera' }], template: TEMPLATE, moduleId: 'm1', categoryFor: { n1: 'c1' },
+  pageSize: () => PAGE, existingMarkers: existing, newId: () => 'k1', now: 'now', fromWalkApp: from === 'walk', plotDevices,
+}).markers;
+const PLOT_HAS = { cam: ['C-1-01', 'B02'] };
+
+test('the walk sent again, unchanged, leaves the designer\u2019s name and Location', () => {
+  const walk = { title: 'Cam 1', location: 'Lobby', from: 'walk', page: 'P01' };
+  const plot = { title: 'C-1-01', location: 'North lobby', from: 'plot', page: 'B02' };
+  const both = arrive(plot, arrive(walk));
+  assert.deepEqual([both.k1.name, both.k1.location], ['C-1-01', 'North lobby']);
+  assert.deepEqual(arrive(walk, both, PLOT_HAS).k1, both.k1);
+  // The words the walk said last are kept when the marker is saved.
+  assert.equal(suiteFieldsFromRowData(both.k1).suiteWalkBaseline.walk.location, 'Lobby');
+});
+
+test('a Location the walk did change shows, stays when the job comes again, and still counts as new for Plot', () => {
+  const walk = { title: 'Cam 1', location: 'Lobby', from: 'walk', page: 'P01' };
+  const plot = { title: 'C-1-01', location: 'Lobby', from: 'plot', page: 'B02' };
+  const both = arrive(plot, arrive(walk));
+  const late = arrive({ ...walk, title: 'Cam one', location: 'Roof' }, both, PLOT_HAS);
+  assert.deepEqual([late.k1.name, late.k1.location, late.k1.suiteWalkBaseline.location], ['C-1-01', 'Roof', 'Lobby']);
+  assert.equal(late.k1.suiteOrigin.pageId, 'B02');
+  assert.equal(arrive(plot, late).k1.location, 'Roof');
+  // Plot took it, and then changed it: Plot's word counts again.
+  const taken = arrive({ ...plot, location: 'Roof' }, late);
+  assert.equal(arrive({ ...plot, location: 'Roof, east' }, taken).k1.location, 'Roof, east');
+});
+
+test('a device Plot has on another sheet stays there when the walk comes again', async () => {
+  const files = [
+    file('p1', 'School - B02 Basement.pdf', ['a', 'b'], { plotJob: { jobId: 'job-1' } }),
+    file('p2', 'School - B03 Yard.pdf', ['c'], { plotJob: { jobId: 'job-1' } }),
+  ];
+  const place = openWalkSheets({ files, readFile: async () => pdf(1) });
+  const node = (id) => ({ suite_device_id: id, page_index: 0 });
+  const parts = await place({ floor: {}, name: 'School - High School 1.pdf', blob: await pdf(1), nodes: ['a', 'b', 'c', 'new'].map(node), pageLocations: [{ page_index: 0, building: 'Main' }] });
+  assert.deepEqual(parts.map((part) => [part.document.id, part.nodes.map((one) => one.suite_device_id), part.pageLocations.length]), [['p1', ['a', 'b', 'new'], 1], ['p2', ['c'], 0]]);
 });

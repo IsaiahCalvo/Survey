@@ -147,6 +147,12 @@ export function suiteFieldsFromRowData(annotationData) {
       picked.note = typeof walkBaseline.note === 'string' ? walkBaseline.note : '';
       hasAny = true;
     }
+    // What the walk itself last said, kept beside Plot's words for a device both sent.
+    const said = walkBaseline.walk;
+    if (said && typeof said === 'object' && !Array.isArray(said)) {
+      picked.walk = Object.fromEntries(['name', ...SUITE_PLACE_FIELDS, 'description', 'note']
+        .filter((key) => key in said).map((key) => [key, typeof said[key] === 'string' ? said[key] : null]));
+    }
     // Where the walk put it, so it follows its node until someone moves it here.
     const { spot } = walkBaseline;
     if (spot && [spot.page, spot.x, spot.y].every(Number.isFinite)) {
