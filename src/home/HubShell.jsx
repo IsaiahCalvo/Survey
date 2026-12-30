@@ -2,7 +2,7 @@
    Ported from the Claude Design prototype (survey-hub/shell.jsx). All markup is
    rendered inside a `.survey-hub` root so hub.css stays fully scoped. */
 import MenuGlide from '../components/MenuGlide.jsx';
-import { useState, useRef, useEffect, useLayoutEffect, useContext, useMemo, createContext } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useContext, useMemo, useTransition, createContext } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../contexts/AuthContext';
 import AppIcon from '../Icons';
@@ -145,6 +145,11 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
   const rootRef = useRef(null);
   const inputRef = useRef(null);
   const [focused, setFocused] = useState(false);
+  // The letters show at once; the list behind them follows when it is ready.
+  // With 300 files each key waited for every row to draw again (KAL-1053).
+  const [typed, setTyped] = useState('');
+  const [listBusy, startListUpdate] = useTransition();
+  const shown = listBusy ? typed : (value || '');
 
   // The field shows a ⌘K / Ctrl K hint, so the chord has to work. Skip a
   // field that is hidden (another tab's copy) so only the visible one wins.
@@ -194,8 +199,12 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
         <Icon name="search" size={13} color="var(--text-3)" />
         <input
           ref={inputRef}
-          value={value || ''}
-          onChange={(e) => onChange && onChange(e.target.value)}
+          value={shown}
+          onChange={(e) => {
+            const next = e.target.value;
+            setTyped(next);
+            startListUpdate(() => { onChange?.(next); });
+          }}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           aria-label={label}

@@ -58,7 +58,7 @@ function settle(request, transaction, timeoutMs) {
 }
 
 function committed(transaction, timeoutMs) {
-  return new Promise((resolve, reject) => {
+  const outcome = new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       try { transaction.abort(); } catch { /* closed */ }
       reject(new Error('IndexedDB transaction timed out'));
@@ -66,6 +66,10 @@ function committed(transaction, timeoutMs) {
     transaction.oncomplete = () => { clearTimeout(timer); resolve(); };
     transaction.onabort = () => { clearTimeout(timer); reject(transaction.error || new Error('IndexedDB transaction aborted')); };
   });
+  // A read inside the transaction can fail first, and then nobody waits for
+  // this one: without a listener it was reported as a crash (KAL-1053).
+  outcome.catch(() => {});
+  return outcome;
 }
 
 function openDatabase(indexedDb, timeoutMs) {

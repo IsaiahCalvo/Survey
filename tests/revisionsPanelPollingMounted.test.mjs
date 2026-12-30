@@ -318,3 +318,18 @@ test('a first read that never answers says so, and a later answer clears it', as
   assert.doesNotMatch(list(), /Couldn’t reach|Loading/);
   assert.equal(document.querySelector('[data-testid="document-history-count"]').textContent, '0 entries');
 });
+
+test('200 marks that arrive at once do not send the reader back to the top (KAL-1053)', async (t) => {
+  t.after(() => { delete globalThis.__historyRows; });
+  const at = (i) => new Date(Date.UTC(2026, 11, 29, 12, 0, 0) - i * 1000).toISOString();
+  const row = (i, set = 'a') => ({ id: `${set}${i}`, client_event_id: `${set}${i}`, event_type: 'annotation_created', page_number: 1, occurred_at: at(i), created_at: at(0), summary: `Line ${set}${i}`, payload: {} });
+  const rows = (from, to, set) => Array.from({ length: to - from }, (_, i) => row(from + i, set));
+  globalThis.__historyRows = rows(0, 50);
+  const { calls, intervals, flush } = await mountPanel(t, { isActive: true });
+  globalThis.__historyRows = rows(0, 200);
+  await flush(intervals);
+  assert.equal(calls.history.length, 2, 'the answer joins the list; no second read from scratch');
+  globalThis.__historyRows = rows(-400, -200, 'b');
+  await flush(intervals);
+  assert.equal(calls.history.length, 4, 'an answer that reaches nothing shown still starts over');
+});

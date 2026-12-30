@@ -1,0 +1,144 @@
+// Draw, change, undo, keep. Each tool's mark must come back the same.
+const setup = async (t, name) => {
+  const user = await t.makeUser('marks');
+  const doc = await t.makeDoc(user, { name: `Marks ${name} ${Date.now() % 1e6}.pdf` });
+  const page = await t.openWindow({ user });
+  await t.openDoc(page, doc);
+  return { user, doc, page };
+};
+const TOOLS = { rectangle: 'r', ellipse: 'o', line: 'l', arrow: 'a', cloud: 'c', pen: 'p', highlighter: 'h' };
+
+export default [
+  {
+    name: 'every drag tool: drawn, kept after a reload, same paint', kind: 'works',
+    async run(t) {
+      const { page, doc } = await setup(t, 'tools');
+      const checks = {}; let i = 0;
+      for (const [name, key] of Object.entries(TOOLS)) {
+        const x = 0.08 + (i % 4) * 0.22; const y = 0.15 + Math.floor(i / 4) * 0.25; i += 1;
+        const before = (await t.marks(page)).length;
+        await t.draw(page, key, [x, y, x + 0.14, y + 0.12]);
+        checks[`${name} drawn`] = (await t.marks(page)).length === before + 1;
+      }
+      await t.idle(page);
+      const first = await t.marks(page);
+      checks['all saved'] = await t.settled(doc);
+      await page.reload(); await t.drawn(page, 1500);
+      const second = await t.marks(page);
+      checks['same after a reload'] = t.sameMarks(first, second);
+      checks['no page errors'] = !page.faults.length;
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'undo and redo bring back exactly what was there', kind: 'works',
+    async run(t) {
+      const { page } = await setup(t, 'undo'); const steps = [await t.marks(page)];
+      const note = async () => { await t.wait(250); steps.push(await t.marks(page)); };
+      await t.draw(page, 'r', [0.1, 0.2, 0.3, 0.35]); await note();
+      await t.draw(page, 'p', [0.4, 0.2, 0.6, 0.35]); await note();
+      await t.idle(page);
+      const a = await t.at(page, 0.1, 0.27); await page.mouse.click(a.x, a.y); await t.wait(300); await t.drag(page, a, { x: a.x + 60, y: a.y + 40 }); await note();
+      await t.key(page, 'Delete', 300); await note();
+      const checks = {};
+      for (let i = steps.length - 2; i >= 0; i -= 1) { await t.key(page, 'Control+z', 420); checks[`undo to ${i}`] = t.sameMarks(await t.marks(page), steps[i]); }
+      for (let i = 1; i < steps.length; i += 1) { await t.key(page, 'Control+Shift+Z', 420); checks[`redo to ${i}`] = t.sameMarks(await t.marks(page), steps[i]); }
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'text box and callout: words kept after a reload', kind: 'works',
+    async run(t) {
+      const { page, doc } = await setup(t, 'text'); const checks = {};
+      await t.draw(page, 't', [0.1, 0.2, 0.35, 0.3]); await page.keyboard.type('Door 14 is loose'); await t.key(page, 'Escape', 400); await t.idle(page);
+      await t.draw(page, 'q', [0.5, 0.5, 0.65, 0.35]); await t.wait(400); await page.keyboard.type('Move this wall'); await t.key(page, 'Escape', 400); await t.idle(page);
+      const words = () => page.evaluate(() => [...document.querySelectorAll('svg[data-svg-annotation-layer]')].map((e) => e.textContent.replace(/\s+/g, ' ')).join(' '));
+      const first = await words(); checks['text shows'] = /Door 14 is loose/.test(first); checks['callout shows'] = /Move this wall/.test(first);
+      await t.settled(doc);
+      await page.reload(); await t.drawn(page, 1500); const second = await words();
+      checks['text after a reload'] = /Door 14 is loose/.test(second); checks['callout after a reload'] = /Move this wall/.test(second);
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'copy, paste, duplicate and delete', kind: 'works',
+    async run(t) {
+      const { page } = await setup(t, 'copy'); await t.draw(page, 'r', [0.2, 0.2, 0.35, 0.35]); await t.idle(page);
+      const a = await t.at(page, 0.2, 0.27); await page.mouse.click(a.x, a.y); await t.wait(250); const checks = {};
+      await t.key(page, 'Control+c'); await t.key(page, 'Control+v', 600); checks.paste = (await t.marks(page)).length === 2;
+      await t.key(page, 'Control+d', 600); checks.duplicate = (await t.marks(page)).length === 3;
+      const boxes = (await t.marks(page)).map((m) => m.box); checks['copies stand apart'] = new Set(boxes).size === 3;
+      await t.key(page, 'Control+a', 400); await t.key(page, 'Delete', 500); checks['delete all'] = (await t.marks(page)).length === 0;
+      await t.key(page, 'Control+z', 600); checks['undo brings all back'] = (await t.marks(page)).length === 3;
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'every mark can be picked on its edge and under a filled one', kind: 'works',
+    async run(t) {
+      const { page } = await setup(t, 'pick'); const checks = {}; let i = 0;
+      const picked = () => page.evaluate(() => document.querySelectorAll('[data-handle],[data-selection-handle],[data-resize-handle]').length > 0 || !!document.querySelector('[data-selection-quick-bar],.selection-quick-bar'));
+      for (const [name, k] of Object.entries(TOOLS)) {
+        const x = 0.08 + (i % 4) * 0.22; const y = 0.15 + Math.floor(i / 4) * 0.25; i += 1;
+        await t.draw(page, k, [x, y, x + 0.14, y + 0.12]); await t.idle(page);
+        const spot = await page.evaluate(() => {
+          const g = [...document.querySelectorAll('svg[data-svg-annotation-layer] [data-annotation-id][data-annotation-index]')].pop(); const p = [...g.querySelectorAll('path,line,rect,ellipse,polyline,polygon')].find((e) => e.getTotalLength?.() > 20);
+          const len = p.getTotalLength(); const at = p.getPointAtLength(len * 0.3); const m = p.getScreenCTM(); return { x: at.x * m.a + at.y * m.c + m.e, y: at.x * m.b + at.y * m.d + m.f };
+        });
+        await page.mouse.click(spot.x, spot.y); await t.wait(300); checks[name] = await picked();
+        await t.idle(page);
+      }
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'first move of the pen to ink on the page', kind: 'speed',
+    async run(t) {
+      const { page } = await setup(t, 'ink'); await t.key(page, 'p', 400); const times = [];
+      for (let i = 0; i < 5; i += 1) {
+        const a = await t.at(page, 0.1 + i * 0.12, 0.3); await page.mouse.move(a.x, a.y); await t.wait(120);
+        await page.evaluate(() => { window.__ink = null; const start = { t: 0 }; addEventListener('pointerdown', () => addEventListener('pointermove', (e) => { start.t = e.timeStamp; }, { once: true, capture: true }), { once: true, capture: true });
+          const tick = () => {
+            const line = document.querySelector('.freehand-creation-preview');
+            if (start.t && (line?.getAttribute('points') || '').trim().split(/\s+/).length > 1) { window.__ink = performance.now() - start.t; return; }
+            requestAnimationFrame(tick);
+          }; tick();
+        });
+        await page.mouse.down(); await page.mouse.move(a.x + 6, a.y + 5); await page.mouse.move(a.x + 14, a.y + 10); await t.until(() => page.evaluate(() => window.__ink != null), 1500, 20);
+        times.push(await page.evaluate(() => window.__ink)); await page.mouse.up(); await t.wait(250);
+      }
+      return t.fast(t.middle(times.filter((x) => x != null)), 34, 150);
+    },
+  },
+  {
+    name: 'moving 200 picked marks', kind: 'speed',
+    async run(t) {
+      const { page } = await setup(t, 'many');
+      await t.draw(page, 'r', [0.1, 0.1, 0.12, 0.12]); await t.idle(page);
+      for (let n = 1; n < 200; n *= 2) { await t.key(page, 'Control+a', 200); await t.key(page, 'Control+d', 500); }
+      await t.key(page, 'Control+a', 700); const box = await page.evaluate(() => { const g = [...document.querySelectorAll('svg[data-svg-annotation-layer] [data-annotation-index]')].pop().getBoundingClientRect(); return { x: g.x + 1, y: g.y + g.height / 2 }; });
+      const frames = page.evaluate(() => new Promise((ok) => { const gaps = []; let last = performance.now(); const end = last + 1400; const f = (n) => { gaps.push(n - last); last = n; if (n < end) requestAnimationFrame(f); else ok(gaps.slice(1)); }; requestAnimationFrame(f); }));
+      await page.mouse.move(box.x, box.y); await page.mouse.down(); for (let i = 1; i <= 50; i += 1) { await page.mouse.move(box.x + i * 2, box.y + i); await t.wait(12); } const gaps = await frames; await page.mouse.up();
+      const s = gaps.sort((a, b) => a - b); return t.fast(s[Math.floor(s.length * 0.95)], 34, 200);
+    },
+  },
+  {
+    name: 'Dark pages: black words can be read, while typing too', kind: 'look',
+    async run(t) {
+      const { page } = await setup(t, 'dark'); const checks = {};
+      await page.evaluate(() => document.documentElement.setAttribute('data-dark-pages', 'on'));
+      await t.key(page, 't'); await t.drag(page, await t.at(page, 0.1, 0.2), await t.at(page, 0.3, 0.28)); await page.keyboard.type('Plain');
+      const typed = () => page.evaluate(() => getComputedStyle(document.activeElement).color.match(/\d+/g).map(Number)[0]);
+      const words = () => page.evaluate(() => [...document.querySelectorAll('[data-svg-annotation-layer] foreignObject div')].map((e) => getComputedStyle(e).color.match(/\d+/g).map(Number)[0])[0]);
+      checks['light while typing on the page'] = (await typed()) > 200;
+      await page.keyboard.press('Escape'); await t.wait(300); await t.idle(page); checks['light on the page'] = (await words()) > 200;
+      const spot = await t.at(page, 0.11, 0.21); await page.mouse.click(spot.x, spot.y); await t.wait(400);
+      await page.getByRole('button', { name: /fill/i }).filter({ visible: true }).first().click(); await t.wait(400);
+      await page.getByRole('button', { name: /^(White|#fff(fff)?)$/i }).filter({ visible: true }).first().click(); await t.wait(400); await t.idle(page);
+      checks['black on a white box'] = (await words()) < 40;
+      // A double-click opens the words of a box that is already picked (as Drawboard).
+      await page.mouse.click(spot.x, spot.y); await t.wait(700); await page.mouse.dblclick(spot.x, spot.y); await t.wait(700); checks['black while typing in it'] = (await typed()) < 40;
+      return t.share(checks);
+    },
+  },
+];

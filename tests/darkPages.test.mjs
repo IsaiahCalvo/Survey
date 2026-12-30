@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { DARK_PAGES_ATTR, DARK_PAGES_KEY, applyDarkPages, loadDarkPages, setDarkPages } from '../src/utils/darkPages.js';
 
 function memoryStorage() {
@@ -51,4 +51,24 @@ test('the switch sits on the desktop rail and in the phone zoom menu, behind the
   const phone = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
   assert.match(phone, /<span>Dark pages<\/span>/);
   assert.match(phone, /<DarkPagesToggle render=\{\(\) => null\} \/>/);
+});
+
+// A :has() rule whose last part is only [style] makes the browser work out
+// every styled thing in the app again whenever a sheet comes into view.
+test('no :has() rule ends in a bare [style] test', () => {
+  const files = readdirSync(new URL('../src/', import.meta.url), { recursive: true }).filter((file) => file.endsWith('.css'));
+  assert.ok(files.length > 20);
+  for (const file of files) {
+    const css = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, selector] of css.matchAll(/([^{}]+)\{/g)) assert.doesNotMatch(selector, /:has\([^{]*\)[^,{]*[\s>+~][a-z]*\[style/, file);
+  }
+});
+
+test('words in a box with no fill sit on the page, words on a fill do not', async () => {
+  const source = readFileSync(new URL('../src/utils/svgAnnotationRenderers.jsx', import.meta.url), 'utf8');
+  const body = source.match(/export const wordsOnPaper = ([\s\S]*?\n\));/)[1];
+  const wordsOnPaper = new Function(`return ${body}`)();
+  for (const fill of [null, '', 'none', 'transparent', 'rgba(255, 255, 255, 0)']) assert.equal(wordsOnPaper(fill), '');
+  for (const fill of ['#fff', 'white', 'rgba(255, 255, 255, 0.4)']) assert.equal(wordsOnPaper(fill), undefined);
+  assert.equal(source.match(/data-words-on-paper=\{wordsOnPaper\(/g).length, 2);
 });

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { carryUnlocked, fileToOpen, isUnlocked, readableBytes } from '../src/home/lockedPdfUpload.js';
+import { carryUnlocked, fileToOpen, isSkipped, isUnlocked, readableBytes } from '../src/home/lockedPdfUpload.js';
 import { checkPickedPdfs } from '../src/home/pdfPickCheck.js';
 import { renamedFile } from '../src/home/uploadCheck.js';
 
@@ -56,6 +56,18 @@ test('a skipped file is refused with its reason, and the others go on', async ()
   assert.match(refused[0].error, /locked with a password\. Add it again and type the password\./);
   assert.equal(isUnlocked(locked), false);
   assert.equal(carryUnlocked(locked, locked), locked);
+});
+
+test('the upload review takes a skipped file off its list, so the files beside it can go', async () => {
+  const locked = pdf(LOCKED, 'Locked.pdf');
+  const open = pdf(LOCKED, 'Open.pdf');
+  await readableBytes(locked, enc(LOCKED), { countPages, ask: async () => null });
+  await readableBytes(open, enc(LOCKED), { countPages, ask: async () => enc('%PDF-1.7 open') });
+  assert.equal(isSkipped(locked), true);
+  assert.equal(isSkipped(open), false);
+  assert.equal(isSkipped(pdf('%PDF-1.7')), false);
+  const dash = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dash, /if \(session\.allowRemove && isSkipped\(file\)\) \{/);
 });
 
 test('every way to add a PDF reads it through the password question', () => {

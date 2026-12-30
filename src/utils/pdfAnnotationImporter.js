@@ -2361,26 +2361,36 @@ function extractAppearanceMetadataForAnnotation(annotationDict, context, pdfLib)
   };
 }
 
-async function buildRawAnnotationMetadataById(rawPdfBytes) {
+// PERF/HANG (2026-07-17): pdf-lib's default parseSpeed (ParseSpeeds.Slow)
+// yields to the macrotask queue via nested setTimeout(0) every 100 parsed
+// objects. Browsers clamp/throttle nested timers (4ms foreground, up to
+// 1000ms+ for hidden/occluded tabs), so a many-object PDF (this 36-page
+// Drawboard package has ~3.4k top-level objects + 196 object streams)
+// turns into hundreds of throttled ticks and the load PROMISE NEVER
+// FINISHES in practice — the 20s load watchdog then kills the open.
+// ParseSpeeds.Fastest parses synchronously (no timer ticks): same file
+// parses in well under a second, and this runs behind the loading curtain.
+//
+// Both readers below share the one parse (KAL-1053): each used to parse the
+// whole file for itself, 300 ms apiece on that package, before sheet 1 drew.
+async function parseRawPdf(rawPdfBytes) {
   const bytes = toUint8Array(rawPdfBytes);
   if (!bytes) return null;
+  const { PDFDocument, ParseSpeeds } = await loadPdfLibCore();
+  return PDFDocument.load(bytes, {
+    updateMetadata: false,
+    ignoreEncryption: true,
+    parseSpeed: ParseSpeeds.Fastest,
+  });
+}
 
+async function buildRawAnnotationMetadataById(rawPdf) {
   try {
+    const rawPdfDoc = await rawPdf;
+    // Encrypted words read as noise here.
+    if (!rawPdfDoc || rawPdfDoc.isEncrypted) return null;
     const pdfLib = await loadPdfLibCore();
-    const { PDFDocument, PDFName, ParseSpeeds } = pdfLib;
-    // PERF/HANG (2026-07-17): pdf-lib's default parseSpeed (ParseSpeeds.Slow)
-    // yields to the macrotask queue via nested setTimeout(0) every 100 parsed
-    // objects. Browsers clamp/throttle nested timers (4ms foreground, up to
-    // 1000ms+ for hidden/occluded tabs), so a many-object PDF (this 36-page
-    // Drawboard package has ~3.4k top-level objects + 196 object streams)
-    // turns into hundreds of throttled ticks and the load PROMISE NEVER
-    // FINISHES in practice — the 20s load watchdog then kills the open.
-    // ParseSpeeds.Fastest parses synchronously (no timer ticks): same file
-    // parses in well under a second, and this runs behind the loading curtain.
-    const rawPdfDoc = await PDFDocument.load(bytes, {
-      updateMetadata: false,
-      parseSpeed: ParseSpeeds.Fastest,
-    });
+    const { PDFName } = pdfLib;
     const metadataById = new Map();
     const directCandidatesByPage = new Map();
     const rawAnnotationsByPage = new Map();
@@ -2655,20 +2665,11 @@ async function buildRawAnnotationMetadataById(rawPdfBytes) {
   }
 }
 
-async function readAppLayerStateFromPdf(rawPdfBytes) {
-  if (!rawPdfBytes) return null;
+async function readAppLayerStateFromPdf(rawPdf) {
   try {
-    const pdfLib = await import('pdf-lib');
-    const { PDFDocument, PDFName, ParseSpeeds } = pdfLib;
-    // PERF/HANG (2026-07-17): ParseSpeeds.Fastest — see the twin comment in
-    // buildRawAnnotationMetadataById. Default (Slow) tick-yields via nested
-    // setTimeout(0), which browser timer throttling can stretch into a
-    // never-resolving load on many-object PDFs.
-    const rawPdfDoc = await PDFDocument.load(rawPdfBytes, {
-      updateMetadata: false,
-      ignoreEncryption: true,
-      parseSpeed: ParseSpeeds.Fastest,
-    });
+    const rawPdfDoc = await rawPdf;
+    if (!rawPdfDoc) return null;
+    const { PDFName } = await loadPdfLibCore();
     const raw = rawPdfDoc.catalog.get(PDFName.of(PDF_APP_LAYER_STATE_KEY));
     const text = readPdfLibText(raw);
     return parsePdfAppLayerStateMetadata(text);
@@ -6064,9 +6065,10 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
   const rawBytes = options.rawPdfBytes
     ? plainPdfBytes(options.rawPdfBytes).catch(() => options.rawPdfBytes)
     : Promise.resolve(options.rawPdfBytes);
+  const rawPdf = rawBytes.then(parseRawPdf);
   const [rawAnnotationIndex, appLayerState] = await Promise.all([
-    rawBytes.then(buildRawAnnotationMetadataById),
-    rawBytes.then(readAppLayerStateFromPdf),
+    buildRawAnnotationMetadataById(rawPdf),
+    readAppLayerStateFromPdf(rawPdf),
   ]);
   const rawMetadataById = rawAnnotationIndex?.metadataById || null;
   const rawDirectCandidatesByPage =
