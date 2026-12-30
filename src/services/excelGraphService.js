@@ -365,7 +365,7 @@ export async function listFolders(graphClient, folderPath = '/') {
     const response = await graphClient
       .api(apiPath)
       .filter("folder ne null")
-      .select('id,name,folder,parentReference,webUrl')
+      .select('id,name,folder,parentReference,webUrl,remoteItem')
       .get();
 
     return await collectDrivePages(graphClient, response);

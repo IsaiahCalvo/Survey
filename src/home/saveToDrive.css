@@ -1,0 +1,89 @@
+/* Save to OneDrive and Save to Google Drive, the one small window (KAL-1073).
+   Survey holds the one copy; Walkthru and Plot carry it byte for byte. Only
+   names all three apps have: the surfaces, text, border, state and motion
+   tokens. The buttons and fields wear each app's own classes. */
+.save-drive { display: grid; grid-template-columns: minmax(0, 1fr); font-size: 13px; line-height: 16px; color: var(--text-1); }
+.save-drive [hidden], .save-drive-foot [hidden] { display: none; }
+.save-drive button { font-family: inherit; }
+/* The drive's own mark beside the window's title. */
+.save-drive-title { display: inline-flex; align-items: center; gap: 10px; }
+.save-drive-title > :is(svg, img) { flex: none; }
+.save-drive :is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+
+/* File type, and where to look for a folder: one row, one press. */
+.save-drive__types { display: flex; gap: 2px; padding: 2px; margin-bottom: 12px; border-radius: 6px; background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--border); }
+.save-drive__type { flex: 1 1 auto; min-width: 0; height: 28px; padding: 0 6px; border: 0; border-radius: 4px; background: transparent; color: var(--text-2); font-size: 13px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.save-drive__type:is([aria-checked='true'], [aria-pressed='true']) { background: var(--surface-3); color: var(--text-1); font-weight: 500; cursor: default; }
+
+/* Name, the app's own choices, Save in: a label, the words, one button. */
+.save-drive__name-row, .save-drive__line { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; min-height: 40px; }
+.save-drive__name-row { grid-template-columns: 56px minmax(0, 1fr); }
+.save-drive__label { color: var(--text-3); font-size: 12px; line-height: 16px; }
+.save-drive__name-box { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.save-drive .save-drive__name { flex: 1 1 0; width: auto; min-width: 0; margin: 0; }
+.save-drive .save-drive__name[aria-invalid='true'] { border-color: var(--danger-text); }
+.save-drive__ending { flex: none; min-width: 34px; color: var(--text-3); }
+.save-drive__words { min-width: 0; padding: 4px 0; color: var(--text-1); overflow-wrap: anywhere; }
+.save-drive__way > span[aria-hidden] { color: var(--text-3); }
+.save-drive__way > span:not([aria-hidden], [aria-current]) { color: var(--text-2); }
+.save-drive__change, .save-drive__step { border: 0; background: transparent; cursor: pointer; font-size: 13px; line-height: 16px; }
+.save-drive__change { flex: none; min-height: 28px; min-width: 62px; padding: 0 8px; margin-right: -8px; text-align: right; border-radius: 6px; color: var(--accent); font-weight: 500; }
+.save-drive__step { padding: 2px 0; border-radius: 3px; color: var(--text-2); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+
+/* A line's own choices open under it. */
+.save-drive__fold { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows var(--motion-panel) var(--ease-out), opacity var(--motion-panel) var(--ease-out), visibility 0s var(--motion-panel); }
+.save-drive__fold[data-open] { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition-delay: 0s; }
+/* The 2px round it keep a focus ring whole. */
+.save-drive__fold > div { min-height: 0; margin: 0 -2px; padding: 0 2px; overflow: hidden; }
+.save-drive__fold > div > :first-child { margin-top: 6px; }
+.save-drive__fold > div > :last-child { margin-bottom: 8px; }
+.save-drive__choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.save-drive__fold .save-drive__types { margin-bottom: 8px; }
+.save-drive .save-drive__find { box-sizing: border-box; width: 100%; min-width: 0; margin: 0 0 8px; }
+.save-drive__link { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.save-drive .save-drive__link > input { flex: 1 1 0; width: auto; margin: 0; }
+.save-drive__link > button { flex: none; }
+
+/* One height from folder to folder, so nothing under the pointer moves. */
+.save-drive__list { box-sizing: border-box; height: 170px; margin: 0; padding: 4px; overflow-y: auto; list-style: none; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--border); }
+.save-drive__row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--text-1); font-size: 13px; line-height: 16px; text-align: left; cursor: pointer; }
+.save-drive__row > svg { flex: none; color: var(--text-3); }
+.save-drive__row > span { min-width: 0; overflow-wrap: anywhere; }
+.save-drive__note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 28px; padding: 2px 8px; color: var(--text-3); }
+.save-drive__note .save-drive__change { margin: 0 0 0 -8px; }
+.save-drive__wait { display: flex; align-items: center; height: 32px; padding: 0 8px; }
+.save-drive__wait > i { height: 10px; border-radius: 4px; background: var(--surface-3); }
+.save-drive__help:not(:empty) { margin-top: 8px; }
+
+/* The foot. The words sit left of the buttons and go to a second line there. */
+.save-drive-foot { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.save-drive__said { flex: 1 1 0; min-width: 0; margin-right: 4px; color: var(--text-2); font-size: 12px; line-height: 16px; text-align: left; overflow-wrap: anywhere; }
+.save-drive__said[data-bad] { color: var(--danger-text); }
+.save-drive-foot > button { flex: none; white-space: nowrap; }
+/* The ring lies over the word, so the button keeps its size. */
+.save-drive-foot .save-drive__go { position: relative; }
+.save-drive__go[aria-busy] { cursor: progress; }
+.save-drive__go[aria-busy] > span:not(.save-drive__spin) { visibility: hidden; }
+.save-drive__spin { position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: save-drive-spin 0.8s linear infinite; }
+@keyframes save-drive-spin { to { transform: rotate(1turn); } }
+
+/* Hover, press and off, as every control (SUITE-RULES, "The states"). */
+.save-drive :is(.save-drive__type, .save-drive__row, .save-drive__change) { transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .save-drive :is(.save-drive__type:not([aria-checked='true'], [aria-pressed='true']), .save-drive__row, .save-drive__change):hover { background: var(--hover); color: var(--text-1); }
+  .save-drive .save-drive__change:hover { color: var(--accent); }
+  .save-drive__step:hover { color: var(--text-1); }
+}
+.save-drive :is(.save-drive__type, .save-drive__row, .save-drive__change):active { background: var(--pressed); transition-duration: 0s; }
+
+@media (pointer: coarse) {
+  .save-drive__type { height: 40px; }
+  .save-drive__name-row, .save-drive__line { min-height: 48px; }
+  .save-drive .save-drive__name, .save-drive .save-drive__find { min-height: 44px; font-size: 16px; }
+  .save-drive__change, .save-drive__row { min-height: 44px; }
+  .save-drive__step { padding: 12px 0; }
+  .save-drive__list { height: 184px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .save-drive__fold { transition: none; }
+}

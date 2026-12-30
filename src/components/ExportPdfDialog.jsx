@@ -26,22 +26,16 @@ import Spinner from './Spinner';
 import Expander from './Expander.jsx';
 import MotionPresence from './MotionPresence.jsx';
 import { C } from '../uiPalette';
-import { EXPORT_MARK_MODES, parsePageList } from '../utils/exportPdfModes.js';
+import { EXPORT_MARK_MODES, exportFileName, parsePageList } from '../utils/exportPdfModes.js';
 import './PdfToolsDialog.css';
 import ButtonGroup from './ButtonGroup.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import './ExportPdfDialog.css';
-import OneDriveFileSaveModal from './OneDriveFileSaveModal.jsx';
-import { checkOfficeDestination, safeHttpsUrl, saveOfficeExport } from '../services/officeDriveExport.js';
-import { isMicrosoftConflict, microsoftProblem } from '../services/microsoftProblem.js';
 import { showToast } from '../utils/toast';
-import { DriveConnectDialog } from './DriveFilePicker.jsx';
-import { saveToGoogleDrive } from '../services/googleDriveSave.js';
+import SaveToDriveWindow from './SaveToDriveWindow.jsx';
 import { failureWords } from '../utils/failureWords.js';
 
-const CLOUD = 'OneDrive / SharePoint';
-const TITLES = { pdf: 'Export PDF', pptx: 'Export PowerPoint', onedrive: 'Save to OneDrive', google: 'Save to Google Drive' };
-const FILE_TYPES = [{ value: 'pdf', label: 'PDF' }, { value: 'pptx', label: 'PowerPoint (.pptx)' }];
+const TITLES = { pdf: 'Export PDF', pptx: 'Export PowerPoint' };
 
 // A small page picture for each mark choice: editable marks carry handles,
 // flattened marks are part of the page, plain is the bare drawing.
@@ -130,20 +124,14 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
   const [restrict, setRestrict] = useState(false);
   // A drive's file type; the other rows name theirs.
   const [driveType, setDriveType] = useState('pdf');
-  const [pending, setPending] = useState(null);
-  const [conflict, setConflict] = useState(null);
   // An export waiting for Google to be connected (KAL-916).
-  const [googleAsk, setGoogleAsk] = useState(null);
-  useFocusTrap(cardRef, open && !pending && !googleAsk, { onEscape: busy ? undefined : onClose });
+  useFocusTrap(cardRef, open && kind !== 'onedrive' && kind !== 'google', { onEscape: busy ? undefined : onClose });
 
   useEffect(() => {
     if (!open) return;
     setError('');
     setInfo(null);
     setDriveType('pdf');
-    setPending(null);
-    setConflict(null);
-    setGoogleAsk(null);
     setOffAuthors(new Set());
     setOffLayers(new Set());
     setWithComments(false);
@@ -172,11 +160,8 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
     : pages === 'current' ? 1
       : pages === 'marked' ? marked.length
         : customCheck?.pages?.length || 0;
-  const cloud = kind === 'onedrive';
-  const google = kind === 'google';
-  const powerpoint = kind === 'pptx' || ((cloud || google) && driveType === 'pptx');
-  // Made here and sent on, not downloaded: no comments CSV or lock beside it.
-  const remote = cloud || google;
+  const remote = kind === 'onedrive' || kind === 'google';
+  const powerpoint = kind === 'pptx' || (remote && driveType === 'pptx');
   const title = TITLES[kind] || TITLES.pdf;
   // Burn marks into the PDF before PowerPoint rasterizes each page.
   const exportMode = powerpoint && mode !== 'plain' ? 'flattened' : mode;
@@ -195,28 +180,34 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
   const filterBits = [
     filter.authors && `${authorsOn.length} of ${authors.length} people`,
     filter.layers && `${layersOn.length} of ${layers.length} layers`,
-    !remote && !powerpoint && withComments && 'comments CSV',
-    !remote && !powerpoint && restrict && 'editing locked',
+    !powerpoint && withComments && 'comments CSV',
+    !powerpoint && restrict && 'editing locked',
   ].filter(Boolean);
   const summaryText = [pageCount ? `${pageCount} page${pageCount === 1 ? '' : 's'}` : '', modeLabel, ...filterBits].filter(Boolean).join(' · ');
   // Before the page count arrives the line starts with the mode ("editable marks").
   const summary = summaryText.charAt(0).toUpperCase() + summaryText.slice(1);
 
-  const saveGoogle = async (exported) => {
-    try {
-      const saved = await saveToGoogleDrive(exported);
-      const url = safeHttpsUrl(saved.webViewLink);
-      showToast(`Saved ${saved.name} to Google Drive, in the ${saved.folder} folder.`, 'success', url ? {
-        action: { label: 'Open in Google Drive', onClick: () => window.open(url, '_blank', 'noopener,noreferrer') },
-      } : {});
-      onClose();
-    } catch (err) {
-      if (err?.code === 'not_connected' || err?.code === 'reconnect') {
-        setGoogleAsk(exported);
-        return;
-      }
-      throw err;
-    }
+  // The file as chosen, made here and not downloaded. Null when making it was canceled.
+  const makeFile = async (type) => {
+    const slides = type === 'pptx';
+    if (pages === 'custom' && !customCheck?.pages) throw new Error(customCheck?.error || 'Type the pages you want, such as 1-3, 5.');
+    const result = await api.exportPdfWithOptions({
+      mode: slides && mode !== 'plain' ? 'flattened' : mode,
+      deliver: false,
+      pages,
+      custom,
+      ...(info?.authors ? { filter, commentsCsv: false } : {}),
+    });
+    if (result?.canceled) return null;
+    if (!result?.ok) throw new Error(result?.error || 'Could not export the PDF');
+    if (!slides) return { bytes: result.bytes, fileName: result.fileName, extension: 'pdf', contentType: 'application/pdf' };
+    const { pdfToPowerPoint, PPTX_MIME } = await import('../utils/pptxExport.js');
+    return {
+      bytes: await pdfToPowerPoint(result.bytes, fileName),
+      fileName: result.fileName.replace(/\.pdf$/i, '.pptx'),
+      extension: 'pptx',
+      contentType: PPTX_MIME,
+    };
   };
 
   const run = async () => {
@@ -224,47 +215,29 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
     setBusy(true);
     setError('');
     try {
-      if (cloud && !graphClient) {
-        await connectMicrosoft();
+      if (powerpoint) {
+        const exported = await makeFile('pptx');
+        if (!exported) return;
+        const { deliverExportFile } = await import('../utils/exportPdfBytes.js');
+        const outcome = await deliverExportFile(exported.bytes, exported.fileName, {
+          extension: exported.extension,
+          contentType: exported.contentType,
+          title: 'Export PowerPoint',
+        });
+        if (outcome !== 'canceled') {
+          showToast(`Exported ${exported.fileName}`, 'success');
+          onClose();
+        }
         return;
       }
       const result = await api.exportPdfWithOptions({
         mode: exportMode,
-        deliver: !remote && !powerpoint,
+        deliver: true,
         pages,
         custom,
         ...(info?.authors ? { filter, commentsCsv: withComments && info.commentCount > 0 } : {}),
-        ...(restrictOn && restrict && !remote && !powerpoint ? { restrict: true } : {}),
+        ...(restrictOn && restrict ? { restrict: true } : {}),
       });
-      if (result?.ok && (remote || powerpoint)) {
-        let exported = { bytes: result.bytes, fileName: result.fileName, extension: 'pdf', contentType: 'application/pdf' };
-        if (powerpoint) {
-          const { pdfToPowerPoint, PPTX_MIME } = await import('../utils/pptxExport.js');
-          exported = {
-            bytes: await pdfToPowerPoint(result.bytes, fileName),
-            fileName: result.fileName.replace(/\.pdf$/i, '.pptx'),
-            extension: 'pptx',
-            contentType: PPTX_MIME,
-          };
-        }
-        if (cloud) {
-          setPending(exported);
-        } else if (google) {
-          await saveGoogle(exported);
-        } else {
-          const { deliverExportFile } = await import('../utils/exportPdfBytes.js');
-          const outcome = await deliverExportFile(exported.bytes, exported.fileName, {
-            extension: exported.extension,
-            contentType: exported.contentType,
-            title: 'Export PowerPoint',
-          });
-          if (outcome !== 'canceled') {
-            showToast(`Exported ${exported.fileName}`, 'success');
-            onClose();
-          }
-        }
-        return;
-      }
       if (result?.ok || result?.canceled) {
         if (result?.ok) onClose();
         return;
@@ -277,71 +250,96 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
     }
   };
 
-  const save = async (selection, choice) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      // A sign-in that ended or a lost connection is told by the calls below.
-      await ensureFreshToken?.();
-      if (!choice) {
-        const existing = await checkOfficeDestination(graphClient, selection);
-        if (existing.exists) {
-          setConflict({ selection, existing });
-          return;
-        }
-      }
-      const saved = await saveOfficeExport(graphClient, selection, pending, choice);
-      const url = safeHttpsUrl(saved?.webUrl);
-      showToast(`Saved ${saved?.name || selection.fileName} to ${CLOUD}.`, 'success', url ? {
-        action: { label: `Open in ${CLOUD}`, onClick: () => window.open(url, '_blank', 'noopener,noreferrer') },
-      } : {});
-      setPending(null);
-      setConflict(null);
-      onClose();
-    } catch (err) {
-      // Changed, replaced or removed since it was looked at: look again, so
-      // Overwrite never retries with a version that is gone.
-      if (isMicrosoftConflict(err)) {
-        const existing = await checkOfficeDestination(graphClient, selection).catch(() => null);
-        if (existing) setConflict(existing.exists ? { selection, existing } : null);
-      }
-      showToast(microsoftProblem(err, 'The file could not be saved. Try again.'), 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
+  const pickedPages = pages === 'current' ? [info?.currentPage].filter(Boolean) : pages === 'marked' ? marked : pages === 'custom' ? customCheck?.pages : null;
+  const choiceWords = [
+    pages === 'custom' && !customCheck?.pages ? 'No pages picked' : pages === 'all' ? 'All pages' : `${pageCount} page${pageCount === 1 ? '' : 's'}`,
+    modeLabel, filterBits.filter((bit) => bit !== 'comments CSV' && bit !== 'editing locked').join(', '),
+  ].filter(Boolean).join(', ');
 
-  if (googleAsk) return (
-    <DriveConnectDialog
-      provider="google"
-      purpose="save"
-      onClose={() => setGoogleAsk(null)}
-      onDone={async () => {
-        const exported = googleAsk;
-        setGoogleAsk(null);
-        setBusy(true);
-        setError('');
-        try { await saveGoogle(exported); } catch (err) { setError(failureWords('The file could not be saved.', err)); } finally { setBusy(false); }
-      }}
-    />
+  // What goes in the file, the same for a download and a drive.
+  const choices = (
+    <>
+      <div className="xpdf-section">
+        <span className="xpdf-label" id="export-pdf-marks">Marks</span>
+        <ButtonGroup
+          labelledBy="export-pdf-marks"
+          fill
+          className="xpdf-modes"
+          value={exportMode}
+          // A slide is a picture of the page, so its marks can't stay editable.
+          options={EXPORT_MARK_MODES.filter((m) => !(powerpoint && m.id === 'annotated')).map((m) => ({ value: m.id, label: m.label, ariaLabel: `${m.label}. ${m.short}` }))}
+          onChange={setMode}
+        />
+        {/* What the chosen way looks like on the page, and what it means. */}
+        <div className="xpdf-mode-detail" data-export-mode-detail={exportMode}>
+          <MarkModePreview mode={exportMode} />
+          <p>{powerpoint && exportMode === 'flattened' ? 'Marks are burned into the slides.' : EXPORT_MARK_MODES.find((m) => m.id === exportMode)?.short}</p>
+        </div>
+        {exportMode === 'annotated' && info?.onlyModule && (
+          <p className="pdft-help" data-export-one-module="">
+            {`Only marks from ${info.onlyModule} go in, as on screen. For every module, exit Survey first or pick Flattened.`}
+          </p>
+        )}
+      </div>
+      <div className="xpdf-section">
+        <span className="xpdf-label" id="export-pdf-pages">Pages</span>
+        <div className="xpdf-pages" role="radiogroup" aria-labelledby="export-pdf-pages">
+          {pageChoices.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={pages === c.id}
+              aria-label={c.id === 'all' && numPages > 1 ? `All ${numPages} pages` : c.id === 'current' && info?.currentPage ? `This page (${info.currentPage})` : c.id === 'marked' && info ? `Pages with marks (${marked.length})` : c.label}
+              disabled={c.disabled}
+              className={`xpdf-page${pages === c.id ? ' is-on' : ''}`}
+              onClick={() => { setPages(c.id); setError(''); }}
+            >
+              <span className="xpdf-radio" aria-hidden="true" />
+              <span className="xpdf-page__label">{c.label}</span>
+              {c.detail ? <span className="xpdf-page__detail">{c.detail}</span> : null}
+              {c.count != null ? <span className="xpdf-page__count">{c.count}</span> : null}
+            </button>
+          ))}
+        </div>
+        <Expander open={pages === 'custom'} className="xpdf-fold">
+          <div className="xpdf-custom">
+            <input
+              className="pdft-input"
+              aria-label="Pages to export"
+              placeholder={numPages > 3 ? `Like 1-3, ${numPages}` : 'Like 1-2'}
+              value={custom}
+              ref={customInput}
+              onChange={(e) => { setCustom(e.target.value); setError(''); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !busy) run(); }}
+            />
+            <p className={`pdft-help${customCheck?.error ? ' is-error' : ''}`}>
+              {customCheck?.pages ? `${customCheck.pages.length} page${customCheck.pages.length === 1 ? '' : 's'}` : customCheck?.error || 'Pages and ranges, split by commas.'}
+            </p>
+          </div>
+        </Expander>
+      </div>
+      {showAuthors && (
+        <FilterList id="authors" label="Who" rows={authors} off={offAuthors} onToggle={(id) => setOffAuthors((s) => toggleIn(s, id))} />
+      )}
+      {showLayers && (
+        <FilterList id="layers" label="Layers" rows={layers} off={offLayers} onToggle={(id) => setOffLayers((s) => toggleIn(s, id))} />
+      )}
+    </>
   );
-  if (pending) return (
-    <OneDriveFileSaveModal
-      isOpen
-      atRoot
-      busy={busy}
+
+  if (remote) return (
+    <SaveToDriveWindow
+      drive={kind}
+      startName={() => exportFileName(fileName, marked.length ? mode : 'plain', pickedPages).replace(/\.pdf$/i, '')}
       graphClient={graphClient}
-      defaultFileName={pending.fileName.replace(/[<>:"/\\|?*]/g, '_')}
-      extension={`.${pending.extension}`}
-      title={`Save ${powerpoint ? 'PowerPoint' : 'PDF'} to ${CLOUD}`}
-      onClose={() => { setPending(null); setConflict(null); }}
-      onSave={save}
-      taken={conflict && {
-        canOverwrite: Boolean(conflict.existing.isFile && conflict.existing.eTag),
-        onOverwrite: () => save(conflict.selection, { existing: conflict.existing }),
-        onCopy: () => save(conflict.selection, { copy: true }),
-        onBack: () => setConflict(null),
-      }}
+      ensureFreshToken={ensureFreshToken}
+      connectMicrosoft={connectMicrosoft}
+      choices={choices}
+      choiceWords={choiceWords}
+      onType={setDriveType}
+      make={makeFile}
+      onClose={onClose}
     />
   );
 
@@ -358,86 +356,8 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
             <button type="button" className="hub-icon-btn dialog-touch-pad" aria-label="Close" onClick={onClose} disabled={busy}><Icon name="close" size={13} /></button>
           </div>
           <div className="pdft-body xpdf-body">
-            {remote && (
-              <div className="xpdf-section">
-                <span className="xpdf-label" id="export-pdf-type">File type</span>
-                <ButtonGroup
-                  labelledBy="export-pdf-type"
-                  fill
-                  className="xpdf-modes"
-                  value={driveType}
-                  options={FILE_TYPES}
-                  onChange={(value) => { setDriveType(value); setError(''); }}
-                />
-              </div>
-            )}
-            <div className="xpdf-section">
-              <span className="xpdf-label" id="export-pdf-marks">Marks</span>
-              <ButtonGroup
-                labelledBy="export-pdf-marks"
-                fill
-                className="xpdf-modes"
-                value={exportMode}
-                // A slide is a picture of the page, so its marks can't stay editable.
-                options={EXPORT_MARK_MODES.filter((m) => !(powerpoint && m.id === 'annotated')).map((m) => ({ value: m.id, label: m.label, ariaLabel: `${m.label}. ${m.short}` }))}
-                onChange={setMode}
-              />
-              {/* What the chosen way looks like on the page, and what it means. */}
-              <div className="xpdf-mode-detail" data-export-mode-detail={exportMode}>
-                <MarkModePreview mode={exportMode} />
-                <p>{powerpoint && exportMode === 'flattened' ? 'Marks are burned into the slides.' : EXPORT_MARK_MODES.find((m) => m.id === exportMode)?.short}</p>
-              </div>
-              {exportMode === 'annotated' && info?.onlyModule && (
-                <p className="pdft-help" data-export-one-module="">
-                  {`Only marks from ${info.onlyModule} go in, as on screen. For every module, exit Survey first or pick Flattened.`}
-                </p>
-              )}
-            </div>
-            <div className="xpdf-section">
-              <span className="xpdf-label" id="export-pdf-pages">Pages</span>
-              <div className="xpdf-pages" role="radiogroup" aria-labelledby="export-pdf-pages">
-                {pageChoices.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={pages === c.id}
-                    aria-label={c.id === 'all' && numPages > 1 ? `All ${numPages} pages` : c.id === 'current' && info?.currentPage ? `This page (${info.currentPage})` : c.id === 'marked' && info ? `Pages with marks (${marked.length})` : c.label}
-                    disabled={c.disabled}
-                    className={`xpdf-page${pages === c.id ? ' is-on' : ''}`}
-                    onClick={() => { setPages(c.id); setError(''); }}
-                  >
-                    <span className="xpdf-radio" aria-hidden="true" />
-                    <span className="xpdf-page__label">{c.label}</span>
-                    {c.detail ? <span className="xpdf-page__detail">{c.detail}</span> : null}
-                    {c.count != null ? <span className="xpdf-page__count">{c.count}</span> : null}
-                  </button>
-                ))}
-              </div>
-              <Expander open={pages === 'custom'} className="xpdf-fold">
-                <div className="xpdf-custom">
-                  <input
-                    className="pdft-input"
-                    aria-label="Pages to export"
-                    placeholder={numPages > 3 ? `Like 1-3, ${numPages}` : 'Like 1-2'}
-                    value={custom}
-                    ref={customInput}
-                    onChange={(e) => { setCustom(e.target.value); setError(''); }}
-                    onKeyDown={(e) => { if (e.key === 'Enter' && !busy) run(); }}
-                  />
-                  <p className={`pdft-help${customCheck?.error ? ' is-error' : ''}`}>
-                    {customCheck?.pages ? `${customCheck.pages.length} page${customCheck.pages.length === 1 ? '' : 's'}` : customCheck?.error || 'Pages and ranges, split by commas.'}
-                  </p>
-                </div>
-              </Expander>
-            </div>
-            {showAuthors && (
-              <FilterList id="authors" label="Who" rows={authors} off={offAuthors} onToggle={(id) => setOffAuthors((s) => toggleIn(s, id))} />
-            )}
-            {showLayers && (
-              <FilterList id="layers" label="Layers" rows={layers} off={offLayers} onToggle={(id) => setOffLayers((s) => toggleIn(s, id))} />
-            )}
-            {!remote && !powerpoint && info?.commentCount > 0 && (
+            {choices}
+            {!powerpoint && info?.commentCount > 0 && (
               <div className="xpdf-section">
                 <div className="xpdf-pages">
                   <button
@@ -458,7 +378,7 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
                 </p>
               </div>
             )}
-            {!remote && !powerpoint && restrictOn && (
+            {!powerpoint && restrictOn && (
               <div className="xpdf-section">
                 <div className="xpdf-pages">
                   <button
@@ -486,7 +406,7 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
             <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>Cancel</button>
             <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad xpdf-go" onClick={run} disabled={busy || (pages === 'custom' && !customCheck?.pages)}>
               <Icon name="download" size={14} />
-              <span>{cloud ? graphClient ? 'Choose destination' : 'Connect Microsoft' : google ? 'Save to Google Drive' : 'Export'}</span>
+              <span>Export</span>
             </button>
           </div>
         </div>
