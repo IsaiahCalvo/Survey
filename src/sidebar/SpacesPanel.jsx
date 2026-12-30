@@ -1591,7 +1591,7 @@ const SpacesPanel = ({
           <div className="spaces-list__empty">
             No spaces yet. A space shows just the pages and areas you pick.
             {canManageSpaces && (
-              <button type="button" className="hub-btn panel-empty__btn" onClick={createSpace}>Create space</button>
+              <button type="button" className="hub-btn panel-empty__btn dialog-touch-pad" onClick={createSpace}>Create space</button>
             )}
           </div>
         ) : (

@@ -2437,7 +2437,7 @@ const BookmarksPanel = ({
                 userSelect: 'none'
               }}>
                 No bookmarks yet. Bookmark a page to come back to it.
-                <button type="button" className="hub-btn panel-empty__btn" onClick={toggleCreateMenu}>Add bookmark</button>
+                <button type="button" className="hub-btn panel-empty__btn dialog-touch-pad" onClick={toggleCreateMenu}>Add bookmark</button>
               </div>
             ) : (
               <div ref={bookmarkListRef} data-bookmark-tree-list style={{ margin: 0, padding: 0 }}>

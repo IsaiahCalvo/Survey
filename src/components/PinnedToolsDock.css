@@ -488,6 +488,13 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
   min-height: 44px;
 }
 .pinned-dock-shell.is-phone .pinned-dock__pins { touch-action: pan-x; }
+/* Pin a tool and the dock's menu are drawn 28px, and 44 tall to a finger. */
+.pinned-dock-shell.is-phone :is(.pinned-dock__add, .pinned-dock__settings) { position: relative; }
+.pinned-dock-shell.is-phone :is(.pinned-dock__add, .pinned-dock__settings)::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
 /* A finger needs more than the small cross that is drawn. */
 .pinned-dock-shell.is-phone .pinned-dock__remove { width: 18px; height: 18px; }
 .pinned-dock-shell.is-phone .pinned-dock__remove::before {

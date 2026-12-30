@@ -681,13 +681,13 @@ export default function CommentsPanel({
       {status === 'error' && (
         <div className="comments-empty">
           {loadFailedWords('Comments couldn’t load')}
-          <button type="button" className="hub-btn panel-empty__btn" onClick={reload}>Try again</button>
+          <button type="button" className="hub-btn panel-empty__btn dialog-touch-pad" onClick={reload}>Try again</button>
         </div>
       )}
       {status === 'ready' && threads.length === 0 && !draft && (
         <div className="comments-empty">
           No comments yet. {canWrite ? 'Pick a mark and press Comment.' : ''}
-          {canWrite && <button type="button" className="hub-btn panel-empty__btn" onClick={newPageComment}>Comment on this page</button>}
+          {canWrite && <button type="button" className="hub-btn panel-empty__btn dialog-touch-pad" onClick={newPageComment}>Comment on this page</button>}
         </div>
       )}
       {threads.length > 0 && shown.length === 0 && !draft && (

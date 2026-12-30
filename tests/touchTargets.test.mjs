@@ -157,3 +157,12 @@ test('the Move / Copy dialog picks its mode with the shared ButtonGroup, 44px ta
   const group = stripComments(read('src/components/ButtonGroup.css'));
   assert.match(group, /@media \(pointer: coarse\)\s*\{[^}]*\.button-group > button[^}]*\{[^}]*min-height:\s*44px/);
 });
+
+test('phone: small drawn controls still reach a finger (KAL-1018, measured on every screen)', () => {
+  const dock = read('src/components/PinnedToolsDock.css');
+  assert.match(dock, /\.is-phone :is\(\.pinned-dock__add, \.pinned-dock__settings\)::after \{[^}]*inset: -8px -4px/);
+  const history = read('src/components/revisions/historyPanelStyle.js');
+  assert.match(history, /\.dh-panel--phone \.dh-legend > button::after \{[^}]*inset: -8px -2px -12px/);
+  assert.match(read('src/sidebar/CommentsPanel.jsx'), /panel-empty__btn dialog-touch-pad"[^>]*>Comment on this page/);
+  assert.match(read('src/home/SuiteImportModal.jsx'), /<a className="dialog-touch-pad" href=\{appUrl\}/);
+});
