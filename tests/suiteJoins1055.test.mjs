@@ -298,6 +298,7 @@ test('with no Project, a walk, its Plot job and that job renamed find each other
     const from = (table) => {
       const query = { then: (done) => done({ data: table === 'documents' ? documents : documents.map(({ id }) => ({ document_id: id })), error: null }) };
       for (const key of ['select', 'in', 'order', 'limit', 'eq', 'is']) query[key] = () => query;
+      query.not = () => ({ then: (done) => done({ data: [], error: null }) });
       return query;
     };
     const openDoc = async (id) => {
@@ -370,6 +371,7 @@ test('a job in no Project finds only its own drawings when it comes again', asyn
     const query = { then: (done) => done({ data: table === 'documents' ? documents : documents.map(({ id }) => ({ document_id: id })), error: null }) };
     for (const key of ['select', 'in', 'order', 'limit']) query[key] = () => query;
     for (const key of ['eq', 'is']) query[key] = (column, value) => { if (table === 'documents') asked.push([column, value]); return query; };
+    query.not = () => ({ then: (done) => done({ data: [], error: null }) });
     return query;
   };
   const opened = [];
@@ -381,7 +383,8 @@ test('a job in no Project finds only its own drawings when it comes again', asyn
   const walk = { source: 'Plot', walk: { id: 'job-1', name: 'Hoboken' }, floors: [{ nodes: [{ suite_device_id: 'cam-1' }] }] };
   // f0 is a copy of the job with the same devices: another job.
   assert.deepEqual(await read(walk), ['f1', 'f2']);
-  assert.deepEqual(asked.filter(([, value]) => value !== false), [['project_id', null], ['user_id', 'me'], ['user_archived_at', null], ['superseded_by', null]]);
+  assert.deepEqual(asked.filter(([, value]) => value !== false), [['project_id', null], ['user_id', 'me'], ['user_archived_at', null], ['superseded_by', null],
+    ['project_id', null], ['user_id', 'me']], 'the earlier versions of them are only their own too');
   assert.ok(!opened.includes('f3'));
   // The walk the job was made from finds the drawing that holds its devices.
   assert.deepEqual(await read({ ...walk, source: 'Walkthru', walk: { id: 'walk-9', name: 'Hoboken' } }), ['f0']);

@@ -146,6 +146,24 @@ function typicalsOnTheirOwn(manifest, typicals) {
     .flatMap(({ codes }) => [...codes].map((code) => `${key}|${code}`))));
 }
 
+/** The page of another app's job a walk's plan was made from (Walkthru brought-media.ts `CameFrom`). Null when it doesn't say. */
+export function pageCameFrom(from) {
+  const [app, jobId, nativeId] = [clean(from?.app), clean(from?.jobId), clean(from?.nativeId)];
+  return app && jobId && nativeId ? { app, jobId, nativeId, ...(from.part === 'plan' ? { part: 'plan' } : {}) } : null;
+}
+
+/** The same from the walk itself: Walkthru keeps it in the drawing's `client_id` (brought-media.ts `broughtPageClientId`). */
+export function floorCameFrom(clientId) {
+  const [, said] = String(clientId || '').match(/^job-page:(.*)$/s) || [];
+  if (!said) return null;
+  try {
+    const [app, jobId, nativeId, part] = JSON.parse(said);
+    return pageCameFrom({ app, jobId, nativeId, part });
+  } catch {
+    return null;
+  }
+}
+
 export function jobToWalk(manifest, library = []) {
   const job = manifest?.job || {};
   const entries = new Map(list(library).filter((e) => clean(e?.entryId)).map((e) => [clean(e.entryId), e]));
@@ -163,6 +181,8 @@ export function jobToWalk(manifest, library = []) {
         name: clean(page.title) || normalizeJobFloorLabel(page.floor) || file.replace(/^.*\//, '').replace(/\.pdf$/i, ''),
         asset: /\.pdf$/i.test(file) ? { storage_path: file, format: 'pdf' } : { storage_path: file, format: 'image' },
         nodes: [],
+        // The page of a job this plan was made from, in a walk of that job.
+        ...(manifest?.sourceApp === 'walkthru' && pageCameFrom(page.cameFrom) ? { cameFrom: pageCameFrom(page.cameFrom) } : {}),
       };
       floorByFile.set(file, floor);
       floors.push(floor);
@@ -303,6 +323,8 @@ export function jobToWalk(manifest, library = []) {
   const broughtIn = new Set([...photoKeys, ...recordings.map((recording) => recording.key)]);
   return {
     walk: { id: clean(job.suiteJobId), name: clean(job.name) || 'Job file', ...(clean(job.note) ? { note: clean(job.note) } : {}),
+      // The walk this one was duplicated from.
+      ...(clean(job.copiedFrom) ? { copiedFrom: clean(job.copiedFrom) } : {}),
       // The walks a Plot job was made from.
       ...(list(job.walkIds).some(clean) ? { walkIds: list(job.walkIds).map(clean).filter(Boolean) } : {}) },
     nodeTypes: [...nodeTypes.values()],
@@ -366,7 +388,7 @@ export function joinJobResults(results) {
     documents: results.flatMap((result) => list(result.documents)),
     skippedFloors: results.flatMap((result) => list(result.skippedFloors)),
     notInModule: [...missing.values()],
-    added: sum('added'), updated: sum('updated'), marks: sum('marks'), scales: sum('scales'), answersLeft: sum('answersLeft'), unchanged: sum('unchanged'),
+    added: sum('added'), updated: sum('updated'), marks: sum('marks'), marksChanged: sum('marksChanged'), goneMarks: sum('goneMarks'), scales: sum('scales'), answersLeft: sum('answersLeft'), unchanged: sum('unchanged'),
     ...(results.some((result) => result.drawings != null) ? { drawings: sum('drawings') } : {}), waiting: sum('waiting'), defaultNodes: sum('defaultNodes'), unplaced: sum('unplaced'),
     gone: [...new Set(results.flatMap((result) => list(result.gone)))],
     deletedHere: results.flatMap((result) => list(result.deletedHere)), goneDrawings: results.flatMap((result) => list(result.goneDrawings)), closets: sum('closets'), note: results.map((result) => result.note).filter(Boolean).join(' ') || null,
