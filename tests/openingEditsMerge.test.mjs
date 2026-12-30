@@ -18,6 +18,8 @@ import {
   mergeOpeningKeyedEdits,
   mergeOpeningListEdits,
   mergeOpeningMarkEdits,
+  noteOpeningPaint,
+  openingBaselineAt,
 } from '../src/utils/openingEditsMerge.js';
 import {
   createViewerCaptureState,
@@ -168,6 +170,42 @@ test('open path against the real store: opening edits are saved, a newer cloud c
   assert.equal(find(after, 'c').left, 400, 'the mark drawn while opening is saved');
   assert.equal(find(after, 'b').stroke, '#00aa00', 'an untouched mark keeps the newer cloud copy');
   assert.equal(find(after, 'd'), undefined, 'the delete made while opening is saved');
+});
+
+test('a press between asking for a paint and seeing it deletes nothing (KAL-1053)', () => {
+  // The viewer shows its own copy (a, b). The early paint is older: only b.
+  const shown = { 1: { objects: [rect('a'), rect('b')] } };
+  const early = { 1: { objects: [rect('b')] } };
+  const markers = { m: { id: 'm' } };
+  const screen = { byPage: shown, surveyMarkers: markers, spaces: [] };
+  const noted = noteOpeningPaint(null, 'doc', screen, { byPage: early, surveyMarkers: {}, spaces: null });
+
+  // The press lands before the paint shows: the baseline is the paint.
+  const at = openingBaselineAt(noted, 'doc', screen);
+  assert.equal(at.byPage, early);
+  assert.deepEqual(at.surveyMarkers, {});
+  assert.equal(at.spaces, screen.spaces, 'a kind the paint left out stays as shown');
+  // The paint shows, then the store hands over both marks: both stay.
+  const stored = { 1: { objects: [rect('a'), rect('b')] } };
+  assert.equal(mergeOpeningMarkEdits({ next: stored, baseline: at.byPage, current: early }), stored);
+  assert.deepEqual([...collectOpeningMarkEdits(shown, early).deletes], ['a'], 'the old baseline deleted a mark');
+
+  // Once the paint shows, the screen itself is the baseline again.
+  const later = { ...screen, byPage: { 1: { objects: [rect('b'), rect('c')] } } };
+  assert.equal(openingBaselineAt(noted, 'doc', later).byPage, later.byPage);
+  // Another document's paint says nothing about this one.
+  assert.equal(openingBaselineAt(noted, 'other', screen).byPage, shown);
+  // A second paint of one kind keeps what was noted for the others.
+  const again = noteOpeningPaint(noted, 'doc', screen, { byPage: stored });
+  assert.equal(openingBaselineAt(again, 'doc', screen).byPage, stored);
+  assert.deepEqual(openingBaselineAt(again, 'doc', screen).surveyMarkers, {});
+});
+
+test('the hook notes every opening paint and a press reads it', () => {
+  const hook = readFileSync(new URL('../src/hooks/useAnnotationDoc.js', import.meta.url), 'utf8');
+  assert.match(hook, /noteOpeningPaintNow\(documentId, \{ byPage: projected, surveyMarkers: previewSurvey, spaces: previewSpaces \}\);\s*setAnnotationsByPage\(/);
+  assert.match(hook, /noteOpeningPaintNow\(forDocumentId, \{ byPage: byPage \|\| \{\} \}\)/);
+  assert.match(hook, /const takeBaseline = [\s\S]{0,300}openingBaselineAt\(/);
 });
 
 test('nothing locks the toolbar or page one while the store opens', () => {
