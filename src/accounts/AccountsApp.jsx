@@ -41,7 +41,7 @@ function Card({ title, children }) {
 }
 
 // A spinner waits half a second, so a quick check never flashes one.
-function Waiting({ words }) {
+export function Waiting({ words }) {
   const [late, setLate] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setLate(true), 500);
