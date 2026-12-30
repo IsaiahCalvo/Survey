@@ -3816,16 +3816,26 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
 [data-svg-annotation-layer] [data-add-vertex]:is(:hover, :active) > * {
   transform: scale(calc(1.1 * var(--handle-zoom-k, 1)));
 }
-/* The phone move grip (box-drag-move) is the rotate grabber's twin, so it
-   grows the same 1.1x under a finger. Its group already carries the live zoom
-   factor (--move-grip-zoom-k), so the disc and glyph take only the 1.1. */
+/* The rotate handle and the finger's Move grip are one pair (HandlePair.jsx).
+   While the page zooms the pair scales about the frame's edge, so its distance
+   from the frame and the gap between the two hold still on screen. What it
+   holds then takes only the rest of the handles' own zoom factor. */
+[data-handle-pair] {
+  --pair-handle-k: calc(var(--handle-zoom-k, 1) / var(--move-grip-zoom-k, 1));
+  transform: scale(var(--move-grip-zoom-k, 1));
+}
+[data-handle-pair] > * {
+  --handle-zoom-k: var(--pair-handle-k);
+}
+/* The Move grip is the rotate handle's twin: the same 1.1x under a finger. */
 [data-box-move-grip] > :is(circle, image) {
   transform-box: fill-box;
   transform-origin: center;
+  transform: scale(var(--handle-zoom-k, 1));
   transition: transform 100ms ease-in-out;
 }
 [data-box-move-grip]:is(:hover, :active) > :is(circle, image) {
-  transform: scale(1.1);
+  transform: scale(calc(1.1 * var(--handle-zoom-k, 1)));
 }
 @media (prefers-reduced-motion: reduce) {
   [data-box-move-grip] > :is(circle, image) { transition: none; }
@@ -3839,7 +3849,7 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
   [data-resize-handle], [data-handle-hit-pad], [data-rotation-handle] > :is(circle, image),
   [data-handle="midpoint"], [data-add-vertex] > *, [data-line-grabber],
   [data-handle="leader"], [data-handle="dim-caption-turn"], [data-selection-lock-badge],
-  [data-counter-rotate-grabber] > circle, [data-callout-grabber],
+  [data-counter-rotate-grabber] > :is(circle, image), [data-callout-grabber],
   [data-callout-part="arrowTip"], [data-callout-part="knee"]
 ) {
   transform-box: fill-box;
