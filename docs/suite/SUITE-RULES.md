@@ -703,6 +703,14 @@ into a clean shape (KAL-1062). Keep holding and drag to size and turn it.
 - A change to the reader keeps the scores in Survey's
   `tests/shapeReader.test.mjs`: real strokes by 160 people.
 
+### Size sliders
+
+Owner, 2026-12-30 (KAL-1064): the numbers under a slider stand at even gaps,
+as in Drawboard, and the knob on a number gives that number. Survey's
+`src/utils/annotationSize.js` holds the scale for every width and size slider;
+Walkthru and Plot carry it byte for byte. The marks on any other slider are
+even too.
+
 ### Icons come from one file
 
 Survey's `scripts/build-suite-icons.mjs` draws every icon in `src/Icons.jsx`

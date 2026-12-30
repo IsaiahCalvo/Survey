@@ -426,8 +426,8 @@ function SizeCard({
 
 /**
  * The size card's slider: a wedge that grows left to right, filled to the
- * thumb (the phone sheet's look), on a log scale (utils/annotationSize.js
- * sizeSliderValueAt). Each move previews (`onSlide`, a draft); letting go
+ * thumb (the phone sheet's look), on the shared size scale
+ * (utils/annotationSize.js sizeSliderValueAt). Each move previews (`onSlide`, a draft); letting go
  * commits once (`onRelease`), so one drag is one undo step.
  */
 function SizeSlider({ label, unit, min, max, decimals, value, onSlide, onRelease }) {
