@@ -118,6 +118,21 @@ test('a dash or an opacity given to a walk mark in Survey is there for Plot to s
   }
 });
 
+test('a dash the designer gave a walk mark in Plot shows here when Plot says it changed it, unless the crew changed the mark', () => {
+  const plots = { id: 'field-mark-m1', ...atTop, style: { width: 2, dash: 'dashed' } };
+  const dashed = ({ strokeDashArray }) => Boolean(strokeDashArray?.length);
+  const { bring, objects } = page();
+  bring('walk-1', { id: 'm1', ...atTop });
+  const [{ id }] = objects();
+  assert.equal(bring('job-1', { ...plots, changedHere: true }), 0);
+  assert.deepEqual(objects().map((one) => [one.id, dashed(one)]), [[id, true]]);
+  const crew = page();
+  crew.bring('walk-1', { id: 'm1', ...atTop });
+  crew.set([{ ...crew.objects()[0], stroke: '#00aa00' }]);
+  crew.bring('job-1', { ...plots, changedHere: true });
+  assert.deepEqual(crew.objects().map((one) => [one.stroke, dashed(one)]), [['#00aa00', false]]);
+});
+
 const note = (bring, set, objects, { here, plot }) => {
   bring('walk-1', { id: 'm1', shape: 'text', text: 'Core here', ...atTop });
   if (here) set(objects().map((one) => ({ ...one, text: here })));
