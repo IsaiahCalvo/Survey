@@ -224,6 +224,9 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await type(word);
     await says("\\b[1-9]\\d* (result|match)|of [1-9]", 10000);
     await shot("tools-search");
+    // The keys lie over the bottom bar, and over the button that shuts the sheet.
+    await press("^Bookmarks$");
+    await until(async () => !(await ask("typing()")), "the keyboard stayed up");
   });
   // Shuts the sheet: the same button that opened it.
   const HUB = "^Open pages, search, and bookmarks$";
