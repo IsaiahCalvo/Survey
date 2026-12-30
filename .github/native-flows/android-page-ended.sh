@@ -55,14 +55,18 @@ end_page "$app"
 wait_open page-ended-1-in-front
 echo "In front: the app stayed and the drawing came back."
 
-# Past the ten seconds after which a file that came back counts as opened well.
-sleep 12
-adb shell input keyevent KEYCODE_HOME
-sleep 3
-end_page "$app"
-adb shell am start -W -n "$APP/.MainActivity" >/dev/null
-wait_open page-ended-2-from-behind
-echo "From behind another screen: the app stayed and the drawing came back."
+# Behind the Home screen, three times over: it failed one run and passed the
+# next (Dec 30). A minute apart, because a third end within a minute closes the
+# app on purpose (MainActivity.java).
+for round in 1 2 3; do
+  sleep "$([ "$round" = 1 ] && echo 12 || echo 61)"
+  adb shell input keyevent KEYCODE_HOME
+  sleep 3
+  end_page "$app"
+  adb shell am start -W -n "$APP/.MainActivity" >/dev/null
+  wait_open "page-ended-2-from-behind-$round"
+  echo "From behind another screen, $round of 3: the app stayed and the drawing came back."
+done
 
 ev "document.querySelector('[aria-label=\"Back to documents\"]').click()" >/dev/null
 sleep 3
