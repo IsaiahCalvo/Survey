@@ -3010,7 +3010,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     transferSending.current = true;
     const app = targetApp === 'plot' ? 'Plot' : 'Walkthru';
     // The Send window says "Sending…" itself, and shows what went wrong.
-    if (!inWindow) showToast(`Preparing the project for ${app}…`, 'info');
+    // One message: what came of it takes its place.
+    const id = 'suite-send';
+    if (!inWindow) showToast(`Preparing the project for ${app}…`, 'info', { id, duration: 0 });
     // Survey stays open: the other app opens in a new tab (#2484). The tab is
     // opened now, inside the click, so the upload's wait can't get it blocked.
     try {
@@ -3018,7 +3020,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         browser: window,
         kind: isElectronApp() ? 'desktop' : isNativeApp() ? 'phone' : 'web',
         appName: app,
-        notify: (message, options) => showToast(message, 'success', options),
+        notify: (message, options) => showToast(message, 'success', { ...options, id }),
         upload: async () => buildAndUploadTransfer(project || await makeProject?.() || null, targetApp, { originalFile, documentId, standalone }),
       });
       return { done: true };
@@ -3032,7 +3034,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const problem = offline ? `You're offline. Sending to ${app} needs a connection.`
         : partMissing ? 'Part of Survey could not load. Reload the page and try again.'
         : failureWords(`Could not send the project to ${app}`, error);
-      if (!inWindow) showToast(problem, 'error');
+      if (!inWindow) showToast(problem, 'error', { id });
       return { problem };
     } finally {
       transferSending.current = false;
