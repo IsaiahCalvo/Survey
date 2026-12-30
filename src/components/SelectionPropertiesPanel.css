@@ -95,7 +95,7 @@
 .props-panel__row, .props-panel__slider-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .props-panel__row-label { opacity: 0.75; min-width: 64px; }
 .props-panel__sub { margin-top: 4px; }
-.props-panel__slider-row input[type='range'] { flex: 1; min-width: 80px; accent-color: var(--accent); }
+.props-panel__slider-row input[type='range'] { flex: 1; min-width: 80px; accent-color: var(--accent); cursor: pointer; }
 .props-panel__value { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; opacity: 0.85; }
 /* The width buttons fill a line of their own, so the reading sits beside the
    word above them, on the right like the other readings. */
