@@ -121,7 +121,7 @@ test('mutators that would write back the same value do nothing', () => {
 });
 
 test('other save prompts in the app skip unchanged values', () => {
-  assert.match(read('src/home/BulkModals.jsx'), /disabled=\{!trimmed \|\| unchanged\}/);
+  assert.match(read('src/home/BulkModals.jsx'), /disabled=\{!trimmed \|\| unchanged \|\| saving\}/);
   assert.match(read('src/sidebar/SpacesPanel.jsx'), /if \(labelToSave !== editingRegionStartRef\.current\.trim\(\)\) \{/);
   assert.match(read('src/sidebar/BookmarksPanel.jsx'), /if \(!unchanged\) onBookmarkUpdate\?\.\(item\.id, result\.updates\);/);
   assert.match(read('src/components/AccountSettings.jsx'), /disabled=\{loading \|\| !hasProfileChanges\}/);

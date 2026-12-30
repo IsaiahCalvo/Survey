@@ -9,7 +9,7 @@ import { normalizeMediaMime, preparePhotoForUpload } from '../services/surveyMed
 import { writeRefusedError } from '../lib/writeRefused.js';
 import { onSurveyMediaQueueChange } from '../services/surveyMediaUploadQueue.js';
 import { showToast } from '../utils/toast';
-import { failureReason, failureWords } from '../utils/failureWords.js';
+import { failureWords } from '../utils/failureWords.js';
 import {
   PHOTO_LIVE_TABLES, applyLivePhoto, applyLivePhotoLink, applySavedMarkup,
 } from '../projectItems/projectLiveSync.js';
@@ -289,7 +289,7 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
       }
       replaceLinks(adding ? [...rest, ...rows] : rest);
       return { error: null };
-    }).catch(err => ({ error: failureReason(err) }));
+    }).catch(err => ({ error: err?.message || 'Try again.' }));
     for (const key of keys) visit.writes.set(key, pending);
     try {
       return await pending;

@@ -9,8 +9,8 @@ import { getSurveyMediaUrl } from '../services/surveyMediaService';
 import { formatMediaDuration } from './SurveyMediaCapture';
 import { useTooltip } from './Tooltip';
 import { WAITING_MEDIA_WORDS } from './useWaitingMedia.js';
-import { onServerBack } from '../utils/serverReachable.js';
 import { loadFailedWords } from '../utils/loadFailedWords.js';
+import { onServerBack } from '../utils/serverReachable.js';
 
 const LONG_PRESS_MS = 500;
 const LONG_PRESS_SLOP_PX = 10;
