@@ -7,6 +7,10 @@
 //
 // Anything that goes wrong on the way back, but for the person saying no,
 // signs in the older way: through the server's own return address.
+//
+// functions/_lib/appSignIn.js uses the same providers for the apps.
+
+import { base64Url, hex, secret, sha256 } from '../utils/signInSecrets.js';
 
 export const PROVIDER_RETURN_PATH = '/auth/callback';
 const PENDING_KEY = 'kalvoe.accounts.provider';
@@ -32,32 +36,39 @@ const PROVIDERS = {
 
 export const comesBackToAccounts = (provider) => Object.hasOwn(PROVIDERS, provider);
 
-const base64Url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const secret = () => base64Url(crypto.getRandomValues(new Uint8Array(32)));
-const sha256 = async (text) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
-const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-
-/** The provider's page for this sign-in. `back` is the accounts page to finish on. */
-export async function providerSignInAddress(provider, back, { origin, storage }) {
+/** The provider's page for one sign-in. `nonce` is the hash the signed answer must carry. */
+export async function providerAddress(provider, { origin, state, nonce, verifier, responseMode }) {
   const { authorize, clientId, scope, code } = PROVIDERS[provider];
-  const pending = { provider, back, state: secret(), nonce: secret(), ...(code ? { verifier: secret() } : {}) };
-  storage.setItem(PENDING_KEY, JSON.stringify(pending));
   const url = new URL(authorize);
   const params = {
     client_id: clientId,
     redirect_uri: `${origin}${PROVIDER_RETURN_PATH}`,
     response_type: code ? 'code' : 'id_token',
-    // After the #, so no server log ever holds the answer.
-    response_mode: 'fragment',
+    response_mode: responseMode,
     scope,
-    state: pending.state,
-    // The server is given the nonce itself and compares its hash.
-    nonce: hex(await sha256(pending.nonce)),
+    state,
+    nonce,
     prompt: 'select_account',
-    ...(code ? { code_challenge: base64Url(await sha256(pending.verifier)), code_challenge_method: 'S256' } : {}),
+    ...(code ? { code_challenge: base64Url(await sha256(verifier)), code_challenge_method: 'S256' } : {}),
   };
   for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value);
   return url.toString();
+}
+
+/** The provider's page for this tab's sign-in. `back` is the accounts page to finish on. */
+export async function providerSignInAddress(provider, back, { origin, storage }) {
+  const { code } = PROVIDERS[provider];
+  const pending = { provider, back, state: secret(), nonce: secret(), ...(code ? { verifier: secret() } : {}) };
+  storage.setItem(PENDING_KEY, JSON.stringify(pending));
+  return providerAddress(provider, {
+    origin,
+    state: pending.state,
+    verifier: pending.verifier,
+    // The server is given the nonce itself and compares its hash.
+    nonce: hex(await sha256(pending.nonce)),
+    // After the #, so no server log ever holds the answer.
+    responseMode: 'fragment',
+  });
 }
 
 export const isProviderReturn = (location) => String(location.pathname || '').replace(/\/+$/, '') === PROVIDER_RETURN_PATH;
@@ -71,12 +82,14 @@ function takePending(storage) {
   return pending && comesBackToAccounts(pending.provider) ? pending : null;
 }
 
-async function idTokenFor(pending, answer, { origin, fetchImpl, timeoutMs }) {
+/** The provider's signed answer, or '' when there is none. */
+export async function idTokenFor(pending, answer, { origin, fetchImpl, timeoutMs, headers }) {
   const provider = PROVIDERS[pending.provider];
   if (!provider.code) return answer.get('id_token') || '';
   if (!answer.get('code')) return '';
   const response = await fetchImpl(`${MICROSOFT}/token`, {
     method: 'POST',
+    ...(headers ? { headers } : {}),
     body: new URLSearchParams({
       client_id: provider.clientId,
       grant_type: 'authorization_code',

@@ -2,6 +2,7 @@
 // included, through the phone's own sign-in sheet.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import {
   NATIVE_OAUTH_REQUEST,
@@ -106,6 +107,10 @@ function fakeSupabase() {
         url.searchParams.set('redirect_to', args.options.redirectTo);
         return { data: { url: url.toString() }, error: null };
       },
+      signInWithIdToken: async (given) => {
+        calls.push(['signInWithIdToken', given]);
+        return { data: { session: { access_token: 'at', refresh_token: 'rt' } }, error: null };
+      },
       exchangeCodeForSession: async (code) => {
         calls.push(['exchangeCodeForSession', code]);
         return { data: { session: { access_token: 'at', refresh_token: 'rt' } }, error: null };
@@ -172,6 +177,38 @@ test('the phone\'s sign-in question names kalvoe.com, never the sign-in server (
   assert.ok(isAllowedOAuthStartUrl(now, EXPO_GO_CAPS.oauthRedirectTo), 'the shell opens it');
   assert.equal(new URL(await openedBy(EXPO_GO_CAPS)).origin, SIGN_IN_SERVER, 'an older shell refuses any other address');
   assert.match(read('mobile-expo/App.tsx'), /kalvoeSignIn: true,/);
+});
+
+test('from accounts.kalvoe.com the app gets the signed answer and signs in with its own number (KAL-1075)', async () => {
+  const signIn = async (answer) => {
+    const fake = fakeSupabase();
+    const { win, posted } = fakeWindow({
+      caps: { ...EXPO_GO_CAPS, kalvoeSignIn: true },
+      answer: (m) => ({ requestId: m.requestId, ok: true, url: `${EXPO_GO_CAPS.oauthRedirectTo}?${answer(new URL(m.url).searchParams)}` }),
+    });
+    const client = fake.createSignInClient();
+    const ask = client.auth.signInWithOAuth;
+    client.auth.signInWithOAuth = async (args) => {
+      const { data } = await ask(args);
+      return { data: { url: data.url.replace('https://proj.supabase.co', SIGN_IN_SERVER) }, error: null };
+    };
+    const result = await signInThroughNativeSession({
+      supabase: fake.supabase, createSignInClient: () => client,
+      provider: 'google', redirectTo: EXPO_GO_CAPS.oauthRedirectTo, win,
+    });
+    return { result, calls: fake.calls, asked: new URL(posted[0].url).searchParams };
+  };
+
+  const { result, calls, asked } = await signIn((sent) => `id_token=signed&state=${sent.get('app_state')}`);
+  assert.deepEqual(result.user, { id: 'u1' });
+  const [, given] = calls[1];
+  assert.equal(calls[1][0], 'signInWithIdToken');
+  assert.deepEqual({ provider: given.provider, token: given.token }, { provider: 'google', token: 'signed' });
+  assert.equal(createHash('sha256').update(given.nonce).digest('hex'), asked.get('app_nonce'));
+  assert.deepEqual(calls[2], ['setSession', { access_token: 'at', refresh_token: 'rt' }]);
+
+  assert.deepEqual((await signIn(() => 'code=one-time')).calls[1], ['exchangeCodeForSession', 'one-time'], 'a code still works');
+  await assert.rejects(signIn(() => 'id_token=signed&state=another'), /did not come back/);
 });
 
 test('Microsoft: a cancel is quiet and a provider error is shown', async () => {
