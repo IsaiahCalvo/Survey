@@ -75,6 +75,7 @@ import {
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
 import { RowsInTurn } from './rowsInTurn.js';
+import { KeepPlace, placeStyle } from './keepPlace.js';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
 import { clearDocumentsViewRequest, peekDocumentsViewRequest, publishDocumentsRail } from './documentsRail.js';
 import { HOME_VIEW_LABEL, HomeFilterButton, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
@@ -448,6 +449,7 @@ export default function DocumentsLedger({
   const [tagPopover, setTagPopover] = useState(null);
   const [listWidth, setListWidth] = useState(0);
   const listScrollRef = useRef(null);
+  const mobileListRef = useRef(null);
   /* KAL-907: read the list's width before the first paint. It used to start
      at 0 and wait for the ResizeObserver, so the first frame drew every
      column and then dropped the ones that do not fit. */
@@ -1745,7 +1747,8 @@ export default function DocumentsLedger({
     >
       <div className="documents-ledger-body" style={{ padding: '0 8px 8px 8px', flex: 1, minHeight: 0 }}>
         <div ref={dropCardRef} className="card documents-desktop-card" style={{ display: 'grid', gridTemplateColumns: showPreview ? 'minmax(0, 2.2fr) minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 0fr)', height: '100%', overflow: 'hidden' }}>
-          <div ref={listScrollRef} className="slim-scroll documents-ledger-scroll" style={{ overflow: 'auto', borderRight: previewPaneShown ? '1px solid var(--ink-500)' : 0 }}>
+          <div ref={listScrollRef} className="slim-scroll documents-ledger-scroll" style={{ overflow: 'auto', ...placeStyle(), borderRight: previewPaneShown ? '1px solid var(--ink-500)' : 0 }}>
+            <KeepPlace items={docs} box={listScrollRef} />
             {deviceNotice}
             <div>
               {/* KAL-907 round 4: the review and register chip rows moved
@@ -2155,7 +2158,8 @@ export default function DocumentsLedger({
             </aside>
           )}
         </div>
-        <div className="documents-mobile-list slim-scroll">
+        <div ref={mobileListRef} className="documents-mobile-list slim-scroll" style={placeStyle()}>
+          <KeepPlace items={docs} box={mobileListRef} />
           {deviceNotice}
           {filterChipsOn && reviewOn && mapped.length > 0 && (
             <ReviewChips filter={reviewFilter} onChange={setReviewFilter} counts={reviewCounts} phone />
