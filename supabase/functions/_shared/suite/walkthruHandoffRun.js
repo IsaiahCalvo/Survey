@@ -1180,7 +1180,8 @@ async function sendDrawings({
     const parts = place ? await place({ floor, ...whole }) : [whole];
     for (const part of parts) {
       const markups = part.markups || floor.markups;
-      for (const { mark } of markups || []) if (mark?.id) totals.markIds.push(mark.id);
+      // The walk's own list too: a mark left to Plot's sheet is not put on it, and is still in the walk.
+      for (const { mark } of [...(floor.markups || []), ...(markups || [])]) if (mark?.id) totals.markIds.push(mark.id);
       const { name, nodes: floorNodes, pageLocations: floorPageLocations } = part;
       const { blob: floorBlob, sha } = part.same ? { blob: part.blob, sha: part.document.content_sha256 } : await fileOfItsOwn(part.blob, takenBytes, part.document?.id);
       const pageLocationsMeta = buildPageLocationsMeta(floorPageLocations);
