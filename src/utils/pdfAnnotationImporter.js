@@ -6102,6 +6102,19 @@ function normalizeImportedAppCallout(metadata) {
 }
 
 /**
+ * What pdf-lib reads and pdf.js leaves out. Plain values only: a worker hands
+ * the same answer over (pdfRawAnnotationsOffThread.js).
+ */
+export async function readRawPdfAnnotations(rawPdfBytes) {
+  const rawPdf = parseRawPdf(rawPdfBytes);
+  const [rawAnnotationIndex, appLayerState] = await Promise.all([
+    buildRawAnnotationMetadataById(rawPdf),
+    readAppLayerStateFromPdf(rawPdf),
+  ]);
+  return { rawAnnotationIndex, appLayerState };
+}
+
+/**
  * Import all annotations from a PDF document
  * @param {PDFDocumentProxy} pdfDoc - PDF.js document
  * @returns {Promise<Object>} { annotationsByPage: {}, unsupportedTypes: [], unsupportedCounts: {} }
@@ -6118,11 +6131,9 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
   const rawBytes = options.rawPdfBytes
     ? plainPdfBytes(options.rawPdfBytes).catch(() => options.rawPdfBytes)
     : Promise.resolve(options.rawPdfBytes);
-  const rawPdf = rawBytes.then(parseRawPdf);
-  const [rawAnnotationIndex, appLayerState] = await Promise.all([
-    buildRawAnnotationMetadataById(rawPdf),
-    readAppLayerStateFromPdf(rawPdf),
-  ]);
+  const { rawAnnotationIndex, appLayerState } = await rawBytes.then(
+    options.readRawAnnotations || readRawPdfAnnotations,
+  );
   const rawMetadataById = rawAnnotationIndex?.metadataById || null;
   const rawDirectCandidatesByPage =
     rawAnnotationIndex?.directCandidatesByPage || new Map();

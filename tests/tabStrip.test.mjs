@@ -13,6 +13,7 @@ import {
   pickActiveTabAfterClose,
   planTabRestore,
   readTabSession,
+  savedPlace,
   serializeTabSession,
   tabIdsForCloseAction,
   tabSessionStorageKey,
@@ -153,6 +154,29 @@ test('restore plan: saved order, deleted or unshared documents skipped, open one
   assert.equal(activeGone.activeDocumentId, null, 'a vanished active document leaves Home in front');
 
   assert.deepEqual(planTabRestore(null, library, [home]), { rows: [], activeDocumentId: null, skipped: [] });
+});
+
+test('a document comes back on its page, at its zoom', () => {
+  const zoomed = { ...cloud(1), viewState: { pageNum: 21, zoomMode: 'manual', scale: 1.38, place: { page: 22, x: 306, y: 785 } } };
+  const fitted = { ...cloud(2), viewState: { pageNum: 7, zoomMode: 'fitWidth', scale: 1.01, place: { page: 7, x: 306, y: 410 } } };
+  // Not brought to the front since the last start: it keeps the place it had.
+  const waiting = { ...cloud(3), viewState: null, startAt: { page: 4, mode: 'fitPage' } };
+  const untouched = { ...cloud(4), viewState: { pageNum: 1, zoomMode: 'fitPage', scale: 0.96 } };
+  const storage = memoryStorage();
+  writeTabSession(storage, 'user-a', serializeTabSession([home, zoomed, fitted, waiting, untouched], 't1'));
+  const plan = planTabRestore(readTabSession(storage, 'user-a'), [1, 2, 3, 4].map((n) => ({ id: `doc-${n}` })));
+  assert.deepEqual(plan.places, {
+    'doc-1': { page: 22, mode: 'manual', scale: 1.38, x: 306, y: 785 },
+    'doc-2': { page: 7, mode: 'fitWidth', x: 306, y: 410 },
+    'doc-3': { page: 4, mode: 'fitPage' },
+  });
+  // A fitted sheet keeps the zoom it had, for a window of the same size.
+  const fit = { scale: 0.7631, w: 1440, h: 868 };
+  assert.deepEqual(savedPlace({ pageNum: 3, zoomMode: 'fitPage', scale: 0.76, place: { page: 3, x: 1, y: 2, fit } }), { page: 3, mode: 'fitPage', x: 1, y: 2, fit });
+  assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', x: 1, y: 2, fit }), { page: 3, mode: 'fitPage', x: 1, y: 2, fit });
+  assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', fit: { scale: 0, w: 1440, h: 868 } }), { page: 3, mode: 'fitPage' });
+  // A broken record opens at the start.
+  for (const bad of [null, {}, { page: 0 }, { page: 'x', mode: 'manual', scale: 2 }, { page: 1, mode: 'manual', scale: 0 }]) assert.equal(savedPlace(bad), null);
 });
 
 test('the library counts as loaded only with a real document in it', () => {

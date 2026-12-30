@@ -17,8 +17,9 @@ test('the owned page renderer mounts the selectable text layer on each live page
     viewerSource,
     // Mounted for Text Select and, where a mouse / pen can hover, for Pan
     // (Pan selects text after a 200 ms rest - owner 2026-10-14). Not on a page
-    // shown too small to read (KAL-1002).
-    /\(textSelectionLayerActive \|\| panTextHoverSelect\)\s*&& pageTextIsPickable\(s\.w, s\.h, scale, \{[^}]*\}\)\s*&&\s*\([\s\S]*?<PdfjsTextLayer[\s\S]*?pdf=\{pdfRef\.current\}[\s\S]*?pageNumber=\{i \+ 1\}[\s\S]*?scale=\{scale\}[\s\S]*?rotation=\{rotation\}[\s\S]*?interactive/,
+    // shown too small to read (KAL-1002), but for the one whose "Text on this
+    // page" was picked (KAL-1053).
+    /\(textSelectionLayerActive \|\| panTextHoverSelect\)\s*&& \(textWantedPage === i \+ 1 \|\| pageTextIsPickable\(s\.w, s\.h, scale, \{[^}]*\}\)\)\s*&&\s*\([\s\S]*?<PdfjsTextLayer[\s\S]*?pdf=\{pdfRef\.current\}[\s\S]*?pageNumber=\{i \+ 1\}[\s\S]*?scale=\{scale\}[\s\S]*?rotation=\{rotation\}[\s\S]*?interactive/,
   );
 });
 

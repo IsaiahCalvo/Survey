@@ -17,7 +17,9 @@ export function normalizeViewState(viewState) {
     zoomMode: viewState.zoomMode || ZOOM_MODES.MANUAL,
     scrollMode: 'continuous',
     scrollLeft: Number.isFinite(viewState.scrollLeft) ? Math.round(viewState.scrollLeft) : 0,
-    scrollTop: Number.isFinite(viewState.scrollTop) ? Math.round(viewState.scrollTop) : 0
+    scrollTop: Number.isFinite(viewState.scrollTop) ? Math.round(viewState.scrollTop) : 0,
+    // The spot of the page in the middle of the view, for a tab that comes back after a reload.
+    ...(viewState.place ? { place: viewState.place } : {})
   };
 }
 
