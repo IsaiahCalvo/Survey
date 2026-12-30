@@ -1,8 +1,9 @@
 // Nightly 'line-endings': Drawboard's Endings control for the Line and Arrow
-// tools. A Start | End switch, a quick row of five heads (None, Slash, Square
-// and Open arrow are fixed; the fifth is the current pick) and a chevron that
-// opens all ten in a 5 x 2 grid. Each tile draws the head the page will draw
-// (the same spec, Drawboard's sizes) and is named by the shared tooltip chip.
+// tools. A Start | End switch over all ten heads, each shown once, in two even
+// rows of five that fill the width (owner 2026-12-30, KAL-1064: a quick row
+// above the full grid showed the first five twice). Each tile draws the head
+// the page will draw (the same spec, Drawboard's sizes) and is named by the
+// shared tooltip chip.
 //
 // It works on the one picked line when there is one (the change is an Undo
 // step on that mark) and otherwise on the tool's own remembered ends.
@@ -16,11 +17,8 @@ import {
 } from '../utils/lineRenderHelpers.js';
 import { parsePickedLineEnds, setLineEndingDefault, useLineEndingDefaults } from '../utils/lineEndingDefaults.js';
 import { TRANSFORM_SELECTION_EVENT } from '../utils/selectionProperties.js';
-import Icon from '../Icons';
 import AnnotationDropdown from './AnnotationDropdown.jsx';
 import './LineEndingsPicker.css';
-
-const QUICK_FIXED = LINE_ENDING_GRID_ORDER.slice(0, 4);
 
 /**
  * The ends the picker shows and what a pick does: the picked line's own heads
@@ -111,14 +109,9 @@ export function LineEndingsMenu({ api, tool, tip, compact = false }) {
 
 export default function LineEndingsPicker({ control, tip, compact = false }) {
   const [side, setSide] = useState('end');
-  const [expanded, setExpanded] = useState(false);
   if (!control) return null;
   const current = side === 'start' ? control.start : control.end;
-  // The fifth quick tile is the current pick when it is not one of the four
-  // fixed ones (Drawboard); otherwise the next head in the grid.
   // Lines that do not share a head ('mixed') show none pressed.
-  const fifth = QUICK_FIXED.includes(current) || !LINE_ENDING_GRID_ORDER.includes(current) ? LINE_ENDING_GRID_ORDER[4] : current;
-  const quick = [...QUICK_FIXED, fifth];
   const tile = (style) => {
     const name = LINE_ENDING_NAMES[style] || style;
     const pressed = style === current;
@@ -156,25 +149,9 @@ export default function LineEndingsPicker({ control, tip, compact = false }) {
           ))}
         </div>
       </div>
-      <div className="line-endings__row" role="group" aria-label={side === 'start' ? 'Start ending' : 'End ending'}>
-        {quick.map(tile)}
-        <button
-          type="button"
-          className={`line-endings__more${expanded ? ' is-open' : ''}`}
-          aria-label={expanded ? 'Fewer endings' : 'All endings'}
-          aria-expanded={expanded}
-          data-line-endings-more="true"
-          {...(tip ? tip(expanded ? 'Fewer endings' : 'All endings', 'below') : {})}
-          onClick={() => setExpanded((open) => !open)}
-        >
-          <Icon name="chevronDown" size={12} color="currentColor" />
-        </button>
+      <div className="line-endings__grid" role="group" aria-label={side === 'start' ? 'Start ending' : 'End ending'}>
+        {LINE_ENDING_GRID_ORDER.map(tile)}
       </div>
-      {expanded && (
-        <div className="line-endings__grid" role="group" aria-label="All endings">
-          {LINE_ENDING_GRID_ORDER.map(tile)}
-        </div>
-      )}
     </div>
   );
 }
