@@ -140,13 +140,13 @@ const covered = (page, selector) => page.evaluate((sel) => {
 
 for (const width of [1440, 1024, 911]) {
   cases.push({
-    name: `the cards that stay open cover no pinned tool and no part of the Survey panel, ${width} wide`, kind: 'look',
+    name: `nothing covers the pinned tools or the Survey panel: Properties, Stamp, Signature, a picked mark’s bar, ${width} wide`, kind: 'look',
     async run(t) {
       const user = await t.makeUser('cards');
       const doc = await t.makeDoc(user, { name: 'Cards.pdf' });
       const page = await t.openWindow({ user, width, height: width === 911 ? 512 : 800 });
       await t.openDoc(page, doc);
-      const checks = {};
+      const checks = {}; let a0;
       const look = async (card, survey) => {
         await t.wait(500);
         const shown = await page.evaluate(() => [...document.querySelectorAll('.props-panel')].some((el) => el.checkVisibility()));
@@ -163,9 +163,21 @@ for (const width of [1440, 1024, 911]) {
         }
         await t.idle(page);
         if (!survey) await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.45]);
-        await t.idle(page); const a = await t.at(page, 0.3, 0.38); await page.mouse.click(a.x, a.y); await t.wait(500);
+        await t.idle(page); a0 = await t.at(page, 0.3, 0.38); await page.mouse.click(a0.x, a0.y); await t.wait(500);
         const more = t.button(page, 'Expand menu'); if (await more.isVisible().catch(() => false)) await more.click();
         await look('Properties', survey); await t.idle(page);
+      }
+      // Properties shut again: now the bar over a picked mark, close to the pins.
+      await press(t, page, 'Survey'); await t.wait(400);
+      await page.mouse.click(a0.x, a0.y); await t.wait(500);
+      const less = t.button(page, 'Collapse menu'); if (await less.isVisible().catch(() => false)) await less.click();
+      for (const y of [0.12, 0.35, 0.5, 0.65]) {
+        await t.draw(page, 'r', [0.84, y - 0.03, 0.95, y + 0.03]); await t.idle(page);
+        const edge = await t.at(page, 0.84, y); await page.mouse.click(edge.x, edge.y); await t.wait(450);
+        const bar = await page.evaluate(() => document.querySelector('[data-selection-quick-bar]')?.dataset.visible === 'true');
+        const over = await covered(page, '.pinned-dock');
+        checks[`the bar at ${y}${bar ? '' : ' (not shown)'}${over.length ? ` (${over[0]})` : ''}`] = bar && !over.length;
+        await t.idle(page);
       }
       return t.share(checks);
     },

@@ -497,6 +497,7 @@ export default function SelectionQuickBar({
           dock: dockedNow ? dockedBarPosition(room, bar.offsetWidth, bar.offsetHeight) : null,
           selectionRect: selection.frame,
           keepOut: selection.keepOut,
+          avoid: phoneNow ? [] : [visibleRect(shownElement('.pinned-dock'))],
           preferBelow: selection.preferBelow,
           bounds: room,
           barWidth: bar.offsetWidth,

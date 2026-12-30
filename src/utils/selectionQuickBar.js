@@ -131,6 +131,7 @@ export function fitSelectionQuickBar(bar, room) {
 export function computeSelectionQuickBarPosition({
   selectionRect,
   keepOut = [],
+  avoid = [],
   dock = null,
   preferBelow = false,
   bounds,
@@ -182,7 +183,22 @@ export function computeSelectionQuickBarPosition({
     { left: Math.ceil(guards.right + QUICK_MENU_GAP), top, side: 'right' },
     { left: Math.floor(guards.left - QUICK_MENU_GAP - width), top, side: 'left' },
   ];
-  return candidates.find((spot) => fits(spot.left, spot.top) && clear(spot.left, spot.top)) || null;
+  const good = (spot) => fits(spot.left, spot.top) && clear(spot.left, spot.top);
+  // Off the pinned tools too: where the bar would lie over them it slides
+  // sideways, else takes another side. Over them beats no bar at all.
+  const solid = (avoid || []).filter(Boolean);
+  const hit = (spot) => solid.find((r) => spot.left < r.right + QUICK_MENU_GAP && spot.left + width > r.left - QUICK_MENU_GAP
+    && spot.top < r.bottom + QUICK_MENU_GAP && spot.top + height > r.top - QUICK_MENU_GAP);
+  for (const spot of solid.length ? candidates : []) {
+    const over = hit(spot);
+    const tries = over ? [
+      { ...spot, left: Math.floor(over.left - QUICK_MENU_GAP - width) },
+      { ...spot, left: Math.ceil(over.right + QUICK_MENU_GAP) },
+    ].sort((a, b) => Math.abs(a.left - spot.left) - Math.abs(b.left - spot.left)) : [spot];
+    const free = tries.find((next) => good(next) && !hit(next));
+    if (free) return free;
+  }
+  return candidates.find(good) || null;
 }
 
 /** The selection frame: the union of the page layers' selection overlays. */
