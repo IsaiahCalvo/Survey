@@ -93,6 +93,8 @@ export async function pdfDrawingHash(bytes, loadPdfLib = () => import('pdf-lib')
   }
 }
 
+// pdf-lib rests after every 100 objects unless told otherwise, and a job has many drawings to read.
+const PARSE_SPEED = 1500;
 const PAGE_KEYS = ['MediaBox', 'CropBox', 'Rotate', 'Resources', 'Contents', 'Annots', 'Group'];
 const NOT_DRAWN = new Set(['/Parent', '/P', '/Metadata', '/PieceInfo', '/LastModified', '/StructParent', '/StructParents']);
 
@@ -105,7 +107,7 @@ export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib'
   try {
     const pdfLib = await loadPdfLib();
     const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFStream } = pdfLib;
-    const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
+    const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true, parseSpeed: PARSE_SPEED });
     // A page alone and the same page in its set list different pictures and draw the same.
     for (const page of doc.getPages()) keepOwnPictures(pdfLib, doc, page);
     const known = new Map();
@@ -114,7 +116,7 @@ export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib'
         if (known.has(object)) return known.get(object);
         known.set(object, 'loop');
         const words = await say(doc.context.lookup(object));
-        const short = words.length > 64 ? hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(words))) : words;
+        const short = words.length > 1024 ? hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(words))) : words;
         known.set(object, short);
         return short;
       }
@@ -152,10 +154,11 @@ export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib'
 }
 
 export async function sameDrawing(a, b, loadPdfLib) {
-  const [one, two] = await Promise.all([pdfDrawingHash(a, loadPdfLib), pdfDrawingHash(b, loadPdfLib)]);
-  if (one && one === two) return true;
+  if (a.length === b.length && a.every((byte, index) => byte === b[index])) return true;
   const [pagesOne, pagesTwo] = await Promise.all([pdfPageDrawings(a, loadPdfLib), pdfPageDrawings(b, loadPdfLib)]);
-  return Boolean(pagesOne && pagesTwo) && pagesOne.length === pagesTwo.length && pagesOne.every((page, index) => page === pagesTwo[index]);
+  if (pagesOne && pagesTwo) return pagesOne.length === pagesTwo.length && pagesOne.every((page, index) => page === pagesTwo[index]);
+  const [one, two] = await Promise.all([pdfDrawingHash(a, loadPdfLib), pdfDrawingHash(b, loadPdfLib)]);
+  return Boolean(one) && one === two;
 }
 
 /** The same pages, whatever sits on top of them: a form with another answer typed in it (KAL-1033). */
