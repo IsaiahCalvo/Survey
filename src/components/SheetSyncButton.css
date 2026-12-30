@@ -252,6 +252,9 @@
   padding: 10px 14px 14px;
   border-top: 1px solid var(--border);
 }
+/* In a window its words and buttons stand under the title, not further in. */
+[data-dialog-overlay] .sheet-sync-body { padding: 12px 0 0; }
+[data-dialog-overlay] .sheet-sync-link-file { margin-inline: 0; }
 .sheet-sync-body .sheet-sync-note:first-child { margin-top: 0; }
 .sheet-sync-service-block + .sheet-sync-service-block { padding-top: 12px; }
 

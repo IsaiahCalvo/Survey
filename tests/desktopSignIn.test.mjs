@@ -56,7 +56,10 @@ test('Cancel, a refusal and a long wait each end it with no session', async () =
   await assert.rejects(signInWithProviderOnDesktop({ ...refused.args, provider: 'google' }), /Not allowed/);
   const late = setUp({ opened: { timedOut: true } });
   await assert.rejects(signInWithProviderOnDesktop({ ...late.args, provider: 'google' }), /timed out/);
-  for (const { calls } of [cancelled, refused, late]) assert.deepEqual(only(calls, 'session'), []);
+  const shut = setUp();
+  shut.args.win.electronAPI.browserSignIn.open = async () => { throw new Error("Error invoking remote method 'signIn:open'"); };
+  await assert.rejects(signInWithProviderOnDesktop({ ...shut.args, provider: 'google' }), { message: 'Could not open your browser. Try again.' });
+  for (const { calls } of [cancelled, refused, late, shut]) assert.deepEqual(only(calls, 'session'), []);
   assert.equal(isWaitingForBrowser(), false);
 });
 

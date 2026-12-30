@@ -102,8 +102,8 @@ import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from '../utils/zoom
 import { dropSwipe } from '../utils/wheelTail.js';
 import { endTypingOnPlanPress } from '../utils/endTypingAfterPress.js';
 import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
+import { isWebKit } from '../utils/motion.js';
 import { pairedLeft } from '../utils/pageScrollGlide.js';
-import { watchFirstFrames } from '../utils/safariFirstFrames.js';
 import { pairedTiming, refitKeyframes } from '../utils/pageScrollGlide.js';
 import { FLY_SCROLL_MS, flyDurationMs, flyPanAt, isPointInBand, roomBelowPages } from '../utils/viewerFlyTo.js';
 import { isLiveFormWidgetTarget } from '../utils/formWidgetPointerTargets.js';
@@ -3950,8 +3950,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     } catch {
       return;
     }
-    if (a.slide) watchFirstFrames(a.slide);
-    e.waapi = watchFirstFrames(anim);
+    e.waapi = anim;
     refitAnimRef.current = { anim, owner: e, a };
     if (Number.isFinite(a.t0)) {
       // Started from a frame: the slide's own start, or one frame in when the
@@ -4006,7 +4005,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // page redraws: a frame that comes late does not skip the glide ahead,
     // it carries on from where it was, so the move always shows instead of
     // landing in one jump after a stall (owner 2026-12-02).
-    if (a.stallSafe && Number.isFinite(a.lastNow) && now - a.lastNow > ELASTIC_STALL_MS) {
+    // Safari has handed the glide to a thread of its own by now, and a start
+    // moved then is seen a frame late: safariFirstFrames.js does the waiting.
+    if (a.stallSafe && !(a.slide && isWebKit()) && Number.isFinite(a.lastNow) && now - a.lastNow > ELASTIC_STALL_MS) {
       a.t0 += now - a.lastNow - FRAME_MS;
     }
     a.lastNow = now;
@@ -4023,8 +4024,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // in one frame after a 110 ms stall).
     if (a.kind === 'ease' && a.slide && a.slide.startTime != null && !a.pairStarted) {
       a.pairStarted = true;
-      if (now - a.t0 > 2 * FRAME_MS) a.t0 = now - FRAME_MS;
+      if (!isWebKit() && now - a.t0 > 2 * FRAME_MS) a.t0 = now - FRAME_MS;
     }
+    // The slide was still waiting when its `ready` came (safariFirstFrames.js).
+    if (e.waapi && e.waapi.startTime == null && a.slide?.startTime != null) e.waapi.startTime = a.slide.startTime;
     // The re-fit belongs to this ease only: a new release or a new elastic
     // state drops the old animation.
     const held = refitAnimRef.current;

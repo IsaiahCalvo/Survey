@@ -41,6 +41,8 @@ export async function desktopWayOut(win = defaultWindow()) {
       countWaiting(1);
       try {
         return await api.open(kalvoeSignInStart(url));
+      } catch {
+        throw new Error('Could not open your browser. Try again.');
       } finally {
         countWaiting(-1);
       }

@@ -4,46 +4,76 @@ import { isWebKit } from './motion.js';
  * Safari starts a motion's clock when the change is made, and the frame that
  * draws the change is the slowest one: a side panel that slides for 200 ms was
  * half way, or all the way, at the first frame a person saw (KAL-1053). Chrome
- * and Firefox start the clock with that frame. So after a press, Safari's first
- * frames are watched, and a frame that came late does not skip a motion ahead:
- * it goes on from where it was drawn. What runs together (a panel and the page
- * beside it) shares one start and is moved as one.
+ * and Firefox start the clock with that frame. So for a moment after a press,
+ * a new motion in Safari waits at its first picture until that picture is on
+ * screen. What starts together (a panel and the page beside it) waits and
+ * leaves together.
+ *
+ * It is caught as soon as the page has changed, ahead of the next frame: that
+ * frame begins by handing each running transform and opacity to a thread of
+ * its own, and one caught after that was seen to arrive, hop back and arrive
+ * again.
  */
-const FRAME = 1000 / 60;
-const LATE = 34;
-const FRAMES = 5;
-
-const made = new Set();
-/** A motion made by script beside a panel's: it may run out before the first frame, and Safari then lists it no more. */
-export const watchFirstFrames = (animation) => { if (isWebKit()) made.add(animation); return animation; };
+const WATCH_MS = 700;
+const LATE_MS = 34;
+const MOST_FRAMES = 5;
 
 export function installFirstFrames(win = window, on = isWebKit()) {
   const doc = win?.document;
   if (!on || typeof doc?.getAnimations !== 'function' || !doc.timeline) return () => {};
-  let left = 0; let pressed = 0; let last = null; let known = new Set();
-  const finite = (a) => { try { return Number.isFinite(a.effect?.getComputedTiming().endTime); } catch { return false; } };
-  const step = () => {
-    const now = doc.timeline.currentTime;
-    const late = last == null ? 0 : now - last;
-    last = now;
-    const all = doc.getAnimations().filter(finite);
-    // Safari no longer lists one that ran out inside the late frame.
-    for (const a of new Set([...known, ...made, ...all])) {
-      if (a.startTime == null || a.playState === 'idle' || a.playState === 'paused') continue;
-      // Started by the press and not drawn yet: it starts here.
-      if (!known.has(a)) { if (a.startTime >= pressed && now - a.startTime > FRAME) a.startTime = now; }
-      else if (late > LATE) a.startTime += late - FRAME;
-    }
-    known = new Set([...known, ...all].filter((a) => a.playState === 'running'));
-    made.clear();
-    left -= 1;
-    if (left > 0) win.requestAnimationFrame(step); else { last = null; known = new Set(); }
+  let until = 0; let pressed = null; let seen = new WeakSet(); let held = null; let last = 0;
+  const canWait = (a) => {
+    if (a.playState !== 'running' || !a.effect) return false;
+    // Already drawn, or put part way by script.
+    if (a.startTime == null ? a.currentTime > 0 : a.startTime < pressed) return false;
+    try { return Number.isFinite(a.effect.getComputedTiming().endTime); } catch { return false; }
   };
-  const watch = () => {
-    if (left <= 0) { pressed = doc.timeline.currentTime; win.requestAnimationFrame(step); }
-    left = FRAMES;
+  const look = () => {
+    if (pressed == null) return;
+    for (const a of doc.getAnimations()) {
+      if (seen.has(a)) continue;
+      seen.add(a);
+      if (!canWait(a)) continue;
+      // One given its start by script has run on since the press.
+      if (a.startTime != null) a.currentTime = 0;
+      a.pause();
+      // One that comes while others wait leaves with them.
+      held ??= { frames: 0, of: [] };
+      held.of.push(a);
+    }
+  };
+  const changes = new win.MutationObserver(look);
+  const frame = () => {
+    const now = doc.timeline.currentTime;
+    if (held) {
+      held.frames += 1;
+      // The frames after the first are slow too while the page settles.
+      if ((held.frames > 1 && now - last < LATE_MS) || held.frames >= MOST_FRAMES) {
+        for (const a of held.of) if (a.playState === 'paused') a.play();
+        held = null;
+      }
+    }
+    last = now;
+    if (held || now < until) { win.requestAnimationFrame(frame); return; }
+    pressed = null;
+    changes.disconnect();
+  };
+  const watch = (event) => {
+    // A letter typed in a field moves nothing, and looking takes time.
+    if (event?.key?.length === 1 && !event.metaKey && !event.ctrlKey && (event.target?.isContentEditable || /^(INPUT|TEXTAREA)$/.test(event.target?.tagName))) return;
+    const now = doc.timeline.currentTime;
+    until = now + WATCH_MS;
+    if (pressed != null) return;
+    pressed = now;
+    // What already runs has been drawn.
+    seen = new WeakSet(doc.getAnimations());
+    changes.observe(doc.documentElement, { subtree: true, childList: true, attributes: true });
+    win.requestAnimationFrame(frame);
   };
   const events = ['click', 'pointerup', 'keydown'];
   events.forEach((name) => win.addEventListener(name, watch, true));
-  return () => events.forEach((name) => win.removeEventListener(name, watch, true));
+  return () => {
+    changes.disconnect();
+    events.forEach((name) => win.removeEventListener(name, watch, true));
+  };
 }
