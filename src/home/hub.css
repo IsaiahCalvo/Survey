@@ -4709,8 +4709,19 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     height: auto;
     padding: 8px 10px 8px 4px;
   }
+  /* Owner 2026-12-30 (KAL-1068, "way too close to the text"): the 44px button
+     spilled out of the 22px column to the right, so the dots stood 8px from
+     the name and 26px from the edge. The lead cell now fills the whole strip
+     from the card's edge to the name (0 to 34px), and the dots, or Select's
+     box, stand in its middle. The tap box keeps its 44px from the edge in. */
   .survey-hub .documents-mobile-list .mobile-doc-card > :first-child {
     transform: none;
+    margin-inline: -4px -8px;
+    grid-template-columns: 100%;
+  }
+  .survey-hub .documents-mobile-list .mobile-doc-card > :first-child > button[aria-label="More"] {
+    justify-self: start;
+    padding-right: 10px;
   }
 
   /* The LAST row still closes the list with a line when the panel runs on
