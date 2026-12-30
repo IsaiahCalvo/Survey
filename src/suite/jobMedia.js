@@ -39,6 +39,9 @@ export function markerMedia(marker, { suiteId, markerId, stepOf = () => null }) 
 // A send can be 150 MB. The rest is room for what the job says.
 export const MEDIA_ROOM = 140 * 1024 * 1024;
 
+// Read at a time. A job with hundreds of photos took minutes one by one.
+const FILES_AT_ONCE = 4;
+
 /**
  * Puts the files that fit in the job file, photos first: a long video never
  * takes their room. Never fails the send: `left` says what stayed out.
@@ -49,9 +52,20 @@ export async function packMedia({ zip, media, read, room, words = ['photo or vid
   let bytes = 0;
   let unread = 0;
   let over = 0;
-  for (const { ref, ...record } of inOrder) {
-    if (bytes + (Number(ref.size) || 0) > room) { over += 1; continue; }
-    const blob = await Promise.resolve().then(() => read(ref)).catch(() => null);
+  const sizeOf = ({ ref }) => Number(ref.size) || 0;
+  const start = ({ ref }) => Promise.resolve().then(() => read(ref)).catch(() => null);
+  const reading = [];
+  for (const [at, item] of inOrder.entries()) {
+    const { ref: _ref, ...record } = item;
+    if (!reading.length && bytes + sizeOf(item) > room) { over += 1; continue; }
+    // The next ones start now only while they surely fit: one that can't is never downloaded.
+    let ahead = reading.reduce((sum, one) => sum + one.size, bytes);
+    for (let next = at + reading.length; reading.length < FILES_AT_ONCE && next < inOrder.length; next += 1) {
+      ahead += sizeOf(inOrder[next]);
+      if (ahead > room) break;
+      reading.push({ size: sizeOf(inOrder[next]), blob: start(inOrder[next]) });
+    }
+    const blob = await reading.shift().blob;
     if (!blob?.size) { unread += 1; continue; }
     if (bytes + blob.size > room) { over += 1; continue; }
     bytes += blob.size;
