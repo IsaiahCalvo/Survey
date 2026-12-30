@@ -342,4 +342,8 @@
   .item-detail__head .hub-icon-btn { width: 36px; }
   .item-detail__head .hub-icon-btn::after { content: ''; position: absolute; inset: -10px -2px; }
   .item-link-row .hub-icon-btn::after { content: ''; position: absolute; inset: -6px -10px -6px -2px; }
+  :is(.item-tag, .item-comment) button { position: relative; }
+  .item-tag button::after { content: ''; position: absolute; inset: -14px -10px -14px -16px; }
+  .item-comment .hub-icon-btn::after { content: ''; position: absolute; inset: -8px; }
+  .item-detail.is-sheet .item-tags-field { gap: 8px; }
 }

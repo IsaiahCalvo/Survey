@@ -186,6 +186,8 @@
 /* A finger gets room round the small boxes on a photo and on its day, the
    Download corner, and the bar's buttons (KAL-1018). What is drawn stays. */
 @media (pointer: coarse) {
+  /* The whole corner of the 64px photo; the rest of it still opens the photo. */
+  .item-photo-remove::after { content: ''; position: absolute; inset: -2px -2px -14px -14px; }
   .photo-check:not(.photo-tile-check), .project-photos__bar :is(.item-chip, .hub-btn), .project-photos__bulk .hub-btn { position: relative; }
   .photo-check::after, .photo-tile-download::after, .project-photos__bar :is(.item-chip, .hub-btn)::after, .project-photos__bulk .hub-btn::after { content: ''; position: absolute; }
   .photo-check::after { inset: -14px; }
