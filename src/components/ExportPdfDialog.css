@@ -79,3 +79,10 @@
 .xpdf-page.is-on .xpdf-check { background: var(--accent); border-color: var(--accent); }
 .xpdf-page[data-last-on="true"] { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .xpdf-check { transition: none; } }
+/* On a phone it stands on the bottom edge and is only as tall as what it
+   holds (it filled the screen, half of it empty). */
+@media (max-width: 640px) {
+  .pdft-overlay:has(.xpdf-body) { align-items: flex-end; }
+  .pdft-card:has(.xpdf-body) { height: auto; max-height: calc(100% - max(24px, env(safe-area-inset-top))); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .pdft-card:has(.xpdf-body) .pdft-head { padding-top: 12px; }
+}
