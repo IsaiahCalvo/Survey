@@ -3,7 +3,8 @@
 import { renderPage, canvasToBytes } from './browser.js';
 import { ToolError } from './errors.js';
 
-const FONT = '"Segoe Script", "Snell Roundhand", "Brush Script MT", "Apple Chancery", cursive';
+// Allura comes with the page (main.js), so a name looks the same everywhere.
+const FONT = 'Allura, "Segoe Script", "Snell Roundhand", "Brush Script MT", "Apple Chancery", cursive';
 const INK = { black: '#111', blue: '#1a3fb3' };
 
 export function makeSign({ h, rerender, root }) {
@@ -20,16 +21,16 @@ export function makeSign({ h, rerender, root }) {
       const text = sig.name.trim();
       if (!text) return null;
       const m = document.createElement('canvas').getContext('2d');
-      m.font = `italic 120px ${FONT}`;
-      const w = Math.ceil(m.measureText(text).width) + 40;
+      m.font = `120px ${FONT}`;
+      const w = Math.ceil(m.measureText(text).width) + 100;
       const c = document.createElement('canvas');
       c.width = Math.min(4000, w);
       c.height = 190;
       const ctx = c.getContext('2d');
-      ctx.font = `italic 120px ${FONT}`;
+      ctx.font = `120px ${FONT}`;
       ctx.fillStyle = ink;
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, 20, 95, c.width - 40);
+      ctx.fillText(text, 50, 95, c.width - 100);
       return c;
     }
     const pts = sig.strokes.flat();
@@ -83,6 +84,9 @@ export function makeSign({ h, rerender, root }) {
     sig.box.x = Math.min(Math.max(0, sig.box.x), 1 - sig.box.w);
     sig.box.y = Math.min(Math.max(0, sig.box.y), 1 - sig.box.h);
   }
+
+  // The font arrives after the first letters: ask for it, then paint again.
+  const fontReady = () => Promise.resolve(document.fonts?.load('120px Allura', sig.name || 'A')).catch(() => {});
 
   function refresh(file) {
     sig.art = paint();
@@ -254,7 +258,7 @@ export function makeSign({ h, rerender, root }) {
     const seg = (label, key, choices) => h('div', { class: 'opt' }, h('span', { class: 'olabel' }, label),
       h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label }, choices.map(([v, l]) => h('button', {
         type: 'button', role: 'radio', 'aria-checked': String(sig[key] === v),
-        onclick: () => { sig[key] = v; sig.art = paint(); fitBox(file); rerender(); },
+        onclick: () => { sig[key] = v; if (v === 'type') void fontReady(); sig.art = paint(); fitBox(file); rerender(); },
       }, l))));
     const out = [seg('Signature', 'mode', [['draw', 'Draw'], ['type', 'Type']])];
     if (sig.mode === 'draw') {
@@ -262,7 +266,7 @@ export function makeSign({ h, rerender, root }) {
         h('div', { class: 'seg' }, h('button', { type: 'button', onclick: () => { sig.strokes = []; refresh(file); rerender(); } }, 'Clear'))));
     } else {
       out.push(h('div', { class: 'opt' }, h('label', { class: 'olabel', for: 'opt-name' }, 'Your name'),
-        h('input', { id: 'opt-name', type: 'text', autocomplete: 'name', value: sig.name, oninput: (e) => { sig.name = e.target.value; refresh(file); } })));
+        h('input', { id: 'opt-name', type: 'text', autocomplete: 'name', value: sig.name, oninput: (e) => { sig.name = e.target.value; refresh(file); void fontReady().then(() => refresh(file)); } })));
     }
     out.push(seg('Ink', 'color', [['black', 'Black'], ['blue', 'Blue']]));
     out.push(h('label', { class: 'opt check' }, h('input', { type: 'checkbox', checked: sig.date, onchange: (e) => { sig.date = e.target.checked; } }), h('span', {}, 'Add today\'s date under it')));
@@ -271,6 +275,7 @@ export function makeSign({ h, rerender, root }) {
   }
 
   async function run(file) {
+    if (sig.mode === 'type') await fontReady();
     const art = paint();
     if (!art || !sig.box) throw new ToolError('Draw or type your signature first.');
     const image = await canvasToBytes(art, 'image/png');

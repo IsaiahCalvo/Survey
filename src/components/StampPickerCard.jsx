@@ -150,7 +150,6 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
         </button>
       </header>
       <div className="props-panel__body">
-        <div className="stamp-card__group">Preset</div>
         <div className="stamp-card__grid" role="listbox" aria-label="Preset stamps">
           {items.map((item) => (
             <button

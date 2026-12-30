@@ -1461,7 +1461,13 @@ export default function RevisionsPanel({
         ? (canRestore
           ? 'Nothing has been deleted. Deleted marks show up here so you can bring them back.'
           : 'Nothing has been deleted.')
-        : 'No changes yet. Marks people add, move, change or delete show up here. Page changes do not.';
+        : 'No changes yet. Marks people add, change or delete show up here.';
+
+  // Nothing has ever changed: no count, search, filters or colour key over an
+  // empty list, as in Annotations and Library (KAL-1076).
+  const nothingYet = embedded && hasLoadedRef.current && !loading && !err && !hasOlder
+    && historyEvents.length === 0 && timelineRevisions.length === 0
+    && filter === HISTORY_FILTERS[0].id && statuses.length === 0 && !markFilter && !query.trim();
 
 
   const panel = (
@@ -1483,6 +1489,7 @@ export default function RevisionsPanel({
     >
       {/* Header (layout B: no title — the tab names the panel): how many
           lines, search on the right; the filters under it. */}
+      {!nothingYet && (
       <div className="dh-head">
         {(() => {
         const searchButton = (
@@ -1600,6 +1607,7 @@ export default function RevisionsPanel({
           </div>
         )}
       </div>
+      )}
 
       <div
         ref={listRef}

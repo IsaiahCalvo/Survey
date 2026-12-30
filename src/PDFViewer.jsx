@@ -24181,8 +24181,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   }, [isActive, libraryPlacementEnabled]);
   useEffect(() => {
     if (!markLibraryEnabled || isActive === false) return;
-    markLibraryStore.setContext({ userId: user?.id || null, projectId: pdfFile?.projectId || null });
-  }, [markLibraryEnabled, isActive, user?.id, pdfFile?.projectId]);
+    markLibraryStore.setContext({
+      userId: user?.id || null,
+      projectId: pdfFile?.projectId || null,
+      authorName: user?.user_metadata?.full_name || user?.email?.split('@')[0] || '',
+    });
+  }, [markLibraryEnabled, isActive, user?.id, user?.email, user?.user_metadata?.full_name, pdfFile?.projectId]);
   // Nightly: the survey bar's template menu links to the Templates editor.
   const [customAnswersEnabled] = useState(() => isFeatureOn('custom-answers'));
   // Nightly 'survey-mode-tools' (owner 2026-11-23): the template menu and the

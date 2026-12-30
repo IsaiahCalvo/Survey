@@ -3,7 +3,6 @@
 .stamp-card { max-height: calc(100vh - 140px); }
 /* A one-line title sits level with its Close button. */
 .stamp-card .props-panel__header { align-items: center; }
-.stamp-card__group { padding: 10px 12px 6px; font-weight: 600; }
 .stamp-card__grid {
   display: grid;
   /* Two across, so each tile draws the stamp near its real size: three
@@ -12,7 +11,7 @@
      tiles off the card. */
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 0 12px 12px;
+  padding: 12px;
 }
 .stamp-card__tile {
   display: flex;

@@ -112,8 +112,10 @@ export default function PhoneSignPanel({ onStrokes }) {
           <p className="phone-sign__hint">
             Scan the code with your phone&apos;s camera, sign there and tap Send. Your signature shows up here.
           </p>
-          <p className="phone-sign__wait" aria-live="polite">Waiting for your phone…</p>
-          <a className="phone-sign__link" data-phone-sign-link="true" href={url} target="_blank" rel="noreferrer">{url}</a>
+          <p className="phone-sign__wait" aria-live="polite">
+            Waiting for your phone…{' '}
+            <a className="phone-sign__link" data-phone-sign-link="true" href={url} target="_blank" rel="noreferrer">Open the link here</a>
+          </p>
         </>
       )}
       {state.status === 'starting' && <p className="phone-sign__hint">Making a code…</p>}

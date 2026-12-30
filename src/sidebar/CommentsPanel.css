@@ -15,7 +15,7 @@
 .comments-empty {
   /* An empty side panel says so like Search, Bookmarks and History: one
      centred quiet line, 32px down (tests/sidePanelEmptyState.test.mjs). */
-  margin: 0;
+  margin: -8px 0 0;
   padding: 32px 20px;
   text-align: center;
   text-wrap: balance;

@@ -13,12 +13,12 @@ export const SIGNATURE_WIDTHS = Object.freeze([
   { id: 'medium', label: 'Medium', px: 2.5 },
   { id: 'thick', label: 'Thick', px: 4 },
 ]);
-// Typed styles. The picture is drawn once, so a font missing here only
-// changes how this one looks when it is made.
+// Typed styles, in fonts the app carries (signatureFonts.css). `grow` evens
+// them out: one hand is drawn smaller in its font than the others.
 export const SIGNATURE_FONTS = Object.freeze([
-  { id: 'script', label: 'Script', css: "italic 400 {size}px 'Segoe Script', 'Snell Roundhand', 'Brush Script MT', cursive" },
-  { id: 'serif', label: 'Serif', css: "italic 400 {size}px 'Times New Roman', Georgia, serif" },
-  { id: 'plain', label: 'Plain', css: "400 {size}px Helvetica, Arial, sans-serif" },
+  { id: 'flowing', label: 'Flowing', family: "Allura, 'Snell Roundhand', cursive", grow: 1.1 },
+  { id: 'quick', label: 'Quick', family: "'Mrs Saint Delafield', 'Segoe Script', cursive", grow: 1.25 },
+  { id: 'neat', label: 'Neat', family: "Caveat, 'Bradley Hand', cursive", grow: 1 },
 ]);
 const PAD = 6;
 
@@ -99,7 +99,18 @@ export function paintStrokes(ctx, strokes, { ink, lineWidth }) {
   }
 }
 
-export const fontCss = (fontId, size) => (SIGNATURE_FONTS.find((f) => f.id === fontId) || SIGNATURE_FONTS[0]).css.replace('{size}', String(size));
+export const fontCss = (fontId, size) => {
+  const font = SIGNATURE_FONTS.find((f) => f.id === fontId) || SIGNATURE_FONTS[0];
+  return `400 ${Math.round(size * font.grow)}px ${font.family}`;
+};
+
+/** Waits for a style's font, so the picture is never drawn in a stand-in. A font that won't come holds nothing up. */
+export async function signatureFontReady(fontId, text) {
+  await Promise.race([
+    Promise.resolve(document.fonts?.load(fontCss(fontId, 40), text)).catch(() => {}),
+    new Promise((resolve) => { setTimeout(resolve, 1500); }),
+  ]);
+}
 
 /** Typed text in one of the styles, as a trimmed picture; null for blank text. */
 export function typedSignature(text, { fontId, ink, size = 44, scale = 2 }) {
@@ -107,14 +118,17 @@ export function typedSignature(text, { fontId, ink, size = 44, scale = 2 }) {
   if (!value) return null;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
-  ctx.font = fontCss(fontId, size * scale);
-  const w = Math.ceil(ctx.measureText(value).width + size * scale);
-  canvas.width = Math.min(4000, Math.max(40, w));
-  canvas.height = Math.ceil(size * scale * 1.8);
-  const draw = canvas.getContext('2d');
-  draw.font = fontCss(fontId, size * scale);
-  draw.fillStyle = ink;
-  draw.textBaseline = 'middle';
-  draw.fillText(value, (size * scale) / 2, canvas.height / 2);
+  const font = fontCss(fontId, size * scale);
+  ctx.font = font;
+  // Room for the loops these hands throw past the letters' own box.
+  const box = ctx.measureText(value);
+  const edge = size * scale;
+  const above = Math.ceil((box.actualBoundingBoxAscent || edge) + edge / 2);
+  canvas.width = Math.min(4000, Math.ceil(box.width + edge * 2));
+  canvas.height = above + Math.ceil((box.actualBoundingBoxDescent || edge / 2) + edge / 2);
+  ctx.font = font;
+  ctx.fillStyle = ink;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(value, edge, above);
   return trimmedPicture(canvas, scale);
 }

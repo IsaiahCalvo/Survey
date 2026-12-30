@@ -320,7 +320,9 @@ test('a first read that never answers says so, and a later answer clears it', as
   globalThis.__historyRows = [];
   await flush(intervals);
   assert.doesNotMatch(list(), /Couldn’t reach|Loading/);
-  assert.equal(document.querySelector('[data-testid="document-history-count"]').textContent, '0 entries');
+  assert.match(list(), /No changes yet/);
+  assert.equal(document.querySelector('[data-testid="document-history-count"]'), null, 'no "0 entries" over an empty list');
+  assert.equal(document.querySelector('[data-testid="document-history-legend"]'), null, 'no colour key over an empty list');
 });
 
 test('200 marks that arrive at once do not send the reader back to the top (KAL-1053)', async (t) => {
