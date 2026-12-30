@@ -126,7 +126,7 @@ input:is([type='checkbox'], [type='radio']) {
    itself in dark. White parts inside take the panel's back. The button bar at
    the foot of a window lies on the ground too (`data-on-ground`). */
 :is(.survey-hub .side, .survey-hub .main.paper > .header, .account-settings-sidebar, .account-settings-content, .suite-import-account, .suite-import-drop,
-  [data-on-ground], .xpdf-pages, .measure-scale__foot, .pdft-foot, .confirm-delete-modal__actions, .templates-module-edit-actions, .pp-topbar, .pp-rail, .older-version-bar, .cleanup-residue-review__card, .guest-join__card) {
+  [data-on-ground], .xpdf-pages, .measure-scale__foot, .measure-scale__chip, .tab-strip-overflow, .pdft-foot, .confirm-delete-modal__actions, .templates-module-edit-actions, .pp-topbar, .pp-rail, .older-version-bar, .cleanup-residue-review__card, .guest-join__card) {
   --hover: var(--hover-ground); --pressed: var(--pressed-ground); --pressed-2: var(--pressed-ground);
 }
 .account-settings-content .button-group { --hover: var(--hover-panel); --pressed: var(--pressed-panel); }
