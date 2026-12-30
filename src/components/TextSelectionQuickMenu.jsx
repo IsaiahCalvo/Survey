@@ -74,6 +74,15 @@ function selectionViewer() {
   return all[0] || null;
 }
 
+/** The pinned tools on screen, or null. */
+function pinnedToolsRect() {
+  for (const element of document.querySelectorAll('.pinned-dock')) {
+    const rect = isInTabBehind(element) ? null : element.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) return rect;
+  }
+  return null;
+}
+
 function viewerBounds() {
   const container = selectionViewer();
   const rect = container?.getBoundingClientRect?.();
@@ -262,6 +271,7 @@ export default function TextSelectionQuickMenu({
       menuWidth: menu.offsetWidth,
       menuHeight: menu.offsetHeight,
       pointer: coarseRef.current ? 'coarse' : 'fine',
+      avoid: [pinnedToolsRect()],
     });
     setPosition((current) => (
       current && next && current.left === next.left && current.top === next.top && current.placement === next.placement

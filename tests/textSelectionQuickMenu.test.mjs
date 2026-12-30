@@ -272,3 +272,15 @@ test('the menu measures the viewer that holds the selection, not the first mount
   assert.match(src, /closest\?\.\('\[data-testid="pdf-container"\]'\)/);
   assert.match(src, /getClientRects\(\)\.length > 0/);
 });
+
+test('the menu slides off the pinned tools, and stays put where they are not in its way', () => {
+  const dock = { left: 900, top: 200, right: 940, bottom: 500 };
+  const base = { bounds: { left: 48, top: 70, right: 980, bottom: 700 }, menuWidth: 185, menuHeight: 40, avoid: [dock] };
+  const beside = computeTextSelectionQuickMenuPosition({ ...base, selectionRect: { left: 820, top: 300, right: 890, bottom: 312 } });
+  assert.equal(beside.placement, 'above');
+  assert.ok(beside.left + 185 <= dock.left);
+  const away = { ...base, selectionRect: { left: 820, top: 620, right: 890, bottom: 632 } };
+  assert.deepEqual(computeTextSelectionQuickMenuPosition(away), computeTextSelectionQuickMenuPosition({ ...away, avoid: [] }));
+  const boxedIn = { ...base, bounds: { left: 780, top: 70, right: 980, bottom: 700 }, selectionRect: { left: 820, top: 300, right: 890, bottom: 312 } };
+  assert.ok(computeTextSelectionQuickMenuPosition(boxedIn));
+});

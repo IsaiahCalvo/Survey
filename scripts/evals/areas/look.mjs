@@ -1,3 +1,4 @@
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 // Every main screen, dark and light, wide and narrow: can all words be read,
 // is anything cut off, does anything lie on top of something else.
 
@@ -236,5 +237,24 @@ for (const [part, opens, opener = null] of [
 cases.push({ name: 'New / Import opens at its top in a short window', kind: 'look', run: async (t) => {
   const user = await t.makeUser('look-new'); await t.makeDoc(user, { name: 'One.pdf' }); const page = await t.openWindow({ user, width: 911, height: 420 }); await t.homeReady(page); await t.button(page, 'New / Import').click(); await t.wait(700);
   const at = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('[data-home-new-sheet], [data-home-new-sheet] *')].map((e) => e.scrollTop))); return t.right(at === 0, `scrolled down ${at} px`);
+} });
+// Words picked near every edge of the page, and beside the pinned tools.
+cases.push({ name: 'the menu over picked words stays in the window, off the words and off the pinned tools', kind: 'look', run: async (t) => {
+  const file = await PDFDocument.create(); const font = await file.embedFont(StandardFonts.Helvetica); const sheet = file.addPage([792, 612]); const checks = {};
+  const spots = [[30, 588, 'Top left words'], [660, 588, 'Top right words'], [672, 330, 'By tools'], [664, 290, 'Near tools'], [30, 14, 'Bottom left words'], [660, 14, 'Bottom right words']]; for (const [x, y, words] of spots) sheet.drawText(words, { x, y, size: 13, font });
+  const user = await t.makeUser('look-words'); const pdf = Buffer.from(await file.save());
+  for (const [width, height] of [[1440, 900], [911, 640]]) {
+    const doc = await t.makeDoc(user, { name: `Words ${width}.pdf`, pdf }); const page = await t.openWindow({ user, width, height }); await t.openDoc(page, doc); await t.drawn(page); await t.button(page, 'View').last().click(); await t.wait(400); await page.getByRole('radio', { name: 'Fit width', exact: true }).filter({ visible: true }).first().click(); await t.wait(500); await t.key(page, 'Escape', 300); await t.key(page, 'm');
+    for (const [x, y, words] of spots) {
+      const a = await t.at(page, (x + 1) / 792, 1 - (y + 5) / 612); const z = await t.at(page, (x + font.widthOfTextAtSize(words, 13) - 1) / 792, 1 - (y + 5) / 612); if (a.y < 90 || a.y > height - 12) continue;
+      await page.mouse.move(a.x - 3, a.y); await page.mouse.move(a.x, a.y); await t.wait(480); await t.drag(page, a, z); await t.wait(450);
+      const bad = await page.evaluate(([y0, x0, x1]) => {
+        const menu = [...document.querySelectorAll('.text-selection-quick-menu')].find((e) => e.dataset.visible === 'true'); if (!menu) return `no menu for "${getSelection()}"`; const m = menu.getBoundingClientRect();
+        const pins = [...document.querySelectorAll('.pinned-dock')].find((e) => e.checkVisibility())?.getBoundingClientRect(); const over = (r) => r && m.right > r.left && m.left < r.right && m.bottom > r.top && m.top < r.bottom;
+        return [over(pins) && 'over the pinned tools', over({ left: x0, right: x1, top: y0 - 5, bottom: y0 + 5 }) && 'over the words', (m.left < 0 || m.top < 0 || m.right > innerWidth || m.bottom > innerHeight) && 'cut off'].filter(Boolean).join(', ');
+      }, [a.y, a.x, z.x]); checks[`${words} at ${width}: ${bad || 'fine'}`] = !bad; await t.key(page, 'Escape', 200);
+    }
+  }
+  return t.share(checks);
 } });
 export default cases;
