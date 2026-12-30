@@ -35,6 +35,13 @@ export async function chooseHomeAction(page, name, options) {
   return sheet;
 }
 
+// "Link PDF from OneDrive" sits in the OneDrive / SharePoint window (KAL-1067).
+export async function linkOneDriveFromHome(page, options) {
+  await chooseHomeAction(page, 'OneDrive / SharePoint', options);
+  const link = page.getByRole('dialog', { name: 'Import from OneDrive / SharePoint' }).getByRole('button', { name: 'Link PDF from OneDrive' });
+  await (options?.press ? options.press(link) : link.click());
+}
+
 export async function chooseFileFromHome(page, files, options) {
   const sheet = await openHomeNew(page, options);
   const pick = sheet.getByRole('button', { name: 'Choose a file', exact: true });

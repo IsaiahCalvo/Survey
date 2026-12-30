@@ -434,3 +434,5 @@
 .drive-picker-lists { box-sizing: border-box; height: 300px; overflow-y: auto; }
 .drive-picker-lists .sheet-sync-folder-list { max-height: none; }
 .sheet-sync-folders .drive-picker-recent + .sheet-sync-crumbs { margin-top: 12px; }
+/* Under the OneDrive list: the other way to bring a file in. */
+.sheet-sync-link-file { margin: 10px 12px 0; color: var(--text-3); font-size: 12px; line-height: 16px; }

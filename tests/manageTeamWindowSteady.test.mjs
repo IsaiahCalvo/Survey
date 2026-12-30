@@ -13,6 +13,6 @@ test('Manage team shows its note in the foot and lets Clear search work while ty
   assert.match(team, /No teammates match\.\s*<ClearSearch query=\{search\}/);
 });
 
-test('New blank document keeps one room for the page sketch, upright or on its side', () => {
-  assert.match(read('NewDocumentDialog.jsx'), /width: SKETCH_ROOM, height: SKETCH_ROOM/);
+test('New / Import keeps one room for each small page, upright or on its side', () => {
+  assert.match(read('newImport.css'), /\.new-import__sheet \{[^}]*width: 44px; height: 44px;/);
 });
