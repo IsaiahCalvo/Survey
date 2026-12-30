@@ -27,6 +27,18 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
     };
   }
 
+  // The document's own file is not in the cloud (KAL-1018): its marks may be,
+  // but "Up to date" would be untrue while only this tab holds the pages.
+  if (status?.fileNotStored && stage !== 'blocked') {
+    return {
+      state: 'offline',
+      canRetry: false,
+      label: 'Not saved',
+      detail: status.fileNotStored,
+      retryLabel: '',
+    };
+  }
+
   // This device had no room for the marks that wait (KAL-1052): they are only
   // in the open document, so nothing here may say "saved on this device".
   if (status?.notOnDevice > 0 && stage !== 'blocked') {
@@ -189,6 +201,7 @@ export function getCompactSyncStatusMessage(status, queueSize = 0, { offline = b
   const pendingCount = Math.max(0, Number(queueSize) || Number(status?.queueSize) || 0);
   const errorText = String(status?.error?.message || status?.error || '').toLowerCase();
 
+  if (status?.fileNotStored && stage !== 'blocked') return status.fileNotStored;
   if (status?.notOnDevice > 0 && stage !== 'blocked') return notOnDeviceWords(status.notOnDevice, stage === 'device-only');
   if (stage === 'device-only') return 'Only on this device: sign in and save it to your account to keep it safe.';
   if (stage === 'try-out') return 'Try-out: your marks are not saved. Sign in to keep them.';

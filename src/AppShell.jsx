@@ -125,6 +125,7 @@ import { schedulePdfViewerPrefetch } from './utils/pdfViewerPrefetch';
 import { canFetchChunksNow, preloadedComponent, retryingLazy } from './utils/preloadedComponent.js';
 import { behindTabPropsEqual } from './utils/behindTabProps.js';
 import { shouldWarnBeforeUnloadForTab } from './utils/beforeUnloadGuard.js';
+import { anyFileOnlyInTab } from './services/uploadUntilStored.js';
 import { getSelectFamilyLabel, getSelectModeIconName, isSelectFamilyTool, isSelectModeActive, SELECT_MODE_OPTIONS } from './utils/selectModes.js';
 import { computeTextMarkupPickerPosition } from './utils/pdfTextMarkup.js';
 import { getLiveZoomViewerId, isLiveZoomEventForViewer, LIVE_ZOOM_EVENT } from './utils/liveZoomEvents.js';
@@ -2034,7 +2035,7 @@ export default function App({ devPreviewReturnTab = null }) {
     if (typeof window === 'undefined') return undefined;
     const handler = (event) => {
       const activeTab = tabs.find((t) => t.id === activeTabId);
-      if (!shouldWarnBeforeUnloadForTab(activeTab) && !tabs.some(hasMarksOnlyInOpenTab)) return undefined;
+      if (!shouldWarnBeforeUnloadForTab(activeTab) && !tabs.some(hasMarksOnlyInOpenTab) && !anyFileOnlyInTab()) return undefined;
       // Modern browsers ignore the returned string and show their own
       // generic message; the truthy returnValue is what triggers the
       // confirm dialog.
