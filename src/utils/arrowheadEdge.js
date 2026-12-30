@@ -12,11 +12,12 @@ const pointsOf = (text) => String(text || '').trim().split(/\s+/).map((pair) => 
 
 /**
  * The page box an ending covers when its tip sits at (tipX, tipY) and the line
- * runs in at angleDeg, or null for no ending.
+ * runs in at angleDeg, or null for no ending. A line's length holds the head to
+ * its share of it.
  * @returns {{ minX:number, minY:number, maxX:number, maxY:number } | null}
  */
-export function arrowheadBounds(style, tipX, tipY, angleDeg, strokeWidth, geometry = null) {
-  const spec = buildArrowheadRenderSpec(style, tipX, tipY, angleDeg, '#000', Number(strokeWidth) || 2, { geometry });
+export function arrowheadBounds(style, tipX, tipY, angleDeg, strokeWidth, geometry = null, length = undefined) {
+  const spec = buildArrowheadRenderSpec(style, tipX, tipY, angleDeg, '#000', Number(strokeWidth) || 2, { geometry, length });
   if (!spec || spec.kind === 'none') return null;
   const pts = [];
   let pad = 0;
@@ -79,9 +80,10 @@ export function keepArrowheadOnPage(start, end, options = {}) {
 function keepArrowheadOnPageOnce(start, end, { style, strokeWidth, pageWidth, pageHeight, geometry = null } = {}) {
   if (!start || !end || ![start.x, start.y, end.x, end.y].every(Number.isFinite)) return end;
   if (!(pageWidth > 0 && pageHeight > 0)) return end;
-  if (Math.hypot(end.x - start.x, end.y - start.y) < 1e-6) return end;
+  const length = Math.hypot(end.x - start.x, end.y - start.y);
+  if (length < 1e-6) return end;
   const angle = (Math.atan2(end.y - start.y, end.x - start.x) * 180) / Math.PI;
-  const box = arrowheadBounds(style, end.x, end.y, angle, strokeWidth, geometry);
+  const box = arrowheadBounds(style, end.x, end.y, angle, strokeWidth, geometry, length);
   if (!box) return end;
   let dx = 0;
   let dy = 0;
@@ -93,9 +95,8 @@ function keepArrowheadOnPageOnce(start, end, { style, strokeWidth, pageWidth, pa
   // Pull the end back along the line, so a snapped angle keeps its slope; a
   // head that only hangs over sideways (the line runs along that edge) moves
   // straight in instead.
-  const len = Math.hypot(end.x - start.x, end.y - start.y);
-  const ux = (end.x - start.x) / len;
-  const uy = (end.y - start.y) / len;
+  const ux = (end.x - start.x) / length;
+  const uy = (end.y - start.y) / length;
   const along = Math.max(
     dx && Math.abs(ux) > 0.2 && Math.sign(dx) === -Math.sign(ux) ? Math.abs(dx / ux) : 0,
     dy && Math.abs(uy) > 0.2 && Math.sign(dy) === -Math.sign(uy) ? Math.abs(dy / uy) : 0,

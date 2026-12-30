@@ -155,11 +155,11 @@ test("a polyline takes Start and End too, drawn and printed at Drawboard's sizes
   assert.deepEqual(next.data, { id: 'p', arrowheadStyle: 'vShape', lineEndingSet: 'drawboard' });
   assert.equal(setLineEndingOn({ type: 'polygon' }, 'end', 'slash'), null);
   const renderers = read('src/utils/svgAnnotationRenderers.jsx');
-  assert.match(renderers, /const plHeadOptions = \{ fill: plInterior, geometry: plGeometry \};/);
-  assert.match(renderers, /lineEndingBodyInset\(plEndStyle, strokeWidth, plGeometry\)/);
+  assert.match(renderers, /const plHeadOptions = \{ fill: plInterior, geometry: plGeometry, length: pathLength\(drawnPoints\) \};/);
+  assert.match(renderers, /lineEndingBodyInset\(plEndStyle, strokeWidth, plGeometry, plHeadOptions\.length\)/);
   const pdf = read('src/utils/pdfAnnotationsPdfLib.js');
-  assert.match(pdf, /const headOptions = \{ fill: interiorColor, geometry \};\n  const width = Math\.max\(0\.5/);
-  assert.match(pdf, /lineEndingBodyInset\(plEndings\.endStyle, Number\(obj\?\.strokeWidth\) \|\| 1, plEndings\.geometry\)/);
+  assert.match(pdf, /const headOptions = \{ fill: interiorColor, geometry, length: pathLength\(points\) \};\n  const width = Math\.max\(0\.5/);
+  assert.match(pdf, /lineEndingBodyInset\(plEndings\.endStyle, Number\(obj\?\.strokeWidth\) \|\| 1, plEndings\.geometry, plLength\)/);
   assert.match(read('src/utils/lineEndingDefaults.js'), /\['line', 'polyline'\]\.includes/);
 });
 
