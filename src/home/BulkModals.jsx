@@ -61,7 +61,7 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
       await onConfirm?.(destId, mode);
       onClose?.();
     } catch (error) {
-      setSubmitError(failureWords(`Could not ${mode} the selected documents.`, error));
+      setSubmitError(failureWords(`Couldn’t ${mode} the ${count === 1 ? 'document' : 'documents'}`, error));
     } finally {
       setSubmitting(false);
     }
@@ -98,7 +98,7 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
             fill
             value={mode}
             options={[{ value: 'move', label: 'Move', disabled: submitting }, { value: 'copy', label: 'Copy', disabled: submitting }]}
-            onChange={setMode}
+            onChange={(next) => { setMode(next); setSubmitError(''); }}
           />
           <div style={{ fontSize: 11, color: C.muted, lineHeight: 1.4 }}>
             {mode === 'move'
@@ -118,7 +118,7 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
           />
           {submitError && (
             <div role="alert" style={{ fontSize: 12, color: C.dangerText, lineHeight: 1.4 }}>
-              {submitError} Try again.
+              {submitError}
             </div>
           )}
           <div>

@@ -4737,7 +4737,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // Move re-parents the existing row; copy downloads the stored PDF and
   // creates a distinct storage object + document row in the destination.
-  const hubMoveCopyDocuments = async (docs, projectId, mode = 'move') => {
+  // `tells: false` for a window that shows the failure itself.
+  const hubMoveCopyDocuments = async (docs, projectId, mode = 'move', { tells = true } = {}) => {
     const list = Array.isArray(docs) ? docs.filter(Boolean) : [];
     if (list.length === 0 || !projectId) return;
     if (!user) { showToast('Please sign in to move documents', 'warn'); return; }
@@ -4811,7 +4812,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return true;
     } catch (err) {
       console.error('[DocumentMoveCopy] survey-hub:error', serializeError(err));
-      showToast(failureWords(`Couldn’t ${mode} the ${list.length === 1 ? 'document' : 'documents'}`, err, { alwaysSay: true }), 'error');
+      if (tells) showToast(failureWords(`Couldn’t ${mode} the ${list.length === 1 ? 'document' : 'documents'}`, err, { alwaysSay: true }), 'error');
       await refetchDocuments();
       await refetchAllDocuments();
       throw err;

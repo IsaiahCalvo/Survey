@@ -1041,7 +1041,7 @@ export default function ProjectsFolderTree({
     const locked = mode === 'move' ? lockedBlock(targets, 'move') : null;
     if (locked) throw new Error(locked);
     if (onMoveCopyDocuments) {
-      await onMoveCopyDocuments(targets, destId, mode);
+      await onMoveCopyDocuments(targets, destId, mode, { tells: false });
       setSelFiles(new Set());
       return;
     }

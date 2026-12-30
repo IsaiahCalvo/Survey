@@ -91,7 +91,7 @@ test('labels, register changes and merge explain unsupported targets while CSV k
 test('Move and Copy keep one target list from opening through confirmation, including swipe', async () => {
   assert.match(source, /activateOrExplain\(mode === 'move' \? moveBlock\(files\) : cloudDocumentSelectionBlock\(files, user\?\.id\), \(\) => setTransfer\(\{ mode, files \}\)\)/);
   assert.match(source, /count=\{transferFiles.length\}/);
-  assert.match(source, /const files = confirmedTransferFiles\(transferFiles, docOrder\);[\s\S]{0,200}if \(blocked\) throw new Error\(blocked\);\s*await onMoveCopy\?\.\(files, destId, mode\)/);
+  assert.match(source, /const files = confirmedTransferFiles\(transferFiles, docOrder\);[\s\S]{0,200}if \(blocked\) throw new Error\(blocked\);\s*await onMoveCopy\?\.\(files, destId, mode, \{ tells: false \}\)/);
   for (const mode of ['move', 'copy']) {
     assert.ok(source.includes("startTransfer('" + mode + "', [d.raw])"));
     const calls = [];
@@ -102,4 +102,11 @@ test('Move and Copy keep one target list from opening through confirmation, incl
     await run([b], ['a', 'b']);
     assert.deepEqual(calls, [[[a, b], 'dest', mode], [[b], 'dest', mode]]);
   }
+});
+
+test('a move or copy that fails is told once, in the window (KAL-1018)', () => {
+  const read = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+  assert.match(read('home/BulkModals.jsx'), /\{submitError\}\s*<\/div>/);
+  assert.match(read('home/ProjectsFolderTree.jsx'), /onMoveCopyDocuments\(targets, destId, mode, \{ tells: false \}\)/);
+  assert.match(read('Dashboard.jsx'), /if \(tells\) showToast\(failureWords\(`Couldn’t \$\{mode\} the/);
 });
