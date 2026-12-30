@@ -46,8 +46,9 @@ export const lookAt = (page) => page.evaluate(() => {
     if (k < (big ? 3 : 4.5) - 0.05) say('hard to read', e, `${k.toFixed(2)}:1`);
   }
   // Pictures: an icon that can be used, or that says something, stands out 3:1 from the fill behind it.
+  // (A drawn sheet of paper in New / Import has faint lines on purpose; its frame and its name say what it is.)
   for (const e of document.querySelectorAll('svg')) {
-    if (inPage(e) || e.closest('[disabled],[aria-disabled="true"],[inert],[data-face],[class*=avatar],[class*=swatch],[data-quick-colour],[data-svg-annotation-layer]') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    if (inPage(e) || e.closest('[disabled],[aria-disabled="true"],[inert],[data-face],[class*=avatar],[class*=swatch],[data-quick-colour],[data-svg-annotation-layer],.new-import__paper') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
     const r = shown(e); if (!r || r.width < 9 || r.width > 40 || r.height < 9 || !onTop(e, r.x + r.width / 2, r.y + r.height / 2)) continue;
     let back = [0, 0, 0, 0]; let picture = false; let fade = 1;
     for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); fade *= +c.opacity; if (c.backgroundImage !== 'none') { picture = true; break; } back = over(back, parse(c.backgroundColor)); if (back[3] > 0.99) break; }
@@ -207,7 +208,7 @@ async function sweep(t, screens, open, tag) {
   for (const [name, go] of list) {
     const page = await open();
     try {
-      await go(t, page); const { faults, checked } = await lookAt(page);
+      await go(t, page); await t.until(() => page.evaluate(() => !document.getAnimations().some((a) => a.id === 'list-glide' && a.playState === 'running')), 3000); const { faults, checked } = await lookAt(page);
       if (process.env.EVAL_PICTURES) await t.picture(page, `look-${tag}-${name}`);
       if (!faults.length && checked) clean += 1;
       else { notes.push(`${name}: ${faults.slice(0, 4).join('; ') || 'nothing on screen'}${faults.length > 4 ? ` +${faults.length - 4}` : ''}`); await t.picture(page, `look-${tag}-${name}`); }

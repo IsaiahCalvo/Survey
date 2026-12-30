@@ -124,6 +124,20 @@ export default [
     },
   },
   {
+    name: 'a list read again in the middle of a glide goes on with it: no line starts over, no fade is cut off', kind: 'look', once: true,
+    async run(t) {
+      const user = await t.makeUser('glideagain'); const doc = await t.makeDoc(user, { name: `Again ${Date.now() % 1e6}.pdf` }); const page = await t.openWindow({ user, width: 1440, height: 900 }); await t.openDoc(page, doc);
+      for (const [i, k] of ['r', 'o', 'l'].entries()) await t.draw(page, k, [0.1 + i * 0.2, 0.1, 0.2 + i * 0.2, 0.2]);
+      await t.idle(page); await t.button(page, 'Annotations').click(); await t.wait(1000); const checks = {};
+      for (const [i, k] of ['r', 'p', 'o', 'l'].entries()) {
+        await page.evaluate(() => { if (window.film) window.film.stop = true; const film = window.film = { lines: {}, back: 0, cut: 0, reads: 0 }; const last = new Map(); const look = () => { document.querySelectorAll('.markups-panel [data-glide]').forEach((e) => { const a = e.getAnimations().find((x) => x.id === 'list-glide'); const now = { time: a?.currentTime ?? null, opacity: +getComputedStyle(e).opacity, end: a && e.offsetTop }; const was = last.get(e); if (a) film.lines[e.dataset.glide] = (film.lines[e.dataset.glide] || 0) + 1; if (was?.time > 20 && was.time < 150 && was.end === e.offsetTop) { film.reads += 1; if (a && now.time < was.time - 1) film.back += 1; if (!a && was.opacity < 0.7) film.cut += 1; } last.set(e, now); }); if (!film.stop) requestAnimationFrame(look); }; look(); });
+        await t.draw(page, k, [0.1 + i * 0.2, 0.5, 0.2 + i * 0.2, 0.6]); await t.wait(700); const seen = await page.evaluate(() => window.film);
+        checks[`mark ${i + 1}: lines glide (${Object.keys(seen.lines).length})`] = Object.keys(seen.lines).length > 0; checks[`mark ${i + 1}: lines that started over: ${seen.back}`] = seen.back === 0; checks[`mark ${i + 1}: fades cut off: ${seen.cut}`] = seen.cut === 0;
+      }
+      return t.share(checks);
+    },
+  },
+  {
     name: 'Home: a file or project comes or goes, the others glide', kind: 'look', once: true,
     async run(t) {
       const user = await t.makeUser('glidehome'); for (const table of ['documents', 'projects', 'templates']) await t.admin.from(table).delete().eq('user_id', user.id);
@@ -135,6 +149,19 @@ export default [
       await film('.documents-ledger-row'); await page.getByText('Plan 3.pdf', { exact: true }).filter({ visible: true }).first().click({ button: 'right' }); await t.wait(300); await page.getByRole('menuitem', { name: 'Delete', exact: true }).first().click(); await judge('a file goes');
       await t.button(page, /^Projects/).first().click(); await t.wait(700); await film('.projects-list-row'); await t.button(page, 'New project').click(); await t.wait(400); await page.keyboard.type('Zed'); await page.keyboard.press('Enter'); await judge('a new project');
       return t.share(checks);
+    },
+  },
+  {
+    name: 'Home: a line under a file’s name comes in: the row opens as the others make room, none lies over it', kind: 'look', once: true,
+    async run(t) {
+      const user = await t.makeUser('glidegrow'); await t.admin.from('documents').delete().eq('user_id', user.id); const pdf = await t.plainPdf(1);
+      for (let i = 0; i < 3; i += 1) await t.makeDoc(user, { name: `Under ${i}.pdf`, pdf }); const doc = await t.makeDoc(user, { name: 'Marked.pdf', pdf });
+      await t.rows('its count of marks', t.admin.from('document_reviews').upsert({ document_id: doc.id, markup_count: 12 }).select('document_id'));
+      const page = await t.openWindow({ user, width: 1440, height: 900 }); // a new device: the line is not known yet
+      let show; const filming = new Promise((ok) => { show = ok; }); await page.route(/rpc\/list_document_reviews/, async (route) => { await filming; await route.continue().catch(() => {}); }); await page.addInitScript(() => Object.keys(localStorage).filter((k) => k.startsWith('survey.libraryList') && /review/i.test(k)).forEach((k) => localStorage.removeItem(k))); await t.wait(1000); await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForSelector('.documents-ledger-row');
+      await page.evaluate(() => { const film = window.film = { grew: 0, over: 0, steps: 0, height: 0 }; const look = () => { const rows = [...document.querySelectorAll('.documents-ledger-row')].filter((e) => e.checkVisibility()); const at = rows.map((e) => { const r = e.getBoundingClientRect(); const cut = /inset\(\S+ \S+ ([\d.]+)px/.exec(getComputedStyle(e).clipPath); return { top: r.top, end: r.bottom - (cut ? +cut[1] : 0), full: r.height, name: e.innerText }; }); const one = at.findIndex((r) => r.name.includes('Marked.pdf')); if (one >= 0 && at[one + 1]) { if (film.height && at[one].full > film.height + 2) film.grew += 1; film.height = at[one].full; const over = at[one].end - at[one + 1].top; if (Math.abs(over) > 1.5) { film.steps += 1; film.over = Math.max(film.over, Math.abs(over)); } } requestAnimationFrame(() => { const c = new MessageChannel(); c.port1.onmessage = look; c.port2.postMessage(0); }); }; look(); });
+      await t.homeReady(page); await t.wait(400); show(); await t.until(() => page.evaluate(() => window.film.grew > 0), 9000); await t.wait(500); const seen = await page.evaluate(() => window.film);
+      return t.share({ [`the row grew (${seen.grew})`]: seen.grew > 0, [`farthest a row lay over it: ${Math.round(seen.over)} px in ${seen.steps} pictures`]: seen.over <= 1.5 });
     },
   },
   {
