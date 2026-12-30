@@ -4,7 +4,7 @@
 // reduced motion. Scrolled down, the browser keeps the line you read in place,
 // so nothing glides there.
 import { useLayoutEffect, useRef } from 'react';
-import { MOTION_MS, prefersReducedMotion } from './motion.js';
+import { MOTION_MS, fromFirstFrame, prefersReducedMotion } from './motion.js';
 
 const GLIDE_ID = 'list-glide';
 const EASE_OUT = 'cubic-bezier(0.33, 1, 0.68, 1)';
@@ -81,7 +81,7 @@ export function useListGlide(rootRef, when, still = '') {
     for (const move of listGlideMoves(before, places, { from: -top, to: window.innerHeight - top })) {
       const node = nodes.get(move.key);
       if (typeof node.animate !== 'function') return;
-      node.animate(move.fresh ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: `translate(${move.x}px, ${move.y}px)` }, { transform: 'none' }], options);
+      fromFirstFrame(node.animate(move.fresh ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: `translate(${move.x}px, ${move.y}px)` }, { transform: 'none' }], options));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `when` is the list itself
   }, [when, still]);
