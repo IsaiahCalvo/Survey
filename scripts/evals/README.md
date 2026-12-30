@@ -33,6 +33,7 @@ nothing else running on the machine.
 | `look` | sizes, contrast, overlap, light and dark, two window sizes |
 | `states` | every button shows its hover and its press, in both looks |
 | `motion` | panels, menus and tool rows: no flash, no jump, no slow frame |
+| `steady` | handles, buttons and readings keep one size in a zoom, the bar goes with its mark, a screen at rest costs nothing |
 | `home` | lists, search, sort, 300 files |
 | `viewer` | open, scroll, zoom, find, pages, a 36-sheet set |
 | `files` | PDF, Word, Excel and other exports, read back |

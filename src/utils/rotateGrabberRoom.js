@@ -23,14 +23,18 @@ export function grabberSpotFree(doc, viewer, x, y, radius = 0) {
     .every(([dx, dy]) => pointFree(doc, viewer, x + dx, y + dy));
 }
 
+const MOVES_ASIDE = '[data-selection-quick-bar],[data-rotation-input-field]';
+
 function pointFree(doc, viewer, x, y) {
   // What the quick bar or the degree box covers decides (KAL-975): the bar
   // moves to the side the grabber left, so a chrome bar under it read "free"
   // on every other look and the grabber flipped for ever (React #185).
-  const stack = typeof doc.elementsFromPoint === 'function'
-    ? doc.elementsFromPoint(x, y)
-    : [typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(x, y) : null];
-  const el = stack.find((node) => node && !node.closest?.('[data-selection-quick-bar],[data-rotation-input-field]'));
+  // The one on top nearly always settles it. The whole stack takes in every
+  // mark under the point, and a drag asks ten times a frame (KAL-1053).
+  const top = typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(x, y) : null;
+  if (top && !top.closest?.(MOVES_ASIDE)) return viewer.contains(top);
+  const stack = typeof doc.elementsFromPoint === 'function' ? doc.elementsFromPoint(x, y) : [top];
+  const el = stack.find((node) => node && !node.closest?.(MOVES_ASIDE));
   return !el || viewer.contains(el);
 }
 

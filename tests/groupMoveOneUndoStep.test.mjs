@@ -27,7 +27,7 @@ test('group drag release writes the callouts before the page save, on the render
   assert.ok(save < close, 'the callout step is closed after the save (a no-op when the save covered it)');
   assert.match(branch, /flushSync\(\(\) => \{\s*for \(const \[cid, orig\] of groupCalloutEntries\)/);
   // the save is built on the page that already holds the moved callouts
-  assert.match(branch, /deepClone\(groupCalloutEntries\.length > 0\s*\? \(nudgeLatestRef\.current\.annotations \|\| annotations\)/);
+  assert.match(branch, /cloneAnnotations\(groupCalloutEntries\.length > 0\s*\? \(nudgeLatestRef\.current\.annotations \|\| annotations\)/);
   // exactly one live write per callout on release (no second, later write)
   assert.equal(branch.split('onUpdateCalloutLive(cid,').length - 1, 1);
 });

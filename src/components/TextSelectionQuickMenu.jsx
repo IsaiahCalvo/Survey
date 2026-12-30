@@ -27,6 +27,7 @@ import {
   textSelectionQuickMenuKey,
   unionClientRects,
 } from '../utils/textSelectionQuickMenu.js';
+import { lookWhileMoving } from '../utils/lookWhileMoving.js';
 import './TextSelectionQuickMenu.css';
 
 const SETTLE_MS_FINE = 120;
@@ -39,6 +40,11 @@ const isCoarsePointer = () => {
   } catch {
     return false;
   }
+};
+
+const liveSelectionPlace = () => {
+  const node = window.getSelection?.()?.anchorNode;
+  return node?.nodeType === 1 ? node : node?.parentElement || null;
 };
 
 // The live native range, read fresh so the menu follows a scroll or zoom.
@@ -161,6 +167,8 @@ export default function TextSelectionQuickMenu({
   const [pressing, setPressing] = useState(false);
   const [position, setPosition] = useState(null);
   const menuRef = useRef(null);
+  const placedRef = useRef(null);
+  const liveKeyRef = useRef('');
   const coarseRef = useRef(false);
   coarseRef.current = isCoarsePointer();
 
@@ -263,9 +271,14 @@ export default function TextSelectionQuickMenu({
 
   const place = useCallback(() => {
     const menu = menuRef.current;
-    if (!menu) return;
-    const selectionRect = liveSelectionRect() || anchorRect(selection?.anchor);
-    const next = computeTextSelectionQuickMenuPosition({
+    if (!menu) return false;
+    const live = liveSelectionRect();
+    if (live) liveKeyRef.current = keyRef.current;
+    // The words were on screen and are gone (their page was put away): the
+    // menu stood over nothing at the place they had first.
+    const gone = !live && liveKeyRef.current === keyRef.current;
+    const selectionRect = live || anchorRect(selection?.anchor);
+    const next = gone ? null : computeTextSelectionQuickMenuPosition({
       selectionRect,
       bounds: viewerBounds(),
       menuWidth: menu.offsetWidth,
@@ -273,41 +286,26 @@ export default function TextSelectionQuickMenu({
       pointer: coarseRef.current ? 'coarse' : 'fine',
       avoid: [pinnedToolsRect()],
     });
+    const last = placedRef.current;
+    if (last === next || (last && next && last.left === next.left && last.top === next.top && last.placement === next.placement)) return false;
+    placedRef.current = next;
+    // In this very frame: by way of React it came one frame after the words.
+    if (next) Object.assign(menu.style, { left: `${next.left}px`, top: `${next.top}px` });
     setPosition((current) => (
       current && next && current.left === next.left && current.top === next.top && current.placement === next.placement
         ? current
         : next
     ));
+    return true;
   }, [selection]);
 
   useLayoutEffect(() => {
     if (visible) place();
-    else setPosition(null);
+    else { placedRef.current = null; setPosition(null); }
   }, [place, visible]);
 
-  // Follow the selection through scrolls, zooms and window changes.
-  useEffect(() => {
-    if (!visible) return undefined;
-    let frame = 0;
-    const schedule = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        place();
-      });
-    };
-    document.addEventListener('scroll', schedule, true);
-    window.addEventListener('resize', schedule);
-    window.visualViewport?.addEventListener?.('resize', schedule);
-    window.visualViewport?.addEventListener?.('scroll', schedule);
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      document.removeEventListener('scroll', schedule, true);
-      window.removeEventListener('resize', schedule);
-      window.visualViewport?.removeEventListener?.('resize', schedule);
-      window.visualViewport?.removeEventListener?.('scroll', schedule);
-    };
-  }, [place, visible]);
+  // Follow the selection through scrolls, zooms, a panel's glide and window changes.
+  useEffect(() => (visible ? lookWhileMoving(place, window, liveSelectionPlace) : undefined), [place, visible]);
 
   if (!key || typeof document === 'undefined') return null;
   const run = (action) => {

@@ -1,4 +1,5 @@
 // Draw, change, undo, keep. Each tool's mark must come back the same.
+import fs from 'node:fs';
 import { everyKind } from '../kinds.mjs';
 
 const setup = async (t, name) => {
@@ -151,6 +152,31 @@ export default [
       const frames = page.evaluate(() => new Promise((ok) => { const gaps = []; let last = performance.now(); const end = last + 1400; const f = (n) => { gaps.push(n - last); last = n; if (n < end) requestAnimationFrame(f); else ok(gaps.slice(1)); }; requestAnimationFrame(f); }));
       await page.mouse.move(box.x, box.y); await page.mouse.down(); for (let i = 1; i <= 50; i += 1) { await page.mouse.move(box.x + i * 2, box.y + i); await t.wait(12); } const gaps = await frames; await page.mouse.up();
       const s = gaps.sort((a, b) => a - b); return t.fast(s[Math.floor(s.length * 0.95)], 34, 200);
+    },
+  },
+  {
+    // Each of these made every mark new and drew it again: 0.4 to 0.75 s of a dead window each time.
+    name: 'a sheet with 1,500 marks: longest still moment in a stroke, a pick, a move and a delete', kind: 'speed',
+    async run(t) {
+      const user = await t.makeUser('busy'); const page = await t.openWindow({ user });
+      await t.openDoc(page, await t.makeDoc(user, { name: 'Busy.pdf', pdf: fs.readFileSync(`${t.FIX}/package2-rev4.pdf`) }));
+      await t.wait(3000); await page.mouse.move(720, 500);
+      let box = null;
+      for (let i = 0; i < 160 && !box; i += 1) {
+        await page.mouse.wheel(0, 250); await t.wait(60);
+        box = await page.evaluate(() => { const sheet = [...document.querySelectorAll('[data-diag-svg-wrapper]')].find((w) => { const r = w.getBoundingClientRect(); return w.querySelectorAll('[data-annotation-index]').length > 1000 && r.top < 200 && r.bottom > 700; }); return sheet ? sheet.getBoundingClientRect().toJSON() : null; });
+      }
+      if (!box) return t.right(false, 'the busy sheet never showed');
+      await t.wait(5000);
+      await page.evaluate(() => { window.__still = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__still.push(e.duration))).observe({ type: 'longtask' }); });
+      const x = box.left + box.width / 2; const y = 450; const notes = []; let worst = 0;
+      const took = async (name, act) => { await page.evaluate(() => { window.__still = []; }); await act(); await t.wait(1300); const ms = Math.round(Math.max(0, ...await page.evaluate(() => window.__still))); notes.push(`${name} ${ms}`); worst = Math.max(worst, ms); };
+      await t.key(page, 'p', 500); await took('stroke', () => t.drag(page, { x, y }, { x: x + 120, y: y + 60 }, { steps: 12 }));
+      await t.key(page, 'r', 500); await t.drag(page, { x: x - 200, y }, { x: x - 80, y: y + 80 }, { steps: 12 }); await t.idle(page);
+      await took('pick', () => page.mouse.click(x - 200, y + 40));
+      await took('move', () => t.drag(page, { x: x - 200, y: y + 40 }, { x: x - 240, y: y + 60 }, { steps: 12 }));
+      await took('delete', () => page.keyboard.press('Delete'));
+      const out = t.fast(worst, 200, 600); return { ...out, note: `${out.note}; ${notes.join(', ')}` };
     },
   },
   {

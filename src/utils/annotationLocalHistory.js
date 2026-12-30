@@ -444,7 +444,8 @@ export function buildPreciseAnnotationHistoryAction({
   };
 }
 
-export function buildAnnotationHistoryAction({ pageNumber, previousPage, nextPage }) {
+export function buildAnnotationHistoryAction({ pageNumber, previousPage, nextPage, copy = true }) {
+  const keep = copy ? cloneJson : (value) => value;
   const previousObjects = getObjects(previousPage);
   const nextObjects = getObjects(nextPage);
   const { previousById, nextById } = buildComparableIdMaps(
@@ -477,7 +478,7 @@ export function buildAnnotationHistoryAction({ pageNumber, previousPage, nextPag
       pageNumber,
       annotationId: created[0].annotationId || created[0].id,
       storageKey: created[0].id,
-      annotation: cloneJson(created[0].after),
+      annotation: keep(created[0].after),
       index: nextById.get(created[0].id)?.index ?? null,
     };
   }
@@ -488,7 +489,7 @@ export function buildAnnotationHistoryAction({ pageNumber, previousPage, nextPag
       pageNumber,
       annotationId: deleted[0].annotationId || deleted[0].id,
       storageKey: deleted[0].id,
-      annotation: cloneJson(deleted[0].before),
+      annotation: keep(deleted[0].before),
       index: previousById.get(deleted[0].id)?.index ?? null,
     };
   }
@@ -499,8 +500,8 @@ export function buildAnnotationHistoryAction({ pageNumber, previousPage, nextPag
       pageNumber,
       annotationId: updated[0].annotationId || updated[0].id,
       storageKey: updated[0].id,
-      before: cloneJson(updated[0].before),
-      after: cloneJson(updated[0].after),
+      before: keep(updated[0].before),
+      after: keep(updated[0].after),
       index: nextById.get(updated[0].id)?.index ?? null,
     };
   }
@@ -514,22 +515,22 @@ export function buildAnnotationHistoryAction({ pageNumber, previousPage, nextPag
         id: entry.id,
         annotationId: entry.annotationId,
         storageKey: entry.id,
-        annotation: cloneJson(entry.after),
+        annotation: keep(entry.after),
         index: nextById.get(entry.id)?.index ?? null,
       })),
       deleted: deleted.map((entry) => ({
         id: entry.id,
         annotationId: entry.annotationId,
         storageKey: entry.id,
-        annotation: cloneJson(entry.before),
+        annotation: keep(entry.before),
         index: previousById.get(entry.id)?.index ?? null,
       })),
       updated: updated.map((entry) => ({
         id: entry.id,
         annotationId: entry.annotationId,
         storageKey: entry.id,
-        before: cloneJson(entry.before),
-        after: cloneJson(entry.after),
+        before: keep(entry.before),
+        after: keep(entry.after),
         index: nextById.get(entry.id)?.index ?? null,
       })),
     };

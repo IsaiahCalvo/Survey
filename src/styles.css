@@ -3859,6 +3859,12 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
   transform-origin: center;
   transform: scale(var(--handle-zoom-k, 1));
 }
+/* The same for readings and for the corners and ticks of a shape being drawn
+   (components/HoldSize.jsx): each scales about the page point it belongs to. */
+[data-hold-size-group] [data-hold-size] {
+  transform-box: view-box;
+  transform: scale(var(--handle-zoom-k, 1));
+}
 /* No hover-grow easing while that factor moves, or the grabbers trail the
    pinch by 100 ms and blink when the re-render takes over. */
 [data-handle-zooming] * {

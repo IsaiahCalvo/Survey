@@ -54,6 +54,7 @@ import { stampAnnotationCreationIdentity } from '../utils/annotationStorageIdent
 import { shouldStampActiveRegionId } from '../utils/annotationVisibilityRules.js';
 import { resolveCaretAnchorPoint } from '../utils/doubleTapEditEntry.js';
 import Icon from '../Icons';
+import { holdScreenSize } from '../utils/liveHandleZoom.js';
 import { registerLightPopover } from './dismissRules.js';
 import { mergeEditOntoCurrent } from '../utils/dragCommitMerge.js';
 import {
@@ -832,6 +833,8 @@ export default function TextEditOverlay({
   // the click these buttons run on.
   const actionPairRef = useRef(null);
   const hasActionPair = Boolean(actionAnchor);
+  const actionClipRef = useRef(null);
+  useLayoutEffect(() => (hasActionPair ? holdScreenSize(actionClipRef.current) : undefined), [hasActionPair]);
   useEffect(() => {
     const el = actionPairRef.current;
     if (!el) return undefined;
@@ -1397,6 +1400,7 @@ export default function TextEditOverlay({
         // visible, which would move the pair...). Placement keeps it on the
         // page anyway; this makes that a guarantee.
         <div
+          ref={actionClipRef}
           data-page-anchored-controls-clip
           style={{
             position: 'absolute',
@@ -1452,6 +1456,9 @@ export default function TextEditOverlay({
               gap: ACTION_PAIR_GAP,
               pointerEvents: 'auto',
               zIndex: ACTION_PAIR_Z_INDEX,
+              // One screen size through a zoom, held at the edge nearest the box.
+              transform: 'scale(var(--screen-size-k, 1))',
+              transformOrigin: actionPairOrigin(actionAnchor.side),
             }}
             // Press handling is native (see the actionPairRef effect): inside
             // the page, the page's own native listeners would otherwise see
@@ -1500,6 +1507,13 @@ export default function TextEditOverlay({
 // The 44px tap target itself is invisible — the user sees only the 24px disc
 // the button wraps (see ACTION_* constants and the Drawboard note above). Its
 // hover, press, focus ring and where the disc sits in it: states.css.
+const actionPairOrigin = (side = '') => {
+  if (side === 'right') return '0 50%';
+  if (side === 'left') return '100% 50%';
+  const x = side.endsWith('-start') ? '0' : side.endsWith('-end') ? '100%' : '50%';
+  return `${x} ${side.startsWith('above') ? '100%' : '0'}`;
+};
+
 const ACTION_TAP_PAD_STYLE = {
   width: ACTION_TOUCH_TARGET,
   height: ACTION_TOUCH_TARGET,

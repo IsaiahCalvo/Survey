@@ -38,7 +38,17 @@ export function getHandleZoomCompensation(liveInverseScale, renderedInverseScale
   return Number.isFinite(k) && k > 0 ? k : 1;
 }
 
-const layers = new Map(); // svg -> { pageWidth, renderedInverseScale }
+/**
+ * The same for HTML controls that stand on the page (a comment's pin, the tick
+ * and cross under a text box): they grew to five times their size in a zoom
+ * and snapped back at its end (KAL-1053). A control takes
+ * `scale: var(--screen-size-k, 1)` around the point it stands on.
+ */
+export const SCREEN_SIZE_VAR = '--screen-size-k';
+
+// What is watched: an svg, a group inside one (`source` is its svg, whose width
+// is measured) or an HTML layer -> { source, pageWidth, renderedInverseScale }.
+const layers = new Map();
 let frame = 0;
 let quietFrames = 0;
 let detach = null;
@@ -66,8 +76,14 @@ const clearZooming = (svgEl) => {
 const syncLayer = (svgEl) => {
   const entry = layers.get(svgEl);
   if (!entry || !svgEl.isConnected) return false;
-  const live = getLiveInverseScale(svgEl, entry.pageWidth);
+  if (entry.screenSize) {
+    // An HTML layer over the page: laid out at its real size, shown scaled.
+    const shown = svgEl.getBoundingClientRect().width;
+    return writeFactor(svgEl, SCREEN_SIZE_VAR, shown > 0 && svgEl.offsetWidth > 0 ? svgEl.offsetWidth / shown : 1);
+  }
+  const live = getLiveInverseScale(entry.source, entry.pageWidth);
   const rendered = entry.renderedInverseScale;
+  if (entry.onLive) return entry.onLive(live);
   const handlesChanged = writeFactor(svgEl, HANDLE_ZOOM_VAR, getHandleZoomCompensation(live, rendered));
   // Move stays finger-sized even beyond the dots' zoom-out cap.
   const gripChanged = writeFactor(svgEl, GRIP_ZOOM_VAR, live > 0 && rendered > 0 ? live / rendered : 1);
@@ -130,27 +146,37 @@ const attach = () => {
 /**
  * Register (or update) a layer that shows grabbers. `renderedInverseScale` is
  * the value its grabbers were last drawn with. Call from a layout effect so
- * the correction lands in the same frame as the re-render.
+ * the correction lands in the same frame as the re-render. `onLive` is told
+ * the live page units per pixel instead, and answers whether it changed.
  */
-export function trackHandleZoom(svgEl, { pageWidth, renderedInverseScale }) {
+export function trackHandleZoom(svgEl, { pageWidth, renderedInverseScale, screenSize = false, source = svgEl, onLive = null }) {
   if (!svgEl) return;
   const isNew = !layers.has(svgEl);
-  layers.set(svgEl, { pageWidth, renderedInverseScale });
+  layers.set(svgEl, { source, pageWidth, renderedInverseScale, screenSize, onLive });
   if (!detach) detach = attach();
   if (isNew) {
-    detach.resize?.observe?.(svgEl);
+    detach.resize?.observe?.(source);
     detach.watchAncestors();
   }
-  syncLayer(svgEl);
+  if (!onLive) syncLayer(svgEl);
   wake();
+}
+
+/** Keep the controls inside `el`, a layer as wide as its page, one screen size. Call the answer to stop. */
+export function holdScreenSize(el) {
+  if (!el) return undefined;
+  trackHandleZoom(el, { screenSize: true });
+  return () => untrackHandleZoom(el);
 }
 
 export function untrackHandleZoom(svgEl) {
   if (!svgEl || !layers.has(svgEl)) return;
+  const { source } = layers.get(svgEl);
   layers.delete(svgEl);
-  detach?.resize?.unobserve?.(svgEl);
+  if (![...layers.values()].some((entry) => entry.source === source)) detach?.resize?.unobserve?.(source);
   writeFactor(svgEl, HANDLE_ZOOM_VAR, 1);
   writeFactor(svgEl, GRIP_ZOOM_VAR, 1);
+  writeFactor(svgEl, SCREEN_SIZE_VAR, 1);
   svgEl.removeAttribute('data-handle-zooming');
   detach?.watchAncestors();
   if (!layers.size && detach) {

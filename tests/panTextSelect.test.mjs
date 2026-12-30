@@ -122,7 +122,7 @@ test('wiring: the viewer, the pan press, the text layer and the quick menu follo
   assert.match(CONTAINER, /window\.setTimeout\(\(\) => \{[\s\S]{0,200}setState\('on'\);[\s\S]{0,40}\}, PAN_TEXT_HOVER_MS\);/);
   assert.match(CONTAINER, /panHover=\{panTextHoverSelect && !textSelectionLayerActive\}/);
   // The no-select rule still covers Pan / Space, except while text mode is live.
-  assert.match(CONTAINER, /:is\(\[data-space-pan='armed'\], \[data-space-pan='dragging'\]\):not\(\[data-pan-text\]\) :not\(input/);
+  assert.match(CONTAINER, /\[data-pan-hand\]:not\(\[data-pan-text\]\) :not\(input/);
   assert.match(CONTAINER, /const noSelect = armed && panTextStateRef\.current === 'off';/);
   // An iPad with a trackpad: the touch surface's selectstart guard lets it through.
   assert.match(CONTAINER, /if \(event\.type === 'selectstart' && panTextStateRef\.current === 'on'\) return;/);

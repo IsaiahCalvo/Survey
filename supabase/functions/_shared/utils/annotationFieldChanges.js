@@ -1,6 +1,7 @@
 import { deepClone as cloneJson } from './deepClone.js';
 
 export function sameJson(left, right) {
+  if (left === right) return true;
   return JSON.stringify(left ?? null) === JSON.stringify(right ?? null);
 }
 

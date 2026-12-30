@@ -85,6 +85,7 @@ import { ownPressOnly } from '../utils/ownPress.js';
 import { liftScaleChipOverBar } from '../utils/phoneBarChip.js';
 import { PICK_CLEAR_WAIT_MS, boxRound, scrollToClear } from '../utils/pickClearOfBars.js';
 import { startPageGlide } from '../utils/pageScrollGlide.js';
+import { lookWhileMoving } from '../utils/lookWhileMoving.js';
 import './SelectionQuickBar.css';
 
 // How many entity swatches the bar draws before "All N" (SurveyOverflowRow).
@@ -633,10 +634,27 @@ export default function SelectionQuickBar({
       attributes: true,
       attributeFilter: ['style', 'transform', 'viewBox', 'width', 'height', 'x', 'y', 'cx', 'cy', 'd', 'points', 'data-selection-gesture', 'data-selection-chrome-inert'],
     });
+    // Beside a panel's slide the page is moved by an animation, which changes
+    // no attribute: the bar stood still, then jumped up to 90 px after the mark.
+    let pageStood = '';
+    let pageEl = null;
+    const stopLooking = lookWhileMoving(() => {
+      // The bar is hidden while a mark is dragged: nothing to follow.
+      if (heldGestureRef.current) return false;
+      if (!pageEl?.isConnected) pageEl = root.querySelector('.survey-pdfjs-page-div');
+      const r = pageEl?.getBoundingClientRect();
+      const stands = r ? `${r.left.toFixed(1)} ${r.top.toFixed(1)} ${r.width.toFixed(1)}` : '';
+      if (stands === pageStood) return false;
+      const first = !pageStood;
+      pageStood = stands;
+      if (!first) onPageChange();
+      return true;
+    });
     const bodyObserver = typeof MutationObserver === 'undefined' ? null : new MutationObserver(onAny);
     bodyObserver?.observe(document.body, { attributes: true, attributeFilter: ['data-readonly'] });
     return () => {
       stopSideRoom();
+      stopLooking();
       window.clearTimeout(settleTimer);
       window.removeEventListener('scroll', onAny, true);
       window.removeEventListener('resize', onAny);
