@@ -224,7 +224,8 @@ export function isIdentityPageRecords(pages, baseCount) {
  * Pages that stay keep their own page object (links, form fields and
  * bookmarks into them still work); a page shown twice and an added blank
  * page are 'restore' steps, which copy from `baseBytes` (the caller adds it
- * when `needsBaseBytes`).
+ * when `needsBaseBytes`). A page duplicated in Survey leaves without the marks
+ * the file has on it: they are marks of Survey's own there.
  */
 export function pageRecordsToOperations(pages, baseCount) {
   const target = (pages || []).map(normalizeRecord);
@@ -258,7 +259,7 @@ export function pageRecordsToOperations(pages, baseCount) {
       }
     }
     if (from < 0) {
-      operations.push({ type: 'restore', afterPage: index, entry: { src: record.src, rot: record.rot, blank: null } });
+      operations.push({ type: 'restore', afterPage: index, entry: { src: record.src, rot: record.rot, blank: null, ...(record.sheetId ? { copy: true } : {}) } });
       current.splice(index, 0, { src: record.src, rot: record.rot, blank: null, placed: true });
       return;
     }
@@ -274,6 +275,8 @@ export function pageRecordsToOperations(pages, baseCount) {
       operations.push({ type: 'rotate', page: index + 1, delta });
       current[index].rot = record.rot;
     }
+    // Only a duplicated page has a name of its own; its marks are Survey's.
+    if (record.sheetId) operations.push({ type: 'copy-only', page: index + 1 });
   });
   // 3. Anything left after the list (the page kept so the PDF was never empty).
   for (let index = current.length - 1; index >= target.length; index -= 1) {

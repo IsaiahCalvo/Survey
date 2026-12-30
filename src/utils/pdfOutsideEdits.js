@@ -27,7 +27,9 @@
  * Pure JS (no pdf-lib import); the Node test runner imports it directly.
  */
 import { markKindOf, markKindTitle } from './markKind.js';
-import { pdfAppAnnotationSnapshot } from './pdfAppAnnotationMetadata.js';
+import { pdfAppAnnotationSnapshot, withSurveyOnlyParts } from './pdfAppAnnotationMetadata.js';
+import { deriveCalloutsFromByPage } from './calloutAnnotationBridge.js';
+import { buildPdfCounterMetadata } from './pdfCounterMetadata.js';
 
 export { OUTSIDE_EDIT_STALE_DATA_KEYS } from './pdfAppAnnotationMetadata.js';
 
@@ -56,6 +58,36 @@ export function fnv1aHex(text) {
 export function markSnapshotHash(object) {
   const snapshot = pdfAppAnnotationSnapshot(object);
   return snapshot ? fnv1aHex(JSON.stringify(snapshot)) : null;
+}
+
+// A callout's three parts, as the export names them (/NM `<id>-<part>`).
+const CALLOUT_PARTS = ['line1', 'line2', 'text'];
+const CALLOUT_POINTS = ['arrowTip', 'knee', 'textBoxPosition'];
+
+/** The same hash for a callout: its words, look and shape (page fractions). */
+export function calloutSnapshotHash(callout) {
+  if (!callout || typeof callout !== 'object') return null;
+  const at = (n) => Math.round((Number(n) || 0) * 1e5) / 1e5;
+  const style = callout.style || {};
+  return fnv1aHex(JSON.stringify([
+    callout.text || '',
+    CALLOUT_POINTS.map((key) => [at(callout[key]?.x), at(callout[key]?.y)]),
+    at(callout.textBoxWidth),
+    at(callout.textBoxHeight),
+    Object.keys(style).filter((key) => style[key] != null).sort().map((key) => [key, style[key]]),
+  ]));
+}
+
+/** And for a counter: its number, series, colour and place. */
+export function counterSnapshotHash(counter) {
+  const metadata = buildPdfCounterMetadata(counter);
+  return metadata ? fnv1aHex(JSON.stringify(metadata)) : null;
+}
+
+function storedSnapshotHash(object) {
+  if (object?.data?.type === 'counter') return counterSnapshotHash(object);
+  if (object?.data?.type !== 'callout') return markSnapshotHash(object);
+  return calloutSnapshotHash(deriveCalloutsFromByPage({ 1: { objects: [object] } })[0]);
 }
 
 const finiteArray = (value) => (
@@ -128,10 +160,13 @@ export function buildWrittenFingerprint({
   contents = null,
   modified = null,
   snap = null,
+  line = null,
 } = {}) {
   const out = {};
   const r = finiteArray(rect);
   if (r && r.length === 4) out.rect = r.map(round4);
+  const l = finiteArray(line);
+  if (l && l.length === 4) out.l = l.map(round4);
   const c = finiteArray(color);
   if (c) out.c = c.map(round4);
   const ic = finiteArray(interiorColor);
@@ -261,6 +296,86 @@ export function detectOutsideEdits(metadata, current = {}) {
   return Object.keys(edits).length > 0 ? edits : null;
 }
 
+/**
+ * The same for one part of an exported callout (`metadata`: the part's own
+ * SurveyAppCallout blob). A callout goes out as two lines and a text box, so
+ * another app can move or retype any of them. Null when nothing changed.
+ */
+export function detectCalloutPartEdits(metadata, current = {}) {
+  if (!metadata || typeof metadata !== 'object') return null;
+  const written = metadata.written && typeof metadata.written === 'object' ? metadata.written : null;
+  const edits = {};
+  if (metadata.part === 'text' && normalizeContentsText(current.contents) !== normalizeContentsText(metadata.text)
+    && (written || normalizeContentsText(current.contents))) {
+    edits.text = normalizeContentsText(current.contents);
+  }
+  if (written && metadata.part === 'text') {
+    if (written.rect && finiteArray(current.rect) && rectsDiffer(written.rect, current.rect)) {
+      edits.rect = { from: written.rect, to: finiteArray(current.rect) };
+    }
+    if (written.c && current.color && colorsDiffer(written.c, current.color)) edits.fill = pdfColorToHex(current.color);
+  } else if (written) {
+    const line = finiteArray(current.line);
+    if (written.l && line?.length === 4 && line.some((n, i) => Math.abs(n - written.l[i]) > OUTSIDE_EDIT_RECT_TOLERANCE)) {
+      edits.line = line;
+    }
+    if (written.c && current.color && colorsDiffer(written.c, current.color)) edits.stroke = pdfColorToHex(current.color);
+    if (numbersDiffer(written.bw, current.borderWidth, OUTSIDE_EDIT_WIDTH_TOLERANCE)) edits.strokeWidth = Number(current.borderWidth);
+  }
+  return Object.keys(edits).length > 0 ? edits : null;
+}
+
+/**
+ * And for a counter (`metadata`: its SurveyApp blob): moved, resized or
+ * recoloured. Its number is part of its picture, so no app can change that.
+ */
+export function detectCounterEdits(metadata, current = {}) {
+  const written = metadata?.written;
+  if (!written || typeof written !== 'object') return null;
+  const edits = {};
+  if (written.rect && finiteArray(current.rect) && rectsDiffer(written.rect, current.rect)) {
+    edits.rect = { from: written.rect, to: finiteArray(current.rect) };
+  }
+  if (written.ic && current.interiorColor && colorsDiffer(written.ic, current.interiorColor)) {
+    edits.color = pdfColorToHex(current.interiorColor);
+  }
+  return Object.keys(edits).length > 0 ? edits : null;
+}
+
+/**
+ * The callout with another app's changes. `parts`: detectCalloutPartEdits by
+ * part name. `toPage(x, y)`: a PDF point as fractions of the page.
+ */
+export function applyCalloutOutsideEdits(callout, parts, toPage) {
+  const { text, line1, line2 } = parts || {};
+  const next = { ...callout, style: { ...(callout.style || {}) } };
+  const box = ([x1, y1, x2, y2]) => {
+    const a = toPage(x1, y1);
+    const b = toPage(x2, y2);
+    return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) };
+  };
+  if (typeof text?.text === 'string') next.text = text.text;
+  if (text?.rect) {
+    const from = box(text.rect.from);
+    const to = box(text.rect.to);
+    next.textBoxPosition = { x: callout.textBoxPosition.x + to.x - from.x, y: callout.textBoxPosition.y + to.y - from.y };
+    next.textBoxWidth = Math.max(0.01, callout.textBoxWidth + to.w - from.w);
+    next.textBoxHeight = Math.max(0.005, callout.textBoxHeight + to.h - from.h);
+  }
+  // Each line's /L runs from the box to the tip: the first ends at the knee.
+  if (line1?.line) next.knee = toPage(line1.line[2], line1.line[3]);
+  if (line2?.line) {
+    next.knee = toPage(line2.line[0], line2.line[1]);
+    next.arrowTip = toPage(line2.line[2], line2.line[3]);
+  }
+  const stroke = line2?.stroke || line1?.stroke;
+  const strokeWidth = line2?.strokeWidth || line1?.strokeWidth;
+  if (stroke) next.style.borderColor = stroke;
+  if (strokeWidth > 0) next.style.lineThickness = strokeWidth;
+  if (text?.fill) next.style.fillColor = text.fill;
+  return next;
+}
+
 function boxOf(object) {
   if (!object || typeof object !== 'object') return null;
   const scaleX = Number.isFinite(Number(object.scaleX)) ? Number(object.scaleX) : 1;
@@ -341,6 +456,8 @@ export function exportedMarkEntry(id, pageNumber, snap) {
  *                  is never removed. null = unknown: nothing is removed.
  *   pageUnreadable the importer could not read this page at all: nothing
  *                  is removed.
+ *   calloutEdits   { id: snap } of the callouts and counters another app
+ *                  changed (they keep their own blobs, not this module's).
  */
 export function planOutsideEditReconcile({
   pageNumber,
@@ -349,6 +466,7 @@ export function planOutsideEditReconcile({
   exportedMarks = [],
   rawIds = null,
   pageUnreadable = false,
+  calloutEdits = null,
 } = {}) {
   const page = Number(pageNumber);
   const currentById = new Map();
@@ -364,18 +482,35 @@ export function planOutsideEditReconcile({
     importedIds.add(String(id));
     const metadata = object?.data?.appAnnotationMetadata;
     const existing = currentById.get(String(id));
+    const ownSnap = calloutEdits?.[id];
+    if (existing && ownSnap && storedSnapshotHash(existing) === ownSnap) {
+      // Only its own words, look and place come from the file.
+      const was = existing.data?.legacyCallout;
+      const now = object.data?.legacyCallout;
+      replace.set(String(id), {
+        ...existing,
+        ...object,
+        ...(existing.layer ? { layer: existing.layer } : {}),
+        data: {
+          ...existing.data,
+          ...object.data,
+          ...(was || now ? { legacyCallout: { ...was, ...now, style: { ...was?.style, ...now?.style } } } : {}),
+        },
+      });
+      return;
+    }
     if (!existing || !metadata?.outsideEdits) return;
     const snap = metadata.written?.snap;
-    if (snap && markSnapshotHash(existing) === snap) replace.set(String(id), object);
+    if (snap && markSnapshotHash(existing) === snap) replace.set(String(id), withSurveyOnlyParts(object, existing));
   });
   const remove = new Set();
   const listed = Array.isArray(rawIds) ? new Set(rawIds.map(String)) : null;
   (listed && !pageUnreadable && Array.isArray(exportedMarks) ? exportedMarks : []).forEach((entry) => {
     if (!entry?.id || Number(entry.page) !== page) return;
     const id = String(entry.id);
-    if (importedIds.has(id) || listed.has(id)) return;
+    if (importedIds.has(id) || listed.has(id) || CALLOUT_PARTS.some((part) => listed.has(`${id}-${part}`))) return;
     const existing = currentById.get(id);
-    if (existing && entry.snap && markSnapshotHash(existing) === entry.snap) remove.add(id);
+    if (existing && entry.snap && storedSnapshotHash(existing) === entry.snap) remove.add(id);
   });
   return { replace, remove };
 }

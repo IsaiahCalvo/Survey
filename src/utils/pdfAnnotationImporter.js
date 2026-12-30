@@ -13,6 +13,7 @@
 import { makeInternalPenPathSpec } from './nativeShapeFactory.js';
 import { plainPdfBytes } from './plainPdf.js';
 import { createTextMarkupAnnotation } from './pdfTextMarkup.js';
+import { buildLinkMark, normalizeLink } from './linkTool.js';
 import { orientBoxQuad, quadPageBox, quarterTurn, turnBox, turnFromRuns } from './textMarkupTurn.js';
 import { readPdfjsTextContent } from './pdfjsTextContent.js';
 // KAL-405 — single-tap ink dots. The detection rule and the circle geometry
@@ -65,7 +66,8 @@ import {
   parsePdfAppLayerStateMetadata,
   parsePdfAppAnnotationMetadata,
 } from './pdfAppAnnotationMetadata.js';
-import { detectOutsideEdits, resolveLegacyOutsideEdits } from './pdfOutsideEdits.js';
+import { applyCalloutOutsideEdits, detectCalloutPartEdits, detectCounterEdits, detectOutsideEdits, resolveLegacyOutsideEdits } from './pdfOutsideEdits.js';
+import { measureTextLayoutHeight, refitCalloutToText, refitTextboxToOutsideText } from './selectedTextFormatting.js';
 import {
   drawNamedStampAppearance,
   getPdfStampRotation,
@@ -2484,7 +2486,9 @@ async function buildRawAnnotationMetadataById(rawPdf) {
         const creationDate = readPdfLibText(dict.get(PDFName.of('CreationDate')));
         const subject = readPdfLibText(dict.get(PDFName.of('Subj')));
         const surveyAppMetadataText = readPdfLibText(dict.get(PDFName.of(PDF_COUNTER_METADATA_KEY)));
-        const counterMetadata = parsePdfCounterMetadata(surveyAppMetadataText);
+        const counterBlob = parsePdfCounterMetadata(surveyAppMetadataText);
+        const counterEdits = detectCounterEdits(counterBlob, { rect, interiorColor });
+        const counterMetadata = counterEdits ? { ...counterBlob, outsideEdits: counterEdits } : counterBlob;
         const surveyAppCalloutMetadataText = readPdfLibText(dict.get(PDFName.of(PDF_CALLOUT_METADATA_KEY)));
         const calloutMetadata = parsePdfCalloutMetadata(surveyAppCalloutMetadataText);
         const surveyAppAnnotationMetadataText = readPdfLibText(dict.get(PDFName.of(PDF_APP_ANNOTATION_METADATA_KEY)));
@@ -2599,6 +2603,9 @@ async function buildRawAnnotationMetadataById(rawPdf) {
             modified: readPdfLibText(dict.get(PDFName.of('M'))),
           })
           : null;
+        const calloutEdits = detectCalloutPartEdits(calloutMetadata, {
+          rect, line: lineCoordinates, color, borderWidth, contents,
+        });
         const currentAppAnnotationMetadata = outsideEdits
           ? { ...appAnnotationMetadata, outsideEdits }
           : appAnnotationMetadata;
@@ -2636,7 +2643,7 @@ async function buildRawAnnotationMetadataById(rawPdf) {
           ...(surveyAppMetadataText ? { surveyAppMetadataText } : {}),
           ...(counterMetadata ? { counterMetadata } : {}),
           ...(surveyAppCalloutMetadataText ? { surveyAppCalloutMetadataText } : {}),
-          ...(calloutMetadata ? { calloutMetadata } : {}),
+          ...(calloutMetadata ? { calloutMetadata: calloutEdits ? { ...calloutMetadata, outsideEdits: calloutEdits } : calloutMetadata } : {}),
           ...(surveyAppAnnotationMetadataText ? { surveyAppAnnotationMetadataText } : {}),
           ...(currentAppAnnotationMetadata ? { appAnnotationMetadata: currentAppAnnotationMetadata } : {}),
           ...(daText ? { defaultAppearanceString: daText } : {}),
@@ -4525,6 +4532,32 @@ function convertPdfTextMarkupToNative(annotation, viewport, scale = 1, context =
 }
 
 /**
+ * A link box drawn in Survey comes back as that link box, with its border.
+ * Null for every other /Link. Another app's new web address wins.
+ */
+function convertSurveyLinkBox(annotation, viewport, scale = 1) {
+  const metadata = annotation.appAnnotationMetadata;
+  const link = metadata?.data?.link;
+  const box = link ? convertPdfRectToViewportRect(annotation.rect, viewport, scale) : null;
+  if (!box) return null;
+  const href = link.kind === 'url' ? normalizeLink({ kind: 'url', href: annotation.url || annotation.unsafeUrl })?.href : null;
+  const plain = (address) => String(address || '').replace(/\/$/, '');
+  const target = href && plain(href) !== plain(normalizeLink(link)?.href) ? { kind: 'url', href } : link;
+  const mark = buildLinkMark({
+    id: metadata.id,
+    box: { x: box.left, y: box.top, width: box.width, height: box.height },
+    link: target,
+    style: metadata.data.linkStyle,
+    width: annotation.borderWidth,
+  });
+  if (!mark) return null;
+  return {
+    mark: { ...mark, isPdfImported: true, pdfAnnotationId: annotation.id || annotation.name, layer: 'pdf-annotations' },
+    metadata: target === link ? metadata : { ...metadata, outsideEdits: { ...metadata.outsideEdits, link: target } },
+  };
+}
+
+/**
  * Convert PDF FreeText annotation to Fabric.js Textbox
  */
 function convertFreeTextToFabricTextbox(annotation, viewport, scale = 1) {
@@ -5329,9 +5362,14 @@ function convertCircleToFabricCircle(annotation, viewport, scale = 1) {
 
   const counterMetadata = annotation.counterMetadata || null;
   if (counterMetadata?.app === 'SurveyApp' && counterMetadata?.kind === PDF_COUNTER_SUBJECT) {
+    // Another app moved, resized or recoloured it (pdfOutsideEdits.js).
+    const outside = counterMetadata.outsideEdits;
+    const was = outside?.rect ? convertPdfRectToViewportRect(outside.rect.from, viewport, scale) : null;
+    const ratio = was?.width > 0 ? rawViewportRect.width / was.width : 1;
+    const grown = Math.abs(ratio - 1) > 0.001 ? ratio : 1;
     const radiusFromMetadata = Number(counterMetadata.radius);
     const radius = Number.isFinite(radiusFromMetadata) && radiusFromMetadata > 0
-      ? radiusFromMetadata * scale
+      ? radiusFromMetadata * scale * grown
       : Math.min(rawViewportRect.width, rawViewportRect.height) / 2;
     if (radius <= 0) {
       console.warn('[PDFCounterImport] counter metadata parse failed: invalid radius', {
@@ -5342,14 +5380,16 @@ function convertCircleToFabricCircle(annotation, viewport, scale = 1) {
     }
 
     const displayNumber = counterMetadata.displayNumber ?? counterMetadata.number ?? null;
-    const color = counterMetadata.color || getShapeFillColor(annotation);
+    const color = outside?.color || counterMetadata.color || getShapeFillColor(annotation);
     // The PDF /Rect includes the counter pin nub so native viewers do not clip
     // its appearance. Restore the editable circle body from app metadata rather
     // than treating that larger appearance rectangle as the Fabric position.
     const metadataLeft = Number(counterMetadata.position?.left ?? counterMetadata.left);
     const metadataTop = Number(counterMetadata.position?.top ?? counterMetadata.top);
-    const left = Number.isFinite(metadataLeft) ? metadataLeft * scale : rawViewportRect.left;
-    const top = Number.isFinite(metadataTop) ? metadataTop * scale : rawViewportRect.top;
+    const left = !Number.isFinite(metadataLeft) ? rawViewportRect.left
+      : was ? rawViewportRect.left + (metadataLeft * scale - was.left) * grown : metadataLeft * scale;
+    const top = !Number.isFinite(metadataTop) ? rawViewportRect.top
+      : was ? rawViewportRect.top + (metadataTop * scale - was.top) * grown : metadataTop * scale;
     const data = {
       type: 'counter',
       id: counterMetadata.id || annotation.id || undefined,
@@ -5763,9 +5803,14 @@ export function convertPdfAnnotationToFabric(annotation, viewport, scale = 1, ra
   const finish = (fabricObj) => {
     if (!fabricObj) return fabricObj;
     const metadata = resolveLegacyOutsideEdits(normalizedAnnotation.appAnnotationMetadata, fabricObj);
-    const primary = metadata
+    let primary = metadata
       ? applyPdfAppAnnotationMetadata(fabricObj, metadata)
       : fabricObj;
+    if (metadata?.outsideEdits?.text) {
+      primary = refitTextboxToOutsideText(primary, metadata.geometry?.text, measureTextLayoutHeight, {
+        page: { width: viewport?.width / scale, height: viewport?.height / scale },
+      });
+    }
     const companions = fabricObj[PDF_APPEARANCE_COMPANION_LAYERS];
     if (!Array.isArray(companions) || companions.length === 0) return primary;
 
@@ -5851,7 +5896,14 @@ export function convertPdfAnnotationToFabric(annotation, viewport, scale = 1, ra
     case 'Underline':
     case 'StrikeOut':
     case 'Squiggly':
-    case 'Link':
+    case 'Link': {
+      const link = convertSurveyLinkBox(normalizedAnnotation, viewport, scale);
+      if (link) {
+        normalizedAnnotation.appAnnotationMetadata = link.metadata;
+        return finish(link.mark);
+      }
+      return finish(convertPdfTextMarkupToNative(normalizedAnnotation, viewport, scale, context));
+    }
     case 'Redact':
       return finish(convertPdfTextMarkupToNative(normalizedAnnotation, viewport, scale, context));
     case 'FreeText':
@@ -6058,6 +6110,7 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
   const annotationsByPage = {};
   const calloutsByPage = {};
   const calloutStackByPage = {};
+  const calloutEditsByPage = {};
   const unsupportedTypes = new Set();
   const unsupportedCounts = {};
   const numPages = pdfDoc.numPages;
@@ -6219,6 +6272,9 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
       const appCalloutsById = new Map();
       // How many marks of the page lie under each of the file's Survey callouts.
       const calloutStack = {};
+      // What another app changed on each of them, by part (pdfOutsideEdits.js).
+      const calloutPartEdits = {};
+      const calloutEdits = {};
       const importedDiag = [];
       unreadableRawAnnotations.forEach((raw) => {
         localUnsupported.add(raw.subtype);
@@ -6296,6 +6352,11 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
               const authorName = appCallout.authorName || getAnnotationTitle(annotation) || String(rawMetadata?.title || '').trim();
               appCalloutsById.set(appCallout.id, authorName ? { ...appCallout, authorName } : appCallout);
               calloutStack[appCallout.id] ??= fabricObjects.length;
+              const { outsideEdits, part, written } = normalized.calloutMetadata;
+              if (outsideEdits) {
+                (calloutPartEdits[appCallout.id] ??= {})[part] = outsideEdits;
+                calloutEdits[appCallout.id] = written?.snap || null;
+              }
               counts.appCalloutPiecesSkipped++;
               importedDiag.push({
                 status: 'app-callout-piece-grouped',
@@ -6363,6 +6424,8 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
               fabricObjects.push(...fabricObjectsForAnnotation);
             }
             if (fabricObj?.data?.type === 'counter') {
+              const { outsideEdits, written } = annotation.counterMetadata || rawMetadata?.counterMetadata || {};
+              if (outsideEdits) calloutEdits[fabricObj.id] = written?.snap || null;
               counts.counterAnnotationsImported++;
             } else if (fabricObj?.pdfAnnotationType === 'Circle' || fabricObj?.type === 'circle') {
               counts.plainCirclesImported++;
@@ -6465,8 +6528,9 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
               : 'renderable-native-annotations-not-imported'),
         importedIds: Array.from(importedIds),
         importedTextMarkupIdsByType: fabricObjects.reduce((result, object) => {
-          if (object?.isPdfImported && object?.data?.type === 'text-markup' && object?.pdfAnnotationId) {
-            const subtype = String(object.pdfAnnotationType || '');
+          const boxLink = Boolean(object?.data?.link);
+          if (object?.isPdfImported && (boxLink || object?.data?.type === 'text-markup') && object?.pdfAnnotationId) {
+            const subtype = boxLink ? 'Link' : String(object.pdfAnnotationType || '');
             if (!result[subtype]) result[subtype] = [];
             result[subtype].push(String(object.pdfAnnotationId));
           }
@@ -6482,12 +6546,22 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
       }
       let callouts = null;
       if (appCalloutsById.size > 0) {
-        const calloutEntries = Array.from(appCalloutsById.values());
+        const pageSize = { width: viewport.width, height: viewport.height };
+        const toPage = (x, y) => {
+          const [left, top] = viewport.convertToViewportPoint(x, y);
+          return { x: left / pageSize.width, y: top / pageSize.height };
+        };
+        const calloutEntries = Array.from(appCalloutsById.values(), (callout) => {
+          const parts = calloutPartEdits[callout.id];
+          if (!parts) return callout;
+          const changed = applyCalloutOutsideEdits(callout, parts, toPage);
+          return parts.text?.text ? refitCalloutToText(changed, pageSize, measureTextLayoutHeight, { before: callout }) : changed;
+        });
         callouts = calloutEntries;
         counts.appCalloutAnnotationsImported += calloutEntries.length;
       }
 
-      return { pageNum, annot, callouts, calloutStack, diag, policy, unsupported: localUnsupported, unsupportedCounts: localUnsupportedCounts, counts };
+      return { pageNum, annot, callouts, calloutStack, calloutEdits, diag, policy, unsupported: localUnsupported, unsupportedCounts: localUnsupportedCounts, counts };
     } catch (error) {
       console.error(
         `Error importing annotations from page ${pageNum}:`,
@@ -6574,6 +6648,7 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
   for (const r of pageResults) {
     if (!r) continue;
     if (r.annot) annotationsByPage[r.pageNum] = r.annot;
+    if (Object.keys(r.calloutEdits || {}).length > 0) calloutEditsByPage[r.pageNum] = r.calloutEdits;
     if (r.callouts) {
       calloutsByPage[r.pageNum] = r.callouts;
       calloutStackByPage[r.pageNum] = r.calloutStack;
@@ -6639,6 +6714,8 @@ export async function importAnnotationsFromPdf(pdfDoc, options = {}) {
     annotationsByPage,
     calloutsByPage,
     calloutStackByPage,
+    // { id: snap } of the callouts and counters another app changed (pdfOutsideEdits.js).
+    calloutEditsByPage,
     appLayerState,
     unsupportedTypes: Array.from(unsupportedTypes),
     // Per-subtype counts of genuinely-invisible native annotations

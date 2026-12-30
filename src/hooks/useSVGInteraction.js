@@ -214,6 +214,7 @@ import {
   scaledTextBoxLength,
   textScalesFontFor,
 } from '../utils/groupResize.js';
+import { holdDragCursor } from '../reorder/dragCursor.js';
 import { TEXT_PADDING } from '../utils/textEditCommit.js';
 import { fitTextBoxToWords, growTextBoxToFit, isTextSideHandle } from '../utils/textBoxFit.js';
 import { measureTextContentHeight } from '../utils/textContentMeasure.js';
@@ -356,11 +357,10 @@ function ensureGroupMoveStart(ds, { objects, callouts, pageWidth, pageHeight, ma
  *   callback (calloutId, patch) => void fired once on pointerup to capture
  *   the undo checkpoint (live paint already updated the store).
  */
-// The copy cursor (arrow with a plus) on the whole page while a drop would
-// copy: the drag's pointer capture sits on whichever element was pressed.
+// The copy cursor (arrow with a plus) over anything while a drop would copy.
 function showCopyDragCursor(on) {
   if (typeof document === 'undefined') return;
-  document.body?.classList?.toggle('survey-copy-drag', on === true);
+  holdDragCursor(on === true ? 'copy' : null);
 }
 
 export function useSVGInteraction({

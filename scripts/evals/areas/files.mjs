@@ -1,18 +1,31 @@
 // What comes in and what goes out. Each file is read back by another reader.
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { everyKind } from '../kinds.mjs';
 
 const start = async (t, name, pdf = null) => { const user = await t.makeUser('files'); const doc = await t.makeDoc(user, { name: `Files ${name} ${Date.now() % 1e6}.pdf`, pdf }); const page = await t.openWindow({ user }); await t.openDoc(page, doc); return { user, doc, page }; };
 async function menuFile(page, t, item, act = null) {
   await t.button(page, 'Share or export').click(); await t.wait(350); const next = page.waitForEvent('download', { timeout: 60000 }); next.catch(() => {});
   await page.getByRole('menuitem', { name: item }).filter({ visible: true }).first().click(); if (act) { await t.wait(700); await act(page.getByRole('dialog').last()); }
-  const pressed = page.exportPressed || Date.now(); const file = await next; const ms = Date.now() - pressed; const bytes = fs.readFileSync(await file.path()); await t.wait(700); return { name: file.suggestedFilename(), bytes, ms };
+  const pressed = page.exportPressed || Date.now(); const file = await next; const ms = Date.now() - pressed; const kept = `/tmp/eval-out-${process.pid}-${Math.random().toString(36).slice(2)}`; await file.saveAs(kept); const bytes = fs.readFileSync(kept); fs.rmSync(kept); await t.wait(700); return { name: file.suggestedFilename(), bytes, ms };
 }
 const exportPdf = (page, t, mode, pages = null) => menuFile(page, t, /^Export PDF/, async (d) => { await d.getByText(mode, { exact: true }).first().click(); if (pages) await d.getByText(pages).first().click(); page.exportPressed = Date.now(); await d.getByRole('button', { name: 'Export', exact: true }).click(); });
 const notes = async (t, bytes) => { const { PDFName } = await import('pdf-lib'); const d = await t.PDFDocument.load(bytes); return d.getPages().map((p) => { const a = p.node.lookup(PDFName.of('Annots')); return a ? Array.from({ length: a.size() }, (_, i) => a.lookup(i).lookup(PDFName.of('Subtype'))?.toString().slice(1)) : []; }); };
 /** Dots of a colour on page 1, drawn by poppler: a reader that is not ours. */
 function dots(bytes, test, t) { const f = `/tmp/eval-${process.pid}-${Math.random().toString(36).slice(2)}`; fs.writeFileSync(`${f}.pdf`, bytes); execFileSync('pdftoppm', ['-r', '72', '-png', '-f', '1', '-l', '1', '-singlefile', `${f}.pdf`, f]); const p = t.PNG.sync.read(fs.readFileSync(`${f}.png`)); let n = 0; for (let i = 0; i < p.data.length; i += 4) if (test(p.data[i], p.data[i + 1], p.data[i + 2])) n += 1; fs.rmSync(`${f}.pdf`); fs.rmSync(`${f}.png`); return n; }
 const red = (r, g, b) => r > 180 && g < 110 && b < 110;
+/** Brings the document's file back in from Home, as its next version, and opens it. */
+async function newVersion(t, page, user, doc, bytes, checks) {
+  await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click(); await t.homeReady(page); await t.wait(500);
+  await t.button(page, 'New / Import').click(); const pick = page.locator('[data-home-new-sheet]:not([inert] *)').getByRole('button', { name: 'Choose a file', exact: true });
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), pick.click()]); await chooser.setFiles({ name: doc.name, buffer: bytes, mimeType: 'application/pdf' });
+  await page.getByRole('dialog').getByRole('button', { name: 'Upload', exact: true }).click({ timeout: 9000 });
+  const version = page.getByRole('button', { name: 'Upload as new version' }).filter({ visible: true }).first(); checks['offers a new version'] = (await t.until(() => version.isVisible(), 9000)) != null;
+  if (!checks['offers a new version']) return false;
+  await version.click(); checks['a second version'] = (await t.until(async () => (await t.admin.from('documents').select('id').eq('user_id', user.id).neq('id', doc.id)).data?.length > 0, 15000)) != null;
+  await t.wait(3000); if (!await page.locator('.survey-pdfjs-page-canvas').filter({ visible: true }).count()) await page.getByText(doc.name, { exact: true }).filter({ visible: true }).first().dblclick();
+  await t.drawn(page, 3000); return true;
+}
 export default [
   {
     name: 'Annotated, Flattened and Plain hold what they say', kind: 'works',
@@ -58,6 +71,48 @@ export default [
       await pick('Eval broken.pdf', Buffer.from('%PDF-1.7\nnot a pdf at all'), 'application/pdf'); checks['broken: says so'] = (await t.until(async () => /damaged|couldn.t|can.t|isn.t a|not a PDF|broken/i.test(await t.said(page)), 9000)) != null; return t.share(checks);
     },
   },
+  {
+    // KAL-978, on for everyone: an export changed in Adobe or Bluebeam, taken
+    // back as a new version. The other app moves the drawing but never
+    // Survey's own copy of the mark.
+    name: 'an export changed in another PDF app comes back as it was changed', kind: 'works',
+    async run(t) {
+      const { PDFDict, PDFName, PDFString } = await import('pdf-lib'); const key = (k) => PDFName.of(k);
+      const { user, doc, page } = await start(t, 'outside'); await t.admin.from('documents').delete().eq('user_id', user.id).neq('id', doc.id);
+      await t.draw(page, 'r', [0.1, 0.1, 0.25, 0.2]); await t.draw(page, 'l', [0.1, 0.3, 0.3, 0.3]); await t.draw(page, 'o', [0.1, 0.4, 0.25, 0.5]); await t.draw(page, 'p', [0.1, 0.6, 0.3, 0.65]); await t.draw(page, 't', [0.5, 0.1, 0.8, 0.2]); await page.keyboard.type('Old words'); await t.idle(page); await t.draw(page, 'q', [0.5, 0.6, 0.65, 0.45]); await t.wait(400); await page.keyboard.type('Old note'); await t.key(page, 'Escape', 400); await t.idle(page); await t.settled(doc);
+      const before = await t.marks(page); const out = await exportPdf(page, t, 'Annotated'); const pdf = await t.PDFDocument.load(out.bytes); const sheet = pdf.getPage(0); const word = (d, k) => { const v = pdf.context.lookup(d.get(key(k))); return v?.decodeText?.() ?? String(v ?? ''); };
+      const keep = []; const seen = {}; const touched = PDFString.of("D:20261229120000-05'00'");
+      for (const ref of sheet.node.Annots().asArray()) {
+        const d = pdf.context.lookup(ref, PDFDict); const kind = word(d, 'Subtype').replace('/', ''); seen[kind] = true; if (kind === 'Ink') continue;
+        if (['Square', 'Line', 'Circle', 'FreeText'].includes(kind)) d.set(key('M'), touched);
+        if (kind === 'Square') d.set(key('Rect'), pdf.context.obj(d.lookup(key('Rect')).asArray().map((n, i) => n.asNumber() + (i % 2 ? 0 : 60))));
+        if (kind === 'Line') d.set(key('C'), pdf.context.obj([0, 0, 1]));
+        if (kind === 'Circle') { d.set(key('BS'), pdf.context.obj({ W: 6, S: 'S' })); d.delete(key('Border')); }
+        if (kind === 'FreeText') { d.set(key('Contents'), PDFString.of(/note/.test(word(d, 'Contents')) ? 'New note with far more words in it than before' : 'New words')); d.delete(key('RC')); }
+        keep.push(ref);
+      }
+      keep.push(pdf.context.register(pdf.context.obj({ Type: 'Annot', Subtype: 'Square', Rect: [400, 100, 480, 160], C: [0, 0.6, 0], F: 4, NM: PDFString.of('from-bluebeam'), T: PDFString.of('Someone else'), BS: { W: 2 } })));
+      sheet.node.set(key('Annots'), pdf.context.obj(keep)); const bytes = Buffer.from(await pdf.save()); const checks = { [`all five went out (${Object.keys(seen)})`]: ['Square', 'Line', 'Circle', 'FreeText', 'Ink'].every((k) => seen[k]) };
+      if (!await newVersion(t, page, user, doc, bytes, checks)) return t.share(checks); const words = () => page.evaluate(() => [...document.querySelectorAll('svg[data-svg-annotation-layer]')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.textContent).join(' ')); await t.until(async () => /New words/.test(await words()), 15000); const after = await t.marks(page); await t.picture(page, 'files-outside-edits'); const of = (id) => after.find((m) => m.id === id); const x = (m) => +m.box.split(',')[0];
+      const [box, line, oval, pen] = before.filter((m) => !m.id.startsWith('C')); checks['the moved box moved'] = !!of(box.id) && Math.abs(x(of(box.id)) - x(box) - 60) < 4; checks['the line is blue'] = /0000ff|0,\s*0,\s*255/i.test(of(line.id)?.paint || ''); checks['the oval is thicker'] = !!of(oval.id) && /stroke-width6/.test(of(oval.id).paint.replace(/\.0+\b/g, '')); checks['the deleted pen stroke stays away'] = !of(pen.id); checks['the new words'] = /New words/.test(await words()); checks['no word is cut off'] = await page.evaluate(() => [...document.querySelectorAll('svg[data-svg-annotation-layer] foreignObject div')].every((e) => e.scrollHeight <= e.clientHeight + 1)); checks['the callout\'s new words'] = /New note with far more words in it than before/.test(await words()); checks['the other app\'s mark is there'] = after.some((m) => m.box === '400,452,80,60');
+      return t.share(checks);
+    },
+  },
+  ...['back unchanged: the same marks, once each', 'deleted there: gone here'].map((what, way) => ({
+    name: `every kind of mark through another PDF app, ${what}`, kind: 'works',
+    async run(t) {
+      const { PDFName } = await import('pdf-lib'); const checks = {}; const { user, doc, page } = await start(t, 'every'); await t.admin.from('documents').delete().eq('user_id', user.id).neq('id', doc.id);
+      await everyKind(t, page); await t.settled(doc); const before = await t.marks(page); await t.picture(page, 'files-every-kind'); checks[`all drawn (${before.length})`] = before.length >= 19;
+      const annots = async (bytes) => (await t.PDFDocument.load(bytes)).getPage(0).node.Annots()?.size() || 0; let { bytes } = await exportPdf(page, t, 'Annotated'); const first = await annots(bytes);
+      if (way) { const pdf = await t.PDFDocument.load(bytes); pdf.getPage(0).node.set(PDFName.of('Annots'), pdf.context.obj([])); bytes = Buffer.from(await pdf.save()); }
+      if (!await newVersion(t, page, user, doc, bytes, checks)) return t.share(checks);
+      if (way) { await t.until(async () => (await t.marks(page)).length === 0, 9000); const left = await t.marks(page); await t.picture(page, 'files-every-kind-deleted'); checks[`all gone (${left.map((m) => m.id.slice(0, 12))})`] = left.length === 0; return t.share(checks); }
+      await t.wait(5000); const after = await t.marks(page); await t.picture(page, 'files-every-kind-unchanged'); const news = after.filter((m) => !before.some((b) => b.id === m.id)); checks[`the same marks (${before.length} to ${after.length}, new: ${news.map((m) => m.id.slice(0, 12))})`] = t.sameMarks(before, after);
+      const second = await annots((await exportPdf(page, t, 'Annotated')).bytes); checks[`exported again, once each (${first} then ${second})`] = first === second;
+      await t.key(page, 'v'); await page.mouse.click(...Object.values(await t.at(page, 0.9, 0.9)).slice(0, 2)); await t.key(page, 'Control+a', 500); await t.picture(page, 'files-every-kind-picked'); await t.key(page, 'Delete', 800); await t.until(async () => (await t.marks(page)).length === 0, 4000); const still = await t.marks(page); await t.picture(page, 'files-every-kind-cleared'); checks[`all deleted here (${still.map((m) => m.id.slice(0, 12))})`] = still.length === 0;
+      const third = await annots((await exportPdf(page, t, 'Annotated')).bytes); checks[`then none are exported (${third})`] = third === 0; return t.share(checks);
+    },
+  })),
   {
     name: 'a file with a password: skipped, a wrong password, the right one', kind: 'works',
     async run(t) {

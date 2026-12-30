@@ -38,7 +38,7 @@
 
 import { queryFrontTab } from '../../utils/tabBehind.js';
 import ClearSearch from '../ClearSearch.jsx';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { UndoToast } from '../collab/UndoToast.jsx';
 import { useUndoToast } from '../../hooks/useUndoToast.js';
@@ -1626,7 +1626,9 @@ export default function RevisionsPanel({
         )}
         {feed.items.map((item) => (item.type === 'day'
           ? <div key={item.key} className="dh-day">{item.label}</div>
-          : renderGroup(item.group)))}
+          // Keyed by the group: by its place, one new line on top rebuilt every
+          // row and the list slid away from the line being read (KAL-1053).
+          : <Fragment key={item.group.key}>{renderGroup(item.group)}</Fragment>))}
         {timelineRevisions.map((rev) => (
           <div key={`revision:${rev.id}`} className="dh-row" data-testid={`kal48-revision-row-${rev.revisionNumber}`}>
             <span aria-hidden="true" />

@@ -37,6 +37,7 @@ const BrowserPrintDocument = forwardRef(function BrowserPrintDocument({
   pageTransformations,
   deletedPdfAnnotations,
   getSourcePdf,
+  getDocumentMarks,
 }, ref) {
   const currentInputs = { pdfFile, annotationsByPage, callouts, surveyMarkers, spaces, pageSizes, pageTransformations, deletedPdfAnnotations };
   const latestInputsRef = useRef(currentInputs);
@@ -96,6 +97,7 @@ const BrowserPrintDocument = forwardRef(function BrowserPrintDocument({
             printableDiagnostics: printablePayload.diagnostics,
             screenAnnotationsByPage: annotationsByPage,
             deletedPdfAnnotations,
+            documentMarks: getDocumentMarks?.() || null,
             pageTransformations,
           },
         );

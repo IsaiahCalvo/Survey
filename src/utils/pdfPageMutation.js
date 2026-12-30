@@ -1,4 +1,4 @@
-import { LineCapStyle, PDFDocument, degrees, rgb } from 'pdf-lib';
+import { LineCapStyle, PDFArray, PDFDict, PDFDocument, PDFName, degrees, rgb } from 'pdf-lib';
 import { normalizePresentationPdf } from './pdfPagePresentation.js';
 import { shownPageSize } from '../../supabase/functions/_shared/suite/pdfShownBox.js';
 import { blankPageReferencePage } from './blankPageSize.js';
@@ -35,6 +35,28 @@ function reorderPages(pdf, from, to) {
   pdf.insertPage(to - 1, moved);
 }
 
+// What Survey reads out of a page as marks (SUPPORTED_SUBTYPES in
+// pdfAnnotationImporter.js). A link stays: twice in one spot it is still one link.
+const MARK_SUBTYPES = new Set(['Ink', 'Highlight', 'FreeText', 'Square', 'Circle', 'Line', 'PolyLine', 'Polygon', 'Text', 'Underline', 'StrikeOut', 'Squiggly', 'Redact', 'Caret', 'Stamp'].map((name) => `/${name}`));
+const HIDDEN_OR_NO_VIEW = 2 | 32; // Survey shows no mark for these, so they stay the file's
+
+// A page duplicated in Survey: its marks are new ones of Survey's own
+// (pageAnnotationReindex.js), so the file's copies go, or each goes out twice.
+function takeMarksOffCopy(pdf, page) {
+  const annots = page.node.lookupMaybe(PDFName.of('Annots'), PDFArray);
+  if (!annots) return;
+  const refs = annots.asArray();
+  const dictOf = (ref) => { const dict = pdf.context.lookup(ref); return dict instanceof PDFDict ? dict : null; };
+  const gone = new Set(refs.filter((ref) => {
+    const dict = dictOf(ref);
+    const flags = Number(dict?.lookup(PDFName.of('F'))?.asNumber?.() || 0);
+    return dict && MARK_SUBTYPES.has(String(dict.lookup(PDFName.of('Subtype')))) && !(flags & HIDDEN_OR_NO_VIEW);
+  }));
+  if (!gone.size) return;
+  page.node.set(PDFName.of('Annots'), pdf.context.obj(refs.filter((ref) => !gone.has(ref)
+    && !(String(dictOf(ref)?.lookup(PDFName.of('Subtype'))) === '/Popup' && gone.has(dictOf(ref).get(PDFName.of('Parent')))))));
+}
+
 async function applyOperation(pdf, operation) {
   const count = pdf.getPageCount();
   const type = operation?.type;
@@ -68,12 +90,17 @@ async function applyOperation(pdf, operation) {
       const [copied] = await pdf.copyPages(base, [Number(entry.src) - 1]);
       copied.setRotation(degrees((((copied.getRotation().angle + extra) % 360) + 360) % 360));
       pdf.insertPage(afterPage, copied);
+      if (entry.copy) takeMarksOffCopy(pdf, copied);
     }
   } else if (type === 'duplicate' || type === 'copy') {
     const source = pageNumber(operation.page ?? operation.source, count, 'source');
     const afterPage = slotNumber(operation.afterPage ?? operation.page ?? operation.target, count, 'afterPage');
     const [copied] = await pdf.copyPages(pdf, [source - 1]);
     pdf.insertPage(afterPage, copied);
+    takeMarksOffCopy(pdf, copied);
+  } else if (type === 'copy-only') {
+    // The page it was duplicated from is gone, so this one is the page itself.
+    takeMarksOffCopy(pdf, pdf.getPage(pageNumber(operation.page, count, 'page') - 1));
   } else if (type === 'move' || type === 'reorder') {
     const from = pageNumber(operation.from, count, 'from');
     const to = pageNumber(operation.to, count, 'to');

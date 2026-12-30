@@ -56,6 +56,18 @@ export default [
     },
   },
   {
+    name: 'five quick undos and five quick redos on a slow server', kind: 'works',
+    async run(t) {
+      const { page, doc, user } = await start(t, 'quick', { cache: false }); await page.context().route(/rest\/v1\//, async (r) => { await t.wait(1500); await r.continue().catch(() => {}); });
+      for (let i = 0; i < 6; i += 1) await t.draw(page, 'r', [0.08 + i * 0.14, 0.2, 0.18 + i * 0.14, 0.3]);
+      const count = async (n) => { await t.until(async () => (await t.marks(page)).length === n, 3000); return (await t.marks(page)).length; }; const checks = {};
+      for (let i = 0; i < 5; i += 1) await page.keyboard.press('Control+z'); const one = await count(1); checks[`one left (${one})`] = one === 1;
+      for (let i = 0; i < 5; i += 1) await page.keyboard.press('Control+Shift+Z'); const six = await count(6); checks[`six again (${six})`] = six === 6;
+      for (let i = 0; i < 5; i += 1) await page.keyboard.press('Control+z'); await count(1); await t.wait(9000); checks['still one'] = (await t.marks(page)).length === 1;
+      const other = await t.openWindow({ user }); await t.openDoc(other, doc); /* each step is sent in its turn, 1.5 s apart here */ await t.until(async () => t.sameMarks(await t.marks(other), await t.marks(page)), 45000); await t.wait(4000); checks['one in another window'] = t.sameMarks(await t.marks(other), await t.marks(page)); return t.share(checks);
+    },
+  },
+  {
     name: 'the start with the files kept on the computer', kind: 'speed',
     async run(t) {
       const { page } = await start(t, 'speed'); await t.wait(2500); await t.goOffline(page); const s = Date.now(); await page.goto('/').catch(() => {}); await page.getByText('Home', { exact: true }).filter({ visible: true }).first().waitFor({ timeout: 20000 }); return t.fast(Date.now() - s, 1500, 5000);

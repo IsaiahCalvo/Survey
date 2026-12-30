@@ -81,6 +81,14 @@ function present(value) {
   return value != null && String(value) !== '';
 }
 
+// Survey's own text highlights and placed pictures name the PDF kind they
+// become on export, so the kind alone doesn't say a mark came from the file.
+function namesItsExportKind(object) {
+  const type = String(object.type || '').toLowerCase();
+  return object.data?.type === 'text-markup'
+    || (type === 'image' && (object.pdfAnnotationType || object.data?.pdfAnnotationType) === 'Stamp');
+}
+
 /**
  * A mark the PDF file itself carried (imported by an older build). The same
  * signs the app itself uses for imported markup.
@@ -90,8 +98,8 @@ export function isLegacyPdfImportedMark(object) {
   if (object.isPdfImported === true || object.data?.isPdfImported === true) return true;
   return present(object.pdfAnnotationId)
     || present(object.data?.pdfAnnotationId)
-    || present(object.pdfAnnotationType)
-    || present(object.data?.pdfAnnotationType);
+    || (!namesItsExportKind(object)
+      && (present(object.pdfAnnotationType) || present(object.data?.pdfAnnotationType)));
 }
 
 function pdfAnnotationIdOf(object) {
