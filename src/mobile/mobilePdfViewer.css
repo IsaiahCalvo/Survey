@@ -4267,10 +4267,11 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   display: grid;
   place-items: center;
   color: var(--accent-text);
-  /* Empty = a clear ring the page shows through, so it reads as "not ticked"
-     and never as a second number badge or a blot over the sheet's title. */
-  background: color-mix(in srgb, var(--text-1) 82%, transparent);
-  border: 1.5px solid var(--surface-3);
+  /* Empty = a ring, so it reads as "not ticked" and never as a second number
+     badge. It sits on the page's own paper, so it is light in both looks: the
+     ink fill it had was a solid black dot in Light, like a chosen one. */
+  background: color-mix(in srgb, #ffffff 88%, transparent);
+  border: 1.5px solid var(--border-strong);
   border-radius: 50%;
   box-sizing: border-box;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);

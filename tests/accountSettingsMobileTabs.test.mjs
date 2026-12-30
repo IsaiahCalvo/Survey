@@ -60,3 +60,8 @@ test('account settings nav exposes tab semantics', () => {
   assert.equal((jsx.match(/role="tab"/g) || []).length, 7);
   assert.equal((jsx.match(/aria-selected=\{/g) || []).length, 7);
 });
+
+test('the Settings window has a name for a screen reader', () => {
+  const window_ = readFileSync(new URL('../src/components/AccountSettings.jsx', import.meta.url), 'utf8');
+  assert.match(window_, /role="dialog"\s+aria-modal="true"\s+aria-label="Settings"/);
+});

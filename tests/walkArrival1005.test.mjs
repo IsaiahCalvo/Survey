@@ -258,6 +258,8 @@ test('the Project is read once: its files\' markers and the Templates on them', 
 test('a new try takes the last failure off the screen', () => {
   // It tries again by itself when the signal is back, so nobody presses Retry on the old message.
   const home = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  assert.match(home, /dismissToast\(SHARED_JOB_FAILED\);\s*showToast\('Importing the shared job…', 'info'\);/);
+  assert.match(home, /dismissToast\(SHARED_JOB_FAILED\);\s*const importing = showToast\('Importing the shared job…', 'info', \{ duration: 0 \}\);/);
+  // And "Importing…" never stands beside what came of it.
+  assert.match(home, /receive\(\)\.catch\(\(error\) => \{\s*dismissToast\(importing\);/);
   assert.match(home, /failureWords\('Could not import the shared job\.', error\), 'error', \{\s*id: SHARED_JOB_FAILED,/);
 });

@@ -3,11 +3,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { addingWords } from '../src/home/addingWords.js';
 
-const dialog = fs.readFileSync(new URL('../src/home/WalkthruHandoffDialog.jsx', import.meta.url), 'utf8');
 const dashboard = fs.readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-const start = dialog.indexOf('export function addingWords(');
-const addingWords = new Function(`${dialog.slice(start, dialog.indexOf('\n}\n', start) + 2).replace('export ', '')} return addingWords;`)();
 
 test('a long import says which drawing it is on', () => {
   assert.equal(addingWords({ step: 0, drawings: 18, job: true }), 'Adding the job…');

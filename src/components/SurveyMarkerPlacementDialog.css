@@ -162,6 +162,8 @@
 .survey-place--sheet .survey-place__name {
   height: 36px;
   font-size: 16px;
+  /* Its words start where the colours and the hint under it do. */
+  margin-left: -7px;
 }
 
 .survey-place--sheet .survey-place__close {

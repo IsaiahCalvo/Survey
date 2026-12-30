@@ -16,6 +16,7 @@ import { useTooltip } from '../components/Tooltip';
 import { Icon, EmptyState } from '../home/HubShell';
 import ButtonGroup from '../components/ButtonGroup.jsx';
 import DialogCard from '../components/DialogCard.jsx';
+import { Skeleton, SkeletonBlock } from '../components/Skeleton.jsx';
 import { useConfirmDialog } from '../components/dialogPrompts.jsx';
 import DismissBarrier from '../components/DismissBarrier';
 import MenuRows from '../components/MenuRows.jsx';
@@ -453,7 +454,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
         >
           <Icon name="filter" size={12} />&nbsp;Filter
         </button>
-        <span className="photo-count">{shown.length} of {data.photos.length - hidden.size}</span>
+        <span className="photo-count">{data.loading ? '' : `${shown.length} of ${data.photos.length - hidden.size}`}</span>
         <span style={{ flex: 1 }} />
         {uploading > 0 && <span className="photo-count" data-photo-uploading>Adding {uploading}…</span>}
         {canEdit && (
@@ -475,7 +476,11 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
             Survey could not load the latest photos. <button type="button" className="hub-btn" onClick={data.reload}>Try again</button>
           </div>
         )}
-        {data.loading ? <div className="photo-empty-note">Loading photos…</div> : empty && data.error ? null : empty ? (
+        {data.loading ? (
+          <Skeleton label="Loading photos…" className="photo-grid" style={{ paddingTop: 48 }}>
+            {[0, 1, 2, 3].map((key) => <SkeletonBlock key={key} h="auto" style={{ aspectRatio: '4 / 3' }} />)}
+          </Skeleton>
+        ) : empty && data.error ? null : empty ? (
           <EmptyState
             icon="image"
             line="No photos yet"

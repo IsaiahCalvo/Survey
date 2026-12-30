@@ -7,6 +7,7 @@
  * plus getOtherSurveysUsingTemplate and DEFAULT_TOOL_PREFERENCES / tool capability
  * tables. Each hook returns data + loading/error + create/update/delete + refetch.
  */
+import { newestTemplatesFirst } from '../services/templateMadeOrder.js';
 import { annotationTools } from '../suite/annotationTools.js';
 import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { supabase, isSupabaseAvailable, isSchemaError, isConnectedServicesAvailable, setConnectedServicesAvailable } from '../supabaseClient';
@@ -901,7 +902,7 @@ export const useTemplates = ({ listCache = false } = {}) => {
     ]);
     const { data, error } = ownedRes;
     if (error) throw error;
-    const ownRows = sortLibraryRows(data || [], 'created_at');
+    const ownRows = newestTemplatesFirst(data || []);
     if (collaboratorRows.error) {
       console.warn('Error fetching shared templates:', collaboratorRows.error);
       return ownRows;
@@ -1071,7 +1072,7 @@ export const useTemplates = ({ listCache = false } = {}) => {
       }));
       if (error) throw error;
       // The snapshot holds only MY templates; the ones shared with me stay.
-      const ownRows = Array.isArray(data) ? data : [];
+      const ownRows = newestTemplatesFirst(Array.isArray(data) ? data : []);
       const merged = [...ownRows, ...(templatesStateRef.current || []).filter(isSharedTemplateRow)];
       setTemplates(merged);
       return merged;

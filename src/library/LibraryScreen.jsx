@@ -251,7 +251,7 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
               type="text"
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
-              placeholder="New Category, for example Camera"
+              placeholder="New Category, such as Camera"
               aria-label={`New Category in ${LIBRARY_WORDS[scope]}`}
               maxLength={120}
               // A field, not an inline rename: it had no edge or fill and read

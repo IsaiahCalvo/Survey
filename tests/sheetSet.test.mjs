@@ -133,3 +133,9 @@ test('the sheet bar keeps one width and the picker\'s names stay inside it', () 
   assert.match(bar, /data-name=\{longestLabel\}/);
   assert.match(css, /\.sheet-set-picker__list \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
 });
+
+test('on a phone the sheet bar is as wide as its name, clear of the rail', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../src/sheets/sheetSet.css', import.meta.url), 'utf8');
+  assert.match(css, /\.sheet-set-bar\.is-phone \{[^}]*width: max-content;[^}]*max-width: calc\(100% - 88px\);/);
+});

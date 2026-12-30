@@ -39,3 +39,9 @@ test('Clear search works on the first press, while the search field is still in 
   assert.match(shell, /passthroughSelector=\{\['\[data-clear-search\]', dismissActionSelector\]/);
   assert.match(clear, /data-clear-search=""/);
 });
+
+test('the photo bar stands while the photos load, over grey tiles of the real size, with no "0 of 0"', () => {
+  assert.match(photos, /const empty = !data\.loading && !data\.photos\.length;/);
+  assert.match(photos, /\{data\.loading \? '' : `\$\{shown\.length\} of /);
+  assert.match(photos, /<Skeleton label="Loading photos…" className="photo-grid"[\s\S]{0,160}aspectRatio: '4 \/ 3'/);
+});
