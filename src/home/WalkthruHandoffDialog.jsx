@@ -31,6 +31,7 @@ import '../components/PdfToolsDialog.css';
 import '../components/ExportPdfDialog.css';
 import './WalkthruHandoffDialog.css';
 import { failureWords } from '../utils/failureWords.js';
+import { addingWords, drawingCount } from './addingWords.js';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -43,15 +44,6 @@ const SKIP = '__skip';
 // Every Module of the Template counts, so the link helpers read it as one.
 const ALL = '__all';
 const asOneModule = (entries) => ({ modules: [{ id: ALL, categories: entries.map((entry) => entry.category) }] });
-
-/** How many drawings a walk or job brings, all its parts together. */
-export const drawingCount = (walk) => (walk?.parts || [walk]).reduce((sum, part) => sum + (part?.floors?.length || 0), 0);
-
-/** What the footer says while drawings go in: which one, once more than one is coming. */
-export function addingWords({ step, drawings, job }) {
-  if (step > 0 && drawings > 1) return `Adding drawing ${Math.min(step, drawings)} of ${drawings}…`;
-  return job ? 'Adding the job…' : 'Adding the walk…';
-}
 
 /** What one hand-off is called in its source's words: a Walkthru walk, else a job (#1938). */
 export function handoffRunWord(result) {
