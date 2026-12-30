@@ -6736,7 +6736,7 @@ const SVGAnnotationLayerBody = memo(({
             style={{ userSelect: 'none', WebkitUserSelect: 'none' }}
             data-edit-entry-kind={editEntryTargetsMounted ? 'callout' : undefined}
             data-pan-edit-entry={editEntryTargetsMounted ? 'true' : undefined}
-            onPointerEnter={() => handleCalloutPointerEnter(displayCallout.id)}
+            onPointerEnter={(e) => handleCalloutPointerEnter(displayCallout.id, e)}
             onPointerLeave={() => handleCalloutPointerLeave(displayCallout.id)}
           >
             {hitTargets}
@@ -6762,7 +6762,7 @@ const SVGAnnotationLayerBody = memo(({
           // resolveAnnotationAt resolves the callout id from.
           data-edit-entry-kind={editEntryTargetsMounted ? 'callout' : undefined}
           data-pan-edit-entry={editEntryTargetsMounted ? 'true' : undefined}
-          onPointerEnter={() => handleCalloutPointerEnter(displayCallout.id)}
+          onPointerEnter={(e) => handleCalloutPointerEnter(displayCallout.id, e)}
           onPointerLeave={() => handleCalloutPointerLeave(displayCallout.id)}
         >
           {calloutCopyOrigin}
@@ -7649,8 +7649,10 @@ const SVGAnnotationLayerBody = memo(({
               <g>
                 {/* Pin-shaped hover glow — stroke only so the number + fill
                     show through. pointer-events none; hit detection stays on
-                    the invisible hit-area rect below. */}
-                {annotationIsHovered && (
+                    the invisible hit-area rect below. A picked pin has it too:
+                    it has no box, and beside others you could not tell which
+                    one the handles belong to (KAL-1065). */}
+                {(annotationIsHovered || annotationIsSelected) && (
                   <path
                     d={pinPathD}
                     fill="none"

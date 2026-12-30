@@ -3,6 +3,7 @@
 // and turned, with every drawer open. The rules are in ../use-look.mjs.
 import { bring, drawer, finger, inkOf, judge, judgeArrow, pick, readArrow, snap } from '../use-look.mjs';
 import { everyKind } from '../kinds.mjs';
+import { lookAt } from './look.mjs';
 
 export const KINDS = ['Rectangle', 'Ellipse', 'Line', 'Arrow', 'Pen', 'Highlighter', 'Text box', 'Callout', 'Counter', 'Counter 2', 'Polygon', 'Polyline', 'Cloud', 'Stamp'];
 const PHONE = { width: 440, height: 956, context: { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } };
@@ -10,8 +11,8 @@ const COMPUTER = { width: 1440, height: 900 };
 const PAGE = 4; // of 7: room to scroll on both sides, so a mark can come to the top and the foot
 
 const people = (t) => t.makeUser(`use-${process.env.EVAL_SHARD || 'a'}`);
-async function open(t, doc, phone, user) {
-  const page = await t.openWindow({ user, ...(phone ? PHONE : COMPUTER) });
+async function open(t, doc, phone, user, theme) {
+  const page = await t.openWindow({ user, ...(theme ? { theme } : {}), ...(phone ? PHONE : COMPUTER) });
   const go = () => page.goto(`/?docId=${doc.id}${phone ? '&nativeShell=expo' : ''}`, { waitUntil: 'domcontentloaded' });
   await go().catch(async () => { await t.wait(1500); await go(); });
   await t.drawn(page, 1200); return page;
@@ -63,6 +64,27 @@ const picks = [true, false].flatMap((phone) => [1, 4].flatMap((zoom) => [[0, 3],
   name: `${phone ? 'phone' : 'computer'}: pick at ${zoom === 1 ? 'full page' : 'four times'}: ${KINDS.slice(from, to + 1).join(', ')}`, kind: 'look', once: true, run: (t) => walk(t, { phone, zoom, from, to, places: PLACES }),
 }))));
 
+
+/** Every kind of mark has a panel of its own: open each one, top and foot, and look at it. */
+async function panels(t, phone, theme) {
+  const user = await people(t); const doc = await everyMark(t, user); const page = await open(t, doc, phone, user, theme);
+  await page.evaluate((n) => document.querySelector(`.survey-pdfjs-page-div[data-page-number="${n}"]`).scrollIntoView({ block: 'center' }), PAGE);
+  await t.until(async () => (await inkOf(page, PAGE)).length >= KINDS.length, 15000);
+  const hand = phone ? await finger(page) : null; const press = phone ? (x, y) => hand.tap(x, y, 800) : async (x, y) => { await page.mouse.click(x, y); await t.wait(420); };
+  if (!phone) await t.key(page, 'v');
+  const checks = {};
+  for (const [i, mark] of (await inkOf(page, PAGE)).entries()) {
+    const name = KINDS[i] || i; const got = await pick(page, mark.id, press, undefined, PAGE); if (!got) { checks[`${name}: can't be pressed`] = false; continue; }
+    const more = t.button(page, 'Expand menu'); if (await more.count()) { if (phone) await more.tap(); else await more.click(); await t.wait(600); }
+    for (const part of ['top', 'foot']) {
+      if (part === 'foot' && !await page.evaluate(() => { const e = [...document.querySelectorAll('.props-panel, .props-panel *, .mobile-pdf-sheet *, .mobile-pdf-tool-sheet *')].find((x) => x.checkVisibility() && x.scrollHeight > x.clientHeight + 8 && ['auto', 'scroll'].includes(getComputedStyle(x).overflowY)); if (e) e.scrollTop = e.scrollHeight; return Boolean(e); })) break;
+      await t.wait(200); const { faults } = await lookAt(page); if (process.env.EVAL_PICTURES || faults.length) await t.picture(page, `panel-${phone ? 'phone' : 'computer'}-${theme}-${name}-${part}`);
+      if (faults.length) for (const f of faults) checks[`${name}, ${part}: ${f}`] = false; else checks[`${name}, ${part}`] = true;
+    }
+    for (let n = 0; n < 3; n += 1) { await page.keyboard.press('Escape'); await t.wait(150); }
+  }
+  return t.share(checks);
+}
 
 /** Arrows from short to long, thin to thick, read off the screen as painted. */
 async function arrows(t, phone) {
@@ -167,6 +189,7 @@ async function square(t, phone) {
 }
 
 export default [
+  ...[true, false].flatMap((phone) => ['dark', 'light'].map((theme) => ({ name: `${phone ? 'phone' : 'computer'}: the panel of every kind of mark, ${theme}`, kind: 'look', once: true, run: (t) => panels(t, phone, theme) }))),
   ...picks,
   ...[true, false].flatMap((phone) => [[0, 5], [6, 9], [10, 13]].map(([from, to]) => ({ name: `${phone ? 'phone' : 'computer'}: drag ${KINDS.slice(from, to + 1).join(', ')}`, kind: 'look', once: true, run: (t) => drags(t, phone, from, to) }))),
   ...[true, false].map((phone) => ({ name: `${phone ? 'phone' : 'computer'}: arrowheads fit their arrows`, kind: 'look', once: true, run: (t) => arrows(t, phone) })),

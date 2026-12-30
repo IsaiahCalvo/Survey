@@ -95,6 +95,13 @@ export const lookAt = (page) => page.evaluate(() => {
     const rows = new Map(); for (const k of kids) { const r = k.getBoundingClientRect(); rows.set(Math.round(r.top), Math.max(rows.get(Math.round(r.top)) || 0, r.right)); }
     const ends = [...rows.values()]; if (ends.length > 1 && Math.max(...ends) - Math.min(...ends) > 24) say('buttons in uneven rows', kids[0], `${ends.map(Math.round).join(', ')}`);
   }
+  // A row of equal tiles that wraps and leaves a short last row.
+  for (const e of document.querySelectorAll('body *')) {
+    if (inPage(e) || e.children.length < 4 || !shown(e)) continue;
+    const kids = [...e.children].filter((k) => k.matches('button')); if (kids.length < 4 || !kids.every((k) => k.offsetWidth && Math.abs(k.offsetWidth - kids[0].offsetWidth) < 12 && k.offsetWidth < 90)) continue;
+    const rows = []; for (const k of kids) { const mid = k.offsetTop + k.offsetHeight / 2; const row = rows.find((x) => Math.abs(x.mid - mid) < 6); if (row) row.n += 1; else rows.push({ mid, n: 1 }); }
+    if (rows.length > 1 && rows[0].n > 2 && rows.at(-1).n < rows[0].n) say('a short last row of tiles', kids.at(-1), rows.map((x) => x.n).join(' and '));
+  }
   // A thin sliver of something bright left beside a drawer that covers it.
   for (const sheet of document.querySelectorAll('.mobile-pdf-sheet,.mobile-pdf-tool-sheet')) {
     const s = shown(sheet); if (!s || !sheet.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;

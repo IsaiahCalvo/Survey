@@ -51,3 +51,14 @@ test('pan-mode pendingHover consumption routes calloutId through the shared hove
   assert.match(window, /handleCalloutPointerEnter\(/);
   assert.match(window, /handleCalloutPointerLeave\(/);
 });
+
+test('a finger never leaves a hover glow behind (KAL-1065)', () => {
+  // On a phone the callout's grips go when it is let go, so no pointerleave
+  // came and the glow stayed on. Hover is for a mouse or a pen only.
+  const hook = readFileSync(path.join(__dirname, '../src/hooks/useSVGInteraction.js'), 'utf8');
+  for (const name of ['handleAnnotationPointerEnter', 'handleCalloutPointerEnter']) {
+    const at = hook.indexOf(`const ${name} = useCallback(`);
+    assert.match(hook.slice(at, at + 400), /pointerType === 'touch'\) return;/, name);
+  }
+  assert.equal((SVG_LAYER_SOURCE.match(/handleCalloutPointerEnter\(displayCallout\.id, e\)/g) || []).length, 2);
+});

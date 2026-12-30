@@ -2106,6 +2106,7 @@ export function useSVGInteraction({
    * Hover enter: show blue outline preview.
    */
   const handleAnnotationPointerEnter = useCallback((e, index) => {
+    if (e?.pointerType === 'touch') return; // a finger never hovers (SUITE-RULES)
     setHoveredId(index);
   }, []);
 
@@ -2122,7 +2123,10 @@ export function useSVGInteraction({
    * the outer data-callout-id group in SVGAnnotationLayer so the whole
    * callout (textbox + connector + handles) counts as one hover zone.
    */
-  const handleCalloutPointerEnter = useCallback((id) => {
+  const handleCalloutPointerEnter = useCallback((id, e) => {
+    // A finger never hovers. The grips it entered go when the callout is let
+    // go, so no leave came and the glow stayed (KAL-1065).
+    if (e?.pointerType === 'touch') return;
     setHoveredCalloutId(id);
   }, []);
   const handleCalloutPointerLeave = useCallback((id) => {
