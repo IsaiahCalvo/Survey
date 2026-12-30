@@ -8,6 +8,7 @@ import {
 } from '../src/utils/surveyMarkerFamily.js';
 import { isCurrentMarkerDelete } from '../src/utils/markerDeleteUndo.js';
 import { deleteLayer, addLayer, restoreLayer, setPdfOpacity, renameLayer } from '../src/utils/layers.js';
+import { failureWords } from '../src/utils/failureWords.js';
 
 // Use the actual action handlers and real queue, with local storage callbacks.
 function handlers(file, from, to, bindings, names) {
@@ -94,7 +95,7 @@ test('an evicted Leave action never sends. A failed project Undo keeps the last 
     setProjectClosed: async (_, closed) => { if (!closed) throw new Error('Offline'); return {}; },
   };
   const { leaveProjectNow, setClosed } = handlers('home/ProjectsFolderTree.jsx', '  const setClosed = async', '  /* Owner 2026-10-27: slide a project', {
-    showToast, user: { id: 'me' }, loadProjectSettings: async () => api,
+    showToast, failureWords, user: { id: 'me' }, loadProjectSettings: async () => api,
     patchProject: (id, patch) => updates.push(patch.closed_at),
     setLeavingIds: update => { hidden = update(hidden); },
     afterUndoWindow: callback => timers.push(callback), dismissToast: queue.dismiss, onProjectsChanged() {},

@@ -13,6 +13,7 @@ async function viewer() {
   const { code } = await transformWithOxc(`
     import {useState, useEffect, useCallback, useRef} from '${import.meta.resolve('react')}';
     import {createPortal} from '${import.meta.resolve('react-dom')}';
+    import {loadFailedWords} from '${new URL('../src/utils/loadFailedWords.js', import.meta.url)}';
     const useFocusTrap = () => {}, Icon = () => null, formatMediaDuration = String, useTooltip = () => () => ({});
     const WAITING_MEDIA_WORDS = '';
     const getSurveyMediaUrl = (ref) => window.link(ref);
@@ -56,9 +57,9 @@ async function open(t, { link, fetch = async () => ({ ok: true }), item = {} }) 
 test('a photo whose link was refused is asked for again by Try again', async (t) => {
   let up = false;
   const h = await open(t, { link: async () => { if (!up) throw new Error('refused'); return 'https://x/a.jpg'; } });
-  assert.match(h.words(), /Couldn't open this file/);
+  assert.match(h.words(), /Couldn’t open this file/);
   await act(async () => h.button().click());
-  assert.match(h.words(), /Couldn't open this file/);
+  assert.match(h.words(), /Couldn’t open this file/);
   up = true;
   await act(async () => h.button().click());
   assert.equal(h.img().getAttribute('src'), 'https://x/a.jpg');
@@ -82,7 +83,7 @@ test('a photo whose bytes never came says so, and the same link is tried again',
   let up = false;
   const h = await open(t, { link: async () => 'https://x/a.jpg', fetch: async () => { if (!up) throw new TypeError('Failed to fetch'); return { ok: true }; } });
   await h.fails('img');
-  assert.match(h.words(), /Couldn't open this file/);
+  assert.match(h.words(), /Couldn’t open this file/);
   up = true;
   await act(async () => h.button().click());
   assert.ok(h.img());

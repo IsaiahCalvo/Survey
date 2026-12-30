@@ -10,6 +10,7 @@ import { supabase } from '../supabaseClient';
 import { loadPdfjs } from '../utils/pdfWorkerConfig.js';
 import { pdfjsAssetOptions } from '../utils/pdfjsAssets.js';
 import { showToast } from '../utils/toast';
+import { failureWords } from '../utils/failureWords.js';
 
 /* Open the marks once with no live channel and close again: the store writes
    its device copy (y-indexeddb + accepted checkpoint) as part of any open. */
@@ -122,8 +123,8 @@ export function useOfflineDocumentActions({ userId, downloadDocument, fileStamp 
         ok ? `${row.name || 'Document'} is available offline on this device` : 'Couldn’t keep this document on this device',
         ok ? 'success' : 'warn',
       );
-    } catch {
-      showToast('Couldn’t keep this document on this device. Check your connection and try again.', 'warn');
+    } catch (err) {
+      showToast(failureWords('Couldn’t keep this document on this device', err), 'warn');
     } finally {
       setBusyFor(row.id, false);
     }

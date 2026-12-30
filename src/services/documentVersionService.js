@@ -5,6 +5,7 @@
 // old copy at the new one (supersede_document) instead of archiving it, so
 // the old copy leaves the lists but stays openable as an older version.
 import { isDeviceDocumentId } from './deviceFiles.js';
+import { failureWords } from '../utils/failureWords.js';
 
 export const SUPERSEDE_DOCUMENT_RPC = 'supersede_document';
 export const DOCUMENT_VERSIONS_RPC = 'document_versions';
@@ -92,7 +93,7 @@ export function versionDeleteErrorText(error) {
   if (String(error?.code || '') === '42501') return 'Only the uploader or the project owner can delete this version.';
   const text = String(error?.message || '');
   if (/only version|already deleted|changed since/i.test(text)) return text;
-  return 'That version couldn’t be deleted. Check your connection and try again.';
+  return failureWords('That version couldn’t be deleted', error, { alwaysSay: true });
 }
 
 /**

@@ -86,8 +86,9 @@ export function libraryStatusLine(state) {
   }
   if (state?.status === 'offline') {
     if (!waiting) return 'Offline';
-    // Short: it stands beside the page's name on a phone.
-    return `Offline. ${waiting} change${waiting === 1 ? '' : 's'} waiting.`;
+    // Short: it stands beside the page's name on a phone. With a connection it
+    // is the server that didn't take it, as the dot on your picture says (KAL-1018).
+    return `${globalThis.navigator?.onLine === true ? 'Saved locally' : 'Offline'}. ${waiting} change${waiting === 1 ? '' : 's'} waiting.`;
   }
   if (state?.status === 'syncing') return 'Syncing…';
   if (waiting > 0) return `${waiting} change${waiting === 1 ? '' : 's'} waiting to sync…`;

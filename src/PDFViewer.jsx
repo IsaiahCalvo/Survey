@@ -26400,7 +26400,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         });
         if (result?.canceled) return;
         if (result?.error) {
-          showToast(`Export failed: ${result.error}`, 'error');
+          showToast(exportFailureMessage(result.error), 'error');
           return;
         }
         console.log('[PDFSaveExport] action complete ' + JSON.stringify({

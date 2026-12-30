@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import { showToast } from '../utils/toast';
+import { failureWords } from '../utils/failureWords.js';
 import { useTooltip } from './Tooltip';
 import useModalFocusTrap from '../home/useModalFocusTrap';
 import { SurveyMediaViewer, useSurveyMediaUrl } from './SurveyMediaStrip';
@@ -223,7 +224,7 @@ export default function LineMediaAnswer({ item, value, onCommit, phone = false, 
         return true;
       }
       console.warn('[surveyMedia] line upload failed', error);
-      showToast(error?.code && error?.message ? error.message : `Couldn't upload the ${kind === 'signature' ? 'signature' : 'photo'}.`, error?.code === 'not-set-up' || error?.code === 'too-large' ? 'warn' : 'error');
+      showToast(failureWords(`Couldn’t upload the ${kind === 'signature' ? 'signature' : 'photo'}`, error), error?.code === 'not-set-up' || error?.code === 'too-large' ? 'warn' : 'error');
       return false;
     } finally {
       if (mountedRef.current) setBusy(false);

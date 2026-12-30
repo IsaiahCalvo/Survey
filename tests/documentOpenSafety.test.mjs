@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { getDocumentOpenKey, isSameDocumentTab } from '../src/utils/documentTabIdentity.js';
 import { isStorageFileNotFoundError } from '../src/utils/storageErrors.js';
+import { failureWords } from '../src/utils/failureWords.js';
 
 const shellSource = await readFile(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
 const dashboardSource = await readFile(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
@@ -127,6 +128,7 @@ for (const error of [
         console: { log() {}, error() {} }, performance: { now: () => 0 },
         downloadFromStorage: async () => { throw error; },
         isStorageFileNotFoundError,
+        failureWords,
         showToast: (...args) => calls.toasts.push(args),
         // The open itself fails (the viewer could not take the document).
         onDocumentSelect: () => { throw error; },

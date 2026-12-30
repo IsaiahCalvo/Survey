@@ -62,6 +62,7 @@ import {
   sortLibraryItems,
 } from './markLibraryModel.js';
 import './MarkLibraryPanel.css';
+import { loadFailedWords } from '../utils/loadFailedWords.js';
 
 const LAYOUTS = [
   { id: 'large', label: 'Large grid' },
@@ -407,7 +408,7 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
   const libraryLoading = status === 'loading' || status === 'idle';
   const libraryEmpty = !stampsTab && status === 'ready' && items.length === 0;
   const emptyText = (() => {
-    if (status === 'error') return 'Could not load the library. Check your connection.';
+    if (status === 'error') return loadFailedWords('Could not load the library');
     if (items.length && !visible.length) return 'Nothing matches.';
     // Phones have no right-click: a press and hold opens the same mark menu.
     const openMenu = phone ? 'press and hold one' : 'right-click them';
