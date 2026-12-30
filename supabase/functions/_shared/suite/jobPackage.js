@@ -388,7 +388,7 @@ export function joinJobResults(results) {
     documents: results.flatMap((result) => list(result.documents)),
     skippedFloors: results.flatMap((result) => list(result.skippedFloors)),
     notInModule: [...missing.values()],
-    added: sum('added'), updated: sum('updated'), marks: sum('marks'), scales: sum('scales'), answersLeft: sum('answersLeft'), unchanged: sum('unchanged'),
+    added: sum('added'), updated: sum('updated'), marks: sum('marks'), marksChanged: sum('marksChanged'), goneMarks: sum('goneMarks'), scales: sum('scales'), answersLeft: sum('answersLeft'), unchanged: sum('unchanged'),
     ...(results.some((result) => result.drawings != null) ? { drawings: sum('drawings') } : {}), waiting: sum('waiting'), defaultNodes: sum('defaultNodes'), unplaced: sum('unplaced'),
     gone: [...new Set(results.flatMap((result) => list(result.gone)))],
     deletedHere: results.flatMap((result) => list(result.deletedHere)), goneDrawings: results.flatMap((result) => list(result.goneDrawings)), closets: sum('closets'), note: results.map((result) => result.note).filter(Boolean).join(' ') || null,
