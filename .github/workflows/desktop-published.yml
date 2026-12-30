@@ -14,6 +14,10 @@ on:
         type: choice
         options: [macos-26, macos-15, macos-15-intel]
         default: macos-26
+      from:
+        description: Older Windows version that updates itself to the newest (such as 0.1.60), or empty
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -24,7 +28,7 @@ concurrency:
 
 jobs:
   start:
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +50,7 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: |
           version="$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")"
-          mkdir -p shots tool && cp scripts/check-desktop-app.mjs tool/ && cd tool
+          mkdir -p shots tool && cp scripts/check-desktop-*.mjs tool/ && cd tool
           npm init -y >/dev/null && npm install --no-audit --no-fund "@playwright/test@$version"
 
       # Each Mac starts the app made for it. The Intel app on an Apple chip is
@@ -70,6 +74,31 @@ jobs:
           curl.exe -fsSL --retry 3 -o survey.exe "$env:LATEST/Survey-windows.exe"
           Start-Process -Wait -FilePath ./survey.exe -ArgumentList '/S'
           node tool/check-desktop-app.mjs "$env:LOCALAPPDATA/Programs/survey/survey.exe"
+
+      # What the page can't show: the system's Open window, the title bar, the
+      # dictionary, and what closing the window does.
+      - name: The system's own parts, on a Mac
+        if: always() && runner.os == 'macOS'
+        run: node tool/check-desktop-native.mjs "/tmp/app-$(uname -m | sed 's/x86_64/x64/')/survey.app/Contents/MacOS/survey"
+
+      - name: The system's own parts, on Windows
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: node tool/check-desktop-native.mjs "$env:LOCALAPPDATA/Programs/survey/survey.exe"
+
+      - name: An older Windows app updates itself
+        if: always() && runner.os == 'Windows' && inputs.from != ''
+        shell: pwsh
+        env:
+          FROM: ${{ inputs.from }}
+          REPO: ${{ github.repository }}
+        run: |
+          $newest = (Split-Path (curl.exe -fsSLI -o NUL -w '%{url_effective}' "https://github.com/$env:REPO/releases/latest") -Leaf).TrimStart('v')
+          curl.exe -fsSL --retry 3 -o older.exe "https://github.com/$env:REPO/releases/download/v$env:FROM/Survey-windows.exe"
+          Start-Process -Wait -FilePath "$env:LOCALAPPDATA/Programs/survey/Uninstall survey.exe" -ArgumentList '/S'
+          Start-Sleep 10
+          Start-Process -Wait -FilePath ./older.exe -ArgumentList '/S'
+          node tool/check-desktop-update.mjs "$env:LOCALAPPDATA/Programs/survey/survey.exe" $env:FROM $newest
 
       - name: Keep the pictures
         if: always()
