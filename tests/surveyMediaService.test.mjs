@@ -277,6 +277,7 @@ describe('uploadSurveyMedia', () => {
       [{ message: 'new row violates row-level security policy', statusCode: '403' }, 'forbidden', /permission to add media/],
       [{ message: 'mime type video/mp4 is not supported', statusCode: '415' }, 'unsupported-type', /not a supported/],
       [{ message: 'The object exceeded the maximum allowed size', statusCode: '413' }, 'too-large', /larger than media storage allows/],
+      [{ message: 'Internal Server Error', statusCode: '500', status: 400 }, 'server', /problem is on our side/],
     ];
     for (const [error, code, re] of cases) {
       __setSurveyMediaClientForTests(mockClient({ uploadError: error }).client);

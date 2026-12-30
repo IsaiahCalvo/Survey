@@ -194,6 +194,15 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
     };
   }
 
+  if (status?.filesWaiting > 0) {
+    return {
+      state: 'offline',
+      label: 'Saved locally',
+      detail: filesWaitingWords(status.filesWaiting),
+      retryLabel: 'Backup is retrying automatically.',
+    };
+  }
+
   return {
     state: 'synced',
     label: 'Up to date',
@@ -246,8 +255,14 @@ export function getCompactSyncStatusMessage(status, queueSize = 0, { offline = b
       : 'Loading and backing up this document.';
   }
   if (offline) return 'You are offline; new changes are saved on this device and sync when you are back.';
+  if (status?.filesWaiting > 0) return filesWaitingWords(status.filesWaiting);
   return 'Everything is backed up to the cloud.';
 }
+
+// Photos and recordings on Survey Markers that the cloud has not taken yet.
+const filesWaitingWords = (count) => (count === 1
+  ? '1 file is saved on this device and uploads by itself.'
+  : `${count} files are saved on this device and upload by themselves.`);
 
 // One change or many that this device had no room to keep.
 export function notOnDeviceWords(count, deviceOnly = false) {

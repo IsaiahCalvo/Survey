@@ -448,6 +448,7 @@ import { supabase } from './supabaseClient';
 import { useAnnotationDoc } from './hooks/useAnnotationDoc.js';
 import useBrowserOnline from './hooks/useBrowserOnline.js';
 import { fileNotStored, fileNotStoredWords, subscribeFilesNotStored } from './services/uploadUntilStored.js';
+import { useWaitingFileCount } from './components/useWaitingMedia.js';
 import { isTemplateWaiting } from './services/offlineLibrary.js';
 import { claimBodyReadOnly } from './utils/readOnlyBodyReasons.js';
 import { printFrame } from './utils/printFrame.js';
@@ -23483,6 +23484,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   });
   // A new document whose file is not in the cloud yet (KAL-1018).
   const fileNotStoredText = fileNotStoredWords(useSyncExternalStore(subscribeFilesNotStored, () => fileNotStored(pdfFile?.id), () => null));
+  const filesWaiting = useWaitingFileCount(pdfFile?.id);
   const offlineCopyToastRef = useRef(null);
   useEffect(() => {
     if (!annotationOfflineCopy) { offlineCopyToastRef.current = null; return; }
@@ -24234,7 +24236,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     if (cloudSyncStatus?.stage === 'pending' && pdfFile?.id) announceLocalMarkEdit(pdfFile.id);
   }, [cloudSyncStatus, pdfFile?.id]);
 
-  const displayedCloudSyncStatus = useMemo(() => (fileNotStoredText ? { ...cloudSyncStatus, fileNotStored: fileNotStoredText } : combineCollaborationSyncStatus({
+  const displayedCloudSyncStatus = useMemo(() => (fileNotStoredText ? { ...cloudSyncStatus, fileNotStored: fileNotStoredText } : { filesWaiting, ...combineCollaborationSyncStatus({
     annotationStatus: isTryOutDocument({ userId: user?.id, documentId: pdfFile?.id })
       ? TRY_OUT_SYNC_STATUS
       : cloudSyncStatus,
@@ -24244,10 +24246,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       && !!documentOwnerId
       && documentOwnerId !== user?.id
     ) ? true : yjsIsDocShared,
-  })), [
+  }) }), [
     cloudSyncStatus,
     documentOwnerId,
     fileNotStoredText,
+    filesWaiting,
     pdfFile?.id,
     user?.id,
     yjsDocRole,
