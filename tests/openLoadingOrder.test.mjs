@@ -137,7 +137,8 @@ test('the PDF engine draws through the queue and starts on Fit page', () => {
   assert.match(CONTAINER, /rasterQueue\.request\(pageIndex,/);
   assert.match(CONTAINER, /rasterQueue=\{rasterQueueRef\.current\}/);
   assert.match(CONTAINER, /visiblePageRangeRef\.current = \[visibleFirst, visibleLast\];\s*\n\s*rasterQueueRef\.current\?\.pump\(\);/);
-  assert.match(CONTAINER, /mode: 'fitPage',\s*\n\s*pageW: firstRowW,/);
+  // Fit page, or the fit the document had before a reload.
+  assert.match(CONTAINER, /mode: startMode === 'fitWidth' \|\| startMode === 'fitHeight' \? startMode : 'fitPage',\s*\n\s*pageW: firstRowW,/);
   assert.doesNotMatch(CONTAINER, /RASTERDBG/);
 });
 
