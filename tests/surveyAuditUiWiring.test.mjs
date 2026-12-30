@@ -24,7 +24,9 @@ test('both mobile zoom readouts and their step limits use the applied viewer sca
 test('desktop Add bookmark prefills the current page and keeps an edited page draft', () => {
   const bookmarks = source('sidebar/BookmarksPanel.jsx');
   const addButton = bookmarks.slice(bookmarks.indexOf('label="Add bookmark"'));
-  assert.match(addButton.slice(0, addButton.indexOf('/>')), /!showCreateMenu && !hasPageDraft && pageNum > 0[\s\S]*setNewBookmarkPages\(autoPage\)/);
+  assert.match(addButton.slice(0, addButton.indexOf('/>')), /onClick=\{toggleCreateMenu\}/);
+  const toggle = bookmarks.slice(bookmarks.indexOf('const toggleCreateMenu ='));
+  assert.match(toggle.slice(0, toggle.indexOf('setShowCreateMenu(')), /!showCreateMenu && !hasPageDraft && pageNum > 0[\s\S]*setNewBookmarkPages\(autoPage\)/);
 });
 
 test('the project file menu only supplies Duplicate, Move and Copy to editors and owners', () => {

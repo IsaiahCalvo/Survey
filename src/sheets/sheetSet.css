@@ -22,23 +22,32 @@
   box-shadow: var(--shadow-popover);
   color: var(--text-2);
 }
-/* The open Survey panel (320px, SurveySpacesRail) lies over the page area's
-   right side, a left panel (up to 320px, PDFSidebar) over its left side, and
-   in a narrow window either hid part of the bar (KAL-971). The bar centres on
-   the page beside them, in the panel's own time, as the pinned dock does
-   (PinnedToolsDock.css). */
-.sheet-set-bar:not(.is-phone) { transition: translate var(--motion-panel, 200ms) var(--ease-out, ease-out); }
-#root:has(#survey-rail-panel:not(.is-collapsed)) .sheet-set-bar:not(.is-phone) {
-  translate: -160px 0;
-  max-width: calc(100% - 344px);
+/* What lies over the page area: a left panel (up to 320px, PDFSidebar), the
+   open Survey panel (320px, SurveySpacesRail) and the floating Properties card
+   (260px with its gap, and 52px more beside pinned tools). In a narrow window
+   each hid part of the bar (KAL-971, KAL-1065). The bar centres on the page
+   beside the two panels, in their own time, as the pinned dock does
+   (PinnedToolsDock.css), and steps left of the card only as far as it must.
+   48px is a rail; 50% is half the bar. */
+.sheet-set-bar:not(.is-phone) {
+  --bar-left: 0px;
+  --bar-survey: 0px;
+  --bar-card: 0px;
+  translate: min((var(--bar-left) - var(--bar-survey)) / 2, 50vw - 48px - 50% - var(--bar-survey) - var(--bar-card)) 0;
+  max-width: calc(100% - var(--bar-left) - var(--bar-survey) - var(--bar-card) - 24px);
+  transition: translate var(--motion-panel, 200ms) var(--ease-out, ease-out);
 }
-#root:has(.left-rail[data-viewer-occluder="side"]) .sheet-set-bar:not(.is-phone) {
-  translate: 160px 0;
-  max-width: calc(100% - 344px);
+#root:has(.left-rail[data-viewer-occluder="side"]) .sheet-set-bar:not(.is-phone) { --bar-left: 320px; }
+#root:has(#survey-rail-panel:not(.is-collapsed)) .sheet-set-bar:not(.is-phone) { --bar-survey: 320px; }
+body:has(.props-panel:not(.props-panel--docked):not([data-motion-state="closing"])) .sheet-set-bar:not(.is-phone) { --bar-card: 280px; }
+body:has(.pinned-dock-shell.is-right:not(.is-phone)):has(.props-panel:not(.props-panel--docked):not([data-motion-state="closing"])) .sheet-set-bar:not(.is-phone) { --bar-card: 332px; }
+/* Both a left panel and the card in a small window: first the count gives way,
+   then there is no room for the bar at all until one of them closes. */
+@media (max-width: 1060px) {
+  body:has(.left-rail[data-viewer-occluder="side"]):has(.props-panel:not(.props-panel--docked):not([data-motion-state="closing"])) .sheet-set-bar:not(.is-phone) .sheet-set-bar__count { display: none; }
 }
-#root:has(.left-rail[data-viewer-occluder="side"]):has(#survey-rail-panel:not(.is-collapsed)) .sheet-set-bar:not(.is-phone) {
-  translate: none;
-  max-width: calc(100% - 664px);
+@media (max-width: 970px) {
+  body:has(.left-rail[data-viewer-occluder="side"]):has(.props-panel:not(.props-panel--docked):not([data-motion-state="closing"])) .sheet-set-bar:not(.is-phone) { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet-set-bar:not(.is-phone) { transition: none; }

@@ -1504,13 +1504,14 @@ const SpacesPanel = ({
       )}
     </div>
   );
+  const createSpace = () => { if (proLocked('regions')) return; handleCreateSpace(); };
   const addControl = (
     <SectionIconButton
       phone={mobileMode}
       action="add"
       className="spaces-panel__head-icon spaces-panel__head-icon--add"
       label={createSpaceLabel}
-      onClick={() => { if (proLocked('regions')) return; handleCreateSpace(); }}
+      onClick={createSpace}
     />
   );
   const editControl = canManageSpaces && (
@@ -1520,6 +1521,7 @@ const SpacesPanel = ({
       active={editMode}
       aria-pressed={editMode}
       label={editMode ? 'Done editing Spaces' : 'Edit Spaces'}
+      nothingToSelect={!editMode && spaces.length === 0 && 'No spaces to edit'}
       onClick={() => setEditMode((current) => !current)}
     />
   );
@@ -1555,9 +1557,9 @@ const SpacesPanel = ({
           while a space is on - so the panel's own header row is gone there. */}
       {!mobileMode && headActionsHost ? createPortal(
         <>
+          {editControl}
           {exportControl}
           {addControl}
-          {editControl}
         </>,
         headActionsHost
       ) : (
@@ -1588,6 +1590,9 @@ const SpacesPanel = ({
         {spaces.length === 0 ? (
           <div className="spaces-list__empty">
             No spaces yet. A space shows just the pages and areas you pick.
+            {canManageSpaces && (
+              <button type="button" className="hub-btn panel-empty__btn" onClick={createSpace}>Create space</button>
+            )}
           </div>
         ) : (
           <SortableRearrangeList

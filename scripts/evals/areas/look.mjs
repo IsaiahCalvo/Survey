@@ -44,6 +44,9 @@ export const lookAt = (page) => page.evaluate(() => {
     const ink = over([...parse(c.color).slice(0, 3), parse(c.color)[3] * fade], back); const k = ratio(ink, back); const big = parseFloat(c.fontSize) >= 24 || (parseFloat(c.fontSize) >= 18.66 && +c.fontWeight >= 700);
     if (k < (big ? 3 : 4.5) - 0.05) say('hard to read', e, `${k.toFixed(2)}:1`);
   }
+  // Things that float and stay open side by side never lie on each other.
+  const floats = [...document.querySelectorAll('.props-panel:not(.props-panel--docked),.sheet-set-bar,.pinned-dock-shell,[data-selection-quick-bar][data-visible="true"]')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width > 8 && r.height > 8);
+  for (const [i, [a, p]] of floats.entries()) for (const [b, q] of floats.slice(i + 1)) if (!a.contains(b) && !b.contains(a) && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) say('one bar under another', a, `and ${String(b.className).split(' ')[0]}`);
   // Controls: named, not on top of each other, not under something, not off the screen.
   const controls = [...document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=menuitem],[role=switch]')].filter((e) => !inPage(e) && !e.closest('[aria-hidden="true"],[inert]')).map((e) => [e, shown(e)]).filter(([, r]) => r);
   for (const [e, r] of controls) {
