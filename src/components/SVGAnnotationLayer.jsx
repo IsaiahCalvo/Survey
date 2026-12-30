@@ -3083,7 +3083,7 @@ const SVGAnnotationLayerBody = memo(({
     const id = state.liveId || ((typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
       ? crypto.randomUUID()
       : `anno-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
-    const dispatchCommit = (rawJson, committedTool = tool) => {
+    const dispatchCommit = (rawJson, committedTool = tool, drawnWith = committedTool) => {
       const json = stampAnnotationCreationIdentity(rawJson, { authorId: viewerId });
       updateAnnotationGesture(state.gestureId, { annotationId: id });
       const current = annotationsRef.current;
@@ -3094,7 +3094,7 @@ const SVGAnnotationLayerBody = memo(({
       // index. Free-form ink is excluded on purpose (see autoSelectAfterCommit).
       // The selection is set in the same React batch as the save, so the layer
       // paints the committed shape and its handles in one frame.
-      if (shouldAutoSelectAfterCommit(committedTool)) {
+      if (shouldAutoSelectAfterCommit(drawnWith)) {
         justDrawnRef.current = { id: getAnnotationRenderIdentity(json).annotationId, tool: activeTool };
         selectAnnotation((current?.objects?.length || 0));
       }
@@ -3172,7 +3172,8 @@ const SVGAnnotationLayerBody = memo(({
           // A box turned while held keeps its turn, about its centre (as the rotate grabber saves it).
           if (snapped.angle && (snapped.kind === 'rect' || snapped.kind === 'ellipse')) shapeJson.angle = snapped.angle;
           endLiveStroke(true, points);
-          dispatchCommit(shapeJson, snapped.vertices ? 'polygon' : snapped.kind);
+          // Still a pen stroke, drawn in runs: it comes up unselected, as ink does.
+          dispatchCommit(shapeJson, snapped.vertices ? 'polygon' : snapped.kind, tool);
           return;
         }
       }
