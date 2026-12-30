@@ -42,6 +42,28 @@ export default [
     },
   },
   {
+    // Two windows once let Tab walk out onto the page behind them (Dec 30).
+    name: 'Tab stays inside each window, both ways', kind: 'works',
+    async run(t) {
+      const { page } = await start(t, 'inside'); const checks = {};
+      const WINDOWS = {
+        'Share window': OPEN['Share window'], 'Export window': OPEN['Export window'], 'Keyboard shortcuts': OPEN['Keyboard shortcuts'],
+        'Send window': (x, p) => share(x, p, /^Send to Walkthru/),
+        Settings: async (x, p) => { await x.button(p, 'Open account menu').click(); await x.wait(400); await p.getByRole('menuitem', { name: /^Settings/ }).filter({ visible: true }).first().click(); await x.wait(900); },
+      };
+      for (const [name, open] of Object.entries(WINDOWS)) {
+        await open(t, page); await t.wait(700); let out = '';
+        for (const press of [...Array(24).fill('Tab'), ...Array(30).fill('Shift+Tab')]) {
+          await page.keyboard.press(press); await t.wait(25);
+          out ||= await page.evaluate(() => (document.activeElement.closest('[role=dialog],[role=menu],[role=listbox]') ? '' : `${document.activeElement.tagName} ${document.activeElement.getAttribute('aria-label') || ''}`));
+        }
+        checks[out ? `${name} (left to ${out})` : name] = !out;
+        await page.keyboard.press('Escape'); await t.wait(500); await page.keyboard.press('Escape'); await t.wait(300);
+      }
+      return t.share(checks);
+    },
+  },
+  {
     name: 'a press on the plan ends typing in a side field', kind: 'works',
     async run(t) {
       const { page } = await start(t, 'fields'); await t.draw(page, 'r', [0.3, 0.4, 0.5, 0.5]); await t.idle(page); const checks = {};

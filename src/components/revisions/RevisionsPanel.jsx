@@ -84,6 +84,7 @@ import { createHistoryPageOverlay, findMarkElements, measureMarkBox, measureMark
 import { ensureHistoryPanelStyle } from './historyPanelStyle.js';
 import { attachTooltip, useTooltip } from '../Tooltip';
 import { usePromptDialog } from '../dialogPrompts.jsx';
+import DialogCard from '../DialogCard.jsx';
 import { failureWords } from '../../utils/failureWords.js';
 
 const DRAWER_WIDTH = 360;
@@ -1673,89 +1674,18 @@ export default function RevisionsPanel({
 
   // KAL-313 CONFIRM-CASCADE modal — shared across embedded and non-embedded renders.
   const cascadeModal = cascadePending ? (
-    <div
-      data-testid="cascade-restore-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="cascade-restore-heading"
-      onClick={(e) => { if (e.target === e.currentTarget) setCascadePending(null); }}
-      style={{
-        position: 'fixed',
-        top: 0, left: 0, right: 0, bottom: 0,
-        zIndex: 9200,
-        // UX (KAL-62): the app's one modal scrim — warm-dark dim plus an 8px
-        // blur, so a cascade-restore confirm carries the same weight as every
-        // other dialog rather than a flat black dim.
-        background: 'var(--overlay-scrim)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        animation: 'confirm-delete-modal-fade-in var(--motion-dialog) var(--ease-out)',
-      }}
-    >
-      <div
-        style={{
-          background: 'var(--surface-1)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-dialog)',
-          boxShadow: 'var(--shadow-dialog)',
-          width: '100%',
-          maxWidth: 480,
-          margin: '0 16px',
-          padding: 24,
-          fontFamily: 'var(--font-primary, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 12,
-          color: 'var(--text-2)',
-        }}
-      >
-        <h2 id="cascade-restore-heading" style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--text-2)' }}>
-          Restore this region?
-        </h2>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--text-3)', lineHeight: 1.5 }}>
-          {"This region's space was deleted too. Restore both?"}
-          {cascadePending.spaceEvent?.payload?.spaceName
-            ? ` (Space: "${cascadePending.spaceEvent.payload.spaceName}")`
-            : ''}
-        </p>
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
-          <button
-            type="button"
-            data-testid="cascade-restore-cancel"
-            onClick={() => setCascadePending(null)}
-            style={{
-              fontSize: 13,
-              background: 'transparent',
-              color: 'var(--text-3)',
-              border: '1px solid var(--border-strong)',
-              borderRadius: 4,
-              padding: '6px 14px',
-              cursor: 'pointer',
-            }}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            data-testid="cascade-restore-confirm"
-            onClick={handleCascadeConfirm}
-            style={{
-              fontSize: 13,
-              background: 'var(--surface-3)',
-              // House rule: no gold rings — a raised neutral button.
-              color: 'var(--text-1)',
-              border: 0,
-              borderRadius: 4,
-              padding: '6px 14px',
-              cursor: 'pointer',
-            }}
-          >
-            Restore both
-          </button>
-        </div>
-      </div>
-    </div>
+    <DialogCard
+      title="Restore this region?"
+      message={`This region's space was deleted too. Restore both?${cascadePending.spaceEvent?.payload?.spaceName ? ` (Space: "${cascadePending.spaceEvent.payload.spaceName}")` : ''}`}
+      onClose={() => setCascadePending(null)}
+      cardProps={{ 'data-testid': 'cascade-restore-modal' }}
+      footer={(
+        <>
+          <button type="button" className="hub-btn dialog-touch-pad" data-testid="cascade-restore-cancel" onClick={() => setCascadePending(null)}>Cancel</button>
+          <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-autofocus data-testid="cascade-restore-confirm" onClick={handleCascadeConfirm}>Restore both</button>
+        </>
+      )}
+    />
   ) : null;
 
   // History F3: the read-only banner renders in both modes (named versions only).
