@@ -22,9 +22,19 @@ export function shownPageBox(page) {
   return { ...box, width: box.right - box.left, height: box.top - box.bottom };
 }
 
-/** The size a page shows at: its box, turned with its own /Rotate. */
+// A very large sheet can say one unit of its page is more than a point.
+function pointsPerUnit(page) {
+  const name = page.node?.keys?.().find((key) => key.toString() === '/UserUnit');
+  const unit = name && page.doc.context.lookup(page.node.get(name));
+  const points = Number(unit?.asNumber?.());
+  return points > 0 ? points : 1;
+}
+
+/** The size a page shows at: its box in points, turned with its own /Rotate. */
 export function shownPageSize(page) {
-  const { width, height } = shownPageBox(page);
+  const box = shownPageBox(page);
+  const unit = pointsPerUnit(page);
+  const [width, height] = [box.width * unit, box.height * unit];
   return Math.abs(Number(page.getRotation()?.angle) || 0) % 180 === 90
     ? { width: height, height: width }
     : { width, height };

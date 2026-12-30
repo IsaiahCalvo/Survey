@@ -71,6 +71,7 @@ import { DIMENSION_CAPTION_BG_PAD_PT, DIMENSION_EXTENSION_PT, isDimensionMeasure
 import { dimensionMarkLayout } from './measure/dimensionLayout.js';
 import { PDF_MEASURE_INTENT_BY_SUBTYPE, SURVEY_KIND_BY_PDF_SUBTYPE, pdfMeasureEntriesForScale } from './measure/pdfMeasureDict.js';
 import { keepTagInSight, normalizePresentationPdf, reflectPdfPagePresentations } from './pdfPagePresentation.js';
+import { openAtShownSize } from './pdfUserUnit.js';
 import {
   PDF_COUNTER_METADATA_KEY,
   PDF_COUNTER_SUBJECT,
@@ -8486,6 +8487,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
   const screenAnnotationsByPage = options?.screenAnnotationsByPage || annotationsByPage || {};
   const source = await normalizePresentationPdf(await pdfFile.arrayBuffer());
   const pdfDoc = await PDFDocument.load(source.bytes);
+  const backToOwnSize = openAtShownSize(pdfDoc);
   dropSurveyCopies(pdfDoc, options?.documentMarks);
   // Rebuild the caller's payload defensively. Survey Markers stay in the same
   // all-visible print set as survey, space, and region shapes.
@@ -8800,6 +8802,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
   sanitizeUnappliedRedactionsForExport(pdfDoc);
   await reflectPdfPagePresentations(pdfDoc, options?.pageTransformations || source.presentations || {});
   dropUnreachableObjects(pdfDoc);
+  backToOwnSize();
   const pdfBytes = await pdfDoc.save({ updateFieldAppearances: false, useObjectStreams: !Object.values(options?.pageTransformations || source.presentations || {}).some(state => state?.mirrorH || state?.mirrorV) });
   console.log('[PDFPrintFlatten] pdf bytes generated ' + JSON.stringify({
     actionType,
@@ -8846,6 +8849,7 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
     // Load PDF
     const source = await normalizePresentationPdf(await pdfFile.arrayBuffer());
     const pdfDoc = await PDFDocument.load(source.bytes);
+    const backToOwnSize = openAtShownSize(pdfDoc);
     dropSurveyCopies(pdfDoc, options?.documentMarks);
 
     let totalAnnotations = 0;
@@ -9345,6 +9349,7 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
     if (redactionsSanitized > 0) options?.onRedactionsSanitized?.(redactionsSanitized);
     await reflectPdfPagePresentations(pdfDoc, options?.pageTransformations || source.presentations || {});
     dropUnreachableObjects(pdfDoc);
+    backToOwnSize();
     const pdfBytes = await pdfDoc.save({ updateFieldAppearances: false, useObjectStreams: !Object.values(options?.pageTransformations || source.presentations || {}).some(state => state?.mirrorH || state?.mirrorV) });
     pdfExportDebug('[PDFImportedEditExport] summary ' + JSON.stringify({
       actionType,
