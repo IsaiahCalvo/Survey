@@ -89,7 +89,7 @@
   cursor: pointer;
   transition: background-color var(--motion-state, 150ms) cubic-bezier(0.33, 1, 0.68, 1), border-color var(--motion-state, 150ms) cubic-bezier(0.33, 1, 0.68, 1);
 }
-@media (hover: hover) { .signature-choice__option:hover { background: var(--hover-ground, var(--hover)); border-color: var(--border-strong); } }
+@media (hover: hover) { .signature-choice__option:not([aria-checked='true']):hover { background: var(--hover-ground, var(--hover)); border-color: var(--border-strong); } }
 .signature-choice__option:active { background: var(--pressed-ground, var(--pressed)); transition-duration: 0s; }
 .signature-choice__option[aria-checked='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .signature-ink { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--ink-ring, rgba(255, 255, 255, 0.3)); }
@@ -97,7 +97,7 @@
 .signature-width { width: 16px; height: 1px; border-radius: 2px; background: var(--text-2); }
 .signature-width[data-width='medium'] { height: 3px; }
 .signature-width[data-width='thick'] { height: 5px; }
-.signature-clear { margin-left: auto; }
+.hub-btn.signature-clear { margin-left: auto; }
 .signature-pad {
   display: block;
   background: #fff;

@@ -279,6 +279,9 @@ function devAuthBootstrapPlugin(env, bootstrapToken, relay) {
   };
 }
 
+// The list in src/viewerCardStyles.js.
+const VIEWER_CARD_CSS = /\/src\/components\/(QuickStyleControls|LineEndingsPicker|SelectionQuickBar|SelectionPropertiesPanel|StampPickerCard|SignatureCard|PenTypePicker)\.css/;
+
 export default defineConfig(({ mode }) => {
   const projectEnv = resolveViteConfigEnv(mode, __dirname);
   const persistentDevAuth = process.env.SURVEY_DEV_AUTH_DISABLED === '1'
@@ -369,6 +372,11 @@ export default defineConfig(({ mode }) => {
             // line it was swept into vendor-pdfjs and the home screen had to
             // download and run all of pdf.js (~470 KB) just to get the helper.
             if (id.includes('vite/preload-helper')) return 'preload-helper';
+            // The styles of the cards over a document come with the first page,
+            // before states.css, while their code comes with the viewer. In one
+            // chunk of their own: left to Rollup they loaded after states.css,
+            // and its hover and press rules lost to theirs.
+            if (id.includes('/src/viewerCardStyles.js') || VIEWER_CARD_CSS.test(id)) return 'viewer-card-styles';
             if (!id.includes('node_modules')) return undefined;
             if (id.includes('/pdfjs-dist/')) return 'vendor-pdfjs';
             // @cantoo/pdf-lib (the encrypting fork, Restrict editing) stays in its

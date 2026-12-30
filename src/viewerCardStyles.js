@@ -9,3 +9,7 @@ import './components/SelectionPropertiesPanel.css';
 import './components/StampPickerCard.css';
 import './components/SignatureCard.css';
 import './components/PenTypePicker.css';
+
+// Used by AppShell, so the file is a real part of the app and its styles are
+// loaded before the main stylesheet (vite.config.js, 'viewer-card-styles').
+export const VIEWER_CARD_STYLES = 'viewer-card-styles';

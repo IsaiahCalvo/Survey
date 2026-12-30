@@ -320,15 +320,23 @@ html[data-focus-ring='pointer'] :is(.tab-strip-list__open, .hero-swatch, .docume
 [data-glyph-only][data-glyph-only]:not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:is([aria-label='Edit color'], [title='Edit color']):empty):active:is([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker, .documents-preview-share):not(:disabled) {
   background-color: var(--pressed) !important;
 }
-/* A button that shows a fill under the mouse shows a darker one while it is
-   pressed. Without this the fill went away on the press, so in the light look
-   the button got lighter under the finger: the bar over a picked mark, the
-   pinned tools' + and menu, and the View card. */
-:is(.selection-quick-bar__button, .pinned-dock__add, .pinned-dock__settings)[data-glyph-only][data-glyph-only]:not(:disabled):not([aria-disabled='true']):is(:active, [data-press]) {
+/* 2026-12-30: that press now shows a fill after all, as the bars, the rails and
+   Home already do ("a press must always show", KAL-1001). These buttons show a
+   fill under the mouse, so taking it away on the press made them LIGHTER under
+   the finger in the light look, and a chosen or gold one lost its colour: the
+   bar over a picked mark, the View card, a card's close and More, the
+   signature's inks and pens. Left out: colour swatches (their fill is the
+   user's colour), switches, tick boxes and grips. (`#root` is there for its
+   weight; body is what matches.) */
+:is(#root, body) [data-glyph-only]:not(:disabled, [aria-disabled='true'], .mobile-pdf-dock__side, .mobile-pdf-dock__center, .hero-swatch, .quick-style__dot, [data-quick-colour-preset], [data-quick-colour-custom], [data-quick-paint-swatch], [data-ink-swatch], [data-color-picker-hue], [data-color-picker-opacity], [data-color-picker-spectrum], [aria-label='Edit color'], [title='Edit color'], [role='switch'], [role='checkbox'], [data-drag-rearrange-handle], [aria-roledescription='sortable'], [data-keyboard-control], [data-doc-account-menu]):is(:active, [data-press]) {
   background-color: var(--pressed) !important;
+  transition-duration: 0s;
 }
-:is(.view-drawer__cell, .view-drawer__toggle)[data-glyph-only][data-glyph-only]:not(:disabled):not([aria-disabled='true']):is(:active, [data-press]) {
+:is(#root, body) [data-glyph-only][data-glyph-only]:is([aria-checked='true'], [aria-pressed='true'], [aria-selected='true'], .is-active, .view-drawer__cell):not(:disabled, [aria-disabled='true'], .hero-swatch, .quick-style__dot, [data-quick-colour-preset], [data-quick-colour-custom], [data-quick-paint-swatch], [data-ink-swatch], [data-hyperlink-color], [aria-label='Edit color'], [title='Edit color'], [role='switch'], [role='checkbox'], [data-drag-rearrange-handle], [aria-roledescription='sortable'], [data-keyboard-control]):is(:active, [data-press]) {
   background-color: var(--pressed-2, var(--pressed)) !important;
+}
+:is(#root, body) [data-glyph-only][data-glyph-only][data-glyph-only]:is(.primary, .btn-primary, .hub-btn--primary, .btn-ink, .space-add-pages-icon-button):not(:disabled, [aria-disabled='true'], .is-danger):is(:active, [data-press]) {
+  background-color: var(--accent-press) !important;
 }
 [data-glyph-only] { -webkit-tap-highlight-color: transparent; }
 [data-glyph-only]:where(:not(#chrome-top-host *, #chrome-sub-toolbar-host *, .tab-bar *, [data-chrome-rail] *, .survey-rail__head *, .mobile-pdf-header *, .mobile-pdf-tools *, .mobile-pdf-dock *, .section-icon-btn)) > * { transition: transform 100ms var(--ease-out); }
@@ -910,10 +918,11 @@ html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar
   }
 }
 :is([data-pin-card], [data-pin-composer]) button:active { transition-duration: 0s; }
+[data-pin-card] button[aria-label='More']:active { background-color: var(--pressed) !important; }
 :is([data-pin-save], [data-pin-reply-send]) { --pressed: var(--accent-press); }
 
 /* The colours of a hyperlink (HyperlinkDialog.jsx): a ring, never a fill. */
 @media (hover: hover) {
   [data-hyperlink-color][aria-pressed='false']:hover { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 3px var(--border-strong) !important; }
 }
-[data-hyperlink-color]:active { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 5px var(--border-strong) !important; }
+[data-hyperlink-color][data-hyperlink-color][data-hyperlink-color]:active { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 5px var(--border-strong) !important; }
