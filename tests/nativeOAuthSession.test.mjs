@@ -180,13 +180,14 @@ test('the phone\'s sign-in question names kalvoe.com, never the sign-in server (
 });
 
 test('from accounts.kalvoe.com the app gets the signed answer and signs in with its own number (KAL-1075)', async () => {
-  const signIn = async (answer) => {
+  const signIn = async (answer, refused) => {
     const fake = fakeSupabase();
     const { win, posted } = fakeWindow({
       caps: { ...EXPO_GO_CAPS, kalvoeSignIn: true },
       answer: (m) => ({ requestId: m.requestId, ok: true, url: `${EXPO_GO_CAPS.oauthRedirectTo}?${answer(new URL(m.url).searchParams)}` }),
     });
     const client = fake.createSignInClient();
+    if (refused) client.auth.signInWithIdToken = async () => ({ data: {}, error: { code: 'refused' } });
     const ask = client.auth.signInWithOAuth;
     client.auth.signInWithOAuth = async (args) => {
       const { data } = await ask(args);
@@ -209,6 +210,10 @@ test('from accounts.kalvoe.com the app gets the signed answer and signs in with 
 
   assert.deepEqual((await signIn(() => 'code=one-time')).calls[1], ['exchangeCodeForSession', 'one-time'], 'a code still works');
   await assert.rejects(signIn(() => 'id_token=signed&state=another'), /did not come back/);
+  const { calls: older } = await signIn(
+    (sent) => (sent.has('app_state') ? `id_token=signed&state=${sent.get('app_state')}` : 'code=second'), true,
+  );
+  assert.deepEqual(older.slice(2).map(([name]) => name), ['exchangeCodeForSession', 'setSession'], 'a refused answer goes the older way');
 });
 
 test('Microsoft: a cancel is quiet and a provider error is shown', async () => {

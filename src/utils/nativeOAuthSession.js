@@ -106,6 +106,7 @@ export async function signInThroughNativeSession({
   scopes,
   queryParams,
   win = defaultWindow(),
+  olderWay = false,
 }) {
   const client = createSignInClient();
   if (!client) throw new Error('Supabase is not configured');
@@ -123,7 +124,7 @@ export async function signInThroughNativeSession({
 
   const start = nativeShellAuth(win)?.kalvoeSignIn ? kalvoeSignInStart(data.url) : data.url;
   // Kal Voe's own address only: a local stack answers with a code.
-  const asked = start === data.url ? null : await askForSignedAnswer(start);
+  const asked = olderWay || start === data.url ? null : await askForSignedAnswer(start);
   const opened = await openNativeOAuthSession(asked?.url || start, { win });
   if (opened.cancelled) return { cancelled: true };
 
@@ -136,6 +137,12 @@ export async function signInThroughNativeSession({
   const exchanged = answer.idToken
     ? await client.auth.signInWithIdToken({ provider, token: answer.idToken, nonce: asked.nonce })
     : await client.auth.exchangeCodeForSession(answer.code);
+  if (exchanged.error && answer.idToken) {
+    console.warn('[sign-in] The server refused the signed answer:', exchanged.error.code || exchanged.error.message);
+    return signInThroughNativeSession({
+      supabase, createSignInClient, provider, redirectTo, scopes, queryParams, win, olderWay: true,
+    });
+  }
   if (exchanged.error) throw exchanged.error;
   const tokens = exchanged.data?.session;
   if (!tokens?.access_token || !tokens?.refresh_token) {
