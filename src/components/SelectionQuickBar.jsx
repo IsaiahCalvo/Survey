@@ -225,7 +225,14 @@ function besideSidePanels(bounds) {
   // The properties panel floats over the page too, with no pin (KAL-1017).
   const panels = Array.from(document.querySelectorAll('[data-viewer-occluder="side"], .props-panel'))
     .filter((node) => !isInTabBehind(node) && node.getClientRects().length > 0)
-    .map((node) => node.getBoundingClientRect());
+    .map((node) => {
+      const rect = node.getBoundingClientRect();
+      // It floats a little in from the edge, clear of the pinned tools: the
+      // strip between is no room for a bar either.
+      return node.matches('.props-panel') && rect.left < bounds.right
+        ? { left: rect.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom }
+        : rect;
+    });
   if (!panels.length) return bounds;
   const insets = resolveViewerOcclusionInsets(bounds, panels);
   if (!insets.left && !insets.right) return bounds;
