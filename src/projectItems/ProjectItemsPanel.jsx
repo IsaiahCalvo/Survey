@@ -496,7 +496,7 @@ function ItemDetail({
         )}
         <div className="item-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'discussion'} className={tab === 'discussion' ? 'is-on' : ''} onClick={() => setTab('discussion')}>
-            Discussion<b className="hub-section-count">{comments.length}</b>
+            Discussion{(comments.length > 0 || commentStatus === 'ready') && <b className="hub-section-count">{comments.length}</b>}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'activity'} className={tab === 'activity' ? 'is-on' : ''} onClick={() => setTab('activity')}>Activity</button>
         </div>
