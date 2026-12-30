@@ -7,6 +7,8 @@
 // A job sent again is the exception: each sheet that changed becomes the new
 // version of its earlier file (src/suite/jobSheets.js, #2632).
 
+import { everyRow } from './everyRow.js';
+
 /** `name` if no file in `takenNames` has it (ignoring case), else "name (2).pdf", "(3)"... */
 export function freeFileName(name, takenNames = []) {
   const taken = new Set([...takenNames].filter(Boolean).map((n) => String(n).toLowerCase()));
@@ -26,10 +28,10 @@ export function freeFileName(name, takenNames = []) {
 export async function projectFileNames(supabase, projectId) {
   if (!supabase || !projectId) return [];
   try {
-    const { data, error } = await supabase
+    const { data, error } = await everyRow(() => supabase
       .from('documents')
-      .select('name')
-      .eq('project_id', projectId);
+      .select('id, name')
+      .eq('project_id', projectId));
     if (error) return [];
     return (data || []).map((row) => row.name);
   } catch {

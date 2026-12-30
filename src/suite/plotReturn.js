@@ -7,6 +7,7 @@
 // from any computer and after the 7 days a transfer lives. Only what changed
 // goes: a Device or value the field left alone is Plot's own, and Plot may have
 // changed it since.
+import { everyRow } from '../../supabase/functions/_shared/suite/everyRow.js';
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import JSZip from 'jszip';
 import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
@@ -92,11 +93,12 @@ export async function readReturnDocuments({ client, projectId, documentId = null
   // Only current files: an older version of a sheet holds the same devices
   // with their old Tags, and the first one read would win (#2632).
   // One document is read wherever it is: it may be in no Project, or go to another one.
-  let query = client.from('documents').select('id, name, file_path, project_id').eq('archived', false);
-  // What is in Archive stays here.
-  if (!documentId) query = query.eq('project_id', projectId).is('user_archived_at', null);
-  query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
-  const { data: rows, error } = await query;
+  const { data: rows, error } = await everyRow(() => {
+    let query = client.from('documents').select('id, name, file_path, project_id').eq('archived', false);
+    // What is in Archive stays here.
+    if (!documentId) query = query.eq('project_id', projectId).is('user_archived_at', null);
+    return documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
+  });
   if (error) throw error;
   const documents = await fewAtOnce(rows, async (row) => {
     const handle = await openDoc(row.id);
@@ -129,8 +131,8 @@ export async function readReturnDocuments({ client, projectId, documentId = null
 async function dropMovedDevices({ client, projectId, documents, openDoc, whole }) {
   const missing = documents.map((doc) => [doc, deletedJobDevices(documents, doc.plotJob?.jobId)]).filter(([, gone]) => gone.size);
   if (!missing.length) return;
-  const here = client.from('documents').select('id, name, user_archived_at').eq('archived', false).is('superseded_by', null);
-  const listed = (await rows(projectId ? here.eq('project_id', projectId) : here.is('project_id', null))).filter((row) => !whole || row.user_archived_at);
+  const here = () => client.from('documents').select('id, name, user_archived_at').eq('archived', false).is('superseded_by', null);
+  const listed = (await rows(everyRow(() => (projectId ? here().eq('project_id', projectId) : here().is('project_id', null))))).filter((row) => !whole || row.user_archived_at);
   const others = projectId ? listed : listed.filter((row) => isSheetOf(row, words(documents[0].plotJob.name)));
   await fewAtOnce(others.filter((other) => !documents.some((doc) => doc.documentId === other.id)), async ({ id }) => {
     const handle = await openDoc(id);
@@ -257,8 +259,8 @@ async function movedAway({ client, projectId, job, own, openDoc }) {
   if (!names.size) return [];
   // Named for the job, or as the rest of the set is.
   const sets = new Set([job.name, ...own.map((doc) => baseName(doc.name).split(' - ').slice(0, -1).join(' - '))].filter(Boolean));
-  const listed = (await rows(client.from('documents').select('id, name, project_id').in('project_id', [...names.keys()])
-    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null))).filter((row) => [...sets].some((name) => isSheetOf(row, name)));
+  const listed = (await rows(everyRow(() => client.from('documents').select('id, name, project_id').in('project_id', [...names.keys()])
+    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null)))).filter((row) => [...sets].some((name) => isSheetOf(row, name)));
   const found = await fewAtOnce(listed, async (row) => {
     const handle = await openDoc(row.id);
     try {

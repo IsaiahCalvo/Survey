@@ -2,6 +2,7 @@
 // (KAL-1005): the Project's files and Templates are read first, the Template
 // rule (templateRule.js) answers what it can, and the person is asked only
 // about the rest. What happened is said in one line.
+import { everyRow } from '../../supabase/functions/_shared/suite/everyRow.js';
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
@@ -32,16 +33,18 @@ import { checklistItems, sharedChecklist } from './typicalChecklists.js';
 export async function readProjectFiles({ supabase, projectId, openDoc, templates = [], loose = null }) {
   const names = loose ? jobNames(loose.walk) : [];
   if (loose && !names.length) return { files: [], linkedTemplates: new Map() };
-  let query = supabase.from('documents').select('id, name, file_path, content_sha256, created_at');
-  query = loose ? query.is('project_id', null).eq('user_id', loose.userId) : query.eq('project_id', projectId);
-  const { data, error } = await query.eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
-    .order('created_at', { ascending: false });
+  const listed = (columns) => {
+    const query = supabase.from('documents').select(columns);
+    return loose ? query.is('project_id', null).eq('user_id', loose.userId) : query.eq('project_id', projectId);
+  };
+  const { data, error } = await everyRow(() => listed('id, name, file_path, content_sha256, created_at')
+    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
+    .order('created_at', { ascending: false }));
   if (error) throw new Error(`Could not read ${loose ? 'your' : 'the Project’s'} files. Check your connection and try again.`);
   const linkedTemplates = new Map();
   const read = (rows) => readFiles({ supabase, rows, openDoc, templates, linkedTemplates });
   // What a walk names as the drawing it was made from can have a newer version here by now.
-  const replaced = supabase.from('documents').select('id, superseded_by, created_at');
-  const { data: before } = await (loose ? replaced.is('project_id', null).eq('user_id', loose.userId) : replaced.eq('project_id', projectId)).not('superseded_by', 'is', null);
+  const { data: before } = await everyRow(() => listed('id, superseded_by, created_at').not('superseded_by', 'is', null));
   const withEarlier = (files) => {
     const next = new Map((before || []).map((row) => [row.id, row.superseded_by]));
     const byId = new Map(files.map((file) => [file.id, file]));
@@ -101,8 +104,8 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
 export async function readLateFiles({ supabase, projectId, openDoc, templates = [], here, again = false }) {
   if (!projectId || !here?.files) return here;
   if (!again) {
-    const { data, error } = await supabase.from('documents').select('id').eq('project_id', projectId)
-      .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
+    const { data, error } = await everyRow(() => supabase.from('documents').select('id').eq('project_id', projectId)
+      .eq('archived', false).is('user_archived_at', null).is('superseded_by', null));
     if (error || !data) return here;
     const known = new Set(here.files.map((file) => file.id));
     if (data.length === known.size && data.every((row) => known.has(row.id))) return here;
@@ -118,10 +121,12 @@ export async function readLateFiles({ supabase, projectId, openDoc, templates = 
  */
 export async function refuseLocked({ supabase, projectId = null, userId, walk, here }) {
   if (!here?.files?.length || !walk) return;
-  let query = supabase.from('documents').select('id, name, user_id').is('superseded_by', null);
-  query = projectId ? query.eq('project_id', projectId) : query.is('project_id', null).eq('user_id', userId);
+  const listed = () => {
+    const query = supabase.from('documents').select('id, name, user_id').is('superseded_by', null);
+    return projectId ? query.eq('project_id', projectId) : query.is('project_id', null).eq('user_id', userId);
+  };
   // Read now, not when the window opened: the person may have unlocked it since. With no answer the send goes on.
-  const { data } = await query.not('locked_at', 'is', null);
+  const { data } = await everyRow(() => listed().not('locked_at', 'is', null));
   const locked = new Map((data || []).map((row) => [row.id, row]));
   const shut = here.files.filter(fromWalk(walk)).map((file) => locked.get(file.id)).filter(Boolean);
   if (shut.length) throw new Error(lockedWords(shut, userId));
@@ -158,10 +163,12 @@ function barePages(walk, files) {
 export async function bringFromArchive({ supabase, projectId = null, userId, openDoc, templates = [], walk, here, olderSaid = false }) {
   const none = { here, names: [] };
   if (!here?.files || !userId || !walk) return none;
-  let query = supabase.from('documents').select('id, name, file_path, content_sha256, created_at, user_id, locked_at').eq('user_id', userId);
-  query = projectId ? query.eq('project_id', projectId) : query.is('project_id', null);
-  const { data, error } = await query.eq('archived', false).not('user_archived_at', 'is', null).is('archive_group_id', null).is('superseded_by', null)
-    .order('created_at', { ascending: false });
+  const { data, error } = await everyRow(() => {
+    const query = supabase.from('documents').select('id, name, file_path, content_sha256, created_at, user_id, locked_at').eq('user_id', userId);
+    return (projectId ? query.eq('project_id', projectId) : query.is('project_id', null))
+      .eq('archived', false).not('user_archived_at', 'is', null).is('archive_group_id', null).is('superseded_by', null)
+      .order('created_at', { ascending: false });
+  });
   if (error || !data?.length) return none;
   // With no Project it is everything the person has in Archive, so only what has a name of this walk or job is opened.
   const names = jobNames(walk);
@@ -205,8 +212,10 @@ export async function bringFromArchive({ supabase, projectId = null, userId, ope
  */
 export async function projectWithJob({ supabase, projectIds, openDoc, walk, inArchive = false }) {
   if (!projectIds.length) return null;
-  const query = supabase.from('documents').select('id, name, file_path, content_sha256, project_id').in('project_id', projectIds).eq('archived', false);
-  const { data, error } = await (inArchive ? query.not('user_archived_at', 'is', null) : query.is('user_archived_at', null)).is('superseded_by', null);
+  const { data, error } = await everyRow(() => {
+    const query = supabase.from('documents').select('id, name, file_path, content_sha256, project_id').in('project_id', projectIds).eq('archived', false);
+    return (inArchive ? query.not('user_archived_at', 'is', null) : query.is('user_archived_at', null)).is('superseded_by', null);
+  });
   if (error) return null;
   const names = jobNames(walk);
   const titles = titlesNotIn([], walk);
@@ -242,8 +251,8 @@ export async function movedDrawings({ supabase, projectId = null, userId = null,
   // A send put this set here: a loose one beside it is another set.
   const sentHere = ours.some((file) => file.arrivedIn === projectId);
   const [inOthers, inNone] = await Promise.all([
-    others.size ? listed().in('project_id', [...others.keys()]) : { data: [] },
-    projectId && userId && !sentHere ? listed().is('project_id', null).eq('user_id', userId) : { data: [] },
+    others.size ? everyRow(() => listed().in('project_id', [...others.keys()])) : { data: [] },
+    projectId && userId && !sentHere ? everyRow(() => listed().is('project_id', null).eq('user_id', userId)) : { data: [] },
   ]);
   const names = jobNames(walk);
   const rows = [...(inOthers.data || []), ...(inNone.data || [])].filter((row) => names.some((name) => isNamedFor(row.name, name)) || titles.some((title) => endsWith(row.name, title)));
