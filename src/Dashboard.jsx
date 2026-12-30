@@ -3175,8 +3175,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       transferSending.current = false;
     }
   };
-  // The job file itself (.kvjob): what a send uploads and what "Download job
-  // file" saves. readDocument answers for one document (its PDF, marks, survey
+  // The job file itself (.kvjob): what a send uploads and what "Save a copy of
+  // this document" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
   const packJobFile = async ({ project, documents: rows, readDocument = null, onPacked, appName = 'the job file', quiet = false }) => {
     const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }, { ownPagesWords, pagesAreFromOutside, sentPagesValue }] = await Promise.all([
@@ -3293,7 +3293,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (packed) await keepWhatWent(packed);
     return transfer;
   };
-  // Share > Download job file (.kvjob): the open document as one job file, the
+  // Share > Save a copy of this document (.kvjob): the open document as one job file, the
   // same package a send uploads, saved on this computer. `open` is the
   // document as the viewer has it, so it works with no account and no internet.
   const jobFileMaking = useRef(false);
@@ -3325,18 +3325,18 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const blob = await withFieldChanges(pack, changes);
       const { deliverGeneratedFile } = await import('./utils/xfdfExport/deliverFile.js');
       const saved = await deliverGeneratedFile({
-        data: await blob.arrayBuffer(), fileName, mimeType: 'application/zip', title: 'Download job file', filterName: 'Job files', extensions: ['kvjob'],
+        data: await blob.arrayBuffer(), fileName, mimeType: 'application/zip', title: 'Save a copy of this document', filterName: 'Job files', extensions: ['kvjob'],
       });
       dismissToast(making);
       if (!saved?.canceled && signedIn) await keepWhatWent(packed);
       if (!saved?.canceled && fromPlot && noChanges) {
-        showToast(`Downloaded ${fileName}, without the changes for Plot: ${noChanges}.`, 'warn', { duration: 10000 });
-      } else if (!saved?.canceled) showToast(`Downloaded ${fileName}`, 'success');
+        showToast(`Saved ${fileName}, without the changes for Plot: ${noChanges}.`, 'warn', { duration: 10000 });
+      } else if (!saved?.canceled) showToast(`Saved ${fileName}`, 'success');
     } catch (error) {
       dismissToast(making);
       console.error('[JobFile] download failed', error);
       showToast(isModuleLoadFailure(error) ? exportFailureMessage(error)
-        : failureWords('Couldn’t make the job file', error), 'error');
+        : failureWords('Couldn’t save a copy', error), 'error');
     } finally {
       jobFileMaking.current = false;
     }

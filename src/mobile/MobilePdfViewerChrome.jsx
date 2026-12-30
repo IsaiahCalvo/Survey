@@ -1,4 +1,5 @@
 import { OPEN_TOOL_SETTINGS_EVENT } from '../pinnedTools/toolSettingsEvent.js';
+import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import CloudBumpInput from '../components/CloudBumpInput.jsx';
 import { CounterSeriesPicker } from '../components/CounterSeriesMenu.jsx';
 import { EQUATION_OPEN_EVENT } from '../utils/equation.js';
@@ -3776,9 +3777,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   key={item.label}
                   type="button"
                   role="menuitem"
+                  aria-disabled={item.offReason ? true : undefined}
                   onClick={() => {
-                    setShareOpen(false);
-                    item.onSelect();
+                    if (!item.offReason) setShareOpen(false);
+                    activateOrExplain(item.offReason, item.onSelect);
                   }}
                 >
                   <Icon name={item.icon} size={16} color="currentColor" />

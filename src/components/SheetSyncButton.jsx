@@ -21,6 +21,7 @@ import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';
 import { failureWords } from '../utils/failureWords.js';
 import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
+import { onSheetPanelRequest, takeSheetPanelRequest } from '../services/sheetPanelRequest.js';
 
 // While the survey is open. An Excel workbook's version moves within a
 // second or two of an edit, and checking it is one cheap read, so Excel is
@@ -672,6 +673,20 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
   const link = status?.link || null;
   // Viewers see the sheet's state; only owners and editors change anything.
   const canEdit = status?.role === 'owner' || status?.role === 'editor';
+
+  // Share's live sheet row opens this panel, once this button is on screen.
+  useEffect(() => {
+    if (!ready) return undefined;
+    let timer = null;
+    const take = () => {
+      if (!takeSheetPanelRequest(documentId)) return;
+      // The rail glides open first (--motion-panel): the panel measures its foot.
+      timer = setTimeout(() => setOpen(true), 260);
+    };
+    take();
+    const stop = onSheetPanelRequest(take);
+    return () => { clearTimeout(timer); stop(); };
+  }, [ready, documentId]);
 
   useEffect(() => {
     if (!open) return undefined;
