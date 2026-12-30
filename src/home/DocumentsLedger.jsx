@@ -2090,7 +2090,7 @@ export default function DocumentsLedger({
               </div>
               <div className="documents-preview-body slim-scroll">
               <div style={{ fontSize: 15, fontWeight: 700, flex: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{previewDoc.name}</div>
-              <div className="meta" style={{ marginTop: 4, fontSize: 12, flex: 'none' }}>
+              <div className="meta" style={{ marginTop: 4, fontSize: 12, flex: 'none', overflowWrap: 'anywhere' }}>
                 {[previewDoc.project === 'Sandbox' ? null : previewDoc.project, previewDoc.size, previewDoc.pages != null ? countLabel(previewDoc.pages, 'page') : null, previewDoc.rev || null].filter(Boolean).join(' · ')}
               </div>
               {/* Preview: the page at its true shape, full width, at most
