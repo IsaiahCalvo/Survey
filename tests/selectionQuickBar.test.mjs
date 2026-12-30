@@ -17,6 +17,7 @@ import {
   QUICK_BAR_WIDTHS,
   computeSelectionQuickBarPosition,
   fitSelectionQuickBar,
+  leastOverPanel,
   isQuickBarWidth,
   planSelectionQuickBar,
   selectionCommandKey,
@@ -504,4 +505,13 @@ test('the bar never lies over the pinned tools: it slides beside them, or takes 
   assert.deepEqual(computeSelectionQuickBarPosition({ ...far, avoid: [pins] }), computeSelectionQuickBarPosition(far));
   // Nowhere else to go: over them, and still shown.
   assert.ok(computeSelectionQuickBarPosition({ ...far, avoid: [{ left: 0, top: 0, right: 2000, bottom: 2000 }] }));
+});
+
+test('a bar too wide for the room beside a panel keeps to the free side, so it covers the least of it', () => {
+  const area = { left: 48, top: 100, right: 872, bottom: 700 };
+  assert.deepEqual(leastOverPanel(area, { ...area, left: 368 }, 615), { ...area, left: 257 });
+  assert.deepEqual(leastOverPanel(area, { ...area, right: 552 }, 615), { ...area, right: 663 });
+  // A panel on each side, or no room to choose from: the whole area.
+  assert.equal(leastOverPanel(area, { ...area, left: 368, right: 552 }, 615), area);
+  assert.equal(leastOverPanel(area, { ...area, left: 368 }, 900), area);
 });

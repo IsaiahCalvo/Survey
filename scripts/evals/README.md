@@ -45,6 +45,7 @@ nothing else running on the machine.
 | `handoff` | Send to Plot and Walkthru, a job from Plot coming in |
 | `much` | long lists: 300 projects, 400 issues, 2,000 history lines, eight plan sets in tabs |
 | `wander` | a person who tries things in any order: after each of 45 steps the window must be whole, the rails still, no fault in the console; then undo, redo and a reload give the same page. `SEED=7` runs one walk again |
+| `clash` | Every tool, pick and side panel together in three window sizes: nothing covers a button or a grabber, and no bar or notice leaves the window |
 
 `handoff` also needs the server functions on port 8000, started with
 `SUITE_TRANSFER_R2_ENDPOINT=https://qa-eval.r2.cloudflarestorage.com`,

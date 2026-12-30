@@ -67,6 +67,7 @@ import {
   QUICK_BAR_OPACITIES,
   computeSelectionQuickBarPosition,
   fitSelectionQuickBar,
+  leastOverPanel,
   isQuickBarWidth,
   planSelectionQuickBar,
   selectionCommandKey,
@@ -550,8 +551,11 @@ export default function SelectionQuickBar({
         // than no bar at all. Not with the full properties panel open: it lies
         // over the bar and holds the same settings, so half a bar would stick
         // out from behind it.
-        const bounds = bar.offsetWidth > clearWidth ? area : clear;
-        if (bounds !== clear) fitSelectionQuickBar(bar, area.right - area.left - 2 * QUICK_BAR_MARGIN);
+        let bounds = clear;
+        if (bar.offsetWidth > clearWidth) {
+          fitSelectionQuickBar(bar, area.right - area.left - 2 * QUICK_BAR_MARGIN, { nameless: true });
+          bounds = leastOverPanel(area, clear, bar.offsetWidth + 2 * QUICK_BAR_MARGIN + 1);
+        }
         // On a phone the page runs on under the foot bars; no spot may.
         const room = phoneNow ? aboveOwnPinnedDock(bounds) : bounds;
         const behindPanel = bounds !== clear && Boolean(shownElement('.props-panel'));

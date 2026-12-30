@@ -108,9 +108,11 @@ const QUICK_BAR_TIGHT_STEPS = ['author', 'duplicate', 'count', 'delete', 'words'
  * More holds Duplicate and Delete, so they go only when the bar has it. The
  * CSS reads data-tight.
  *
+ * `nameless`: leave out who made it, room or not.
+ *
  * @returns {number} the steps taken
  */
-export function fitSelectionQuickBar(bar, room) {
+export function fitSelectionQuickBar(bar, room, { nameless = false } = {}) {
   const tight = [];
   const apply = () => {
     if (tight.length) bar.setAttribute('data-tight', tight.join(' '));
@@ -121,13 +123,24 @@ export function fitSelectionQuickBar(bar, room) {
   const hasMore = Boolean(bar.querySelector('[data-selection-quick-more]'));
   const hasAuthor = Boolean(bar.querySelector('[data-selection-author-chip]'));
   for (const step of QUICK_BAR_TIGHT_STEPS) {
-    if (bar.offsetWidth <= room) break;
+    if (bar.offsetWidth <= room && !(nameless && step === 'author')) break;
     if (!hasAuthor && step === 'author') continue;
     if (!hasMore && (step === 'duplicate' || step === 'delete')) continue;
     tight.push(step);
     apply();
   }
   return tight.length;
+}
+
+/**
+ * A bar too wide for the room beside an open panel lies over that panel. It
+ * keeps to the free side, so it covers as little of the panel as it can.
+ */
+export function leastOverPanel(area, clear, width) {
+  const left = clear.left > area.left;
+  const right = clear.right < area.right;
+  if (left === right || width >= area.right - area.left) return area;
+  return left ? { ...area, left: area.right - width } : { ...area, right: area.left + width };
 }
 
 /** Keep the whole bar inside the viewer and clear of the selection and its handles. */
