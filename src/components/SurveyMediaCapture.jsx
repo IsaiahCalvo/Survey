@@ -47,7 +47,7 @@ const recordingFileName = (mime) => {
 const KEPT_TAKE_MS = 1000;
 
 // The device's main pointer is a finger.
-const isPhoneOrTablet = () => Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);
+const isPhoneOrTablet = () => Boolean(window.matchMedia?.('(pointer: coarse), (hover: none)')?.matches);
 
 /**
  * The in-app recorder. `onRecorded(file, durationMs)` gets the finished clip;

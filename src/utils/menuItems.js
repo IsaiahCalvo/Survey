@@ -93,11 +93,11 @@ export function menuAtButton(rect, { width = 180, height = 160, gap = 4, margin 
 // A menu row is 28px on a mouse and 44px on a touch screen (hub.css), which
 // menuAtButton needs to know before the menu is drawn.
 export function menuRowHeight() {
-  return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 44 : 28;
+  return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse), (hover: none)').matches ? 44 : 28;
 }
 
 // The rows' words are 16px on a touch screen, so the card is wider there: at
 // 180px "Remove from team" ran into the card's edge.
 export function menuCardWidth() {
-  return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 216 : 180;
+  return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse), (hover: none)').matches ? 216 : 180;
 }

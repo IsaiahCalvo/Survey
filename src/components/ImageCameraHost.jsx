@@ -18,7 +18,7 @@ export const IMAGE_CAMERA_OPEN_EVENT = 'survey:image-camera-open';
 /** True when the device's own camera app is the better way in. */
 export function prefersNativeCamera(win = typeof window !== 'undefined' ? window : null) {
   if (!win) return false;
-  const coarse = Boolean(win.matchMedia?.('(pointer: coarse)')?.matches);
+  const coarse = Boolean(win.matchMedia?.('(pointer: coarse), (hover: none)')?.matches);
   const hover = Boolean(win.matchMedia?.('(hover: hover)')?.matches);
   const noLiveCamera = typeof win.navigator?.mediaDevices?.getUserMedia !== 'function';
   return noLiveCamera || (coarse && !hover);

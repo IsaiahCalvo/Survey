@@ -28,7 +28,7 @@ import { failureWords } from '../utils/failureWords.js';
 // A touch screen skips the New password autoFocus, so the phone keyboard
 // doesn't pop up before the person has read the card (#2392).
 function touchScreen() {
-  try { return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true; } catch { return false; }
+  try { return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse), (hover: none)').matches === true; } catch { return false; }
 }
 
 function goHome() {

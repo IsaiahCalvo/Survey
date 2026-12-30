@@ -55,7 +55,7 @@ export function isCompactPhoneViewport(win = typeof window !== 'undefined' ? win
   const width = Number(win.innerWidth);
   if (Number.isFinite(width) && width > 0 && width <= COMPACT_VIEWPORT_MAX_WIDTH_PX) return true;
   try {
-    if (typeof win.matchMedia === 'function' && win.matchMedia('(pointer: coarse)').matches) return true;
+    if (typeof win.matchMedia === 'function' && win.matchMedia('(pointer: coarse), (hover: none)').matches) return true;
   } catch {
     // ignore matchMedia errors in restricted environments
   }

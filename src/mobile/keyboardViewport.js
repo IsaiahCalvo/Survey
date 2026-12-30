@@ -573,7 +573,7 @@ export function commitPanelTyping(doc = typeof document !== 'undefined' ? docume
 function hasOnScreenKeyboard(win) {
   try {
     if (Number(win?.navigator?.maxTouchPoints) > 0) return true;
-    return Boolean(win?.matchMedia?.('(pointer: coarse)')?.matches);
+    return Boolean(win?.matchMedia?.('(pointer: coarse), (hover: none)')?.matches);
   } catch {
     return false;
   }

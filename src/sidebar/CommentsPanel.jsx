@@ -572,7 +572,7 @@ export default function CommentsPanel({
   const newPageComment = () => {
     if (pageCommentsOne && requestPageCommentPin()) {
       // #1968: the prompt lets the press through to the page it points at.
-      const touch = typeof onRequestSheetClose === 'function' || window.matchMedia?.('(pointer: coarse)').matches;
+      const touch = typeof onRequestSheetClose === 'function' || window.matchMedia?.('(pointer: coarse), (hover: none)').matches;
       let hint;
       if (touch) {
         hint = showToast('Tap the page where the comment goes.', 'info', { passThrough: true });

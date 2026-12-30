@@ -1121,7 +1121,7 @@ export default function TextEditOverlay({
     // is the last it hears (KAL-1018). The box stays selected, so Edit text
     // goes on from there. A computer keeps the page, and keeps typing.
     const onBehind = () => {
-      if (document.visibilityState === 'hidden' && window.matchMedia?.('(pointer: coarse)')?.matches) {
+      if (document.visibilityState === 'hidden' && window.matchMedia?.('(pointer: coarse), (hover: none)')?.matches) {
         commitRef.current({ flush: true, via: 'escape' });
       }
     };

@@ -62,7 +62,7 @@ test('a touch device starts with rings off, before any touch; Tab turns them on'
   for (const [coarse, start] of [[true, 'pointer'], [false, undefined]]) {
     resetFocusRingSourceForTests();
     const win = fakeWindow();
-    win.matchMedia = (query) => ({ matches: coarse && query === '(pointer: coarse)' });
+    win.matchMedia = (query) => ({ matches: coarse && query === '(pointer: coarse), (hover: none)' });
     installFocusRingSource(win);
     assert.equal(win.attrs['data-focus-ring'], start);
     win.fire('keydown', { key: 'Tab' });

@@ -33,5 +33,5 @@ test('the requirements (i) is 44px to a finger on every page, and a touch screen
   assert.match(touch, /\.password-requirements-icon::after \{[^}]*inset: -14px;/);
   assert.doesNotMatch(css, /Password requirements/);
   assert.match(page, /autoFocus=\{!touchScreen\(\)\}/);
-  assert.match(page, /matchMedia\?\.\('\(pointer: coarse\)'\)/);
+  assert.match(page, /matchMedia\?\.\('\(pointer: coarse\), \(hover: none\)'\)/);
 });
