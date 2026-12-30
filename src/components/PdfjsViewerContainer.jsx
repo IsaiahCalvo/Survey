@@ -1699,6 +1699,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // eslint-disable-next-line no-unused-vars
   onTextSelectionEnd,
   onTextAvailability,
+  textWantedPage = null, // "Text on this page" was picked there: its words come at any size
   onPDFBookmarksAvailable,
   onPageContainersChange,
   onMountedPagesChange,
@@ -8042,7 +8043,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
               isMobileSurface={isMobileSurface}
             />
             {(textSelectionLayerActive || panTextHoverSelect)
-              && pageTextIsPickable(s.w, s.h, scale, { isPhone: isMobileSurface, asked: textSelectionLayerActive }) && (
+              && (textWantedPage === i + 1 || pageTextIsPickable(s.w, s.h, scale, { isPhone: isMobileSurface, asked: textSelectionLayerActive })) && (
               <PdfjsTextLayer
                 pdf={pdfRef.current}
                 pageNumber={i + 1}
@@ -8071,7 +8072,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       </div>
     );
   }), [pageSizes, layout, scale, range, pageTransformations, viewerId, isMobileSurface, phoneLayout, onRaster, rotation,
-    textSelectionLayerActive, textSelectionLayerInteractive, panTextHoverSelect, onTextAvailability, tileLiveZoomSignal,
+    textSelectionLayerActive, textSelectionLayerInteractive, panTextHoverSelect, onTextAvailability, textWantedPage, tileLiveZoomSignal,
     getPageLeftAtScale, farDraws]);
 
   const scrollbarPreviewMetrics = livePreview ? (() => {

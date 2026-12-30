@@ -1,5 +1,6 @@
 import { checkCounterSeriesEdit } from './utils/counterSeriesActions.js';
 import { exportFailureMessage } from './utils/exportFailureMessage.js';
+import { selectPageText } from './utils/selectPageText.js';
 import { PRINT_DOCUMENT_EVENT, redactionOutlinesToast } from './utils/exportPdfModes.js';
 import { UNREADABLE_PDF_ERROR } from './home/pdfPickCheck.js';
 import { pdfServerTrouble } from './utils/pdfServerTrouble.js';
@@ -37992,6 +37993,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     return ocrCacheRef.current.get(cacheKey) || loadCachedOcrResult(cacheKey);
   };
 
+  // For "Text on this page" in a page's menu, which waits for the page's words.
+  const selectPageTextAskRef = useRef(null);
+  const [textWantedPage, setTextWantedPage] = useState(null);
+  const pageTextStateRef = useRef(null);
+  pageTextStateRef.current = { available: textAvailabilityByPage, reading: ocrStateByPage, current: pageNum, read: recognizeTextOnPage };
+
   // Text Select pays the OCR cost only when the user asks for text interaction.
   // A page with embedded text never starts OCR. A scanned page starts once when
   // it becomes current, and the cache above prevents repeat work after reload.
@@ -41578,11 +41585,23 @@ ${pageBlocks}
               selectText: (page) => {
                 // The text layer takes a selection only under Text Select.
                 setActiveToolLogged('text-select', { source: 'page-menu' });
-                requestAnimationFrame(() => requestAnimationFrame(() => {
-                  const layer = pdfjsWrapperRef.current?.querySelector(`.survey-pdfjs-page-div[data-page-number="${page}"] .pdfjsTextLayer`);
-                  if (layer?.textContent?.trim()) window.getSelection()?.selectAllChildren(layer);
-                  else showToast('This page has no text to select.', 'info');
-                }));
+                // A scan has two: the file's own, empty, and the one with the words read from it.
+                const layer = () => [...(queryInViewer(pdfjsWrapperRef.current, `.survey-pdfjs-page-div[data-page-number="${page}"]`)
+                  ?.querySelectorAll('.pdfjsTextLayer') || [])].find((el) => el.textContent.trim());
+                setTextWantedPage(page);
+                const ask = {};
+                selectPageTextAskRef.current = ask;
+                selectPageText({
+                  layer,
+                  wanted: () => selectPageTextAskRef.current === ask && activeToolRef.current === 'text-select',
+                  without: () => {
+                    const { available, reading, current, read } = pageTextStateRef.current;
+                    if (available[page] !== false) return false;
+                    // A scan: its words are read when it is the page in front. Another page on screen is read here.
+                    if (!reading[page]?.status && page !== current && !ask.reading) { ask.reading = true; read(page); }
+                    return ['complete', 'cancelled', 'error'].includes(reading[page]?.status);
+                  },
+                }).then((how) => { if (how === 'none') showToast('This page has no text to select.', 'info'); });
               },
             } : {}),
             selectAll: (page) => {
@@ -42007,6 +42026,7 @@ ${pageBlocks}
                     onPageRendered={handlePdfjsPageRenderComplete}
                     onTextSelectionEnd={handlePdfjsTextSelectionEnd}
                     onTextAvailability={handlePdfjsTextAvailability}
+                    textWantedPage={activeTool === 'text-select' ? textWantedPage : null}
                     onPDFBookmarksAvailable={handlePDFBookmarksAvailable}
                     onPageContainersChange={handlePdfjsPageContainersChange}
                     onMountedPagesChange={handlePdfjsMountedPagesChange}

@@ -52,6 +52,20 @@ export default [
       return t.share(checks);
     },
   },
+  {
+    name: 'a page’s menu, "Text on this page": on a big page, a small one and a scan', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('viewer'); const checks = {};
+      for (const [name, grid, pdf, words] of [['big page', false, await t.plainPdf(6), 'Sheet 1'], ['small page in a grid', true, await t.plainPdf(24), 'Sheet 1'], ['scan', false, `${t.FIX}/ocr-scan-clear.pdf`, 'scanned']]) {
+        const doc = await t.makeDoc(user, { name: `Words ${name} ${Date.now() % 1e6}.pdf`, pdf }); const page = await t.openWindow({ user }); await t.openDoc(page, doc); await t.wait(1200);
+        if (grid) { await page.getByRole('button', { name: 'View', exact: true }).filter({ visible: true }).last().click(); await t.wait(400); await page.getByRole('radio', { name: 'Grid', exact: true }).filter({ visible: true }).first().click(); await t.wait(500); await page.keyboard.press('Escape'); await t.wait(500); await t.button(page, 'Pages').click(); await t.wait(1000); }
+        const spot = await page.evaluate(() => { const r = [...document.querySelectorAll('.survey-pdfjs-page-div[data-page-number="1"]')].find((e) => e.checkVisibility()).getBoundingClientRect(); return [r.left + r.width * 0.7, r.top + Math.min(r.height * 0.75, 500)]; });
+        await page.mouse.click(...spot, { button: 'right' }); await t.wait(400); await page.getByRole('menuitem', { name: 'Select all', exact: true }).filter({ visible: true }).first().hover(); await t.wait(500); await page.getByRole('menuitem', { name: 'Text on this page' }).filter({ visible: true }).first().click();
+        checks[name] = (await t.until(() => page.evaluate((want) => String(getSelection()).includes(want), words), 25000)) != null; await page.context().close();
+      }
+      return t.share(checks);
+    },
+  },
   { name: 'after a reload each document comes back on its page, at its zoom, with no jump', kind: 'works', async run(t) {
     const { user, doc, page } = await start(t, 'back a', await mixedSet()); const other = await t.makeDoc(user, { name: `View back b ${Date.now() % 1e6}.pdf`, pdf: await mixedSet() });
     const spot = () => page.evaluate(() => { const v = [...document.querySelectorAll('[data-viewer-tab]')].find((e) => !e.dataset.tabBehind); const mid = innerHeight / 2; const at = [...(v?.querySelectorAll('.survey-pdfjs-page-div[data-page-number]') || [])].map((e) => ({ n: +e.dataset.pageNumber, b: e.getBoundingClientRect() })).find(({ b }) => b.width > 50 && b.top <= mid && b.bottom >= mid); return at ? { n: at.n, y: Math.round(at.b.top), w: Math.round(at.b.width) } : null; });
