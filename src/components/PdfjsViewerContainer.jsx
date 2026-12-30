@@ -1556,7 +1556,7 @@ function ViewportScrollbars({
     cursor: dragRef.current ? 'grabbing' : 'grab',
     touchAction: 'none',
     pointerEvents: painted ? 'auto' : 'none',
-    transition: 'width 120ms ease-out, height 120ms ease-out',
+    transition: prefersReducedMotion() ? 'none' : 'width 120ms ease-out, height 120ms ease-out',
   };
 
   return (
@@ -3200,18 +3200,23 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // this self-run re-fit as a manual zoom (onZoomChanged fitMode).
       autoFitModeRef.current = lastFit.mode;
       holdViewersForLayoutMotion();
-      zoomToScaleRef.current?.(lastFit.mode, {
-        auto: true,
-        band: true,
-        bandRefitGlides: leftRailChanged || bandRefitGlides,
-        slide,
-      });
-      if (Math.abs(scaleRef.current - s) <= 1e-4) autoFitModeRef.current = null;
-      // The new scale lays out on a later commit, which on a big set can land
-      // after the hold above has run out; its scroll writes would then show
-      // the scroll bars (Codex, Dec 2: 390 wide, from ~480 ms, past 1 s). The
-      // anchor holds again when it lands (see the anchor's layout effect).
-      if (pendingAnchorRef.current) pendingAnchorRef.current.layoutMotion = true;
+      const refit = () => {
+        zoomToScaleRef.current?.(lastFit.mode, {
+          auto: true,
+          band: true,
+          bandRefitGlides: leftRailChanged || bandRefitGlides,
+          slide,
+        });
+        if (Math.abs(scaleRef.current - s) <= 1e-4) autoFitModeRef.current = null;
+        // The anchor's scroll writes are the panel moving the page: it holds
+        // the scroll bars hidden when it lands (see the anchor's layout effect).
+        if (pendingAnchorRef.current) pendingAnchorRef.current.layoutMotion = true;
+      };
+      // The glide starts in this task, so the new layout has to be there in
+      // this task too. Left to a later commit, the old page was drawn with the
+      // glide's zoom for a few frames: 28% too big when a panel opened, 22% too
+      // small when it closed, then it snapped to where it should be (KAL-1053).
+      flushSync(refit);
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(measure);

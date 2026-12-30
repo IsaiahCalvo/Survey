@@ -95,7 +95,7 @@ function requestResult(request, transaction, timeoutMs = REQUEST_TIMEOUT_MS) {
 
 // A successful request is not a committed write: quota/abort can follow it.
 function transactionResult(transaction, timeoutMs) {
-  return new Promise((resolve, reject) => {
+  const outcome = new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       try { transaction.abort(); } catch { /* already closed */ }
       reject(new Error('IndexedDB transaction timed out'));
@@ -107,6 +107,10 @@ function transactionResult(transaction, timeoutMs) {
     };
     transaction.onerror = () => { /* onabort reports the final outcome */ };
   });
+  // A read inside the transaction can fail first, and then nobody waits for
+  // this one: without a listener it was reported as a crash (KAL-1053).
+  outcome.catch(() => {});
+  return outcome;
 }
 
 async function openDatabase(indexedDb, timeoutMs) {
