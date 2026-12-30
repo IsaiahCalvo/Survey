@@ -3010,7 +3010,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     transferSending.current = true;
     const app = targetApp === 'plot' ? 'Plot' : 'Walkthru';
     // The Send window says "Sending…" itself, and shows what went wrong.
-    if (!inWindow) showToast(`Preparing the project for ${app}…`, 'info');
+    const preparing = inWindow ? null : showToast(`Preparing the project for ${app}…`, 'info', { duration: 0 });
     // Survey stays open: the other app opens in a new tab (#2484). The tab is
     // opened now, inside the click, so the upload's wait can't get it blocked.
     try {
@@ -3035,6 +3035,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (!inWindow) showToast(problem, 'error');
       return { problem };
     } finally {
+      dismissToast(preparing);
       transferSending.current = false;
     }
   };
@@ -3258,11 +3259,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
     // It also tries again by itself once the lists load again (the signal is back): the last failure is over then.
     dismissToast(SHARED_JOB_FAILED);
-    showToast('Importing the shared job…', 'info');
+    const importing = showToast('Importing the shared job…', 'info', { duration: 0 });
     const receive = async () => {
       const { bytes, transfer } = await downloadSuiteTransfer({ client: supabase, ...link });
       arrivalWantsPlan.current = false;
-      const result = await arrive(await openJobFile(bytes), project);
+      const job = await openJobFile(bytes);
+      dismissToast(importing); // From here its own window asks or counts.
+      const result = await arrive(job, project);
       if (!result) {
         // See plans was pressed: the link stays in the address, so the job is asked about again on the way back from checkout (KAL-1046).
         if (arrivalWantsPlan.current) {
@@ -3285,7 +3288,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         id: SHARED_JOB_FAILED,
         action: { label: 'Try again', onClick: () => setTransferRetry((attempt) => attempt + 1) },
       });
-    });
+    }).finally(() => dismissToast(importing));
     // Wait for the signed-in project and template lists before consuming the link.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, projectsInitialLoading, templatesInitialLoading, supabaseProjects, transferRetry]);

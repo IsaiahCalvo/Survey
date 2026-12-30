@@ -26711,8 +26711,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       showToast('Open a PDF first.', 'warn');
       return;
     }
+    // Stays until the package is made: a big set took longer than a toast shows.
+    const making = showToast('Making the review package…', 'info', { duration: 0 });
     try {
-      showToast('Making the review package…', 'info');
       const { runAnnotationBundleExport, bundleResultMessage } = await import('./utils/annotationBundle/runAnnotationBundleExport.js');
       const sourcePdf = await getExportSourcePdf();
       const result = await runAnnotationBundleExport({
@@ -26740,6 +26741,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     } catch (err) {
       console.error('[ReviewBundle] failed:', err);
       showToast(exportFailureMessage(err), 'error');
+    } finally {
+      dismissToast(making);
     }
   }, [
     loadExportAuthorNameFor,
