@@ -11,6 +11,7 @@
 import { useSubscriptionLimits } from '../hooks/useSubscriptionLimits';
 import { useAuth } from '../contexts/AuthContext';
 import { isPurchaseUiHidden } from '../utils/accountPlatform';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 // Module scope so these keep stable component identity across UsageIndicator
 // renders (defining them in the body remounted every metric row each render).
@@ -86,6 +87,7 @@ const MetricRow = ({ label, current, limit, unlimited, percentage, showBar = tru
 const UsageIndicator = () => {
   const { usage, limits, loading, error, refetch, formatBytes, getUsagePercentage, tier } = useSubscriptionLimits();
   const { user } = useAuth();
+  useLoadAgainWhenBack(Boolean(error), refetch);
 
   if (!user) return null;
   if (loading) return <p role="status" className="account-panel-note">Loading usage…</p>;

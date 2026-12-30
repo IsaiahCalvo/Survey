@@ -100,6 +100,13 @@
 }
 .photo-viewer-stage img { max-width: 100%; max-height: min(520px, calc(100dvh - 220px)); object-fit: contain; display: block; }
 .photo-viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); background: var(--surface-2); }
+/* These stand on a photo, so they keep a fill where other icon buttons go
+   clear: a tapped arrow was lost on a dark photo (KAL-1018). */
+.photo-viewer-nav.hub-icon-btn:not(:disabled):hover { background: var(--surface-2); }
+@media (hover: hover) and (pointer: fine) {
+  .photo-viewer-nav.hub-icon-btn:not(:disabled):hover { background: var(--hover); }
+}
+.photo-viewer-nav.hub-icon-btn:not(:disabled):active { background: var(--pressed); }
 .photo-viewer-nav.is-prev { left: 8px; }
 .photo-viewer-nav.is-next { right: 8px; }
 /* Words in place of the photo keep clear of the arrows. */
@@ -187,6 +194,8 @@
    Download corner, and the bar's buttons (KAL-1018). What is drawn stays. */
 @media (pointer: coarse) {
   /* The whole corner of the 64px photo; the rest of it still opens the photo. */
+  .photo-link-chip { position: relative; }
+  .photo-link-chip::after { content: ''; position: absolute; inset: -8px 0; }
   .item-photo-remove::after { content: ''; position: absolute; inset: -2px -2px -14px -14px; }
   .photo-check:not(.photo-tile-check), .project-photos__bar :is(.item-chip, .hub-btn), .project-photos__bulk .hub-btn { position: relative; }
   .photo-check::after, .photo-tile-download::after, .project-photos__bar :is(.item-chip, .hub-btn)::after, .project-photos__bulk .hub-btn::after { content: ''; position: absolute; }

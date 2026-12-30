@@ -32,6 +32,7 @@ import '../components/ExportPdfDialog.css';
 import './WalkthruHandoffDialog.css';
 import { failureWords } from '../utils/failureWords.js';
 import { addingWords, drawingCount } from './addingWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -145,6 +146,7 @@ export default function WalkthruHandoffDialog({
       .then((list) => { if (alive.current) setWalks(list); })
       .catch((err) => { if (alive.current) { setWalks('failed'); setError(failureWords('Could not load your walks', err)); } });
   }, [supabase, fromJob, arrival, walks]);
+  useLoadAgainWhenBack(walks === 'failed', () => { setError(''); setWalks(null); });
 
   useEffect(() => {
     if (fromJob || arrival) return undefined;

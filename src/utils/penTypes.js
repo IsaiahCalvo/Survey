@@ -41,8 +41,13 @@ export function setPenType(id) {
   listeners.forEach((fn) => fn());
 }
 
+export function subscribePenType(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
 export function usePenType() {
-  return useSyncExternalStore((fn) => { listeners.add(fn); return () => listeners.delete(fn); }, read, read);
+  return useSyncExternalStore(subscribePenType, read, read);
 }
 
 /** The pen type a new Pen stroke uses: the pick while the flag is on, else Basic. */

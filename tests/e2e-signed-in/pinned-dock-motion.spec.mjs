@@ -136,6 +136,31 @@ test('pinned dock: carried tools never fade, reorder never jumps back, right-cli
     await page.locator('[data-pin-id="m1"]').click({ button: 'right' });
     await expect(page.locator('[data-pinned-tools-pin-menu]')).toBeVisible();
     await expect(page.getByRole('menu', { name: /^Page \d+ actions$/ })).toHaveCount(0);
+
+    // 4. That menu is one row of three icons; Escape shuts it. A press only
+    // picks the pin; a held press opens the row (KAL-1066).
+    const row = page.locator('[data-pinned-tools-pin-menu]');
+    const icons = await row.getByRole('menuitem').evaluateAll((els) => els.map((el) => [el.getAttribute('aria-label'), Math.round(el.getBoundingClientRect().top)]));
+    expect(icons.map(([label]) => label)).toEqual(['Duplicate', 'Unpin', 'Settings']);
+    expect(new Set(icons.map(([, top]) => top)).size, 'the icons sit on one line').toBe(1);
+    await page.keyboard.press('Escape');
+    await expect(row).toHaveCount(0);
+    await page.locator('[data-pin-id="m2"]').click();
+    await page.waitForTimeout(300);
+    await expect(row).toHaveCount(0);
+    const pin = await page.locator('[data-pin-id="m2"]').boundingBox();
+    await page.mouse.move(pin.x + pin.width / 2, pin.y + pin.height / 2);
+    await page.mouse.down();
+    await expect(row).toBeVisible({ timeout: 3_000 });
+    await page.mouse.up();
+    await expect(row).toBeVisible();
+
+    // 5. Duplicate leaves the row up on the copy, so the next press is its own.
+    await row.locator('[data-pin-duplicate]').click();
+    await expect(page.locator('[data-pinned-tools-dock] [data-pin-slot]')).toHaveCount(PINS.length + 1);
+    await row.locator('[data-pin-unpin]').click();
+    await expect(page.locator('[data-pinned-tools-dock] [data-pin-slot]')).toHaveCount(PINS.length);
+    await expect(page.locator('[data-pin-id="m2"]')).toBeVisible();
   } finally {
     await admin.from('documents').delete().eq('id', doc.id);
     await admin.storage.from('documents').remove([doc.path]);

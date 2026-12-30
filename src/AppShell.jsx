@@ -173,6 +173,7 @@ import { measureStripRect, useViewerTopOverlayRef, subscribeViewerTopOverlays } 
 import DismissBarrier from './components/DismissBarrier.jsx';
 import PencilModeControl from './components/PencilModeControl.jsx';
 import { PinIcon, getPinnedToolsStore, usePinnedTools } from './pinnedTools/pinnedToolsShared.jsx';
+import { OPEN_TOOL_SETTINGS_EVENT, showToolSettingsRow } from './pinnedTools/toolSettingsEvent.js';
 import { FLAGS_CHANGED_EVENT, isFeatureOn } from './featureFlags.js';
 import { quickColoursForTool } from './utils/quickStylePresets.js';
 import { installHomeBack, installViewerBack, useBackLayer } from './utils/backNavigation.js';
@@ -3190,7 +3191,7 @@ export default function App({ devPreviewReturnTab = null }) {
   // card can hide the tool bar; only the desktop viewer honours it (the
   // phone header is its own way back).
   const [toolBarSettingsEnabled] = useState(() => isFeatureOn('toolbar-settings'));
-  const [toolBarHidden] = useToolBarHidden();
+  const [toolBarHidden, setToolBarHidden] = useToolBarHidden();
   // A press on the switch (the card, or a workspace) folds the bar away or
   // back over --motion-panel (utils/toolBarFold.js, KAL-863); the first
   // paint and a change to or from the phone layout apply at once.
@@ -3208,6 +3209,19 @@ export default function App({ devPreviewReturnTab = null }) {
     cancelToolBarFold();
     apply();
   }, [toolBarSettingsEnabled, toolBarHidden, isNarrowShell]);
+  // A pinned tool's Settings (KAL-1066): its settings are the row under the
+  // tool bar, so a hidden tool bar comes back and the row is pointed at.
+  useEffect(() => {
+    if (isNarrowShell) return undefined;
+    const onAsk = (event) => {
+      if (toolBarHidden) setToolBarHidden(false);
+      window.setTimeout(() => showToolSettingsRow(document.querySelector('[data-chrome-format-row]'), {
+        wash: 'var(--accent-soft)', keyboard: event.detail?.keyboard,
+      }), toolBarHidden ? 240 : 40);
+    };
+    window.addEventListener(OPEN_TOOL_SETTINGS_EVENT, onAsk);
+    return () => window.removeEventListener(OPEN_TOOL_SETTINGS_EVENT, onAsk);
+  }, [isNarrowShell, toolBarHidden, setToolBarHidden]);
   // VT-34: the same card can make the tool bar compact (desktop only too).
   const [toolBarCompact] = useToolBarCompact();
   useEffect(() => {

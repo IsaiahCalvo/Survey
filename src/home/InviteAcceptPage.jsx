@@ -32,6 +32,7 @@ import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';
 import FinishAccountCard from './FinishAccountCard';
 import { needsAccountFinish } from './finishAccount';
 import { failureReason } from '../utils/failureWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 
 
@@ -174,6 +175,7 @@ export default function InviteAcceptPage() {
     })();
     return () => { cancelled = true; };
   }, [token, authPending, user?.id, attempt]);
+  useLoadAgainWhenBack(result?.status === 'failed', () => setAttempt((n) => n + 1));
 
   const accepted = result?.status === 'accepted' || result?.status === 'already_accepted';
   useEffect(() => {

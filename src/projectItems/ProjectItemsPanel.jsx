@@ -56,6 +56,7 @@ import {
 import { safeArray, safeItemLinks, safeItemTags, safeKindInfo } from './itemDetailSafetyLogic.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { requestMarkCommentsFocus } from '../services/markCommentsFocus.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 import './projectItems.css';
 
 // #2481: a change made with no signal waits on this device.
@@ -299,6 +300,8 @@ function ItemDetail({
     window.addEventListener('online', again);
     return () => window.removeEventListener('online', again);
   }, [refreshComments, refreshEvents]);
+  useLoadAgainWhenBack(commentStatus === 'error', () => refreshComments());
+  useLoadAgainWhenBack(activityFailed, () => refreshEvents());
   // A saved change adds a line to the Activity tab.
   useEffect(() => { refreshEvents(); }, [item.updated_at, refreshEvents]);
 
@@ -613,6 +616,7 @@ export default function ProjectItemsPanel({
     }
   }, []);
   const data = useProjectItems({ projectId: project?.id, userId, onSyncResult });
+  useLoadAgainWhenBack(Boolean(data.error), data.reload);
   dataRef.current = data;
   const { items } = data;
   const [q, setQ] = useState('');

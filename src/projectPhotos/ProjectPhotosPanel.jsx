@@ -111,24 +111,28 @@ const waitingNote = (onlyHere) => (onlyHere
   ? 'This device has no room left, so it is not saved on it. Keep Survey open until you’re back online.'
   : 'Saved on this device. It uploads when the signal is back.');
 
+// Pressing Save again takes down the word that the last try failed.
+const MARKUP_TOAST = 'project-photo-markup';
+
 async function downloadPhotos(list, projectName) {
   if (!list.length) return;
   if (list.length === 1) {
     const res = await photoBlob(list[0]);
-    if (res.error) { showToast('Survey could not download that photo.', 'error'); return; }
+    if (res.error) { showToast(failureWords('Survey could not download that photo', res.error), 'error'); return; }
     saveFile(res.blob, photoFileName(projectName, list[0]), res.blob.type || 'image/jpeg');
     return;
   }
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   let n = 0;
+  let failure = null;
   for (const [i, p] of list.entries()) {
     const res = await photoBlob(p);
-    if (res.error) continue;
+    if (res.error) { failure = res.error; continue; }
     zip.file(photoFileName(projectName, p, i), res.blob);
     n += 1;
   }
-  if (!n) { showToast('Survey could not download those photos.', 'error'); return; }
+  if (!n) { showToast(failureWords('Survey could not download those photos', failure), 'error'); return; }
   const blob = await zip.generateAsync({ type: 'blob' });
   const safe = String(projectName || 'Project').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Project';
   saveFile(blob, `${safe} photos.zip`, 'application/zip');
@@ -232,10 +236,11 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
   const name = (id) => lookupMember?.(id)?.name || 'Someone';
 
   const saveMarkup = async (blob) => {
+    dismissToast(MARKUP_TOAST);
     setBusy(true);
     try {
       const res = await data.saveMarkup(photo.id, blob);
-      if (res.error) { showToast(`Survey could not save the markup. ${plainRequestError(res.error)}`, 'error'); return; }
+      if (res.error) { showToast(`Survey could not save your annotations. ${plainRequestError(res.error)}`, 'error', { id: MARKUP_TOAST }); return; }
       setEditing(false);
       showToast('Annotations saved', 'success');
     } finally {

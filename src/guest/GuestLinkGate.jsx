@@ -8,6 +8,7 @@ import TurnstileWidget, { TURNSTILE_ENABLED } from '../components/TurnstileWidge
 import { GUEST_NAME_MAX, GUEST_LINK_PARAM, GUEST_PASSWORD_MAX, cleanGuestName, redeemGuestLink } from '../services/guestLinks.js';
 import './guestLinks.css';
 import { failureWords } from '../utils/failureWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 function openDocument(documentId) {
   const url = new URL(window.location.href);
@@ -55,6 +56,7 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
       .catch((err) => { redeemed.current = false; setError(failureWords('Could not open the guest link', err)); setDismissed(false); })
       .finally(() => setBusy(false));
   }, [client, token, user, authReady, attempt]);
+  useLoadAgainWhenBack(Boolean(user && error && !busy && !LINK_IS_OVER.test(error)), () => setAttempt((n) => n + 1));
 
   if (!token || dismissed || !authReady || (user && !error && !needsPassword)) return null;
 
