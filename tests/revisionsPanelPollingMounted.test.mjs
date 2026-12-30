@@ -44,6 +44,7 @@ async function loadPanel() {
     .replace("from '../../utils/historyMarkFilter.js'", `from ${JSON.stringify(new URL('../src/utils/historyMarkFilter.js', import.meta.url).href)}`)
     .replace("import ClearSearch from '../ClearSearch.jsx';", 'const ClearSearch = () => null;')
     .replace("from '../../utils/failureWords.js'", `from ${JSON.stringify(new URL('../src/utils/failureWords.js', import.meta.url).href)}`)
+    .replace("from '../../hooks/useLoadAgainWhenBack.js'", `from ${JSON.stringify(new URL('../src/hooks/useLoadAgainWhenBack.js', import.meta.url).href)}`)
     .replace("from '../../utils/tabBehind.js'", `from ${JSON.stringify(new URL('../src/utils/tabBehind.js', import.meta.url).href)}`);
   const transformed = await transformWithOxc(source, fileURLToPath(sourceUrl), { lang: 'jsx' });
   const executable = transformed.code.replaceAll('"react/jsx-runtime"', JSON.stringify(jsxUrl));

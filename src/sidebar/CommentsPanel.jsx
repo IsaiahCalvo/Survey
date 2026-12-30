@@ -58,6 +58,7 @@ import { failureWords } from '../utils/failureWords.js';
 import { marksHidden, setMarksHidden } from '../utils/marksHidden.js';
 import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from '../utils/keptWords.js';
 import { loadFailedWords } from '../utils/loadFailedWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -337,6 +338,7 @@ export default function CommentsPanel({
   const tip = useTooltip();
   const [askConfirm, confirmDialog] = useConfirmDialog();
   const { comments, people, status, applyLocal, reload } = useMarkComments(documentId);
+  useLoadAgainWhenBack(status === 'error', reload);
   const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const threads = useMemo(() => groupThreads(comments), [comments]);
   const lists = useMemo(() => splitResolvedThreads(threads), [threads]);

@@ -134,7 +134,12 @@
   flex: none;
   display: flex;
 }
-.pinned-dock__slot.is-dragged { z-index: 1; }
+/* Held: it lifts, so it reads as something you can now drag. */
+.pinned-dock__slot { transition: transform var(--motion-state, 150ms) var(--ease-out, ease-out); }
+.pinned-dock__slot[data-held] { transform: scale(1.08); }
+/* Its icons are up: the pin they belong to. */
+.pinned-dock .pinned-dock__slot.has-row .pinned-dock__pin { background: var(--surface-3); }
+.pinned-dock__slot.is-dragged { z-index: 1; transition: none; }
 .pinned-dock__slot.is-dragged .pinned-dock__pin {
   box-shadow: var(--shadow-popover);
   background: var(--surface-3);
@@ -332,6 +337,23 @@
 .pinned-dock-menu button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .pinned-dock-menu button[aria-checked='true'] { color: var(--text-1); }
 .pinned-dock-menu button.is-danger { color: var(--danger-text); }
+/* A pin's row of icons (press and hold, or right-click): one small line. */
+.pinned-dock-menu--row {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pinned-dock-menu--row button {
+  flex: none;
+  width: 32px;
+  min-height: 28px;
+  padding: 0;
+  justify-content: center;
+}
 .pinned-dock-menu__check { width: 14px; display: inline-flex; justify-content: center; flex: none; }
 .pinned-dock-menu__heading {
   padding: 6px 8px 2px;
@@ -378,6 +400,8 @@
   .pinned-dock-menu__search input { font-size: 16px; }
   /* Every row a finger's height, as the other phone menus. */
   .pinned-dock-menu button { min-height: 44px; }
+  /* Three in a line stay small: wide enough for a finger, not as tall. */
+  .pinned-dock-menu--row button { width: 42px; min-height: 36px; }
 }
 .pinned-dock-menu__note { margin: 0; padding: 6px 8px 4px; font: 400 11px/15px var(--font-ui); color: var(--text-3); }
 .pinned-dock-menu__rule { height: 1px; margin: 4px 2px; background: var(--border); }

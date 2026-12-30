@@ -318,11 +318,11 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false,
           <button
             type="button"
             className="photo-markup-swatch"
-            aria-label="Delete"
+            aria-label="Delete annotation"
             data-photo-delete-mark
             disabled={picked < 0}
             onClick={() => { commit(marks.filter((_, i) => i !== picked)); setPicked(-1); }}
-            {...tip('Delete', 'below')}
+            {...tip('Delete annotation', 'below')}
           >
             <Icon name="trash" size={13} />
           </button>

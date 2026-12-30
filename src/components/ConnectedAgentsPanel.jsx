@@ -1,6 +1,7 @@
 import { AGENT_APP_LABELS } from '../utils/agentAppLabels.js';
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 const dateLabel = (value) => value ? new Date(value).toLocaleString() : 'Never';
 
@@ -25,6 +26,7 @@ export default function ConnectedAgentsPanel() {
     load();
     return () => { active = false; };
   }, [readAgain]);
+  useLoadAgainWhenBack(!agents && Boolean(error), () => setReadAgain((n) => n + 1));
 
   async function revoke(id) {
     setRevoking(id);

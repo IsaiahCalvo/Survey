@@ -52,6 +52,7 @@ import { menuAtButton, menuRowHeight, menuCardWidth } from '../utils/menuItems.j
 import { isFeatureOn } from '../featureFlags.js';
 import { roleNamesHighToLow } from '../utils/collaboratorRoles.js';
 import { failureWords } from '../utils/failureWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 // Invite dates read like the rest of the dialog ("Opened Nov 16"), not a
 // lowercase "created 11/17/2026". The year only when it isn't this one: the
@@ -240,6 +241,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
     setStatus(''); setError(''); setLoadFailed('');
     refresh();
   }, [open, refresh]);
+  useLoadAgainWhenBack(open && Boolean(loadFailed), refresh);
 
   // Opened again while it is still fading out, the dialog keeps its parts, so
   // guest links would go on showing the old list. A new key loads them again.
