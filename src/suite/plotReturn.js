@@ -13,6 +13,7 @@ import {
   JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, checklistWords, collectJobMarkups, deviceKeys, jobMarkupKey, jobPagesOf, keptJobMarkups,
   sentMarkIds, withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
+import { ownPagesWords } from './sourcePages.js';
 import { markPrint, surveyMarkups } from './surveyMarkup.js';
 import {
   MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
@@ -108,6 +109,7 @@ export async function readReturnDocuments({ client, projectId, documentId = null
         sentToPlot: structuredClone(handle.getMeta(SENT_TO_PLOT_META) || null),
         measureScales: handle.getMeta(MEASURE_SCALES_META_KEY) || null,
         marks: handle.getByPage() || {},
+        ownPages: handle.ownPages?.() || null,
         versions: templateVersions(handle, templates),
       });
     } finally {
@@ -247,9 +249,13 @@ async function withFieldPhotos({ zip, manifest, documents, labelOf, readMedia, o
   const photos = fieldPhotos(documents, keys, labelOf);
   const sent = new Set((manifest.media || []).map((entry) => entry.mediaId));
   const media = manifest.items.flatMap((item) => [...(photos.get(keys.keyOf(item))?.values() || [])]).filter((item) => !sent.has(item.mediaId));
-  if (!media.length) return manifest;
+  const stays = ownPagesWords(documents);
+  if (!media.length) {
+    if (stays) onMediaLeftOut(stays);
+    return manifest;
+  }
   const { packed, left } = await packMedia({ zip, media, read: readMedia, room: Math.max(0, MEDIA_ROOM - used), words: ['photo', 'photos'] });
-  if (left) onMediaLeftOut(left);
+  if (left || stays) onMediaLeftOut([left, stays].filter(Boolean).join(' '));
   const ids = (item) => packed.filter((entry) => entry.suiteId === item.suiteId && photos.get(keys.keyOf(item))?.has(entry.mediaId)).map((entry) => entry.mediaId);
   return {
     ...manifest,

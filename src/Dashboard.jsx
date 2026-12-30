@@ -784,22 +784,45 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
 
+  const storedPageSizes = async (pdf) => {
+    if (!pdf) throw new Error('Could not download the drawing.');
+    const { readPdfPageSizes } = await import('./suite/walkthruHandoffRun.js');
+    return readPdfPageSizes(pdf, loadPdfjs);
+  };
+  const pagesForNewSheet = async (list, oldId, newDoc, file) => {
+    const { pageRecordsForNewFile } = await import('./suite/sourcePages.js');
+    const { data: old, error } = await supabase.from('documents').select('file_path, content_sha256').eq('id', oldId).maybeSingle();
+    if (error) throw error;
+    if (!old || list?.base?.sha !== old.content_sha256) return null;
+    const [oldSize, newSize] = await Promise.all([downloadFromStorage(old.file_path).then(storedPageSizes), storedPageSizes(file)]);
+    return pageRecordsForNewFile(list, { fromSha: old.content_sha256, sha: newDoc.content_sha256, path: newDoc.file_path, oldSize, newSize });
+  };
+
   // "Upload as new version": bring the old copy's marks and survey markers
   // across to the same page and spot, before the viewer opens the new
   // document so they are there on first paint. Returns whether the old copy
   // may be archived: if the copy fails it stays in the list with its marks.
-  const carryMarksToReplacement = async (archiveDocId, newDoc, newDocId) => {
+  const carryMarksToReplacement = async (archiveDocId, newDoc, newDocId, sheetFile = null) => {
     if (archiveDocId && replacesWithOlderVersion(newDoc)) return false;
     if (!archiveDocId || newDoc?.id !== newDocId) return true;
     try {
       // Fetched here, not on the first load: it brings the mark store and its
       // geometry, which Home never needs until a new version is uploaded.
       const { carryMarksToNewVersion } = await import('./services/documentVersionMarks.js');
+      let turnedPages = false;
       const { total } = await carryMarksToNewVersion({
         client: supabase,
         fromDocumentId: archiveDocId,
         toDocumentId: newDocId,
+        // A job's own sheet sent again: the pages stay as the crew left them (KAL-1055).
+        pagesFor: sheetFile ? async (list) => {
+          const pages = await pagesForNewSheet(list, archiveDocId, newDoc, sheetFile);
+          turnedPages = Boolean(pages?.turnedFrom);
+          return pages;
+        } : null,
       });
+      // Opening it lays the marks again on a turned page that changed size.
+      if (turnedPages) await (await openMarks(newDocId)).destroy?.();
       // Comment threads follow the marks (Nightly, 'mark-comments').
       const comments = isFeatureOn('mark-comments') ? await carryCommentsToReplacement(archiveDocId, newDocId) : 0;
       const parts = [];
@@ -1476,7 +1499,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return 'existing';
     }
 
-    if (!(await carryMarksToReplacement(duplicateGate.archiveDocId, resolvedDoc, newDocId))) {
+    if (!(await carryMarksToReplacement(duplicateGate.archiveDocId, resolvedDoc, newDocId, replaceDocId ? file : null))) {
       duplicateGate.archiveDocId = null;
     }
 
@@ -2539,8 +2562,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // and the Templates it uses), so the Template rule can answer and the same
   // walk or job updates what is there. src/suite/suiteArrival.js.
   const openMarks = async (documentId) => {
-    const { openAnnotationDoc } = await import('./services/annotationDocSync.js');
-    return openAnnotationDoc({ documentId, supabase, actorUserId: user.id, enableRealtime: false });
+    const [{ openAnnotationDoc }, { openOnSourcePages }] = await Promise.all([import('./services/annotationDocSync.js'), import('./suite/sourcePages.js')]);
+    return openOnSourcePages((id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false }), {
+      supabase, pageSizesOf: async (row) => storedPageSizes(await downloadFromStorage(row.file_path)),
+    })(documentId);
   };
   const readArrival = async (walk, project) => {
     const { readProjectFiles, planFor, withGoneWaiting } = await import('./suite/suiteArrival.js');
@@ -2994,16 +3019,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // What the field changed in a Plot job's Sheets, or null when none of these documents came from Plot.
   const makePlotReturn = async (project, { file = null, documentId }) => {
-    const [ret, { openAnnotationDoc }, { readPdfPageSizes }, { readSurveyMedia }] = await Promise.all([
+    const [ret, { readPdfPageSizes }, { readSurveyMedia }] = await Promise.all([
       import('./suite/plotReturn.js'),
-      import('./services/annotationDocSync.js'),
       import('./suite/walkthruHandoffRun.js'),
       import('./services/surveyMediaService.js'),
     ]);
     const photos = { readMedia: readSurveyMedia, onMediaLeftOut: (sentence) => showToast(sentence, 'warn') };
     const readPageSizes = (pdf) => readPdfPageSizes(pdf, loadPdfjs);
     const picked = file ? await (await import('./suite/jobPackage.js')).openJobFile(file) : null;
-    const openDoc = (id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false });
+    const openDoc = openMarks;
     const documents = await ret.readReturnDocuments({ client: supabase, projectId: project?.id || null, documentId, openDoc, templates });
     if (picked) return ret.plotReturnFromFile({ ...picked, size: file.size, documents, libraryOf: transferCategory, templates, readPageSizes, openDoc, ...photos });
     return ret.buildPlotReturn({
