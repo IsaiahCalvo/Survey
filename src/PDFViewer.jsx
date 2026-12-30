@@ -240,6 +240,7 @@ import {
   resolveTextStyleWrite,
   withSavedTextStyles,
 } from './utils/selectedTextFormatting.js';
+import { calloutKneeAfter, newCalloutKnee } from './utils/calloutGeometry.js';
 import { buildNewTextCommitJSON, NEW_TEXT_BOX_FONT_COLOR, newTextBoxPaint, TEXT_PADDING } from './utils/textEditCommit.js';
 import {
   applyRestyleChange,
@@ -14215,6 +14216,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         verticalAlign: textStyleDefaultsByTool.callout.verticalAlign,
       },
     };
+    // The box is drawn taller for a bigger text size: put the bend right for it.
+    const size = pageSizesRef.current?.[newCallout.pageNumber] || pageSizesRef.current?.[String(newCallout.pageNumber)];
+    newCallout.knee = calloutKneeAfter(rawCallout, newCallout, Number(size?.width), Number(size?.height));
     // UX: flag this callout for auto-edit-mode entry once the commit lands —
     // the useEffect below detects the new id in the derived callouts array and
     // fires handleRequestCalloutEditMode (same path as double-click-to-edit).
@@ -37568,16 +37572,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         const inPage = (px, py) => px >= 0 && py >= 0 && px <= W && py <= H;
         if (!inPage(arrowX, arrowY) || !inPage(boxX, boxY)) return { ok: false, reason: 'off-page' };
         const boxW = Math.max(40, Number(boxWidth) || 120);
-        // Knee sits 40 page-points out from the arrow toward the box centre,
-        // mirroring the creation gesture in SVGAnnotationLayer.
-        const tbCenter = { x: boxX + boxW / 2, y: boxY + 16 };
-        const kneeDx = tbCenter.x - arrowX;
-        const kneeDy = tbCenter.y - arrowY;
-        const kneeDist = Math.hypot(kneeDx, kneeDy) || 1;
         const callout = makeCalloutDraft(
           Number(page),
           { x: arrowX / W, y: arrowY / H },
-          { x: (arrowX + (kneeDx / kneeDist) * 40) / W, y: (arrowY + (kneeDy / kneeDist) * 40) / H },
+          { x: arrowX / W, y: arrowY / H },
           { x: boxX / W, y: boxY / H },
           boxW / W,
           32 / H,
@@ -37590,6 +37588,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           ...(strokeColor ? { borderColor: strokeColor } : {}),
           ...(fillColor ? { fillColor } : {}),
         };
+        callout.knee = newCalloutKnee(callout, W, H);
         // Grow the box to its text before committing. A hand-drawn callout
         // fits itself in the editor; this path never opens one, so without
         // this a multi-line note commits at the default 32pt height and the
@@ -37599,6 +37598,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           callout.textBoxWidth = fitted.textBoxWidth;
           callout.textBoxHeight = fitted.textBoxHeight;
           callout.textBoxPosition = fitted.textBoxPosition;
+          callout.knee = fitted.knee;
         }
         const scope = annotationScope(page);
         if (scope.selectedModuleId) callout.moduleId = scope.selectedModuleId;
@@ -37744,6 +37744,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
                 next.textBoxWidth = fitted.textBoxWidth;
                 next.textBoxHeight = fitted.textBoxHeight;
                 next.textBoxPosition = fitted.textBoxPosition;
+                next.knee = fitted.knee;
               }
             }
           }

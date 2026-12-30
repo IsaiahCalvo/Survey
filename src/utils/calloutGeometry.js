@@ -4,6 +4,7 @@
  */
 
 import { HANDLE_RADIUS } from './handleStyle.js';
+import { bendAfterChange, bendFollowsBox, calloutBend } from './calloutBend.js';
 
 // Threshold for considering knee "stacked" with border or arrow (in pixels)
 const STACKED_THRESHOLD = 2;
@@ -639,7 +640,8 @@ export { findClosestBorderPoint, isPointInsideBox, isPointOnBorder, arePointsSta
  *  - knee below the box: the bottom edge stays, the box grows upward;
  *  - knee above or beside: the top edge stays, the box grows downward;
  *  - a wider box (one long word) keeps the side edge that faces the knee.
- * The knee and arrow tip never move. If the new box would still come within
+ * The arrow tip never moves, nor does a knee a person placed (the app's own
+ * goes along with the box: calloutBend.js). If the new box would still come within
  * one handle radius of the knee or tip, or cross the knee-to-tip line, the
  * whole box shifts to the nearest clear spot (away from the leader first);
  * the box stays on the page. Before this, the box always grew down from its
@@ -657,6 +659,43 @@ export const CALLOUT_DESCENDER_RATIO = 0.35;
 export const calloutDrawnBoxHeight = (height, fontSize) => (
   Math.max(CALLOUT_MIN_BOX_SIZE, Number(height) || 0) + (Number(fontSize) || 12) * CALLOUT_DESCENDER_RATIO
 );
+
+/** A stored callout's box as it is drawn, with its tip and bend, in page units. */
+const drawnCallout = (callout, W, H) => ({
+  box: {
+    x: (callout.textBoxPosition?.x ?? 0) * W,
+    y: (callout.textBoxPosition?.y ?? 0) * H,
+    width: Math.max(CALLOUT_MIN_BOX_SIZE, (Number(callout.textBoxWidth) || 0) * W),
+    height: calloutDrawnBoxHeight((Number(callout.textBoxHeight) || 0) * H, callout.style?.fontSize),
+  },
+  tip: { x: (callout.arrowTip?.x ?? 0) * W, y: (callout.arrowTip?.y ?? 0) * H },
+  knee: callout.knee ? { x: callout.knee.x * W, y: callout.knee.y * H } : null,
+});
+
+/** A new callout's bend, as fractions of the page. */
+export function newCalloutKnee(callout, W, H) {
+  const { box, tip } = drawnCallout(callout, W, H);
+  const bend = calloutBend(box, tip) || tip;
+  return { x: bend.x / W, y: bend.y / H };
+}
+
+/** True while a stored callout's bend is the app's own (calloutBend.js). */
+export function calloutKneeFollows(callout, W, H) {
+  const { box, tip, knee } = drawnCallout(callout, W, H);
+  return bendFollowsBox(box, tip, knee);
+}
+
+/**
+ * `after`'s bend, as fractions of the page: `before`'s own bend goes along
+ * with the box and the tip, one a person placed stays.
+ */
+export function calloutKneeAfter(before, after, W, H) {
+  if (!before?.knee || !(W > 0) || !(H > 0)) return after?.knee ?? before?.knee;
+  const was = drawnCallout(before, W, H);
+  const bend = bendAfterChange(was, drawnCallout(after, W, H));
+  if (Math.abs(bend.x - was.knee.x) < 1e-6 && Math.abs(bend.y - was.knee.y) < 1e-6) return before.knee;
+  return { x: bend.x / W, y: bend.y / H };
+}
 
 const finitePoint = (point) => (
   point && Number.isFinite(Number(point.x)) && Number.isFinite(Number(point.y))
