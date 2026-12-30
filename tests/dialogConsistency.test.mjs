@@ -24,7 +24,7 @@ test('the shell is the ConfirmModal look: scrim, card, header, footer bar', () =
   assert.match(card, /background: C\.scrim,\s*display: 'flex'/);
   assert.match(card, /borderRadius: 'var\(--radius-dialog\)', boxShadow: 'var\(--shadow-dialog\)'/);
   assert.match(card, /borderTop: `1px solid \$\{C\.rule\}`, background: C\.deep/);
-  assert.match(card, /useFocusTrap\(cardRef, open, \{ onEscape: busy \? undefined : onClose \}\)/);
+  assert.match(card, /useFocusTrap\(cardRef, open, \{ onEscape: busy \? undefined : onClose, avoidTextFields \}\)/);
   assert.match(card, /className="hub-icon-btn"><Icon name="close"/);
 });
 

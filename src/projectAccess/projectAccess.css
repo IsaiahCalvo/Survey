@@ -29,6 +29,7 @@
   color: var(--text-1); font: inherit; font-size: 13px; padding: 8px 10px;
 }
 .project-settings-field input { height: 32px; padding: 0 10px; }
+@media (pointer: coarse) { .project-settings-field input { height: 44px; } }
 .project-settings-field textarea { resize: vertical; min-height: 64px; }
 .project-settings-field input:disabled, .project-settings-field textarea:disabled { color: var(--text-2); border-color: var(--border); resize: none; cursor: not-allowed; }
 

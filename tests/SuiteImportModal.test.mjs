@@ -7,6 +7,7 @@ import { createServer } from 'vite';
 
 let vite;
 let SuiteImportModal;
+let closeTopBackLayer;
 let dom;
 
 before(async () => {
@@ -15,7 +16,7 @@ before(async () => {
   Object.assign(globalThis, {
     window, document: window.document, HTMLElement: window.HTMLElement,
     Node: window.Node, Element: window.Element, NodeFilter: window.NodeFilter,
-    CustomEvent: window.CustomEvent, MutationObserver: window.MutationObserver,
+    CustomEvent: window.CustomEvent, KeyboardEvent: window.KeyboardEvent, MutationObserver: window.MutationObserver,
     getComputedStyle: window.getComputedStyle,
     requestAnimationFrame: window.requestAnimationFrame.bind(window),
     cancelAnimationFrame: window.cancelAnimationFrame.bind(window),
@@ -23,6 +24,7 @@ before(async () => {
   });
   vite = await createServer({ configFile: false, appType: 'custom', envDir: false, server: { middlewareMode: true, hmr: false } });
   ({ default: SuiteImportModal } = await vite.ssrLoadModule('/src/home/SuiteImportModal.jsx'));
+  ({ closeTopBackLayer } = await vite.ssrLoadModule('/src/utils/backNavigation.js'));
 });
 
 after(async () => {
@@ -183,6 +185,18 @@ test('an app’s files load when its list opens, and shown rows keep their place
     assert.deepEqual(files(), ['Sent job', 'Live job']);
     assert.doesNotMatch(dialog().textContent, /Loading/);
     assert.deepEqual(asked, ['Plot']);
+  });
+});
+
+test('Android’s Back goes out of an app’s list first, then out of the window (KAL-1018)', async () => {
+  await withModal({}, async ({ calls, click, dialog }) => {
+    await click('Walkthru');
+    assert.ok(dialog().querySelector('.new-import__list'));
+    await act(async () => closeTopBackLayer());
+    assert.equal(dialog().querySelector('.new-import__list'), null);
+    assert.deepEqual(calls, []);
+    await act(async () => closeTopBackLayer());
+    assert.deepEqual(calls, ['close']);
   });
 });
 

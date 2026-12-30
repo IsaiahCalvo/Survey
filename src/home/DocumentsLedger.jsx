@@ -38,6 +38,7 @@ import DismissBarrier from '../components/DismissBarrier';
 import { clickableProps } from '../utils/keyActivate';
 import useModalFocusTrap from './useModalFocusTrap';
 import { isPhoneLayout } from '../utils/layoutMode.js';
+import { usePhoneBackLayer } from '../utils/backNavigation.js';
 import {
   cloudDocumentSelectionBlock, duplicateSelection, confirmedTransferFiles, deleteDocumentSelection,
   documentDeleteBlock, documentMoreItems, documentRegisterItems, documentSelectionShareBlock,
@@ -316,6 +317,7 @@ export default function DocumentsLedger({
   const [{ key: sortKey, dir: sortDir }, setSort] = useState(() => readHomeSort(globalThis.localStorage, homeSortKeys()));
   const [docSelectMode, setDocSelectMode] = useState(false);
   const [selDocs, setSelDocs] = useState(() => new Set());
+  usePhoneBackLayer(docSelectMode, () => { setDocSelectMode(false); setSelDocs(new Set()); });
   const [search, setSearch] = useState('');
   const [transfer, setTransfer] = useState(null);
   const [renameTarget, setRenameTarget] = useState(null);

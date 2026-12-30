@@ -219,3 +219,66 @@ test('back closes a dialog that opened over a card before the card', async () =>
   } finally { globalThis.KeyboardEvent = had; openModalStack.length = 0; }
   assert.deepEqual(did, ['dialog', 'menu in the dialog', 'card']);
 });
+
+test('home on a phone: Back closes an open menu, then the open project, and stays in Survey (KAL-1018)', async () => {
+  resetBackNavigationForTests();
+  const { installHomeBack } = await import('../src/utils/backNavigation.js');
+  const { registerLightPopover } = await import('../src/components/dismissRules.js');
+  const { PHONE_LAYOUT_MEDIA } = await import('../src/utils/layoutMode.js');
+  const hadWindow = globalThis.window;
+  const phone = (on) => { globalThis.window = { matchMedia: (query) => ({ matches: on && query === PHONE_LAYOUT_MEDIA }) }; };
+  phone(true);
+  const win = fakeWindow();
+  win.setTimeout = (fn, ms) => setTimeout(fn, ms);
+  const wait = () => new Promise((r) => setTimeout(r, 320));
+  const removeHome = installHomeBack(win);
+  try {
+    const closed = [];
+    const removeProject = pushBackLayer(() => { closed.push('project'); removeProject(); }, { page: true });
+    const removeMenu = registerLightPopover({ close: () => { closed.push('menu'); removeMenu(); } });
+    assert.equal(win.depth, 1);
+    win.history.back();
+    await wait();
+    assert.deepEqual(closed, ['menu']);
+    assert.equal(win.depth, 1, 'the project still owns an entry');
+    win.history.back();
+    await wait();
+    assert.deepEqual(closed, ['menu', 'project']);
+    assert.equal(win.depth, 0);
+
+    // A menu on the plain list: Back closes it too.
+    const removeRow = registerLightPopover({ close: () => { closed.push('row'); removeRow(); } });
+    assert.equal(win.depth, 1);
+    win.history.back();
+    await wait();
+    assert.equal(closed.at(-1), 'row');
+    assert.equal(win.left, false);
+
+    // A field you type in is no menu, and a computer keeps its own Back.
+    const removeField = registerLightPopover({ kind: 'typing', close() {} });
+    assert.equal(win.depth, 0);
+    removeField();
+    phone(false);
+    const removeDesk = registerLightPopover({ close() {} });
+    assert.equal(win.depth, 0);
+    removeDesk();
+  } finally {
+    removeHome();
+    await settle();
+    if (hadWindow === undefined) delete globalThis.window; else globalThis.window = hadWindow;
+    resetBackNavigationForTests();
+  }
+});
+
+test('a document opened from a project: Back leaves the document, not the project under it (KAL-1018)', async () => {
+  resetBackNavigationForTests();
+  const { installViewerBack } = await import('../src/utils/backNavigation.js');
+  const win = fakeWindow();
+  const closed = [];
+  pushBackLayer(() => closed.push('project'), { page: true });
+  const removeViewer = installViewerBack(win, () => { closed.push('document'); removeViewer(); });
+  win.history.back();
+  await settle();
+  assert.deepEqual(closed, ['document']);
+  resetBackNavigationForTests();
+});

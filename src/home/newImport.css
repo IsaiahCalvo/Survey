@@ -58,7 +58,7 @@
 @keyframes new-import-in { from { opacity: 0; } }
 .new-import__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px -8px; }
 .new-import__back { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--text-1); font-size: 13px; font-weight: 600; cursor: pointer; }
-.new-import__bar > a, .new-import__link-out { color: var(--text-2); font-size: 12px; text-underline-offset: 3px; }
+.new-import__bar > a, .new-import__link-out { color: var(--text-2); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
 .new-import__files { flex: 1 1 0; min-height: 0; margin: 0 -8px; padding: 2px; overflow-y: auto; }
 .new-import__files > p:only-child { display: grid; place-content: center; height: 100%; text-align: center; color: var(--text-3); }
 .new-import__files ul { list-style: none; margin: 0; padding: 0; }
@@ -71,10 +71,11 @@
 .new-import__transfer > input::placeholder { color: var(--text-3); opacity: 1; }
 .new-import__button { flex: none; box-sizing: border-box; min-height: 32px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 6px; background: transparent; color: var(--text-1); font-size: 13px; font-weight: 500; cursor: pointer; }
 
-/* One line, always there, so words that come never grow the window. More
-   lines go up over what is above. */
-.new-import__said { position: relative; height: 16px; margin: 4px 0 -6px; }
-.new-import__said > p { position: absolute; inset: auto -8px 0; display: flex; align-items: center; gap: 8px; padding: 6px 8px 0; background: var(--panel-bg, var(--surface-2)); font-size: 12px; line-height: 16px; color: var(--text-2); }
+/* One line, always there, so a line that comes never grows the window. A
+   longer one adds its own lines: over the last row it hid that row's words
+   (KAL-1018). In a window that scrolls it stays at the foot, in sight. */
+.new-import__said { position: sticky; bottom: 10px; display: grid; min-height: 16px; margin: 4px 0 -6px; }
+.new-import__said > p { display: flex; align-items: center; gap: 8px; margin: -4px -8px -10px; padding: 4px 8px 10px; background: var(--panel-bg, var(--surface-2)); font-size: 12px; line-height: 16px; color: var(--text-2); }
 .new-import__said > p[role='alert'] { color: var(--danger-text); overflow-wrap: anywhere; }
 
 /* Hover, press and off, as every control (SUITE-RULES, "The states"). */

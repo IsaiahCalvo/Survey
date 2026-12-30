@@ -2725,20 +2725,6 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     white-space: nowrap;
   }
 
-  .survey-hub .projects-mobile-title-input {
-    width: 100%;
-    min-width: 0;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid transparent;
-    color: var(--bone-100);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    outline: none;
-    padding: 0 0 1px;
-  }
-
   .survey-hub .projects-mobile-drag-slot {
     width: 24px;
     height: 24px;
@@ -2935,7 +2921,8 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     margin-bottom: var(--native-safe-area-bottom, env(safe-area-inset-bottom, 0px));
   }
 
-  /* The name block. Side inset 10px, the file rows' own inset. */
+  /* The description. Side inset 10px, the file rows' own inset. The page's
+     header holds the name and the count. */
   .survey-hub .projects-mobile-project-head {
     min-width: 0;
     display: grid;
@@ -2943,26 +2930,9 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     padding: 11px 10px 12px;
   }
 
-  .survey-hub .projects-mobile-project-card .projects-mobile-title-input {
-    font-size: 17px;
-    font-weight: 700;
-    /* 20px + the rename field's 1px top and bottom edges = the old 22px. */
-    line-height: 20px;
-    letter-spacing: -0.01em;
-    padding: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  /* Owner 2026-10-02 replaces the earlier "caret only" ruling: renaming a
-     project shows the same dotted line as every other rename (.hub-rename). */
-
-  .survey-hub .projects-mobile-project-head > span {
-    color: var(--ink-200);
-    font-size: 12px;
-    line-height: 14px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .survey-hub .projects-mobile-project-head > .project-closed-chip {
+    justify-self: start;
+    margin-left: 0;
   }
 
   /* "Files" heading row. The hairline above it runs edge to edge because it is
@@ -5770,16 +5740,6 @@ button[aria-label="Edit color"]:active > span,
   color: inherit;
   font-size: 14px;
   font-weight: 700;
-}
-.survey-hub .projects-mobile-project-head > .projects-mobile-title-field {
-  justify-self: start;
-  max-width: 100%;
-  color: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 22px;
-  letter-spacing: -0.01em;
-  overflow: visible;
 }
 .survey-hub .templates-mobile-entity-row > button.templates-mobile-more {
   height: var(--sheet-row-h) !important;

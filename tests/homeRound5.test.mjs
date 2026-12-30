@@ -313,3 +313,9 @@ test('phone S2: the Show / Sort menu has the Filter\'s Project and Edited choice
   // The button says which filter is on.
   assert.match(LEDGER, /\|\| pickedProjectLabel\s*\|\| \(editedFilter !== 'any' \?/);
 });
+
+test("Android's Back on Archive goes back to the tab it was opened from (KAL-1018)", () => {
+  const hub = readFileSync(new URL('../src/home/SurveyHub.jsx', import.meta.url), 'utf8');
+  assert.match(hub, /if \(tab !== 'archive'\) tabUnderArchiveRef\.current = tab;/);
+  assert.match(hub, /usePhoneBackLayer\(tab === 'archive', \(\) => navigateToTab\(tabUnderArchiveRef\.current\)\);/);
+});
