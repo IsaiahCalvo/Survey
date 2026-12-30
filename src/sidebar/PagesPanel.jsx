@@ -7,6 +7,7 @@
  * for cut/copy/paste/duplicate/rotate/mirror/reset/delete. Honors pageTransformations.
  */
 import MenuGlide from '../components/MenuGlide.jsx';
+import { useScreenDensity } from '../hooks/useScreenDensity.js';
 import { isInTabBehind } from '../utils/tabBehind.js';
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
@@ -879,6 +880,20 @@ const PagesPanel = ({
     pendingRequestsRef.current.add(pageNumber);
     processQueue();
   }, [processQueue]);
+
+  // A browser zoom, or the window on a sharper screen: the sharp images were
+  // drawn for the old density, so the ones on screen are drawn again (the rest
+  // as they scroll in).
+  const density = useScreenDensity();
+  const drawnDensityRef = useRef(density);
+  useEffect(() => {
+    const sharper = density > drawnDensityRef.current;
+    drawnDensityRef.current = density;
+    if (!sharper) return;
+    thumbnailsRef.current = Object.fromEntries(Object.entries(thumbnailsRef.current)
+      .map(([page, thumb]) => [page, thumb?.quality === 'crisp' ? { ...thumb, quality: 'fast' } : thumb]));
+    for (const page of Object.keys(thumbnailsRef.current).map(Number)) if (isPageOnScreen(page)) scheduleThumbnail(page);
+  }, [density, isPageOnScreen, scheduleThumbnail]);
 
   // Public entry point (replacing generateThumbnail)
   const generateThumbnail = useCallback((pageNumber, { force = false } = {}) => {
