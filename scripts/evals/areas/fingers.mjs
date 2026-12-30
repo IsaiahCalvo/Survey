@@ -81,7 +81,7 @@ for (const size of Object.keys(SIZES)) {
       const tap = async (x, y) => { const q = await t.at(page, x, y); await page.touchscreen.tap(q.x, q.y); await t.wait(700); };
       await t.key(page, 'Shift+N', 350); await tap(0.55, 0.3); await page.keyboard.type('Half'); await t.wait(300); await page.keyboard.press('Control+Enter'); await t.wait(900); await w.clear(); if (!await cards()) { await page.locator('[data-page-pin-anchor]').first().tap(); await t.wait(700); }
       share['a comment opens'] = await cards() === 1; for (const out of [false, true]) { await w.zoom(await w.spots['bare page'](), { out }); share[`it stays open, zooming ${out ? 'out' : 'in'}`] = await cards() === 1; }
-      await tap(0.2, 0.55); share['one finger on the page shuts it'] = await cards() === 0;
+      /* clear of the card, which lies over most of a phone's sheet */ await page.touchscreen.tap(SIZES[size].width * 0.2, SIZES[size].height * 0.8); await t.wait(700); share['one finger on the page shuts it'] = await cards() === 0;
       if (size !== 'phone') {
         await t.key(page, 'Control+f', 900); await page.keyboard.type('Sheet'); await t.wait(300); const typing = () => page.evaluate(() => document.activeElement.matches('input,textarea')); share['a side panel’s field has the keys'] = await typing();
         await w.zoom(await t.at(page, 0.7, 0.4)); share['it keeps them in a zoom'] = await typing(); await tap(0.7, 0.4); share['one finger on the page ends the typing'] = !await typing();
