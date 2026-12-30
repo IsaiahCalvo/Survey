@@ -30,7 +30,7 @@ import { toggleRuler, useRulerOn } from '../utils/ruler.js';
 import { arrangeToolGroups } from '../utils/suiteToolGroups.js';
 import { phoneActiveGroup, phoneFiveGroups, toolToGroup } from './mobileFiveGroups.js';
 import { phoneGroupForHeldRow } from '../utils/toolSetupStep.js';
-import { quickColoursForTool } from '../utils/quickStylePresets.js';
+import { colourLabel, quickColoursForTool } from '../utils/quickStylePresets.js';
 import SnappingToggle, { SnapContentToggle } from '../components/SnappingToggle.jsx';
 import { composeTextColor, splitTextColor } from '../utils/textColorOpacity';
 import { resolveFontSizeDraft } from '../utils/fontSizeDraft.js';
@@ -2747,7 +2747,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                     colors={MOBILE_ANNOTATION_COLORS}
                     value={textColor.hex}
                     ariaLabel="Text color"
-                    swatchLabel={(color) => `Set Text color ${color}`}
+                    swatchLabel={(color) => `Set Text color ${colourLabel(color)}`}
                     customLabel="Open Text color picker"
                     onPick={(color) => updateTextDefaults({ fontColor: composeTextColor(color, textColor.opacity) })}
                     onCustom={() => setColorPicker('textColor')}
@@ -2849,7 +2849,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                     colors={MOBILE_ANNOTATION_COLORS}
                     value={shapeColor}
                     ariaLabel={channelWord ? `${channelWord} color` : 'Color'}
-                    swatchLabel={(color) => `Set ${channelWord ? `${channelWord} color` : 'color'} ${color}`}
+                    swatchLabel={(color) => `Set ${channelWord ? `${channelWord} color` : 'color'} ${colourLabel(color)}`}
                     customLabel={`Open ${channelWord ? `${channelWord} color` : 'color'} picker`}
                     onPick={applyShapeColor}
                     onCustom={() => setColorPicker(shapeSection)}

@@ -11,6 +11,7 @@
 // saved list (one per browser, not per document) and the dock's placement
 // maths. components/PinnedToolsDock.jsx draws it and arms pins.
 
+import { colourWords } from '../utils/quickStylePresets.js';
 import { SEED_MARKER_KINDS, isSurveyPinKind, sanitizeSurveyRef, surveyPinDescription, surveyPinKind } from './surveyPins.js';
 
 export const PINNED_TOOLS_STORAGE_KEY = 'survey:pinned-tools.v1';
@@ -238,22 +239,12 @@ export function pinDescription(pin) {
   if (kind.plain) return kind.describe?.(pin) || kind.label;
   const parts = [kind.label];
   const color = pinFaceColor(pin);
-  if (color) parts.push(colorName(color));
+  if (color) parts.push(colourWords(color));
   const badge = pinBadge(pin);
   if (badge) parts.push(`${badge} pt`);
   const lineStyle = pin.style?.lineStyle;
   if (lineStyle && lineStyle !== 'solid' && !kind.lineStyle) parts.push(lineStyle);
   return parts.join(', ');
-}
-
-const NAMED_COLORS = {
-  '#ff0000': 'red', '#0000ff': 'blue', '#000000': 'black', '#ffffff': 'white',
-  '#ffff00': 'yellow', '#00ff00': 'green', '#008000': 'green', '#ef4444': 'red',
-  '#c42747': 'crimson', '#1e293b': 'dark slate', '#ffa500': 'orange', '#800080': 'purple',
-};
-export function colorName(hex) {
-  const key = String(hex || '').toLowerCase();
-  return NAMED_COLORS[key] || key;
 }
 
 /** 0 (black) .. 1 (white): WCAG relative luminance of a #rrggbb colour. */
