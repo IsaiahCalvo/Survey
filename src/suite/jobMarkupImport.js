@@ -426,6 +426,16 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
       renumbered = true;
       continue;
     }
+    // Moved or drawn another way here since the walk brought it: it stays so, and Plot is asked. Without a print nobody can tell.
+    if (taking && fromWalk.print && markPrint(walkMark, fromWalk.page || page) !== fromWalk.print) {
+      const print = markPrint(object, page);
+      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, sent: sentPrint(mark) });
+      seen.add(key);
+      kept.set(mark.id, id);
+      kept.set(`print:${id}`, print);
+      renumbered = true;
+      continue;
+    }
     if (walkMark && !taking) { object.id = newId(); object.data = { ...object.data, id: object.id }; }
     if (!taking) count += 1;
     byPage[pageNumber] = { ...entry, objects: taking ? objects.map((one) => (one === walkMark ? { ...object, ...(one.layerId ? { layerId: one.layerId } : {}) } : one)) : [...objects, object] };
