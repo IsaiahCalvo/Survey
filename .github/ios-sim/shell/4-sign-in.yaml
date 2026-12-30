@@ -1,0 +1,27 @@
+# Google sign-in: the phone asks to use kalvoe.com, never the sign-in server's
+# own address (KAL-1059). It says "Expo" here because Expo Go asks; the
+# installed app says "Survey". Cancel: the runner has no account.
+appId: host.exp.Exponent
+name: 4-sign-in
+---
+- runFlow: parts/open.yaml
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: ask-sign-in
+- pressKey: home
+- waitForAnimationToEnd:
+    timeout: 5000
+- launchApp:
+    appId: host.exp.Exponent
+    stopApp: false
+- extendedWaitUntil:
+    visible: ".*Wants to Use.*"
+    timeout: 60000
+- takeScreenshot: 4-question
+- assertVisible: ".*kalvoe\\.com.*"
+- assertNotVisible: ".*supabase.*"
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    visible: "Share or export"
+    timeout: 60000

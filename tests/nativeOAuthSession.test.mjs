@@ -14,6 +14,7 @@ import {
 import { isAllowedOAuthStartUrl } from '../mobile-expo/src/nativeShellProtocol.js';
 import { NATIVE_APP_RETURN, nativeReturnLocation, onRequest } from '../functions/auth/native-return.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
+import { SIGN_IN_SERVER } from '../src/utils/signInStart.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -58,6 +59,7 @@ test('the page reads what the shell can do, and an older shell reads as nothing'
     oauthRedirectTo: EXPO_GO_CAPS.oauthRedirectTo,
     googleIdToken: false,
     consentPages: false,
+    kalvoeSignIn: false,
   });
   const blankReturn = nativeShellAuth(fakeWindow({ caps: { oauthSession: true, oauthRedirectTo: ' ' } }).win);
   assert.equal(blankReturn.oauthSession, false, 'no return address, no sheet');
@@ -149,6 +151,29 @@ test('Google in Expo Go: sheet, code, session handed to the app\'s own client', 
   assert.deepEqual(calls[2], ['setSession', { access_token: 'at', refresh_token: 'rt' }]);
 });
 
+test('the phone\'s sign-in question names kalvoe.com, never the sign-in server (KAL-1059)', async () => {
+  const openedBy = async (caps) => {
+    const fake = fakeSupabase();
+    const { win, posted } = fakeWindow({ caps, answer: (m) => ({ requestId: m.requestId, cancelled: true }) });
+    const client = fake.createSignInClient();
+    const ask = client.auth.signInWithOAuth;
+    client.auth.signInWithOAuth = async (args) => {
+      const answer = await ask(args);
+      return { data: { url: answer.data.url.replace('https://proj.supabase.co', SIGN_IN_SERVER) }, error: null };
+    };
+    await signInThroughNativeSession({
+      supabase: fake.supabase, createSignInClient: () => client,
+      provider: 'google', redirectTo: caps.oauthRedirectTo, win,
+    });
+    return posted[0].url;
+  };
+  const now = await openedBy({ ...EXPO_GO_CAPS, kalvoeSignIn: true });
+  assert.equal(new URL(now).origin, 'https://accounts.kalvoe.com');
+  assert.ok(isAllowedOAuthStartUrl(now, EXPO_GO_CAPS.oauthRedirectTo), 'the shell opens it');
+  assert.equal(new URL(await openedBy(EXPO_GO_CAPS)).origin, SIGN_IN_SERVER, 'an older shell refuses any other address');
+  assert.match(read('mobile-expo/App.tsx'), /kalvoeSignIn: true,/);
+});
+
 test('Microsoft: a cancel is quiet and a provider error is shown', async () => {
   const cancelled = fakeSupabase();
   const { win: cancelWin } = fakeWindow({ caps: EXPO_GO_CAPS, answer: (m) => ({ requestId: m.requestId, cancelled: true }) });
@@ -168,7 +193,7 @@ test('Microsoft: a cancel is quiet and a provider error is shown', async () => {
   }), /Sign-in failed: Consent refused/);
 });
 
-test('the shell opens only Supabase\'s sign-in page that returns to the shell', () => {
+test('the shell opens only Kal Voe\'s sign-in address, or the server behind it, that returns to the shell', () => {
   const back = 'https://survey.kalvoe.com/auth/native-return';
   const start = (host, redirect, path = '/auth/v1/authorize') => {
     const url = new URL(`https://${host}${path}`);
@@ -177,6 +202,10 @@ test('the shell opens only Supabase\'s sign-in page that returns to the shell', 
     return url.toString();
   };
   assert.equal(isAllowedOAuthStartUrl(start('cvamwtpsuvxvjdnotbeg.supabase.co', back), back), true);
+  assert.equal(isAllowedOAuthStartUrl(start('accounts.kalvoe.com', back), back), true);
+  assert.equal(isAllowedOAuthStartUrl(start('accounts.kalvoe.com', back, '/sign-in'), back), false);
+  assert.equal(isAllowedOAuthStartUrl(start('accounts.kalvoe.com.evil.example', back), back), false);
+  assert.equal(isAllowedOAuthStartUrl(start('accounts.kalvoe.com', 'https://evil.example/'), back), false);
   assert.equal(isAllowedOAuthStartUrl(start('evil.example', back), back), false);
   assert.equal(isAllowedOAuthStartUrl(start('supabase.co.evil.example', back), back), false);
   assert.equal(isAllowedOAuthStartUrl(start('x.supabase.co', 'https://evil.example/'), back), false);
