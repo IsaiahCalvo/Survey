@@ -833,6 +833,8 @@ export async function sendWalkToProject({
   onProgress = null,
   download = null,
   importMarkups = null,
+  // linkPages({drawings, openDoc, jobId}): a link to a page that is in another file here goes to that file (pageLinks.js).
+  linkPages = null,
   // movePlan({handle, plotPages, pageSize, jobId}): what is on the file here follows the plan to its spot on Plot's sheet (planMove.js).
   movePlan = null,
   // takePage({floor, handle, documentId, plotPages, pageSize}): the same for a page of a many-page walk file, which goes to its sheet's own file.
@@ -885,6 +887,10 @@ export async function sendWalkToProject({
     && (!home.marker.suiteWalkBaseline?.from || !marker.suiteWalkBaseline?.from || marker.suiteWalkBaseline.from === home.marker.suiteWalkBaseline.from);
   // Devices now on another sheet: where they were, and which file holds that drawing now.
   const movedFrom = new Set();
+  // Which file and page each page of the job is now, and the links that go to another one.
+  const pageHomes = new Map();
+  const renumbered = new Map();
+  const awayLinks = [];
   const leftIn = new Map();
   const refreshed = await refreshWalkAssets(supabase, walk);
   const walkPageOrder = refreshed?.pageOrder
@@ -978,6 +984,7 @@ export async function sendWalkToProject({
       });
       prepared.blob = drawn.blob;
       floor = { ...floor, markups: drawn.markups };
+      for (const [page, pageNumber] of drawn.pageNumbers || []) renumbered.set(page, { floorId: floor.id, pageNumber });
     }
     const whole = {
       name: pdfName(walk.walk?.name, floor, floors.length),
@@ -1006,6 +1013,8 @@ export async function sendWalkToProject({
       }
       const doc = part.same ? part.document : await addPdfToProject(file, name, floor, part.document || null);
       if (!doc?.id) throw new Error(`Could not add "${name}".`);
+      pageHomes.set(floor.id, [...(pageHomes.get(floor.id) || []), { documentId: doc.id, pages: part.pages ? new Map(part.pages) : null }]);
+      if (linkPages && hasMarkups) awayLinks.push(...markups.filter(({ mark, linkPage }) => mark?.link?.pageId && !linkPage).map((markup) => ({ documentId: doc.id, ...markup })));
 
       if (hasNodes || hasPageLocations || hasMarkups || plotPages.length || homes?.size) {
         const handle = await openDoc(doc.id);
@@ -1107,6 +1116,16 @@ export async function sendWalkToProject({
     }
     if (typeof onProgress === 'function') onProgress({ done: processedFloors, total: totalFloors });
   }
+
+  const linksIn = new Map();
+  for (const { documentId, mark, linkTo } of awayLinks) {
+    const target = linkTo || renumbered.get(mark.link.pageId);
+    const home = pageHomes.get(target?.floorId)?.find(({ pages }) => !pages || pages.has(target.pageNumber));
+    if (!home) continue;
+    const to = { documentId: home.documentId, pageNumber: home.pages ? home.pages.get(target.pageNumber) : target.pageNumber };
+    linksIn.set(documentId, [...(linksIn.get(documentId) || []), { mark, to }]);
+  }
+  if (linksIn.size) await linkPages({ drawings: [...linksIn].map(([documentId, links]) => ({ documentId, links })), openDoc, jobId: walk.walk?.id });
 
   // Off the sheet it was on, now that it is on the other one.
   const leaving = new Map();

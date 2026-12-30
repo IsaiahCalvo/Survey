@@ -75,6 +75,7 @@ import { isDeviceDocumentId, DEVICE_ACTOR_ID } from './services/deviceFiles.js';
 import { saveDocumentPageCount } from './services/documentPageCount.js';
 import { heldOfflineCopy, openedFromUnverifiedCopy } from './services/offlineDocuments.js';
 import { openExternalDestination, withUpgradeHint } from './utils/accountPlatform.js';
+import { openDocumentLink, takeDocumentPage, waitsForPage } from './utils/documentLink.js';
 import { showNeedsPro, showSurveyNeedsPro } from './utils/surveyNeedsPro.js';
 // ExcelJS (~1MB) is loaded on demand inside the three async export/sync handlers
 // below — see `await import('exceljs')` — so it stays out of the main viewer chunk.
@@ -29291,12 +29292,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const obj = (index >= 0 ? pageObjects[index] : null) || selectedToolbarAnnotation.annotation;
     return selectedLinkOf(obj, getAnnotationRenderIdentity(obj).annotationId);
   }, [linkToolOn, selectedToolbarAnnotation, selectedToolbarCallout, annotationsByPage]);
+  // A link from another drawing can name the page it goes to (utils/documentLink.js).
+  useEffect(() => {
+    if (!isActive || !pdfDoc || !waitsForPage(pdfFile?.id)) return undefined;
+    const timer = setTimeout(() => {
+      const page = takeDocumentPage(pdfFile?.id);
+      if (page) goToPage(page);
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [isActive, pdfDoc, pdfFile?.id, goToPage]);
   // "Go to ...": a website opens in a new tab (the desktop / phone apps hand
   // it to the system browser), a page glides into view, an area zooms to fit.
   const followLink = useCallback((link) => {
     if (!link) return;
     if (link.kind === 'url') {
-      void openExternalDestination(link.href).catch(() => {});
+      // Another drawing of the set opens in a tab here (KAL-1055).
+      if (!openDocumentLink(link.href)) void openExternalDestination(link.href).catch(() => {});
     } else if (link.kind === 'page') {
       goToPage(link.page, { smooth: true });
     } else if (link.kind === 'area') {
