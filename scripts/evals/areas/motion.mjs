@@ -107,4 +107,20 @@ export default [
       return t.fast(t.middle(worst.slice(2)), 34, 150);
     },
   },
+  {
+    name: 'a new line in a side panel: the lines under it glide, never snap', kind: 'look', once: true,
+    async run(t) {
+      const user = await t.makeUser('glide'); const doc = await t.makeDoc(user, { name: `Glide ${Date.now() % 1e6}.pdf` }); const page = await t.openWindow({ user, width: 1440, height: 900 }); await t.openDoc(page, doc); const checks = {};
+      for (const [i, k] of ['r', 'o', 'l'].entries()) await t.draw(page, k, [0.1 + i * 0.2, 0.1, 0.2 + i * 0.2, 0.2]); await t.idle(page);
+      const film = (sel) => page.evaluate((s) => { window.film = { stop: false, moves: {} }; const mine = window.film; const last = new Map(); const look = () => { document.querySelectorAll(s).forEach((e) => { if (!e.checkVisibility()) return; const r = e.getBoundingClientRect(); const l = last.get(e); const d = l ? Math.hypot(l.x - r.x, l.y - r.y) : 0; if (d > 0.5) (mine.moves[(e.innerText || e.className).trim().replace(/\s+/g, ' ').slice(0, 30)] ||= []).push(d); last.set(e, r); }); if (!mine.stop) requestAnimationFrame(look); }; look(); }, sel);
+      // Many small steps make a glide; one or two long ones are a snap.
+      const judge = async (what) => { const moves = await page.evaluate(() => { window.film.stop = true; return window.film.moves; }); const names = Object.keys(moves); checks[`${what}: something moved`] = names.length > 0; for (const n of names) { const far = moves[n].reduce((a, d) => a + d, 0); checks[`${what}, ${n}: ${Math.round(far)} px in ${moves[n].length} steps`] = far < 4 || (moves[n].length > 3 && Math.max(...moves[n]) < far * 0.7); } };
+      await t.button(page, 'Annotations').click(); await t.wait(1000); await film('.markups-panel__row, .markups-panel__group-head, .markups-panel__chip, .markups-panel__summary'); await t.draw(page, 'p', [0.6, 0.5, 0.7, 0.6]); await t.wait(900); await judge('Annotations');
+      await t.button(page, 'History').click(); await t.wait(1500); await film('.dh-row'); await t.draw(page, 'p', [0.3, 0.5, 0.4, 0.6]); await t.until(() => page.evaluate(() => Object.keys(window.film.moves).length > 0), 14000); await t.wait(500); await judge('History');
+      await t.button(page, 'Comments').click(); await t.wait(1200);
+      const say = async (x, words) => { await t.key(page, 'Shift+n'); const p = await t.at(page, x, 0.75); await page.mouse.click(p.x, p.y); await t.wait(300); await page.keyboard.type(words); await page.keyboard.press('Control+Enter'); await t.wait(2200); };
+      await say(0.3, 'First'); await film('[data-comment-thread]'); await say(0.5, 'Second'); await judge('Comments');
+      return t.share(checks);
+    },
+  },
 ];

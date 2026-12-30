@@ -43,7 +43,11 @@ async function wander(t, page, doc, seed, steps, after = null) {
     await acts[pick(odds)](); await t.wait(380); checks += 1; if (after) await after(did);
     const now = await page.evaluate(LOOK); now.bad.forEach(say); page.faults.splice(0).forEach(say);
     for (const [k, v] of Object.entries(now.rail)) if (home[k] && home[k] !== v) say(`the rail’s “${k}” moved from ${home[k]} to ${v}`);
-    if (!await page.evaluate(() => [...document.querySelectorAll('.survey-pdfjs-page-div')].some((e) => e.offsetParent))) { say('the page is gone'); break; }
+    const page1 = () => page.evaluate(() => [...document.querySelectorAll('.survey-pdfjs-page-div')].some((e) => e.offsetParent && e.checkVisibility({ visibilityProperty: true })));
+    if (!await page1()) { // A row such as “Create a template” goes Home on purpose: back to the file by its tab.
+      await t.key(page, 'Escape'); await page.getByRole('tab', { name: /\.pdf/ }).or(page.getByText(/^(Two|Wander) .*\.pdf$/)).filter({ visible: true }).first().click({ timeout: 3000 }).catch(() => {}); await t.wait(900);
+      if (!await page1()) { say('the page is gone'); break; }
+    }
   }
   for (let i = 0; i < 5; i += 1) await t.key(page, 'Escape', 160);
   // A side panel is meant to stay.

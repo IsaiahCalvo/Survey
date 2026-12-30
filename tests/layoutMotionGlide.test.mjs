@@ -178,7 +178,7 @@ test('review fixes: a thumbnail cancelled while it waits never renders or lands'
 
 test('review fixes: reversing mid-glide starts from where things are drawn', () => {
   const flip = read('../src/sidebar/RailFootFlip.jsx');
-  assert.match(flip, /cancelFlips\(node\);\s*const frames = railFootFlipFrames\(from, node\.getBoundingClientRect\(\)\)/);
+  assert.match(flip, /cancelFlips\(node\);\s*const frames = railFootFlipFrames\(from, node\.getBoundingClientRect\(\)[,)]/);
   assert.match(flip, /inset\(-\$\{BAND_CLIP_REACH\}px/);
   const viewer = read('../src/components/PdfjsViewerContainer.jsx');
   assert.match(viewer, /const toWidth = flipFrom\.width \* \(s \/ \(before \* flipShownZ\)\);/);

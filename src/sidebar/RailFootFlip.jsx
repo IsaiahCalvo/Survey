@@ -20,8 +20,9 @@
  * opacity only; nothing under reduced motion.
  *
  * `also` is a second thing that changes the foot without a panel (the "Show
- * pinned tools" button coming or going): the buttons glide the same way and
- * the one that arrives fades in, but the panel's band is left alone.
+ * pinned tools" button coming or going, or a second person coming into the
+ * file or leaving it, whose face goes under yours): the buttons glide the same
+ * way and the one that arrives fades in, but the panel's band is left alone.
  */
 import { Component } from 'react';
 import { prefersReducedMotion } from '../surveyRailMorph.js';
@@ -82,7 +83,7 @@ export default class RailFootFlip extends Component {
       // read where it is drawn now; drop it before reading where it rests,
       // so the new glide starts from the drawn spot instead of jumping.
       cancelFlips(node);
-      const frames = railFootFlipFrames(from, node.getBoundingClientRect());
+      const frames = railFootFlipFrames(from, node.getBoundingClientRect(), { fromTop: !watchChanged && node.getAttribute('data-rail-flip') === 'presence' });
       if (!frames) return;
       node.animate(keepFlipStartOnScreen(frames, node.getBoundingClientRect(), 0), { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID });
     });

@@ -57,6 +57,7 @@ import { PIN_KIND_LABELS, pinCode } from '../utils/pagePins.js';
 import { failureWords } from '../utils/failureWords.js';
 import { marksHidden, setMarksHidden } from '../utils/marksHidden.js';
 import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from '../utils/keptWords.js';
+import { useListGlide } from '../utils/listGlide.js';
 import { loadFailedWords } from '../utils/loadFailedWords.js';
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -359,6 +360,8 @@ export default function CommentsPanel({
   // The thread whose mark was last shown on the page (it stays marked).
   const [activeThreadId, setActiveThreadId] = useState(null);
   const listRef = useRef(null);
+  // Somebody's new thread or answer lets the others make room in one glide.
+  useListGlide(listRef, `${shown.map((thread) => `${thread.id}:${thread.replies.length}`).join()} ${Boolean(draft)} ${replyingTo}`, `${documentId} ${view}`);
   const userId = user?.id || null;
 
   // Start a comment on a mark, or show one from a link. A mark that already
@@ -635,7 +638,7 @@ export default function CommentsPanel({
   };
 
   const filter = threads.length > 0 ? (
-    <div className="comments-filter" role="group" aria-label="Show threads">
+    <div className="comments-filter" data-glide="filter" role="group" aria-label="Show threads">
       {[['open', 'Open', lists.open.length], ['resolved', 'Resolved', lists.resolved.length]].map(([key, label, count]) => (
         <button
           key={key}
@@ -715,6 +718,7 @@ export default function CommentsPanel({
           key={thread.id}
           className={`comments-thread${[thread.root, ...thread.replies].some((c) => c.id === highlightId) ? ' is-highlighted' : ''}${activeThreadId === thread.id ? ' is-active' : ''}${thread.root.resolvedAt ? ' is-resolved' : ''}`}
           data-comment-thread={thread.id}
+          data-glide={thread.id}
           data-comment-resolved={thread.root.resolvedAt ? 'true' : undefined}
           onClick={(event) => openThread(event, thread)}
         >

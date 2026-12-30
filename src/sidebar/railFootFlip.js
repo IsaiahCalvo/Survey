@@ -15,8 +15,14 @@ export const measureRailFlipBoxes = (root) => {
 };
 
 /** The keyframes that carry a thing from its old box to its new one (pure). */
-export function railFootFlipFrames(from, to) {
+export function railFootFlipFrames(from, to, { fromTop = false } = {}) {
   if (!from || !to) return null;
+  // The faces when somebody comes or goes: your picture is the first one, so
+  // the group is carried by its top edge and never fades.
+  if (fromTop) {
+    const up = Math.round((from.top - to.top) * 10) / 10;
+    return Math.abs(up) < 0.5 ? null : [{ transform: `translate(0px, ${up}px)` }, { transform: 'translate(0px, 0px)' }];
+  }
   // Centre to centre: a thing that changes shape keeps its middle on the path.
   const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
   const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
