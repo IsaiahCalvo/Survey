@@ -50,6 +50,18 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
     };
   }, [open]);
 
+  // On the phone the card hangs off <body>, far from its button in reading
+  // order: a screen reader stayed on the button and never came to the card.
+  useEffect(() => {
+    if (!open || !phone) return undefined;
+    const card = cardRef.current;
+    card?.focus({ preventScroll: true });
+    return () => {
+      const at = document.activeElement;
+      if (!at || at === document.body || card?.contains(at)) buttonRef.current?.focus({ preventScroll: true });
+    };
+  }, [open, phone]);
+
   useLayoutEffect(() => {
     if (phase === 'closed') return undefined;
     const card = cardRef.current;
@@ -99,6 +111,7 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
       ref={cardRef}
       role="dialog"
       aria-label="View"
+      tabIndex={phone ? -1 : undefined}
       aria-hidden={phase === 'closing' || undefined}
       inert={phase === 'closing'}
       data-chrome-rail="true"
