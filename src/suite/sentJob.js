@@ -2,6 +2,7 @@
 // brings every device and mark back under the id it left with. Each drawing here keeps what went, the way a walk's
 // drawing keeps what the walk brought: so Plot's sheets take the place of these drawings, no device is here twice, and
 // a word changed in one app since is told from one changed in the other.
+import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
 import { JOB_MARKUPS_META, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { markPrint } from './surveyMarkup.js';
@@ -121,10 +122,10 @@ export async function rememberSurveyJob({ packed, openDoc, shaOf = () => undefin
     if (!docs.has(documentId)) docs.set(documentId, { pages: new Map() });
     docs.get(documentId).pages.set(page.pageId, { pageNumber: page.pageIndex + 1, width: page.widthPt, height: page.heightPt, rotation: page.rotation || 0 });
   }
-  for (const [documentId, { pages }] of docs) {
+  await fewAtOnce(docs, async ([documentId, { pages }]) => {
     const items = manifest.items.filter((item) => pages.has(item.pageId));
     const marks = manifest.annotations.filter((mark) => pages.has(mark?.pageId));
-    if (!items.length && !marks.length && !sentPages?.get(documentId)?.pages) continue;
+    if (!items.length && !marks.length && !sentPages?.get(documentId)?.pages) return;
     try {
       const handle = await openDoc(documentId);
       try {
@@ -139,5 +140,5 @@ export async function rememberSurveyJob({ packed, openDoc, shaOf = () => undefin
       // Someone who can't edit the drawing can still send it.
       console.warn('[suite] could not keep what went', error);
     }
-  }
+  });
 }

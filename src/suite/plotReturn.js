@@ -7,6 +7,7 @@
 // from any computer and after the 7 days a transfer lives. Only what changed
 // goes: a Device or value the field left alone is Plot's own, and Plot may have
 // changed it since.
+import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import JSZip from 'jszip';
 import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
 import {
@@ -95,11 +96,10 @@ export async function readReturnDocuments({ client, projectId, documentId = null
   query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
   const { data: rows, error } = await query;
   if (error) throw error;
-  const documents = [];
-  for (const row of rows || []) {
+  const documents = await fewAtOnce(rows, async (row) => {
     const handle = await openDoc(row.id);
     try {
-      documents.push({
+      return {
         documentId: row.id,
         name: row.name || '',
         filePath: row.file_path,
@@ -111,11 +111,11 @@ export async function readReturnDocuments({ client, projectId, documentId = null
         marks: handle.getByPage() || {},
         ownPages: handle.ownPages?.() || null,
         versions: templateVersions(handle, templates),
-      });
+      };
     } finally {
       await handle.destroy?.();
     }
-  }
+  }, 6);
   if (documentId) await dropMovedDevices({ client, projectId: rows?.[0]?.project_id || null, documents, openDoc });
   return documents;
 }
@@ -128,12 +128,12 @@ async function dropMovedDevices({ client, projectId, documents, openDoc }) {
   const here = client.from('documents').select('id, name').eq('archived', false).is('superseded_by', null);
   const listed = await rows(projectId ? here.eq('project_id', projectId) : here.is('project_id', null));
   const others = projectId ? listed : listed.filter((row) => isSheetOf(row, words(doc.plotJob.name)));
-  for (const { id } of others.filter((other) => other.id !== doc.documentId)) {
+  await fewAtOnce(others.filter((other) => other.id !== doc.documentId), async ({ id }) => {
     const handle = await openDoc(id);
     try {
       // Another Plot job can have the same name, or be a copy of this one with the same devices.
       const otherJob = handle.getMeta(PLOT_JOB_META)?.jobId;
-      if (otherJob && otherJob !== doc.plotJob.jobId) continue;
+      if (otherJob && otherJob !== doc.plotJob.jobId) return;
       for (const [key, marker] of Object.entries(handle.getSurveyMarkers() || {})) {
         if (!marker) continue;
         const { suiteWalkBaseline: base } = marker;
@@ -149,7 +149,7 @@ async function dropMovedDevices({ client, projectId, documents, openDoc }) {
     } finally {
       await handle.destroy?.();
     }
-  }
+  }, 6);
 }
 
 const arrived = (doc) => Object.values(doc.markers).some((marker) => words(marker?.suiteOrigin?.pageId));
@@ -387,7 +387,7 @@ async function rememberSent({ manifest, documents, openDoc }) {
   if (!jobId || !openDoc) return;
   const made = new Map(manifest.items.filter((item) => item.source?.app === 'survey').map((item) => [item.suiteId, item]));
   const drawn = new Set(manifest.annotations.map((mark) => mark?.id).filter(Boolean));
-  for (const doc of documents) {
+  await fewAtOnce(documents, async (doc) => {
     const fromJob = new Set((doc.importedMarkups || []).map((entry) => entry.id));
     const here = Object.values(doc.marks || {}).flatMap((page) => (Array.isArray(page) ? page : page?.objects) || []).map((mark) => String(mark?.data?.id || mark?.id || ''));
     const marks = here.filter((id) => drawn.has(id) && !fromJob.has(id));
@@ -396,7 +396,7 @@ async function rememberSent({ manifest, documents, openDoc }) {
       marks: [...new Set([...(before.marks || []), ...marks])],
       devices: { ...before.devices, ...Object.fromEntries(found.map((item) => [item.suiteId, [item.tag || '', item.pageId]])) },
     });
-    if ((!marks.length && !found.length) || same(add(doc.sentToPlot?.[jobId]), doc.sentToPlot?.[jobId])) continue;
+    if ((!marks.length && !found.length) || same(add(doc.sentToPlot?.[jobId]), doc.sentToPlot?.[jobId])) return;
     try {
       const handle = await openDoc(doc.documentId);
       try {
@@ -411,7 +411,7 @@ async function rememberSent({ manifest, documents, openDoc }) {
       // Someone who can't edit the drawing can still send it.
       console.warn('[suite] could not keep what went to Plot', error);
     }
-  }
+  });
 }
 
 /** The file to send Plot, or null when these documents came from no Plot job. */

@@ -10,6 +10,7 @@
 //     Project by the devices on it, also when it came the other way or now is
 //     a Plot sheet. An unchanged drawing is reused, a changed one becomes the
 //     new version of its file, and only a new one is added.
+import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { plainPdfBytes } from '../utils/plainPdf.js';
 import { crewNamed, markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
@@ -645,7 +646,7 @@ export async function markDevicesGone({ openDoc, newIds = null, ...input }) {
     if (gone ? marker.suiteGone === word : !marker.suiteGone) continue;
     changes.set(fileId, new Map(changes.get(fileId)).set(key, gone));
   }
-  for (const [fileId, keys] of changes) {
+  await fewAtOnce(changes, async ([fileId, keys]) => {
     const handle = await openDoc(newIds?.get(fileId) || fileId);
     try {
       const next = { ...handle.getSurveyMarkers() };
@@ -660,7 +661,7 @@ export async function markDevicesGone({ openDoc, newIds = null, ...input }) {
     } finally {
       await handle.destroy?.();
     }
-  }
+  });
 }
 
 /** The Categories that only got a new name in the walk or job since it last came here. */

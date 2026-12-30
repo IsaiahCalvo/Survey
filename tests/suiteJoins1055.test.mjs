@@ -662,3 +662,34 @@ test('a found device moved to another drawing after it was sent is not told as d
   delete two.markers.f1;
   assert.deepEqual((await p.send('doc-1')).removed.map((gone) => gone.suiteId), ['f1']);
 });
+
+test('the next drawing is uploaded while the one before it is saved, and a save that fails is not lost', async () => {
+  const run = async (failOn = null) => {
+    const log = [];
+    const job = plotJob();
+    let n = 0;
+    const markers = new Map();
+    const sent = await sendWalkToProject({
+      supabase: null, walk: jobToWalk(job, []), template, moduleId: 'm1', categoryFor: { 'entry:e-cam': 'c-cam' },
+      download: async () => ({ data: new Blob(['pdf']), error: null }),
+      addPdfToProject: async (_file, name) => { const id = name.includes('B01') ? 'doc-1' : 'doc-2'; log.push(`add ${id}`); return { id }; },
+      pageSizes: async () => (at) => (at === 1 ? PAGE : null), newId: () => `id-${++n}`,
+      openDoc: async (id) => ({
+        getSurveyMarkers: () => markers.get(id) || {}, applySurveyMarkers: (next) => markers.set(id, next), getByPage: () => ({}), getMeta: () => null, setMeta: () => {},
+        drain: async () => { await new Promise((done) => { setTimeout(done, id === 'doc-1' ? 40 : 1); }); if (id === failOn) throw new Error('Failed to fetch'); log.push(`saved ${id}`); },
+        destroy: () => log.push(`closed ${id}`),
+      }),
+      linkTemplate: async (id) => { log.push(`linked ${id}`); return true; },
+    }).catch((error) => error);
+    return { log, sent };
+  };
+  const { log, sent } = await run();
+  assert.ok(log.indexOf('add doc-2') < log.indexOf('saved doc-1'));
+  assert.deepEqual(log.slice(-3), ['saved doc-1', 'closed doc-1', 'linked doc-1']);
+  // Said in the job's order, whichever was done first.
+  assert.deepEqual(sent.documents.map(({ documentId, added }) => [documentId, added]), [['doc-1', 3], ['doc-2', 1]]);
+
+  const cut = await run('doc-1');
+  assert.match(cut.sent.message, /Failed to fetch/);
+  assert.ok(cut.log.includes('closed doc-1') && cut.log.includes('closed doc-2'));
+});

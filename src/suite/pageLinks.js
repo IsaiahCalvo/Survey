@@ -1,5 +1,6 @@
 // A drawing links to pages of its own set (Plot prints each Typical's code as a link to its detail Sheet). When each page
 // is a file of its own here, such a link opens that file: its place is known only once every page is in (KAL-1055).
+import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { documentLinkHref, readDocumentLink } from '../utils/documentLink.js';
 import { buildLinkMark, isLinkMark } from '../utils/linkTool.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
@@ -31,7 +32,7 @@ function linked(object, mark, link) {
  */
 export async function linkPages({ drawings, openDoc, jobId }) {
   let count = 0;
-  for (const { documentId, links } of drawings) {
+  await fewAtOnce(drawings, async ({ documentId, links }) => {
     const handle = await openDoc(documentId);
     try {
       const byPage = { ...handle.getByPage() };
@@ -52,7 +53,7 @@ export async function linkPages({ drawings, openDoc, jobId }) {
         changed.add(String(pageNumber));
         count += 1;
       }
-      if (!changed.size) continue;
+      if (!changed.size) return;
       handle.applyByPage(byPage, { onlyPages: [...changed] });
       handle.setMeta(JOB_MARKUPS_META, imported);
       await handle.drain?.();
@@ -60,6 +61,6 @@ export async function linkPages({ drawings, openDoc, jobId }) {
     } finally {
       await handle.destroy?.();
     }
-  }
+  });
   return count;
 }

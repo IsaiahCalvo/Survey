@@ -405,6 +405,7 @@ export function openWalkPages({ floors, files, openDoc, jobId, newestOf = (id) =
     } catch (error) { await close(); throw error; }
   };
   return Object.assign(takePage, {
+    opens: (floor) => pages.has(floor),
     done: async () => {
       for (const documentId of taken) {
         await carryWentOn({ openDoc, documentId }).catch((error) => {

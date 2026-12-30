@@ -2,6 +2,7 @@
 // (KAL-1005): the Project's files and Templates are read first, the Template
 // rule (templateRule.js) answers what it can, and the person is asked only
 // about the rest. What happened is said in one line.
+import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
 import { FILED_AS_META, PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
@@ -11,12 +12,6 @@ import { SENT_PAGES_META } from '../utils/sentPages.js';
 import { markInWalk, pageTitle } from './jobSheets.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
 import { checklistItems, sharedChecklist } from './typicalChecklists.js';
-
-async function inBatches(list, size, work) {
-  const out = [];
-  for (let at = 0; at < list.length; at += size) out.push(...await Promise.all(list.slice(at, at + size).map(work)));
-  return out;
-}
 
 /**
  * The Project's current files with their markers, newest first, and the
@@ -151,7 +146,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
   const ids = rows.map((row) => row.id);
   // Only a file someone has worked on holds markers; the rest need no opening.
   const worked = new Set();
-  await inBatches(Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100)), 3, async (some) => {
+  await fewAtOnce(Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100)), async (some) => {
     const [snapshots, updates, links] = await Promise.all([
       supabase.from('annotation_snapshots').select('document_id').in('document_id', some),
       supabase.from('annotation_updates').select('document_id').in('document_id', some).limit(1000),
@@ -161,7 +156,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
     for (const id of all ? some : [...(snapshots.data || []), ...(updates.data || [])].map((row) => row.document_id)) worked.add(id);
     for (const row of links.data || []) if (!linkedTemplates.has(row.template_id)) linkedTemplates.set(row.template_id, row.document_id);
   });
-  return inBatches(rows, 6, async (row) => {
+  return fewAtOnce(rows, async (row) => {
     if (!worked.has(row.id)) return { ...row, markers: {}, plotJob: null, markupJobs: [] };
     const handle = await openDoc(row.id);
     try {
@@ -181,7 +176,8 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
     } finally {
       await handle.destroy?.();
     }
-  });
+  }, 6);
+
 }
 
 /** The files of one send come in within this time of each other. */
@@ -245,11 +241,10 @@ export async function withGoneWaiting({ client, files, templates }) {
   const known = knownCategoryIds(templates);
   const gone = new Set();
   const unseen = new Set();
-  await inBatches(files, 6, async (file) => {
+  await fewAtOnce(files, async (file) => {
     const missing = unseenCategoryIds(file.markers, new Set([...known, ...knownCategoryIds(file.versions)]));
     const proven = await askGoneCategories({ client, documentId: file.id, ids: missing });
     for (const id of missing) (proven.has(id) ? gone : unseen).add(id);
-    return [];
   });
   // Another file here can still use its own older version of the Template.
   for (const id of knownCategoryIds(files.flatMap((file) => file.versions || []))) if (gone.has(id)) unseen.add(id);

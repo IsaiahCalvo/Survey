@@ -2751,8 +2751,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       plainPdf: async (bytes) => (await import('./utils/plainPdf.js')).plainPdfBytes(bytes),
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
-      addPdfToProject: async (sentFile, _name, _floor, replaced) => {
+      addPdfToProject: async (sentFile, _name, _floor, replaced, saved) => {
         onStep?.();
+        if (replaced) await saved?.(replaced.id);
         let doc = null;
         let why = '';
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
@@ -2916,7 +2917,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       outlines: (blob, nodes) => readJobOutlines(blob, nodes, loadPdfjs),
-      addPdfToProject: async (sentFile, _name, floor, known) => {
+      addPdfToProject: async (sentFile, _name, floor, known, saved) => {
         onStep?.();
         let doc = null;
         let why = '';
@@ -2925,7 +2926,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         }) : null;
         if (own) return own;
         const { document: replaced, same, keepName } = findSheet ? await findSheet(floor, sentFile) : { document: known };
-        if (replaced) stillIn.add(replaced.id);
+        if (replaced) { stillIn.add(replaced.id); await saved?.(replaced.id); }
         if (same) saveKind(replaced.id, floor);
         if (same) alreadyHere.push(replaced.name);
         if (same) return replaced;
