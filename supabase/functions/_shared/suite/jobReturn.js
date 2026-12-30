@@ -23,7 +23,7 @@
 // Pure apart from jszip, so the Node tests run it as it is.
 
 import JSZip from 'jszip';
-import { collectNodePlainNote } from './walkthruHandoff.js';
+import { collectNodePlainNote, copyKey, leftOutHere } from './walkthruHandoff.js';
 import { JOB_FORMAT } from './jobPackage.js';
 import { historyAnnotationBox } from '../utils/historyGeometry.js';
 import { createInkPathAffine } from '../utils/inkGeometryTransform.js';
@@ -167,6 +167,31 @@ function spotNow(marker, origin) {
 const PLACES = ['building', 'wing', 'floor'];
 
 /**
+ * Which of the job's items a marker is, and its key. Copies share their shared id (SUITE-RULES), so among those it is
+ * the one it came from: by Plot's own id for it, else by the page and Tag it came with. Null when nothing says.
+ */
+export function deviceKeys(items) {
+  const byId = new Map();
+  for (const item of list(items)) {
+    const id = clean(item?.suiteId);
+    if (id) byId.set(id, [...(byId.get(id) || []), item]);
+  }
+  const shared = (id) => (byId.get(id)?.length || 0) > 1;
+  const keyOf = (item) => (shared(clean(item?.suiteId)) ? copyKey(clean(item.suiteId), clean(item.source?.nativeId) || `${item.pageId} ${item.tag}`) : clean(item?.suiteId));
+  const itemOf = (suiteId, marker) => {
+    const all = byId.get(suiteId) || [];
+    if (!shared(suiteId)) return all[0] || null;
+    const { suiteOrigin: origin, suiteWalkBaseline: base } = marker;
+    // One whose own copy is gone from the job is none of the others, though one may stand on its page now.
+    if (base?.from && all.every((item) => clean(item.source?.nativeId))) return all.find((item) => clean(item.source.nativeId) === base.from) || null;
+    const there = all.filter((item) => origin?.pageId && item.pageId === origin.pageId);
+    const named = there.length > 1 ? there.filter((item) => item.tag === (base?.name ?? origin.tag)) : there;
+    return named.length === 1 ? named[0] : null;
+  };
+  return { shared, keyOf, itemOf };
+}
+
+/**
  * The package to send back.
  * @param {object} input
  * @param {object} input.manifest  the package.json Plot sent
@@ -176,7 +201,7 @@ const PLACES = ['building', 'wing', 'floor'];
  *   the Category and Category Type names of a marker made in the field
  * @param {Array<object>} [input.markups]  red lines, already in the job's markup shape
  * @param {Set<string>} [input.keptMarkups]  the job's own marks still on their pages (keptJobMarkups)
- * @param {Map<string,{tag:string, pageId:string}>} [input.removed]  the job's devices the field deleted, by shared id
+ * @param {Map<string,{suiteId:string, tag:string, pageId:string, nativeId?:string}>} [input.removed]  the job's devices the field deleted (deletedJobDevices)
  * @param {string} [input.now]
  * @returns {{ manifest: object, counts: { moved:number, retagged:number, relocated:number, added:number, unchanged:number, notInSurvey:number, markups:number, notPlaced:number } }}
  */
@@ -184,7 +209,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
   if (manifest?.format !== JOB_FORMAT) throw new Error('This is not a Kal Voe job file.');
   const documents = list(projectDocuments).filter((doc) => fromThisJob(doc, manifest));
   const items = list(manifest.items);
-  const sentById = new Map(items.filter((i) => clean(i?.suiteId)).map((i) => [clean(i.suiteId), i]));
+  const { shared, keyOf, itemOf } = deviceKeys(items);
   const counts = { moved: 0, retagged: 0, relocated: 0, added: 0, unchanged: 0, notInSurvey: 0, markups: 0, notPlaced: 0 };
 
   // Each page of each document that holds an arrived marker (or matches a page
@@ -197,10 +222,11 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
     for (const [key, marker] of Object.entries(doc?.markers || {})) {
       if (!marker) continue;
       const suiteId = clean(marker.suiteId) || clean(marker.id) || clean(key);
-      const sent = suiteId ? sentById.get(suiteId) : null;
+      const sent = suiteId ? itemOf(suiteId, marker) : null;
+      if (!sent && shared(suiteId)) continue;
       if (sent) {
-        // One real device: the first marker with its id speaks for it.
-        if (back.has(suiteId)) continue;
+        // One real device: the first marker that is it speaks for it.
+        if (back.has(keyOf(sent))) continue;
         const origin = marker.suiteOrigin && marker.suiteOrigin.pageId === sent.pageId ? marker.suiteOrigin : null;
         const at = pageOf.get(`${doc.documentId || ''}\0${marker.pageNumber}`);
         const center = centerOf(marker.bounds);
@@ -252,7 +278,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         if (retagged) counts.retagged += 1;
         if (relocated) counts.relocated += 1;
         if (!moved && !retagged && !relocated) counts.unchanged += 1;
-        back.set(suiteId, item);
+        back.set(keyOf(sent), item);
         continue;
       }
       // Made in the field: a new device on the job page it sits on.
@@ -287,9 +313,9 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
 
   // A device Survey doesn't have (left out of the Module, say) goes back as
   // Plot sent it, so it never reads as removed.
-  const outItems = items.filter((item) => !removed.has(clean(item?.suiteId))).map((item) => {
-    const id = clean(item?.suiteId);
-    if (id && back.has(id)) return back.get(id);
+  const outItems = items.filter((item) => !leftOutHere(removed, clean(item?.suiteId), clean(item?.source?.nativeId))).map((item) => {
+    const key = keyOf(item);
+    if (key && back.has(key)) return back.get(key);
     counts.notInSurvey += 1;
     return item;
   });
@@ -335,7 +361,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
       items: [...outItems, ...added],
       annotations: [...annotations, ...outMarkups],
       inspectedMarkups: inspected,
-      ...(removed.size ? { removed: [...removed].map(([suiteId, { tag, pageId }]) => ({ suiteId, tag, pageId })) } : {}),
+      ...(removed.size ? { removed: [...removed.values()].map(({ suiteId, tag, pageId, nativeId }) => ({ suiteId, tag, pageId, ...(nativeId ? { nativeId } : {}) })) } : {}),
     },
     counts,
   };

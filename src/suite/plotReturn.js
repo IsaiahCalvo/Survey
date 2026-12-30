@@ -10,7 +10,7 @@
 import JSZip from 'jszip';
 import { markerMedia, packMedia } from './jobMedia.js';
 import {
-  JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, jobMarkupKey, jobPagesOf, keptJobMarkups,
+  JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, deviceKeys, jobMarkupKey, jobPagesOf, keptJobMarkups,
   sentMarkIds, withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
 import { markPrint, surveyMarkups } from './surveyMarkup.js';
@@ -18,7 +18,7 @@ import {
   MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
 } from '../utils/measure/measureScale.js';
 import { deletedJobDevices } from './walkSheets.js';
-import { PLOT_JOB_META } from './walkthruHandoff.js';
+import { PLOT_JOB_META, copyKey, leftOutHere } from './walkthruHandoff.js';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 
 const words = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
@@ -129,7 +129,13 @@ async function dropMovedDevices({ client, projectId, documents, openDoc }) {
       // Another Plot job can have the same name, or be a copy of this one with the same devices.
       const otherJob = handle.getMeta(PLOT_JOB_META)?.jobId;
       if (otherJob && otherJob !== doc.plotJob.jobId) continue;
-      for (const marker of Object.values(handle.getSurveyMarkers() || {})) if (gone.has(marker?.suiteId)) delete doc.plotJob.devices[marker.suiteId];
+      for (const { suiteId, suiteWalkBaseline: base } of Object.values(handle.getSurveyMarkers() || {}).filter(Boolean)) {
+        const sent = leftOutHere(gone, suiteId, base?.from) ? doc.plotJob.devices[suiteId] : null;
+        if (!sent) continue;
+        const rest = base?.from ? sent.slice(2).filter((id) => id !== base.from) : [];
+        if (rest.length) doc.plotJob.devices[suiteId] = [...sent.slice(0, 2), ...rest];
+        else delete doc.plotJob.devices[suiteId];
+      }
     } finally {
       await handle.destroy?.();
     }
@@ -199,25 +205,28 @@ function sentItem(marker, id, names) {
     ...(words(last.note) ? { notes: last.note } : {}),
     ...(words(last.description) ? { description: last.description } : {}),
     mediaIds: [],
-    source: { app: 'plot' },
+    source: { app: 'plot', ...(words(last.from) ? { nativeId: last.from } : {}) },
   };
 }
 
 /**
- * The photos taken in the field, by shared id: every one on the device that
+ * The photos taken in the field, by device (deviceKeys): every one on it that
  * did not come from Plot or Walkthru, which have those already.
  */
-function fieldPhotos(documents) {
+function fieldPhotos(documents, { shared, keyOf, itemOf }) {
   const photos = new Map();
   for (const doc of documents) {
     for (const [key, marker] of Object.entries(doc.markers)) {
       if (!marker || marker.deleted) continue;
       const suiteId = words(marker.suiteId) || words(marker.id) || key;
-      const own = photos.get(suiteId) || new Map();
+      const sent = shared(suiteId) ? itemOf(suiteId, marker) : null;
+      if (shared(suiteId) && !sent) continue;
+      const device = sent ? keyOf(sent) : suiteId;
+      const own = photos.get(device) || new Map();
       for (const item of markerMedia(marker, { suiteId, markerId: marker.id || key })) {
         if (item.kind === 'photo' && !item.ref.sourceId && !item.ref.source && !own.has(item.mediaId)) own.set(item.mediaId, item);
       }
-      if (own.size) photos.set(suiteId, own);
+      if (own.size) photos.set(device, own);
     }
   }
   return photos;
@@ -228,17 +237,18 @@ const ROOM = 140 * 1024 * 1024;
 
 /** The manifest with the field's photos, and their files in the zip. */
 async function withFieldPhotos({ zip, manifest, documents, readMedia, onMediaLeftOut, used = 0 }) {
-  const photos = fieldPhotos(documents);
+  const keys = deviceKeys(manifest.items);
+  const photos = fieldPhotos(documents, keys);
   const sent = new Set((manifest.media || []).map((entry) => entry.mediaId));
-  const media = manifest.items.flatMap((item) => [...(photos.get(item.suiteId)?.values() || [])]).filter((item) => !sent.has(item.mediaId));
+  const media = manifest.items.flatMap((item) => [...(photos.get(keys.keyOf(item))?.values() || [])]).filter((item) => !sent.has(item.mediaId));
   if (!media.length) return manifest;
   const { packed, left } = await packMedia({ zip, media, read: readMedia, room: Math.max(0, ROOM - used), some: true });
   if (left) onMediaLeftOut(left);
-  const ids = (suiteId) => packed.filter((entry) => entry.suiteId === suiteId).map((entry) => entry.mediaId);
+  const ids = (item) => packed.filter((entry) => entry.suiteId === item.suiteId && photos.get(keys.keyOf(item))?.has(entry.mediaId)).map((entry) => entry.mediaId);
   return {
     ...manifest,
     media: [...(manifest.media || []), ...packed],
-    items: manifest.items.map((item) => ({ ...item, mediaIds: [...(item.mediaIds || []), ...ids(item.suiteId)] })),
+    items: manifest.items.map((item) => ({ ...item, mediaIds: [...(item.mediaIds || []), ...ids(item)] })),
   };
 }
 
@@ -299,10 +309,21 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
   const items = new Map();
   const annotations = [];
   const walkOnly = walkOnlyIn(own);
+  // A device copied in Plot has the same shared id on each copy.
+  const listed = new Set(own.flatMap((doc) => Object.values(doc.plotJob?.devices || {}).flatMap((sent) => sent.slice(2))));
+  const copies = new Map();
+  for (const marker of own.flatMap((doc) => Object.values(doc.markers))) {
+    const from = words(marker?.suiteWalkBaseline?.from);
+    if (listed.has(from) && marker.suiteId && marker.suiteOrigin?.pageId) copies.set(marker.suiteId, (copies.get(marker.suiteId) || new Set()).add(from));
+  }
   for (const doc of own) {
     for (const [key, marker] of Object.entries(doc.markers)) {
       const id = words(marker?.suiteId) || words(marker?.id) || key;
-      if (marker?.suiteOrigin?.pageId && !walkOnly(marker, id) && !items.has(id)) items.set(id, sentItem(marker, id, libraryOf(marker)));
+      if (!marker?.suiteOrigin?.pageId || walkOnly(marker, id)) continue;
+      const copied = copies.get(id)?.size > 1;
+      if (copied && !copies.get(id).has(marker.suiteWalkBaseline?.from)) continue;
+      const device = copyKey(id, copied ? marker.suiteWalkBaseline.from : '');
+      if (!items.has(device)) items.set(device, { ...sentItem(marker, id, libraryOf(marker)), ...(copied ? { copy: true } : {}) });
     }
     // The marks Plot sent, so one the field deleted is named as deleted.
     for (const entry of doc.importedMarkups || []) {
@@ -317,12 +338,14 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
     markups: withMarkLooks(collectJobMarkups(own, manifest, marksByDoc), own, manifest, marksByDoc), keptMarkups: keptJobMarkups(own, manifest, marksByDoc),
     removed: deletedJobDevices(documents, job.id), ...(now ? { now } : {}),
   });
-  const photos = fieldPhotos(own);
+  const keys = deviceKeys(manifest.items);
+  const photos = fieldPhotos(own, keys);
+  const sentOf = new Map(manifest.items.map((item) => [keys.keyOf(item), item]));
   return {
     ...back,
     items: back.items.map((item) => {
-      const sent = items.get(item.suiteId);
-      return sent ? changesOnly(item, sent, photos.has(item.suiteId)) : item;
+      const sent = sentOf.get(keys.keyOf(item));
+      return sent ? changesOnly(item, sent, photos.has(keys.keyOf(sent))) : item;
     }).filter(Boolean),
   };
 }

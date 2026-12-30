@@ -2588,12 +2588,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       console.warn('[suite] could not record the walk on the Project', error);
     }
   };
-  const finishArrival = async ({ result, walk, template, here, isWalk, links, project }) => {
+  const finishArrival = async ({ result, walk, template, here, isWalk, links, project, newIds }) => {
     const [{ devicesGone, markDevicesGone }, { linksToKeep, saveProjectLinks }, { walkNoteOf }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js'), import('./suite/suiteArrival.js')]);
     saveProjectLinks(project?.id, linksToKeep(links, walk));
     if (template?.id) for (const doc of result.documents) rememberLastSurveyTemplate(doc.documentId, template.id);
     const arrived = { walk, files: here?.files || [], touchedIds: result.documents.map((doc) => doc.documentId), isWalk };
-    await markDevicesGone({ ...arrived, openDoc: openMarks })
+    await markDevicesGone({ ...arrived, newIds, openDoc: openMarks })
       .catch((error) => console.warn('[suite] could not say on the devices that they are gone', error));
     refetchDocuments?.();
     return {
@@ -2657,6 +2657,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
     let drawings = 0;
     let changed = 0;
+    const newIds = new Map(); // a drawing that changed: its old document to the new one
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2689,14 +2690,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (why && (!doc || outcome === 'failed')) throw new Error(why);
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
         if (!replaced && file.createdNew === false) alreadyHere.push(doc.name || file.name);
-        if (replaced) changed += 1;
+        if (replaced) { changed += 1; newIds.set(replaced.id, doc.id); }
         else if (!knownIds.has(doc.id)) drawings += 1;
         return doc;
       },
       openDoc: openMarks,
       linkTemplate: await linkArrivalTemplate(template, here),
     });
-    const result = await finishArrival({ result: { ...sent, drawings, changed }, walk, template, here, isWalk: true, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings, changed }, walk, template, here, isWalk: true, links, project, newIds });
     // KAL-596: the Category links the user kept go to the library, so the
     // next walk matches them on its own. The markers are already in.
     let linkOutcome = null;
@@ -2798,7 +2799,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     await makeRoomForJob(walk, here);
     if (isWalk) await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
-      projectId: project?.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, recordings: walk.recordings, files: here?.files,
+      projectId: project?.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, recordings: walk.recordings, isWalk, files: here?.files,
       otherJobIds: project?.id ? await projectWalkIds(project.id) : [],
       read: walk.readPhoto,
     });
@@ -2813,6 +2814,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const knownIds = new Set((allDocuments || []).map((doc) => doc.id));
     let drawings = 0;
     let changed = 0;
+    const newIds = new Map(); // a drawing that changed: its old document to the new one
     const sent = await sendWalkToProject({
       supabase,
       walk,
@@ -2856,7 +2858,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (!doc || outcome === 'failed' || outcome === 'skipped') return null;
         // The very same PDF is already here: that document is used, not a second copy.
         if (!replaced && file.createdNew === false) alreadyHere.push(doc.name || file.name);
-        if (replaced) changed += 1;
+        if (replaced) { changed += 1; newIds.set(replaced.id, doc.id); }
         else if (!knownIds.has(doc.id)) drawings += 1;
         saveKind(doc.id, floor, replaced?.id);
         return doc;
@@ -2867,7 +2869,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     });
     const goneDrawings = sent.skippedFloors.length ? [] : drawingsGone(here?.files, walk.walk?.id, stillIn);
     await Promise.all(kinds);
-    const result = await finishArrival({ result: { ...sent, drawings, changed, goneDrawings }, walk, template, here, isWalk, links, project });
+    const result = await finishArrival({ result: { ...sent, drawings, changed, goneDrawings }, walk, template, here, isWalk, links, project, newIds });
     // The list read the last sheet before its kind was saved, and showed B01 as Geotechnical.
     if (kinds.length) window.dispatchEvent(new Event(SHEET_DETAILS_SAVED_EVENT));
     let linkOutcome = null;
