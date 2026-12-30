@@ -564,13 +564,13 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
           </div>
 
           {(error || status) && (
-            <div style={{ padding: '8px 18px', borderTop: `1px solid ${C.rule}`, background: C.deep }}>
+            <div data-on-ground="" style={{ padding: '8px 18px', borderTop: `1px solid ${C.rule}`, background: C.deep }}>
               {error && <div style={{ color: C.dangerText, fontSize: 12 }}>{error}</div>}
               {status && !error && <div style={{ color: C.gold, fontSize: 12 }}>{status}</div>}
             </div>
           )}
 
-          <div style={{ padding: '12px 16px', borderTop: `1px solid ${C.rule}`, background: C.deep, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div data-on-ground="" style={{ padding: '12px 16px', borderTop: `1px solid ${C.rule}`, background: C.deep, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 11, color: C.muted, letterSpacing: 0, fontWeight: 600 }}>
               {fresh ? <>{peopleCount} member{peopleCount === 1 ? '' : 's'} · {emailPending.length} pending · {linkCount} share link{linkCount === 1 ? '' : 's'}</> : null}
             </span>
