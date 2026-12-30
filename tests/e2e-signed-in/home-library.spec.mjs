@@ -248,7 +248,7 @@ test.describe('Home extras, a new share', () => {
     const row = visible(page.locator('.documents-ledger-row', { hasText: name }));
     await expect(row).toBeVisible({ timeout: 45_000 });
     await row.getByRole('button', { name: 'More' }).click();
-    await visible(page.getByRole('menuitem', { name: 'Share', exact: true })).click();
+    await visible(page.getByRole('menuitem', { name: 'Invite people or copy link…', exact: true })).click();
     const dialog = page.getByRole('dialog', { name: /Document access:/ });
     await expect(dialog).toBeVisible({ timeout: 15_000 });
     // The share itself lands while the dialog is open (the dialog's own invite

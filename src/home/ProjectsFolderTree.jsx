@@ -2742,14 +2742,14 @@ export default function ProjectsFolderTree({
               ] : []),
               ...(onPdfTools ? [{ label: 'PDF tools…', onClick: () => onPdfTools([f]) }] : []),
               ...(homeDownloadOn && onOpenDocument && f.id && !String(f.id).startsWith('temp-') ? [{
-                label: 'Download',
+                label: 'Export PDF',
                 onClick: () => { requestHomeDownload(f.id); onOpenDocument(f); },
               }] : []),
               ...(onSendProjectTransfer && projectRoleFor(open) !== 'viewer' ? [
                 { label: 'Send to Walkthru', onClick: () => onSendProjectTransfer(open, 'walkthru', { documentId: f.id }) },
                 { label: 'Send to Plot', onClick: () => onSendProjectTransfer(open, 'plot', { documentId: f.id }) },
               ] : []),
-              ...(onShareDocument ? [{ label: 'Share', reason: canManage ? null : noManageTitle, onClick: () => onShareDocument([f]) }] : []),
+              ...(onShareDocument ? [{ label: 'Invite people or copy link…', reason: canManage ? null : noManageTitle, onClick: () => onShareDocument([f]) }] : []),
               ...(canTransferOpenFiles ? [
                 { label: 'Move to project…', reason: canManage ? lockedBlock([f], 'move') : noManageTitle, onClick: () => openMoveCopy([f], 'move') },
                 { label: 'Copy to project…', onClick: () => openMoveCopy([f], 'copy') },

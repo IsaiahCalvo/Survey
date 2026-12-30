@@ -241,6 +241,6 @@ test('mobile list lead controls align by role without moving row copy', () => {
 
 test('desktop Documents preview uses Share, not an ellipsis glyph', () => {
   // KAL-65: the button's name moved from a native title= to aria-label.
-  assert.match(documents, /aria-label="Share"[\s\S]{0,120}<Icon name="share"/);
-  assert.doesNotMatch(documents, /aria-label="Share"[\s\S]{0,120}<Icon name="more"/);
+  assert.match(documents, /aria-label="Invite people or copy link"[\s\S]{0,120}<Icon name="share"/);
+  assert.doesNotMatch(documents, /aria-label="Invite people or copy link"[\s\S]{0,120}<Icon name="more"/);
 });

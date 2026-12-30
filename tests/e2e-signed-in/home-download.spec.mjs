@@ -14,7 +14,7 @@ for (const on of [true, false]) {
       await signIn(page, E2E_ACCOUNTS.owner);
       const row = page.getByText(sheet.name, { exact: true }).filter({ visible: true }).first();
       await row.click({ button: 'right' });
-      const item = page.getByRole('menuitem', { name: 'Download', exact: true });
+      const item = page.getByRole('menuitem', { name: 'Export PDF', exact: true });
       if (!on) {
         await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
         await expect(item).toHaveCount(0);
@@ -28,13 +28,13 @@ for (const on of [true, false]) {
       const path = await download.path();
       const { readFileSync } = await import('node:fs');
       expect(readFileSync(path).subarray(0, 5).toString()).toBe('%PDF-');
-      await expect(page.getByText('Downloaded the PDF')).toBeVisible();
+      await expect(page.getByText('Exported the PDF')).toBeVisible();
       // Still on Home: no tab opened. A second download runs from the same list.
       await expect(page.locator('.survey-pdfjs-page-div')).toHaveCount(0);
       await page.getByText(sheet.name, { exact: true }).filter({ visible: true }).first().click({ button: 'right' });
       const [again] = await Promise.all([
         page.waitForEvent('download', { timeout: 30_000 }),
-        page.getByRole('menuitem', { name: 'Download', exact: true }).click(),
+        page.getByRole('menuitem', { name: 'Export PDF', exact: true }).click(),
       ]);
       expect(again.suggestedFilename()).toMatch(/\.pdf$/);
     } finally {

@@ -23,7 +23,7 @@ const ICON_BY_LABEL = [
   [/^pdf tools\b/i, 'document'],
   [/^merge\b/i, 'pages'],
   [/^(un)?lock\b/i, 'lock'],
-  [/^share\b/i, 'share'],
+  [/^share\b|^invite people\b/i, 'share'],
   [/^get link\b/i, 'hyperlink'],
   [/^add member\b/i, 'userPlus'],
   // "Manage team" opens the list of people; "Project settings" has the gear.
