@@ -157,7 +157,7 @@ function SignaturePad({ title, phone, onSave, onClose }) {
             onPointerUp={up}
             onPointerCancel={up}
             onPointerLeave={up}
-            style={{ display: 'block', width: '100%', height: phone ? 160 : 180, background: '#ffffff', borderRadius: 6, border: '1px solid var(--border)', touchAction: 'none', cursor: 'crosshair' }}
+            style={{ display: 'block', width: '100%', height: phone ? 160 : 180, background: '#ffffff', borderRadius: 6, border: '1px solid var(--border-strong)', touchAction: 'none', cursor: 'crosshair' }}
           />
           <p className="micro" style={{ margin: '6px 0 0', color: 'var(--text-3)' }}>Sign above with a finger, pen or mouse.</p>
         </div>

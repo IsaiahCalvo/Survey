@@ -175,7 +175,7 @@ export function AddSignatureDialog({ onClose, onSaved, userId = null }) {
               options={SIGNATURE_WIDTHS}
               value={widthId}
               onChange={setWidthId}
-              render={(option) => <span className="signature-width" style={{ height: Math.max(1, option.px) }} />}
+              render={(option) => <span className="signature-width" data-width={option.id} />}
             />
           )}
           {tab === 'draw' && (

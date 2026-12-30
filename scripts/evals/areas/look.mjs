@@ -166,11 +166,14 @@ for (const width of [1440, 1024, 911]) {
         if (!survey) await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.45]);
         await t.idle(page); a0 = await t.at(page, 0.3, 0.38); await page.mouse.click(a0.x, a0.y); await t.wait(500);
         const more = t.button(page, 'Expand menu'); if (await more.isVisible().catch(() => false)) await more.click();
-        await look('Properties', survey); await t.idle(page);
+        await look('Properties', survey);
+        const behind = await page.evaluate(() => { const bar = document.querySelector('[data-selection-quick-bar]'); const card = [...document.querySelectorAll('.props-panel')].find((el) => el.checkVisibility()); if (bar?.dataset.visible !== 'true' || !card) return false; const b = bar.getBoundingClientRect(); const c = card.getBoundingClientRect(); return b.right > c.left + 1 && b.left < c.right - 1 && b.bottom > c.top && b.top < c.bottom; });
+        checks[`the mark’s bar and Properties apart${survey ? ', Survey panel open' : ''}`] = !behind;
+        await t.idle(page);
       }
       // Properties shut again: now the bar over a picked mark, close to the pins.
-      await press(t, page, 'Survey'); await t.wait(400);
-      await page.mouse.click(a0.x, a0.y); await t.wait(500);
+      await press(t, page, 'Survey'); await t.wait(700);
+      a0 = await t.at(page, 0.3, 0.38); await page.mouse.click(a0.x, a0.y); await t.wait(500);
       const less = t.button(page, 'Collapse menu'); if (await less.isVisible().catch(() => false)) await less.click();
       for (const y of [0.12, 0.35, 0.5, 0.65]) {
         await t.draw(page, 'r', [0.84, y - 0.03, 0.95, y + 0.03]); await t.idle(page);

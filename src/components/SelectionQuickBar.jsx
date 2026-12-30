@@ -230,21 +230,20 @@ export function watchRightCardFrame(phone, setFrame) {
  * bar beside a mark near one ran over the panel's own rows.
  */
 function besideSidePanels(bounds) {
-  // The properties panel floats over the page too, with no pin (KAL-1017).
-  const panels = Array.from(document.querySelectorAll('[data-viewer-occluder="side"], .props-panel'))
+  const shown = (selector) => Array.from(document.querySelectorAll(selector))
     .filter((node) => !isInTabBehind(node) && node.getClientRects().length > 0)
-    .map((node) => {
-      const rect = node.getBoundingClientRect();
-      // It floats a little in from the edge, clear of the pinned tools: the
-      // strip between is no room for a bar either.
-      return node.matches('.props-panel') && rect.left < bounds.right
-        ? { left: rect.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom }
-        : rect;
-    });
-  if (!panels.length) return bounds;
-  const insets = resolveViewerOcclusionInsets(bounds, panels);
-  if (!insets.left && !insets.right) return bounds;
-  return { ...bounds, left: bounds.left + insets.left, right: bounds.right - insets.right };
+    .map((node) => node.getBoundingClientRect());
+  const insets = resolveViewerOcclusionInsets(bounds, shown('[data-viewer-occluder="side"]'));
+  let right = bounds.right - insets.right;
+  // The properties panel floats over the page too, with no pin (KAL-1017), a
+  // little in from the edge, clear of the pinned tools: the strip between is no
+  // room for a bar either. In a narrow window with the Survey panel open it
+  // takes over half the page, so it is not read as a panel by its share.
+  for (const rect of shown('.props-panel')) {
+    if (rect.left > bounds.left && rect.left < right) right = rect.left;
+  }
+  if (!insets.left && right === bounds.right) return bounds;
+  return { ...bounds, left: bounds.left + insets.left, right };
 }
 
 /**

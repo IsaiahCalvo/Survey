@@ -42,6 +42,8 @@ const right = async (t, page, x, y) => { const at = await t.at(page, x, y); awai
 const row = (page, name) => page.getByRole('menuitem').filter({ hasText: name }).filter({ visible: true }).first();
 const panel = (name, then) => [name, 'document', PANEL, async (t, page) => { await t.button(page, name).first().click(); await t.wait(600); if (then) await then(t, page); }];
 /** [name, where it stands, only inside, how to get there] */
+const insert = async (t, page, group, name) => { if (!await t.button(page, name).isVisible()) await t.button(page, group).click(); await t.wait(300); await t.button(page, name).click(); await t.wait(500); };
+
 const PARTS = {
   'Home': [
     ['Documents', 'home', null, async () => {}],
@@ -68,6 +70,13 @@ const PARTS = {
     ['the cross and the tick over a text box', 'document', '[data-text-edit-actions]', async (t, page) => { await t.draw(page, 't', [0.3, 0.3, 0.5, 0.4]); await page.keyboard.type('Words'); await t.wait(400); }],
     ['View', 'document', '.view-drawer', async (t, page) => { await t.button(page, 'View').last().click(); }],
     ['Pin a tool', 'document', '.pinned-dock-menu', async (t, page) => { await t.button(page, 'Pin a tool').click(); }],
+  ],
+  'the insert and measure tools’ cards': [
+    ...[['Insert', 'Signature'], ['Insert', 'Stamp'], ['Insert', 'Audio note'], ['Measure', 'Page scale'], ['Measure', 'Volume']].map(([group, name]) => [name, 'document', `${WINDOW},.props-panel`, async (t, page) => { await insert(t, page, group, name); }]),
+    ['Add signature', 'document', WINDOW, async (t, page) => { await insert(t, page, 'Insert', 'Signature'); await page.locator('.signature-card__add').click(); }],
+    ['Add signature, typed', 'document', WINDOW, async (t, page) => { await insert(t, page, 'Insert', 'Signature'); await page.locator('.signature-card__add').click(); await t.wait(300); await page.getByRole('tab', { name: 'Type' }).click(); }],
+    ['New hyperlink', 'document', WINDOW, async (t, page) => { await insert(t, page, 'Insert', 'Hyperlink'); await t.drag(page, await t.at(page, 0.4, 0.5), await t.at(page, 0.6, 0.6)); }],
+    ['a comment being written', 'document', '[data-pin-composer]', async (t, page) => { await page.keyboard.press('Shift+N'); const at = await t.at(page, 0.3, 0.3); await page.mouse.click(at.x, at.y); await t.wait(500); await page.keyboard.type('Words'); }],
   ],
   'the settings of every tool': [['p', 'Pen'], ['h', 'Highlighter'], ['t', 'Text box'], ['r', 'Rectangle'], ['a', 'Arrow'], ['e', 'Eraser'], ['q', 'Callout'], ['o', 'Circle'], ['c', 'Counter'], ['l', 'Line']].map(([key, name]) => [name, 'document', '#chrome-sub-toolbar-host', async (t, page) => { await t.key(page, key, 500); }]),
   'the windows over a document': [
