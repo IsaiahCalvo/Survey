@@ -131,6 +131,32 @@ export function mergeOpeningMarkEdits({ next, baseline, current }) {
 }
 
 /**
+ * A paint of saved marks is asked for now and shows some milliseconds later.
+ * A press in between used to fix the baseline on the screen from BEFORE the
+ * paint: a mark only that screen had then looked deleted by the user, and the
+ * hydrate deleted it for everyone (KAL-1053). So each paint is noted here
+ * with what the screen held when it was asked for...
+ */
+export function noteOpeningPaint(noted, documentId, screen, painted) {
+  const kinds = noted?.documentId === documentId ? { ...noted.kinds } : {};
+  for (const [kind, next] of Object.entries(painted)) {
+    if (next) kinds[kind] = { before: screen[kind], next };
+  }
+  return { documentId, kinds };
+}
+
+/**
+ * ...and a press takes, kind by kind, the noted paint while the screen still
+ * holds what it held then, else the screen itself.
+ */
+export function openingBaselineAt(noted, documentId, screen) {
+  const kinds = noted?.documentId === documentId ? noted.kinds : {};
+  return Object.fromEntries(Object.entries(screen).map(([kind, shown]) => (
+    [kind, kinds[kind] && kinds[kind].before === shown ? kinds[kind].next : shown]
+  )));
+}
+
+/**
  * Same rule for a map of records keyed by id (Survey Markers).
  */
 export function mergeOpeningKeyedEdits({ next, baseline, current }) {

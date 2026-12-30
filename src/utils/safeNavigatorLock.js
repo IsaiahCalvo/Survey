@@ -1,4 +1,25 @@
+import { NavigatorLockAcquireTimeoutError } from '@supabase/auth-js';
+
 export const AUTH_LOCK_ACQUIRE_TIMEOUT_MS = 2500;
+
+// "Only if free right now" (auth-js's refresh tick). auth-js's own version
+// throws from inside the browser's lock callback. Firefox reports that as an
+// error nobody caught, though the tick catches it, so a normal busy moment
+// went out as a crash note. Here nothing throws inside the callback.
+const lockIfFree = async (locks, name, callback) => {
+  let settle = null;
+  await locks.request(name, { mode: 'exclusive', ifAvailable: true }, async (held) => {
+    if (!held) return;
+    try {
+      const value = await callback();
+      settle = () => value;
+    } catch (error) {
+      settle = () => { throw error; };
+    }
+  });
+  if (!settle) throw new NavigatorLockAcquireTimeoutError(`The lock "${name}" is not free right now`);
+  return settle();
+};
 
 export const createSafeNavigatorLock = (
   navigatorLockImpl,
@@ -8,6 +29,8 @@ export const createSafeNavigatorLock = (
   if (typeof navigatorLockImpl !== 'function' || !canUseBrowserLocks) {
     return callback();
   }
+
+  if (acquireTimeout === 0) return lockIfFree(navigatorObject.locks, name, callback);
 
   const nextTimeout = acquireTimeout > AUTH_LOCK_ACQUIRE_TIMEOUT_MS
     ? AUTH_LOCK_ACQUIRE_TIMEOUT_MS

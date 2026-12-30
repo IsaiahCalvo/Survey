@@ -28,7 +28,7 @@ const warm = async (t, page, list) => { for (const x of Object.values(list)) { a
 async function held(t) {
   const user = await t.makeUser('motion'); const file = await t.makeDoc(user, { name: 'Drag.pdf', pdf: await t.plainPdf(36) }); const page = await t.openWindow({ user }); await t.openDoc(page, file); await t.button(page, 'Pages').click(); await t.wait(1800);
   const b = await page.locator('[data-page-card]').filter({ visible: true }).nth(1).boundingBox(); const x = b.x + b.width / 2; const y = b.y + b.height / 2;
-  return { page, card: { grab: async () => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 5); await page.mouse.move(x, y + 12, { steps: 2 }); await t.wait(120); }, back: async () => { await page.mouse.move(x, y + 4, { steps: 6 }); await t.wait(250); } } };
+  return { page, card: { at: [x, y + 12], grab: async () => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 5); await page.mouse.move(x, y + 12, { steps: 2 }); await t.wait(120); }, back: async () => { await page.mouse.move(x, y + 4, { steps: 6 }); await t.wait(250); } } };
 }
 /** The longest time between two frames while `act` runs and just after. */
 async function gap(t, page, act) {
@@ -58,9 +58,9 @@ export default [
   {
     name: 'a dragged page: the closed hand over anything, and nothing left after', kind: 'look',
     async run(t) {
-      const { page, card } = await held(t); const over = () => page.evaluate(() => { const l = document.querySelectorAll(':hover'); return getComputedStyle(l[l.length - 1]).cursor; });
-      const checks = {}; await card.grab(); checks['closed hand on the card'] = (await over()) === 'grabbing'; await page.mouse.move(820, 420, { steps: 5 }); await t.wait(150); checks['closed hand over the plan'] = (await over()) === 'grabbing'; await page.mouse.move(700, 14, { steps: 5 }); await t.wait(150); checks['closed hand over the tabs'] = (await over()) === 'grabbing';
-      await card.back(); await page.mouse.up(); await t.wait(700); await page.mouse.move(820, 420); await t.wait(200); checks['gone after the drop'] = (await over()) !== 'grabbing' && await page.evaluate(() => !document.querySelector('[data-drag-cursor], body.drag-rearrange-dragging')); return t.share(checks);
+      const { page, card } = await held(t); let at = card.at; const over = () => page.evaluate(([x, y]) => getComputedStyle(document.elementFromPoint(x, y)).cursor, at);
+      const checks = {}; await card.grab(); checks['closed hand on the card'] = (await over()) === 'grabbing'; at = [820, 420]; await page.mouse.move(...at, { steps: 5 }); await t.wait(150); checks['closed hand over the plan'] = (await over()) === 'grabbing'; at = [700, 14]; await page.mouse.move(...at, { steps: 5 }); await t.wait(150); checks['closed hand over the tabs'] = (await over()) === 'grabbing';
+      await card.back(); await page.mouse.up(); await t.wait(700); at = [820, 420]; await page.mouse.move(...at); await t.wait(200); checks['gone after the drop'] = (await over()) !== 'grabbing' && await page.evaluate(() => !document.querySelector('[data-drag-cursor], body.drag-rearrange-dragging')); return t.share(checks);
     },
   },
   {
