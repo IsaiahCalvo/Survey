@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   PINNABLE_TOOLS, parsePresetBar, serializePresetBar, setPinKinds, matchPinKinds, chooseDockPlacement, createPinnedToolsStore, dropDurationMs, magnetPull, makePin, movePin,
-  pinBadge, pinDescription, pinFaceColor, pinKindForTool, pinStyleFor, reorderIndexAt, reorderShift,
+  pinBadge, pinDescription, pinFaceColor, pinHasSettings, pinKindForTool, pinStyleCovers, pinStyleFor, pinStylesEqual, reorderIndexAt, reorderShift,
   PIN_DEFAULT_WIDTH, sanitizePinnedToolsState, slotsThatFit, visiblePinCount, COMPACT_DOCK_SLOTS, CARRIED_DOCK_SLOTS,
 } from '../src/pinnedTools/pinnedTools.js';
 import { armPin, endPinSession, pinEditFromViewer, sessionStatus, startingStyleFor } from '../src/pinnedTools/pinSession.js';
@@ -485,4 +485,53 @@ test('Enter in Find a tool pins the tool with that name', () => {
   assert.equal(matchPinKinds('line')[0].id, 'line');
   assert.equal(matchPinKinds('Poly').map((kind) => kind.id).join(), 'polygon,polyline');
   assert.equal(matchPinKinds('circle')[0].id, 'ellipse');
+});
+
+// KAL-1066: a duplicated pin can be changed on its own, down to the pen's type
+// and an arrow's heads.
+test('pinned tools: a pin keeps the rest of its settings, cleaned', () => {
+  const style = pinStyleFor('pen', { strokeColor: '#ff0000', strokeWidth: 3, more: { penType: 'pro', 'bad key': 1, deep: { a: { b: 1 } }, fn: () => {} } });
+  assert.deepEqual(style.more, { penType: 'pro' });
+  assert.deepEqual(pinStyleFor('eraser', { strokeWidth: 20, more: { mode: 'entire' } }), { strokeWidth: 20, more: { mode: 'entire' } });
+  assert.deepEqual(
+    pinStyleFor('text', { strokeColor: '#000000', strokeWidth: 1, more: { words: { fontSize: 24, bold: true } } }).more,
+    { words: { bold: true, fontSize: 24 } },
+  );
+  assert.equal('more' in pinStyleFor('pen', { strokeWidth: 3, more: [] }), false);
+  const saved = sanitizePinnedToolsState({ pins: [{ id: 'p', kind: 'pen', style: { ...style } }] });
+  assert.deepEqual(saved.pins[0].style.more, { penType: 'pro' });
+});
+
+test('pinned tools: two pins that differ only in the rest of their settings are not the same', () => {
+  const basic = { strokeColor: '#ff0000', strokeWidth: 3, more: { penType: 'basic' } };
+  const pro = { ...basic, more: { penType: 'pro' } };
+  assert.equal(pinStylesEqual(basic, { ...basic, more: { penType: 'basic' } }), true);
+  assert.equal(pinStylesEqual(basic, pro), false);
+  assert.equal(pinStyleCovers(pro, basic), false);
+  assert.equal(pinStyleCovers(pro, { strokeColor: '#ff0000' }), true, 'an older pin asks for less');
+});
+
+test('pinned tools: Settings shows only on a pin that has some', () => {
+  assert.equal(pinHasSettings(makePin('pen', { strokeColor: '#ff0000', strokeWidth: 3 })), true);
+  assert.equal(pinHasSettings({ kind: 'image', style: {} }), false);
+  assert.equal(pinHasSettings(null), false);
+});
+
+test('pinned tools: each pin puts its own pen type on, an older pin the tool\'s own, and the tool gets its own back', () => {
+  let tool = { strokeColor: '#ff0000', strokeWidth: 3, strokeOpacity: 100, more: { penType: 'calligraphy' } };
+  let active = 'pan';
+  const api = () => ({
+    __ownerToken: 'v', activeTool: active, lineBorderStyle: 'solid', setToolLineBorderStyle: () => {},
+    setActiveTool: (next) => { active = next; },
+    readToolStyle: () => tool,
+    writeToolStyle: (_tool, style) => { tool = { ...tool, ...style }; },
+  });
+  const pro = makePin('pen', { strokeColor: '#0000ff', strokeWidth: 6, more: { penType: 'pro' } }, 'pro');
+  const old = makePin('pen', { strokeColor: '#000000', strokeWidth: 1 }, 'old');
+  let session = armPin(api(), null, pro, 0);
+  assert.equal(tool.more.penType, 'pro');
+  session = armPin(api(), session, old, 10);
+  assert.equal(tool.more.penType, 'calligraphy', 'not the last pin\'s');
+  endPinSession(session);
+  assert.deepEqual([tool.strokeColor, tool.more.penType], ['#ff0000', 'calligraphy']);
 });

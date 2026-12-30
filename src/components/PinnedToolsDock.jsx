@@ -8,12 +8,17 @@
  * - Press a pin to arm it. While it is armed, colour / width / line style
  *   changes in the settings row are saved into that pin.
  * - "+" pins the tool in use, or any tool, with no limit on how many.
- * - Drag a pin along the dock to reorder it (mouse or pen; a finger holds it
- *   a moment first): the others slide aside and it glides into its slot;
- *   Alt+arrows from the keyboard. A pin behind "+N" drags out of its grid
+ * - A press only arms a pin. Press and hold one (or right-click it) for its
+ *   row of three icons: Duplicate, Unpin and Settings (owner 2026-12-30,
+ *   KAL-1066: a tap opened a card with two big rows). Settings arms the pin
+ *   and opens the tool's own settings, which that pin keeps. Duplicate leaves
+ *   the row up on the copy, so the next press changes or removes the copy.
+ * - Drag a pin along the dock to reorder it: the others slide aside and it
+ *   glides into its slot; Alt+arrows from the keyboard. A mouse just drags. A
+ *   finger holds first, then drags: a swipe has to scroll the phone's row, so
+ *   the hold that opens the icons is the same hold that lifts the pin, and the
+ *   icons close as it starts to move. A pin behind "+N" drags out of its grid
  *   onto the dock (owner 2026-11-15: drag replaces "Move to start").
- *   Right-click a pin to duplicate or unpin it; "Edit pins" in the dock's
- *   menu shows a remove mark on each for touch.
  * - Drag the grip to dock it left, right or bottom, as walkthu's
  *   favourite-tools dock: drop zones fade in, the nearest one pulls the dock
  *   in like a magnet, the dock morphs to that zone's shape, and it glides
@@ -48,6 +53,7 @@ import {
   pinBadge,
   pinDescription,
   pinFaceColor,
+  pinHasSettings,
   pinKind,
   pinKindForTool,
   reorderIndexAt,
@@ -57,6 +63,7 @@ import {
   visiblePinCount,
 } from '../pinnedTools/pinnedTools.js';
 import { armPin, endPinSession, pinEditFromViewer, sessionStatus, startingStyleFor } from '../pinnedTools/pinSession.js';
+import { askForToolSettings } from '../pinnedTools/toolSettingsEvent.js';
 import {
   armSurveyPin,
   choiceIsPinned,
@@ -84,7 +91,10 @@ const DOCK_MORPH_MIN_MS = 300;
 const LIFT_SCALE_TRANSITION = 'scale 110ms cubic-bezier(0.2, 0.8, 0.2, 1)';
 const ZONES_FADE_OUT_MS = 240;
 const PIN_SLIDE_MS = 180;
-const TOUCH_HOLD_MS = 300; // a finger holds a pin this long before it lifts
+// A pin held this long opens its icons. A mouse waits longer: a slow click is
+// not a hold.
+const TOUCH_HOLD_MS = 400;
+const MOUSE_HOLD_MS = 550;
 // How fast a carried dock catches up when something other than the pointer
 // moves it (its grip shifting as it reshapes, the magnet): eased over about
 // this long instead of in one frame. Pointer moves still pass straight on.
@@ -212,7 +222,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
       window.removeEventListener('keydown', onKey);
     };
   }, [editing, menu]);
-  const [, setSessionTick] = useState(0);
+  const [sessionTick, setSessionTick] = useState(0);
 
   const shellRef = useRef(null);
   const dockRef = useRef(null);
@@ -389,7 +399,20 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     if (!pin) return;
     const edit = pinEditFromViewer(session, pin, api);
     if (edit) store.updatePinStyle(pin.id, edit);
-  }, [api, pins, store]);
+  }, [api, pins, store, sessionTick]);
+  // Settings the viewer keeps outside its bar API (pen type, heads, curve).
+  const subscribeToolStyle = api?.subscribeToolStyle;
+  useEffect(() => subscribeToolStyle?.(() => setSessionTick((tick) => tick + 1)), [subscribeToolStyle]);
+
+  // Settings pressed on a pin: once its tool is the armed one, the app opens
+  // that tool's settings.
+  const settingsAskRef = useRef(null);
+  useEffect(() => {
+    const ask = settingsAskRef.current;
+    if (!ask || api?.activeTool !== ask.tool) return;
+    settingsAskRef.current = null;
+    askForToolSettings(ask.tool, ask);
+  }, [api, sessionTick]);
 
   // An unpinned armed pin stops being a session (its tool stays armed, with
   // the tool's own settings back).
@@ -511,6 +534,12 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     }
     setMenu({ kind, rect: element.getBoundingClientRect(), opener: element, ...extra });
   };
+  // A pin's row of icons. A pin in the "+N" grid goes with the grid, so the
+  // row stands where the pin was and focus goes back to "+N".
+  const openPinRow = (element, pinId, inMenu = false) => {
+    const opener = (inMenu && listRef.current?.querySelector('[data-pinned-tools-more]')) || element;
+    setMenu({ kind: 'pin', pinId, rect: element.getBoundingClientRect(), opener });
+  };
 
   // Adding, unpinning or duplicating a pin (owner 2026-11-12: "as smooth as
   // Walkthu"): the dock's box eases to its new length, the pins after the
@@ -616,10 +645,54 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     animateDock(() => { store.removePin(pinId); }, { leavingId: pinId });
   };
 
+  // Scrolls a long bar until `slot` shows whole, in one glide with the dock's
+  // own. By where the slot is laid out: a new pin is still growing in, and its
+  // drawn box is too small to scroll to. Returns what finishes it at once.
+  const glideListTo = (slot) => {
+    const list = listRef.current;
+    const [side, offset, size, view] = vertical
+      ? ['scrollTop', 'offsetTop', 'offsetHeight', 'clientHeight'] : ['scrollLeft', 'offsetLeft', 'offsetWidth', 'clientWidth'];
+    const start = slot[offset] - list.firstElementChild[offset];
+    const from = list[side];
+    const to = Math.max(Math.min(from, start), start + slot[size] - list[view]);
+    const finish = () => { if (list.isConnected) list[side] = to; };
+    if (Math.abs(to - from) < 1) return () => {};
+    if (prefersReducedMotion()) { finish(); return finish; }
+    const t0 = performance.now();
+    let done = false;
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, now - t0) / DOCK_RESIZE_MS);
+      if (done || !list.isConnected) return;
+      list[side] = from + (to - from) * (1 - (1 - t) ** 3);
+      if (t < 1) window.requestAnimationFrame(step);
+    };
+    window.requestAnimationFrame(step);
+    return () => { done = true; finish(); };
+  };
+
   const duplicate = (pin) => {
     const index = pins.findIndex((entry) => entry.id === pin.id);
+    const copy = animateDock(() => store.addPin(makePin(pin.kind, pin.style, undefined, pin.ref), index + 1));
+    const slot = copy && listRef.current?.querySelector(`[data-pin-slot="${CSS.escape(copy.id)}"]`);
+    // Behind "+N" the copy has no place of its own for the row to stand over.
+    if (!slot) { closeMenu(); return; }
+    const settle = glideListTo(slot);
+    // The row is the copy's at once, and moves over it when the dock is still.
+    setMenu((open) => (open?.kind === 'pin' ? { ...open, pinId: copy.id } : open));
+    window.setTimeout(() => {
+      const button = slot.isConnected && slot.querySelector('[data-pin-id]');
+      if (!button) return;
+      settle();
+      setMenu((open) => (open?.pinId === copy.id ? { ...open, rect: button.getBoundingClientRect(), opener: button } : open));
+    }, prefersReducedMotion() ? 0 : DOCK_RESIZE_MS + 20);
+  };
+
+  const openPinSettings = (pin, keyboard) => {
     closeMenu();
-    animateDock(() => store.addPin(makePin(pin.kind, pin.style, undefined, pin.ref), index + 1));
+    // A mark still picked would take the changes instead of the pin.
+    apiRef.current?.clearPick?.('pinned-tool-settings');
+    settingsAskRef.current = { tool: pinKind(pin.kind)?.tool, keyboard };
+    arm(pin);
   };
 
   // --- dock drag (grip) -----------------------------------------------------
@@ -1089,10 +1162,13 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
   // "Move to start"): a mouse or pen lifts the pin once it moves
   // DRAG_START_PX; a finger has to hold still for TOUCH_HOLD_MS first, so a
   // quick swipe still scrolls the phone's row and a tap still arms the pin.
+  // The hold opens the pin's icons (`onHold`), with any pointer; moved after
+  // that, they close and the pin goes with the pointer.
   const pinDragOffsetRef = useRef(0);
   const touchDragRef = useRef(false);
-  const pressPin = (event, onStart) => {
-    if (event.button !== 0 || editing) return;
+  const pressPin = (event, onHold, onStart) => {
+    if (event.button !== 0 || event.ctrlKey || editing) return;
+    const slotEl = event.currentTarget.closest('.pinned-dock__slot');
     const touch = event.pointerType === 'touch';
     const pointerId = event.pointerId;
     const startX = event.clientX;
@@ -1100,8 +1176,8 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     let handlers = null;
     let held = false;
     let timer = 0;
-    // Once a finger's drag starts the page must not scroll under it.
-    const blockScroll = (ev) => { if (handlers && ev.cancelable) ev.preventDefault(); };
+    // Once a finger holds the pin, nothing may scroll under it.
+    const blockScroll = (ev) => { if ((handlers || held) && ev.cancelable) ev.preventDefault(); };
     const end = (ev, cancelled) => {
       if (ev && ev.pointerId !== pointerId) return;
       window.clearTimeout(timer);
@@ -1110,15 +1186,18 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
       window.removeEventListener('pointercancel', onCancel);
       window.removeEventListener('touchmove', blockScroll);
       window.removeEventListener('keydown', onEscape, true);
-      if (!handlers) return;
+      slotEl?.removeAttribute('data-held');
+      if (!handlers && !held) return;
       suppressClickRef.current = true;
       const settle = () => window.setTimeout(() => { suppressClickRef.current = false; touchDragRef.current = false; }, 0);
       // After Escape the button is still down: its release is no click either.
       if (ev) settle();
       else window.addEventListener('pointerup', settle, { once: true });
-      handlers.up(cancelled);
+      handlers?.up(cancelled);
     };
     const onEscape = (ev) => {
+      // Not moved yet: Escape closes the icons, and the hold is over.
+      if (ev.key === 'Escape' && !handlers) end(null, true);
       if (ev.key !== 'Escape' || !handlers) return;
       ev.preventDefault();
       ev.stopImmediatePropagation();
@@ -1127,13 +1206,12 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     const move = (ev) => {
       if (ev.pointerId !== pointerId) return;
       if (!handlers) {
-        const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-        if (touch) {
-          // Moved before the hold finished: it is a scroll, not a drag.
-          if (!held && dist > DRAG_START_PX) end(null, true);
-          return;
-        }
-        if (dist < DRAG_START_PX) return;
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < DRAG_START_PX) return;
+        // Moved before the hold finished: it is a scroll, not a drag.
+        if (touch && !held) { end(null, true); return; }
+        window.clearTimeout(timer);
+        slotEl?.removeAttribute('data-held');
+        if (held) setMenu(null);
         handlers = onStart();
         if (!handlers) { end(null, true); return; }
       }
@@ -1141,16 +1219,13 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     };
     const onUp = (ev) => end(ev, false);
     const onCancel = (ev) => end(ev, true);
-    if (touch) {
-      timer = window.setTimeout(() => {
-        held = true;
-        touchDragRef.current = true;
-        handlers = onStart();
-        if (!handlers) { end(null, true); return; }
-        handlers.move(startX, startY, 0, 0);
-      }, TOUCH_HOLD_MS);
-      window.addEventListener('touchmove', blockScroll, { passive: false });
-    }
+    timer = window.setTimeout(() => {
+      held = true;
+      touchDragRef.current = true;
+      slotEl?.setAttribute('data-held', 'true');
+      onHold();
+    }, event.pointerType === 'mouse' ? MOUSE_HOLD_MS : TOUCH_HOLD_MS);
+    if (touch) window.addEventListener('touchmove', blockScroll, { passive: false });
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onCancel);
@@ -1164,7 +1239,8 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     const slotEl = event.currentTarget.closest('[data-pin-slot]');
     const pinId = pin.id;
     const axis = vertical ? 'translateY' : 'translateX';
-    pressPin(event, () => {
+    const button = event.currentTarget;
+    pressPin(event, () => openPinRow(button, pinId), () => {
       // The other pins' boxes as laid out now, before any slides aside.
       const rects = [...list.querySelectorAll('[data-pin-slot]')]
         .filter((el) => el.dataset.pinSlot !== pinId)
@@ -1202,11 +1278,12 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
   const onMorePinPointerDown = (event, pin) => {
     const source = event.currentTarget;
     const pinId = pin.id;
-    pressPin(event, () => {
+    // Read now: after a hold the grid, and the pin with it, is gone.
+    const box = source.getBoundingClientRect();
+    pressPin(event, () => openPinRow(source, pinId, true), () => {
       const list = listRef.current;
       const dock = dockRef.current;
       if (!list || !dock) return null;
-      const box = source.getBoundingClientRect();
       const ghost = source.cloneNode(true);
       ghost.removeAttribute('id');
       ghost.setAttribute('aria-hidden', 'true');
@@ -1350,7 +1427,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     return (
       <div
         key={pin.id}
-        className={`pinned-dock__slot${pinDrag?.pinId === pin.id ? ' is-dragged' : ''}`}
+        className={`pinned-dock__slot${pinDrag?.pinId === pin.id ? ' is-dragged' : ''}${menu?.kind === 'pin' && menu.pinId === pin.id ? ' has-row' : ''}`}
         data-pin-slot={inMenu ? undefined : pin.id}
         style={inMenu ? undefined : slotStyle(pin, index)}
       >
@@ -1362,7 +1439,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
           aria-pressed={inMenu ? undefined : pressed}
           aria-current={inMenu && pressed ? 'true' : undefined}
           aria-label={`Pinned ${description}`}
-          aria-keyshortcuts={inMenu ? undefined : 'Alt+ArrowUp Alt+ArrowDown'}
+          aria-keyshortcuts={inMenu ? 'Shift+F10' : 'Alt+ArrowUp Alt+ArrowDown Shift+F10'}
           data-pinned-tool={pin.kind}
           data-pin-id={pin.id}
           data-pin-color={color || undefined}
@@ -1375,24 +1452,18 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
             onPointerDown: (event) => onPinPointerDown(event, pin),
             onKeyDown: (event) => onPinKeyDown(event, pin, index),
           })}
-          onClick={(event) => {
+          onClick={() => {
             if (suppressClickRef.current) return;
-            // A phone has no right-click: tapping the armed pin
-            // again opens its menu (as Drawboard does).
-            if (phone && pressed) {
-              openMenu('pin', event.currentTarget, { pinId: pin.id });
-              return;
-            }
-            if (inMenu) closeMenu();
+            closeMenu();
             if (viewOnly) return;
             arm(pin);
           }}
           onContextMenu={(event) => {
             event.preventDefault();
-            // A finger's long press lifts the pin to drag it; Android also
-            // calls that a right-click, which must not open the menu too.
+            // Android calls a finger's hold a right-click too; the hold has
+            // opened the row already.
             if (touchDragRef.current || pinDrag) return;
-            openMenu('pin', event.currentTarget, { pinId: pin.id });
+            openPinRow(event.currentTarget, pin.id, inMenu);
           }}
         >
           <PinGlyph kindId={pin.kind} color={color} pin={pin} />
@@ -1526,6 +1597,9 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
           onAddSurvey={(choice) => addPin(choice.kind, {}, choice.ref || null)}
           onUnpin={unpin}
           onDuplicate={duplicate}
+          onPinSettings={openPinSettings}
+          viewOnly={api.canDraw === false}
+          bindTip={bindTip}
           onPlacement={(next) => {
             closeMenu();
             const dock = dockRef.current;
@@ -1549,6 +1623,77 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
         document.body,
       ) : null}
     </>
+  );
+}
+
+// A pin's row of icons: over a dock along the bottom, beside one at the edge,
+// in the middle of the pin and always whole on the screen.
+function pinRowPosition(rect, placement, { width, height }) {
+  const gap = 8;
+  const keep = (value, size, room) => Math.min(Math.max(8, value), room - size - 8);
+  if (placement === 'bottom') {
+    return { left: keep(rect.left + rect.width / 2 - width / 2, width, window.innerWidth), top: rect.top - gap - height };
+  }
+  return {
+    left: placement === 'left' ? rect.right + gap : rect.left - gap - width,
+    top: keep(rect.top + rect.height / 2 - height / 2, height, window.innerHeight),
+  };
+}
+
+const PIN_ROW_ICON_PX = 16;
+const PIN_ROW_PHONE_ICON_PX = 18;
+
+function PinRow({ menuRef, menu, pin, placement, phone, viewOnly, bindTip, onDuplicate, onUnpin, onSettings }) {
+  // Its size is its three buttons': read once drawn, before it shows.
+  const [at, setAt] = useState(null);
+  const shownRef = useRef(null);
+  useLayoutEffect(() => {
+    const row = menuRef.current;
+    if (!row) return;
+    const next = pinRowPosition(menu.rect, placement, { width: row.offsetWidth, height: row.offsetHeight });
+    const was = shownRef.current;
+    shownRef.current = next;
+    setAt(next);
+    // Duplicate hands the row to the copy: it glides over.
+    if (was && !prefersReducedMotion() && (was.left !== next.left || was.top !== next.top)) {
+      row.animate?.(
+        [{ translate: `${was.left - next.left}px ${was.top - next.top}px` }, { translate: '0px 0px' }],
+        { duration: PIN_SLIDE_MS, easing: SETTLE_EASING },
+      );
+    }
+  }, [menuRef, menu.rect, placement]);
+  const icon = phone ? PIN_ROW_PHONE_ICON_PX : PIN_ROW_ICON_PX;
+  const item = (label, name, onPress, extra = {}) => (
+    <button type="button" role="menuitem" aria-label={label} {...bindTip(label, 'above')} {...extra} onClick={onPress}>
+      <Icon name={name} size={icon} color="currentColor" />
+    </button>
+  );
+  return (
+    <div
+      ref={menuRef}
+      role="menu"
+      aria-orientation="horizontal"
+      aria-label={`Pinned ${pinDescription(pin)}`}
+      className="pinned-dock-menu pinned-dock-menu--row"
+      style={at || { left: 0, top: 0, visibility: 'hidden' }}
+      data-pinned-tools-pin-menu="true"
+      data-side={placement === 'bottom' ? 'top' : undefined}
+      onContextMenu={(event) => event.preventDefault()}
+      onKeyDown={(event) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const items = [...event.currentTarget.querySelectorAll('button:not(:disabled)')];
+        const next = items.indexOf(document.activeElement) + step;
+        items[(next + items.length) % items.length]?.focus({ preventScroll: true });
+      }}
+    >
+      {item('Duplicate', 'duplicate', () => onDuplicate(pin), { 'data-pin-duplicate': 'true' })}
+      {item('Unpin', 'trash', () => onUnpin(pin.id), { className: 'is-danger', 'data-pin-unpin': 'true' })}
+      {pinHasSettings(pin) && !viewOnly
+        ? item('Settings', 'openDrawer', (event) => onSettings(pin, event.detail === 0), { 'data-pin-settings': 'true' })
+        : null}
+    </div>
   );
 }
 
@@ -1639,7 +1784,7 @@ function PresetBarControls({ store, bars }) {
 
 function PinnedToolsMenu({
   menuRef, menu, placement, phone, pins, hiddenPins, renderPin, compact, pinSet, editing, currentKind, onPinCurrent, onAdd,
-  onUnpin, onDuplicate, onPlacement, onToggleCompact, onToggleEditing, onHide, api, insertImage = false, surveyChoices = null, onAddSurvey, presetStore, presetBars,
+  onUnpin, onDuplicate, onPinSettings, viewOnly, bindTip, onPlacement, onToggleCompact, onToggleEditing, onHide, api, insertImage = false, surveyChoices = null, onAddSurvey, presetStore, presetBars,
 }) {
   // The picker's search words; a fresh picker starts empty.
   const [query, setQuery] = useState('');
@@ -1681,15 +1826,18 @@ function PinnedToolsMenu({
     const pin = pins.find((entry) => entry.id === menu.pinId);
     if (!pin) return null;
     return (
-      <div ref={menuRef} role="menu" aria-label={`Pinned ${pinDescription(pin)}`} className="pinned-dock-menu" style={style} data-pinned-tools-pin-menu="true" data-side={side}>
-        <MenuGlide />
-        <button type="button" role="menuitem" onClick={() => onDuplicate(pin)}>
-          <Icon name="duplicate" size={14} color="currentColor" /><span>Duplicate</span>
-        </button>
-        <button type="button" role="menuitem" className="is-danger" onClick={() => onUnpin(pin.id)}>
-          <Icon name="close" size={14} color="currentColor" /><span>Unpin</span>
-        </button>
-      </div>
+      <PinRow
+        menuRef={menuRef}
+        menu={menu}
+        pin={pin}
+        placement={placement}
+        phone={phone}
+        viewOnly={viewOnly}
+        bindTip={bindTip}
+        onDuplicate={onDuplicate}
+        onUnpin={onUnpin}
+        onSettings={onPinSettings}
+      />
     );
   }
   if (menu.kind === 'settings') {
