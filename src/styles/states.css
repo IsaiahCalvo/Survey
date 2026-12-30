@@ -848,3 +848,33 @@ html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar
   transition-duration: 0s;
   background-color: var(--pressed) !important;
 }
+
+/* --------------------------------------------------------------------------
+   The cross and the tick over a text box being typed in (TextEditOverlay.jsx).
+   They lie on the page, so they keep the page's own light colours in both
+   themes. The 44px pad round each is for a finger: with a mouse the two discs
+   stand side by side inside their pads.
+   -------------------------------------------------------------------------- */
+[data-text-edit-action] {
+  --pressed: transparent;
+  --pressed-2: transparent;
+  padding: 0;
+  justify-content: center;
+  outline: none;
+}
+[data-text-edit-action] > span {
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+[data-text-edit-action]:focus-visible > span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-text-edit-action='discard'] { justify-content: flex-end; }
+  [data-text-edit-action='keep'] { justify-content: flex-start; }
+  [data-text-edit-action='discard']:hover { --disc-fill: #e2e8f0; }
+  [data-text-edit-action='keep']:hover { --disc-fill: #1d4ed8; }
+}
+[data-text-edit-action='discard']:active { --disc-fill: #cbd5e1; }
+[data-text-edit-action='keep']:active { --disc-fill: #1e40af; }
+[data-text-edit-action]:active > span { transition: none; }

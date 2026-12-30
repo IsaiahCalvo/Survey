@@ -65,6 +65,7 @@ const PARTS = {
     ['the frame', 'document', null, async () => {}],
     ['the pen’s settings', 'document', '#chrome-sub-toolbar-host', async (t, page) => { await t.key(page, 'p'); }],
     ['a picked mark’s bar', 'document', '[class*=selection-quick]', async (t, page) => { await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.5]); await t.key(page, 'v', 400); const at = await t.at(page, 0.3, 0.4); await page.mouse.click(at.x, at.y); }],
+    ['the cross and the tick over a text box', 'document', '[data-text-edit-actions]', async (t, page) => { await t.draw(page, 't', [0.3, 0.3, 0.5, 0.4]); await page.keyboard.type('Words'); await t.wait(400); }],
     ['View', 'document', '.view-drawer', async (t, page) => { await t.button(page, 'View').last().click(); }],
     ['Pin a tool', 'document', '.pinned-dock-menu', async (t, page) => { await t.button(page, 'Pin a tool').click(); }],
   ],
