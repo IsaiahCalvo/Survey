@@ -31,6 +31,7 @@ import { useWalkthruPlan } from '../hooks/useWalkthruPlan.js';
 import { checkboxProps } from '../utils/keyActivate';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import DismissBarrier from '../components/DismissBarrier';
+import { searchBoxPasses } from '../components/dismissRules.js';
 import MotionPresence from '../components/MotionPresence.jsx';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { useVisibleProjectSelection } from './useVisibleProjectSelection.js';
@@ -800,7 +801,7 @@ function ManageTeamModalCard({
         active={searchFocused}
         mode="typing"
         insideRefs={[searchRootRef]}
-        passthroughSelector="[data-clear-search]"
+        passthroughSelector={searchBoxPasses()}
         onDismiss={() => {
           searchInputRef.current?.blur();
           setSearchFocused(false);

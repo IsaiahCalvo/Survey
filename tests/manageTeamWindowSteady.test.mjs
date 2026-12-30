@@ -9,7 +9,7 @@ const read = (path) => readFileSync(new URL(`../src/home/${path}`, import.meta.u
 test('Manage team shows its note in the foot and lets Clear search work while typing', () => {
   const team = read('ManageTeamModal.jsx');
   assert.match(team, /data-team-note/);
-  assert.match(team, /insideRefs=\{\[searchRootRef\]\}\s*passthroughSelector="\[data-clear-search\]"/);
+  assert.match(team, /insideRefs=\{\[searchRootRef\]\}\s*passthroughSelector=\{searchBoxPasses\(\)\}/);
   assert.match(team, /No teammates match\.\s*<ClearSearch query=\{search\}/);
 });
 

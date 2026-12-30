@@ -114,7 +114,8 @@ for the first).
 | Phone strip dropdowns, header page/zoom, More menu, sync details | light | R1 (the old first-tap swallow is gone), R2, R5 |
 | Home: document/project/template "…" menus, sort/filter menus, title switcher, account menu (its cover over the window went, KAL-1065), Bookmarks add menu, sync details, print page list, Manage Team menus | light | R1 (the old first-tap swallow is gone), toggles on their own opener |
 | Text editor on the page | typing | R3 |
-| Home search, Manage Team search, the right rail's page and zoom fields | typing | R3 (as before) |
+| Home search, Manage Team search | typing | R3 for a finger. A mouse press ends the typing and does its own job (`searchBoxPasses`, KAL-1053): after a search, the first press on a found file did nothing |
+| The right rail's page and zoom fields | typing | R3 (as before) |
 | Phone colour picker sheet | blocking | R4 (its backdrop tap only closes it) |
 | Modals and phone sheets with a backdrop | blocking | R4 (unchanged), R5 |
 
