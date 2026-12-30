@@ -34,7 +34,7 @@ function rows(t, options = {}) {
     mobileMode: false, isFeatureOn: () => true, ctx, annotationContextMenu: ctx, annotationsByPageRef: { current: { 2: { objects } } },
     getAnnotationGroupId, getCalloutGroupId, isUserLocked, resolveLayerId, resolveMenuTargets, sameMenuTargets, canFlipMark, FLIP_MENU_ROWS, canCopyMarkFormat,
     layerState: { layers: [{ id: DEFAULT_LAYER_ID, name: 'Base', visible: true }, { id: 'two', name: 'Office', visible: false }] },
-    document: window.document, requestAnimationFrame: f => f(), setPropertiesPanelOpen: spy('open'),
+    document: window.document, requestAnimationFrame: f => f(), setPropertiesPanelOpen: spy('open'), setPendingSvgSelection: ({ tick, ...what }) => { assert.ok(tick > 0); calls.push(['pick', what]); },
     moveSelectionToLayer: spy('layer'), groupSelection: spy('group'), ungroupSelection: spy('ungroup'), flipSelection: spy('flip'),
     markFormat: null, copyMarkFormat: spy('copy'), pasteMarkFormat: spy('paste'), closeAnnotationContextMenu: spy('close'),
     ...options,
@@ -55,14 +55,17 @@ function rows(t, options = {}) {
 
 test('Edit subject selects the live input, Edit note puts the caret last, phone omits both', t => {
   const { subjectItems, document, calls } = rows(t);
-  const [subject,note] = subjectItems();
+  const [subject,note] = subjectItems([0]);
   subject.onClick();
   assert.equal(document.activeElement.value, 'Door');
   assert.deepEqual([document.activeElement.selectionStart, document.activeElement.selectionEnd],[0,4]);
   note.onClick();
   assert.deepEqual([document.activeElement.selectionStart, document.activeElement.selectionEnd],[11,11]);
-  assert.deepEqual(calls, [['open', true],['close'],['open', true],['close']]);
-  assert.deepEqual(rows(t, {mobileMode:true}).subjectItems(), []);
+  // DELIBERATE ASSERTION CHANGE (KAL-1053): the mark is picked first. With the
+  // Hand it was not, so the panel had nothing to show and the row did nothing.
+  const pick = ['pick', { pageNumber: 2, annotationIndices: [0], surveyMarkerIds: [], exclusive: true }];
+  assert.deepEqual(calls, [pick,['open', true],['close'],pick,['open', true],['close']]);
+  assert.deepEqual(rows(t, {mobileMode:true}).subjectItems([0]), []);
 });
 
 test('group and ungroup preserve page and indices, skip singletons, marker groups and disabled rollouts', t => {

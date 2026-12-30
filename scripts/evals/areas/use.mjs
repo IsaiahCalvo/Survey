@@ -267,7 +267,27 @@ async function menus(t) {
   checks[`only ${row} menus opened`] = row >= 9; return t.share(checks);
 }
 
+/** Each row of a right-click menu, pressed once with the Hand: something on the screen must change. Copy and the bar's place show nothing by themselves, so the next menu must have changed. */
+async function menuRows(t, where) {
+  const user = await t.makeUser('use-menu'); const doc = await t.makeDoc(user, { name: `Menu ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) }); const page = await t.openWindow({ user, width: 1280 }); await t.openDoc(page, doc);
+  await t.draw(page, 'r', [0.2, 0.3, 0.4, 0.45]); await t.draw(page, 'o', [0.35, 0.4, 0.55, 0.6]); await t.idle(page); await t.button(page, 'Pan').click(); const checks = {};
+  const spot = where === 'page' ? [0.75, 0.75] : [0.2, 0.37]; const rest = async () => { const q = await t.at(page, 0.9, 0.9); await page.mouse.move(q.x, q.y); await t.wait(350); };
+  const open = async () => { const q = await t.at(page, ...spot); await page.mouse.click(q.x, q.y, { button: 'right' }); await t.wait(350); };
+  const list = () => page.evaluate(() => [...document.querySelectorAll('[role=menu] [role=menuitem]')].filter((e) => e.checkVisibility()).map((e) => ({ name: (e.getAttribute('aria-label') || e.innerText).trim(), off: e.disabled || e.getAttribute('aria-disabled') === 'true', more: e.getAttribute('aria-haspopup') != null && e.getAttribute('aria-haspopup') !== 'false' })));
+  await open(); const rows = await list(); await t.key(page, 'Escape', 250); const wakes = { 'Dock bar to bottom': 'Float bar by mark', Copy: 'Paste', 'Copy format': 'Paste format' };
+  for (const row of rows.filter((x) => !x.off && !x.more && !/^Delete page/.test(x.name))) {
+    await rest(); const before = await page.screenshot(); const marks = JSON.stringify(await t.marks(page)); await open();
+    const at = page.getByRole('menuitem', { name: row.name, exact: true }).filter({ visible: true }).first(); if (!(await at.count())) { checks[`${row.name}: gone from the menu`] = false; continue; }
+    await at.click({ timeout: 2000 }); await t.wait(700); await rest(); let done = t.differ(before, await page.screenshot()).count > 40;
+    if (!done && wakes[row.name]) { await open(); done = (await list()).some((x) => x.name.startsWith(wakes[row.name]) && !x.off); }
+    checks[row.name] = done; for (let n = 0; n < 3; n += 1) await t.key(page, 'Escape', 130);
+    if (JSON.stringify(await t.marks(page)) !== marks) { await t.key(page, 'Control+z', 500); await t.key(page, 'Escape', 130); }
+    if (row.name === 'Dock bar to bottom') { await open(); await page.getByRole('menuitem', { name: 'Float bar by mark' }).first().click(); await t.wait(300); }
+  }
+  return t.share(checks);
+}
 export default [
+  ...['mark', 'page'].map((where) => ({ name: `computer: every row of the right-click menu of a ${where} does something with the Hand on`, kind: 'works', once: true, run: (t) => menuRows(t, where) })),
   { name: 'computer: one press with a menu open', kind: 'works', once: true, run: menus },
   ...[true, false].flatMap((phone) => ['dark', 'light'].map((theme) => ({ name: `${phone ? 'phone' : 'computer'}: the panel of every kind of mark, ${theme}`, kind: 'look', once: true, run: (t) => panels(t, phone, theme) }))),
   ...[[0, 3], [4, 7], [8, 9], [10, 13]].map(([from, to]) => ({ name: `computer: each row of the panel does its own job: ${KINDS.slice(from, to + 1).join(', ')}`, kind: 'works', once: true, run: (t) => rows(t, from, to) })),
