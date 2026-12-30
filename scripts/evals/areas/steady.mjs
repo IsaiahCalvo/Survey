@@ -64,6 +64,27 @@ export default [
     },
   },
   {
+    name: 'the bar over picked words goes with them in a zoom, and they stay picked', kind: 'look',
+    async run(t) {
+      const user = await t.makeUser('words'); const page = await t.openWindow({ user }); await t.openDoc(page, await t.makeDoc(user, { name: 'Words.pdf' })); const share = {};
+      const words = () => page.evaluate(() => { const w = document.createTreeWalker([...document.querySelectorAll('.survey-pdfjs-page-div[data-page-number="1"]')].find((e) => e.checkVisibility({ visibilityProperty: true })), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/Sheet 1/.test(n.data)) { const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; } return null; });
+      await t.key(page, 'm', 400); const b = await words(); await page.mouse.move(b[0] + 3, b[1] + b[3] / 2); await t.wait(700); await t.drag(page, { x: b[0] + 2, y: b[1] + b[3] / 2 }, { x: b[0] + b[2] - 2, y: b[1] + b[3] / 2 }); await page.locator('[data-text-selection-quick-menu][data-visible=true]').waitFor({ timeout: 5000 }); await t.wait(400);
+      const film = async (name, act) => {
+        await page.evaluate(() => {
+          const shots = []; let on = true; const port = new MessageChannel(); port.port1.onmessage = () => { const w = window.getSelection().rangeCount ? window.getSelection().getRangeAt(0).getBoundingClientRect() : null; const m = document.querySelector('[data-text-selection-quick-menu][data-visible=true]')?.getBoundingClientRect(); if (w?.width && m) shots.push([w.left + w.width / 2, m.left + m.width / 2, w.width]); };
+          const step = () => { port.port2.postMessage(0); if (on) requestAnimationFrame(step); }; step(); window.filmed = () => { on = false; return shots; };
+        });
+        await act(); await t.wait(900); const shots = await page.evaluate(() => window.filmed()); if (!shots.length) { share[`${name}: no bar or no words`] = false; return; } const gap = shots.at(-1)[1] - shots.at(-1)[0]; const off = Math.round(Math.max(...shots.map(([w, m]) => Math.abs(m - w - gap)))); const moved = Math.max(...shots.map((x) => Math.abs(x[0] - shots[0][0]) + Math.abs(x[2] - shots[0][2])));
+        share[`${name}: ${off} px apart, words moved ${Math.round(moved)}, ${shots.length} frames`] = off <= 4 && moved > 20 && shots.length > 20;
+      };
+      const pinch = async (by) => { for (let i = 0; i < 4; i += 1) { await page.evaluate(([d, x, y]) => document.elementFromPoint(x, y).dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: d, clientX: x, clientY: y })), [by, b[0] + b[2] + 30, b[1] + 60]); await t.wait(45); } };
+      await film('zoom in', () => pinch(-14)); await film('zoom out', () => pinch(14));
+      const kept = () => page.evaluate(() => /Sheet 1/.test(window.getSelection().toString())); share['still picked after a pinch'] = await kept();
+      for (const press of ['Control+=', 'Control+=', 'Control+0']) { await page.keyboard.press(press); await t.wait(700); } share['still picked after the zoom keys'] = await kept();
+      return t.share(share);
+    },
+  },
+  {
     name: 'a screen nobody touches leaves the computer alone', kind: 'look',
     async run(t) {
       const user = await t.makeUser('rest'); const file = await t.makeDoc(user, { name: 'Rest.pdf' }); const page = await t.openWindow({ user }); const share = {};

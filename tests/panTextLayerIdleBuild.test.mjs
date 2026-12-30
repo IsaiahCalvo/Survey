@@ -25,6 +25,7 @@ function buildEffect() {
     'readPdfjsTextContent', 'pdfjsLib', 'idleOnlyRef', 'buildNowRef',
     'requestIdleCallback', 'cancelIdleCallback',
     'keepTextLayer', 'restoreTextLayer', 'textContentInSlices', 'textLayerKey', 'whenViewerStill',
+    'latestRef', 'carriedRef',
     body,
   );
 }
@@ -57,6 +58,7 @@ function harness({ idleOnly, withIdle = true }) {
     async () => ({ items: [] }), pdfjsLib, { current: idleOnly }, buildNowRef,
     withIdle ? requestIdle : undefined, withIdle ? cancelIdle : undefined,
     keepTextLayer, restoreTextLayer, textContentInSlices, textLayerKey, whenViewerStill,
+    { current: { pdf, pageNumber: 3, scale: 1, rotation: 0 } }, { current: null },
   );
   return Object.assign(h, { buildNowRef, cleanup });
 }
@@ -141,9 +143,34 @@ test('a page that comes back at the same size gets its kept layer at once, even 
     async () => { throw new Error('not read'); }, {}, { current: true }, buildNowRef,
     () => { log.push('idle-requested'); return 1; }, () => {},
     keepTextLayer, restoreTextLayer, textContentInSlices, textLayerKey, whenViewerStill,
+    { current: { pdf, pageNumber: 3, scale: 1, rotation: 0 } }, { current: null },
   );
   await flush();
   assert.deepEqual(log, ['availability:3:kept'], 'no idle wait, no page read, no measuring');
   assert.deepEqual(el.children, spans);
   assert.equal(el.attributes.style, 'width: 100px;');
+});
+
+test('a zoom keeps the built layer in place and only gives it the new scale, so picked words stay picked', async () => {
+  const pdf = { getPage: async () => { throw new Error('not read'); } };
+  const vars = {};
+  const el = { childNodes: ['words'], style: { setProperty(name, value) { vars[name] = value; } }, replaceChildren() { throw new Error('the words were taken out'); } };
+  const carried = { current: { items: [] } };
+  const latest = { current: { pdf, pageNumber: 3, scale: 2, rotation: 0 } };
+  const run = (scale, keep = () => { throw new Error('put away'); }) => buildEffect()(
+    { current: el }, pdf, 3, scale, 0, () => {},
+    async () => { throw new Error('not read'); }, {}, { current: false }, { current: null },
+    () => 1, () => {}, keep, () => { throw new Error('taken from the kept ones'); }, textContentInSlices, textLayerKey, whenViewerStill,
+    latest, carried,
+  );
+  const leave = run(2);
+  assert.equal(vars['--scale-factor'], '2');
+  latest.current = { ...latest.current, scale: 3 };
+  leave();
+  assert.ok(carried.current, 'handed to the next size');
+  let kept = 0;
+  const unmount = run(3, () => { kept += 1; });
+  assert.equal(vars['--scale-factor'], '3');
+  unmount();
+  assert.equal(kept, 1, 'put away for later when the page leaves');
 });

@@ -169,7 +169,7 @@ function useBesideAnchor(anchor, width, open) {
       if (card) Object.assign(card.style, { left: `${next.left}px`, top: `${next.top}px`, width: `${next.width}px` });
       setPos(next);
       return true;
-    });
+    }, window, () => document.querySelector(`[data-page-pin-anchor="${anchor}"]`));
   }, [anchor, width, open]);
   return [pos, cardRef];
 }

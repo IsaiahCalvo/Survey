@@ -238,6 +238,12 @@ function PdfjsTextLayer({ pdf, pageNumber, scale, rotation = 0, interactive = fa
     };
   }, [interactive]);
 
+  // A zoom changes only `--scale-factor`: every size and place in the layer
+  // hangs on it. The layer stays and takes the new value. Built again, it took
+  // the picked words with it: they were let go at the end of every zoom.
+  const latestRef = useRef(null);
+  latestRef.current = { pdf, pageNumber, scale, rotation };
+  const carriedRef = useRef(null);
   useEffect(() => {
     let cancelled = false;
     let task = null;
@@ -291,8 +297,13 @@ function PdfjsTextLayer({ pdf, pageNumber, scale, rotation = 0, interactive = fa
         if (!cancelled) built = textContent;
       } catch { /* cancelled or unsupported render — ignore */ }
     };
-    const restored = el ? restoreTextLayer(pdf, key, el) : null;
-    if (restored) {
+    const carried = carriedRef.current;
+    carriedRef.current = null;
+    const restored = !carried && el ? restoreTextLayer(pdf, key, el) : null;
+    if (carried) {
+      el.style.setProperty('--scale-factor', String(scale));
+      built = carried;
+    } else if (restored) {
       built = restored;
       onTextAvailability?.(pageNumber, restored);
     } else if (idleOnlyRef.current && typeof requestIdleCallback === 'function') {
@@ -311,7 +322,10 @@ function PdfjsTextLayer({ pdf, pageNumber, scale, rotation = 0, interactive = fa
       buildNowRef.current = null;
       if (idleId != null) cancelIdleCallback(idleId);
       try { task?.cancel?.(); } catch { /* noop */ }
-      if (built) keepTextLayer(pdf, key, el, built);
+      if (!built) return;
+      const now = latestRef.current;
+      if (now.scale !== scale && now.pdf === pdf && now.pageNumber === pageNumber && now.rotation === rotation) carriedRef.current = built;
+      else keepTextLayer(pdf, key, el, built);
     };
   }, [pdf, pageNumber, scale, rotation, onTextAvailability]);
 
