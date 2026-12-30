@@ -2630,13 +2630,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendWalkthruWalk = async ({ walk, template, categoryFor, links = [], project = walkthruTargetProject, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import from Walkthru.');
-    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { deletedJobDevices, deviceHomes, openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importJobMarkups }, { readFormAnswers, walkFormFiller }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, downloadWalkthruMedia }, { loadPdfjs }, { deletedJobDevices, deviceHomes, openWalkSheets }, { walkPhotos, walkVideos }, { readDrawnMarks, walkDrawnMarks }, { importJobMarkups }, { linkPages }, { readFormAnswers, walkFormFiller }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./utils/pdfWorkerConfig.js'),
       import('./suite/walkSheets.js'),
       import('./suite/handoffPhotos.js'),
       import('./suite/walkDrawnMarks.js'),
       import('./suite/jobMarkupImport.js'),
+      import('./suite/pageLinks.js'),
       import('./suite/walkFormAnswers.js'),
     ]);
     await makeRoomForJob(walk, here);
@@ -2673,6 +2674,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       drawnMarks: drawn,
       fillForm: walkFormFiller(answers),
       importMarkups: importJobMarkups,
+      linkPages,
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       addPdfToProject: async (sentFile, _name, _floor, replaced) => {
@@ -2770,12 +2772,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const sendOneJob = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
-    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { deletedJobDevices, deviceHomes, drawingsGone, openWalkSheets }, { movePlan, openWalkPages }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }, { linkPages }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { deletedJobDevices, deviceHomes, drawingsGone, openWalkSheets }, { movePlan, openWalkPages }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/jobOutlines.js'),
       import('./utils/pdfWorkerConfig.js'),
       import('./suite/categoryLinks.js'),
       import('./suite/jobMarkupImport.js'),
+      import('./suite/pageLinks.js'),
       import('./suite/jobSheets.js'),
       import('./suite/walkSheets.js'),
       import('./suite/planMove.js'),
@@ -2829,6 +2832,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       attachMedia: media.attach,
       download: walk.download,
       importMarkups: importJobMarkups,
+      linkPages,
       movePlan,
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),

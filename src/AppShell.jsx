@@ -30,6 +30,7 @@ import DriveSyncButton, { DriveSyncDialogs } from './components/DriveSyncButton.
 import { useDriveSyncBack } from './hooks/useDriveSyncBack.js';
 import OlderVersionBar from './components/OlderVersionBar.jsx';
 import { requestMarkCommentsFocus } from './services/markCommentsFocus.js';
+import { onDocumentLink, readDocumentLink, showDocumentPage } from './utils/documentLink.js';
 import { OPEN_VIEWER_SHARE_EVENT } from './utils/viewerShare.js';
 import { OPEN_EXPORT_PDF_EVENT, PRINT_DOCUMENT_EVENT } from './utils/exportPdfModes.js';
 import { shareMenuRows } from './utils/shareMenuRows.js';
@@ -1835,6 +1836,15 @@ export default function App({ devPreviewReturnTab = null }) {
       .catch(() => {});
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A link on one drawing to another opens it in a tab, not in the browser (KAL-1055).
+  useEffect(() => onDocumentLink(({ documentId }) => {
+    const doc = documents.find((entry) => String(entry?.id) === documentId);
+    if (!doc) return false;
+    handleDocumentSelect(doc, doc.filePath || doc.file_path || null);
+    recordDocumentOpened(doc.id, { userId: user?.id });
+    return true;
+  }));
+
   // Someone who opened an invite link while signed out comes back here after
   // signing in; send them on to the invite page so the invite is accepted.
   useEffect(() => {
@@ -1871,12 +1881,15 @@ export default function App({ devPreviewReturnTab = null }) {
     recordDocumentOpened(documentToOpen.id, { userId: user?.id });
 
     const url = new URL(window.location.href);
+    const pageLink = readDocumentLink(url.href);
+    if (pageLink) showDocumentPage(pageLink);
     // A mention email links to one comment (Nightly, 'mark-comments').
     const commentId = url.searchParams.get('comment');
     if (commentId && isFeatureOn('mark-comments')) {
       requestMarkCommentsFocus({ documentId: String(documentToOpen.id), commentId });
     }
     url.searchParams.delete('comment');
+    url.searchParams.delete('page');
     url.searchParams.delete('docId');
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
   }, [documents]); // eslint-disable-line react-hooks/exhaustive-deps
