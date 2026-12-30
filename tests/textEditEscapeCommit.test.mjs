@@ -180,3 +180,15 @@ test('a click with no press before it ends the typing, and first saves the words
   assert.match(overlaySrc, /document\.addEventListener\('click', onPresslessClick, true\)/);
   assert.match(overlaySrc, /document\.removeEventListener\('click', onPresslessClick, true\)/);
 });
+
+// A phone ends an app in the background with no pagehide or beforeunload, so
+// going behind is the last moment the words can be saved (KAL-1018).
+test('a phone that puts the app behind saves the words being typed, before the savers run', () => {
+  const start = overlaySrc.indexOf('const onBehind = () => {');
+  assert.ok(start > -1, 'TextEditOverlay must save when the app goes behind');
+  const body = overlaySrc.slice(start, overlaySrc.indexOf('};', start));
+  assert.match(body, /visibilityState === 'hidden'/);
+  assert.match(body, /pointer: coarse/, 'a computer keeps typing across window switches');
+  assert.match(body, /flush: true/);
+  assert.match(overlaySrc, /window\.addEventListener\('visibilitychange', onBehind, true\)/);
+});

@@ -136,7 +136,7 @@ export default function VersionCompareDialog({ older, newer, versions = [], onCl
   const viewRef = useRef(null);
   const canvasRef = useRef(null);
   // A keyboard-and-mouse screen gets the nudge hint; a phone has no arrow keys.
-  const [finePointer] = useState(() => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(pointer: fine)').matches);
+  const [finePointer] = useState(() => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   const [pdfs, setPdfs] = useState({}); // version id -> pdf.js document
   const [failed, setFailed] = useState(null);
   const [readAgain, setReadAgain] = useState(0);

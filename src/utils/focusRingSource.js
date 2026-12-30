@@ -60,7 +60,7 @@ export function installFocusRingSource(win = typeof window !== 'undefined' ? win
   installed = true;
   const doc = win.document;
   const options = { capture: true, passive: true };
-  if (win.matchMedia?.('(pointer: coarse)')?.matches) setSource(doc, 'pointer');
+  if (win.matchMedia?.('(pointer: coarse), (hover: none)')?.matches) setSource(doc, 'pointer');
   const keyMovedFocus = () => {
     pending = null;
     setSource(doc, 'keyboard');

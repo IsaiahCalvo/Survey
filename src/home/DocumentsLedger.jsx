@@ -190,6 +190,7 @@ export function DocumentActionMenu({ anchorRect, point = null, items, onClose, r
       <div
         ref={ref}
         role="menu"
+        aria-label="Actions"
         tabIndex={-1}
         className={`hub-menu documents-row-menu${opensUp ? ' opens-up' : ''}`}
         style={{ top, left, minWidth: menuWidth }}

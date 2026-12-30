@@ -3,6 +3,8 @@
  *     where fingers run tools, utils/pencilMode.js) opens "New note" there.
  *     Add drops the note where you clicked (one save, one Undo step, picked);
  *     Cancel drops nothing.
+ *     Words not added yet stay on the device (utils/keptWords.js): the next
+ *     "New note" in this document opens with them.
  *   - Note on the picked bar (NOTE_EDIT_EVENT) opens "Note" for the picked
  *     note, to read or change its words and colour.
  * The mark and its rules: utils/stickyNote.js. */
@@ -21,10 +23,11 @@ import {
   saveNoteLastColor,
   stickyNoteItem,
 } from '../utils/stickyNote.js';
+import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from '../utils/keptWords.js';
 
 const CONTROL = 'button, input, textarea, select, a[href], [role="menu"], [role="dialog"], [role="toolbar"], [contenteditable="true"], [data-shape-id]';
 
-export function StickyNoteDialog({ open, mode = 'create', initial = null, readOnly = false, onSubmit, onCancel }) {
+export function StickyNoteDialog({ open, mode = 'create', initial = null, readOnly = false, onType, onSubmit, onCancel }) {
   const tip = useTooltip();
   const [text, setText] = useState('');
   const [color, setColor] = useState(NOTE_COLORS[0].hex);
@@ -87,7 +90,7 @@ export function StickyNoteDialog({ open, mode = 'create', initial = null, readOn
         readOnly={readOnly}
         rows={5}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => { setText(e.target.value); onType?.(e.target.value); }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
             e.preventDefault();
@@ -130,9 +133,13 @@ export default function StickyNoteHost({
   hostRef,
   selectedNote = null, // { id, text, color } for the one picked note
   onPatchSelectedNote = null,
+  documentId = null,
+  userId = null,
 }) {
   // { mode: 'create', where: { clientX, clientY }, initial } | { mode: 'edit', initial }
   const [dialog, setDialog] = useState(null);
+  const newKey = keptWordsKey(userId, documentId, 'note-new');
+  const editKey = selectedNote ? keptWordsKey(userId, documentId, `note-edit-${selectedNote.id}`) : null;
   const armed = isActive && !readOnly && activeTool === STICKY_NOTE_TOOL_ID;
 
   useEffect(() => {
@@ -144,7 +151,7 @@ export default function StickyNoteHost({
     // swipe still pans); a pen or mouse press opens it at once.
     let pendingTouch = null; // { pointerId, x, y }
     const open = (clientX, clientY) => {
-      setDialog({ mode: 'create', where: { clientX, clientY }, initial: { text: '', color: readNoteLastColor() } });
+      setDialog({ mode: 'create', keepKey: newKey, where: { clientX, clientY }, initial: { text: readKeptWords(newKey)?.text || '', color: readNoteLastColor() } });
     };
     const onDown = (event) => {
       pendingTouch = null;
@@ -177,7 +184,7 @@ export default function StickyNoteHost({
       window.removeEventListener('pointercancel', onCancel, true);
       host.removeAttribute('data-sticky-note-tool');
     };
-  }, [armed, hostRef]);
+  }, [armed, hostRef, newKey]);
 
   // Leaving the tab closes an open card: it is portalled to <body>.
   useEffect(() => {
@@ -191,22 +198,26 @@ export default function StickyNoteHost({
     const onEdit = () => {
       const picked = selectedRef.current;
       if (!picked) return;
-      setDialog({ mode: 'edit', initial: { text: picked.text, color: picked.color } });
+      setDialog({ mode: 'edit', keepKey: editKey, initial: { text: readKeptWords(editKey)?.text || picked.text, color: picked.color } });
     };
     window.addEventListener(NOTE_EDIT_EVENT, onEdit);
     return () => window.removeEventListener(NOTE_EDIT_EVENT, onEdit);
-  }, [isActive]);
+  }, [isActive, editKey]);
 
   // Cleared at once on submit, so a second click before the re-render can't
   // place the same note twice.
   const dialogRef = useRef(dialog);
   dialogRef.current = dialog;
-  const close = useCallback(() => setDialog(null), []);
+  const close = useCallback(() => {
+    dropKeptWords(dialogRef.current?.keepKey);
+    setDialog(null);
+  }, []);
   const submit = useCallback(({ text, color }) => {
     const current = dialogRef.current;
     dialogRef.current = null;
     setDialog(null);
     if (!current) return;
+    dropKeptWords(current.keepKey);
     saveNoteLastColor(color);
     if (current.mode === 'edit') {
       onPatchSelectedNote?.({ text, color });
@@ -222,6 +233,7 @@ export default function StickyNoteHost({
       mode={dialog?.mode || 'create'}
       initial={dialog?.initial || null}
       readOnly={readOnly}
+      onType={(text) => keepWords(dialogRef.current?.keepKey, { text })}
       onSubmit={submit}
       onCancel={close}
     />

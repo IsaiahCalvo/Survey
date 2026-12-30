@@ -121,6 +121,17 @@ test('mounted lasso result moves and resizes through normal selection paths', as
   await act(async () => mounted.root.unmount());
 });
 
+test('a select box ends where the finger lifts, with no move sent first (slow Android)', async () => {
+  const mounted = await mountLayer({ selectionMode: 'rectangle' });
+  await act(async () => {
+    mounted.svg.dispatchEvent(pointer('pointerdown', 5, 5));
+    mounted.svg.dispatchEvent(pointer('pointermove', 50, 50));
+    mounted.svg.dispatchEvent(pointer('pointerup', 95, 95));
+  });
+  assert.equal(mounted.svg.querySelectorAll('[data-resize-handle]').length, 8);
+  await act(async () => mounted.root.unmount());
+});
+
 test('mounted lasso clears its trail when a tool switch or zoom takes over', async () => {
   const mounted = await mountLayer();
   await act(async () => { mounted.svg.dispatchEvent(pointer('pointerdown', 10, 10)); mounted.svg.dispatchEvent(pointer('pointermove', 20, 20)); });

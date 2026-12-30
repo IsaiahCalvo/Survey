@@ -155,7 +155,7 @@ test('a reason is a code with words of the page\'s own, never words from the add
   const browser = browserAt('https://walkthru.kalvoe.com/walkthrough/1');
   const url = new URL(accountsUrl('signIn', { reason: 'expired' }, browser));
   assert.equal(url.searchParams.get('reason'), 'expired');
-  assert.match(readAccountsRequest(url).reason, /ran out/);
+  assert.match(readAccountsRequest(url).reason, /sign-in expired\. Sign in again to keep saving/);
   assert.equal(new URL(accountsUrl('signIn', { reason: 'Call this number' }, browser)).searchParams.has('reason'), false);
   assert.equal(readAccountsRequest(new URL('https://accounts.kalvoe.com/sign-in?reason=Call+this+number')).reason, '');
   assert.equal(readAccountsRequest(new URL('https://accounts.kalvoe.com/sign-in?reason=toString')).reason, '');

@@ -80,6 +80,7 @@ import { MOTION_MS } from '../utils/motion.js';
 import { subscribeSideRoom } from '../sidebar/panelLayoutStore.js';
 import { SELECTION_CONTROLS } from '../utils/markMenuPlacement.js';
 import { isTypingTarget } from '../utils/typingTarget.js';
+import { ownPressOnly } from '../utils/ownPress.js';
 import { liftScaleChipOverBar } from '../utils/phoneBarChip.js';
 import './SelectionQuickBar.css';
 
@@ -1374,6 +1375,7 @@ export default function SelectionQuickBar({
     <div
       ref={barRef}
       className="selection-quick-bar"
+      {...ownPressOnly}
       data-selection-quick-bar="true"
       data-visible={visible ? 'true' : 'false'}
       data-side={look.side}
