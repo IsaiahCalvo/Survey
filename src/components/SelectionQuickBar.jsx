@@ -147,6 +147,14 @@ const visibleRect = (element) => {
 // height or no width, so it framed nothing and the bar never showed for it.
 // It is framed as wide as its end grabbers instead.
 const HAIRLINE_PAD = 8;
+// Firefox answers for a group from the frame before, just as a pick shows its
+// handles: up to 33 px too wide, and the bar stood off its middle until the
+// next press. What the group holds is right at once.
+const GROUP_PARTS = 'rect, circle, ellipse, path, line, polyline, polygon, image, text';
+const controlRects = (element) => {
+  const parts = element.tagName === 'g' ? Array.from(element.querySelectorAll(GROUP_PARTS), visibleRect).filter(Boolean) : [];
+  return parts.length ? parts : [visibleRect(element)].filter(Boolean);
+};
 const cssEscape = (value) => String(value).replace(/["\\]/g, '\\$&');
 const hairlineRect = (element) => {
   const rect = element?.getBoundingClientRect?.();
@@ -298,8 +306,7 @@ function readSelection(items, { measureEdit = false } = {}) {
     if (svg.getAttribute('data-selection-chrome-inert') === 'true') inert = true;
     if (svg.querySelector('[data-selection-lock-badge]')) locked = true;
     svg.querySelectorAll(SELECTION_CONTROLS).forEach((overlay) => {
-      const rect = visibleRect(overlay);
-      if (rect) rects.push(rect);
+      rects.push(...controlRects(overlay));
     });
     // Rotate grabbers: a shape's (where its degree box opens too) and a
     // counter pin's, which floats out past the tail and outside the frame.
