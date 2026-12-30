@@ -21,6 +21,12 @@
   const seen = (within) => [...(within ?? document).querySelectorAll(controls)].map((el) => ({ el, name: name(el), at: spot(el) })).filter((c) => c.at && c.name);
   // A button in the strip down the left edge, scrolled out of sight or not.
   const inStrip = (el) => { const box = el.getBoundingClientRect(); return box.width > 2 && box.left >= 0 && box.right < 60 && !el.closest("header, [role=toolbar][aria-orientation=horizontal]") && !(box.top > 40 && box.top < 80 && spot(el)) && getComputedStyle(el).visibility === "visible"; };
+  // On a phone held sideways, a card or a sheet scrolls too.
+  const inCard = (el) => {
+    if (innerHeight > 500 || el.closest(".survey-pdfjs-page-div") || getComputedStyle(el).visibility !== "visible" || el.getBoundingClientRect().width < 2) return false;
+    for (let up = el.parentElement; up; up = up.parentElement) if (/auto|scroll/.test(getComputedStyle(up).overflowY) && up.scrollHeight > up.clientHeight) { const room = up.getBoundingClientRect(); return room.top < innerHeight && room.bottom > 0 && room.left < innerWidth && room.right > 0; }
+    return false;
+  };
   window.toolsWalk = {
     /** Every control a finger can press now, by name. */
     names: () => seen().filter((c) => !off(c.el)).map((c) => c.name),
@@ -29,7 +35,7 @@
       let found = seen().filter((c) => !off(c.el) && test.test(c.name));
       // On a short screen the tools' strip scrolls: bring the tool up.
       if (!found.length) {
-        const away = [...document.querySelectorAll(controls)].find((el) => test.test(name(el)) && !off(el) && inStrip(el));
+        const away = [...document.querySelectorAll(controls)].find((el) => test.test(name(el)) && !off(el) && (inStrip(el) || inCard(el)));
         away?.scrollIntoView({ block: "center", behavior: "instant" });
         if (away) found = seen().filter((c) => !off(c.el) && test.test(c.name));
       }

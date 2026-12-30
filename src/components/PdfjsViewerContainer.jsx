@@ -181,7 +181,11 @@ const GAP = 16;
 const PAD = 20;
 const MOBILE_GAP = 12;
 const MOBILE_PAD_X = 14;
-const MOBILE_PAGE_MAX_WIDTH = 390;
+// Only for the phone's zoom-out floor: a quarter of the full width of a phone
+// held sideways is wider than a whole page that fits its height. It capped the
+// fits too, so Fit width filled half of a phone held sideways, and the widest
+// iPhones showed a strip at each side of a page (KAL-1018).
+const MOBILE_FLOOR_PAGE_WIDTH = 390;
 const MIN_SCALE = 0.01;
 const MAX_SCALE = 40;
 // Physical iPhones terminate WKWebView's content process around 9-10x even
@@ -297,19 +301,19 @@ function resolveLayoutMetrics(isMobileSurface) {
         padX: MOBILE_PAD_X,
         padTop: 0,
         padBottom: 0,
-        maxPageWidth: MOBILE_PAGE_MAX_WIDTH,
+        floorPageWidth: MOBILE_FLOOR_PAGE_WIDTH,
       }
     : {
         gap: GAP,
         padX: PAD,
         padTop: 0,
         padBottom: 0,
-        maxPageWidth: null,
+        floorPageWidth: null,
       };
 }
-function getFitWidthForContainer(containerWidth, metrics) {
+function getFloorWidthForContainer(containerWidth, metrics) {
   const available = Math.max(1, Number(containerWidth) - metrics.padX * 2);
-  return metrics.maxPageWidth ? Math.min(available, metrics.maxPageWidth) : available;
+  return metrics.floorPageWidth ? Math.min(available, metrics.floorPageWidth) : available;
 }
 // Zoom-out floor: a quarter of fit width, Drawboard's (pdfZoomMath.js). The
 // height is no longer part of it; the argument stays for the callers. Callers
@@ -317,7 +321,7 @@ function getFitWidthForContainer(containerWidth, metrics) {
 // (a 5-column Grid fits below a quarter of one page's fit, KAL-707).
 function getMinimumScaleForLayout(dims, containerHeight, metrics, containerWidth) {
   return getWidthFitMinimumScale({
-    viewportWidth: getFitWidthForContainer(containerWidth, metrics),
+    viewportWidth: getFloorWidthForContainer(containerWidth, metrics),
     pageWidths: dims.filter((dim) => !dim.hidden).map((dim) => dim.w),
     absoluteMinimumScale: MIN_SCALE,
     maximumScale: MAX_SCALE,
@@ -2367,14 +2371,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           gap: metrics.gap,
           padTop: metrics.padTop,
           padBottom: metrics.padBottom,
-          maxPageWidth: metrics.maxPageWidth,
         }) : NaN;
         const fit = !hasViewport ? scaleRef.current : Number.isFinite(fitPageScale) && fitPageScale > 0
           ? Math.min(getMaximumScaleForLayout(sizes, isMobileSurface), Math.max(
             getMinimumScaleForLayout(spreadModeRef.current === 'single' ? sizes : [{ w: firstRowW }], el.clientHeight, metrics, cw),
             fitPageScale,
           ))
-          : Math.max(0.2, Math.min(2, getFitWidthForContainer(cw, metrics) / (sizes[0]?.w || 612)));
+          : Math.max(0.2, Math.min(2, getFloorWidthForContainer(cw, metrics) / (sizes[0]?.w || 612)));
         setScale(fit); scaleRef.current = fit; prevScaleRef.current = fit;
         phoneOpenFitScaleRef.current = hasViewport ? fit : null;
         setLiveZoom(1); liveZoomRef.current = 1;
@@ -6349,7 +6352,6 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         gap: metrics.gap,
         padTop: metrics.padTop,
         padBottom: metrics.padBottom,
-        maxPageWidth: metrics.maxPageWidth,
       });
     }
     const before = scaleRef.current;
@@ -6778,7 +6780,6 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       gap: metrics.gap,
       padTop: metrics.padTop,
       padBottom: metrics.padBottom,
-      maxPageWidth: metrics.maxPageWidth,
     });
     const fill = Number(options.fill) > 0 ? Number(options.fill) : 0.4;
     const wanted = Math.min((bandW * fill) / w, (bandH * fill) / h);

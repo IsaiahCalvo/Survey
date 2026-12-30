@@ -65,6 +65,14 @@ export async function walk(hand, { only, word = "Page" } = {}) {
   };
 
   const [wide, high] = await ask("size()");
+  // A phone held sideways fits a page the size of a stamp: fill the width first.
+  const short = high < 500;
+  if (short) {
+    await press("^View$");
+    await press("^Fit width$");
+    await press("^View$");
+    await wait(900);
+  }
   // Spots on the page that no bar covers, as shares of the open space.
   const [left, top, width, height] = await ask("page()");
   const x0 = Math.max(left, 52) + 8;
@@ -75,8 +83,9 @@ export async function walk(hand, { only, word = "Page" } = {}) {
   // Each new mark takes the next free cell, so none lies on another.
   let cell = 0;
   const free = () => {
-    const [column, row] = [cell % 4, Math.floor(cell / 4) % 7];
+    const [column, row] = short ? [cell % 8, Math.floor(cell / 8) % 3] : [cell % 4, Math.floor(cell / 4) % 7];
     cell += 1;
+    if (short) return (x, y) => at(0.01 + column * 0.12 + x * 0.09, 0.2 + row * 0.27 + y * 0.18);
     return (x, y) => at(0.02 + column * 0.25 + x * 0.19, 0.2 + row * 0.11 + y * 0.075);
   };
   await shot("tools-start");
@@ -103,7 +112,8 @@ export async function walk(hand, { only, word = "Page" } = {}) {
         const id = await adds(async () => {
           if (CORNERS.test(tool)) {
             // Wide apart: the tick stands beside the last corner.
-            const corners = [at(0.08, 0.68), at(0.7, 0.68), at(0.7, 0.92)];
+            const [near, far] = short ? [0.25, 0.92] : [0.68, 0.92];
+            const corners = [at(0.08, near), at(0.7, near), at(0.7, far)];
             for (const spot of corners) { await tap(spot); await wait(450); }
             await tap(corners.at(-1));
           } else if (/^(Counter|Note)/.test(tool)) await tap(c(0.5, 0.5));

@@ -14,4 +14,20 @@ name: ios-open-in-survey
       - tapOn:
           text: "More|Page Menu"
           optional: true
+# Safari's own tip can come up over the menu just then ("View Bookmarks, Share
+# Menu, and Open Tabs"). Putting it away can shut the menu too, so open it again.
+- runFlow:
+    when:
+      visible:
+        id: "TipView"
+    commands:
+      - tapOn: "Close|dismiss popup"
+      - waitForAnimationToEnd
+      - runFlow:
+          when:
+            notVisible: "Share"
+          commands:
+            - tapOn:
+                text: "More|Page Menu"
+                optional: true
 - tapOn: "Share"
