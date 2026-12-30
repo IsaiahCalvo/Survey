@@ -30,6 +30,10 @@ no cleared selection — that press was aimed at the popover, not the page.
 The Pan tool is exempt (its press never marks, so its drag still pans), and
 wheel, trackpad and two-finger gestures are never touched. A right-click still
 opens its menu.
+A menu that only listens for its own outside press breaks this rule: it closes,
+and the armed tool draws a mark behind it (Share, Toolbars, View, Opacity and
+Endings did, KAL-1065). Use `watchLightPopover`; `tests/dismissRules.test.mjs`
+fails on a menu that doesn't.
 
 **R3 Typing.** While you are typing — in the text editor on the page, in a
 field inside an open popover, or in a search box — the first press outside

@@ -4,6 +4,7 @@ import Icon from '../Icons';
 import { useTooltip } from './Tooltip';
 import MenuGlide from './MenuGlide.jsx';
 import './AnnotationDropdown.css';
+import { registerLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 /**
@@ -64,6 +65,10 @@ export default function AnnotationDropdown({
   const tip = useTooltip();
   const [focusedIndex, setFocusedIndex] = useState(0);
   const optionRefs = useRef([]);
+  const hostRef = useRef(null);
+  const contentRef = useRef(null);
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
   const keepEditorFocusForCycleRef = useRef(false);
   const editorFocusElementRef = useRef(null);
   const selectedIndex = options.findIndex((option) => option.value === value);
@@ -88,6 +93,19 @@ export default function AnnotationDropdown({
     document.addEventListener('pointerdown', onPagePress, true);
     return () => document.removeEventListener('pointerdown', onPagePress, true);
   }, [open, onOpenChange]);
+
+  // R2 (dismissRules.js): on the bare page that press only closes the menu, so
+  // the armed tool draws nothing. Registered once per opening: a fresh entry
+  // on every render would climb over a menu opened from this one. Radix keeps
+  // Escape.
+  useEffect(() => {
+    if (!open) return undefined;
+    return registerLightPopover({
+      contains: (target) => Boolean(hostRef.current?.contains(target) || contentRef.current?.contains(target)),
+      close: () => onOpenChangeRef.current?.(false),
+      escape: false,
+    });
+  }, [open]);
 
   const moveFocus = (event, currentIndex) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -125,7 +143,7 @@ export default function AnnotationDropdown({
 
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
-      <div className={`annotation-dropdown ${className}`.trim()} {...markerProps}>
+      <div ref={hostRef} className={`annotation-dropdown ${className}`.trim()} {...markerProps}>
         <Popover.Trigger asChild>
           <button
             ref={triggerRef}
@@ -161,6 +179,7 @@ export default function AnnotationDropdown({
       </div>
       {renderContent(
         <Popover.Content
+          ref={contentRef}
           className={`annotation-dropdown__popover ${contentClassName}`.trim()}
           aria-label={dialogLabel}
           data-annotation-dropdown-popover="true"

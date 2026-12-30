@@ -26,7 +26,7 @@ const { code } = await transformWithOxc([
   'import React,{useState,useMemo,useEffect,useLayoutEffect,useCallback,useRef} from '+JSON.stringify(import.meta.resolve('react'))+';',
   'import {pickSurveyRowItems,SURVEY_LIST_SEARCH_FROM,filterSurveyListItems} from '+JSON.stringify(new URL('../src/utils/surveyPickLists.js',import.meta.url).href)+';',
   `
-  const Icon=()=>null, NoteStyleIcon=Icon, tip=()=>({}), useTooltip=()=>tip, useBackLayer=()=>{};
+  const Icon=()=>null, NoteStyleIcon=Icon, tip=()=>({}), useTooltip=()=>tip, useBackLayer=()=>{}, watchLightPopover=()=>()=>{};
   const useToolBarHidden=()=>useState(false), useToolBarCompact=()=>useState(false), usePinnedTools=()=>({visible:false}),
     useWorkspaces=()=>[], WORKSPACE_NAME_MAX=80, registerLightPopover=()=>()=>{};
   const pass=({children})=>children, Toggle=React.createContext(null);

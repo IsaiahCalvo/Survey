@@ -14,6 +14,7 @@ import {
   presenceRowForUser,
   presenceState,
 } from './presenceIdentity.js';
+import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 /**
@@ -122,12 +123,11 @@ export default function PresenceAvatars({
   // A tapped-open list closes on a press anywhere else, or on Escape.
   useEffect(() => {
     if (!pinnedOpen) return undefined;
-    const onDown = (e) => { if (!rootRef.current?.contains(e.target)) setPinnedOpen(false); };
+    const stopWatching = watchLightPopover({ contains: (target) => Boolean(rootRef.current?.contains(target)), close: () => setPinnedOpen(false), escape: false });
     const onKey = (e) => { if (e.key === 'Escape') { setPinnedOpen(false); setHoverOpen(false); } };
-    document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('pointerdown', onDown, true);
+      stopWatching();
       document.removeEventListener('keydown', onKey);
     };
   }, [pinnedOpen]);

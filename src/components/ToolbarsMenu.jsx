@@ -16,6 +16,7 @@ import { useToolBarCompact, useToolBarHidden } from '../utils/toolBarVisibility'
 import { getPinnedToolsStore, usePinnedTools } from '../pinnedTools/pinnedToolsShared.jsx';
 import Icon from '../Icons';
 import { WORKSPACE_NAME_MAX, applyLayout, captureLayout, deleteWorkspace, saveWorkspace, useWorkspaces } from '../utils/workspaces';
+import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 /** A window with its top bar (Lucide-style, 24 grid, 1.5 stroke). */
@@ -145,20 +146,20 @@ export function ToolbarsMenu({ renderButton, pinnedToolsOn = false, panelState =
     const cardRef = useRef(null);
     useEffect(() => {
         if (!open) return undefined;
-        const onPointerDown = (event) => {
-            if (buttonRef.current?.contains(event.target) || cardRef.current?.contains(event.target)) return;
-            setOpen(false);
-        };
+        const stopWatching = watchLightPopover({
+            contains: (target) => Boolean(buttonRef.current?.contains(target) || cardRef.current?.contains(target)),
+            close: () => setOpen(false),
+            escape: false,
+        });
         const onKeyDown = (event) => {
             if (event.key !== 'Escape') return;
             event.stopPropagation();
             setOpen(false);
             buttonRef.current?.focus();
         };
-        document.addEventListener('pointerdown', onPointerDown, true);
         document.addEventListener('keydown', onKeyDown, true);
         return () => {
-            document.removeEventListener('pointerdown', onPointerDown, true);
+            stopWatching();
             document.removeEventListener('keydown', onKeyDown, true);
         };
     }, [open]);
