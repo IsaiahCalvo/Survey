@@ -1,11 +1,9 @@
 // Nightly beta 'conditional-lines', kept hidden (owner 2026-10-27: "wire it
 // in, hide it"): a checklist line shows only once another line has a
 // certain answer, e.g. Address only when Protocol is OSDP.
-import zlib from 'node:zlib';
-import * as Y from 'yjs';
-import { bytesToPgHex } from '../../supabase/functions/_shared/pgBytea.js';
 import { E2E_ACCOUNTS, E2E_SURVEY } from './accounts.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { readKeptVersion, writeKeptVersion } from './keptTemplateVersion.mjs';
 
 const [CABLE, FRAME, DOOR] = E2E_SURVEY.checklist;
 let original = null;
@@ -16,58 +14,7 @@ let original = null;
 // agent offer says "Survey template updated" (#2293). So the drawing's own
 // binding is read first and put back exactly as it was, or removed if it had
 // none.
-const BINDING = `surveyTemplateBinding:${E2E_SURVEY.templateId}`;
-const META_MAP = 'annoMeta'; // annotationDocStore.js
 let prior = null;
-const hexBytes = (hex) => Buffer.from(String(hex).replace(/^\\x/, ''), 'hex');
-
-// The whole stored doc: the snapshot, then every update after it, a page at
-// a time (the API caps one read at 1,000 rows; annotationDocSync.js pages the
-// same way). A failed read throws, so it never looks like "key absent".
-const UPDATE_PAGE_ROWS = 500;
-async function storedDoc() {
-  const admin = adminClient();
-  const doc = new Y.Doc();
-  const { data: snap, error: snapError } = await admin.from('annotation_snapshots').select('snapshot, at_seq, encoding_version').eq('document_id', E2E_SURVEY.documentId).maybeSingle();
-  if (snapError) throw snapError;
-  let cursor = 0;
-  if (snap?.snapshot) {
-    let bytes = hexBytes(snap.snapshot);
-    if (Number(snap.encoding_version) === 2) bytes = zlib.gunzipSync(bytes);
-    Y.applyUpdate(doc, bytes);
-    cursor = Number(snap.at_seq) || 0;
-  }
-  for (;;) {
-    const { data: rows, error } = await admin.from('annotation_updates').select('seq, data').eq('document_id', E2E_SURVEY.documentId).gt('seq', cursor).order('seq').limit(UPDATE_PAGE_ROWS);
-    if (error) throw error;
-    for (const row of rows || []) Y.applyUpdate(doc, hexBytes(row.data));
-    if (!rows || rows.length < UPDATE_PAGE_ROWS) break;
-    cursor = Number(rows[rows.length - 1].seq);
-  }
-  return doc;
-}
-
-async function restoreBinding() {
-  const doc = await storedDoc();
-  const meta = doc.getMap(META_MAP);
-  const same = prior.had
-    ? JSON.stringify(meta.get(BINDING)) === JSON.stringify(prior.value)
-    : !meta.has(BINDING);
-  if (same) return;
-  const before = Y.encodeStateVector(doc);
-  doc.transact(() => { if (prior.had) meta.set(BINDING, prior.value); else meta.delete(BINDING); });
-  const owner = await apiClientFor(E2E_ACCOUNTS.owner);
-  const { error } = await owner.rpc('append_annotation_update', {
-    p_document_id: E2E_SURVEY.documentId,
-    p_client_id: `e2e-conditional-lines-${Date.now()}`,
-    p_client_seq: 1,
-    p_data: bytesToPgHex(Y.encodeStateAsUpdate(doc, before)),
-  });
-  if (error) throw error;
-  const after = (await storedDoc()).getMap(META_MAP);
-  expect(after.has(BINDING)).toBe(prior.had);
-  if (prior.had) expect(after.get(BINDING)).toEqual(prior.value);
-}
 
 // Text lines, so the spec can blank its answers again (a pick-one answer
 // cannot be cleared, and the specs after this one need D-1-17 blank).
@@ -82,8 +29,7 @@ test.beforeAll(async () => {
   const { data, error } = await adminClient().from('templates').select('config').eq('id', E2E_SURVEY.templateId).single();
   if (error) throw error;
   original = data.config;
-  const meta = (await storedDoc()).getMap(META_MAP);
-  prior = { had: meta.has(BINDING), value: structuredClone(meta.get(BINDING) ?? null) };
+  prior = await readKeptVersion();
 });
 
 // Both clean-up steps run even if the first fails, and either failure fails
@@ -97,7 +43,7 @@ test.afterAll(async () => {
     } catch (err) { failures.push(err); }
   }
   if (prior) {
-    try { await restoreBinding(); } catch (err) { failures.push(err); }
+    try { await writeKeptVersion(prior); } catch (err) { failures.push(err); }
   }
   if (failures.length === 1) throw failures[0];
   if (failures.length > 1) throw new AggregateError(failures, 'conditional-lines clean-up failed twice');
