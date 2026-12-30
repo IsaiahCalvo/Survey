@@ -2,7 +2,7 @@
 // every frame of a zoom, and a screen nobody touches costs the computer nothing.
 const PARTS = '[data-resize-handle],[data-rotation-handle],[data-line-grabber],[data-add-vertex] > circle,.selection-quick-bar,[data-text-edit-action],[data-page-pin-anchor],.poly-creation-preview [data-hold-size],[data-measure-for]';
 // Lines of a fixed thickness: a grabber's ring, a pick's frame. A box as Chrome gives it leaves the ring out, so it is read on its own.
-const LINES = '[data-line-grabber],[data-handle="midpoint"],[data-resize-handle^="vertex-"]:not([data-handle-hit-pad]),[data-callout-grabber],[data-box-move-grip] > circle,[data-rotation-handle] > circle:last-of-type,[data-counter-rotate-grabber] > circle:last-of-type,[data-pick-frame],[data-cloud-frame]';
+const LINES = '[data-line-grabber],[data-handle="midpoint"],[data-resize-handle^="vertex-"]:not([data-handle-hit-pad]),[data-callout-grabber],[data-box-move-grip] > circle,[data-rotation-handle] > circle:last-of-type,[data-counter-rotate-grabber] > circle:last-of-type,[data-pick-frame],[data-cloud-frame],.search-highlight-svg-rect';
 /** Zoom in and out with a pinch; every part's size on each painted frame, as the most it strayed from where it began. */
 async function pinch(t, page) {
   await page.evaluate(([sel, lines]) => {
@@ -65,6 +65,7 @@ export default [
       await t.key(page, 't', 300); await t.drag(page, await t.at(page, 0.3, 0.4), await t.at(page, 0.5, 0.45)); await page.keyboard.type('Words'); await t.key(page, 'Escape', 400); await pick(0.31, 0.41); await film('A picked text box');
       await t.key(page, 'q', 300); await t.drag(page, await t.at(page, 0.55, 0.4), await t.at(page, 0.7, 0.45)); await page.keyboard.type('Note'); await t.key(page, 'Escape', 400); await pick(0.71, 0.455); await film('A picked callout');
       await t.key(page, 'g', 300); for (const [x, y] of [[0.35, 0.55], [0.5, 0.55], [0.5, 0.63]]) { const q = await t.at(page, x, y); await page.mouse.click(q.x, q.y); await t.wait(250); } await t.key(page, 'Enter', 400); await pick(0.42, 0.55); await film('A picked polygon');
+      await page.keyboard.press('Control+f'); await t.wait(600); await page.keyboard.type('Sheet', { delay: 30 }); await page.locator('[data-search-highlight-layer]').first().waitFor({ timeout: 8000 }); await page.keyboard.press('Enter'); await t.wait(900); await film('A word found by search');
       return t.share(share);
     },
   },

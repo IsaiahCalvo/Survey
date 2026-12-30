@@ -189,4 +189,26 @@ export default [
       return t.share(checks);
     },
   },
+  {
+    name: 'a page keeps its own scale when the page before it is deleted, after Undo and after a reload', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('ownscale'); const page = await t.openWindow({ user }); await t.openDoc(page, await t.makeDoc(user, { name: 'Own scale.pdf' })); const checks = {};
+      const pages = async () => { if (!await t.button(page, 'Page 1').isVisible().catch(() => false)) { await t.button(page, 'Pages').click(); await t.wait(700); } };
+      const go = async (n) => { await pages(); await t.button(page, `Page ${n}`).click(); await t.wait(1100); };
+      const length = async () => { await t.button(page, 'Measure').click(); await t.wait(300); await t.button(page, 'Length').click(); await t.wait(300); };
+      // "Set scale" shows on a page that has none.
+      const unscaled = async (count) => { const out = []; for (let n = 1; n <= count; n += 1) { await go(n); if (await page.locator('[data-measure-no-scale]').filter({ visible: true }).count()) out.push(n); } return out.join(' '); };
+      await go(2); await length(); await page.locator('[data-measure-no-scale]').getByRole('button', { name: 'Set scale' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Set page scale' }); await dialog.locator('[data-measure-preset-option="1/4"]').click(); await dialog.locator('[data-measure-apply]').click(); await t.wait(700);
+      let none = await unscaled(3); checks[`set on page 2 (none on ${none})`] = none === '1 3';
+      await t.button(page, 'Page 1').click({ button: 'right' }); await t.wait(300); await page.getByRole('menuitem', { name: /^Delete/ }).filter({ visible: true }).first().click(); await t.wait(600);
+      const sure = page.getByRole('dialog').getByRole('button', { name: /^Delete/ }); if (await sure.isVisible().catch(() => false)) await sure.click(); await t.wait(1800);
+      none = await unscaled(2); checks[`page 1 deleted (none on ${none})`] = none === '2';
+      await page.keyboard.press('Control+z'); await t.wait(1800); await t.key(page, 'Escape'); await length();
+      none = await unscaled(3); checks[`after Undo (none on ${none})`] = none === '1 3';
+      await t.idle(page); await page.reload(); await t.drawn(page); await t.wait(1500); await length();
+      none = await unscaled(3); checks[`after a reload (none on ${none})`] = none === '1 3';
+      return t.share(checks);
+    },
+  },
 ];
