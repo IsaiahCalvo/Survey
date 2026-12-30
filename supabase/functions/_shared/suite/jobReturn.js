@@ -211,6 +211,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         const tag = clean(marker.name) || sent.tag;
         const location = clean(marker.location);
         const evidence = fieldEvidence(marker, checklistLabelOf);
+        const evidenceNow = { ...evidence };
         // Keep the original wire values when the displayed text was untouched.
         if (evidence.notes === collectNodePlainNote({ notes: sent.notes })) delete evidence.notes;
         if (evidence.description === clean(sent.description)) delete evidence.description;
@@ -223,6 +224,21 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         };
         if (location) item.location = location;
         else delete item.location;
+        // What the note and the answers were when Plot last sent them, so Plot changes only what this person changed
+        // and keeps what someone else sent it since.
+        const had = marker.suiteWalkBaseline;
+        delete item.was;
+        if (had?.answers && typeof had.note === 'string') {
+          const now = Object.fromEntries((evidenceNow.checklistAnswers || []).map(({ id, selection }) => [id, selection]));
+          const changed = (evidenceNow.notes || '') !== had.note.trim() || clean(evidenceNow.description) !== clean(had.description)
+            || [...Object.keys(now), ...Object.keys(had.answers)].some((id) => now[id] !== had.answers[id]);
+          if (changed) item.was = { notes: had.note, answers: had.answers };
+          for (const key of ['notes', 'checklist', 'checklistAnswers']) {
+            const value = changed ? evidenceNow[key] : sent[key];
+            if (value !== undefined) item[key] = value;
+            else delete item[key];
+          }
+        }
         // A Building, Wing or Floor goes back only when the field changed it.
         const base = marker.suiteWalkBaseline;
         for (const key of PLACES) {
@@ -683,9 +699,20 @@ export function jobPagesOf(projectDocuments, manifest = null) {
   return pages;
 }
 
+/**
+ * Plot's own id for each of its marks here. Plot can draw one mark in pieces (a measurement and its number, ink with a
+ * hole): the mark goes back as itself, never as one of its pieces.
+ */
+export function sentMarkIds(documents, manifest) {
+  const ids = new Map();
+  for (const entry of documents.flatMap((doc) => importedJobMarkups(doc, manifest))) {
+    if (!ids.has(entry.id) || !PLOT_MARK_PIECE.test(entry.sourceId)) ids.set(entry.id, entry.sourceId);
+  }
+  return ids;
+}
+
 export function collectJobMarkups(documents, manifest, marksByDoc, matchedPages = jobPagesOf(documents, manifest)) {
-  const importedById = new Map(documents.flatMap((doc) =>
-    importedJobMarkups(doc, manifest).map((entry) => [entry.id, entry.sourceId])));
+  const importedById = sentMarkIds(documents, manifest);
   return [...matchedPages.values()].flatMap((at) =>
     markupsFromPage(marksByDoc.get(at.documentId)?.[at.pageNumber], at).map((mark) => {
       const originalId = importedById.get(mark.id);

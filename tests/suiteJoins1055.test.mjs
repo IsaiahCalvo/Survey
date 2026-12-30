@@ -12,6 +12,7 @@ import { plotReturnManifest, readReturnDocuments, withFieldChanges } from '../sr
 import { deletedJobDevices, deviceHomes, drawingsGone, openWalkSheets } from '../src/suite/walkSheets.js';
 import { connectWaiting } from '../src/suite/templateRule.js';
 import { JOB_MARKUPS_META, jobMarkupKey } from '../src/suite/jobReturn.js';
+import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { openJobSheets } from '../src/suite/jobSheets.js';
 import { arrivalWords, readProjectFiles, walkNoteOf } from '../src/suite/suiteArrival.js';
 import { sharedChecklist } from '../src/suite/typicalChecklists.js';
@@ -40,8 +41,7 @@ function project() {
   };
   const files = () => [...docs.values()].map((doc) => ({ id: doc.id, markers: doc.markers, plotJob: doc.meta[PLOT_JOB_META] || null, walkDevices: doc.meta[WALK_DEVICES_META] || null }));
   const bring = (job, more = {}) => sendWalkToProject({
-    ...more,
-    supabase: null, walk: jobToWalk(job, []), template, moduleId: 'm1', categoryFor: { 'entry:e-cam': 'c-cam' },
+    supabase: null, walk: jobToWalk(job, []), template, moduleId: 'm1', ...more, categoryFor: { 'entry:e-cam': 'c-cam' },
     deletedHere: deletedJobDevices(files(), 'job-1'), homes: deviceHomes(files(), 'job-1'),
     download: async () => ({ data: new Blob(['pdf']), error: null }),
     addPdfToProject: async (_file, name) => {
@@ -373,4 +373,112 @@ test('a job in no Project finds only its own drawings when it comes again', asyn
     readFile: async () => null, sheets: [{ name: 'Hoboken - B01 Floor 1.pdf', floor: walk.floors[0] }, { name: 'Hoboken - C02 New.pdf', floor: {} }],
   });
   assert.equal((await place(walk.floors[0], new Blob(['x']))).document.id, 'f1');
+});
+
+test('marks nobody touched go back to Plot as untouched, whole and with the walk\'s own id, and a changed one with its number', () => {
+  const byPage = {};
+  const meta = {};
+  let n = 0;
+  const handle = {
+    getByPage: () => byPage, applyByPage: (next) => Object.assign(byPage, next), getMeta: (key) => meta[key] ?? null, setMeta: (key, value) => { meta[key] = value; },
+  };
+  const style = { width: 2, opacity: 1 };
+  const scale = { ppu: 72, unit: 'ft', ratio: 1 };
+  const length = { id: 'len', shape: 'line', color: '#ff0000', style, points: [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.1 }], measure: { kind: 'length', scale } };
+  const path = { id: 'way', shape: 'polyline', color: '#ff0000', style, points: [{ x: 0.5, y: 0.5 }, { x: 0.6, y: 0.5 }, { x: 0.6, y: 0.7 }] };
+  const bring = (jobId, marks) => importJobMarkups({ handle, floor: { markups: marks.map((mark) => ({ pageNumber: 1, mark: { kind: 'markup', pageId: jobId === 'walk-1' ? 'P1' : 'B01', ...mark } })) }, pageSize: () => PAGE, jobId, newId: () => `new-${n += 1}` });
+  bring('walk-1', [length, path]);
+  // Plot sends its copy of the path in pieces, and no mark for the length.
+  bring('job-1', [{ ...path, id: 'field-mark-way' }, { ...path, id: 'field-mark-way:reading', shape: 'text', text: '18 ft', points: [{ x: 0.55, y: 0.55 }] }]);
+  const back = () => plotReturnManifest({
+    job: { id: 'job-1', name: 'Hoboken' },
+    documents: [{
+      documentId: 'd', name: 'Hoboken - B01.pdf', markers: {}, marks: byPage, importedMarkups: meta[JOB_MARKUPS_META],
+      plotJob: { jobId: 'job-1', name: 'Hoboken', pages: [{ pageNumber: 1, pageId: 'B01', page: PAGE }] },
+    }],
+  }).annotations;
+  const first = back();
+  const walkMark = first.find((mark) => mark.walkMarkId);
+  assert.equal(walkMark.walkMarkId, 'len');
+  assert.equal(walkMark.untouched, true);
+  const whole = first.find((mark) => mark.shape === 'polyline');
+  assert.equal(whole.id, 'field-mark-way', 'the mark, not its number');
+  assert.equal(whole.untouched, true);
+  const object = byPage[1].objects.find((one) => one.id === meta[JOB_MARKUPS_META].find((entry) => entry.sourceId === 'field-mark-way').id);
+  object.strokeWidth = 6;
+  const changed = back().find((mark) => mark.id === 'field-mark-way');
+  assert.equal(changed.untouched, undefined);
+  assert.equal(changed.style.width, 6);
+});
+
+test('a length measured in Survey goes back to Plot with its number, and a turned box Plot sent keeps its angle', () => {
+  const objects = [
+    { id: 'm', type: 'line', x1: 100, y1: 100, x2: 244, y2: 100, left: 100, top: 100, width: 144, height: 0, stroke: '#ff0000', strokeWidth: 1, data: { id: 'm', type: 'measure', measure: { kind: 'length', scale: { ptPerUnit: 14.4, unit: 'ft' } } } },
+    { id: 'box', type: 'rect', left: 100, top: 60, width: 80, height: 40, angle: 30, stroke: '#ff0000', strokeWidth: 1 },
+  ];
+  const { annotations } = plotReturnManifest({
+    job: { id: 'job-1', name: 'Hoboken' },
+    documents: [{
+      documentId: 'd', name: 'Hoboken - B01.pdf', markers: {}, marks: { 1: { objects } },
+      importedMarkups: [{ jobId: 'job-1', id: 'box', sourceId: 'field-mark-box', pageId: 'B01', pageNumber: 1, page: PAGE, key: jobMarkupKey({ pageId: 'B01', id: 'field-mark-box' }) }],
+      plotJob: { jobId: 'job-1', name: 'Hoboken', pages: [{ pageNumber: 1, pageId: 'B01', page: PAGE }] },
+    }],
+  });
+  const measured = annotations.find((mark) => mark.id === 'm');
+  assert.equal(measured.measure?.kind, 'length');
+  assert.match(measured.reading || '', /10/);
+  assert.equal(annotations.find((mark) => mark.id === 'field-mark-box').rotationDeg, 30);
+});
+
+test('a red line the field drew stays one mark when the as-built comes, keeps a later change, and its deletion reaches Plot', () => {
+  let byPage = { 1: { objects: ['red-1', 'red-2'].map((id, i) => ({ id, type: 'rect', left: 400 + 120 * i, top: 100, width: 80, height: 40, stroke: '#ff0000', strokeWidth: 5, data: { id, type: 'rect' } })) } };
+  const meta = {};
+  const handle = { getByPage: () => byPage, applyByPage: (next) => { byPage = { ...byPage, ...next }; }, getMeta: (key) => meta[key] ?? null, setMeta: (key, value) => { meta[key] = value; } };
+  const fromPlot = ['red-1', 'red-2'].map((id, i) => ({
+    pageNumber: 1, mark: { kind: 'markup', id: `field-mark-${id}`, pageId: 'B01', shape: 'rectangle', color: '#ff0000', style: { width: 2, opacity: 1 }, points: [{ x: 0.4 + 0.12 * i, y: 0.2 }, { x: 0.48 + 0.12 * i, y: 0.28 }] },
+  }));
+  const bring = () => importJobMarkups({ handle, floor: { markups: fromPlot }, pageSize: () => PAGE, jobId: 'job-1', newId: () => 'copy' });
+  bring();
+  bring();
+  assert.deepEqual(byPage[1].objects.map((one) => [one.id, one.strokeWidth]), [['red-1', 5], ['red-2', 5]]);
+  byPage = { 1: { objects: byPage[1].objects.slice(0, 1) } };
+  bring();
+  assert.equal(byPage[1].objects.length, 1, 'a deleted one stays out');
+  const back = plotReturnManifest({
+    job: { id: 'job-1', name: 'Hoboken' },
+    documents: [{ documentId: 'd', name: 'Hoboken - B01.pdf', markers: {}, marks: byPage, importedMarkups: meta[JOB_MARKUPS_META], plotJob: { jobId: 'job-1', name: 'Hoboken', pages: [{ pageNumber: 1, pageId: 'B01', page: PAGE }] } }],
+  });
+  assert.deepEqual(back.annotations.map((mark) => [mark.id, mark.untouched, mark.style.width]), [['field-mark-red-1', undefined, 5]]);
+  assert.ok(back.inspectedMarkups.some((mark) => mark.id === 'field-mark-red-2'), 'Plot is told it is gone');
+});
+
+test('two crews on one job: a job that comes again adds the other crew\'s lines and answers to this one\'s', async () => {
+  const { mergedNote } = await import('../supabase/functions/_shared/suite/walkthruHandoff.js');
+  assert.equal(mergedNote('Desk', 'Desk\nOne', 'Desk\nTwo'), 'Desk\nOne\nTwo');
+  assert.equal(mergedNote('Desk\nLadder', 'Desk\nLadder\nOne', 'Desk'), 'Desk\nOne', 'a line taken out here stays out');
+  assert.equal(mergedNote('Desk', 'Desk 2', 'Desk 3'), 'Desk 3', 'both changed one line: this one stays');
+  assert.equal(mergedNote('Desk', 'Desk 2', 'Desk'), 'Desk 2');
+});
+
+test('two crews on one job: a send back says what the note and answers were, and the job that comes again brings both crews', async () => {
+  const listed = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-cam', name: 'Camera', libraryEntryId: 'e-cam', checklist: [{ id: 'cable', text: 'Cable in' }, { id: 'plate', text: 'Plate on' }] }] }] };
+  const answer = (id, label, selection) => ({ id, label, selection });
+  const job = (more) => plotJob([{ ...item(1), ...more }, item(2)]);
+  const p = project();
+  await p.bring(job({ notes: 'Desk note', checklistAnswers: [answer('plate', 'Plate on', 'Y')] }), { template: listed });
+  const marker = () => p.docs.get('doc-1').markers[p.keyOf('doc-1', 'cam-1')];
+  assert.deepEqual((await p.sendBack()).items, [], 'nothing changed, nothing sent');
+
+  marker().note = { ...marker().note, text: 'Desk note\nCrew two' };
+  marker().checklistResponses = { ...marker().checklistResponses, cable: { selection: 'N' } };
+  const [back] = (await p.sendBack()).items;
+  assert.deepEqual(back.was, { notes: 'Desk note', answers: { plate: 'Y' } });
+  assert.equal(back.notes, 'Desk note\nCrew two');
+
+  // Crew one's line and its other answer to Plate on, taken in Plot meanwhile.
+  await p.bring(job({ notes: 'Desk note\nCrew one', checklistAnswers: [answer('plate', 'Plate on', 'N')] }), { template: listed });
+  assert.equal(marker().note.text, 'Desk note\nCrew one\nCrew two');
+  assert.deepEqual([marker().checklistResponses.plate.selection, marker().checklistResponses.cable.selection], ['N', 'N']);
+  const [again] = (await p.sendBack()).items;
+  assert.deepEqual(again.was, { notes: 'Desk note\nCrew one', answers: { plate: 'N' } });
 });

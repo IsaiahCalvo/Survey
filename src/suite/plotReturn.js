@@ -11,9 +11,12 @@ import JSZip from 'jszip';
 import { markerMedia, packMedia } from './jobMedia.js';
 import {
   JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, jobMarkupKey, jobPagesOf, keptJobMarkups,
-  withReturnPageSizes, writeReturnJob,
+  sentMarkIds, withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
-import { surveyMarkups } from './surveyMarkup.js';
+import { markPrint, surveyMarkups } from './surveyMarkup.js';
+import {
+  MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
+} from '../utils/measure/measureScale.js';
 import { deletedJobDevices } from './walkSheets.js';
 import { PLOT_JOB_META } from './walkthruHandoff.js';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
@@ -22,28 +25,58 @@ const words = (value) => (typeof value === 'string' && value.trim() ? value.trim
 const baseName = (name) => String(name || '').trim().replace(/\.(pdf|kvjob)$/i, '');
 const SHEET = /^([A-Z]{1,3}\d{1,3}(?:\.\d+)?)(?=\s|$)/i;
 
+const WORD_MARKS = new Set(['highlight', 'underline', 'strikeout', 'squiggly']);
+
 /**
  * The red lines with how each looks here: its width, dashes and Fill, and a note's type size and box. Plot sized a
  * field note itself before, tiny and in a box nobody drew.
  */
 export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedPages = jobPagesOf(documents, manifest)) {
-  const sentAs = new Map(documents.flatMap((doc) => (doc.importedMarkups || [])
-    .filter((entry) => entry.jobId === manifest?.job?.suiteJobId).map((entry) => [entry.id, entry.sourceId])));
+  const sentAs = sentMarkIds(documents, manifest);
+  const jobId = manifest?.job?.suiteJobId;
   const looks = new Map();
+  const untouched = new Set();
+  const fromWalk = new Map();
+  for (const doc of documents) {
+    const entries = doc.importedMarkups || [];
+    for (const entry of entries) if (entry.jobId !== jobId && entry.sourceId && !sentAs.has(entry.id)) fromWalk.set(entry.id, entry.sourceId);
+    const prints = new Map(entries.filter((entry) => entry.print && (entry.jobId === jobId || fromWalk.has(entry.id))).map((entry) => [entry.id, entry]));
+    if (!prints.size) continue;
+    for (const page of Object.values(marksByDoc.get(doc.documentId) || {})) {
+      for (const object of (Array.isArray(page) ? page : page?.objects) || []) {
+        const entry = prints.get(String(object?.data?.id || object?.id || ''));
+        if (entry && markPrint(object, entry.page) === entry.print) untouched.add(entry.id);
+      }
+    }
+  }
+  const asSent = new Set(documents.flatMap((doc) => (doc.importedMarkups || []).filter((entry) => untouched.has(entry.id)).map((entry) => entry.key)));
+  const scales = new Map(documents.map((doc) => [doc.documentId, normalizeMeasureScaleMeta(doc.measureScales)]));
   for (const at of matchedPages.values()) {
-    for (const form of surveyMarkups(marksByDoc.get(at.documentId)?.[at.pageNumber], at)) {
+    const page = marksByDoc.get(at.documentId)?.[at.pageNumber];
+    const scale = pageScaleFromObjects(Array.isArray(page) ? page : page?.objects) || metaScaleForPage(scales.get(at.documentId), at.pageNumber);
+    for (const form of surveyMarkups(page, { ...at, scale })) {
       if (form.id && form.style) looks.set(jobMarkupKey({ ...form, id: sentAs.get(form.id) || form.id }), form);
     }
   }
   const sent = new Set(sentAs.values());
-  return markups.map((mark) => {
+  return markups.map((one) => {
+    // Plot offers its designer only what the field changed.
+    // A mark only the walk sent says which: Plot may show it as something else, a length as its own Dimension.
+    const walkMarkId = fromWalk.get(one.id);
+    const mark = {
+      ...one, ...(asSent.has(jobMarkupKey(one)) || (walkMarkId && untouched.has(one.id)) ? { untouched: true } : {}),
+      ...(walkMarkId ? { walkMarkId } : {}),
+    };
     const form = mark.id ? looks.get(jobMarkupKey(mark)) : null;
+    // Plot draws a mark on words its own way, so it only has to know which it is.
+    if (form && WORD_MARKS.has(form.shape)) return { ...mark, wordMark: form.shape };
     if (!form || form.shape !== mark.shape) return mark;
     return {
       ...mark, style: form.style,
+      ...(form.measure && form.reading ? { measure: form.measure, reading: form.reading } : {}),
       ...(form.box ? { box: form.box } : {}),
       // A box drawn at an angle goes with its own corners, not as the upright box around them.
-      ...(form.rotationDeg && !sent.has(mark.id) && ['rectangle', 'cloud'].includes(form.shape) ? { points: form.points.slice(0, 4), rotationDeg: form.rotationDeg } : {}),
+      ...(form.rotationDeg && ['rectangle', 'cloud'].includes(form.shape) ? { points: form.points.slice(0, 4), rotationDeg: form.rotationDeg } : {}),
       // A Callout's line has its own color in the look, so its color here is its words'.
       ...(form.shape === 'callout' && !sent.has(mark.id) ? { color: form.color } : {}),
     };
@@ -71,6 +104,7 @@ export async function readReturnDocuments({ client, projectId, documentId = null
         markers: handle.getSurveyMarkers() || {},
         importedMarkups: handle.getMeta(JOB_MARKUPS_META),
         plotJob: structuredClone(handle.getMeta(PLOT_JOB_META) || null),
+        measureScales: handle.getMeta(MEASURE_SCALES_META_KEY) || null,
         marks: handle.getByPage() || {},
       });
     } finally {
@@ -220,7 +254,7 @@ function changesOnly(item, sent, photographed) {
   const retagged = item.tag !== sent.tag;
   const relocated = Boolean(item.location) && item.location !== sent.location;
   const placed = PLACES.some((key) => item[key]);
-  const noted = EVIDENCE.some((key) => !same(item[key], sent[key]));
+  const noted = Boolean(item.was) || EVIDENCE.some((key) => !same(item[key], sent[key]));
   if (!moved && !retagged && !relocated && !placed && !noted && !photographed) return null;
   if (!moved) delete out.position;
   if (!retagged) delete out.tag;

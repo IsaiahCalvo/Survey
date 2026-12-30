@@ -266,6 +266,22 @@ function withoutNoteText(raw) {
   return rest;
 }
 
+/**
+ * Two people changed one note since both held `was`: `theirs` with the lines `mine` took out and put in, so neither
+ * loses a word. Where both changed the same line, `mine` stays whole. Plot does the same with what comes back to it.
+ */
+export function mergedNote(was, theirs, mine) {
+  const linesOf = (text) => String(text ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
+  const [old, other, own] = [linesOf(was), linesOf(theirs), linesOf(mine)];
+  const same = (a, b) => a.join('\n') === b.join('\n');
+  if (same(own, old)) return theirs;
+  if (same(other, old) || same(other, own)) return mine;
+  const out = old.filter((line) => !own.includes(line));
+  if (out.some((line) => !other.includes(line))) return mine;
+  const kept = String(theirs).split('\n').filter((line) => !out.includes(line.trim()));
+  return [...kept, ...own.filter((line) => !old.includes(line) && !other.includes(line))].join('\n').trim();
+}
+
 function mergeIncomingMarkerNote(priorRawNote, incomingText, incomingAudioRefs, baselineText = undefined) {
   const prev = parseMarkerNote(priorRawNote);
   const prevText = extractWalkthruNoteText(prev.text ?? '');
@@ -274,7 +290,9 @@ function mergeIncomingMarkerNote(priorRawNote, incomingText, incomingAudioRefs, 
   // note changed in Survey since stays, as does any note on a marker from
   // before the baseline was kept (baselineText undefined).
   const untouched = baselineText !== undefined && prevText === (baselineText || '');
-  const nextText = (untouched && incomingText) ? incomingText : (prevText || incomingText || '');
+  const nextText = (untouched && incomingText) ? incomingText
+    : baselineText !== undefined && prevText && incomingText ? mergedNote(baselineText, incomingText, prevText)
+      : (prevText || incomingText || '');
   const prevMedia = Array.isArray(prev.media) ? prev.media : [];
   const existingIds = new Set(prevMedia.map((m) => m?.id).filter(Boolean));
   const existingPaths = new Set(prevMedia.map((m) => m?.path).filter(Boolean));
@@ -873,10 +891,12 @@ function landingOf(landing) {
 /**
  * The checklist answers a job file brings for a device, under the ids of its
  * Category's own checklist here: the same id, else the same words. An answer
- * already given in Survey is never changed. A device that waits for a Category
+ * given or changed in Survey stays; one still as the last job file brought it
+ * (`before`) follows the job. `brought` is what this one says. A device that waits for a Category
  * keeps its answers as they came, with their words: it has no checklist to say them.
  */
-function withAnswers(kept, node, category, waiting) {
+function withAnswers(kept, node, category, waiting, before = null) {
+  const brought = {};
   const checklistResponses = { ...kept };
   const items = (category?.checklist || category?.items || []).filter((item) => item && typeof item === 'object');
   const words = (value) => (clean(value) || '').toLowerCase();
@@ -888,10 +908,12 @@ function withAnswers(kept, node, category, waiting) {
     const id = own?.id ?? (waiting ? clean(answer.id) : null);
     if (id == null) { left += 1; continue; }
     const label = !own && waiting ? clean(answer.label) : null;
-    if (checklistResponses[id]?.selection == null) checklistResponses[id] = { ...checklistResponses[id], selection: answer.selection };
+    brought[id] = answer.selection;
+    const given = checklistResponses[id]?.selection;
+    if (given == null || given === before?.[id]) checklistResponses[id] = { ...checklistResponses[id], selection: answer.selection };
     if (label && !checklistResponses[id].label) checklistResponses[id] = { ...checklistResponses[id], label };
   }
-  return { checklistResponses, left };
+  return { checklistResponses, left, brought };
 }
 
 export function buildWalkMarkers(input) {
@@ -1051,6 +1073,7 @@ export function buildWalkMarkers(input) {
       const keepSpot = !movedByJob && !movedByWalk && prior.marker.bounds && prior.marker.pageNumber != null;
       // It had no spot, or came over from another sheet: this is its first one here.
       const firstSpot = Boolean(bounds && clean(node.origin_page_id) && !prior.marker.bounds);
+      const fromJob = Boolean(clean(node.origin_page_id));
       const underPlot = fromWalkApp && Boolean(plotDevices?.[suiteId]);
       const { merged, suiteWalkBaseline } = (underPlot ? walkUnderPlot : mergeFieldEditedText)(prior.marker, fromWalk);
       const priorBaseline = prior.marker.suiteWalkBaseline;
@@ -1068,7 +1091,7 @@ export function buildWalkMarkers(input) {
       // Its own Category's checklist takes the answers, also when that isn't the one the job names.
       const settledIn = clean(prior.marker.categoryId) && !isWaitingMarker(prior.marker)
         ? categoriesOf(moduleOf(template, prior.marker.moduleId ?? moduleId)).find((c) => c.id === prior.marker.categoryId) : null;
-      const answers = withAnswers(prior.marker.checklistResponses, node, settledIn || category, !settledIn && !target);
+      const answers = withAnswers(prior.marker.checklistResponses, node, settledIn || category, !settledIn && !target, priorBaseline?.answers);
       answersLeft += answers.left;
       const nextNote = (noteText || incomingAudioRefs.length)
         ? mergeIncomingMarkerNote(prior.marker.note, noteText, incomingAudioRefs, baselineNote)
@@ -1089,6 +1112,8 @@ export function buildWalkMarkers(input) {
           ...suiteWalkBaseline,
           note: (underPlot ? '' : noteText) || (clearedByJob ? '' : baselineNote) || '',
           ...(walkWords ? { walk: walkWords } : {}),
+          // The answers the last job file brought, so a send back says only the ones changed here.
+          ...(fromJob ? { answers: answers.brought } : priorBaseline?.answers ? { answers: priorBaseline.answers } : {}),
           ...(nextSpot ? { spot: nextSpot } : {}),
           // The photos and voice notes already brought (deviceMedia.js).
           ...(Array.isArray(priorBaseline?.media) ? { media: priorBaseline.media } : {}),
@@ -1116,6 +1141,7 @@ export function buildWalkMarkers(input) {
         ...walkBaselineOf(fromWalk, incomingNoteText),
         ...(fromWalkApp ? { walk: walkBaselineOf(fromWalk, incomingNoteText) } : {}),
         ...(bounds && !clean(node.origin_page_id) ? { spot: walkSpotOf(bounds, pageNumber) } : {}),
+        ...(clean(node.origin_page_id) ? { answers: answers.brought } : {}),
       },
       checklistResponses: answers.checklistResponses,
       entityId: entity?.id ?? null,

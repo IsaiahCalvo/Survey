@@ -206,7 +206,8 @@ test('two job returns preserve field evidence, marker edits and redline IDs', as
     const blob = await writeReturnJob(opened.zip, returned);
     opened = await openJobFile(await blob.arrayBuffer());
     assert.deepEqual(opened.manifest.items, [
-      { ...manifest.items[0], ...evidence, ...edit },
+      // The first trip says what the note and answers were before; the second changed neither.
+      { ...manifest.items[0], ...evidence, ...edit, ...(hop === 0 ? { was: { notes: '', answers: {} } } : {}) },
       ...manifest.items.slice(1),
     ]);
     assert.deepEqual(opened.manifest.annotations, [
