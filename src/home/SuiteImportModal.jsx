@@ -20,7 +20,7 @@ import { isFileDrag, nextDragDepth } from '../utils/fileDrop.js';
 import { failureWords } from '../utils/failureWords.js';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { showToast } from '../utils/toast';
-import { QUICK_PAPERS, keepPaper, lastPaper, sheetPaths, sheetSize } from './newImport.js';
+import { QUICK_PAPERS, driveWord, keepPaper, lastPaper, sheetPaths, sheetSize } from './newImport.js';
 
 const SIZE_OPTIONS = BLANK_PAGE_SIZES.map((size) => ({ value: size.id, label: size.label }));
 const APPS = ['Walkthru', 'Plot'];
@@ -229,10 +229,6 @@ export default function SuiteImportModal({
 
   const list = lists[app] || {};
   const rows = list.rows || [];
-  const cloudSide = (linked) => {
-    if (!signedIn) return 'Sign in';
-    return linked === false ? 'Connect' : null;
-  };
   const microsoftLinked = drives ? Boolean(drives.microsoft?.connected) : null;
   const googleLinked = drives ? Boolean(drives.google?.connected) : null;
   const formats = `PDF, Visio, Excel${accept?.includes('.kvjob') ? ', job file' : ''}${accept?.includes('image/') ? ' or photo' : ''}`;
@@ -328,13 +324,13 @@ export default function SuiteImportModal({
               />
             </>}
             <Row
-              icon="oneDrive" words="OneDrive / SharePoint" side={cloudSide(microsoftLinked)} disabled={busy}
+              icon="oneDrive" words="OneDrive / SharePoint" side={driveWord({ signedIn, connected: microsoftLinked })} disabled={busy}
               onClick={() => leaveFor(signedIn ? () => onMicrosoft({ linked: microsoftLinked === true }) : onSignIn)}
             />
             <Row
               icon="googleDrive" words="Google Drive"
               disabled={busy || (signedIn && !onGoogle)}
-              side={doing === 'google' ? <Spinner size={14} color="currentColor" /> : signedIn && !onGoogle ? 'Not in this build' : cloudSide(googleLinked)}
+              side={doing === 'google' ? <Spinner size={14} color="currentColor" /> : signedIn && !onGoogle ? 'Not in this build' : driveWord({ signedIn, connected: googleLinked })}
               onClick={() => (signedIn ? run('google', onGoogle) : leaveFor(onSignIn))}
             />
             {apps.map((name) => {

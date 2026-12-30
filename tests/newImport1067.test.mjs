@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  QUICK_PAPERS, SHEET_ROOM, keepPaper, keepWork, knownWork, lastPaper, sheetPaths, sheetSize, workIsStale,
+  QUICK_PAPERS, SHEET_ROOM, driveWord, keepPaper, keepWork, knownWork, lastPaper, sheetPaths, sheetSize, workIsStale,
 } from '../src/home/newImport.js';
 import { BLANK_PAGE_SIZES, BLANK_PAPERS, blankPageBox } from '../src/utils/blankPdf.js';
 import { isPaperTemplate } from '../src/home/paperTemplates.js';
@@ -68,4 +68,13 @@ test('one live walk or one Plot job in a Project is enough, and one row of each 
   assert.ok(seen.some((call) => call.join() === 'walkthru.walkthroughs,is,archived_at,'));
   assert.ok(seen.some((call) => call.join() === 'plot_list_jobs,not,project_id,is,'));
   await assert.rejects(askOtherAppWork(client({ data: [] }, { error: new Error('offline') })), /offline/);
+});
+
+test('a drive says the same word for the same state in every app', () => {
+  assert.equal(driveWord({ signedIn: false, connected: null }), 'Sign in');
+  assert.equal(driveWord({ signedIn: false, connected: false }), 'Sign in');
+  assert.equal(driveWord({ signedIn: true, connected: false }), 'Connect');
+  assert.equal(driveWord({ signedIn: true, connected: null }), null, 'the server has not answered yet');
+  assert.equal(driveWord({ signedIn: true, connected: true }), null);
+  assert.equal(driveWord({ signedIn: false, connected: true }), null, "Plot's OneDrive needs no Kal Voe account");
 });
