@@ -4389,7 +4389,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       );
       if (saved?.waiting_to_send) return true; // on this device; sent later
       notifyLibraryChangedInOtherTabs();
-      await refetchProjects();
+      // Saved. The window that asked waits for this answer, not for the lists.
+      void refetchProjects().catch(() => null);
       return true;
     } catch (err) {
       if (err?.code === 'PROJECT_NAME_CHANGED') {
@@ -4398,7 +4399,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         showToast(current?.name
           ? `This project was renamed to “${current.name}” somewhere else, so your rename wasn’t saved. Rename it again if you still want to.`
           : 'This project changed somewhere else, so your rename wasn’t saved. Try again.', 'warn');
-        return false;
+        return 'changed';
       }
       console.error('[ProjectRename] survey-hub:error', serializeError(err));
       showToast(isNoEditAccessError(err) ? err.message
@@ -4431,8 +4432,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       // The saved row's updated_at is the database's own time; it orders
       // this rename against ones from other screens.
       confirmLocalRename(doc.id, renameToken, saved?.updated_at);
-      await refetchDocuments();
-      await refetchAllDocuments();
+      // Saved. The window that asked waits for this answer, not for the lists.
+      void refetchDocuments().then(() => refetchAllDocuments()).catch(() => null);
       return true;
     } catch (err) {
       console.error('[DocumentRename] survey-hub:error', serializeError(err));
