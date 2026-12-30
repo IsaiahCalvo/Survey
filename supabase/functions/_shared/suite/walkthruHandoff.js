@@ -45,6 +45,8 @@ export const FILED_AS_META = 'suite.filedAs';
 export const WALK_DEVICES_META = 'suite.walkDevices';
 /** When the last send of each walk or job was made, by its id, so an older one opened later is asked about (olderSend.js). */
 export const SENT_AT_META = 'suite.sentAt';
+/** The Project the last send put this drawing in. In another one now, somebody moved it (movedDrawings.js). */
+export const ARRIVED_IN_META = 'suite.arrivedIn';
 /** By Plot job: the devices and red lines made here that went to Plot, so one deleted since stays out when Plot sends it back. */
 export const SENT_TO_PLOT_META = 'suite.sentToPlot';
 /** In that list, what went before there was a Plot job: the job Plot makes of it has an id of its own. */

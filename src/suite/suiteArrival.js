@@ -5,7 +5,7 @@
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
-import { FILED_AS_META, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
+import { ARRIVED_IN_META, FILED_AS_META, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds, templateVersions } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
@@ -201,6 +201,38 @@ export async function projectWithJob({ supabase, projectIds, openDoc, walk, inAr
   return null;
 }
 
+/**
+ * The drawings of this walk or job that somebody moved from this Project to another one (KAL-1055). Sent again, each would
+ * come in as a new file with none of the crew's work. A set another Project got from a send of its own is not one of
+ * these: each drawing keeps where it arrived. One from before that was kept counts when the rest of its set is here.
+ * @returns {Promise<{drawings:Array<object>, projects:Array<{id:string, name:string}>, all:boolean}|null>}  `all`: none is left here
+ */
+export async function movedDrawings({ supabase, projectId, openDoc, walk, here }) {
+  if (!projectId || !here?.files) return null;
+  const isOurs = fromWalk(walk);
+  const ours = here.files.filter(isOurs);
+  const titles = titlesNotIn(here.files, walk);
+  if (!titles.length) return null;
+  const { data: mine } = await supabase.rpc('plot_my_projects');
+  const others = new Map((mine || []).filter((row) => row.project_id !== projectId && ['owner', 'editor'].includes(row.role)).map((row) => [row.project_id, row.name]));
+  if (!others.size) return null;
+  const { data } = await supabase.from('documents').select('id, name, file_path, content_sha256, project_id').in('project_id', [...others.keys()])
+    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
+  const names = jobNames(walk);
+  const rows = (data || []).filter((row) => names.some((name) => isNamedFor(row.name, name)) || titles.some((title) => endsWith(row.name, title)));
+  if (!rows.length) return null;
+  const sent = new Set(floorsOf(walk).flatMap((floor) => [...devicesOn(floor), ...marksOn(floor)]));
+  const holds = (file) => [...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
+    .filter((id) => sent.has(id));
+  const taken = new Set(ours.flatMap(holds));
+  const drawings = (await readFiles({ supabase, rows, openDoc, templates: [], linkedTemplates: new Map() })).filter((file) => {
+    const ids = isOurs(file) ? holds(file) : [];
+    return ids.length > 0 && !ids.some((id) => taken.has(id)) && (file.arrivedIn ? file.arrivedIn === projectId : ours.length > 0);
+  });
+  if (!drawings.length) return null;
+  return { drawings, projects: [...new Set(drawings.map((file) => file.project_id))].map((id) => ({ id, name: others.get(id) })), all: !ours.length };
+}
+
 /** This person's own Projects in Archive: the only ones they can bring back. Only `id`, when given. */
 export async function archivedProjects({ supabase, userId, id = null }) {
   if (!userId) return [];
@@ -250,6 +282,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         filedAs: handle.getMeta(FILED_AS_META) || null,
         walkDevices: handle.getMeta(WALK_DEVICES_META) || null,
         sentAt: handle.getMeta(SENT_AT_META) || null,
+        arrivedIn: handle.getMeta(ARRIVED_IN_META) || null,
         sentToPlot: handle.getMeta(SENT_TO_PLOT_META) || null,
         sentPages: handle.getMeta(SENT_PAGES_META) || null,
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),

@@ -14,13 +14,14 @@ import {
   JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, checklistWords, collectJobMarkups, deviceKeys, jobMarkupKey, jobPagesOf, keptJobMarkups,
   sentMarkIds, withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
+import { movedStaysWords } from './movedDrawings.js';
 import { ownPagesWords, stayedWords } from './sourcePages.js';
 import { markPrint, surveyMarkups } from './surveyMarkup.js';
 import {
   MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
 } from '../utils/measure/measureScale.js';
 import { deletedJobDevices } from './walkSheets.js';
-import { PLOT_JOB_META, SENT_TO_PLOT_META, copyKey, leftOutHere } from './walkthruHandoff.js';
+import { ARRIVED_IN_META, PLOT_JOB_META, SENT_TO_PLOT_META, copyKey, leftOutHere } from './walkthruHandoff.js';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 import { templateVersions } from './goneCategories.js';
 
@@ -249,6 +250,26 @@ function fieldPhotos(documents, { shared, keyOf, itemOf }, labelOf) {
   return photos;
 }
 
+/** The job's drawings that somebody moved from this Project to another one: this send has nothing of them. */
+async function movedAway({ client, projectId, job, own, openDoc }) {
+  if (!projectId || !openDoc) return [];
+  const names = new Map((await rows(client.rpc('plot_my_projects'))).filter((row) => row.project_id !== projectId).map((row) => [row.project_id, row.name]));
+  if (!names.size) return [];
+  // Named for the job, or as the rest of the set is.
+  const sets = new Set([job.name, ...own.map((doc) => baseName(doc.name).split(' - ').slice(0, -1).join(' - '))].filter(Boolean));
+  const listed = (await rows(client.from('documents').select('id, name, project_id').in('project_id', [...names.keys()])
+    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null))).filter((row) => [...sets].some((name) => isSheetOf(row, name)));
+  const found = await fewAtOnce(listed, async (row) => {
+    const handle = await openDoc(row.id);
+    try {
+      return handle.getMeta(ARRIVED_IN_META) === projectId && handle.getMeta(PLOT_JOB_META)?.jobId === job.id ? { name: row.name, projectName: names.get(row.project_id) } : null;
+    } finally {
+      await handle.destroy?.();
+    }
+  }, 6);
+  return found.filter(Boolean);
+}
+
 /** What the field put on the Project's other drawings, in words: a copy a PDF tool made, or a file of its own. Plot has no Sheet for it. */
 function fieldWorkElsewhere(others) {
   const sum = { pages: 0, marks: 0, markers: 0 };
@@ -265,12 +286,12 @@ function fieldWorkElsewhere(others) {
 }
 
 /** The manifest with the field's photos, and their files in the zip. */
-async function withFieldPhotos({ zip, manifest, documents, isSheet = () => true, labelOf, readMedia, onMediaLeftOut, used = 0 }) {
+async function withFieldPhotos({ zip, manifest, documents, isSheet = () => true, labelOf, readMedia, onMediaLeftOut, used = 0, moved = '' }) {
   const keys = deviceKeys(manifest.items);
   const photos = fieldPhotos(documents, keys, labelOf);
   const sent = new Set((manifest.media || []).map((entry) => entry.mediaId));
   const media = manifest.items.flatMap((item) => [...(photos.get(keys.keyOf(item))?.values() || [])]).filter((item) => !sent.has(item.mediaId));
-  const stays = [ownPagesWords(documents), fieldWorkElsewhere(documents.filter((doc) => !isSheet(doc)))].filter(Boolean).join(' ');
+  const stays = [ownPagesWords(documents), fieldWorkElsewhere(documents.filter((doc) => !isSheet(doc))), moved].filter(Boolean).join(' ');
   if (!media.length) {
     if (stays) onMediaLeftOut(stays);
     return manifest;
@@ -454,19 +475,22 @@ async function rememberSent({ manifest, documents, openDoc }) {
   });
 }
 
-/** The file to send Plot, or null when these documents came from no Plot job. `known` is the job when it needs no finding. */
+/** The file to send Plot, or null when these documents came from no Plot job. `known` is the job when it needs no finding; `whole`: all of the Project goes. */
 export async function buildPlotReturn({
-  client, projectId, documents, known = null, libraryOf, templates, pageSizesOf = null, openDoc = null, readMedia = async () => null, onMediaLeftOut = () => {},
+  client, projectId, documents, known = null, whole = false, libraryOf, templates, pageSizesOf = null, openDoc = null, readMedia = async () => null, onMediaLeftOut = () => {},
 }) {
   const job = known || await findPlotJob({ client, projectId, documents });
   if (!job) return null;
   if (pageSizesOf) await nameOlderSheets(documents, job, pageSizesOf);
   const manifest = plotReturnManifest({ job, documents, libraryOf, templates });
   if (!manifest) return null;
+  const isSheet = (doc) => doc.plotJob?.jobId === job.id || arrived(doc);
+  // The send goes on without these words when the other Projects can't be read.
+  const moved = whole ? movedStaysWords(await movedAway({ client, projectId, job, own: documents.filter(isSheet), openDoc }).catch(() => [])) : '';
   const zip = new JSZip();
   const file = await writeReturnJob(zip, await withFieldPhotos({
     zip, manifest, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut,
-    isSheet: (doc) => doc.plotJob?.jobId === job.id || arrived(doc),
+    isSheet, moved,
   }));
   await rememberSent({ manifest, documents, openDoc });
   return file;
