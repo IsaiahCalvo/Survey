@@ -76,6 +76,17 @@ export function keepPaper(storage, { sizeId, orientation }) {
 }
 
 /**
+ * The word beside a drive's row, the same in every app for the same state: what
+ * a press does first. A drive already connected says nothing, and so does one
+ * the server has not answered for yet (`connected` is null).
+ */
+export function driveWord({ signedIn, connected }) {
+  if (connected) return null;
+  if (!signedIn) return 'Sign in';
+  return connected === false ? 'Connect' : null;
+}
+
+/**
  * An app is offered under Import only when this account has work there that
  * this app can bring in: one walk, one Plot job in a Project, one Survey
  * document. The answer is kept on the device by account, so the rows stand in
