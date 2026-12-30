@@ -485,6 +485,18 @@ export function deviceHomes(files, jobId, { fromPlot = false } = {}) {
   return homes;
 }
 
+/**
+ * The files that already are a drawing of this walk or job, by the hash of their bytes: they have its devices or marks, or
+ * one of its drawings has their name. No other drawing of it may be taken for one of them (KAL-1055).
+ */
+export function bytesTaken(files, walk) {
+  const jobId = walk?.walk?.id;
+  const floors = walk?.floors || [];
+  const names = new Set(floors.flatMap((floor) => floor.pageNames || [pdfName(walk.walk?.name, floor, floors.length)]));
+  const has = (file) => file.plotJob?.jobId === jobId || Object.keys(file.walkDevices?.[jobId] || {}).length > 0 || file.jobMarks?.[jobId]?.length > 0 || names.has(file.name);
+  return new Map((jobId ? files || [] : []).filter((file) => file.content_sha256 && has(file)).map((file) => [file.content_sha256, file.id]));
+}
+
 /** The Plot job's drawings that are here and were not in the job this time: their sheets were deleted in Plot. */
 export function drawingsGone(files, jobId, stillIn) {
   const own = (files || []).filter((file) => jobId && file.plotJob?.jobId === jobId);

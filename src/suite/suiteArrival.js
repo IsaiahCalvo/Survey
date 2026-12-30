@@ -34,7 +34,7 @@ async function inBatches(list, size, work) {
 export async function readProjectFiles({ supabase, projectId, openDoc, templates = [], loose = null }) {
   const names = loose ? jobNames(loose.walk) : [];
   if (loose && !names.length) return { files: [], linkedTemplates: new Map() };
-  let query = supabase.from('documents').select('id, name, file_path');
+  let query = supabase.from('documents').select('id, name, file_path, content_sha256');
   query = loose ? query.is('project_id', null).eq('user_id', loose.userId) : query.eq('project_id', projectId);
   const { data, error } = await query.eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
     .order('created_at', { ascending: false });
@@ -99,7 +99,7 @@ export async function readLateFiles({ supabase, projectId, openDoc, templates = 
  */
 export async function projectWithJob({ supabase, projectIds, openDoc, walk }) {
   if (!projectIds.length) return null;
-  const { data, error } = await supabase.from('documents').select('id, name, file_path, project_id').in('project_id', projectIds)
+  const { data, error } = await supabase.from('documents').select('id, name, file_path, content_sha256, project_id').in('project_id', projectIds)
     .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
   if (error) return null;
   const names = jobNames(walk);

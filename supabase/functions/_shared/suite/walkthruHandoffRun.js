@@ -863,6 +863,24 @@ export async function applyWalkFloorPageOrder({
   return { blob: outBlob, nodes: remappedNodes, pageLocations: remappedPageLocations };
 }
 
+/**
+ * The file for one drawing of a walk or job. Two of them can be the very same PDF: a copied page, or the plan every
+ * floor of a building has. A Project keeps one document for the same bytes, so the second would land on the first with
+ * all its devices (KAL-1055). It gets a note after its last line, always the same one for the second, the third.
+ * @param {Map<string, string>} taken  hash -> the document another drawing of this walk or job already is
+ */
+async function fileOfItsOwn(blob, taken, documentId) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  for (let copy = 1; ; copy += 1) {
+    const note = copy > 1 ? new TextEncoder().encode(`\n%KalVoe copy ${copy}\n`) : new Uint8Array();
+    const out = new Uint8Array(bytes.length + note.length);
+    out.set(bytes);
+    out.set(note, bytes.length);
+    const sha = [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', out))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    if (!taken.has(sha) || taken.get(sha) === documentId) return { blob: copy > 1 ? new Blob([out], { type: 'application/pdf' }) : blob, sha };
+  }
+}
+
 async function refreshWalkAssets(supabase, walk) {
   const db = walkthru(supabase);
   const walkthroughId = walk?.walk?.id;
@@ -950,6 +968,8 @@ export async function sendWalkToProject({
   // Where each of its devices is now, by shared id (walkSheets.js deviceHomes): one that
   // went to another sheet takes its answers, photos and notes along.
   homes = null,
+  // The files its other drawings already are here, by the hash of their bytes (walkSheets.js bytesTaken).
+  taken = null,
   plainPdf = undefined,
   now = new Date().toISOString(),
 }) {
@@ -966,6 +986,7 @@ export async function sendWalkToProject({
     ...(keepWaiting ? { waiting: 0 } : {}),
   };
   const missing = new Map();
+  const takenBytes = new Map(taken || []);
   const floors = walk.floors || [];
   const timesIn = new Map();
   for (const node of homes?.size ? floors.flatMap((floor) => floor?.nodes || []) : []) timesIn.set(node?.suite_device_id, (timesIn.get(node?.suite_device_id) || 0) + 1);
@@ -1093,7 +1114,8 @@ export async function sendWalkToProject({
     for (const part of parts) {
       const markups = part.markups || floor.markups;
       for (const { mark } of markups || []) if (mark?.id) totals.markIds.push(mark.id);
-      const { name, blob: floorBlob, nodes: floorNodes, pageLocations: floorPageLocations } = part;
+      const { name, nodes: floorNodes, pageLocations: floorPageLocations } = part;
+      const { blob: floorBlob, sha } = part.same ? { blob: part.blob, sha: part.document.content_sha256 } : await fileOfItsOwn(part.blob, takenBytes, part.document?.id);
       const pageLocationsMeta = buildPageLocationsMeta(floorPageLocations);
       const hasPageLocations = Object.keys(pageLocationsMeta).length > 0;
       const file = typeof File === 'function' ? new File([floorBlob], name, { type: 'application/pdf' }) : floorBlob;
@@ -1113,6 +1135,7 @@ export async function sendWalkToProject({
       }
       const doc = part.same ? part.document : await addPdfToProject(file, name, floor, part.document || null);
       if (!doc?.id) throw new Error(`Could not add "${name}".`);
+      if (sha) takenBytes.set(sha, doc.id);
       pageHomes.set(floor.id, [...(pageHomes.get(floor.id) || []), { documentId: doc.id, pages: part.pages ? new Map(part.pages) : null }]);
       if (linkPages && hasMarkups) awayLinks.push(...markups.filter(({ mark, linkPage }) => mark?.link?.pageId && !linkPage).map((markup) => ({ documentId: doc.id, ...markup })));
 
