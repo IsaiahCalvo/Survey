@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { NavigatorLockAcquireTimeoutError } from '@supabase/auth-js';
+
 import {
   AUTH_LOCK_ACQUIRE_TIMEOUT_MS,
   createSafeNavigatorLock,
@@ -44,4 +46,21 @@ test('createSafeNavigatorLock preserves shorter timeouts', async () => {
   });
   await lock('auth', 500, () => true);
   assert.deepEqual(calls, [500]);
+});
+
+test('a lock wanted only if free never throws inside the browser callback', async () => {
+  // Firefox reports a throw in there as an error nobody caught (KAL-1053).
+  let inside = null;
+  const locksWith = (held) => ({ locks: { request: (name, options, fn) => {
+    assert.deepEqual([name, options.ifAvailable], ['auth', true]);
+    inside = fn(held);
+    return inside;
+  } } });
+  const never = () => { throw new Error('auth-js\'s own lock is not used'); };
+
+  await assert.rejects(createSafeNavigatorLock(never, locksWith(null))('auth', 0, () => 'ran'), NavigatorLockAcquireTimeoutError);
+  await inside;
+  assert.equal(await createSafeNavigatorLock(never, locksWith({}))('auth', 0, async () => 'ran'), 'ran');
+  await assert.rejects(createSafeNavigatorLock(never, locksWith({}))('auth', 0, async () => { throw new Error('refused'); }), /refused/);
+  await inside;
 });
