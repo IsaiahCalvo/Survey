@@ -3,6 +3,7 @@
 // floating over the view's foot, a phone's foot bars) or it falls outside
 // the view, the grabber flips above the frame instead, so it can always be
 // seen and grabbed. It flips back as soon as the spot below is free again.
+// With a finger's Move grip beside it, the two move as one (moveGripRoom.js).
 
 /**
  * Is a screen spot free for the grabber? Free means inside the view and
@@ -13,7 +14,16 @@
 export function grabberSpotFree(doc, viewer, x, y, radius = 0) {
   if (!doc || !viewer) return true;
   const vr = viewer.getBoundingClientRect();
-  if (y + radius > vr.bottom || y - radius < vr.top || x < vr.left || x > vr.right) return false;
+  if (y + radius > vr.bottom || y - radius < vr.top || x - radius < vr.left || x + radius > vr.right) return false;
+  // The whole disc counts, not its middle: a settings row over the top half
+  // left a handle cut in two (KAL-1063).
+  const r = radius * 0.9;
+  return [[0, 0], [0, -r], [0, r], [-r, 0], [r, 0]]
+    .slice(0, radius > 0 ? 5 : 1)
+    .every(([dx, dy]) => pointFree(doc, viewer, x + dx, y + dy));
+}
+
+function pointFree(doc, viewer, x, y) {
   // What the quick bar or the degree box covers decides (KAL-975): the bar
   // moves to the side the grabber left, so a chrome bar under it read "free"
   // on every other look and the grabber flipped for ever (React #185).
@@ -29,25 +39,11 @@ export function grabberSpotFree(doc, viewer, x, y, radius = 0) {
 // stays put until the mark, the zoom or the scroll changes.
 export const MAX_FLIPS_PER_PLACE = 2;
 
-/** The side to use now; `guard` ({ key, flips }) is kept between looks. */
+/** The place to use now (a side, or a place's index); `guard` ({ key, flips }) is kept between looks. */
 export function guardRotateFlip(guard, key, isAbove, next) {
   if (guard.key !== key) { guard.key = key; guard.flips = 0; }
   if (next === isAbove) return isAbove;
   if (guard.flips >= MAX_FLIPS_PER_PLACE) return isAbove;
   guard.flips += 1;
   return next;
-}
-
-/**
- * Which side the grabber goes: below unless that spot is taken and the spot
- * above (the grabber mirrored through the turning centre) is free. When
- * neither is free it stays where it is, so it never flickers.
- */
-export function resolveRotateAbove({ isAbove, current, centre, radius = 0, spotFree }) {
-  const mirror = { x: 2 * centre.x - current.x, y: 2 * centre.y - current.y };
-  const below = isAbove ? mirror : current;
-  const above = isAbove ? current : mirror;
-  if (spotFree(below.x, below.y, radius)) return false;
-  if (spotFree(above.x, above.y, radius)) return true;
-  return isAbove;
 }
