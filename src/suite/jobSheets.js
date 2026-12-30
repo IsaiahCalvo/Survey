@@ -15,6 +15,7 @@
 
 import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { freeFileName } from './projectFileName.js';
+import { PLOT_FIELD_MARK, PLOT_MARK_PIECE } from './jobReturn.js';
 
 const pdfBase = (name) => String(name || '').trim().replace(/\.pdf$/i, '');
 const SHEET_NUMBER = /^[A-Z]{1,3}\d{1,3}(?:\.\d+)?(?=\s|$)/i;
@@ -188,27 +189,64 @@ async function currentFiles(supabase, projectId) {
 
 const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
 
+/** What a page or file is called without its sheet number: "B01 First Floor" is "first floor". */
+export const pageTitle = (name) => sheetWords(pdfBase(name)).title;
+
+/** A mark's id in the walk it was drawn in, also when Plot sends it on in pieces. */
+export const markInWalk = (id) => String(id || '').replace(PLOT_FIELD_MARK, '').replace(PLOT_MARK_PIECE, '');
+
+/** The walk's marks a Plot sheet has, by the id they had in the walk. */
+export const walkMarksOn = (floor) => new Set((floor?.markups || []).map(({ mark }) => String(mark?.id || ''))
+  .filter((id) => id.startsWith(PLOT_FIELD_MARK)).map((id) => id.slice(PLOT_FIELD_MARK.length).replace(PLOT_MARK_PIECE, '')));
+
 /**
- * The file each sheet's devices are on, for a sheet no name finds: "High School 1"
- * in the walk is "B02 High School 1 — Basement" in the Plot job made from it.
- * Most of the devices of each must be on the other, all on one page, and another
- * Plot job's file is never taken.
+ * The file each sheet came from, for a sheet no name finds: "High School 1" in
+ * the walk is "B02 High School 1 — Basement" in the Plot job made from it. Its
+ * devices tell: most of the devices of each must be on the other, all on one
+ * page. Then its marks do. Another Plot job's file is never taken.
+ *
+ * A page with neither goes by its name: the pairs found say what the walk's
+ * files start with, and the sheet has the title its page had there.
  */
-async function filesByDevices({ sheets, files, readMarks, jobId }) {
-  const wanted = sheets.filter(({ devices }) => devices.size);
-  const pairs = [];
-  for (const file of wanted.length ? files : []) {
-    const { markers, plotJob } = await readMarks(file.id);
-    const here = Object.values(markers || {}).filter((marker) => marker?.suiteId && marker.suiteOrigin && !marker.deleted && !marker.deletedAt);
-    if (!here.length || (plotJob?.jobId && plotJob.jobId !== jobId) || here.some((marker) => (marker.pageNumber ?? 1) !== 1)) continue;
-    for (const { floor, devices } of wanted) {
-      const both = here.filter((marker) => devices.has(marker.suiteId)).length;
-      if (both * 2 > here.length && both * 2 > devices.size) pairs.push({ floor, file, both });
-    }
-  }
+async function filesOfTheWalk({ sheets, files, readMarks, jobId, titleOf }) {
   const out = new Map();
-  for (const { floor, file } of pairs.sort((a, b) => b.both - a.both)) {
-    if (!out.has(floor) && ![...out.values()].includes(file)) out.set(floor, file);
+  const open = [];
+  for (const file of sheets.length ? files : []) {
+    const read = await readMarks(file.id);
+    if (!read.plotJob?.jobId || read.plotJob.jobId === jobId) open.push({ file, ...read });
+  }
+  const left = () => open.filter(({ file }) => ![...out.values()].includes(file));
+  const pairBy = (idsOnSheet, idsInFile) => {
+    const pairs = [];
+    for (const one of left()) {
+      const here = idsInFile(one);
+      for (const { floor } of here?.size ? sheets : []) {
+        const wanted = idsOnSheet(floor);
+        const both = [...here].filter((id) => wanted.has(id)).length;
+        if (both) pairs.push({ floor, file: one.file, both, most: both * 2 > here.size && both * 2 > wanted.size });
+      }
+    }
+    return pairs.sort((a, b) => b.both - a.both);
+  };
+  const take = (pairs) => pairs.forEach(({ floor, file }) => { if (!out.has(floor) && ![...out.values()].includes(file)) out.set(floor, file); });
+  take(pairBy((floor) => new Set((floor?.nodes || []).map((node) => node.suite_device_id).filter(Boolean)), ({ markers }) => {
+    const here = Object.values(markers || {}).filter((marker) => marker?.suiteId && (marker.suiteOrigin || marker.suiteWalkBaseline) && !marker.deleted && !marker.deletedAt);
+    return here.some((marker) => (marker.pageNumber ?? 1) !== 1) ? null : new Set(here.map((marker) => marker.suiteId));
+  }).filter(({ most }) => most));
+  // Plot sends back only the marks it can draw, so one of the walk's own is enough.
+  take(pairBy(walkMarksOn, ({ markPages }) => new Set(Object.keys(markPages || {}))));
+
+  const starts = new Set([...out].flatMap(([floor, file]) => {
+    const [title, name] = [titleOf(floor), pdfBase(file.name).toLowerCase()];
+    return title && name.length > title.length && name.endsWith(title) ? [name.slice(0, -title.length)] : [];
+  }));
+  if (starts.size !== 1) return out;
+  const [start] = starts;
+  const byTitle = byUnique(sheets, ({ floor }) => titleOf(floor));
+  const byName = byUnique(left().map(({ file }) => file), (file) => pdfBase(file.name).toLowerCase());
+  for (const [title, sheet] of byTitle) {
+    const file = sheet && !out.has(sheet.floor) && byName.get(`${start}${title}`);
+    if (file) out.set(sheet.floor, file);
   }
   return out;
 }
@@ -245,10 +283,10 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
     found = new Map();
   }
   if (!found.size && names.length > 1) {
-    // The job has a new name: the file that holds one of its devices says
+    // The job has a new name: the file that holds one of its devices or marks says
     // what it was called.
     for (const [floor, name] of nameOf) {
-      if (!devicesOn(floor).size) continue;
+      if (!devicesOn(floor).size && !floor?.markups?.length) continue;
       const label = ` - ${pdfBase(name).slice(jobName.length + 3)}`;
       let filedAs = null;
       for (const file of files) {
@@ -263,17 +301,18 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
     }
   }
 
-  const byDevices = await filesByDevices({
-    sheets: [...nameOf].filter(([, name]) => !found.has(name)).map(([floor]) => ({ floor, devices: devicesOn(floor) })),
+  const ofTheWalk = await filesOfTheWalk({
+    sheets: [...nameOf].filter(([, name]) => !found.has(name)).map(([floor]) => ({ floor })),
     files: files.filter((file) => ![...found.values()].includes(file)), readMarks, jobId,
+    titleOf: (floor) => sheetWords(pdfBase(nameOf.get(floor)).slice(jobName.length + 3)).title,
   });
 
   return async (floor, blob) => {
     const name = nameOf.get(floor);
     let document = found.get(name) || null;
-    if (!document && byDevices.has(floor)) {
+    if (!document && ofTheWalk.has(floor)) {
       // One sheet can't take the place of a file with more pages.
-      const file = byDevices.get(floor);
+      const file = ofTheWalk.get(floor);
       const there = await readFile(file.file_path).catch(() => null);
       const pages = there && await pdfPageDrawings(await bytesOf(there), loadPdfLib);
       if (pages?.length === 1) document = file;

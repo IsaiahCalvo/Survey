@@ -12,7 +12,7 @@
 //     new version of its file, and only a new one is added.
 import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { plainPdfBytes } from '../utils/plainPdf.js';
-import { pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
+import { markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
 
 const PAGE_FILE = 'walk:';
@@ -79,8 +79,8 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
 const deviceId = (node) => String(node?.suite_device_id || node?.id || '');
 const answered = (marker) => Object.keys(marker?.checklistResponses || {}).length > 0;
 
-/** pageIndex -> the file and page in the Project that hold most of its devices. */
-function homesOf(nodes, files) {
+/** pageIndex -> the file and page in the Project that hold most of its devices. A page with none goes by the marks its Plot sheet has. */
+function homesOf(nodes, files, markups = []) {
   const score = new Map();
   for (const node of nodes) {
     if (!Number.isInteger(node?.page_index) || !deviceId(node)) continue;
@@ -103,6 +103,12 @@ function homesOf(nodes, files) {
     // `files` is newest first: on a tie the walk's own older file wins.
     const best = [...pages.values()].reduce((a, b) => (b.score >= (a?.score || 0) ? b : a), null);
     if (best) homes.set(index, best);
+  }
+  for (const index of new Set(markups.map(({ pageNumber }) => pageNumber - 1))) {
+    if (score.has(index)) continue;
+    const ids = new Set(markups.filter(({ pageNumber }) => pageNumber === index + 1).map(({ mark }) => markInWalk(mark?.id)).filter(Boolean));
+    const file = files.find((entry) => entry.plotJob && Object.keys(entry.markPages || {}).some((id) => ids.has(markInWalk(id))));
+    if (file) homes.set(index, { file, pageNumber: 1, score: 1 });
   }
   return homes;
 }
@@ -164,7 +170,7 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
   const isSame = async (blob, file) => sameDrawing(await bytesOf(blob), await bytesOf(await read(file)), loadPdfLib);
   const partsOf = async ({ floor, name, blob, nodes, pageLocations }) => {
     const whole = { name, blob, nodes, pageLocations };
-    const homes = homesOf(nodes, files);
+    const homes = homesOf(nodes, files, floor.markups);
     const reused = async (part) => {
       const file = files.find((entry) => entry.name === part.name && !entry.plotJob);
       if (!file) return part;

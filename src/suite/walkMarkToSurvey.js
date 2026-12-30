@@ -349,6 +349,8 @@ export function walkMarkToSurvey(mark, where) {
     ...(mark.measure ? { measure: structuredClone(mark.measure) } : {}),
     ...(mark.style.hatch ? { hatch: { pattern: mark.style.hatch } } : {}),
     ...(mark.subject ? { subject: mark.subject } : {}),
+    // A stamp of words is drawn as a text box. This keeps its name here, and going out again.
+    ...(mark.style.stamp ? { stamp: true } : {}),
     ...(mark.groupId ? { groupId: mark.groupId } : {}),
   });
   if (mark.note) object = withMarkNote(object, mark.note) || object;
