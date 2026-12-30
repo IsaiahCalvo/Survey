@@ -82,8 +82,8 @@ const inLeavingPanel = (el) => Boolean(el?.closest?.('[inert], [data-motion-stat
 
 const THICKNESS_TICKS = [1, 2, 3, 6, 10, 50];
 const OPACITY_TICKS = [25, 50, 75, 100];
-// Drawboard's Text section: Size slider ticks, as measured 2026-11-10.
-const TEXT_SIZE_TICKS = [10, 12, 16, 20, 42, 64];
+// Even gaps on a 6 to 72 pt slider (owner 2026-12-30, KAL-1064).
+const TEXT_SIZE_TICKS = [12, 24, 36, 48, 60, 72];
 
 // The id the page layer broadcasts for a picked mark (data-annotation-id).
 const objectId = (object) => String(getAnnotationRenderIdentity(object).annotationId ?? '');

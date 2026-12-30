@@ -259,7 +259,7 @@ const fractionOf = (stops, value) => {
  * (picked marks of different sizes): no thumb until one is chosen.
  * `continuous` ({ decimals }) - owner 2026-12-21: a line width slides to any
  * size from the first stop to the last, not only the presets, on the same
- * log scale as the desktop size card (utils/annotationSize.js).
+ * scale as the desktop size card (utils/annotationSize.js).
  */
 export function SheetScaleSlider({ ariaLabel, stops, value, unit = '', continuous = null, onSlide, onRelease }) {
   const sorted = [...new Set(stops.map(Number))].sort((a, b) => a - b);

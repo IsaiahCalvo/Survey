@@ -83,20 +83,39 @@ export const canSnapshotToolSettings = (loadedTool, activeTool) => (
 );
 
 /**
- * Size slider (owner 2026-12-21: "we should be able to use a slider" for the
- * stroke width, not only fixed picks). A log scale from `min` to `max`, so
- * the thin widths people use most get most of the track, as Drawboard's
- * 0.5-32pt slider does. Values land on a clean step: halves under 10 when
- * the field keeps a decimal, whole numbers otherwise.
+ * The numbers a size slider stands on, as under Drawboard's width slider
+ * (KAL-965). Owner 2026-12-30 (KAL-1064): "The numbers on the slider are
+ * clearly not distributed evenly." On a log scale 2 to 5 took a wider gap
+ * than 1 to 2, so each number now takes one equal step of the track.
  */
-export const sizeSliderValueAt = (fraction, min = 1, max = 100, decimals = 0) => {
+export const SIZE_SLIDER_MARKS = Object.freeze([1, 2, 5, 10, 20, 50, 100]);
+
+/** The ends of the slider and the marks between them. A mark close to an end gives way to it. */
+const sizeSliderStops = (min, max) => {
   const lo = Math.max(0.1, Number(min) || 1);
   const hi = Math.max(lo, Number(max) || lo);
-  const t = Math.min(1, Math.max(0, Number(fraction) || 0));
-  const raw = lo * (hi / lo) ** t;
+  if (hi === lo) return [lo];
+  return [lo, ...SIZE_SLIDER_MARKS.filter((mark) => mark >= lo * 1.5 && mark <= hi / 1.5), hi];
+};
+
+/**
+ * Size slider (owner 2026-12-21: "we should be able to use a slider" for the
+ * stroke width, not only fixed picks). The marks stand at even gaps and a
+ * size between two of them sits in proportion between them, so the thin
+ * widths people use most still get most of the track. Values land on a clean
+ * step: halves under 10 when the field keeps a decimal, whole numbers
+ * otherwise.
+ */
+export const sizeSliderValueAt = (fraction, min = 1, max = 100, decimals = 0) => {
+  const stops = sizeSliderStops(min, max);
+  const last = stops.length - 1;
+  if (last === 0) return stops[0];
+  const at = Math.min(1, Math.max(0, Number(fraction) || 0)) * last;
+  const i = Math.min(last - 1, Math.floor(at));
+  const raw = stops[i] + (stops[i + 1] - stops[i]) * (at - i);
   const step = decimalsOf(decimals) > 0 && raw < 10 ? 0.5 : 1;
   const snapped = Math.round(raw / step) * step;
-  return Math.min(hi, Math.max(lo, snapped));
+  return Math.min(stops[last], Math.max(stops[0], snapped));
 };
 
 /** Where a size sits on the slider (0..1), or null for no value. */
@@ -104,19 +123,15 @@ export const sizeSliderFractionOf = (value, min = 1, max = 100) => {
   if (value === null || value === undefined || String(value).trim() === '') return null;
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return null;
-  const lo = Math.max(0.1, Number(min) || 1);
-  const hi = Math.max(lo, Number(max) || lo);
-  if (hi === lo) return 0;
-  const clamped = Math.min(hi, Math.max(lo, parsed));
-  return Math.log(clamped / lo) / Math.log(hi / lo);
+  const stops = sizeSliderStops(min, max);
+  const last = stops.length - 1;
+  if (last === 0 || parsed <= stops[0]) return 0;
+  if (parsed >= stops[last]) return 1;
+  const i = stops.findIndex((stop, index) => parsed < stops[index + 1]);
+  return (i + (parsed - stops[i]) / (stops[i + 1] - stops[i])) / last;
 };
 
-/**
- * The numbers under a width slider, as Drawboard's phone Pen sheet marks its
- * 0.5-50pt slider (KAL-965): only the ones inside [min, max], each with its
- * place on the slider (0..1).
- */
-export const SIZE_SLIDER_MARKS = Object.freeze([1, 2, 5, 10, 20, 50]);
-export const sizeSliderMarks = (min = 1, max = 100) => SIZE_SLIDER_MARKS
-  .filter((mark) => mark >= Number(min) && mark <= Number(max))
+/** The numbers under a size slider, each with its place on it (0..1). */
+export const sizeSliderMarks = (min = 1, max = 100) => sizeSliderStops(min, max)
+  .filter((stop) => SIZE_SLIDER_MARKS.includes(stop))
   .map((mark) => ({ value: mark, fraction: sizeSliderFractionOf(mark, min, max) }));
