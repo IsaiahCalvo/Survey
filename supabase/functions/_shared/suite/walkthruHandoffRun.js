@@ -17,7 +17,7 @@
 // document already had plus the walk's markers) is written, so nothing the
 // document already holds is removed.
 
-import { keepOwnPictures } from './pdfOwnPictures.js';
+import { dropLinksAway, keepOwnPictures } from './pdfOwnPictures.js';
 import { shownPageSize } from './pdfShownBox.js';
 import { floorCameFrom } from './jobPackage.js';
 import { isDrawing, isPicture, pictureToPdf } from './picturePage.js';
@@ -801,7 +801,11 @@ export async function applyWalkFloorPageOrder({
   const outDoc = await PDFDocument.create({ updateMetadata: false });
   // All pages in one copy: page by page, what they share went in once a page.
   const wanted = [...new Set(plan.filter((item) => item.kind === 'source').map((item) => item.sourcePageIndex))];
-  for (const index of wanted) keepOwnPictures(pdfLib, srcDoc, srcDoc.getPage(index));
+  const kept = wanted.map((index) => srcDoc.getPage(index));
+  for (const page of kept) {
+    keepOwnPictures(pdfLib, srcDoc, page);
+    dropLinksAway(pdfLib, srcDoc, page, kept);
+  }
   const ready = new Map((await outDoc.copyPages(srcDoc, wanted)).map((page, at) => [wanted[at], page]));
   const pageIndexMap = new Map();
   for (const item of plan) {

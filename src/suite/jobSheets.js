@@ -13,7 +13,7 @@
 // without the number, then as the same part of a list ("1 of 2" is now
 // "1 of 3"), then by its number (a sheet that got a new title).
 
-import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
+import { dropLinksAway, keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { freeFileName } from './projectFileName.js';
 import { PLOT_FIELD_MARK, PLOT_MARK_PIECE } from './jobReturn.js';
 
@@ -108,8 +108,11 @@ export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib'
     const pdfLib = await loadPdfLib();
     const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFStream } = pdfLib;
     const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true, parseSpeed: PARSE_SPEED });
-    // A page alone and the same page in its set list different pictures and draw the same.
-    for (const page of doc.getPages()) keepOwnPictures(pdfLib, doc, page);
+    // A page alone and the same page in its set list different pictures, fonts and links, and draw the same.
+    for (const page of doc.getPages()) {
+      keepOwnPictures(pdfLib, doc, page);
+      dropLinksAway(pdfLib, doc, page);
+    }
     const known = new Map();
     const say = async (object) => {
       if (object instanceof PDFRef) {
