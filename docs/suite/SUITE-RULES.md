@@ -32,11 +32,20 @@ Do these in order, every time.
    Code written is not Done: tests and checks must pass first.
 8. **Then archive it.** Once a ticket is Done and its work is merged, archive
    it in Linear (archive, never delete). Linear's free plan caps open tickets.
+9. **Mind the line.** GitHub runs 20 jobs at once for the three repos
+   together, and one ready PR takes 4 to 12 of them (KAL-1077, 2026-12-30).
+   - Keep a PR a draft until you are finished: a draft gets the quick checks
+     only. Then rebase once (step 6), mark it ready, and stop pushing. A push
+     while the long tests run throws them away and starts them again.
+   - When several finished PRs of one repo wait, join them into one PR and
+     test that once. Ask their owners first.
+   - A cancelled Survey run can hold on to its line. If the newer push stays
+     "pending", force-cancel your own old run (`…/actions/runs/<id>/force-cancel`).
 
 | Repo | Default branch | Checks |
 | --- | --- | --- |
 | Survey | `main` | GitHub checks run. Merging to `main` also pushes new database migrations to the live database on the next production deploy. |
-| Walkthru | `master` | GitHub's own checks do not start in this repo. Run `npm run verify` yourself before merging. |
+| Walkthru | `master` | GitHub runs `verify` on each PR and on `master`. The phone checks start with a label (`ios-sim`, `android-sim`, `ios-fingers`): add it once the PR is finished, since each push runs them again. |
 | Plot | `claude/gallant-brahmagupta-12ilw6` | `main` is stale (since 2026-09-30). PRs target the live branch. |
 
 ## Where the plan lives
