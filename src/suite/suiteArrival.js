@@ -180,12 +180,13 @@ export async function bringFromArchive({ supabase, projectId = null, userId, ope
  * The one Project that already has drawings of this walk or job, for a file opened from Documents: its own name
  * or a page's title, and one of its devices or marks (KAL-1055). Null when none has, or more than one.
  * @param {Array<string>} projectIds  the Projects this person can add to
+ * @param {boolean} [inArchive]  these Projects are in Archive, their drawings with them
  * @returns {Promise<string|null>}
  */
-export async function projectWithJob({ supabase, projectIds, openDoc, walk }) {
+export async function projectWithJob({ supabase, projectIds, openDoc, walk, inArchive = false }) {
   if (!projectIds.length) return null;
-  const { data, error } = await supabase.from('documents').select('id, name, file_path, content_sha256, project_id').in('project_id', projectIds)
-    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
+  const query = supabase.from('documents').select('id, name, file_path, content_sha256, project_id').in('project_id', projectIds).eq('archived', false);
+  const { data, error } = await (inArchive ? query.not('user_archived_at', 'is', null) : query.is('user_archived_at', null)).is('superseded_by', null);
   if (error) return null;
   const names = jobNames(walk);
   const titles = titlesNotIn([], walk);
@@ -198,6 +199,14 @@ export async function projectWithJob({ supabase, projectIds, openDoc, walk }) {
     if (found.size) return found.size === 1 ? [...found][0] : null;
   }
   return null;
+}
+
+/** This person's own Projects in Archive: the only ones they can bring back. Only `id`, when given. */
+export async function archivedProjects({ supabase, userId, id = null }) {
+  if (!userId) return [];
+  const query = supabase.from('projects').select('id, name').eq('user_id', userId);
+  const { data } = await (id ? query.eq('id', id) : query).not('user_archived_at', 'is', null);
+  return data || [];
 }
 
 /** The marks a walk or Plot job put on this file that are still on it: by its id, the ids the sender has for them. */

@@ -7,7 +7,7 @@ import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
 import { rememberSurveyJob } from '../src/suite/sentJob.js';
 import { exportSurveyJob } from '../src/suite/surveyJobExport.js';
-import { projectWithJob } from '../src/suite/suiteArrival.js';
+import { archivedProjects, projectWithJob } from '../src/suite/suiteArrival.js';
 import { deletedJobDevices, deviceHomes, devicesGone } from '../src/suite/walkSheets.js';
 import { PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META, leftOutHere } from '../src/suite/walkthruHandoff.js';
 
@@ -166,4 +166,28 @@ test('marks and devices a walk brought are listed as sent, so ones deleted since
   await send(doc);
   assert.deepEqual(Object.values(doc.meta[SENT_TO_PLOT_META]).flatMap((sent) => Object.keys(sent.devices || {})), ['x']);
   assert.deepEqual(doc.meta[JOB_MARKUPS_META].map(({ id }) => id), ['red']);
+});
+
+test('a job whose Project is in Archive finds it there, and only in the person\'s own Archive', async () => {
+  const doc = drawing({ a: marker('a', { suiteId: 'x', suiteWalkBaseline: { name: 'C-1', from: 'd' } }) });
+  const documents = [{ id: 'plan', name: 'Ground floor.pdf', project_id: 'p1', user_archived_at: '2026-12-30' }];
+  const projects = [{ id: 'p1', name: 'Hill School', user_id: 'me', user_archived_at: '2026-12-30' }, { id: 'p2', name: 'Dock', user_id: 'me', user_archived_at: null }, { id: 'p3', name: 'Pier', user_id: 'other', user_archived_at: '2026-12-30' }];
+  const supabase = { from: (table) => {
+    let rows = { documents, projects }[table] || null;
+    const query = { select: () => query, limit: () => query,
+      eq: (column, value) => { if (rows && column !== 'archived') rows = rows.filter((row) => row[column] === value); return query; },
+      in: (column, ids) => { rows = rows ? rows.filter((row) => ids.includes(row[column])) : ids.map((id) => ({ document_id: id })); return query; },
+      is: (column) => { if (rows && column === 'user_archived_at') rows = rows.filter((row) => !row[column]); return query; },
+      not: (column) => { rows = rows.filter((row) => row[column]); return query; },
+      then: (done) => done({ data: rows, error: null }) };
+    return query;
+  } };
+  const walk = { source: 'Plot', walk: { id: 'w', name: 'Office' }, floors: [{ name: 'Ground floor', nodes: [{ id: 'd', suite_device_id: 'x' }], markups: [] }] };
+  const mine = await archivedProjects({ supabase, userId: 'me' });
+  assert.deepEqual(mine.map(({ id }) => id), ['p1']);
+  assert.deepEqual(await archivedProjects({ supabase, userId: 'me', id: 'p3' }), []);
+  assert.deepEqual(await archivedProjects({ supabase, userId: null }), []);
+  const ask = (more) => projectWithJob({ supabase, projectIds: ['p1'], openDoc: async () => doc.open(), walk, ...more });
+  assert.equal(await ask(), null, 'nothing in use has it');
+  assert.equal(await ask({ inArchive: true }), 'p1');
 });

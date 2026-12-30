@@ -3019,15 +3019,36 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
   const [arrivingWords, setArrivingWords] = useState('');
+  // Out of Archive with all its documents, and in the lists, before anything is added to it.
+  const bringProjectBack = async (row) => {
+    const { restoreProject } = await import('./services/projectArchiveService.js');
+    const back = await restoreProject(row.id);
+    if (!back.success) throw new Error(`“${row.name}” could not be restored. ${back.error}`);
+    const latest = await refetchProjects().catch(() => null);
+    return latest?.find((project) => project.id === row.id) || { ...row, name: back.renamed || row.name };
+  };
   // Opened from Documents, but a Project has its drawings (KAL-1055): there, or as new files of your own? False when they cancel.
   const askJobProject = async (walk) => {
     if (!user?.id || user.is_anonymous) return null;
     const { data } = await supabase.rpc('plot_my_projects');
     const mine = (data || []).filter((row) => ['owner', 'editor'].includes(row.role));
-    const { projectWithJob } = await import('./suite/suiteArrival.js');
+    const { archivedProjects, projectWithJob } = await import('./suite/suiteArrival.js');
     const id = await projectWithJob({ supabase, projectIds: mine.map((row) => row.project_id), openDoc: openMarks, walk });
     const found = id && (supabaseProjects?.find((row) => row.id === id) || { id, name: mine.find((row) => row.project_id === id).name });
-    if (!found) return null;
+    if (!found) {
+      const away = await archivedProjects({ supabase, userId: user.id });
+      const awayId = await projectWithJob({ supabase, projectIds: away.map((row) => row.id), openDoc: openMarks, walk, inArchive: true });
+      if (!awayId) return null;
+      const row = away.find((one) => one.id === awayId);
+      const pick = await askConfirm({
+        title: 'Restore the project?',
+        message: `“${row.name}” has drawings of this job, and it is in Archive. Restore it and update them there, or add this job again as new files with no project.`,
+        confirmLabel: 'Add as new',
+        saveLabel: 'Restore and update',
+      });
+      if (!pick) return false;
+      return pick === 'save' ? bringProjectBack(row) : null;
+    }
     const answer = await askConfirm({
       title: 'Update the drawings in the project?',
       message: `“${found.name}” already has drawings of this job. Update them there, or add this job again as new files with no project.`,
@@ -3378,7 +3399,31 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     receivedTransfer.current = link.transferId;
     const project = supabaseProjects?.find((row) => row.id === link.projectId) || null;
     if (link.projectId && !project) {
-      showToast('You do not have access to this transfer’s project.', 'error');
+      // Its own owner may have put the Project in Archive since the job was sent (KAL-1055).
+      void (async () => {
+        const { archivedProjects } = await import('./suite/suiteArrival.js');
+        const [row] = await archivedProjects({ supabase, userId: user.id, id: link.projectId });
+        if (!row) {
+          showToast('You do not have access to this transfer’s project.', 'error');
+          return;
+        }
+        const yes = await askConfirm({
+          title: 'Restore the project?',
+          message: `This job was sent to “${row.name}”, which is in Archive. Restore it to add the job there.`,
+          confirmLabel: 'Restore and add',
+        });
+        if (!yes) {
+          clearSuiteTransferLink(window, link);
+          showToast('Nothing was added. Send it again to add it.', 'info');
+          return;
+        }
+        await bringProjectBack(row);
+        receivedTransfer.current = null;
+        setTransferRetry((attempt) => attempt + 1);
+      })().catch((error) => {
+        receivedTransfer.current = null;
+        showToast(failureWords('Could not import the shared job.', error), 'error');
+      });
       return;
     }
     const open = (documentId) => {
