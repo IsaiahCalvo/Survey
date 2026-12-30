@@ -72,7 +72,8 @@
   padding: 0 8px;
   border: 0;
   border-radius: 12px;
-  background: var(--surface-2);
+  /* One step up from the panel. It was the panel's own colour, so it read as loose words. */
+  background: var(--hover);
   color: var(--text-2);
   font: 500 12px/1 var(--font-ui);
   cursor: pointer;
@@ -199,10 +200,10 @@
 @media (hover: hover) {
   .markups-panel__row:hover,
   .markups-panel__group-head:hover,
-  .markups-panel__chip:hover,
   .markups-panel__icon-btn:not(:disabled):hover {
     background: var(--hover);
   }
+  .markups-panel__chip:hover { background: var(--surface-3); }
 }
 
 .markups-panel__row:focus-visible,
@@ -266,7 +267,15 @@
 @media (pointer: coarse) {
   .markups-panel__row { min-height: 44px; }
   .markups-panel__chip { height: 32px; }
+  .markups-panel__group-head { height: 36px; }
 }
+
+/* Same side gutter and search field as the Library in the phone sheet. */
+.mobile-pdf-sheet .markups-panel { padding: 8px 16px 16px; }
+.mobile-pdf-sheet .markups-panel__search { height: 40px; padding: 0 12px; gap: 8px; }
+/* A filter, so its words are the rows' size, not a form's. */
+.mobile-pdf-sheet .markups-panel__author .value-select--field.value-select--sm .chrome-pill { height: 40px; min-height: 40px; font-size: 14px; }
+.mobile-pdf-sheet .markups-panel__icon-btn { width: 40px; height: 40px; margin-right: -12px; }
 
 /* The app's own clear button, as in Search text; never the browser's X. */
 .markups-panel__search input::-webkit-search-cancel-button {
