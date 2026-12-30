@@ -2641,6 +2641,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./suite/walkFormAnswers.js'),
     ]);
     await makeRoomForJob(walk, here);
+    if (here) await (await import('./suite/copyNames.js')).takeCopyNames(walk, here.files, openMarks);
     // Before anything is added: a page with a redaction must not come in without it.
     const drawn = walkDrawnMarks(await readDrawnMarks(supabase, walk.walk?.id));
     const answers = await readFormAnswers(supabase, walk.walk?.id);
@@ -2800,6 +2801,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       readMarks: async (documentId) => here.files.find((file) => file.id === documentId) || { markers: {}, markupJobs: [] },
     }) : null;
     await makeRoomForJob(walk, here);
+    if (here) await (await import('./suite/copyNames.js')).takeCopyNames(walk, here.files, openMarks);
     if (isWalk) await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
       projectId: project?.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, recordings: walk.recordings, isWalk, files: here?.files,
@@ -3012,7 +3014,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // The job file itself (.kvjob): what a send uploads and what "Download job
   // file" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
-  const packJobFile = async ({ project, documents: rows, readDocument = null }) => {
+  const packJobFile = async ({ project, documents: rows, readDocument = null, onPacked }) => {
     const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }] = await Promise.all([
       import('./suite/surveyJobExport.js'),
       import('./suite/jobReturn.js'),
@@ -3049,6 +3051,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       checklistLabelOf: checklistLabelsFrom(templates),
       readMedia: (ref) => waiting.get(ref.path) || readSurveyMedia(ref),
       onMediaLeftOut: (sentence) => showToast(sentence, 'warn'),
+      onPacked,
       readDocument: async (row) => {
         const doc = await (readDocument || readStored)(row);
         const { markers, blobs } = await markersWithWaitingMedia(row.id, doc.markers, user?.id);
@@ -3057,12 +3060,22 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       },
     });
   };
+  // A job that starts here keeps what went, so Plot's sheets take these drawings' place (KAL-1055).
+  const keepWhatWent = async (packed) => {
+    try {
+      const [{ rememberSurveyJob }, { openAnnotationDoc }] = await Promise.all([import('./suite/sentJob.js'), import('./services/annotationDocSync.js')]);
+      await rememberSurveyJob({ packed, openDoc: (id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false }) });
+    } catch (error) {
+      console.warn('[suite] could not keep what went', error);
+    }
+  };
   const buildAndUploadTransfer = async (project, targetApp, { originalFile, documentId, standalone }) => {
     let sourceId = documentId;
     let job = project;
     let blob = targetApp === 'plot' && !standalone
       ? await makePlotReturn(project, { file: originalFile, documentId }) : null;
     const fieldChanges = Boolean(blob);
+    let packed = null;
     if (!fieldChanges) {
       let query = supabase.from('documents').select('id,name,file_path')
         .eq('archived', false).order('name');
@@ -3072,16 +3085,18 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (error) throw error;
       if (rows?.length === 1) sourceId = rows[0].id;
       job = project || { id: documentId, name: String(rows?.[0]?.name || '').replace(/\.pdf$/i, '') };
-      blob = await packJobFile({ project: job, documents: rows || [] });
+      blob = await packJobFile({ project: job, documents: rows || [], onPacked: (made) => { packed = made; } });
       if (targetApp === 'plot' && standalone) {
         const { withFieldChanges } = await import('./suite/plotReturn.js');
         blob = await withFieldChanges(blob, await makePlotReturn(project, { documentId }));
       }
     }
-    return uploadSuiteTransfer({
+    const transfer = await uploadSuiteTransfer({
       client: supabase, projectId: project?.id || null, targetApp, title: job.name, blob, channel: releaseChannel(),
       metadata: { mode: fieldChanges ? 'field-changes' : 'import', ...(sourceId && !fieldChanges ? { sourceId } : {}) },
     });
+    if (packed && targetApp === 'plot') await keepWhatWent(packed);
+    return transfer;
   };
   // Share > Download job file (.kvjob): the open document as one job file, the
   // same package a send uploads, saved on this computer. `open` is the
@@ -3100,7 +3115,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         fromPlot = Object.values(read.markers || {}).some((marker) => marker?.suiteOrigin?.pageId);
         return read;
       });
-      const pack = await packJobFile({ project, documents: [{ id: open.id, name: open.name }], readDocument });
+      let packed = null;
+      const pack = await packJobFile({ project, documents: [{ id: open.id, name: open.name }], readDocument, onPacked: (made) => { packed = made; } });
       // A drawing Plot sent also holds what changed on it, for Plot's Import
       // field changes. That is read from the account's copy.
       const signedIn = Boolean(user?.id) && !user.is_anonymous;
@@ -3117,6 +3133,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         data: await blob.arrayBuffer(), fileName, mimeType: 'application/zip', title: 'Download job file', filterName: 'Job files', extensions: ['kvjob'],
       });
       dismissToast(making);
+      if (!saved?.canceled && signedIn) await keepWhatWent(packed);
       if (!saved?.canceled && fromPlot && noChanges) {
         showToast(`Downloaded ${fileName}, without the changes for Plot: ${noChanges}.`, 'warn', { duration: 10000 });
       } else if (!saved?.canceled) showToast(`Downloaded ${fileName}`, 'success');

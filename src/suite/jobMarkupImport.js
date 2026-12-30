@@ -6,7 +6,7 @@ import {
 } from '../utils/annotationCreationCommit.js';
 import { buildNewTextCommitJSON } from '../utils/textEditCommit.js';
 import { annotationObjectToCallout, calloutToAnnotationObject } from '../utils/calloutAnnotationBridge.js';
-import { SENT_TO_PLOT_META, pageToPoint } from './walkthruHandoff.js';
+import { SENT_TO_PLOT_META, WALK_DEVICES_META, pageToPoint } from './walkthruHandoff.js';
 import { JOB_MARKUPS_META, PLOT_FIELD_MARK, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { walkMarkToSurvey } from './walkMarkToSurvey.js';
 import { markPrint, sameSpot } from './surveyMarkup.js';
@@ -204,11 +204,22 @@ function showsTheSame(own, drawn, parts, page) {
 /** The id of the mark this is, or is a piece of. */
 const wholeId = (mark) => String(mark?.id || '').replace(PLOT_MARK_PIECE, '');
 
+/** Plot writes the Tag of a Survey device it has no Block for on its sheet. The device itself is here, so its Tag is not a mark here. */
+function deviceStandIns(handle) {
+  const start = `${PLOT_FIELD_MARK}survey-marker:`;
+  const here = new Set([
+    ...Object.entries(handle.getSurveyMarkers?.() || {}).map(([key, marker]) => marker?.suiteId || marker?.id || key),
+    ...Object.values(handle.getMeta(WALK_DEVICES_META) || {}).flatMap((devices) => Object.keys(devices)),
+  ]);
+  return (mark) => String(mark?.id || '').startsWith(start) && here.has(mark.id.slice(start.length));
+}
+
 /** @returns {{marks:number, scales:number}} how many of each were added */
 export function importJobMarkups({ floor, ...rest }) {
   const isScale = ({ mark }) => mark?.shape === 'pageScale';
   const scales = importScales(rest.handle, floor.markups.filter(isScale));
-  return { marks: importMarks({ ...rest, floor: { ...floor, markups: floor.markups.filter((entry) => !isScale(entry)) } }), scales };
+  const standsIn = deviceStandIns(rest.handle);
+  return { marks: importMarks({ ...rest, floor: { ...floor, markups: floor.markups.filter((entry) => !isScale(entry) && !standsIn(entry.mark)) } }), scales };
 }
 
 function importMarks({ handle, floor, pageSize, jobId, newId }) {

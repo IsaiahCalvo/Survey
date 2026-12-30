@@ -14,7 +14,7 @@ import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPi
 import { plainPdfBytes } from '../utils/plainPdf.js';
 import { markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
-import { copyKey } from './walkthruHandoff.js';
+import { SENT_TO_NEW_JOB, copyKey } from './walkthruHandoff.js';
 
 const PAGE_FILE = 'walk:';
 const pdfBase = (name) => String(name || '').trim().replace(/\.pdf$/i, '');
@@ -294,7 +294,8 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
     const own = file.plotJob || !isWalk ? file.plotJob?.jobId === jobId
       : touched.has(file.id) || markers.some(([, marker]) => marker.suiteWalkBaseline && incoming.has(marker.suiteId));
     if (!own) return [];
-    return markers.filter(([, marker]) => marker.suiteWalkBaseline)
+    // One made here and sent (sentJob.js) that never came back under another id was never the walk's or the job's to lose.
+    return markers.filter(([key, marker]) => marker.suiteWalkBaseline && marker.suiteWalkBaseline.from !== (marker.id || key))
       .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: !incoming.has(marker.suiteId) || copyGone(marker) }));
   });
 }
@@ -335,7 +336,7 @@ export function deletedJobDevices(files, jobId) {
   }
   // Found here, sent to Plot and deleted since: Plot may have taken it.
   for (const file of jobId ? files || [] : []) {
-    for (const [suiteId, [tag, pageId]] of Object.entries(file?.sentToPlot?.[jobId]?.devices || {})) {
+    for (const [suiteId, [tag, pageId]] of Object.entries({ ...file?.sentToPlot?.[SENT_TO_NEW_JOB]?.devices, ...file?.sentToPlot?.[jobId]?.devices })) {
       if (!here.has(suiteId) && !gone.has(suiteId)) gone.set(suiteId, { suiteId, tag, pageId });
     }
   }
