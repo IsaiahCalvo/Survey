@@ -163,4 +163,30 @@ export default [
       return t.share(checks);
     },
   },
+  {
+    name: 'the hand: a click still picks, a drag moves the page under a closed hand (Pan, held Space, middle button)', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('hand'); const page = await t.openWindow({ user });
+      await t.openDoc(page, await t.makeDoc(user, { name: 'Hand.pdf' })); const checks = {};
+      const top = () => page.evaluate(() => document.querySelector('svg[data-svg-annotation-layer]').getBoundingClientRect().top);
+      const hand = (p) => page.evaluate(({ x, y }) => getComputedStyle(document.elementFromPoint(x, y)).cursor, p);
+      const picked = () => page.evaluate(() => document.querySelectorAll('[data-resize-handle]').length > 0);
+      await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.4]); await t.idle(page); await t.key(page, 'Escape', 300);
+      const drag = async (what, button) => {
+        const p = { x: 720, y: 480 }; const from = await top(); await page.mouse.move(p.x, p.y);
+        await page.mouse.down({ button }); await t.wait(60); checks[`${what}: closed at the press`] = await hand(p) === 'grabbing';
+        await page.mouse.move(p.x, p.y - 3); checks[`${what}: closed after a small move`] = await hand({ x: p.x, y: p.y - 3 }) === 'grabbing';
+        await page.mouse.move(p.x, p.y - 90, { steps: 6 }); checks[`${what}: closed over anything`] = await hand({ x: p.x, y: p.y - 90 }) === 'grabbing';
+        const moved = from - await top(); checks[`${what}: the page went along (${Math.round(moved)} px)`] = Math.abs(moved - 90) < 25;
+        await page.mouse.up({ button }); await t.wait(900); checks[`${what}: open again`] = await hand(p) !== 'grabbing';
+      };
+      await t.key(page, 'm', 400);
+      const mark = await t.at(page, 0.3, 0.35); await page.mouse.click(mark.x, mark.y); await t.wait(400); checks['Pan: a click picks the mark'] = await picked();
+      const away = await t.at(page, 0.7, 0.2); await page.mouse.click(away.x, away.y); await t.wait(400); checks['Pan: a click beside it lets go'] = !await picked();
+      await drag('Pan', 'left');
+      await t.key(page, 'v', 400); await page.keyboard.down('Space'); await t.wait(100); await drag('Space', 'left'); await page.keyboard.up('Space');
+      await drag('middle button', 'middle');
+      return t.share(checks);
+    },
+  },
 ];

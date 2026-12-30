@@ -219,8 +219,6 @@ const DESKTOP_TILED_BACKDROP_SCALE = 2;
 const SETTLE_MS = 110;      // commit the gesture this long after the last wheel tick
 const ZOOM_OVERSHOOT_SETTLE_MS = 65; // snappy finger-lift settle when overshooting min/max zoom
 const DPR = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2);
-// A press that moves less than this is still a click.
-const PAN_CLICK_WOBBLE_PX = 6;
 const PAN_START_EVENT = 'survey-pdfjs-pan-start';
 const PAN_END_EVENT = 'survey-pdfjs-pan-end';
 // A finger glide slowed under GLIDE_SHARPEN_SPEED: the deep-zoom tile may draw.
@@ -4848,10 +4846,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // working out every element's look again held each grab and each let-go
     // for ~190 ms. The closed hand is panShieldRef's, a sheet laid on top.
     if (armed) el.dataset.panHand = 'true'; else delete el.dataset.panHand;
-    if (!dragging) {
-      if (panShieldRef.current) panShieldRef.current.style.pointerEvents = 'none';
-      holdDragCursor(null);
-    }
+    // It goes before the let-go's own click is aimed, so a click still finds
+    // the mark under it.
+    if (panShieldRef.current) panShieldRef.current.style.pointerEvents = dragging ? 'auto' : 'none';
     // Held Space pans from anywhere; the Pan tool lets a selection's grabbers
     // keep their own cursor (the style block below).
     el.dataset.panSource = spacePanRef.current ? 'space' : 'tool';
@@ -5522,8 +5519,6 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         id: event.pointerId,
         x: event.clientX,
         y: event.clientY,
-        fromX: event.clientX,
-        fromY: event.clientY,
       };
       // A drag while Space is down makes that press a hold, never a tap.
       if (spacePressRef.current) spacePressRef.current.dragged = true;
@@ -5533,7 +5528,6 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       try { el.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
       setPanInteraction(true);
       updatePanPresentation();
-      holdDragCursor('grabbing');
     };
     const onPointerMove = (event) => {
       const pointer = panPointerRef.current;
@@ -5544,11 +5538,6 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       const dy = event.clientY - pointer.y;
       pointer.x = event.clientX;
       pointer.y = event.clientY;
-      // Past a click's wobble it is a drag: the closed hand over anything.
-      if (Math.hypot(pointer.x - pointer.fromX, pointer.y - pointer.fromY) > PAN_CLICK_WOBBLE_PX) {
-        if (panShieldRef.current) panShieldRef.current.style.pointerEvents = 'auto';
-        holdDragCursor(null);
-      }
       panVelocityRef.current.move(event.clientX, event.clientY, panEventTime(event));
       schedulePan(dx, dy);
     };
