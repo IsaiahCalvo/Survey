@@ -1719,7 +1719,7 @@ export default function DocumentsLedger({
     if (extrasOn && homeView === 'shared-by-me') {
       return {
         icon: 'share', line: 'Nothing shared yet',
-        description: "Documents you share with others show here. To share one, open its More menu and choose Share.",
+        description: "Documents you share with others show here. To share one, open its More menu and choose “Invite people or copy link…”.",
         ...showAll,
       };
     }
