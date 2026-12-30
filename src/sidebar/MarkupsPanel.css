@@ -130,6 +130,10 @@
   font-size: 12px;
 }
 
+/* In the side panel words start 12px in and controls 8px, as in every other panel. */
+.left-rail .markups-panel__author > span[aria-hidden]:first-child,
+.left-rail .markups-panel__summary:not(.is-empty) { padding-left: 4px; }
+
 /* Nothing drawn yet: the same centred line, 32px down, as Bookmarks,
    Search and Comments (tests/sidePanelEmptyState.test.mjs). */
 .markups-panel__summary.is-empty {

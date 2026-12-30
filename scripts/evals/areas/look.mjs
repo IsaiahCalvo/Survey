@@ -385,4 +385,24 @@ cases.push({ name: 'a notice over the page stands beside an open panel, never un
   }
   return t.share(checks);
 } });
+cases.push({ name: 'every left panel starts at the same edge: words under its title, fields and buttons four pixels before it', kind: 'look', async run(t) {
+  const checks = {}; const user = await t.makeUser('look-edge'); const doc = await t.makeDoc(user, { name: `Edge ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) }); const page = await t.openWindow({ user }); await t.openDoc(page, doc);
+  await t.draw(page, 'r', [0.2, 0.3, 0.4, 0.45]); await t.idle(page); await t.key(page, 'Escape', 200); await t.key(page, 'Escape', 200);
+  for (const name of ['Search text', 'Layers', 'Library', 'Annotations', 'History']) {
+    await t.button(page, name).first().click(); await t.wait(700);
+    const at = await page.evaluate((title) => {
+      const words = (e) => { const n = [...e.childNodes].find((x) => x.nodeType === 3 && x.data.trim()); if (!n) return null; const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
+      const panel = document.querySelector('#left-rail-panel'); const box = panel.getBoundingClientRect(); const all = [...panel.querySelectorAll('*')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+      const head = words(all.find((e) => words(e) && e.textContent.trim() === title)); const under = (r) => r && r.width > 6 && r.top > head.bottom && r.left < box.left + 60; const min = (list) => (list.length ? Math.round(Math.min(...list)) : null);
+      const paints = (e) => { const s = getComputedStyle(e); return parseFloat(s.borderLeftWidth) > 0 || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== getComputedStyle(panel).backgroundColor); };
+      const fields = all.map((e) => [e, e.getBoundingClientRect()]).filter(([e, r]) => under(r) && r.height >= 22 && r.height <= 44 && r.width < box.width - 4 && paints(e)).map(([, r]) => r.left - head.left);
+      const loose = all.filter((e) => !e.closest('button,input,[role=option],[role=row],[role=group]') && getComputedStyle(e).textAlign !== 'center').map(words).filter(under).map((r) => r.left - head.left);
+      return { fields: min(fields), words: min(loose) };
+    }, name);
+    if (at.fields != null) checks[`${name}: fields ${at.fields} from the title`] = Math.abs(at.fields + 4) <= 1;
+    if (at.words != null) checks[`${name}: words ${at.words} from the title`] = Math.abs(at.words) <= 1;
+    await t.button(page, name).first().click().catch(() => {}); await t.wait(250);
+  }
+  return t.share(checks);
+} });
 export default cases;
