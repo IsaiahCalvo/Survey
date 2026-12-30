@@ -123,7 +123,9 @@ export async function walk(hand, { only, word = "Page" } = {}) {
         await pick(group, tool);
         // Wall area and Volume ask for the height or depth first.
         await wait(400);
-        const use = await find("^Use$");
+        const use = /^(Wall area|Volume)/.test(tool)
+          ? await until(() => find("^Use$"), "it never asked for the height or depth")
+          : await find("^Use$");
         if (use) { await tap(use.at); await wait(600); }
         const id = await adds(async () => {
           if (CORNERS.test(tool)) {
@@ -165,10 +167,11 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await press("^Rectangle Select$");
     // Right to left takes every mark it touches, not only whole ones.
     await drag([at(1, 0.99), at(0, 0.01)], 700);
+    const went = await ask("finger()");
     await press("^Delete");
     const sure = await find("^(Delete|Delete all|Delete \\d+.*)$");
     if (sure) await tap(sure.at);
-    await until(async () => !(await count()), "marks were left").catch(async (error) => { fail(`${error.message}: ${await ask("left()")}`); });
+    await until(async () => !(await count()), "marks were left").catch(async (error) => { fail(`${error.message}: ${await ask("left()")}; the finger went ${went}`); });
     await wait(400);
   };
   await step("Box select everything and delete it", async () => { const had = await count(); await clear(); cell = 0; return `${had} gone`; });

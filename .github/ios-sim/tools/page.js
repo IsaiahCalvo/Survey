@@ -27,7 +27,15 @@
     for (let up = el.parentElement; up; up = up.parentElement) if (/auto|scroll/.test(getComputedStyle(up).overflowY) && up.scrollHeight > up.clientHeight) { const room = up.getBoundingClientRect(); return room.top < innerHeight && room.bottom > 0 && room.left < innerWidth && room.right > 0; }
     return false;
   };
+  // The last finger on the page: where it landed, its last move, where it
+  // lifted. It tells a drag the test hand cut short from one the app did.
+  const finger = {};
+  for (const kind of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) addEventListener(kind, (e) => {
+    if (kind === "pointerdown") for (const key of Object.keys(finger)) delete finger[key];
+    finger[kind.slice(7)] = [e.clientX, e.clientY].map(Math.round);
+  }, { capture: true, passive: true });
   window.toolsWalk = {
+    finger: () => JSON.stringify(finger),
     /** Every control a finger can press now, by name. */
     names: () => seen().filter((c) => !off(c.el)).map((c) => c.name),
     find: (wanted, last) => {
