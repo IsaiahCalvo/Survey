@@ -224,7 +224,7 @@ test('the sheet that comes back has the pages that went, and the crew’s change
 test('a send writes down its pages, and a drawing another app brought keeps that app’s', async () => {
   const pages = [blankPage, plain(1)];
   const packed = { manifest: { job: { suiteJobId: 'p' }, pages: [{ pageId: 'd:1', pageIndex: 0 }], items: [], annotations: [] }, markers: new Map(), objects: new Map(), sentPages: new Map([['d', { sha: 'sha-1', pages }]]) };
-  for (const [meta, want] of [[listOf(pages), { sha: 'sha-1', pages }], [{ ...listOf(pages), 'suite.walkDevices': { w: { a: ['A'] } } }, undefined]]) {
+  for (const [meta, want] of [[listOf(pages), { sha: 'sha-1', pages, rotate: [0] }], [{ ...listOf(pages), 'suite.walkDevices': { w: { a: ['A'] } } }, undefined]]) {
     const { doc, raw } = docWith({ meta });
     await rememberSurveyJob({ packed, openDoc: async () => raw, shaOf: () => 'sha-1' });
     assert.deepEqual(doc.meta['suite.sentPages'], want);
