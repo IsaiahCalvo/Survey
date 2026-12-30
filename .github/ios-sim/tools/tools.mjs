@@ -16,7 +16,7 @@ const GROUPS = ["Draw", "Shapes", "Text", "Measure", "Insert"];
 export async function walk(hand, { only, word = "Page" } = {}) {
   const { run, tap, drag, type, shot, wait } = hand;
   await run(PAGE);
-  const ask = (code) => run(`window.toolsWalk.${code}`);
+  const ask = (code) => run(`(() => { if (!window.toolsWalk) throw "the app's page started over"; return window.toolsWalk.${code}; })()`);
   const rows = [];
   const fail = (why) => { throw new Error(why); };
   const until = async (look, why, ms = 8000) => {
@@ -51,9 +51,18 @@ export async function walk(hand, { only, word = "Page" } = {}) {
       return fresh.length >= more && fresh;
     }, "nothing was added to the page", 6000);
   };
+  // The app opens its page again when the phone ends it. The step it happened in
+  // is a miss; the ones after it still get their turn.
+  const stands = async () => {
+    if (await run("Boolean(window.toolsWalk)").catch(() => false)) return;
+    await until(() => run(`Boolean(document.querySelector(".survey-pdfjs-page-canvas"))`).catch(() => false), "the app's page never came back", 90000);
+    await wait(3000);
+    await run(PAGE);
+  };
   const step = async (name, act) => {
     if (only && !new RegExp(only).test(name)) return;
     let why = "";
+    await stands();
     await layout();
     try { why = (await act()) || ""; rows.push({ name, ok: true, why }); } catch (error) {
       why = String(error.message).split("\n")[0];
@@ -61,6 +70,7 @@ export async function walk(hand, { only, word = "Page" } = {}) {
       await shot(`missed-${name.replace(/\W+/g, "-")}`);
     }
     console.log(`${rows.at(-1).ok ? "ok  " : "MISS"} | ${name} | ${typeof why === "string" ? why : JSON.stringify(why)}`);
+    await stands();
     // Whatever stayed open is put away with Pan, so the next step starts clean.
     if (!rows.at(-1).ok) for (const way of ["^(Cancel|Close|Done|Discard)$", exact("Pan")]) { const found = await find(way); if (found) { await tap(found.at); await wait(500); } }
   };
@@ -355,7 +365,10 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     if ((await ask("total()")) < 3) return "only one page to go to";
     await pick("Insert", "Hyperlink");
     await drag([at(0.1, 0.3), at(0.5, 0.6)]);
+    // A slow phone may still be bringing the field up: type once it has the caret.
     await press("^Page number", true);
+    await until(() => run(`document.activeElement?.tagName === "INPUT"`), "the page number took no caret");
+    await wait(400);
     await type("3");
     await press("^Create$", true);
     await until(async () => !(await find("^Create$")), "its window stayed open");
