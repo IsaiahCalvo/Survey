@@ -14,6 +14,7 @@ import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
 import { useMSGraph } from '../contexts/MSGraphContext';
 import { getSupabaseSession, supabase } from '../supabaseClient';
 import StripeCheckout from './StripeCheckout';
+import { driveCall } from '../services/driveFilesClient.js';
 import { useProLock } from '../hooks/useProLock.js';
 import UsageIndicator from './UsageIndicator';
 import './AccountSettings.css';
@@ -127,6 +128,9 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   const [identityBusy, setIdentityBusy] = useState(false);
   const [identityError, setIdentityError] = useState('');
   const [identityRetry, setIdentityRetry] = useState(0);
+  // The OneDrive and Google Drive the server keeps for this account.
+  const [drives, setDrives] = useState({ checking: true });
+  const [driveRetry, setDriveRetry] = useState(0);
   const contentRef = useRef(null);
   useEffect(() => {
     if (contentRef.current) contentRef.current.scrollTop = 0;
@@ -155,6 +159,14 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
     return () => { current = false; };
   }, [activeTab, user?.id, getLinkedIdentities, identityRetry]);
   useLoadAgainWhenBack(Boolean(identityError) && !identitiesLoaded, () => setIdentityRetry((n) => n + 1));
+  useEffect(() => {
+    if (activeTab !== 'connected-services' || !user?.id) return undefined;
+    let current = true;
+    setDrives({ checking: true });
+    driveCall('status').then((status) => { if (current) setDrives(status?.error ? { failed: true } : status); });
+    return () => { current = false; };
+  }, [activeTab, user?.id, driveRetry]);
+  useLoadAgainWhenBack(Boolean(drives.failed), () => setDriveRetry((n) => n + 1));
   // Read once per open, like every flag: a /flags change shows on reload.
   const [companyOn] = useState(() => isFeatureOn(COMPANY_FLAG));
   const [subscriptionViewTab, setSubscriptionViewTab] = useState('manage'); // 'manage' or 'usage'
@@ -1638,11 +1650,12 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                   user,
                   identities,
                   ms: { isAuthenticated: isMSAuthenticated, needsReconnect: msNeedsReconnect, linkUnknown: msLinkUnknown, checking: msLoading, account: msAccount },
+                  drives,
                   showGoogle: (!isGoogleSignInHidden() || user?.app_metadata?.provider === 'google'),
                 }).map((row) => {
                   const busy = loading || identityBusy;
                   const run = async () => {
-                    if (row.action === 'retry') { recheckMsLink(); return; }
+                    if (row.action === 'retry') { if (msLinkUnknown) recheckMsLink(); if (drives.failed) setDriveRetry((n) => n + 1); return; }
                     if (row.action === 'unlink') {
                       setDeletionDialogOpen(true); // the confirm owns the keyboard, as Delete account's does
                       try {
@@ -1658,6 +1671,12 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                       } else if (row.action === 'link') {
                         await linkGoogleAccount();
                       } else if (row.action === 'unlink') {
+                        const kept = drives[row.key];
+                        if (kept?.connected) {
+                          const off = await driveCall('disconnect', { provider: row.key === 'google' ? 'google' : 'msgraph' });
+                          if (off?.error) throw new Error(off.error);
+                          setDrives((now) => ({ ...now, [row.key]: { connected: false } }));
+                        }
                         if (row.key === 'microsoft' && isMSAuthenticated) await msLogout();
                         let rows = identities;
                         for (const identity of row.identities || []) {
