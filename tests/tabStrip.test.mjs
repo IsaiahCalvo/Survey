@@ -170,6 +170,11 @@ test('a document comes back on its page, at its zoom', () => {
     'doc-2': { page: 7, mode: 'fitWidth', x: 306, y: 410 },
     'doc-3': { page: 4, mode: 'fitPage' },
   });
+  // A fitted sheet keeps the zoom it had, for a window of the same size.
+  const fit = { scale: 0.7631, w: 1440, h: 868 };
+  assert.deepEqual(savedPlace({ pageNum: 3, zoomMode: 'fitPage', scale: 0.76, place: { page: 3, x: 1, y: 2, fit } }), { page: 3, mode: 'fitPage', x: 1, y: 2, fit });
+  assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', x: 1, y: 2, fit }), { page: 3, mode: 'fitPage', x: 1, y: 2, fit });
+  assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', fit: { scale: 0, w: 1440, h: 868 } }), { page: 3, mode: 'fitPage' });
   // A broken record opens at the start.
   for (const bad of [null, {}, { page: 0 }, { page: 'x', mode: 'manual', scale: 2 }, { page: 1, mode: 'manual', scale: 0 }]) assert.equal(savedPlace(bad), null);
 });

@@ -174,7 +174,9 @@ const VIEW_MODES = ['fitPage', 'fitWidth', 'fitHeight', 'manual'];
 /**
  * Where someone was in a document, or null at the start of it: { page, mode },
  * the spot { x, y } of the page that was in the middle of the view, and with a
- * zoom of their own its `scale`. Takes a tab's view state or a saved place.
+ * zoom of their own its `scale`. A fitted page keeps the zoom it had too, in
+ * `fit`, for a window that is still the same size: in a set of mixed sheets it
+ * depends on which sheet was fitted. Takes a tab's view state or a saved place.
  */
 export function savedPlace(value) {
   const spot = value?.place || value;
@@ -184,7 +186,9 @@ export function savedPlace(value) {
   if (mode === 'manual' && !(scale > 0 && Number.isFinite(scale))) mode = 'fitPage';
   if (!(page >= 1) || (page === 1 && mode === 'fitPage')) return null;
   const at = Number.isFinite(spot.x) && Number.isFinite(spot.y) ? { x: spot.x, y: spot.y } : {};
-  return { page, mode, ...(mode === 'manual' ? { scale: Math.round(scale * 1e4) / 1e4 } : {}), ...at };
+  const fit = mode !== 'manual' && [spot.fit?.scale, spot.fit?.w, spot.fit?.h].every((n) => Number.isFinite(n) && n > 0)
+    ? { fit: { scale: spot.fit.scale, w: spot.fit.w, h: spot.fit.h } } : {};
+  return { page, mode, ...(mode === 'manual' ? { scale: Math.round(scale * 1e4) / 1e4 } : {}), ...at, ...fit };
 }
 
 /** The open tabs as the small record kept in localStorage. */

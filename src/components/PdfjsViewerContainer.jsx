@@ -2169,6 +2169,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // back in the same frame until they are all in or the reader moves.
   const startPlaceRef = useRef(startPlace);
   const startHeldRef = useRef(null);
+  // The fit asked for right after a document loads keeps a saved spot where it is.
+  // 'done': the page opened at the fit it had. 'fit': the window changed, so fit it again.
+  const startFitRef = useRef(null);
   const landAtPlaceRef = useRef(null);
   pageScrollLeftRef.current = (pageIndex, nextScale = scaleRef.current) => {
     const el = scrollerRef.current;
@@ -2366,8 +2369,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           firstRowW = firstSize.w;
           firstRowH = columnN * firstSize.h + (columnN - 1) * metrics.gap;
         }
+        const startMode = startPlaceRef.current?.mode;
         const fitPageScale = hasViewport ? computeFitScale({
-          mode: 'fitPage',
+          mode: startMode === 'fitWidth' || startMode === 'fitHeight' ? startMode : 'fitPage',
           pageW: firstRowW,
           pageH: firstRowH,
           viewportW: Math.max(1, cw - side.left - side.right),
@@ -2378,7 +2382,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           padBottom: metrics.padBottom,
           maxPageWidth: metrics.maxPageWidth,
         }) : NaN;
-        const cameBackScale = Number(startPlaceRef.current?.scale) || 0;
+        // A fitted sheet keeps the very zoom it had while the window is the same size.
+        const keptFit = startPlaceRef.current?.fit;
+        startFitRef.current = !startPlaceRef.current || startMode === 'manual' ? null
+          : keptFit?.w === cw && keptFit.h === el?.clientHeight ? 'done' : 'fit';
+        const cameBackScale = Number(startPlaceRef.current?.scale) || (startFitRef.current === 'done' ? keptFit.scale : 0);
         const fit = !hasViewport ? scaleRef.current : cameBackScale > 0
           ? Math.min(getMaximumScaleForLayout(sizes, isMobileSurface), cameBackScale)
           : Number.isFinite(fitPageScale) && fitPageScale > 0
@@ -6376,6 +6384,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       });
     }
     const before = scaleRef.current;
+    if (isFit && !band && startFitRef.current === 'done') {
+      if (!auto) startFitRef.current = null;
+      if (lastFitRef.current) lastFitRef.current.scale = before;
+      return;
+    }
     // KAL-819: where the page is on screen before a band re-fit (see the end).
     // Read from the page itself: the side room is not in the layout's row box.
     const { bandRefitGlides } = options ?? {};
@@ -6423,6 +6436,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // And it lands again when nobody scrolled since the last fit landed: a
     // phone turned on its side kept the page low, its foot under the bar.
     const landsTop = target !== 'fitw' && !band && (!firstFit || untouched);
+    // A document that came back after a reload stands where it was left.
+    if (isFit && startFitRef.current) {
+      if (!auto) startFitRef.current = null;
+      return;
+    }
     if (!isFit || (auto && !band && !firstFit && !atLastLanding) || !dimsPtRef.current.length) return;
     // The size this landing is for: a turn re-fits before React has laid out
     // the new height, and the old one centred the page in the wrong place.
@@ -6960,7 +6978,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       const inset = Math.min(topInsetRef.current, el.clientHeight);
       const bandW = Math.max(1, el.clientWidth - side.left - side.right);
       const bandH = Math.max(1, el.clientHeight - inset);
-      const i = pageUnderContentY(el.scrollTop + inset + bandH / 2, s);
+      // Across, and beside each other (Double, Cover, Grid), the page is found by x too.
+      const i = pageUnderContentY(el.scrollTop + inset + bandH / 2, s, el.scrollLeft + side.left + bandW / 2);
       if (!dims[i] || dims[i].hidden) return null;
       return {
         page: i + 1,
@@ -7140,6 +7159,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     return true;
   }, [cancelPanInertia, cancelPageGlide, getHorizontalScrollMax, glideScrollTopTo]);
   landAtPlaceRef.current = (place) => {
+    // Page by page: only the row in front is laid out, so turn to it first. The
+    // spot follows with the layout that brings (startHeldRef).
+    if (turnPagedRowRef.current(place.page)) return;
     if (Number.isFinite(place.x) && Number.isFinite(place.y)) {
       focusPageRect(place.page, { x: place.x - 4, y: place.y - 4, width: 8, height: 8 }, { keepZoom: true });
     } else goToPage(place.page);
@@ -7417,7 +7439,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // The spot of the page in the middle of the view, in page points.
       getPlace: () => {
         const view = spotlightViewRef.current?.readView();
-        return view ? { page: view.page, x: Math.round(view.rect.x + view.rect.width / 2), y: Math.round(view.rect.y + view.rect.height / 2) } : null;
+        const el = scrollerRef.current;
+        return view ? {
+          page: view.page,
+          x: Math.round(view.rect.x + view.rect.width / 2),
+          y: Math.round(view.rect.y + view.rect.height / 2),
+          fit: { scale: Math.round(scaleRef.current * 1e6) / 1e6, w: el.clientWidth, h: el.clientHeight },
+        } : null;
       },
       // The scale a zoom glide is heading to (null when none plays): the next
       // zoom step counts from here, so quick presses add up like slow ones.
