@@ -174,3 +174,11 @@ test('the same Inbox url opened again later is a new open, not a repeat', async 
   assert.equal(await receiveOpenedFile(url, { Filesystem, win }), true);
   assert.equal(takeOpenedFiles().length, 2);
 });
+
+// KAL-1018: Android ends the page's process when the phone runs short of
+// memory. With no answer from the app, Android then closes the whole app.
+test('the Android app opens its page afresh when the phone has ended it', () => {
+  const main = readFileSync('android/app/src/main/java/com/kalvoe/survey/MainActivity.java', 'utf8');
+  assert.match(main, /onRenderProcessGone\([\s\S]*?if \(inFront\) recreate\(\);\s*return true;/);
+  assert.match(main, /inFront = true;\s*if \(pageEnded\) recreate\(\);/);
+});

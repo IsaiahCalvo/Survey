@@ -36,3 +36,16 @@ test('a picture the browser can draw never loads the photo reader', async (t) =>
   globalThis.createImageBitmap = async () => { throw new Error('InvalidStateError'); };
   await assert.rejects(decodePicture(new Blob([new Uint8Array(40)])), /InvalidStateError/);
 });
+
+test('a picked photo is read once; one the phone did not hand over is told apart from a bad picture', async () => {
+  const { holdPicture } = await import('../src/utils/heicPhoto.js');
+  let reads = 0;
+  const bytes = async () => { reads += 1; if (reads === 1) throw new DOMException('gone', 'NotReadableError'); return new Uint8Array([1, 2]).buffer; };
+  // The second look is at a cut of the file: the first way goes on failing.
+  const lent = { name: 'a.jpg', type: 'image/jpeg', size: 2, arrayBuffer: bytes, slice: () => ({ arrayBuffer: bytes }) };
+  const held = await holdPicture(lent);
+  assert.deepEqual([held.name, held.type, held.size, reads], ['a.jpg', 'image/jpeg', 2, 2]);
+  await held.arrayBuffer();
+  assert.equal(reads, 2);
+  await assert.rejects(holdPicture(new File([], 'empty.jpg')), (error) => error.notHandedOver === true);
+});

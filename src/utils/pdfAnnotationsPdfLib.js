@@ -5663,6 +5663,22 @@ const remapAppearanceDictMatrices = (pdfDoc, dict, matrix, remappedStreams) => {
   }
 };
 
+// A page whose unit is more than one point (/UserUnit) needs smaller numbers for
+// the same line and the same letters: /Border, /BS /W and the size in /DA.
+const scaleAnnotationSizes = (pdfDoc, dict, scale) => {
+  if (Math.abs(scale - 1) <= PAGE_FRAME_IDENTITY_EPSILON) return;
+  const border = readPdfExactNumberArray(pdfDoc, dict.get(PDFName.of('Border')));
+  if (border?.length >= 3) dict.set(PDFName.of('Border'), pdfNumberArray(pdfDoc, border.map((value) => value * scale)));
+  const style = lookupPdfValue(pdfDoc, dict.get(PDFName.of('BS')));
+  const width = style instanceof PDFDict ? lookupPdfValue(pdfDoc, style.get(PDFName.of('W'))) : null;
+  if (width instanceof PDFNumber) style.set(PDFName.of('W'), PDFNumber.of(width.asNumber() * scale));
+  const da = lookupPdfValue(pdfDoc, dict.get(PDFName.of('DA')));
+  if (typeof da?.decodeText === 'function') {
+    dict.set(PDFName.of('DA'), pdfTextString(da.decodeText()
+      .replace(/([\d.]+)(\s+Tf\b)/, (_, size, tail) => `${Number((Number(size) * scale).toFixed(4))}${tail}`)));
+  }
+};
+
 /**
  * Move one freshly written annotation dict (and its appearance forms) from
  * the writers' virtual frame into the page's real user space. Idempotence is
@@ -5710,6 +5726,7 @@ const remapAnnotationRefToPageFrame = (pdfDoc, ref, matrix, remappedStreams = ne
       })));
     }
   }
+  scaleAnnotationSizes(pdfDoc, dict, Math.hypot(matrix[0], matrix[1]));
   remapAppearanceDictMatrices(pdfDoc, dict, matrix, remappedStreams);
 };
 

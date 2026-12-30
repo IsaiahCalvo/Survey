@@ -212,12 +212,8 @@ test('signed out: a device file and its marks save on a full store', async ({ pa
   await expect.poll(() => page.evaluate((key) => localStorage.getItem(key) || '', `cloudRenderAnnotationsByPage_${file.name}-${file.buffer.length}`), { timeout: 20_000 }).toContain('"settled":true');
   await fillStore(page);
   await page.reload({ waitUntil: 'domcontentloaded' });
-  const row = page.getByText(file.name, { exact: true }).filter({ visible: true }).first();
-  if (!await page.locator(`${PAGE} canvas`).first().isVisible({ timeout: 5000 }).catch(() => false)) {
-    await row.click({ timeout: 60_000 });
-    const open = page.getByRole('button', { name: 'Open file' });
-    if (await open.isVisible({ timeout: 2000 }).catch(() => false)) await open.click();
-  }
+  // The file comes back by itself after a refresh (tabs/visitorDocument.js):
+  // pressing its row on Home would race with it.
   await pageShown(page);
   await expect.poll(() => pageLines(page), { timeout: 20_000 }).toHaveLength(1);
   await expectUnsentKept(page);

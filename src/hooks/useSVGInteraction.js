@@ -2673,6 +2673,21 @@ export function useSVGInteraction({
     }
   }, [svgRef, deselectAll, callouts, onSelectedCalloutIdsChange, selectedCalloutIds, activeTool, selectionMode, ctrlLassoOn, lassoTouchOperation, lassoTouchMode, applyMarqueeState, applyLassoState, cancelLasso, pageWidth, pageHeight, selectedIds, annotations, isCalloutSelectable, clearSelectedMarkers, getGroupMarkerIds, getSurveyMarkerMembers, selectedMarkerCount, beginAreaSelectFromMark, dropForeignMarquee]);
 
+  /** The select box with its far corner at this pointer, kept on the page. */
+  const marqueeAt = useCallback((mq, e) => {
+    const pt = screenToSVG(svgRef.current, e.clientX, e.clientY);
+    const endX = Math.max(0, Math.min(pageWidth, pt.x));
+    const endY = Math.max(0, Math.min(pageHeight, pt.y));
+    return {
+      ...mq,
+      endX,
+      endY,
+      active: mq.active
+        || Math.abs(endX - mq.startX) >= MARQUEE_MIN_DRAG_PX
+        || Math.abs(endY - mq.startY) >= MARQUEE_MIN_DRAG_PX,
+    };
+  }, [svgRef, pageWidth, pageHeight]);
+
   /**
    * Pointer move on root SVG: update visual transform during drag.
    * Uses CACHED ctmInverse from drag start (per RESEARCH.md Pitfall 1).
@@ -2707,17 +2722,7 @@ export function useSVGInteraction({
     // min-drag threshold. Short-circuits before annotation drag math.
     const mq = marqueeStateRef.current;
     if (mq && (mq.pointerId == null || mq.pointerId === e.pointerId)) {
-      const pt = screenToSVG(svgRef.current, e.clientX, e.clientY);
-      const clampedX = Math.max(0, Math.min(pageWidth, pt.x));
-      const clampedY = Math.max(0, Math.min(pageHeight, pt.y));
-      const dx = Math.abs(clampedX - mq.startX);
-      const dy = Math.abs(clampedY - mq.startY);
-      const next = {
-        ...mq,
-        endX: clampedX,
-        endY: clampedY,
-        active: mq.active || dx >= MARQUEE_MIN_DRAG_PX || dy >= MARQUEE_MIN_DRAG_PX,
-      };
+      const next = marqueeAt(mq, e);
       if (next.active) clearDragTextSelection();
       applyMarqueeState(next);
       return;
@@ -4756,7 +4761,7 @@ export function useSVGInteraction({
       }
       setInteractionState('dragging');
     }
-  }, [svgRef, annotations, onSaveAnnotations, pageWidth, pageHeight, onUpdateCalloutLive, applyMarqueeState, applyLassoState, inverseScale, clampMarkerGroupDelta, callouts, getGroupMarkerBoxes, applySnapGuides, collectSnapTargets, snapMoveDelta, showMoveGuides, ensureSingleMoveSnap, resolveCopyDrag, ensureGroupMoveSnap]);
+  }, [svgRef, annotations, onSaveAnnotations, pageWidth, pageHeight, onUpdateCalloutLive, applyMarqueeState, applyLassoState, inverseScale, clampMarkerGroupDelta, callouts, getGroupMarkerBoxes, applySnapGuides, collectSnapTargets, snapMoveDelta, showMoveGuides, ensureSingleMoveSnap, resolveCopyDrag, ensureGroupMoveSnap, marqueeAt]);
 
   /**
    * Pointer up on root SVG: commit drag changes to annotation data.
@@ -4856,8 +4861,11 @@ export function useSVGInteraction({
     //     space click; deselect on unmodified click, no-op with Shift.
     //   - Above-threshold release: resolve hits, apply selection per
     //     modifier rules, clear marquee state.
-    const mq = marqueeStateRef.current;
-    if (mq && (mq.pointerId == null || mq.pointerId === e.pointerId)) {
+    const tracked = marqueeStateRef.current;
+    if (tracked && (tracked.pointerId == null || tracked.pointerId === e.pointerId)) {
+      // A slow phone lifts the finger at the end spot with no move before it:
+      // the box still ends where the finger left the page.
+      const mq = marqueeAt(tracked, e);
       const wasActive = mq.active;
       if (wasActive) clearDragTextSelection();
       applyMarqueeState(null);
@@ -6107,7 +6115,7 @@ export function useSVGInteraction({
     };
     setVisualTransform(null);
     setInteractionState('idle');
-  }, [annotations, pageWidth, pageHeight, onSaveAnnotations, svgRef, onUpdateCallout, onUpdateCalloutLive, callouts, applyMarqueeState, cancelLasso, deselectAll, onSelectedCalloutIdsChange, selectedCalloutIds, activeTool, viewerId, documentOwnerId, pageNumber, getSelectableAnnotationIndices, inverseScale, isCalloutSelectable, getSurveyMarkerMembers, updateSelectedMarkers, clearSelectedMarkers, clampMarkerGroupDelta, getGroupMarkerBoxes, applySnapGuides, snapMoveDelta, ensureSingleMoveSnap, ensureGroupMoveSnap]);
+  }, [annotations, pageWidth, pageHeight, onSaveAnnotations, svgRef, onUpdateCallout, onUpdateCalloutLive, callouts, applyMarqueeState, cancelLasso, deselectAll, onSelectedCalloutIdsChange, selectedCalloutIds, activeTool, viewerId, documentOwnerId, pageNumber, getSelectableAnnotationIndices, inverseScale, isCalloutSelectable, getSurveyMarkerMembers, updateSelectedMarkers, clearSelectedMarkers, clampMarkerGroupDelta, getGroupMarkerBoxes, applySnapGuides, snapMoveDelta, ensureSingleMoveSnap, ensureGroupMoveSnap, marqueeAt]);
 
   // A move that will not be saved leaves nothing on screen: the mark goes
   // back to where it is stored at once (Escape, a lost pointer, a long-press

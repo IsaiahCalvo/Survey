@@ -5,10 +5,14 @@ name: 1-export
 ---
 - runFlow: parts/open.yaml
 - takeScreenshot: 1-document
-- tapOn: "Share or export"
-- extendedWaitUntil:
-    visible: "Export PDF.*"
-    timeout: 90000
+# A free Mac can drop a tap: the page's own record (measure.jsonl) then has none.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: "Share or export"
+      - extendedWaitUntil:
+          visible: "Export PDF.*"
+          timeout: 40000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 1-share-menu
@@ -32,7 +36,9 @@ name: 1-export
 # 1-files.png is the proof of it.
 - runScript: parts/wait.js
 - takeScreenshot: 1-share-sheet
-- assertVisible: ".*clickable-link-test.*"
+- extendedWaitUntil:
+    visible: ".*clickable-link-test.*"
+    timeout: 60000
 - tapOn:
     point: "83%,86%"
 - runScript: parts/wait.js

@@ -632,7 +632,7 @@ export default function PagePinsHost({
   const [askConfirm, confirmDialog] = useConfirmDialog();
   const canWrite = !readOnly;
   const coarse = useMemo(() => {
-    try { return window.matchMedia?.('(pointer: coarse)')?.matches === true; } catch { return false; }
+    try { return window.matchMedia?.('(pointer: coarse), (hover: none)')?.matches === true; } catch { return false; }
   }, []);
 
   // Publish this document's pins while its tab is in front.

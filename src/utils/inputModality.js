@@ -53,7 +53,7 @@ export function normalizeInputModality(pointerType) {
 /** The guess before any press: what the primary pointer media says. */
 export function detectInitialInputModality(win = typeof window !== 'undefined' ? window : undefined) {
   try {
-    if (win && typeof win.matchMedia === 'function' && win.matchMedia('(pointer: coarse)').matches) {
+    if (win && typeof win.matchMedia === 'function' && win.matchMedia('(pointer: coarse), (hover: none)').matches) {
       return 'touch';
     }
   } catch {

@@ -42,7 +42,7 @@ export const AuthModal = props => (props.isOpen && usesAccountsPage() ? <Account
 // `page`: the form as a page of its own, on accounts.kalvoe.com
 // (src/accounts/AccountsApp.jsx): nothing behind it to close back to.
 // `brand` is what that page shows over the title.
-export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', page = false, brand = null, initialError = '', initialMessage = '' }) => {
+export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', reason = '', page = false, brand = null, initialError = '', initialMessage = '' }) => {
   const [mode, changeMode] = useState(initialMode); // 'login', 'signup', 'confirm', 'sso', 'reset'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -364,7 +364,9 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', pa
         </div>
 
         {error && <div role="alert" className="auth-error">{error}</div>}
-        {message && <div role="status" className="auth-message">{message}</div>}
+        {(message || (mode === 'login' && !error && reason)) && (
+          <div role="status" className="auth-message">{message || reason}</div>
+        )}
 
         {mode === 'confirm' && (
           <div className="auth-form">

@@ -21,7 +21,8 @@
  * synthesized `contextmenu` event carries the input that made it
  * (`markLongPressEvent`), and the menu reads it back (`contextMenuInputOf`).
  * A touch screen's own long-press `contextmenu` (Chrome on Windows / Android
- * sends a PointerEvent with pointerType 'touch') gets the same rows.
+ * sends a PointerEvent with pointerType 'touch') gets the same rows off the
+ * page, and is dropped on it (`dropsBrowserLongPress`).
  */
 import { DRAW_MODES } from './pencilMode.js';
 
@@ -29,6 +30,37 @@ export const LONG_PRESS_MS = 380;
 export const LONG_PRESS_MOVE_CANCEL_PX = 10;
 /** Menu row height when the menu was opened by a finger or a pen. */
 export const TOUCH_MENU_ROW_PX = 44;
+
+/**
+ * A picked mark's grabbers. A finger that lands on one is there to move, size
+ * or turn the mark, however slowly it starts, so it never opens the page's or
+ * the mark's menu.
+ */
+export const PRESS_HANDLE_SELECTOR = [
+  '[data-resize-handle]', '[data-rotation-handle]', '[data-handle-hit-pad]',
+  '[data-box-move-grip]', '[data-add-vertex]', '[data-curve-handle]',
+  '[data-line-grabber]', '[data-handle]', '[data-callout-grabber]',
+  '[data-counter-rotate-grabber]', '[data-caption-turn-grabber]',
+  '[data-text-range-handle-hit-target]',
+].join(', ');
+
+/** A corner or side of a picked polygon or polyline has a menu of its own. */
+const POINT_MENU_SELECTOR = '[data-poly-vertex-index], [data-poly-edge-hit]';
+/** A finger that has gone this far is dragging, even a slow one. */
+export const DRAG_WANDER_PX = 3;
+
+/**
+ * Should the page drop this `contextmenu`? Android sends one of its own for a
+ * finger held near one spot. It comes later than ours and lets the finger
+ * wander further, so it opened the page's menu in the middle of a slow drag.
+ * On the page ours is the only long press; the browser's is kept only for a
+ * corner or a side held still. A pen's is left alone: it can be the pen's own
+ * button. `wanderPx`: how far this finger has gone since it landed.
+ */
+export function dropsBrowserLongPress(event, wanderPx = 0) {
+  if (event?.isTrusted !== true || event.pointerType !== 'touch') return false;
+  return !event.target?.closest?.(POINT_MENU_SELECTOR) || wanderPx > DRAG_WANDER_PX;
+}
 
 const INPUT_KEY = '__surveyLongPressInput';
 

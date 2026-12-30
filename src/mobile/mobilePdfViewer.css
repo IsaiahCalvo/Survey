@@ -3432,6 +3432,12 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
   font-weight: 600;
 }
 
+/* The pill's own pressed fill: states.css leaves the dock out. */
+.mobile-pdf-dock .mobile-pdf-dock__center:not(:disabled):active {
+  background: var(--pressed);
+  transition-duration: 0s;
+}
+
 /* UX 2026-09-16 (phone reach pass): the sheet backdrop actually dims now. It
    used to be rgba(0,0,0,0.01) — invisible — so a raised sheet read as part of
    the page instead of something laid over it, and there was no signal that a
