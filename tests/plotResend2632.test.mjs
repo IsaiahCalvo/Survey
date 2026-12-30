@@ -275,3 +275,16 @@ test('a send to Plot reads only the current version of each sheet, so an old Tag
   assert.match(part('let query = supabase.from(\'documents\').select(\'id,name,file_path\')', 'await query'),
     /documentId \? query\.eq\('id', documentId\) : query\.is\('superseded_by', null\)/);
 });
+
+test('a set that is there twice still gives a renumbered sheet its newest file', () => {
+  const files = ['new', 'old'].flatMap((set) => ['B01 First Floor Plan', 'G04 Cable Schedule 1 of 2'].map((label) => file(`${set}-${label.slice(0, 3)}`, `Chain - ${label}.pdf`)));
+  const found = matchJobSheets(['Chain - B01 First Floor Plan.pdf', 'Chain - G05 Cable Schedule 1 of 2.pdf'], files, 'Chain');
+  assert.deepEqual([...found.values()].map(({ id }) => id), ['new-B01', 'new-G04']);
+});
+
+test('a list that got longer keeps each part it had, also when its number is taken twice', () => {
+  const files = [file('a', 'Chain - G02 Racks 1 of 2.pdf'), file('b', 'Chain - G04 Racks 2 of 2.pdf'), file('old', 'Chain - G02 Racks.pdf')];
+  const found = matchJobSheets(['Chain - G02 Racks 1 of 3.pdf', 'Chain - G03 Racks 2 of 3.pdf', 'Chain - G04 Racks 3 of 3.pdf'], files, 'Chain');
+  assert.equal(found.get('Chain - G03 Racks 2 of 3.pdf')?.id, 'b');
+  assert.equal(new Set([...found.values()].map(({ id }) => id)).size, found.size);
+});

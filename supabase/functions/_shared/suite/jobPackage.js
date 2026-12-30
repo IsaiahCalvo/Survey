@@ -356,7 +356,7 @@ export function joinJobResults(results) {
     added: sum('added'), updated: sum('updated'), marks: sum('marks'), scales: sum('scales'), answersLeft: sum('answersLeft'), unchanged: sum('unchanged'),
     ...(results.some((result) => result.drawings != null) ? { drawings: sum('drawings') } : {}), waiting: sum('waiting'), defaultNodes: sum('defaultNodes'), unplaced: sum('unplaced'),
     gone: [...new Set(results.flatMap((result) => list(result.gone)))],
-    deletedHere: results.flatMap((result) => list(result.deletedHere)), closets: sum('closets'), note: results.map((result) => result.note).filter(Boolean).join(' ') || null,
+    deletedHere: results.flatMap((result) => list(result.deletedHere)), goneDrawings: results.flatMap((result) => list(result.goneDrawings)), closets: sum('closets'), note: results.map((result) => result.note).filter(Boolean).join(' ') || null,
     ...(results.some((result) => result.templateNotLinked) ? { templateNotLinked: true } : {}),
     ...(photos.length ? { photos: { ...photos[0], added: photos.reduce((n, p) => n + (p.added || 0), 0), failed: photos.reduce((n, p) => n + (p.failed || 0), 0) } } : {}),
   };

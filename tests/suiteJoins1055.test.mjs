@@ -6,9 +6,9 @@ import JSZip from 'jszip';
 import assert from 'node:assert/strict';
 import { jobToWalk, joinJobResults } from '../src/suite/jobPackage.js';
 import { sendWalkToProject } from '../src/suite/walkthruHandoffRun.js';
-import { PLOT_JOB_META } from '../src/suite/walkthruHandoff.js';
+import { PLOT_JOB_META, WALK_DEVICES_META } from '../src/suite/walkthruHandoff.js';
 import { plotReturnManifest, readReturnDocuments, withFieldChanges } from '../src/suite/plotReturn.js';
-import { deletedJobDevices } from '../src/suite/walkSheets.js';
+import { deletedJobDevices, deviceHomes, drawingsGone } from '../src/suite/walkSheets.js';
 import { connectWaiting } from '../src/suite/templateRule.js';
 import { jobMarkupKey } from '../src/suite/jobReturn.js';
 import { openJobSheets } from '../src/suite/jobSheets.js';
@@ -37,11 +37,11 @@ function project() {
       getMeta: (key) => doc.meta[key] ?? null, setMeta: (key, value) => { doc.meta[key] = value; },
     };
   };
-  const files = () => [...docs.values()].map((doc) => ({ id: doc.id, markers: doc.markers, plotJob: doc.meta[PLOT_JOB_META] || null }));
+  const files = () => [...docs.values()].map((doc) => ({ id: doc.id, markers: doc.markers, plotJob: doc.meta[PLOT_JOB_META] || null, walkDevices: doc.meta[WALK_DEVICES_META] || null }));
   const bring = (job, more = {}) => sendWalkToProject({
     ...more,
     supabase: null, walk: jobToWalk(job, []), template, moduleId: 'm1', categoryFor: { 'entry:e-cam': 'c-cam' },
-    deletedHere: deletedJobDevices(files(), 'job-1'),
+    deletedHere: deletedJobDevices(files(), 'job-1'), homes: deviceHomes(files(), 'job-1'),
     download: async () => ({ data: new Blob(['pdf']), error: null }),
     addPdfToProject: async (_file, name) => {
       const id = name.includes('B01') ? 'doc-1' : 'doc-2';
@@ -90,6 +90,53 @@ test('a device deleted in Survey stays out when the job comes again, and Plot is
   p.docs.get('doc-1').markers[key] = kept;
   assert.equal((await p.sendBack()).removed, undefined);
   assert.deepEqual((await p.bring(plotJob())).deletedHere, []);
+});
+
+test('a device deleted in Survey stays out when the walk comes again', async () => {
+  const p = project();
+  const walk = (items) => ({ ...plotJob(items), sourceApp: 'walkthru' });
+  await p.bring(walk());
+  assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4']);
+  assert.equal(p.docs.get('doc-1').meta[PLOT_JOB_META], undefined);
+  delete p.docs.get('doc-1').markers[p.keyOf('doc-1', 'cam-2')];
+  for (let again = 0; again < 2; again += 1) {
+    assert.deepEqual((await p.bring(walk())).deletedHere, ['C-1-02']);
+    assert.deepEqual(p.ids(), ['cam-1', 'cam-3', 'cam-4']);
+  }
+  // Out of the walk too, then a new one there: nothing is held back.
+  assert.deepEqual((await p.bring(walk([item(1), item(3), item(4, 'B02')]))).deletedHere, []);
+  await p.bring(walk());
+  assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4']);
+});
+
+test('a drawing whose sheet Plot deleted is said, and only that one', () => {
+  const file = (id, jobId, name) => ({ id, name, plotJob: jobId ? { jobId } : null, markers: {} });
+  const files = [file('a', 'job-1', 'Hoboken - B02 Floor 2.pdf'), file('b', 'job-1', 'Hoboken - B01 Floor 1.pdf'), file('c', 'job-2', 'Annex.pdf'), file('d', null, 'Photo.pdf'),
+    file('e', 'job-1', 'Hoboken - B01 Floor 1.pdf'), file('f', 'job-1', 'Hoboken - B02 Floor 2.pdf')];
+  assert.deepEqual(drawingsGone(files, 'job-1', new Set(['b'])), ['Hoboken - B02 Floor 2']);
+  assert.deepEqual(drawingsGone(files, null, new Set()), []);
+  const { text, tone } = arrivalWords({ changed: 1, documents: [], goneDrawings: ['Hoboken - B02 Floor 2'] }, { isWalk: false });
+  assert.equal(text, '1 drawing updated. 1 drawing is no longer in the job and stays in Survey: Hoboken - B02 Floor 2.');
+  assert.equal(tone, 'warn');
+});
+
+test('a device that went to another sheet takes its work along, from a job and from a walk', async () => {
+  for (const sourceApp of ['plot', 'walkthru']) {
+    const p = project();
+    await p.bring({ ...plotJob(), sourceApp });
+    const key = p.keyOf('doc-1', 'cam-2');
+    Object.assign(p.docs.get('doc-1').markers[key], { location: 'Lobby', note: { text: 'Ladder needed.', media: [{ id: 'photo-1' }] }, checklistResponses: { a: { selection: 'Y' } } });
+    // The other sheet comes first in the job, then last.
+    const result = await p.bring({ ...plotJob([item(1), item(2, 'B02'), item(3), item(4, 'B02')]), sourceApp });
+    assert.deepEqual([result.added, result.deletedHere], [0, []], sourceApp);
+    assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4']);
+    const moved = p.docs.get('doc-2').markers[p.keyOf('doc-2', 'cam-2')];
+    assert.deepEqual([moved.location, moved.note.text, moved.note.media[0].id, moved.checklistResponses.a.selection], ['Lobby', 'Ladder needed.', 'photo-1', 'Y']);
+    assert.ok(moved.bounds && moved.pageNumber === 1 && moved.suiteOrigin.pageId === 'B02');
+    await p.bring({ ...plotJob([item(1), item(2), item(3), item(4, 'B02')]), sourceApp });
+    assert.equal(p.docs.get('doc-1').markers[p.keyOf('doc-1', 'cam-2')].location, 'Lobby');
+    assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4']);
+  }
 });
 
 test('once Plot takes the device out too, Survey forgets it', async () => {
@@ -183,6 +230,29 @@ test('a mark that never goes back as a red line is not read as deleted', () => {
   const back = plotReturnManifest({ job: { id: 'job-1', name: 'Hoboken' }, documents });
   assert.deepEqual(back.annotations.map((mark) => mark.id), ['pen']);
   assert.deepEqual(back.inspectedMarkups.map((mark) => mark.id), ['pen', 'gone']);
+});
+
+test('a red line goes back to Plot looking as it does in Survey', () => {
+  const at = { left: 100, top: 60 };
+  const objects = [
+    { id: 'note', type: 'textbox', ...at, width: 200, height: 24, text: 'Confirm height with owner', fill: '#ff0000', fontSize: 16, fontWeight: 'bold' },
+    { id: 'box', type: 'rect', ...at, width: 80, height: 40, stroke: '#ff0000', strokeWidth: 3, fill: '#ffee00' },
+    { id: 'tilted', type: 'rect', ...at, width: 80, height: 40, angle: 30, stroke: '#ff0000', strokeWidth: 1 },
+  ];
+  const documents = [{ documentId: 'd', name: 'Hoboken - B01.pdf', markers: {}, plotJob: { jobId: 'job-1', name: 'Hoboken', pages: [{ pageNumber: 1, pageId: 'B01', page: { width: 1000, height: 500 } }] }, marks: { 1: { objects } } }];
+  const { annotations } = plotReturnManifest({ job: { id: 'job-1', name: 'Hoboken' }, documents });
+  const [note, box, tilted] = ['note', 'box', 'tilted'].map((id) => annotations.find((mark) => mark.id === id));
+  assert.equal(note.style.fontSize, 16);
+  assert.equal(note.style.bold, true);
+  assert.equal(note.style.border, undefined, 'no border nobody drew');
+  assert.deepEqual(note.box.map(({ x }) => Math.round(x * 1000)), [100, 300, 300, 100]);
+  assert.equal(box.style.width, 3);
+  assert.equal(box.style.fill, '#ffee00');
+  assert.equal(tilted.rotationDeg, 30);
+  const [a, b, c, d] = tilted.points.map(({ x, y }) => [x * 1000, y * 500]);
+  assert.equal(tilted.points.length, 4);
+  assert.ok(Math.abs(Math.hypot(b[0] - a[0], b[1] - a[1]) - Math.hypot(c[0] - d[0], c[1] - d[1])) < 0.01, 'its own corners');
+  assert.ok(Math.abs(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI - 30) < 0.1);
 });
 
 test('the answers of a device that waits for a Category keep their words', async () => {

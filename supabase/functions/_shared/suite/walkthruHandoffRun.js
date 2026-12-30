@@ -21,6 +21,7 @@ import { keepOwnPictures } from './pdfOwnPictures.js';
 import { shownPageSize } from './pdfShownBox.js';
 import {
   PLOT_JOB_META,
+  WALK_DEVICES_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
   buildPageLocationsMeta,
   buildWalkMarkers,
@@ -838,8 +839,11 @@ export async function sendWalkToProject({
   goneCategories = null,
   // Categories this person can't see: their devices are left as they are, and counted as waiting.
   unseenCategories = null,
-  // Shared ids of the job's devices that were deleted here (walkSheets.js deletedJobDevices): they stay out.
+  // Shared ids of the walk's or job's devices that were deleted here (walkSheets.js deletedJobDevices): they stay out.
   deletedHere = null,
+  // Where each of its devices is now, by shared id (walkSheets.js deviceHomes): one that
+  // went to another sheet takes its answers, photos and notes along.
+  homes = null,
   now = new Date().toISOString(),
 }) {
   const hasCustomDownload = typeof download === 'function';
@@ -855,6 +859,11 @@ export async function sendWalkToProject({
   };
   const missing = new Map();
   const floors = walk.floors || [];
+  const timesIn = new Map();
+  for (const node of homes?.size ? floors.flatMap((floor) => floor?.nodes || []) : []) timesIn.set(node?.suite_device_id, (timesIn.get(node?.suite_device_id) || 0) + 1);
+  // Devices now on another sheet: where they were, and which file holds that drawing now.
+  const movedFrom = new Map();
+  const leftIn = new Map();
   const refreshed = await refreshWalkAssets(supabase, walk);
   const walkPageOrder = refreshed?.pageOrder
     ?? (Array.isArray(walk.pageOrder)
@@ -976,15 +985,24 @@ export async function sendWalkToProject({
       const doc = part.same ? part.document : await addPdfToProject(file, name, floor, part.document || null);
       if (!doc?.id) throw new Error(`Could not add "${name}".`);
 
-      if (hasNodes || hasPageLocations || hasMarkups || plotPages.length) {
+      if (hasNodes || hasPageLocations || hasMarkups || plotPages.length || homes?.size) {
         const handle = await openDoc(doc.id);
         try {
           let addedCount = 0;
           let updatedCount = 0;
+          if (homes?.size) for (const marker of Object.values(handle.getSurveyMarkers() || {})) if (homes.has(marker?.suiteId)) leftIn.set(marker.suiteId, [...(leftIn.get(marker.suiteId) || []), doc.id]);
           if (hasNodes) {
             const markerIds = await walkMarkerIds(doc.id, floorNodes);
             const stored = handle.getSurveyMarkers() || {};
-            const existing = withWaitingFor(stored, goneCategories);
+            const inHere = new Set(Object.values(stored).map((marker) => marker?.suiteId));
+            const came = {};
+            for (const { suite_device_id: suiteId } of part.keepSpots ? [] : floorNodes) {
+              const home = timesIn.get(suiteId) === 1 && !inHere.has(suiteId) ? homes.get(suiteId) : null;
+              if (!home) continue;
+              movedFrom.set(suiteId, home);
+              came[home.key] = { ...home.marker, bounds: null, pageNumber: null };
+            }
+            const existing = withWaitingFor({ ...stored, ...came }, goneCategories);
             const out = buildWalkMarkers({
               nodes: deletedHere?.size ? floorNodes.filter((node) => !deletedHere.has(node?.suite_device_id)) : floorNodes, nodeTypes: walk.nodeTypes, template, moduleId, categoryFor,
               pageSize: part.keepSpots ? null : pageSize, existingMarkers: existing, newId, markerIds, entityId, now, outlineFor,
@@ -1027,6 +1045,11 @@ export async function sendWalkToProject({
               ...jobDevices({ before: before?.jobId === walk.walk.id ? before.devices : null, nodes: floorNodes, markers: handle.getSurveyMarkers?.(), jobIds }),
             });
           }
+          if (hasNodes && !plotPages.length && walk.walk?.id && typeof handle.setMeta === 'function') {
+            const before = handle.getMeta?.(WALK_DEVICES_META);
+            const { devices } = jobDevices({ before: before?.[walk.walk.id], nodes: floorNodes, markers: handle.getSurveyMarkers?.(), jobIds });
+            if (devices) handle.setMeta(WALK_DEVICES_META, { ...before, [walk.walk.id]: devices });
+          }
           if (hasPageLocations && typeof handle.setMeta === 'function') {
             const prevMeta = typeof handle.getMeta === 'function' ? handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) : null;
             const mergedMeta = prevMeta && typeof prevMeta === 'object' && !Array.isArray(prevMeta)
@@ -1046,6 +1069,24 @@ export async function sendWalkToProject({
       if (linkTemplate && (await linkTemplate(doc.id)) === false) totals.templateNotLinked = true;
     }
     if (typeof onProgress === 'function') onProgress({ done: processedFloors, total: totalFloors });
+  }
+
+  // Off the sheet it was on, now that it is on the other one.
+  const leaving = new Map();
+  for (const [suiteId, home] of movedFrom) {
+    const documentId = leftIn.get(suiteId)?.[0] || home.documentId;
+    leaving.set(documentId, [...(leaving.get(documentId) || []), suiteId]);
+  }
+  for (const [documentId, suiteIds] of leaving) {
+    const handle = await openDoc(documentId);
+    try {
+      const markers = Object.entries(handle.getSurveyMarkers() || {}).filter(([, marker]) => !suiteIds.includes(marker?.suiteId));
+      handle.applySurveyMarkers(Object.fromEntries(markers));
+      await handle.drain?.();
+      await handle.flushSnapshot?.();
+    } finally {
+      await handle.destroy?.();
+    }
   }
 
   if (totals.documents.length === 0 && firstDownloadError) {

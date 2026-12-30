@@ -244,3 +244,29 @@ test('suiteWalkBaseline survives Yjs live editing and Supabase row mirror round-
   assert.deepEqual(mapSurveyMarkerRowToLocalAnnotation({ ...row, id: 'r1' }).suiteWalkBaseline, cam.suiteWalkBaseline);
 });
 
+
+test('a node moved in the walk moves its marker, unless someone moved it in Survey', () => {
+  const send = (list, existingMarkers = {}) => buildWalkMarkers({
+    nodes: list, nodeTypes, template, moduleId: 'm1', categoryFor: { 'nt-cam': 'c-cam' }, pageSize: page, existingMarkers, newId: ids(),
+  }).markers;
+  const middle = ({ bounds: b }) => b.x + b.width / 2;
+  const at = (x) => nodes.map((n) => (n.id === 'n1' ? { ...n, x_pct: x } : n));
+  const first = send(at(0.2));
+  const second = send(at(0.6), first);
+  assert.ok(middle(second['new-1']) - middle(first['new-1']) > 100);
+  assert.deepEqual(send(at(0.6), second)['new-1'].bounds, second['new-1'].bounds);
+  // It keeps following, move after move.
+  assert.ok(Math.abs(middle(send(at(0.2), second)['new-1']) - middle(first['new-1'])) < 0.01);
+
+  const byHand = { ...second, 'new-1': { ...second['new-1'], bounds: { ...second['new-1'].bounds, x: 5 } } };
+  assert.equal(send(at(0.3), byHand)['new-1'].bounds.x, 5);
+
+  // A device Plot sent stays where Plot has it.
+  const plots = { 'new-1': { ...second['new-1'], suiteOrigin: { pageId: 'B01' } } };
+  assert.deepEqual(send(at(0.3), plots)['new-1'].bounds, second['new-1'].bounds);
+
+  // A marker from before spots were kept starts to follow at its next send.
+  const { spot: _spot, ...older } = first['new-1'].suiteWalkBaseline;
+  const caught = send(at(0.2), { 'new-1': { ...first['new-1'], suiteWalkBaseline: older } });
+  assert.deepEqual(caught['new-1'].suiteWalkBaseline.spot, first['new-1'].suiteWalkBaseline.spot);
+});

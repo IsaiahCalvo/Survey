@@ -13,6 +13,7 @@ import {
   JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, jobMarkupKey, jobPagesOf, keptJobMarkups,
   withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
+import { surveyMarkups } from './surveyMarkup.js';
 import { deletedJobDevices } from './walkSheets.js';
 import { PLOT_JOB_META } from './walkthruHandoff.js';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
@@ -20,6 +21,34 @@ import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 const words = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const baseName = (name) => String(name || '').trim().replace(/\.(pdf|kvjob)$/i, '');
 const SHEET = /^([A-Z]{1,3}\d{1,3}(?:\.\d+)?)(?=\s|$)/i;
+
+/**
+ * The red lines with how each looks here: its width, dashes and Fill, and a note's type size and box. Plot sized a
+ * field note itself before, tiny and in a box nobody drew.
+ */
+export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedPages = jobPagesOf(documents, manifest)) {
+  const sentAs = new Map(documents.flatMap((doc) => (doc.importedMarkups || [])
+    .filter((entry) => entry.jobId === manifest?.job?.suiteJobId).map((entry) => [entry.id, entry.sourceId])));
+  const looks = new Map();
+  for (const at of matchedPages.values()) {
+    for (const form of surveyMarkups(marksByDoc.get(at.documentId)?.[at.pageNumber], at)) {
+      if (form.id && form.style) looks.set(jobMarkupKey({ ...form, id: sentAs.get(form.id) || form.id }), form);
+    }
+  }
+  const sent = new Set(sentAs.values());
+  return markups.map((mark) => {
+    const form = mark.id ? looks.get(jobMarkupKey(mark)) : null;
+    if (!form || form.shape !== mark.shape) return mark;
+    return {
+      ...mark, style: form.style,
+      ...(form.box ? { box: form.box } : {}),
+      // A box drawn at an angle goes with its own corners, not as the upright box around them.
+      ...(form.rotationDeg && !sent.has(mark.id) && ['rectangle', 'cloud'].includes(form.shape) ? { points: form.points.slice(0, 4), rotationDeg: form.rotationDeg } : {}),
+      // A Callout's line has its own color in the look, so its color here is its words'.
+      ...(form.shape === 'callout' && !sent.has(mark.id) ? { color: form.color } : {}),
+    };
+  });
+}
 
 /** The Project's current documents (or the one asked for) with their markers, marks and Plot job. */
 export async function readReturnDocuments({ client, projectId, documentId = null, openDoc }) {
@@ -239,7 +268,7 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
   const marksByDoc = new Map(own.map((doc) => [doc.documentId, doc.marks || {}]));
   const { manifest: back } = buildReturnManifest({
     manifest, documents: own, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
-    markups: collectJobMarkups(own, manifest, marksByDoc), keptMarkups: keptJobMarkups(own, manifest, marksByDoc),
+    markups: withMarkLooks(collectJobMarkups(own, manifest, marksByDoc), own, manifest, marksByDoc), keptMarkups: keptJobMarkups(own, manifest, marksByDoc),
     removed: deletedJobDevices(documents, job.id), ...(now ? { now } : {}),
   });
   const photos = fieldPhotos(own);
@@ -297,7 +326,7 @@ export async function plotReturnFromFile({
   const marksByDoc = new Map(documents.map((doc) => [doc.documentId, doc.marks || {}]));
   const { manifest: back } = buildReturnManifest({
     manifest, documents, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
-    markups: collectJobMarkups(documents, manifest, marksByDoc, matchedPages), keptMarkups: keptJobMarkups(documents, manifest, marksByDoc),
+    markups: withMarkLooks(collectJobMarkups(documents, manifest, marksByDoc, matchedPages), documents, manifest, marksByDoc, matchedPages), keptMarkups: keptJobMarkups(documents, manifest, marksByDoc),
     removed: deletedJobDevices(documents, manifest.job?.suiteJobId),
   });
   return writeReturnJob(zip, await withFieldPhotos({ zip, manifest: back, documents, readMedia, onMediaLeftOut, used: size }));
