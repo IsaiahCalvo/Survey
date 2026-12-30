@@ -111,13 +111,14 @@ export function snapToSquare({
   else if (!canY) side = height;
   else side = Math.min(side, maxWidth, maxHeight);
   // No room for the square on the page: leave the shape as it is.
+  if (side < Math.min(width, height) - EPS) return free;
   if ((canX && side > maxWidth + EPS) || (canY && side > maxHeight + EPS) || !(side > 0)) return free;
   return { width: side, height: side, square: true };
 }
 
 /**
  * The far corner of a box being drawn from `start`, settled on a square when
- * its sides come close. The square stays inside the page.
+ * its sides come close. The square stays inside the page, when one is given.
  *
  * @returns {{ point: object, square: boolean }}
  */
@@ -127,11 +128,13 @@ export function snapDrawToSquare(start, point, {
   if (!start || !point) return { point, square: false };
   const dx = point.x - start.x;
   const dy = point.y - start.y;
+  // With no page (Plot's endless Viewport) there is room on every side.
+  const room = (from, travel, page) => (page === Infinity ? Infinity : travel < 0 ? from : page - from);
   const r = snapToSquare({
     width: Math.abs(dx),
     height: Math.abs(dy),
-    maxWidth: dx < 0 ? start.x : pageWidth - start.x,
-    maxHeight: dy < 0 ? start.y : pageHeight - start.y,
+    maxWidth: room(start.x, dx, pageWidth),
+    maxHeight: room(start.y, dy, pageHeight),
     unitsPerPx,
     coarse,
   });
@@ -149,15 +152,16 @@ export function snapDrawToSquare(start, point, {
  * @param {{ left: number, top: number, width: number, height: number, angle?: number }} box
  *        `angle` in degrees, about the box's middle
  * @param {string} [corner] tl, tr, bl or br
+ * @param {boolean} [mirrored] pulled through its anchor on one axis only
  * @returns {{ x1: number, y1: number, x2: number, y2: number }}
  */
-export function squareGuide({ left, top, width, height, angle = 0 }, corner = 'br') {
+export function squareGuide({ left, top, width, height, angle = 0 }, corner = 'br', mirrored = false) {
   const cx = left + width / 2;
   const cy = top + height / 2;
   const rad = ((Number(angle) || 0) * Math.PI) / 180;
   const cos = Math.cos(rad);
   const sin = Math.sin(rad);
-  const rising = corner === 'tr' || corner === 'bl';
+  const rising = (corner === 'tr' || corner === 'bl') !== mirrored;
   const ax = -width / 2;
   const ay = rising ? height / 2 : -height / 2;
   return {

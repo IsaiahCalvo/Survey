@@ -4308,7 +4308,7 @@ export function useSVGInteraction({
       };
       setInteractionState('resizing');
       const squareLine = resizeSquare
-        ? squareGuide({ left: newLeft, top: newTop, width: newWidth, height: newHeight, angle: origAngleDeg }, ds.handleId)
+        ? squareGuide({ left: newLeft, top: newTop, width: newWidth, height: newHeight, angle: origAngleDeg }, ds.handleId, (newScaleX < 0) !== (newScaleY < 0))
         : null;
       if (resizeSnapOn) {
         // Guides for the edge(s) really being dragged (upright mark, so the

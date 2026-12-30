@@ -5561,7 +5561,7 @@ const SVGAnnotationLayerBody = memo(({
 
     let nextWidth = affectsX ? bounds.width * Math.abs(scaleX) : bounds.width;
     let nextHeight = affectsY ? bounds.height * Math.abs(scaleY) : bounds.height;
-    if (settle) ({ width: nextWidth, height: nextHeight } = settle({ width: nextWidth, height: nextHeight, affectsX, affectsY }));
+    if (settle) ({ width: nextWidth, height: nextHeight } = settle({ width: nextWidth, height: nextHeight, affectsX, affectsY, mirrored: (scaleX < 0) !== (scaleY < 0) }));
 
     let offsetFromAnchorX = 0;
     let offsetFromAnchorY = 0;
@@ -5757,6 +5757,7 @@ const SVGAnnotationLayerBody = memo(({
         : null;
       // KAL-1061: a Survey Marker settles on a square too (squareSnap.js).
       let square = false;
+      let mirrored = false;
       const settle = annotationSnapFree || e.shiftKey ? null : (asked) => {
         const pointer = { unitsPerPx: inverseScale, coarse: isCoarseSnapPointer(e) };
         drag.squareGate ??= createSquareSnapGate({ width: ob.width, height: ob.height, corner: asked.affectsX && asked.affectsY, ...pointer });
@@ -5768,13 +5769,14 @@ const SVGAnnotationLayerBody = memo(({
           ...pointer,
         });
         square = size.square;
+        mirrored = asked.mirrored;
         return size;
       };
       nextBounds = resizeSurveyMarkerBoundsRotated(ob, drag.handleId, snapped || point, settle);
       if (snapped) {
         guides = buildSnapGuides({ left: nextBounds.x, top: nextBounds.y, width: nextBounds.width, height: nextBounds.height }, snapped.features, drag.snapTargets);
       }
-      if (square) guides = withSquareGuide(guides, squareGuide({ ...nextBounds, left: nextBounds.x, top: nextBounds.y }, drag.handleId));
+      if (square) guides = withSquareGuide(guides, squareGuide({ ...nextBounds, left: nextBounds.x, top: nextBounds.y }, drag.handleId, mirrored));
     } else {
       let mdx = dx;
       let mdy = dy;

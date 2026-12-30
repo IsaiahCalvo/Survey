@@ -44,6 +44,10 @@ test('a drawn box settles in every direction', () => {
   assert.deepEqual(snapDrawToSquare({ x: 300, y: 300 }, { x: 100, y: 105 }).point, { x: 100, y: 100 });
   assert.deepEqual(snapDrawToSquare({ x: 300, y: 300 }, { x: 495, y: 100 }).point, { x: 500, y: 100 });
   assert.deepEqual(snapDrawToSquare({ x: 0, y: 0 }, { x: 200, y: 120 }), { point: { x: 200, y: 120 }, square: false });
+  // With no page there is room past the origin too (Plot's Viewport has no edge).
+  assert.deepEqual(snapDrawToSquare({ x: 100, y: 100 }, { x: 300, y: -94 }).point, { x: 300, y: -100 });
+  // A pointer past the page's edge never pulls the shape in to a small square.
+  assert.equal(snapDrawToSquare({ x: 100, y: 100 }, { x: -100, y: 294 }, { pageWidth: 600, pageHeight: 800 }).square, false);
 });
 
 test('a shape left a little off square stays so until it has been clear of square', () => {
@@ -76,4 +80,10 @@ test('the guide joins the other snap guides', () => {
   assert.equal(sameSnapGuides(both, { ...both, square: { ...line } }), true);
   assert.equal(sameSnapGuides(both, { ...both, square: { ...line, x2: 11 } }), false);
   assert.equal(sameSnapGuides(both, { lines: both.lines, points: [] }), false);
+});
+
+test('pulled through on one axis, the line still runs through the corner in hand', () => {
+  const box = { left: 0, top: 0, width: 100, height: 100 };
+  assert.deepEqual(squareGuide(box, 'br', true), squareGuide(box, 'tr'));
+  assert.deepEqual(squareGuide(box, 'tr', true), squareGuide(box, 'br'));
 });
