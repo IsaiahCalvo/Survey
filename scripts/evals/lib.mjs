@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FEATURE_FLAGS, FLAG_CACHE_KEY } from '../../src/featureFlags.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(path.join(ROOT, 'package.json'));
@@ -113,6 +114,7 @@ export async function done() { await browser?.close(); browser = null; }
 
 const states = new Map();
 /** A window, signed in as `user` when given. page.faults holds page errors and server answers of 500 and up (not the edge functions, which the local stack may leave out). */
+const FIRST_FLAGS = JSON.stringify(Object.fromEntries(Object.entries(FEATURE_FLAGS).filter(([, f]) => f.stage === 'rollout').map(([k, f]) => [k, f.defaultOn === true])));
 export async function openWindow({ user = null, width = 1440, height = 900, theme = 'dark', cache = false, context: extra = {} } = {}) {
   const b = await launch();
   const place = cache ? WEB : BASE;
@@ -124,6 +126,10 @@ export async function openWindow({ user = null, width = 1440, height = 900, them
     if (FUNCTIONS) await context.route('**/functions/v1/**', (route) => route.continue({ url: route.request().url().replace(/^.*\/functions\/v1\//, `${FUNCTIONS}/functions/v1/`) }));
     await context.route((url) => !['data:', 'blob:'].includes(url.protocol) && !['127.0.0.1', 'localhost'].includes(url.hostname) && !url.hostname.endsWith('.localhost'), (route) => route.abort('blockedbyclient'));
   }
+  // A test build counts a flag as off until the server has answered, and what
+  // reads its flag once at the start (Home's Library) would be missing. The
+  // live app shows these from the first paint.
+  await context.addInitScript(([k, v]) => { try { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); } catch { /* a page with no storage */ } }, [FLAG_CACHE_KEY, FIRST_FLAGS]);
   await context.addInitScript((t) => { try { localStorage.setItem('kalvoe.appearance', t); } catch { /* a page with no storage */ } }, theme);
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
