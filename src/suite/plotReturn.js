@@ -454,13 +454,13 @@ async function rememberSent({ manifest, documents, openDoc }) {
   });
 }
 
-/** The file to send Plot, or null when these documents came from no Plot job. */
+/** The file to send Plot, or null when these documents came from no Plot job. `known` is the job when it needs no finding. */
 export async function buildPlotReturn({
-  client, projectId, documents, libraryOf, templates, pageSizesOf, openDoc = null, readMedia = async () => null, onMediaLeftOut = () => {},
+  client, projectId, documents, known = null, libraryOf, templates, pageSizesOf = null, openDoc = null, readMedia = async () => null, onMediaLeftOut = () => {},
 }) {
-  const job = await findPlotJob({ client, projectId, documents });
+  const job = known || await findPlotJob({ client, projectId, documents });
   if (!job) return null;
-  await nameOlderSheets(documents, job, pageSizesOf);
+  if (pageSizesOf) await nameOlderSheets(documents, job, pageSizesOf);
   const manifest = plotReturnManifest({ job, documents, libraryOf, templates });
   if (!manifest) return null;
   const zip = new JSZip();
@@ -476,6 +476,13 @@ export async function buildPlotReturn({
 export async function plotReturnFromFile({
   zip, size = 0, manifest: sent, documents, libraryOf, templates, readPageSizes, openDoc = null, readMedia = async () => null, onMediaLeftOut = () => {},
 }) {
+  // The drawings know this job: they hold what Plot last sent, and the picked file may be older. Read against an old
+  // file, what another crew or the designer changed since would go back to Plot as undone.
+  const jobId = words(sent?.job?.suiteJobId);
+  if (jobId && documents.some((doc) => doc.plotJob?.jobId === jobId)) {
+    const own = documents.filter((doc) => !doc.plotJob?.jobId || doc.plotJob.jobId === jobId);
+    return buildPlotReturn({ documents: own, known: { id: jobId, name: own.find((doc) => doc.plotJob)?.plotJob.name || '' }, libraryOf, templates, openDoc, readMedia, onMediaLeftOut });
+  }
   const manifest = await withReturnPageSizes(sent, async (path) => {
     const file = zip.file(path);
     if (!file) return null;
@@ -492,7 +499,10 @@ export async function plotReturnFromFile({
     markups: withMarkLooks(collectJobMarkups(documents, manifest, marksByDoc, matchedPages), documents, manifest, marksByDoc, matchedPages), keptMarkups: keptJobMarkups(documents, manifest, marksByDoc),
     removed: deletedJobDevices(documents, manifest.job?.suiteJobId),
   });
-  const file = await writeReturnJob(zip, await withFieldPhotos({ zip, manifest: back, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut, used: size }));
+  const sheets = new Set([...matchedPages.values()].map((at) => at.documentId));
+  const file = await writeReturnJob(zip, await withFieldPhotos({
+    zip, manifest: back, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut, used: size, isSheet: (doc) => sheets.has(doc.documentId),
+  }));
   await rememberSent({ manifest: back, documents, openDoc });
   return file;
 }
