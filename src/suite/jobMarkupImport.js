@@ -207,16 +207,21 @@ const MADE_ID = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i;
 /** The id of the mark this is, or is a piece of. */
 const wholeId = (mark) => String(mark?.id || '').replace(PLOT_MARK_PIECE, '');
 
+function inFewLetters(words) {
+  let hash = 0x811c9dc5;
+  for (let at = 0; at < words.length; at += 1) hash = Math.imul(hash ^ words.charCodeAt(at), 0x01000193);
+  return `${words.length.toString(36)}.${(hash >>> 0).toString(36)}`;
+}
+/** Kept with a mark that has words, so words someone changed here are told from words the sender changed. */
+const wordsKept = (object) => { const words = wordsOf(object); return words ? { words: inFewLetters(words) } : {}; };
+
 /**
  * What the sender says of a mark, in a few letters: where it is and how it looks. Its page id, layer and place in the
  * pile don't count. Kept with each mark (`sent`), so one the sender changed since is told from one only sent again.
  */
 function sentPrint({ id: _id, pageId: _page, layer: _layer, groupId: _group, author: _author, createdAt: _made, updatedAt: _changed, untouched: _same, style, ...mark }) {
   const { stackOrder: _order, ...look } = style || {};
-  const words = JSON.stringify([mark, look], (key, value) => (typeof value === 'number' ? Math.round(value * 1e5) / 1e5 : value));
-  let hash = 0x811c9dc5;
-  for (let at = 0; at < words.length; at += 1) hash = Math.imul(hash ^ words.charCodeAt(at), 0x01000193);
-  return `${words.length.toString(36)}.${(hash >>> 0).toString(36)}`;
+  return inFewLetters(JSON.stringify([mark, look], (key, value) => (typeof value === 'number' ? Math.round(value * 1e5) / 1e5 : value)));
 }
 
 /** Plot writes the Tag of a Survey device it has no Block for on its sheet. The device itself is here, so its Tag is not a mark here. */
@@ -337,7 +342,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     if (own.layerId) object.layerId = own.layerId;
     if (own.data?.groupId) object.data = { ...object.data, groupId: own.data.groupId };
     byPage[pageNumber] = { ...byPage[pageNumber], objects: objects.map((one) => (one === own ? object : one)) };
-    imported[at].print = print;
+    Object.assign(imported[at], { print, ...wordsKept(object) });
     target.add(String(pageNumber));
     changed += 1;
   };
@@ -415,8 +420,11 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     if (typeof mark.layer === 'string' && mark.layer.trim()) object.layerId = layerFor(mark.layer);
     const entry = byPage[pageNumber] || {};
     const objects = entry.objects || [];
-    // Words someone changed here stay beside Plot's.
-    const taking = walkMark && wordsOf(walkMark) === wordsOf(object);
+    // As the walk brought it, or changed here since? Without a print nobody can tell.
+    const asCame = walkMark && fromWalk.print ? markPrint(walkMark, fromWalk.page || page) === fromWalk.print : null;
+    const sameWords = walkMark && wordsOf(walkMark) === wordsOf(object);
+    // Words changed here and in Plot stay beside each other. Words only Plot changed take the place of the walk's.
+    const taking = walkMark && (sameWords || asCame === true);
     if (taking && showsTheSame(walkMark, object, partsOf(mark), page)) {
       const print = markPrint(walkMark, page);
       imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, sent: sentPrint(mark) });
@@ -426,8 +434,8 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
       renumbered = true;
       continue;
     }
-    // Moved or drawn another way here since the walk brought it: it stays so, and Plot is asked. Without a print nobody can tell.
-    if (taking && fromWalk.print && markPrint(walkMark, fromWalk.page || page) !== fromWalk.print) {
+    // Moved, drawn another way or given other words here since the walk brought it: it stays so, and Plot is asked.
+    if (asCame === false && (sameWords || wordsKept(object).words === fromWalk.words)) {
       const print = markPrint(object, page);
       imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, sent: sentPrint(mark) });
       seen.add(key);
@@ -439,7 +447,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     if (walkMark && !taking) { object.id = newId(); object.data = { ...object.data, id: object.id }; }
     if (!taking) count += 1;
     byPage[pageNumber] = { ...entry, objects: taking ? objects.map((one) => (one === walkMark ? { ...object, ...(one.layerId ? { layerId: one.layerId } : {}) } : one)) : [...objects, object] };
-    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id, print: markPrint(object, page), sent: sentPrint(mark) });
+    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id, print: markPrint(object, page), sent: sentPrint(mark), ...wordsKept(object) });
     seen.add(key);
     target.add(String(pageNumber));
   }

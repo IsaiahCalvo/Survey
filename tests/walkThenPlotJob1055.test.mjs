@@ -106,13 +106,40 @@ test('a walk mark moved or recoloured in Survey stays so when the Plot job comes
   assert.equal(objects()[0].stroke, '#00aa00', 'and when it comes again');
 });
 
-test('words changed on a walk mark in Survey stay beside Plot\u2019s', () => {
-  const { bring, objects, set } = page();
+const note = (bring, set, objects, { here, plot }) => {
   bring('walk-1', { id: 'm1', shape: 'text', text: 'Core here', ...atTop });
+  if (here) set(objects().map((one) => ({ ...one, text: here })));
+  return bring('job-1', { id: 'field-mark-m1', shape: 'text', text: plot || 'Core here', ...lower });
+};
+
+test('words changed on a walk mark in Survey stay when Plot has the walk\u2019s words still', () => {
+  const { bring, objects, set, meta } = page();
+  assert.equal(note(bring, set, objects, { here: 'Core here at 9 AM' }), 0);
+  assert.deepEqual(objects().map((one) => one.text), ['Core here at 9 AM']);
+  const entry = meta[JOB_MARKUPS_META].find(({ jobId }) => jobId === 'job-1');
+  assert.notEqual(entry.print, markPrint(objects()[0], PAGE), 'so Plot is asked');
+});
+
+test('words only Plot changed take the place of the walk\u2019s', () => {
+  const { bring, objects, set } = page();
+  assert.equal(note(bring, set, objects, { plot: 'Core moved' }), 0);
+  assert.deepEqual(objects().map((one) => one.text), ['Core moved']);
+});
+
+test('words changed in Survey and in Plot stay beside each other', () => {
+  const { bring, objects, set } = page();
+  assert.equal(note(bring, set, objects, { here: 'Core here at 9 AM', plot: 'Core moved' }), 1);
+  assert.deepEqual(objects().map((one) => one.text), ['Core here at 9 AM', 'Core moved']);
+  assert.equal(new Set(objects().map((one) => one.id)).size, 2);
+});
+
+test('a drawing filled before words were kept still has both when they differ', () => {
+  const { bring, objects, set, meta } = page();
+  bring('walk-1', { id: 'm1', shape: 'text', text: 'Core here', ...atTop });
+  meta[JOB_MARKUPS_META] = meta[JOB_MARKUPS_META].map(({ words: _words, ...entry }) => entry);
   set(objects().map((one) => ({ ...one, text: 'Core here at 9 AM' })));
   assert.equal(bring('job-1', { id: 'field-mark-m1', shape: 'text', text: 'Core here', ...lower }), 1);
-  assert.deepEqual(objects().map((one) => one.text), ['Core here at 9 AM', 'Core here']);
-  assert.equal(new Set(objects().map((one) => one.id)).size, 2);
+  assert.equal(objects().length, 2);
 });
 
 // The walk comes again after its Plot job.
