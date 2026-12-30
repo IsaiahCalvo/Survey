@@ -8,7 +8,7 @@
 // goes: a Device or value the field left alone is Plot's own, and Plot may have
 // changed it since.
 import JSZip from 'jszip';
-import { markerMedia, packMedia } from './jobMedia.js';
+import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
 import {
   JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, deviceKeys, jobMarkupKey, jobPagesOf, keptJobMarkups,
   sentMarkIds, withReturnPageSizes, writeReturnJob,
@@ -238,9 +238,6 @@ function fieldPhotos(documents, { shared, keyOf, itemOf }) {
   return photos;
 }
 
-// A send can be 150 MB. The rest is room for the changes themselves.
-const ROOM = 140 * 1024 * 1024;
-
 /** The manifest with the field's photos, and their files in the zip. */
 async function withFieldPhotos({ zip, manifest, documents, readMedia, onMediaLeftOut, used = 0 }) {
   const keys = deviceKeys(manifest.items);
@@ -248,7 +245,7 @@ async function withFieldPhotos({ zip, manifest, documents, readMedia, onMediaLef
   const sent = new Set((manifest.media || []).map((entry) => entry.mediaId));
   const media = manifest.items.flatMap((item) => [...(photos.get(keys.keyOf(item))?.values() || [])]).filter((item) => !sent.has(item.mediaId));
   if (!media.length) return manifest;
-  const { packed, left } = await packMedia({ zip, media, read: readMedia, room: Math.max(0, ROOM - used), some: true });
+  const { packed, left } = await packMedia({ zip, media, read: readMedia, room: Math.max(0, MEDIA_ROOM - used), words: ['photo', 'photos'] });
   if (left) onMediaLeftOut(left);
   const ids = (item) => packed.filter((entry) => entry.suiteId === item.suiteId && photos.get(keys.keyOf(item))?.has(entry.mediaId)).map((entry) => entry.mediaId);
   return {

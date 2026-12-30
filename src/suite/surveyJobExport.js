@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
-import { markerMedia, packMedia } from './jobMedia.js';
+import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
 import { fieldEvidence, pointToPage } from './jobReturn.js';
 import { surveyMarkups } from './surveyMarkup.js';
 import { takeRedactions } from './walkMarkup.js';
@@ -109,7 +109,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
     zip.file(file, sent);
   }
   if (!pages.length) throw new Error('Add a PDF to the project before sending it.');
-  const { packed, left } = await packMedia({ zip, media: [...media.values()], read: readMedia, room: limit - bytes });
+  const { packed, left } = await packMedia({ zip, media: [...media.values()], read: readMedia, room: Math.max(0, MEDIA_ROOM - bytes) });
   const inFile = new Set(packed.map((record) => record.mediaId));
   for (const item of items) item.mediaIds = item.mediaIds.filter((id) => inFile.has(id));
   if (left) onMediaLeftOut(left);
