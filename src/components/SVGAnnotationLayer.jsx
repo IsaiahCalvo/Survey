@@ -195,7 +195,7 @@ import { withMarkSubject } from '../utils/markSubject.js';
 import { withMarkNote } from '../utils/markNote.js';
 import { getAnnotationBBox, getAnnotationWorldAABB, getGroupBBox, isImportedPath, isAbsoluteCoordPath, getLineEndpoints, computeLineBboxCenter } from '../utils/svgBoundingBox';
 import { resolveMidpointHandlePosition } from '../utils/lineDragMath.js';
-import { buildArrowheadRenderSpec, resolveLineEndingStyles, arrowheadShapePathD } from '../utils/lineRenderHelpers.js';
+import { buildArrowheadRenderSpec, curvedLineLength, groupArrowHeadSize, resolveLineEndingStyles, arrowheadShapePathD } from '../utils/lineRenderHelpers.js';
 import { lineEndingCreateOptions } from '../utils/lineEndingDefaults.js';
 import { activePenType, penWidthFactors, smoothPenInputPoints } from '../utils/penTypes.js';
 import { smoothInkCenterline } from '../utils/inkSmoothing.js';
@@ -6276,6 +6276,7 @@ const SVGAnnotationLayerBody = memo(({
         headStyle, atX, atY,
         Math.atan2(atY - conn.line2Start.y, atX - conn.line2Start.x) * 180 / Math.PI,
         HANDLE_RING, lineThickness,
+        { length: Math.hypot(atX - conn.line2Start.x, atY - conn.line2Start.y) },
       );
     return (
       <g
@@ -7539,11 +7540,17 @@ const SVGAnnotationLayerBody = memo(({
                   const startAngleDeg = __isCurved
                     ? getCurveEndAngle({ x: ep.x2, y: ep.y2 }, { x: ep.x1, y: ep.y1 }, __mp)
                     : (Math.atan2(ep.y1 - ep.y2, ep.x1 - ep.x2) * 180 / Math.PI);
+                  const from = { x: ep.x1, y: ep.y1 };
+                  const to = { x: ep.x2, y: ep.y2 };
+                  const headOptions = {
+                    geometry: endings.geometry,
+                    length: __isCurved ? curvedLineLength(from, to, __mp) : Math.hypot(to.x - from.x, to.y - from.y),
+                  };
                   const endSpec = endings.endStyle && endings.endStyle !== ARROWHEAD_STYLES.NONE
-                    ? buildArrowheadRenderSpec(endings.endStyle, ep.x2, ep.y2, arrowAngleDeg, '#4a90e2', lineSw, { geometry: endings.geometry })
+                    ? buildArrowheadRenderSpec(endings.endStyle, ep.x2, ep.y2, arrowAngleDeg, '#4a90e2', lineSw, headOptions)
                     : null;
                   const startSpec = endings.startStyle && endings.startStyle !== ARROWHEAD_STYLES.NONE
-                    ? buildArrowheadRenderSpec(endings.startStyle, ep.x1, ep.y1, startAngleDeg, '#4a90e2', lineSw, { geometry: endings.geometry })
+                    ? buildArrowheadRenderSpec(endings.startStyle, ep.x1, ep.y1, startAngleDeg, '#4a90e2', lineSw, headOptions)
                     : null;
                   return (
                     <g
@@ -7726,7 +7733,7 @@ const SVGAnnotationLayerBody = memo(({
               const dx = x2 - x1;
               const dy = y2 - y1;
               const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
-              const headSize = Math.max(6, (renderObj.strokeWidth || 2) * 3);
+              const headSize = groupArrowHeadSize(renderObj.strokeWidth || 2, Math.hypot(dx, dy));
               const lineEndX = arrowHead ? x2 - (headSize / 3) * Math.cos(angleDeg * Math.PI / 180) : x2;
               const lineEndY = arrowHead ? y2 - (headSize / 3) * Math.sin(angleDeg * Math.PI / 180) : y2;
               const hitStrokeWidth = markHitBand((renderObj.strokeWidth || 2) / inverseScale, 1);

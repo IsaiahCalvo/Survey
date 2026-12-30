@@ -31,6 +31,7 @@ import {
   buildArrowheadRenderSpec,
   buildLineRenderSpec,
   calloutLineDashArray,
+  groupArrowHeadSize,
 } from './lineRenderHelpers.js';
 import { countWrappedLines, getLineEndpoints } from './svgBoundingBox.js';
 import { DIMENSION_CAPTION_BG_PAD_PT, DIMENSION_EXTENSION_PT, isDimensionMeasure } from './measure/dimensionLine.js';
@@ -338,7 +339,7 @@ function paintArrowheadSpec(context, spec) {
       }
     }
   } else if (spec.kind === 'solidTriangle' || spec.kind === 'openTriangle') {
-    const headSize = Math.max(8, (spec.sw || 0) * 3);
+    const { headSize } = spec;
     context.translate(spec.tipX, spec.tipY);
     context.rotate(((spec.angleDeg || 0) * Math.PI) / 180);
     context.beginPath();
@@ -1284,7 +1285,7 @@ function drawGroup(context, object) {
   const y2 = toNumber(object.top) + toNumber(lineChild.y2);
   const angleRad = Math.atan2(y2 - y1, x2 - x1);
   const strokeWidth = toNumber(object.strokeWidth, 2) || 2;
-  const headSize = Math.max(6, strokeWidth * 3);
+  const headSize = groupArrowHeadSize(strokeWidth, Math.hypot(x2 - x1, y2 - y1));
   const lineEndX = arrowHead ? x2 - (headSize / 3) * Math.cos(angleRad) : x2;
   const lineEndY = arrowHead ? y2 - (headSize / 3) * Math.sin(angleRad) : y2;
   const stroke = isVisiblePaint(object.stroke) ? object.stroke : '#000';
@@ -1707,12 +1708,13 @@ function drawCallout(context, callout, pageWidth, pageHeight, displayScale = 1) 
     * 180) / Math.PI;
   const arrowheadSpec = buildArrowheadRenderSpec(
     arrowheadStyle, arrowTip.x, arrowTip.y, arrowAngleDeg, lineColor, lineThickness,
+    { length: Math.hypot(arrowTip.x - connection.line2Start.x, arrowTip.y - connection.line2Start.y) },
   );
   let line2EndX = arrowTip.x;
   let line2EndY = arrowTip.y;
   if (arrowheadStyle === ARROWHEAD_STYLES.SOLID_TRIANGLE
     || arrowheadStyle === ARROWHEAD_STYLES.OPEN_TRIANGLE) {
-    const headSize = Math.max(8, lineThickness * 3);
+    const { headSize } = arrowheadSpec;
     const angleRad = (arrowAngleDeg * Math.PI) / 180;
     line2EndX = arrowTip.x - (headSize / 3) * Math.cos(angleRad);
     line2EndY = arrowTip.y - (headSize / 3) * Math.sin(angleRad);

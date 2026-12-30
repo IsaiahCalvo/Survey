@@ -500,7 +500,8 @@ export function buildCalloutRenderSpec(callout, index, pageSize, calculateConnec
     * 180
   ) / Math.PI;
   const arrowheadSpec = buildArrowheadRenderSpec(
-    arrowheadStyle, arrowTip.x, arrowTip.y, arrowAngleDeg, lineColor, lineThickness
+    arrowheadStyle, arrowTip.x, arrowTip.y, arrowAngleDeg, lineColor, lineThickness,
+    { length: Math.hypot(arrowTip.x - connection.line2Start.x, arrowTip.y - connection.line2Start.y) },
   );
   // UX: shorten line2 into the back of the head for the triangle styles so
   // the line tail doesn't poke through the point — same formula the live
@@ -509,7 +510,7 @@ export function buildCalloutRenderSpec(callout, index, pageSize, calculateConnec
   let line2EndY = arrowTip.y;
   if (arrowheadStyle === ARROWHEAD_STYLES.SOLID_TRIANGLE
       || arrowheadStyle === ARROWHEAD_STYLES.OPEN_TRIANGLE) {
-    const headSize = Math.max(8, lineThickness * 3);
+    const { headSize } = arrowheadSpec;
     const angleRad = (arrowAngleDeg * Math.PI) / 180;
     line2EndX = arrowTip.x - (headSize / 3) * Math.cos(angleRad);
     line2EndY = arrowTip.y - (headSize / 3) * Math.sin(angleRad);
