@@ -443,7 +443,8 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     const sameWords = walkMark && wordsOf(walkMark) === wordsOf(object);
     // Words changed here and in Plot stay beside each other. Words only Plot changed take the place of the walk's.
     const taking = walkMark && (sameWords || asCame === true);
-    if (taking && showsTheSame(walkMark, object, partsOf(mark), page)) {
+    // A dash, a Fill or a thickness given here still shows the same to a rough look, and the print tells it.
+    if (taking && asCame !== false && showsTheSame(walkMark, object, partsOf(mark), page)) {
       const print = markPrint(walkMark, page);
       imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, sent: sentPrint(mark) });
       seen.add(key);

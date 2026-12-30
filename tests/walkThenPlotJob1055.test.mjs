@@ -106,6 +106,18 @@ test('a walk mark moved or recoloured in Survey stays so when the Plot job comes
   assert.equal(objects()[0].stroke, '#00aa00', 'and when it comes again');
 });
 
+test('a dash or an opacity given to a walk mark in Survey is there for Plot to see, though the mark sits where it sat', () => {
+  for (const look of [{ strokeDashArray: [6, 4] }, { opacity: 0.4 }]) {
+    const { bring, objects, set, meta } = page();
+    bring('walk-1', { id: 'm1', ...atTop });
+    set([{ ...objects()[0], ...look }]);
+    assert.equal(bring('job-1', { id: 'field-mark-m1', ...atTop }), 0);
+    const [now] = objects();
+    for (const [name, value] of Object.entries(look)) assert.deepEqual(now[name], value);
+    assert.notEqual(meta[JOB_MARKUPS_META].find(({ jobId }) => jobId === 'job-1').print, markPrint(now, PAGE));
+  }
+});
+
 const note = (bring, set, objects, { here, plot }) => {
   bring('walk-1', { id: 'm1', shape: 'text', text: 'Core here', ...atTop });
   if (here) set(objects().map((one) => ({ ...one, text: here })));
