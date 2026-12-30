@@ -190,9 +190,11 @@
    so none could be pressed while a mark was picked. The Stamp and Signature
    cards stand in the same place and do the same. */
 body:has(.pinned-dock-shell.is-right:not(.is-phone)) .props-panel:not(.props-panel--docked) {
-  transform: translateX(-52px);
+  --card-pins: -52px;
 }
 .props-panel:not(.props-panel--docked) {
+  /* --card-slide: the open Survey panel's width (watchRightCardFrame). */
+  transform: translateX(calc(var(--card-slide, 0px) + var(--card-pins, 0px)));
   transition: transform var(--motion-panel) var(--ease-out);
 }
 .props-panel--glides[data-motion-state="closing"] {

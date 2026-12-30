@@ -207,17 +207,23 @@ export function watchViewerBounds(place) {
   };
 }
 
+// The strip of buttons at the window's right edge, always there on a computer.
+const RIGHT_RAIL_W = 48;
+
 /**
  * The place of a card at the right of the viewer (Properties, Stamp,
  * Signature): under the tool bars, and beside the Survey panel while that is
- * open, never over its rows. Tells `setFrame` now and after each change;
- * returns the undo. The pinned tools are kept clear in SelectionPropertiesPanel.css.
+ * open, never over its rows. `slide` is how far that panel pushes it in, for a
+ * transform, so the card glides with the panel: it jumped as the panel opened,
+ * and waited, then snapped, as it shut. Tells `setFrame` now and after each
+ * change; returns the undo. The pinned tools are kept clear in SelectionPropertiesPanel.css.
  */
 export function watchRightCardFrame(phone, setFrame) {
   const place = () => {
     const b = viewerBounds(phone);
-    const rail = phone ? 0 : parseFloat(getChromeInsets().right) || 0;
-    setFrame({ top: b.top + 10, right: Math.max(0, window.innerWidth - b.right, rail) + 10, bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
+    const landing = phone ? 0 : parseFloat(getChromeInsets().rightLanding) || 0;
+    const edge = Math.max(0, window.innerWidth - b.right, Math.min(landing, RIGHT_RAIL_W));
+    setFrame({ top: b.top + 10, right: edge + 10, slide: Math.max(0, landing - edge), bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
   };
   const unwatch = watchViewerBounds(place);
   const unsubscribe = subscribeChromeInsets(place);

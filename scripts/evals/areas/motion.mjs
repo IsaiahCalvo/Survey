@@ -45,6 +45,21 @@ export default [
     async run(t) { const page = await doc(t); const l = Object.fromEntries(['Draw', 'Shapes', 'Text', 'Measure', 'Insert'].map((n) => [n, { open: () => t.button(page, n).click(), close: () => t.button(page, 'Pan').click() }])); await warm(t, page, l); return round(t, page, l); },
   },
   {
+    name: 'the card on the right glides with the Survey panel, out and back', kind: 'look',
+    async run(t) {
+      const page = await doc(t); await t.button(page, 'Insert').click(); await t.wait(300); await t.button(page, 'Signature').click(); await t.wait(700);
+      const film = async () => {
+        await page.evaluate(() => { window.film = []; const card = document.querySelector('.signature-card'); const step = () => { window.film.push(card.getBoundingClientRect().left); window.filming = requestAnimationFrame(step); }; step(); });
+        await t.button(page, 'Survey').last().click(); await t.wait(900);
+        return page.evaluate(() => { cancelAnimationFrame(window.filming); return window.film; });
+      };
+      // Of the whole way, the most it went in one frame. A jump is all of it.
+      const worst = (film) => { const way = Math.abs(film.at(-1) - film[0]); return way < 50 ? 1 : Math.max(...film.slice(1).map((x, i) => Math.abs(x - film[i]))) / way; };
+      const out = worst(await film()); const back = worst(await film());
+      return t.share({ [`out (${Math.round(out * 100)}% in one frame)`]: out < 0.6, [`back (${Math.round(back * 100)}% in one frame)`]: back < 0.6 });
+    },
+  },
+  {
     name: 'the menus and places of Home', kind: 'look', once: true,
     async run(t) {
       const user = await t.makeUser('motion-home'); if (!((await t.admin.from('documents').select('id').eq('user_id', user.id).limit(1)).data || []).length) { await t.makeDoc(user, { name: 'One.pdf' }); await t.makeDoc(user, { name: 'Two.pdf' }); }

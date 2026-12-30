@@ -878,3 +878,8 @@ html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar
 [data-text-edit-action='discard']:active { --disc-fill: #cbd5e1; }
 [data-text-edit-action='keep']:active { --disc-fill: #1e40af; }
 [data-text-edit-action]:active > span { transition: none; }
+
+/* Every tick box and the words beside it show the hand. No weight, so a
+   control's own cursor still wins. */
+:where(input[type='checkbox'], input[type='radio'], label:has(> input[type='checkbox'], > input[type='radio'])) { cursor: pointer; }
+:where(input:disabled, label:has(> input:disabled)) { cursor: not-allowed; }

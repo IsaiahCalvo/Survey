@@ -148,7 +148,7 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
       data-stamp-picker=""
       data-mark-library-panel=""
       aria-label="Stamp"
-      style={{ top: frame.top, right: frame.right }}
+      style={{ top: frame.top, right: frame.right, '--card-slide': `${-frame.slide}px` }}
     >
       <header className="props-panel__header">
         <div className="props-panel__heading"><div className="props-panel__count">Stamp</div></div>

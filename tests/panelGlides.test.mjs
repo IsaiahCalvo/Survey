@@ -69,7 +69,10 @@ test('the card slides 8px and fades; the dock slides from under the rail; transf
     assert.match(read(file), /watchRightCardFrame\(phone, setFrame\)/, `${file}: beside the Survey panel, not over it`);
   }
   assert.match(read('src/components/SelectionPropertiesPanel.jsx'), /watchRightCardFrame\(false, setFrame\)/);
-  assert.match(panelCss, /body:has\(\.pinned-dock-shell\.is-right:not\(\.is-phone\)\) \.props-panel:not\(\.props-panel--docked\) \{\s*transform: translateX\(-52px\);/, 'and beside the pinned tools');
+  assert.match(panelCss, /body:has\(\.pinned-dock-shell\.is-right:not\(\.is-phone\)\) \.props-panel:not\(\.props-panel--docked\) \{\s*--card-pins: -52px;/, 'and beside the pinned tools');
+  // Beside the Survey panel by a transform, so it glides with it both ways.
+  assert.match(panelCss, /transform: translateX\(calc\(var\(--card-slide, 0px\) \+ var\(--card-pins, 0px\)\)\);/);
+  assert.match(read('src/SurveySpacesRail.jsx'), /publishChromeInset\('rightLanding', mobileMode \? '0px' : `\$\{isSurveyPanelCollapsed \? 48 : 48 \+ 320\}px`\);/);
 });
 
 test('the dock lies over the viewer as a side panel instead of taking 260px from it', () => {

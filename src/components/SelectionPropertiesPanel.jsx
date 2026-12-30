@@ -653,7 +653,7 @@ export default function SelectionPropertiesPanel({
       data-properties-panel="true"
       data-properties-panel-docked={docked ? 'true' : undefined}
       aria-label="Properties"
-      style={docked ? undefined : { top: frame.top, right: frame.right, bottom: frame.bottom }}
+      style={docked ? undefined : { top: frame.top, right: frame.right, bottom: frame.bottom, '--card-slide': `${-frame.slide}px` }}
       onMouseDown={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
     >

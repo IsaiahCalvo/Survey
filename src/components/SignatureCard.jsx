@@ -303,7 +303,7 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
           data-signature-card=""
           data-mark-library-panel=""
           aria-label="Signature"
-          style={{ top: frame.top, right: frame.right }}
+          style={{ top: frame.top, right: frame.right, '--card-slide': `${-frame.slide}px` }}
         >
           <header className="props-panel__header">
             <div className="props-panel__heading"><div className="props-panel__count">Signature</div></div>
