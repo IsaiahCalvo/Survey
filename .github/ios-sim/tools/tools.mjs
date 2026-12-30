@@ -127,8 +127,9 @@ export async function walk(hand, { only, word = "Page" } = {}) {
         if (use) { await tap(use.at); await wait(600); }
         const id = await adds(async () => {
           if (CORNERS.test(tool)) {
-            // Wide apart: the tick stands beside the last corner.
-            const [near, far] = short ? [0.25, 0.92] : [0.68, 0.92];
+            // Wide apart, and off the marks drawn before: a press on one picks it.
+            // The tick stands beside the last corner.
+            const [near, far] = short ? [0.425, 0.92] : [0.68, 0.92];
             const corners = [at(0.08, near), at(0.7, near), at(0.7, far)];
             for (const spot of corners) { await tap(spot); await wait(450); }
             await tap(corners.at(-1));
@@ -162,11 +163,12 @@ export async function walk(hand, { only, word = "Page" } = {}) {
   const clear = async () => {
     if (!(await count())) return;
     await press("^Rectangle Select$");
-    await drag([at(0, 0.01), at(1, 0.99)], 700);
+    // Right to left takes every mark it touches, not only whole ones.
+    await drag([at(1, 0.99), at(0, 0.01)], 700);
     await press("^Delete");
     const sure = await find("^(Delete|Delete all|Delete \\d+.*)$");
     if (sure) await tap(sure.at);
-    await until(async () => !(await count()), "marks were left");
+    await until(async () => !(await count()), "marks were left").catch(async (error) => { fail(`${error.message}: ${await ask("left()")}`); });
     await wait(400);
   };
   await step("Box select everything and delete it", async () => { const had = await count(); await clear(); cell = 0; return `${had} gone`; });

@@ -205,6 +205,7 @@ const rows = await walk({
   type: hand.type,
   shot: hand.shot,
   wait,
+  outside: hand.outside,
 }, { only: process.env.ONLY, word: process.env.WORD });
 const missed = rows.filter((row) => !row.ok);
 writeFileSync(`${OUT}/tools.json`, JSON.stringify(rows, null, 2));

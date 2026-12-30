@@ -209,6 +209,8 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: true
+          # A camera and a microphone: the walk takes a photo and records a note.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
           script: |
             mkdir -p "$OUT"
             # A slow CI emulator pops "Pixel Launcher isn't responding" and

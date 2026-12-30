@@ -55,6 +55,8 @@
       }
       return marks;
     },
+    /** What still stands on the page, for a miss: each mark's kind and place. */
+    left: () => [...document.querySelectorAll("[data-annotation-id], [data-callout-id]")].filter((el) => !/^\d+R/.test(el.getAttribute("data-annotation-id") ?? "")).map((el) => { const b = el.getBoundingClientRect(); return `${el.getAttribute("data-annotation-type") ?? el.tagName} ${[b.left, b.top, b.right, b.bottom].map(Math.round)}`; }).slice(0, 6).join("; "),
     box: (id) => {
       const el = document.querySelector(`[data-annotation-id="${id}"], [data-annotation-id="optimistic-${id}"], [data-callout-id="${id}"]`);
       const box = el?.getBoundingClientRect();
