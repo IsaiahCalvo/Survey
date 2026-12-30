@@ -217,6 +217,14 @@ function marksStillHere(handle) {
   return marks;
 }
 
+/** The marks here that no send or import has on its list. */
+function ownMarksOf(handle) {
+  if (handle.getMeta(PLOT_JOB_META)) return [];
+  const listed = new Set((handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.id));
+  return Object.values(handle.getByPage?.() || {}).flatMap((page) => page?.objects || [])
+    .map((object) => String(object?.data?.id || object?.id || '')).filter((id) => id && !listed.has(id));
+}
+
 async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }) {
   const ids = rows.map((row) => row.id);
   // Only a file someone has worked on holds markers; the rest need no opening.
@@ -245,6 +253,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         sentPages: handle.getMeta(SENT_PAGES_META) || null,
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
         jobMarks: marksStillHere(handle),
+        ownMarks: ownMarksOf(handle),
         markPages: Object.fromEntries((handle.getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.sourceId).map((entry) => [entry.sourceId, entry.pageNumber])),
         versions: templateVersions(handle, templates),
       };
@@ -253,6 +262,64 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
     }
   }, 6);
 
+}
+
+// A device or mark made here goes out under its own id, and comes back under it.
+const ownIdsIn = (walk) => {
+  const devices = new Set(floorsOf(walk).flatMap(devicesOn));
+  const marks = new Set(floorsOf(walk).flatMap(marksOn));
+  return (file) => (file.plotJob ? { devices: [], marks: [] } : {
+    devices: Object.entries(file.markers || {}).filter(([, marker]) => marker && !marker.deleted && !marker.deletedAt && !marker.suiteWalkBaseline && !marker.suiteOrigin)
+      .map(([key, marker]) => { const own = marker.id || key; return !marker.suiteId || marker.suiteId === own ? own : `${marker.suiteId}:${own}`; }).filter((id) => devices.has(id)),
+    marks: (file.ownMarks || []).filter((id) => marks.has(id)),
+  });
+};
+
+/**
+ * The drawings this job was made from that don't say so: what goes to Plot is written on the drawing, and a locked one
+ * takes no writing (KAL-1055). An id that another drawing here has too could be from either, and tells nothing.
+ * @returns {Map<string, {devices:Array<string>, marks:Array<string>}>}  by document id
+ */
+function wentUnkept(walk, files) {
+  const times = new Map();
+  const count = (id) => times.set(id, (times.get(id) || 0) + 1);
+  const idsIn = ownIdsIn(walk);
+  const found = files.map((file) => [file.id, idsIn(file)]);
+  for (const [, { devices, marks }] of found) [...devices, ...marks].forEach(count);
+  for (const file of files) {
+    new Set(Object.values(file.markers || {}).filter((marker) => marker?.suiteWalkBaseline || marker?.suiteOrigin).map((marker) => marker.suiteId)).forEach(count);
+    new Set(marksIn(file)).forEach(count);
+  }
+  const once = (ids) => ids.filter((id) => times.get(id) === 1);
+  return new Map(found.map(([id, { devices, marks }]) => [id, { devices: once(devices), marks: once(marks) }]).filter(([, { devices, marks }]) => devices.length || marks.length));
+}
+
+/**
+ * Call before a job goes into its drawings. One that went out while it was locked, or from someone who can't edit it,
+ * could not keep what went; without that, the job would come in beside it with each device a second time (KAL-1055).
+ * So it is written down now, from the drawing as it is today and only for what is in the job.
+ * @param {(job:{id:string}, files:Array<object>)=>Promise<object>} pack  what exportSurveyJob's onPacked says of these files
+ * @param {(documentId:string)=>Promise<object>} openAsItIs  the drawing as the crew has it, not openOnSourcePages
+ */
+export async function keepLate({ supabase, projectId = null, openDoc, openAsItIs, templates = [], walk, here, pack }) {
+  const unkept = here?.files?.length && walk ? wentUnkept(walk, here.files) : new Map();
+  if (!unkept.size) return here;
+  const mine = here.files.filter((file) => unkept.has(file.id));
+  const { rememberSurveyJob } = await import('./sentJob.js');
+  // Sent with no Project, each drawing went as a job of its own.
+  for (const files of projectId ? [mine] : mine.map((file) => [file])) {
+    const { manifest, ...packed } = await pack({ id: projectId || files[0].id }, files);
+    const ids = new Set(files.flatMap((file) => [...unkept.get(file.id).devices, ...unkept.get(file.id).marks]));
+    const went = {
+      ...manifest,
+      items: manifest.items.filter(({ suiteId, source }) => ids.has(source.nativeId) || ids.has(`${suiteId}:${source.nativeId}`)),
+      annotations: manifest.annotations.filter((mark) => ids.has(markInWalk(mark?.id))),
+    };
+    await rememberSurveyJob({ packed: { ...packed, manifest: went }, openDoc: openAsItIs, shaOf: (id) => files.find((file) => file.id === id)?.content_sha256, late: true });
+  }
+  const linkedTemplates = new Map();
+  const fresh = new Map((await readFiles({ supabase, rows: mine, openDoc, templates, linkedTemplates })).map((file) => [file.id, file]));
+  return { ...here, files: here.files.map((file) => fresh.get(file.id) || file) };
 }
 
 /** The files of one send come in within this time of each other. */
@@ -299,11 +366,12 @@ function fromWalk(walk) {
   const jobIds = new Set(partsOf(walk).map((part) => part?.walk?.id).filter(Boolean));
   const devices = new Set(floorsOf(walk).flatMap(devicesOn));
   const marks = new Set(floorsOf(walk).flatMap(marksOn));
+  const idsIn = ownIdsIn(walk);
   return (file) => {
     const { jobId } = file.plotJob || {};
     if (jobId && (jobIds.has(jobId) || walk.source === 'Plot')) return jobIds.has(jobId);
     return file.markupJobs.some((id) => jobIds.has(id)) || Object.values(file.markers).some((marker) => devices.has(marker?.suiteId))
-      || marksIn(file).some((id) => marks.has(id));
+      || marksIn(file).some((id) => marks.has(id)) || Object.values(idsIn(file)).some((ids) => ids.length > 0);
   };
 }
 

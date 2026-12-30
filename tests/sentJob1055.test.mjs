@@ -7,7 +7,7 @@ import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
 import { rememberSurveyJob } from '../src/suite/sentJob.js';
 import { exportSurveyJob } from '../src/suite/surveyJobExport.js';
-import { archivedProjects, projectWithJob } from '../src/suite/suiteArrival.js';
+import { archivedProjects, keepLate, projectWithJob, readProjectFiles, refuseLocked } from '../src/suite/suiteArrival.js';
 import { deletedJobDevices, deviceHomes, devicesGone } from '../src/suite/walkSheets.js';
 import { PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META, leftOutHere } from '../src/suite/walkthruHandoff.js';
 
@@ -190,4 +190,77 @@ test('a job whose Project is in Archive finds it there, and only in the person\'
   const ask = (more) => projectWithJob({ supabase, projectIds: ['p1'], openDoc: async () => doc.open(), walk, ...more });
   assert.equal(await ask(), null, 'nothing in use has it');
   assert.equal(await ask({ inArchive: true }), 'p1');
+});
+
+// The Project's documents, as much of the database as these reads ask for.
+const projectOf = (rows) => ({ from: (table) => {
+  let found = table === 'documents' ? rows.map((row) => ({ project_id: 'project', archived: false, user_archived_at: null, superseded_by: null, locked_at: null, user_id: 'me', content_sha256: `sha-${row.id}`, ...row })) : null;
+  const query = { select: () => query, limit: () => query, order: () => query,
+    eq: (column, value) => { found = found?.filter((row) => row[column] === value); return query; },
+    in: (_column, ids) => { found = ids.map((id) => ({ document_id: id })); return query; },
+    is: (column) => { found = found?.filter((row) => !row[column]); return query; },
+    not: (column) => { found = found?.filter((row) => row[column]); return query; },
+    then: (done) => done({ data: found, error: null }) };
+  return query;
+} });
+const fromPlot = (nodes, marks = []) => ({ source: 'Plot', walk: { id: 'plots-own-id', name: 'Office' }, floors: [{ name: 'B02 Plan', nodes: nodes.map((id) => ({ id: `plot-${id}`, suite_device_id: id })), markups: marks.map((id) => ({ mark: { id: `field-mark-${id}` } })) }] });
+async function arrives(docs, walk, rows = Object.keys(docs).map((id) => ({ id, name: `${id}.pdf` }))) {
+  const supabase = projectOf(rows);
+  const openDoc = async (id) => docs[id].open();
+  const read = { supabase, projectId: 'project', openDoc };
+  const { files, linkedTemplates } = await readProjectFiles(read);
+  const packs = [];
+  const pack = async (project, some) => {
+    packs.push(some.map(({ id }) => id));
+    let packed = null;
+    await exportSurveyJob({
+      project, documents: some, readDocument: async ({ id }) => ({ pdf: new Blob(['pdf']), markers: docs[id].markers, annotationsByPage: docs[id].byPage }),
+      pageSizes: async () => (index) => (index === 1 ? PAGE : null), categoryOf: () => ({ categoryName: 'Camera' }), checklistLabelOf: () => '', onPacked: (made) => { packed = made; },
+    });
+    return packed;
+  };
+  const here = { files, linkedTemplates, gone: 'as it was' };
+  return { packs, here, kept: await keepLate({ ...read, openAsItIs: openDoc, walk, here, pack }), refuse: () => refuseLocked({ supabase, projectId: 'project', userId: 'me', walk, here }) };
+}
+
+test('a drawing that was locked when it went to Plot is known as the one the job was made from', async () => {
+  const doc = drawing({ a: marker('a'), b: marker('b'), later: marker('later') }, [line('red'), line('blue')]);
+  const { packs, here, kept } = await arrives({ plan: doc }, fromPlot(['a', 'b'], ['red']));
+  assert.deepEqual(packs, [['plan']]);
+  assert.equal(kept.gone, here.gone);
+  assert.deepEqual(doc.meta[WALK_DEVICES_META], { project: { a: ['Tag a', 'plan:1', 'a'], b: ['Tag b', 'plan:1', 'b'] } });
+  assert.deepEqual(doc.meta[JOB_MARKUPS_META].map(({ id }) => id), ['red'], 'a mark made since is not taken for one that went');
+  assert.equal(doc.markers.later.suiteWalkBaseline, undefined, 'nor a device');
+  assert.equal(deviceHomes(kept.files, 'plots-own-id', { fromPlot: true }).get('b')?.key, 'b');
+  // Plot has the say on the Tag and the spot. What the other words were is not known, so none of them is given up.
+  assert.deepEqual(doc.markers.a.suiteWalkBaseline, { name: 'Tag a', spot: { page: 1, x: 100, y: 50 }, from: 'a' });
+
+  const { writes } = doc;
+  const again = await arrives({ plan: doc }, fromPlot(['a', 'b'], ['red']));
+  assert.deepEqual([again.packs, doc.writes], [[], writes], 'the next time there is nothing to make up for');
+});
+
+test('devices added to a drawing that went before, and sent while it was locked, are added to what went', async () => {
+  const doc = drawing({ a: marker('a') }, [line('red')]);
+  await send(doc);
+  doc.markers = { ...doc.markers, a: { ...doc.markers.a, name: 'New Tag' }, b: marker('b') };
+  await arrives({ plan: doc }, fromPlot(['a', 'b'], ['red']));
+  assert.deepEqual(Object.keys(doc.meta[WALK_DEVICES_META].project), ['a', 'b']);
+  assert.equal(doc.markers.a.suiteWalkBaseline.name, 'Tag a', 'the first one keeps what it was when it went');
+  assert.equal(doc.markers.b.suiteId, 'b');
+});
+
+test('nothing is written when two drawings hold the same device, on a Plot sheet, or for another job', async () => {
+  const two = { one: drawing({ a: marker('a') }), two: drawing({ a: marker('a') }) };
+  assert.deepEqual((await arrives(two, fromPlot(['a']))).packs, []);
+  assert.deepEqual((await arrives({ sheet: drawing({ a: marker('a') }, [], { [PLOT_JOB_META]: { jobId: 'job' } }) }, fromPlot(['a']))).packs, []);
+  assert.deepEqual((await arrives({ plan: drawing({ a: marker('a') }, [line('red')]) }, fromPlot(['z'], ['green']))).packs, []);
+});
+
+test('a drawing still locked when the job comes back stops it, though it could not keep what went', async () => {
+  const locked = [{ id: 'plan', name: 'Plan.pdf', locked_at: '2026-12-30' }];
+  const { refuse } = await arrives({ plan: drawing({ a: marker('a') }) }, fromPlot(['a']), locked);
+  await assert.rejects(refuse, /“Plan.pdf” is locked, so nothing was added. Unlock it, then send this again./);
+  const other = await arrives({ plan: drawing({ a: marker('a') }) }, fromPlot(['z']), locked);
+  await other.refuse();
 });

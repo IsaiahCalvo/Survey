@@ -23,13 +23,13 @@ const asSent = (marker, id) => ({
   note: noteOf(marker.note), spot: walkSpotOf(marker.bounds, marker.pageNumber), from: id,
 });
 
-function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName, sha, sentPages }) {
+function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName, sha, sentPages, late = false }) {
   // A Plot sheet has all of this from Plot, and goes back as field changes.
   if (handle.getMeta(PLOT_JOB_META)) return false;
   let changed = false;
 
   // The other app counts the pages as they went (sourcePages.js).
-  if (sha && !pagesAreFromOutside(handle)) {
+  if (sha && !pagesAreFromOutside(handle) && !(late && handle.getMeta(SENT_PAGES_META))) {
     // `rotate`: each page's own turn as it went. Plot keeps a plan the way it first came (planMove.js).
     const rotate = [];
     for (const { pageNumber, rotation } of pages.values()) rotate[pageNumber - 1] = rotation;
@@ -56,21 +56,25 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
     const own = words(marker?.id) || key;
     const item = sent.get(own);
     if (!item || marker.deleted || marker.deletedAt) continue;
+    if (late && (marker.suiteWalkBaseline || marker.suiteOrigin)) continue;
     names[plotName(item)] = [item.tag || '', item.pageId];
     // One a walk or a job brought keeps what that brought.
     if (marker.suiteOrigin || (marker.suiteWalkBaseline && marker.suiteWalkBaseline.from !== own)) continue;
     const { suiteId } = item;
     devices[suiteId] = [item.tag || '', item.pageId, ...(devices[suiteId]?.slice(2) || []), own];
     const { media, mediaFrom, mediaOff } = marker.suiteWalkBaseline || {};
-    const suiteWalkBaseline = { ...asSent(sentMarkers.get(own) || marker, own), ...(media ? { media } : {}), ...(mediaFrom ? { mediaFrom } : {}), ...(mediaOff ? { mediaOff } : {}) };
+    const went = asSent(sentMarkers.get(own) || marker, own);
+    // Nobody knows by now what the other words were: one filled in here stays, and the other app is asked. Plot has the say on a Tag and a spot.
+    const suiteWalkBaseline = { ...(late ? { name: went.name, spot: went.spot, from: own } : went), ...(media ? { media } : {}), ...(mediaFrom ? { mediaFrom } : {}), ...(mediaOff ? { mediaOff } : {}) };
     if (marker.suiteId === suiteId && same(marker.suiteWalkBaseline, suiteWalkBaseline)) continue;
     next[key] = { ...marker, suiteId, suiteWalkBaseline };
     changed = true;
   }
   if (changed) handle.applySurveyMarkers(next);
   const before = handle.getMeta(WALK_DEVICES_META);
-  if (Object.keys(devices).length && !same(before?.[jobId], devices)) {
-    handle.setMeta(WALK_DEVICES_META, { ...before, [jobId]: devices });
+  const all = late ? { ...before?.[jobId], ...devices } : devices;
+  if (Object.keys(devices).length && !same(before?.[jobId], all)) {
+    handle.setMeta(WALK_DEVICES_META, { ...before, [jobId]: all });
     changed = true;
   }
 
@@ -87,7 +91,7 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
   for (const mark of marks) {
     const id = wholeId(mark.id);
     const page = pages.get(mark.pageId);
-    if (!id || !page || went.has(id)) continue;
+    if (!id || !page || went.has(id) || (late && listed.some((entry) => entry.id === id))) continue;
     const { pageNumber, ...size } = page;
     const object = sentObjects.get(id);
     if (object) went.set(id, { key: jobMarkupKey({ ...mark, id }), id, jobId, pageNumber, pageId: mark.pageId, page: size, sourceId: id, print: markPrint(object, size) });
@@ -107,8 +111,9 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
  * @param {{manifest:object, markers:Map<string,object>, objects:Map<string,object>, sentPages?:Map<string,object>}} input.packed  from exportSurveyJob, onPacked
  * @param {(documentId:string)=>Promise<object>} input.openDoc  the drawing as the crew has it, not openOnSourcePages
  * @param {(documentId:string)=>(string|undefined)} [input.shaOf]  the stored PDF's content hash
+ * @param {boolean} [input.late]  the job is back by now, and `packed` is made from the drawings as they are today
  */
-export async function rememberSurveyJob({ packed, openDoc, shaOf = () => undefined }) {
+export async function rememberSurveyJob({ packed, openDoc, shaOf = () => undefined, late = false }) {
   const { manifest, markers: sentMarkers, objects: sentObjects, sentPages } = packed || {};
   const jobId = manifest?.job?.suiteJobId;
   if (!jobId) return;
@@ -129,7 +134,7 @@ export async function rememberSurveyJob({ packed, openDoc, shaOf = () => undefin
     try {
       const handle = await openDoc(documentId);
       try {
-        if (rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName, sha: shaOf(documentId), sentPages: sentPages?.get(documentId) })) {
+        if (rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName, sha: shaOf(documentId), sentPages: sentPages?.get(documentId), late })) {
           await handle.drain?.();
           await handle.flushSnapshot?.();
         }
@@ -137,7 +142,7 @@ export async function rememberSurveyJob({ packed, openDoc, shaOf = () => undefin
         await handle.destroy?.();
       }
     } catch (error) {
-      // Someone who can't edit the drawing can still send it.
+      // Someone who can't edit the drawing can still send it, and so can anyone while it is locked: keepLate (suiteArrival.js) makes up for it.
       console.warn('[suite] could not keep what went', error);
     }
   });

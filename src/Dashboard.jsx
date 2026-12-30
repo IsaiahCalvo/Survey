@@ -2610,6 +2610,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       supabase, pageSizesOf: async (row) => storedPageSizes(await downloadFromStorage(row.file_path)),
     })(documentId);
   };
+  // The drawing as the crew has it, with the pages they made.
+  const openAsItIs = async (documentId) => {
+    const { openAnnotationDoc } = await import('./services/annotationDocSync.js');
+    return openAnnotationDoc({ documentId, supabase, actorUserId: user.id, enableRealtime: false });
+  };
   const readArrival = async (walk, project) => {
     const { readProjectFiles, planFor, withGoneWaiting } = await import('./suite/suiteArrival.js');
     let here = project?.id || (user?.id && !user.is_anonymous)
@@ -3001,7 +3006,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const asOneUpload = (send) => async (pick) => {
     setActiveUploads((count) => count + 1);
     try {
-      const [{ bringFromArchive, readLateFiles, refuseLocked }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
+      const [{ bringFromArchive, keepLate, readLateFiles, refuseLocked }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
       const { id: projectId } = pick.project || walkthruTargetProject || jobTargetProject || {};
       return await inSendTurn({
         client: supabase, projectId, onWait: () => showToast(SEND_WAITS, 'info', { duration: 10000 }),
@@ -3009,7 +3014,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           const read = { supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [] };
           const late = await readLateFiles({ ...read, here: pick.here || null, again: waited });
           await refuseLocked({ supabase, projectId, userId: user?.id, walk: pick.walk, here: late });
-          const { here, names } = await bringFromArchive({ ...read, userId: user?.id, walk: pick.walk, here: late });
+          const kept = await keepLate({ ...read, openAsItIs, walk: pick.walk, here: late, pack: packQuietly });
+          const { here, names } = await bringFromArchive({ ...read, userId: user?.id, walk: pick.walk, here: kept });
           const result = await send({ ...pick, here });
           return result && names.length ? { ...result, fromArchive: names } : result;
         },
@@ -3171,7 +3177,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // The job file itself (.kvjob): what a send uploads and what "Download job
   // file" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
-  const packJobFile = async ({ project, documents: rows, readDocument = null, onPacked, appName = 'the job file' }) => {
+  const packJobFile = async ({ project, documents: rows, readDocument = null, onPacked, appName = 'the job file', quiet = false }) => {
     const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }, { ownPagesWords, pagesAreFromOutside, sentPagesValue }] = await Promise.all([
       import('./suite/surveyJobExport.js'),
       import('./suite/jobReturn.js'),
@@ -3225,8 +3231,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       project, documents: rows, categoryOf: transferCategory,
       pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
       checklistLabelOf: checklistLabelsFrom(templates),
-      readMedia: (ref) => waiting.get(ref.path) || readSurveyMedia(ref),
-      onMediaLeftOut: (sentence) => showToast(sentence, 'warn'),
+      readMedia: (ref) => (quiet ? null : waiting.get(ref.path) || readSurveyMedia(ref)),
+      onMediaLeftOut: (sentence) => { if (!quiet) showToast(sentence, 'warn'); },
       onPacked,
       readDocument: async (row) => {
         const asItCame = readDocument && user?.id && !user.is_anonymous ? await openAsItCame(row.id).catch(() => null) : null;
@@ -3237,16 +3243,22 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       },
     });
     const left = ownPagesWords(stayed, appName);
-    if (left) showToast(left, 'warn');
+    if (left && !quiet) showToast(left, 'warn');
     return blob;
+  };
+  // What would be in a job file of these drawings, with no file to keep.
+  const packQuietly = async (project, documents) => {
+    let packed = null;
+    await packJobFile({ project, documents, quiet: true, onPacked: (made) => { packed = made; } });
+    return packed;
   };
   // A job that starts here keeps what went, so Plot's sheets take these drawings' place (KAL-1055).
   const keepWhatWent = async (packed) => {
     try {
-      const [{ rememberSurveyJob }, { openAnnotationDoc }] = await Promise.all([import('./suite/sentJob.js'), import('./services/annotationDocSync.js')]);
+      const { rememberSurveyJob } = await import('./suite/sentJob.js');
       const ids = [...new Set(packed.manifest.pages.map(({ pageId }) => pageId.slice(0, pageId.lastIndexOf(':'))))];
       const { data: stored } = await supabase.from('documents').select('id, content_sha256').in('id', ids);
-      await rememberSurveyJob({ packed, shaOf: (id) => stored?.find((row) => row.id === id)?.content_sha256, openDoc: (id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false }) });
+      await rememberSurveyJob({ packed, shaOf: (id) => stored?.find((row) => row.id === id)?.content_sha256, openDoc: openAsItIs });
     } catch (error) {
       console.warn('[suite] could not keep what went', error);
     }
