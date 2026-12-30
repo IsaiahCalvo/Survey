@@ -20,11 +20,13 @@ test('every row, in the shared order and words, with a line between the groups',
   assert.equal(rows.at(-1).onSelect(), 'jobFile');
 });
 
-test('no two rows share an icon, and every icon exists', () => {
+test('two rows share a picture only when both go to the same drive, and every icon exists', () => {
   const rows = shareMenuRows(all, { driveSync: { label: 'Sync to OneDrive…', icon: 'oneDrive' } });
-  assert.equal(new Set(rows.map((row) => row.icon)).size, rows.length);
+  // Save to OneDrive and Sync to OneDrive both wear OneDrive's logo (KAL-1072).
+  const others = rows.filter((row) => row.id !== 'driveSync');
+  assert.equal(new Set(others.map((row) => row.icon)).size, others.length);
   const icons = read('src/Icons.jsx');
-  for (const row of rows) assert.match(icons, new RegExp(`\\n    ${row.icon}: \\(`), row.icon);
+  for (const row of rows) assert.match(icons, new RegExp(`\\n {4,6}${row.icon}: (\\(|logo)`), row.icon);
 });
 
 test('a row that cannot work is left out, and its group keeps its line', () => {

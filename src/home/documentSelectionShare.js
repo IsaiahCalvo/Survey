@@ -54,7 +54,7 @@ export function documentRegisterItems({ docs, reason, reviewOn, open, exportCsv 
   return [
     ...(reviewOn ? [choice('status', 'check', 'Set status…'), choice('assign', 'users', 'Assign…')] : []),
     choice('discipline', 'layers', 'Set discipline…'),
-    { key: 'csv', icon: 'download', label: 'Export list (CSV)', onClick: exportCsv },
+    { key: 'csv', icon: 'fileCsv', label: 'Export list (CSV)', onClick: exportCsv },
   ];
 }
 

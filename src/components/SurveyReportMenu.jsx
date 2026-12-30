@@ -12,10 +12,10 @@ import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 export const REPORT_FORMATS = Object.freeze([
-  { id: 'pptx', label: 'PowerPoint (.pptx)' },
-  { id: 'pdf', label: 'PDF (.pdf)' },
-  { id: 'xlsx', label: 'Excel with chart (.xlsx)' },
-  { id: 'csv', label: 'CSV table (.csv)' },
+  { id: 'pptx', label: 'PowerPoint (.pptx)', icon: 'powerPoint' },
+  { id: 'pdf', label: 'PDF (.pdf)', icon: 'filePdf' },
+  { id: 'xlsx', label: 'Excel with chart (.xlsx)', icon: 'excel' },
+  { id: 'csv', label: 'CSV table (.csv)', icon: 'fileCsv' },
 ]);
 
 export default function SurveyReportMenu({ className, phone = false, disabled, busy, hint, onPick }) {
@@ -83,6 +83,7 @@ export default function SurveyReportMenu({ className, phone = false, disabled, b
                 role="menuitem"
                 onClick={() => { triggerRef.current?.focus(); setOpen(false); onPick(f.id); }}
               >
+                <Icon name={f.icon} size={16} />
                 {f.label}
               </button>
             ))}

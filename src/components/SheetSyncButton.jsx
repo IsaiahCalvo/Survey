@@ -382,7 +382,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
   return { status, busy, error, live, consentLink, connectNote, linking, connecting, connect, claimCode, link, folders, choose, putBackTab, chooseForLink, unlink, takeOver, relink, disconnect, syncNow, readAgain };
 }
 
-const GLYPH = { google: 'google', msgraph: 'microsoft' };
+const GLYPH = { google: 'googleSheets', msgraph: 'excel' };
 const WHO = { google: 'Google', msgraph: 'Microsoft' };
 
 // A button that keeps its words while it works: a spinner joins them and
@@ -872,7 +872,7 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
         <div className="sheet-sync-body">
           {link.title && (
             <div className="sheet-sync-file">
-              <Icon name="document" size={16} color="var(--text-3)" />
+              <Icon name={GLYPH[linkProvider]} size={16} />
               <div className="sheet-sync-file__text">
                 <p className="sheet-sync-name">{excelLink ? `${link.title}.xlsx` : link.title}</p>
                 <p className="sheet-sync-meta">{excelLink ? where : 'Google Drive'}</p>

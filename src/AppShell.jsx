@@ -4815,20 +4815,20 @@ export default function App({ devPreviewReturnTab = null }) {
                   typeof bottomToolbarApi.exportPdfWithOptions === 'function'
                     ? {
                       label: 'Export PDF…',
-                      icon: 'download',
+                      icon: 'filePdf',
                       title: 'Annotated, flattened or plain, and which pages.',
                       onSelect: () => setExportPdfDialogKind('pdf'),
                     }
-                    : { label: 'Export annotated PDF', icon: 'download', onSelect: bottomToolbarApi.exportAnnotatedPdf },
+                    : { label: 'Export annotated PDF', icon: 'filePdf', onSelect: bottomToolbarApi.exportAnnotatedPdf },
                   {
                     label: 'Export annotations (XFDF)',
-                    icon: 'download',
+                    icon: 'fileDown',
                     title: 'Your marks in a separate file for Acrobat or Bluebeam. Your PDF stays the same.',
                     onSelect: bottomToolbarApi.exportXfdf,
                   },
                   {
                     label: 'Export review package (ZIP)',
-                    icon: 'download',
+                    icon: 'fileArchive',
                     title: 'Your marks, a log of changes and page pictures in one ZIP file. Your PDF stays the same.',
                     onSelect: bottomToolbarApi.exportReviewBundle,
                   },

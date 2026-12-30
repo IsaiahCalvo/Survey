@@ -717,8 +717,8 @@ export default function ProjectsFolderTree({
   const canTransferOpenFiles = projectRoleFor(open) !== 'viewer';
   const sendButtons = (project) => onSendProjectTransfer && projectRoleFor(project) !== 'viewer' && (
     <>
-      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'plot')}>Send to Plot</button>
-      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'walkthru')}>Send to Walkthru</button>
+      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'plot')}><Icon name="plotApp" size={14} />Send to Plot</button>
+      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'walkthru')}><Icon name="walkthruApp" size={14} />Send to Walkthru</button>
     </>
   );
   const itemMembers = (proj) => {
@@ -1581,15 +1581,15 @@ export default function ProjectsFolderTree({
                     <button className={onSuiteImport ? "btn primary" : "btn"} aria-haspopup={onSuiteImport ? "dialog" : undefined} onClick={() => addFiles(open)}><Icon name={onSuiteImport ? 'plus' : 'upload'} size={12} />{onSuiteImport ? 'New / Import' : 'Add files'}</button>
                   ) : null}
                   {!onSuiteImport && onAddFromDrive && projectRoleFor(open) !== 'viewer' ? (
-                    <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={12} />Link PDF from OneDrive</button>
+                    <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={14} />Link PDF from OneDrive</button>
                   ) : null}
                   {!onSuiteImport && onImportOffice && projectRoleFor(open) !== 'viewer' ? (
-                    <button type="button" className="btn" onClick={() => onImportOffice(open)}><Icon name="oneDrive" size={12} />From OneDrive / SharePoint</button>
+                    <button type="button" className="btn" onClick={() => onImportOffice(open)}><Icon name="oneDrive" size={14} />From OneDrive / SharePoint</button>
                   ) : null}
                   {/* Kal Voe suite (KAL-594, Nightly flag 'suite'): a Walkthru
                       walk's plan and nodes, as Survey Markers. */}
                   {!onSuiteImport && onAddFromWalkthru && projectRoleFor(open) !== 'viewer' ? (
-                    <button className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(open)}><Icon name="pagePin" size={12} />From Walkthru</button>
+                    <button className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(open)}><Icon name="walkthruApp" size={14} />From Walkthru</button>
                   ) : null}
                   {/* KAL-617 (Nightly 'suite'): a job file (.kvjob) from Plot. */}
                   {!onSuiteImport && onAddFromJobFile && projectRoleFor(open) !== 'viewer' ? (
@@ -1600,7 +1600,7 @@ export default function ProjectsFolderTree({
                       whose original it can't find (suite/jobProjects.js). */}
                   {sendButtons(open)}
                   {onSendBackToPlot && projectRoleFor(open) !== 'viewer' && isJobProject(open?.id) ? (
-                    <button className="btn" data-project-send-plot onClick={() => onSendBackToPlot(open)}><Icon name="sendToPlot" size={12} />Send back to Plot</button>
+                    <button className="btn" data-project-send-plot onClick={() => onSendBackToPlot(open)}><Icon name="plotApp" size={14} />Send back to Plot</button>
                   ) : null}
                   {/* Manage Team — opens the Manage Team modal (NOT the share
                       link modal) for the currently open project. */}
@@ -1993,7 +1993,7 @@ export default function ProjectsFolderTree({
                     <div className="projects-mobile-handoff-actions" data-mobile-project-handoff="">
                       {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromWalkthru ? (
                         <button type="button" className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(mobileDrillProject)}>
-                          <Icon name="pagePin" size={12} />From Walkthru
+                          <Icon name="walkthruApp" size={14} />From Walkthru
                         </button>
                       ) : null}
                       {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromJobFile ? (
@@ -2003,18 +2003,18 @@ export default function ProjectsFolderTree({
                       ) : null}
                       {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromDrive ? (
                         <button type="button" className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(mobileDrillProject)}>
-                          <Icon name="oneDrive" size={12} />Link PDF from OneDrive
+                          <Icon name="oneDrive" size={14} />Link PDF from OneDrive
                         </button>
                       ) : null}
                       {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onImportOffice ? (
                         <button type="button" className="btn" onClick={() => onImportOffice(mobileDrillProject)}>
-                          <Icon name="oneDrive" size={12} />From OneDrive / SharePoint
+                          <Icon name="oneDrive" size={14} />From OneDrive / SharePoint
                         </button>
                       ) : null}
                       {sendButtons(mobileDrillProject)}
                       {onSendBackToPlot && projectRoleFor(mobileDrillProject) !== 'viewer' && isJobProject(mobileDrillProject?.id) ? (
                         <button type="button" className="btn" data-project-send-plot onClick={() => onSendBackToPlot(mobileDrillProject)}>
-                          <Icon name="download" size={12} />Send back to Plot
+                          <Icon name="plotApp" size={14} />Send back to Plot
                         </button>
                       ) : null}
                     </div>

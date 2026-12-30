@@ -10,21 +10,21 @@ const GROUPS = Object.freeze([
     { id: 'share', label: 'Invite people or copy link…', icon: 'share', title: 'Choose who can open this document, or get a link to send.' },
   ],
   [
-    { id: 'sendWalkthru', label: 'Send to Walkthru', icon: 'sendToWalkthru' },
-    { id: 'sendPlot', label: 'Send to Plot', icon: 'sendToPlot' },
+    { id: 'sendWalkthru', label: 'Send to Walkthru', icon: 'walkthruApp' },
+    { id: 'sendPlot', label: 'Send to Plot', icon: 'plotApp' },
   ],
   [
     { id: 'exportPdf', label: 'Export PDF…', icon: 'filePdf', title: 'Annotated, flattened or plain, and which pages.' },
     { id: 'print', label: 'Print…', icon: 'printer' },
-    { id: 'exportPptx', label: 'Export PowerPoint (.pptx)', icon: 'presentation', title: 'One slide a page, with the marks on it.' },
-    { id: 'exportXlsx', label: 'Export Excel (.xlsx)', icon: 'fileSpreadsheet', title: 'This survey as a spreadsheet.' },
+    { id: 'exportPptx', label: 'Export PowerPoint (.pptx)', icon: 'powerPoint', title: 'One slide a page, with the marks on it.' },
+    { id: 'exportXlsx', label: 'Export Excel (.xlsx)', icon: 'excel', title: 'This survey as a spreadsheet.' },
     { id: 'exportXfdf', label: 'Export annotations (XFDF)', icon: 'fileDown', title: 'Your marks in a separate file for Acrobat or Bluebeam. Your PDF stays the same.' },
     { id: 'exportZip', label: 'Export review package (ZIP)', icon: 'fileArchive', title: 'Your marks, a log of changes and page pictures in one ZIP file. Your PDF stays the same.' },
     { id: 'pdfTools', label: 'PDF tools…', icon: 'document', title: 'Merge, split, compress, make searchable and more. The result is saved as a new document.' },
   ],
   [
-    { id: 'saveOneDrive', label: 'Save to OneDrive…', icon: 'cloudUpload' },
-    { id: 'saveGoogle', label: 'Save to Google Drive…', icon: 'driveUpload' },
+    { id: 'saveOneDrive', label: 'Save to OneDrive…', icon: 'oneDrive' },
+    { id: 'saveGoogle', label: 'Save to Google Drive…', icon: 'googleDrive' },
     { id: 'driveSync' },
   ],
   [

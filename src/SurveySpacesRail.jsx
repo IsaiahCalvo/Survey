@@ -4705,7 +4705,7 @@ const SurveySpacesRail = ({
                       >
                         {isExporting
                           ? <Spinner size={mobileMode ? 16 : 14} color="var(--text-1)" trackColor="var(--surface-3)" />
-                          : <Icon name="download" size={mobileMode ? 16 : 14} color="currentColor" />}
+                          : <Icon name="excel" size={16} />}
                         <span>{isExporting ? 'Exporting\u2026' : 'Export data'}</span>
                       </button>
                       {surveyReportOn && (
@@ -4932,7 +4932,7 @@ const SurveySpacesRail = ({
                             className="survey-rail__menu-item"
                             {...keyboardControlProps(null, { role: 'menuitem' })}
                           >
-                            <Icon name="document" size={14} color="currentColor" />
+                            <Icon name="excel" size={16} />
                             Open Excel
                           </div>
                           {/* Push and Pull read and write the linked file, which only the

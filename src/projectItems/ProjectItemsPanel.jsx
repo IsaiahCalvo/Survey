@@ -852,7 +852,7 @@ export default function ProjectItemsPanel({
   ] : [];
   const listMenu = [
     { label: archived ? `Show unarchived ${k.many.toLowerCase()}` : `Show archived ${k.many.toLowerCase()} (${archivedCount})`, icon: 'history', onClick: () => { setArchived((a) => !a); setSel(new Set()); setOpenId(null); } },
-    ...(canEdit ? [{ label: 'Export CSV', icon: 'download', onClick: () => exportCsv(shown) }] : []),
+    ...(canEdit ? [{ label: 'Export CSV', icon: 'fileCsv', onClick: () => exportCsv(shown) }] : []),
     ...phoneSortRows,
   ];
 

@@ -3839,7 +3839,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     bottomToolbarApi?.exportAnnotatedPdf?.();
                   }}
                 >
-                  <Icon name="download" size={16} color="currentColor" />
+                  <Icon name="filePdf" size={16} color="currentColor" />
                   Export annotated PDF
                 </button>
                 {/* KAL-393: the marks alone as an XFDF file; the PDF stays the same. */}
@@ -3852,7 +3852,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     bottomToolbarApi?.exportXfdf?.();
                   }}
                 >
-                  <Icon name="download" size={16} color="currentColor" />
+                  <Icon name="fileDown" size={16} color="currentColor" />
                   Export annotations (XFDF)
                 </button>
                 {/* KAL-410: marks, change log and page pictures in one ZIP. */}
@@ -3865,7 +3865,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     bottomToolbarApi?.exportReviewBundle?.();
                   }}
                 >
-                  <Icon name="download" size={16} color="currentColor" />
+                  <Icon name="fileArchive" size={16} color="currentColor" />
                   Export review package (ZIP)
                 </button>
                 </>

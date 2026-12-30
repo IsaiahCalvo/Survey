@@ -40,6 +40,9 @@
   --kv-dark-survey-accent-pressed: #b6904a;
   --kv-dark-survey-on-accent: #131315;
   --kv-dark-survey-accent-wash: #d8a84e26;
+  --kv-dark-logo-survey: #d8a84e;
+  --kv-dark-logo-walkthru: #e07a5e;
+  --kv-dark-logo-plot: #5b9cff;
   --kv-light-ground: #f4f4f6;
   --kv-light-panel: #ffffff;
   --kv-light-raised: #f5f5f5;
@@ -73,6 +76,9 @@
   --kv-light-survey-accent-pressed: #634800;
   --kv-light-survey-on-accent: #ffffff;
   --kv-light-survey-accent-wash: #8b65001a;
+  --kv-light-logo-survey: #c99a00;
+  --kv-light-logo-walkthru: #ba4f2c;
+  --kv-light-logo-plot: #0062e6;
   --kv-motion-state: 150ms;
   --kv-motion-menu: 100ms;
   --kv-motion-menu-exit: 80ms;
@@ -140,6 +146,9 @@
   --kv-survey-accent-pressed: var(--kv-dark-survey-accent-pressed);
   --kv-survey-on-accent: var(--kv-dark-survey-on-accent);
   --kv-survey-accent-wash: var(--kv-dark-survey-accent-wash);
+  --kv-logo-survey: var(--kv-dark-logo-survey);
+  --kv-logo-walkthru: var(--kv-dark-logo-walkthru);
+  --kv-logo-plot: var(--kv-dark-logo-plot);
 }
 
 html[data-theme="light"] {
@@ -176,4 +185,7 @@ html[data-theme="light"] {
   --kv-survey-accent-pressed: var(--kv-light-survey-accent-pressed);
   --kv-survey-on-accent: var(--kv-light-survey-on-accent);
   --kv-survey-accent-wash: var(--kv-light-survey-accent-wash);
+  --kv-logo-survey: var(--kv-light-logo-survey);
+  --kv-logo-walkthru: var(--kv-light-logo-walkthru);
+  --kv-logo-plot: var(--kv-light-logo-plot);
 }
