@@ -223,7 +223,7 @@ export const marks = (page, n = 1) => page.evaluate((num) => {
       c.querySelectorAll('[data-hover-halo],[data-handle],[pointer-events="all"],[data-hit]').forEach((e) => e.remove());
       const r = g.getBBox();
       const paint = [...c.querySelectorAll('path,line,rect,ellipse,polygon,polyline,circle,text,image')]
-        .filter((e) => !(e.getAttribute('stroke') === 'transparent') && e.getAttribute('fill') !== 'transparent' && !/,\s*0(\.0\d*)?\)$/.test(e.getAttribute('stroke') || ''))
+        .filter((e) => !(e.getAttribute('fill') === 'none' && /^(|none|transparent)$/.test(e.style.stroke || e.closest('[stroke]')?.getAttribute('stroke') || '')) && !(e.getAttribute('stroke') === 'transparent') && e.getAttribute('fill') !== 'transparent' && !/,\s*0(\.0\d*)?\)$/.test(e.getAttribute('stroke') || ''))
         .map((e) => e.tagName + ['d', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'rx', 'ry', 'width', 'height', 'points', 'stroke', 'stroke-width', 'fill', 'opacity', 'font-size', 'transform']
           .map((a) => { const v = e.getAttribute(a); return v == null || /url\(/.test(v) ? '' : a + v.replace(/-?\d+\.\d+/g, (d) => (+d).toFixed(1)); }).join(';') + (e.tagName === 'text' ? e.textContent : '')).join('|');
       return { id: g.getAttribute('data-annotation-id') || `C${g.getAttribute('data-callout-id')}`, box: [r.x, r.y, r.width, r.height].map(Math.round).join(','), paint };
