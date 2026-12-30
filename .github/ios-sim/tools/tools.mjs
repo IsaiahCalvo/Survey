@@ -330,6 +330,23 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await until(async () => (await count()) > had, "no signature on the page");
     await away();
   });
+  await step("Hyperlink: draw one, follow it", async () => {
+    await clear();
+    if ((await ask("total()")) < 3) return "only one page to go to";
+    await pick("Insert", "Hyperlink");
+    const [x, y] = await ask("page()");
+    await drag([[x + 60, y + 200], [x + 200, y + 250]]);
+    await press("^Page number", true);
+    await type("3");
+    await press("^Create$", true);
+    await until(async () => !(await find("^Create$")), "its window stayed open");
+    await wait(600);
+    // A tap on a drawn link only picks it: its bar says where it goes.
+    await press("^Go to page 3$");
+    await until(async () => Number(await ask("at()")) === 3, "the link did not go to page 3");
+    await shot("tools-link");
+  });
+
   // These leave the page for the phone's own windows, so only an installed
   // app that says it can (run.mjs, APP_ID) takes them.
   if (hand.outside) {

@@ -64,6 +64,7 @@
     pictures: () => [...document.querySelectorAll("svg image")].filter((el) => el.getBoundingClientRect().width > 4 && (el.getAttribute("href") || el.getAttribute("xlink:href"))).length,
     /** How many pages the document has, as the bar at the top says. */
     total: () => Number(document.querySelector('[aria-label="Jump to page"]')?.innerText.split("/")[1]),
+    at: () => Number(document.querySelector('[aria-label="Jump to page"]')?.innerText.split("/")[0]),
     pages: () => document.querySelectorAll(".survey-pdfjs-page-div").length,
     text: () => document.body.innerText.replace(/\s+/g, " "),
     typing: () => { const el = document.activeElement; return el?.matches("input, textarea, [contenteditable]:not([contenteditable=false])") ? el.tagName + " " + name(el).slice(0, 40) : null; },
