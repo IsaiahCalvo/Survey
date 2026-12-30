@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  isPictureDrag,
   addedToProjectMessage,
   asPdfFile,
   dropOverlayCopy,
@@ -124,6 +125,23 @@ test('overlay words say what the drop will do', () => {
   assert.equal(dropOverlayCopy({ kind: 'project-open', projectName: 'Lobby' }).label, 'Drop to add to Lobby');
   assert.equal(dropOverlayCopy({ kind: 'viewer' }).label, 'Drop files to open');
   assert.equal(dropOverlayCopy(null).accept, false);
+});
+
+test('pictures held over a page are for that page; anything else opens', () => {
+  const kinds = (...types) => ({ items: types.map((type) => ({ kind: 'file', type })) });
+  assert.equal(isPictureDrag(kinds('image/png')), true);
+  assert.equal(isPictureDrag(kinds('image/jpeg', 'image/heic')), true);
+  assert.equal(isPictureDrag(kinds('image/png', 'application/pdf')), false, 'a mix opens as before');
+  assert.equal(isPictureDrag(kinds('image/tiff')), false, 'no page picture is made from a TIFF');
+  assert.equal(isPictureDrag(kinds('')), false, 'a file with no kind given');
+  assert.equal(isPictureDrag({ items: [] }), false);
+  assert.equal(isPictureDrag({ files: [{ type: 'image/png' }], items: [] }), true, 'at the drop the files say it');
+  assert.equal(isPictureDrag(null), false);
+  const words = dropOverlayCopy({ kind: 'viewer-picture' });
+  assert.equal(words.accept, true);
+  assert.equal(words.label, 'Drop to put it on the page');
+  const appShell = read('src/AppShell.jsx');
+  assert.match(appShell, /isPictureDrag\(event\.dataTransfer\) && isFeatureOn\('insert-image'\) && !placingBlockedReason\(\)/, 'never on a page that can not be changed');
 });
 
 test('stray-drop guard refuses unclaimed file drags only, and is idempotent', () => {

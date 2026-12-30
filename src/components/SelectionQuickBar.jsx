@@ -29,6 +29,7 @@
 //     (owner 2026-10-28: a visible Delete, like Drawboard; long press still
 //     opens the full menu).
 import { isFeatureOn } from '../featureFlags.js';
+import { getChromeInsets, subscribeChromeInsets } from '../utils/chromeInsets.js';
 import { authorChipText, authorGroups } from '../utils/authorChip.js';
 import { getAnnotationRenderIdentity } from '../utils/annotationStorageIdentity.js';
 import { getPlayingAudioNote, subscribePlayingAudioNote } from '../utils/audioNote.js';
@@ -195,6 +196,23 @@ export function watchViewerBounds(place) {
     window.removeEventListener('resize', place);
     observer?.disconnect();
   };
+}
+
+/**
+ * The place of a card at the right of the viewer (Properties, Stamp,
+ * Signature): under the tool bars, and beside the Survey panel while that is
+ * open, never over its rows. Tells `setFrame` now and after each change;
+ * returns the undo. The pinned tools are kept clear in SelectionPropertiesPanel.css.
+ */
+export function watchRightCardFrame(phone, setFrame) {
+  const place = () => {
+    const b = viewerBounds(phone);
+    const rail = phone ? 0 : parseFloat(getChromeInsets().right) || 0;
+    setFrame({ top: b.top + 10, right: Math.max(0, window.innerWidth - b.right, rail) + 10, bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
+  };
+  const unwatch = watchViewerBounds(place);
+  const unsubscribe = subscribeChromeInsets(place);
+  return () => { unwatch(); unsubscribe(); };
 }
 
 /**

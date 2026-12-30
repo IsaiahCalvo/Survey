@@ -122,6 +122,55 @@ async function sweep(t, screens, open, tag) {
 }
 
 const cases = [];
+
+/** Every button of `selector` that something else lies over, by what covers it. */
+const covered = (page, selector) => page.evaluate((sel) => {
+  const box = [...document.querySelectorAll(sel)].find((el) => el.checkVisibility({ visibilityProperty: true }));
+  if (!box) return ['not on screen'];
+  const frame = box.getBoundingClientRect(); const out = [];
+  for (const el of box.querySelectorAll('button, input, a')) {
+    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const r = el.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2;
+    if (r.width < 2 || y > frame.bottom || y < frame.top || y > innerHeight) continue;
+    const top = document.elementFromPoint(x, y);
+    if (top && !box.contains(top)) out.push(`${el.getAttribute('aria-label') || el.textContent.trim().slice(0, 24) || 'a button'} under ${top.closest('[aria-label]')?.getAttribute('aria-label') || top.tagName}`);
+  }
+  return out;
+}, selector);
+
+for (const width of [1440, 1024, 911]) {
+  cases.push({
+    name: `the cards that stay open cover no pinned tool and no part of the Survey panel, ${width} wide`, kind: 'look',
+    async run(t) {
+      const user = await t.makeUser('cards');
+      const doc = await t.makeDoc(user, { name: 'Cards.pdf' });
+      const page = await t.openWindow({ user, width, height: width === 911 ? 512 : 800 });
+      await t.openDoc(page, doc);
+      const checks = {};
+      const look = async (card, survey) => {
+        await t.wait(500);
+        const shown = await page.evaluate(() => [...document.querySelectorAll('.props-panel')].some((el) => el.checkVisibility()));
+        const over = [...await covered(page, '.pinned-dock'), ...(survey ? await covered(page, '#survey-rail-panel') : [])];
+        checks[`${card}${survey ? ', Survey panel open' : ''}${over.length ? ` (${over.slice(0, 2).join('; ')})` : ''}`] = shown && over.length === 0;
+      };
+      for (const survey of [false, true]) {
+        if (survey) { await press(t, page, 'Survey'); await t.wait(500); }
+        for (const card of ['Stamp', 'Signature']) {
+          await press(t, page, 'Insert').catch(() => {});
+          if (!await t.button(page, card).isVisible().catch(() => false)) await press(t, page, 'Text');
+          await press(t, page, card); await look(card, survey);
+          await t.button(page, 'Close').click().catch(() => {}); await t.wait(250);
+        }
+        await t.idle(page);
+        if (!survey) await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.45]);
+        await t.idle(page); const a = await t.at(page, 0.3, 0.38); await page.mouse.click(a.x, a.y); await t.wait(500);
+        const more = t.button(page, 'Expand menu'); if (await more.isVisible().catch(() => false)) await more.click();
+        await look('Properties', survey); await t.idle(page);
+      }
+      return t.share(checks);
+    },
+  });
+}
 for (const [theme, width, height] of [['dark', 1440, 900], ['light', 1440, 900], ['dark', 1024, 700], ['dark', 911, 512]]) {
   const tag = `${theme}-${width}`;
   const parts = (screens, size) => { const all = Object.entries(screens); const out = []; for (let i = 0; i < all.length; i += size) out.push(Object.fromEntries(all.slice(i, i + size))); return out; };

@@ -18,7 +18,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from './DialogCard.jsx';
-import { viewerBounds, watchViewerBounds } from './SelectionQuickBar.jsx';
+import MotionPresence from './MotionPresence.jsx';
+import { watchRightCardFrame } from './SelectionQuickBar.jsx';
 import { withOwnHandlers } from './Tooltip.jsx';
 import {
   armLibraryItem,
@@ -238,6 +239,9 @@ export function AddSignatureDialog({ onClose, onSaved, userId = null }) {
 const closeCard = () => setSignatureCardOpen(false);
 const PRESS_OUTSIDE = { cardSelector: '[data-signature-card]', toggleLabel: 'Signature' };
 
+// The copy that plays the exit is found by nothing.
+const LEAVING_PROPS = Object.freeze({ 'data-signature-card': undefined, 'data-mark-library-panel': undefined });
+
 export default function SignatureCard({ enabled = false, phone = false, tip = null, userId = null }) {
   const isOpen = useSignatureCardOpen();
   const armedId = useArmedId();
@@ -253,11 +257,7 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
 
   useEffect(() => {
     if (!active) return undefined;
-    const place = () => {
-      const b = viewerBounds(phone);
-      setFrame({ top: b.top + 10, right: Math.max(10, window.innerWidth - b.right + 10) });
-    };
-    return watchViewerBounds(place);
+    return watchRightCardFrame(phone, setFrame);
   }, [active, phone]);
 
   useEffect(() => {
@@ -286,13 +286,20 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
     else armLibraryItem(item, { keep: true });
   }, [phone]);
 
-  if (!active || !frame || typeof document === 'undefined') return null;
+  if (!enabled || typeof document === 'undefined') return null;
+  const shown = Boolean(active && frame);
+  // It glides in and out as the Properties card does.
+  const presence = (card) => createPortal(
+    <MotionPresence open={shown} kind="panel" closingProps={LEAVING_PROPS}>{card}</MotionPresence>,
+    document.body,
+  );
+  if (!shown) return <>{presence(null)}</>;
   const chip = typeof tip === 'function' ? tip : () => ({});
   return (
     <>
-      {createPortal(
+      {presence(
         <section
-          className="props-panel signature-card"
+          className="props-panel props-panel--glides signature-card"
           data-signature-card=""
           data-mark-library-panel=""
           aria-label="Signature"
@@ -370,7 +377,6 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
             </div>
           </div>
         </section>,
-        document.body,
       )}
       {adding && (
         <AddSignatureDialog

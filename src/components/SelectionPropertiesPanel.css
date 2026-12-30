@@ -181,6 +181,16 @@
 .props-panel--glides {
   animation: props-panel-in var(--motion-panel) var(--ease-out);
 }
+/* Pinned tools in a column on the right keep their place, and the card stands
+   beside them: 38px of column, its 14px from the edge. It lay over the pins,
+   so none could be pressed while a mark was picked. The Stamp and Signature
+   cards stand in the same place and do the same. */
+body:has(.pinned-dock-shell.is-right:not(.is-phone)) .props-panel:not(.props-panel--docked) {
+  transform: translateX(-52px);
+}
+.props-panel:not(.props-panel--docked) {
+  transition: transform var(--motion-panel) var(--ease-out);
+}
 .props-panel--glides[data-motion-state="closing"] {
   animation: props-panel-out calc(var(--motion-panel) * 0.75) var(--ease-in) forwards;
 }

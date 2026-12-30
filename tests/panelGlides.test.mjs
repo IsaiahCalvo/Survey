@@ -62,9 +62,14 @@ test('the card slides 8px and fades; the dock slides from under the rail; transf
   assert.match(panelCss, /@keyframes props-dock-in \{ from \{ translate: 100% 0; \} \}/);
   assert.match(block(panelCss, '.props-panel--glides'), /animation: props-panel-in var\(--motion-panel\) var\(--ease-out\);/);
   assert.match(panelCss, /@media \(prefers-reduced-motion: reduce\) \{\s*\.props-panel--glides,\s*\.props-panel--glides\[data-motion-state="closing"\] \{\s*animation: none;/);
-  // The Signature and Stamp cards share .props-panel but not its glide.
-  assert.doesNotMatch(read('src/components/SignatureCard.jsx'), /props-panel--glides/);
-  assert.doesNotMatch(read('src/components/StampPickerCard.jsx'), /props-panel--glides/);
+  // The Signature and Stamp cards stand in the same place and move the same way, out as well as in.
+  for (const file of ['src/components/SignatureCard.jsx', 'src/components/StampPickerCard.jsx']) {
+    assert.match(read(file), /props-panel props-panel--glides/, file);
+    assert.match(read(file), /<MotionPresence open=\{shown\} kind="panel" closingProps=\{LEAVING_PROPS\}>/, file);
+    assert.match(read(file), /watchRightCardFrame\(phone, setFrame\)/, `${file}: beside the Survey panel, not over it`);
+  }
+  assert.match(read('src/components/SelectionPropertiesPanel.jsx'), /watchRightCardFrame\(false, setFrame\)/);
+  assert.match(panelCss, /body:has\(\.pinned-dock-shell\.is-right:not\(\.is-phone\)\) \.props-panel:not\(\.props-panel--docked\) \{\s*transform: translateX\(-52px\);/, 'and beside the pinned tools');
 });
 
 test('the dock lies over the viewer as a side panel instead of taking 260px from it', () => {

@@ -20,11 +20,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import { QuickColourDots } from './QuickStyleControls';
-import { useSelectedItems, viewerBounds, watchViewerBounds } from './SelectionQuickBar.jsx';
+import { useSelectedItems, watchRightCardFrame } from './SelectionQuickBar.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import { typedFieldJustLeft } from '../utils/typingTarget.js';
 import { showToast } from '../utils/toast.js';
-import { getChromeInsets, publishChromeInset, subscribeChromeInsets } from '../utils/chromeInsets.js';
+import { publishChromeInset } from '../utils/chromeInsets.js';
 import { exitMs, prefersReducedMotion } from '../utils/motion.js';
 import { useViewerSideOccluderRef } from '../utils/viewerSideOverlay.js';
 import { holdViewersForLayoutMotion } from '../utils/viewerMotion.js';
@@ -477,16 +477,7 @@ export default function SelectionPropertiesPanel({
   // so a panel just unpinned (no frame yet this session) never blinks out.
   useLayoutEffect(() => {
     if (!active || docked) return undefined;
-    const place = () => {
-      // The on-screen viewer (a tab behind keeps its own), under the tool bars.
-      const b = viewerBounds(false);
-      // Beside the Survey panel while it is open, never over its rows.
-      const rail = parseFloat(getChromeInsets().right) || 0;
-      setFrame({ top: b.top + 10, right: Math.max(0, window.innerWidth - b.right, rail) + 10, bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
-    };
-    const unwatch = watchViewerBounds(place);
-    const unsubscribe = subscribeChromeInsets(place);
-    return () => { unwatch(); unsubscribe(); };
+    return watchRightCardFrame(false, setFrame);
   }, [active, docked]);
 
   // Callouts and Survey Markers are boxes in the page layer, not page objects,

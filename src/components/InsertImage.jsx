@@ -92,6 +92,22 @@ export async function insertImageFile(file, where = { center: true }) {
   return Boolean(item) && placeLibraryItem(item, where);
 }
 
+const DROP_STEP_PX = 24;
+
+/** Pictures dropped on a page land where they were let go; several step down and right. */
+export async function dropImageFiles(files, { clientX, clientY }) {
+  let placed = 0;
+  for (const file of files) {
+    const item = await imageItemFromFile(file);
+    if (!item) continue;
+    const step = placed * DROP_STEP_PX;
+    // A step past the page's edge goes back to the spot itself.
+    if (placeLibraryItem(item, { clientX: clientX + step, clientY: clientY + step })
+      || placeLibraryItem(item, { clientX, clientY })) placed += 1;
+  }
+  return placed;
+}
+
 // A mouse or pen can aim; a finger-only screen drops the picture mid-page.
 function canAim() {
   try { return typeof window !== 'undefined' && window.matchMedia?.('(any-pointer: fine)')?.matches === true; } catch { return false; }

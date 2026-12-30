@@ -194,7 +194,9 @@ import SelectionQuickBar from './components/SelectionQuickBar.jsx';
 import SelectionPropertiesPanel, { PropertiesPanelDockHost } from './components/SelectionPropertiesPanel.jsx';
 import StampPickerCard from './components/StampPickerCard.jsx';
 import SignatureCard from './components/SignatureCard.jsx';
-import InsertImagePasteHost from './components/InsertImage.jsx';
+import InsertImagePasteHost, { dropImageFiles } from './components/InsertImage.jsx';
+import { pageElementAt, placingBlockedReason } from './markLibrary/markLibraryPlacement.js';
+import { isPictureDrag } from './utils/fileDrop.js';
 import { LineEndingsMenu } from './components/LineEndingsPicker.jsx';
 import { PenTypeMenu } from './components/PenTypePicker.jsx';
 import OpacityMenu from './components/OpacityMenu.jsx';
@@ -3172,8 +3174,19 @@ export default function App({ devPreviewReturnTab = null }) {
   const viewerDropAreaRef = useRef(null);
   const { dropProps: viewerDropProps, overlay: viewerDropOverlay } = useFileDropZone({
     enabled: Boolean(isViewerVisible && !isNarrowShell),
-    resolveTarget: () => ({ key: 'viewer', kind: 'viewer', el: viewerDropAreaRef.current }),
-    onDropFiles: (files) => dashboardRef.current?.uploadDroppedFiles?.(files, { open: true }),
+    // A picture held over a page goes on that page, as a pasted one does. Beside
+    // the pages it still opens as a document of its own.
+    resolveTarget: (event) => {
+      const page = isPictureDrag(event.dataTransfer) && isFeatureOn('insert-image') && !placingBlockedReason()
+        ? pageElementAt(viewerDropAreaRef.current, event.clientX, event.clientY)
+        : null;
+      if (page) return { key: `page:${page.dataset.pageNumber}`, kind: 'viewer-picture', el: page, at: { clientX: event.clientX, clientY: event.clientY } };
+      return { key: 'viewer', kind: 'viewer', el: viewerDropAreaRef.current };
+    },
+    onDropFiles: (files, target) => {
+      if (target?.kind === 'viewer-picture') { dropImageFiles(files, target.at); return; }
+      dashboardRef.current?.uploadDroppedFiles?.(files, { open: true });
+    },
   });
 
   // w42 (2026-09-26, owner report from an 840px split view): the desktop tool
