@@ -54,6 +54,7 @@ export async function walk(hand, { only, word = "Page" } = {}) {
   const step = async (name, act) => {
     if (only && !new RegExp(only).test(name)) return;
     let why = "";
+    await layout();
     try { why = (await act()) || ""; rows.push({ name, ok: true, why }); } catch (error) {
       why = String(error.message).split("\n")[0];
       rows.push({ name, ok: false, why });
@@ -74,11 +75,16 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await wait(900);
   }
   // Spots on the page that no bar covers, as shares of the open space.
-  const [left, top, width, height] = await ask("page()");
-  const x0 = Math.max(left, 52) + 8;
-  const x1 = Math.min(left + width, wide) - 14;
-  const y0 = Math.max(top, 128) + 14;
-  const y1 = Math.min(top + height, high - 110) - 10;
+  // Looked up before every step: a jump to a match or a mark moves the page.
+  let [x0, x1, y0, y1] = [0, 0, 0, 0];
+  const layout = async () => {
+    const box = await ask("page()");
+    if (!box) return;
+    const [left, top, width, height] = box;
+    [x0, x1] = [Math.max(left, 52) + 8, Math.min(left + width, wide) - 14];
+    [y0, y1] = [Math.max(top, 128) + 14, Math.min(top + height, high - 110) - 10];
+  };
+  await layout();
   const at = (x, y) => [Math.round(x0 + (x1 - x0) * x), Math.round(y0 + (y1 - y0) * y)];
   // Each new mark takes the next free cell, so none lies on another.
   let cell = 0;
@@ -348,8 +354,7 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await clear();
     if ((await ask("total()")) < 3) return "only one page to go to";
     await pick("Insert", "Hyperlink");
-    const [x, y] = await ask("page()");
-    await drag([[x + 60, y + 200], [x + 200, y + 250]]);
+    await drag([at(0.1, 0.3), at(0.5, 0.6)]);
     await press("^Page number", true);
     await type("3");
     await press("^Create$", true);

@@ -183,8 +183,7 @@ const MOBILE_GAP = 12;
 const MOBILE_PAD_X = 14;
 // Only for the phone's zoom-out floor: a quarter of the full width of a phone
 // held sideways is wider than a whole page that fits its height. It capped the
-// fits too, so Fit width filled half of a phone held sideways, and the widest
-// iPhones showed a strip at each side of a page (KAL-1018).
+// fits too, so Fit width filled half of a phone held sideways (KAL-1018).
 const MOBILE_FLOOR_PAGE_WIDTH = 390;
 const MIN_SCALE = 0.01;
 const MAX_SCALE = 40;

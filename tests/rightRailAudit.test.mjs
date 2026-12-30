@@ -100,7 +100,7 @@ const appShell = await readFile(new URL('../src/AppShell.jsx', import.meta.url),
 const container = await readFile(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
 const viewer = await readFile(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
 
-test('a phone fits a page to its whole width, held sideways and on the widest iPhones too (KAL-1018)', () => {
+test('a phone held sideways fits a page to its whole width (KAL-1018)', () => {
   assert.doesNotMatch(container, /maxPageWidth/, 'no fit is capped at a narrow phone');
   const fit = (mode, viewportW, viewportH) => Math.round(612 * computeFitScale({ mode, pageW: 612, pageH: 792, viewportW, viewportH, padX: 14, gap: 12 }));
   assert.equal(fit('fitWidth', 852, 393), 824);
