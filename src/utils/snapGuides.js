@@ -263,10 +263,21 @@ export function snapResizePoint(point, handleId, targets, threshold) {
   };
 }
 
+/**
+ * The same guides with squareSnap.js's corner-to-corner line added, for a
+ * shape held at a square or circle. Null stays null when neither shows.
+ */
+export function withSquareGuide(guides, square) {
+  if (!square) return guides || null;
+  return { lines: [], points: [], ...guides, square };
+}
+
 /** Same guide set? (skips a React state update per pointer frame). */
 export function sameSnapGuides(a, b) {
   if (a === b) return true;
   if (!a || !b) return false;
+  if (!!a.square !== !!b.square) return false;
+  if (a.square && ['x1', 'y1', 'x2', 'y2'].some((k) => Math.abs(a.square[k] - b.square[k]) > 1e-6)) return false;
   if (!!a.endpoint !== !!b.endpoint) return false;
   if (a.endpoint && (Math.abs(a.endpoint.x - b.endpoint.x) > 1e-6 || Math.abs(a.endpoint.y - b.endpoint.y) > 1e-6)) return false;
   if (a.lines.length !== b.lines.length || a.points.length !== b.points.length) return false;

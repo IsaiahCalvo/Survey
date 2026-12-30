@@ -240,6 +240,8 @@ test('the Project is read once: its files\' markers and the Templates on them', 
   const from = (table) => {
     const query = { then: (resolve) => resolve({ data: rows[table], error: null }) };
     for (const key of ['select', 'eq', 'is', 'in', 'order', 'limit']) query[key] = () => query;
+    // The versions each file had before: d0 became d1, d1b became d0.
+    query.not = () => ({ then: (resolve) => resolve({ data: [{ id: 'd1b', superseded_by: 'd0' }, { id: 'd0', superseded_by: 'd1' }, { id: 'x', superseded_by: 'gone' }], error: null }) });
     return query;
   };
   const opened = [];
@@ -250,6 +252,7 @@ test('the Project is read once: its files\' markers and the Templates on them', 
   assert.deepEqual(opened, ['d1']);
   assert.equal(here.files[0].markers.a.suiteId, 'd1');
   assert.deepEqual([...here.linkedTemplates], [['t1', 'd1']]);
+  assert.deepEqual(here.files.map(({ earlierIds }) => earlierIds), [['d1b', 'd0'], undefined]);
 });
 
 test('a new try takes the last failure off the screen', () => {

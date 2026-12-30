@@ -105,6 +105,11 @@ export default function MarkupsPanel({
     () => (isActive ? buildMarkupRows(annotationsByPage, { layerState, surveyView: { showSurveyPanel, selectedModuleId }, viewerId }) : []),
     [isActive, annotationsByPage, layerState, showSurveyPanel, selectedModuleId, viewerId],
   );
+  // An empty list in Survey mode may only mean that the mode hides them.
+  const hiddenBySurveyMode = useMemo(
+    () => (isActive && showSurveyPanel && rows.length === 0 ? buildMarkupRows(annotationsByPage, { layerState, surveyView: { showSurveyPanel: false, selectedModuleId: null }, viewerId }).length : 0),
+    [isActive, annotationsByPage, layerState, showSurveyPanel, viewerId, rows.length],
+  );
   const labelFor = useMemo(() => {
     const pdfNames = new Map(rows.filter((r) => r.authorId && r.pdfAuthorName).map((r) => [String(r.authorId), r.pdfAuthorName]));
     return (id) => authorLabel(id, { viewerId, peopleById, pdfName: pdfNames.get(String(id)) });
@@ -286,7 +291,9 @@ export default function MarkupsPanel({
 
       <div className={`markups-panel__summary${rows.length === 0 ? ' is-empty' : ''}`} aria-live="polite">
         {rows.length === 0
-          ? (surveyMarkerCount > 0
+          ? hiddenBySurveyMode > 0
+            ? `Survey mode hides ${hiddenBySurveyMode === 1 ? '1 annotation' : `${hiddenBySurveyMode} annotations`}. Exit Survey mode to see ${hiddenBySurveyMode === 1 ? 'it' : 'them'}.`
+            : (surveyMarkerCount > 0
             ? `No annotations yet. The ${surveyMarkerCount} Survey ${surveyMarkerCount === 1 ? 'Marker is' : 'Markers are'} listed in the Survey panel.`
             : 'No annotations yet. Marks you draw show up here.')
           : filtered

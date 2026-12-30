@@ -2589,7 +2589,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
   const finishArrival = async ({ result, walk, template, here, isWalk, links, project, newIds }) => {
-    const [{ devicesGone, markDevicesGone }, { linksToKeep, saveProjectLinks }, { walkNoteOf }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js'), import('./suite/suiteArrival.js')]);
+    const [{ devicesGone, markDevicesGone, marksGone }, { linksToKeep, saveProjectLinks }, { walkNoteOf }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js'), import('./suite/suiteArrival.js')]);
     saveProjectLinks(project?.id, linksToKeep(links, walk));
     if (template?.id) for (const doc of result.documents) rememberLastSurveyTemplate(doc.documentId, template.id);
     const arrived = { walk, files: here?.files || [], touchedIds: result.documents.map((doc) => doc.documentId), isWalk };
@@ -2601,6 +2601,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       template: template || null,
       isWalk,
       gone: devicesGone(arrived),
+      goneMarks: marksGone({ ...arrived, newIds, result }),
       closets: isWalk ? walk.extras?.closets || 0 : 0,
       note: walkNoteOf(walk),
     };
@@ -2668,9 +2669,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       keepWaiting: true,
       goneCategories: here?.gone,
       unseenCategories: here?.unseen,
-      deletedHere: deletedJobDevices(here?.files, walk.walk?.id),
+      deletedHere: deletedJobDevices(here?.files, walk.walk?.id, walk.walk),
       homes: deviceHomes(here?.files, walk.walk?.id),
-      place: here ? openWalkSheets({ files: here.files, readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
+      place: here ? openWalkSheets({ files: here.files, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       drawnMarks: drawn,
       fillForm: walkFormFiller(answers),
@@ -2828,9 +2829,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       keepWaiting: true,
       goneCategories: here?.gone,
       unseenCategories: here?.unseen,
-      deletedHere: deletedJobDevices(here?.files, walk.walk?.id),
+      deletedHere: deletedJobDevices(here?.files, walk.walk?.id, walk.walk),
       homes: deviceHomes(here?.files, walk.walk?.id, { fromPlot: walk.source === 'Plot' }),
-      place: here && isWalk ? openWalkSheets({ files: here.files, readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
+      place: here && isWalk ? openWalkSheets({ files: here.files, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       download: walk.download,
       importMarkups: importReturnedMarkups,

@@ -201,8 +201,22 @@ function showsTheSame(own, drawn, parts, page) {
   return near(a, b, ['left', 'width']) && b.top >= a.top - SAME_WITHIN && b.top + b.height <= a.top + a.height + SAME_WITHIN;
 }
 
+const MADE_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 /** The id of the mark this is, or is a piece of. */
 const wholeId = (mark) => String(mark?.id || '').replace(PLOT_MARK_PIECE, '');
+
+/**
+ * What the sender says of a mark, in a few letters: where it is and how it looks. Its page id, layer and place in the
+ * pile don't count. Kept with each mark (`sent`), so one the sender changed since is told from one only sent again.
+ */
+function sentPrint({ id: _id, pageId: _page, layer: _layer, groupId: _group, author: _author, createdAt: _made, updatedAt: _changed, untouched: _same, style, ...mark }) {
+  const { stackOrder: _order, ...look } = style || {};
+  const words = JSON.stringify([mark, look], (key, value) => (typeof value === 'number' ? Math.round(value * 1e5) / 1e5 : value));
+  let hash = 0x811c9dc5;
+  for (let at = 0; at < words.length; at += 1) hash = Math.imul(hash ^ words.charCodeAt(at), 0x01000193);
+  return `${words.length.toString(36)}.${(hash >>> 0).toString(36)}`;
+}
 
 /** Plot writes the Tag of a Survey device it has no Block for on its sheet. The device itself is here, so its Tag is not a mark here. */
 function deviceStandIns(handle) {
@@ -227,23 +241,32 @@ export async function importReturnedMarkups(input) {
   const pageOf = new Map(Object.entries(handle.getByPage() || {}).flatMap(([page, entry]) => (entry?.objects || []).map((object) => [String(object?.data?.id || object?.id || ''), Number(page)])));
   // One sent from here and deleted since is still on the list, and stays out.
   for (const { id, sourceId, pageNumber } of listed) if (sourceId && sourceId === id && !pageOf.has(String(id))) pageOf.set(String(id), pageNumber);
+  // One that came here in a Plot job goes by the id Plot has for it.
+  const fromPlot = listed.filter(({ id, sourceId }) => sourceId && sourceId !== id);
   const throughPlot = [];
+  await Promise.all(fromPlot.map(async ({ id, sourceId }) => {
+    const name = await stableId('kalvoe-mark', jobId, sourceId);
+    if (arriving.has(name)) ownMarks.set(name, id);
+  }));
+  // A duplicated walk has the first one's marks, by the same ids. One deleted here since stays out.
+  for (const { id, sourceId, jobId: other } of listed) if (other !== jobId && MADE_ID.test(sourceId || '') && arriving.has(sourceId)) ownMarks.set(sourceId, id);
   await Promise.all([...pageOf].filter(([id]) => id).flatMap(([id, pageNumber]) => [
     stableId('kalvoe-mark', jobId, id).then((name) => { if (arriving.has(name)) ownMarks.set(name, id); }),
     ...walkIds.map(async (walkId) => {
       const name = await stableId('kalvoe-mark', walkId, id);
+      if (arriving.has(name)) ownMarks.set(name, id);
       if (arriving.has(PLOT_FIELD_MARK + name) && !listed.some((entry) => entry.sourceId === name)) throughPlot.push({ key: `walk:${name}`, id, jobId: walkId, pageNumber, sourceId: name });
     }),
   ]));
   return importJobMarkups({ ...input, ownMarks, throughPlot });
 }
 
-/** @returns {{marks:number, scales:number}} how many of each were added */
+/** @returns {{marks:number, changed:number, scales:number}} how many marks and scales were added, and how many marks the sender changed */
 export function importJobMarkups({ floor, ...rest }) {
   const isScale = ({ mark }) => mark?.shape === 'pageScale';
   const scales = importScales(rest.handle, floor.markups.filter(isScale));
   const standsIn = deviceStandIns(rest.handle);
-  return { marks: importMarks({ ...rest, floor: { ...floor, markups: floor.markups.filter((entry) => !isScale(entry) && !standsIn(entry.mark)) } }), scales };
+  return { ...importMarks({ ...rest, floor: { ...floor, markups: floor.markups.filter((entry) => !isScale(entry) && !standsIn(entry.mark)) } }), scales };
 }
 
 function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, throughPlot = [] }) {
@@ -278,15 +301,58 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
   const kept = new Map();
   const partsOf = (mark) => floor.markups.map((entry) => entry.mark).filter((one) => wholeId(one) === mark.id && !/:reading$/.test(one.id));
   let count = 0;
+  let changed = 0;
   let renumbered = false;
+  const drawnFrom = (mark, { page, pageNumber, linkPage, id }) => {
+    // Walkthru says how each mark was painted; Plot's red lines are plain.
+    const painted = Boolean(mark.style && typeof mark.style === 'object');
+    const drawn = painted ? walkMarkToSurvey(mark, { page, pageNumber, id, linkPage, pageSize }) : editableMark(mark, page, pageNumber, id);
+    if (!drawn) return null;
+    const object = onItsOwnScale(drawn, pageScaleFromObjects(byPage[pageNumber]?.objects) || metaScaleForPage(scales, pageNumber));
+    if (!painted && ['rectangle', 'ellipse', 'cloud'].includes(mark.shape)) object.strokeWidth = 1;
+    object.id = id;
+    object.data = { ...object.data, id };
+    return object;
+  };
+  // One that came before and that its sender changed since: it changes here too, unless someone changed it here (KAL-1055).
+  const asChanged = (at, { mark, pageNumber, linkPage }) => {
+    const entry = imported[at];
+    const sent = sentPrint(mark);
+    if (!entry.print || entry.pageNumber !== pageNumber || entry.sent === sent) return;
+    imported[at] = { ...entry, sent };
+    renumbered = true;
+    const page = pageSize(pageNumber);
+    const objects = byPage[pageNumber]?.objects || [];
+    const own = entry.sent && page && objects.find((object) => (object?.data?.id || object?.id) === entry.id);
+    const object = own && drawnFrom(mark, { page, pageNumber, linkPage, id: entry.id });
+    if (!object) return;
+    const print = markPrint(object, page);
+    if (print === entry.print) return;
+    if (markPrint(own, page) !== entry.print) {
+      // Someone changed it here and the sender took that: from here on it follows the sender again.
+      if (showsTheSame(own, object, partsOf(mark), page)) imported[at].print = markPrint(own, page);
+      return;
+    }
+    if (own.layerId) object.layerId = own.layerId;
+    if (own.data?.groupId) object.data = { ...object.data, groupId: own.data.groupId };
+    byPage[pageNumber] = { ...byPage[pageNumber], objects: objects.map((one) => (one === own ? object : one)) };
+    imported[at].print = print;
+    target.add(String(pageNumber));
+    changed += 1;
+  };
+  const listedAt = new Map(imported.flatMap((entry, at) => (entry.jobId === jobId ? [[entry.key, at]] : [])));
   for (const { mark, pageNumber, linkPage } of countersAsNumbered(inkInOnePiece(floor.markups))) {
     const key = jobMarkupKey(mark);
-    if (seen.has(key)) continue;
+    if (seen.has(key)) {
+      if (listedAt.has(key)) asChanged(listedAt.get(key), { mark, pageNumber, linkPage });
+      continue;
+    }
     // The same red line on a sheet Plot renumbered: only its page id is new.
     const earlier = mark.id ? imported.findIndex((entry) => entry.jobId === jobId
       && entry.sourceId === mark.id && entry.pageNumber === pageNumber) : -1;
     if (earlier >= 0) {
       imported[earlier] = { ...imported[earlier], key, pageId: mark.pageId };
+      asChanged(earlier, { mark, pageNumber, linkPage });
       seen.add(key);
       renumbered = true;
       continue;
@@ -340,14 +406,8 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
       continue;
     }
     const id = walkMark ? fromWalk.id : newId();
-    // Walkthru says how each mark was painted; Plot's red lines are plain.
-    const painted = Boolean(mark.style && typeof mark.style === 'object');
-    const drawn = painted ? walkMarkToSurvey(mark, { page, pageNumber, id, linkPage, pageSize }) : editableMark(mark, page, pageNumber, id);
-    if (!drawn || (!walkMark && isHere(mark, drawn, page))) continue;
-    const object = onItsOwnScale(drawn, pageScaleFromObjects(byPage[pageNumber]?.objects) || metaScaleForPage(scales, pageNumber));
-    if (!painted && ['rectangle', 'ellipse', 'cloud'].includes(mark.shape)) object.strokeWidth = 1;
-    object.id = id;
-    object.data = { ...object.data, id };
+    const object = drawnFrom(mark, { page, pageNumber, linkPage, id });
+    if (!object || (!walkMark && isHere(mark, object, page))) continue;
     if (typeof mark.layer === 'string' && mark.layer.trim()) object.layerId = layerFor(mark.layer);
     const entry = byPage[pageNumber] || {};
     const objects = entry.objects || [];
@@ -355,7 +415,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     const taking = walkMark && wordsOf(walkMark) === wordsOf(object);
     if (taking && showsTheSame(walkMark, object, partsOf(mark), page)) {
       const print = markPrint(walkMark, page);
-      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print });
+      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, sent: sentPrint(mark) });
       seen.add(key);
       kept.set(mark.id, id);
       kept.set(`print:${id}`, print);
@@ -365,13 +425,13 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     if (walkMark && !taking) { object.id = newId(); object.data = { ...object.data, id: object.id }; }
     if (!taking) count += 1;
     byPage[pageNumber] = { ...entry, objects: taking ? objects.map((one) => (one === walkMark ? { ...object, ...(one.layerId ? { layerId: one.layerId } : {}) } : one)) : [...objects, object] };
-    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id, print: markPrint(object, page) });
+    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id, print: markPrint(object, page), sent: sentPrint(mark) });
     seen.add(key);
     target.add(String(pageNumber));
   }
-  if (!target.size && !renumbered) return 0;
+  if (!target.size && !renumbered) return { marks: 0, changed: 0 };
   if (layers !== handle.getMeta(LAYERS_META_KEY)) handle.setMeta(LAYERS_META_KEY, layers);
   if (target.size) handle.applyByPage(byPage, { onlyPages: [...target] });
   handle.setMeta(JOB_MARKUPS_META, imported);
-  return count;
+  return { marks: count, changed };
 }

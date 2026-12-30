@@ -20,6 +20,7 @@ async function inBatches(list, size, work) {
 /**
  * The Project's current files with their markers, newest first, and the
  * Templates linked to them (templates row id -> a file that has it).
+ * `earlierIds` on a file: the versions of it that came before.
  * With no Project, `loose` says whose files and which walk or job: only its own
  * drawings are read, so sending it again brings them up to date and does not
  * add a second set. They are looked for by its name first. A Plot job has a name
@@ -40,7 +41,21 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
   if (error) throw new Error(`Could not read ${loose ? 'your' : 'the Project’s'} files. Check your connection and try again.`);
   const linkedTemplates = new Map();
   const read = (rows) => readFiles({ supabase, rows, openDoc, templates, linkedTemplates });
-  if (!loose) return { files: await read(data || []), linkedTemplates };
+  // What a walk names as the drawing it was made from can have a newer version here by now.
+  const replaced = supabase.from('documents').select('id, superseded_by');
+  const { data: before } = await (loose ? replaced.is('project_id', null).eq('user_id', loose.userId) : replaced.eq('project_id', projectId)).not('superseded_by', 'is', null);
+  const withEarlier = (files) => {
+    const next = new Map((before || []).map((row) => [row.id, row.superseded_by]));
+    const byId = new Map(files.map((file) => [file.id, file]));
+    for (const id of next.keys()) {
+      const seen = new Set();
+      let now = id;
+      while (next.has(now) && !seen.has(now)) { seen.add(now); now = next.get(now); }
+      if (byId.has(now)) (byId.get(now).earlierIds ||= []).push(id);
+    }
+    return files;
+  };
+  if (!loose) return { files: withEarlier(await read(data || [])), linkedTemplates };
 
   const isOurs = fromWalk(loose.walk);
   const rows = data || [];
@@ -58,7 +73,7 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
     found.push(...ofPages, ...(sets.length ? await ours((row) => sets.some((name) => row.name.startsWith(name))) : []));
   }
   const at = new Map(rows.map((row, index) => [row.id, index]));
-  return { files: found.sort((a, b) => at.get(a.id) - at.get(b.id)), linkedTemplates };
+  return { files: withEarlier(found.sort((a, b) => at.get(a.id) - at.get(b.id))), linkedTemplates };
 }
 
 /**
@@ -83,6 +98,14 @@ export async function projectWithJob({ supabase, projectIds, openDoc, walk }) {
     if (found.size) return found.size === 1 ? [...found][0] : null;
   }
   return null;
+}
+
+/** The marks a walk or Plot job put on this file that are still on it: by its id, the ids the sender has for them. */
+function marksStillHere(handle) {
+  const here = new Set(Object.values(handle.getByPage?.() || {}).flatMap((page) => (page?.objects || []).map((object) => String(object?.data?.id || object?.id || ''))));
+  const marks = {};
+  for (const { jobId, id, sourceId } of handle.getMeta(JOB_MARKUPS_META) || []) if (sourceId && sourceId !== id && here.has(String(id))) (marks[jobId] ||= []).push(sourceId);
+  return marks;
 }
 
 async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }) {
@@ -110,6 +133,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         walkDevices: handle.getMeta(WALK_DEVICES_META) || null,
         sentToPlot: handle.getMeta(SENT_TO_PLOT_META) || null,
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
+        jobMarks: marksStillHere(handle),
         markPages: Object.fromEntries((handle.getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.sourceId).map((entry) => [entry.sourceId, entry.pageNumber])),
         versions: templates.map((template) => handle.getMeta(`surveyTemplateBinding:${template.id}`))
           .filter((binding) => binding?.used && binding.snapshot).map((binding) => binding.snapshot),
@@ -274,6 +298,10 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
     [added || updated ? 0 : result.drawings ?? (result.updated ? 0 : Math.max(0, (result.documents?.length ?? 0) - (result.alreadyHere?.length || 0))), 'drawing'], [marks, 'annotation'], [scales, 'page scale'],
   ].filter(([n]) => n).map(([n, one]) => count(n, one));
   if (more.length) said.push(`${more.length > 1 ? `${more.slice(0, -1).join(', ')} and ${more.at(-1)}` : more[0]} added.`);
+  if (result.marksChanged) said.push(`${count(result.marksChanged, 'annotation')} updated.`);
+  // A drawing with a template opens in Survey mode, which hides the drawn marks.
+  const toSee = marks + (result.marksChanged || 0);
+  if (toSee && template?.name && added + (result.updated || 0)) said.push(`Exit Survey mode to see ${toSee === 1 ? 'the annotation' : 'the annotations'}.`);
   if (result.changed) said.push(`${count(result.changed, 'drawing')} updated.`);
   // The same PDF is not put in twice. Said by name, or the person looks for a
   // new document that was never made. One drawing can be several pages.
@@ -286,6 +314,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (gone.length) {
     said.push(`${count(gone.length, 'device is', 'devices are')} no longer in the ${isWalk ? 'walk' : 'job'}: ${someNames(gone)}.`);
   }
+  if (result.goneMarks) said.push(`${count(result.goneMarks, 'annotation is', 'annotations are')} no longer in the walk and ${result.goneMarks === 1 ? 'stays' : 'stay'} in Survey.`);
   const old = result.goneDrawings || [];
   if (old.length) said.push(`${count(old.length, 'drawing is', 'drawings are')} no longer in the job and ${old.length === 1 ? 'stays' : 'stay'} in Survey: ${someNames(old)}.`);
   const kept = result.deletedHere || [];
@@ -298,7 +327,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
     said.push(`Other people here can’t open these devices until ${template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.`);
   }
   if (result.photos?.failed) said.push(`${count(result.photos.failed, 'photo')} could not be added.`);
-  return { text: said.join(' '), tone: waiting || gone.length || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
+  return { text: said.join(' '), tone: waiting || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
 }
 
 /** The drawing to open after an import: the first with devices, else the first. */
