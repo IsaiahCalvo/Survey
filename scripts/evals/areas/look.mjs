@@ -46,7 +46,7 @@ export const lookAt = (page) => page.evaluate(() => {
     if (k < (big ? 3 : 4.5) - 0.05) say('hard to read', e, `${k.toFixed(2)}:1`);
   }
   // Things that float and stay open side by side never lie on each other.
-  const floats = [...document.querySelectorAll('.props-panel:not(.props-panel--docked),.sheet-set-bar,.pinned-dock-shell,[data-selection-quick-bar][data-visible="true"]')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width > 8 && r.height > 8);
+  const floats = [...document.querySelectorAll('.props-panel:not(.props-panel--docked),.sheet-set-bar,.pinned-dock,[data-selection-quick-bar][data-visible="true"]')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width > 8 && r.height > 8);
   for (const [i, [a, p]] of floats.entries()) for (const [b, q] of floats.slice(i + 1)) if (!a.contains(b) && !b.contains(a) && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) say('one bar under another', a, `and ${String(b.className).split(' ')[0]}`);
   // Controls: named, not on top of each other, not under something, not off the screen.
   const controls = [...document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=menuitem],[role=switch]')].filter((e) => !inPage(e) && !e.closest('[aria-hidden="true"],[inert]')).map((e) => [e, shown(e)]).filter(([, r]) => r);
@@ -156,6 +156,14 @@ const HOME = {
 };
 for (const section of ['General', 'Annotations', 'Connected services', 'Subscription', 'Company', 'Crash reports', 'Privacy']) {
   HOME[`Settings, ${section}`] = async (t, p) => { await press(t, p, 'Open account menu'); await p.getByRole('menuitem', { name: /Settings/ }).click(); await t.wait(800); await p.locator('[role=dialog]').getByText(section, { exact: true }).first().click(); await t.wait(900); };
+}
+// Every tool pinned, with a panel open: the pinned bar at its longest and the page at its narrowest.
+async function pinEverything(t, p) {
+  for (let i = 0; i < 14; i += 1) {
+    if (!(await p.getByPlaceholder('Find a tool').isVisible().catch(() => false))) await press(t, p, 'Pin a tool');
+    await p.evaluate((n) => [...document.querySelectorAll('.pinned-dock-menu button')].filter((e) => e.checkVisibility())[n]?.click(), i); await t.wait(120);
+  }
+  await p.keyboard.press('Escape'); await t.wait(300); await press(t, p, 'Pages');
 }
 const VIEWER = { 'The document': async () => {} };
 for (const panel of ['Pages', 'Search text', 'Bookmarks', 'Spaces', 'Layers', 'Library', 'Comments', 'Annotations', 'History', 'Survey', 'Toolbars', 'Keyboard shortcuts', 'View', 'Pin a tool']) VIEWER[panel] = (t, p) => press(t, p, panel);
@@ -267,6 +275,7 @@ for (const [theme, width, height] of [['dark', 1440, 900], ['light', 1440, 900],
   const parts = (screens, size) => { const all = Object.entries(screens); const out = []; for (let i = 0; i < all.length; i += size) out.push(Object.fromEntries(all.slice(i, i + size))); return out; };
   parts(HOME, 8).forEach((part, i) => cases.push({ name: `Home, menus and Settings ${i + 1}, ${theme} ${width}`, kind: 'look', once: true, run: async (t) => { const { user } = await people(t); return sweep(t, part, () => t.openWindow({ user, theme, width, height }), `home-${tag}`); } }));
   parts(VIEWER, 8).forEach((part, i) => cases.push({ name: `a document and its panels ${i + 1}, ${theme} ${width}`, kind: 'look', once: true, run: async (t) => { const { user, doc } = await people(t); return sweep(t, part, async () => { const page = await t.openWindow({ user, theme, width, height }); await t.openDoc(page, doc); return page; }, `doc-${tag}`); } }));
+  cases.push({ name: `every tool pinned, ${theme} ${width}`, kind: 'look', once: true, run: async (t) => { const { user, doc } = await people(t); return sweep(t, { 'Every tool pinned': pinEverything }, async () => { const page = await t.openWindow({ user, theme, width, height }); await t.openDoc(page, doc); return page; }, `pins-${tag}`); } });
 }
 for (const theme of ['dark', 'light']) {
   const context = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };

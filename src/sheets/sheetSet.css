@@ -55,6 +55,11 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)):has(.props-panel:not(.props
 /* The pinned tools dock, when it sits along the bottom, keeps its place;
    the bar stands on it. */
 [data-sheet-set-host]:has(.pinned-dock-shell.is-bottom) .sheet-set-bar { bottom: 60px; }
+/* In a small window the bar reaches the pinned tools at the side. A long list
+   of them ends above it, panel open or shut, so nothing moves with a panel. */
+@media (max-width: 1300px) {
+  [data-sheet-set-host]:has(.sheet-set-bar:not(.is-phone)) .pinned-dock-shell:is(.is-left, .is-right):not(.is-phone) { bottom: 60px; }
+}
 .sheet-set-bar.is-phone {
   bottom: calc(var(--mobile-dock-bar-height, 46px) + 8px);
   /* As wide as its name, clear of the 36px rail. Left at 50% it took half the
