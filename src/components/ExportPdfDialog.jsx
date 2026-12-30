@@ -21,6 +21,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../home/HubShell';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useDialogGrow } from '../hooks/useDialogGrow.js';
 import { useDialogExit } from '../hooks/useMenuExit.js';
 import Spinner from './Spinner';
 import { useTooltip } from './Tooltip.jsx';
@@ -137,6 +138,7 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
   const [googleAsk, setGoogleAsk] = useState(null);
   const tip = useTooltip();
   useFocusTrap(cardRef, open && !pending && !googleAsk, { onEscape: busy ? undefined : onClose });
+  useDialogGrow(cardRef, open);
 
   useEffect(() => {
     if (!open) return;

@@ -33,7 +33,6 @@ import { grantRememberedDocumentTemplates } from '../services/sharedTemplates.js
 import { supabase } from '../supabaseClient';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { Icon } from './HubShell';
-import Spinner from '../components/Spinner';
 import useModalFocusTrap from './useModalFocusTrap';
 import useVisibleViewportBox from './useVisibleViewportBox';
 import { C } from '../uiPalette';
@@ -42,6 +41,7 @@ import ValueSelect from '../components/ValueSelect.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import { freeInviteNote, roleNamesHighToLow } from '../utils/collaboratorRoles.js';
 import { cleanInviteMessage, INVITE_MESSAGE_MAX } from './accessRows.js';
+import BusyLabel from '../components/BusyLabel';
 
 // A phone's keyboard has no Shift+Enter, so the hint stays off touch screens.
 const hasKeyboard = () => !(typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse), (hover: none)')?.matches);
@@ -403,10 +403,9 @@ export default function ShareModal({
             className="hub-btn hub-btn--primary share-dialog-touch-pad"
           >
             {/* UX (KAL-73): sending an invite is a network round-trip well over
-                500ms, so it takes the shared button loading treatment — 14px ring
-                on the left, label in its present-participle form, stays disabled. */}
-            {busy && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}
-            {busy ? 'Sending invite…' : `Send ${role.toLowerCase()} invite`}
+                500ms, so it takes the shared button loading treatment: a ring
+                over the words, at the same width, and it stays disabled. */}
+            <BusyLabel busy={busy} doing="Sending invite…">{`Send ${role.toLowerCase()} invite`}</BusyLabel>
           </button>
         </div>
       </div>

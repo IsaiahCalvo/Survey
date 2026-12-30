@@ -20,7 +20,9 @@ import * as access from '../src/projectAccess/projectAccess.js';
 async function load(file, deps) {
   const source = readFileSync(new URL('../src/' + file + '.jsx', import.meta.url), 'utf8');
   const { code } = await transformWithOxc(source, file + '.jsx', { lang: 'jsx' });
-  const mocks = { react: React, 'react/jsx-runtime': runtime, ...deps };
+  // What a screen reader hears while it works, the button's words else.
+  const busy = { default: ({ busy: on, doing, children }) => (on ? doing : children) };
+  const mocks = { react: React, 'react/jsx-runtime': runtime, './BusyLabel': busy, '../components/BusyLabel': busy, ...deps };
   const js = code
     .replace(/^import\s+['"][^'"]+\.css['"];?$/gm, '')
     .replace(/^import\s+([^;]+?)\s+from\s+['"]([^'"]+)['"];?/gm, (_, names, path) => {

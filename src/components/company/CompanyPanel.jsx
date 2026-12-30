@@ -27,6 +27,7 @@ import { buildBillingReturnUrl, isPurchaseUiHidden, openDeferredExternalDestinat
 import CompanySignOn from './CompanySignOn.jsx';
 import './CompanyPanel.css';
 import { failureWords } from '../../utils/failureWords.js';
+import BusyLabel from '../BusyLabel';
 
 const ROLE_OPTIONS = [
   { value: 'member', label: 'Member' },
@@ -397,7 +398,7 @@ function Activity({ company, members, version, setError }) {
       )}
       {more && (
         <button type="button" className="account-btn-secondary company-more" disabled={loading} onClick={() => load(rows[rows.length - 1]?.id)}>
-          {loading ? 'Loading…' : 'Show older'}
+          <BusyLabel busy={loading} doing="Loading…">Show older</BusyLabel>
         </button>
       )}
     </section>

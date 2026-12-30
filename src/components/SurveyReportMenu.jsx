@@ -58,7 +58,7 @@ export default function SurveyReportMenu({ className, phone = false, disabled, b
         {busy
           ? <Spinner size={phone ? 16 : 14} color="var(--text-1)" trackColor="var(--surface-3)" />
           : <Icon name="document" size={phone ? 16 : 14} color="currentColor" />}
-        <span>{busy ? 'Making report…' : 'Report'}</span>
+        <span aria-label={busy ? 'Making report…' : undefined}>Report</span>
       </button>
       <MotionPresence open={open} kind="menu">
         {open && (

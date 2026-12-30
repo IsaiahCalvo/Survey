@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { DIALOG_FIELD_STYLE } from './DialogCard.jsx';
-import Spinner from './Spinner';
+import BusyLabel from './BusyLabel';
 import { ToolError } from '../tools/errors.js';
 
 export default function LockedPdfForm({ onUnlock, onBack }) {
@@ -41,7 +41,7 @@ export default function LockedPdfForm({ onUnlock, onBack }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
         <button type="button" className="hub-btn dialog-touch-pad" onClick={onBack}>Back to documents</button>
         <button type="submit" className="hub-btn hub-btn--primary dialog-touch-pad" disabled={busy || !password}>
-          {busy ? (<><Spinner size={12} color="currentColor" />Opening…</>) : 'Open'}
+          <BusyLabel busy={busy} doing="Opening…">Open</BusyLabel>
         </button>
       </div>
     </form>

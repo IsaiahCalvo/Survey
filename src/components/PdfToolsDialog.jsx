@@ -23,6 +23,7 @@ const RUN_LABELS = {
   protect: 'Lock a copy',
 };
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useDialogGrow } from '../hooks/useDialogGrow.js';
 import Spinner from './Spinner';
 import { useTooltip } from './Tooltip.jsx';
 import ButtonGroup from './ButtonGroup.jsx';
@@ -134,6 +135,7 @@ export default function PdfToolsDialog({ open, onClose, sources = [], others = [
 
   const tip = useTooltip();
   useFocusTrap(cardRef, open, { onEscape: busy ? undefined : onClose });
+  useDialogGrow(cardRef, open);
 
   const main = sources[0];
   // Fetched once per open and shared by the page grid and the run.

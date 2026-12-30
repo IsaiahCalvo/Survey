@@ -99,6 +99,7 @@ import CompactColorPicker from '../components/CompactColorPicker';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
 import { useListGlide } from '../utils/listGlide.js';
+import BusyLabel from '../components/BusyLabel';
 import { dragGlide } from '../reorder/dragMotion.js';
 import useDropSettle from '../reorder/useDropSettle.js';
 import {
@@ -1817,7 +1818,7 @@ export default function TemplatesEditor({
       actionLabel={showUpgrade ? freeTemplatesPrompt.upgradeLabel : undefined}
       actionIcon={null}
       onAction={showUpgrade ? startProCheckout : undefined}
-      {...(onDropFiles ? { secondaryLabel: sampleBusy ? 'Opening sample…' : 'Try a sample drawing', onSecondary: trySample } : {})}
+      {...(onDropFiles ? { secondaryLabel: <BusyLabel busy={sampleBusy} doing="Opening sample…">Try a sample drawing</BusyLabel>, onSecondary: trySample } : {})}
     />
   ) : (
     <EmptyState

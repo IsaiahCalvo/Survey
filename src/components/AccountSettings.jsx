@@ -71,6 +71,7 @@ import { GUEST_LINK_DURATIONS, guestLinkDefaultDuration } from '../services/gues
 import { linkedAccountRows, unlinkConfirmWords } from './linkedAccountsModel.js';
 import { failureWords } from '../utils/failureWords.js';
 import { accountsUrl, usesAccountsPage } from '../utils/kalvoeAccounts.js';
+import BusyLabel from './BusyLabel';
 
 // "1 week" reads "1w" on the button; its full words are its name.
 const SHORT_DURATION = { '4 hours': '4h', '1 day': '1d', '1 week': '1w', '1 month': '1mo', '2 months': '2mo', '6 months': '6mo' };
@@ -982,8 +983,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                             treatment — 14px ring left of a present-participle
                             label, disabled until the save resolves. */}
                         <button type="submit" className="account-btn-primary" disabled={loading || !hasProfileChanges}>
-                          {loading && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}
-                          {loading ? 'Saving…' : 'Save changes'}
+                          <BusyLabel busy={loading} doing="Saving…">Save changes</BusyLabel>
                         </button>
                         <button
                           type="button"
@@ -1238,7 +1238,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                             e.target.style.background = 'transparent';
                           }}
                         >
-                          {portalOpening ? 'Opening billing…' : 'Manage Billing & Payments'}
+                          <BusyLabel busy={portalOpening} doing="Opening billing…">Manage Billing &amp; Payments</BusyLabel>
                         </button>
                       </div>
                     )}

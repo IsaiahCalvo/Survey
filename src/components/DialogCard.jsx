@@ -26,6 +26,7 @@ import { createPortal } from 'react-dom';
 import { Icon } from '../home/HubShell';
 import { C } from '../uiPalette';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useDialogGrow } from '../hooks/useDialogGrow.js';
 import MotionPresence from './MotionPresence.jsx';
 import { exitMs } from '../utils/motion.js';
 import { useTooltip } from './Tooltip';
@@ -132,6 +133,7 @@ export default function DialogCard({
   const tip = useTooltip();
   const cardRef = useRef(null);
   useFocusTrap(cardRef, open, { onEscape: busy ? undefined : onClose });
+  useDialogGrow(cardRef, open);
   const overlayRef = useRef(null);
   const shownRef = useRef(null); // { overlay, parent } while open
   useLayoutEffect(() => {

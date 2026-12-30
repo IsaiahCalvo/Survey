@@ -77,6 +77,7 @@ import { useHomeExtras } from './homeLibraryData.js';
 import { RowsInTurn } from './rowsInTurn.js';
 import { KeepPlace, placeStyle } from './keepPlace.js';
 import { useListGlide } from '../utils/listGlide.js';
+import BusyLabel from '../components/BusyLabel';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
 import { clearDocumentsViewRequest, peekDocumentsViewRequest, publishDocumentsRail } from './documentsRail.js';
 import { HOME_VIEW_LABEL, HomeFilterButton, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
@@ -657,7 +658,7 @@ export default function DocumentsLedger({
   // An empty Home offers a made-up floor plan (useSampleDrawing.js).
   const { sampleBusy, trySample } = useSampleDrawing(onDropFiles, 'DocumentsLedger');
   const sampleAction = onDropFiles
-    ? { secondaryLabel: sampleBusy ? 'Opening sample…' : 'Try a sample drawing', onSecondary: trySample }
+    ? { secondaryLabel: <BusyLabel busy={sampleBusy} doing="Opening sample…">Try a sample drawing</BusyLabel>, onSecondary: trySample }
     : {};
   const backfillDocs = useMemo(() => docs.map((d) => d.raw), [docs]);
   useThumbnailBackfill(backfillDocs, { downloadDocument, hostRef: backfillHostRef });
@@ -1383,10 +1384,8 @@ export default function DocumentsLedger({
 
   /* KAL-73: cloud uploads run in the background after the picker closes; the
      Upload button is the one fixed point that can show that work honestly.
-     Ring + participle label, disabled until the bytes are durable. */
-  const uploadButtonBody = uploadBusy
-    ? (<><Spinner size={14} color="currentColor" />Uploading…</>)
-    : (<><Icon name="upload" size={12} />Upload</>);
+     A ring over the words, disabled until the bytes are durable. */
+  const uploadButtonBody = <BusyLabel busy={uploadBusy} doing="Uploading…"><Icon name="upload" size={12} />Upload</BusyLabel>;
   const searchLabel = tagsReady ? 'Search documents and labels' : 'Search documents';
   const actions = (
     <>

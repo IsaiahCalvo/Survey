@@ -13,6 +13,7 @@ import { Icon } from '../home/HubShell';
 import {
   MARKUP_COLOURS, MARKUP_WIDTHS, PICK_OUTLINE, arrowHead, draftDrawnTo, hitMark, markBounds, moveMark, strokeScale,
 } from './projectPhotos.js';
+import BusyLabel from '../components/BusyLabel';
 
 const TOOL_LIST = [
   { key: 'pen', label: 'Pen', icon: 'pen' },
@@ -380,7 +381,7 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false,
       {saveError && <div role="alert">Could not save the annotations. Your changes are still here. Try again.</div>}
       <div className="photo-markup-actions">
         <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-photo-save disabled={locked || !ready || (!marks.length && !textValue.trim())} onClick={save}>
-          {locked ? 'Saving…' : 'Save annotations'}
+          <BusyLabel busy={locked} doing="Saving…">Save annotations</BusyLabel>
         </button>
         <button type="button" className="hub-btn dialog-touch-pad" data-photo-cancel disabled={locked} onClick={onCancel}>Cancel</button>
       </div>

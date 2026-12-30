@@ -1,5 +1,6 @@
 import DialogCard from './DialogCard.jsx';
 import { C } from '../uiPalette';
+import BusyLabel from './BusyLabel';
 
 /**
  * The last stop before a permanent redaction is written: it names how many
@@ -30,7 +31,7 @@ export default function ApplyRedactionsModal({
         <>
           <button type="button" className="hub-btn dialog-touch-pad" onClick={onCancel} disabled={busy}>Cancel</button>
           <button type="button" className="hub-btn hub-btn--primary is-danger dialog-touch-pad" onClick={onConfirm} disabled={busy}>
-            {busy ? 'Redacting…' : 'Redact & export'}
+            <BusyLabel busy={busy} doing="Redacting…">Redact &amp; export</BusyLabel>
           </button>
         </>
       )}

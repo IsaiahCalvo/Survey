@@ -8,6 +8,7 @@ import { plotAppUrl, plotJobUrl, walkthruAppUrl } from '../suite/suiteApps.js';
 import { readSuiteTransferLink } from '../suite/suiteTransfer.js';
 import { isFileDrag, nextDragDepth } from '../utils/fileDrop.js';
 import { failureWords } from '../utils/failureWords.js';
+import BusyLabel from '../components/BusyLabel';
 
 export function PlotImportActions({ row, busy, importing, onImport }) {
   const label = plotImportLabel(row);
@@ -15,7 +16,7 @@ export function PlotImportActions({ row, busy, importing, onImport }) {
     <div className="suite-import-row-actions">
       {label && onImport && (
         <button className="hub-btn dialog-touch-pad" type="button" disabled={busy} onClick={() => onImport(row)}>
-          {importing ? 'Importing…' : label}
+          <BusyLabel busy={importing} doing="Importing…">{label}</BusyLabel>
         </button>
       )}
       {row.jobId && row.hasFile === false && !row.transferId && (

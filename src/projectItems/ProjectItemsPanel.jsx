@@ -16,7 +16,7 @@ import { createPortal } from 'react-dom';
 import { useTooltip } from '../components/Tooltip';
 import { Icon, Avatar, EmptyState } from '../home/HubShell';
 import MenuRows from '../components/MenuRows.jsx';
-import Spinner from '../components/Spinner.jsx';
+import BusyLabel from '../components/BusyLabel';
 import { ListRowsSkeleton } from '../components/Skeleton.jsx';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
 import DismissBarrier from '../components/DismissBarrier';
@@ -1185,7 +1185,7 @@ export default function ProjectItemsPanel({
           <>
             <button type="button" className="hub-btn dialog-touch-pad" disabled={createBusy} onClick={() => setCreateDraft(null)}>Cancel</button>
             <button type="submit" className="hub-btn hub-btn--primary dialog-touch-pad" style={{ minWidth: 92 }} disabled={createBusy || !createDraft?.title?.trim()}>
-              {createBusy ? (<><Spinner size={12} color="currentColor" />Creating…</>) : `Create ${k.one.toLowerCase()}`}
+              <BusyLabel busy={createBusy} doing="Creating…">{`Create ${k.one.toLowerCase()}`}</BusyLabel>
             </button>
           </>
         )}

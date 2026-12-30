@@ -5,6 +5,7 @@ import { C } from '../uiPalette';
 import DialogCard from '../components/DialogCard.jsx';
 import { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
 import { PROJECT_NAME_MAX } from './projectNameRules.js';
+import BusyLabel from '../components/BusyLabel';
 
 const COLORS = C;
 
@@ -47,9 +48,8 @@ export default function CreateProjectModal({
         <>
           <button type="button" disabled={busy} onClick={onCancel} className="hub-btn dialog-touch-pad">Cancel</button>
           <button type="button" disabled={!canSubmit} onClick={onConfirm} className="hub-btn hub-btn--primary dialog-touch-pad">
-            {/* KAL-73: ring + participle while the project (and any PDFs) persist. */}
-            {busy && <Spinner size={14} color="currentColor" />}
-            {busy ? 'Creating project…' : 'Create project'}
+            {/* KAL-73: a ring while the project (and any PDFs) persist. */}
+            <BusyLabel busy={busy} doing="Creating project…">Create project</BusyLabel>
           </button>
         </>
       )}

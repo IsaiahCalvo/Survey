@@ -15,6 +15,7 @@ import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import { failureWords } from '../utils/failureWords.js';
 import { searchKey } from '../utils/searchText.js';
 import { WalkDetails } from './ProjectWalkthruPanel.jsx';
+import BusyLabel from '../components/BusyLabel';
 
 const VIEWER_CANNOT_IMPORT = 'Viewers can look but not change this project';
 
@@ -46,7 +47,7 @@ function AppFileRow({ app, row, openUrl, blocked, hint, busy, importing, error, 
             aria-busy={importing || undefined}
             {...((blocked || hint) ? tip(blocked || hint, 'below') : {})}
             onClick={() => activateOrExplain(blocked, () => onImport(row))}
-          >{importing ? 'Importing…' : 'Import'}</button>
+          ><BusyLabel busy={importing} doing="Importing…">Import</BusyLabel></button>
         </span>
       </div>
       {error ? <p className="project-app-files__error" role="alert">{error}</p> : null}

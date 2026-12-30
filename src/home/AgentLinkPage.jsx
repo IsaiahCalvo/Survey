@@ -19,6 +19,7 @@ import {
   isConsentId, readPendingConsent, savePendingConsent, clearPendingConsent,
 } from './agentLinkPending';
 import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';
+import BusyLabel from '../components/BusyLabel';
 
 export function normalizeAgentCode(value) {
   return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
@@ -456,7 +457,7 @@ function AgentLinkScreen() {
                   {r.summary || 'A change'}
                   <span style={{ display: 'block', fontSize: 12, color: C.inkSoft }}>{agentName(r.client_id)} · {when(r.created_at)}</span>
                 </span>
-                <button style={undoBtn} disabled={undoing[r.id]} onClick={() => undoChange(r.id)}>{undoing[r.id] ? 'Undoing…' : 'Undo'}</button>
+                <button style={undoBtn} disabled={undoing[r.id]} onClick={() => undoChange(r.id)}><BusyLabel busy={undoing[r.id]} doing="Undoing…">Undo</BusyLabel></button>
               </li>
             ))}
           </ul>

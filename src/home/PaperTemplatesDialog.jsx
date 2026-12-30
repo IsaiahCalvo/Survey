@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react';
 import BodyPortal from '../components/BodyPortal';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
 import ValueSelect from '../components/ValueSelect.jsx';
-import Spinner from '../components/Spinner';
+import BusyLabel from '../components/BusyLabel';
 import { C } from '../uiPalette';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { readUnits } from '../utils/annotationPreferences.js';
@@ -96,7 +96,7 @@ export default function PaperTemplatesDialog({ existingNames = [], onCreate, onC
           <>
             <button type="button" className="hub-btn dialog-touch-pad" disabled={busy} onClick={onClose}>Cancel</button>
             <button type="submit" className="hub-btn hub-btn--primary dialog-touch-pad" disabled={busy || !name.trim()}>
-              {busy ? (<><Spinner size={12} color="currentColor" />Creating…</>) : 'Create'}
+              <BusyLabel busy={busy} doing="Creating…">Create</BusyLabel>
             </button>
           </>
         )}

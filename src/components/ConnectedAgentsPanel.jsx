@@ -1,6 +1,7 @@
 import { AGENT_APP_LABELS } from '../utils/agentAppLabels.js';
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
+import BusyLabel from './BusyLabel';
 
 const dateLabel = (value) => value ? new Date(value).toLocaleString() : 'Never';
 
@@ -67,7 +68,7 @@ export default function ConnectedAgentsPanel() {
             disabled={revoking !== null}
             onClick={() => revoke(agent.id)}
           >
-            {revoking === agent.id ? 'Revoking…' : 'Revoke'}
+            <BusyLabel busy={revoking === agent.id} doing="Revoking…">Revoke</BusyLabel>
           </button>
         </div>
       ))}

@@ -26,7 +26,9 @@ import { USER_INITIALS_INK, userColorFill } from '../utils/userColors.js';
 import { Icon } from './HubShell';
 import { AuthContext } from '../contexts/AuthContext';
 import Spinner from '../components/Spinner';
+import BusyLabel from '../components/BusyLabel';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useDialogGrow } from '../hooks/useDialogGrow.js';
 import { useWalkthruPlan } from '../hooks/useWalkthruPlan.js';
 import { checkboxProps } from '../utils/keyActivate';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
@@ -229,6 +231,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
   // component is only mounted while open (the parent gates it behind
   // `inviteOpen &&`), so `true` is the correct isOpen.
   useFocusTrap(cardRef, true, { onEscape: onClose });
+  useDialogGrow(cardRef, true);
 
   const projectId = project?.id || null;
   const inviterName = currentUser?.user_metadata?.full_name || currentUser?.email || null;
@@ -444,9 +447,9 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
         <div data-on-ground="" style={{ padding: "12px 16px", borderTop: `1px solid ${INK_500}`, background: INK_800, display: "flex", gap: 8, justifyContent: "flex-end", alignItems: "center", flex: "none" }}>
           <button onClick={onClose} className="hub-btn share-dialog-touch-pad">Cancel</button>
           {/* UX (KAL-73): invite sends are a network round-trip over 500ms, so the
-              button takes the shared loading treatment — 14px ring on the left,
-              present-participle label, disabled until the request resolves. */}
-          <button disabled={busy || (!emails.trim() && !csv?.rows?.length) || !!blockedReason} onClick={sendInvites} className="hub-btn hub-btn--primary share-dialog-touch-pad" data-invite-send>{busy && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}{busy ? "Sending invite…" : (sendCount ? `Send ${sendCount} ${sendCount === 1 ? 'invite' : 'invites'}` : `Send ${emailRole.toLowerCase()} invite`)}</button>
+              button takes the shared loading treatment: a ring over the words,
+              disabled until the request resolves. */}
+          <button disabled={busy || (!emails.trim() && !csv?.rows?.length) || !!blockedReason} onClick={sendInvites} className="hub-btn hub-btn--primary share-dialog-touch-pad" data-invite-send><BusyLabel busy={busy} doing="Sending invite…">{sendCount ? `Send ${sendCount} ${sendCount === 1 ? 'invite' : 'invites'}` : `Send ${emailRole.toLowerCase()} invite`}</BusyLabel></button>
         </div>
       </div>
     </div>
@@ -561,6 +564,7 @@ function ManageTeamModalCard({
   const mainCardRef = React.useRef(null);
   // avoidTextFields: focusing "Find a teammate…" on open made its typing
   // barrier swallow the first tap and popped the phone keyboard.
+  useDialogGrow(mainCardRef, Boolean(open) && !closing);
   useFocusTrap(mainCardRef, Boolean(open) && !closing, {
     avoidTextFields: true,
     onEscape: () => {

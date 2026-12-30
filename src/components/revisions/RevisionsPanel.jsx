@@ -87,6 +87,7 @@ import { attachTooltip, useTooltip } from '../Tooltip';
 import { usePromptDialog } from '../dialogPrompts.jsx';
 import DialogCard from '../DialogCard.jsx';
 import { failureWords } from '../../utils/failureWords.js';
+import BusyLabel from '../BusyLabel';
 
 const DRAWER_WIDTH = 360;
 // w55: named versions ("Save version" / "Open read-only" / "Restore vN") are
@@ -1661,7 +1662,7 @@ export default function RevisionsPanel({
             onClick={loadOlder}
             disabled={loadingOlder}
           >
-            {loadingOlder ? 'Loading…' : 'Load older'}
+            <BusyLabel busy={loadingOlder} doing="Loading…">Load older</BusyLabel>
           </button>
         )}
       </div>

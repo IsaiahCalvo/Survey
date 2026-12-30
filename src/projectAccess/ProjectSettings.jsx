@@ -22,6 +22,7 @@ import {
 import './projectAccess.css';
 import { onServerBack } from '../utils/serverReachable.js';
 import { failureWords } from '../utils/failureWords.js';
+import BusyLabel from '../components/BusyLabel';
 
 const BUCKET = 'project-photos';
 const COVER_MAX_BYTES = 10 * 1024 * 1024;
@@ -244,7 +245,7 @@ export default function ProjectSettingsDialog({ project, projects = [], role, is
             <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>{canEdit ? 'Cancel' : 'Close'}</button>
             {canEdit && (
               <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-project-settings-save onClick={save} disabled={busy || Boolean(problem)}>
-                {busy ? 'Saving…' : 'Save'}
+                <BusyLabel busy={busy} doing="Saving…">Save</BusyLabel>
               </button>
             )}
           </>
