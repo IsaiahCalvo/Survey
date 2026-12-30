@@ -343,6 +343,38 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
   // same look given again here later is a new change (KAL-1055).
   const tookThis = (mark, own, page, before) => Boolean(own && mark.taken?.said && mark.taken.at && mark.taken.at !== before)
     && markPrint(own, page) === mark.taken.said;
+  // A line of a cut pen that its sender took off with a change of the pen (`cut`) comes back under the id it had.
+  const cutBack = (at, { mark, pageNumber, linkPage }) => {
+    const { cut: _cut, ...entry } = imported[at];
+    imported[at] = entry;
+    renumbered = true;
+    const page = pageSize(pageNumber);
+    const objects = byPage[pageNumber]?.objects || [];
+    if (!page || objects.some((object) => (object?.data?.id || object?.id) === entry.id)) return;
+    const object = drawnFrom(mark, { page, pageNumber, linkPage, id: entry.id });
+    if (!object) return;
+    byPage[pageNumber] = { ...byPage[pageNumber], objects: [...objects, object] };
+    imported[at] = { ...entry, page, sent: sentPrint(mark), print: markPrint(object, page) };
+    target.add(String(pageNumber));
+  };
+  // The lines of a cut pen that are no longer in the file, though the pen is: erased there, or the cut undone. One
+  // someone changed here stays.
+  const cutAway = () => {
+    const arrived = new Set(floor.markups.map(({ mark }) => String(mark?.id || '')));
+    imported.forEach((entry, at) => {
+      const pen = String(entry.sourceId || '').replace(/:run:\d+$/, '');
+      if (entry.jobId !== jobId || entry.cut || pen === entry.sourceId || !arrived.has(pen) || arrived.has(entry.sourceId)) return;
+      const objects = byPage[entry.pageNumber]?.objects || [];
+      const own = objects.find((object) => (object?.data?.id || object?.id) === entry.id);
+      const cutElsewhere = !own && imported.some((other) => other.cut && other.id === entry.id);
+      if (!cutElsewhere && (!own || !entry.print || markPrint(own, entry.page || pageSize(entry.pageNumber)) !== entry.print)) return;
+      imported[at] = { ...entry, cut: true };
+      renumbered = true;
+      if (!own) return;
+      byPage[entry.pageNumber] = { ...byPage[entry.pageNumber], objects: objects.filter((object) => object !== own) };
+      target.add(String(entry.pageNumber));
+    });
+  };
   // One that came before and that its sender changed since: it changes here too, unless someone changed it here (KAL-1055).
   const asChanged = (at, { mark, pageNumber, linkPage }) => {
     const entry = imported[at];
@@ -372,7 +404,8 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
   for (const { mark, pageNumber, linkPage } of countersAsNumbered(inkInOnePiece(floor.markups, (mark) => imported[listedAt.get(jobMarkupKey(mark))]?.id))) {
     const key = jobMarkupKey(mark);
     if (seen.has(key)) {
-      if (listedAt.has(key)) asChanged(listedAt.get(key), { mark, pageNumber, linkPage });
+      if (imported[listedAt.get(key)]?.cut) cutBack(listedAt.get(key), { mark, pageNumber, linkPage });
+      else if (listedAt.has(key)) asChanged(listedAt.get(key), { mark, pageNumber, linkPage });
       continue;
     }
     // The same red line on a sheet Plot renumbered: only its page id is new.
@@ -481,6 +514,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     seen.add(key);
     target.add(String(pageNumber));
   }
+  cutAway();
   if (!target.size && !renumbered) return { marks: 0, changed: 0 };
   if (layers !== handle.getMeta(LAYERS_META_KEY)) handle.setMeta(LAYERS_META_KEY, layers);
   if (target.size) handle.applyByPage(byPage, { onlyPages: [...target] });

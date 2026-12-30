@@ -67,3 +67,25 @@ test('pieces an older job made marks of their own stay as they are', () => {
   one.bring([tri(0.1, 'field-mark-m1', true), tri(0.4, 'field-mark-m1:outline:1', true)]);
   assert.equal(one.objects().length, 2);
 });
+
+test('the lines of a cut pen go when the cut is undone and come back when it is cut again, and one changed here stays', () => {
+  const pen = (id, x) => ({ pageNumber: 1, mark: { id, pageId: 'B05', shape: 'pen', color: '#ff0000', points: [{ x, y: 0.2 }, { x: x + 0.05, y: 0.3 }, { x: x + 0.1, y: 0.2 }], style: { width: 2, opacity: 1 } } });
+  const cut = [pen('field-mark-p', 0.1), pen('field-mark-p:run:1', 0.4), pen('field-mark-q', 0.7)];
+  const whole = [pen('field-mark-p', 0.15), pen('field-mark-q', 0.7)];
+  const idOf = (object) => object.data?.id || object.id;
+  const one = opened();
+  one.bring(cut);
+  const ids = one.objects().map(idOf);
+  assert.equal(ids.length, 3);
+  one.bring(whole);
+  assert.deepEqual(one.objects().map(idOf), [ids[0], ids[2]]);
+  one.bring(whole);
+  assert.equal(one.objects().length, 2);
+  one.bring(cut);
+  assert.deepEqual(one.objects().map(idOf).sort(), [...ids].sort());
+  const run = one.objects().find((object) => idOf(object) === ids[1]);
+  run.stroke = '#00aa00';
+  run.fill = run.fill ? '#00aa00' : run.fill;
+  one.bring(whole);
+  assert.equal(one.objects().length, 3);
+});
