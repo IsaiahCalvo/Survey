@@ -454,6 +454,8 @@ export async function walk(hand, { only, word = "Page" } = {}) {
         await hand.outside(PHOTO, 40000);
       }
       await until(async () => (await pictures()) > had, "the photo is not on the page", 40000);
+      // Counted as it lands: give the phone a moment to draw it for the picture.
+      await wait(1500);
       await shot("tools-photo-taken");
       await away();
       return hand.camera ? "" : "from the phone's photos: Expo Go keeps no new one";
@@ -464,6 +466,8 @@ export async function walk(hand, { only, word = "Page" } = {}) {
       await press("^Upload image", true);
       await hand.outside(PHOTO, 40000);
       await until(async () => (await pictures()) > had, "the photo is not on the page", 40000);
+      // Counted as it lands: give the phone a moment to draw it for the picture.
+      await wait(1500);
       await shot("tools-photo-picked");
       await away();
     });
