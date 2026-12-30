@@ -3052,18 +3052,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     try {
       const [{ bringFromArchive, keepLate, readLateFiles, refuseLocked }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
       const { id: projectId } = pick.project || walkthruTargetProject || jobTargetProject || {};
-      return await inSendTurn({
+      const inTurn = () => inSendTurn({
         client: supabase, projectId, onWait: () => showToast(SEND_WAITS, 'info', { duration: 10000 }),
         work: async (waited) => {
           const read = { supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [] };
           const late = await readLateFiles({ ...read, here: pick.here || null, again: waited });
           await refuseLocked({ supabase, projectId, userId: user?.id, walk: pick.walk, here: late });
           const kept = await keepLate({ ...read, openAsItIs, walk: pick.walk, here: late, pack: packQuietly });
-          const { here, names } = await bringFromArchive({ ...read, userId: user?.id, walk: pick.walk, here: kept });
+          const { here, names, older } = await bringFromArchive({ ...read, userId: user?.id, walk: pick.walk, here: kept, olderSaid: olderSaidRef.current === pick.walk });
+          if (older) return { older };
           const result = await send({ ...pick, here });
           return result && names.length ? { ...result, fromArchive: names } : result;
         },
       });
+      const done = await inTurn();
+      // What is in Archive came with a newer send: asked with nobody else's send waiting, before anything is restored.
+      if (!done?.older) return done;
+      return await olderIsFine(pick.walk, done.older) ? await inTurn() : null;
     } finally {
       setActiveUploads((count) => Math.max(0, count - 1));
     }

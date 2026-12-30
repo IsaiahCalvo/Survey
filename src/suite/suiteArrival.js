@@ -9,6 +9,7 @@ import { ARRIVED_IN_META, FILED_AS_META, NO_PROJECT, PLOT_JOB_META, SENT_AT_META
 import { askGoneCategories, knownCategoryIds, templateVersions } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
+import { olderSend } from './olderSend.js';
 import { markInWalk, pageTitle } from './jobSheets.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
 import { checklistItems, sharedChecklist } from './typicalChecklists.js';
@@ -150,9 +151,11 @@ function barePages(walk, files) {
  * A drawing of this walk or job that its owner put in Archive comes back out when the walk or job is sent again, with
  * what the crew filled in on it: a second one would have each device twice once the first is taken out by hand
  * (KAL-1055). One whose devices are on another drawing here by now stays where it is. Only its owner sees it there.
- * @returns {Promise<{here:object, names:Array<string>}>}  the files with the ones that came back
+ * One a newer send made is asked about first, unless the person said yes already (`olderSaid`): `older` names those, and
+ * nothing is restored.
+ * @returns {Promise<{here:object, names:Array<string>, older?:Array<object>}>}  the files with the ones that came back
  */
-export async function bringFromArchive({ supabase, projectId = null, userId, openDoc, templates = [], walk, here }) {
+export async function bringFromArchive({ supabase, projectId = null, userId, openDoc, templates = [], walk, here, olderSaid = false }) {
   const none = { here, names: [] };
   if (!here?.files || !userId || !walk) return none;
   let query = supabase.from('documents').select('id, name, file_path, content_sha256, created_at, user_id, locked_at').eq('user_id', userId);
@@ -176,6 +179,8 @@ export async function bringFromArchive({ supabase, projectId = null, userId, ope
   const wanted = (file) => { const ids = holds(file); return ids.length ? !ids.some((id) => taken.has(id)) : Boolean(titleOf(file)); };
   const shut = put.filter((file) => file.locked_at && wanted(file));
   if (shut.length) throw new Error(lockedWords(shut, userId));
+  const older = olderSaid ? [] : put.filter(wanted);
+  if (olderSend({ walk, files: older })) return { ...none, older };
   for (const file of put) {
     if (!wanted(file)) continue;
     const ids = holds(file);
