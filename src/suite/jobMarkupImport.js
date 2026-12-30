@@ -9,6 +9,7 @@ import { annotationObjectToCallout, calloutToAnnotationObject } from '../utils/c
 import { SENT_TO_PLOT_META, WALK_DEVICES_META, pageToPoint, stableId } from './walkthruHandoff.js';
 import { JOB_MARKUPS_META, PLOT_FIELD_MARK, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { walkMarkToSurvey } from './walkMarkToSurvey.js';
+import { settleFacts } from './markFacts.js';
 import { markPrint, sameSpot, surveyMarkups } from './surveyMarkup.js';
 import { getAnnotationWorldAABB } from '../utils/svgBoundingBox.js';
 import { colourKey } from '../utils/selectionProperties.js';
@@ -216,13 +217,14 @@ function inFewLetters(words) {
   return `${words.length.toString(36)}.${(hash >>> 0).toString(36)}`;
 }
 /** Kept with a mark that has words, so words someone changed here are told from words the sender changed. */
+const factsOf = (entry) => (entry?.facts ? { facts: entry.facts } : {});
 const wordsKept = (object) => { const words = wordsOf(object); return words ? { words: inFewLetters(words) } : {}; };
 
 /**
  * What the sender says of a mark, in a few letters: where it is and how it looks. Its page id, layer and place in the
  * pile don't count. Kept with each mark (`sent`), so one the sender changed since is told from one only sent again.
  */
-function sentPrint({ id: _id, pageId: _page, layer: _layer, groupId: _group, author: _author, createdAt: _made, updatedAt: _changed, untouched: _same, changedHere: _theirs, taken: _taken, style, ...mark }) {
+function sentPrint({ id: _id, pageId: _page, layer: _layer, groupId: _group, author: _author, createdAt: _made, updatedAt: _changed, untouched: _same, changedHere: _theirs, taken: _taken, factsTaken: _tookFacts, style, ...mark }) {
   const { stackOrder: _order, ...look } = style || {};
   return inFewLetters(JSON.stringify([mark, look], (key, value) => (typeof value === 'number' ? Math.round(value * 1e5) / 1e5 : value)));
 }
@@ -400,6 +402,30 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     replace(pageNumber, own, object);
     Object.assign(imported[at], { print, ...wordsKept(object) });
   };
+  // The Note and the Subject of each mark that came, whatever became of its look. Several pieces can be one mark here.
+  const settleWords = () => {
+    const marks = new Map(floor.markups.map(({ mark }) => [jobMarkupKey(mark), mark]));
+    const done = new Set();
+    let reworded = 0;
+    imported.forEach((entry, at) => {
+      const mark = entry.jobId === jobId && !entry.cut ? marks.get(entry.key) : null;
+      if (!mark || done.has(entry.id)) return;
+      done.add(entry.id);
+      const objects = byPage[entry.pageNumber]?.objects || [];
+      const now = objects.find((object) => String(object?.data?.id || object?.id || '') === entry.id);
+      if (!now) return;
+      const { object, kept: said } = settleFacts(here.get(entry.id) || now, now, mark, entry);
+      if (JSON.stringify([entry.facts, entry.factsTaken]) !== JSON.stringify([said.facts, said.factsTaken])) {
+        imported[at] = { ...entry, ...said };
+        renumbered = true;
+      }
+      if (object === now) return;
+      byPage[entry.pageNumber] = { ...byPage[entry.pageNumber], objects: objects.map((one) => (one === now ? object : one)) };
+      if (!target.has(String(entry.pageNumber)) || here.get(entry.id) === now) reworded += 1;
+      target.add(String(entry.pageNumber));
+    });
+    return reworded;
+  };
   const listedAt = new Map(imported.flatMap((entry, at) => (entry.jobId === jobId ? [[entry.key, at]] : [])));
   for (const { mark, pageNumber, linkPage } of countersAsNumbered(inkInOnePiece(floor.markups, (mark) => imported[listedAt.get(jobMarkupKey(mark))]?.id))) {
     const key = jobMarkupKey(mark);
@@ -425,7 +451,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     if (own) {
       // One a duplicated job brought before: what the copy changed on it since comes in too.
       const first = imported.filter((entry) => entry.jobId !== jobId && entry.id === own && entry.sourceId === mark.id && entry.print && entry.sent).pop();
-      imported.push({ key, id: own, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, ...(first ? { print: first.print, sent: first.sent } : {}) });
+      imported.push({ key, id: own, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, ...(first ? { print: first.print, sent: first.sent, ...factsOf(first) } : {}) });
       seen.add(key);
       renumbered = true;
       if (first) asChanged(imported.length - 1, { mark, pageNumber, linkPage });
@@ -454,7 +480,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
       const theirs = asWent && mark.changedHere ? drawnOver(drawnHere, mark, { page, pageNumber, linkPage, id: walkId }) : null;
       const shown = theirs || drawnHere;
       if (theirs) replace(pageNumber, drawnHere, theirs);
-      imported.push({ key, id: walkId, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, sent: sentPrint(mark), ...(mark.taken?.at ? { taken: mark.taken.at } : {}), ...(asWent ? { print: markPrint(shown, page) } : {}) });
+      imported.push({ key, id: walkId, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, sent: sentPrint(mark), ...factsOf(went), ...(mark.taken?.at ? { taken: mark.taken.at } : {}), ...(asWent ? { print: markPrint(shown, page) } : {}) });
       seen.add(key);
       kept.set(mark.id, walkId);
       renumbered = true;
@@ -490,7 +516,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     // One the designer gave a dash or a Fill in Plot does too, and Plot says so (`changedHere`).
     if (taking && asCame !== false && !(asCame && mark.changedHere) && showsTheSame(walkMark, object, partsOf(mark), page)) {
       const print = markPrint(walkMark, page);
-      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, sent: sentPrint(mark) });
+      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, sent: sentPrint(mark), ...factsOf(fromWalk) });
       seen.add(key);
       kept.set(mark.id, id);
       kept.set(`print:${id}`, print);
@@ -500,7 +526,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     // Moved, drawn another way or given other words here since the walk brought it: it stays so, and Plot is asked.
     if (asCame === false && (sameWords || wordsKept(object).words === fromWalk.words)) {
       const print = markPrint(object, page);
-      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, sent: sentPrint(mark) });
+      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, sent: sentPrint(mark), ...factsOf(fromWalk) });
       seen.add(key);
       kept.set(mark.id, id);
       kept.set(`print:${id}`, print);
@@ -510,11 +536,12 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     if (walkMark && !taking) { object.id = newId(); object.data = { ...object.data, id: object.id }; }
     if (!taking) count += 1;
     byPage[pageNumber] = { ...entry, objects: taking ? objects.map((one) => (one === walkMark ? { ...object, ...(one.layerId ? { layerId: one.layerId } : {}) } : one)) : [...objects, object] };
-    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id, print: markPrint(object, page), sent: sentPrint(mark), ...wordsKept(object) });
+    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id, print: markPrint(object, page), sent: sentPrint(mark), ...(taking ? factsOf(fromWalk) : {}), ...wordsKept(object) });
     seen.add(key);
     target.add(String(pageNumber));
   }
   cutAway();
+  changed += settleWords();
   if (!target.size && !renumbered) return { marks: 0, changed: 0 };
   if (layers !== handle.getMeta(LAYERS_META_KEY)) handle.setMeta(LAYERS_META_KEY, layers);
   if (target.size) handle.applyByPage(byPage, { onlyPages: [...target] });

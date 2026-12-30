@@ -5,6 +5,7 @@
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
 import { JOB_MARKUPS_META, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
+import { factsKept } from './markFacts.js';
 import { markPrint } from './surveyMarkup.js';
 import { PAGE_RECORDS_META_KEY } from '../utils/pageRecords.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
@@ -94,7 +95,7 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
     if (!id || !page || went.has(id) || (late && listed.some((entry) => entry.id === id))) continue;
     const { pageNumber, ...size } = page;
     const object = sentObjects.get(id);
-    if (object) went.set(id, { key: jobMarkupKey({ ...mark, id }), id, jobId, pageNumber, pageId: mark.pageId, page: size, sourceId: id, print: markPrint(object, size) });
+    if (object) went.set(id, { key: jobMarkupKey({ ...mark, id }), id, jobId, pageNumber, pageId: mark.pageId, page: size, sourceId: id, print: markPrint(object, size), facts: factsKept(object) });
   }
   // One deleted here since an earlier send stays on the list, so Plot's copy of it stays out.
   const entries = [...others, ...listed.filter((entry) => entry.jobId === jobId && !went.has(entry.id)), ...went.values()];

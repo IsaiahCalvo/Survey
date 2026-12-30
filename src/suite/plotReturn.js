@@ -17,12 +17,13 @@ import {
 } from './jobReturn.js';
 import { movedStaysWords } from './movedDrawings.js';
 import { ownPagesWords, stayedWords } from './sourcePages.js';
+import { factsKept, factsToTell } from './markFacts.js';
 import { markPrint, surveyMarkups } from './surveyMarkup.js';
 import {
   MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
 } from '../utils/measure/measureScale.js';
 import { deletedJobDevices } from './walkSheets.js';
-import { ARRIVED_IN_META, PLOT_JOB_META, SENT_TO_PLOT_META, copyKey, leftOutHere } from './walkthruHandoff.js';
+import { ARRIVED_IN_META, PLOT_JOB_META, SENT_TO_PLOT_META, copyKey, leftOutHere, takenSeenBy } from './walkthruHandoff.js';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 import { templateVersions } from './goneCategories.js';
 
@@ -32,6 +33,9 @@ const SHEET = /^([A-Z]{1,3}\d{1,3}(?:\.\d+)?)(?=\s|$)/i;
 
 const idOf = (object) => String(object?.data?.id || object?.id || '');
 const WORD_MARKS = new Set(['highlight', 'underline', 'strikeout', 'squiggly']);
+
+/** What the last job file said of a mark, to know that a change told since then still counts. */
+const cameAs = (entry) => [entry.print, entry.taken || ''];
 
 /**
  * The red lines with how each looks here: its width, dashes and Fill, and a note's type size and box. Plot sized a
@@ -45,7 +49,11 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
   const untouched = new Set();
   const fromWalk = new Map();
   const prints = new Map();
+  const facts = new Map();
+  const seen = new Map();
+  const undone = new Set();
   for (const doc of documents) {
+    const toldMarks = doc.sentToPlot?.[jobId]?.told?.marks;
     const entries = doc.importedMarkups || [];
     for (const entry of entries) if (entry.jobId !== jobId && entry.sourceId && !sentAs.has(entry.id)) fromWalk.set(entry.id, entry.sourceId);
     const known = new Map(entries.filter((entry) => entry.jobId === jobId || fromWalk.has(entry.id)).map((entry) => [entry.id, entry]));
@@ -56,8 +64,14 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
         const entry = known.get(id);
         const size = entry?.page || pages.get(Number(number));
         const print = id && size ? markPrint(object, size) : '';
-        if (entry?.print && print === entry.print) untouched.add(id);
-        else if (print) prints.set(sentAs.get(id) || id, print);
+        if (id) facts.set(sentAs.get(id) || id, factsToTell(object, entry));
+        const back = sentAs.get(id) || id;
+        if (id) seen.set(back, entry?.taken || '');
+        const asCame = Boolean(entry?.print) && print === entry.print;
+        // Plot may have taken what it looked like in between, so it hears that the crew put it back.
+        if (asCame && same(toldMarks?.[id], cameAs(entry))) undone.add(back);
+        else if (asCame) untouched.add(id);
+        if (print && !untouched.has(id)) prints.set(back, print);
       }
     }
   }
@@ -88,6 +102,9 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
       ...(walkMarkId ? { walkMarkId } : {}),
       // Plot gives this back with the mark once it is taken (`taken`), so Survey knows which look Plot took.
       ...(prints.has(one.id) ? { print: prints.get(one.id) } : {}),
+      ...(undone.has(one.id) ? { undone: true } : {}),
+      ...(seen.has(one.id) ? { takenSeen: seen.get(one.id) } : {}),
+      ...facts.get(one.id),
     };
     const form = mark.id ? looks.get(jobMarkupKey(mark)) : null;
     // Plot draws a mark on words its own way, so it only has to know which it is.
@@ -246,6 +263,8 @@ function sentItem(marker, id, names) {
     ...(words(last.description) ? { description: last.description } : {}),
     mediaIds: [],
     source: { app: 'plot', ...(words(last.from) ? { nativeId: last.from } : {}) },
+    // Which of Plot's takings that job file knew of: after a later one, Plot reads this against what it took itself.
+    takenSeen: takenSeenBy(marker),
   };
 }
 
@@ -334,22 +353,60 @@ const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const PLACES = ['building', 'wing', 'floor'];
 const EVIDENCE = ['notes', 'description', 'checklist', 'checklistAnswers'];
 
-/** Only what the field changed on a Device, or null when it changed nothing and took no photo. */
-function changesOnly(item, sent, photographed) {
+/**
+ * Only what the field changed on a Device, or null when it changed nothing and took no photo. `told` is what earlier
+ * files told Plot since the last job file came. Plot may have taken that, so a word, a spot or a Category put back
+ * since goes too, named in `undone`; one the crew cleared goes as null.
+ */
+function changesOnly(item, sent, photographed, told = {}) {
   const out = { ...item };
-  const moved = item.pageId !== sent.pageId || !same(item.position, sent.position);
-  const retagged = item.tag !== sent.tag;
-  const relocated = Boolean(item.location) && item.location !== sent.location;
-  const recategorized = Boolean(item.library?.was);
-  const placed = PLACES.some((key) => item[key]);
-  const noted = Boolean(item.was) || EVIDENCE.some((key) => !same(item[key], sent[key]));
-  if (!moved && !retagged && !relocated && !recategorized && !placed && !noted && !photographed) return null;
-  if (!moved) delete out.position;
-  if (!retagged) delete out.tag;
-  if (!relocated) delete out.location;
-  if (!noted) for (const key of EVIDENCE) delete out[key];
-  return out;
+  const undone = [];
+  // True when Plot hears it: it is not what Plot sent, or it is again and Plot was told otherwise in between.
+  const news = (key, changed) => {
+    if (!changed && told[key]) undone.push(key);
+    return changed || Boolean(told[key]);
+  };
+  if (!news('spot', item.pageId !== sent.pageId || !same(item.position, sent.position))) delete out.position;
+  if (!news('tag', item.tag !== sent.tag)) delete out.tag;
+  if (news('location', (item.location || '') !== (sent.location || ''))) out.location = item.location || null;
+  else delete out.location;
+  if (news('wing', 'wing' in item)) out.wing = item.wing || null;
+  if (news('category', Boolean(item.library?.was)) && !item.library?.was) out.library = { ...item.library, was: { categoryName: told.category } };
+  if (news('notes', Boolean(item.was) || EVIDENCE.some((key) => !same(item[key], sent[key])))) {
+    if (item.was || undone.includes('notes')) {
+      const now = Object.fromEntries((item.checklistAnswers || []).map(({ id, selection }) => [id, selection]));
+      const was = item.was || { notes: sent.notes || '', answers: now };
+      // An answer given and taken back since: Plot has it, though the job file never did.
+      const tookBack = Object.entries(told.answers || {}).filter(([id]) => now[id] === was.answers[id]);
+      out.was = { ...was, answers: { ...was.answers, ...Object.fromEntries(tookBack) } };
+    }
+    if (!item.description && (sent.description || told.description)) out.description = null;
+  } else for (const key of EVIDENCE) delete out[key];
+  const changed = Object.keys(told).length > 0 || ['position', 'tag', 'location'].some((key) => key in out)
+    || Boolean(out.library?.was) || PLACES.some((key) => key in item) || Boolean(out.was) || EVIDENCE.some((key) => key in out);
+  if (!changed && !photographed) return null;
+  return undone.length ? { ...out, undone } : out;
 }
+
+/** What this file tells Plot of a Device, added to what earlier ones told it. */
+function toldNow(item, before = {}) {
+  const answers = Object.fromEntries((item.checklistAnswers || []).filter(({ id, selection }) => item.was?.answers && item.was.answers[id] !== selection).map(({ id, selection }) => [id, selection]));
+  const told = {
+    ...before,
+    ...('position' in item ? { spot: true } : {}),
+    ...('tag' in item ? { tag: true } : {}),
+    ...('location' in item ? { location: true } : {}),
+    ...('wing' in item ? { wing: true } : {}),
+    ...(item.library?.was && !item.undone?.includes('category') ? { category: item.library.categoryName } : {}),
+    ...(item.was || EVIDENCE.some((key) => key in item) ? { notes: true } : {}),
+    ...(item.description ? { description: true } : {}),
+    ...(Object.keys(answers).length ? { answers: { ...before.answers, ...answers } } : {}),
+  };
+  return Object.keys(told).length ? told : null;
+}
+
+/** What the last job file said of a Device, in a few letters: what was told before another one came counts no more. */
+const deviceCameAs = (sent) => JSON.stringify([sent.tag, sent.location || '', sent.pageId, sent.position, sent.notes || '', sent.description || '', sent.takenSeen]);
 
 /**
  * The devices a walk brought that Plot never sent, though their sheet is Plot's now: the designer had no Block for them.
@@ -363,7 +420,10 @@ function walkOnlyIn(documents) {
 }
 
 /** The package.json of the send back, or null when none of the documents is a Sheet of the job. */
-export function plotReturnManifest({ job, documents, libraryOf = () => null, templates = [], now }) {
+export const plotReturnManifest = (input) => plotReturnAndTold(input)?.manifest || null;
+
+/** The package.json, with what it tells Plot of the job's own Devices, by the document each is on. */
+function plotReturnAndTold({ job, documents, libraryOf = () => null, templates = [], now }) {
   const shell = {
     format: JOB_FORMAT,
     version: JOB_VERSION,
@@ -390,6 +450,7 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
   // A device copied in Plot has the same shared id on each copy.
   const listed = new Set(own.flatMap((doc) => Object.values(doc.plotJob?.devices || {}).flatMap((sent) => sent.slice(2))));
   const copies = new Map();
+  const homes = new Map();
   for (const marker of own.flatMap((doc) => Object.values(doc.markers))) {
     const from = words(marker?.suiteWalkBaseline?.from);
     if (listed.has(from) && marker.suiteId && marker.suiteOrigin?.pageId) copies.set(marker.suiteId, (copies.get(marker.suiteId) || new Set()).add(from));
@@ -401,7 +462,10 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
       const copied = copies.get(id)?.size > 1;
       if (copied && !copies.get(id).has(marker.suiteWalkBaseline?.from)) continue;
       const device = copyKey(id, copied ? marker.suiteWalkBaseline.from : '');
-      if (!items.has(device)) items.set(device, { ...sentItem(marker, id, libraryOf(marker)), ...(copied ? { copy: true } : {}) });
+      if (items.has(device)) continue;
+      const item = { ...sentItem(marker, id, libraryOf(marker)), ...(copied ? { copy: true } : {}) };
+      items.set(device, item);
+      homes.set(item, doc.documentId);
     }
     // The marks Plot sent, so one the field deleted is named as deleted.
     for (const entry of doc.importedMarkups || []) {
@@ -419,13 +483,20 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
   const keys = deviceKeys(manifest.items);
   const photos = fieldPhotos(own, keys, checklistLabelsFrom(templates));
   const sentOf = new Map(manifest.items.map((item) => [keys.keyOf(item), item]));
-  return {
-    ...back,
-    items: back.items.map((item) => {
-      const sent = sentOf.get(keys.keyOf(item));
-      return sent ? changesOnly(item, sent, photos.has(keys.keyOf(sent))) : item;
-    }).filter(Boolean),
-  };
+  const toldBefore = new Map(own.flatMap((doc) => Object.entries(doc.sentToPlot?.[job.id]?.told?.devices || {})));
+  const told = new Map();
+  const changed = back.items.map((item) => {
+    const key = keys.keyOf(item);
+    const sent = sentOf.get(key);
+    if (!sent) return item;
+    const of = deviceCameAs(sent);
+    const before = toldBefore.get(key)?.of === of ? toldBefore.get(key).told : undefined;
+    const out = changesOnly(item, sent, photos.has(key), before);
+    const now = out && toldNow(out, before);
+    if (now) told.set(homes.get(sent), { ...told.get(homes.get(sent)), [key]: { of, told: now } });
+    return out;
+  }).filter(Boolean);
+  return { manifest: { ...back, items: changed }, told };
 }
 
 /**
@@ -456,11 +527,12 @@ async function nameOlderSheets(documents, job, pageSizesOf) {
  * Each drawing keeps which devices and red lines made here went to Plot. Plot's next job file holds them, and one the
  * field deleted meanwhile must not come back with it (deletedJobDevices, importJobMarkups).
  */
-async function rememberSent({ manifest, documents, openDoc }) {
+async function rememberSent({ manifest, told = new Map(), documents, openDoc }) {
   const jobId = manifest.job?.suiteJobId;
   if (!jobId || !openDoc) return;
   const made = new Map(manifest.items.filter((item) => item.source?.app === 'survey').map((item) => [item.suiteId, item]));
   const drawn = new Map(manifest.annotations.filter((mark) => mark?.id).map((mark) => [mark.id, mark.pageId]));
+  const markOf = new Map(manifest.annotations.filter((mark) => mark?.id).map((mark) => [mark.id, mark]));
   const pages = new Map(manifest.pages.map((page) => [page.pageId, { width: page.widthPt, height: page.heightPt, rotation: page.rotation || 0 }]));
   await fewAtOnce(documents, async (doc) => {
     const fromJob = new Set((doc.importedMarkups || []).map((entry) => entry.id));
@@ -472,15 +544,23 @@ async function rememberSent({ manifest, documents, openDoc }) {
       const page = pages.get(drawn.get(id));
       const print = page ? markPrint(mark, page) : '';
       const was = before.prints?.[id];
-      return [[id, print && (was ? was.print === print : !before.marks?.includes(id)) ? { print, page } : { print: '' }]];
+      return [[id, print && (was ? was.print === print : !before.marks?.includes(id)) ? { print, page, facts: factsKept(mark) } : { print: '' }]];
     }));
     const found = Object.entries(doc.markers).map(([key, marker]) => made.get(words(marker?.suiteId) || words(marker?.id) || key)).filter(Boolean);
-    const add = (before = {}) => ({
+    // The job's own that went changed: Plot must hear it when one is put back (changesOnly, withMarkLooks).
+    const toldMarks = Object.fromEntries((doc.importedMarkups || []).flatMap((entry) => {
+      const mark = entry.print ? markOf.get(entry.jobId === jobId ? entry.sourceId : entry.id) : null;
+      return mark?.print ? [[entry.id, cameAs(entry)]] : [];
+    }));
+    const toldHere = { ...(told.has(doc.documentId) ? { devices: told.get(doc.documentId) } : {}), ...(Object.keys(toldMarks).length ? { marks: toldMarks } : {}) };
+    const tells = Object.keys(toldHere).length > 0;
+    const add = ({ told: _before, ...before } = {}) => ({
       marks: [...new Set([...(before.marks || []), ...marks])],
       prints: { ...before.prints, ...printsWith(before) },
       devices: { ...before.devices, ...Object.fromEntries(found.map((item) => [item.suiteId, [item.tag || '', item.pageId]])) },
+      ...(tells ? { told: toldHere } : {}),
     });
-    if ((!marks.length && !found.length) || same(add(doc.sentToPlot?.[jobId]), doc.sentToPlot?.[jobId])) return;
+    if ((!marks.length && !found.length && !tells && !doc.sentToPlot?.[jobId]?.told) || same(add(doc.sentToPlot?.[jobId]), doc.sentToPlot?.[jobId])) return;
     try {
       const handle = await openDoc(doc.documentId);
       try {
@@ -505,7 +585,7 @@ export async function buildPlotReturn({
   const job = known || await findPlotJob({ client, projectId, documents });
   if (!job) return null;
   if (pageSizesOf) await nameOlderSheets(documents, job, pageSizesOf);
-  const manifest = plotReturnManifest({ job, documents, libraryOf, templates });
+  const { manifest, told } = plotReturnAndTold({ job, documents, libraryOf, templates }) || {};
   if (!manifest) return null;
   const isSheet = (doc) => doc.plotJob?.jobId === job.id || arrived(doc);
   // The send goes on without these words when the other Projects can't be read.
@@ -515,7 +595,7 @@ export async function buildPlotReturn({
     zip, manifest, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut,
     isSheet, moved,
   }));
-  await rememberSent({ manifest, documents, openDoc });
+  await rememberSent({ manifest, told, documents, openDoc });
   return file;
 }
 

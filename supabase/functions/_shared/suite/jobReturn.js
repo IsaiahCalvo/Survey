@@ -267,6 +267,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         // Keep the original wire values when the displayed text was untouched.
         if (evidence.notes === collectNodePlainNote({ notes: sent.notes })) delete evidence.notes;
         if (evidence.description === clean(sent.description)) delete evidence.description;
+        const describedNoMore = !evidenceNow.description && clean(marker.suiteWalkBaseline?.description) && clean(sent.description);
         const item = {
           ...sent,
           ...evidence,
@@ -274,6 +275,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
           ...(where?.pageId ? { pageId: where.pageId } : {}),
           ...(where ? { position: where.spot } : {}),
         };
+        if (describedNoMore) delete item.description;
         if (location) item.location = location;
         else delete item.location;
         // What the note and the answers were when Plot last sent them, so Plot changes only what this person changed
@@ -298,7 +300,10 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         const base = marker.suiteWalkBaseline;
         for (const key of PLACES) {
           const now = clean(marker[key]);
-          if (now && base && Object.prototype.hasOwnProperty.call(base, key) && now !== clean(base[key])) item[key] = now;
+          if (!base || !Object.prototype.hasOwnProperty.call(base, key) || (now || null) === (clean(base[key]) || null)) continue;
+          if (now) item[key] = now;
+          // Cleared here. Plot keeps the Building and the Floor with its sheet, so only a Wing can go.
+          else if (key === 'wing') item.wing = null;
         }
         const moved = Boolean(where?.moved);
         const retagged = tag !== sent.tag;
