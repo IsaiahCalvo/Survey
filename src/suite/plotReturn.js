@@ -263,6 +263,17 @@ function changesOnly(item, sent, photographed) {
   return out;
 }
 
+/**
+ * The devices a walk brought that Plot never sent, though their sheet is Plot's now: the designer had no Block for them.
+ * They go back whole, as one the field added does. With only what changed, Plot had no Tag or Location to name one by.
+ */
+function walkOnlyIn(documents) {
+  const lists = documents.map((doc) => doc.plotJob?.devices).filter(Boolean);
+  const sent = new Set(lists.flatMap((devices) => Object.keys(devices)));
+  // A file from before Survey kept the list can't tell.
+  return (marker, id) => lists.length > 0 && Boolean(marker.suiteWalkBaseline?.walk) && !sent.has(id);
+}
+
 /** The package.json of the send back, or null when none of the documents is a Sheet of the job. */
 export function plotReturnManifest({ job, documents, libraryOf = () => null, templates = [], now }) {
   const shell = {
@@ -287,10 +298,11 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
 
   const items = new Map();
   const annotations = [];
+  const walkOnly = walkOnlyIn(own);
   for (const doc of own) {
     for (const [key, marker] of Object.entries(doc.markers)) {
       const id = words(marker?.suiteId) || words(marker?.id) || key;
-      if (marker?.suiteOrigin?.pageId && !items.has(id)) items.set(id, sentItem(marker, id, libraryOf(marker)));
+      if (marker?.suiteOrigin?.pageId && !walkOnly(marker, id) && !items.has(id)) items.set(id, sentItem(marker, id, libraryOf(marker)));
     }
     // The marks Plot sent, so one the field deleted is named as deleted.
     for (const entry of doc.importedMarkups || []) {

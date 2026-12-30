@@ -170,6 +170,18 @@ test('a Building, Wing or Floor goes back only when the field changed it', async
   assert.deepEqual({ suiteId, building, wing, floor }, { suiteId: 'cam-3', building: 'Annex', wing: 'East', floor: undefined });
 });
 
+test('a device of the walk that Plot had no Block for goes back with its Tag and Location, not as a device with no name', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const doc = p.docs.get('doc-1');
+  // As the walk left it: the sheet became Plot's, and Plot never sent this one.
+  delete doc.meta[PLOT_JOB_META].devices['cam-3'];
+  const marker = doc.markers[p.keyOf('doc-1', 'cam-3')];
+  Object.assign(marker, { location: 'Lobby', suiteCategory: { name: 'Water sensor' }, suiteWalkBaseline: { ...marker.suiteWalkBaseline, location: 'Lobby', walk: { name: 'C-1-03', location: 'Lobby' } }, suiteOrigin: { ...marker.suiteOrigin, pageId: 'P01' } });
+  const { items } = await p.sendBack();
+  assert.deepEqual(items.map(({ suiteId, tag, location, pageId }) => [suiteId, tag, location, pageId]), [['cam-3', 'C-1-03', 'Lobby', 'B01']]);
+});
+
 test('devices with no Typical still get plain steps', () => {
   const none = { code: null, items: [] };
   assert.deepEqual(sharedChecklist([none]), ['Is the device installed?']);
