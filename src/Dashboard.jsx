@@ -2912,8 +2912,35 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
   const [arrivingWords, setArrivingWords] = useState('');
-  const arrive = async (walk, project) => {
+  // Opened from Documents, but a Project has its drawings (KAL-1055): there, or as new files of your own? False when they cancel.
+  const askJobProject = async (walk) => {
+    if (!user?.id || user.is_anonymous) return null;
+    const { data } = await supabase.rpc('plot_my_projects');
+    const mine = (data || []).filter((row) => ['owner', 'editor'].includes(row.role));
+    const { projectWithJob } = await import('./suite/suiteArrival.js');
+    const id = await projectWithJob({ supabase, projectIds: mine.map((row) => row.project_id), openDoc: openMarks, walk });
+    const found = id && (supabaseProjects?.find((row) => row.id === id) || { id, name: mine.find((row) => row.project_id === id).name });
+    if (!found) return null;
+    const answer = await askConfirm({
+      title: 'Update the drawings in the project?',
+      message: `“${found.name}” already has drawings of this job. Update them there, or add this job again as new files with no project.`,
+      confirmLabel: 'Add as new',
+      saveLabel: 'Update them there',
+    });
+    if (!answer) return false;
+    return answer === 'save' ? found : null;
+  };
+  const arrivalIn = async (walk, project) => {
     const arrival = await readArrival(walk, project);
+    if (project?.id || arrival.here.files.length) return arrival;
+    const home = await askJobProject(walk);
+    if (home === false) return null;
+    return home ? readArrival(walk, home) : arrival;
+  };
+  const arrive = async (walk, toProject) => {
+    const arrival = await arrivalIn(walk, toProject);
+    if (!arrival) return null;
+    const { project } = arrival;
     const drawings = drawingCount(walk);
     let step = 0;
     const onStep = () => { step += 1; setArrivingWords(addingWords({ step, drawings, job: Boolean(walk.download) })); };

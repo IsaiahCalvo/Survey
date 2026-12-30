@@ -7,6 +7,7 @@ import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
 import { rememberSurveyJob } from '../src/suite/sentJob.js';
 import { exportSurveyJob } from '../src/suite/surveyJobExport.js';
+import { projectWithJob } from '../src/suite/suiteArrival.js';
 import { deletedJobDevices, deviceHomes, devicesGone } from '../src/suite/walkSheets.js';
 import { PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META, leftOutHere } from '../src/suite/walkthruHandoff.js';
 
@@ -136,4 +137,26 @@ test('a copy deleted after the send stays out under the name Plot gives it', asy
   const gone = deletedJobDevices([doc.file('plan')], 'plots-own-id');
   assert.equal(leftOutHere(gone, 'x:b', 'plots-device'), true);
   assert.equal(leftOutHere(gone, 'x', 'plots-device'), false);
+});
+
+test('a job file opened from Documents finds the one Project that has its drawings', async () => {
+  const doc = drawing({ a: marker('a') });
+  await send(doc);
+  const other = drawing({ z: marker('z', { suiteId: 'z' }) });
+  const docs = { plan: doc, stranger: other, copy: doc };
+  const rows = [{ id: 'plan', name: 'Ground floor.pdf', project_id: 'p1' }, { id: 'stranger', name: 'Office - Ground floor.pdf', project_id: 'p2' }, { id: 'copy', name: 'Ground floor (2).pdf', project_id: 'p3' }];
+  const opened = [];
+  const ask = (projectIds, walk) => projectWithJob({
+    projectIds, walk, openDoc: async (id) => { opened.push(id); return docs[id].open(); },
+    supabase: { from: (table) => {
+      const query = { select: () => query, eq: () => query, is: () => query, limit: () => query, in: (_column, ids) => { query.ids = ids; return query; },
+        then: (done) => done({ data: table === 'documents' ? rows.filter((row) => query.ids.includes(row.project_id)) : table === 'annotation_snapshots' ? query.ids.map((id) => ({ document_id: id })) : [], error: null }) };
+      return query;
+    } },
+  });
+  const job = (name) => ({ source: 'Plot', walk: { id: 'plots-own-id', name: 'Office' }, floors: [{ name, nodes: [{ id: 'd', suite_device_id: 'a' }], markups: [] }] });
+  assert.equal(await ask(['p1', 'p2'], job('B02 Ground floor')), 'p1');
+  assert.equal(await ask(['p2'], job('Ground floor')), null, 'the same name with other devices is another job');
+  assert.equal(await ask(['p1', 'p3'], job('Ground floor')), null, 'in two Projects, the person picks');
+  assert.equal(await ask([], job('Ground floor')), null);
 });

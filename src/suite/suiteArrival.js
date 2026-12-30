@@ -61,6 +61,30 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
   return { files: found.sort((a, b) => at.get(a.id) - at.get(b.id)), linkedTemplates };
 }
 
+/**
+ * The one Project that already has drawings of this walk or job, for a file opened from Documents: its own name
+ * or a page's title, and one of its devices or marks (KAL-1055). Null when none has, or more than one.
+ * @param {Array<string>} projectIds  the Projects this person can add to
+ * @returns {Promise<string|null>}
+ */
+export async function projectWithJob({ supabase, projectIds, openDoc, walk }) {
+  if (!projectIds.length) return null;
+  const { data, error } = await supabase.from('documents').select('id, name, file_path, project_id').in('project_id', projectIds)
+    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
+  if (error) return null;
+  const names = jobNames(walk);
+  const titles = titlesNotIn([], walk);
+  const named = (row) => names.some((name) => isNamedFor(row.name, name));
+  const isOurs = fromWalk(walk);
+  const rows = data || [];
+  for (const some of [rows.filter(named), rows.filter((row) => !named(row) && titles.some((title) => endsWith(row.name, title)))]) {
+    const files = (await readFiles({ supabase, rows: some, openDoc, templates: [], linkedTemplates: new Map() })).filter(isOurs);
+    const found = new Set(files.map((file) => file.project_id));
+    if (found.size) return found.size === 1 ? [...found][0] : null;
+  }
+  return null;
+}
+
 async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }) {
   const ids = rows.map((row) => row.id);
   // Only a file someone has worked on holds markers; the rest need no opening.
