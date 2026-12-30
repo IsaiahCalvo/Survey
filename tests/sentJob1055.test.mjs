@@ -5,7 +5,7 @@ import JSZip from 'jszip';
 import { takeCopyNames } from '../src/suite/copyNames.js';
 import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
-import { rememberSurveyJob } from '../src/suite/sentJob.js';
+import { drawingShas, rememberSurveyJob } from '../src/suite/sentJob.js';
 import { exportSurveyJob } from '../src/suite/surveyJobExport.js';
 import { archivedProjects, keepLate, projectWithJob, readProjectFiles, refuseLocked } from '../src/suite/suiteArrival.js';
 import { deletedJobDevices, deviceHomes, devicesGone } from '../src/suite/walkSheets.js';
@@ -263,4 +263,14 @@ test('a drawing still locked when the job comes back stops it, though it could n
   await assert.rejects(refuse, /“Plan.pdf” is locked, so nothing was added. Unlock it, then send this again./);
   const other = await arrives({ plan: drawing({ a: marker('a') }) }, fromPlot(['z']), locked);
   await other.refuse();
+});
+
+test('the files of a job of hundreds of drawings are asked for a hundred at a time', async () => {
+  const ids = Array.from({ length: 250 }, (_, i) => `d${i}`);
+  const asked = [];
+  const db = { from: () => ({ select: () => ({ in: async (_column, some) => { asked.push(some.length); return { data: some.map((id) => ({ id, content_sha256: `sha-${id}` })), error: null }; } }) }) };
+  const shas = await drawingShas(db, ids);
+  assert.deepEqual([asked, shas.size, shas.get('d249')], [[100, 100, 50], 250, 'sha-d249']);
+  // Not told: the rest of what went is still kept.
+  assert.equal((await drawingShas({ from: () => ({ select: () => ({ in: async () => ({ data: null, error: new Error('no') }) }) }) }, ['a'])).size, 0);
 });

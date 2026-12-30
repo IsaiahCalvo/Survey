@@ -105,6 +105,16 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
   return changed;
 }
 
+/** The file each of these drawings has now, by id. Asked for 100 at a time: a longer list of ids does not fit in one address. */
+export async function drawingShas(supabase, ids) {
+  const parts = Array.from({ length: Math.ceil(ids.length / 100) }, (_, at) => ids.slice(at * 100, at * 100 + 100));
+  const found = await fewAtOnce(parts, async (some) => {
+    const { data } = await supabase.from('documents').select('id, content_sha256').in('id', some);
+    return data || [];
+  });
+  return new Map(found.flat().map((row) => [row.id, row.content_sha256]));
+}
+
 /**
  * Call once the file is on its way. It keeps what was in the file, not what someone changed since.
  * @param {object} input
