@@ -30897,47 +30897,54 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
   }, [clearLegacyRedoForNewStep, documentOwnerId, pushHistoryDebugEvent, user, pdfFile?.id, yjsUndoCtx?.userId, isBulkJournaledAnnotationId]);
 
+  // w53: a family action that also moves / restacks / creates Survey Markers
+  // (saveContext.surveyMarkerFamily). The markers are written to their own
+  // store first; their undo half rides the page's step (or is the step, when
+  // the page did not change).
+  const saveWithSurveyMarkerFamily = useCallback((saveContext, savePage) => {
+    const { surveyMarkerFamily, ...pageSaveContext } = saveContext;
+    // Markers change only with a step that can be undone (never on a
+    // preview frame or while Undo / Redo is replaying).
+    const recordsStep = String(pageSaveContext.checkpointPolicy || '').toLowerCase() !== 'skip'
+      && !isUndoingRef.current;
+    const companion = recordsStep
+      ? (commitSurveyMarkerFamilyPatchRef.current?.(surveyMarkerFamily) || null)
+      : null;
+    surveyMarkerFamilyCompanionRef.current = companion;
+    try {
+      return savePage(pageSaveContext);
+    } finally {
+      const unclaimed = surveyMarkerFamilyCompanionRef.current;
+      surveyMarkerFamilyCompanionRef.current = null;
+      if (unclaimed) pushLocalAnnotationHistoryAction(unclaimed);
+    }
+  }, [pushLocalAnnotationHistoryAction]);
+
+  // R2.2 Slice 4 — mixed marquee co-delete: the combined bulk-delete runner
+  // arms calloutCoDeleteRef around the shape half's runDelete(); strip the
+  // claimed callout groups from the incoming JSON so shapes + callouts land in
+  // ONE save (one undo entry — a single Cmd+Z restores both halves).
+  // Single-shot: consumed on first matching save.
+  const withoutCoDeletedCallouts = useCallback((pageNumber, json) => {
+    const calloutCoDelete = calloutCoDeleteRef.current;
+    if (!calloutCoDelete
+      || Number(calloutCoDelete.pageNumber) !== Number(pageNumber)
+      || !Array.isArray(json?.objects)) return json;
+    calloutCoDeleteRef.current = null;
+    return {
+      ...json,
+      objects: json.objects.filter((obj) => !(obj?.data?.type === 'callout'
+        && calloutCoDelete.ids.has(obj.data.id))),
+    };
+  }, []);
+
   const handleSaveAnnotations = useCallback((pageNumber, json, saveContext = null) => {
     noteMarksOnOldPages(pageNumber, json);
-    // w53: a family action that also moves / restacks / creates Survey
-    // Markers (saveContext.surveyMarkerFamily). The markers are written to
-    // their own store first; their undo half rides the page's step (or is the
-    // step, when the page did not change).
     if (saveContext && typeof saveContext === 'object' && saveContext.surveyMarkerFamily) {
-      const { surveyMarkerFamily, ...pageSaveContext } = saveContext;
-      // Markers change only with a step that can be undone (never on a
-      // preview frame or while Undo / Redo is replaying).
-      const recordsStep = String(pageSaveContext.checkpointPolicy || '').toLowerCase() !== 'skip'
-        && !isUndoingRef.current;
-      const companion = recordsStep
-        ? (commitSurveyMarkerFamilyPatchRef.current?.(surveyMarkerFamily) || null)
-        : null;
-      surveyMarkerFamilyCompanionRef.current = companion;
-      try {
-        handleSaveAnnotations(pageNumber, json, pageSaveContext);
-      } finally {
-        const unclaimed = surveyMarkerFamilyCompanionRef.current;
-        surveyMarkerFamilyCompanionRef.current = null;
-        if (unclaimed) pushLocalAnnotationHistoryAction(unclaimed);
-      }
+      saveWithSurveyMarkerFamily(saveContext, (context) => handleSaveAnnotations(pageNumber, json, context));
       return;
     }
-    // R2.2 Slice 4 — mixed marquee co-delete: the combined bulk-delete runner
-    // arms calloutCoDeleteRef around the shape half's runDelete(); strip the
-    // claimed callout groups from the incoming JSON here so shapes + callouts
-    // land in ONE save (one fabric:batch undo entry — a single Cmd+Z restores
-    // both halves). Single-shot: consumed on first matching save.
-    const calloutCoDelete = calloutCoDeleteRef.current;
-    if (calloutCoDelete
-      && Number(calloutCoDelete.pageNumber) === Number(pageNumber)
-      && Array.isArray(json?.objects)) {
-      calloutCoDeleteRef.current = null;
-      json = {
-        ...json,
-        objects: json.objects.filter((obj) => !(obj?.data?.type === 'callout'
-          && calloutCoDelete.ids.has(obj.data.id))),
-      };
-    }
+    json = withoutCoDeletedCallouts(pageNumber, json);
     // RULED 2026-09-28 owner: open editing + lock. The lock's last wall: every
     // page save passes here, so a path that forgot to check the lock still
     // cannot move / resize / restyle / cut / delete / erase a locked mark
@@ -31646,6 +31653,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     yjsDoc,
     yjsUndoManager,
     commitEraserMutationToDoc,
+    saveWithSurveyMarkerFamily,
+    withoutCoDeletedCallouts,
   ]);
   // R2.2 Slice 3: keep the TDZ ref bridge current so commitCalloutMutation
   // (declared next to the setCallouts adapter, far above) always calls this
@@ -31777,6 +31786,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [commitTextMarkupDocumentTransaction]);
 
   const handleSaveAnnotationsWithTextMarkupAtomicity = useCallback((pageNumber, json, saveContext = null) => {
+    // A highlight deleted together with Callouts or Survey Markers takes the
+    // transaction below, which never reaches handleSaveAnnotations: take them
+    // out here, or they stay on the page.
+    if (saveContext && typeof saveContext === 'object' && saveContext.surveyMarkerFamily) {
+      return saveWithSurveyMarkerFamily(saveContext, (context) => (
+        handleSaveAnnotationsWithTextMarkupAtomicity(pageNumber, json, context)
+      ));
+    }
+    json = withoutCoDeletedCallouts(pageNumber, json);
     const transaction = buildAtomicTextMarkupPageMutation({
       annotationsByPage: annotationsByPageRef.current || {},
       pageNumber,
@@ -31807,7 +31825,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return { atomicTextMarkupGroup: true };
     }
     return handleSaveAnnotations(pageNumber, json, saveContext);
-  }, [commitTextMarkupDocumentTransaction, markDocumentOwnerId, markViewerId, handleSaveAnnotations, notifyLockedMarkBlocked, user?.id]);
+  }, [commitTextMarkupDocumentTransaction, markDocumentOwnerId, markViewerId, handleSaveAnnotations, notifyLockedMarkBlocked, saveWithSurveyMarkerFamily, user?.id, withoutCoDeletedCallouts]);
 
   // KAL-313: Space restore — re-inserts a deleted space into live spaces state
   // exactly as captured at delete time (full object incl. assignedPages).

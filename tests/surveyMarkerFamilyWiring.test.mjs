@@ -34,9 +34,16 @@ test('group move and nudge carry the selected markers in the same save', () => {
 });
 
 test('the viewer writes marker changes to their own store as one undo step', () => {
-  const entry = viewer.slice(viewer.indexOf('const handleSaveAnnotations = useCallback'), viewer.indexOf('const handleSaveAnnotations = useCallback') + 1400);
-  assert.match(entry, /saveContext\.surveyMarkerFamily/);
-  assert.match(entry, /commitSurveyMarkerFamilyPatchRef\.current\?\.\(surveyMarkerFamily\)/);
+  const part = (name, length) => viewer.slice(viewer.indexOf(`const ${name} = useCallback`), viewer.indexOf(`const ${name} = useCallback`) + length);
+  assert.match(part('saveWithSurveyMarkerFamily', 1000), /commitSurveyMarkerFamilyPatchRef\.current\?\.\(surveyMarkerFamily\)/);
+  // Both page saves take the markers and the Callouts of a mixed Delete. A
+  // highlight's delete has its own save, which used to leave them behind.
+  for (const save of ['handleSaveAnnotations', 'handleSaveAnnotationsWithTextMarkupAtomicity']) {
+    const entry = part(save, 1000);
+    assert.match(entry, /saveContext\.surveyMarkerFamily/, save);
+    assert.match(entry, /saveWithSurveyMarkerFamily\(saveContext/, save);
+    assert.match(entry, /json = withoutCoDeletedCallouts\(pageNumber, json\)/, save);
+  }
   assert.match(viewer, /\{ type: 'fabric:document-batch', actions: \[ownerScopedAction, familyCompanion\] \}/);
   assert.match(viewer, /collectSurveyMarkerHistoryActions\(scopedAction\)/);
 });
