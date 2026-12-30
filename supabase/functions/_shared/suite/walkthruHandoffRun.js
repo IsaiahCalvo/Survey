@@ -872,7 +872,7 @@ export async function sendWalkToProject({
   const jobIds = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map((node) => node?.suite_device_id)));
   const jobNodes = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map((node) => String(node?.id ?? ''))));
   const totals = {
-    documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0, marks: 0, scales: 0, answersLeft: 0, unchanged: 0,
+    documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0, marks: 0, marksChanged: 0, markIds: [], scales: 0, answersLeft: 0, unchanged: 0,
     notInModule: [], skippedFloors: [],
     ...(keepWaiting ? { waiting: 0 } : {}),
   };
@@ -996,6 +996,7 @@ export async function sendWalkToProject({
     const parts = place ? await place({ floor, ...whole }) : [whole];
     for (const part of parts) {
       const markups = part.markups || floor.markups;
+      for (const { mark } of markups || []) if (mark?.id) totals.markIds.push(mark.id);
       const { name, blob: floorBlob, nodes: floorNodes, pageLocations: floorPageLocations } = part;
       const pageLocationsMeta = buildPageLocationsMeta(floorPageLocations);
       const hasPageLocations = Object.keys(pageLocationsMeta).length > 0;
@@ -1079,6 +1080,7 @@ export async function sendWalkToProject({
           if (hasMarkups) {
             const brought = await importMarkups({ handle, floor: { ...floor, markups }, pageSize, jobId: walk.walk.id, newId, walkIds: [...(walk.walk.walkIds || []), walk.walk.copiedFrom].filter(Boolean) });
             totals.marks += brought?.marks || 0;
+            totals.marksChanged += brought?.changed || 0;
             totals.scales += brought?.scales || 0;
           }
           if (plotPages.length && typeof handle.setMeta === 'function') {

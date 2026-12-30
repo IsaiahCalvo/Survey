@@ -100,6 +100,14 @@ export async function projectWithJob({ supabase, projectIds, openDoc, walk }) {
   return null;
 }
 
+/** The marks a walk or Plot job put on this file that are still on it: by its id, the ids the sender has for them. */
+function marksStillHere(handle) {
+  const here = new Set(Object.values(handle.getByPage?.() || {}).flatMap((page) => (page?.objects || []).map((object) => String(object?.data?.id || object?.id || ''))));
+  const marks = {};
+  for (const { jobId, id, sourceId } of handle.getMeta(JOB_MARKUPS_META) || []) if (sourceId && sourceId !== id && here.has(String(id))) (marks[jobId] ||= []).push(sourceId);
+  return marks;
+}
+
 async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }) {
   const ids = rows.map((row) => row.id);
   // Only a file someone has worked on holds markers; the rest need no opening.
@@ -125,6 +133,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         walkDevices: handle.getMeta(WALK_DEVICES_META) || null,
         sentToPlot: handle.getMeta(SENT_TO_PLOT_META) || null,
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
+        jobMarks: marksStillHere(handle),
         markPages: Object.fromEntries((handle.getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.sourceId).map((entry) => [entry.sourceId, entry.pageNumber])),
         versions: templates.map((template) => handle.getMeta(`surveyTemplateBinding:${template.id}`))
           .filter((binding) => binding?.used && binding.snapshot).map((binding) => binding.snapshot),
@@ -291,6 +300,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (more.length) said.push(`${more.length > 1 ? `${more.slice(0, -1).join(', ')} and ${more.at(-1)}` : more[0]} added.`);
   // A drawing with a template opens in Survey mode, which hides the drawn marks.
   if (marks && template?.name && added + (result.updated || 0)) said.push(`Exit Survey mode to see ${marks === 1 ? 'the annotation' : 'the annotations'}.`);
+  if (result.marksChanged) said.push(`${count(result.marksChanged, 'annotation')} updated.`);
   if (result.changed) said.push(`${count(result.changed, 'drawing')} updated.`);
   // The same PDF is not put in twice. Said by name, or the person looks for a
   // new document that was never made. One drawing can be several pages.
@@ -303,6 +313,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (gone.length) {
     said.push(`${count(gone.length, 'device is', 'devices are')} no longer in the ${isWalk ? 'walk' : 'job'}: ${someNames(gone)}.`);
   }
+  if (result.goneMarks) said.push(`${count(result.goneMarks, 'annotation is', 'annotations are')} no longer in the walk and ${result.goneMarks === 1 ? 'stays' : 'stay'} in Survey.`);
   const old = result.goneDrawings || [];
   if (old.length) said.push(`${count(old.length, 'drawing is', 'drawings are')} no longer in the job and ${old.length === 1 ? 'stays' : 'stay'} in Survey: ${someNames(old)}.`);
   const kept = result.deletedHere || [];
@@ -315,7 +326,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
     said.push(`Other people here can’t open these devices until ${template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.`);
   }
   if (result.photos?.failed) said.push(`${count(result.photos.failed, 'photo')} could not be added.`);
-  return { text: said.join(' '), tone: waiting || gone.length || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
+  return { text: said.join(' '), tone: waiting || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
 }
 
 /** The drawing to open after an import: the first with devices, else the first. */

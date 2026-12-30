@@ -484,6 +484,15 @@ export function devicesGone(input) {
   return [...names.values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
 
+/** How many of the marks this walk put on the drawings it came to are here and no longer in it. */
+export function marksGone({ walk, files, touchedIds, newIds, isWalk, result }) {
+  // With a drawing left out, nobody can say what it has.
+  if (!isWalk || result?.skippedFloors?.length) return 0;
+  const [incoming, touched] = [new Set(result?.markIds), new Set([...touchedIds, ...(newIds?.keys() || [])])];
+  return (files || []).filter((file) => touched.has(file.id))
+    .reduce((sum, file) => sum + (file.jobMarks?.[walk?.walk?.id] || []).filter((id) => !incoming.has(id)).length, 0);
+}
+
 /**
  * Says it on the devices too: `suiteGone` ('walk' or 'job') on each one that is
  * no longer in it, taken off again when the device comes back.
