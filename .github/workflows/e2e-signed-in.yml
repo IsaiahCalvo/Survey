@@ -161,6 +161,11 @@ jobs:
       matrix:
         shard: ${{ inputs.perf && fromJSON('[1]') || fromJSON('[1, 2, 3, 4, 5, 6, 7, 8]') }}
     steps:
+      # The local Supabase listens on ports 54420 to 54480, which lie in the range
+      # Linux hands to outgoing connections. An install that still held one of them
+      # stopped the database from starting (PR 2932, "address already in use").
+      - name: Keep the local Supabase ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54420-54480
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
