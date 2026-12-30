@@ -492,6 +492,9 @@ if (typeof window !== 'undefined') installNativeContextMenuGuard(window);
 import { installHeldRowMenu } from './utils/heldRowMenu.js';
 // A finger held on a row opens its right-click menu: an iPad sends none.
 if (typeof window !== 'undefined') installHeldRowMenu(window);
+import { installFirstFrames } from './utils/safariFirstFrames.js';
+// Safari: a motion a press starts is seen from its first picture on.
+if (typeof window !== 'undefined') installFirstFrames(window);
 import AppContextMenuHost from './components/AppContextMenuHost.jsx';
 // Its own root, so the standalone pages (invite, reset password, flags ...)
 // get the text-field menu too, not only the app.

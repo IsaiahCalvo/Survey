@@ -103,6 +103,7 @@ import { dropSwipe } from '../utils/wheelTail.js';
 import { endTypingOnPlanPress } from '../utils/endTypingAfterPress.js';
 import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
 import { pairedLeft } from '../utils/pageScrollGlide.js';
+import { watchFirstFrames } from '../utils/safariFirstFrames.js';
 import { pairedTiming, refitKeyframes } from '../utils/pageScrollGlide.js';
 import { FLY_SCROLL_MS, flyDurationMs, flyPanAt, isPointInBand, roomBelowPages } from '../utils/viewerFlyTo.js';
 import { isLiveFormWidgetTarget } from '../utils/formWidgetPointerTargets.js';
@@ -3949,7 +3950,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     } catch {
       return;
     }
-    e.waapi = anim;
+    if (a.slide) watchFirstFrames(a.slide);
+    e.waapi = watchFirstFrames(anim);
     refitAnimRef.current = { anim, owner: e, a };
     if (Number.isFinite(a.t0)) {
       // Started from a frame: the slide's own start, or one frame in when the

@@ -46,7 +46,7 @@ export function prefersReducedMotion(win = typeof window !== 'undefined' ? windo
 }
 
 /** Safari's engine: its version stands at 605, Chrome's old one at 537. */
-const isWebKit = () => typeof navigator !== 'undefined' && /AppleWebKit\/6\d\d/.test(navigator.userAgent || '');
+export const isWebKit = () => typeof navigator !== 'undefined' && /AppleWebKit\/6\d\d/.test(navigator.userAgent || '');
 
 /**
  * Holds an animation at its first picture until that picture is on screen.
