@@ -289,6 +289,8 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
     [added || updated ? 0 : result.drawings ?? (result.updated ? 0 : Math.max(0, (result.documents?.length ?? 0) - (result.alreadyHere?.length || 0))), 'drawing'], [marks, 'annotation'], [scales, 'page scale'],
   ].filter(([n]) => n).map(([n, one]) => count(n, one));
   if (more.length) said.push(`${more.length > 1 ? `${more.slice(0, -1).join(', ')} and ${more.at(-1)}` : more[0]} added.`);
+  // A drawing with a template opens in Survey mode, which hides the drawn marks.
+  if (marks && template?.name && added + (result.updated || 0)) said.push(`Exit Survey mode to see ${marks === 1 ? 'the annotation' : 'the annotations'}.`);
   if (result.changed) said.push(`${count(result.changed, 'drawing')} updated.`);
   // The same PDF is not put in twice. Said by name, or the person looks for a
   // new document that was never made. One drawing can be several pages.
