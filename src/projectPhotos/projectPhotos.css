@@ -182,3 +182,20 @@
 @media (hover: hover) and (pointer: fine) {
   .item-photo-add:hover { background: var(--hover); color: var(--text-1); }
 }
+
+/* A finger gets room round the small boxes on a photo and on its day, the
+   Download corner, and the bar's buttons (KAL-1018). What is drawn stays. */
+@media (pointer: coarse) {
+  .photo-check:not(.photo-tile-check), .project-photos__bar :is(.item-chip, .hub-btn), .project-photos__bulk .hub-btn { position: relative; }
+  .photo-check::after, .photo-tile-download::after, .project-photos__bar :is(.item-chip, .hub-btn)::after, .project-photos__bulk .hub-btn::after { content: ''; position: absolute; }
+  .photo-check::after { inset: -14px; }
+  .photo-tile-check::after { inset: -7px -8px -16px -7px; }
+  .photo-tile-download::after { inset: -4px -4px -8px -8px; }
+  .project-photos__bar :is(.item-chip, .hub-btn)::after, .project-photos__bulk .hub-btn::after { inset: -9px 0; }
+  .photo-filter-card { gap: 4px; }
+  .photo-filter-row { min-height: 40px; font-size: 13px; }
+  .photo-filter-people .item-chip { height: 36px; border-radius: 18px; }
+  .photo-filter-card :is(.photo-filter-select, .photo-filter-range input) { flex: none; height: 40px; }
+  .photo-filter-range input { flex: 1; }
+  .photo-filter-clear { padding: 12px 0 8px; }
+}

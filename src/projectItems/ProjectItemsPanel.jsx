@@ -913,6 +913,7 @@ export default function ProjectItemsPanel({
           <span style={{ flex: 1 }} />
           {canEdit && !nothingOpen && <SectionIconButton
             action="select"
+            phone={phone}
             label={selecting ? 'Done' : 'Select'}
             nothingToSelect={visible.length === 0}
             active={selecting}
