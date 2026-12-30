@@ -5751,7 +5751,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // panning. Never on an annotation carrier — Drawboard pans from an
       // unselected annotation, so that drag has to reach the scroller.
       const interactive = nativeTarget?.closest?.('[data-pan-interactive="true"]');
-      if (interactive && !(fingerActsAsPan(event) && interactive.hasAttribute('data-svg-annotation-layer'))) return true;
+      // The sheet the Comment tool lays over the page is a tool's, not a
+      // control: two fingers zoom through it, as with every other tool.
+      if (interactive && !interactive.hasAttribute('data-page-pins-layer')
+        && !(fingerActsAsPan(event) && interactive.hasAttribute('data-svg-annotation-layer'))) return true;
       // Pencil-only mode: a finger is the Pan tool, so the Text Select layer
       // is not its native target (an Apple Pencil still selects text).
       if (fingerActsAsPan(event)) return false;

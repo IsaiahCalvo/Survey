@@ -122,6 +122,7 @@ import { useSelectionGrabHandoff } from '../hooks/useSelectionGrabHandoff.js';
 import { useRotateHandleClick } from '../hooks/useRotateHandleClick.js';
 import { useSelectionMoveCursor } from '../hooks/useSelectionMoveCursor.js';
 import { DRAWN_CENTERED_STROKE_CONTRACT } from '../utils/shapeCommitGeometry.js';
+import usePinchKeepsPick from '../hooks/usePinchKeepsPick.js';
 import { useSVGInteraction } from '../hooks/useSVGInteraction';
 import useInputModality from '../hooks/useInputModality.js';
 // Plan 14-03 Task 3 (CREATE-01 callout half): factory for constructing a
@@ -1345,6 +1346,13 @@ const SVGAnnotationLayerBody = memo(({
     if (indices.length) selectAnnotations(indices);
     if (stash.markerIds.size) setSelectedSurveyMarkerIds(new Set(stash.markerIds));
   }, [annotations, pageNumber, documentId, selectAnnotations, keepSelectionAcrossRemount]);
+
+  // Two fingers that zoom leave the pick as it was.
+  usePinchKeepsPick([
+    { value: selectedIds, set: selectAnnotations },
+    { value: selectedCalloutIds, set: onSelectedCalloutIdsChange },
+    { value: selectedSurveyMarkerIds, set: setSelectedSurveyMarkerIds },
+  ]);
 
   useLayoutEffect(() => {
     if (!pendingSelection) return;
@@ -3619,6 +3627,28 @@ const SVGAnnotationLayerBody = memo(({
   // them commits its value on blur, which is what "Enter commits the field AND
   // finishes the draft" means. Escape blurs first as well, then cancels.
   const polyPointerTypeRef = useRef('mouse');
+  // The finger that placed the last corner, while it is still down (a second
+  // finger's own corner counts to the same press).
+  const polyTouchPressRef = useRef(null);
+  useEffect(() => {
+    const lift = () => { polyTouchPressRef.current = null; };
+    // Two fingers zoom: the corner the first one just placed comes off again.
+    const onPinchStart = () => {
+      const press = polyTouchPressRef.current;
+      polyTouchPressRef.current = null;
+      if (!press || polyDraftRef.current?.points?.length !== press.corners) return;
+      polyDraftRef.current = press.before;
+      setPolyDraft(press.before);
+    };
+    window.addEventListener('pointerup', lift);
+    window.addEventListener('pointercancel', lift);
+    window.addEventListener('survey-pdfjs-pinch-start', onPinchStart);
+    return () => {
+      window.removeEventListener('pointerup', lift);
+      window.removeEventListener('pointercancel', lift);
+      window.removeEventListener('survey-pdfjs-pinch-start', onPinchStart);
+    };
+  }, []);
   const stepBackPolyDraft = useCallback(() => {
     if (!polyDraftRef.current) return false;
     const next = removeLastPolyDraftPoint(polyDraftRef.current, { keepPreview: polyPointerTypeRef.current === 'mouse' });
@@ -8894,11 +8924,13 @@ const SVGAnnotationLayerBody = memo(({
                 const next = created ? { ...created, gestureId } : null;
                 polyDraftRef.current = next;
                 setPolyDraft(next);
+                polyTouchPressRef.current = e.pointerType === 'touch' ? { before: null, corners: 1 } : null;
               } else {
                 const last = draft.points?.[draft.points.length - 1] || null;
                 const next = addPolyDraftPoint(draft, resolveCreationSnap(last, point, e));
                 polyDraftRef.current = next;
                 setPolyDraft(next);
+                polyTouchPressRef.current = e.pointerType === 'touch' ? { before: polyTouchPressRef.current ? polyTouchPressRef.current.before : draft, corners: next.points.length } : null;
                 touchPolyDraftUndo(stepBackPolyDraft, polyDraftOwner);
                 // Nightly 'measure-angle': an Angle is done on its third click.
                 if (measureMode === 'angle' && next?.points?.length >= ANGLE_MEASURE_POINTS) commitPolyDraft('finish');
