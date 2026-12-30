@@ -15,6 +15,7 @@ import { C } from '../uiPalette';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { readUnits } from '../utils/annotationPreferences.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { failureWords } from '../utils/failureWords.js';
 import {
   BLANK_PAGE_SIZES, MAX_BLANK_PAGES, blankPageBox, buildBlankPdf, clampBlankPages, uniqueDocumentName,
 } from '../utils/blankPdf.js';
@@ -75,7 +76,7 @@ export default function PaperTemplatesDialog({ existingNames = [], onCreate, onC
       onClose();
     } catch (err) {
       console.error('[PaperTemplatesDialog] could not make the document', err);
-      setError('Could not make the document. Try again.');
+      setError(failureWords('Couldn’t make the document', err));
       setBusy(false);
     }
   };

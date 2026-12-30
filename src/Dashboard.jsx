@@ -333,7 +333,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       client: supabase, userId: user?.id, tier: subscriptionTier,
       sharedProject: Boolean(projectId) && project?.user_id !== user?.id,
     });
-    if (onError) onError(text);
+    if (onError) onError(text, { limit });
     if (limit) {
       showToast(text, 'info', { duration: 10000, ...seePlansAction() });
       refetchUsage();
@@ -1637,7 +1637,16 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // Use the same upload path for drops and the file picker.
   const handleDroppedFiles = async (dropped, { projectId = null, projectName = null, open = false, sample = false, newDocument = false, skipCheck = false, onError = null } = {}) => {
-    const report = onError || ((message, level = 'error') => showToast(message, level));
+    // New shows a refusal in its own window, so the name typed there stays and
+    // Create is the way to try again (KAL-1018). A plan limit keeps its message
+    // with See plans. Anything that fails after New closed gets the card.
+    let refusal = '';
+    let closed = false;
+    const onRefused = onError || (!newDocument ? null : (text, { limit = false } = {}) => {
+      if (closed) setDashboardError(text);
+      else if (!limit) refusal = text;
+    });
+    const report = onRefused || ((message, level = 'error') => showToast(message, level));
     let failed = 0;
     let files = [];
     for (const file of dropped) {
@@ -1669,6 +1678,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (here === 'refused') refused += 1;
         else if (here) kept += 1;
       }
+      if (newDocument && refusal && !kept) throw new Error(refusal);
       if (kept > 0 || refused > 0) return { added: kept, skipped: failed + rejected.length + refused };
     }
     // When device storage is off, guests can still try the bundled drawing.
@@ -1727,7 +1737,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           projectId: targetProjectId,
           openAfterUpload: open,
           checkedSheet: entry.sheet,
-          onError,
+          onError: onRefused,
           waitForStorage: Boolean(onError),
           // A blank document made with New is never a new revision of a
           // sheet, and New already checked its name (R4-C S1).
@@ -1739,6 +1749,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
     } finally {
       setActiveUploads((count) => count - 1);
+      closed = true;
+    }
+    if (newDocument && refusal) {
+      if (added + opened === 0) throw new Error(refusal);
+      setDashboardError(refusal);
     }
     if (targetProjectId && added > 0) showToast(addedToProjectMessage(added, projectName), 'success');
     return { added, opened, skipped: failed + rejected.length, cancelled: queue.length > 0 && cancelled === queue.length };
@@ -4088,7 +4103,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     } catch (e) {
       console.error('Failed to save templates', e);
       if (isTemplatePlanError(e)) showTemplatesProNote();
-      else showToast('Failed to save templates.', 'error');
+      else showToast(failureWords('Couldn’t save your templates', e, { alwaysSay: true }), 'error');
       // BL-23: rethrow so the templates editor keeps its dirty state (and the
       // user's unsaved edits) when persistence fails.
       throw e;
@@ -5123,6 +5138,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       {dashboardError && !isProjectModalOpen && (
         <div
           role="alert"
+          className="home-error-card"
           style={{
             position: 'fixed',
             bottom: 24,
