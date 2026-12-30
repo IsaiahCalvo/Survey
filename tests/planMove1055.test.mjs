@@ -6,7 +6,7 @@ import { PDFDocument } from 'pdf-lib';
 import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
 import { openJobSheets } from '../src/suite/jobSheets.js';
-import { movePlan } from '../src/suite/planMove.js';
+import { movePlan, openWalkPages, walkPagesOf } from '../src/suite/planMove.js';
 import { PLOT_JOB_META, WALK_DEVICES_META, buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
 import { jobToWalk } from '../src/suite/jobPackage.js';
 import { calloutToAnnotationObject, annotationObjectToCallout } from '../src/utils/calloutAnnotationBridge.js';
@@ -34,7 +34,7 @@ const near = (a, b, words) => assert.ok(Math.abs(a - b) < 0.6, `${words}: ${a} i
 test('every kind of mark follows the plan', () => {
   const pin = { id: 'n', type: 'image', left: 400, top: 200, width: 40, height: 40, scaleX: 1, scaleY: 1, data: { id: 'n', audio: { path: 'a.m4a' } } };
   const callout = calloutToAnnotationObject({
-    id: 'c', pageNumber: 1, text: 'Core here', arrowTip: { x: 0.2, y: 0.2 }, knee: { x: 0.3, y: 0.3 }, textBoxPosition: { x: 0.4, y: 0.4 }, textBoxWidth: 0.1, textBoxHeight: 0.05, style: { fontSize: 12 },
+    id: 'c', pageNumber: 1, text: 'Core here', arrowTip: { x: 0.2, y: 0.2 }, knee: { x: 0.3, y: 0.3 }, textBoxPosition: { x: 0.4, y: 0.4 }, textBoxWidth: 0.1, textBoxHeight: 0.05, style: { fontSize: 12, arrowheadStyle: 'openArrow', fillColor: '#ffffff' },
   }, PAGE);
   const one = file({ meta: { ...OF_WALK }, objects: [
     pin,
@@ -63,6 +63,8 @@ test('every kind of mark follows the plan', () => {
   // The room round the words keeps its size, so the box can start a little before.
   assert.ok(Math.abs(textBoxPosition.x * 1000 - 300) <= 3 && Math.abs(textBoxPosition.y * 800 - 360) <= 3);
   assert.equal(text, 'Core here');
+  const { style } = by.c.data.legacyCallout;
+  assert.deepEqual([style.fontSize, style.arrowheadStyle, style.fillColor], [6, 'openArrow', '#ffffff']);
 });
 
 test('a length on the page reads the same after the plan got smaller', () => {
@@ -142,7 +144,7 @@ const pdf = async (pages = 1) => {
   for (let n = 0; n < pages; n += 1) doc.addPage([100 + n, 100]);
   return new Blob([await doc.save()]);
 };
-const brought = (id, name, ids, more = {}) => ({ id, name, file_path: id, markupJobs: [], markIds: [], plotJob: null, markers: Object.fromEntries(ids.map((one) => [one, { suiteId: one, pageNumber: 1, suiteWalkBaseline: {} }])), ...more });
+const brought = (id, name, ids, more = {}) => ({ id, name, file_path: id, markupJobs: [], markPages: {}, plotJob: null, markers: Object.fromEntries(ids.map((one) => [one, { suiteId: one, pageNumber: 1, suiteWalkBaseline: {} }])), ...more });
 async function placeOf(files, sheets) {
   const place = await openJobSheets({
     supabase: null, projectId: null, jobId: 'job-1', jobName: 'Every mark', files, sure: true,
@@ -155,7 +157,7 @@ const on = (...ids) => ({ nodes: ids.map((id) => ({ suite_device_id: id })) });
 const marks = (...ids) => ({ markups: ids.map((id) => ({ pageNumber: 1, mark: { id } })) });
 
 test('a page with no devices takes the place of its walk file by its marks, then by its name', async () => {
-  const files = [brought('w1', 'Oak St - Plans, page 1.pdf', ['a', 'b']), brought('w2', 'Oak St - Plans, page 2.pdf', [], { markIds: ['m1', 'm2'] }), brought('w3', 'Oak St - Plans, page 3.pdf', []), brought('o', 'Elm St - Plans, page 4.pdf', [])];
+  const files = [brought('w1', 'Oak St - Plans, page 1.pdf', ['a', 'b']), brought('w2', 'Oak St - Plans, page 2.pdf', [], { markPages: { m1: 1, m2: 1 } }), brought('w3', 'Oak St - Plans, page 3.pdf', []), brought('o', 'Elm St - Plans, page 4.pdf', [])];
   assert.deepEqual(await placeOf(files, [
     ['Every mark - B02 Plans, page 1.pdf', on('a', 'b')],
     ['Every mark - B03 Basement.pdf', marks('field-mark-m2:outline:1')],
@@ -198,4 +200,46 @@ test('a mark the designer moved, recolored or made thicker is Plot\u2019s', () =
     assert.equal(one.objects()[0].id, 'own');
     assert.notDeepEqual(one.objects()[0], drawnBox);
   }
+});
+
+test("a page of a many-page walk file goes to its Plot sheet, and is off the walk's file after", async () => {
+  const mark = (id, more = {}) => ({ id, type: 'Rect', left: 200, top: 100, width: 100, height: 60, scaleX: 1, scaleY: 1, data: { id }, ...more });
+  const pages = { 1: { objects: [mark('one')] }, 2: { objects: [mark('two', { pageNumber: 2, layerId: 'wiring' }), mark('mine')] } };
+  const scale = { ptPerUnit: 9, unit: 'ft', label: 'x' };
+  const entry = (id, pageNumber) => ({ key: `k-${id}`, id, jobId: 'walk-1', pageNumber, page: PAGE, sourceId: `w-${id}` });
+  const spot = (x, pageNumber) => ({ pageNumber, bounds: { x, y: 100, width: 20, height: 20 } });
+  let markers = { a: { suiteId: 'cam', suiteWalkBaseline: { spot: { x: 210, y: 110 } }, answers: { ok: true }, ...spot(200, 2) }, b: { suiteId: 'other', suiteWalkBaseline: {}, ...spot(200, 1) } };
+  let byPage = pages;
+  const meta = {
+    [JOB_MARKUPS_META]: [entry('one', 1), entry('two', 2), entry('gone', 2)], [MEASURE_SCALES_META_KEY]: { all: null, pages: { 2: scale } },
+    annotationLayers: { layers: [{ id: 'default', name: 'Layer 1', visible: true }, { id: 'wiring', name: 'Wiring', visible: true }] },
+  };
+  let closed = 0;
+  const walkFile = {
+    getByPage: () => byPage, applyByPage: (next) => { byPage = next; }, getSurveyMarkers: () => markers, applySurveyMarkers: (next) => { markers = next; },
+    getMeta: (key) => meta[key] ?? null, setMeta: (key, value) => { meta[key] = value; }, destroy: () => { closed += 1; },
+  };
+  const floor = { nodes: [{ suite_device_id: 'cam' }], markups: [{ mark: { id: 'field-mark-w-two:outline:1' } }] };
+  const files = [{ id: 'plans', markPages: { 'w-one': 1, 'w-two': 2, 'w-gone': 2 }, markers, plotJob: null }];
+  assert.deepEqual(walkPagesOf({ floors: [floor, { nodes: [] }], files }).get(floor), { documentId: 'plans', pageNumber: 2 });
+
+  const made = file();
+  const take = () => openWalkPages({ floors: [floor], files, openDoc: async () => walkFile, jobId: 'job-1' })({ floor, handle: made.handle, documentId: 'sheet', plotPages: sheet(), pageSize: () => PAGE });
+  const leave = await take();
+  assert.equal(byPage[2].objects.length, 2, 'still on the page until the sheet is saved');
+  await leave();
+  assert.deepEqual([byPage[1].objects.length, byPage[2].objects.length, Object.keys(markers).join()], [1, 0, 'b']);
+  const [two, mine] = made.objects();
+  assert.deepEqual([two.id, two.left, two.top, two.pageNumber, mine.id], ['two', 200, 250, 1, 'mine']);
+  assert.equal(made.meta.annotationLayers.layers.find((layer) => layer.id === two.layerId).name, 'Wiring');
+  const { a } = made.markers();
+  assert.deepEqual([a.pageNumber, a.bounds.x, a.bounds.y, a.answers, a.suiteWalkBaseline.spot.x], [1, 200, 250, { ok: true }, 205]);
+  assert.equal(metaScaleForPage(made.meta[MEASURE_SCALES_META_KEY], 1).ptPerUnit, 4.5);
+  assert.deepEqual(made.meta[JOB_MARKUPS_META].map((one) => [one.sourceId, one.pageNumber]), [['w-two', 1], ['w-gone', 1]]);
+
+  // The job again: nothing is there to take, and nothing comes twice.
+  await (await take())();
+  assert.deepEqual([made.objects().length, made.meta[JOB_MARKUPS_META].length, closed], [2, 2, 2]);
+  // Another plan was put under the sheet in Plot: nothing says where a spot went, so it stays.
+  assert.equal(await openWalkPages({ floors: [floor], files, openDoc: async () => walkFile, jobId: 'job-1' })({ floor, handle: file().handle, documentId: 'sheet', plotPages: sheet({ ...BOX, widthPt: 500, heightPt: 400 }), pageSize: () => PAGE }), null);
 });

@@ -190,7 +190,7 @@ async function currentFiles(supabase, projectId) {
 const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
 
 /** The walk's marks a Plot sheet has, by the id they had in the walk. */
-const walkMarksOn = (floor) => new Set((floor?.markups || []).map(({ mark }) => String(mark?.id || ''))
+export const walkMarksOn = (floor) => new Set((floor?.markups || []).map(({ mark }) => String(mark?.id || ''))
   .filter((id) => id.startsWith(PLOT_FIELD_MARK)).map((id) => id.slice(PLOT_FIELD_MARK.length).replace(PLOT_MARK_PIECE, '')));
 
 /**
@@ -228,7 +228,7 @@ async function filesOfTheWalk({ sheets, files, readMarks, jobId, titleOf }) {
     return here.some((marker) => (marker.pageNumber ?? 1) !== 1) ? null : new Set(here.map((marker) => marker.suiteId));
   }).filter(({ most }) => most));
   // Plot sends back only the marks it can draw, so one of the walk's own is enough.
-  take(pairBy(walkMarksOn, ({ markIds }) => new Set((markIds || []).filter(Boolean))));
+  take(pairBy(walkMarksOn, ({ markPages }) => new Set(Object.keys(markPages || {}))));
 
   const starts = new Set([...out].flatMap(([floor, file]) => {
     const [title, name] = [titleOf(floor), pdfBase(file.name).toLowerCase()];

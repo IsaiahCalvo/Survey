@@ -6,6 +6,8 @@
 // on its sheet: `plan.walk` in the job file, `walk` on a plotPages entry.
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { PLOT_JOB_META, WALK_DEVICES_META } from './walkthruHandoff.js';
+import { walkMarksOn } from './jobSheets.js';
+import { LAYERS_META_KEY, addLayer, normalizeLayerState } from '../utils/layers.js';
 import { getAnnotationBBox } from '../utils/svgBoundingBox.js';
 import {
   isTextMark, lineWorldPoints, packLineWorldPoints, scaleCalloutForGroup, scaleMarkerBoundsForGroup, scaledGroupLineWidth, scaledTextBoxLength,
@@ -26,7 +28,7 @@ function frameOn(walk, page) {
   return { left: box.x * page.width, top: box.y * page.height, width: box.width * page.width, height: box.height * page.height, page };
 }
 
-/** The step from one frame to the other. Null when the plan did not move, or was turned or stretched on the way. */
+/** The step from one frame to the other. Null when the plan was turned or stretched on the way. */
 function stepBetween(from, to) {
   if (!from || !to) return null;
   const [sx, sy] = [to.width / from.width, to.height / from.height];
@@ -35,11 +37,12 @@ function stepBetween(from, to) {
   const at = (x, y) => ({ x: to.left + (x - from.left) * scale, y: to.top + (y - from.top) * scale });
   const [start, end] = [at(0, 0), at(from.page.width, from.page.height)];
   const still = Math.hypot(start.x, start.y) < 0.05 && Math.hypot(end.x - from.page.width, end.y - from.page.height) < 0.05;
-  return still ? null : { scale, at, matrix: [scale, 0, 0, scale, start.x, start.y], from: from.page, to: to.page };
+  return { still, scale, at, matrix: [scale, 0, 0, scale, start.x, start.y], from: from.page, to: to.page };
 }
 
 function movedCallout(object, step) {
-  const callout = annotationObjectToCallout(object, step.from);
+  // Its own record has all of its style (arrowhead, fill); the drawn parts don't.
+  const callout = object.data.legacyCallout || annotationObjectToCallout(object, step.from);
   if (!callout?.arrowTip || !callout?.textBoxPosition) return null;
   const px = (p) => ({ x: p.x * step.from.width, y: p.y * step.from.height });
   const box = px(callout.textBoxPosition);
@@ -132,6 +135,12 @@ const sameSize = (walk, page) => !page || (Math.abs(walk?.widthPt - page.width) 
 
 const scaled = (measure, step) => (isValidMeasureScale(measure) ? { ...measure, ptPerUnit: Number(measure.ptPerUnit) * step.scale } : measure);
 
+/** A mark with a scale of its own keeps reading the same length. */
+function moveWithScale(object, step) {
+  const moved = moveMark(object, step);
+  return moved?.data?.measure?.scale ? { ...moved, data: { ...moved.data, measure: { ...moved.data.measure, scale: scaled(moved.data.measure.scale, step) } } } : moved;
+}
+
 /**
  * movePlan, for sendWalkToProject: before a Plot sheet's own devices and marks
  * land in a file, everything there follows the plan to its new place.
@@ -151,15 +160,11 @@ export function movePlan({ handle, plotPages, pageSize, jobId }) {
     // Another plan under the same sheet: nothing says where a spot on the old one went.
     if (was?.walk && !sameSize(walk, { width: was.walk.widthPt, height: was.walk.heightPt })) continue;
     const step = stepBetween(own ? { left: 0, top: 0, ...own, page: own } : frameOn(was?.walk, was?.page), frameOn(walk, page));
-    if (!step) continue;
+    if (!step || step.still) continue;
     const byPage = handle.getByPage() || {};
     const objects = byPage[pageNumber]?.objects || [];
     if (objects.length) {
-      const next = objects.map((object) => {
-        const moved = moveMark(object, step);
-        return moved?.data?.measure?.scale ? { ...moved, data: { ...moved.data, measure: { ...moved.data.measure, scale: scaled(moved.data.measure.scale, step) } } } : moved;
-      });
-      handle.applyByPage({ ...byPage, [pageNumber]: { ...byPage[pageNumber], objects: next } }, { onlyPages: [String(pageNumber)] });
+      handle.applyByPage({ ...byPage, [pageNumber]: { ...byPage[pageNumber], objects: objects.map((object) => moveWithScale(object, step)) } }, { onlyPages: [String(pageNumber)] });
     }
     // The page's own scale, or every length on it would read wrong.
     const scales = normalizeMeasureScaleMeta(handle.getMeta(MEASURE_SCALES_META_KEY));
@@ -169,4 +174,124 @@ export function movePlan({ handle, plotPages, pageSize, jobId }) {
     const here = Object.entries(markers).filter(([, marker]) => (marker?.pageNumber ?? 1) === pageNumber && marker?.bounds);
     if (here.length) handle.applySurveyMarkers({ ...markers, ...Object.fromEntries(here.map(([key, marker]) => [key, moveMarker(marker, step)])) });
   }
+}
+
+/**
+ * The page of a many-page walk file each sheet was made from. The walk's marks
+ * tell, or most of the devices of each. One page goes to one sheet.
+ * @returns {Map<object, {documentId:string, pageNumber:number}>}
+ */
+export function walkPagesOf({ floors, files }) {
+  const pages = new Map();
+  for (const file of (files || []).filter((one) => !one.plotJob)) {
+    const at = (pageNumber) => {
+      const key = `${file.id}:${pageNumber}`;
+      if (!pages.has(key)) pages.set(key, { documentId: file.id, pageNumber, marks: new Set(), devices: new Set() });
+      return pages.get(key);
+    };
+    for (const [id, pageNumber] of Object.entries(file.markPages || {})) at(pageNumber).marks.add(id);
+    for (const marker of Object.values(file.markers || {})) {
+      if (marker?.suiteId && marker.suiteWalkBaseline && !marker.deleted && !marker.deletedAt) at(marker.pageNumber ?? 1).devices.add(marker.suiteId);
+    }
+  }
+  const pairs = [];
+  for (const floor of floors || []) {
+    const marks = walkMarksOn(floor);
+    const devices = new Set((floor?.nodes || []).map((node) => node.suite_device_id).filter(Boolean));
+    for (const page of pages.values()) {
+      const [sameMarks, same] = [[marks, page.marks], [devices, page.devices]].map(([a, b]) => [...a].filter((id) => b.has(id)).length);
+      if (sameMarks || (same * 2 > devices.size && same * 2 > page.devices.size)) pairs.push({ floor, page, sameMarks, same });
+    }
+  }
+  pairs.sort((a, b) => b.sameMarks - a.sameMarks || b.same - a.same);
+  const out = new Map();
+  const taken = new Set();
+  for (const { floor, page } of pairs) {
+    if (out.has(floor) || taken.has(page)) continue;
+    taken.add(page);
+    out.set(floor, { documentId: page.documentId, pageNumber: page.pageNumber });
+  }
+  return out;
+}
+
+/** A mark that names its page, in each place it can say so. */
+function withPage(object, pageNumber) {
+  const set = (one) => (one?.pageNumber == null ? one : { ...one, pageNumber });
+  const data = set(object.data);
+  return { ...set(object), ...(data ? { data: { ...data, ...(data.legacyCallout ? { legacyCallout: { ...data.legacyCallout, pageNumber } } : {}) } } : {}) };
+}
+
+/** The layer a mark is on, by name: each file has its own list. */
+function layerOn(from, to) {
+  const names = new Map(normalizeLayerState(from.getMeta(LAYERS_META_KEY)).layers.map((layer) => [layer.id, layer.name]));
+  return (object) => {
+    const name = names.get(object.layerId);
+    if (!name) return object;
+    const here = to.getMeta(LAYERS_META_KEY);
+    const found = normalizeLayerState(here).layers.find((layer) => layer.name.toLowerCase() === name.toLowerCase());
+    if (found) return { ...object, layerId: found.id };
+    const added = addLayer(here, { name });
+    to.setMeta(LAYERS_META_KEY, added.state);
+    return { ...object, layerId: added.layer.id };
+  };
+}
+
+/**
+ * takePage, for sendWalkToProject: a walk that came as one file of many pages
+ * gets a file for each sheet from Plot. What is on a page goes to its sheet, or
+ * each mark would show on both drawings. It is off the page only once the sheet
+ * has it: call what this returns after the sheet is saved.
+ */
+export function openWalkPages({ floors, files, openDoc, jobId }) {
+  const pages = walkPagesOf({ floors, files });
+  return async ({ floor, handle, documentId, plotPages, pageSize }) => {
+    const from = plotPages.length === 1 ? pages.get(floor) : null;
+    if (!from || from.documentId === documentId) return null;
+    const [{ pageNumber, walk }] = plotPages;
+    const old = await openDoc(from.documentId);
+    const close = async () => { await old.destroy?.(); };
+    try {
+      const page = pageSize(pageNumber);
+      const own = positive(walk?.widthPt) && positive(walk?.heightPt) && sameSize(walk, pageHere(old, from.pageNumber, jobId)) ? { width: walk.widthPt, height: walk.heightPt } : null;
+      const step = own && page ? stepBetween({ left: 0, top: 0, ...own, page: own }, frameOn(walk, page)) : null;
+      if (!step) { await close(); return null; }
+
+      const objects = old.getByPage()?.[from.pageNumber]?.objects || [];
+      const onPage = (marker) => (marker?.pageNumber ?? 1) === from.pageNumber && marker?.bounds;
+      const markers = Object.entries(old.getSurveyMarkers() || {}).filter(([, marker]) => onPage(marker));
+      const byPage = handle.getByPage() || {};
+      const there = byPage[pageNumber]?.objects || [];
+      const idOf = (object) => object?.data?.id || object?.id;
+      const has = new Set(there.map(idOf));
+      const onLayer = layerOn(old, handle);
+      const coming = objects.filter((object) => !has.has(idOf(object))).map((object) => withPage(onLayer(moveWithScale(object, step)), pageNumber));
+      if (coming.length) handle.applyByPage({ ...byPage, [pageNumber]: { ...byPage[pageNumber], objects: [...there, ...coming] } }, { onlyPages: [String(pageNumber)] });
+
+      const here = handle.getSurveyMarkers() || {};
+      const known = new Set(Object.values(here).map((marker) => marker?.suiteId).filter(Boolean));
+      const came = markers.filter(([key, marker]) => !here[key] && !known.has(marker.suiteId)).map(([key, marker]) => [key, { ...moveMarker(marker, step), pageNumber }]);
+      if (came.length) handle.applySurveyMarkers({ ...here, ...Object.fromEntries(came) });
+
+      // What came from the walk, so the job's copy of a mark is known as the same one, and one deleted here stays out.
+      const listed = handle.getMeta(JOB_MARKUPS_META) || [];
+      const inList = new Set(listed.map((entry) => `${entry.jobId}:${entry.key}`));
+      const more = (old.getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.pageNumber === from.pageNumber && !inList.has(`${entry.jobId}:${entry.key}`));
+      if (more.length) handle.setMeta(JOB_MARKUPS_META, [...listed, ...more.map((entry) => ({ ...entry, pageNumber }))]);
+
+      const scales = normalizeMeasureScaleMeta(handle.getMeta(MEASURE_SCALES_META_KEY));
+      const scale = metaScaleForPage(normalizeMeasureScaleMeta(old.getMeta(MEASURE_SCALES_META_KEY)), from.pageNumber);
+      if (scale && !metaScaleForPage(scales, pageNumber)) handle.setMeta(MEASURE_SCALES_META_KEY, nextMeasureScaleMeta(scales, pageNumber, scaled(scale, step)));
+
+      const [goneObjects, goneMarkers] = [new Set(objects.map(idOf)), new Set(markers.map(([key]) => key))];
+      return Object.assign(async () => {
+        try {
+          const now = old.getByPage() || {};
+          if (goneObjects.size) old.applyByPage({ ...now, [from.pageNumber]: { ...now[from.pageNumber], objects: (now[from.pageNumber]?.objects || []).filter((object) => !goneObjects.has(idOf(object))) } }, { onlyPages: [String(from.pageNumber)] });
+          if (goneMarkers.size) old.applySurveyMarkers(Object.fromEntries(Object.entries(old.getSurveyMarkers() || {}).filter(([key]) => !goneMarkers.has(key))));
+          await old.drain?.();
+          await old.flushSnapshot?.();
+        } finally { await close(); }
+      }, { close });
+    } catch (error) { await close(); throw error; }
+  };
 }

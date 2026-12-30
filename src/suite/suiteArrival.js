@@ -59,7 +59,7 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
         plotJob: handle.getMeta(PLOT_JOB_META) || null,
         walkDevices: handle.getMeta(WALK_DEVICES_META) || null,
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
-        markIds: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.sourceId),
+        markPages: Object.fromEntries((handle.getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.sourceId).map((entry) => [entry.sourceId, entry.pageNumber])),
         versions: templates.map((template) => handle.getMeta(`surveyTemplateBinding:${template.id}`))
           .filter((binding) => binding?.used && binding.snapshot).map((binding) => binding.snapshot),
       };
