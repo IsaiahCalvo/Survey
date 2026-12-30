@@ -39,6 +39,17 @@ export default [
     const came = await t.until(() => page.evaluate((n) => document.body.textContent.includes(n), name), 20000); await t.wait(800); const now = await line(); await t.picture(page, 'much-files-stay');
     return t.share({ [`scrolled (${got})`]: got > 3000, 'the new file came': came != null, [`the line stayed (${was} to ${now})`]: now != null && Math.abs(now - was) <= 2 });
   } },
+  { name: 'a project of 120 files: the line you read stays when a file arrives above', kind: 'look', async run(t) {
+    const user = await t.makeUser('much-inside'); const name = `Inside ${Date.now() % 1e6}`; const id = await t.makeProject(user, name);
+    await pour(t, 'documents', list(120, (i) => { const doc = crypto.randomUUID(); return { id: doc, user_id: user.id, project_id: id, name: `Sheet ${String(i).padStart(3, '0')}.pdf`, file_path: `${user.id}/${doc}.pdf`, file_size: 48000 + i, page_count: 2, content_sha256: doc.replaceAll('-', '').repeat(2) }; }));
+    const page = await t.openWindow({ user }); await t.homeReady(page); await t.button(page, /^Projects/).first().click(); const row = page.getByText(name, { exact: true }).filter({ visible: true }).last(); await row.waitFor(); await row.click(); await t.until(() => says(page, /Sheet \d\d\d/), 9000); await t.wait(1200);
+    const rows = () => page.evaluate(() => [...document.querySelectorAll('.projects-file-rows [data-document-id]')].filter((e) => e.checkVisibility()).map((e) => e.dataset.documentId));
+    const line = () => page.evaluate(() => { const at = document.querySelector('.eval-line'); return at?.isConnected ? Math.round(at.getBoundingClientRect().top) : null; });
+    await page.evaluate(() => { const all = [...document.querySelectorAll('.projects-file-rows [data-document-id]')].filter((e) => e.checkVisibility()); all[70].scrollIntoView({ block: 'center' }); all[70].classList.add('eval-line'); }); await t.wait(600);
+    const was = await line(); const top = `Newest ${Date.now() % 1e6}.pdf`; const doc = await t.makeDoc(user, { name: top, projectId: id }); await page.evaluate(() => window.dispatchEvent(new CustomEvent('survey:document-versions-changed', { detail: { restored: true } })));
+    await t.until(async () => (await rows()).includes(doc.id), 20000); await t.wait(800); const at = (await rows()).indexOf(doc.id); const now = await line(); await t.picture(page, 'much-inside');
+    return t.share({ [`the new file came, line ${at}`]: at >= 0, [`the line stayed (${was} to ${now})`]: now != null && Math.abs(now - was) <= 2 });
+  } },
   { name: '300 projects: the list opens', kind: 'speed', async run(t) {
     const user = await t.makeUser('much-projects'); const have = (await t.admin.from('projects').select('id').eq('user_id', user.id).limit(301)).data || [];
     if (have.length < 300) await pour(t, 'projects', list(300 - have.length, (i) => ({ id: crypto.randomUUID(), user_id: user.id, name: i === 7 ? LONG : `Tower ${String(i).padStart(3, '0')}` })));

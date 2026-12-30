@@ -1635,7 +1635,8 @@ export default function DocumentsLedger({
   const HOME_HEAD_LABEL = { project: 'Project', opened: 'Last opened', created: 'Created', edited: 'Last edited', size: 'Size', tags: 'Labels' };
   const homeHeaderCell = (key) => {
     const label = HOME_HEAD_LABEL[key];
-    if (key === 'tags') return <span key={key} style={{ paddingRight: 8 }}>{label}</span>;
+    // The same box as the headers you can sort by, so the words stand on one line.
+    if (key === 'tags') return <span key={key} style={{ height: 24, lineHeight: '24px', marginBlock: 'calc((1.4em - 24px) / 2)', paddingRight: 8 }}>{label}</span>;
     return (
       <span
         key={key}
