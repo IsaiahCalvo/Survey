@@ -50,6 +50,17 @@ export default [
       return t.share(checks);
     },
   },
+  {
+    name: 'open tabs keep their order after a drag, a reload and a link', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('viewer'); const pdf = await t.plainPdf(2); const page = await t.openWindow({ user }); const docs = []; for (const n of ['AAA', 'BBB', 'CCC']) docs.push(await t.makeDoc(user, { name: `${n} ${Date.now() % 1e6}.pdf`, pdf }));
+      for (const [i, doc] of docs.entries()) { if (i) { await page.mouse.click(16, 16); await t.wait(700); } await t.openDoc(page, doc); await t.wait(900); }
+      const order = () => page.evaluate(() => [...document.querySelectorAll('[data-pdf-tab-id]')].filter((e) => e.checkVisibility() && /AAA|BBB|CCC/.test(e.textContent)).map((e) => [e.textContent.match(/AAA|BBB|CCC/)[0], e.getBoundingClientRect().left]).sort((a, b) => a[1] - b[1]).map((e) => e[0]).join(' '));
+      const checks = {}; const has = async (what, want) => { const now = await order(); checks[`${what}: ${now}`] = now === want; }; await has('opened', 'AAA BBB CCC');
+      const box = (n) => page.locator('[data-pdf-tab-id]', { hasText: n }).filter({ visible: true }).first().boundingBox(); const from = await box('BBB'); const to = await box('AAA'); await page.mouse.move(from.x + 40, from.y + 10); await page.mouse.down(); for (let i = 1; i <= 15; i += 1) { await page.mouse.move(from.x + 40 + ((to.x - 10 - from.x) * i) / 15, from.y + 10); await t.wait(20); } await page.mouse.up(); await t.wait(900); await has('dragged', 'BBB AAA CCC');
+      await page.reload(); await t.drawn(page, 3000); await has('reloaded', 'BBB AAA CCC'); await page.goto(`/?docId=${docs[2].id}`); await t.drawn(page, 3500); await has('opened by a link to the last', 'BBB AAA CCC'); return t.share(checks);
+    },
+  },
   // Each way to go to a place turns to its page, and a side panel that closes keeps the page you read.
   {
     name: 'go to a page, a thumbnail, a word found and a listed mark, in every page layout', kind: 'works',

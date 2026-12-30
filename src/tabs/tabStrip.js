@@ -288,7 +288,24 @@ export function planTabRestore(session, documents, openTabs = []) {
   const activeDocumentId = session.active && rows.some((row) => String(row.id) === session.active)
     ? session.active
     : null;
-  return { rows, activeDocumentId, skipped, places };
+  return { rows, activeDocumentId, skipped, places, order: session.tabs.map((entry) => entry.id) };
+}
+
+/**
+ * The strip after a restore: every tab back in its saved place, the document a
+ * link opened first too (it used to jump to the front of the strip). One the
+ * saved strip does not know goes last, where a new tab opens.
+ */
+export function stripInSavedOrder(tabs, order = []) {
+  const at = new Map(order.map((id, i) => [String(id), i]));
+  const place = (tab) => {
+    const id = persistableDocumentId(tab);
+    if (tab?.isHome) return -1;
+    return id != null && at.has(String(id)) ? at.get(String(id)) : order.length;
+  };
+  return tabs.map((tab, i) => ({ tab, i, place: place(tab) }))
+    .sort((a, b) => a.place - b.place || a.i - b.i)
+    .map(({ tab }) => tab);
 }
 
 /** True when the library holds at least one real (not in-flight) document. */

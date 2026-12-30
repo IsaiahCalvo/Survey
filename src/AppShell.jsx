@@ -97,7 +97,7 @@ import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
 import { HubChromeContext } from './home/HubShell.jsx';
 import { expectDocumentOverHome, setHomeCovered } from './home/rowsInTurn.js';
 import { useConfirmDialog } from './components/dialogPrompts';
-import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, hasMarksOnlyInOpenTab, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, hasMarksOnlyInOpenTab, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, stripInSavedOrder, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
 import {
   MobilePdfViewerDock,
@@ -2426,10 +2426,10 @@ export default function App({ devPreviewReturnTab = null }) {
         restorePending: true,
       };
     });
-    setTabs((prev) => [
+    setTabs((prev) => stripInSavedOrder([
       ...prev,
       ...restored.filter((t) => !prev.some((open) => isSameDocumentTab(open, t.file, t.filePath))),
-    ]);
+    ], plan.order));
     const target = plan.activeDocumentId
       ? restored.find((t) => t.documentId === plan.activeDocumentId)
       : null;
