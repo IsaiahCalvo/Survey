@@ -10,7 +10,7 @@
 //     Project by the devices on it, also when it came the other way or now is
 //     a Plot sheet. An unchanged drawing is reused, a changed one becomes the
 //     new version of its file, and only a new one is added.
-import { dropLinksAway, keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
+import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { plainPdfBytes } from '../utils/plainPdf.js';
 import { markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
@@ -66,15 +66,18 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
     download: async (path) => {
       const drawing = path.startsWith(PAGE_FILE) ? drawings.get(path.slice(PAGE_FILE.length)) : null;
       if (!drawing) return download(path);
-      const { PDFDocument } = await loadPdfLib();
+      const pdfLib = await loadPdfLib();
+      const { PDFDocument } = pdfLib;
       // No dates: the same walk gives the same bytes on every send.
       const out = await PDFDocument.create({ updateMetadata: false });
       for (const file of drawing.files) {
         const { data, error } = await download(file);
         if (error || !data) return { data: null, error: error || { message: 'no file' } };
         const page = await PDFDocument.load(await plainPdfBytes(await bytesOf(data)), { updateMetadata: false });
+        noteLayers(pdfLib, page);
         for (const copied of await out.copyPages(page, page.getPageIndices())) out.addPage(copied);
       }
+      keepLayers(pdfLib, out);
       return { data: pdfBlob(await out.save()), error: null };
     },
   };
@@ -146,10 +149,12 @@ async function splitPages(blob, loadPdfLib) {
     keepOwnPictures(pdfLib, doc, page);
     dropLinksAway(pdfLib, doc, page);
   }
+  noteLayers(pdfLib, doc);
   return Promise.all(doc.getPageIndices().map(async (index) => {
     const out = await PDFDocument.create({ updateMetadata: false });
     const [page] = await out.copyPages(doc, [index]);
     out.addPage(page);
+    keepLayers(pdfLib, out);
     return pdfBlob(await out.save());
   }));
 }

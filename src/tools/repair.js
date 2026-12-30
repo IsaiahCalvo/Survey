@@ -12,8 +12,9 @@
 // No DOM here: the qpdf runner and the page drawer are passed in, so Node
 // tests can run all of it.
 import {
-  PDFDocument, PDFParser, PDFWriter, PDFDict, PDFName,
+  PDFArray, PDFDocument, PDFParser, PDFWriter, PDFDict, PDFName,
 } from 'pdf-lib';
+import { keepLayers, noteLayers } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { ToolError } from './errors.js';
 
 const HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d]; // %PDF-
@@ -94,6 +95,8 @@ async function byRebuild(bytes) {
   }
 }
 
+const PARTS = { PDFArray, PDFDict, PDFName };
+
 export async function copyReadablePages(bytes, progress) {
   let src;
   let total;
@@ -103,6 +106,7 @@ export async function copyReadablePages(bytes, progress) {
   } catch {
     return null;
   }
+  noteLayers(PARTS, src);
   // All at once keeps what the pages share in the file once.
   try {
     const whole = await PDFDocument.create();
@@ -110,6 +114,7 @@ export async function copyReadablePages(bytes, progress) {
       progress?.(`Page ${i + 1} of ${total}`);
       whole.addPage(page);
     }
+    keepLayers(PARTS, whole);
     return { bytes: await whole.save({ useObjectStreams: true }), pages: total, how: 'copy' };
   } catch { /* a page can't be read: go page by page */ }
   const out = await PDFDocument.create();
@@ -124,6 +129,7 @@ export async function copyReadablePages(bytes, progress) {
     } catch { /* this page can't be read; leave it out */ }
   }
   if (!pages) return null;
+  keepLayers(PARTS, out);
   return { bytes: await out.save({ useObjectStreams: true }), pages, how: 'copy' };
 }
 

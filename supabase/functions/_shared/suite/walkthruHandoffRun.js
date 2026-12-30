@@ -17,7 +17,7 @@
 // document already had plus the walk's markers) is written, so nothing the
 // document already holds is removed.
 
-import { dropLinksAway, keepOwnPictures } from './pdfOwnPictures.js';
+import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from './pdfOwnPictures.js';
 import { shownPageSize } from './pdfShownBox.js';
 import { floorCameFrom } from './jobPackage.js';
 import { isDrawing, isPicture, pictureToPdf } from './picturePage.js';
@@ -808,6 +808,7 @@ export async function applyWalkFloorPageOrder({
     keepOwnPictures(pdfLib, srcDoc, page);
     dropLinksAway(pdfLib, srcDoc, page, kept);
   }
+  noteLayers(pdfLib, srcDoc);
   const ready = new Map((await outDoc.copyPages(srcDoc, wanted)).map((page, at) => [wanted[at], page]));
   const pageIndexMap = new Map();
   for (const item of plan) {
@@ -834,6 +835,7 @@ export async function applyWalkFloorPageOrder({
     pageIndexMap.set(item.pageIndex, outDoc.getPageCount() - 1);
   }
 
+  keepLayers(pdfLib, outDoc);
   const outBytes = await outDoc.save();
   const outBlob = typeof Blob === 'function'
     ? new Blob([outBytes], { type: 'application/pdf' })
