@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { olderSend, olderSendAsk } from '../src/suite/olderSend.js';
 import { jobToWalk } from '../src/suite/jobPackage.js';
 
@@ -32,4 +33,11 @@ test('the question names the job and says what happens', () => {
   assert.match(ask.message, /“Harbor”/);
   assert.match(ask.message, /Dec 30, 2026 at/);
   assert.equal(ask.confirmLabel, 'Use the older one');
+});
+
+test('a no to an older version leaves the drawings of another Project where they are', () => {
+  const source = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  const asks = source.slice(source.indexOf('const askMoved = async'), source.indexOf('const asOneUpload ='));
+  const older = asks.indexOf('if (!await olderIsFine(walk, [...(here?.files || []), ...moved.drawings])) return false;');
+  assert.ok(older > 0 && older < asks.indexOf('hubMoveCopyDocuments('), 'asked before anything moves');
 });

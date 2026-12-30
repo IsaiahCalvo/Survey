@@ -3005,11 +3005,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // first to the last, not on and off between them. The window can stand open
   // while someone else sends the same walk, so what is here is read again first,
   // and two sends into one Project never run at the same time.
-  // An older send than the one here puts devices back, so it goes on only when the person says so.
+  // An older send than the one here puts devices back, so it goes on only when the person says so. Asked once for each send.
+  const olderSaidRef = useRef(null);
   const olderIsFine = async (walk, files) => {
+    if (olderSaidRef.current === walk) return true;
     const { olderSend, olderSendAsk } = await import('./suite/olderSend.js');
     const older = olderSend({ walk, files });
-    return !older || askConfirm(olderSendAsk(older));
+    if (older && !await askConfirm(olderSendAsk(older))) return false;
+    if (older) olderSaidRef.current = walk;
+    return true;
   };
   // Somebody moved some of these drawings to another Project (KAL-1055): back here, there, or as new files? `false`: neither;
   // `{ back }`: they are here again; `{ there }`: the Project that has them all.
@@ -3033,6 +3037,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const answer = await askConfirm(ask());
     if (!answer) return false;
     if (answer !== 'save') return {};
+    // Before anything moves: a no here leaves every drawing where it is.
+    if (!await olderIsFine(walk, [...(here?.files || []), ...moved.drawings])) return false;
     const [moves, to] = loose ? [moved.ours, home.id] : [moved.drawings, project.id];
     if ((loose || !toThere) && !await hubMoveCopyDocuments(moves, to, 'move', { tells: false })) throw new Error('The drawings could not be moved. Nothing was added.');
     return toThere ? { there: supabaseProjects?.find((row) => row.id === home.id) || home } : { back: true };
