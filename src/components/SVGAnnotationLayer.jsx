@@ -95,7 +95,8 @@ import {
 // focus sits; only a real typing surface keeps those keys for itself — and
 // (2026-09-10) not even that when it is a numeric chrome field that opted out.
 import { draftOwnsKeyboard, releaseFocusForDraftTool } from '../utils/draftKeyboardTarget.js';
-import { calculateCalloutConnection } from '../utils/calloutGeometry';
+import { calculateCalloutConnection, calloutKneeAfter, newCalloutKnee } from '../utils/calloutGeometry';
+import { calloutBend } from '../utils/calloutBend.js';
 import { historyTypeKey } from '../utils/historyFeed.js';
 import { broadcastPageSelection } from '../utils/historyMarkFilter.js';
 // Callout rendering is owned entirely by the dedicated `filteredCallouts` loop
@@ -2960,28 +2961,15 @@ const SVGAnnotationLayerBody = memo(({
 
       const arrowTipNorm = { x: state.arrowTip.x / W, y: state.arrowTip.y / H };
       const textBoxNorm = { x: state.currentPointer.x / W, y: state.currentPointer.y / H };
-      // UX: 2026-05-18 — knee sits 40 page px out from the arrow toward the
-      // textbox centre, so it swivels around the arrow with the box (matches
-      // the creation preview exactly — no jump on commit). Replaces the old
-      // fixed "40px above" which bent the leader up then down for boxes
-      // dragged below the arrow.
-      const kneeRadiusPx = 40;
-      const tbCenterPx = { x: state.currentPointer.x + 60, y: state.currentPointer.y + 16 };
-      const kneeDx = tbCenterPx.x - state.arrowTip.x;
-      const kneeDy = tbCenterPx.y - state.arrowTip.y;
-      const kneeDist = Math.hypot(kneeDx, kneeDy) || 1;
-      const kneeNorm = {
-        x: (state.arrowTip.x + (kneeDx / kneeDist) * kneeRadiusPx) / W,
-        y: (state.arrowTip.y + (kneeDy / kneeDist) * kneeRadiusPx) / H,
-      };
       const newCallout = createCallout(
         pageNumber,
         arrowTipNorm,
-        kneeNorm,
+        arrowTipNorm,
         textBoxNorm,
         120 / W, // default textbox width ~120px normalized
         32 / H   // default textbox height ~32px normalized
       );
+      newCallout.knee = newCalloutKnee(newCallout, W, H);
       // Decision 11 companion — stamp the active survey/region scope at
       // creation, mirroring the pen-stroke stamping in FabricDrawingCanvas's
       // path:created handler (same sources of truth: selectedModuleId for
@@ -6650,7 +6638,7 @@ const SVGAnnotationLayerBody = memo(({
       if (calloutInteractive) selectableIds.add(String(callout.id));
 
       const previewPatch = visualTransform?.calloutPreviews?.[callout.id] || null;
-      const displayCallout = previewPatch ? { ...callout, ...previewPatch } : callout;
+      let displayCallout = previewPatch ? { ...callout, ...previewPatch } : callout;
 
       // UX: Phase 15 UAT-1 restructure (2026-04-17) — when a callout is in
       // edit mode, render its 4 static chrome parts (line1, line2, arrowTip,
@@ -6670,6 +6658,18 @@ const SVGAnnotationLayerBody = memo(({
       const liveBoundsForCallout = (editingCalloutId && displayCallout.id === editingCalloutId)
         ? (liveCalloutEditBounds || null)
         : null;
+
+      // The app's own bend goes along with the box as the words grow it.
+      if (liveBoundsForCallout?.width > 0 && liveBoundsForCallout.height > 0 && width > 0 && height > 0) {
+        const knee = calloutKneeAfter(displayCallout, {
+          ...displayCallout,
+          textBoxPosition: { x: liveBoundsForCallout.left / width, y: liveBoundsForCallout.top / height },
+          textBoxWidth: liveBoundsForCallout.width / width,
+          textBoxHeight: liveBoundsForCallout.height / height,
+          style: { ...displayCallout.style, fontSize: liveBoundsForCallout.fontSize ?? displayCallout.style?.fontSize },
+        }, width, height);
+        if (knee !== displayCallout.knee) displayCallout = { ...displayCallout, knee };
+      }
 
       // UX: Phase 15 UAT-3 (2026-04-18) — during an active knee, textbox,
       // or textbox-resize drag on THIS callout, renderCallout skips the
@@ -9235,21 +9235,7 @@ const SVGAnnotationLayerBody = memo(({
             const tbX = calloutCreation.currentPointer.x;
             const tbY = calloutCreation.currentPointer.y;
             const arrowTip = calloutCreation.arrowTip;
-            // UX: 2026-05-18 — the knee sits 40px out from the arrow toward
-            // the textbox centre, so it swivels around the arrow as the user
-            // drags the box: above the arrow when the box is above, below
-            // when below. The old fixed "40px above" made the leader bend up
-            // then back down whenever the box was dragged below the arrow.
-            const previewKneeRadius = 40;
-            const tbCenterX = tbX + previewW / 2;
-            const tbCenterY = tbY + previewH / 2;
-            const kneeDx = tbCenterX - arrowTip.x;
-            const kneeDy = tbCenterY - arrowTip.y;
-            const kneeDist = Math.hypot(kneeDx, kneeDy) || 1;
-            const knee = {
-              x: arrowTip.x + (kneeDx / kneeDist) * previewKneeRadius,
-              y: arrowTip.y + (kneeDy / kneeDist) * previewKneeRadius,
-            };
+            const knee = calloutBend({ x: tbX, y: tbY, width: previewW, height: previewH }, arrowTip) || arrowTip;
             // Keep the ghost geometry in lockstep with the committed callout
             // renderer: connector starts on the textbox edge, not its center.
             const conn = calculateCalloutConnection(tbX, tbY, previewW, previewH, knee, arrowTip, 0);

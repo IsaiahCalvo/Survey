@@ -689,6 +689,22 @@ line is resized.
   (the source), Walkthru's copy of that file, Plot
   `src/document/drawing-geometry.ts`.
 
+### A Callout's bend
+
+KAL-1069, as Drawboard: a short leg leaves the middle of the side of the box
+that faces the tip, straight out, then one straight line runs to the tip.
+
+- The leg is 18pt, shorter when the tip is close in front of it. Beside a
+  corner it stays long, so the line never runs along the box.
+- The bend follows the box and the tip: as the box fits its words, moves or
+  changes size, and as the tip moves.
+- A bend a person drags somewhere else stays where they put it. So does the
+  bend of every older Callout.
+- The rule is one file, `calloutBend.js`: Survey holds the source
+  (`src/utils/calloutBend.js`), Walkthru
+  (`apps/web/src/vendor/survey-viewer/src/utils/`) and Plot
+  (`src/vendor/survey-feel/`) carry it byte for byte.
+
 ### Hold to shape
 
 Draw with the Pen or Highlighter, keep holding for 450ms, and the sketch turns
