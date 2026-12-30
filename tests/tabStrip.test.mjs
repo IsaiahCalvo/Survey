@@ -313,3 +313,12 @@ test('KAL-1052: closing a tab whose marks the device had no room for asks first'
   assert.equal(confirm.saveLabel, null);
   assert.equal(closeConfirmFor({ tabs, closingIds: ['b'], action: 'close' }), null);
 });
+
+test('KAL-1016: Home stays at the left while the documents scroll under it', () => {
+  const bar = readFileSync(new URL('../src/TabBar.jsx', import.meta.url), 'utf8');
+  assert.match(bar, /position: isHome \? 'sticky' : 'relative',\s*left: isHome \? 0 : undefined,/);
+  // Sticky ends with the row it sits in, so the row is as wide as all its tabs.
+  assert.match(bar, /minWidth: `max\(100%, \$\{[^`]*pdfTabs\.length \* PDF_TAB_MIN_WIDTH\}px\)`/);
+  // The open document must not come to rest behind Home.
+  assert.match(bar, /node\.offsetLeft - \(scroller\.querySelector\('\[data-home-tab\]'\)\?\.offsetWidth \|\| 0\)/);
+});

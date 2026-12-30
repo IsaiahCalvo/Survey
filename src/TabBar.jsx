@@ -206,7 +206,9 @@ function TabItem({
       }}
       style={{
         ...sortableStyle,
-        position: 'relative',
+        // Home stays at the left while the documents scroll under it, as in Walkthru.
+        position: isHome ? 'sticky' : 'relative',
+        left: isHome ? 0 : undefined,
         display: 'flex',
         alignItems: 'center',
         minWidth: isHome ? `${compactHome ? 40 : HOME_TAB_WIDTH}px` : `${PDF_TAB_MIN_WIDTH}px`,
@@ -227,7 +229,7 @@ function TabItem({
         fontFamily: FONT_FAMILY,
         fontSize: '13px',
         color: isActive ? TAB_TEXT_ACTIVE : TAB_TEXT,
-        zIndex: isDragging ? 5 : undefined,
+        zIndex: isDragging ? 5 : (isHome ? 1 : undefined),
         boxShadow: 'none',
         touchAction: isHome ? undefined : 'none',
       }}
@@ -704,8 +706,9 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
     const node = Array.from(scroller.querySelectorAll('[data-pdf-tab-id]'))
       .find((candidate) => candidate.dataset.pdfTabId === activeTabId);
     if (!node) return;
-    const start = node.offsetLeft;
-    const end = start + node.offsetWidth;
+    // A document behind Home, which stays at the left, is not in view.
+    const start = node.offsetLeft - (scroller.querySelector('[data-home-tab]')?.offsetWidth || 0);
+    const end = node.offsetLeft + node.offsetWidth;
     if (start < scroller.scrollLeft) scroller.scrollLeft = start;
     else if (end > scroller.scrollLeft + scroller.clientWidth) scroller.scrollLeft = end - scroller.clientWidth;
   }, [activeTabId, tabs.length, overflowing, stripWidth]);
@@ -784,7 +787,8 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
           className="tab-bar"
           style={{
             display: 'flex',
-            minWidth: '100%',
+            // As wide as the tabs at their least, so Home has the whole row to stay in.
+            minWidth: `max(100%, ${(homeTab ? (compactHome ? 40 : HOME_TAB_WIDTH) : 0) + pdfTabs.length * PDF_TAB_MIN_WIDTH}px)`,
             width: '100%',
             height: `${TAB_HEIGHT}px`
           }}
