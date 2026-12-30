@@ -42,15 +42,20 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
   const looks = new Map();
   const untouched = new Set();
   const fromWalk = new Map();
+  const prints = new Map();
   for (const doc of documents) {
     const entries = doc.importedMarkups || [];
     for (const entry of entries) if (entry.jobId !== jobId && entry.sourceId && !sentAs.has(entry.id)) fromWalk.set(entry.id, entry.sourceId);
-    const prints = new Map(entries.filter((entry) => entry.print && (entry.jobId === jobId || fromWalk.has(entry.id))).map((entry) => [entry.id, entry]));
-    if (!prints.size) continue;
-    for (const page of Object.values(marksByDoc.get(doc.documentId) || {})) {
+    const known = new Map(entries.filter((entry) => entry.jobId === jobId || fromWalk.has(entry.id)).map((entry) => [entry.id, entry]));
+    const pages = new Map([...matchedPages.values()].filter((at) => at.documentId === doc.documentId).map((at) => [Number(at.pageNumber), at.page]));
+    for (const [number, page] of Object.entries(marksByDoc.get(doc.documentId) || {})) {
       for (const object of (Array.isArray(page) ? page : page?.objects) || []) {
-        const entry = prints.get(String(object?.data?.id || object?.id || ''));
-        if (entry && markPrint(object, entry.page) === entry.print) untouched.add(entry.id);
+        const id = String(object?.data?.id || object?.id || '');
+        const entry = known.get(id);
+        const size = entry?.page || pages.get(Number(number));
+        const print = id && size ? markPrint(object, size) : '';
+        if (entry?.print && print === entry.print) untouched.add(id);
+        else if (print) prints.set(sentAs.get(id) || id, print);
       }
     }
   }
@@ -71,6 +76,8 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
     const mark = {
       ...one, ...(asSent.has(jobMarkupKey(one)) || (walkMarkId && untouched.has(one.id)) ? { untouched: true } : {}),
       ...(walkMarkId ? { walkMarkId } : {}),
+      // Plot gives this back with the mark once it is taken (`taken`), so Survey knows which look Plot took.
+      ...(prints.has(one.id) ? { print: prints.get(one.id) } : {}),
     };
     const form = mark.id ? looks.get(jobMarkupKey(mark)) : null;
     // Plot draws a mark on words its own way, so it only has to know which it is.

@@ -272,7 +272,7 @@ test('a drawing sent on its own carries the changes inside the job file', async 
   assert.equal(await both.file('field-changes.kvjob').async('string'), 'changes');
 });
 
-test('a mark that never goes back as a red line is not read as deleted', () => {
+test('a hidden mark never goes back as a red line and is not read as deleted, and a highlighter the job sent goes back', () => {
   const sent = (id) => ({ jobId: 'job-1', pageId: 'B01', pageNumber: 1, page: PAGE, id: `here-${id}`, sourceId: id, key: jobMarkupKey({ pageId: 'B01', id }) });
   const documents = [{
     documentId: 'doc-1', name: 'Hoboken - B01 Floor 1.pdf', markers: {}, importedMarkups: ['pen', 'yellow', 'gone', 'hidden'].map(sent),
@@ -284,8 +284,8 @@ test('a mark that never goes back as a red line is not read as deleted', () => {
     ] } },
   }];
   const back = plotReturnManifest({ job: { id: 'job-1', name: 'Hoboken' }, documents });
-  assert.deepEqual(back.annotations.map((mark) => mark.id), ['pen']);
-  assert.deepEqual(back.inspectedMarkups.map((mark) => mark.id), ['pen', 'gone']);
+  assert.deepEqual(back.annotations.map((mark) => mark.id), ['pen', 'yellow']);
+  assert.deepEqual(back.inspectedMarkups.map((mark) => mark.id), ['pen', 'yellow', 'gone']);
 });
 
 test('a red line goes back to Plot looking as it does in Survey', () => {

@@ -170,7 +170,8 @@ function calloutSpot(object, page) {
   const spot = annotationObjectToCallout(object, page)?.textBoxPosition;
   return { left: (spot?.x || 0) * page.width, top: (spot?.y || 0) * page.height };
 }
-const paints = (object) => [object?.stroke, object?.fill, ...(object?.objects || []).flatMap(paints)].filter((color) => typeof color === 'string' && color && color !== 'transparent');
+// A line carries a black Fill that is never drawn, so it would look like any other line.
+const paints = (object) => [object?.stroke, /^line$/i.test(object?.type) ? null : object?.fill, ...(object?.objects || []).flatMap(paints)].filter((color) => typeof color === 'string' && color && color !== 'transparent');
 const inksOf = (object) => paints(object).map((color) => colourKey(color).split(',').slice(0, 3).join());
 
 // Points on the page: line widths and rounding take up this much.
@@ -219,7 +220,7 @@ const wordsKept = (object) => { const words = wordsOf(object); return words ? { 
  * What the sender says of a mark, in a few letters: where it is and how it looks. Its page id, layer and place in the
  * pile don't count. Kept with each mark (`sent`), so one the sender changed since is told from one only sent again.
  */
-function sentPrint({ id: _id, pageId: _page, layer: _layer, groupId: _group, author: _author, createdAt: _made, updatedAt: _changed, untouched: _same, changedHere: _theirs, style, ...mark }) {
+function sentPrint({ id: _id, pageId: _page, layer: _layer, groupId: _group, author: _author, createdAt: _made, updatedAt: _changed, untouched: _same, changedHere: _theirs, taken: _taken, style, ...mark }) {
   const { stackOrder: _order, ...look } = style || {};
   return inFewLetters(JSON.stringify([mark, look], (key, value) => (typeof value === 'number' ? Math.round(value * 1e5) / 1e5 : value)));
 }
@@ -336,21 +337,28 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     target.add(String(pageNumber));
     changed += 1;
   };
+  // Plot took this very look from the field, so what Plot says of the mark now is newer. Each take counts once: the
+  // same look given again here later is a new change (KAL-1055).
+  const tookThis = (mark, own, page, before) => Boolean(own && mark.taken?.said && mark.taken.at && mark.taken.at !== before)
+    && markPrint(own, page) === mark.taken.said;
   // One that came before and that its sender changed since: it changes here too, unless someone changed it here (KAL-1055).
   const asChanged = (at, { mark, pageNumber, linkPage }) => {
     const entry = imported[at];
     const sent = sentPrint(mark);
-    if (!(entry.print || entry.sent) || entry.pageNumber !== pageNumber || entry.sent === sent) return;
-    imported[at] = { ...entry, sent };
+    const news = mark.taken?.at && mark.taken.at !== entry.taken;
+    if (!(entry.print || entry.sent) || entry.pageNumber !== pageNumber || (entry.sent === sent && !news)) return;
+    imported[at] = { ...entry, sent, ...(news ? { taken: mark.taken.at } : {}) };
     renumbered = true;
     const page = pageSize(pageNumber);
     const objects = byPage[pageNumber]?.objects || [];
     const own = entry.sent && page && objects.find((object) => (object?.data?.id || object?.id) === entry.id);
+    const taken = tookThis(mark, own, entry.page || page, entry.taken);
+    if (taken && !mark.changedHere) { imported[at].print = markPrint(own, page); return; }
     const object = own && drawnOver(own, mark, { page, pageNumber, linkPage, id: entry.id });
     if (!object) return;
     const print = markPrint(object, page);
-    if (print === entry.print) return;
-    if (markPrint(own, page) !== entry.print) {
+    if (print === entry.print && !taken) return;
+    if (!taken && markPrint(own, page) !== entry.print) {
       // Someone changed it here and the sender took that: from here on it follows the sender again.
       if (showsTheSame(own, object, partsOf(mark), page)) imported[at].print = markPrint(own, page);
       return;
@@ -407,11 +415,11 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
       ? (byPage[pageNumber]?.objects || []).find((object) => (object?.data?.id || object?.id) === walkId) : null;
     if (drawnHere) {
       const went = printsThatWent?.[walkId];
-      const asWent = Boolean(went?.print) && markPrint(drawnHere, went.page) === went.print;
+      const asWent = (Boolean(went?.print) && markPrint(drawnHere, went.page) === went.print) || tookThis(mark, drawnHere, went?.page || page);
       const theirs = asWent && mark.changedHere ? drawnOver(drawnHere, mark, { page, pageNumber, linkPage, id: walkId }) : null;
       const shown = theirs || drawnHere;
       if (theirs) replace(pageNumber, drawnHere, theirs);
-      imported.push({ key, id: walkId, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, sent: sentPrint(mark), ...(asWent ? { print: markPrint(shown, page) } : {}) });
+      imported.push({ key, id: walkId, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, sent: sentPrint(mark), ...(mark.taken?.at ? { taken: mark.taken.at } : {}), ...(asWent ? { print: markPrint(shown, page) } : {}) });
       seen.add(key);
       kept.set(mark.id, walkId);
       renumbered = true;
@@ -439,7 +447,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     const entry = byPage[pageNumber] || {};
     const objects = entry.objects || [];
     // As the walk brought it, or changed here since? Without a print nobody can tell.
-    const asCame = walkMark && fromWalk.print ? markPrint(walkMark, fromWalk.page || page) === fromWalk.print : null;
+    const asCame = walkMark && fromWalk.print ? markPrint(walkMark, fromWalk.page || page) === fromWalk.print || tookThis(mark, walkMark, fromWalk.page || page) : null;
     const sameWords = walkMark && wordsOf(walkMark) === wordsOf(object);
     // Words changed here and in Plot stay beside each other. Words only Plot changed take the place of the walk's.
     const taking = walkMark && (sameWords || asCame === true);

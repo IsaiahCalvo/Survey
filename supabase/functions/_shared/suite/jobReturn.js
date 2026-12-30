@@ -582,14 +582,16 @@ function isLinkOrTextHighlight(a) {
   return kinds.includes('link') || kinds.includes('highlight') || (Boolean(link) && typeof link === 'object');
 }
 
-export function markupsFromPage(annotations, { pageId, page, author = null }) {
+export function markupsFromPage(annotations, { pageId, page, author = null, sent = null }) {
   const out = [];
   const items = Array.isArray(annotations) ? annotations : list(annotations?.objects);
   for (const a of items) {
     if (!a || a.deleted || a.hidden || isLinkOrTextHighlight(a)) continue;
     const type = typeOf(a);
     const tool = toolOf(a);
-    if (!type || type.includes('surveymarker') || type.includes('marker') || type.includes('highlight') || tool.includes('highlight') || type.includes('image') || type.includes('measure')) continue;
+    if (!type || type.includes('surveymarker') || type.includes('marker') || type.includes('highlight') || type.includes('image') || type.includes('measure')) continue;
+    // A highlighter stroke stays in the field, unless the job sent it: then what the crew did to it goes back as with any mark.
+    if (tool.includes('highlight') && !sent?.has(clean(a.data?.id) || clean(a.id) || clean(a.annotationId))) continue;
     const callout = typeOf(a.data) === 'callout' ? a.data.legacyCallout : null;
     const shape = callout ? 'callout' : markShape(a, type);
     const calloutPoints = callout && [callout.arrowTip, callout.knee, callout.textBoxPosition]
@@ -769,7 +771,7 @@ export function sentMarkIds(documents, manifest) {
 export function collectJobMarkups(documents, manifest, marksByDoc, matchedPages = jobPagesOf(documents, manifest)) {
   const importedById = sentMarkIds(documents, manifest);
   return [...matchedPages.values()].flatMap((at) =>
-    markupsFromPage(marksByDoc.get(at.documentId)?.[at.pageNumber], at).map((mark) => {
+    markupsFromPage(marksByDoc.get(at.documentId)?.[at.pageNumber], { ...at, sent: importedById }).map((mark) => {
       const originalId = importedById.get(mark.id);
       return originalId ? { ...mark, id: originalId } : mark;
     }));
