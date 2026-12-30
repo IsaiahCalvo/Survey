@@ -94,3 +94,27 @@ test('a Commenter comments, replies and resolves, but cannot draw', async ({ pag
     await admin.from('documents').delete().eq('id', docId);
   }
 });
+
+// KAL-1055: Walkthru and Plot list a person's Projects with plot_my_projects().
+test('a Project shared as Can comment shows in Walkthru and Plot, and takes nothing from a Commenter', async () => {
+  const admin = adminClient();
+  const owner = await apiClientFor(E2E_ACCOUNTS.owner);
+  const commenter = await apiClientFor(E2E_ACCOUNTS.viewer);
+  const ownerId = (await owner.auth.getUser()).data.user.id;
+  const commenterId = (await commenter.auth.getUser()).data.user.id;
+  const id = crypto.randomUUID();
+  await must('project', admin.from('projects').insert({ id, user_id: ownerId, name: `Commenter project ${RUN}` }));
+  try {
+    await must('grant', admin.from('project_collaborators').insert({
+      project_id: id, user_id: commenterId, email: E2E_ACCOUNTS.viewer.email, role: 'commenter', status: 'active',
+    }));
+    const listed = (await must('projects', commenter.rpc('plot_my_projects'))).filter((row) => row.project_id === id);
+    expect(listed.map((row) => row.role)).toEqual(['viewer']);
+    const files = await must('files', commenter.rpc('suite_list_project_assets', { p_project_id: id }));
+    expect(files.project_id).toBe(id);
+    const send = await commenter.rpc('take_project_send', { p_project_id: id, p_token: crypto.randomUUID() });
+    expect(send.error).toBeTruthy();
+  } finally {
+    await admin.from('projects').delete().eq('id', id);
+  }
+});
