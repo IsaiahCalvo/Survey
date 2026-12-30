@@ -1,6 +1,8 @@
 // The one Kal Voe sign-in page, accounts.kalvoe.com (KAL-1057).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
 import {
   accountsUrl, goToAccounts, openAccountsWindow, returnAddress, safeReturnTo, suiteAppAt, usesAccountsPage,
 } from '../src/utils/kalvoeAccounts.js';
@@ -157,4 +159,33 @@ test('a reason is a code with words of the page\'s own, never words from the add
   assert.equal(new URL(accountsUrl('signIn', { reason: 'Call this number' }, browser)).searchParams.has('reason'), false);
   assert.equal(readAccountsRequest(new URL('https://accounts.kalvoe.com/sign-in?reason=Call+this+number')).reason, '');
   assert.equal(readAccountsRequest(new URL('https://accounts.kalvoe.com/sign-in?reason=toString')).reason, '');
+});
+
+test('a file lost on the way loads the page again twice, then says so', async () => {
+  const code = await readFile(new URL('../public/accounts-boot.js', import.meta.url), 'utf8');
+  const store = new Map();
+  const storage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
+  let reloads = 0;
+  const lose = (sessionStorage, lost = { tagName: 'SCRIPT', type: 'module' }) => {
+    const shown = [];
+    let onError;
+    const element = () => ({ style: {}, setAttribute() {}, addEventListener() {}, children: [], appendChild(child) { this.children.push(child); } });
+    vm.runInNewContext(code, {
+      window: { localStorage: storage, addEventListener: (type, run) => { onError = run; } },
+      document: { documentElement: element(), createElement: element, body: { appendChild: (box) => shown.push(box) } },
+      location: { search: '', reload: () => { reloads += 1; } },
+      sessionStorage, setTimeout: (run) => run(), URLSearchParams, Date, JSON,
+    });
+    onError({ target: lost });
+    return shown.map((box) => box.children[0].textContent).join();
+  };
+  assert.equal(lose(storage, { tagName: 'IMG' }), '');
+  assert.equal(reloads, 0, 'a lost picture is no reason to load again');
+  assert.equal(lose(storage), '');
+  assert.equal(lose(storage), '');
+  assert.equal(reloads, 2);
+  assert.match(lose(storage), /didn’t load\. Check your connection and try again/);
+  assert.equal(reloads, 2, 'never a loop');
+  assert.match(lose({ getItem() { throw new Error('blocked'); } }), /didn’t load/, 'storage blocked: no loop either');
+  assert.equal(reloads, 2);
 });
