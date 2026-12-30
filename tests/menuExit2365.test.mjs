@@ -84,7 +84,7 @@ test('the closing styles exist for both', () => {
 
 test('every other floating menu gets the same exit from one watcher at the app root', async () => {
   const { wantsMenuExit, MENU_EXIT_SELECTOR } = await import('../src/utils/menuExitWatcher.js');
-  assert.equal(MENU_EXIT_SELECTOR, '[role="menu"], .hub-menu');
+  assert.equal(MENU_EXIT_SELECTOR, '[role="menu"], .hub-menu, .rail-flyout, [data-anchored-popover]');
   const el = (matches, inner = null) => ({
     nodeType: 1,
     matches: (sel) => matches.some((m) => sel.includes(m)),
@@ -92,6 +92,8 @@ test('every other floating menu gets the same exit from one watcher at the app r
   });
   assert.equal(wantsMenuExit(el(['[role="menu"]'])), true);
   assert.equal(wantsMenuExit(el(['.hub-menu'])), true);
+  assert.equal(wantsMenuExit(el(['.rail-flyout'])), true, 'a card that flies out of a rail');
+  assert.equal(wantsMenuExit(el(['[data-anchored-popover]'])), true, 'a color card hung under its button');
   assert.equal(wantsMenuExit(el([])), false, 'not a menu');
   assert.equal(wantsMenuExit(el(['[role="menu"]', '[data-motion-state]'])), false, 'already closing');
   assert.equal(wantsMenuExit(el(['[role="menu"]', '[data-annotation-context-menu]'])), false, 'the right-click menu on marks leaves at once');
@@ -117,4 +119,12 @@ test('a comment card fades in and out as every pop-up does (KAL-1018)', () => {
   assert.match(host, /function useBesideAnchor\([^)]*\) \{[\s\S]*?useMenuExit\(cardRef\);[\s\S]*?return \[pos, cardRef\];/);
   const motion = read('../src/styles/motion.css');
   assert.match(motion, /\[data-pin-card\],\s*\[data-pin-composer\]\s*\) \{\s*animation: sv-menu-in var\(--motion-menu\) var\(--ease-out\);/);
+});
+
+test('windows their caller drops play the dialog exit too: scale, count delete, print, sign in, Settings', () => {
+  assert.match(read('../src/components/MeasureScaleDialog.jsx'), /useDialogExit\(scrimRef\);/);
+  assert.match(read('../src/components/collab/ConfirmDeleteModal.jsx'), /useDialogExit\(scrimRef, Boolean\(plan\)\);/);
+  assert.match(read('../src/components/PrintPanel.jsx'), /useDialogExit\(backdropRef, open\);\s*useDialogExit\(rootRef, open\);/);
+  assert.match(read('../src/components/AuthModal.jsx'), /<MotionPresence open=\{Boolean\(props\.isOpen\)\}>/);
+  assert.match(read('../src/AppShell.jsx'), /<MotionPresence open=\{docSettingsOpen && /);
 });

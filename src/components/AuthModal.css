@@ -32,6 +32,14 @@
   }
 }
 
+/* It leaves as Settings does: MotionPresence keeps it a moment, the dim fades
+   while the card fades to 0.98 (motion.css). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-state="closing"] > .auth-modal-overlay {
+    animation: sv-fade-out var(--motion-dialog-exit) var(--ease-in) forwards;
+  }
+}
+
 .auth-modal {
   background: var(--surface-2);
   border-radius: var(--radius-dialog);

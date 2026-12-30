@@ -7122,11 +7122,15 @@ export default function App({ devPreviewReturnTab = null }) {
 
       {/* #2346: Settings from the document's account menu. AccountSettings
           draws its own fixed page with a close button. */}
-      {docSettingsOpen && !authLoading && !user?.is_anonymous && (
-        <Suspense fallback={null}>
-          <AccountSettings isOpen initialTab={docSettingsTab} onClose={() => setDocSettingsOpen(false)} onSignIn={docAccountChrome.onSignIn} />
-        </Suspense>
-      )}
+      <Suspense fallback={null}>
+        <MotionPresence open={docSettingsOpen && !authLoading && !user?.is_anonymous}>
+          {docSettingsOpen && !authLoading && !user?.is_anonymous ? (
+            <div className="account-settings-presence" style={{ display: 'contents' }}>
+              <AccountSettings isOpen initialTab={docSettingsTab} onClose={() => setDocSettingsOpen(false)} onSignIn={docAccountChrome.onSignIn} />
+            </div>
+          ) : null}
+        </MotionPresence>
+      </Suspense>
 
       {/* Authentication Modal */}
       {guestLinksEnabled && (guestLinkToken || user?.is_anonymous) ? (

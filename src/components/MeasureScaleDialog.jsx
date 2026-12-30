@@ -16,6 +16,7 @@ import { readUnits } from '../utils/annotationPreferences.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { Icon } from '../home/HubShell';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useDialogExit } from '../hooks/useMenuExit.js';
 import MotionPresence from './MotionPresence.jsx';
 import ValueSelect from './ValueSelect.jsx';
 import { useTooltip } from './Tooltip';
@@ -60,6 +61,9 @@ const OTHER = MEASURE_PRESETS.filter((p) => p.unit !== 'ft');
 export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt = null, currentScale = null, onApply, onCalibrate, onCancel, markMode = null, editIndex = -1 }) {
   const tip = useTooltip();
   const cardRef = useRef(null);
+  // Its caller unmounts it, so MotionPresence never plays the exit.
+  const scrimRef = useRef(null);
+  useDialogExit(scrimRef);
   const [real, setReal] = useState('');
   // With no scale yet, start from the default units (Settings > Annotations).
   // Nightly 'default-units': with the flag off a stored metric choice is ignored.
@@ -159,6 +163,7 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
   return createPortal(
     <MotionPresence open>
       <div
+        ref={scrimRef}
         className="measure-scale__scrim"
         data-measure-scale-dialog="true"
         onPointerDown={(e) => { if (e.target === e.currentTarget) onCancel(); }}
