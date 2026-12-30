@@ -419,6 +419,7 @@ export async function walk(hand, { only, word = "Page" } = {}) {
       await adds(() => press("^(Save|Add|Done|Insert)$", true));
       await until(() => find("^Play audio note$"), "there is nothing to play");
     });
+    const PHOTO = /^Site photo(\.png)?$|^Photo taken/;
     // On the page by itself: no tap of the walk may have to place it.
     const pictures = () => ask("pictures()");
     await step("Take a photo", async () => {
@@ -438,17 +439,23 @@ export async function walk(hand, { only, word = "Page" } = {}) {
       await shot("tools-camera");
       // The camera's own first questions, then its shutter and its tick.
       await hand.outside(/^(NEXT|Next|Got it|While using the app)$/, 4000).catch(() => {});
-      await hand.outside(/^(Shutter.*|Take picture|Take photo)$|shutter_button$/, 40000);
-      await hand.outside(/^(Done|OK)$|done_button$/, 40000);
+      if (hand.camera) {
+        await hand.outside(/^(Shutter.*|Take picture|Take photo)$|shutter_button$/, 40000);
+        await hand.outside(/^(Done|OK)$|done_button$/, 40000);
+      } else {
+        await hand.outside(/^(Media picker|Photo picker|Photos.*videos)$/, 4000).catch(() => {});
+        await hand.outside(PHOTO, 40000);
+      }
       await until(async () => (await pictures()) > had, "the photo is not on the page", 40000);
       await shot("tools-photo-taken");
       await away();
+      return hand.camera ? "" : "from the phone's photos: Expo Go keeps no new one";
     });
     await step("Pick a photo", async () => {
       const had = await pictures();
       await pick("Insert", "Image");
       await press("^Upload image", true);
-      await hand.outside(/^Site photo(\.png)?$|^Photo taken/, 40000);
+      await hand.outside(PHOTO, 40000);
       await until(async () => (await pictures()) > had, "the photo is not on the page", 40000);
       await shot("tools-photo-picked");
       await away();

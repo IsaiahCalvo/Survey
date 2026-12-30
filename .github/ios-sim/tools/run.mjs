@@ -207,6 +207,9 @@ const rows = await walk({
   shot: hand.shot,
   wait,
   outside: hand.outside,
+  oldEngine: hand.oldEngine,
+  // Expo Go has nowhere to keep a new photo: its button leads to the phone's own.
+  camera: APP_ID !== "host.exp.exponent",
 }, { only: process.env.ONLY, word: process.env.WORD });
 const missed = rows.filter((row) => !row.ok);
 writeFileSync(`${OUT}/tools.json`, JSON.stringify(rows, null, 2));
