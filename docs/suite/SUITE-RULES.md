@@ -653,6 +653,20 @@ the bar is 36px tall.
   other two rows. A pick is one undo step and never changes the box's size.
 - The screen, the typing box, the print and the exported PDF agree.
 
+### Hold to shape
+
+Draw with the Pen or Highlighter, keep holding for 450ms, and the sketch turns
+into a clean shape (KAL-1062). Keep holding and drag to size and turn it.
+
+- One reader for all three apps, from Survey: `src/utils/shapeReader.js` (what
+  the sketch is), `holdToShape.js` (when the pen rests) and
+  `heldShapeAdjust.js` (the drag after). Plain geometry, a few KB, works
+  offline. Walkthru and Plot carry them byte for byte.
+- It reads a line, an arrow, a box, an oval, a triangle, a diamond and figures
+  of five and six sides, at any turn. What it can't read stays ink.
+- A change to the reader keeps the scores in Survey's
+  `tests/shapeReader.test.mjs`: real strokes by 160 people.
+
 ### Icons come from one file
 
 Survey's `scripts/build-suite-icons.mjs` draws every icon in `src/Icons.jsx`

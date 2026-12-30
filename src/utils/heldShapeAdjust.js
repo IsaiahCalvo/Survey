@@ -7,7 +7,7 @@
 // Shared by Survey (src/utils/heldShapeAdjust.js) and Walkthru (a byte copy
 // at apps/web/src/vendor/survey-geometry/heldShapeAdjust.js). Change both.
 
-/** A turn this close (degrees) to a right angle lands on it. */
+/** A turn this close (degrees) to a right angle (for a line, to 45) lands on it. */
 export const HELD_SHAPE_SNAP_DEG = 4;
 const MIN_SCALE = 0.1;
 const MIN_REACH = 4;
@@ -17,16 +17,16 @@ const turnDegrees = (deg) => ((deg % 360) + 360) % 360;
 
 function pivotOf(fit) {
   if (fit.kind === 'line' || fit.kind === 'arrow') return fit.start;
-  if (fit.kind === 'triangle') {
-    const [a, b, c] = fit.vertices;
-    return { x: (a.x + b.x + c.x) / 3, y: (a.y + b.y + c.y) / 3 };
+  if (fit.vertices) {
+    const n = fit.vertices.length;
+    return { x: fit.vertices.reduce((sum, p) => sum + p.x, 0) / n, y: fit.vertices.reduce((sum, p) => sum + p.y, 0) / n };
   }
   return { x: (fit.start.x + fit.end.x) / 2, y: (fit.start.y + fit.end.y) / 2 };
 }
 
-function snapTurn(direction, turn) {
+function snapTurn(direction, turn, step = 90) {
   const after = direction + turn;
-  const right = Math.round(after / 90) * 90;
+  const right = Math.round(after / step) * step;
   return Math.abs(after - right) <= HELD_SHAPE_SNAP_DEG ? turn + (right - after) : turn;
 }
 
@@ -49,9 +49,12 @@ export function adjustHeldShape(fit, grab, point) {
   const box = fit.kind === 'rect' || fit.kind === 'ellipse';
   if (fit.kind === 'line' || fit.kind === 'arrow') {
     const direction = Math.atan2(fit.end.y - fit.start.y, fit.end.x - fit.start.x) * 180 / Math.PI;
-    turn = snapTurn(direction, turn);
+    turn = snapTurn(direction, turn, 45);
   } else if (box) {
     turn = snapTurn(fit.angle || 0, turn);
+  } else {
+    // A triangle or polygon keeps the way it was drawn while it grows.
+    turn = snapTurn(0, turn);
   }
   const radians = turn * Math.PI / 180;
   const cos = Math.cos(radians) * scale;
@@ -63,7 +66,7 @@ export function adjustHeldShape(fit, grab, point) {
   };
   const grow = (p) => ({ x: pivot.x + (p.x - pivot.x) * scale, y: pivot.y + (p.y - pivot.y) * scale });
 
-  if (fit.kind === 'triangle') return { ...fit, vertices: fit.vertices.map(move) };
+  if (fit.vertices) return { ...fit, vertices: fit.vertices.map(move) };
   if (box) {
     const angle = Math.round(turnDegrees((fit.angle || 0) + turn) * 100) / 100;
     const next = { ...fit, start: grow(fit.start), end: grow(fit.end) };
