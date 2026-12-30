@@ -12,6 +12,7 @@ import { createContext, useContext, useLayoutEffect, useMemo, useState, useSyncE
 import rotateIconSvg from '../assets/rotate-icon.svg';
 import moveIconSvg from '../assets/move-icon.svg';
 import { HANDLE_EDGE, HANDLE_FILL } from '../utils/handleStyle';
+import { getHandleZoomScale } from '../utils/selectionHandleVisibility.js';
 import { ROTATE_HANDLE_CURSOR } from '../utils/handleCursors.js';
 import { BOX_MOVE_GRIP_HIT_PX } from '../utils/boxDragMove.js';
 import { counterGripPlaces, handlePairGap, handlePairPlaces, useHandlePairPlace } from '../utils/moveGripRoom.js';
@@ -76,8 +77,7 @@ function MoveGrip({ at, radius, icon, inverseScale, turn = 0, onPointerDown }) {
         r={radius}
         fill={HANDLE_FILL}
         stroke={HANDLE_EDGE}
-        strokeWidth={1}
-        vectorEffect="non-scaling-stroke"
+        strokeWidth={getHandleZoomScale(inverseScale)}
         style={{ filter: `drop-shadow(0 ${radius / 10}px ${radius / 2}px rgba(0,0,0,0.25))` }}
       />
       <image href={moveIconSvg} x={at.x - icon / 2} y={at.y - icon / 2} width={icon} height={icon} pointerEvents="none" />

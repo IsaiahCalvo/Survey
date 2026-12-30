@@ -22,6 +22,7 @@ import {
   getSelectionHandleVisualMetrics,
 } from '../utils/selectionHandleVisibility.js';
 import { HANDLE_FILL, HANDLE_RING, PICK_FRAME_FILL, HANDLE_EDGE } from '../utils/handleStyle';
+import { screenLine } from '../utils/liveHandleZoom.js';
 import usePhoneLayout from '../hooks/usePhoneLayout.js';
 import { RotateMoveHandles } from './HandlePair.jsx';
 import { loneCornerHitPadRect, loneCornerPressMovesMark, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
@@ -376,6 +377,7 @@ const SVGSelectionOverlay = memo(({
       {/* --- Bounding box rect --- */}
       {!hideBoundingBox && (
         <rect
+          data-pick-frame="true"
           x={boxX}
           y={boxY}
           width={boxW}
@@ -383,12 +385,7 @@ const SVGSelectionOverlay = memo(({
           fill={PICK_FRAME_FILL}
           stroke="#4a90e2"
           strokeOpacity={strokeOpacity}
-          strokeWidth={2}
-          strokeDasharray="4,4"
-          vectorEffect="non-scaling-stroke"
-          style={{
-            pointerEvents: 'none',
-          }}
+          style={{ ...screenLine(2, inverseScale, [4, 4]), pointerEvents: 'none' }}
         />
       )}
 

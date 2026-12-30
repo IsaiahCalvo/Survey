@@ -18,6 +18,7 @@
 import { clampInverseScale } from './svgTransformMath.js';
 
 export const HANDLE_ZOOM_VAR = '--handle-zoom-k';
+const GRIP_ZOOM_VAR = '--move-grip-zoom-k';
 const SETTLE_FRAMES = 30;
 
 /** Page units per screen px for the svg as painted now (CSS transforms included). */
@@ -46,6 +47,18 @@ export function getHandleZoomCompensation(liveInverseScale, renderedInverseScale
  */
 export const SCREEN_SIZE_VAR = '--screen-size-k';
 
+/**
+ * The style of a thin line on the page (a pick's frame, a grabber's stem) that
+ * is `px` wide on screen at rest and in every frame of a zoom.
+ * `non-scaling-stroke` holds only at rest: a pinch scales the page with a CSS
+ * transform, which it does not see, so the line grew to five times its width
+ * and a grabber's ring filled its middle (KAL-1053).
+ */
+export const screenLine = (px, inverseScale, dash = null) => {
+  const size = (n) => `calc(${n * inverseScale}px * var(${GRIP_ZOOM_VAR}, 1))`;
+  return { strokeWidth: size(px), ...(dash ? { strokeDasharray: dash.map(size).join(' ') } : null) };
+};
+
 // What is watched: an svg, a group inside one (`source` is its svg, whose width
 // is measured) or an HTML layer -> { source, pageWidth, renderedInverseScale }.
 const layers = new Map();
@@ -56,7 +69,6 @@ let detach = null;
 // While the factor is in play the svg also carries data-handle-zooming, which
 // turns off the grabbers' hover easing (styles.css). It stays until the page
 // has been quiet for SETTLE_FRAMES, past the frame the re-render lands in.
-const GRIP_ZOOM_VAR = '--move-grip-zoom-k';
 const writeFactor = (svgEl, property, k) => {
   const value = Math.abs(k - 1) < 0.002 ? '' : String(Math.round(k * 10000) / 10000);
   if (svgEl.style.getPropertyValue(property) === value) return false;
