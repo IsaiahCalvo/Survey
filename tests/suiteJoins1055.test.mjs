@@ -1,6 +1,7 @@
 // What the field does to a Plot job's devices reaches Plot and stays done
 // (KAL-1055): a device deleted in Survey stays out when the job comes again and
 // Plot is told, and a changed Building, Wing or Floor goes back.
+import { buildNewTextCommitJSON } from '../src/utils/textEditCommit.js';
 import test from 'node:test';
 import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
@@ -625,7 +626,9 @@ test('what the crew made, sent to Plot and deleted since stays out when Plot sen
   const sent = await p.send();
   assert.deepEqual(sent.items.map((one) => one.suiteId), ['f1', 'f2']);
   assert.deepEqual(sent.annotations.map((mark) => mark.id), ['red-1', 'red-2']);
-  assert.deepEqual(doc.meta[SENT_TO_PLOT_META]['job-1'], { marks: ['red-1', 'red-2'], devices: { f1: ['f1', 'B01'], f2: ['f2', 'B01'] } });
+  const { prints, ...went } = doc.meta[SENT_TO_PLOT_META]['job-1'];
+  assert.deepEqual(went, { marks: ['red-1', 'red-2'], devices: { f1: ['f1', 'B01'], f2: ['f2', 'B01'] } });
+  assert.deepEqual(Object.entries(prints).map(([id, { print }]) => [id, Boolean(print)]), [['red-1', true], ['red-2', true]]);
 
   // Gone here while the as-built is on its way.
   delete doc.markers.f2;
@@ -648,6 +651,72 @@ test('what the crew made, sent to Plot and deleted since stays out when Plot sen
   assert.deepEqual(told.removed.map((one) => one.suiteId), ['f2']);
   assert.ok(told.inspectedMarkups.some((mark) => mark.id === 'field-mark-red-2'));
   assert.ok(!told.annotations.some((mark) => mark.id === 'field-mark-red-2'));
+});
+
+// A box the crew drew: it went to Plot, the designer took it, and Plot's job brings it.
+async function redLine({ here = () => {}, again = false, plot = {} } = {}) {
+  const p = project();
+  await p.bring(plotJob());
+  const doc = p.docs.get('doc-1');
+  const box = { id: 'red-1', type: 'Rect', tool: 'rect', left: 100, top: 300, width: 80, height: 40, stroke: '#ff0000', strokeWidth: 2, fill: 'transparent', data: { id: 'red-1', type: 'rect' } };
+  doc.byPage = { 1: { objects: [box] } };
+  const sent = await p.send();
+  here(doc.byPage[1].objects[0]);
+  if (again) await p.send();
+  const mark = { ...sent.annotations[0], id: 'field-mark-red-1' };
+  const bring = async (more) => importJobMarkups({ handle: await p.openDoc('doc-1'), floor: { markups: [{ mark: { ...mark, ...more }, pageNumber: 1 }] }, pageSize: () => PAGE, jobId: 'job-1', newId: () => 'new' });
+  const shown = () => doc.byPage[1].objects.map((one) => [one.id, Math.round(one.left), one.stroke]);
+  const told = async () => (await p.send()).annotations.map((one) => Boolean(one.untouched));
+  return { bring, shown, told, result: await bring(plot), further: mark.points.map(({ x, y }) => ({ x: x + 0.2, y })) };
+}
+
+test('a red line the designer changed before the job came back shows as the designer has it', async () => {
+  const { further } = await redLine();
+  const one = await redLine({ plot: { points: further, changedHere: true } });
+  assert.equal(one.result.changed, 1);
+  assert.equal(one.shown().length, 1);
+  assert.ok(one.shown()[0][1] > 150);
+  assert.deepEqual(await one.told(), [true], 'and Plot is not asked to put it back');
+});
+
+test('a red line the designer changes later follows, until the crew changes it too', async () => {
+  const one = await redLine();
+  assert.equal(one.result.changed, 0);
+  assert.deepEqual(await one.told(), [true]);
+  assert.equal((await one.bring({ points: one.further, changedHere: true })).changed, 1);
+  assert.ok(one.shown()[0][1] > 150);
+});
+
+test('a red line the crew changed after it went stays theirs, and Plot looks at it', async () => {
+  const { further } = await redLine();
+  for (const again of [false, true]) {
+    const one = await redLine({ here: (box) => { box.left = 130; }, again, plot: { points: further, changedHere: true } });
+    assert.equal(one.result.changed, 0);
+    assert.deepEqual(one.shown(), [['red-1', 130, '#ff0000']]);
+    assert.deepEqual(await one.told(), [false]);
+  }
+});
+
+test('a note in a box with a border keeps its size when the designer only gives it another colour', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const doc = p.docs.get('doc-1');
+  const note = buildNewTextCommitJSON({ text: 'Look here', left: 60, top: 60, innerWrapWidth: 160, naturalInnerHeight: 20, fill: '#ff0000', stroke: '#ff0000', strokeWidth: 2, backgroundColor: '#ffffcc', autoFit: false });
+  doc.byPage = { 1: { objects: [{ ...note, id: 'note-1', data: { ...note.data, id: 'note-1' } }] } };
+  const sent = (await p.send()).annotations[0];
+  for (const color of ['#0000ff', '#00aa00']) {
+    const mark = { ...sent, id: 'field-mark-note-1', color, style: { ...sent.style, padding: 1.77 }, changedHere: true };
+    const { changed } = await importJobMarkups({ handle: await p.openDoc('doc-1'), floor: { markups: [{ mark, pageNumber: 1 }] }, pageSize: () => PAGE, jobId: 'job-1', newId: () => 'new' });
+    assert.equal(changed, 1);
+    const [now] = doc.byPage[1].objects;
+    assert.deepEqual([now.left, now.top, now.width, now.height].map(Math.round), [note.left, note.top, note.width, note.height].map(Math.round));
+  }
+});
+
+test('Plot\u2019s copy that only looks a little different does not take the place of the crew\u2019s', async () => {
+  const { further } = await redLine();
+  const one = await redLine({ plot: { points: further } });
+  assert.deepEqual(one.shown(), [['red-1', 100, '#ff0000']]);
 });
 
 test('a found device moved to another drawing after it was sent is not told as deleted', async () => {
