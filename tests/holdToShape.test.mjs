@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { fitStroke, fittedPreviewPoints, isHoldToShapeEnabled, setHoldToShapeEnabled,
-  SMART_INK_HOLD_MS, SMART_INK_STILL_PX } from '../src/utils/holdToShape.js';
+import { isHoldToShapeEnabled, setHoldToShapeEnabled } from '../src/utils/holdToShapeSetting.js';
+import { fitStroke, fittedPreviewPoints,
+  SMART_INK_HOLD_MS, SMART_INK_STILL_PX, createHoldWatch } from '../src/utils/holdToShape.js';
 
 const path = (vertices) => vertices.map(([x, y]) => ({ x, y }));
 
@@ -14,6 +15,39 @@ test('hold settings use 450 ms, 6 px and an opt-out preference', () => {
   assert.equal(isHoldToShapeEnabled(), false);
   setHoldToShapeEnabled(true);
   assert.equal(isHoldToShapeEnabled(), true);
+});
+
+test('the pen rests while it stays within 6 px of where it is, shake and all', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  let rests = 0;
+  let shape = true;
+  const watch = createHoldWatch(() => { rests += 1; return shape; });
+  const draw = (from) => { for (let i = 0; i < 40; i += 1) { watch.move(from + i * 10, 0); t.mock.timers.tick(16); } };
+  draw(0);
+  assert.equal(rests, 0, 'a moving pen never rests');
+  // A 2 px shake after the stroke does not start the wait again.
+  for (let i = 0; i < 26; i += 1) { watch.move(390 + (i % 2 ? 2 : -2), i % 3 ? 1 : -1); t.mock.timers.tick(16); }
+  assert.equal(rests, 0);
+  t.mock.timers.tick(40);
+  assert.equal(rests, 1);
+  watch.stop();
+
+  // A mouse that stops dead sends nothing more; a rest that made no shape waits for the next one.
+  shape = false;
+  draw(0);
+  t.mock.timers.tick(450);
+  assert.equal(rests, 2);
+  watch.move(391, 1);
+  t.mock.timers.tick(2000);
+  assert.equal(rests, 2);
+  draw(400);
+  t.mock.timers.tick(450);
+  assert.equal(rests, 3);
+
+  draw(0);
+  watch.stop();
+  t.mock.timers.tick(2000);
+  assert.equal(rests, 3, 'nothing after the pen lifts');
 });
 
 test('recognizes an arrow with a shaft and two wings, from either wing order', () => {
@@ -52,9 +86,9 @@ test('fits lines, rectangles, circles and ellipses, while scribbles remain ink',
   assert.equal(fitStroke(path([[0, 0], [70, 55], [0, 55], [70, 0], [0, 0]])), null);
 });
 
-test('the SVG layer clears the dwell timer and repaints the preview on tool switch and blur', async () => {
+test('the SVG layer stops the rest watch and repaints the preview on tool switch and blur', async () => {
   const source = await readFile(new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url), 'utf8');
-  assert.match(source, /const resetSmartInk = useCallback\(\(\) => \{[^}]+clearTimeout\(ink\.timer\)/);
+  assert.match(source, /const resetSmartInk = useCallback\(\(\) => \{[^}]+ink\.watch\?\.stop\(\)/);
   const cleanup = source.slice(source.indexOf('const clearSmartInkPreview'), source.indexOf('// UX 2026-10-02 (owner Test 15)'));
   assert.match(cleanup, /resetSmartInk\(\);[\s\S]+if \(hadPreview\) \{\s+setShapeCreation/);
   assert.match(cleanup, /clearSmartInkPreview\(\);\s+window\.addEventListener\('blur', clearSmartInkPreview\)/);

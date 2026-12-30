@@ -41,7 +41,7 @@ import DismissBarrier from '../components/DismissBarrier';
 import { watchLightPopover } from '../components/dismissRules';
 import { usePencilMode } from '../components/PencilModeControl.jsx';
 import { DRAW_MODE_OPTIONS, setDrawMode } from '../utils/pencilMode.js';
-import { isHoldToShapeEnabled, setHoldToShapeEnabled } from '../utils/holdToShape.js';
+import { isHoldToShapeEnabled, setHoldToShapeEnabled } from '../utils/holdToShapeSetting.js';
 import Spinner from '../components/Spinner';
 import ActiveSpaceChip from '../sidebar/ActiveSpaceChip';
 import { ARROWHEAD_MENU_ORDER, ARROWHEAD_SHORT_LABELS } from '../components/Callout/types';

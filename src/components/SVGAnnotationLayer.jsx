@@ -140,7 +140,8 @@ import {
   buildPolyShapeCommitJSON,
   composeAnnotationColor,
 } from '../utils/annotationCreationCommit.js';
-import { SMART_INK_HOLD_MS, SMART_INK_STILL_PX, fitStroke, fittedPreviewPoints, isHoldToShapeEnabled } from '../utils/holdToShape.js';
+import { createHoldWatch, fitStroke, fittedPreviewPoints, keepFitOnPage } from '../utils/holdToShape.js';
+import { isHoldToShapeEnabled } from '../utils/holdToShapeSetting.js';
 import { adjustHeldShape } from '../utils/heldShapeAdjust.js';
 import { highlighterInkOpacity } from '../utils/suiteOpacity.js';
 import { getRulerPlace, projectOntoEdge, rulerEdgeNear } from '../utils/ruler.js';
@@ -1748,19 +1749,20 @@ const SVGAnnotationLayerBody = memo(({
   }, []);
   useEffect(() => () => endLiveStroke(false), [endLiveStroke]);
   // Smart ink (Nightly, flag 'smart-ink'; src/utils/smartInk.js): a pen or
-  // highlighter stroke that rests for SMART_INK_HOLD_MS snaps to the shape it
-  // looks like. fit: the shape drawn now; base and grab: the shape as it
-  // snapped and where the pen was then. Moving on after the snap reshapes it
-  // (heldShapeAdjust.js, as Drawboard) instead of turning it back into ink.
-  const smartInkRef = useRef({ fit: null, timer: 0, anchor: null, base: null, grab: null });
+  // highlighter stroke that rests (createHoldWatch) snaps to the shape it
+  // looks like. watch: tells when it rests. fit: the shape drawn now; base and
+  // grab: the shape as it snapped and where the pen was then. Moving on after
+  // the snap reshapes it (heldShapeAdjust.js, as Drawboard) instead of turning
+  // it back into ink.
+  const smartInkRef = useRef({ fit: null, watch: null, base: null, grab: null });
   // The Arrow tool's head and width, read by the drag preview (its effect does
   // not re-run on a toolbar change) to keep the head on the page.
   const arrowEndStyleRef = useRef(null);
   arrowEndStyleRef.current = { arrowheadStyle, strokeWidth };
   const resetSmartInk = useCallback(() => {
     const ink = smartInkRef.current;
-    if (ink.timer) clearTimeout(ink.timer);
-    smartInkRef.current = { fit: null, timer: 0, anchor: null, base: null, grab: null };
+    ink.watch?.stop();
+    smartInkRef.current = { fit: null, watch: null, base: null, grab: null };
   }, []);
   useEffect(() => resetSmartInk, [resetSmartInk]);
 
@@ -3178,7 +3180,7 @@ const SVGAnnotationLayerBody = memo(({
           lineBorderStyle: 'solid', cloudIntensity, selectedModuleId, stampRegionId, activeRegionId,
         };
         let shapeJson;
-        if (snapped.kind === 'triangle') {
+        if (snapped.vertices) {
           shapeJson = buildPolyShapeCommitJSON({ ...common, tool: 'polygon', points: snapped.vertices });
         } else if (snapped.kind === 'line' || snapped.kind === 'arrow') {
           shapeJson = buildLineCommitJSON({
@@ -3192,7 +3194,7 @@ const SVGAnnotationLayerBody = memo(({
           // A box turned while held keeps its turn, about its centre (as the rotate grabber saves it).
           if (snapped.angle && (snapped.kind === 'rect' || snapped.kind === 'ellipse')) shapeJson.angle = snapped.angle;
           endLiveStroke(true, points);
-          dispatchCommit(shapeJson, snapped.kind === 'triangle' ? 'polygon' : snapped.kind);
+          dispatchCommit(shapeJson, snapped.vertices ? 'polygon' : snapped.kind);
           return;
         }
       }
@@ -3738,8 +3740,7 @@ const SVGAnnotationLayerBody = memo(({
         liveStrokeRef.current?.push(freehandPointsRef.current);
         const inkTool = shapeCreationRef.current?.tool;
         if (isHoldToShapeEnabled() && !rulerEdgeRef.current && (inkTool === 'pen' || inkTool === 'highlighter')) {
-          // Smart ink: each real move (past SMART_INK_STILL_PX) un-snaps and
-          // restarts the rest timer; a rest that lasts snaps the stroke.
+          // Smart ink: a rest (SMART_INK_HOLD_MS) snaps the stroke.
           const ink = smartInkRef.current;
           if (ink.base) {
             const pen = freehandPointsRef.current[freehandPointsRef.current.length - 1];
@@ -3747,22 +3748,22 @@ const SVGAnnotationLayerBody = memo(({
             // Owner 2026-11-02 (as Drawboard): a drawn shape stops at the page edge.
             const outline = fittedPreviewPoints(next) || [];
             if (outline.every((p) => p.x >= 0 && p.y >= 0 && p.x <= width && p.y <= height)) ink.fit = next;
-          } else if (!ink.anchor || Math.hypot(e.clientX - ink.anchor.x, e.clientY - ink.anchor.y) >= SMART_INK_STILL_PX) {
-            if (ink.timer) clearTimeout(ink.timer);
-            ink.anchor = { x: e.clientX, y: e.clientY };
-            ink.fit = null;
-            ink.timer = setTimeout(() => {
-              ink.timer = 0;
+          } else {
+            ink.watch ??= createHoldWatch(() => {
               if (smartInkRef.current !== ink || shapeCreationRef.current?.gestureId !== draft?.gestureId
-                || !isHoldToShapeEnabled()) return;
-              const fit = fitStroke(freehandPointsRef.current);
-              if (!fit) return;
+                || !isHoldToShapeEnabled()) return false;
+              const matrix = svgRef.current?.getScreenCTM?.();
+              const scale = matrix ? Math.hypot(matrix.a, matrix.b) : 1; // screen px per page unit
+              const fit = keepFitOnPage(fitStroke(freehandPointsRef.current, { scale }), width, height);
+              if (!fit) return false;
               const pen = freehandPointsRef.current[freehandPointsRef.current.length - 1];
               ink.fit = fit;
               ink.base = fit;
               ink.grab = pen ? { x: pen.x, y: pen.y } : null;
               setShapeCreation((prev) => (prev ? { ...prev, tick: (prev.tick || 0) + 1 } : prev));
-            }, SMART_INK_HOLD_MS);
+              return true;
+            });
+            ink.watch.move(e.clientX, e.clientY);
           }
         }
         setShapeCreation((prev) => (prev ? { ...prev, tick: (prev.tick || 0) + 1, ...(passedNow ? { passed: true } : {}) } : prev));
@@ -3867,11 +3868,6 @@ const SVGAnnotationLayerBody = memo(({
       }
       if (!isGesturePointer(e)) return;
       if (isFreehand) {
-        const anchor = smartInkRef.current.anchor;
-        if (!smartInkRef.current.base && anchor
-          && Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) >= SMART_INK_STILL_PX) {
-          smartInkRef.current.fit = null;
-        }
         appendCoalescedPagePoints(e);
         commitShapeCreationRef.current(null);
         return;
