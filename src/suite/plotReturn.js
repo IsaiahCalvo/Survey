@@ -14,7 +14,7 @@ import {
   JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, checklistWords, collectJobMarkups, deviceKeys, jobMarkupKey, jobPagesOf, keptJobMarkups,
   sentMarkIds, withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
-import { ownPagesWords } from './sourcePages.js';
+import { ownPagesWords, stayedWords } from './sourcePages.js';
 import { markPrint, surveyMarkups } from './surveyMarkup.js';
 import {
   MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
@@ -249,13 +249,28 @@ function fieldPhotos(documents, { shared, keyOf, itemOf }, labelOf) {
   return photos;
 }
 
+/** What the field put on the Project's other drawings, in words: a copy a PDF tool made, or a file of its own. Plot has no Sheet for it. */
+function fieldWorkElsewhere(others) {
+  const sum = { pages: 0, marks: 0, markers: 0 };
+  for (const doc of others) {
+    const came = new Set((doc.importedMarkups || []).map((entry) => entry.id));
+    const drawn = Object.values(doc.marks || {}).flatMap((page) => (Array.isArray(page) ? page : page?.objects) || []);
+    const marks = drawn.filter((mark) => !came.has(String(mark?.data?.id || mark?.id || ''))).length;
+    const markers = Object.values(doc.markers || {}).filter((marker) => marker && !marker.deleted && !marker.suiteOrigin).length;
+    if (marks || markers) sum.pages += 1;
+    sum.marks += marks;
+    sum.markers += markers;
+  }
+  return stayedWords(sum, 'Plot', sum.pages === 1 ? 'a drawing that isn’t in this Plot job' : 'drawings that aren’t in this Plot job');
+}
+
 /** The manifest with the field's photos, and their files in the zip. */
-async function withFieldPhotos({ zip, manifest, documents, labelOf, readMedia, onMediaLeftOut, used = 0 }) {
+async function withFieldPhotos({ zip, manifest, documents, isSheet = () => true, labelOf, readMedia, onMediaLeftOut, used = 0 }) {
   const keys = deviceKeys(manifest.items);
   const photos = fieldPhotos(documents, keys, labelOf);
   const sent = new Set((manifest.media || []).map((entry) => entry.mediaId));
   const media = manifest.items.flatMap((item) => [...(photos.get(keys.keyOf(item))?.values() || [])]).filter((item) => !sent.has(item.mediaId));
-  const stays = ownPagesWords(documents);
+  const stays = [ownPagesWords(documents), fieldWorkElsewhere(documents.filter((doc) => !isSheet(doc)))].filter(Boolean).join(' ');
   if (!media.length) {
     if (stays) onMediaLeftOut(stays);
     return manifest;
@@ -372,14 +387,23 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
 /**
  * A Sheet imported before PLOT_JOB_META that arrived with no Device on it says which
  * Sheet it is only in its file name. Its size comes from the PDF.
+ *
+ * A PDF tool names what it makes after the drawing ("Job - B05 First Floor (rotated)"). That is another
+ * drawing, with other pages, so a Sheet that is here already is never found by name.
  */
 async function nameOlderSheets(documents, job, pageSizesOf) {
-  for (const doc of documents) {
-    if (doc.plotJob?.jobId || arrived(doc) || !isSheetOf(doc, job.name)) continue;
+  const here = new Set(documents.flatMap((doc) => (doc.plotJob?.jobId
+    ? (doc.plotJob.jobId === job.id ? (doc.plotJob.pages || []).map((page) => words(page.pageId)) : [])
+    : Object.values(doc.markers).map((marker) => words(marker?.suiteOrigin?.pageId)))).filter(Boolean));
+  // The drawing itself has the shorter name.
+  const byName = documents.filter((doc) => !doc.plotJob?.jobId && !arrived(doc) && isSheetOf(doc, job.name)).sort((a, b) => a.name.length - b.name.length);
+  for (const doc of byName) {
+    const pageId = SHEET.exec(baseName(doc.name).slice(job.name.length + 3))?.[1];
+    if (!pageId || here.has(pageId)) continue;
+    here.add(pageId);
     const drawn = Object.values(doc.marks || {}).some((entry) => (Array.isArray(entry) ? entry : entry?.objects)?.length);
     if (!drawn && !Object.keys(doc.markers).length) continue;
-    const pageId = SHEET.exec(baseName(doc.name).slice(job.name.length + 3))?.[1];
-    const page = pageId ? (await pageSizesOf(doc))?.(1) : null;
+    const page = (await pageSizesOf(doc))?.(1);
     if (page) doc.plotJob = { jobId: job.id, name: job.name, pages: [{ pageNumber: 1, pageId, page }] };
   }
 }
@@ -440,7 +464,10 @@ export async function buildPlotReturn({
   const manifest = plotReturnManifest({ job, documents, libraryOf, templates });
   if (!manifest) return null;
   const zip = new JSZip();
-  const file = await writeReturnJob(zip, await withFieldPhotos({ zip, manifest, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut }));
+  const file = await writeReturnJob(zip, await withFieldPhotos({
+    zip, manifest, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut,
+    isSheet: (doc) => doc.plotJob?.jobId === job.id || arrived(doc),
+  }));
   await rememberSent({ manifest, documents, openDoc });
   return file;
 }
