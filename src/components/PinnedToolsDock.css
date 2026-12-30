@@ -320,7 +320,7 @@
   border: 0;
   border-radius: 4px;
   color: var(--text-2);
-  font: 400 12px/16px var(--font-ui);
+  font: var(--menu-font);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
@@ -359,7 +359,7 @@
   outline: none;
   background: transparent;
   color: var(--text-1);
-  font: 400 12px/16px var(--font-ui);
+  font: var(--menu-font);
 }
 .pinned-dock-menu__search input::placeholder { color: var(--text-3); }
 /* The app's thin quiet cross, as in Search text; never the browser's bold white one. */
@@ -596,4 +596,6 @@ html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
 }
 @media (pointer: coarse) {
   .pinned-dock-presets input:not([hidden]) { font-size: 16px; }
+  /* A pick, not a typing field: its words match the rows round it. */
+  .pinned-dock-presets .value-select--field .chrome-pill { font-size: 13px; }
 }

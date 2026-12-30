@@ -55,9 +55,6 @@ const ALLOWED = {
   // Projects Issues and Tasks fields (beta 'project-issues'): the phone
   // branch keeps the browser's wheel; desktop uses ValueSelect.
   'src/projectItems/ProjectItemsPanel.jsx': 1,
-  // Share dialog Sort by (beta 'share-extras'): the phone branch keeps the
-  // browser's wheel; desktop uses ValueSelect.
-  'src/home/AccessSortSelect.jsx': 1,
   // Other templates page size (beta 'home-templates'): the phone branch
   // keeps the browser's wheel; desktop uses ValueSelect.
   'src/home/PaperTemplatesDialog.jsx': 1,
