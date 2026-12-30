@@ -172,8 +172,8 @@ export function getHistoryDebugRows(events) {
       redoDepth: event.redoDepth ?? '',
       changedPages,
       changedObjects: changedObjectsCount,
-      snapshotHash: event.snapshotHash || event.currentSnapshotHash || event.previousPageHash || '',
-      restoreHash: event.restoreSnapshotHash || event.nextPageHash || '',
+      snapshotHash: event.snapshotHash || event.currentSnapshotHash || '',
+      restoreHash: event.restoreSnapshotHash || '',
       noEffect: event.noEffect ? 'yes' : ''
     };
   });

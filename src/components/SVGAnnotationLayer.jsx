@@ -30,6 +30,7 @@ import useShiftHeld from '../hooks/useShiftHeld.js';
 import { usePolylineCurve } from '../hooks/usePolylineCurve.js';
 import { canRemovePolyVertex, cloudPolyEdgeReach, insertPolyVertex, insertVertexOnNearestEdge, createPolyEdgePressGate, polyEdgeDebugEnabled, polyEdgeTouchStartMayArm, polyEdgeHitAtClient, polyVertexMenuLayout, removePolyVertex } from '../utils/polyVertices.js';
 import { contextMenuInputOf, isTouchMenuInput } from '../utils/touchLongPress.js';
+import { clonePage } from '../utils/clonePage.js';
 import { deepClone } from '../utils/deepClone.js';
 import { clampPointToPage, squareShapeEnd } from '../utils/pageEdgeRules.js';
 import { keepDrawnArrowOnPage } from '../utils/arrowheadEdge.js';
@@ -2287,7 +2288,7 @@ const SVGAnnotationLayerBody = memo(({
     if (!obj || isUserLocked(obj)) return false;
     const next = removePolyVertex(obj, vertexIndex);
     if (!next) return false;
-    const updated = deepClone(annotations);
+    const updated = clonePage(annotations);
     updated.objects[annotationIndex] = next;
     onSaveAnnotations(updated, { source: 'object:modified', action: 'vertex-remove', checkpointPolicy: 'normal' });
     setFocusedPolyVertex(null);
@@ -2302,7 +2303,7 @@ const SVGAnnotationLayerBody = memo(({
     if (!obj || isUserLocked(obj)) return false;
     const next = insertPolyVertex(obj, segmentIndex, t);
     if (!next) return false;
-    const updated = deepClone(annotations);
+    const updated = clonePage(annotations);
     updated.objects[annotationIndex] = next;
     onSaveAnnotations(updated, { source: 'object:modified', action: 'vertex-insert', checkpointPolicy: 'normal' });
     const step = polySplineStep(obj);
@@ -2326,7 +2327,7 @@ const SVGAnnotationLayerBody = memo(({
       if (!obj || isUserLocked(obj)) return;
       const next = setPolylineCurve(obj, !!event?.detail?.curved);
       if (!next) return;
-      const updated = deepClone(annotations);
+      const updated = clonePage(annotations);
       updated.objects[selectedPolyIndex] = next;
       onSaveAnnotations(updated, { source: 'object:modified', action: 'polyline-curve', checkpointPolicy: 'normal' });
       setFocusedPolyVertex(null);
@@ -4381,7 +4382,7 @@ const SVGAnnotationLayerBody = memo(({
     // Existing heavy save path — unchanged. Runs in parallel with the optimistic
     // paint; when the persisted annotation eventually reflects the new angle,
     // the cleanup useEffect below clears visualTransform.
-    const updatedAnnotations = deepClone(annotations);
+    const updatedAnnotations = clonePage(annotations, [annotationIndex]);
     if (!updatedAnnotations.objects?.[annotationIndex]) {
       pendingOptimisticRotationRef.current = null;
       clearOptimisticRotation();
@@ -4440,7 +4441,7 @@ const SVGAnnotationLayerBody = memo(({
           if (!object || object.locked || isUserLocked(object) || (!canMoveAnnotation(object) && object.data?.type !== 'text-markup')) continue;
           const next = recolourObject(object, detail.from, detail.to);
           if (!next) continue;
-          updated = updated || deepClone(t.annotations);
+          updated = updated || clonePage(t.annotations);
           updated.objects[i] = next;
         }
         if (updated) t.onSaveAnnotations(updated, { source: 'properties-panel', action: 'recolour', checkpointPolicy: 'normal' });
@@ -4456,7 +4457,7 @@ const SVGAnnotationLayerBody = memo(({
           if (!object || object.locked || !canMoveAnnotation(object)) continue;
           const next = withMarkNote(object, detail.text);
           if (!next) continue;
-          updated = updated || deepClone(t.annotations);
+          updated = updated || clonePage(t.annotations);
           updated.objects[i] = next;
         }
         if (updated) t.onSaveAnnotations(updated, { source: 'properties-panel', action: 'note', checkpointPolicy: 'normal' });
@@ -4472,7 +4473,7 @@ const SVGAnnotationLayerBody = memo(({
           if (!object || object.locked || !canMoveAnnotation(object)) continue;
           const next = withMarkSubject(object, detail.text);
           if (!next) continue;
-          updated = updated || deepClone(t.annotations);
+          updated = updated || clonePage(t.annotations);
           updated.objects[i] = next;
         }
         if (updated) t.onSaveAnnotations(updated, { source: 'properties-panel', action: 'subject', checkpointPolicy: 'normal' });
@@ -4489,13 +4490,13 @@ const SVGAnnotationLayerBody = memo(({
         // Nightly 'line-endings': one end's head from Drawboard's grid.
         const next = setLineEndingOn(object, detail.side, detail.style);
         if (!next) return;
-        const updated = deepClone(t.annotations);
+        const updated = clonePage(t.annotations);
         updated.objects[index] = next;
         t.onSaveAnnotations(updated, { source: 'properties-panel', action: 'line-ending', checkpointPolicy: 'normal' });
       } else if (detail.op === 'size') {
         const next = resizeObjectTo(object, detail.field, detail.value);
         if (!next) return;
-        const updated = deepClone(t.annotations);
+        const updated = clonePage(t.annotations);
         updated.objects[index] = next;
         t.onSaveAnnotations(updated, { source: 'properties-panel', action: 'resize', checkpointPolicy: 'normal' });
       }
@@ -4535,7 +4536,7 @@ const SVGAnnotationLayerBody = memo(({
       }
       const next = scaleObjectBy(object, step.factor);
       if (!next) return;
-      const updated = deepClone(t.annotations);
+      const updated = clonePage(t.annotations);
       updated.objects[index] = next;
       t.onSaveAnnotations(updated, { source: 'turn-scale-keys', action: 'resize', checkpointPolicy: 'normal' });
     };
@@ -4598,7 +4599,7 @@ const SVGAnnotationLayerBody = memo(({
     if (!Number.isFinite(nextAngle)) return;
     if (Math.abs(currentAngle - nextAngle) < 0.001) return;
 
-    const updatedAnnotations = deepClone(currentAnnotations);
+    const updatedAnnotations = clonePage(currentAnnotations, [preview.annotationIndex]);
     const targetObj = updatedAnnotations.objects?.[preview.annotationIndex];
     if (!targetObj) return;
     targetObj.data = { ...(targetObj.data || {}), pointerAngle: nextAngle };
@@ -6904,16 +6905,6 @@ const SVGAnnotationLayerBody = memo(({
     return pageTintRef.current;
   }, [hasPageTint, stagedAnnotations, filteredCallouts, callouts, annotations?.objects]);
 
-  const importedDebugRows = useMemo(() => (
-    filteredAnnotations
-      .filter(({ obj }) => obj?.isPdfImported)
-      .map(({ obj, index }) => summarizeImportedSvgAnnotationForDebug(obj, index))
-  ), [filteredAnnotations]);
-  const importedDebugSignature = useMemo(
-    () => JSON.stringify(importedDebugRows),
-    [importedDebugRows]
-  );
-
   const applyLineEditPreview = useCallback((obj, lineEdit) => {
     if (!obj || !lineEdit) return obj;
     // measure-plus leader drag: only the dimension line's offset changes.
@@ -6962,30 +6953,21 @@ const SVGAnnotationLayerBody = memo(({
     };
   }, [pageNumber, objectCount, calloutCount, width, height]);
 
+  // Off unless asked for: window.__DIAG_SVG_RENDER_SUMMARY = true. The rows are
+  // built only then (1,500 marks inside a PDF cost ~30 ms a page).
   useEffect(() => {
-    if (importedDebugRows.length === 0) {
-      importedDebugRef.current = importedDebugSignature;
-      return;
+    if (typeof window === 'undefined' || !window.__DIAG_SVG_RENDER_SUMMARY) return;
+    const rows = filteredAnnotations
+      .filter(({ obj }) => obj?.isPdfImported)
+      .map(({ obj, index }) => summarizeImportedSvgAnnotationForDebug(obj, index));
+    const signature = JSON.stringify(rows);
+    if (rows.length > 0 && importedDebugRef.current !== signature) {
+      svgAnnotationDebug(
+        `[SVG-Imported p${pageNumber}] renderSummary — imported=${rows.length}, activeSpaceId=${activeSpaceId}, selectedSpaceId=${selectedSpaceId}, activeRegionId=${activeRegionId}, showSurveyPanel=${showSurveyPanel}, rows=${JSON.stringify(rows.slice(0, 12))}`
+      );
     }
-    if (importedDebugRef.current !== importedDebugSignature) {
-      // 2026-04-30: silenced — emits a JSON blob per page on every imported
-      // annotation change. Re-enable via window.__DIAG_SVG_RENDER_SUMMARY = true.
-      if (typeof window !== 'undefined' && window.__DIAG_SVG_RENDER_SUMMARY) {
-        svgAnnotationDebug(
-          `[SVG-Imported p${pageNumber}] renderSummary — imported=${importedDebugRows.length}, activeSpaceId=${activeSpaceId}, selectedSpaceId=${selectedSpaceId}, activeRegionId=${activeRegionId}, showSurveyPanel=${showSurveyPanel}, rows=${JSON.stringify(importedDebugRows.slice(0, 12))}`
-        );
-      }
-      importedDebugRef.current = importedDebugSignature;
-    }
-  }, [
-    activeRegionId,
-    activeSpaceId,
-    importedDebugRows,
-    importedDebugSignature,
-    pageNumber,
-    selectedSpaceId,
-    showSurveyPanel
-  ]);
+    importedDebugRef.current = signature;
+  }, [activeRegionId, activeSpaceId, filteredAnnotations, pageNumber, selectedSpaceId, showSurveyPanel]);
 
   // Log every render (to detect re-renders during zoom)
   // 2026-04-30: silenced — fires on EVERY render of every page. Re-enable
@@ -8175,7 +8157,7 @@ const SVGAnnotationLayerBody = memo(({
               ? (isFilledPdfInkOutline ? 'all' : 'stroke')
               : 'none';
             return (
-              <g>
+              <>
                 {annotationIsHovered && (
                   // Owner 2026-10-02: one seamless halo - the rim is opaque
                   // inside a group carrying the translucency, so its inner
@@ -8212,6 +8194,10 @@ const SVGAnnotationLayerBody = memo(({
                   vectorEffect={hitVectorEffect}
                   pointerEvents={pathPointerEvents}
                   data-path-hit-target="true"
+                  // Never drawn, still pressed: 'all' and 'stroke' take the
+                  // pointer whether or not the shape is visible, and its
+                  // geometry is there for Pan's own test.
+                  visibility="hidden"
                   onPointerDown={(e) => handleAnnotationPointerDown(e, i)}
                   onPointerMove={handlePointerMove}
                   onPointerUp={handlePointerUp}
@@ -8222,7 +8208,7 @@ const SVGAnnotationLayerBody = memo(({
                   onPointerLeave={(e) => handleAnnotationPointerLeave(e, i)}
                   onDoubleClick={(e) => handleAnnotationDoubleClick(e, i)}
                 />
-              </g>
+              </>
             );
           }
 

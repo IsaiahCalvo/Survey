@@ -27,6 +27,7 @@ import {
 import { rebuildResizedPaperInk } from '../utils/selectionRestyle.js';
 import { buildCaretAnchor } from '../utils/doubleTapEditEntry.js';
 import { deepClone } from '../utils/deepClone.js';
+import { clonePage } from '../utils/clonePage.js';
 import { showToast } from '../utils/toast.js';
 import { maxOf, minOf } from '../utils/arrayExtrema.js';
 import { roundCommittedAnnotationsGeometry } from '../utils/annotationCommitRounding.js';
@@ -227,7 +228,8 @@ import { markKindOf } from '../utils/markKind.js';
 // page layer: pages of one set share a width and a zoom.
 const lastInverseScaleByPageWidth = new Map();
 
-const cloneAnnotations = (annotations) => deepClone(annotations);
+// A page to edit; only the marks at `indices` are copied (clonePage.js).
+const cloneAnnotations = clonePage;
 
 // How a text box answers this grabber (textBoxFit.js, textBoxAfterResize).
 const sideFit = (handleId) => ({ side: isTextSideHandle(handleId), fit: isFeatureOn('text-fit-height'), measure: measureTextContentHeight });
@@ -2800,7 +2802,7 @@ export function useSVGInteraction({
         const tipDistance = radius + tipExtension;
         const tipX = bodyX + Math.cos(rad) * tipDistance;
         const tipY = bodyY + Math.sin(rad) * tipDistance;
-        const updatedAnnotations = cloneAnnotations(annotations);
+        const updatedAnnotations = cloneAnnotations(annotations, [ds.annotationIndex]);
         const targetObj = updatedAnnotations.objects?.[ds.annotationIndex];
         if (targetObj) {
           targetObj.left = newLeft;
@@ -2911,7 +2913,7 @@ export function useSVGInteraction({
       const newBodyX = ds.anchorX + ds.counterTipDistance * dirX;
       const newBodyY = ds.anchorY + ds.counterTipDistance * dirY;
       const newAngleDeg = ((Math.atan2(-dirY, -dirX) * 180 / Math.PI) + 360) % 360;
-      const updatedAnnotations = cloneAnnotations(ds.currentAnnotations || annotations);
+      const updatedAnnotations = cloneAnnotations(ds.currentAnnotations || annotations, [ds.annotationIndex]);
       const targetObj = updatedAnnotations.objects?.[ds.annotationIndex];
       if (targetObj) {
         targetObj.left = newBodyX - ds.counterRadius;
@@ -3023,7 +3025,7 @@ export function useSVGInteraction({
       const pivotX = ds.centerX;
       const pivotY = ds.centerY;
 
-      const updatedAnnotations = cloneAnnotations(annotations);
+      const updatedAnnotations = cloneAnnotations(annotations, Object.keys(ds.groupMemberOriginals));
       for (const idxStr of Object.keys(ds.groupMemberOriginals)) {
         const idx = Number(idxStr);
         const orig = ds.groupMemberOriginals[idxStr];
@@ -3299,7 +3301,7 @@ export function useSVGInteraction({
       ];
 
       const scaleLineWidths = groupResizeLineKeyRef.current;
-      const updatedAnnotations = cloneAnnotations(annotations);
+      const updatedAnnotations = cloneAnnotations(annotations, Object.keys(ds.groupMemberOriginals));
       for (const idxStr of Object.keys(ds.groupMemberOriginals)) {
         const idx = Number(idxStr);
         const orig = ds.groupMemberOriginals[idxStr];
@@ -3646,7 +3648,7 @@ export function useSVGInteraction({
       const newLeft = left + rotatedDrcX - drcX;
       const newTop = top + rotatedDrcY - drcY;
 
-      const updatedAnnotations = cloneAnnotations(annotations);
+      const updatedAnnotations = cloneAnnotations(annotations, [ds.annotationIndex]);
       const targetObj = updatedAnnotations.objects[ds.annotationIndex];
       targetObj.points = newPoints;
       targetObj.left = newLeft;
@@ -5146,7 +5148,7 @@ export function useSVGInteraction({
           justDraggedAtRef.current = Date.now();
         } else if (obj && (actualDx !== 0 || actualDy !== 0 || ds.orbitBase)) {
           // Deep clone annotations and apply position update
-          const updatedAnnotations = deepClone(annotations);
+          const updatedAnnotations = cloneAnnotations(annotations, [moveIndex]);
           const targetObj = updatedAnnotations.objects[moveIndex];
 
           // Absolute-coord path (user-drawn from FabricDrawingCanvas which
@@ -5291,7 +5293,7 @@ export function useSVGInteraction({
     } else if (ds.mode === 'endpoint' && ds.currentEndpoint) {
       // Pointermove is preview-only for lines/arrows; commit the real
       // annotation once here so sync + undo see one change per drag.
-      const updatedAnnotations = deepClone(annotations);
+      const updatedAnnotations = cloneAnnotations(annotations, [ds.annotationIndex]);
       const targetObj = updatedAnnotations.objects[ds.annotationIndex];
       const { midpoint, ...endpointData } = ds.currentEndpoint;
       Object.assign(targetObj, endpointData);
@@ -5313,7 +5315,7 @@ export function useSVGInteraction({
       });
     } else if (ds.mode === 'dim-caption' && ds.currentCaptionOffset
       && (ds.currentCaptionOffset.x !== ds.originalCaptionOffset.x || ds.currentCaptionOffset.y !== ds.originalCaptionOffset.y)) {
-      const updatedAnnotations = deepClone(annotations);
+      const updatedAnnotations = cloneAnnotations(annotations, [ds.annotationIndex]);
       const targetObj = updatedAnnotations.objects[ds.annotationIndex];
       if (isDimensionMeasure(targetObj)) {
         const dim = { ...targetObj.data.measure.dim };
@@ -5328,7 +5330,7 @@ export function useSVGInteraction({
         });
       }
     } else if (ds.mode === 'dim-caption-turn' && ds.currentCaptionTurn != null && ds.currentCaptionTurn !== ds.originalCaptionTurn) {
-      const updatedAnnotations = deepClone(annotations);
+      const updatedAnnotations = cloneAnnotations(annotations, [ds.annotationIndex]);
       const targetObj = updatedAnnotations.objects[ds.annotationIndex];
       if (isDimensionMeasure(targetObj)) {
         const dim = { ...targetObj.data.measure.dim };
@@ -5343,7 +5345,7 @@ export function useSVGInteraction({
       }
     } else if (ds.mode === 'leader' && ds.currentLeader != null && ds.currentLeader !== ds.originalLeader) {
       // One undo step; the mark keeps everything else as it is now.
-      const updatedAnnotations = deepClone(annotations);
+      const updatedAnnotations = cloneAnnotations(annotations, [ds.annotationIndex]);
       const targetObj = updatedAnnotations.objects[ds.annotationIndex];
       if (isDimensionMeasure(targetObj)) {
         targetObj.data.measure.dim = { ...targetObj.data.measure.dim, leader: ds.currentLeader };
@@ -5359,7 +5361,7 @@ export function useSVGInteraction({
       // data.midpoint so the line re-enters the straight <line> render branch.
       // No visual indicator during drag (combined-tools behavior, 15-UI-SPEC §E).
       // Checkpoint policy 'normal' so this drag produces one undo entry.
-      const updatedAnnotations = deepClone(annotations);
+      const updatedAnnotations = cloneAnnotations(annotations, [ds.annotationIndex]);
       const targetObj = updatedAnnotations.objects[ds.annotationIndex];
       const { midpoint, ...midpointData } = ds.currentMidpoint;
       Object.assign(targetObj, midpointData);
@@ -5412,7 +5414,7 @@ export function useSVGInteraction({
         ? mergeDraggedMarksOntoPage(baseAnnotations, ds.currentAnnotations, ds.startObjects)
         : null;
       if (merged || calloutPatchEntries.length > 0 || markerBoundsEntries.length > 0) {
-        const pageToSave = merged ? merged.annotations : deepClone(baseAnnotations);
+        const pageToSave = merged ? merged.annotations : cloneAnnotations(baseAnnotations);
         if (merged) {
           roundCommittedAnnotationsGeometry(merged.annotations, merged.indexes);
           // KAL-397: a text box resized with the group keeps its new size.
@@ -5544,7 +5546,7 @@ export function useSVGInteraction({
         });
       }
       if (!groupCopied && (dx !== 0 || dy !== 0)) {
-        const updatedAnnotations = deepClone(groupCalloutEntries.length > 0
+        const updatedAnnotations = cloneAnnotations(groupCalloutEntries.length > 0
           ? (nudgeLatestRef.current.annotations || annotations)
           : annotations);
         const movedIndexes = [];
@@ -5553,8 +5555,9 @@ export function useSVGInteraction({
         for (const [idxStr, orig] of Object.entries(ds.groupOriginals)) {
           // w59: find each member by id (the page list may have changed).
           const idx = resolveMarkIndex(updatedAnnotations.objects, Number(idxStr), ds.groupIds?.[idxStr] ?? null);
-          const obj = idx >= 0 ? updatedAnnotations.objects[idx] : null;
+          const obj = idx >= 0 ? deepClone(updatedAnnotations.objects[idx]) : null;
           if (!obj) { missing += 1; continue; }
+          updatedAnnotations.objects[idx] = obj;
           movedIndexes.push(idx);
           // w59: one rigid delta for the whole selection (was a separate
           // constrainToPage per member, so members slid apart at an edge).
@@ -5653,7 +5656,7 @@ export function useSVGInteraction({
         ds.fixedTextOffset,
       );
       if (finalizedTextMarkup !== ds.originalTextMarkup) {
-        const updatedAnnotations = deepClone(annotations);
+        const updatedAnnotations = cloneAnnotations(annotations);
         const committedTextMarkup = deepClone(finalizedTextMarkup);
         const textRangeHandleCrossed = committedTextMarkup._textRangeHandleCrossed === true;
         delete committedTextMarkup._textRangeDragHandle;
@@ -5678,7 +5681,7 @@ export function useSVGInteraction({
         pathResizePageMatrix,
       } = ds.currentResize;
 
-      const updatedAnnotations = deepClone(annotations);
+      const updatedAnnotations = cloneAnnotations(annotations, [ds.annotationIndex]);
       const obj = updatedAnnotations.objects[ds.annotationIndex];
 
       if (
@@ -5879,7 +5882,7 @@ export function useSVGInteraction({
         diagLog('[BboxScaleDiag] commit resize ' + JSON.stringify(commitPayload));
       } catch (err) { console.warn('[BboxScaleDiag] commit log failed', err); }
     } else if (ds.mode === 'rotate' && ds.currentAngle !== undefined) {
-      const updatedAnnotations = deepClone(annotations);
+      const updatedAnnotations = cloneAnnotations(annotations, [ds.annotationIndex]);
       const rotObj = updatedAnnotations.objects[ds.annotationIndex];
       const rotObjType = String(rotObj?.type || '').toLowerCase();
       // Counter handle rotation previews through visualTransform during
@@ -7364,7 +7367,7 @@ export function useSVGInteraction({
     // can layer the single-delete toast (deletedCount===1) and the
     // bulk-delete onUndo restoration (deletedSnapshot + deletedPageNumber).
     const runDelete = () => {
-      const updatedAnnotations = deepClone(annotations);
+      const updatedAnnotations = cloneAnnotations(annotations);
       for (const idx of indicesToDelete) {
         updatedAnnotations.objects.splice(idx, 1);
       }

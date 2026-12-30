@@ -419,6 +419,7 @@ import { COUNTER_SIZE_MAX, COUNTER_SIZE_MIN, ANNOTATION_WIDTH_DECIMALS, canSnaps
 import { getHistoryDebugRows, getHistoryFingerprint, getYjsHistoryTarget, historyFingerprintsEqual, isLegacyAnnotationHistoryMeta, migrateHistorySpaces, normalizeCanvasJsonForHistory, normalizeHistoryReason, summarizeAnnotationPageTransitionForDebug, summarizeHistoryDelta, summarizeHistorySnapshot } from './utils/historyHelpers';
 import { pageOperationCheckpoint, pageOperationStepId } from './utils/pageOperationHistory.js';
 import { snapshotAnnotationPages } from './utils/historySnapshotShare';
+import { keepUnchangedMarks } from './utils/clonePage.js';
 import { eraseTransitionChangedScreen as eraseTransitionChangedScreenWith, foldIntoCreateStep, getHistoryOrder, historyActionChangedPages, isTransientEraseHistoryFailure, legacyRestoreChangesState, runHistoryPress, scopeLegacyRestoreToOwnSlices, shouldRedoLocalBeforeLegacy, shouldUndoLocalBeforeLegacy } from './utils/historyStacks';
 import { countUnsupportedAnnotations, importAnnotationsFromPdf } from './utils/pdfAnnotationImporter';
 import { readRawAnnotationsOffThread } from './utils/pdfRawAnnotationsOffThread.js';
@@ -14885,7 +14886,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       localHistoryAction: scopedAction,
     });
     if (counterRenumberDecision.shouldRenumber) {
-      const before = deepClone(nextAnnotationsByPage || {});
+      const before = { ...nextAnnotationsByPage }; // renumberCounters edits no page in place
       renumberCounters(nextAnnotationsByPage);
       const effect = summarizeCounterRenumberEffect(before, nextAnnotationsByPage);
       try {
@@ -31094,9 +31095,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       ? saveContext
       : null;
     const source = normalizeHistoryReason(normalizedSaveContext?.source || 'annotations:save');
-    const identityNormalizedIncomingAnnotations = normalizeByPageAnnotationIdentities({
+    // Marks this save did not change stay the very objects the page holds.
+    const identityNormalizedIncomingAnnotations = keepUnchangedMarks(normalizeByPageAnnotationIdentities({
       [pageNumber]: json || { objects: [] },
-    }).byPage?.[pageNumber] || json;
+    }).byPage?.[pageNumber] || json, identityNormalizedCurrentAnnotations);
     const markedIncomingJson = markEditedImportedPdfAnnotationsOnPage(
       identityNormalizedIncomingAnnotations,
       identityNormalizedCurrentAnnotations,
@@ -31220,9 +31222,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       && source === 'object:modified'
       && Boolean(interactionId)
       && lastInteractionIdForPage === interactionId;
-    const currentPageFingerprint = getHistoryFingerprint(normalizedCurrentAnnotations);
-    const previousPageFingerprint = getHistoryFingerprint(historyPreviousAnnotations);
-    const nextPageFingerprint = getHistoryFingerprint(normalizedIncomingAnnotations);
     const pageTransition = summarizeAnnotationPageTransitionForDebug(
       historyPreviousAnnotations,
       normalizedIncomingAnnotations
@@ -31235,8 +31234,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         interactionId,
         checkpointPolicy,
         pageNumber,
-        previousPageHash: previousPageFingerprint.hash,
-        nextPageHash: nextPageFingerprint.hash,
         changedObjectsCount: pageTransition.changedObjectsCount,
         pageTransition,
         undoDepth: undoHistoryRef.current.length,
@@ -31255,8 +31252,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     }
 
     if (
-      historyFingerprintsEqual(currentPageFingerprint, nextPageFingerprint)
-      && (!previewBaseline || historyFingerprintsEqual(previousPageFingerprint, nextPageFingerprint))
+      jsonEqual(normalizedCurrentAnnotations, normalizedIncomingAnnotations)
+      && (!previewBaseline || jsonEqual(historyPreviousAnnotations, normalizedIncomingAnnotations))
     ) {
       // A gesture that ends exactly where it began is over too: drop its
       // preview baseline, or the next unrelated save on this page would diff
@@ -31271,8 +31268,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         interactionId,
         checkpointPolicy,
         pageNumber,
-        previousPageHash: previousPageFingerprint.hash,
-        nextPageHash: nextPageFingerprint.hash,
         changedObjectsCount: pageTransition.changedObjectsCount,
         pageTransition,
         undoDepth: undoHistoryRef.current.length,
@@ -31319,7 +31314,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       : buildAnnotationHistoryAction({
         pageNumber,
         previousPage: historyPreviousAnnotations,
-        nextPage: normalizedIncomingAnnotations
+        nextPage: normalizedIncomingAnnotations,
+        // Never an undo step, so nothing keeps it: no copy of every mark.
+        copy: source !== 'embedded-import-once',
       });
     const counterRenumberDecision = shouldRenumberCountersForSave({
       source,
@@ -31355,9 +31352,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           previousPage: historyPreviousAnnotations,
           nextPage: finalIncomingAnnotations
         }));
-    const finalNextPageFingerprint = finalIncomingAnnotations === normalizedIncomingAnnotations
-      ? nextPageFingerprint
-      : getHistoryFingerprint(finalIncomingAnnotations);
     const finalPageTransition = finalIncomingAnnotations === normalizedIncomingAnnotations
       ? pageTransition
       : summarizeAnnotationPageTransitionForDebug(
@@ -31377,7 +31371,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       } catch (_) {}
     };
     const renumberCountersWithLog = (nextByPage, phase) => {
-      const before = deepClone(nextByPage || {});
+      const before = { ...nextByPage }; // renumberCounters edits no page in place
       const result = renumberCounters(nextByPage);
       const effect = summarizeCounterRenumberEffect(before, result);
       try {
@@ -31463,8 +31457,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       objectDelta,
       changedObjectsCount: finalPageTransition.changedObjectsCount,
       pageTransition: finalPageTransition,
-      previousPageHash: previousPageFingerprint.hash,
-      nextPageHash: finalNextPageFingerprint.hash,
       undoDepth: undoHistoryRef.current.length,
       redoDepth: redoHistoryRef.current.length,
       saveContext: normalizedSaveContext
@@ -31482,8 +31474,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         objectDelta,
         changedObjectsCount: finalPageTransition.changedObjectsCount,
         pageTransition: finalPageTransition,
-        previousPageHash: previousPageFingerprint.hash,
-        nextPageHash: finalNextPageFingerprint.hash,
         undoDepth: undoHistoryRef.current.length,
         redoDepth: redoHistoryRef.current.length,
         saveContext: normalizedSaveContext
@@ -31500,8 +31490,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         objectDelta,
         changedObjectsCount: finalPageTransition.changedObjectsCount,
         pageTransition: finalPageTransition,
-        previousPageHash: previousPageFingerprint.hash,
-        nextPageHash: finalNextPageFingerprint.hash,
         undoDepth: undoHistoryRef.current.length,
         redoDepth: redoHistoryRef.current.length,
         saveContext: normalizedSaveContext
@@ -31519,8 +31507,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         nextObjectCount,
         objectDelta,
         changedObjectsCount: finalPageTransition.changedObjectsCount,
-        previousPageHash: previousPageFingerprint.hash,
-        nextPageHash: finalNextPageFingerprint.hash,
         undoDepth: undoHistoryRef.current.length,
         redoDepth: redoHistoryRef.current.length,
         saveContext: normalizedSaveContext
@@ -31548,8 +31534,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         objectDelta,
         changedObjectsCount: finalPageTransition.changedObjectsCount,
         pageTransition: finalPageTransition,
-        previousPageHash: previousPageFingerprint.hash,
-        nextPageHash: finalNextPageFingerprint.hash,
         undoDepth: undoHistoryRef.current.length,
         redoDepth: redoHistoryRef.current.length,
         saveContext: normalizedSaveContext
@@ -31576,8 +31560,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         objectDelta,
         changedObjectsCount: finalPageTransition.changedObjectsCount,
         changedObjectsPreview: finalPageTransition.changedObjectsPreview,
-        previousPageHash: previousPageFingerprint.hash,
-        nextPageHash: finalNextPageFingerprint.hash,
         saveContext: normalizedSaveContext
       });
     }
@@ -31711,7 +31693,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     return { requireMutationAck };
   }, [
     addHistoryCheckpoint,
-    getHistoryFingerprint,
     normalizeCanvasJsonForHistory,
     normalizeHistoryReason,
     pushLocalAnnotationHistoryAction,

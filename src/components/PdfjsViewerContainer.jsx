@@ -219,6 +219,8 @@ const DESKTOP_TILED_BACKDROP_SCALE = 2;
 const SETTLE_MS = 110;      // commit the gesture this long after the last wheel tick
 const ZOOM_OVERSHOOT_SETTLE_MS = 65; // snappy finger-lift settle when overshooting min/max zoom
 const DPR = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2);
+// A press that moves less than this is still a click.
+const PAN_CLICK_WOBBLE_PX = 6;
 const PAN_START_EVENT = 'survey-pdfjs-pan-start';
 const PAN_END_EVENT = 'survey-pdfjs-pan-end';
 // A finger glide slowed under GLIDE_SHARPEN_SPEED: the deep-zoom tile may draw.
@@ -4834,16 +4836,26 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     window.dispatchEvent(new Event(active ? PAN_START_EVENT : PAN_END_EVENT));
   }, [markMoving, scheduleRasterQuietPump]);
 
+  const panShieldRef = useRef(null);
   const updatePanPresentation = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
     const dragging = Boolean(panPointerRef.current);
     const armed = spacePanRef.current || interactionModeRef.current === 'Pan';
     el.dataset.spacePan = dragging ? 'dragging' : (armed ? 'armed' : 'off');
+    // The rules that reach every mark (the style block below) hang on
+    // data-pan-hand, which a drag leaves alone: on a sheet with 1,500 marks
+    // working out every element's look again held each grab and each let-go
+    // for ~190 ms. The closed hand is panShieldRef's, a sheet laid on top.
+    if (armed) el.dataset.panHand = 'true'; else delete el.dataset.panHand;
+    if (!dragging) {
+      if (panShieldRef.current) panShieldRef.current.style.pointerEvents = 'none';
+      holdDragCursor(null);
+    }
     // Held Space pans from anywhere; the Pan tool lets a selection's grabbers
     // keep their own cursor (the style block below).
     el.dataset.panSource = spacePanRef.current ? 'space' : 'tool';
-    el.style.cursor = dragging ? 'grabbing' : (armed ? 'grab' : '');
+    el.style.cursor = armed ? 'grab' : '';
     // Pan over text: while the I-beam shows (or a Pan text selection is live)
     // no ancestor of the text may be user-select:none, or the browser refuses
     // or drops the selection. Presses that pan still preventDefault.
@@ -5510,6 +5522,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         id: event.pointerId,
         x: event.clientX,
         y: event.clientY,
+        fromX: event.clientX,
+        fromY: event.clientY,
       };
       // A drag while Space is down makes that press a hold, never a tap.
       if (spacePressRef.current) spacePressRef.current.dragged = true;
@@ -5519,6 +5533,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       try { el.setPointerCapture(event.pointerId); } catch { /* not capturable */ }
       setPanInteraction(true);
       updatePanPresentation();
+      holdDragCursor('grabbing');
     };
     const onPointerMove = (event) => {
       const pointer = panPointerRef.current;
@@ -5529,6 +5544,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       const dy = event.clientY - pointer.y;
       pointer.x = event.clientX;
       pointer.y = event.clientY;
+      // Past a click's wobble it is a drag: the closed hand over anything.
+      if (Math.hypot(pointer.x - pointer.fromX, pointer.y - pointer.fromY) > PAN_CLICK_WOBBLE_PX) {
+        if (panShieldRef.current) panShieldRef.current.style.pointerEvents = 'auto';
+        holdDragCursor(null);
+      }
       panVelocityRef.current.move(event.clientX, event.clientY, panEventTime(event));
       schedulePan(dx, dy);
     };
@@ -8305,8 +8325,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         </>
       )}
       <style>{`
-        [data-mobile-pdf-surface]:not([data-space-pan='dragging']),
-        [data-mobile-pdf-surface]:not([data-space-pan='dragging']) > [data-pdfjs-content] { cursor: grab; }
+        [data-mobile-pdf-surface],
+        [data-mobile-pdf-surface] > [data-pdfjs-content] { cursor: grab; }
         :where([data-mobile-pdf-surface] .survey-pdfjs-page-div) { cursor: auto; }
         /* Pan is a selection mode (Drawboard): under the Pan TOOL a selected
            mark's grabbers still resize / turn / re-aim it, so they keep the
@@ -8314,20 +8334,19 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
            anywhere, so it keeps the hand everywhere. The :where() keeps this
            rule as weak as a plain "armed *" so the I-beam and link rules
            still win over it. */
-        [data-space-pan='armed'],
-        [data-space-pan='armed'] *:where(:not([data-pan-source='tool'] svg[data-svg-annotation-layer] :is([data-resize-handle], [data-handle-hit-pad], [data-line-grabber], [data-handle], [data-rotation-handle], [data-rotation-handle] *, [data-add-vertex], [data-add-vertex] *, [data-callout-handle-overlay] :is([data-callout-part='knee'], [data-callout-part='arrowTip'])))) { cursor: grab !important; }
+        [data-pan-hand],
+        [data-pan-hand] *:where(:not([data-pan-source='tool'] svg[data-svg-annotation-layer] :is([data-resize-handle], [data-handle-hit-pad], [data-line-grabber], [data-handle], [data-rotation-handle], [data-rotation-handle] *, [data-add-vertex], [data-add-vertex] *, [data-callout-handle-overlay] :is([data-callout-part='knee'], [data-callout-part='arrowTip'])))) { cursor: grab !important; }
         /* Pan opens links on a click, so a link shows the hand (utils/linkClickPolicy.js). */
-        [data-space-pan='armed'] :is([data-text-markup-link], [data-pdfjs-link-layer] a) { cursor: pointer !important; }
+        [data-pan-hand] :is([data-text-markup-link], [data-pdfjs-link-layer] a) { cursor: pointer !important; }
         /* Under the Pan tool a click goes into a form field, so it shows the
            text cursor, and the hand on a box, button or list (KAL-1001). */
-        [data-space-pan='armed'][data-pan-source='tool'] .pdfjsFormLayer section :is(input, textarea) { cursor: text !important; }
-        [data-space-pan='armed'][data-pan-source='tool'] .pdfjsFormLayer section :is(select, input[type='checkbox'], input[type='radio'], input[type='button'], a, button) { cursor: pointer !important; }
-        [data-space-pan='dragging'], [data-space-pan='dragging'] * { cursor: grabbing !important; }
+        [data-pan-hand][data-pan-source='tool'] .pdfjsFormLayer section :is(input, textarea) { cursor: text !important; }
+        [data-pan-hand][data-pan-source='tool'] .pdfjsFormLayer section :is(select, input[type='checkbox'], input[type='radio'], input[type='button'], a, button) { cursor: pointer !important; }
         /* docs/GESTURE-CONTRACT.md P7: with Pan (or Space) a press-drag pans and
            selects nothing, except under Pan once a mouse / pen has rested on
            text (data-pan-text, utils/panTextSelect.js - owner 2026-10-14,
            Drawboard parity). Fields and the text editor keep their own caret. */
-        :is([data-space-pan='armed'], [data-space-pan='dragging']):not([data-pan-text]) :not(input, textarea, select, [contenteditable='true'], [contenteditable='true'] *) {
+        [data-pan-hand]:not([data-pan-text]) :not(input, textarea, select, [contenteditable='true'], [contenteditable='true'] *) {
           -webkit-user-select: none !important;
           user-select: none !important;
         }
@@ -8404,6 +8423,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         </div>
       )}
     </div>
+    <div ref={panShieldRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, cursor: 'grabbing', pointerEvents: 'none' }} />
     <ViewportScrollbars
       scrollerRef={scrollerRef}
       previewMetrics={scrollbarPreviewMetrics}

@@ -62,7 +62,7 @@ test('viewer materializes current and incoming pages before every history diff',
   );
   assert.match(
     saveSource,
-    /identityNormalizedIncomingAnnotations = normalizeByPageAnnotationIdentities\(\{/,
+    /identityNormalizedIncomingAnnotations = keepUnchangedMarks\(normalizeByPageAnnotationIdentities\(\{/,
   );
   assert.match(
     saveSource,
