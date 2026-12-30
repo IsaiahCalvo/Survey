@@ -67,13 +67,13 @@ const DOUBLE_PRESS_PX = 8;
 
 const ANY_MARK = '[data-annotation-index], [data-callout-id], [data-survey-marker-id]';
 
-export function useSelectionGrabHandoff({ svgRef, enabled, isSelectionTarget, onDoublePress, copyPress = false }) {
+export function useSelectionGrabHandoff({ svgRef, enabled, isSelectionTarget, onDoublePress, leavesToTool, copyPress = false }) {
   const [armed, setArmed] = useState(false);
   const armedRef = useRef(false);
   const grabRef = useRef(null);
   const lastPressRef = useRef(null);
-  const latestRef = useRef({ isSelectionTarget, onDoublePress });
-  latestRef.current = { isSelectionTarget, onDoublePress };
+  const latestRef = useRef({ isSelectionTarget, onDoublePress, leavesToTool });
+  latestRef.current = { isSelectionTarget, onDoublePress, leavesToTool };
 
   const setArmedSync = useCallback((next) => {
     if (armedRef.current === next) return;
@@ -121,6 +121,7 @@ export function useSelectionGrabHandoff({ svgRef, enabled, isSelectionTarget, on
       } catch (_) { stack = []; }
       let hit = stack[0] || null;
       let info = enabled ? selectionUnderPress(stack, latestRef.current.isSelectionTarget) : null;
+      if (info && latestRef.current.leavesToTool?.(event, info.el)) info = null;
       if (!info && copying) {
         // Copy-drag: any mark takes the press; bare page starts a box select
         // on the layer (Ctrl+Shift there is the viewer's zoom to area).
