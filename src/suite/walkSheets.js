@@ -145,6 +145,9 @@ const alone = ({ linkPage, ...markup }, to) => ({ ...markup, pageNumber: to, ...
 const onPage = (rows, index, to = 0) => rows.filter((row) => (row?.page_index ?? row?.pageIndex) === index)
   .map((row) => ({ ...row, page_index: to, ...('pageIndex' in row ? { pageIndex: to } : {}) }));
 
+/** This file has the device's marker. */
+const holds = (file, node) => Object.values(file.markers || {}).some((marker) => marker?.suiteId && marker.suiteId === node?.suite_device_id && !marker.deleted && !marker.deletedAt);
+
 /**
  * place(), for sendWalkToProject: the parts one drawing lands as.
  * @param {Array<{id:string,name:string,file_path:string,markers:object,plotJob:object|null}>} files
@@ -225,7 +228,16 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
       }
       if (home.file.plotJob) {
         // Plot owns its sheet and the spots on it: only the devices' words change.
-        parts.push({ ...part, name: home.file.name, markups: [], document: home.file, same: true, keepSpots: true });
+        // One that is on another file here stays there, and gets its words there.
+        const elsewhere = new Map();
+        for (const node of part.nodes) {
+          const at = holds(home.file, node) ? null : files.filter((entry) => holds(entry, node));
+          if (at?.length === 1) elsewhere.set(at[0], [...(elsewhere.get(at[0]) || []), node]);
+        }
+        const away = new Set([...elsewhere.values()].flat());
+        const words = (document, some, pageLocations = []) => ({ ...part, pageLocations, name: document.name, nodes: some, markups: [], document, same: true, keepSpots: true });
+        parts.push(words(home.file, part.nodes.filter((node) => !away.has(node)), part.pageLocations));
+        for (const [entry, some] of elsewhere) parts.push(words(entry, some));
         continue;
       }
       const there = await read(home.file);
@@ -291,14 +303,16 @@ export function deletedJobDevices(files, jobId) {
 /**
  * Where each device this walk or Plot job brought is now, by shared id. One that
  * went to another sheet there goes to that sheet here too (KAL-1055). A device
- * on two of its files was copied in Survey, and stays as it is.
+ * on two of its files was copied in Survey, and stays as it is. A Plot job also
+ * takes over the devices of the walk it was made from: they carry the same ids.
  * @returns {Map<string, {documentId:string, key:string, marker:object}>}
  */
-export function deviceHomes(files, jobId) {
+export function deviceHomes(files, jobId, { fromPlot = false } = {}) {
   const homes = new Map();
   const twice = new Set();
   for (const file of jobId ? files || [] : []) {
-    if (file.plotJob?.jobId !== jobId && !file.walkDevices?.[jobId]) continue;
+    const walkOnly = fromPlot && !file.plotJob && Object.keys(file.walkDevices || {}).length > 0;
+    if (file.plotJob?.jobId !== jobId && !file.walkDevices?.[jobId] && !walkOnly) continue;
     for (const [key, marker] of Object.entries(file.markers || {})) {
       if (!marker?.suiteWalkBaseline || marker.deleted || marker.deletedAt || !marker.suiteId) continue;
       if (homes.has(marker.suiteId)) twice.add(marker.suiteId);

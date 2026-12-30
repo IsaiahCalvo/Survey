@@ -1010,6 +1010,8 @@ export async function sendWalkToProject({
               mediaAssets: walkMediaAssets,
               pageLocations: floorPageLocations,
               keepWaiting,
+              fromWalkApp: walk.source !== 'Plot',
+              plotDevices: handle.getMeta?.(PLOT_JOB_META)?.devices || null,
             });
             if (attachMedia) await attachMedia({ documentId: doc.id, markers: out.markers });
             const next = { ...existing, ...out.markers };

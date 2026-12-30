@@ -189,6 +189,31 @@ async function currentFiles(supabase, projectId) {
 const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
 
 /**
+ * The file each sheet's devices are on, for a sheet no name finds: "High School 1"
+ * in the walk is "B02 High School 1 — Basement" in the Plot job made from it.
+ * Most of the devices of each must be on the other, all on one page, and another
+ * Plot job's file is never taken.
+ */
+async function filesByDevices({ sheets, files, readMarks, jobId }) {
+  const wanted = sheets.filter(({ devices }) => devices.size);
+  const pairs = [];
+  for (const file of wanted.length ? files : []) {
+    const { markers, plotJob } = await readMarks(file.id);
+    const here = Object.values(markers || {}).filter((marker) => marker?.suiteId && marker.suiteOrigin && !marker.deleted && !marker.deletedAt);
+    if (!here.length || (plotJob?.jobId && plotJob.jobId !== jobId) || here.some((marker) => (marker.pageNumber ?? 1) !== 1)) continue;
+    for (const { floor, devices } of wanted) {
+      const both = here.filter((marker) => devices.has(marker.suiteId)).length;
+      if (both * 2 > here.length && both * 2 > devices.size) pairs.push({ floor, file, both });
+    }
+  }
+  const out = new Map();
+  for (const { floor, file } of pairs.sort((a, b) => b.both - a.both)) {
+    if (!out.has(floor) && ![...out.values()].includes(file)) out.set(floor, file);
+  }
+  return out;
+}
+
+/**
  * Where each sheet of a job lands in the Project.
  * @param {object} input
  * @param {Array<{name:string, floor:object}>} input.sheets  each file name with its walk floor
@@ -238,9 +263,21 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
     }
   }
 
+  const byDevices = await filesByDevices({
+    sheets: [...nameOf].filter(([, name]) => !found.has(name)).map(([floor]) => ({ floor, devices: devicesOn(floor) })),
+    files: files.filter((file) => ![...found.values()].includes(file)), readMarks, jobId,
+  });
+
   return async (floor, blob) => {
     const name = nameOf.get(floor);
-    const document = found.get(name) || null;
+    let document = found.get(name) || null;
+    if (!document && byDevices.has(floor)) {
+      // One sheet can't take the place of a file with more pages.
+      const file = byDevices.get(floor);
+      const there = await readFile(file.file_path).catch(() => null);
+      const pages = there && await pdfPageDrawings(await bytesOf(there), loadPdfLib);
+      if (pages?.length === 1) document = file;
+    }
     if (!document) return { document: null, same: false };
     // A file that can't be read is treated as changed: the new sheet goes in
     // as its next version and nothing on the old one is lost.
