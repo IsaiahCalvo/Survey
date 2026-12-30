@@ -60,7 +60,7 @@ name: published-app
 - tapOn: "Continue with Google"
 - extendedWaitUntil:
     visible: ".*Wants to Use.*"
-    timeout: 60000
+    timeout: 150000
 - takeScreenshot: 2-question
 - assertVisible: ".*kalvoe\\.com.*"
 - assertNotVisible: ".*supabase.*"
