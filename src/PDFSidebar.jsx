@@ -997,6 +997,35 @@ const PDFSidebar = React.forwardRef(({
         {/* With a panel open the footer below is one row, not a stack: the rail
             keeps the stack's room (RailFootFlip), so these buttons hold still. */}
         <div data-chrome-rail="true" style={{ padding: `0 8px ${showFooter && !isCollapsed ? `calc(8px + var(--rail-foot-hold, ${documentId ? RAIL_FOOT_KEEPS : RAIL_FOOT_KEEPS_NO_HISTORY}px))` : '8px'}`, background: 'var(--panel-bg)' }}>
+          {/* First, on top: the foot stands on the rail's end, so the others
+              hold still when it comes and goes. */}
+          {showPinnedToolsInRail && (
+            <button
+              type="button"
+              {...tip('Show pinned tools', 'right')}
+              aria-label="Show pinned tools"
+              data-pinned-tools-show="rail"
+              data-rail-flip="pins"
+              className="chrome-icon-btn"
+              onClick={() => getPinnedToolsStore().setVisible(true)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--text-2)',
+                borderRadius: 'var(--chrome-radius, 6px)',
+                padding: 'var(--rail-tab-pad-y, 11px) 6px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minWidth: '28px',
+                minHeight: '28px',
+                width: '100%'
+              }}
+            >
+              <PinIcon size={RAIL_GLYPH} />
+            </button>
+          )}
           {/* Nightly 'toolbar-settings' (Drawboard VT-33): Show/hide
               toolbars, above the shortcuts button like Drawboard's. */}
           {toolbarSettingsOn && (
@@ -1066,33 +1095,6 @@ const PDFSidebar = React.forwardRef(({
               style={{ width: `${RAIL_GLYPH}px`, height: `${RAIL_GLYPH}px`, flexShrink: 0 }}
             />
           </button>
-          {showPinnedToolsInRail && (
-            <button
-              type="button"
-              {...tip('Show pinned tools', 'right')}
-              aria-label="Show pinned tools"
-              data-pinned-tools-show="rail"
-              data-rail-flip="pins"
-              className="chrome-icon-btn"
-              onClick={() => getPinnedToolsStore().setVisible(true)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-2)',
-                borderRadius: 'var(--chrome-radius, 6px)',
-                padding: 'var(--rail-tab-pad-y, 11px) 6px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                minWidth: '28px',
-                minHeight: '28px',
-                width: '100%'
-              }}
-            >
-              <PinIcon size={RAIL_GLYPH} />
-            </button>
-          )}
         </div>
         {/* 2026-04-25 — Collaboration footer (sync chip, History, presence)
             anchored at the bottom of the rail. Lives here so it stays on
