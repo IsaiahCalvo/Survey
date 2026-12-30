@@ -1,8 +1,8 @@
 // Things that must hold still: parts of a fixed size on the screen keep it in
 // every frame of a zoom, and a screen nobody touches costs the computer nothing.
-const PARTS = '[data-resize-handle],[data-rotation-handle],[data-line-grabber],[data-add-vertex] > circle,.selection-quick-bar,[data-text-edit-action],[data-page-pin-anchor],.poly-creation-preview [data-hold-size],[data-measure-for]';
+const PARTS = '[data-resize-handle],[data-rotation-handle],[data-line-grabber],[data-add-vertex] > circle,.selection-quick-bar,[data-text-edit-action],[data-page-pin-anchor],.poly-creation-preview [data-hold-size],[data-measure-for],[data-region-vertex-handle],[data-region-side-handle]';
 // Lines of a fixed thickness: a grabber's ring, a pick's frame. A box as Chrome gives it leaves the ring out, so it is read on its own.
-const LINES = '[data-line-grabber],[data-handle="midpoint"],[data-resize-handle^="vertex-"]:not([data-handle-hit-pad]),[data-callout-grabber],[data-box-move-grip] > circle,[data-rotation-handle] > circle:last-of-type,[data-counter-rotate-grabber] > circle:last-of-type,[data-pick-frame],[data-cloud-frame]';
+const LINES = '[data-line-grabber],[data-handle="midpoint"],[data-resize-handle^="vertex-"]:not([data-handle-hit-pad]),[data-callout-grabber],[data-box-move-grip] > circle,[data-rotation-handle] > circle:last-of-type,[data-counter-rotate-grabber] > circle:last-of-type,[data-pick-frame],[data-cloud-frame],.search-highlight-svg-rect,[data-region-area-outline],[data-region-id]';
 /** Zoom in and out with a pinch; every part's size on each painted frame, as the most it strayed from where it began. */
 async function pinch(t, page) {
   await page.evaluate(([sel, lines]) => {
@@ -16,8 +16,8 @@ async function pinch(t, page) {
       }
       for (const el of document.querySelectorAll(lines)) {
         const cs = getComputedStyle(el); const svg = el.ownerSVGElement; const box = svg.getBoundingClientRect(); if (cs.stroke === 'none' || !box.width) continue;
-        const grown = new DOMMatrix(cs.transform).a * (el.closest('[data-handle-pair]') ? new DOMMatrix(getComputedStyle(el.closest('[data-handle-pair]')).transform).a : 1);
-        const px = parseFloat(cs.strokeWidth) * (cs.vectorEffect === 'non-scaling-stroke' ? box.width / svg.clientWidth : grown * box.width / svg.viewBox.baseVal.width);
+        let grown = 1; for (let up = el; up !== svg; up = up.parentElement) grown *= new DOMMatrix(getComputedStyle(up).transform).a;
+        const px = parseFloat(cs.strokeWidth) * (cs.vectorEffect === 'non-scaling-stroke' ? box.width / svg.clientWidth : grown * box.width / (svg.viewBox.baseVal?.width || svg.clientWidth));
         if (!ids.has(el)) ids.set(el, `line ${ids.size}`);
         (seen[`${ids.get(el)} thickness of ${[...el.attributes].find((x) => x.name.startsWith('data-'))?.name.slice(5) ?? 'handle'}`] ??= []).push(px);
       }
@@ -65,6 +65,9 @@ export default [
       await t.key(page, 't', 300); await t.drag(page, await t.at(page, 0.3, 0.4), await t.at(page, 0.5, 0.45)); await page.keyboard.type('Words'); await t.key(page, 'Escape', 400); await pick(0.31, 0.41); await film('A picked text box');
       await t.key(page, 'q', 300); await t.drag(page, await t.at(page, 0.55, 0.4), await t.at(page, 0.7, 0.45)); await page.keyboard.type('Note'); await t.key(page, 'Escape', 400); await pick(0.71, 0.455); await film('A picked callout');
       await t.key(page, 'g', 300); for (const [x, y] of [[0.35, 0.55], [0.5, 0.55], [0.5, 0.63]]) { const q = await t.at(page, x, y); await page.mouse.click(q.x, q.y); await t.wait(250); } await t.key(page, 'Enter', 400); await pick(0.42, 0.55); await film('A picked polygon');
+      await page.keyboard.press('Control+f'); await t.wait(600); await page.keyboard.type('Sheet', { delay: 30 }); await page.locator('[data-search-highlight-layer]').first().waitFor({ timeout: 8000 }); await page.keyboard.press('Enter'); await t.wait(900); await film('A word found by search'); await page.keyboard.press('Escape'); await t.wait(300);
+      await t.button(page, 'Spaces').click(); await t.wait(600); await t.button(page, 'Create space').click(); await t.wait(400); await page.keyboard.press('Enter'); await t.wait(500); await page.keyboard.type('1'); await page.keyboard.press('Enter'); await t.wait(800);
+      await t.button(page, 'Draw a region on page 1').click(); await t.wait(800); await t.drag(page, await t.at(page, 0.3, 0.3), await t.at(page, 0.6, 0.6)); await t.wait(500); await pick(0.45, 0.45); await film('A picked region of a Space');
       return t.share(share);
     },
   },

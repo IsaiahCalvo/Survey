@@ -4714,7 +4714,7 @@ export default function TemplatesEditor({
             })()}
           </div>
           {moveError && <p role="alert" style={{ color: 'var(--danger)', padding: '0 16px', fontSize: 13 }}>{moveError}</p>}
-          <div style={{ padding: '12px 14px', borderTop: '1px solid var(--border)', background: 'var(--surface-1)', display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <div data-on-ground="" style={{ padding: '12px 14px', borderTop: '1px solid var(--border)', background: 'var(--surface-1)', display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
             <button onClick={closeMoveModal} className="hub-btn">Cancel</button>
             <button onClick={() => {
               const ids = moveModal.kind === 'category' ? selCats : moveModal.kind === 'module' ? selMods : selEntities;

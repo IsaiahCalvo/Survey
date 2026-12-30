@@ -188,7 +188,7 @@ const ActivityModal = ({ member, projectId, onClose }) => {
             </div>
           ))}
         </div>
-        <div style={{ padding: "12px 16px", borderTop: `1px solid ${INK_500}`, background: INK_800, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div data-on-ground="" style={{ padding: "12px 16px", borderTop: `1px solid ${INK_500}`, background: INK_800, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: 11, color: INK_200, letterSpacing: 0, fontWeight: 600 }}>{items.length} file{items.length === 1 ? "" : "s"}</span>
           <button onClick={onClose} className="hub-btn hub-btn--primary">Done</button>
         </div>
@@ -441,7 +441,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
             </div>
           )}
         </div>
-        <div style={{ padding: "12px 16px", borderTop: `1px solid ${INK_500}`, background: INK_800, display: "flex", gap: 8, justifyContent: "flex-end", alignItems: "center", flex: "none" }}>
+        <div data-on-ground="" style={{ padding: "12px 16px", borderTop: `1px solid ${INK_500}`, background: INK_800, display: "flex", gap: 8, justifyContent: "flex-end", alignItems: "center", flex: "none" }}>
           <button onClick={onClose} className="hub-btn share-dialog-touch-pad">Cancel</button>
           {/* UX (KAL-73): invite sends are a network round-trip over 500ms, so the
               button takes the shared loading treatment — 14px ring on the left,
@@ -1046,7 +1046,7 @@ function ManageTeamModalCard({
 
           {/* Footer. What an action answered stands where the count was, so the
               window never grows for it; two lines fit. */}
-          <div style={{ padding: "0 16px", minHeight: 54, boxSizing: "border-box", borderTop: `1px solid ${INK_500}`, background: INK_800, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14 }}>
+          <div data-on-ground="" style={{ padding: "0 16px", minHeight: 54, boxSizing: "border-box", borderTop: `1px solid ${INK_500}`, background: INK_800, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14 }}>
             <span data-team-note={error ? "error" : status ? "status" : undefined} role={error ? "alert" : "status"}
               style={{ minWidth: 0, overflowWrap: "anywhere", ...(error || status
                 ? { fontSize: 12, lineHeight: "16px", color: error ? C.dangerText : GOLD }

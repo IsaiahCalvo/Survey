@@ -189,4 +189,47 @@ export default [
       return t.share(checks);
     },
   },
+  {
+    name: 'a page keeps its own scale when the page before it is deleted, after Undo and after a reload', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('ownscale'); const page = await t.openWindow({ user }); await t.openDoc(page, await t.makeDoc(user, { name: 'Own scale.pdf' })); const checks = {};
+      const pages = async () => { if (!await t.button(page, 'Page 1').isVisible().catch(() => false)) { await t.button(page, 'Pages').click(); await t.wait(700); } };
+      const go = async (n) => { await pages(); await t.button(page, `Page ${n}`).click(); await t.wait(1100); };
+      const length = async () => { await t.button(page, 'Measure').click(); await t.wait(300); await t.button(page, 'Length').click(); await t.wait(300); };
+      // "Set scale" shows on a page that has none.
+      const unscaled = async (count) => { const out = []; for (let n = 1; n <= count; n += 1) { await go(n); if (await page.locator('[data-measure-no-scale]').filter({ visible: true }).count()) out.push(n); } return out.join(' '); };
+      await go(2); await length(); await page.locator('[data-measure-no-scale]').getByRole('button', { name: 'Set scale' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Set page scale' }); await dialog.locator('[data-measure-preset-option="1/4"]').click(); await dialog.locator('[data-measure-apply]').click(); await t.wait(700);
+      let none = await unscaled(3); checks[`set on page 2 (none on ${none})`] = none === '1 3';
+      await t.button(page, 'Page 1').click({ button: 'right' }); await t.wait(300); await page.getByRole('menuitem', { name: /^Delete/ }).filter({ visible: true }).first().click(); await t.wait(600);
+      const sure = page.getByRole('dialog').getByRole('button', { name: /^Delete/ }); if (await sure.isVisible().catch(() => false)) await sure.click(); await t.wait(1800);
+      none = await unscaled(2); checks[`page 1 deleted (none on ${none})`] = none === '2';
+      await page.keyboard.press('Control+z'); await t.wait(1800); await t.key(page, 'Escape'); await length();
+      none = await unscaled(3); checks[`after Undo (none on ${none})`] = none === '1 3';
+      await t.idle(page); await page.reload(); await t.drawn(page); await t.wait(1500); await length();
+      none = await unscaled(3); checks[`after a reload (none on ${none})`] = none === '1 3';
+      return t.share(checks);
+    },
+  },
+  {
+    // Windows people run at 125% or 150%, and drag windows between screens.
+    name: 'a browser zoom or a sharper screen: the sheet, its close view and its thumbnails are drawn again, the pick and the place stay', kind: 'look',
+    async run(t) {
+      const user = await t.makeUser('density'); const page = await t.openWindow({ user }); await t.openDoc(page, await t.makeDoc(user, { name: 'Density.pdf' })); const checks = {};
+      await t.draw(page, 'r', [0.4, 0.4, 0.55, 0.5]); await t.key(page, 'v', 300); const q = await t.at(page, 0.4, 0.45); await page.mouse.click(q.x, q.y); await t.button(page, 'Pages').click(); await t.wait(1500);
+      const screen = await page.context().newCDPSession(page);
+      const read = () => page.evaluate(() => { const sheet = document.querySelector('.survey-pdfjs-page-div[data-page-number="1"]').getBoundingClientRect(); const wash = document.querySelector('[data-pick-wash]')?.getBoundingClientRect();
+        const dots = (sel) => { const el = [...document.querySelectorAll(sel)].find((e) => e.checkVisibility() && e.width > 1 && e.getBoundingClientRect().width > 20 && e.getBoundingClientRect().top < innerHeight); return el ? el.width / el.getBoundingClientRect().width : 0; };
+        return { sheet: dots('.survey-pdfjs-page-canvas'), close: dots('.survey-pdfjs-detail-tile'), pick: wash ? [(wash.x - sheet.x) / sheet.width, (wash.y - sheet.y) / sheet.height] : null, sideways: document.documentElement.scrollWidth > innerWidth,
+          thumb: Math.min(...[...document.querySelectorAll('[aria-label^="Page "] img')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 40 && e.getBoundingClientRect().bottom < innerHeight).map((e) => e.naturalWidth / e.getBoundingClientRect().width)) }; });
+      const near = (a, b, by = 0.02) => Math.abs(a - b) <= by;
+      for (const z of [1.25, 1.5, 2, 0.8, 1]) {
+        await screen.send('Emulation.setDeviceMetricsOverride', { width: Math.round(1440 / z), height: Math.round(900 / z), deviceScaleFactor: z, mobile: false }); await t.wait(2000); const now = await read();
+        checks[`at ${z * 100}% the sheet has ${now.sheet.toFixed(2)} dots`] = near(now.sheet, z); checks[`at ${z * 100}% the thumbnails have ${now.thumb.toFixed(2)} dots`] = now.thumb > Math.min(z, 1.9) - 0.05; checks[`at ${z * 100}% the pick stands still`] = Boolean(now.pick) && near(now.pick[0], 0.4) && near(now.pick[1], 0.4); checks[`at ${z * 100}% nothing runs off the side`] = !now.sideways;
+      }
+      const middle = await t.at(page, 0.5, 0.5); await page.mouse.move(middle.x, middle.y); await page.keyboard.down('Control'); for (let i = 0; i < 12; i += 1) { await page.mouse.wheel(0, -120); await t.wait(40); } await page.keyboard.up('Control'); await t.wait(1500);
+      await screen.send('Emulation.setDeviceMetricsOverride', { width: 960, height: 600, deviceScaleFactor: 1.5, mobile: false }); await t.wait(1800); const close = await read(); checks[`close up at 150% (${close.close.toFixed(2)} dots)`] = near(close.close, 1.5);
+      return t.share(checks);
+    },
+  },
 ];

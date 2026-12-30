@@ -173,6 +173,7 @@ import {
 } from '../utils/viewerSideOverlay.js';
 import { NO_BAND_RETURN, bandReturnStep } from '../utils/bandReturn.js';
 import { applyUniformLineWeight, isIgnoreLineWeightOn, uniformLineWeightKeySuffix, useIgnoreLineWeight } from '../utils/pdfLineWeight';
+import { useScreenDensity } from '../hooks/useScreenDensity.js';
 import { packPageSizes, unpackPageSizes } from '../utils/pageSizeRuns.js';
 import { rasterDocBasePrefix, rasterDocKey as buildRasterDocKey, rasterPageId } from '../utils/pdfRasterDocKey.js';
 
@@ -218,7 +219,6 @@ const MOBILE_BASE_MAX_SCALE = 1.25;
 const DESKTOP_TILED_BACKDROP_SCALE = 2;
 const SETTLE_MS = 110;      // commit the gesture this long after the last wheel tick
 const ZOOM_OVERSHOOT_SETTLE_MS = 65; // snappy finger-lift settle when overshooting min/max zoom
-const DPR = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2);
 const PAN_START_EVENT = 'survey-pdfjs-pan-start';
 const PAN_END_EVENT = 'survey-pdfjs-pan-end';
 // A finger glide slowed under GLIDE_SHARPEN_SPEED: the deep-zoom tile may draw.
@@ -590,6 +590,7 @@ function markPageRasterShown(canvas) {
 
 const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH, renderScale, rotation, onRaster, isMobileSurface, rasterQueue, farDraws }) {
   const canvasRef = useRef(null);
+  const dpr = useScreenDensity();
   // Redraw when "Ignore PDF line weight" flips (it changes the cache key too).
   const [uniformLines] = useIgnoreLineWeight();
   const taskRef = useRef(null);
@@ -601,7 +602,7 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
   const tiled = renderScale > baseScaleLimit;
   const { want } = resolveWantedRasterScale({
     cssScale: tiled && !isMobileSurface ? Math.min(baseScale, DESKTOP_TILED_BACKDROP_SCALE) : baseScale,
-    dpr: DPR,
+    dpr,
     pageW,
     pageH,
     maxArea: isMobileSurface ? MOBILE_MAX_CANVAS_AREA : DESKTOP_MAX_CANVAS_AREA,
@@ -721,7 +722,7 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
     // whole set on screen at once never holds up this thread. True once the
     // page is dealt with; false leaves it to the draw below.
     const drawFar = async () => {
-      const scale = farRasterScale(pageW, pageH, want, DPR);
+      const scale = farRasterScale(pageW, pageH, want, dpr);
       if (!scale || !farDraws?.canDraw(pdf, pageIndex)) return false;
       const t0 = performance.now();
       const thumbScale = thumbRasterScale(pageW, pageH);
@@ -874,7 +875,7 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
       if (taskRef.current) { try { taskRef.current.cancel(); } catch { /* noop */ } }
       turn?.release();
     };
-  }, [pdf, pageIndex, pageW, pageH, want, rotation, tiled, onRaster, isMobileSurface, rasterQueue, farDraws, uniformLines]);
+  }, [pdf, pageIndex, pageW, pageH, want, dpr, rotation, tiled, onRaster, isMobileSurface, rasterQueue, farDraws, uniformLines]);
 
   // Hand the page bitmap back when the page leaves the mount window. React
   // clears canvasRef BEFORE this cleanup runs, so the element is captured at
@@ -958,6 +959,7 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
   // The generation of the render drawing into it now (0: none).
   const renderingRef = useRef(0);
   const [tile, setTile] = useState(null);
+  const dpr = useScreenDensity();
   // A new render callback when "Ignore PDF line weight" flips redraws the tile.
   const [uniformLines] = useIgnoreLineWeight();
 
@@ -1033,8 +1035,8 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
       const page = await pdf.getPage(pageIndex + 1);
       if (myGen !== genRef.current) return;
       const viewport = page.getViewport({ scale: targetScale, rotation: page.rotate + rotation });
-      const cw = Math.max(1, Math.round(vw * DPR));
-      const ch = Math.max(1, Math.round(vh * DPR));
+      const cw = Math.max(1, Math.round(vw * dpr));
+      const ch = Math.max(1, Math.round(vh * dpr));
       // Stop the previous draw first: it may be drawing into the same staging
       // canvas (pdf.js refuses a canvas still in use).
       if (taskRef.current) { try { taskRef.current.cancel(); } catch { /* noop */ } }
@@ -1044,7 +1046,7 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
       const ctx = off.getContext('2d', { alpha: false });
       if (isIgnoreLineWeightOn()) applyUniformLineWeight(ctx);
       renderingRef.current = myGen;
-      const transform = [DPR, 0, 0, DPR, -vx * DPR, -vy * DPR];
+      const transform = [dpr, 0, 0, dpr, -vx * dpr, -vy * dpr];
       // Page only, no baked annotation appearance — see PdfPageCanvas note.
       const task = page.render({ canvasContext: ctx, viewport, transform, annotationMode: pdfjsLib.AnnotationMode.DISABLE });
       task.onContinue = (resume) => requestAnimationFrame(resume);
@@ -1075,7 +1077,7 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
         if (isMobileSurface) releaseRasterCanvas(off);
       }
     }
-  }, [pdf, pageIndex, scale, rotation, liveZoomRef, interactionRef, glideSettlingRef, scrollerRef, isMobileSurface, dropTile, uniformLines]);
+  }, [pdf, pageIndex, scale, rotation, liveZoomRef, interactionRef, glideSettlingRef, scrollerRef, isMobileSurface, dropTile, uniformLines, dpr]);
 
   latestRenderRef.current = render;
   useEffect(() => {

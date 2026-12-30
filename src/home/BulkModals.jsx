@@ -160,7 +160,7 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
             </div>
           </div>
         </div>
-        <div style={{ padding: '12px 16px', borderTop: `1px solid ${C.rule}`, background: C.deep, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        <div data-on-ground="" style={{ padding: '12px 16px', borderTop: `1px solid ${C.rule}`, background: C.deep, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button disabled={submitting} onClick={onClose} className="hub-btn dialog-touch-pad">Cancel</button>
           <button
             disabled={!destId || submitting || (mode === 'move' && currentProjectId != null && String(destId) === String(currentProjectId))}

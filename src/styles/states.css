@@ -123,9 +123,11 @@ input:is([type='checkbox'], [type='radio']) {
 /* What lies on the grey ground (Home's rail and page header, Settings, a well
    in a window) takes the ground's own hover and press: the panel's hover is
    #f5f5f5 on #f4f4f6 in light, too close to see, and its press is the ground
-   itself in dark. White parts inside take the panel's back. */
-:is(.survey-hub .side, .survey-hub .main.paper > .header, .account-settings-sidebar, .account-settings-content, .suite-import-account, .suite-import-drop) {
-  --hover: var(--hover-ground); --pressed: var(--pressed-ground);
+   itself in dark. White parts inside take the panel's back. The button bar at
+   the foot of a window lies on the ground too (`data-on-ground`). */
+:is(.survey-hub .side, .survey-hub .main.paper > .header, .account-settings-sidebar, .account-settings-content, .suite-import-account, .suite-import-drop,
+  [data-on-ground], .xpdf-pages, .measure-scale__foot, .pdft-foot, .confirm-delete-modal__actions, .templates-module-edit-actions, .pp-topbar, .pp-rail, .older-version-bar, .cleanup-residue-review__card, .guest-join__card) {
+  --hover: var(--hover-ground); --pressed: var(--pressed-ground); --pressed-2: var(--pressed-ground);
 }
 .account-settings-content .button-group { --hover: var(--hover-panel); --pressed: var(--pressed-panel); }
 

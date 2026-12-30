@@ -1,5 +1,7 @@
 import React, { memo, useEffect, useMemo, useRef } from 'react';
 import { emitTextSearchDiag } from '../utils/textSearchDiag';
+import { HoldSizeGroup } from './HoldSize.jsx';
+import { screenLine } from '../utils/liveHandleZoom.js';
 
 const MAX_RENDERED_MATCHES_PER_PAGE = 140;
 const MAX_RENDERED_RECTANGLES_PER_PAGE = 900;
@@ -269,6 +271,8 @@ const SearchHighlightLayer = memo(({
     return null;
   }
 
+  // Page units per screen px, for the outline of a hit (utils/liveHandleZoom.js).
+  const inverseScale = 1 / (Number(scale) || 1);
   return (
     <svg
       ref={layerRef}
@@ -292,6 +296,7 @@ const SearchHighlightLayer = memo(({
         display: 'block'
       }}
     >
+      <HoldSizeGroup pageWidth={width} inverseScale={inverseScale}>
       {/* The hit you are on paints last, over any hit it touches. */}
       {[...preparedHighlights.filter((m) => !m.isActive), ...preparedHighlights.filter((m) => m.isActive)].map((match) => (
         <React.Fragment key={match.id}>
@@ -312,14 +317,14 @@ const SearchHighlightLayer = memo(({
                 ry={1.5}
                 fill={look.fill}
                 stroke={look.stroke}
-                strokeWidth={look.strokeWidth}
-                vectorEffect="non-scaling-stroke"
+                style={screenLine(look.strokeWidth, inverseScale)}
                 shapeRendering="geometricPrecision"
               />
             );
           })}
         </React.Fragment>
       ))}
+      </HoldSizeGroup>
     </svg>
   );
 });

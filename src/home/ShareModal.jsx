@@ -395,7 +395,7 @@ export default function ShareModal({
         </div>
 
         {/* Footer */}
-        <div style={{ padding: '12px 16px', borderTop: `1px solid ${C.rule}`, background: C.deep, display: 'flex', gap: 8, justifyContent: 'flex-end', alignItems: 'center', flex: 'none' }}>
+        <div data-on-ground="" style={{ padding: '12px 16px', borderTop: `1px solid ${C.rule}`, background: C.deep, display: 'flex', gap: 8, justifyContent: 'flex-end', alignItems: 'center', flex: 'none' }}>
           <button onClick={onClose} className="hub-btn share-dialog-touch-pad">Cancel</button>
           <button
             disabled={busy || !emails.trim() || !!blockedReason}
