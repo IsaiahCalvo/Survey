@@ -14,6 +14,7 @@ import { keepOwnPictures } from '../../supabase/functions/_shared/suite/pdfOwnPi
 import { plainPdfBytes } from '../utils/plainPdf.js';
 import { markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
+import { copyKey } from './walkthruHandoff.js';
 
 const PAGE_FILE = 'walk:';
 const pdfBase = (name) => String(name || '').trim().replace(/\.pdf$/i, '');
@@ -277,6 +278,11 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
   const incoming = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map(deviceId)));
   const touched = new Set(touchedIds);
   const jobId = walk?.walk?.id;
+  // A copy the job no longer has, though the device it was made from is still in it.
+  const nodes = isWalk ? [] : (walk?.floors || []).flatMap((floor) => floor?.nodes || []);
+  const made = new Set(files.flatMap((file) => Object.values(file.markers || {}).map((marker) => marker?.suiteWalkBaseline?.from)));
+  const copyGone = ({ suiteId, suiteWalkBaseline: { from } }) => !isWalk && Boolean(from)
+    && nodes.every((node) => deviceId(node) !== suiteId || (node.id !== from && made.has(node.id)));
   return files.flatMap((file) => {
     const markers = Object.entries(file.markers).filter(([, marker]) => marker && !marker.deleted && !marker.deletedAt && marker.suiteId);
     // A file of this walk or job: it was just updated, or its devices were here before.
@@ -284,30 +290,49 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
       : touched.has(file.id) || markers.some(([, marker]) => marker.suiteWalkBaseline && incoming.has(marker.suiteId));
     if (!own) return [];
     return markers.filter(([, marker]) => marker.suiteWalkBaseline)
-      .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: !incoming.has(marker.suiteId) }));
+      .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: !incoming.has(marker.suiteId) || copyGone(marker) }));
   });
 }
 
 /**
- * Devices a walk or Plot job brought here that someone deleted in Survey (KAL-1055), by
- * shared id: each file keeps which ones it got, and none of the files holds
- * them now. Sent again, they stay out, and Plot is told.
+ * Devices a walk or Plot job brought here that someone deleted in Survey (KAL-1055): each
+ * file keeps which ones it got, and none of the files holds them now. Sent again, they
+ * stay out (leftOutHere), and Plot is told. A copy has the shared id of the device it was
+ * made from, so it is told from it by the job's own id for it (`nativeId`).
  * @param {Array<{markers:object, plotJob?:object|null, walkDevices?:object|null}>} files
- * @returns {Map<string, {tag:string, pageId:string}>}
+ * @returns {Map<string, {suiteId:string, tag:string, pageId:string, nativeId?:string}>} by shared id, a second one by copyKey
  */
 export function deletedJobDevices(files, jobId) {
-  const here = new Set((files || []).flatMap((file) => Object.entries(file?.markers || {})
-    .filter(([, marker]) => marker && !marker.deleted && !marker.deletedAt).map(([key, marker]) => marker.suiteId || key)));
+  const here = new Map();
+  for (const [key, marker] of (files || []).flatMap((file) => Object.entries(file?.markers || {}))) {
+    if (!marker || marker.deleted || marker.deletedAt) continue;
+    here.set(marker.suiteId || key, [...(here.get(marker.suiteId || key) || []), marker.suiteWalkBaseline?.from]);
+  }
+  const walkIds = new Map();
+  for (const file of files || []) {
+    for (const [suiteId, [, , ...ids]] of Object.entries(file?.walkDevices?.[jobId] || {})) walkIds.set(suiteId, new Set([...(walkIds.get(suiteId) || []), ...ids]));
+  }
   const gone = new Map();
   for (const file of jobId ? files || [] : []) {
-    const came = { ...file?.walkDevices?.[jobId], ...(file?.plotJob?.jobId === jobId ? file.plotJob.devices : null) };
-    for (const [suiteId, [tag, pageId]] of Object.entries(came)) if (!here.has(suiteId)) gone.set(suiteId, { tag, pageId });
+    const plots = file?.plotJob?.jobId === jobId ? file.plotJob.devices : null;
+    const came = { ...file?.walkDevices?.[jobId], ...plots };
+    for (const [suiteId, [tag, pageId, ...ids]] of Object.entries(came)) {
+      const live = here.get(suiteId) || [];
+      if (!ids.length) { if (!live.length) gone.set(suiteId, { suiteId, tag, pageId }); continue; }
+      // One that came before Survey kept the job's own ids could be any of them.
+      if (live.some((from) => !from)) continue;
+      // So could one a walk brought and Plot's job took over: it has Plot's id now.
+      if (!plots?.[suiteId] && live.some((from) => !walkIds.get(suiteId)?.has(from))) continue;
+      for (const nativeId of ids.filter((id) => !live.includes(id) && gone.get(suiteId)?.nativeId !== id)) {
+        gone.set(gone.has(suiteId) ? copyKey(suiteId, nativeId) : suiteId, { suiteId, tag, pageId, nativeId });
+      }
+    }
   }
   return gone;
 }
 
 /**
- * Where each device this walk or Plot job brought is now, by shared id. One that
+ * Where each device this walk or Plot job brought is now, by shared id, and by copyKey when the job has copies of it. One that
  * went to another sheet there goes to that sheet here too (KAL-1055). A device
  * on two of its files was copied in Survey, and stays as it is. A Plot job also
  * takes over the devices of the walk it was made from: they carry the same ids.
@@ -321,11 +346,14 @@ export function deviceHomes(files, jobId, { fromPlot = false } = {}) {
     if (file.plotJob?.jobId !== jobId && !file.walkDevices?.[jobId] && !walkOnly) continue;
     for (const [key, marker] of Object.entries(file.markers || {})) {
       if (!marker?.suiteWalkBaseline || marker.deleted || marker.deletedAt || !marker.suiteId) continue;
-      if (homes.has(marker.suiteId)) twice.add(marker.suiteId);
-      homes.set(marker.suiteId, { documentId: file.id, key, marker });
+      const { suiteId, suiteWalkBaseline: { from } } = marker;
+      for (const name of from ? [suiteId, copyKey(suiteId, from)] : [suiteId]) {
+        if (homes.has(name)) twice.add(name);
+        homes.set(name, { documentId: file.id, key, marker });
+      }
     }
   }
-  for (const suiteId of twice) homes.delete(suiteId);
+  for (const name of twice) homes.delete(name);
   return homes;
 }
 
@@ -348,8 +376,9 @@ export function devicesGone(input) {
  * Says it on the devices too: `suiteGone` ('walk' or 'job') on each one that is
  * no longer in it, taken off again when the device comes back.
  * @param {(documentId:string)=>Promise<object>} openDoc
+ * @param {Map<string,string>|null} newIds a drawing that changed is a new document by now: old id to new
  */
-export async function markDevicesGone({ openDoc, ...input }) {
+export async function markDevicesGone({ openDoc, newIds = null, ...input }) {
   const word = input.isWalk ? 'walk' : 'job';
   const changes = new Map();
   for (const { fileId, key, marker, gone } of walkMarkers(input)) {
@@ -357,7 +386,7 @@ export async function markDevicesGone({ openDoc, ...input }) {
     changes.set(fileId, new Map(changes.get(fileId)).set(key, gone));
   }
   for (const [fileId, keys] of changes) {
-    const handle = await openDoc(fileId);
+    const handle = await openDoc(newIds?.get(fileId) || fileId);
     try {
       const next = { ...handle.getSurveyMarkers() };
       for (const [key, gone] of keys) {

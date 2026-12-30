@@ -153,6 +153,17 @@ export function suiteFieldsFromRowData(annotationData) {
       picked.walk = Object.fromEntries(['name', ...SUITE_PLACE_FIELDS, 'description', 'note']
         .filter((key) => key in said).map((key) => [key, typeof said[key] === 'string' ? said[key] : null]));
     }
+    // The sending app's own id for it, which tells copies of a device apart (KAL-1055).
+    if (nonEmpty(walkBaseline.from)) {
+      picked.from = walkBaseline.from;
+      hasAny = true;
+    }
+    // The answers the last job file brought, so a send back says only the ones changed here.
+    const { answers } = walkBaseline;
+    if (answers && typeof answers === 'object' && !Array.isArray(answers)) {
+      picked.answers = Object.fromEntries(Object.entries(answers).filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value)));
+      hasAny = true;
+    }
     // Where the walk put it, so it follows its node until someone moves it here.
     const { spot } = walkBaseline;
     if (spot && [spot.page, spot.x, spot.y].every(Number.isFinite)) {

@@ -372,8 +372,25 @@ export function joinJobResults(results) {
   };
 }
 
+/**
+ * Copies of a device share its shared id, so what one of them has says whose it is by that app's own id for it.
+ * @returns {(key:string)=>({deviceIds?:string[]})} only for a device that is in the job more than once
+ */
+function mediaDevices(manifest) {
+  const times = new Map();
+  for (const item of list(manifest?.items)) times.set(clean(item?.suiteId), (times.get(clean(item?.suiteId)) || 0) + 1);
+  const owners = new Map();
+  for (const item of list(manifest?.items)) {
+    const id = clean(item?.source?.nativeId);
+    if (!id || !(times.get(clean(item.suiteId)) > 1)) continue;
+    for (const key of list(item.mediaIds).map(clean).filter(Boolean)) owners.set(key, [...(owners.get(key) || []), id]);
+  }
+  return (key) => (owners.has(key) ? { deviceIds: owners.get(key) } : {});
+}
+
 /** The voice notes and videos a job file holds, each with its device; a video says so in `kind`. */
 export function jobRecordings(manifest) {
+  const devicesOf = mediaDevices(manifest);
   const deviceByMedia = new Map(list(manifest?.items).flatMap((item) => list(item?.mediaIds).map((id) => [clean(id), clean(item?.suiteId)])));
   return list(manifest?.media).flatMap((media) => {
     const key = clean(media?.mediaId) || clean(media?.id);
@@ -382,7 +399,7 @@ export function jobRecordings(manifest) {
     const kind = clean(media?.kind)?.toLowerCase();
     if (!['audio', 'video'].includes(kind) || !key || !suiteId || !file || !/^media\//.test(file) || file.includes('..')) return [];
     const nativeId = media?.source?.app === 'walkthru' ? clean(media.source.nativeId) : null;
-    return [{ key, file, suiteId, ...(kind === 'video' ? { kind } : {}), ...(nativeId ? { walkthruId: nativeId } : {}), ...(clean(media?.capturedAt) ? { createdAt: clean(media.capturedAt) } : {}) }];
+    return [{ key, file, suiteId, ...devicesOf(key), ...(kind === 'video' ? { kind } : {}), ...(nativeId ? { walkthruId: nativeId } : {}), ...(clean(media?.capturedAt) ? { createdAt: clean(media.capturedAt) } : {}) }];
   });
 }
 
@@ -395,6 +412,7 @@ const PHOTO_FILE = /\.(jpe?g|png|webp|heic|heif|gif|bmp|avif)$/i;
  * @returns {Array<{key:string, file:string, caption:string, suiteId?:string}>}
  */
 export function jobPhotos(manifest) {
+  const devicesOf = mediaDevices(manifest);
   const tagBySuiteId = new Map();
   const tagByMediaId = new Map();
   const suiteIdByMediaId = new Map();
@@ -420,7 +438,7 @@ export function jobPhotos(manifest) {
     seen.add(key);
     const caption = [tagByMediaId.get(key), tagBySuiteId.get(clean(media?.suiteId)), clean(media?.caption)].find(Boolean) || '';
     const suiteId = clean(media?.suiteId) || suiteIdByMediaId.get(key);
-    out.push({ key, file, caption: caption.slice(0, 500), ...(suiteId ? { suiteId } : {}) });
+    out.push({ key, file, caption: caption.slice(0, 500), ...(suiteId ? { suiteId } : {}), ...devicesOf(key) });
   }
   return out;
 }
