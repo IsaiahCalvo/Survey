@@ -185,6 +185,10 @@ test('a document comes back on its page, at its zoom', () => {
   assert.deepEqual(savedPlace({ pageNum: 3, zoomMode: 'fitPage', scale: 0.76, place: { page: 3, x: 1, y: 2, fit } }), { page: 3, mode: 'fitPage', x: 1, y: 2, fit });
   assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', x: 1, y: 2, fit }), { page: 3, mode: 'fitPage', x: 1, y: 2, fit });
   assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', fit: { scale: 0, w: 1440, h: 868 } }), { page: 3, mode: 'fitPage' });
+  // A set of mixed sheets keeps their sizes; a broken list is left out.
+  const sizes = [[612, 792, 2], [1224, 792, 1]];
+  assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', sizes }), { page: 3, mode: 'fitPage', sizes });
+  for (const bad of [[[612, 792, 2]], [[612, 792, 2], [0, 792, 1]], [[612, 792, 2], [612, 792, 1.5]], 'x']) assert.deepEqual(savedPlace({ page: 3, mode: 'fitPage', sizes: bad }), { page: 3, mode: 'fitPage' });
   // A broken record opens at the start.
   for (const bad of [null, {}, { page: 0 }, { page: 'x', mode: 'manual', scale: 2 }, { page: 1, mode: 'manual', scale: 0 }]) assert.equal(savedPlace(bad), null);
 });

@@ -9,6 +9,7 @@
  *  - the saved list of open tabs (per signed-in user, localStorage) and the
  *    plan that reopens it after a reload.
  */
+import { cleanSizeRuns } from '../utils/pageSizeRuns.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
 import { shouldWarnBeforeUnloadForTab } from '../utils/beforeUnloadGuard.js';
 
@@ -176,7 +177,8 @@ const VIEW_MODES = ['fitPage', 'fitWidth', 'fitHeight', 'manual'];
  * the spot { x, y } of the page that was in the middle of the view, and with a
  * zoom of their own its `scale`. A fitted page keeps the zoom it had too, in
  * `fit`, for a window that is still the same size: in a set of mixed sheets it
- * depends on which sheet was fitted. Takes a tab's view state or a saved place.
+ * depends on which sheet was fitted. Mixed sheets keep their sizes too
+ * (utils/pageSizeRuns.js), to lay them out right at once. Takes a tab's view state or a saved place.
  */
 export function savedPlace(value) {
   const spot = value?.place || value;
@@ -188,7 +190,8 @@ export function savedPlace(value) {
   const at = Number.isFinite(spot.x) && Number.isFinite(spot.y) ? { x: spot.x, y: spot.y } : {};
   const fit = mode !== 'manual' && [spot.fit?.scale, spot.fit?.w, spot.fit?.h].every((n) => Number.isFinite(n) && n > 0)
     ? { fit: { scale: spot.fit.scale, w: spot.fit.w, h: spot.fit.h } } : {};
-  return { page, mode, ...(mode === 'manual' ? { scale: Math.round(scale * 1e4) / 1e4 } : {}), ...at, ...fit };
+  const sizes = cleanSizeRuns(spot.sizes);
+  return { page, mode, ...(mode === 'manual' ? { scale: Math.round(scale * 1e4) / 1e4 } : {}), ...at, ...fit, ...(sizes ? { sizes } : {}) };
 }
 
 /** The open tabs as the small record kept in localStorage. */

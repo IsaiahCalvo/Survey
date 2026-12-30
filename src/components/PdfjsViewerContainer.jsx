@@ -172,6 +172,7 @@ import {
 } from '../utils/viewerSideOverlay.js';
 import { NO_BAND_RETURN, bandReturnStep } from '../utils/bandReturn.js';
 import { applyUniformLineWeight, isIgnoreLineWeightOn, uniformLineWeightKeySuffix, useIgnoreLineWeight } from '../utils/pdfLineWeight';
+import { packPageSizes, unpackPageSizes } from '../utils/pageSizeRuns.js';
 import { rasterDocBasePrefix, rasterDocKey as buildRasterDocKey, rasterPageId } from '../utils/pdfRasterDocKey.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -1861,6 +1862,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   const pageGlideRef = useRef(null);
   const pageGlideHoldsPageRef = useRef(false);
   const dimsPtRef = useRef([]);
+  const pageSizesNowRef = useRef([]);
   // Spread views: the row stack (stack[i] is the row on its first page, other
   // pages hidden) and where each page sits in its row. Single: the stack is
   // the page list and place is null, so every sum below is unchanged.
@@ -2171,6 +2173,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // back in the same frame until they are all in or the reader moves.
   const startPlaceRef = useRef(startPlace);
   const startHeldRef = useRef(null);
+  // The list of page sizes with every sheet's own size in it, once asked for.
+  const lastSizesRef = useRef(null);
   // The later sheets' sizes are still coming in (a page turned, copied or
   // deleted changes the sizes too, and keeps its zoom).
   const sizesArrivingRef = useRef(false);
@@ -2335,7 +2339,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         if (cancelled) return;
         const firstViewport = firstPage.getViewport({ scale: 1 });
         const firstSize = { w: firstViewport.width, h: firstViewport.height };
-        const sizes = Array.from({ length: pdf.numPages }, () => ({ ...firstSize }));
+        // Back after a reload: the sheets' own sizes as last seen, so the page
+        // stands in its place from the first draw. They are read again below.
+        const keptSizes = unpackPageSizes(startPlaceRef.current?.sizes, pdf.numPages);
+        const sizes = keptSizes || Array.from({ length: pdf.numPages }, () => ({ ...firstSize }));
+        sizes[0] = { ...firstSize };
         // A kept Double view opens fitted to its first pair, so page 2's own
         // size is read before the first layout (one extra page, Double only).
         if (spreadModeRef.current === 'double' && pdf.numPages >= 2) {
@@ -2436,9 +2444,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           if (cancelled) return;
           batch.forEach(({ pageNumber, size }) => { sizes[pageNumber - 1] = size; });
           sizesArrivingRef.current = true;
-          setPageSizes(sizes.slice());
+          const next = sizes.slice();
+          if (end === pdf.numPages) lastSizesRef.current = next;
+          setPageSizes(next);
         }
-        requestAnimationFrame(() => { startHeldRef.current = null; });
+        if (pdf.numPages < 2) requestAnimationFrame(() => { startHeldRef.current = null; });
 
         try {
           const outline = await extractPdfOutlineBookmarks(pdf);
@@ -2584,6 +2594,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   }, [layout]);
 
   dimsPtRef.current = layout.dims;
+  pageSizesNowRef.current = pageSizes;
   stackPtRef.current = layout.stack;
   spreadPlaceRef.current = layout.place;
   widestPagePtRef.current = layout.widestPt;
@@ -3434,6 +3445,15 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     columnLandedRef.current = true;
     startHeldRef.current = { place: held.place, top: el.scrollTop, left: el.scrollLeft };
   }, [layout]);
+
+  // Let go of the kept place only once the last sizes are laid out. React lays
+  // them out after the frame that asked, and a Grid of mixed sizes came back
+  // 59 px to the side when the place was let go first.
+  useLayoutEffect(() => {
+    if (!lastSizesRef.current || pageSizes !== lastSizesRef.current) return;
+    lastSizesRef.current = null;
+    requestAnimationFrame(() => { startHeldRef.current = null; });
+  }, [pageSizes]);
 
   // Hold the page being read still when a mixed document's later page sizes
   // arrive after page 1 painted: across, the shared centre line, or in Across
@@ -7558,11 +7578,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       getPlace: () => {
         const view = spotlightViewRef.current?.readView();
         const el = scrollerRef.current;
+        const sizes = view && packPageSizes(pageSizesNowRef.current);
         return view ? {
           page: view.page,
           x: Math.round(view.rect.x + view.rect.width / 2),
           y: Math.round(view.rect.y + view.rect.height / 2),
           fit: { scale: Math.round(scaleRef.current * 1e6) / 1e6, w: el.clientWidth, h: el.clientHeight },
+          ...(sizes ? { sizes } : {}),
         } : null;
       },
       // The scale a zoom glide is heading to (null when none plays): the next
