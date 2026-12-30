@@ -37,4 +37,13 @@ test('a change that could not be sent is tried again by itself, less and less of
 test('the words beside the name are short enough for a phone', () => {
   assert.equal(libraryStatusLine({ status: 'offline', outbox: [{}] }), 'Offline. 1 change waiting.');
   assert.equal(libraryStatusLine({ status: 'offline', outbox: [{}, {}] }), 'Offline. 2 changes waiting.');
+  // With a connection it is the server that didn't take it.
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { onLine: true } });
+  try {
+    assert.equal(libraryStatusLine({ status: 'offline', outbox: [{}] }), 'Saved locally. 1 change waiting.');
+  } finally {
+    if (was) Object.defineProperty(globalThis, 'navigator', was);
+    else delete globalThis.navigator;
+  }
 });
