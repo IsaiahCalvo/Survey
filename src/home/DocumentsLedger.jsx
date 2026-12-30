@@ -74,7 +74,8 @@ import {
   formatSize,
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
-import { useRowsInTurn } from './rowsInTurn.js';
+import { RowsInTurn } from './rowsInTurn.js';
+import { KeepPlace, placeStyle } from './keepPlace.js';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
 import { clearDocumentsViewRequest, peekDocumentsViewRequest, publishDocumentsRail } from './documentsRail.js';
 import { HOME_VIEW_LABEL, HomeFilterButton, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
@@ -448,6 +449,7 @@ export default function DocumentsLedger({
   const [tagPopover, setTagPopover] = useState(null);
   const [listWidth, setListWidth] = useState(0);
   const listScrollRef = useRef(null);
+  const mobileListRef = useRef(null);
   /* KAL-907: read the list's width before the first paint. It used to start
      at 0 and wait for the ResizeObserver, so the first frame drew every
      column and then dropped the ones that do not fit. */
@@ -649,9 +651,6 @@ export default function DocumentsLedger({
   const sampleAction = onDropFiles
     ? { secondaryLabel: sampleBusy ? 'Opening sample…' : 'Try a sample drawing', onSecondary: trySample }
     : {};
-  // The first rows now, the rest a moment later (rowsInTurn.js).
-  const drawnCount = useRowsInTurn(docs.length);
-  const drawnDocs = drawnCount < docs.length ? docs.slice(0, drawnCount) : docs;
   const backfillDocs = useMemo(() => docs.map((d) => d.raw), [docs]);
   useThumbnailBackfill(backfillDocs, { downloadDocument, hostRef: backfillHostRef });
 
@@ -1636,7 +1635,8 @@ export default function DocumentsLedger({
   const HOME_HEAD_LABEL = { project: 'Project', opened: 'Last opened', created: 'Created', edited: 'Last edited', size: 'Size', tags: 'Labels' };
   const homeHeaderCell = (key) => {
     const label = HOME_HEAD_LABEL[key];
-    if (key === 'tags') return <span key={key} style={{ paddingRight: 8 }}>{label}</span>;
+    // The same box as the headers you can sort by, so the words stand on one line.
+    if (key === 'tags') return <span key={key} style={{ height: 24, lineHeight: '24px', marginBlock: 'calc((1.4em - 24px) / 2)', paddingRight: 8 }}>{label}</span>;
     return (
       <span
         key={key}
@@ -1748,7 +1748,8 @@ export default function DocumentsLedger({
     >
       <div className="documents-ledger-body" style={{ padding: '0 8px 8px 8px', flex: 1, minHeight: 0 }}>
         <div ref={dropCardRef} className="card documents-desktop-card" style={{ display: 'grid', gridTemplateColumns: showPreview ? 'minmax(0, 2.2fr) minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 0fr)', height: '100%', overflow: 'hidden' }}>
-          <div ref={listScrollRef} className="slim-scroll documents-ledger-scroll" style={{ overflow: 'auto', borderRight: previewPaneShown ? '1px solid var(--ink-500)' : 0 }}>
+          <div ref={listScrollRef} className="slim-scroll documents-ledger-scroll" style={{ overflow: 'auto', ...placeStyle(), borderRight: previewPaneShown ? '1px solid var(--ink-500)' : 0 }}>
+            <KeepPlace items={docs} box={listScrollRef} />
             {deviceNotice}
             <div>
               {/* KAL-907 round 4: the review and register chip rows moved
@@ -1844,7 +1845,7 @@ export default function DocumentsLedger({
               )}
               {showTiles && docs.length > 0 ? (
                 <HomeTiles
-                  docs={drawnDocs}
+                  docs={docs}
                   selectedIds={selDocs}
                   previewId={!bulkSelected && previewDoc ? previewDoc.id : null}
                   downloadDocument={downloadDocument}
@@ -1856,7 +1857,12 @@ export default function DocumentsLedger({
                   onContextMenu={(event, d) => onDesktopRowContextMenu(event, d)}
                   onMore={(event, d) => openDocMenu(event, d)}
                 />
-              ) : drawnDocs.map((d) => {
+              ) : <RowsInTurn
+                items={docs}
+                box={listScrollRef}
+                // The rows still to come hold their room, so the scroll bar stays put.
+                room={(left) => <div key="room" aria-hidden="true" style={{ height: left * (homeCols ? ledgerRowHeight(densityRow) : 50) }} />}
+                render={(d) => {
                 const isChecked = selDocs.has(d.id);
                 // The previewed row wears the gold edge; selected rows the
                 // selected fill. With nothing picked yet the previewed row
@@ -2002,11 +2008,7 @@ export default function DocumentsLedger({
                   </div>
                   </SwipeActionsRow>
                 );
-              })}
-              {/* The rows still to come hold their room, so the scroll bar stays put. */}
-              {!showTiles && drawnCount < docs.length && (
-                <div aria-hidden="true" style={{ height: (docs.length - drawnCount) * (homeCols ? ledgerRowHeight(densityRow) : 50) }} />
-              )}
+              }} />}
             </div>
           </div>
           {previewPaneShown && bulkSelected && (
@@ -2158,7 +2160,8 @@ export default function DocumentsLedger({
             </aside>
           )}
         </div>
-        <div className="documents-mobile-list slim-scroll">
+        <div ref={mobileListRef} className="documents-mobile-list slim-scroll" style={placeStyle()}>
+          <KeepPlace items={docs} box={mobileListRef} />
           {deviceNotice}
           {filterChipsOn && reviewOn && mapped.length > 0 && (
             <ReviewChips filter={reviewFilter} onChange={setReviewFilter} counts={reviewCounts} phone />
@@ -2201,7 +2204,7 @@ export default function DocumentsLedger({
             // wait for them under the loading rows, so a card never grows by
             // a label row and pushes the ones under it down.
             ? <DocumentsSkeleton rows={Math.min(8, docs.length)} label="Loading labels…" />
-            : drawnDocs.map(renderMobileCard)))}
+            : <RowsInTurn items={docs} box={mobileListRef} render={renderMobileCard} />))}
         </div>
         {/* The sheet leaves on the dialog exit (120 ms fade, card to 0.98),
             as it came in, instead of vanishing in one frame. */}

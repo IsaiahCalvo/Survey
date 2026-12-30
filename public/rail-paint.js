@@ -59,7 +59,14 @@
   function theme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
   function keyOf(page) { return PREFIX + page + ':' + theme(); }
   // A phone has its own layouts, and its app its own launch screen.
-  function desk() { return (Math.min(window.screen.width, window.screen.height) >= 600 || !window.matchMedia('(pointer: coarse)').matches) && window.innerWidth >= 768; }
+  function phone() {
+    var w = window.screen.width, h = window.screen.height, short = Math.min(w, h);
+    if (short >= 600) return false;
+    if (window.matchMedia('(pointer: coarse), (hover: none)').matches) return true;
+    // A mouse on a phone is its main pointer: a long touch screen is still a phone.
+    return Math.max(w, h) / short >= 1.8 && window.matchMedia('(any-pointer: coarse)').matches;
+  }
+  function desk() { return !phone() && window.innerWidth >= 768; }
   // rgba(0, 0, 0, 0) is clear; rgb(139, 101, 0) is Survey's gold.
   function clear(color) { return !color || color === 'transparent' || /^rgba\(.*,\s*0\)$|\/\s*0\)$/.test(color); }
   function round(n) { return Math.round(n * 100) / 100; }

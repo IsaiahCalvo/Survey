@@ -100,6 +100,15 @@ export async function launch() {
   browser ||= await playwright.chromium.launch({ args: ['--no-sandbox', '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests'], ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
   return browser;
 }
+/** Which layout a device gets. Chromium's own numbers: pointers 2 a finger, 4 a mouse or pen, 6 both; hover 1 no, 2 yes. */
+export async function layoutOf({ main, any, hover, width, height }) {
+  const b = await playwright.chromium.launch({ args: ['--no-sandbox', `--blink-settings=primaryPointerType=${main},availablePointerTypes=${any},primaryHoverType=${hover},availableHoverTypes=${hover}`], ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
+  try {
+    const page = await (await b.newContext({ viewport: { width, height }, screen: { width, height }, baseURL: BASE })).newPage();
+    await page.goto('/'); await page.locator('.survey-hub').first().waitFor();
+    return await page.evaluate(() => ([...document.querySelectorAll('.documents-desktop-card')].some((e) => e.checkVisibility()) ? 'computer' : 'phone'));
+  } finally { await b.close(); }
+}
 export async function done() { await browser?.close(); browser = null; }
 
 const states = new Map();
@@ -142,7 +151,18 @@ export async function goOffline(page) {
     if (path.extname(at) && !file.endsWith(at)) return route.abort('internetdisconnected');
     return route.fulfill({ body: fs.readFileSync(file), contentType: types[path.extname(file)] || 'application/octet-stream' });
   });
+  if (ENGINE === 'firefox') await firefoxOffline(page.context());
   await page.context().setOffline(true);
+}
+/** Playwright's offline in Firefox also stops a reload the routes above would answer: cut the server off by hand. */
+async function firefoxOffline(context) {
+  if (context.evalOffline) return;
+  context.evalOffline = true; let off = false;
+  const app = [new URL(BASE).origin, new URL(WEB).origin];
+  await context.route((url) => /^http/.test(url.protocol) && !app.includes(url.origin), (route) => (off ? route.abort('internetdisconnected') : route.fallback()));
+  const say = (now) => { sessionStorage.setItem('evalOffline', now ? '1' : ''); Object.defineProperty(navigator, 'onLine', { get: () => !sessionStorage.getItem('evalOffline'), configurable: true }); };
+  await context.addInitScript(() => { try { if (sessionStorage.getItem('evalOffline')) Object.defineProperty(navigator, 'onLine', { get: () => !sessionStorage.getItem('evalOffline'), configurable: true }); } catch { /* a page with no storage */ } });
+  context.setOffline = async (now) => { off = now; for (const page of context.pages()) { await page.evaluate(say, now); await page.evaluate((name) => window.dispatchEvent(new Event(name)), now ? 'offline' : 'online'); } };
 }
 export function forgetSignIn(user) { states.delete(user.id + BASE); states.delete(user.id + WEB); }
 
@@ -161,7 +181,7 @@ export async function homeReady(page) {
 export async function openDoc(page, doc) {
   const go = () => page.goto(`/?docId=${doc.id}`, { waitUntil: 'domcontentloaded' });
   // Right after the first sign-in the app may still be loading itself anew.
-  await go().catch(async (error) => { if (!/ERR_ABORTED/.test(error.message)) throw error; await wait(1500); await go(); });
+  await go().catch(async (error) => { if (!/ERR_ABORTED|NS_BINDING_ABORTED/.test(error.message)) throw error; await wait(1500); await go(); });
   await drawn(page);
 }
 export async function drawn(page, ms = 900) {

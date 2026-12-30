@@ -36,7 +36,9 @@ export default [
       const user = await t.makeUser('viewer'); const doc = await t.makeDoc(user, { name: `Small screen ${Date.now() % 1e6}.pdf` }); const checks = {};
       const phone = (page) => page.evaluate(() => [...document.querySelectorAll('.mobile-pdf-header, [data-mobile-pdf-header]')].some((e) => e.checkVisibility()));
       for (const [name, width, height, touch] of [['laptop at 125%', 1093, 526, false], ['laptop at 150%', 911, 512, false], ['laptop at 200%', 683, 384, false], ['phone upright', 393, 852, true], ['phone on its side', 852, 393, true]]) {
-        const page = await t.openWindow({ user, width, height, context: { screen: { width, height }, ...(touch ? { hasTouch: true, isMobile: t.ENGINE !== 'firefox' } : {}) } }); await t.openDoc(page, doc); await t.wait(1200); await t.picture(page, `viewer-${name.replace(/[ %]+/g, '-')}`); checks[name] = (await phone(page)) === touch; await page.context().close();
+        // Playwright can't make Firefox a phone: its pointer stays a mouse.
+        if (touch && t.ENGINE === 'firefox') continue;
+        const page = await t.openWindow({ user, width, height, context: { screen: { width, height }, ...(touch ? { hasTouch: true, isMobile: true } : {}) } }); await t.openDoc(page, doc); await t.wait(1200); await t.picture(page, `viewer-${name.replace(/[ %]+/g, '-')}`); checks[name] = (await phone(page)) === touch; await page.context().close();
       }
       return t.share(checks);
     },
