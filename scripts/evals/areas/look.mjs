@@ -234,6 +234,19 @@ for (const [part, opens, opener = null] of [
   }
   return t.share(checks);
 } });
+cases.push({ name: 'the bar over a picked mark shows wherever the mark lies: corners, a tiny one, one that fills the page, zoomed in', kind: 'look', run: async (t) => {
+  const user = await t.makeUser('look-bar'); const doc = await t.makeDoc(user, { name: `Bar ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(2) }); const checks = {};
+  const page = await t.openWindow({ user, width: 1200, height: 760 }); await t.openDoc(page, doc); await t.drawn(page);
+  const seen = async (name) => { const at = await t.until(() => page.evaluate(() => { const bar = document.querySelector('.selection-quick-bar[data-visible=true]'); const r = bar?.getBoundingClientRect();
+    if (!r?.width) return false; const b = bar.querySelector('button').getBoundingClientRect(); const top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return r.x >= 0 && r.y >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && bar.contains(top); }), 2500); checks[name] = at !== null; };
+  const pick = async ([x0, y0, , y1]) => { const p = await t.at(page, x0 + 0.001, (y0 + y1) / 2); await page.mouse.click(p.x, p.y); };
+  for (const [name, box] of [['top left', [0.01, 0.01, 0.06, 0.07]], ['top right', [0.93, 0.01, 0.99, 0.07]], ['bottom left', [0.01, 0.86, 0.06, 0.93]], ['bottom right', [0.93, 0.86, 0.99, 0.93]], ['tiny', [0.45, 0.45, 0.47, 0.47]], ['fills the page', [0.02, 0.02, 0.98, 0.96]]]) {
+    await t.draw(page, 'r', box); await t.key(page, 'v', 300); await pick(box); await seen(name);
+    if (name === 'fills the page') { await page.mouse.move(600, 420); await page.keyboard.down('Control'); for (let i = 0; i < 8; i += 1) { await page.mouse.wheel(0, -120); await t.wait(60); } await page.keyboard.up('Control'); await t.wait(900); await seen('zoomed in on it'); }
+    else { await t.key(page, 'Delete', 300); await t.key(page, 'Escape', 200); }
+  }
+  return t.share(checks);
+} });
 cases.push({ name: 'New / Import opens at its top in a short window', kind: 'look', run: async (t) => {
   const user = await t.makeUser('look-new'); await t.makeDoc(user, { name: 'One.pdf' }); const page = await t.openWindow({ user, width: 911, height: 420 }); await t.homeReady(page); await t.button(page, 'New / Import').click(); await t.wait(700);
   const at = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('[data-home-new-sheet], [data-home-new-sheet] *')].map((e) => e.scrollTop))); return t.right(at === 0, `scrolled down ${at} px`);

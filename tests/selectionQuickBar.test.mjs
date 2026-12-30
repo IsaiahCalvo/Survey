@@ -126,8 +126,25 @@ test('keep-out: a tall selection and all its grabbers stay clear', () => {
   assert.ok(!hits(barRect(p), grabber));
 });
 
-test('placement: hides if the pick fills the viewer or the bar itself cannot fit', () => {
-  assert.equal(computeSelectionQuickBarPosition({ selectionRect: VIEWER, bounds: VIEWER, ...BAR }), null);
+test('placement: a pick that fills the view holds the bar inside, near its top, off its grabbers', () => {
+  const fills = computeSelectionQuickBarPosition({ selectionRect: VIEWER, bounds: VIEWER, ...BAR });
+  assert.deepEqual(fills, { left: Math.round((VIEWER.left + VIEWER.right - BAR.barWidth) / 2), top: VIEWER.top + 2 * QUICK_MENU_GAP, side: 'below' });
+  // Zoomed in, with every edge out of sight.
+  const huge = { left: -4000, top: -4000, right: 6000, bottom: 6000 };
+  const zoomed = computeSelectionQuickBarPosition({ selectionRect: huge, bounds: VIEWER, ...BAR });
+  assert.equal(zoomed.top, VIEWER.top + QUICK_BAR_MARGIN);
+  // A grabber where the bar would lie: the foot of the view instead.
+  const grabber = { left: 700, top: 110, right: 740, bottom: 150 };
+  const foot = computeSelectionQuickBarPosition({ selectionRect: huge, keepOut: [grabber], bounds: VIEWER, ...BAR });
+  assert.deepEqual([foot.top, foot.side], [VIEWER.bottom - QUICK_BAR_MARGIN - BAR.barHeight, 'above']);
+});
+
+test('placement: a docked bar stays docked over a pick that fills the view', () => {
+  const dock = dockedBarPosition(VIEWER, BAR.barWidth, BAR.barHeight);
+  assert.equal(computeSelectionQuickBarPosition({ selectionRect: { left: -4000, top: -4000, right: 6000, bottom: 6000 }, dock, bounds: VIEWER, ...BAR }), dock);
+});
+
+test('placement: hides if the bar itself cannot fit', () => {
   assert.equal(computeSelectionQuickBarPosition({ selectionRect: VIEWER, bounds: VIEWER, barWidth: 2000, barHeight: 36 }), null);
 });
 
