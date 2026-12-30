@@ -161,7 +161,7 @@ async function square(t, phone) {
     await t.key(page, 'Escape', 90); await t.key(page, 'Escape', 90); await tapOn(t.button(page, 'Shapes')); await tapOn(t.button(page, tool));
     const a = await t.at(page, how === 'near' ? 0.1 : 0.5, 0.06 + Math.floor(row / 2) * 0.27); row += 1;
     await pull([a.x, a.y], [a.x + w, a.y + h]); const mark = (await inkOf(page)).at(-1); if (!mark) { checks[`${tool}, drawn ${how}: nothing drawn`] = false; continue; }
-    const r = off(mark.box); if (how === 'near') checks[`${tool}, drawn near square: comes out ${r.toFixed(3)} to 1`] = Math.abs(r - 1) < 0.012; else checks[`${tool}, drawn far from square: forced to ${r.toFixed(2)} to 1`] = Math.abs(r - 1.4) < 0.06;
+    const r = off(mark.box); if (how === 'near') checks[`${tool}, drawn near square: comes out ${r.toFixed(3)} to 1`] = Math.abs(r - 1) < 0.012; else checks[`${tool}, drawn far from square: forced to ${r.toFixed(2)} to 1`] = Math.abs(r - 1.4) < (tool === 'Cloud' ? 0.12 : 0.06); // a cloud's puffs stick out as far on every side
   }
   return t.share(checks);
 }
