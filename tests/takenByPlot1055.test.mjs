@@ -137,3 +137,16 @@ test('a highlighter the job sent goes back with what the crew did to it, and one
   assert.deepEqual(markupsFromPage([stroke('h1'), stroke('h2')], { ...at, sent: new Map([['h1', 'plot-1']]) }).map((mark) => [mark.id, mark.color]), [['h1', '#00aa00']]);
   assert.deepEqual(markupsFromPage([stroke('h1')], at), []);
 });
+
+test('a picture the job sent goes back with what the crew did to it, and one the crew placed stays here', () => {
+  const src = 'data:image/png;base64,iVBORw0KGgo=';
+  const page = marksPage();
+  page.send({ id: 'a', pageId: 'p1', shape: 'image', image: { src, width: 40, height: 20 }, style: { opacity: 1 }, points: [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.1 }, { x: 0.3, y: 0.3 }, { x: 0.1, y: 0.3 }] });
+  const id = page.own().data?.id || page.own().id;
+  page.edit({ left: page.own().left + 100 });
+  const at = { pageId: 'p1', page: PAGE };
+  const [mark, ...more] = markupsFromPage([page.own(), { ...page.own(), id: 'mine', data: { ...page.own().data, id: 'mine' } }], { ...at, sent: new Map([[id, 'plot-1']]) });
+  assert.deepEqual([mark.shape, more.length, Math.round(mark.points[0].x * 1000)], ['image', 0, 200]);
+  assert.equal(JSON.stringify(mark).includes('base64'), false);
+  assert.deepEqual(markupsFromPage([page.own()], at), []);
+});

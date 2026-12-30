@@ -89,6 +89,8 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
       ...(form.box ? { box: form.box } : {}),
       // A box drawn at an angle goes with its own corners, not as the upright box around them.
       ...(form.rotationDeg && ['rectangle', 'cloud'].includes(form.shape) ? { points: form.points.slice(0, 4), rotationDeg: form.rotationDeg } : {}),
+      // Plot has the picture itself; it needs to know where its corners are now.
+      ...(form.shape === 'image' ? { points: form.points } : {}),
       // A Callout's line has its own color in the look, so its color here is its words'.
       ...(form.shape === 'callout' && !sent.has(mark.id) ? { color: form.color } : {}),
     };

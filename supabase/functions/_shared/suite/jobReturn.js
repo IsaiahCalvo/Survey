@@ -557,6 +557,7 @@ function markShape(a, type) {
   if (type === 'arrow' || tool === 'arrow' || a?.data?.arrowEnd || a?.arrowEnd || (head && head.toLowerCase() !== 'none')) return 'arrow';
   if (type.includes('cloud') || num(a?.data?.pdfCloudIntensity) > 0) return 'cloud';
   if (type.includes('text') || type.includes('callout') || type.includes('note')) return 'text';
+  if (type.includes('image')) return 'image';
   if (type.includes('ellipse') || type.includes('circle')) return 'ellipse';
   if (type.includes('polygon')) return 'polygon';
   if (type.includes('polyline')) return 'polyline';
@@ -589,9 +590,9 @@ export function markupsFromPage(annotations, { pageId, page, author = null, sent
     if (!a || a.deleted || a.hidden || isLinkOrTextHighlight(a)) continue;
     const type = typeOf(a);
     const tool = toolOf(a);
-    if (!type || type.includes('surveymarker') || type.includes('marker') || type.includes('highlight') || type.includes('image') || type.includes('measure')) continue;
-    // A highlighter stroke stays in the field, unless the job sent it: then what the crew did to it goes back as with any mark.
-    if (tool.includes('highlight') && !sent?.has(clean(a.data?.id) || clean(a.id) || clean(a.annotationId))) continue;
+    if (!type || type.includes('surveymarker') || type.includes('marker') || type.includes('highlight') || type.includes('measure')) continue;
+    // A highlighter stroke or a picture stays in the field, unless the job sent it: then what the crew did to it goes back as with any mark.
+    if ((tool.includes('highlight') || type.includes('image')) && !sent?.has(clean(a.data?.id) || clean(a.id) || clean(a.annotationId))) continue;
     const callout = typeOf(a.data) === 'callout' ? a.data.legacyCallout : null;
     const shape = callout ? 'callout' : markShape(a, type);
     const calloutPoints = callout && [callout.arrowTip, callout.knee, callout.textBoxPosition]
