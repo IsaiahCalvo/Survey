@@ -41,8 +41,7 @@ function project() {
   };
   const files = () => [...docs.values()].map((doc) => ({ id: doc.id, markers: doc.markers, plotJob: doc.meta[PLOT_JOB_META] || null, walkDevices: doc.meta[WALK_DEVICES_META] || null }));
   const bring = (job, more = {}) => sendWalkToProject({
-    ...more,
-    supabase: null, walk: jobToWalk(job, []), template, moduleId: 'm1', categoryFor: { 'entry:e-cam': 'c-cam' },
+    supabase: null, walk: jobToWalk(job, []), template, moduleId: 'm1', ...more, categoryFor: { 'entry:e-cam': 'c-cam' },
     deletedHere: deletedJobDevices(files(), 'job-1'), homes: deviceHomes(files(), 'job-1'),
     download: async () => ({ data: new Blob(['pdf']), error: null }),
     addPdfToProject: async (_file, name) => {
@@ -451,4 +450,35 @@ test('a red line the field drew stays one mark when the as-built comes, keeps a 
   });
   assert.deepEqual(back.annotations.map((mark) => [mark.id, mark.untouched, mark.style.width]), [['field-mark-red-1', undefined, 5]]);
   assert.ok(back.inspectedMarkups.some((mark) => mark.id === 'field-mark-red-2'), 'Plot is told it is gone');
+});
+
+test('two crews on one job: a job that comes again adds the other crew\'s lines and answers to this one\'s', async () => {
+  const { mergedNote } = await import('../supabase/functions/_shared/suite/walkthruHandoff.js');
+  assert.equal(mergedNote('Desk', 'Desk\nOne', 'Desk\nTwo'), 'Desk\nOne\nTwo');
+  assert.equal(mergedNote('Desk\nLadder', 'Desk\nLadder\nOne', 'Desk'), 'Desk\nOne', 'a line taken out here stays out');
+  assert.equal(mergedNote('Desk', 'Desk 2', 'Desk 3'), 'Desk 3', 'both changed one line: this one stays');
+  assert.equal(mergedNote('Desk', 'Desk 2', 'Desk'), 'Desk 2');
+});
+
+test('two crews on one job: a send back says what the note and answers were, and the job that comes again brings both crews', async () => {
+  const listed = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-cam', name: 'Camera', libraryEntryId: 'e-cam', checklist: [{ id: 'cable', text: 'Cable in' }, { id: 'plate', text: 'Plate on' }] }] }] };
+  const answer = (id, label, selection) => ({ id, label, selection });
+  const job = (more) => plotJob([{ ...item(1), ...more }, item(2)]);
+  const p = project();
+  await p.bring(job({ notes: 'Desk note', checklistAnswers: [answer('plate', 'Plate on', 'Y')] }), { template: listed });
+  const marker = () => p.docs.get('doc-1').markers[p.keyOf('doc-1', 'cam-1')];
+  assert.deepEqual((await p.sendBack()).items, [], 'nothing changed, nothing sent');
+
+  marker().note = { ...marker().note, text: 'Desk note\nCrew two' };
+  marker().checklistResponses = { ...marker().checklistResponses, cable: { selection: 'N' } };
+  const [back] = (await p.sendBack()).items;
+  assert.deepEqual(back.was, { notes: 'Desk note', answers: { plate: 'Y' } });
+  assert.equal(back.notes, 'Desk note\nCrew two');
+
+  // Crew one's line and its other answer to Plate on, taken in Plot meanwhile.
+  await p.bring(job({ notes: 'Desk note\nCrew one', checklistAnswers: [answer('plate', 'Plate on', 'N')] }), { template: listed });
+  assert.equal(marker().note.text, 'Desk note\nCrew one\nCrew two');
+  assert.deepEqual([marker().checklistResponses.plate.selection, marker().checklistResponses.cable.selection], ['N', 'N']);
+  const [again] = (await p.sendBack()).items;
+  assert.deepEqual(again.was, { notes: 'Desk note\nCrew one', answers: { plate: 'N' } });
 });

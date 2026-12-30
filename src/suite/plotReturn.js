@@ -254,7 +254,7 @@ function changesOnly(item, sent, photographed) {
   const retagged = item.tag !== sent.tag;
   const relocated = Boolean(item.location) && item.location !== sent.location;
   const placed = PLACES.some((key) => item[key]);
-  const noted = EVIDENCE.some((key) => !same(item[key], sent[key]));
+  const noted = Boolean(item.was) || EVIDENCE.some((key) => !same(item[key], sent[key]));
   if (!moved && !retagged && !relocated && !placed && !noted && !photographed) return null;
   if (!moved) delete out.position;
   if (!retagged) delete out.tag;
