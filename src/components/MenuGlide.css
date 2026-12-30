@@ -59,7 +59,7 @@
 
 /* Delete, Sign out: the same press, one step deeper red. */
 .menu-glide[data-danger]:has(~ :is([role='menuitem'], [role='option'], [role='menuitemradio'], [role='menuitemcheckbox']):active:not(:disabled):not([aria-disabled='true'])) {
-  background: color-mix(in srgb, var(--danger) 32%, transparent);
+  background: color-mix(in srgb, var(--danger-press) 14%, var(--pressed));
   transition-property: opacity, transform, width, height;
 }
 
