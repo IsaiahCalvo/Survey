@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fitTextBoxToWords, growTextBoxToFit, isTextSideHandle, probeStyleValue } from '../src/utils/textBoxFit.js';
+import { fitTextBoxToWords, growTextBoxToFit, isTextSideHandle, probeStyleValue, textBoxAfterResize } from '../src/utils/textBoxFit.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
 test('only the left / right grabbers rewrap', () => {
@@ -30,11 +30,11 @@ test('a turned box keeps its turned top-left corner', () => {
 
 test('single and group side resizes grow text to fit', () => {
   const hook = readFileSync(new URL('../src/hooks/useSVGInteraction.js', import.meta.url), 'utf8');
-  // DELIBERATE CHANGE (2026-11-10): with Nightly 'text-fit-height' the same
-  // calls fit both ways (fitTextBoxToWords); without it they only grow.
-  const fit = "\\(isFeatureOn\\('text-fit-height'\\) \\? fitTextBoxToWords : growTextBoxToFit\\)";
-  assert.match(hook, new RegExp(`if \\(obj\\.height && isTextSideHandle\\(ds\\.handleId\\)\\) \\{\\s*(//[^\\n]*\\s*)*Object\\.assign\\(obj, ${fit}\\(obj, measureTextContentHeight\\(obj\\)\\)\\);`));
-  assert.match(hook, new RegExp(`Object\\.assign\\(target, ${fit}\\(target, measureTextContentHeight\\(target\\)\\)\\);`));
+  // DELIBERATE CHANGE (KAL-1065): the live picture of a single box and its
+  // save share textBoxAfterResize (tested below), so the box can't jump.
+  assert.equal(hook.split('textBoxAfterResize(').length - 1, 2);
+  assert.match(hook, /fit: isFeatureOn\('text-fit-height'\), measure: measureTextContentHeight/);
+  assert.match(hook, /Object\.assign\(target, \(isFeatureOn\('text-fit-height'\) && markKindOf\(target\) !== 'stamp' \? fitTextBoxToWords : growTextBoxToFit\)\(target, measureTextContentHeight\(target\)\)\);/);
 });
 
 test('Nightly text-fit-height: a side drag fits the box to its words both ways', () => {
@@ -62,4 +62,16 @@ test('the words are measured with the wrap the page draws them with', () => {
   // line off when narrowed (KAL-975).
   const source = readFileSync(new URL('../src/utils/textContentMeasure.js', import.meta.url), 'utf8');
   assert.match(source, /buildPlainTextContentStyle\(\{[^}]*wrapWords: textWrapsWords\(obj\),\s*\}\)/);
+});
+
+test('a side drag fits a text box to its words, and only grows a stamp', () => {
+  const drag = { scaleX: 2, scaleY: 1, left: 10, top: 20 };
+  const how = { side: true, fit: true, measure: () => 14 };
+  const box = { type: 'textbox', width: 100, height: 60, text: 'APPROVED' };
+  const fitted = textBoxAfterResize(box, drag, {}, how);
+  assert.equal(fitted.width, 200);
+  assert.ok(fitted.height < 60);
+  const stamp = textBoxAfterResize({ ...box, data: { stampPreset: 'approved' } }, drag, {}, how);
+  assert.equal(stamp.height, 60);
+  assert.equal(textBoxAfterResize(box, { ...drag, scaleY: 2 }, {}, { ...how, side: false }).height, 120);
 });

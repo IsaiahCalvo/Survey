@@ -658,6 +658,10 @@ test('every app-navigation Playwright harness has a machine-enforced auth classi
         source.includes("throw new Error('The evals run on the local database only.")
         && source.includes("throw new Error('The evals open the app on this machine only.")
         && !/loadVerifiedTestAccounts/.test(source);
+    } else if (relativePath.startsWith('scripts/evals/areas/')) {
+      // Cases for the evals: lib.mjs above opens every window and signs in.
+      // A case may not start a browser or reach the accounts by itself.
+      classified = !/playwright|createClient|auth\.admin|signInWithPassword|loadVerifiedTestAccounts/.test(source);
     } else if (relativePath.startsWith('debug/scenarios/')) {
       classified = true; // debug config above disables real auto-login.
     } else if (relativePath === 'scripts/prod-smoke.mjs') {

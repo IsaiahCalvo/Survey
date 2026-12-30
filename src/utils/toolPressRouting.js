@@ -140,7 +140,9 @@ export function textMarkUnderCalloutBand(target, x, y, objects) {
   return isTextLikeAnnotation(objects?.[Number(mark?.getAttribute('data-annotation-index'))]) ? mark : null;
 }
 
-const GRIP_SELECTOR = '[data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-text-range-handle-hit-target], [data-box-move-grip], [data-add-vertex]';
+// The dots at a line's ends and its bend count too (KAL-1065): with Pan on, a
+// press right on one moved the page, and only the pad round it took the drag.
+const GRIP_SELECTOR = '[data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-text-range-handle-hit-target], [data-box-move-grip], [data-add-vertex], [data-line-grabber], [data-handle]';
 
 /**
  * Is a press outside this layer's page on one of its picked mark's grips,

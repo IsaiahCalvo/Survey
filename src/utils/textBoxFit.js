@@ -4,6 +4,7 @@
 // a single box and for text in a group. The box only grows: a box the user
 // made taller than its words keeps its height.
 import { TEXT_PADDING } from './textEditCommit.js';
+import { markKindOf } from './markKind.js';
 
 /** Does this grabber only change a text box's width (left / right side)? */
 export function isTextSideHandle(handleId) {
@@ -62,6 +63,24 @@ export function fitTextBoxToWords(obj, naturalInnerHeight, padding = TEXT_PADDIN
     top: top - (dh / 2) * (1 - Math.cos(rad)),
     height: needed,
   };
+}
+
+/**
+ * A text box as a drag of its grabber leaves it. The live picture and the save
+ * both ask here, so the box never jumps on letting go (KAL-1065). A side drag
+ * fits the height to the words; a stamp's words sit in a frame of its own
+ * size, so it only grows (pulled wider, "APPROVED" lost half its height).
+ */
+export function textBoxAfterResize(obj, { scaleX, scaleY, left, top }, original, { side = false, fit = false, measure = () => null } = {}) {
+  const box = {
+    left, top, scaleX: 1, scaleY: 1,
+    width: (obj.width || 100) * Math.abs(scaleX / (original?.scaleX || 1)),
+    ...(obj.height ? { height: obj.height * Math.abs(scaleY / (original?.scaleY || 1)) } : null),
+  };
+  if (!box.height || !side) return box;
+  const sized = { ...obj, ...box };
+  const stamp = markKindOf(obj) === 'stamp';
+  return { ...box, ...(fit && !stamp ? fitTextBoxToWords : growTextBoxToFit)(sized, measure(sized)) };
 }
 
 // A React style value as a DOM style string: React writes these keys as bare

@@ -2117,6 +2117,17 @@ const BookmarksPanel = ({
     );
   }
 
+  const toggleCreateMenu = (event) => {
+    addButtonRef.current = event.currentTarget;
+    const hasPageDraft = newBookmarkPages && newBookmarkPages !== autoBookmarkPagesRef.current;
+    if (!showCreateMenu && !hasPageDraft && pageNum > 0) {
+      const autoPage = String(numPages ? Math.min(pageNum, numPages) : pageNum);
+      autoBookmarkPagesRef.current = autoPage;
+      setNewBookmarkPages(autoPage);
+    }
+    setShowCreateMenu(!showCreateMenu);
+  };
+
   return (
     <div style={{
       display: 'flex',
@@ -2172,16 +2183,7 @@ const BookmarksPanel = ({
             action="add"
             label="Add bookmark"
             aria-expanded={showCreateMenu}
-            onClick={(event) => {
-              addButtonRef.current = event.currentTarget;
-              const hasPageDraft = newBookmarkPages && newBookmarkPages !== autoBookmarkPagesRef.current;
-              if (!showCreateMenu && !hasPageDraft && pageNum > 0) {
-                const autoPage = String(numPages ? Math.min(pageNum, numPages) : pageNum);
-                autoBookmarkPagesRef.current = autoPage;
-                setNewBookmarkPages(autoPage);
-              }
-              setShowCreateMenu(!showCreateMenu);
-            }}
+            onClick={toggleCreateMenu}
           />
               {/* In the rail's title row the menu spans the row: the icons'
                   own box is only as wide as two buttons (and their loadout
@@ -2431,9 +2433,11 @@ const BookmarksPanel = ({
                 color: 'var(--text-3)',
                 fontSize: '13px',
                 lineHeight: 1.4,
+                textWrap: 'balance',
                 userSelect: 'none'
               }}>
-                No bookmarks yet. Create one to get started.
+                No bookmarks yet. Bookmark a page to come back to it.
+                <button type="button" className="hub-btn panel-empty__btn" onClick={toggleCreateMenu}>Add bookmark</button>
               </div>
             ) : (
               <div ref={bookmarkListRef} data-bookmark-tree-list style={{ margin: 0, padding: 0 }}>

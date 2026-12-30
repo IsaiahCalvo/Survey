@@ -1406,6 +1406,12 @@ html[data-mobile-viewport="locked"] .mobile-pdf-header__page-input {
   border-radius: 50%;
   font-size: 10px;
   font-weight: 600;
+  transition: opacity var(--motion-dialog) var(--ease-out);
+}
+/* The face is wider than the 8px a sheet leaves at the side, so a bright
+   sliver of it stuck out beside every open sheet (KAL-1065). */
+body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([data-sheet-parked]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .mobile-pdf-tools__avatar {
+  opacity: 0;
 }
 
 /* The status dot (Astryx AvatarStatusDot): a third of the face plus a 2px
@@ -3201,6 +3207,13 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
   background: rgba(0, 0, 0, 0.01);
   border: 0;
   z-index: 6650;
+}
+/* Opened straight from the settings strip there is no sheet under it, so it
+   dims the page itself, as every other phone sheet does (and Drawboard's own
+   colour sheet). Over a settings sheet it adds nothing: that one dims already. */
+html:not(:has(.mobile-pdf-sheet-backdrop)) .mobile-pdf-colorpicker-backdrop {
+  background: rgba(0, 0, 0, 0.3);
+  animation: mobilePdfBackdropIn var(--motion-dialog) var(--ease-out);
 }
 
 /* Boards 17 & 18: the picker is a bottom sheet in the shared sheet frame. It was

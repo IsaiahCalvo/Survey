@@ -31,7 +31,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import DismissBarrier from './DismissBarrier';
 import { loadRecentColors, rememberRecentColor, normaliseRecentColor, hexDigits, RECENT_COLORS_MAX } from '../utils/recentColors';
-import { swatchCheckInk, swatchRingColour, needsSwatchHairline, normaliseQuickColour } from '../utils/quickStylePresets';
+import { swatchCheckInk, swatchRingColour, needsSwatchHairline, normaliseQuickColour, whiteSwatchEdge } from '../utils/quickStylePresets';
 import { useTooltip } from './Tooltip';
 
 /*
@@ -1000,7 +1000,7 @@ const CompactColorPicker = ({
                         }}
                     >
                         <span
-                            className={`hero-swatch__fill${needsSwatchHairline(preset) ? ' has-hairline' : ''}`}
+                            className={`hero-swatch__fill${needsSwatchHairline(preset) ? ' has-hairline' : ''}${whiteSwatchEdge(preset)}`}
                             style={{ background: preset }}
                         >
                             {isSelected && (
@@ -1076,7 +1076,7 @@ const CompactColorPicker = ({
                             '--hero-swatch-ring': swatchRingColour(isTransparent ? '#ffffff' : swatch),
                         }}
                     >
-                        <span className="hero-swatch__fill" style={isFirstCell && lastMatchRef.current.toggle ? CHECKER_FILL : background}>
+                        <span className={`hero-swatch__fill${isTransparent ? '' : whiteSwatchEdge(swatch)}`} style={isFirstCell && lastMatchRef.current.toggle ? CHECKER_FILL : background}>
                         {isFirstCell && lastMatchRef.current.toggle && (
                             <span
                                 className={`hero-swatch__morph${morphOn && isMatchSlot ? ' is-on' : ''}`}

@@ -28,6 +28,7 @@ nothing else running on the machine.
 | Area | What it holds |
 | --- | --- |
 | `marks` | drawing, moving, undo, copies, pen speed |
+| `use` | every mark in use, on a phone and a computer: picked in the middle and at each edge, at full page and four times, dragged, sized, turned; arrowheads, near squares, every drawer. Its rules (`use-look.mjs`) take another app's selectors too |
 | `keys` | every tool key, focus ring, menus by keyboard |
 | `look` | sizes, contrast, overlap, light and dark, two window sizes |
 | `motion` | panels, menus and tool rows: no flash, no jump, no slow frame |

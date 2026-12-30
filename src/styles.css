@@ -1585,6 +1585,8 @@ input[type="text"].survey-marker-name-inline:focus {
   background: var(--sp-bg);
 }
 
+/* The one button under an empty side panel's words. */
+.panel-empty__btn { display: block; margin: 12px auto 0; }
 .spaces-list__empty {
   /* Same size and inset as the other panels' "nothing here yet" line. */
   padding: 32px 20px;
@@ -1592,6 +1594,7 @@ input[type="text"].survey-marker-name-inline:focus {
   font-size: 13px;
   line-height: 1.4;
   text-align: center;
+  text-wrap: balance;
 }
 
 /* A space: no card. Its line (and, open, its nested lines) sit straight on
@@ -1794,7 +1797,7 @@ input[type="text"].space-card__name:focus-visible {
   width: var(--sp-knob);
   height: var(--sp-knob);
   border-radius: 50%;
-  background: var(--text-1);
+  background: var(--text-3);
   transform: translate(0, -50%);
   transition: transform 0.2s ease, background var(--state-time, 0.2s) var(--state-ease, ease);
   pointer-events: none;

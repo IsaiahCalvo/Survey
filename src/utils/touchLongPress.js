@@ -39,7 +39,7 @@ export const TOUCH_MENU_ROW_PX = 44;
 export const PRESS_HANDLE_SELECTOR = [
   '[data-resize-handle]', '[data-rotation-handle]', '[data-handle-hit-pad]',
   '[data-box-move-grip]', '[data-add-vertex]', '[data-curve-handle]',
-  '[data-line-grabber]', '[data-callout-grabber]',
+  '[data-line-grabber]', '[data-handle]', '[data-callout-grabber]',
   '[data-counter-rotate-grabber]', '[data-caption-turn-grabber]',
   '[data-text-range-handle-hit-target]',
 ].join(', ');

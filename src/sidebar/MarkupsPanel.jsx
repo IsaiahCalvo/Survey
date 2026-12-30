@@ -22,7 +22,7 @@ import ListItemContextMenu from '../components/ListItemContextMenu.jsx';
 import { listMenuPointFrom } from '../utils/listContextMenu.js';
 import { copyText } from '../utils/appContextMenuItems.js';
 import { isFeatureOn } from '../featureFlags.js';
-import { needsSwatchHairline } from '../utils/quickStylePresets.js';
+import { needsSwatchHairline, whiteSwatchEdge } from '../utils/quickStylePresets.js';
 import { markNotePreview } from '../utils/markNote.js';
 import { listCommentPeople } from '../services/markComments.js';
 import {
@@ -357,7 +357,7 @@ export default function MarkupsPanel({
                     if (point) setRowMenu({ row, ...point });
                   }}
                 >
-                  <span className={`markups-panel__dot${needsSwatchHairline(row.color) ? ' has-hairline' : ''}`} style={{ background: row.color || 'var(--text-3)' }} aria-hidden="true" />
+                  <span className={`markups-panel__dot${needsSwatchHairline(row.color) ? ' has-hairline' : ''}${whiteSwatchEdge(row.color)}`} style={{ background: row.color || 'var(--text-3)' }} aria-hidden="true" />
                   <span className="markups-panel__main">
                     <span className="markups-panel__title">
                       {/* A caption that already holds the reading ("Room 101 · 17' 0\"")

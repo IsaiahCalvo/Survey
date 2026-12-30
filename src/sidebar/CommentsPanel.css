@@ -18,12 +18,12 @@
   margin: 0;
   padding: 32px 20px;
   text-align: center;
+  text-wrap: balance;
   color: var(--text-3);
   font-size: 13px;
   line-height: 1.4;
 }
 
-.comments-empty__retry { display: block; margin: 8px auto 0; }
 
 .comments-icon:focus-visible,
 .comments-thread__target--link:focus-visible,

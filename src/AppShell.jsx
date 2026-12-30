@@ -518,6 +518,8 @@ const resolveAnnotationPaint = (bottomToolbarApi, colorPickerTab) => {
     quick,
     // The fill side on its own (the properties panel's Fill colour row).
     fill: isShape ? channel(true) : null,
+    // A Counter's number (the properties panel's Number row).
+    number: tool === 'counter' && isShape ? channel(false) : null,
   };
 };
 

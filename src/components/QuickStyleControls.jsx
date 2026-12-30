@@ -52,6 +52,7 @@ import {
   normaliseQuickColour,
   swatchCheckInk,
   swatchRingColour,
+  whiteSwatchEdge,
 } from '../utils/quickStylePresets';
 import './QuickStyleControls.css';
 
@@ -163,7 +164,7 @@ export function QuickColourDots({
             onClick={() => onPick?.(colour)}
           >
             <span
-              className={`quick-style__dot-fill hero-swatch__fill${needsSwatchHairline(colour) ? ' has-hairline' : ''}`}
+              className={`quick-style__dot-fill hero-swatch__fill${needsSwatchHairline(colour) ? ' has-hairline' : ''}${whiteSwatchEdge(colour)}`}
             >
               {isCurrent && (
                 <span

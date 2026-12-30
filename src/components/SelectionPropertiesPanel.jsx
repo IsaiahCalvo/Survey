@@ -313,7 +313,7 @@ function Section({ title, children, id }) {
   );
 }
 
-function SliderRow({ label, value, ticks, min, max, unit, onPreview, onCommit, mixed }) {
+function SliderRow({ label, word = label, value, ticks, min, max, unit, onPreview, onCommit, mixed }) {
   const [draft, setDraft] = useState(null);
   const shown = draft ?? (Number.isFinite(Number(value)) ? Number(value) : min);
   const ticksId = `props-ticks-${label.replace(/\s+/g, '-')}`;
@@ -354,7 +354,7 @@ function SliderRow({ label, value, ticks, min, max, unit, onPreview, onCommit, m
   }, [commitDraft]);
   return (
     <div className="props-panel__slider-row">
-      <span className="props-panel__row-label">{label}</span>
+      <span className="props-panel__row-label">{word}</span>
       <input
         type="range"
         min={min}
@@ -625,6 +625,8 @@ export default function SelectionPropertiesPanel({
     arrowheads: tool === 'arrow' || tool === 'line',
     fill: ['rect', 'ellipse', 'polygon', 'cloud', 'text', 'callout', 'counter'].includes(tool),
   };
+  // A Counter has a pin and the number on it, not a line and a fill (KAL-1065).
+  const countPaint = tool === 'counter' && caps.fill && Boolean(paint?.number);
   const mixed = api?.selectionMixed || {};
   // Another pick starts its sliders fresh: a value just set on the last mark never shows on this one.
   const pickKey = picked.list.map((item) => `${item.pageNumber}:${item.typeKey}:${item.id}`).join(' ');
@@ -770,7 +772,44 @@ export default function SelectionPropertiesPanel({
             )}
           </Section>
         )}
-        {caps.stroke !== false && paint && (
+        {countPaint && (
+          <>
+            <Section title="Pin" id="pin">
+              <div className="props-panel__row" data-annotation-color-trigger>
+                <span className="props-panel__row-label">Color</span>
+                <QuickColourDots
+                  {...quickColoursForTool(tool, isFeatureOn('tool-quick-colours'))}
+                  value={paint.quick.color}
+                  onPick={(hex) => paint.quick.apply(hex, paint.quick.opacity)}
+                  onOpenPicker={onOpenColourPicker}
+                />
+              </div>
+              <SliderRow
+                key={`Pin opacity ${pickKey}`}
+                label="Opacity"
+                value={api?.fillOpacity}
+                ticks={OPACITY_TICKS}
+                min={0}
+                max={100}
+                unit="%"
+                onPreview={(v) => api?.handleFillOpacityChange?.(v, { phase: 'preview' })}
+                onCommit={(v) => api?.handleFillOpacityChange?.(v, { phase: 'commit' })}
+              />
+            </Section>
+            <Section title="Number" id="number">
+              <div className="props-panel__row">
+                <span className="props-panel__row-label">Color</span>
+                <QuickColourDots
+                  value={paint.number.color}
+                  colours={FILL_QUICK_COLOURS}
+                  names={FILL_QUICK_COLOUR_NAMES}
+                  onPick={(hex) => paint.number.apply(hex, 1)}
+                />
+              </div>
+            </Section>
+          </>
+        )}
+        {!countPaint && caps.stroke !== false && paint && (
           <Section title="Stroke" id="stroke">
             <div className="props-panel__row" data-annotation-color-trigger>
               <span className="props-panel__row-label">Color</span>
@@ -882,7 +921,7 @@ export default function SelectionPropertiesPanel({
             )}
           </Section>
         )}
-        {caps.fill && (
+        {!countPaint && caps.fill && (
           <Section title="Fill" id="fill">
             {paint?.fill && (
               // Drawboard: a "none" swatch, then white and the presets.
@@ -908,6 +947,7 @@ export default function SelectionPropertiesPanel({
             <SliderRow
               key={`Fill opacity ${pickKey}`}
               label="Fill opacity"
+              word="Opacity"
               value={api?.fillOpacity}
               mixed={Boolean(mixed.fillOpacity)}
               ticks={OPACITY_TICKS}
@@ -962,6 +1002,7 @@ export default function SelectionPropertiesPanel({
             <SliderRow
               key={`Text opacity ${pickKey}`}
               label="Text opacity"
+              word="Opacity"
               value={Math.round(textParts.opacity * 100)}
               ticks={OPACITY_TICKS}
               min={5}

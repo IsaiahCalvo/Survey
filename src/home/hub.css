@@ -511,10 +511,13 @@ html[data-theme="light"] .survey-hub {
 /* PDF page placeholder thumbnail */
 .survey-hub .pdf-thumb {
   background: #ffffff;
-  border-radius: 4px;
+  /* The edge of a real page preview (PdfPageThumb). A shadow was cut off by
+     the row's box and stood beside the page as two grey bars (KAL-1065). */
+  border: 1px solid var(--ink-500);
+  box-sizing: border-box;
+  border-radius: 2px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.3);
 }
 /* Audit 2026-11-09: the stand-in shown while a page preview loads (or when
    it cannot draw) is a plain sheet with a few faint lines of "text", so the

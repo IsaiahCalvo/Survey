@@ -209,6 +209,7 @@ import {
   applyPageAffineToInkObject,
   createInkPathAffine,
 } from '../utils/inkGeometryTransform.js';
+import { rebuildResizedPaperInk } from '../utils/selectionRestyle.js';
 import { pureTranslationOf, translatePathSegmentsToD } from '../utils/svgPathBake.js';
 import {
   ANNOTATION_VISIBILITY_SCOPE,
@@ -6775,7 +6776,7 @@ const SVGAnnotationLayerBody = memo(({
             style={{ userSelect: 'none', WebkitUserSelect: 'none' }}
             data-edit-entry-kind={editEntryTargetsMounted ? 'callout' : undefined}
             data-pan-edit-entry={editEntryTargetsMounted ? 'true' : undefined}
-            onPointerEnter={() => handleCalloutPointerEnter(displayCallout.id)}
+            onPointerEnter={(e) => handleCalloutPointerEnter(displayCallout.id, e)}
             onPointerLeave={() => handleCalloutPointerLeave(displayCallout.id)}
           >
             {hitTargets}
@@ -6801,7 +6802,7 @@ const SVGAnnotationLayerBody = memo(({
           // resolveAnnotationAt resolves the callout id from.
           data-edit-entry-kind={editEntryTargetsMounted ? 'callout' : undefined}
           data-pan-edit-entry={editEntryTargetsMounted ? 'true' : undefined}
-          onPointerEnter={() => handleCalloutPointerEnter(displayCallout.id)}
+          onPointerEnter={(e) => handleCalloutPointerEnter(displayCallout.id, e)}
           onPointerLeave={() => handleCalloutPointerLeave(displayCallout.id)}
         >
           {calloutCopyOrigin}
@@ -7079,7 +7080,14 @@ const SVGAnnotationLayerBody = memo(({
     }
     const absoluteCoordPath = isAbsoluteCoordPath(obj);
     const usesPathPageResize = String(obj?.type || '').toLowerCase() === 'path'
-      && Array.isArray(visualTransform?.resize?.pageMatrix);
+      && visualTransform?.id === i
+      && Array.isArray(visualTransform.resize?.pageMatrix);
+    if (usesPathPageResize) {
+      // Drawn as it will be saved: ink keeps its width while it is sized.
+      // Stretched, a highlighter jumped 4 px on letting go (KAL-1065).
+      renderObj = rebuildResizedPaperInk(applyPageAffineToInkObject(obj, visualTransform.resize.pageMatrix), obj);
+      renderElement = renderPath(renderObj, i);
+    }
     if (
       visualTransform?.resize
       && visualTransform.id === i
@@ -7251,6 +7259,7 @@ const SVGAnnotationLayerBody = memo(({
       if (typeof visualTransform.id === 'number' && visualTransform.id === i) {
         if (visualTransform.previewObjects?.[i]) return undefined;
         if (visualTransform.resize) {
+          if (usesPathPageResize) return undefined;
           if (Array.isArray(visualTransform.resize.pageMatrix)) {
             return `matrix(${visualTransform.resize.pageMatrix.join(' ')})`;
           }
@@ -7686,8 +7695,10 @@ const SVGAnnotationLayerBody = memo(({
               <g>
                 {/* Pin-shaped hover glow — stroke only so the number + fill
                     show through. pointer-events none; hit detection stays on
-                    the invisible hit-area rect below. */}
-                {annotationIsHovered && (
+                    the invisible hit-area rect below. A picked pin has it too:
+                    it has no box, and beside others you could not tell which
+                    one the handles belong to (KAL-1065). */}
+                {(annotationIsHovered || annotationIsSelected) && (
                   <path
                     d={pinPathD}
                     fill="none"
@@ -9826,9 +9837,8 @@ const SVGAnnotationLayerBody = memo(({
           const tipY = cy + Math.sin(angleRad) * grabberDistance;
           // UX 2026-09-16: invisible hit pad behind the counter's rotate
           // grabber — the grabber + 4 px on a mouse (w63), 44 pt on a finger. It is the only grabber on a selected
-          // counter, so nothing crowds it. The drag handlers live on both the
-          // pad and the visible dot because this grabber captures the pointer
-          // on whichever element was pressed.
+          // counter, so nothing crowds it. It takes every press; the visible
+          // dot takes none.
           const counterHitPad = resolveHandleHitPadPageSize({
             inputKind,
             inverseScale: clampInverseScale(inverseScale),
@@ -9927,18 +9937,13 @@ const SVGAnnotationLayerBody = memo(({
                 strokeWidth={besideGrip ? 1 : 1.5}
                 vectorEffect="non-scaling-stroke"
                 style={{
-                  // UX: rotation handle is the only interactive chrome in counter
-                  // selection mode (Shottr UX). The turn grabber's pointing hand
-                  // (utils/handleCursors.js); pointer-events 'auto' so it remains
-                  // hit-testable even though the surrounding SVG layer flips to
-                  // pointer-events:none in edit mode.
-                  cursor: ROTATE_HANDLE_CURSOR,
-                  pointerEvents: 'auto',
+                  // The pad under it takes the press. This circle carries no grip
+                  // name, so with Pan on a press on it moved the page (KAL-1065).
+                  pointerEvents: 'none',
                   // UX: same scale as handleR above (clamped, so the shadow
                   // stops growing on extreme zoom-out). Matches SVGSelectionOverlay.
                   filter: `drop-shadow(0 ${1 * is}px ${3 * is}px rgba(0,0,0,0.25))`,
                 }}
-                {...counterRotateHandlers}
               />
               {besideGrip && (
                 <image href={rotateIconSvg} x={tipX - gripIcon / 2} y={tipY - gripIcon / 2} width={gripIcon} height={gripIcon} pointerEvents="none" />
@@ -10005,12 +10010,13 @@ const SVGAnnotationLayerBody = memo(({
               resizeObjType === 'path'
               && Array.isArray(visualTransform.resize.pageMatrix)
             ) {
-              bbox = getAnnotationBBox(
+              bbox = getAnnotationBBox(rebuildResizedPaperInk(
                 applyPageAffineToInkObject(
                   obj,
                   visualTransform.resize.pageMatrix,
                 ),
-              );
+                obj,
+              ));
             } else if (resizeObjType === 'line') {
               // UX 2026-04-19 / 20: live-resize bbox for lines.
               // Mirrors the shifted-final-points math used by the
