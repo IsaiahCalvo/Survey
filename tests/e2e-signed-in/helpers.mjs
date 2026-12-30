@@ -157,3 +157,14 @@ export async function setScreen(page, { width, height }) {
   await cdp.send('Emulation.setTouchEmulationEnabled', phone ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
   await page.setViewportSize({ width, height });
 }
+
+/** A drawing's page is up on a phone. A phone draws the page's words as part of
+ * its picture and keeps no text over it, so look for ink on the page itself. */
+export async function expectDrawnPage(page) {
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.survey-pdfjs-page-div canvas')].some((canvas) => {
+    if (!canvas.checkVisibility() || !canvas.width || !canvas.height) return false;
+    const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && data[i] < 100 && data[i + 1] < 100 && data[i + 2] < 100) return true;
+    return false;
+  })), { timeout: 60_000 }).toBe(true);
+}

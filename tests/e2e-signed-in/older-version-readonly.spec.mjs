@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test, setScreen } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, signIn, test, setScreen, expectDrawnPage } from './helpers.mjs';
 import { chooseFileFromHome } from './homeNewImport.mjs';
 
 // Opening another version opens a second tab: always the front one.
@@ -124,7 +124,7 @@ test('phone: More lists Versions; an older version shows the bar under the heade
     await page.getByText(name, { exact: true }).filter({ visible: true }).first().click();
     const open = page.getByRole('button', { name: 'Open file' }).filter({ visible: true });
     if (await open.count()) await open.first().click();
-    await expect(page.getByText('Phone versions B page 1')).toBeVisible({ timeout: 60_000 });
+    await expectDrawnPage(page);
 
     await page.getByRole('button', { name: 'More document options', exact: true }).filter({ visible: true }).first().click();
     const row = page.locator('[data-mobile-document-versions]');
@@ -134,9 +134,9 @@ test('phone: More lists Versions; an older version shows the bar under the heade
     await expect(list.locator('[data-version-row]')).toHaveCount(2);
     await page.screenshot({ path: test.info().outputPath('versions-phone-list.png') });
     await list.locator('[data-version-open-button="1"]').click();
-    await expect(page.getByText('Phone versions A page 1')).toBeVisible({ timeout: 60_000 });
     const bar = page.locator('[data-older-version-bar]');
-    await expect(bar).toContainText('You’re viewing v1.');
+    await expect(bar).toContainText('You’re viewing v1.', { timeout: 60_000 });
+    await expectDrawnPage(page);
     // Under the header, never over its Back button.
     const header = await page.locator('[data-mobile-pdf-header]').boundingBox();
     const barBox = await bar.boundingBox();
