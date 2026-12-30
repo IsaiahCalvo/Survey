@@ -16356,12 +16356,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   // refs, so it needs no account and no internet.
   const suitePageLocationsRef = useRef(suitePageLocations);
   suitePageLocationsRef.current = suitePageLocations;
+  const templateVersionsRef = useRef(null);
+  templateVersionsRef.current = () => (appTemplates || []).map(surveyTemplateVersionForDocument);
   const readForJobFile = useCallback(async () => ({
     pdf: await getExportSourcePdfRef.current(),
     markers: surveyMarkersRef.current || {},
     // A hidden layer stays out, as in every other export.
     annotationsByPage: withoutHiddenLayers(annotationsByPageRef.current || {}, hiddenLayerIdsRef.current),
     pageLocations: suitePageLocationsRef.current,
+    versions: templateVersionsRef.current(),
     measureScales: measureScaleMetaRef.current,
     layers: layerStateRef.current,
     native: { ...documentMarksForExport(), deletedPdfAnnotations: deletedPdfAnnotationsRef.current },

@@ -17,6 +17,16 @@ export function isWaitingMarker(marker) {
   return /^suite:/.test(String(marker?.categoryId ?? ''));
 }
 
+/** Whether a person worked on this marker's checklist: a send never takes that away. */
+export const hasAnswers = (marker) => Object.values(marker.checklistResponses || {})
+  .some((answer) => (answer && typeof answer === 'object' ? Object.entries(answer).some(([key, value]) => key !== 'label' && (Array.isArray(value) ? value.length : value)) : answer));
+
+/**
+ * A waiting device with answers to the checklist of a Category that is gone here. Only that Category, or one with
+ * its name, takes it: under the Category for all doors its answers would be seen nowhere. A person picks for it.
+ */
+export const keepsToItsOwn = (marker) => Boolean(marker?.suiteLeft) && !marker.deleted && isWaitingMarker(marker) && hasAnswers(marker);
+
 export function waitingCategoryId(type) {
   const name = [clean(type?.doorCode), clean(type?.doorType)].filter(Boolean).join(' ') || clean(type?.name);
   return name ? `suite:name:${name}` : `suite:${type?.id ?? 'unknown'}`;

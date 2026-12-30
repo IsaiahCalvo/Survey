@@ -20,6 +20,7 @@ import {
 import { deletedJobDevices } from './walkSheets.js';
 import { PLOT_JOB_META, SENT_TO_PLOT_META, copyKey, leftOutHere } from './walkthruHandoff.js';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
+import { templateVersions } from './goneCategories.js';
 
 const words = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const baseName = (name) => String(name || '').trim().replace(/\.(pdf|kvjob)$/i, '');
@@ -84,7 +85,7 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
 }
 
 /** The Project's current documents (or the one asked for) with their markers, marks and Plot job. */
-export async function readReturnDocuments({ client, projectId, documentId = null, openDoc }) {
+export async function readReturnDocuments({ client, projectId, documentId = null, openDoc, templates = [] }) {
   // Only current files: an older version of a sheet holds the same devices
   // with their old Tags, and the first one read would win (#2632).
   // One document is read wherever it is: it may be in no Project, or go to another one.
@@ -107,6 +108,7 @@ export async function readReturnDocuments({ client, projectId, documentId = null
         sentToPlot: structuredClone(handle.getMeta(SENT_TO_PLOT_META) || null),
         measureScales: handle.getMeta(MEASURE_SCALES_META_KEY) || null,
         marks: handle.getByPage() || {},
+        versions: templateVersions(handle, templates),
       });
     } finally {
       await handle.destroy?.();

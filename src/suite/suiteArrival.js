@@ -5,7 +5,7 @@
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
 import { PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
-import { askGoneCategories, knownCategoryIds } from './goneCategories.js';
+import { askGoneCategories, knownCategoryIds, templateVersions } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { markInWalk, pageTitle } from './jobSheets.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
@@ -150,8 +150,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
         jobMarks: marksStillHere(handle),
         markPages: Object.fromEntries((handle.getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.sourceId).map((entry) => [entry.sourceId, entry.pageNumber])),
-        versions: templates.map((template) => handle.getMeta(`surveyTemplateBinding:${template.id}`))
-          .filter((binding) => binding?.used && binding.snapshot).map((binding) => binding.snapshot),
+        versions: templateVersions(handle, templates),
       };
     } finally {
       await handle.destroy?.();

@@ -1,7 +1,7 @@
 import JSZip from 'jszip';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
-import { fieldEvidence, pointToPage } from './jobReturn.js';
+import { checklistWords, fieldEvidence, pointToPage } from './jobReturn.js';
 import { surveyMarkups } from './surveyMarkup.js';
 import { takeRedactions } from './walkMarkup.js';
 import { MEASURE_UNITS, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects } from '../utils/measure/measureScale.js';
@@ -40,7 +40,8 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
   // Page 2 before page 10, whatever order the list came in.
   const inOrder = [...documents].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true }));
   for (const doc of inOrder) {
-    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native } = await readDocument(doc);
+    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions } = await readDocument(doc);
+    const wordsOf = checklistWords(checklistLabelOf, versions);
     bytes += pdf.size;
     if (bytes > limit) throw new Error('The project PDFs exceed the 150 MB transfer limit.');
     const sizes = await pageSizes(pdf);
@@ -83,7 +84,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
             ...(marker.libraryEntryId ? { categoryEntryId: marker.libraryEntryId } : {}),
             ...(marker.libraryTypeEntryId ? { typeEntryId: marker.libraryTypeEntryId } : {}),
           },
-          ...fieldEvidence(marker, checklistLabelOf),
+          ...fieldEvidence(marker, wordsOf),
           building: marker.building, wing: marker.wing, floor: marker.floor, location: marker.location,
           mediaIds: own.map((record) => record.mediaId), source: source(marker.id || key),
         });

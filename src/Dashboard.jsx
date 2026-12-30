@@ -3005,7 +3005,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const readPageSizes = (pdf) => readPdfPageSizes(pdf, loadPdfjs);
     const picked = file ? await (await import('./suite/jobPackage.js')).openJobFile(file) : null;
     const openDoc = (id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false });
-    const documents = await ret.readReturnDocuments({ client: supabase, projectId: project?.id || null, documentId, openDoc });
+    const documents = await ret.readReturnDocuments({ client: supabase, projectId: project?.id || null, documentId, openDoc, templates });
     if (picked) return ret.plotReturnFromFile({ ...picked, size: file.size, documents, libraryOf: transferCategory, templates, readPageSizes, openDoc, ...photos });
     return ret.buildPlotReturn({
       client: supabase, projectId: project?.id || null, documents, libraryOf: transferCategory, templates, openDoc, ...photos,
@@ -3056,7 +3056,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // file" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
   const packJobFile = async ({ project, documents: rows, readDocument = null, onPacked }) => {
-    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }] = await Promise.all([
+    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }] = await Promise.all([
       import('./suite/surveyJobExport.js'),
       import('./suite/jobReturn.js'),
       import('./services/surveyMediaService.js'),
@@ -3065,6 +3065,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./suite/walkthruHandoff.js'),
       import('./home/projectExportRun.js'),
       import('./services/waitingMarkerMedia.js'),
+      import('./suite/goneCategories.js'),
     ]);
     const waiting = new Map(); // photos and recordings not sent yet, by path
     const [{ MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }, { EMBEDDED_IMPORT_MARKER_KEY }] = await Promise.all([import('./utils/measure/measureScale.js'), import('./utils/layers.js'), import('./utils/embeddedImportGate.js')]);
@@ -3076,7 +3077,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return {
           ...(await shownForExport(handle, pdf)),
           markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
-          measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY),
+          measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY), versions: templateVersions(handle, templates),
           native: {
             annotationsByPage: handle.getByPage(), surveyMarkers: handle.getSurveyMarkers(),
             importMarker: handle.getMeta(EMBEDDED_IMPORT_MARKER_KEY) || null, deletedPdfAnnotations: handle.getDeletedPdfAnnotations(),

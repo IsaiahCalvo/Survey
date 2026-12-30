@@ -12,7 +12,7 @@
 // A device that finds none waits (walkthruHandoff.js isWaitingMarker).
 //
 // Pure, so the Node tests run it as it is.
-import { WAITING_MODULE_ID, isWaitingMarker, sameCategoryName } from './walkthruHandoff.js';
+import { WAITING_MODULE_ID, isWaitingMarker, keepsToItsOwn, sameCategoryName } from './walkthruHandoff.js';
 import { categoryRenames, hasOtherCategory } from './categoryChange.js';
 
 const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
@@ -38,9 +38,11 @@ const namesOf = (type) => [type?.doorType, type?.name, ...(type?.aliases || [])]
 function fitsFor(type, entries, kept) {
   const doorType = clean(type?.doorType);
   if (doorType) {
-    const picked = [kept?.[lower(doorType)] || []].flat().flatMap((link) => entries.filter(({ category, moduleId }) => category.id === link.categoryId
-      && (link.moduleId == null || moduleId === link.moduleId)));
-    if (picked.length) return { how: 'kept', fits: picked };
+    const links = [kept?.[lower(doorType)] || []].flat();
+    const at = (link) => entries.filter(({ category, moduleId }) => category.id === link.categoryId && (link.moduleId == null || moduleId === link.moduleId));
+    const picked = links.flatMap(at);
+    // Where the others of its door type are may only be the Category for all doors.
+    if (picked.length) return { how: 'kept', fits: picked, broad: links.every((link) => link.seen || !at(link).length) };
     // The same code and name first; then the name alone, as another job may number it differently.
     for (const same of [
       (name) => lower(name) === lower(typeLabel(type)),
@@ -50,22 +52,24 @@ function fitsFor(type, entries, kept) {
       if (own.length) return { how: 'name', fits: own };
     }
   }
+  // From here on a door type goes by the name of all doors, not by its own.
+  const broad = Boolean(doorType);
   const libraryId = clean(type?.library_entry_id ?? type?.libraryEntryId);
   const linked = libraryId ? entries.filter(({ category }) => clean(category.libraryEntryId) === libraryId) : [];
-  if (linked.length) return { how: 'library', fits: linked };
+  if (linked.length) return { how: 'library', fits: linked, broad };
   const names = namesOf(type);
   for (const name of names) {
     for (const link of [kept?.[lower(name)] || []].flat()) {
       const fits = entries.filter(({ category, moduleId }) => category.id === link.categoryId
         && (link.moduleId == null || moduleId === link.moduleId));
-      if (fits.length) return { how: 'kept', fits };
+      if (fits.length) return { how: 'kept', fits, broad };
     }
   }
   for (const name of names) {
     const same = entries.filter(({ category }) => lower(category.name) === lower(name));
-    if (same.length) return { how: 'name', fits: same };
+    if (same.length) return { how: 'name', fits: same, broad };
     const plural = entries.filter(({ category }) => sameCategoryName(category.name, name));
-    if (plural.length) return { how: 'name', fits: plural };
+    if (plural.length) return { how: 'name', fits: plural, broad };
   }
   return null;
 }
@@ -77,7 +81,8 @@ function fitsFor(type, entries, kept) {
  * @param {object} template
  * @param {{kept?:Record<string,object|object[]>, counts?:Map<string,number>}} [options]
  *   kept: lowercased name -> its link {categoryId, moduleId}, or several, best first; counts: type id -> devices
- * @returns {{categoryFor:Record<string,{categoryId:string,moduleId:string}>, how:Record<string,string>, devices:number}}
+ * @returns {{categoryFor:Record<string,{categoryId:string,moduleId:string,broad?:true}>, how:Record<string,string>, devices:number}}
+ *   broad: a door type that only the Category for all doors fits
  */
 export function matchTypes(types, template, { kept = null, counts = null } = {}) {
   const entries = templateCategories(template);
@@ -95,7 +100,7 @@ export function matchTypes(types, template, { kept = null, counts = null } = {})
   let devices = 0;
   for (const { type, hit } of found) {
     const best = hit.fits.reduce((a, b) => (perModule.get(b.moduleId) > perModule.get(a.moduleId) ? b : a));
-    categoryFor[type.id] = { categoryId: best.category.id, moduleId: best.moduleId };
+    categoryFor[type.id] = { categoryId: best.category.id, moduleId: best.moduleId, ...(hit.broad ? { broad: true } : {}) };
     how[type.id] = hit.how;
     devices += countOf(type);
   }
@@ -127,7 +132,7 @@ export function templateOfCategory(templates, categoryId, moduleId = null) {
  * @param {Iterable<object>} markers  the Project's markers
  * @returns {{kept:Record<string,{categoryId:string,moduleId:string}>, sameJob:Map<string,number>, settled:Set<string>}}
  *   kept: a Category name of this job -> the Category most of its devices
- *   have; sameJob: Template id -> how many of this job's devices use it;
+ *   have (`seen` on a door type's: no person picked it); sameJob: Template id -> how many of this job's devices use it;
  *   settled: shared ids of the devices that already have a Category
  */
 export function projectAnswers(walk, markers, templates) {
@@ -142,6 +147,7 @@ export function projectAnswers(walk, markers, templates) {
   const votes = new Map();
   const sameJob = new Map();
   const settled = new Set();
+  const doors = new Set();
   const renames = categoryRenames(walk, markers);
   for (const marker of markers) {
     if (!marker || marker.deleted || marker.deletedAt || !marker.categoryId || isWaitingMarker(marker)) continue;
@@ -154,6 +160,7 @@ export function projectAnswers(walk, markers, templates) {
     // A door type speaks for itself only, never for every "Card reader". A device that
     // got another Category there still has the old one here, which says nothing of the new.
     const from = type && !hasOtherCategory(marker, type, renames) ? type : marker.suiteCategory;
+    if (clean(from?.doorType)) doors.add(lower(from.doorType));
     for (const name of new Set((clean(from?.doorType) ? [from.doorType] : namesOf(from)).map(lower))) {
       const byCategory = votes.get(name) || new Map();
       const key = JSON.stringify([marker.categoryId, marker.moduleId ?? null]);
@@ -165,7 +172,7 @@ export function projectAnswers(walk, markers, templates) {
   for (const [name, byCategory] of votes) {
     const [[key]] = [...byCategory].sort((a, b) => b[1] - a[1]);
     const [categoryId, moduleId] = JSON.parse(key);
-    kept[name] = { categoryId, ...(moduleId != null ? { moduleId } : {}) };
+    kept[name] = { categoryId, ...(moduleId != null ? { moduleId } : {}), ...(doors.has(name) ? { seen: true } : {}) };
   }
   return { kept, sameJob, settled };
 }
@@ -292,8 +299,8 @@ export function connectWaiting(markers, template, { kept = null } = {}) {
   };
   const out = {};
   for (const [key, marker] of waiting) {
-    const target = hadBefore(marker) || categoryFor[typeKey(marker)];
-    if (!target) continue;
+    const { broad, ...target } = hadBefore(marker) || categoryFor[typeKey(marker)] || {};
+    if (!target.categoryId || (broad && keepsToItsOwn(marker))) continue;
     const { name, aliases } = waitingTypeOf(marker);
     const { suiteLeft: _left, ...rest } = marker;
     out[key] = {
@@ -304,6 +311,23 @@ export function connectWaiting(markers, template, { kept = null } = {}) {
       ...(marker.checklistResponses ? { checklistResponses: answersFor(marker.checklistResponses, byId.get(`${target.moduleId} ${target.categoryId}`)) } : {}),
       ...(name && !marker.suiteCategory ? { suiteCategory: { name, ...(aliases.length ? { aliases } : {}) } } : {}),
     };
+  }
+  return out;
+}
+
+/**
+ * The markers whose Category moved to another Module of this Template, each in the Module it is in now. The page and
+ * the panel show one Module at a time, so one left in the old Module is seen in none.
+ * @returns {Record<string,object>}  only the markers that change, by key
+ */
+export function inMovedModule(markers, template) {
+  const homes = new Map();
+  for (const { category, moduleId } of templateCategories(template)) homes.set(category.id, [...(homes.get(category.id) || []), moduleId]);
+  const out = {};
+  for (const [key, marker] of Object.entries(markers || {})) {
+    const at = marker && !marker.deleted && marker.moduleId != null ? homes.get(marker.categoryId) : null;
+    if (at?.length !== 1 || at[0] === marker.moduleId) continue;
+    out[key] = { ...marker, moduleId: at[0], ...(marker.spaceId === marker.moduleId ? { spaceId: at[0] } : {}) };
   }
   return out;
 }

@@ -30,7 +30,7 @@ import { resolveNextSurveyEntity } from '../survey/nextSurveyEntity.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
 import { isDrawing } from './picturePage.js';
 import { hasOtherCategory } from './categoryChange.js';
-import { WAITING_MODULE_ID, formatPlaceLabel, isWaitingMarker, waitingCategoryId } from './waitingDevices.js';
+import { WAITING_MODULE_ID, formatPlaceLabel, hasAnswers, isWaitingMarker, keepsToItsOwn, waitingCategoryId } from './waitingDevices.js';
 
 export * from './waitingDevices.js';
 
@@ -856,10 +856,6 @@ function mergeFieldEditedText(priorMarker, fromWalk) {
   return { merged, suiteWalkBaseline: nextBaseline };
 }
 
-// Whether a person worked on this marker's checklist: a send never takes that away.
-const hasAnswers = (marker) => Object.values(marker.checklistResponses || {})
-  .some((answer) => (answer && typeof answer === 'object' ? Object.entries(answer).some(([key, value]) => key !== 'label' && (Array.isArray(value) ? value.length : value)) : answer));
-
 // Once a device has a Category in Survey, a send never changes it: its answers
 // belong to that Category's checklist (KAL-1005). `follow`: it has no answers and
 // still the Category the last send gave it, so it takes the one it has there now.
@@ -900,7 +896,8 @@ function withAnswers(kept, node, category, waiting, before = null) {
     if (!answer || !['string', 'number', 'boolean'].includes(typeof answer.selection) || answer.selection === '') continue;
     const own = items.find((item) => String(item.id) === String(answer.id))
       || items.find((item) => words(answer.label) && words(item.text ?? item.name) === words(answer.label));
-    const id = own?.id ?? (waiting ? clean(answer.id) : null);
+    // One the device already holds, to a step that is gone from the Template, is not lost.
+    const id = own?.id ?? (waiting || kept?.[clean(answer.id)]?.selection != null ? clean(answer.id) : null);
     if (id == null) { left += 1; continue; }
     const label = !own && waiting ? clean(answer.label) : null;
     brought[id] = answer.selection;
@@ -939,7 +936,7 @@ export function buildWalkMarkers(input) {
       categoriesByModule.set(target.moduleId, new Map(categoriesOf(moduleOf(template, target.moduleId)).map((c) => [c.id, c])));
     }
     const category = categoriesByModule.get(target.moduleId).get(target.categoryId);
-    return category ? { category, moduleId: target.moduleId } : null;
+    return category ? { category, moduleId: target.moduleId, ...(target.broad ? { broad: true } : {}) } : null;
   };
   const entity = resolveNextSurveyEntity(template?.entities, entityId);
   const lookupPageLocation = buildPageLocationLookup(pageLocations);
@@ -1016,8 +1013,9 @@ export function buildWalkMarkers(input) {
     if (!node) continue;
     if (node.node_type_id == null) { defaultNodes += 1; continue; }
     const type = typeById.get(node.node_type_id);
-    const target = targetOf(node.node_type_id);
     const suiteId = deviceIdOf(node);
+    const fits = targetOf(node.node_type_id);
+    const target = fits?.broad && (bySuiteId.get(suiteId) || []).some(({ marker }) => keepsToItsOwn(marker)) ? null : fits;
     const settled = suiteId && (bySuiteId.get(suiteId) || []).some(({ marker }) => clean(marker.categoryId) && !isWaitingMarker(marker));
     if (!target && !settled) {
       const entry = missing.get(node.node_type_id) || {
