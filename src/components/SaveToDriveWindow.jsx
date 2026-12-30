@@ -10,7 +10,7 @@ import '../home/saveToDrive.css';
 import { ConnectWaiting } from './DriveFilePicker.jsx';
 import { ClaimCodeBox } from './SheetSyncButton.jsx';
 import {
-  getSharedDriveFolder, listDriveItems, listFolders, listSharePointSites, listSiteDocumentLibraries,
+  getDriveType, getSharedDriveFolder, listDriveItems, listFolders, listSharePointSites, listSiteDocumentLibraries,
 } from '../services/excelGraphService.js';
 import { checkOfficeDestination, safeHttpsUrl, saveOfficeExport } from '../services/officeDriveExport.js';
 import { isMicrosoftConflict, microsoftProblem } from '../services/microsoftProblem.js';
@@ -43,12 +43,15 @@ export function oneDrivePlaces(graph) {
   const mine = (folderPath, title) => ({ title, id: { type: 'mine', folder: { type: 'myDrive', driveId: null, folderPath } }, save: true });
   const inDrive = (driveId, folderId, title) => ({ title, id: { type: 'drive', folder: { driveId, folderId } }, save: true });
   const top = mine('/', 'OneDrive');
+  // SharePoint is for work and school accounts: Microsoft refuses a personal one there.
+  let personal = false;
   const byName = (a, b) => a.title.localeCompare(b.title, undefined, { numeric: true });
   return {
+    learnAccount: async () => { personal = (await getDriveType(graph()).catch(() => null)) === 'personal'; },
     start: [top, mine(`/${FOLDER}`, FOLDER)],
     sources: [
       { id: 'mine', label: 'My files', place: top },
-      { id: 'sites', label: 'SharePoint', place: { title: 'SharePoint', id: { type: 'sites' }, save: false } },
+      { id: 'sites', label: 'SharePoint', place: { title: 'SharePoint', id: { type: 'sites' }, save: false }, hidden: () => personal },
       { id: 'link', label: 'Shared link', link: true },
     ],
     browse: ({ id }) => asked(async () => {
@@ -143,13 +146,19 @@ export default function SaveToDriveWindow(props) {
       },
       words: (err, fallback) => failureWords(fallback, err),
     };
+    const { learnAccount, ...places } = oneDrivePlaces(graph);
     return {
-      ...oneDrivePlaces(graph),
+      ...places,
       keep: 'survey',
-      connected: async () => Boolean(graph()),
+      connected: async () => {
+        if (!graph()) return false;
+        await learnAccount();
+        return true;
+      },
       connect: async () => {
         // In a browser this leaves for Microsoft's page and comes back here.
         const done = await latest.current.connectMicrosoft();
+        if (graph()) await learnAccount();
         return Boolean(done || graph());
       },
       save: async (file, to) => {

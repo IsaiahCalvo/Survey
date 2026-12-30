@@ -129,12 +129,22 @@ test('not connected: the one button connects, and what was typed stays', async (
   const name = w.at('[data-kind="file-name"]');
   name.value = 'Mine';
   name.dispatchEvent(new w.dom.window.Event('input', { bubbles: true }));
+  assert.equal(w.at('[aria-label="Change folder"]').hidden, true, 'no folder can be listed yet');
   await w.press(w.go());
   assert.equal(w.said(), 'Could not connect Microsoft. (closed)');
   await w.press(w.go());
   assert.equal(w.go().textContent, 'Save');
   await w.press(w.go());
   assert.equal(w.seen.saved[0].name, 'Mine.pdf');
+});
+
+test('a folder list opened before the sign-in is known fills once it is', async () => {
+  let known;
+  const w = open({ connected: () => new Promise((done) => { known = done; }) });
+  await w.press(w.at('[aria-label="Change folder"]'));
+  known(true);
+  for (let i = 0; i < 6; i += 1) await tick();
+  assert.equal(w.at('.save-drive__note').textContent, 'No folders in here. The file can go here.');
 });
 
 test('a folder that has gone falls back to the app’s own, and says so', async () => {
@@ -168,4 +178,16 @@ test('a change to the pages makes the file again', async () => {
   assert.deepEqual(w.seen.made, ['pdf', 'pdf']);
   w.handle.destroy();
   assert.equal(w.at('#body').childElementCount + w.at('#foot').childElementCount, 0);
+});
+
+test('a personal account is never offered SharePoint', async () => {
+  let personal = false;
+  const w = open({
+    sources: [{ id: 'mine', label: 'My files', place: top }, { id: 'sites', label: 'SharePoint', place: { title: 'SharePoint', id: 'sites', save: false }, hidden: () => personal }],
+    connected: async () => { personal = true; return true; },
+  });
+  assert.equal(w.at('[data-source=sites]').hidden, false);
+  await tick();
+  assert.equal(w.at('[data-source=sites]').hidden, true);
+  assert.equal(w.at('[data-source=mine]').hidden, false);
 });

@@ -77,8 +77,8 @@ let serial = 0;
  *   the files this app can make; `name` is what each starts as, no ending
  * @param {{ title: string, id: any, save: boolean }[]} o.start the way to the app's own folder
  * @param {string} [o.keep] keeps the last folder on this device under this name
- * @param {{ id: string, label: string, place?: object, link?: boolean }[]} [o.sources]
- *   where a folder can be; none means the place is fixed
+ * @param {{ id: string, label: string, place?: object, link?: boolean, hidden?: () => boolean }[]} [o.sources]
+ *   where a folder can be; none means the place is fixed. `hidden` leaves one out (SharePoint on a personal account)
  * @param {(place: object, ask: { search: string }) => Promise<object[]>} [o.browse] the places inside one
  * @param {(url: string) => Promise<object>} [o.openLink]
  * @param {{ label: string, words: () => string, mount: (host: HTMLElement) => (void | (() => void)) }} [o.choices]
@@ -179,7 +179,9 @@ export function mountSaveToDrive({ body, foot }, o) {
   const list = el('ul', { class: 'save-drive__list', 'aria-label': 'Folders' });
 
   const help = el('div', { class: 'save-drive__help' });
-  const root = el('div', { class: 'save-drive' },
+  // With a finger the focus rests on the window, so no keyboard comes up before the name is tapped.
+  const finger = globalThis.matchMedia?.('(pointer: coarse), (hover: none)').matches;
+  const root = el('div', { class: 'save-drive', tabindex: finger ? -1 : null, 'data-autofocus': Boolean(finger) },
     o.types.length > 1 ? types : null,
     el('div', { class: 'save-drive__name-row' }, el('label', { class: 'save-drive__label', for: `${id}-name` }, 'Name'),
       el('div', { class: 'save-drive__name-box' }, name, ending)),
@@ -236,7 +238,10 @@ export function mountSaveToDrive({ body, foot }, o) {
         : el('span', last ? { 'aria-current': 'location' } : {}, place.title);
       return index ? [el('span', { 'aria-hidden': 'true' }, ' › '), step] : [step];
     }));
-    for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.source === source?.id));
+    for (const button of tabs.children) {
+      button.setAttribute('aria-pressed', String(button.dataset.source === source?.id));
+      button.hidden = Boolean(sources.find((each) => each.id === button.dataset.source).hidden?.());
+    }
     find.hidden = Boolean(source?.link);
     linkForm.hidden = !source?.link;
     for (const [key, button] of [['choices', choiceOpen], ['place', placeOpen]]) {
@@ -249,6 +254,8 @@ export function mountSaveToDrive({ body, foot }, o) {
     }
     // A sign-in under way still takes a code typed in the help under the fields.
     for (const node of root.children) node.inert = node !== help && (busy || Boolean(node.dataset.fold && node.dataset.fold !== open));
+    // No folder can be listed until the sign-in is there.
+    if (placeOpen) placeOpen.hidden = connected === false;
     over.hidden = !taken || taken.replace === false;
     cancel.hidden = Boolean(taken) && !over.hidden;
     goWords.textContent = connected === false ? `Connect ${o.company}` : taken ? 'Save a copy' : 'Save';
@@ -394,6 +401,7 @@ export function mountSaveToDrive({ body, foot }, o) {
     connected = true;
     help.hidden = true;
     clear();
+    if (open === 'place') unfold('place');
   }
 
   function press() {
