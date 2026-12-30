@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { requestErrorPath, requestErrorRecord } from '../src/utils/requestErrorLog.js';
-import { onNetworkEntry } from '../src/utils/networkLogger.js';
+import { installRequestErrorLog, requestErrorPath, requestErrorRecord } from '../src/utils/requestErrorLog.js';
+import { installNetworkLogger, onNetworkEntry } from '../src/utils/networkLogger.js';
 
 const origins = ['https://surveytool.app', 'https://abc.supabase.co'];
 
@@ -39,4 +39,20 @@ test('networkLogger listeners can unsubscribe', () => {
   const stop = onNetworkEntry((e) => seen.push(e));
   assert.equal(typeof stop, 'function');
   stop();
+});
+
+test('a request cut off by leaving the page is not a crash; one that fails on a page that stays is', async (t) => {
+  const old = globalThis.window; const timers = []; const seen = [];
+  let answer = () => Promise.reject(new TypeError('Failed to fetch'));
+  const win = { fetch: () => answer(), location: { origin: 'https://surveytool.app' }, navigator: { onLine: true }, setTimeout: (fn) => timers.push(fn) };
+  globalThis.window = win; t.after(() => { globalThis.window = old; });
+  installNetworkLogger();
+  const stop = installRequestErrorLog({ win, record: (crash) => seen.push(crash.message) }); t.after(stop);
+  await assert.rejects(win.fetch('/api/x'));
+  assert.deepEqual(seen, [], 'nothing yet: the page may be going');
+  timers.forEach((fn) => fn());
+  assert.deepEqual(seen, ['GET /api/x -> no answer']);
+  answer = () => Promise.resolve({ status: 503, ok: false });
+  await win.fetch('/api/y');
+  assert.equal(seen.at(-1), 'GET /api/y -> 503', 'an error the server gave is kept at once');
 });
