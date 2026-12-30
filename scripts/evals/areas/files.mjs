@@ -155,6 +155,34 @@ export default [
     },
   },
   {
+    name: 'New / Import: every quick paper, both turns, More, a picked file and a dropped file', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('files-new'); const wipe = () => t.admin.from('documents').delete().eq('user_id', user.id); await wipe();
+      const page = await t.openWindow({ user }); await page.goto('/'); await t.homeReady(page); const checks = {}; const lost = []; page.on('pageerror', (e) => lost.push(e.message.slice(0, 80)));
+      const open = async () => { await page.keyboard.press('Escape'); const home = page.getByText('Home', { exact: true }).first(); await home.click(); await t.wait(700); await t.button(page, /New \/ Import/).click(); await page.getByRole('dialog').first().waitFor(); await t.wait(350); };
+      const got = async (ask, every) => { let v = null; await t.until(async () => Boolean(v = await ask()), 12000, every); return v; };
+      const saved = (like) => got(async () => ((await t.admin.from('documents').select('id,name,page_count').eq('user_id', user.id).ilike('name', `${like}%`)).data || [])[0], 250);
+      const shown = () => got(() => page.evaluate(() => { const e = [...document.querySelectorAll('.survey-pdfjs-page-div')].filter((x) => x.offsetParent && x.checkVisibility({ visibilityProperty: true, opacityProperty: true })); const r = e[0]?.getBoundingClientRect(); return r?.width > 50 ? { ratio: r.width / r.height, pages: Number(document.body.innerText.match(/\/\s*(\d+)/)?.[1] || e.length) } : null; }), 200);
+      const near = (v, want) => Math.abs(v - want) < 0.012;
+      for (const [label, name, sideways] of [['Blank document', 'Blank document', false], ['Notebook paper', 'Notebook paper', true], ['Grid paper', 'Grid paper', true], ['Dot paper', 'Dot paper', false]]) {
+        await open(); const turn = page.getByRole('button', { name: /^(Portrait|Landscape)$/ }).filter({ visible: true }).first(); // Its name is what a press turns to, or what stands: read the sheet.
+        const wide = () => page.evaluate((n) => { const b = [...document.querySelectorAll('[role=dialog] button')].find((x) => (x.getAttribute('aria-label') || x.innerText).trim() === n); const r = b?.querySelector('svg')?.getBoundingClientRect(); return r ? r.width > r.height : null; }, label);
+        if (await wide() !== sideways) { await turn.click(); await t.wait(250); } checks[`${label}: the small sheet turns`] = await wide() === sideways;
+        await t.button(page, label).click(); await t.until(async () => Math.abs((await shown())?.ratio - (sideways ? 11 / 8.5 : 8.5 / 11)) < 0.012, 6000, 150); const doc = await shown(); checks[`${label}: opens at once, ${sideways ? 'lying' : 'standing'} (${doc?.ratio?.toFixed(3)})`] = Boolean(doc) && near(doc.ratio, sideways ? 11 / 8.5 : 8.5 / 11);
+        checks[`${label}: kept in the account`] = Boolean(await saved(name));
+      }
+      await open(); await t.button(page, 'More papers').click(); await t.wait(500); const box = page.getByRole('dialog').last(); await box.getByText('Graph 1 cm', { exact: true }).click();
+      await box.locator('input[type=text],input:not([type])').first().fill('My graph'); await box.locator('input[type=number]').fill('3'); await box.getByRole('radio', { name: 'Landscape', exact: true }).click(); await t.button(page, 'Create').click();
+      const graph = await shown(); checks[`More: a graph page, lying (${graph?.ratio?.toFixed(3)})`] = Boolean(graph) && near(graph.ratio, 11 / 8.5); const row = await saved('My graph'); checks[`More: its name and three pages (${row?.page_count})`] = row?.page_count === 3;
+      const pdf = await t.plainPdf(2); // A look at the sheet names comes first; its button sends the file.
+      const send = async () => { const b = page.getByRole('dialog').getByRole('button', { name: /^(Import|Add|Create|Upload)\b/ }).filter({ visible: true }).last(); await b.click({ timeout: 6000 }).catch(() => {}); };
+      await open(); await page.locator('[role=dialog] input[type=file]').first().setInputFiles({ name: 'Picked file.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) }); await send(); checks['a picked file is kept'] = Boolean(await saved('Picked file'));
+      await open(); const files = await page.evaluateHandle((data) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], 'Dropped file.pdf', { type: 'application/pdf' })); return d; }, Buffer.from(await t.plainPdf(3, 'Dropped')).toString('base64')); // Not the same bytes, or it says you have it already.
+      for (const kind of ['dragenter', 'dragover', 'drop']) await page.locator('[role=dialog]').first().dispatchEvent(kind, { dataTransfer: files }); await send(); checks['a file dropped on the window is kept'] = Boolean(await saved('Dropped file'));
+      checks[`nothing broke ${lost.join('; ')}`] = !lost.length; return t.share(checks);
+    },
+  },
+  {
     name: 'a file with a password: skipped, a wrong password, the right one', kind: 'works',
     async run(t) {
       const user = await t.makeUser('files-in'); await t.admin.from('documents').delete().eq('user_id', user.id); const page = await t.openWindow({ user }); const checks = {}; const f = `/tmp/eval-lock-${process.pid}.pdf`; fs.writeFileSync(f, await t.plainPdf(2)); execFileSync('python3', ['-c', "import sys,pypdf;w=pypdf.PdfWriter(clone_from=sys.argv[1]);w.encrypt('open sesame');w.write(sys.argv[1])", f]); const locked = { name: 'Eval locked.pdf', buffer: fs.readFileSync(f), mimeType: 'application/pdf' }; fs.unlinkSync(f);

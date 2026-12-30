@@ -229,7 +229,9 @@ export const marks = (page, n = 1) => page.evaluate((num) => {
       return { id: g.getAttribute('data-annotation-id') || `C${g.getAttribute('data-callout-id')}`, box: [r.x, r.y, r.width, r.height].map(Math.round).join(','), paint };
     });
 }, n);
-export const sameMarks = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** The same marks, painted alike. The box takes in the parts a press lands on, which keep their size on the screen: a few px apart at another zoom. */
+export const sameMarks = (a, b) => JSON.stringify(a) === JSON.stringify(b) || (a?.length === b?.length && !!a && a.every((m, i) => m.id === b[i].id && m.paint === b[i].paint
+  && m.box.split(',').every((v, k) => Math.abs(v - b[i].box.split(',')[k]) <= 3)));
 /** Waits until `ask` answers true; gives the ms it took, or null. */
 export async function until(ask, ms = 8000, every = 60) {
   const start = Date.now();
