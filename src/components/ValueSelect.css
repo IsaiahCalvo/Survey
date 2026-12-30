@@ -137,6 +137,11 @@
     height: 44px;
     font-size: 16px;
   }
+  /* The small one sits among 11 to 13px words, not beside a field you type in,
+     and it is a button: iOS never zooms on it. */
+  .value-select--field.value-select--sm .chrome-pill {
+    font-size: 13px;
+  }
   .value-select__menu--field .annotation-dropdown__options > button {
     min-height: 44px;
     font-size: 16px;
