@@ -350,7 +350,7 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
       <div ref={overlayRef} className="pdft-overlay" style={{ background: C.scrim }} onClick={busy ? undefined : onClose}>
         <div ref={cardRef} role="dialog" aria-modal="true" aria-label={title} className="pdft-card" onClick={(e) => e.stopPropagation()}>
           <div className="pdft-head">
-            <span className="xpdf-head-icon" aria-hidden="true"><Icon name="document" size={16} /></span>
+            <span className="xpdf-head-icon" aria-hidden="true"><Icon name="filePdf" size={16} /></span>
             <div className="pdft-title">
               <div className="pdft-h">{title}</div>
               {fileName ? <div className="pdft-sub">{fileName}</div> : null}

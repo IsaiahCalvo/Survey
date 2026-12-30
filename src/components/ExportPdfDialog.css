@@ -65,8 +65,6 @@
 .xpdf-go { display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 560px) {
   .xpdf-page { min-height: 44px; }
-  .xpdf-foot { flex-wrap: wrap; }
-  .xpdf-summary { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .xpdf-radio { transition: none; } }
 

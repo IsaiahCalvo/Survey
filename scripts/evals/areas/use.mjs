@@ -192,7 +192,7 @@ async function drawers(t, phone, group) {
 
 /** Drags by hand: the held handle stays under the finger, the mark ends where it was let go, nothing covers it. */
 async function drags(t, phone, from, to) {
-  const user = await people(t); const doc = await t.makeDoc(user, { name: 'Use drags.pdf', pdf: await t.plainPdf(4) }); const page = await open(t, doc, phone, user); const checks = {};
+  const user = await people(t); const doc = await t.makeDoc(user, { name: 'Use drags.pdf', pdf: await blank(t) }); const page = await open(t, doc, phone, user); const checks = {};
   await page.evaluate(() => document.querySelector('.survey-pdfjs-page-div[data-page-number="1"]').scrollIntoView({ block: 'center' })); await t.wait(300);
   await everyKind(t, page, { words: false, only: [from, to] }); const hand = phone ? await finger(page) : null;
   const press = phone ? (x, y) => hand.tap(x, y, 800) : async (x, y) => { await page.mouse.click(x, y); await t.wait(420); }; if (!phone) await t.key(page, 'v');

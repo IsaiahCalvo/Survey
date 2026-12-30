@@ -3960,7 +3960,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     }));
                   }}
                 >
-                  <Icon name="document" size={16} color="currentColor" />
+                  <Icon name="infoCircle" size={16} color="currentColor" />
                   Save log
                 </button>
               </div>

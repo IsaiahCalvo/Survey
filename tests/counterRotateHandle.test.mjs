@@ -33,3 +33,15 @@ test('Polygon and Polyline have their own line width, like every other shape too
     assert.equal(annotationTools[tool].strokeColor, '#ff0000');
   }
 });
+
+// KAL-1065: the visible circle of the turn handle carries no grip name, so
+// when it took the press itself, Pan moved the page instead of the pointer.
+test('only the named pad of the counter turn handle takes a press', () => {
+  const source = readFileSync(new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url), 'utf8');
+  const start = source.indexOf('data-counter-rotate-grabber="true"');
+  const grabber = source.slice(start, source.indexOf('{besideGrip && (', start));
+  assert.ok(start > 0 && grabber.length < 4000);
+  assert.equal(grabber.split('{...counterRotateHandlers}').length - 1, 1);
+  const visible = grabber.slice(grabber.lastIndexOf('<circle'));
+  assert.match(visible, /pointerEvents: 'none'/);
+});

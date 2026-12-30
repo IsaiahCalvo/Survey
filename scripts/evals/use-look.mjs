@@ -193,11 +193,12 @@ export const bring = async (page, [x, y], [tx, ty], where = SURVEY) => {
 
 /** Picks a mark by its ink with `press(x, y)`. False when none of its ink can be pressed. */
 export async function pick(page, id, press, where = SURVEY, n = 1) {
+  // Never within 12 px of the top bar: a finger there presses the bar.
   const mark = (await inkOf(page, n)).find((m) => m.id === id); if (!mark) return null;
   const spot = await page.evaluate(([spots, sel, pageSel, mid]) => {
     const v = [...document.querySelectorAll(sel)].find((e) => e.checkVisibility()).getBoundingClientRect();
     return spots.find(([x, y]) => { if (x < v.left + 14 || x > v.right - 14 || y < v.top + 14 || y > v.bottom - 14) return false; const t = document.elementFromPoint(x, y); return t?.closest(pageSel) && t.closest(`[data-annotation-id="${mid}"],[data-callout-id="${mid}"]`); })
-      || spots.find(([x, y]) => x > v.left + 6 && x < v.right - 6 && y > v.top + 6 && y < v.bottom - 6 && document.elementFromPoint(x, y)?.closest(pageSel)) || null;
+      || spots.find(([x, y]) => x > v.left + 6 && x < v.right - 6 && y > v.top + 12 && y < v.bottom - 6 && document.elementFromPoint(x, y)?.closest(pageSel)) || null;
   }, [mark.spots, where.view, where.page, id]);
   if (!spot) return null;
   await press(...spot); return { ...mark, spot };

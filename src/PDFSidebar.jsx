@@ -918,7 +918,7 @@ const PDFSidebar = React.forwardRef(({
         }}>
           {tabs.concat(
             typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.()
-              ? [{ id: '__savelog', label: 'Save log', icon: 'document' }]
+              ? [{ id: '__savelog', label: 'Save log', icon: 'infoCircle' }]
               : []
           ).map(tab => {
             // KAL-65: the shared instant tooltip, to the right of the rail.

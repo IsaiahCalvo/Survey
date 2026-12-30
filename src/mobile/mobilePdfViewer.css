@@ -3208,6 +3208,13 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
   border: 0;
   z-index: 6650;
 }
+/* Opened straight from the settings strip there is no sheet under it, so it
+   dims the page itself, as every other phone sheet does (and Drawboard's own
+   colour sheet). Over a settings sheet it adds nothing: that one dims already. */
+html:not(:has(.mobile-pdf-sheet-backdrop)) .mobile-pdf-colorpicker-backdrop {
+  background: rgba(0, 0, 0, 0.3);
+  animation: mobilePdfBackdropIn var(--motion-dialog) var(--ease-out);
+}
 
 /* Boards 17 & 18: the picker is a bottom sheet in the shared sheet frame. It was
    a floating panel centred in the viewport, which was the one phone surface that

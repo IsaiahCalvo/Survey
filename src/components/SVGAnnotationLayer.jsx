@@ -9841,9 +9841,8 @@ const SVGAnnotationLayerBody = memo(({
           const tipY = cy + Math.sin(angleRad) * grabberDistance;
           // UX 2026-09-16: invisible hit pad behind the counter's rotate
           // grabber — the grabber + 4 px on a mouse (w63), 44 pt on a finger. It is the only grabber on a selected
-          // counter, so nothing crowds it. The drag handlers live on both the
-          // pad and the visible dot because this grabber captures the pointer
-          // on whichever element was pressed.
+          // counter, so nothing crowds it. It takes every press; the visible
+          // dot takes none.
           const counterHitPad = resolveHandleHitPadPageSize({
             inputKind,
             inverseScale: clampInverseScale(inverseScale),
@@ -9942,18 +9941,13 @@ const SVGAnnotationLayerBody = memo(({
                 strokeWidth={besideGrip ? 1 : 1.5}
                 vectorEffect="non-scaling-stroke"
                 style={{
-                  // UX: rotation handle is the only interactive chrome in counter
-                  // selection mode (Shottr UX). The turn grabber's pointing hand
-                  // (utils/handleCursors.js); pointer-events 'auto' so it remains
-                  // hit-testable even though the surrounding SVG layer flips to
-                  // pointer-events:none in edit mode.
-                  cursor: ROTATE_HANDLE_CURSOR,
-                  pointerEvents: 'auto',
+                  // The pad under it takes the press. This circle carries no grip
+                  // name, so with Pan on a press on it moved the page (KAL-1065).
+                  pointerEvents: 'none',
                   // UX: same scale as handleR above (clamped, so the shadow
                   // stops growing on extreme zoom-out). Matches SVGSelectionOverlay.
                   filter: `drop-shadow(0 ${1 * is}px ${3 * is}px rgba(0,0,0,0.25))`,
                 }}
-                {...counterRotateHandlers}
               />
               {besideGrip && (
                 <image href={rotateIconSvg} x={tipX - gripIcon / 2} y={tipY - gripIcon / 2} width={gripIcon} height={gripIcon} pointerEvents="none" />
