@@ -34,6 +34,7 @@ import HubLoading from './HubLoading';
 import MotionPresence from '../components/MotionPresence.jsx';
 import { useRailDocumentsNav } from './DocumentsRailNav.jsx';
 import { HOME_TAB_AGAIN_EVENT } from './useMobileEdgeSwipeBack.js';
+import { usePhoneBackLayer } from '../utils/backNavigation.js';
 import useAutoRetryLoad from './useAutoRetryLoad';
 import { endedProjectMessage, useSharedProjectWatch } from './sharedProjectWatch.js';
 import { showToast } from '../utils/toast';
@@ -322,6 +323,11 @@ export default function SurveyHub({
   };
 
   const common = { onNav: navigateToTab, user, templatesLocked: false };
+  /* The account menu opens Archive over the tab you were on, so Android's Back
+     goes back to that tab instead of leaving Survey. */
+  const tabUnderArchiveRef = useRef('documents');
+  useEffect(() => { if (tab !== 'archive') tabUnderArchiveRef.current = tab; }, [tab]);
+  usePhoneBackLayer(tab === 'archive', () => navigateToTab(tabUnderArchiveRef.current));
   // The Documents header's gold button, as DocumentsLedger words it, so its
   // loading header holds the same room (KAL-907).
   const documentsPrimaryAction = onSuiteImport ? 'new-import' : onUpload ? 'upload' : null;
