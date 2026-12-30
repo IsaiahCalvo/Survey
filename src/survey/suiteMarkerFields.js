@@ -163,6 +163,11 @@ export function suiteFieldsFromRowData(annotationData) {
       picked.from = walkBaseline.from;
       hasAny = true;
     }
+    // The Category a send gave it, which tells one picked here from it (KAL-1055).
+    if (nonEmpty(walkBaseline.category)) {
+      picked.category = walkBaseline.category;
+      hasAny = true;
+    }
     // The answers the last job file brought, so a send back says only the ones changed here.
     const { answers } = walkBaseline;
     if (answers && typeof answers === 'object' && !Array.isArray(answers)) {

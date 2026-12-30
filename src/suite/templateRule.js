@@ -13,6 +13,7 @@
 //
 // Pure, so the Node tests run it as it is.
 import { WAITING_MODULE_ID, isWaitingMarker, sameCategoryName } from './walkthruHandoff.js';
+import { categoryRenames, hasOtherCategory } from './categoryChange.js';
 
 const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const lower = (value) => (clean(value) || '').toLowerCase();
@@ -141,6 +142,7 @@ export function projectAnswers(walk, markers, templates) {
   const votes = new Map();
   const sameJob = new Map();
   const settled = new Set();
+  const renames = categoryRenames(walk, markers);
   for (const marker of markers) {
     if (!marker || marker.deleted || marker.deletedAt || !marker.categoryId || isWaitingMarker(marker)) continue;
     const type = typeByDevice.get(marker.suiteId);
@@ -149,8 +151,9 @@ export function projectAnswers(walk, markers, templates) {
       const template = templateOfCategory(templates, marker.categoryId, marker.moduleId);
       if (template) sameJob.set(template.id, (sameJob.get(template.id) || 0) + 1);
     }
-    // A door type speaks for itself only, never for every "Card reader".
-    const from = type || marker.suiteCategory;
+    // A door type speaks for itself only, never for every "Card reader". A device that
+    // got another Category there still has the old one here, which says nothing of the new.
+    const from = type && !hasOtherCategory(marker, type, renames) ? type : marker.suiteCategory;
     for (const name of new Set((clean(from?.doorType) ? [from.doorType] : namesOf(from)).map(lower))) {
       const byCategory = votes.get(name) || new Map();
       const key = JSON.stringify([marker.categoryId, marker.moduleId ?? null]);
@@ -296,6 +299,7 @@ export function connectWaiting(markers, template, { kept = null } = {}) {
     out[key] = {
       ...rest,
       ...target,
+      ...(marker.suiteWalkBaseline ? { suiteWalkBaseline: { ...marker.suiteWalkBaseline, category: target.categoryId } } : {}),
       libraryEntryId: clean(byId.get(`${target.moduleId} ${target.categoryId}`)?.libraryEntryId) || marker.libraryEntryId || null,
       ...(marker.checklistResponses ? { checklistResponses: answersFor(marker.checklistResponses, byId.get(`${target.moduleId} ${target.categoryId}`)) } : {}),
       ...(name && !marker.suiteCategory ? { suiteCategory: { name, ...(aliases.length ? { aliases } : {}) } } : {}),

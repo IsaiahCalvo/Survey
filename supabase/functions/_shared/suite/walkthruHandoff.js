@@ -29,6 +29,7 @@ import { buildDotMarkerBounds, buildPolygonMarkerBounds } from '../survey/marker
 import { resolveNextSurveyEntity } from '../survey/nextSurveyEntity.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
 import { isDrawing } from './picturePage.js';
+import { hasOtherCategory } from './categoryChange.js';
 import { WAITING_MODULE_ID, formatPlaceLabel, isWaitingMarker, waitingCategoryId } from './waitingDevices.js';
 
 export * from './waitingDevices.js';
@@ -855,9 +856,15 @@ function mergeFieldEditedText(priorMarker, fromWalk) {
   return { merged, suiteWalkBaseline: nextBaseline };
 }
 
+// Whether a person worked on this marker's checklist: a send never takes that away.
+const hasAnswers = (marker) => Object.values(marker.checklistResponses || {})
+  .some((answer) => (answer && typeof answer === 'object' ? Object.entries(answer).some(([key, value]) => key !== 'label' && (Array.isArray(value) ? value.length : value)) : answer));
+
 // Once a device has a Category in Survey, a send never changes it: its answers
-// belong to that Category's checklist (KAL-1005).
-function keptCategory(marker, fromWalk) {
+// belong to that Category's checklist (KAL-1005). `follow`: it has no answers and
+// still the Category the last send gave it, so it takes the one it has there now.
+function keptCategory(marker, fromWalk, follow) {
+  if (follow) return { libraryTypeEntryId: fromWalk.libraryTypeEntryId ?? null };
   if (!clean(marker.categoryId) || isWaitingMarker(marker)) return {};
   const moduleId = marker.moduleId ?? fromWalk.moduleId;
   const same = marker.categoryId === fromWalk.categoryId && moduleId === fromWalk.moduleId;
@@ -917,6 +924,8 @@ export function buildWalkMarkers(input) {
     fromWalkApp = false, plotDevices = null,
     // newToJob(suiteId): a Plot job sends this device to a file it was on before Plot had it.
     newToJob = null,
+    // categoryRenames(): with it, a device that got another Category in the walk or job is told apart and followed or named.
+    renames = null,
   } = input || {};
   const typeById = new Map((nodeTypes || []).map((t) => [t.id, t]));
   const categoriesByModule = new Map();
@@ -1001,6 +1010,7 @@ export function buildWalkMarkers(input) {
   let defaultNodes = 0;
   let unplaced = 0;
   let answersLeft = 0;
+  const otherCategory = [];
 
   for (const node of nodes || []) {
     if (!node) continue;
@@ -1099,7 +1109,13 @@ export function buildWalkMarkers(input) {
       // Its own Category's checklist takes the answers, also when that isn't the one the job names.
       const settledIn = clean(prior.marker.categoryId) && !isWaitingMarker(prior.marker)
         ? categoriesOf(moduleOf(template, prior.marker.moduleId ?? moduleId)).find((c) => c.id === prior.marker.categoryId) : null;
-      const answers = withAnswers(prior.marker.checklistResponses, node, settledIn || category, !settledIn && !target, priorBaseline?.answers);
+      // Another Category there than the last time it came. Plot owns the ones it sent, so a walk only says so.
+      const isTarget = Boolean(target) && prior.marker.categoryId === category.id;
+      const other = !isTarget && !isWaitingMarker(prior.marker) && Boolean(clean(prior.marker.categoryId)) && hasOtherCategory(prior.marker, type, renames);
+      const follow = other && !underPlot && Boolean(target) && priorBaseline?.category === prior.marker.categoryId && !hasAnswers(prior.marker);
+      if (other && !follow) otherCategory.push({ name: clean(prior.marker.name) || clean(node.title) || 'No Tag', category: clean(type.doorType) || clean(type.name) });
+      const given = isTarget || follow || isWaitingMarker(prior.marker) ? category.id : priorBaseline?.category;
+      const answers = withAnswers(prior.marker.checklistResponses, node, (!follow && settledIn) || category, !settledIn && !target, priorBaseline?.answers);
       answersLeft += answers.left;
       const nextNote = (noteText || incomingAudioRefs.length)
         ? mergeIncomingMarkerNote(prior.marker.note, noteText, incomingAudioRefs, baselineNote)
@@ -1111,8 +1127,9 @@ export function buildWalkMarkers(input) {
       markers[prior.key] = {
         ...prior.marker,
         ...again.words,
-        ...keptCategory(prior.marker, fromWalk),
-        ...(underPlot && prior.marker.suiteCategory ? { suiteCategory: prior.marker.suiteCategory } : {}),
+        ...keptCategory(prior.marker, fromWalk, follow),
+        // One that keeps its own stays under the name that one came with, and is named again the next time.
+        ...((underPlot || (other && !follow)) && prior.marker.suiteCategory ? { suiteCategory: prior.marker.suiteCategory } : {}),
         ...merged,
         ...(keepDescription ? { description: prior.marker.description } : {}),
         ...(nextNote !== undefined ? { note: nextNote } : {}),
@@ -1126,6 +1143,8 @@ export function buildWalkMarkers(input) {
           // The answers the last job file brought, so a send back says only the ones changed here.
           ...(fromJob ? { answers: answers.brought } : priorBaseline?.answers ? { answers: priorBaseline.answers } : {}),
           ...(nextSpot ? { spot: nextSpot } : {}),
+          // The Category a send gave it, to know one picked in Survey from it.
+          ...(given ? { category: given } : {}),
           // The photos and voice notes already brought (deviceMedia.js).
           ...(Array.isArray(priorBaseline?.media) ? { media: priorBaseline.media } : {}),
         },
@@ -1150,6 +1169,7 @@ export function buildWalkMarkers(input) {
       ...fromWalk,
       suiteWalkBaseline: {
         ...walkBaselineOf(fromWalk, incomingNoteText),
+        category: category.id,
         ...(fromWalkApp ? { walk: walkBaselineOf(fromWalk, incomingNoteText) } : {}),
         ...(bounds && !clean(node.origin_page_id) ? { spot: walkSpotOf(bounds, pageNumber) } : {}),
         ...(clean(node.origin_page_id) ? { answers: answers.brought } : {}),
@@ -1176,6 +1196,7 @@ export function buildWalkMarkers(input) {
     defaultNodes,
     unplaced,
     answersLeft,
+    otherCategory,
     notInModule: [...missing.values()],
     doubles,
   };

@@ -970,6 +970,8 @@ export async function sendWalkToProject({
   homes = null,
   // The files its other drawings already are here, by the hash of their bytes (walkSheets.js bytesTaken).
   taken = null,
+  // The Categories that only got a new name since it last came (categoryChange.js categoryRenames).
+  renames = null,
   plainPdf = undefined,
   now = new Date().toISOString(),
 }) {
@@ -981,7 +983,7 @@ export async function sendWalkToProject({
   const jobIds = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map((node) => node?.suite_device_id)));
   const jobNodes = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map((node) => String(node?.id ?? ''))));
   const totals = {
-    documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0, marks: 0, marksChanged: 0, markIds: [], scales: 0, answersLeft: 0, unchanged: 0,
+    documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0, marks: 0, marksChanged: 0, markIds: [], scales: 0, answersLeft: 0, unchanged: 0, otherCategory: [],
     notInModule: [], skippedFloors: [],
     ...(keepWaiting ? { waiting: 0 } : {}),
   };
@@ -1174,6 +1176,7 @@ export async function sendWalkToProject({
               keepWaiting,
               fromWalkApp: walk.source !== 'Plot',
               plotDevices: jobHere?.devices || null,
+              renames,
               newToJob: (suiteId) => plotPages.length > 0 && (!jobHere || Boolean(jobHere.devices && !jobHere.devices[suiteId])),
             });
             if (attachMedia) await attachMedia({ documentId: doc.id, markers: out.markers });
@@ -1189,6 +1192,7 @@ export async function sendWalkToProject({
             totals.defaultNodes += out.defaultNodes;
             totals.unplaced += out.unplaced;
             totals.answersLeft += out.answersLeft;
+            totals.otherCategory.push(...out.otherCategory);
             totals.unchanged += Object.entries(out.markers).filter(([key, marker]) => stored[key] && markerWords(marker) === markerWords(stored[key])).length;
             for (const m of out.notInModule) {
               const entry = missing.get(m.nodeTypeId) || { ...m, count: 0 };

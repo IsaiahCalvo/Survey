@@ -71,6 +71,8 @@ export function handoffSummary(result) {
   ].filter(Boolean);
   parts.push(did.length ? did.join(', ') : result.drawings === 0 ? 'Nothing new: all of it was already here' : 'No markers added');
   if (result.answersLeft) parts.push(`${plural(result.answersLeft, 'checklist answer')} had no matching item in the template`);
+  const other = result.otherCategory?.length || 0;
+  if (other) parts.push(`${plural(other, 'device')} ${other === 1 ? 'keeps' : 'keep'} the Category ${other === 1 ? 'it has' : 'they have'} here`);
   const missing = (result.notInModule || []).reduce((sum, m) => sum + m.count, 0);
   if (missing) parts.push(`${missing === 1 ? '1 device waits' : `${missing} devices wait`} for a Category`);
   if (result.unplaced) parts.push(`${plural(result.unplaced, 'marker')} with no spot yet`);

@@ -325,6 +325,13 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (!said.length) said.push('Nothing new: all of it was already here.');
   if (result.answersLeft) said.push(`${count(result.answersLeft, 'checklist answer')} had no matching item in the template.`);
   if (waiting) said.push(`${count(waiting, 'device waits', 'devices wait')} for a Category.`);
+  const other = result.otherCategory || [];
+  if (other.length) {
+    const named = someNames(other.map(({ name, category }) => `${name} (${category})`));
+    said.push(other.length === 1
+      ? `1 device has another Category in the ${isWalk ? 'walk' : 'job'} now and keeps its own here: ${named}. Change it here if that is right.`
+      : `${other.length} devices have another Category in the ${isWalk ? 'walk' : 'job'} now and keep their own here: ${named}. Change them here if that is right.`);
+  }
   const gone = result.gone || [];
   if (gone.length) {
     said.push(`${count(gone.length, 'device is', 'devices are')} no longer in the ${isWalk ? 'walk' : 'job'}: ${someNames(gone)}.`);
@@ -342,7 +349,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
     said.push(`Other people here can’t open these devices until ${template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.`);
   }
   if (result.photos?.failed) said.push(`${count(result.photos.failed, 'photo')} could not be added.`);
-  return { text: said.join(' '), tone: waiting || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
+  return { text: said.join(' '), tone: waiting || other.length || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
 }
 
 /** The drawing to open after an import: the first with devices, else the first. */

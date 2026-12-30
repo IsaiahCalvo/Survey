@@ -25,6 +25,7 @@
 import JSZip from 'jszip';
 import { collectNodePlainNote, copyKey, leftOutHere } from './walkthruHandoff.js';
 import { JOB_FORMAT } from './jobPackage.js';
+import { namesByCategory, pickedCategory } from './categoryChange.js';
 import { historyAnnotationBox } from '../utils/historyGeometry.js';
 import { createInkPathAffine } from '../utils/inkGeometryTransform.js';
 
@@ -217,6 +218,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
   const pageOf = jobPagesOf(documents, manifest);
 
   const back = new Map();
+  const cameAs = namesByCategory(documents);
   const added = [];
   for (const doc of documents) {
     for (const [key, marker] of Object.entries(doc?.markers || {})) {
@@ -265,6 +267,8 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
             else delete item[key];
           }
         }
+        const picked = pickedCategory(marker, libraryOf, cameAs);
+        if (picked) item.library = picked;
         // A Building, Wing or Floor goes back only when the field changed it.
         const base = marker.suiteWalkBaseline;
         for (const key of PLACES) {
@@ -277,7 +281,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         if (moved) counts.moved += 1;
         if (retagged) counts.retagged += 1;
         if (relocated) counts.relocated += 1;
-        if (!moved && !retagged && !relocated) counts.unchanged += 1;
+        if (!moved && !retagged && !relocated && !picked) counts.unchanged += 1;
         back.set(keyOf(sent), item);
         continue;
       }

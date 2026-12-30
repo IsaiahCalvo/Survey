@@ -15,6 +15,7 @@ import { plainPdfBytes } from '../utils/plainPdf.js';
 import { markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
 import { SENT_TO_NEW_JOB, copyKey } from './walkthruHandoff.js';
+import { categoryRenames } from './categoryChange.js';
 
 const PAGE_FILE = 'walk:';
 const pdfBase = (name) => String(name || '').trim().replace(/\.pdf$/i, '');
@@ -652,3 +653,6 @@ export async function markDevicesGone({ openDoc, newIds = null, ...input }) {
     }
   }
 }
+
+/** The Categories that only got a new name in the walk or job since it last came here. */
+export const categoriesRenamed = (files, walk) => categoryRenames(walk, (files || []).flatMap((file) => Object.values(file.markers || {})));

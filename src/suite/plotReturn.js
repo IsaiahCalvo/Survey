@@ -266,9 +266,10 @@ function changesOnly(item, sent, photographed) {
   const moved = item.pageId !== sent.pageId || !same(item.position, sent.position);
   const retagged = item.tag !== sent.tag;
   const relocated = Boolean(item.location) && item.location !== sent.location;
+  const recategorized = Boolean(item.library?.was);
   const placed = PLACES.some((key) => item[key]);
   const noted = Boolean(item.was) || EVIDENCE.some((key) => !same(item[key], sent[key]));
-  if (!moved && !retagged && !relocated && !placed && !noted && !photographed) return null;
+  if (!moved && !retagged && !relocated && !recategorized && !placed && !noted && !photographed) return null;
   if (!moved) delete out.position;
   if (!retagged) delete out.tag;
   if (!relocated) delete out.location;
