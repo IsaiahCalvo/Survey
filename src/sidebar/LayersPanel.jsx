@@ -155,6 +155,7 @@ export default function LayersPanel({ layerState, activeLayerId, onLayersChange,
               <div
                 key={layer.id}
                 className={`layers-row${active ? ' is-active' : ''}${layer.visible ? '' : ' is-hidden'}${editing ? ' is-editing' : ''}`}
+                data-held-menu=""
                 onContextMenu={(e) => {
                   const point = listMenuPointFrom(e);
                   if (point) setRowMenu({ ...point, layerId: layer.id });

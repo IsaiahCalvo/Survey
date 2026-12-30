@@ -99,10 +99,16 @@ export function preloadedComponent(importer, pick = (module) => module.default, 
  * the page, so in those a retry fails again at once without touching the
  * network; the gain there is no crash, and the caller can offer a reload.
  *
+ * React keeps a lazy part's stand-in up for 300 ms even when its code is already
+ * here, so a panel opened late and lost the first letters typed.
+ * With `loaded`, code that is in memory shows at once. Which of the two shows is
+ * settled once per place, so nothing on screen starts over.
+ *
  * @param {() => Promise<{ default: Function }>} factory  as for React.lazy
  * @param {Function} Failed  rendered with `{ error, retry }` when the load failed
+ * @param {() => Function | null} [loaded]  the component, once its code is here
  */
-export function retryingLazy(factory, Failed) {
+export function retryingLazy(factory, Failed, loaded = () => null) {
   const attempt = () => {
     const entry = { failed: false, retry: null };
     entry.Lazy = lazy(() => Promise.resolve().then(factory).catch((error) => {
@@ -117,7 +123,7 @@ export function retryingLazy(factory, Failed) {
   };
   let current = attempt();
 
-  return function RetryingLazy(props) {
+  function LazyPart(props) {
     const [entry, setEntry] = useState(() => current);
     useEffect(() => {
       entry.retry = () => {
@@ -130,5 +136,9 @@ export function retryingLazy(factory, Failed) {
       };
     }, [entry]);
     return createElement(entry.Lazy, props);
+  }
+  return function RetryingLazy(props) {
+    const [Ready] = useState(() => loaded());
+    return createElement(Ready || LazyPart, props);
   };
 }

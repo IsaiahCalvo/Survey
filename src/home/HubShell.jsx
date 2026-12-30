@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '../contexts/AuthContext';
 import AppIcon from '../Icons';
 import DismissBarrier from '../components/DismissBarrier';
+import { searchBoxPasses } from '../components/dismissRules.js';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
 import { presenceInitials } from '../components/presenceIdentity.js';
@@ -174,14 +175,14 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
   return (
     <>
       {/* R3 (dismiss rules, owner 2026-09-23): while you type here, the first
-          press elsewhere only ends the typing — except other text fields,
-          popover openers and the caller's own dismiss actions, which work at
-          once. */}
+          press of a finger elsewhere only ends the typing; a mouse press also
+          does its own job (KAL-1053). Other text fields, popover openers and
+          the caller's own dismiss actions work at once for a finger too. */}
       <DismissBarrier
         active={focused}
         mode="typing"
         insideRefs={[rootRef]}
-        passthroughSelector={['[data-clear-search]', dismissActionSelector].filter(Boolean).join(', ')}
+        passthroughSelector={searchBoxPasses(dismissActionSelector)}
         onDismiss={() => {
           inputRef.current?.blur();
           setFocused(false);

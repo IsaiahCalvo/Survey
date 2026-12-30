@@ -21,8 +21,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../home/HubShell';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useDialogGrow } from '../hooks/useDialogGrow.js';
 import { useDialogExit } from '../hooks/useMenuExit.js';
 import Spinner from './Spinner';
+import { useTooltip } from './Tooltip.jsx';
 import Expander from './Expander.jsx';
 import MotionPresence from './MotionPresence.jsx';
 import { C } from '../uiPalette';
@@ -125,8 +127,10 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
   const [restrict, setRestrict] = useState(false);
   // A drive's file type; the other rows name theirs.
   const [driveType, setDriveType] = useState('pdf');
-  // An export waiting for Google to be connected (KAL-916).
-  useFocusTrap(cardRef, open && kind !== 'onedrive' && kind !== 'google', { onEscape: busy ? undefined : onClose });
+  const tip = useTooltip();
+  const ownCard = open && kind !== 'onedrive' && kind !== 'google';
+  useFocusTrap(cardRef, ownCard, { onEscape: busy ? undefined : onClose });
+  useDialogGrow(cardRef, ownCard);
 
   useEffect(() => {
     if (!open) return;
@@ -354,7 +358,7 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
               <div className="pdft-h">{title}</div>
               {fileName ? <div className="pdft-sub">{fileName}</div> : null}
             </div>
-            <button type="button" className="hub-icon-btn dialog-touch-pad" aria-label="Close" onClick={onClose} disabled={busy}><Icon name="close" size={13} /></button>
+            <button type="button" className="hub-icon-btn dialog-touch-pad" aria-label="Close" {...tip('Close', 'below')} onClick={onClose} disabled={busy}><Icon name="close" size={13} /></button>
           </div>
           <div className="pdft-body xpdf-body">
             {choices}

@@ -806,7 +806,10 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
     // Nightly 'mark-subject': "Edit subject" opens the properties panel on the
     // Subject box (page marks only; callouts and Survey Markers have none).
     // Opens the properties panel and puts the cursor in one of its boxes.
-    const focusPanelBox = (selector, selectAll) => {
+    // The panel shows the picked marks, and with the Hand a right click opens
+    // the menu of a mark that is not picked, so its marks are picked first.
+    const focusPanelBox = (selector, selectAll, indices) => {
+      setPendingSvgSelection?.({ pageNumber: ctx.pageNumber, annotationIndices: indices, surveyMarkerIds: [], exclusive: true, tick: Date.now() });
       setPropertiesPanelOpen(true);
       const focusBox = (tries) => {
         // The live panel only: a panel copy still playing its exit (unpinned a
@@ -823,11 +826,11 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
       };
       requestAnimationFrame(() => focusBox(20));
     };
-    const subjectItems = () => [
-      ...(subjectEditOn ? [item('Edit subject', 'editSubject', () => focusPanelBox('[data-props-subject]', true))] : []),
+    const subjectItems = (indices) => [
+      ...(subjectEditOn ? [item('Edit subject', 'editSubject', () => focusPanelBox('[data-props-subject]', true, indices))] : []),
       // Nightly 'mark-note' (KAL-721, Drawboard's Edit Note): the panel's
       // Note box, cursor at the end of what is there.
-      ...(noteEditOn ? [item('Edit note', 'editNote', () => focusPanelBox('[data-props-note]', false))] : []),
+      ...(noteEditOn ? [item('Edit note', 'editNote', () => focusPanelBox('[data-props-note]', false, indices))] : []),
     ];
     // Layers beta: "Move to layer ▸" (Drawboard's Change layer), listing the
     // document's layers. A layer every picked mark is already on is greyed
@@ -1103,7 +1106,7 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
         ...applyPagesItems({ indices: [ctx.annotationIndex] }),
         ...flipItems({ indices: [ctx.annotationIndex] }),
         ...layerItems({ indices: [ctx.annotationIndex] }),
-        ...subjectItems(),
+        ...subjectItems([ctx.annotationIndex]),
         ...barItems(),
         // UX: right-click Delete mirrors the keyboard Delete/Backspace path.
         // RULED 2026-09-28 owner: open editing + lock: Delete takes anyone's mark with no confirmation
@@ -1407,7 +1410,7 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
         ...applyPagesItems(familySelection),
         ...flipItems(familySelection),
         ...layerItems(familySelection),
-        ...((familySelection.calloutIds || []).length || (familySelection.markerIds || []).length ? [] : subjectItems()),
+        ...((familySelection.calloutIds || []).length || (familySelection.markerIds || []).length ? [] : subjectItems(familySelection.indices || [])),
         ...barItems(),
         // RULED 2026-09-28 owner: open editing + lock: multi-select Delete removes every member
         // that is not user-locked, with no confirmation (via the planner for the

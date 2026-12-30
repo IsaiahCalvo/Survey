@@ -38,6 +38,8 @@ export function ensureHistoryPanelStyle() {
        chip). History keeps its gold for the chosen row's glyph alone, so the
        chosen filter is bright ink on the soft fill, like the legend beside it. */
     .dh-chips { display: flex; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    /* In the side panel a control starts 8px in and words 12px, as in every other panel. */
+    .dh-panel:not(.dh-panel--phone) .dh-chips { margin-inline: -4px; }
     .dh-chip { flex: 1 1 0; min-height: 26px; border: 0; border-radius: 0; background: none; color: var(--text-2); padding: 0 6px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
       transition: color var(--motion-state) var(--ease-out), background-color var(--motion-state) var(--ease-out); }
     .dh-chip + .dh-chip { border-left: 1px solid var(--border); }

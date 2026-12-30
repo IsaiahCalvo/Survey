@@ -85,7 +85,7 @@ test('Back or Cancel while New is making the file closes it, and the file does n
   const dialog = read('home/PaperTemplatesDialog.jsx');
   assert.match(dialog, /await onCreate\(new File\([^;]+\), \{ open: \(\) => !dismissedRef\.current \}\);/);
   assert.match(dialog, /onClose=\{dismiss\}/);
-  assert.doesNotMatch(dialog, /busy=\{busy\}/);
+  assert.doesNotMatch(dialog, /<DialogCard[^>]*busy=\{busy\}/);
   assert.match(dialog, /<button type="button" className="hub-btn dialog-touch-pad" onClick=\{dismiss\}>Cancel<\/button>/);
   const dash = read('Dashboard.jsx');
   assert.match(dash, /\(file, \{ open = true \} = \{\}\) => handleDroppedFiles\(\[file\], project/);

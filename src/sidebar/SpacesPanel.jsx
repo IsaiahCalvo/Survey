@@ -324,6 +324,7 @@ const SpaceSortableCard = React.memo(function SpaceSortableCard({
           className="space-card__head"
           aria-expanded={isExpanded}
           onClick={() => onToggleExpand(space.id)}
+          data-held-menu=""
           onContextMenu={(e) => {
             const point = listMenuPointFrom(e, { mobileMode });
             if (point) setRowMenu({ kind: 'space', ...point });
@@ -566,6 +567,7 @@ const SpaceSortableCard = React.memo(function SpaceSortableCard({
                       >
                       <div
                         className={`space-region-card${isActiveRegionEdit ? ' is-editing' : ''}`}
+                        data-held-menu=""
                         onContextMenu={(e) => {
                           const point = listMenuPointFrom(e, { mobileMode });
                           if (point) setRowMenu({ kind: 'region', pageId: page.pageId, row: e.currentTarget, ...point });

@@ -183,6 +183,7 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
   const entryRow = (entry, { type = false, count = null } = {}) => (
     <div
       className={`library-row${type ? ' is-type' : ''}${menu?.entry.id === entry.id ? ' is-menu-open' : ''}`}
+      data-held-menu=""
       onContextMenu={(event) => { event.preventDefault(); openMenu(entry, { x: event.clientX, y: event.clientY, fromContext: true }); }}
     >
       <span className="library-row__name">{entry.name}</span>

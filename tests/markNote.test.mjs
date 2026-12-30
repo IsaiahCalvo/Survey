@@ -109,7 +109,7 @@ test('wiring: rollout flag, panel box, page layer, menu row, list, migration', (
   const layer = readFileSync(new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url), 'utf8');
   assert.match(layer, /detail\.op === 'note'/);
   const menu = readFileSync(new URL('../src/hooks/useAnnotationContextMenu.jsx', import.meta.url), 'utf8');
-  assert.match(menu, /item\('Edit note', 'editNote', \(\) => focusPanelBox\('\[data-props-note\]', false\)\)/);
+  assert.match(menu, /item\('Edit note', 'editNote', \(\) => focusPanelBox\('\[data-props-note\]', false, indices\)\)/); // DELIBERATE ASSERTION CHANGE (KAL-1053): it picks the mark first
   const list = readFileSync(new URL('../src/sidebar/MarkupsPanel.jsx', import.meta.url), 'utf8');
   assert.match(list, /notes: notesOn/);
   const migration = readFileSync(new URL('../supabase/migrations/20261117122000_mark_note_flag.sql', import.meta.url), 'utf8');

@@ -39,6 +39,7 @@ import Spinner from '../components/Spinner';
 import './projectPhotos.css';
 import { failureWords } from '../utils/failureWords.js';
 import { loadFailedWords } from '../utils/loadFailedWords.js';
+import BusyLabel from '../components/BusyLabel';
 
 const canEditRole = (role) => role === 'owner' || role === 'editor';
 
@@ -597,7 +598,7 @@ function GalleryPicker({ photos, urls, already, onPick, onClose }) {
         <>
           <button type="button" className="hub-btn dialog-touch-pad" disabled={busy} onClick={onClose}>Cancel</button>
           <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-photo-gallery-add disabled={busy || !sel.size} onClick={attach}>
-            {busy ? 'Adding…' : sel.size ? `Add ${sel.size}` : 'Add'}
+            <BusyLabel busy={busy} doing="Adding…">{sel.size ? `Add ${sel.size}` : 'Add'}</BusyLabel>
           </button>
         </>
       )}

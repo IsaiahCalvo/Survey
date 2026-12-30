@@ -1,6 +1,7 @@
 // Two fingers zoom the page and change nothing else, wherever they land and
 // whatever tool is in hand. Real touches: the second finger lands a moment
 // after the first, as on a real screen. Chromium only (it alone takes them).
+import { byFinger, TABLET } from './wander.mjs';
 const SIZES = {
   tablet: { width: 1180, height: 820, context: { viewport: { width: 1180, height: 820 }, hasTouch: true } },
   phone: { width: 390, height: 844, shell: true, context: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
@@ -32,7 +33,7 @@ async function begin(t, size) {
   const ONE = size === 'phone' ? [0.25, 0.2, 0.5, 0.26] : [0.3, 0.2, 0.42, 0.26]; const TWO = size === 'phone' ? [0.25, 0.4, 0.5, 0.46] : [0.3, 0.36, 0.42, 0.42]; const side = (r) => t.at(page, r[0], (r[1] + r[3]) / 2);
   for (const r of [ONE, TWO]) { await t.key(page, 'r', 350); await slide(await t.at(page, r[0], r[1]), await t.at(page, r[2], r[3])); await t.key(page, 'Escape', 150); await t.key(page, 'Escape', 150); }
   const clear = async () => { for (let i = 0; i < 3; i += 1) await t.key(page, 'Escape', 120); await page.keyboard.press('Control+0'); await t.wait(500); await page.evaluate(() => { let e = document.querySelector('.survey-pdfjs-page-div'); while (e && e.scrollHeight <= e.clientHeight + 40) e = e.parentElement; e?.scrollTo(e.scrollLeft, 0); }); await t.wait(150); await t.key(page, 'v', 200); };
-  return { page, zoom, slide, look, same, clear, spots: { 'bare page': () => t.at(page, 0.65, 0.5), 'the picked mark': () => side(ONE), 'another mark': () => side(TWO), 'words on the page': () => t.at(page, 0.15, 0.06) } };
+  return { page, send, zoom, slide, look, same, clear, spots: { 'bare page': () => t.at(page, 0.65, 0.5), 'the picked mark': () => side(ONE), 'another mark': () => side(TWO), 'words on the page': () => t.at(page, 0.15, 0.06) } };
 }
 const only = (t) => (t.ENGINE && t.ENGINE !== 'chromium' ? { score: 1, note: 'real touches need Chromium' } : null);
 const TOOLS = { Pan: 'm', Select: 'v', Pen: 'p', Highlighter: 'h', Eraser: 'e', Rectangle: 'r', Line: 'l', Polygon: 'g', Polyline: 'k', 'Text box': 't', Callout: 'q', Comment: 'Shift+N' };
@@ -105,4 +106,118 @@ for (const size of Object.keys(SIZES)) {
     },
   });
 }
+cases.push({
+  name: 'tablet: a finger on a file tab opens it, held on it opens the menu, dragged it moves the tab', kind: 'works',
+  async run(t) {
+    const skip = only(t); if (skip) return skip; const user = await t.makeUser('twotablet'); await t.admin.from('documents').delete().eq('user_id', user.id); const other = await t.makeDoc(user, { name: 'Other.pdf' }); const w = await begin(t, 'tablet'); const share = {}; const { page, send } = w;
+    await t.openDoc(page, other); await t.wait(500);
+    const tab = (name) => page.evaluate((n) => { const e = [...document.querySelectorAll('[data-pdf-tab-id]')].find((x) => x.getAttribute('aria-label') === n); const r = e.getBoundingClientRect(); return { x: r.x + 60, y: r.y + r.height / 2, left: r.x, active: e.dataset.tabActive === 'true' }; }, name);
+    const menu = () => page.locator('[role=menu]').filter({ visible: true }).count(); let at = 'Fingers.pdf'; let from = 'Other.pdf';
+    for (const rest of [30, 120, 200, 300]) { const spot = await tab(at); await send('touchStart', [spot]); await t.wait(rest); await send('touchEnd', []); await t.wait(600); share[`a tap that rests ${rest} ms opens the tab`] = (await tab(at)).active && !await menu(); [at, from] = [from, at]; }
+    const spot = await tab(at); await send('touchStart', [spot]); await t.wait(650); await send('touchEnd', []); await t.wait(700); share['held for 650 ms, the menu is up and stays'] = await menu() > 0; await t.key(page, 'Escape', 400); share['Escape shuts it'] = !await menu();
+    const a = await tab('Fingers.pdf'); const b = await tab('Other.pdf'); await send('touchStart', [a]); await t.wait(220); for (let i = 1; i <= 8; i += 1) { await send('touchMove', [{ x: a.x + (b.x - a.x) * i / 8, y: a.y }]); await t.wait(30); } await send('touchEnd', []); await t.wait(600);
+    const c = await tab('Fingers.pdf'); const d = await tab('Other.pdf'); share['a drag swaps the two'] = (a.left < b.left) !== (c.left < d.left) && !await menu();
+    return t.share(share);
+  },
+});
+const PARTS = ['One', 'Two', 'Three'].map((name, i) => ({ id: `m${i}`, name: `Module ${name}`, categories: [{ id: `c${i}`, name: 'Doors', checklist: [{ id: `i${i}`, text: 'Closer fitted' }] }] }));
+const rests = (t, send) => async (spot, ms) => { await send('touchStart', [spot]); await t.wait(ms); await send('touchEnd', []); await t.wait(700); };
+const middle = (page, css, n = 0) => page.locator(css).filter({ visible: true }).nth(n).boundingBox().then((b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 }));
+const MENU = '[role=menu]';
+cases.push({
+  name: 'tablet: a finger that rests on a page picture or a template’s module tab still does what a tap does', kind: 'works',
+  async run(t) {
+    const skip = only(t); if (skip) return skip; const user = await t.makeUser('twotablet'); await t.admin.from('templates').delete().eq('user_id', user.id); await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Tabs', config: { id: 't1', name: 'Tabs', spaces: PARTS, modules: PARTS } }));
+    const w = await begin(t, 'tablet'); const { page, send } = w; const share = {}; const rest = rests(t, send); const menu = () => page.locator(MENU).filter({ visible: true }).count();
+    await t.button(page, 'Pages').click(); await t.wait(900); const now = () => page.evaluate(() => document.querySelector('[data-page-card].is-active')?.dataset.pageNumber);
+    for (const [ms, n] of [[60, 1], [340, 2], [340, 0]]) { await rest(await middle(page, '[data-page-card]', n), ms); share[`a page picture, ${ms} ms, goes to page ${n + 1} (${await now()})`] = await now() === String(n + 1) && !await menu(); }
+    await rest(await middle(page, '[data-page-card]', 1), 700); share['a page picture held shows its menu'] = await menu() > 0;
+    await t.key(page, 'Escape', 300); await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click(); await t.homeReady(page); await t.button(page, /^Templates/).first().click(); await t.wait(1200); const on = () => page.evaluate(() => [...document.querySelectorAll('[data-module-tab-id]')].findIndex((e) => Number(getComputedStyle(e.querySelector('button')).fontWeight) >= 500));
+    for (const [ms, n] of [[60, 1], [200, 2], [300, 0]]) { await rest(await middle(page, '[data-module-tab-id] button', n), ms); share[`a module tab, ${ms} ms, opens module ${n + 1} (${await on() + 1})`] = await on() === n && !await menu(); }
+    await rest(await middle(page, '[data-module-tab-id] button', 1), 700); share['a module tab held shows its menu'] = await menu() > 0; return t.share(share);
+  },
+}, {
+  name: 'phone: a finger that rests on a module tab in Survey picks the module', kind: 'works',
+  async run(t) {
+    const skip = only(t); if (skip) return skip; const user = await t.makeUser('twophone'); await t.admin.from('templates').delete().eq('user_id', user.id); await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Tabs', config: { id: 't1', name: 'Tabs', spaces: PARTS, modules: PARTS } }));
+    const { page, send } = await begin(t, 'phone'); const rest = rests(t, send); const share = {}; await t.button(page, 'Open survey').tap(); await t.wait(1500); const pick = page.getByText('Tabs', { exact: true }).filter({ visible: true }); if (await pick.count()) { await pick.last().tap(); await t.wait(1800); }
+    const on = () => page.evaluate(() => [...document.querySelectorAll('[data-phone-module-tabs] [role=tab]')].findIndex((e) => e.getAttribute('aria-selected') === 'true'));
+    for (const [ms, n] of [[60, 1], [200, 0], [320, 1], [600, 0]]) { await rest(await middle(page, '[data-phone-module-tabs] [role=tab]', n), ms); share[`${ms} ms picks module ${n + 1} (${await on() + 1})`] = await on() === n; }
+    return t.share(share);
+  },
+});
+cases.push({
+  name: 'tablet: a finger held on a row in a side panel opens the menu a right click opens', kind: 'works',
+  async run(t) {
+    const skip = only(t); if (skip) return skip; const user = await t.makeUser('twotablet'); await t.admin.from('templates').delete().eq('user_id', user.id);
+    await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Tabs', config: { id: 't1', name: 'Tabs', spaces: PARTS, modules: PARTS } }));
+    const { page, send } = await begin(t, 'tablet'); const rest = rests(t, send); const share = {};
+    await t.draw(page, 'r', [0.2, 0.2, 0.3, 0.3]); await t.idle(page);
+    const menu = () => page.evaluate(() => [...document.querySelectorAll('[role=menu]')].filter((e) => e.getBoundingClientRect().width > 2 && e.checkVisibility({ opacityProperty: true })).map((e) => [...e.querySelectorAll('[role^=menuitem]')].map((x) => x.innerText.trim()).join(', '))[0] || '');
+    const row = async (what, css, spot = [0.5, 0.5]) => {
+      const box = await page.locator(css).filter({ visible: true }).first().boundingBox({ timeout: 4000 }).catch(() => null); if (!box) { share[`${what}: a row to hold`] = false; return; }
+      const at = { x: box.x + box.width * spot[0], y: box.y + box.height * spot[1] }; await page.mouse.click(at.x, at.y, { button: 'right' }); await t.wait(400); const mouse = await menu(); await t.key(page, 'Escape', 400); await page.mouse.move(700, 790);
+      await rest(at, 700); const finger = await menu(); share[`${what}: a finger’s menu is the mouse’s (${mouse || 'none'} / ${finger || 'none'})`] = Boolean(mouse) && finger === mouse; if (finger) await t.key(page, 'Escape', 400);
+      await send('touchStart', [at]); await t.wait(60); for (let i = 1; i <= 6; i += 1) { await send('touchMove', [{ x: at.x, y: at.y + i * 6 }]); await t.wait(20); } await t.wait(500); share[`${what}: a finger that moves opens no menu`] = !await menu(); await send('touchEnd', []); await t.wait(300);
+    };
+    await t.button(page, 'Annotations').click(); await t.wait(700); await row('a mark', '.markups-panel__row');
+    await t.button(page, 'Layers').click(); await t.wait(700); await row('a layer', '.layers-row');
+    await t.button(page, 'Bookmarks').click(); await t.wait(500); await t.button(page, 'Add bookmark').click(); await t.wait(300); await page.keyboard.type('Plan'); await page.keyboard.press('Enter'); await t.wait(700); await row('a bookmark', '[data-bookmark-drag-row]');
+    await t.button(page, 'Spaces').click(); await t.wait(500); await t.button(page, 'Create space').click(); await t.wait(500); await page.keyboard.type('Lobby'); await page.keyboard.press('Enter'); await t.wait(900); await row('a Space', '.space-card__head', [0.8, 0.5]);
+    await t.button(page, 'Survey').click(); await t.wait(1200); if (await page.getByText('Choose a survey template', { exact: true }).isVisible().catch(() => false)) { await page.getByText('Tabs', { exact: true }).filter({ visible: true }).last().click(); await t.wait(1500); }
+    await row('a Category in Survey', '.survey-marker-category-row', [0.6, 0.5]); return t.share(share);
+  },
+});
+cases.push({
+  name: 'tablet: a finger held on a row in Home opens the menu a right click opens', kind: 'works',
+  async run(t) {
+    const user = await t.makeUser('holdhome'); for (const table of ['documents', 'projects', 'templates']) await t.admin.from(table).delete().eq('user_id', user.id);
+    const project = await t.makeProject(user, 'Alpha'); await t.makeDoc(user, { name: 'Held.pdf', projectId: project });
+    await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Tabs', config: { id: 't1', name: 'Tabs', spaces: PARTS, modules: PARTS } }));
+    const page = await t.openWindow({ user, width: 1180, height: 820, context: { hasTouch: true, isMobile: true, deviceScaleFactor: 1 } }); await t.homeReady(page); await t.wait(500); const share = {};
+    const cdp = await page.context().newCDPSession(page); const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points }); const rest = rests(t, send);
+    const menu = () => page.evaluate(() => [...document.querySelectorAll('[role=menu]')].filter((e) => e.getBoundingClientRect().width > 2 && e.checkVisibility({ opacityProperty: true })).map((e) => [...e.querySelectorAll('[role^=menuitem]')].map((x) => x.innerText.trim()).join(', '))[0] || '');
+    const row = async (what, find) => {
+      const box = await find.filter({ visible: true }).first().boundingBox({ timeout: 4000 }).catch(() => null); if (!box) { share[`${what}: a row to hold`] = false; return; }
+      const at = { x: box.x + Math.min(box.width / 2, 120), y: box.y + box.height / 2 }; await page.mouse.click(at.x, at.y, { button: 'right' }); await t.wait(400); const mouse = await menu(); await t.key(page, 'Escape', 400); await page.mouse.move(1170, 810);
+      await rest(at, 620); const finger = await menu(); share[`${what}: a finger’s menu is the mouse’s (${mouse || 'none'} / ${finger || 'none'})`] = Boolean(mouse) && finger === mouse; if (finger) await t.key(page, 'Escape', 400);
+    };
+    const words = (text) => page.getByText(text, { exact: true });
+    await row('a document', page.locator('[data-document-id]')); await t.button(page, /^Projects/).click(); await t.wait(800); await row('a project', page.locator('[data-project-id]'));
+    await words('Alpha').filter({ visible: true }).first().click(); await t.wait(800); await row('a file in a project', words('Held.pdf'));
+    await t.button(page, /^Templates/).click(); await t.wait(800); await row('a template', words('Tabs')); await words('Tabs').filter({ visible: true }).first().click(); await t.wait(800); await row('a Category', page.locator('.tpl-cat-row')); return t.share(share);
+  },
+});
+// Every tool with a finger and no keyboard: picked from the bar, drawn, picked on the page, deleted from its bar, brought back.
+const BOX = [[0.3, 0.3], [0.5, 0.3], [0.5, 0.42]];
+const byTouch = (t, page) => {
+  const touch = async ([x, y]) => { const q = await t.at(page, x, y); await page.mouse.click(q.x, q.y); await t.wait(300); };
+  const twice = async ([x, y]) => { const q = await t.at(page, x, y); await page.mouse.dblclick(q.x, q.y); await t.wait(400); };
+  const pull = async () => t.drag(page, await t.at(page, 0.3, 0.3), await t.at(page, 0.5, 0.42)); const type = async () => { await pull(); await page.keyboard.type('Words'); };
+  const shut = async () => { for (const q of [...BOX, BOX[0]]) await touch(q); }; const open = async () => { await touch(BOX[0]); await touch(BOX[1]); await twice(BOX[2]); };
+  return {
+    Pen: ['Draw', pull], Highlighter: ['Draw', pull], Rectangle: ['Shapes', pull], Ellipse: ['Shapes', pull], Cloud: ['Shapes', pull], Line: ['Shapes', pull], Arrow: ['Shapes', pull], Polygon: ['Shapes', shut], Polyline: ['Shapes', open],
+    Text: ['Text', type], Callout: ['Text', type], Length: ['Measure', pull], Polylength: ['Measure', open], Perimeter: ['Measure', shut], Area: ['Measure', shut], Angle: ['Measure', async () => { for (const q of [[0.3, 0.3], [0.4, 0.4], [0.5, 0.3]]) await touch(q); }], Counter: ['Measure', () => touch([0.4, 0.36])],
+  };
+};
+for (const names of [['Pen', 'Highlighter', 'Rectangle', 'Ellipse', 'Cloud', 'Line'], ['Arrow', 'Polygon', 'Polyline', 'Text', 'Callout', 'Length'], ['Polylength', 'Perimeter', 'Area', 'Angle', 'Counter']]) cases.push({
+  name: `tablet, no keyboard: ${names.join(', ')}: drawn, picked, deleted and brought back by finger`, kind: 'works',
+  async run(t) {
+    const skip = only(t); if (skip) return skip; const user = await t.makeUser(`touchkinds${names.length}${names[0].toLowerCase()}`); const doc = await t.makeDoc(user, { name: `Touch ${Date.now() % 1e6}.pdf` });
+    const page = await t.openWindow({ user, ...TABLET }); await t.openDoc(page, doc); await byFinger(t, page); const tools = byTouch(t, page); const share = {}; const count = async () => (await t.marks(page)).length;
+    const tap = async (b) => { const q = await b.boundingBox({ timeout: 3000 }); await page.mouse.click(q.x + q.width / 2, q.y + q.height / 2); await t.wait(350); };
+    const picked = () => page.evaluate(() => [...document.querySelectorAll('[data-selection-quick-bar] button')].filter((e) => e.checkVisibility({ opacityProperty: true })).length > 3);
+    for (const name of names) {
+      const [group, draw] = tools[name]; const before = await count(); if (group === 'Text' || !await t.button(page, name).count()) await tap(t.button(page, group));
+      const all = page.getByRole('button', { name, exact: true }).filter({ visible: true }); await tap(name === 'Text' ? all.last() : all.first()); await draw(); await t.wait(300); await tap(t.button(page, 'Rectangle Select')); await t.wait(400);
+      const made = await count() - before; if (made !== (name === 'Callout' ? 2 : 1)) { // a Callout is its box and its line
+         share[`${name}: one mark is made (${made})`] = false; continue; }
+      for (const q of [[0.4, 0.36], [0.4, 0.3], [0.5, 0.36], [0.31, 0.31], [0.35, 0.33], [0.45, 0.39], [0.55, 0.43]]) { if (await picked()) break; const o = await t.at(page, ...q); await page.mouse.click(o.x, o.y); await t.wait(650); }
+      if (!await picked()) { share[`${name}: a tap picks it`] = false; continue; } const bin = page.locator('[data-selection-quick-bar] button[aria-label^="Delete"]').filter({ visible: true }).first();
+      if (!await bin.count()) { share[`${name}: Delete is on its bar`] = false; continue; } await tap(bin); await t.wait(300); share[`${name}: Delete takes it away`] = await count() === before;
+      await tap(t.button(page, 'Undo')); await t.wait(400); share[`${name}: Undo brings it back`] = await count() === before + made; await tap(t.button(page, 'Redo')); await t.wait(400); share[`${name}: Redo takes it away`] = await count() === before;
+    }
+    return t.share(share);
+  },
+});
 export default cases;

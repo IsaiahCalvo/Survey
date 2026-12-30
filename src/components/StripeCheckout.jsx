@@ -6,6 +6,7 @@
  * then opens the returned Stripe URL via window.electronAPI.openExternal (or
  * window.open as a web fallback). Tracks loading/error state inline.
  */
+import BusyLabel from './BusyLabel';
 import { useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { buildBillingReturnUrl, isPurchaseUiHidden, openDeferredExternalDestination } from '../utils/accountPlatform';
@@ -62,7 +63,7 @@ const StripeCheckout = (props) => {
                 disabled={loading}
                 className={props.className || 'px-4 py-2 bg-blue-600 text-white rounded'}
             >
-                {loading ? 'Processing...' : (props.children || 'Subscribe now')}
+                <BusyLabel busy={loading} doing="Processing…">{props.children || 'Subscribe now'}</BusyLabel>
             </button>
             {error && (
                 <div role="alert" style={{ color: 'var(--danger-text)', marginTop: '8px', fontSize: '13px' }}>

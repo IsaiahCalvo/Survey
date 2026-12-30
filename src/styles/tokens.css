@@ -142,6 +142,9 @@
    ========================================================================== */
 
 :root {
+  /* The hue of a document, a project and a template (utils/contentTypeColors.js). Light mode has its own, below. */
+  --content-doc: #7ab7e6;
+  --content-template: #c293e6;
   /* --- Surfaces: an even 5% brightness step per layer -------------------- */
   --surface-0: #0d0f14;   /* the page behind everything  · B 8%  */
   --surface-1: #171a21;   /* a recessed well (--panel-well) · B 13% */
@@ -716,6 +719,8 @@ html[data-look="suite"] {
    It sits after the suite block so it wins over it at the same weight. */
 html[data-theme="light"] {
   color-scheme: light;
+  --content-doc: #2f6aa3;
+  --content-template: #7d4fa8;
   --surface-0: #f4f4f6;
   --surface-1: #f4f4f6;
   --surface-2: #ffffff;

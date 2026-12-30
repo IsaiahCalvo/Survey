@@ -16,6 +16,7 @@ import { connectForDrive, driveCall } from '../services/driveFilesClient.js';
 import { ClaimCodeBox } from './SheetSyncButton.jsx';
 import './SheetSyncButton.css';
 import { failureWords } from '../utils/failureWords.js';
+import BusyLabel from './BusyLabel';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 const isPlace = (folder) => String(folder || '').startsWith('~');
@@ -392,7 +393,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
                 onChange={(e) => { setPasted(e.target.value); setPasteError(''); }}
               />
               <button type="submit" className="sheet-sync-btn" disabled={!pasted.trim() || Boolean(busy)}>
-                {busy === 'link' ? 'Opening…' : 'Open'}
+                <BusyLabel busy={busy === 'link'} doing="Opening…">Open</BusyLabel>
               </button>
             </div>
           </form>

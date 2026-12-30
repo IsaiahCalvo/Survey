@@ -11,6 +11,7 @@ import { ACTIVITY_PAGE, bucketLabel, describeProjectEvent, eventDocumentId, grou
 import { timeAgo } from './projectItems.js';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 import './projectItems.css';
+import BusyLabel from '../components/BusyLabel';
 
 const COLUMNS = 'id, actor_id, action, subject_id, subject_name, from_value, to_value, created_at';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -143,7 +144,7 @@ export default function ProjectActivityPanel({ project, lookupMember, documents 
         ) : data.more ? (
           <button type="button" className="btn project-activity__more" data-activity-more
             disabled={data.loading} onClick={data.loadMore}>
-            {data.loading ? 'Loading…' : 'Load more'}
+            <BusyLabel busy={data.loading} doing="Loading…">Load more</BusyLabel>
           </button>
         ) : null}
       </div>

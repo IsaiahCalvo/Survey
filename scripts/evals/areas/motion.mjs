@@ -107,4 +107,60 @@ export default [
       return t.fast(t.middle(worst.slice(2)), 34, 150);
     },
   },
+  {
+    name: 'a new line in a side panel: the lines under it glide, never snap', kind: 'look', once: true,
+    async run(t) {
+      const user = await t.makeUser('glide'); const doc = await t.makeDoc(user, { name: `Glide ${Date.now() % 1e6}.pdf` }); const page = await t.openWindow({ user, width: 1440, height: 900 }); await t.openDoc(page, doc); const checks = {};
+      for (const [i, k] of ['r', 'o', 'l'].entries()) await t.draw(page, k, [0.1 + i * 0.2, 0.1, 0.2 + i * 0.2, 0.2]); await t.idle(page);
+      const film = (sel) => page.evaluate((s) => { window.film = { stop: false, moves: {} }; const mine = window.film; const last = new Map(); const look = () => { document.querySelectorAll(s).forEach((e) => { if (!e.checkVisibility()) return; const r = e.getBoundingClientRect(); const l = last.get(e); const d = l ? Math.hypot(l.x - r.x, l.y - r.y) : 0; if (d > 0.5) (mine.moves[(e.innerText || e.className).trim().replace(/\s+/g, ' ').slice(0, 30)] ||= []).push(d); last.set(e, r); }); if (!mine.stop) requestAnimationFrame(look); }; look(); }, sel);
+      // Many small steps make a glide; one or two long ones are a snap.
+      const judge = async (what) => { const moves = await page.evaluate(() => { window.film.stop = true; return window.film.moves; }); const names = Object.keys(moves); checks[`${what}: something moved`] = names.length > 0; for (const n of names) { const far = moves[n].reduce((a, d) => a + d, 0); checks[`${what}, ${n}: ${Math.round(far)} px in ${moves[n].length} steps`] = far < 4 || (moves[n].length > 3 && Math.max(...moves[n]) < far * 0.7); } };
+      await t.button(page, 'Annotations').click(); await t.wait(1000); await film('.markups-panel__row, .markups-panel__group-head, .markups-panel__chip, .markups-panel__summary'); await t.draw(page, 'p', [0.6, 0.5, 0.7, 0.6]); await t.wait(900); await judge('Annotations');
+      await t.button(page, 'History').click(); await t.wait(1500); await film('.dh-row'); await t.draw(page, 'p', [0.3, 0.5, 0.4, 0.6]); await t.until(() => page.evaluate(() => Object.keys(window.film.moves).length > 0), 14000); await t.wait(500); await judge('History');
+      await t.button(page, 'Comments').click(); await t.wait(1200);
+      const say = async (x, words) => { await t.key(page, 'Shift+n'); const p = await t.at(page, x, 0.75); await page.mouse.click(p.x, p.y); await t.wait(300); await page.keyboard.type(words); await page.keyboard.press('Control+Enter'); await t.wait(2200); };
+      await say(0.3, 'First'); await film('[data-comment-thread]'); await say(0.5, 'Second'); await judge('Comments');
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'Home: a file or project comes or goes, the others glide', kind: 'look', once: true,
+    async run(t) {
+      const user = await t.makeUser('glidehome'); for (const table of ['documents', 'projects', 'templates']) await t.admin.from(table).delete().eq('user_id', user.id);
+      const project = await t.makeProject(user, 'Alpha'); const pdf = await t.plainPdf(1); for (let i = 0; i < 4; i += 1) await t.makeDoc(user, { name: `Plan ${i}.pdf`, pdf, ...(i < 2 ? { projectId: project } : {}) });
+      const page = await t.openWindow({ user, width: 1440, height: 900 }); await t.homeReady(page); await t.wait(1200); const checks = {};
+      const film = (sel) => page.evaluate((q) => { if (window.film) window.film.stop = true; const mine = window.film = { moves: {} }; const last = new Map(); const look = () => { document.querySelectorAll(q).forEach((e) => { if (!e.checkVisibility()) return; const r = e.getBoundingClientRect(); const l = last.get(e); const d = l ? Math.hypot(l.x - r.x, l.y - r.y) : 0; if (d > 0.5) (mine.moves[e.innerText.trim().replace(/\s+/g, ' ').slice(0, 12)] ||= []).push(d); last.set(e, r); }); if (!mine.stop) requestAnimationFrame(look); }; look(); }, sel);
+      const judge = async (what) => { await t.until(() => page.evaluate(() => Object.keys(window.film.moves).length > 0), 8000); await t.wait(500); const moves = await page.evaluate(() => window.film.moves); const names = Object.keys(moves); checks[`${what}: something moved`] = names.length > 0; for (const n of names) { const far = moves[n].reduce((a, d) => a + d, 0); checks[`${what}, ${n}: ${Math.round(far)} px in ${moves[n].length} steps`] = far < 4 || (moves[n].length > 3 && Math.max(...moves[n]) < far * 0.7); } };
+      await film('.documents-ledger-row'); await t.makeDoc(user, { name: 'New one.pdf', pdf }); await page.evaluate(() => window.dispatchEvent(new CustomEvent('survey:document-versions-changed', { detail: { restored: true } }))); await judge('a file arrives');
+      await film('.documents-ledger-row'); await page.getByText('Plan 3.pdf', { exact: true }).filter({ visible: true }).first().click({ button: 'right' }); await t.wait(300); await page.getByRole('menuitem', { name: 'Delete', exact: true }).first().click(); await judge('a file goes');
+      await t.button(page, /^Projects/).first().click(); await t.wait(700); await film('.projects-list-row'); await t.button(page, 'New project').click(); await t.wait(400); await page.keyboard.type('Zed'); await page.keyboard.press('Enter'); await judge('a new project');
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'a button that works for a while keeps its width, and so does the row it stands in', kind: 'look', once: true,
+    async run(t) {
+      const user = await t.makeUser('busy'); await t.makeProject(user, 'Alpha'); await t.makeDoc(user, { name: 'Plan.pdf' }); const page = await t.openWindow({ user, width: 1440, height: 900 }); await t.homeReady(page); const checks = {};
+      await page.route(/\/(rest|storage|functions)\/v1\//, async (route) => { if (route.request().method() !== 'GET') await t.wait(1500); await route.continue().catch(() => {}); });
+      const places = () => page.evaluate(() => [...document.querySelectorAll('[role=dialog] button')].filter((b) => b.checkVisibility()).map((b) => { const r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(','); }));
+      const press = async (what, go) => { const before = await places(); await go(); let same = true; let rings = false; for (let i = 0; i < 6; i += 1) { await t.wait(120); const now = await places(); if (!now.length) break; if (now.length === before.length && now.join() !== before.join()) same = false; rings ||= await page.evaluate(() => Boolean(document.querySelector('[role=dialog] [data-busy-label]'))); } checks[`${what}: nothing moves`] = same; checks[`${what}: a ring shows`] = rings; await t.wait(2500); await page.keyboard.press('Escape'); await t.wait(300); };
+      await t.button(page, /^Projects/).first().click(); await t.wait(600); await t.button(page, 'New project').click(); await t.wait(400); await page.keyboard.type(`Zed ${Date.now() % 1e7}`); await press('New project', () => page.keyboard.press('Enter'));
+      await t.button(page, /^Documents/).first().click(); await t.wait(600); await page.getByText('Plan.pdf', { exact: true }).filter({ visible: true }).first().click({ button: 'right' }); await t.wait(300); await page.getByRole('menuitem', { name: /^Move to project/ }).first().click(); await t.wait(600);
+      const box = page.getByRole('dialog').last(); await box.getByText('Alpha', { exact: true }).first().click(); await t.wait(200); await press('Move here', () => box.getByRole('button', { name: /^Move here/ }).click());
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'a dialog that gets a message grows in one glide', kind: 'look', once: true,
+    async run(t) {
+      const user = await t.makeUser('grow'); await t.makeProject(user, 'Same name'); const page = await t.openWindow({ user, width: 1440, height: 900 }); await t.homeReady(page); const checks = {};
+      await t.button(page, /^Projects/).first().click(); await t.until(() => page.getByText('Same name', { exact: true }).filter({ visible: true }).count(), 8000); await t.button(page, 'New project').click(); await t.wait(600); await page.keyboard.type('Same name');
+      // Read after each paint: a look before the paint sees places nobody is shown.
+      await page.evaluate(() => { const tops = window.tops = []; const wire = new MessageChannel(); wire.port1.onmessage = () => { const card = document.querySelector('[role=dialog]'); if (card) { const y = [...card.querySelectorAll('button')].pop().getBoundingClientRect().top; if (tops.at(-1) !== y) tops.push(y); } requestAnimationFrame(() => wire.port2.postMessage(0)); }; wire.port2.postMessage(0); });
+      await page.keyboard.press('Enter'); await t.until(() => page.getByRole('alert').filter({ visible: true }).count(), 4000); await t.wait(500);
+      const tops = await page.evaluate(() => window.tops); const steps = tops.slice(1).map((y, i) => y - tops[i]); const far = tops.at(-1) - tops[0];
+      checks[`the button goes down ${Math.round(far)} px`] = far > 8; checks[`in small steps (${steps.map((s) => Math.round(s)).join(' ')})`] = steps.length > 3 && steps.every((s) => s > -1 && s < far * 0.7);
+      return t.share(checks);
+    },
+  },
 ];

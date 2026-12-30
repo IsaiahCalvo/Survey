@@ -37,6 +37,7 @@
 // documents meanwhile. Named versions stay hidden until rebuilt (w55 defect 3).
 
 import { queryFrontTab } from '../../utils/tabBehind.js';
+import { useListGlide } from '../../utils/listGlide.js';
 import ClearSearch from '../ClearSearch.jsx';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -86,6 +87,7 @@ import { attachTooltip, useTooltip } from '../Tooltip';
 import { usePromptDialog } from '../dialogPrompts.jsx';
 import DialogCard from '../DialogCard.jsx';
 import { failureWords } from '../../utils/failureWords.js';
+import BusyLabel from '../BusyLabel';
 import useLoadAgainWhenBack from '../../hooks/useLoadAgainWhenBack.js';
 
 const DRAWER_WIDTH = 360;
@@ -1159,6 +1161,9 @@ export default function RevisionsPanel({
   // w55: this early return must stay BELOW every hook — the sidebar keeps the
   // panel mounted, and a document id going null -> set used to change the
   // hook count and crash the sidebar.
+  // A new line on top lets the others make room in one glide.
+  useListGlide(listRef, feed.items, `${documentId} ${query} ${statuses.join()} ${markFilter ? markFilter.items?.length ?? 1 : ''}`);
+
   if (!documentId) return null;
 
   const toggleFold = (key) => {
@@ -1368,6 +1373,7 @@ export default function RevisionsPanel({
         id={`dh-line-${key}`}
         className={`dh-row${selected ? ' sel' : ''}${isDeleted ? ' del' : ''}${linked ? ' linked' : ''}${selected && listFocused && keyboardNav ? ' focus' : ''}`}
         data-key={key}
+        data-glide={key}
         data-mark={markId || ''}
         data-kind={e.kind}
         data-status={e.status}
@@ -1479,8 +1485,30 @@ export default function RevisionsPanel({
           lines, search on the right; the filters under it. */}
       <div className="dh-head">
         {(() => {
+        const searchButton = (
+          <button
+            type="button"
+            className="dh-ib"
+            data-glyph-only=""
+            aria-label={searchOpen ? 'Close search' : 'Search history'}
+            // In the rail's title row the close glyph would sit beside the
+            // panel's own close, so there it stays the search glyph, pressed.
+            aria-pressed={headActionsHost ? searchOpen : undefined}
+            onClick={() => {
+              if (searchOpen) { setQuery(''); setSearchOpen(false); } else {
+                setSearchOpen(true);
+                window.setTimeout(() => searchRef.current?.focus(), 0);
+              }
+            }}
+          >
+            <span><Icon name={searchOpen && !headActionsHost ? 'close' : 'search'} size={mobileMode ? 20 : 16 /* SectionIconButton desktop glyph */} /></span>
+          </button>
+        );
+        // In the rail's title row the glyph comes first, so it holds still when
+        // the field opens beside it (KAL-1053).
         const headRow = (
         <div className="dh-headrow">
+          {headActionsHost && searchButton}
           {searchOpen ? (
             <input
               ref={searchRef}
@@ -1511,23 +1539,7 @@ export default function RevisionsPanel({
               <span data-testid="document-history-count">{!hasLoadedRef.current && historyEvents.length === 0 ? '' : feed.groupCount === 1 ? '1 entry' : `${feed.groupCount}${hasOlder ? '+' : ''} entries`}</span>
             </span>
           )}
-          <button
-            type="button"
-            className="dh-ib"
-            data-glyph-only=""
-            aria-label={searchOpen ? 'Close search' : 'Search history'}
-            // In the rail's title row the close glyph would sit beside the
-            // panel's own close, so there it stays the search glyph, pressed.
-            aria-pressed={headActionsHost ? searchOpen : undefined}
-            onClick={() => {
-              if (searchOpen) { setQuery(''); setSearchOpen(false); } else {
-                setSearchOpen(true);
-                window.setTimeout(() => searchRef.current?.focus(), 0);
-              }
-            }}
-          >
-            <span><Icon name={searchOpen && !headActionsHost ? 'close' : 'search'} size={mobileMode ? 20 : 16 /* SectionIconButton desktop glyph */} /></span>
-          </button>
+          {!headActionsHost && searchButton}
           {!embedded && (
             <button
               type="button"
@@ -1629,7 +1641,7 @@ export default function RevisionsPanel({
           </div>
         )}
         {feed.items.map((item) => (item.type === 'day'
-          ? <div key={item.key} className="dh-day">{item.label}</div>
+          ? <div key={item.key} className="dh-day" data-glide={item.key}>{item.label}</div>
           // Keyed by the group: by its place, one new line on top rebuilt every
           // row and the list slid away from the line being read (KAL-1053).
           : <Fragment key={item.group.key}>{renderGroup(item.group)}</Fragment>))}
@@ -1659,7 +1671,7 @@ export default function RevisionsPanel({
             onClick={loadOlder}
             disabled={loadingOlder}
           >
-            {loadingOlder ? 'Loading…' : 'Load older'}
+            <BusyLabel busy={loadingOlder} doing="Loading…">Load older</BusyLabel>
           </button>
         )}
       </div>

@@ -21,6 +21,7 @@
    node is rendered instead — the existing stylised placeholder. */
 import { useState, useEffect, useRef } from 'react';
 import { loadPdfjs } from '../utils/pdfWorkerConfig';
+import { useDialogGrow } from '../hooks/useDialogGrow.js';
 import { pdfjsAssetOptions } from '../utils/pdfjsAssets.js';
 import { readBlobAsArrayBuffer } from '../utils/blobArrayBuffer';
 import { deviceFiles, isDeviceDocumentId } from '../services/deviceFiles.js';
@@ -259,6 +260,8 @@ export default function PdfPageThumb({
 }) {
   const docId = doc?.id;
   const hostRef = useRef(null);
+  // The preview takes the page's true shape once the file is read; what stands under it glides.
+  useDialogGrow(hostRef, fit);
   const [nearViewport, setNearViewport] = useState(() => typeof IntersectionObserver === 'undefined');
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);

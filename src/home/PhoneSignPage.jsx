@@ -7,6 +7,7 @@ import { phoneSignTokenFromPath, submitPhoneSignature } from '../signature/phone
 import { SIGNATURE_INKS, SIGNATURE_WIDTHS } from '../signature/signaturePicture.js';
 import { buildAppDestination } from '../utils/accountPlatform';
 import '../components/SignatureCard.css';
+import BusyLabel from '../components/BusyLabel';
 
 // #2381: a bad link gets the same centered card as every other bad Survey
 // link (the invite page), with a way back to Survey.
@@ -63,7 +64,7 @@ export default function PhoneSignPage() {
           <div className="phone-sign-page__actions">
             <button type="button" className="hub-btn" onClick={() => setStrokes([])} disabled={!hasInk || status === 'sending'}>Clear</button>
             <button type="button" className="hub-btn hub-btn--primary" data-phone-sign-send="true" onClick={send} disabled={!hasInk || status === 'sending'}>
-              {status === 'sending' ? 'Sending…' : 'Send'}
+              <BusyLabel busy={status === 'sending'} doing="Sending…">Send</BusyLabel>
             </button>
           </div>
         </>

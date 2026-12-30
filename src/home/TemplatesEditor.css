@@ -335,6 +335,8 @@ html[data-look="suite"] .ed-scope .card-line { background: var(--surface-2); }
 }
 .template-auto-complete__hint {
   margin: 0;
+  /* Two lines, whatever it says, so the switch above holds still. */
+  min-height: calc(2em * 1.35);
   font-size: 12px;
   line-height: 1.35;
   color: var(--text-3);

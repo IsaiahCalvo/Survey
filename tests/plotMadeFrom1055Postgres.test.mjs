@@ -57,8 +57,8 @@ test('KAL-1055: PostgreSQL finds the shared Plot job a walk was made into', { sk
       ${migration('20261203070000_plot_kal_581_files')}
       ${migration('20261204000000_plot_r2_exact_upload_bytes')}
       ${migration('20261224120430_plot_kal_1001_lock_and_archive')}
-      ${migration('20261230193000_plot_kal_1055_job_made_from')}
-      ${migration('20261230193000_plot_kal_1055_job_made_from')}
+      ${migration('20261230230000_plot_kal_1055_job_made_from')}
+      ${migration('20261230230000_plot_kal_1055_job_made_from')}
     `);
     const note = (...sources) => `select public.plot_note_job_sources('${JOB}', array[${sources.map((each) => `'${each}'`).join(',')}]::text[]);`;
     const find = (source) => `select public.plot_jobs_made_from('${source}');`;

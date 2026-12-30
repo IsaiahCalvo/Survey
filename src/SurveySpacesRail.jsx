@@ -3701,6 +3701,7 @@ const SurveySpacesRail = ({
                                       <div
                                         data-drag-rearrange-row
                                         className="survey-marker-category-row"
+                                        data-held-menu=""
                                         onContextMenu={(event) => { const point = listMenuPointFrom(event, { mobileMode }); if (point) setListContextMenu({ type: 'category', id: category.id, name: category.name, ...point }); }}
                                       >
                                         {/* Owner 2026-10-02 (phone = desktop): the grip shows on
@@ -4070,6 +4071,7 @@ const SurveySpacesRail = ({
                                               >
                                               <div
                                                 id={`highlight-item-${surveyMarker.id}`}
+                                                data-held-menu=""
                                                 onContextMenu={(event) => { const point = listMenuPointFrom(event, { mobileMode }); if (point) setListContextMenu({ type: 'marker', id: surveyMarker.id, fieldId: annotationId, name: surveyMarker.name, ...point }); }}
                                                 data-drag-rearrange-row
                                                 style={{
