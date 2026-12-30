@@ -493,7 +493,7 @@ import { heldForOtherDocument, useSharedSidebar } from './hooks/useSharedSidebar
 import { holdsOwnSidebar } from './utils/sharedSidebar.js';
 import { LINK_EDIT_EVENT, applyLinkEdit, selectedLinkOf } from './utils/linkTool.js';
 import { NOTE_EDIT_EVENT, applyNoteEdit, selectedNoteOf } from './utils/stickyNote.js';
-import { readToolExtras, subscribeToolExtras, writeToolExtras } from './pinnedTools/toolExtras.js';
+import { readToolExtras, subscribeToolExtras, toolStyleSaved, writeToolExtras } from './pinnedTools/toolExtras.js';
 import { applyHatch, hatchPatternOf, hatchShapeKind } from './utils/hatchFill.js';
 import { applyKeepShape, keepsProportions } from './utils/snapGuides.js';
 import { EQUATION_EDIT_EVENT, EQUATION_OPEN_EVENT, applyEquationEdit, selectedEquationOf } from './utils/equation.js';
@@ -9405,6 +9405,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       more,
     };
   }, []);
+  useEffect(() => { toolStyleSaved(); }, [toolPreferences, eraserSize]);
   const writeToolStyle = useCallback((tool, style = {}) => {
     const io = toolStyleIoRef.current;
     writeToolExtras(tool, style.more, io);
