@@ -4,7 +4,6 @@
 .wt-link {
   display: flex; flex-direction: column;
   border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
-  background: var(--surface-1);
 }
 .wt-link__row {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -33,7 +32,13 @@
 .wt-link__add { align-self: flex-start; gap: 6px; max-width: 100%; height: auto; min-height: 28px; padding-block: 5px; line-height: 16px; white-space: normal; text-align: left; }
 .wt-link__add span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
-  .wt-link__row { gap: 8px; }
+  /* The choice needs more room than the name: "Wait for a Category" was cut. */
+  .wt-link__row { gap: 8px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .wt-link__row .value-select--field .chrome-pill { font-size: 14px; }
+}
+/* Under a finger: the list above it sits too close for an unseen pad. */
+@media (pointer: coarse) {
+  .wt-link__row .wt-link__add { min-height: 44px; }
 }
 /* The job file pick in "Add a job file" (KAL-617). */
 .wt-job {

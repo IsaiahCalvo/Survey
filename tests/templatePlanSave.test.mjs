@@ -30,7 +30,7 @@ test('the snapshot function says "needs the Pro plan" before the ownership check
 test('the app maps both server answers to the plan message, and the editor shows it', () => {
   const dash = read('../src/Dashboard.jsx');
   assert.match(dash, /\/does not belong to the signed-in user\/\.test\(message\) && !canCreateTemplate\(\)\.allowed\)\) \{\s*throw templatePlanError\(\);/);
-  assert.match(dash, /if \(isTemplatePlanError\(e\)\) showTemplatesProNote\(\);\s*else showToast\('Failed to save templates\.', 'error'\);/);
+  assert.match(dash, /if \(isTemplatePlanError\(e\)\) showTemplatesProNote\(\);\s*else showToast\(failureWords\('Couldn’t save your templates', e, \{ alwaysSay: true \}\), 'error'\);/);
   const editor = read('../src/home/TemplatesEditor.jsx');
   assert.equal((editor.match(/setPersistenceError\(templateSaveErrorText\(err\)\);/g) || []).length, 3);
   assert.doesNotMatch(editor, /setPersistenceError\('Could not save templates/);

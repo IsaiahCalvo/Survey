@@ -402,7 +402,7 @@ export default function WalkthruHandoffDialog({
                   ) : jobName && !error
                     ? <span role="status"><Spinner size={14} color="currentColor" /> Reading {jobName}…</span>
                     : <span className="wt-job__name"><span>A .kvjob file from Plot, Walkthru or Survey.</span></span>}
-                  <button type="button" className="hub-btn" data-job-file-pick="" onClick={() => fileInput.current?.click()} disabled={busy}>
+                  <button type="button" className="hub-btn dialog-touch-pad" data-job-file-pick="" onClick={() => fileInput.current?.click()} disabled={busy}>
                     {walk ? 'Pick another' : 'Pick a file'}
                   </button>
                 </div>
@@ -413,7 +413,7 @@ export default function WalkthruHandoffDialog({
               {walks === null
                 ? <span role="status"><Spinner size={14} color="currentColor" /> Finding your walks…</span>
                 : walks === 'failed'
-                  ? <button type="button" className="hub-btn" onClick={() => { setError(''); setWalks(null); }}>Try again</button>
+                  ? <button type="button" className="hub-btn dialog-touch-pad" onClick={() => { setError(''); setWalks(null); }}>Try again</button>
                 : walkOptions.length === 0
                   ? <span>No Walkthru walks on this account yet.</span>
                   : <ValueSelect label="Walk" value={walkId} options={walkOptions} placeholder="Pick a walk" onChange={setWalkId} disabled={busy} />}
@@ -423,7 +423,7 @@ export default function WalkthruHandoffDialog({
             {walk && noRoom && (
               <div className="wt-none" role="status" data-walkthru-no-room="">
                 <span>{noRoom}</span>
-                {onSeePlans && <button type="button" className="hub-btn wt-link__add" onClick={onSeePlans}>See plans</button>}
+                {onSeePlans && <button type="button" className="hub-btn wt-link__add dialog-touch-pad" onClick={onSeePlans}>See plans</button>}
               </div>
             )}
             {walk && !noRoom && (
@@ -438,7 +438,7 @@ export default function WalkthruHandoffDialog({
                         ? 'Make one now, or add the devices and assign a Template later.'
                         : 'The devices come in and wait until this Project gets one. Making Templates needs the Pro plan.'}`}</span>
                     {canSaveTemplates && onMakeTemplate && (
-                      <button type="button" className="hub-btn wt-link__add" data-walkthru-make-template="" onClick={makeTemplate} disabled={busy || Boolean(adding)}>
+                      <button type="button" className="hub-btn wt-link__add dialog-touch-pad" data-walkthru-make-template="" onClick={makeTemplate} disabled={busy || Boolean(adding)}>
                         {adding === ALL ? <Spinner size={12} color="currentColor" /> : null}
                         <span>Make a Template from this {thing}</span>
                       </button>

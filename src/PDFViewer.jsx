@@ -447,6 +447,7 @@ import { importedObjectsWithCallouts, pageHasImportedCallouts, splitImportedCall
 import { supabase } from './supabaseClient';
 import { useAnnotationDoc } from './hooks/useAnnotationDoc.js';
 import useBrowserOnline from './hooks/useBrowserOnline.js';
+import { fileNotStored, fileNotStoredWords, subscribeFilesNotStored } from './services/uploadUntilStored.js';
 import { isTemplateWaiting } from './services/offlineLibrary.js';
 import { claimBodyReadOnly } from './utils/readOnlyBodyReasons.js';
 import { printFrame } from './utils/printFrame.js';
@@ -23480,15 +23481,18 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     whenFirstPageDrawn: pageDrawnSignal.whenDrawn,
     onPreviewLayers: (value) => previewLayersHandlerRef.current?.(value),
   });
+  // A new document whose file is not in the cloud yet (KAL-1018).
+  const fileNotStoredText = fileNotStoredWords(useSyncExternalStore(subscribeFilesNotStored, () => fileNotStored(pdfFile?.id), () => null));
   const offlineCopyToastRef = useRef(null);
   useEffect(() => {
     if (!annotationOfflineCopy) { offlineCopyToastRef.current = null; return; }
-    if (!isActive || offlineCopyToastRef.current === pdfFile?.id) return;
+    // A file that waits for the cloud has its own notice, below.
+    if (!isActive || fileNotStoredText || offlineCopyToastRef.current === pdfFile?.id) return;
     offlineCopyToastRef.current = pdfFile?.id;
     // One notice, not two: this one takes the place of "You are offline".
     dismissToast('device-offline-notice');
     showToast('No signal: opened your offline copy. Changes are saved on this device and sync when you are back online.', 'info', { id: 'offline-copy-notice' });
-  }, [annotationOfflineCopy, isActive, pdfFile?.id]);
+  }, [annotationOfflineCopy, isActive, pdfFile?.id, fileNotStoredText]);
   // Deep test 2026-11-10: the owner archived or locked the document while
   // this person had it open; the server turned their next mark down. Stop the
   // tools and say why, instead of letting marks vanish one by one.
@@ -23579,6 +23583,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       reopenWhenOnlineRef.current();
       return undefined;
     }
+    if (fileNotStoredText && isActive) {
+      showToast(fileNotStoredText, 'warn', { id: 'device-offline-notice', duration: Infinity });
+      return () => dismissToast('device-offline-notice');
+    }
     if (notOnDeviceCount > 0 && isActive) {
       showToast(notOnDeviceWords(notOnDeviceCount, isDeviceDocumentId(pdfFile?.id)), 'warn', { id: 'device-offline-notice', duration: Infinity });
       return () => dismissToast('device-offline-notice');
@@ -23596,7 +23604,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         : 'You are back online. Your changes are syncing.', checkingCopy ? 'info' : 'success');
     }
     return undefined;
-  }, [offlineNoticeShown, notOnDeviceCount, deviceOnline, isActive, cloudSyncEnabled, pdfFile?.id]);
+  }, [offlineNoticeShown, notOnDeviceCount, deviceOnline, isActive, cloudSyncEnabled, pdfFile?.id, fileNotStoredText]);
   // Owner 2026-11-03: a page and its saved marks show in the same frame. The
   // pages stay blank sheets until the store has painted (or loaded) the
   // document's marks; never longer than PAGE_MARKS_HOLD_MAX_MS
@@ -24226,7 +24234,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     if (cloudSyncStatus?.stage === 'pending' && pdfFile?.id) announceLocalMarkEdit(pdfFile.id);
   }, [cloudSyncStatus, pdfFile?.id]);
 
-  const displayedCloudSyncStatus = useMemo(() => combineCollaborationSyncStatus({
+  const displayedCloudSyncStatus = useMemo(() => (fileNotStoredText ? { ...cloudSyncStatus, fileNotStored: fileNotStoredText } : combineCollaborationSyncStatus({
     annotationStatus: isTryOutDocument({ userId: user?.id, documentId: pdfFile?.id })
       ? TRY_OUT_SYNC_STATUS
       : cloudSyncStatus,
@@ -24236,9 +24244,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       && !!documentOwnerId
       && documentOwnerId !== user?.id
     ) ? true : yjsIsDocShared,
-  }), [
+  })), [
     cloudSyncStatus,
     documentOwnerId,
+    fileNotStoredText,
     pdfFile?.id,
     user?.id,
     yjsDocRole,
