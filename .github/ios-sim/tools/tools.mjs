@@ -89,7 +89,7 @@ export async function walk(hand, { only, word = "Page" } = {}) {
       const strip = await until(async () => { const now = await ask("strip()"); const own = now.filter((c) => !before.has(c.name)); return (own.length || (await find(exact(group)))?.on) && (own.length ? own : now); }, "no tools came out");
       const names = strip.map((c) => c.name);
       // The Text group's first tool has the group's own name.
-      tools = (group === "Text" ? ["Text"] : []).concat(names.filter((name) => !OWN_STEP.test(name) && !GROUPS.includes(name) && !/^(Pan|Rectangle Select|Node|Share.*|More.*|History|Up to date.*|Offline.*|Undo|Redo|Back.*|Guest.*|Sign in.*|Your account.*|Not saved.*)$/.test(name)));
+      tools = (group === "Text" ? ["Text"] : []).concat(names.filter((name) => !OWN_STEP.test(name) && !GROUPS.includes(name) && !/^(Red|Orange|Yellow|Green|Blue|Purple|Pink|Black|White|Gray|Grey|Brown|Teal)$/.test(name) && !/^(Pan|Rectangle Select|Node|Share.*|More.*|History|Up to date.*|Offline.*|Undo|Redo|Back.*|Guest.*|Sign in.*|Your account.*|Not saved.*)$/.test(name)));
       return tools.join(", ");
     });
     for (const tool of tools) {
