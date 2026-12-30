@@ -125,4 +125,33 @@ export default [
       return t.share(share);
     },
   },
+  { name: 'a selection box drawn from a mark: its bar waits for the box, then comes once', kind: 'look', async run(t) {
+    const share = {}; const user = await t.makeUser('steady-box'); const doc = await t.makeDoc(user, { name: `Box ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(2) }); const page = await t.openWindow({ user }); await t.openDoc(page, doc);
+    for (const [x, y] of [[0.3, 0.4], [0.5, 0.4], [0.3, 0.6], [0.5, 0.6]]) await t.draw(page, 'r', [x, y, x + 0.1, y + 0.1]);
+    await t.idle(page); await t.key(page, 'Escape', 400); await t.key(page, 'v', 500);
+    await page.evaluate(() => {
+      window.barSeen = { drawing: 0, places: new Set() }; const look = () => {
+        const bar = document.querySelector('[data-selection-quick-bar][data-visible="true"]'); const box = document.querySelector('[data-marquee-selection-preview]');
+        if (bar && box) window.barSeen.drawing += 1; else if (bar && window.barLet) window.barSeen.places.add(bar.style.left + bar.style.top); requestAnimationFrame(look);
+      }; look(); addEventListener('pointerup', () => { window.barLet = true; }, true);
+    });
+    // Pressed on the first mark's edge, held a moment, then pulled over all four.
+    const from = await t.at(page, 0.3, 0.45); const to = await t.at(page, 0.7, 0.8); await page.mouse.move(from.x, from.y); await page.mouse.down(); await t.wait(350);
+    for (let i = 1; i <= 25; i += 1) { await page.mouse.move(from.x + ((to.x - from.x) * i) / 25, from.y + ((to.y - from.y) * i) / 25); await t.wait(16); } await page.mouse.up(); await t.wait(900);
+    const { drawing, places } = await page.evaluate(() => ({ drawing: window.barSeen.drawing, places: window.barSeen.places.size }));
+    // One frame may pass before the bar hears of the box.
+    share[`the bar over the box for ${drawing} frames`] = drawing <= 1; share[`the bar in ${places} place${places === 1 ? '' : 's'} after`] = places === 1;
+    return t.share(share);
+  } },
+  { name: 'every drawing tool: the mouse says what a press does on the grabbers of what it just made', kind: 'look', async run(t) {
+    const share = {}; const user = await t.makeUser('steady-hand'); const doc = await t.makeDoc(user, { name: `Hand ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(2) }); const page = await t.openWindow({ user }); await t.openDoc(page, doc);
+    for (const k of ['r', 'o', 'l', 't', 'q', 'c']) {
+      await t.key(page, 'Escape', 150); await t.key(page, k, 250); await t.drag(page, await t.at(page, 0.4, 0.4), await t.at(page, 0.6, 0.5)); if (k === 't' || k === 'q') { await page.keyboard.type('Door 4'); await t.key(page, 'Escape', 300); } await t.wait(500);
+      const parts = await page.evaluate(() => [...document.querySelectorAll('[data-resize-handle]:not([data-handle-hit-pad]),[data-line-grabber],[data-callout-grabber],[data-rotation-handle="mtr"],[data-counter-rotate-grabber]')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 3).map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.resizeHandle || 'grabber', r.x + r.width / 2, r.y + r.height / 2]; }));
+      const wrong = []; for (const [what, x, y] of parts) { await page.mouse.move(x - 2, y); await page.mouse.move(x, y); await t.wait(60); const cursor = await page.evaluate(([a, b]) => getComputedStyle(document.elementFromPoint(a, b)).cursor, [x, y]); if (!/resize$|pointer$|move$|grab$/.test(cursor)) wrong.push(`${what}: ${cursor.slice(-20)}`); }
+      const plain = await t.at(page, 0.8, 0.8); await page.mouse.move(plain.x, plain.y); await t.wait(80); const own = await page.evaluate(([a, b]) => getComputedStyle(document.elementFromPoint(a, b)).cursor, [plain.x, plain.y]); if (/resize$|pointer$|move$/.test(own)) wrong.push(`bare page: ${own.slice(-20)}`);
+      share[`tool ${k}, ${parts.length} grabbers${wrong.length ? `: ${wrong.join(', ')}` : ''}`] = parts.length > 0 && !wrong.length; await t.key(page, 'Delete', 200);
+    }
+    return t.share(share);
+  } },
 ];

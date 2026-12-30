@@ -64,7 +64,9 @@ test('KAL-971: the desktop bar stays beside an open side panel, and folds the an
   // The properties panel counts however much of a narrow page it takes.
   assert.match(src, /for \(const card of document\.querySelectorAll\('\.props-panel'\)\)/);
   // A bar that cannot fit still shows, over the panel, rather than vanish.
-  assert.match(src, /const bounds = bar\.offsetWidth > clearWidth \? area : clear;/);
+  // DELIBERATE ASSERTION CHANGE (2026-12-30, KAL-1053): it now covers as little
+  // of the panel as it can (tests/selectionQuickBar.test.mjs has the sums).
+  assert.match(src, /if \(bar\.offsetWidth > clearWidth\) \{[\s\S]{0,160}bounds = leastOverPanel\(area, clear, /);
   // It is placed again when a panel opens or closes with the pick unchanged.
   assert.match(src, /subscribeSideRoom\(/);
 });
