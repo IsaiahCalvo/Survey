@@ -21,7 +21,7 @@ test('the menu offers Upload image, then Take photo, in the shared action menu',
   // It fades out like every menu, and closes on Escape or a press outside.
   assert.match(menu, /'data-motion-kind': 'menu'/);
   assert.match(menu, /event\.key !== 'Escape'/);
-  assert.match(menu, /document\.addEventListener\('pointerdown', onPointerDown, true\)/);
+  assert.match(menu, /watchLightPopover\(\{\s*contains: /);
   // Camera off: no menu, the file picker at once.
   assert.match(menu, /if \(!camera\) \{\n\s*pickImageToInsert\(\);\n\s*return;/);
   // Take photo opens the same camera Camera did.

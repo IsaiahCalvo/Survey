@@ -139,6 +139,7 @@ import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import CategoryTypesRow from './CategoryTypesRow.jsx';
 import { categoryTypesOf, normalizeEntryName } from '../library/libraryModel.js';
 import useMenuExit from '../hooks/useMenuExit.js';
+import Spinner from '../components/Spinner.jsx';
 
 // Nightly 'own-excel-layouts': the dialog and its store load when first opened.
 const OwnExcelLayoutDialog = lateDialog(() => Promise.all([
@@ -945,6 +946,9 @@ export default function TemplatesEditor({
      editor. Each later request snapshots a same-or-newer working copy, so
      deferring to the latest is always correct. */
   const saveReqSeqRef = useRef(0);
+  /* The edit revision a save is out for: Save spins and takes no second press
+     until it lands, fails, or something newer is typed. */
+  const [savingRev, setSavingRev] = useState(null);
   /* Serialize the actual persistence calls: two overlapping onSaveTemplates
      runs interleave per-row writes at the backend, letting an OLDER payload's
      rows land after a newer one's (and its refetch republish stale data over
@@ -2567,6 +2571,7 @@ export default function TemplatesEditor({
     const draftId = writeTemplatesDraft(user?.id, {
       rich: payload, roleColors, borderColors, matchFill, baseline, bases: editBasesRef.current,
     });
+    setSavingRev(rev);
     dispatchTemplatesSave(toSave.map(richToTemplate))
       .then(() => {
         clearTemplatesDraft(user?.id, draftId);
@@ -2582,7 +2587,8 @@ export default function TemplatesEditor({
           setDirty(true);
           setPersistenceError(templateSaveErrorText(err));
         }
-      });
+      })
+      .finally(() => { if (saveReqSeqRef.current === req) setSavingRev(null); });
   };
   const handleCancelEdits = async () => {
     /* BL-23: invalidate any in-flight save/delete so its later settlement
@@ -2654,10 +2660,27 @@ export default function TemplatesEditor({
     cancelTitleDraft();
     if (dirty) await handleCancelEdits();
   };
+  const saving = savingRev !== null && savingRev === editRevisionRef.current && !titleDirty;
   const saveRow = (className) => (saveRowVisible ? (
     <span className={className}>
       <button type="button" className="hub-btn" onClick={handleCancelAll}>Cancel</button>
-      <button type="button" className="hub-btn hub-btn--primary" onClick={handleSaveAll}>Save</button>
+      <button
+        type="button"
+        className="hub-btn hub-btn--primary"
+        aria-busy={saving || undefined}
+        disabled={saving}
+        aria-label={saving ? 'Saving…' : undefined}
+        style={saving ? { position: 'relative', cursor: 'progress' } : undefined}
+        onClick={handleSaveAll}
+      >
+        {/* The word stays, unseen, so the button keeps its width. */}
+        <span style={saving ? { visibility: 'hidden' } : undefined}>Save</span>
+        {saving && (
+          <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>
+            <Spinner size={14} color="var(--text-2)" />
+          </span>
+        )}
+      </button>
     </span>
   ) : null);
 

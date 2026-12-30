@@ -116,6 +116,19 @@ test('only a lost signal keeps a photo; a server refusal does not', () => {
   assert.equal(isNoSignalError({ code: 'PGRST301', message: 'JWT expired' }, { online: true }), false);
   assert.equal(isNoSignalError({ statusCode: '413', message: 'Payload too large' }, { online: true }), false);
   assert.equal(isNoSignalError(null), false);
+  assert.equal(isNoSignalError({ statusCode: '500', message: 'Internal Server Error' }, { online: true }), true, 'our server is down: the photo waits');
+  assert.equal(isNoSignalError({ statusCode: '500', message: 'Storage quota exceeded: this save needs 2 bytes' }, { online: true }), false);
+});
+
+test('a photo our server could not take keeps its stored file and waits (KAL-1018)', async () => {
+  const removed = [];
+  const client = {
+    storage: { from: () => ({ upload: async () => ({ data: {}, error: null }), remove: async (paths) => { removed.push(...paths); return { error: null }; } }) },
+    from: () => ({ insert: () => ({ select: () => ({ single: async () => ({ data: null, status: 503, error: { message: 'Service Unavailable' } }) }) }) }),
+  };
+  const sent = await sendProjectPhoto(client, { projectId: PROJECT, photoId: newPhotoId(), blob: jpeg(), mime: 'image/jpeg', width: 4, height: 3 });
+  assert.equal(sent.noSignal, true);
+  assert.deepEqual(removed, [], 'the file stays for the retry');
 });
 
 test('a photo added with no signal waits on the device and uploads once on reconnect, linked to its item', async () => {

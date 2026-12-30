@@ -85,7 +85,7 @@ async function openAnnotationSettings(page) {
   // the pick landed. Never while Settings is already coming up: it loads its
   // code on first open (2-3 s on the dev server), and a second chip click
   // then either hung behind the Settings overlay or left the account menu
-  // open under it, whose scrim then swallowed the next click on Home.
+  // open under it.
   await expect(async () => {
     if (!(await settings.count())) {
       const item = page.getByRole('menuitem', { name: 'Settings' }).filter({ visible: true });
@@ -94,7 +94,7 @@ async function openAnnotationSettings(page) {
     }
     await expect(tab).toBeVisible({ timeout: 15_000 });
   }).toPass({ timeout: 45_000 });
-  await expect(page.locator('.profile-menu-scrim'), 'no account menu is left open under Settings').toHaveCount(0);
+  await expect(page.locator('.profile-menu-popup:not([data-motion-state="closing"])'), 'no account menu is left open under Settings').toHaveCount(0);
   await tab.click();
 }
 

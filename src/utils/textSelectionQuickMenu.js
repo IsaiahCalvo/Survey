@@ -70,6 +70,8 @@ const rectsOverlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b
  * @param {number} args.menuHeight
  * @param {'fine'|'coarse'} [args.pointer] mouse or finger.
  * @param {number} [args.margin] distance kept from the bounds' edges.
+ * @param {Array<{left:number,top:number,right:number,bottom:number}|null>} [args.avoid]
+ *   floating tools to stay off (the pinned tools): the menu slides sideways past them.
  * @returns {{left:number, top:number, placement:'above'|'below'|'pinned', coversSelection:boolean} | null}
  */
 export function computeTextSelectionQuickMenuPosition({
@@ -79,6 +81,7 @@ export function computeTextSelectionQuickMenuPosition({
   menuHeight,
   pointer = 'fine',
   margin = 8,
+  avoid = [],
 } = {}) {
   if (!selectionRect || !bounds) return null;
   const sel = {
@@ -108,6 +111,17 @@ export function computeTextSelectionQuickMenuPosition({
   const visibleRight = Math.min(sel.right, box.right);
   const centre = (visibleLeft + visibleRight) / 2;
   const left = Math.round(Math.max(minLeft, Math.min(maxLeft, centre - width / 2)));
+  const solid = (avoid || []).filter(Boolean);
+  const hit = (x, y) => solid.find((r) => x < r.right + QUICK_MENU_GAP && x + width > r.left - QUICK_MENU_GAP
+    && y < r.bottom + QUICK_MENU_GAP && y + height > r.top - QUICK_MENU_GAP);
+  // Off the floating tools, by the shorter way; where neither way fits, it stays.
+  const leftAt = (y) => {
+    const over = hit(left, y);
+    if (!over) return left;
+    return [Math.floor(over.left - QUICK_MENU_GAP - width), Math.ceil(over.right + QUICK_MENU_GAP)]
+      .filter((x) => x >= minLeft && x <= maxLeft && !hit(x, y))
+      .sort((a, b) => Math.abs(a - left) - Math.abs(b - left))[0] ?? left;
+  };
 
   const touch = pointer === 'coarse';
   const aboveTop = sel.top - QUICK_MENU_GAP - height;
@@ -120,8 +134,8 @@ export function computeTextSelectionQuickMenuPosition({
   const fitsBelow = belowTop <= maxTop;
   const order = touch ? ['below', 'above'] : ['above', 'below'];
   for (const side of order) {
-    if (side === 'above' && fitsAbove) return { left, top: Math.round(aboveTop), placement: 'above', coversSelection: false };
-    if (side === 'below' && fitsBelow) return { left, top: Math.round(belowTop), placement: 'below', coversSelection: false };
+    if (side === 'above' && fitsAbove) return { left: leftAt(aboveTop), top: Math.round(aboveTop), placement: 'above', coversSelection: false };
+    if (side === 'below' && fitsBelow) return { left: leftAt(belowTop), top: Math.round(belowTop), placement: 'below', coversSelection: false };
   }
 
   // The selection fills the viewer top to bottom. Pin the menu to whichever

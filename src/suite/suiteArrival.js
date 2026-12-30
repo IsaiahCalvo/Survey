@@ -164,7 +164,7 @@ const partsOf = (walk) => walk?.parts || [walk];
 const jobNames = (walk) => partsOf(walk).map((part) => String(part?.walk?.name || '').trim()).filter(Boolean);
 const isNamedFor = (fileName, name) => {
   const base = String(fileName || '').replace(/\.pdf$/i, '');
-  return base === name || base.startsWith(`${name} - `) || base.startsWith(`${name} (`);
+  return base === name || base.startsWith(`${name} - `) || base.startsWith(`${name} (`) || base.startsWith(`${name}, page `);
 };
 
 const floorsOf = (walk) => partsOf(walk).flatMap((part) => part?.floors || []);

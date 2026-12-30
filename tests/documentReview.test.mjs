@@ -10,6 +10,7 @@ import {
   markupCountLabel,
   mergeFetchedReviews,
   passesReviewFilter,
+  reportMarkupCount,
   reviewFilterIsEmpty,
   reviewStatusCounts,
   setDocumentReview,
@@ -137,4 +138,19 @@ test('a list read that began while a save was in flight does not put the old sta
   const shown = new Map([['a', { status: 'approved', ownerId: null, markupCount: 3 }]]);
   const merged = mergeFetchedReviews(fetched, shown, { changedSince: (id) => (touched.get(id) || 0) > startTick });
   assert.equal(merged.get('a').status, 'approved');
+});
+
+test('a marks count the server missed goes again; a refused one does not; a newer one takes its place (KAL-1018)', async () => {
+  const sent = [];
+  const answers = [{ error: { message: 'Internal Server Error' } }, { error: null }];
+  const client = { rpc: async (_name, args) => { sent.push(args.p_count); return answers.shift() || { error: null }; } };
+  await reportMarkupCount(client, 'd-count', 3, { againMs: 5 });
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.deepEqual(sent, [3, 3]);
+
+  answers.push({ error: { message: 'Internal Server Error' } }, { error: { code: '42501', message: 'denied' } });
+  await reportMarkupCount(client, 'd-count', 4, { againMs: 30 });
+  await reportMarkupCount(client, 'd-count', 5, { againMs: 5 });
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  assert.deepEqual(sent, [3, 3, 4, 5]);
 });

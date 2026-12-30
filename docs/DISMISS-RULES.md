@@ -30,6 +30,10 @@ no cleared selection — that press was aimed at the popover, not the page.
 The Pan tool is exempt (its press never marks, so its drag still pans), and
 wheel, trackpad and two-finger gestures are never touched. A right-click still
 opens its menu.
+A menu that only listens for its own outside press breaks this rule: it closes,
+and the armed tool draws a mark behind it (Share, Toolbars, View, Opacity and
+Endings did, KAL-1065). Use `watchLightPopover`; `tests/dismissRules.test.mjs`
+fails on a menu that doesn't.
 
 **R3 Typing.** While you are typing — in the text editor on the page, in a
 field inside an open popover, or in a search box — the first press outside
@@ -41,6 +45,9 @@ Owner 2026-10-04: the tool buttons too (Pan, Select and its modes, the group
 buttons and every tool in a group, desktop bar and phone rail — they carry
 `data-tool-switch`): one press commits the text box or callout AND arms that
 tool.
+The side rails' panel buttons (Pages, Search, Bookmarks and so on) are openers
+like any other: they carry `data-dismiss-opener` (KAL-1065). Without it, the
+Bookmarks menu with its name field in focus ate the first press on Layers.
 
 **R4 Blocking windows block.** Modal dialogs and sheets with a backdrop
 (confirm delete, share, settings and account windows, phone bottom sheets, the
@@ -103,7 +110,7 @@ for the first).
 | Desktop tool bar More (⋯) menu (narrow windows only, w42 2026-09-26) — a pill opened from inside it stacks on top of it | light | R1, R2, R5 (Escape closes the pill's menu first, then More), R6 |
 | Zoom/fit menu, Survey export menus, Survey module/template/marker dropdowns, page right-click menu, Spaces export menu, annotation right-click menu | light | R1, R2, R5 via `watchLightPopover` |
 | Phone strip dropdowns, header page/zoom, More menu, sync details | light | R1 (the old first-tap swallow is gone), R2, R5 |
-| Home: document/project/template "…" menus, sort/filter menus, title switcher, Bookmarks add menu, sync details, print page list, Manage Team menus | light | R1 (the old first-tap swallow is gone), toggles on their own opener |
+| Home: document/project/template "…" menus, sort/filter menus, title switcher, account menu (its cover over the window went, KAL-1065), Bookmarks add menu, sync details, print page list, Manage Team menus | light | R1 (the old first-tap swallow is gone), toggles on their own opener |
 | Text editor on the page | typing | R3 |
 | Home search, Manage Team search, the right rail's page and zoom fields | typing | R3 (as before) |
 | Phone colour picker sheet | blocking | R4 (its backdrop tap only closes it) |

@@ -20,25 +20,26 @@ import {
   savePinFilter,
   togglePinFilterMaster,
 } from '../../utils/pagePins.js';
+import { watchLightPopover } from '../dismissRules.js';
 import { useBackLayer } from '../../utils/backNavigation.js';
 
 export function useOutsideClose(open, setOpen, refs) {
   useBackLayer(Boolean(open), () => setOpen(false));
   useEffect(() => {
     if (!open) return undefined;
-    const onDown = (event) => {
-      if (refs.some((r) => r.current?.contains(event.target))) return;
-      setOpen(false);
-    };
+    const stopWatching = watchLightPopover({
+      contains: (target) => refs.some((r) => r.current?.contains(target)),
+      close: () => setOpen(false),
+      escape: false,
+    });
     const onKey = (event) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
       setOpen(false);
     };
-    document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey, true);
     return () => {
-      document.removeEventListener('pointerdown', onDown, true);
+      stopWatching();
       document.removeEventListener('keydown', onKey, true);
     };
   }, [open, setOpen]); // eslint-disable-line react-hooks/exhaustive-deps

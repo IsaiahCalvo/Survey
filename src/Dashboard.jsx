@@ -111,7 +111,8 @@ import { addedToProjectMessage, asPdfFile, isUploadableProjectId, rejectedFilesM
 import { freeDocumentName } from './tools/inApp.js';
 import { canReachServer } from './utils/serverReachable.js';
 import { joinSameFiles, KEPT_HERE, keepNewWork, NO_ROOM_ON_DEVICE } from './home/addOffline.js';
-import { readWaiting } from './services/offlineLibrary.js';
+import { readWaiting, settleEntry } from './services/offlineLibrary.js';
+import { pendingUploadFiles } from './services/pendingUploadFiles.js';
 import { ToolError } from './tools/errors.js';
 import { LOCAL_FILE_REOPEN_EVENT, linkPickedFile } from './services/localFileLink.js';
 import { FONT_FAMILY, hexToRgba, hasNameConflict } from './viewerShared.js';
@@ -141,7 +142,6 @@ const serializeError = (error) => {
 };
 
 // #2425: shown while an open document's upload waits for the signal.
-const UPLOAD_WAITING_TEXT = 'The connection dropped, so this document isn’t in the cloud yet. Keep Survey open: it uploads by itself when the connection is back.';
 
 const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOpenStart, onDocumentOpenEnd, onBack, documents, setDocuments, onLibraryUserChange = null, templates: externalTemplates = [], onTemplatesChange, onShowAuthModal, onContinueWithoutAccount = null, entities, setEntities }, ref) {
   const fileInputRef = useRef();
@@ -333,7 +333,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       client: supabase, userId: user?.id, tier: subscriptionTier,
       sharedProject: Boolean(projectId) && project?.user_id !== user?.id,
     });
-    if (onError) onError(text);
+    if (onError) onError(text, { limit });
     if (limit) {
       showToast(text, 'info', { duration: 10000, ...seePlansAction() });
       refetchUsage();
@@ -1272,7 +1272,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           setActiveUploads((count) => count + 1);
           try {
             perfUpload.mark(file.name, 'Starting cloud upload');
-            await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path, opened: openAfterUpload }), { keepTrying: openAfterUpload });
+            await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path, opened: openAfterUpload }), { keepTrying: openAfterUpload, file, row: resolvedDoc, sha: contentSha, pageCount });
             perfUpload.mark(file.name, 'Cloud upload complete');
 
             // "Upload as new version": archive the replaced copy only now that
@@ -1315,16 +1315,31 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // Stores an upload's bytes. `keepTrying`: a tab has the file open, so its
   // bytes are here to send again when the signal is back (#2425).
-  const storeUploadedBytes = async (store, { keepTrying }) => {
+  const storeUploadedBytes = async (store, { keepTrying, file, row, sha, pageCount }) => {
     if (!keepTrying) {
       await store();
       return;
     }
+    let said = '';
     const waited = await uploadUntilStored(store, {
       isNetworkFailure,
-      onWaiting: () => setDashboardError(UPLOAD_WAITING_TEXT),
+      documentId: row.id,
+      // A new document's bytes wait on this device too, in the queue for work
+      // made offline, so a phone that ends the app loses nothing (KAL-1018).
+      keep: async () => {
+        if (!file.createdNew || row.file_path !== ownDocumentObjectPath(user.id, row.id)) return false;
+        try {
+          const bytes = new Uint8Array(await readBlobAsArrayBuffer(file));
+          await keepNewWork({ userId: user.id, items: [{ id: row.id, name: row.name, bytes, sha, pageCount, projectId: row.project_id }] });
+          return true;
+        } catch { return false; }
+      },
+      onWaiting: (words) => { said = words; setDashboardError(words); },
     });
-    if (waited) setDashboardError((shown) => (shown === UPLOAD_WAITING_TEXT ? '' : shown));
+    if (!waited) return;
+    setDashboardError((shown) => (shown === said ? '' : shown));
+    settleEntry(user.id, 'documents', row.id, null, () => null);
+    pendingUploadFiles().remove(user.id, row.id).catch(() => {});
   };
 
   // No connection, or a project that itself still waits to be sent: a new PDF
@@ -1541,7 +1556,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const stored = (async () => {
       setActiveUploads((count) => count + 1);
       try {
-        await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path, opened: openedBeforeStored }), { keepTrying: openedBeforeStored });
+        await storeUploadedBytes(() => uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path, opened: openedBeforeStored }), { keepTrying: openedBeforeStored, file, row: resolvedDoc, sha: contentSha, pageCount });
 
         // "Upload as new version": archive the replaced copy only now that
         // the new bytes are DURABLE in storage — a failed upload must never
@@ -1660,7 +1675,16 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // Use the same upload path for drops and the file picker.
   const handleDroppedFiles = async (dropped, { projectId = null, projectName = null, open = false, sample = false, newDocument = false, skipCheck = false, onError = null } = {}) => {
-    const report = onError || ((message, level = 'error') => showToast(message, level));
+    // New shows a refusal in its own window, so the name typed there stays and
+    // Create is the way to try again (KAL-1018). A plan limit keeps its message
+    // with See plans. Anything that fails after New closed gets the card.
+    let refusal = '';
+    let closed = false;
+    const onRefused = onError || (!newDocument ? null : (text, { limit = false } = {}) => {
+      if (closed) setDashboardError(text);
+      else if (!limit) refusal = text;
+    });
+    const report = onRefused || ((message, level = 'error') => showToast(message, level));
     let failed = 0;
     let files = [];
     for (const file of dropped) {
@@ -1692,6 +1716,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (here === 'refused') refused += 1;
         else if (here) kept += 1;
       }
+      if (newDocument && refusal && !kept) throw new Error(refusal);
       if (kept > 0 || refused > 0) return { added: kept, skipped: failed + rejected.length + refused };
     }
     // When device storage is off, guests can still try the bundled drawing.
@@ -1750,7 +1775,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           projectId: targetProjectId,
           openAfterUpload: open,
           checkedSheet: entry.sheet,
-          onError,
+          onError: onRefused,
           waitForStorage: Boolean(onError),
           // A blank document made with New is never a new revision of a
           // sheet, and New already checked its name (R4-C S1).
@@ -1762,6 +1787,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
     } finally {
       setActiveUploads((count) => count - 1);
+      closed = true;
+    }
+    if (newDocument && refusal) {
+      if (added + opened === 0) throw new Error(refusal);
+      setDashboardError(refusal);
     }
     if (targetProjectId && added > 0) showToast(addedToProjectMessage(added, projectName), 'success');
     return { added, opened, skipped: failed + rejected.length, cancelled: queue.length > 0 && cancelled === queue.length };
@@ -3353,7 +3383,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         id: SHARED_JOB_FAILED,
         action: { label: 'Try again', onClick: () => setTransferRetry((attempt) => attempt + 1) },
       });
-    });
+    }).finally(() => dismissToast(importing));
     // Wait for the signed-in project and template lists before consuming the link.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, projectsInitialLoading, templatesInitialLoading, supabaseProjects, transferRetry]);
@@ -4146,7 +4176,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     } catch (e) {
       console.error('Failed to save templates', e);
       if (isTemplatePlanError(e)) showTemplatesProNote();
-      else showToast('Failed to save templates.', 'error');
+      else showToast(failureWords('Couldn’t save your templates', e, { alwaysSay: true }), 'error');
       // BL-23: rethrow so the templates editor keeps its dirty state (and the
       // user's unsaved edits) when persistence fails.
       throw e;
@@ -5181,6 +5211,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       {dashboardError && !isProjectModalOpen && (
         <div
           role="alert"
+          className="home-error-card"
           style={{
             position: 'fixed',
             bottom: 24,

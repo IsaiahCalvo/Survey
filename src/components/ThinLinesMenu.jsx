@@ -19,6 +19,7 @@ import {
     loadThinLines,
     setThinLines,
 } from '../utils/thinLines';
+import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 export const useThinLines = () => {
@@ -65,20 +66,20 @@ export function ThinLinesMenu({ renderButton, glyphSize = 14 }) {
     const cardRef = useRef(null);
     useEffect(() => {
         if (!open) return undefined;
-        const onPointerDown = (event) => {
-            if (buttonRef.current?.contains(event.target) || cardRef.current?.contains(event.target)) return;
-            setOpen(false);
-        };
+        const stopWatching = watchLightPopover({
+            contains: (target) => Boolean(buttonRef.current?.contains(target) || cardRef.current?.contains(target)),
+            close: () => setOpen(false),
+            escape: false,
+        });
         const onKeyDown = (event) => {
             if (event.key !== 'Escape') return;
             event.stopPropagation();
             setOpen(false);
             buttonRef.current?.focus();
         };
-        document.addEventListener('pointerdown', onPointerDown, true);
         document.addEventListener('keydown', onKeyDown, true);
         return () => {
-            document.removeEventListener('pointerdown', onPointerDown, true);
+            stopWatching();
             document.removeEventListener('keydown', onKeyDown, true);
         };
     }, [open]);

@@ -17,6 +17,7 @@ import './paperTemplates.css';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { readUnits } from '../utils/annotationPreferences.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { failureWords } from '../utils/failureWords.js';
 import {
   BLANK_PAGE_SIZES, BLANK_PAPERS, MAX_BLANK_PAGES, blankPageBox, buildBlankPdf, clampBlankPages, uniqueDocumentName,
 } from '../utils/blankPdf.js';
@@ -104,10 +105,10 @@ export default function NewDocumentDialog({ existingNames = [], onCreate, onClos
     } catch (err) {
       console.error('[NewDocumentDialog] could not make the document', err);
       if (dismissedRef.current) {
-        showToast('Could not make the document. Try again.', 'error');
+        showToast(failureWords('Couldn’t make the document', err), 'error');
         return;
       }
-      setError('Could not make the document. Try again.');
+      setError(failureWords('Couldn’t make the document', err));
       setBusy(false);
     }
   };

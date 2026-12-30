@@ -86,7 +86,8 @@ export function libraryStatusLine(state) {
   }
   if (state?.status === 'offline') {
     if (!waiting) return 'Offline';
-    return `No connection. ${waiting} change${waiting === 1 ? '' : 's'} will sync when you are back online.`;
+    // Short: it stands beside the page's name on a phone.
+    return `Offline. ${waiting} change${waiting === 1 ? '' : 's'} waiting.`;
   }
   if (state?.status === 'syncing') return 'Syncing…';
   if (waiting > 0) return `${waiting} change${waiting === 1 ? '' : 's'} waiting to sync…`;
@@ -1062,6 +1063,33 @@ function serverRowsWith(rows, op) {
   });
 }
 
+const RETRY_FIRST_MS = 15_000;
+const RETRY_MOST_MS = 120_000;
+
+/**
+ * Sends what waits again by itself. A weak signal gives no 'online' event, so
+ * a change that failed to send stood there until the next change or the next
+ * time the window came to the front.
+ */
+export function keepSending(store) {
+  let timer = null;
+  let wait = RETRY_FIRST_MS;
+  return store.subscribe(() => {
+    const { outbox, status } = store.getState();
+    if (outbox.length === 0) {
+      clearTimeout(timer);
+      timer = null;
+      wait = RETRY_FIRST_MS;
+    } else if (status === 'offline' && !timer) {
+      timer = setTimeout(() => {
+        timer = null;
+        wait = Math.min(wait * 2, RETRY_MOST_MS);
+        void store.flush();
+      }, wait);
+    }
+  });
+}
+
 // One store per signed-in person, shared by the Library tab and template saves.
 const stores = new Map();
 export function libraryStoreFor({ client, userId, loadCompany }) {
@@ -1070,6 +1098,7 @@ export function libraryStoreFor({ client, userId, loadCompany }) {
   if (!store) {
     store = createLibraryStore({ client, userId, loadCompany });
     stores.set(userId, store);
+    keepSending(store);
     if (typeof window !== 'undefined') {
       const syncFromOtherTab = (event) => {
         if (event && event.key && event.key !== store.storageKey && !event.key.startsWith(`${store.storageKey}:`)) return;

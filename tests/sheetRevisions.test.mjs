@@ -139,6 +139,20 @@ test('a written-out "rev" wins over a bare R tag; same revisions keep the file b
   assert.match(dash, /askDuplicates: !newDocument,/);
 });
 
+test('a new document the server refuses keeps its window and its name, and says why there (KAL-1018)', () => {
+  const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
+  const dash = read('Dashboard.jsx');
+  // The window's Create waits on this; a throw keeps it open with the words.
+  assert.match(dash, /if \(newDocument && refusal\) \{\s*if \(added \+ opened === 0\) throw new Error\(refusal\);/);
+  // A plan limit closes it: trying again can't help, and its message has See plans.
+  assert.match(dash, /else if \(!limit\) refusal = text;/);
+  for (const file of ['home/NewDocumentDialog.jsx', 'home/PaperTemplatesDialog.jsx']) {
+    assert.match(read(file), /setError\(failureWords\('Couldn’t make the document', err\)\);\s*setBusy\(false\);/);
+  }
+  // On a phone the card stands at the top with the other messages, off the tabs.
+  assert.match(read('styles.css'), /\.home-error-card \{\s*top: calc\([^;]+!important;\s*bottom: auto !important;/);
+});
+
 test('"Review" and "RFI" in a name are not revisions (R5 S1b)', () => {
   assert.equal(readSheetFromFileName('A-101 Review set.pdf').revision, null);
   assert.equal(readSheetFromFileName('A-101 RFI 12.pdf').revision, null);

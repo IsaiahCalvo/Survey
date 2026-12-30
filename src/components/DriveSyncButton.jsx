@@ -132,7 +132,7 @@ export function DriveSyncDialogs({ state, cardOpen, onCloseCard }) {
         >
           <p role="status" style={{ margin: '0 0 12px', fontSize: 13 }}>{driveSyncLine(state)}</p>
           {driveSourceLine(state) && (
-            <p data-drive-source-changed="true" style={{ margin: '-6px 0 12px', fontSize: 13, color: 'var(--warning-text, var(--text-secondary))' }}>{driveSourceLine(state)}</p>
+            <p data-drive-source-changed="true" style={{ margin: '-6px 0 12px', fontSize: 13, color: 'var(--warning)' }}>{driveSourceLine(state)}</p>
           )}
           {state.canPush && (
             <div style={{ display: 'grid', gap: 10, fontSize: 13 }}>

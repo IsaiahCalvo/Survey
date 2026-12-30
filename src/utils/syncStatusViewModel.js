@@ -13,6 +13,9 @@ const BLOCKED_DETAIL = {
   denied: 'You can no longer edit this document. Your last change was not saved.',
 };
 
+// An error that names the way to the server, not the server's answer.
+const NO_REACH = /timed[_ -]?out|timeout|realtime|network|offline|fetch|connection|websocket|channel/;
+
 export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = false, { offline = browserReportsOffline() } = {}) {
   const stage = status?.stage || 'idle';
   const pendingCount = Math.max(0, Number(queueSize) || Number(status?.queueSize) || 0);
@@ -24,6 +27,18 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
       label: 'Saving...',
       detail: 'Survey is backing up your locally saved changes now.',
       retryLabel: 'Keep this document open while backup finishes.',
+    };
+  }
+
+  // The document's own file is not in the cloud (KAL-1018): its marks may be,
+  // but "Up to date" would be untrue while only this tab holds the pages.
+  if (status?.fileNotStored && stage !== 'blocked') {
+    return {
+      state: 'offline',
+      canRetry: false,
+      label: 'Not saved',
+      detail: status.fileNotStored,
+      retryLabel: '',
     };
   }
 
@@ -112,7 +127,10 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
     if (offline) detail = 'You are offline. Your changes are safe on this device and sync when you are back online.';
     return {
       state: 'offline',
-      label: pendingCount > 0 ? `Offline · ${pendingCount} saved locally` : (offline ? 'Offline' : 'Not saved'),
+      label: pendingCount > 0
+        // With a connection it is the server that didn't take them (KAL-1018).
+        ? (offline || NO_REACH.test(errorText) ? `Offline · ${pendingCount} saved locally` : 'Saved locally')
+        : (offline ? 'Offline' : 'Not saved'),
       detail,
       retryLabel: 'Backup is retrying automatically.',
     };
@@ -176,6 +194,15 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
     };
   }
 
+  if (status?.filesWaiting > 0) {
+    return {
+      state: 'offline',
+      label: 'Saved locally',
+      detail: filesWaitingWords(status.filesWaiting),
+      retryLabel: 'Backup is retrying automatically.',
+    };
+  }
+
   return {
     state: 'synced',
     label: 'Up to date',
@@ -189,6 +216,7 @@ export function getCompactSyncStatusMessage(status, queueSize = 0, { offline = b
   const pendingCount = Math.max(0, Number(queueSize) || Number(status?.queueSize) || 0);
   const errorText = String(status?.error?.message || status?.error || '').toLowerCase();
 
+  if (status?.fileNotStored && stage !== 'blocked') return status.fileNotStored;
   if (status?.notOnDevice > 0 && stage !== 'blocked') return notOnDeviceWords(status.notOnDevice, stage === 'device-only');
   if (stage === 'device-only') return 'Only on this device: sign in and save it to your account to keep it safe.';
   if (stage === 'try-out') return 'Try-out: your marks are not saved. Sign in to keep them.';
@@ -227,8 +255,14 @@ export function getCompactSyncStatusMessage(status, queueSize = 0, { offline = b
       : 'Loading and backing up this document.';
   }
   if (offline) return 'You are offline; new changes are saved on this device and sync when you are back.';
+  if (status?.filesWaiting > 0) return filesWaitingWords(status.filesWaiting);
   return 'Everything is backed up to the cloud.';
 }
+
+// Photos and recordings on Survey Markers that the cloud has not taken yet.
+const filesWaitingWords = (count) => (count === 1
+  ? '1 file is saved on this device and uploads by itself.'
+  : `${count} files are saved on this device and upload by themselves.`);
 
 // One change or many that this device had no room to keep.
 export function notOnDeviceWords(count, deviceOnly = false) {

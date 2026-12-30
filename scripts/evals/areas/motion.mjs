@@ -45,6 +45,42 @@ export default [
     async run(t) { const page = await doc(t); const l = Object.fromEntries(['Draw', 'Shapes', 'Text', 'Measure', 'Insert'].map((n) => [n, { open: () => t.button(page, n).click(), close: () => t.button(page, 'Pan').click() }])); await warm(t, page, l); return round(t, page, l); },
   },
   {
+    name: 'the card on the right glides with the Survey panel, out and back', kind: 'look',
+    async run(t) {
+      const page = await doc(t); await t.button(page, 'Insert').click(); await t.wait(300); await t.button(page, 'Signature').click(); await t.wait(700);
+      const film = async () => {
+        await page.evaluate(() => { window.film = []; const card = document.querySelector('.signature-card'); const step = () => { window.film.push(card.getBoundingClientRect().left); window.filming = requestAnimationFrame(step); }; step(); });
+        await t.button(page, 'Survey').last().click(); await t.wait(900);
+        return page.evaluate(() => { cancelAnimationFrame(window.filming); return window.film; });
+      };
+      // Of the whole way, the most it went in one frame. A jump is all of it.
+      const worst = (film) => { const way = Math.abs(film.at(-1) - film[0]); return way < 50 ? 1 : Math.max(...film.slice(1).map((x, i) => Math.abs(x - film[i]))) / way; };
+      const out = worst(await film()); const back = worst(await film());
+      return t.share({ [`out (${Math.round(out * 100)}% in one frame)`]: out < 0.6, [`back (${Math.round(back * 100)}% in one frame)`]: back < 0.6 });
+    },
+  },
+  {
+    name: 'the bar over a picked mark stands still while Ctrl is held, and beside the mark all through a zoom', kind: 'look',
+    async run(t) {
+      const page = await doc(t); const still = {}; const box = (selector) => page.evaluate((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r && { x: r.x, y: r.y, w: r.width, h: r.height }; }, selector);
+      for (const [name, key] of [['rectangle', 'r'], ['circle', 'o'], ['line', 'l']]) {
+        await t.idle(page); await t.draw(page, key, [0.35, 0.3, 0.5, 0.42]); await t.key(page, 'v', 300); await page.keyboard.press('Control+a'); await t.wait(600);
+        const before = await box('.selection-quick-bar'); await page.keyboard.down('Control'); await t.wait(300); const held = await box('.selection-quick-bar'); await page.keyboard.up('Control'); await t.wait(200);
+        const hop = before && held ? Math.round(Math.hypot(held.x - before.x, held.y - before.y)) : NaN; still[`${name} (${hop} px)`] = hop <= 2;
+        if (name === 'line') break; await page.keyboard.press('Delete'); await t.wait(300);
+      }
+      // A pinch on a trackpad comes as a wheel with Ctrl set, and no key press.
+      await page.keyboard.press('Delete'); await t.draw(page, 'r', [0.35, 0.3, 0.5, 0.42]); await t.key(page, 'v', 300); await page.keyboard.press('Control+a'); await t.wait(600);
+      const at = await t.at(page, 0.42, 0.36);
+      await page.evaluate(() => { window.film = []; const read = () => { const wash = document.querySelector('[data-pick-wash]')?.getBoundingClientRect(); const bar = document.querySelector('.selection-quick-bar')?.getBoundingClientRect(); const turn = document.querySelector('[data-rotation-handle] circle')?.getBoundingClientRect(); if (wash && bar && turn) window.film.push([wash.top - bar.bottom, (bar.left + bar.right - wash.left - wash.right) / 2, turn.top - wash.bottom, turn.width]); }; const step = () => { setTimeout(read); window.filming = requestAnimationFrame(step); }; step(); });
+      for (const by of [-14, -14, -14, -14, 14, 14, 14, 14]) { await page.evaluate(({ x, y, by }) => document.elementFromPoint(x, y).dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, clientX: x, clientY: y, deltaY: by })), { ...at, by }); await t.wait(40); } await t.wait(1000);
+      const film = await page.evaluate(() => { cancelAnimationFrame(window.filming); return window.film; });
+      const off = [0, 1, 2, 3].map((i) => { const last = film.at(-1)[i]; return Math.round(Math.max(...film.map((f) => Math.abs(f[i] - last)))); });
+      still[`zoom: bar ${off[0]} px, ${off[1]} px, turn handle ${off[2]} px, its size ${off[3]} px`] = off[0] <= 4 && off[1] <= 4 && off[2] <= 4 && off[3] <= 3;
+      return t.share(still);
+    },
+  },
+  {
     name: 'the menus and places of Home', kind: 'look', once: true,
     async run(t) {
       const user = await t.makeUser('motion-home'); if (!((await t.admin.from('documents').select('id').eq('user_id', user.id).limit(1)).data || []).length) { await t.makeDoc(user, { name: 'One.pdf' }); await t.makeDoc(user, { name: 'Two.pdf' }); }

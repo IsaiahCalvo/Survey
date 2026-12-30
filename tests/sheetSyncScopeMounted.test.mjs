@@ -13,8 +13,9 @@ const client = readFileSync(new URL('../src/services/sheetSyncClient.js', import
 const { code } = await transformWithOxc([
   'import { useCallback, useEffect, useId, useMemo, useRef, useState } from ' + JSON.stringify(import.meta.resolve('react')) + ';',
   'const Icon = () => null, Spinner = () => null, AnchoredPopover = ({children}) => children;',
-  'const useTooltip = () => () => ({}), useBackLayer = () => {}, sheetLayoutInput = () => ({}), readClaim = () => null;',
+  'const useTooltip = () => () => ({}), useBackLayer = () => {}, watchLightPopover = () => () => {}, sheetLayoutInput = () => ({}), readClaim = () => null;',
   'const sheetSyncCall = (...args) => window.call(...args);',
+  'const failureWords = (what) => what + ".";',
   client.match(/export const sheetTemplateId = .*;/)[0],
   source.replace(/^import .*$/gm, ''),
 ].join('\n'), 'SheetSyncButton.jsx', { lang: 'jsx' });
@@ -111,4 +112,19 @@ test('switching documents does not sync the new document based on the previous a
   await show('second', 'same');
   await act(async () => gate.resolve(status('Second')));
   assert.deepEqual(calls.filter(([action]) => action === 'sync'), [['sync', 'first', 'same']]);
+});
+
+test('a first read that failed can be tried again from the card', async t => {
+  let answers = 0;
+  const { show, calls, click, open, button } = await fixture(t, true, () => {
+    answers += 1;
+    return answers === 1 ? { error: 'boom' } : status('First');
+  });
+  await show('d', 'a');
+  await open();
+  assert.ok(button('Try again'));
+  await click('Try again');
+  assert.match(document.body.textContent, /First.xlsx/);
+  assert.ok(!button('Try again'));
+  assert.deepEqual(calls, [['status', 'd', 'a'], ['status', 'd', 'a']]);
 });

@@ -38,6 +38,19 @@ export function isPdfFile(file) {
   return /\.pdf$/i.test(String(file.name || ''));
 }
 
+// Pictures a page can take as an image mark (the same kinds a paste takes).
+const PAGE_PICTURE_TYPES = /^image\/(png|jpe?g|gif|webp|bmp|avif|svg\+xml|hei[cf])$/i;
+
+/**
+ * True when a drag carries pictures and nothing else. While the drag is still
+ * in the air the browser gives the kinds only; the files come with the drop.
+ */
+export function isPictureDrag(dataTransfer) {
+  const files = Array.from(dataTransfer?.files || []);
+  const carried = files.length ? files : Array.from(dataTransfer?.items || []).filter((item) => item?.kind === 'file');
+  return carried.length > 0 && carried.every((item) => PAGE_PICTURE_TYPES.test(String(item?.type || '')));
+}
+
 /** Splits dropped files into the PDFs to upload and everything else. */
 export function splitDroppedFiles(files) {
   const pdfs = [];
@@ -137,6 +150,8 @@ export function dropOverlayCopy(target) {
       return { label: `Drop to add to ${target.projectName}`, hint: DROP_KINDS, accept: true };
     case 'project-view-only':
       return { label: 'You can only view this project', hint: 'Ask its owner to make you an editor to add files', accept: false };
+    case 'viewer-picture':
+      return { label: 'Drop to put it on the page', hint: 'Off the page, it opens in a new tab', accept: true };
     case 'viewer':
       return { label: 'Drop files to open', hint: 'Each one opens in a new tab', accept: true };
     default:

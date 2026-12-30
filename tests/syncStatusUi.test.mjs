@@ -293,6 +293,9 @@ test('losing the signal turns the sync light to Offline at once, not after a fai
   assert.equal(getSyncStatusViewModel({ stage: 'error', error: 'Failed to fetch' }, 0, false, { offline: true }).label, 'Offline');
   assert.equal(getSyncStatusViewModel({ stage: 'error', error: 'Failed to fetch' }, 0, false, { offline: false }).label, 'Not saved');
   assert.equal(getSyncStatusViewModel({ stage: 'error' }, 2, false, { offline: true }).label, 'Offline · 2 saved locally');
+  // With a connection and a server that says no, the marks wait here: that is not offline (KAL-1018).
+  assert.equal(getSyncStatusViewModel({ stage: 'error', error: 'Internal Server Error' }, 2, false, { offline: false }).label, 'Saved locally');
+  assert.equal(getSyncStatusViewModel({ stage: 'error', error: 'Failed to fetch' }, 2, false, { offline: false }).label, 'Offline · 2 saved locally');
   assert.match(getCompactSyncStatusMessage({ stage: 'idle' }, 0, { offline: true }), /offline/i);
   // The offline copy and device-file labels are unchanged.
   assert.equal(getSyncStatusViewModel({ stage: 'offline-copy' }, 0, false, { offline: true }).label, 'Offline copy');
@@ -355,4 +358,12 @@ test('KAL-1052: marks a full device could not keep are never called saved on it'
     }
     assert.equal(combineCollaborationSyncStatus({ annotationStatus: status, transportState: 'offline', isSharedDocument: true }), status);
   }
+});
+
+test('photos and recordings that wait on this device keep the dot off "Up to date" (KAL-1018)', () => {
+  const waiting = { stage: 'idle', healthy: true, filesWaiting: 2 };
+  assert.equal(getSyncStatusViewModel(waiting, 0, false, { offline: false }).label, 'Saved locally');
+  assert.match(getSyncStatusViewModel(waiting, 0, false, { offline: false }).detail, /^2 files are saved on this device/);
+  assert.equal(getSyncStatusViewModel(waiting, 0, false, { offline: true }).label, 'Offline');
+  assert.equal(getSyncStatusViewModel({ ...waiting, filesWaiting: 0 }, 0, false, { offline: false }).label, 'Up to date');
 });

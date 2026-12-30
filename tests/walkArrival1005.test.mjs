@@ -46,6 +46,9 @@ test('a job file of a walk gives each drawing its pages back', async () => {
   const { data } = await job.download(drawing.asset.storage_path);
   assert.deepEqual((await PDFDocument.load(await data.arrayBuffer())).getPages().map((page) => page.getWidth()), [400, 500]);
   assert.equal(walkFromJobFile(walk, { ...manifest, sourceApp: 'plot' }, download).walk, walk);
+  // Named after its only drawing, a walk's files say the name once (KAL-1018).
+  const own = walkFromJobFile({ ...walk, walk: { id: 'w', name: 'Plan' }, floors: walk.floors }, manifest, download);
+  assert.deepEqual(own.walk.floors[0].pageNames, ['Plan, page 1.pdf', 'Plan, page 2.pdf']);
 });
 
 test('a walk sent page by page is found again when it comes in as one drawing, and the other way round', async () => {

@@ -10,6 +10,7 @@ import MenuGlide from './MenuGlide.jsx';
 import { useTooltip } from './Tooltip';
 import { exitMs } from '../utils/motion.js';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
+import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 // Nightly 'share-export-one': with `triggerIcon`, the trigger is the top
@@ -44,11 +45,11 @@ export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, t
 
   useEffect(() => {
     if (!open) return undefined;
-    const onPointerDown = (event) => {
-      if (buttonRef.current?.contains(event.target)) return;
-      if (menuRef.current?.contains(event.target)) return;
-      setOpen(false);
-    };
+    const stopWatching = watchLightPopover({
+      contains: (target) => Boolean(buttonRef.current?.contains(target) || menuRef.current?.contains(target)),
+      close: () => setOpen(false),
+      escape: false,
+    });
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
@@ -63,10 +64,9 @@ export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, t
         buttonRef.current?.focus();
       }
     };
-    document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKeyDown, true);
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown, true);
+      stopWatching();
       document.removeEventListener('keydown', onKeyDown, true);
     };
   }, [open]);

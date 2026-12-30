@@ -15,9 +15,8 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
 test('#1953: a press in the portalled value list keeps the View drawer open', () => {
   const src = read('../src/components/ViewStripMenu.jsx');
-  const handler = src.slice(src.indexOf('const onPointerDown'), src.indexOf('const onKeyDown'));
-  assert.match(handler, /event\.target\?\.closest\?\.\('\.value-select__menu'\)\) return;/);
-  assert.ok(handler.indexOf('.value-select__menu') < handler.indexOf('close();'), 'checked before closing');
+  const watch = src.slice(src.indexOf('watchLightPopover({'), src.indexOf('const onKeyDown'));
+  assert.match(watch, /contains: [^}]*target\.closest\?\.\('\.value-select__menu'\)/, 'a press in the list counts as inside');
   // The list it guards is the one Page grid portals to <body>.
   assert.match(read('../src/components/PageGridSettings.jsx'), /closest\?\.\('\.value-select__menu'\)/);
 });

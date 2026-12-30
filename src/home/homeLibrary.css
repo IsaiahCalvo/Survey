@@ -78,11 +78,15 @@ html:not([data-focus-ring='pointer']) .documents-ledger-row:focus-visible::after
 .survey-hub .home-tag-cell.is-empty { color: var(--text-3); }
 @media (hover: hover) and (pointer: fine) {
   .survey-hub .home-tag-cell:hover { background: var(--surface-3); }
+  /* A picked row already wears that fill: the words light instead. */
+  .survey-hub .documents-ledger-row.is-selected .home-tag-cell:hover { color: var(--text-1); }
   .survey-hub .documents-ledger-row .home-tag-cell.is-empty { opacity: 0; }
   .survey-hub .documents-ledger-row:hover .home-tag-cell.is-empty,
   .survey-hub .documents-ledger-row.is-selected .home-tag-cell.is-empty,
   .survey-hub .home-tag-cell.is-empty:focus-visible { opacity: 1; }
 }
+/* On light, the plain press (states.css) is this hover's own grey. */
+.home-tag-cell { --pressed: var(--pressed-2); }
 
 /* The Add tag popover (portalled to <body>). */
 .home-tag-popover {

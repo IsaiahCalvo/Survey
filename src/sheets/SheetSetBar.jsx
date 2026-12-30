@@ -16,6 +16,7 @@ import PdfPageThumb from '../home/PdfPageThumb';
 import { useStorage } from '../hooks/useDatabase';
 import { filterSheets, sheetLabel, sheetPosition, sheetRowParts } from './sheetSet.js';
 import './sheetSet.css';
+import { watchLightPopover } from '../components/dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 const VIEWS = [
@@ -70,9 +71,11 @@ export default function SheetSetBar({ sheets, currentId, view = 'single', onView
   useEffect(() => {
     if (!open && !viewMenu) return undefined;
     const close = () => { setOpen(false); setViewMenu(false); };
-    const onDown = (event) => {
-      if (wrapRef.current && !wrapRef.current.contains(event.target)) close();
-    };
+    const stopWatching = watchLightPopover({
+      contains: (target) => !wrapRef.current || wrapRef.current.contains(target),
+      close,
+      escape: false,
+    });
     const onKey = (event) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
@@ -80,13 +83,12 @@ export default function SheetSetBar({ sheets, currentId, view = 'single', onView
       if (open && wrapRef.current?.contains(document.activeElement)) wrapRef.current.querySelector('[data-sheet-picker-button]')?.focus();
       close();
     };
-    document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey, true);
     // A finger opens it to tap a row; only a pointer with a keyboard gets the
     // search field focused (no phone keyboard jumping up over the list).
     if (open && !phone) searchRef.current?.focus();
     return () => {
-      document.removeEventListener('pointerdown', onDown, true);
+      stopWatching();
       document.removeEventListener('keydown', onKey, true);
     };
   }, [open, viewMenu, phone]);

@@ -29,6 +29,7 @@
 //     (owner 2026-10-28: a visible Delete, like Drawboard; long press still
 //     opens the full menu).
 import { isFeatureOn } from '../featureFlags.js';
+import { getChromeInsets, subscribeChromeInsets } from '../utils/chromeInsets.js';
 import { authorChipText, authorGroups } from '../utils/authorChip.js';
 import { getAnnotationRenderIdentity } from '../utils/annotationStorageIdentity.js';
 import { getPlayingAudioNote, subscribePlayingAudioNote } from '../utils/audioNote.js';
@@ -148,6 +149,20 @@ const visibleRect = (element) => {
 // height or no width, so it framed nothing and the bar never showed for it.
 // It is framed as wide as its end grabbers instead.
 const HAIRLINE_PAD = 8;
+// Firefox answers for a group from the frame before, just as a pick shows its
+// handles: up to 33 px too wide, and the bar stood off its middle until the
+// next press. What the group holds is right at once.
+const GROUP_PARTS = 'rect, circle, ellipse, path, line, polyline, polygon, image, text';
+const controlRects = (element) => {
+  const parts = element.tagName === 'g' ? Array.from(element.querySelectorAll(GROUP_PARTS), visibleRect).filter(Boolean) : [];
+  // Ctrl or Cmd held takes the grabbers off (Ctrl+C too): count the room they
+  // had, or the bar jumps 11 px toward the mark and back.
+  const box = parts.length && !element.querySelector('[data-resize-handle]') ? visibleRect((element.matches('.svg-selection-overlay') ? element : element.querySelector('.svg-selection-overlay'))?.querySelector(':scope > rect')) : null;
+  // A line's end grabbers stand out less than a shape's.
+  const room = element.querySelector('[data-rotation-handle]') ? 10 : 7;
+  if (box) parts.push({ left: box.left - room, top: box.top - room, right: box.right + room, bottom: box.bottom + room });
+  return parts.length ? parts : [visibleRect(element)].filter(Boolean);
+};
 const cssEscape = (value) => String(value).replace(/["\\]/g, '\\$&');
 const hairlineRect = (element) => {
   const rect = element?.getBoundingClientRect?.();
@@ -200,20 +215,49 @@ export function watchViewerBounds(place) {
   };
 }
 
+// The strip of buttons at the window's right edge, always there on a computer.
+const RIGHT_RAIL_W = 48;
+
+/**
+ * The place of a card at the right of the viewer (Properties, Stamp,
+ * Signature): under the tool bars, and beside the Survey panel while that is
+ * open, never over its rows. `slide` is how far that panel pushes it in, for a
+ * transform, so the card glides with the panel: it jumped as the panel opened,
+ * and waited, then snapped, as it shut. Tells `setFrame` now and after each
+ * change; returns the undo. The pinned tools are kept clear in SelectionPropertiesPanel.css.
+ */
+export function watchRightCardFrame(phone, setFrame) {
+  const place = () => {
+    const b = viewerBounds(phone);
+    const landing = phone ? 0 : parseFloat(getChromeInsets().rightLanding) || 0;
+    const edge = Math.max(0, window.innerWidth - b.right, Math.min(landing, RIGHT_RAIL_W));
+    setFrame({ top: b.top + 10, right: edge + 10, slide: Math.max(0, landing - edge), bottom: Math.max(10, window.innerHeight - b.bottom + 10) });
+  };
+  const unwatch = watchViewerBounds(place);
+  const unsubscribe = subscribeChromeInsets(place);
+  return () => { unwatch(); unsubscribe(); };
+}
+
 /**
  * The part of the viewer area no open side panel covers (KAL-971). On a
  * desktop the Survey panel and the left panels lie over the page area, so a
  * bar beside a mark near one ran over the panel's own rows.
  */
 function besideSidePanels(bounds) {
-  // The properties panel floats over the page too, with no pin (KAL-1017).
-  const panels = Array.from(document.querySelectorAll('[data-viewer-occluder="side"], .props-panel'))
+  const shown = (selector) => Array.from(document.querySelectorAll(selector))
     .filter((node) => !isInTabBehind(node) && node.getClientRects().length > 0)
     .map((node) => node.getBoundingClientRect());
-  if (!panels.length) return bounds;
-  const insets = resolveViewerOcclusionInsets(bounds, panels);
-  if (!insets.left && !insets.right) return bounds;
-  return { ...bounds, left: bounds.left + insets.left, right: bounds.right - insets.right };
+  const insets = resolveViewerOcclusionInsets(bounds, shown('[data-viewer-occluder="side"]'));
+  let right = bounds.right - insets.right;
+  // The properties panel floats over the page too, with no pin (KAL-1017), a
+  // little in from the edge, clear of the pinned tools: the strip between is no
+  // room for a bar either. In a narrow window with the Survey panel open it
+  // takes over half the page, so it is not read as a panel by its share.
+  for (const rect of shown('.props-panel')) {
+    if (rect.left > bounds.left && rect.left < right) right = rect.left;
+  }
+  if (!insets.left && right === bounds.right) return bounds;
+  return { ...bounds, left: bounds.left + insets.left, right };
 }
 
 /**
@@ -275,8 +319,7 @@ function readSelection(items, { measureEdit = false } = {}) {
     if (svg.getAttribute('data-selection-chrome-inert') === 'true') inert = true;
     if (svg.querySelector('[data-selection-lock-badge]')) locked = true;
     svg.querySelectorAll(SELECTION_CONTROLS).forEach((overlay) => {
-      const rect = visibleRect(overlay);
-      if (rect) rects.push(rect);
+      rects.push(...controlRects(overlay));
     });
     // Rotate grabbers: a shape's (where its degree box opens too) and a
     // counter pin's, which floats out past the tail and outside the frame.
@@ -473,15 +516,19 @@ export default function SelectionQuickBar({
         next.tight = fold.tight;
         fitSelectionQuickBar(bar, clearWidth);
         // Still too wide (another mark's long bar): over the panel is better
-        // than no bar at all.
+        // than no bar at all. Not with the full properties panel open: it lies
+        // over the bar and holds the same settings, so half a bar would stick
+        // out from behind it.
         const bounds = bar.offsetWidth > clearWidth ? area : clear;
         if (bounds !== clear) fitSelectionQuickBar(bar, area.right - area.left - 2 * QUICK_BAR_MARGIN);
         // On a phone the page runs on under the foot bars; no spot may.
         const room = phoneNow ? aboveOwnPinnedDock(bounds) : bounds;
-        const placed = fold.tight && !tightLookRef.current ? null : computeSelectionQuickBarPosition({
+        const behindPanel = bounds !== clear && Boolean(shownElement('.props-panel'));
+        const placed = behindPanel || (fold.tight && !tightLookRef.current) ? null : computeSelectionQuickBarPosition({
           dock: dockedNow ? dockedBarPosition(room, bar.offsetWidth, bar.offsetHeight) : null,
           selectionRect: selection.frame,
           keepOut: selection.keepOut,
+          avoid: phoneNow ? [] : [visibleRect(shownElement('.pinned-dock'))],
           preferBelow: selection.preferBelow,
           bounds: room,
           barWidth: bar.offsetWidth,
@@ -572,7 +619,14 @@ export default function SelectionQuickBar({
     const root = shownElement('[data-testid="pdf-container"]')
       || shownElement('[data-mobile-pdf-surface="false"]')
       || document.body;
-    const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(onAny);
+    // The page moves (a zoom step): the bar goes with it before this frame is
+    // painted, once a frame, or it trails the mark by a frame at every step.
+    const onPageChange = () => {
+      if (frameRef.current || phoneRef.current || heldGestureRef.current) { schedule(); return; }
+      place();
+      schedule();
+    };
+    const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(onPageChange);
     observer?.observe(root, {
       subtree: true,
       childList: true,

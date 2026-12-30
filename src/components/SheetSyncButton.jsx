@@ -19,6 +19,7 @@ import { isElectronApp } from '../utils/layoutMode.js';
 import './SheetSyncButton.css';
 import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';
 import { failureWords } from '../utils/failureWords.js';
+import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 // While the survey is open. An Excel workbook's version moves within a
@@ -102,6 +103,8 @@ function useSheetSync({ documentId, template, markers, enabled }) {
 
   const refresh = useCallback(async () => apply(await sheetSyncCall('status', ids)), [apply, ids]);
   refreshRef.current = refresh;
+  /** The first read failed: the card stayed on its words until the file was opened again. */
+  const readAgain = () => { setError(null); refresh(); };
 
   // "Sync now" pressed while a round runs (or the server says "too soon")
   // must still read the sheet fully once it can: the force rides along.
@@ -376,7 +379,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
 
   const linking = busy === 'link' ? busyFor : null;
   const connecting = busy === 'connect' ? busyFor : null;
-  return { status, busy, error, live, consentLink, connectNote, linking, connecting, connect, claimCode, link, folders, choose, putBackTab, chooseForLink, unlink, takeOver, relink, disconnect, syncNow };
+  return { status, busy, error, live, consentLink, connectNote, linking, connecting, connect, claimCode, link, folders, choose, putBackTab, chooseForLink, unlink, takeOver, relink, disconnect, syncNow, readAgain };
 }
 
 const GLYPH = { google: 'google', msgraph: 'microsoft' };
@@ -676,14 +679,13 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
     const foot = footOf();
     if (foot) setWidth(Math.max(240, Math.min(320, Math.floor(foot.getBoundingClientRect().width) - 16)));
     const inside = (target) => buttonRef.current?.contains(target) || panelRef.current?.contains(target);
-    const onDown = (e) => { if (!inside(e.target)) setOpen(false); };
+    const stopWatching = watchLightPopover({ contains: (target) => Boolean(inside(target)), close: () => setOpen(false), escape: false });
     const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); buttonRef.current?.focus(); } };
     const clock = setInterval(() => setNow(Date.now()), 5000);
-    document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey, true);
     return () => {
       clearInterval(clock);
-      document.removeEventListener('pointerdown', onDown, true);
+      stopWatching();
       document.removeEventListener('keydown', onKey, true);
     };
   }, [open]);
@@ -806,8 +808,13 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
     body = <div className="sheet-sync-body"><p className="sheet-sync-note">Save this PDF to your {SUITE_ACCOUNT_NAME} to sync it.</p></div>;
   } else if (!status) {
     body = (
-      <div className="sheet-sync-body" aria-busy="true">
-        {error ? <p className="sheet-sync-note">{error}</p> : (
+      <div className="sheet-sync-body" aria-busy={!error}>
+        {error ? (
+          <>
+            <p className="sheet-sync-note" role="alert">{error}</p>
+            <div className="sheet-sync-row"><button type="button" className="sheet-sync-btn" onClick={sync.readAgain}>Try again</button></div>
+          </>
+        ) : (
           <>
             <span className="sheet-sync-skeleton" />
             <span className="sheet-sync-skeleton is-short" />

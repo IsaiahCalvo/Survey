@@ -28,6 +28,8 @@ test('only a lost signal keeps the file; a refusal does not', () => {
   assert.equal(isWaitForSignalError({ code: 'forbidden' }, { online: false }), false);
   assert.equal(isWaitForSignalError({ code: 'too-large' }, { online: false }), false);
   assert.equal(isWaitForSignalError({ code: 'upload-failed' }, { online: true }), false);
+  assert.equal(isWaitForSignalError({ code: 'server' }, { online: true }), true, 'our server is down: the file waits (KAL-1018)');
+  assert.match(waitingFileWords('The photo', true, { code: 'server' }), /^Waiting for the server\. The photo is saved on this device/);
 });
 
 test('a queued photo uploads on reconnect, once, with the same media id, and lands on its marker', async () => {
@@ -223,4 +225,25 @@ test('KAL-1052: a photo this device had no room for says so, and is still sent',
     addRef: async () => true,
   });
   assert.deepEqual(uploads, [kept.mediaId]);
+});
+
+test('a server fault on one waiting file does not hold up the next, and drops neither (KAL-1018)', async () => {
+  _resetSurveyMediaQueueForTests();
+  const documentId = 'doc-server-fault';
+  for (const name of ['a.jpg', 'b.jpg']) await queueSurveyMediaUpload({ documentId, markerId: 'm1', kind: 'photo', file: new File(['x'], name, { type: 'image/jpeg' }) });
+  const dropped = [];
+  let down = true;
+  const upload = async ({ file, mediaId }) => {
+    if (down && file.name === 'a.jpg') throw Object.assign(new Error('down'), { code: 'server' });
+    return { id: mediaId, name: file.name };
+  };
+  const added = [];
+  const run = () => flushSurveyMediaUploads(documentId, { upload, addRef: (_id, ref) => { added.push(ref.name); return true; }, onDropped: (item) => dropped.push(item) });
+  await run();
+  assert.deepEqual(added, ['b.jpg']);
+  assert.equal((await listQueuedSurveyMedia(documentId)).length, 1);
+  down = false;
+  await run();
+  assert.deepEqual(added, ['b.jpg', 'a.jpg']);
+  assert.deepEqual(dropped, []);
 });

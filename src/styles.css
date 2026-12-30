@@ -995,6 +995,15 @@ html[data-look='suite'] .chrome-pill[data-state='open'] { background: var(--surf
 .chrome-segmented > button[aria-pressed='true'] {
   color: var(--text-1);
   background: var(--surface-3);
+  /* In the light look --pressed is this same grey: one step on. */
+  --pressed: var(--pressed-2);
+}
+/* The mouse never repaints it, nor when it holds a picture only (the eraser's
+   two kinds), where the tool bar's bare-hover rule took its fill away. */
+@media (hover: hover) {
+  #chrome-sub-toolbar-host .chrome-segmented.chrome-segmented > button[aria-pressed='true'][data-glyph-only][data-glyph-only]:not(:disabled):hover:not(:active) {
+    background: var(--surface-3) !important;
+  }
 }
 
 /* ==========================================================================
@@ -4101,6 +4110,17 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
     left: 16px !important;
   }
   body:has(.pdft-card) .app-toast:not([data-over-sheet]) { display: none; }
+  /* Home's error card stands where a phone's messages stand: across the top,
+     under Home's bar, never over the tabs (KAL-1018). */
+  .home-error-card {
+    top: calc(max(env(safe-area-inset-top, 0px) + 96px, var(--native-safe-area-top, 0px)) + 8px) !important;
+    bottom: auto !important;
+    left: 16px !important;
+    right: 16px !important;
+    transform: none !important;
+    max-width: none !important;
+  }
+  html[data-native-shell="expo"] .home-error-card { top: 104px !important; }
 }
 
 /* PHONE: the "Document locked" banner is `top: 0` (inline, for desktop), which

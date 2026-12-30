@@ -136,17 +136,33 @@ export async function setDocumentReview(client, { documentId, status = null, own
 // a count changed, so the row is right when you go back Home.
 export const MARKUP_COUNT_EVENT = 'survey:markup-count';
 
+// A count the server was not there to take goes again (KAL-1018): nothing else
+// sends it until the document is next opened.
+const COUNT_AGAIN_MS = 30000;
+const countAgain = new Map(); // documentId -> timer
+
 /** Never throws: a missed count only leaves the list a little behind. */
-export async function reportMarkupCount(client, documentId, count) {
+export async function reportMarkupCount(client, documentId, count, { againMs = COUNT_AGAIN_MS } = {}) {
   if (isDeviceDocumentId(documentId)) return; // kept on this device: no row to count on
+  clearTimeout(countAgain.get(documentId));
+  countAgain.delete(documentId);
+  let error;
   try {
-    const { error } = await client.rpc('set_document_markup_count', { p_document_id: documentId, p_count: count });
-    if (error) { console.warn('[document-review] markup count not saved', error.message || error); return; }
-    if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
-      window.dispatchEvent(new CustomEvent(MARKUP_COUNT_EVENT, { detail: { documentId, count } }));
-    }
+    ({ error } = await client.rpc('set_document_markup_count', { p_document_id: documentId, p_count: count }));
   } catch (err) {
-    console.warn('[document-review] markup count not saved', err?.message || err);
+    error = err || new Error('no answer');
+  }
+  if (error) {
+    console.warn('[document-review] markup count not saved', error.message || error);
+    // A code is the database's own refusal. A newer count takes this one's place.
+    if (error.code || countAgain.has(documentId)) return;
+    const timer = setTimeout(() => { void reportMarkupCount(client, documentId, count, { againMs }); }, againMs);
+    timer?.unref?.();
+    countAgain.set(documentId, timer);
+    return;
+  }
+  if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+    window.dispatchEvent(new CustomEvent(MARKUP_COUNT_EVENT, { detail: { documentId, count } }));
   }
 }
 

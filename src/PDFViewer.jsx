@@ -3,6 +3,7 @@ import { exportFailureMessage } from './utils/exportFailureMessage.js';
 import { selectPageText } from './utils/selectPageText.js';
 import { PRINT_DOCUMENT_EVENT, redactionOutlinesToast } from './utils/exportPdfModes.js';
 import { UNREADABLE_PDF_ERROR } from './home/pdfPickCheck.js';
+import { nextAutoRetryDelay } from './home/useAutoRetryLoad.js';
 import { pdfServerTrouble } from './utils/pdfServerTrouble.js';
 import { createTemplateCloudIdTracker } from './utils/cloudTemplateId.js';
 // PDFViewer — the document viewer (pdf.js canvas, annotation overlays,
@@ -447,6 +448,8 @@ import { importedObjectsWithCallouts, pageHasImportedCallouts, splitImportedCall
 import { supabase } from './supabaseClient';
 import { useAnnotationDoc } from './hooks/useAnnotationDoc.js';
 import useBrowserOnline from './hooks/useBrowserOnline.js';
+import { fileNotStored, fileNotStoredWords, subscribeFilesNotStored } from './services/uploadUntilStored.js';
+import { useWaitingFileCount } from './components/useWaitingMedia.js';
 import { isTemplateWaiting } from './services/offlineLibrary.js';
 import { claimBodyReadOnly } from './utils/readOnlyBodyReasons.js';
 import { printFrame } from './utils/printFrame.js';
@@ -467,8 +470,8 @@ import { useZoomState } from './hooks/useZoomState';
 import { isFeatureOn } from './featureFlags.js';
 import { announceLocalFileClaim, canLinkLocalFile, claimTakesFileFrom, createLocalFileLink, fileNameOf, isDiskPath, LOCAL_FILE_LINK_CLAIMED_EVENT, LOCAL_FILE_LINK_REMEMBERED_EVENT, LOCAL_FILE_REOPEN_EVENT, recallLocalFileLink, rememberLocalFileLink } from './services/localFileLink.js';
 import { planOutsideEditReconcile } from './utils/pdfOutsideEdits.js';
-import { setStampPickerOpen, useStampPickerOpen } from './components/StampPickerCard.jsx';
-import { setSignatureCardOpen, useSignatureCardOpen } from './components/SignatureCard.jsx';
+import { setStampPickerOpen, useStampPickerOpen } from './components/insertCardStore.js';
+import { setSignatureCardOpen, useSignatureCardOpen } from './components/insertCardStore.js';
 import { pickImageToInsert } from './components/InsertImage.jsx';
 import ImageCameraHost from './components/ImageCameraHost.jsx';
 import { useImageInsertMenu } from './components/ImageInsertMenu.jsx';
@@ -23486,15 +23489,19 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     whenFirstPageDrawn: pageDrawnSignal.whenDrawn,
     onPreviewLayers: (value) => previewLayersHandlerRef.current?.(value),
   });
+  // A new document whose file is not in the cloud yet (KAL-1018).
+  const fileNotStoredText = fileNotStoredWords(useSyncExternalStore(subscribeFilesNotStored, () => fileNotStored(pdfFile?.id), () => null));
+  const filesWaiting = useWaitingFileCount(pdfFile?.id);
   const offlineCopyToastRef = useRef(null);
   useEffect(() => {
     if (!annotationOfflineCopy) { offlineCopyToastRef.current = null; return; }
-    if (!isActive || offlineCopyToastRef.current === pdfFile?.id) return;
+    // A file that waits for the cloud has its own notice, below.
+    if (!isActive || fileNotStoredText || offlineCopyToastRef.current === pdfFile?.id) return;
     offlineCopyToastRef.current = pdfFile?.id;
     // One notice, not two: this one takes the place of "You are offline".
     dismissToast('device-offline-notice');
     showToast('No signal: opened your offline copy. Changes are saved on this device and sync when you are back online.', 'info', { id: 'offline-copy-notice' });
-  }, [annotationOfflineCopy, isActive, pdfFile?.id]);
+  }, [annotationOfflineCopy, isActive, pdfFile?.id, fileNotStoredText]);
   // Deep test 2026-11-10: the owner archived or locked the document while
   // this person had it open; the server turned their next mark down. Stop the
   // tools and say why, instead of letting marks vanish one by one.
@@ -23575,6 +23582,20 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     setPdfjsCommittedPageScales({});
     setLoadRetryToken((t) => t + 1);
   };
+  // The server can't be reached, or a file of the app is late after an update
+  // (KAL-1053): it tries again by itself, further and further apart.
+  const serverRetriesRef = useRef(0);
+  useEffect(() => {
+    if (!pdfLoadError) {
+      if (!isLoadingPDF) serverRetriesRef.current = 0;
+      return undefined;
+    }
+    if (!isActive || !deviceOnline || serverRetriesRef.current >= 8 || !pdfServerTrouble(pdfLoadError.message)) return undefined;
+    const timer = setTimeout(retryPdfLoad, nextAutoRetryDelay(serverRetriesRef.current));
+    serverRetriesRef.current += 1;
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pdfLoadError, isLoadingPDF, isActive, deviceOnline]);
   // A file that could not open with no signal opens by itself once it is back.
   const reopenWhenOnlineRef = useRef(null);
   reopenWhenOnlineRef.current = pdfLoadError && !['pdfjs', 'locked'].includes(pdfLoadError.kind) ? retryPdfLoad : null;
@@ -23584,6 +23605,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     if (cameBack && reopenWhenOnlineRef.current) {
       reopenWhenOnlineRef.current();
       return undefined;
+    }
+    if (fileNotStoredText && isActive) {
+      showToast(fileNotStoredText, 'warn', { id: 'device-offline-notice', duration: Infinity });
+      return () => dismissToast('device-offline-notice');
     }
     if (notOnDeviceCount > 0 && isActive) {
       showToast(notOnDeviceWords(notOnDeviceCount, isDeviceDocumentId(pdfFile?.id)), 'warn', { id: 'device-offline-notice', duration: Infinity });
@@ -23602,7 +23627,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         : 'You are back online. Your changes are syncing.', checkingCopy ? 'info' : 'success');
     }
     return undefined;
-  }, [offlineNoticeShown, notOnDeviceCount, deviceOnline, isActive, cloudSyncEnabled, pdfFile?.id]);
+  }, [offlineNoticeShown, notOnDeviceCount, deviceOnline, isActive, cloudSyncEnabled, pdfFile?.id, fileNotStoredText]);
   // Owner 2026-11-03: a page and its saved marks show in the same frame. The
   // pages stay blank sheets until the store has painted (or loaded) the
   // document's marks; never longer than PAGE_MARKS_HOLD_MAX_MS
@@ -24232,7 +24257,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     if (cloudSyncStatus?.stage === 'pending' && pdfFile?.id) announceLocalMarkEdit(pdfFile.id);
   }, [cloudSyncStatus, pdfFile?.id]);
 
-  const displayedCloudSyncStatus = useMemo(() => combineCollaborationSyncStatus({
+  const displayedCloudSyncStatus = useMemo(() => (fileNotStoredText ? { ...cloudSyncStatus, fileNotStored: fileNotStoredText } : { filesWaiting, ...combineCollaborationSyncStatus({
     annotationStatus: isTryOutDocument({ userId: user?.id, documentId: pdfFile?.id })
       ? TRY_OUT_SYNC_STATUS
       : cloudSyncStatus,
@@ -24242,9 +24267,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       && !!documentOwnerId
       && documentOwnerId !== user?.id
     ) ? true : yjsIsDocShared,
-  }), [
+  }) }), [
     cloudSyncStatus,
     documentOwnerId,
+    fileNotStoredText,
+    filesWaiting,
     pdfFile?.id,
     user?.id,
     yjsDocRole,
