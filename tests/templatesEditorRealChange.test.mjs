@@ -144,6 +144,6 @@ test('one rename look: straight dotted line, no box, no radius, no gold', () => 
   assert.equal((editor.match(/className="templates-mobile-inline-input hub-rename"/g) || []).length, 3);
   assert.match(editor, /className="templates-mobile-title-input hub-rename"/);
   const projects = read('src/home/ProjectsFolderTree.jsx');
-  assert.match(projects, /className="projects-mobile-title-input hub-rename"/);
+  assert.match(projects, /className="[^"]*hub-rename"/);
   assert.doesNotMatch(projects, /borderBottom = '1px solid var\(--gold\)'/);
 });

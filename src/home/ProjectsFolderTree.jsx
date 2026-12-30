@@ -1128,6 +1128,10 @@ export default function ProjectsFolderTree({
           <button className="btn primary projects-mobile-create-button hub-mobile-primary-action" onClick={handleNewProject}>
             <Icon name="plus" size={12} />New project
           </button>
+        ) : onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' ? (
+          <button type="button" className="btn primary projects-mobile-create-button hub-mobile-primary-action" aria-haspopup="dialog" onClick={() => addFiles(mobileDrillProject)}>
+            <Icon name="plus" size={12} />New / Import
+          </button>
         ) : null}
       </div>
       <div className="projects-desktop-search">
@@ -1338,7 +1342,7 @@ export default function ProjectsFolderTree({
             <span className="projects-mobile-file-name-head">{nameParts.head}</span>
             {nameParts.tail ? <span className="projects-mobile-file-name-tail">{nameParts.tail}</span> : null}
           </div>
-          <span>{[projectNameForFile(f), owner?.name?.split(' ')[0], shortWhen(f)].filter(Boolean).join(' · ')}</span>
+          <span>{[mobileDrillProject ? null : projectNameForFile(f), owner?.name?.split(' ')[0], shortWhen(f)].filter(Boolean).join(' · ')}</span>
         </div>
         {fileSelect ? (
           <span
@@ -1931,27 +1935,15 @@ export default function ProjectsFolderTree({
                     hugs its rows instead of stretching to the foot of the
                     screen. Matches the Templates editor's layout B mock. */}
                 <div className="projects-mobile-project-card">
-                  <div className="projects-mobile-project-head">
-                    <span className="hub-autowidth projects-mobile-title-field" data-value={projectNameField(mobileDrillProject).value}>
-                      <input
-                        size={1}
-                        key={`mobile-project-name-${mobileDrillProject.id}`}
-                        className="projects-mobile-title-input hub-rename"
-                        {...projectNameField(mobileDrillProject)}
-                        aria-label="Tap to rename"
-                        {...hoverOnly(tip('Tap to rename'))}
-                      />
-                    </span>
-                    <span>{mobileDrillAllFiles.length} {mobileDrillAllFiles.length === 1 ? 'file' : 'files'} · {projectLastEditedLabel(mobileDrillProject.id)}{accessOn && mobileDrillProject.closed_at ? <span className="project-closed-chip" data-project-closed>Closed</span> : null}</span>
-                    {accessOn && mobileDrillProject.description ? <div className="project-description-line" data-project-description>{mobileDrillProject.description}</div> : null}
-                  </div>
-                  {onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && (
-                    <div className="projects-mobile-handoff-actions">
-                      <button type="button" className="btn primary" aria-haspopup="dialog" onClick={() => addFiles(mobileDrillProject)}>
-                        <Icon name="plus" size={12} />New / Import
-                      </button>
+                  {/* The page's header holds the name and the count: the card
+                      says neither again (KAL-1018). Rename is in Project
+                      settings and in the project's three-dot menu. */}
+                  {accessOn && (mobileDrillProject.description || mobileDrillProject.closed_at) ? (
+                    <div className="projects-mobile-project-head">
+                      {mobileDrillProject.closed_at ? <span className="project-closed-chip" data-project-closed>Closed</span> : null}
+                      {mobileDrillProject.description ? <div className="project-description-line" data-project-description>{mobileDrillProject.description}</div> : null}
                     </div>
-                  )}
+                  ) : null}
                   {tabsOn && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} />}
                   {photosOn && listTab === 'photos' ? (
                     <Suspense fallback={<div style={{ flex: 1 }} />}>
@@ -1975,10 +1967,11 @@ export default function ProjectsFolderTree({
                     />
                   ) : (<>
                   <div className="projects-mobile-project-files-head">
-                    <span>Files<b className="hub-section-count">{mobileDrillFiles.length}</b></span>
+                    <span>Files</span>
                     {/* Icons (owner 2026-10-02), Add last like every header:
-                        [Team] [Add files]. */}
+                        [Settings] [Team] [Add files]. */}
                     <SectionIconActions phone className="projects-mobile-project-files-actions">
+                      {accessOn ? <SectionIconButton phone action="settings" icon="settings" label="Project settings" data-project-settings-open onClick={() => setSettingsProject(mobileDrillProject)} /> : null}
                       <SectionIconButton phone action="team" icon="users" label="Manage team" onClick={() => setTeamModalProject(mobileDrillProject)} />
                       {sheetSetOn && mobileDrillFiles.length > 1 ? (
                         <SectionIconButton phone action="open-all" icon="pages" label={openAllChoice(mobileDrillFiles, fileSelect ? selFiles : null).label} data-open-all-sheets onClick={() => openAllSheets(mobileDrillProject, openAllChoice(mobileDrillFiles, fileSelect ? selFiles : null).files)} />
