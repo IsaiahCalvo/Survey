@@ -4039,7 +4039,7 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
    The stack spans the width (16px gutters) so a sentence wraps to 1-2 lines
    instead of a 3-line column; `!important` beats the host's desktop inline
    placement (bottom: 24, centred by translateX). Desktop is untouched. */
-@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   .app-toast-host {
     --app-toast-chrome-fallback: calc(env(safe-area-inset-top, 0px) + 96px);
     top: calc(max(
@@ -4097,7 +4097,7 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
    the tool-settings strip when one shows; the strip used to cover it). It starts
    right of the tool rail, as on desktop (#2415: at left 0 the rail hid
    "Do" of "Document locked."). */
-@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   html.survey-viewer-open .document-lock-banner {
     top: var(--app-banner-top, var(--app-chrome-top, 34px)) !important;
     left: var(--mobile-rail-w, 36px) !important;

@@ -9,7 +9,10 @@
  *     upright or turned sideways — turning a phone keeps its short side) and a
  *     finger is its main pointer. The size alone took computers for phones
  *     (KAL-1056): Windows at 150% or 200% and Firefox's page zoom make a
- *     laptop's screen that small in CSS px, but its main pointer is a mouse;
+ *     laptop's screen that small in CSS px, but its main pointer is a mouse.
+ *     An Android phone with a pen (Galaxy Ultra) or a Bluetooth mouse says its
+ *     main pointer is that one, so a small touch screen as long as a phone's
+ *     (9:5 or longer; laptops are 16:9 or squarer) is a phone too;
  *   - desktop layout: everything else — iPad (also iPadOS posing as a Mac),
  *     Android tablets, touchscreen laptops, desktops, and the Electron app
  *     always.
@@ -35,10 +38,10 @@
 export const PHONE_SCREEN_SHORT_SIDE_LIMIT = 600;
 
 /** The phone layout as a media query (screens only, never print). */
-export const PHONE_LAYOUT_MEDIA = 'screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse)';
+export const PHONE_LAYOUT_MEDIA = 'screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5)';
 
 /** Its exact opposite, for stylesheet rules that are desktop-only. */
-export const DESKTOP_LAYOUT_MEDIA = 'screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse))';
+export const DESKTOP_LAYOUT_MEDIA = 'screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5))))';
 
 /** Is a screen of this size a phone's? Only for a browser with no matchMedia. */
 export function isPhoneScreen(width, height) {

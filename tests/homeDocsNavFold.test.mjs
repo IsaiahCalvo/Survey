@@ -151,12 +151,12 @@ test('the preview pane hides when the card cannot hold it beside the list', () =
 
   // The CSS says the same: the body is the card plus its 1px borders.
   const body = PREVIEW_HIDE_BELOW + 2;
-  assert.match(HUB_CSS, /@media screen and \(min-device-width: 600px\) and \(min-device-height: 600px\), screen and \(not \(pointer: coarse\)\) \{\s*\.survey-hub \.documents-ledger-body \{ container: docs-body \/ inline-size; \}/);
+  assert.match(HUB_CSS, /@media screen and \(min-device-width: 600px\) and \(min-device-height: 600px\), screen and \(not \(pointer: coarse\)\) and \(not \(\(any-pointer: coarse\) and [^{]*\)\)\) \{\s*\.survey-hub \.documents-ledger-body \{ container: docs-body \/ inline-size; \}/);
   const hide = new RegExp(`@container docs-body \\(width < ${body}px\\) \\{\\s*\\.survey-hub \\.documents-desktop-card \\{ grid-template-columns: minmax\\(0, 1fr\\) minmax\\(0, 0fr\\) !important; \\}\\s*\\.survey-hub \\.documents-desktop-card > aside \\{ display: none; \\}`);
   assert.match(HUB_CSS, hide);
   // The loading card hides its pane at the same width.
   assert.match(SKELETON_CSS, /\.sk-hub \{ container: sk-hub \/ inline-size; \}/);
   assert.match(SKELETON_CSS, new RegExp(`@container sk-hub \\(width < ${body}px\\) \\{\\s*\\.sk-docs \\{ grid-template-columns: minmax\\(0, 1fr\\); \\}\\s*\\.sk-docs-aside \\{ display: none; \\}`));
   // The phone layout has no pane and keeps its own rules.
-  assert.doesNotMatch(HUB_CSS, /@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\) \{\s*\.survey-hub \.documents-ledger-body \{ container/);
+  assert.doesNotMatch(HUB_CSS, /@media screen and \(max-device-width: 599px\) and \(pointer: coarse\), screen and \(max-device-height: 599px\) and \(pointer: coarse\)[^{]* \{\s*\.survey-hub \.documents-ledger-body \{ container/);
 });

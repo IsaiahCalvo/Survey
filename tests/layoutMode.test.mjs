@@ -24,8 +24,18 @@ const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 
 // A tiny media-query evaluator for the two strings this module exports, so the
 // pure rule and the CSS/matchMedia rule are checked against each other.
-function evaluateMedia(query, screen, finger = true) {
-  return query.split(',').some((alternative) => {
+const LONG = '((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5)))';
+function evaluateMedia(query, screen, finger = true, touch = finger) {
+  const { width: w, height: h } = screen;
+  return query.split(',').some((whole) => {
+    let alternative = whole;
+    if (alternative.includes(`(not ${LONG})`)) {
+      if (touch && (w / h <= 5 / 9 || w / h >= 9 / 5)) return false;
+      alternative = alternative.replace(`(not ${LONG})`, '');
+    }
+    if (alternative.includes('(any-pointer: coarse)') && !touch) return false;
+    if (alternative.includes('(max-device-aspect-ratio: 5/9)') && w / h > 5 / 9) return false;
+    if (alternative.includes('(min-device-aspect-ratio: 9/5)') && w / h < 9 / 5) return false;
     const parts = [...alternative.matchAll(/\((min|max)-device-(width|height):\s*(\d+)px\)/g)];
     const mouseOnly = alternative.includes('(not (pointer: coarse))');
     const fingerOnly = !mouseOnly && alternative.includes('(pointer: coarse)');
@@ -58,7 +68,7 @@ const fakeWindow = ({
     win.matchMedia = (query) => ({
       get matches() {
         if (query === '(any-pointer: coarse)') return anyCoarse;
-        return evaluateMedia(query, win.screen, finger);
+        return evaluateMedia(query, win.screen, finger, finger || anyCoarse);
       },
       addEventListener: (type, fn) => listeners.add(fn),
       removeEventListener: (type, fn) => listeners.delete(fn),
@@ -123,6 +133,29 @@ test('a laptop whose screen is scaled small keeps the laptop layout (KAL-1056)',
     }
     assert.equal(evaluateMedia(PHONE_LAYOUT_MEDIA, screen, false), false);
     assert.equal(evaluateMedia(DESKTOP_LAYOUT_MEDIA, screen, false), true);
+  }
+});
+
+test('an Android phone with a pen or a mouse keeps the phone layout', () => {
+  // Its main pointer is the pen, so "(pointer: coarse)" says no (a Galaxy Ultra,
+  // the Android emulator). It is a touch screen longer than any laptop's.
+  for (const screen of [{ width: 411, height: 914 }, { width: 914, height: 411 }, { width: 384, height: 832 }, { width: 344, height: 882 }]) {
+    assert.equal(isPhoneLayout(fakeWindow({ screen, anyCoarse: true, finger: false })), true, `${screen.width}x${screen.height}`);
+    assert.equal(evaluateMedia(DESKTOP_LAYOUT_MEDIA, screen, false, true), false);
+    // The same size with no touch screen (a wide monitor at 200%) is a computer.
+    assert.equal(isPhoneLayout(fakeWindow({ screen, finger: false })), false);
+    assert.equal(evaluateMedia(DESKTOP_LAYOUT_MEDIA, screen, false, false), true);
+  }
+  // Pen tablets stay desktop, and the two queries are always opposites.
+  assert.equal(isPhoneLayout(fakeWindow({ screen: { width: 800, height: 1280 }, anyCoarse: true, finger: false })), false);
+  for (let side = 300; side <= 700; side += 7) {
+    for (let long = side; long <= 1500; long += 31) {
+      for (const [finger, touch] of [[true, true], [false, true], [false, false]]) {
+        for (const screen of [{ width: side, height: long }, { width: long, height: side }]) {
+          assert.notEqual(evaluateMedia(PHONE_LAYOUT_MEDIA, screen, finger, touch), evaluateMedia(DESKTOP_LAYOUT_MEDIA, screen, finger, touch), JSON.stringify({ screen, finger, touch }));
+        }
+      }
+    }
   }
 });
 

@@ -20,8 +20,9 @@
 // letting one phone browser in, so anything unsure lets the page open.
 (function () {
   // A small screen with a finger as its main pointer. By size alone a laptop at
-  // 150% or 200%, or zoomed in Firefox, was taken for a phone (KAL-1056).
-  var PHONE = 'screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse)';
+  // 150% or 200%, or zoomed in Firefox, was taken for a phone (KAL-1056). A phone with a pen or a
+  // mouse names that as its main pointer, so a long touch screen counts too.
+  var PHONE = 'screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5)';
   var KEEP = 'kalvoe.phoneGate.open';
   var PREVIEW = 'kalvoe.phoneGate.preview';
   // appStore, googlePlay: the app's store pages, empty until it is there, e.g.
