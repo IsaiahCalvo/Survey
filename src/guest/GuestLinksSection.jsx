@@ -21,6 +21,7 @@ import {
 } from '../services/guestLinks.js';
 import './guestLinks.css';
 import { failureWords } from '../utils/failureWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 const ROLE_OPTIONS = [
   { value: 'viewer', label: 'Can view' },
@@ -54,6 +55,7 @@ export default function GuestLinksSection({ client, documentId, onLiveCount }) {
   }, [client, documentId]);
 
   useEffect(() => { setMade(null); setError(''); setLoadFailed(''); refresh(); }, [refresh]);
+  useLoadAgainWhenBack(Boolean(loadFailed), refresh);
 
   const make = async () => {
     const pw = password.trim() ? password : '';

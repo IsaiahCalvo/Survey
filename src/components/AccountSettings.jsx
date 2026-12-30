@@ -70,6 +70,7 @@ import { profileNameParts } from './profileNameParts.js';
 import { GUEST_LINK_DURATIONS, guestLinkDefaultDuration } from '../services/guestLinks.js';
 import { linkedAccountRows, unlinkConfirmWords } from './linkedAccountsModel.js';
 import { failureWords } from '../utils/failureWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 import { accountsUrl, usesAccountsPage } from '../utils/kalvoeAccounts.js';
 
 // "1 week" reads "1w" on the button; its full words are its name.
@@ -153,6 +154,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
     });
     return () => { current = false; };
   }, [activeTab, user?.id, getLinkedIdentities, identityRetry]);
+  useLoadAgainWhenBack(Boolean(identityError) && !identitiesLoaded, () => setIdentityRetry((n) => n + 1));
   // Read once per open, like every flag: a /flags change shows on reload.
   const [companyOn] = useState(() => isFeatureOn(COMPANY_FLAG));
   const [subscriptionViewTab, setSubscriptionViewTab] = useState('manage'); // 'manage' or 'usage'

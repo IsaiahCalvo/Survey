@@ -64,6 +64,7 @@ import {
   sendAccessRemovedEmail,
 } from '../services/shareEmailService';
 import { failureWords } from '../utils/failureWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 /* Hub palette — literal hex, see header note. */
 const INK_800 = 'var(--surface-1)';
@@ -599,6 +600,7 @@ function ManageTeamModalCard({
     setError(""); setStatus(""); setLoadFailed(""); setSelectedIds(new Set()); setEditMode(false);
     refresh();
   }, [open, refresh]);
+  useLoadAgainWhenBack(open && Boolean(loadFailed), refresh);
 
   /* Real member list: creator first, then fetched collaborator rows mapped
      into the display shape the design expects. */

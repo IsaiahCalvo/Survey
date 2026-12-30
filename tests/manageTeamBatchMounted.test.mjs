@@ -43,6 +43,7 @@ async function setup(t) {
     import {useVisibleProjectSelection} from '${import.meta.resolve('../src/home/useVisibleProjectSelection.js')}';
     import {menuAtButton,menuRowHeight} from '${import.meta.resolve('../src/utils/menuItems.js')}';
     import {failureWords} from '${import.meta.resolve('../src/utils/failureWords.js')}';
+    import useLoadAgainWhenBack from '${import.meta.resolve('../src/hooks/useLoadAgainWhenBack.js')}';
     const api = globalThis.teamMock, C = {}, AuthContext = React.createContext({ user: { id:'owner' } });
     const getProjectCollaborators = async () => ({data: api.people}), listProjectInvites = async () => ({data:[]});
     const removeProjectCollaborator = api.write, updateProjectCollaboratorRole = api.write;

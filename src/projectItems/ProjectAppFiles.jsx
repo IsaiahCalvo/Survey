@@ -13,6 +13,7 @@ import { Skeleton, SkeletonBlock } from '../components/Skeleton.jsx';
 import { useTooltip } from '../components/Tooltip';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import { failureWords } from '../utils/failureWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 import { searchKey } from '../utils/searchText.js';
 import { WalkDetails } from './ProjectWalkthruPanel.jsx';
 
@@ -65,6 +66,7 @@ function AppFilesSection({ title, nothing, noMatch, failed, loading, error, rows
     await onRetry();
     setRetrying(false);
   };
+  useLoadAgainWhenBack(Boolean(error), retry);
   return (
     <section className="project-app-files" aria-label={title}>
       <h3 className="hub-section-label">{title}{waiting || (error && !rows.length) ? null : <span className="hub-section-count">{shown.length}</span>}</h3>

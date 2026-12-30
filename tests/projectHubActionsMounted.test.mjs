@@ -87,6 +87,7 @@ for (const phone of [true,false]) {
       };
     }};
     const Panel=(await load('projectItems/ProjectActivityPanel',{
+      '../hooks/useLoadAgainWhenBack.js':await import('../src/hooks/useLoadAgainWhenBack.js'),
       '../home/HubShell':shell, '../components/Skeleton.jsx':{ListRowsSkeleton:()=>null}, '../components/presenceIdentity.js':{presenceInitials:()=>''},
       '../supabaseClient':{supabase,isSupabaseAvailable:()=>true}, './projectActivity.js':activity,'./projectItems.js':items,
     })).default;
@@ -114,7 +115,7 @@ for (const phone of [true,false]) {
       '../home/HubShell':shell,'../components/Skeleton.jsx':{Skeleton:({label,children})=>h('div',{'data-loading':label},children),SkeletonBlock:()=>null},
       '../components/Tooltip':{useTooltip:()=>text=>({'data-tip':text})},
       '../utils/disabledReasonToast.js':{activateOrExplain:(reason,run)=>{if(!reason)run();}},
-      '../utils/failureWords.js':{failureWords:text=>text+'.'},'../utils/searchText.js':{searchKey:text=>text.toLowerCase()},
+      '../hooks/useLoadAgainWhenBack.js':await import('../src/hooks/useLoadAgainWhenBack.js'),'../utils/failureWords.js':{failureWords:text=>text+'.'},'../utils/searchText.js':{searchKey:text=>text.toLowerCase()},
       './ProjectWalkthruPanel.jsx':{WalkDetails:({walk})=>h('p',null,'Folders of '+walk.name)},
     })).default;
     const section=name=>query('section[aria-label="'+name+'"]');

@@ -9,6 +9,7 @@ import { presenceInitials } from '../components/presenceIdentity.js';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { ACTIVITY_PAGE, bucketLabel, describeProjectEvent, eventDocumentId, groupActivity, namesInEvents } from './projectActivity.js';
 import { timeAgo } from './projectItems.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 import './projectItems.css';
 
 const COLUMNS = 'id, actor_id, action, subject_id, subject_name, from_value, to_value, created_at';
@@ -80,6 +81,7 @@ export function useProjectActivity({ projectId, client = defaultClient } = {}) {
 
 export default function ProjectActivityPanel({ project, lookupMember, documents = [], onOpenDocument, phone = false, user = null }) {
   const data = useProjectActivity({ projectId: project?.id });
+  useLoadAgainWhenBack(Boolean(data.error) && !data.loading, data.error === 'more' ? data.loadMore : data.reload);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 60_000);
