@@ -11,7 +11,7 @@ const SOURCES = [
   { kind: 'sites', name: 'SharePoint Sites' },
 ];
 
-export default function OfficeDriveImportDialog({ graph, connect, onClose, onImport, projectName }) {
+export default function OfficeDriveImportDialog({ graph, connect, onClose, onImport, onLinkFile = null, projectName }) {
   const [path, setPath] = useState([SOURCES[0]]);
   const [listed, setListed] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -134,6 +134,12 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
             </div>
           </form>
         </div>
+      )}
+      {onLinkFile && (
+        <p className="sheet-sync-link-file">
+          This makes a copy. To save marks back to the file:{' '}
+          <button type="button" className="sheet-sync-link dialog-touch-pad" disabled={busy} onClick={() => { onClose(); onLinkFile(); }}>Link PDF from OneDrive</button>
+        </p>
       )}
       <p className="sheet-sync-paste-error is-steady" style={{ margin: '6px 12px 0' }} role="alert">{error}</p>
     </DialogCard>

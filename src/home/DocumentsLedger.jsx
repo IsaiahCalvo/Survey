@@ -47,8 +47,6 @@ import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import { dateWords } from '../utils/dateWords.js';
 import MenuRows from '../components/MenuRows.jsx';
 import MotionPresence from '../components/MotionPresence.jsx';
-import NewDocumentDialog from './NewDocumentDialog.jsx';
-import PaperTemplatesDialog, { createNotebookPaperFile } from './PaperTemplatesDialog.jsx';
 import { useSampleDrawing } from './useSampleDrawing.js';
 import useFileDropZone from '../hooks/useFileDropZone';
 import FileDropOverlay from '../components/FileDropOverlay';
@@ -299,7 +297,6 @@ export default function DocumentsLedger({
   onOpenDocument,
   onUpload,
   onSuiteImport,
-  onCreateProject,
   onSendDocument,
   onDropFiles,
   uploadBusy = false,
@@ -363,32 +360,8 @@ export default function DocumentsLedger({
     return deviceFileRows.enabled && deviceFileRows.rows.length > 0 ? [...deviceFileRows.rows, ...list] : list;
   }, [deviceFileRows.enabled, deviceFileRows.rows, documents, deviceOnline, keptRows]);
   const [homeDownloadOn] = useState(() => isFeatureOn('home-download'));
-  // Nightly 'new-document': New makes a blank document (desktop) or opens a
-  // small New sheet with Upload and Blank document (phone).
-  const [newDocumentOn] = useState(() => isFeatureOn('new-document'));
-  const [newDocOpen, setNewDocOpen] = useState(false);
-  const canCreateBlank = newDocumentOn && Boolean(onDropFiles);
-  // Nightly 'home-templates' (Drawboard's + menu > Create): Notebook paper in
-  // one tap and Other templates. New then opens a menu on desktop.
-  const [templatesOn] = useState(() => isFeatureOn('home-templates'));
-  const canCreateTemplates = templatesOn && Boolean(onDropFiles);
-  const [templatesOpen, setTemplatesOpen] = useState(false);
-  const makeNotebookPaper = async () => {
-    try {
-      const file = await createNotebookPaperFile(listDocuments.map((d) => d?.name));
-      // Made here, so no upload check or sheet ask, as Blank document.
-      await onDropFiles([file], { projectId: null, open: true, newDocument: true });
-    } catch (err) {
-      console.error('[DocumentsLedger] notebook paper failed', err);
-      showToast('Could not make the notebook paper. Try again.', 'error');
-    }
-  };
-  const createItems = [
-    canCreateBlank && { key: 'blank', icon: 'plus', label: 'New document', run: () => setNewDocOpen(true) },
-    onCreateProject && { key: 'project', label: 'New project', run: onCreateProject },
-    canCreateTemplates && { key: 'notebook', icon: 'document', label: 'Notebook paper', run: makeNotebookPaper },
-    canCreateTemplates && { key: 'templates', icon: 'template', label: 'Other templates', run: () => setTemplatesOpen(true) },
-  ].filter(Boolean);
+  // New / Import names a new paper clear of every row here, device files too.
+  const openNewImport = () => onSuiteImport({ names: listDocuments.map((d) => d?.name) });
   // An upload still in flight (temp- id) has no saved row to open yet.
   const canDownloadDoc = (raw) => Boolean(raw?.id) && !String(raw.id).startsWith('temp-');
   /* KAL-907 round 4: Download for a selection. One document opens and the
@@ -1389,7 +1362,7 @@ export default function DocumentsLedger({
         <Search label={searchLabel} placeholder="Search" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" width="100%" />
         {mobileSortControl}
         {(onSuiteImport || onUpload) && (
-          <button className="btn primary hub-mobile-primary-action" data-home-new="phone" disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>
+          <button className="btn primary hub-mobile-primary-action" data-home-new="phone" disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? openNewImport() : onUpload()}>
             {uploadBusy ? uploadButtonBody : <><Icon name="plus" size={12} />{onSuiteImport ? 'New / Import' : 'New'}</>}
           </button>
         )}
@@ -1403,23 +1376,9 @@ export default function DocumentsLedger({
         </button>
       )}
       {(onSuiteImport || onUpload) && (
-        <button className="btn primary documents-desktop-upload" data-home-new={onSuiteImport ? 'desktop' : undefined} disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>
+        <button className="btn primary documents-desktop-upload" data-home-new={onSuiteImport ? 'desktop' : undefined} disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? openNewImport() : onUpload()}>
           {onSuiteImport && !uploadBusy ? <><Icon name="plus" size={12} />New / Import</> : uploadButtonBody}
         </button>
-      )}
-      {newDocOpen && (
-        <NewDocumentDialog
-          existingNames={listDocuments.map((d) => d?.name)}
-          onCreate={(file, { open = true } = {}) => onDropFiles([file], { projectId: null, open, newDocument: true })}
-          onClose={() => setNewDocOpen(false)}
-        />
-      )}
-      {templatesOpen && (
-        <PaperTemplatesDialog
-          existingNames={listDocuments.map((d) => d?.name)}
-          onCreate={(file) => onDropFiles([file], { projectId: null, open: true, newDocument: true })}
-          onClose={() => setTemplatesOpen(false)}
-        />
       )}
     </>
   );
@@ -1836,7 +1795,7 @@ export default function DocumentsLedger({
                       description={onUpload ? "Upload a PDF, or drag one here, to start marking it up." : "Nothing has been shared with you yet."}
                       actionIcon={onSuiteImport ? 'plus' : 'upload'}
                       actionLabel={onSuiteImport ? 'New / Import' : onUpload ? 'Upload PDF' : undefined}
-                      onAction={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload?.()}
+                      onAction={() => onSuiteImport ? openNewImport() : onUpload?.()}
                       {...sampleAction}
                     />
                   </div>
@@ -2181,7 +2140,7 @@ export default function DocumentsLedger({
                 description={onUpload ? "Upload a PDF to start marking it up." : "Nothing has been shared with you yet."}
                 actionIcon={onSuiteImport ? 'plus' : 'upload'}
                 actionLabel={onSuiteImport ? 'New / Import' : onUpload ? 'Upload PDF' : undefined}
-                onAction={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload?.()}
+                onAction={() => onSuiteImport ? openNewImport() : onUpload?.()}
                 {...sampleAction}
               />
             ) : (

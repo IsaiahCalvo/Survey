@@ -26,7 +26,8 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffec
 import { lateDialog, warmLater } from './utils/lateWindow.js';
 import SurveyHub from './home/SurveyHub';
 import SuiteImportModal from './home/SuiteImportModal.jsx';
-import NewDocumentDialog from './home/NewDocumentDialog.jsx';
+import PaperTemplatesDialog from './home/PaperTemplatesDialog.jsx';
+import { useOtherAppWork } from './home/useOtherAppWork.js';
 import SuiteSendDialog from './components/SuiteSendDialog.jsx';
 import CreateProjectModal from './home/CreateProjectModal';
 import { failureWords } from './utils/failureWords.js';
@@ -2597,7 +2598,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // is being added to. Read once, like every flag.
   const [suiteImport, setSuiteImport] = useState(null);
   const [suiteGoogleOpen, setSuiteGoogleOpen] = useState(false);
-  const [suiteBlankProject, setSuiteBlankProject] = useState(null);
+  const [suitePapers, setSuitePapers] = useState(null); // New from template: { start, names, create }
   const [suiteSend, setSuiteSend] = useState(null);
   const [walkthruTargetProject, setWalkthruTargetProject] = useState(null);
   const [suiteOn] = useState(() => { try { return isFeatureOn('suite'); } catch { return false; } });
@@ -3586,6 +3587,18 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   }, [isMSAuthenticated, msNeedsReconnect]);
 
   const suiteProjectId = suiteImport?.project?.id;
+  // Walkthru and Plot stand in New / Import only when this account has work
+  // there (KAL-1067).
+  const otherAppWork = useOtherAppWork({
+    client: supabase, userId: canImportOffice ? user.id : null, open: Boolean(suiteImport) && !suiteImport.storageOnly,
+  });
+  // A paper made in New / Import: opened from Documents, added to the list
+  // from a Project. Its names steer clear of the ones already there.
+  const newPaperNames = suiteImport?.names
+    || documents.filter((doc) => doc.project_id === suiteProjectId).map((doc) => doc.name);
+  const newPaperFor = (project) => (file, { open = true } = {}) => handleDroppedFiles([file], project
+    ? { projectId: project.id, projectName: project.name, newDocument: true }
+    : { projectId: null, open, newDocument: true });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const plotInboxes = useMemo(() => new Map(), [user?.id]);
   // One app's files, when its tab in New / Import shows (#2480).
@@ -5000,20 +5013,24 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onClose={() => setSuiteSend(null)}
         />
       )}
-      {suiteBlankProject && (
-        <NewDocumentDialog
-          existingNames={documents.filter((doc) => doc.project_id === suiteBlankProject.id).map((doc) => doc.name)}
-          onCreate={(file) => handleDroppedFiles([file], { projectId: suiteBlankProject.id, projectName: suiteBlankProject.name, newDocument: true })}
-          onClose={() => setSuiteBlankProject(null)}
+      {suitePapers && (
+        <PaperTemplatesDialog
+          existingNames={suitePapers.names}
+          start={suitePapers.start}
+          onCreate={suitePapers.create}
+          onClose={() => setSuitePapers(null)}
         />
       )}
       {suiteImport && (
         <SuiteImportModal
           project={suiteImport.project}
           storageOnly={suiteImport.storageOnly}
-          actions={suiteImport.actions || (suiteImport.project && isFeatureOn('new-document') ? [{
-            key: 'blank', label: 'New document', run: () => setSuiteBlankProject(suiteImport.project),
-          }] : [])}
+          existingNames={newPaperNames}
+          onCreate={isFeatureOn('new-document') ? newPaperFor(suiteImport.project) : null}
+          onMorePapers={isFeatureOn('home-templates')
+            ? (start) => setSuitePapers({ start, names: newPaperNames, create: newPaperFor(suiteImport.project) })
+            : null}
+          work={otherAppWork}
           signedIn={canImportOffice}
           onSignIn={onShowAuthModal}
           loadAccount={loadSuiteAccount}
@@ -5025,7 +5042,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onLocal={importSuiteLocal}
           accept={`${OFFICE_IMPORT_ACCEPT},.kvjob${photoUploadOn ? `,${PHOTO_ACCEPT}` : ''}`}
           onMicrosoft={() => chooseOfficeImport(suiteImport.project)}
-          onLinkMicrosoft={canOpenFromDrive ? () => chooseLinkedPdf(suiteImport.project) : null}
           onGoogle={canImportOffice && googlePickerApiKey() ? () => openFromGoogleDrive(suiteImport.project) : null}
           suspended={Boolean(uploadCheck || duplicateModal || suiteGoogleOpen || arrivalAsk)}
           onClose={() => setSuiteImport(null)}
@@ -5044,6 +5060,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           connect={msLogin}
           projectName={driveTargetProject?.name}
           onImport={importOfficeFile}
+          onLinkFile={canOpenFromDrive ? () => chooseLinkedPdf(driveTargetProject) : null}
           onClose={() => { setOfficeImportOpen(false); setDriveTargetProject(null); }}
         />
       )}

@@ -22,6 +22,7 @@ for (const layout of ['desktop', 'phone']) {
       test.setTimeout(240_000);
       await page.addInitScript(() => {
         localStorage.setItem('survey.flag.new-document', '1');
+        localStorage.setItem('survey.flag.home-templates', '1');
         localStorage.setItem('survey.flag.back-button', '1');
       });
       const prefix = `E2E back-create ${layout} ${crypto.randomUUID().slice(0, 6)}`;
@@ -29,9 +30,9 @@ for (const layout of ['desktop', 'phone']) {
       try {
         await signIn(page, E2E_ACCOUNTS.owner);
         for (const delay of [0, 150, 300]) {
-          // New / Import (#2280, #2419), then New document, on both layouts.
-          await chooseHomeAction(page, 'New document', { press });
-          const dialog = page.locator('[data-new-document-dialog]');
+          // New / Import (#2280, #2419), then More, on both layouts.
+          await chooseHomeAction(page, 'More papers', { press });
+          const dialog = page.locator('[data-paper-templates-dialog]');
           await expect(dialog).toBeVisible();
           await dialog.getByLabel('Name').fill(`${prefix} ${delay}`);
           await press(dialog.getByRole('button', { name: /^Create/ }).first());

@@ -21,6 +21,7 @@ test('Back or Cancel while New is making the file closes it and leaves Home in f
   test.setTimeout(180_000);
   await page.addInitScript(() => {
     localStorage.setItem('survey.flag.new-document', '1');
+    localStorage.setItem('survey.flag.home-templates', '1');
     localStorage.setItem('survey.flag.back-button', '1');
   });
   // The new row is written slowly, so "Creating…" stays up for a while.
@@ -34,9 +35,9 @@ test('Back or Cancel while New is making the file closes it and leaves Home in f
     await signIn(page, E2E_ACCOUNTS.owner);
     for (const how of ['back', 'cancel']) {
       const newButton = page.locator('[data-home-new="desktop"]').filter({ visible: true }).first();
-      // New / Import (#2280, #2419), then New document.
-      await chooseHomeAction(page, 'New document');
-      const dialog = page.locator('[data-new-document-dialog]');
+      // New / Import (#2280, #2419), then More.
+      await chooseHomeAction(page, 'More papers');
+      const dialog = page.locator('[data-paper-templates-dialog]');
       await expect(dialog).toBeVisible();
       await dialog.getByLabel('Name').fill(`${prefix} ${how}`);
       await dialog.getByRole('button', { name: /^Create/ }).first().click();

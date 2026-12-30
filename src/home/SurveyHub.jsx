@@ -390,7 +390,6 @@ export default function SurveyHub({
           projects={projects}
           onOpenDocument={(document) => slideScreens('push', () => onOpenDocument?.(document, 'documents'))}
           onUpload={onUpload}
-          onCreateProject={onCreateProject}
           onSuiteImport={onSuiteImport}
           onSendDocument={onSendDocument}
           onDropFiles={onDropFiles}
