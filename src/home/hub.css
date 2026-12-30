@@ -5842,7 +5842,10 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
   padding: 0 4px;
 }
 .survey-hub .section-icon-btn.section-icon-btn.is-word.is-phone {
-  min-width: 36px;
+  /* Room for "None": at a glyph's 36px it ran into Duplicate. "All" takes
+     the same, so the bar holds still when the word changes. */
+  width: auto;
+  min-width: 50px;
   padding: 0 6px;
 }
 .survey-hub .section-icon-btn.section-icon-btn.is-danger {
