@@ -824,6 +824,8 @@ export async function sendWalkToProject({
   onProgress = null,
   download = null,
   importMarkups = null,
+  // movePlan({handle, plotPages, pageSize, jobId}): what is on the file here follows the plan to its spot on Plot's sheet (planMove.js).
+  movePlan = null,
   // drawnMarks({floor, blob, nodes, turnOf, pagesOf}): a live walk's drawing with its
   // redactions cut out, and the marks drawn on it (walkDrawnMarks.js).
   drawnMarks = null,
@@ -990,6 +992,8 @@ export async function sendWalkToProject({
         try {
           let addedCount = 0;
           let updatedCount = 0;
+          const jobHere = handle.getMeta?.(PLOT_JOB_META) || null;
+          if (plotPages.length) movePlan?.({ handle, plotPages, pageSize, jobId: walk.walk.id });
           if (homes?.size) for (const marker of Object.values(handle.getSurveyMarkers() || {})) if (homes.has(marker?.suiteId)) leftIn.set(marker.suiteId, [...(leftIn.get(marker.suiteId) || []), doc.id]);
           if (hasNodes) {
             const markerIds = await walkMarkerIds(doc.id, floorNodes);
@@ -1011,7 +1015,8 @@ export async function sendWalkToProject({
               pageLocations: floorPageLocations,
               keepWaiting,
               fromWalkApp: walk.source !== 'Plot',
-              plotDevices: handle.getMeta?.(PLOT_JOB_META)?.devices || null,
+              plotDevices: jobHere?.devices || null,
+              newToJob: (suiteId) => plotPages.length > 0 && (!jobHere || Boolean(jobHere.devices && !jobHere.devices[suiteId])),
             });
             if (attachMedia) await attachMedia({ documentId: doc.id, markers: out.markers });
             const next = { ...existing, ...out.markers };

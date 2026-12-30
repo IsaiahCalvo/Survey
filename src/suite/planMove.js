@@ -1,0 +1,172 @@
+// A Plot sheet that takes the place of a file here has the plan at another spot
+// and size: a walk's page fills its file, and on the sheet it sits inside the
+// title block's frame. What was put on the plan here (marks, voice notes,
+// photos, counters, markers Plot doesn't have) moves with the plan, so it stays
+// on the wall it was drawn on (KAL-1055). Plot says where the walk's page sits
+// on its sheet: `plan.walk` in the job file, `walk` on a plotPages entry.
+import { JOB_MARKUPS_META } from './jobReturn.js';
+import { PLOT_JOB_META, WALK_DEVICES_META } from './walkthruHandoff.js';
+import { getAnnotationBBox } from '../utils/svgBoundingBox.js';
+import {
+  isTextMark, lineWorldPoints, packLineWorldPoints, scaleCalloutForGroup, scaleMarkerBoundsForGroup, scaledGroupLineWidth, scaledTextBoxLength,
+} from '../utils/groupResize.js';
+import { applyPageAffineToInkObject } from '../utils/inkGeometryTransform.js';
+import { annotationObjectToCallout, calloutToAnnotationObject } from '../utils/calloutAnnotationBridge.js';
+import { TEXT_PADDING } from '../utils/textEditCommit.js';
+import {
+  MEASURE_SCALES_META_KEY, isValidMeasureScale, metaScaleForPage, nextMeasureScaleMeta, normalizeMeasureScaleMeta,
+} from '../utils/measure/measureScale.js';
+
+const positive = (value) => Number.isFinite(value) && value > 0;
+
+/** Where the walk's page sits on a sheet, in the sheet's own points. */
+function frameOn(walk, page) {
+  const box = walk?.box;
+  if (!page || !box || ![box.x, box.y].every(Number.isFinite) || !positive(box.width) || !positive(box.height)) return null;
+  return { left: box.x * page.width, top: box.y * page.height, width: box.width * page.width, height: box.height * page.height, page };
+}
+
+/** The step from one frame to the other. Null when the plan did not move, or was turned or stretched on the way. */
+function stepBetween(from, to) {
+  if (!from || !to) return null;
+  const [sx, sy] = [to.width / from.width, to.height / from.height];
+  if (!positive(sx) || !positive(sy) || Math.abs(sx / sy - 1) > 0.01) return null;
+  const scale = (sx + sy) / 2;
+  const at = (x, y) => ({ x: to.left + (x - from.left) * scale, y: to.top + (y - from.top) * scale });
+  const [start, end] = [at(0, 0), at(from.page.width, from.page.height)];
+  const still = Math.hypot(start.x, start.y) < 0.05 && Math.hypot(end.x - from.page.width, end.y - from.page.height) < 0.05;
+  return still ? null : { scale, at, matrix: [scale, 0, 0, scale, start.x, start.y], from: from.page, to: to.page };
+}
+
+function movedCallout(object, step) {
+  const callout = annotationObjectToCallout(object, step.from);
+  if (!callout?.arrowTip || !callout?.textBoxPosition) return null;
+  const px = (p) => ({ x: p.x * step.from.width, y: p.y * step.from.height });
+  const box = px(callout.textBoxPosition);
+  const patch = scaleCalloutForGroup({
+    tip: px(callout.arrowTip), knee: px(callout.knee || callout.textBoxPosition),
+    box: { left: box.x, top: box.y, width: (callout.textBoxWidth || 0) * step.from.width, height: (callout.textBoxHeight || 0) * step.from.height },
+    fontSize: Number(callout.style?.fontSize) || 12, style: callout.style || {},
+  }, step.at, step.scale, step.scale, 'br', step.to, TEXT_PADDING);
+  const rebuilt = calloutToAnnotationObject({ ...callout, ...patch, knee: callout.knee ? patch.knee : callout.knee }, step.to);
+  return rebuilt ? { ...object, ...rebuilt, data: { ...(object.data || {}), ...(rebuilt.data || {}) } } : null;
+}
+
+/** One mark, moved and sized with the plan. */
+export function moveMark(object, step) {
+  if (!object || typeof object !== 'object') return object;
+  const type = String(object.type || '').toLowerCase();
+  const { at, scale } = step;
+  if (object.data?.type === 'callout') return movedCallout(object, step) || object;
+  if (object.data?.type === 'text-markup' && object.data.quads?.length) {
+    const quads = object.data.quads.map((quad) => {
+      const next = { ...quad };
+      for (const n of [1, 2, 3, 4]) ({ x: next[`x${n}`], y: next[`y${n}`] } = at(Number(quad[`x${n}`]) || 0, Number(quad[`y${n}`]) || 0));
+      return next;
+    });
+    const xs = quads.flatMap((q) => [q.x1, q.x2, q.x3, q.x4]);
+    const ys = quads.flatMap((q) => [q.y1, q.y2, q.y3, q.y4]);
+    const [left, top] = [Math.min(...xs), Math.min(...ys)];
+    return { ...object, left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top, data: { ...object.data, quads } };
+  }
+  if (type === 'path' && Array.isArray(object.path)) {
+    return applyPageAffineToInkObject(object, step.matrix);
+  }
+  const line = positive(Number(object.strokeWidth)) ? { strokeWidth: scaledGroupLineWidth(object.strokeWidth, scale, scale) } : {};
+  if (type === 'line') {
+    const { p1, p2, mid } = lineWorldPoints(object);
+    return { ...object, ...packLineWorldPoints(at(p1.x, p1.y), at(p2.x, p2.y)), ...line, ...(mid ? { data: { ...object.data, midpoint: at(mid.x, mid.y) } } : {}) };
+  }
+  if (object.data?.type === 'counter') {
+    const was = (object.radius || 14) * Math.abs(object.scaleX || 1);
+    const middle = at((object.left || 0) + was, (object.top || 0) + was);
+    const radius = was * scale;
+    return { ...object, left: middle.x - radius, top: middle.y - radius, scaleX: 1, scaleY: 1, radius };
+  }
+  const box = getAnnotationBBox(object);
+  const middle = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  const to = at(middle.x, middle.y);
+  if (isTextMark(object)) {
+    const size = (side, by) => scaledTextBoxLength((Number(object[side]) || 0) * Math.abs(object[by] || 1), scale, TEXT_PADDING);
+    const [width, height] = [size('width', 'scaleX'), Number(object.height) ? size('height', 'scaleY') : null];
+    return {
+      ...object, ...line, width, scaleX: 1, scaleY: 1, left: to.x - width / 2,
+      ...(height ? { height, top: to.y - height / 2 } : { top: at(0, object.top || 0).y }),
+      fontSize: Math.max(1, Math.round((Number(object.fontSize) || 16) * scale * 10) / 10),
+    };
+  }
+  return {
+    ...object, ...line,
+    left: to.x - (middle.x - (object.left || 0)) * scale, top: to.y - (middle.y - (object.top || 0)) * scale,
+    scaleX: (object.scaleX || 1) * scale, scaleY: (object.scaleY || 1) * scale,
+  };
+}
+
+/** Plot's own spot for a device, on the sheet as it is now. A walk's page id and spot stay the walk's. */
+function spotOnSheet({ x, y, page }, step) {
+  if (![x, y].every(Number.isFinite) || page?.rotation || Math.abs(page?.width - step.from.width) > 1 || Math.abs(page?.height - step.from.height) > 1) return {};
+  const spot = step.at(x * step.from.width, y * step.from.height);
+  return { x: spot.x / step.to.width, y: spot.y / step.to.height, page: { ...page, width: step.to.width, height: step.to.height } };
+}
+
+/** A marker, with the spot each app last gave it, so one nobody moved still reads as not moved. */
+function moveMarker(marker, step) {
+  if (!Number.isFinite(marker?.bounds?.x)) return marker;
+  const { suiteOrigin: origin, suiteWalkBaseline: base } = marker;
+  const center = Number.isFinite(origin?.center?.x) ? step.at(origin.center.x, origin.center.y) : null;
+  return {
+    ...marker, bounds: scaleMarkerBoundsForGroup(marker.bounds, step.at, step.scale, step.scale),
+    ...(center ? { suiteOrigin: { ...origin, center, ...spotOnSheet(origin, step) } } : {}),
+    ...(Number.isFinite(base?.spot?.x) ? { suiteWalkBaseline: { ...base, spot: { ...base.spot, ...step.at(base.spot.x, base.spot.y) } } } : {}),
+  };
+}
+
+/** The size of the page here, as the last import that put something on it saw it. Null when none did. */
+function pageHere(handle, pageNumber, jobId) {
+  const mark = (handle.getMeta(JOB_MARKUPS_META) || []).find((entry) => entry.jobId !== jobId && entry.pageNumber === pageNumber && entry.page);
+  const marker = Object.values(handle.getSurveyMarkers() || {}).find((one) => one?.suiteOrigin?.page && (one.pageNumber ?? 1) === pageNumber);
+  return mark?.page || marker?.suiteOrigin.page || null;
+}
+/** The plan Plot has is the page that is here. One of another size was put in its place there. */
+const sameSize = (walk, page) => !page || (Math.abs(walk?.widthPt - page.width) <= 1 && Math.abs(walk?.heightPt - page.height) <= 1);
+
+const scaled = (measure, step) => (isValidMeasureScale(measure) ? { ...measure, ptPerUnit: Number(measure.ptPerUnit) * step.scale } : measure);
+
+/**
+ * movePlan, for sendWalkToProject: before a Plot sheet's own devices and marks
+ * land in a file, everything there follows the plan to its new place.
+ * @param {object} input
+ * @param {Array<{pageNumber:number, walk?:{box:object, widthPt:number, heightPt:number}}>} input.plotPages
+ */
+export function movePlan({ handle, plotPages, pageSize, jobId }) {
+  const before = handle.getMeta(PLOT_JOB_META);
+  const ofWalk = !before && (Object.keys(handle.getMeta(WALK_DEVICES_META) || {}).length > 0
+    || (handle.getMeta(JOB_MARKUPS_META) || []).some((entry) => entry.jobId !== jobId));
+  for (const { pageNumber, walk } of plotPages) {
+    const page = pageSize(pageNumber);
+    const was = before?.jobId === jobId ? before.pages?.find((one) => one.pageNumber === pageNumber) : null;
+    // Before Plot, the walk's page was the whole file.
+    const own = ofWalk && positive(walk?.widthPt) && positive(walk?.heightPt) && sameSize(walk, pageHere(handle, pageNumber, jobId))
+      ? { width: walk.widthPt, height: walk.heightPt } : null;
+    // Another plan under the same sheet: nothing says where a spot on the old one went.
+    if (was?.walk && !sameSize(walk, { width: was.walk.widthPt, height: was.walk.heightPt })) continue;
+    const step = stepBetween(own ? { left: 0, top: 0, ...own, page: own } : frameOn(was?.walk, was?.page), frameOn(walk, page));
+    if (!step) continue;
+    const byPage = handle.getByPage() || {};
+    const objects = byPage[pageNumber]?.objects || [];
+    if (objects.length) {
+      const next = objects.map((object) => {
+        const moved = moveMark(object, step);
+        return moved?.data?.measure?.scale ? { ...moved, data: { ...moved.data, measure: { ...moved.data.measure, scale: scaled(moved.data.measure.scale, step) } } } : moved;
+      });
+      handle.applyByPage({ ...byPage, [pageNumber]: { ...byPage[pageNumber], objects: next } }, { onlyPages: [String(pageNumber)] });
+    }
+    // The page's own scale, or every length on it would read wrong.
+    const scales = normalizeMeasureScaleMeta(handle.getMeta(MEASURE_SCALES_META_KEY));
+    const scale = metaScaleForPage(scales, pageNumber);
+    if (scale) handle.setMeta(MEASURE_SCALES_META_KEY, nextMeasureScaleMeta(scales, pageNumber, scaled(scale, step)));
+    const markers = handle.getSurveyMarkers() || {};
+    const here = Object.entries(markers).filter(([, marker]) => (marker?.pageNumber ?? 1) === pageNumber && marker?.bounds);
+    if (here.length) handle.applySurveyMarkers({ ...markers, ...Object.fromEntries(here.map(([key, marker]) => [key, moveMarker(marker, step)])) });
+  }
+}
