@@ -164,9 +164,12 @@ test.describe('phone', () => {
       await dialog.getByRole('button', { name: 'Save' }).tap();
       await expect(dialog).toBeHidden();
       await expect(header).toHaveAttribute('aria-label', renamed);
-      // And the server has it.
-      const { data } = await adminClient().from('documents').select('name').eq('name', renamed);
-      expect(data?.length).toBe(1);
+      // And the server has it. The header shows the new name before the save
+      // is answered, so give the save time to land.
+      await expect.poll(async () => {
+        const { data } = await adminClient().from('documents').select('name').eq('name', renamed);
+        return data?.length;
+      }, { timeout: 10_000 }).toBe(1);
     } finally {
       await doc.remove();
     }
