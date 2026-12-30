@@ -114,13 +114,31 @@ if (phone === "iphone") {
   execFileSync("xcrun", ["simctl", "openurl", UDID, address]);
 } else {
   const adb = (...args) => execFileSync("adb", ["shell", ...args], { encoding: "utf8" });
+  /** Presses a button outside the page: the phone's own windows. */
+  const outside = async (wanted, ms) => {
+    let seen = "";
+    for (const end = Date.now() + ms; Date.now() < end; await wait(700)) {
+      try { adb("uiautomator", "dump", "/sdcard/window.xml"); seen = adb("cat", "/sdcard/window.xml"); } catch { continue; }
+      for (const [node] of seen.matchAll(/<node [^>]*>/g)) {
+        const said = (key) => node.match(new RegExp(` ${key}="([^"]*)"`))?.[1] ?? "";
+        if (said("package") === APP_ID || !["text", "content-desc", "resource-id"].some((key) => said(key) && wanted.test(said(key)))) continue;
+        const [x0, y0, x1, y1] = said("bounds").match(/\d+/g).map(Number);
+        if (x1 <= x0 || y1 <= y0) continue;
+        adb("input", "tap", Math.round((x0 + x1) / 2), Math.round((y0 + y1) / 2));
+        await wait(1200);
+        return;
+      }
+    }
+    throw new Error(`the phone never showed ${wanted}: ${[...new Set([...seen.matchAll(/ (?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]))].join(", ").slice(0, 200)}`);
+  };
   hand = {
     scale: null, // the page knows it
     tap: ([x, y]) => adb("input", "tap", x, y),
     drag: ([a, b], ms) => adb("input", "swipe", ...a, ...b, ms),
     type: (text) => adb("input", "text", `'${text.replaceAll(" ", "%s")}'`),
     shot: (name) => picture(name, "adb", ["exec-out", "screencap", "-p"]),
-    clear: async () => {},
+    // "Quickstep isn't responding": a slow test phone's own Home screen, over the app.
+    clear: () => outside(/^Wait$/, 15000),
   };
   if (APP_ID) {
     // A picture among the phone's own, to pick.
@@ -128,23 +146,7 @@ if (phone === "iphone") {
       adb("sh", "-c", "'mkdir -p /sdcard/Pictures && screencap -p > \"/sdcard/Pictures/Site photo.png\"'");
       adb("am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Pictures/Site%20photo.png");
     } catch (error) { console.log(`no picture to pick: ${String(error).slice(0, 200)}`); }
-    /** Presses a button outside the page: the phone's own windows. */
-    hand.outside = async (wanted, ms) => {
-      let seen = "";
-      for (const end = Date.now() + ms; Date.now() < end; await wait(700)) {
-        try { adb("uiautomator", "dump", "/sdcard/window.xml"); seen = adb("cat", "/sdcard/window.xml"); } catch { continue; }
-        for (const [node] of seen.matchAll(/<node [^>]*>/g)) {
-          const said = (key) => node.match(new RegExp(` ${key}="([^"]*)"`))?.[1] ?? "";
-          if (said("package") === APP_ID || !["text", "content-desc", "resource-id"].some((key) => said(key) && wanted.test(said(key)))) continue;
-          const [x0, y0, x1, y1] = said("bounds").match(/\d+/g).map(Number);
-          if (x1 <= x0 || y1 <= y0) continue;
-          adb("input", "tap", Math.round((x0 + x1) / 2), Math.round((y0 + y1) / 2));
-          await wait(1200);
-          return;
-        }
-      }
-      throw new Error(`the phone never showed ${wanted}: ${[...new Set([...seen.matchAll(/ (?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]))].join(", ").slice(0, 200)}`);
-    };
+    hand.outside = outside;
   }
   if (!DEVTOOLS) execFileSync("adb", ["reverse", "tcp:4198", "tcp:4198"]);
   if (address) await run(`setTimeout(() => location.assign(${JSON.stringify(address)}), 100)`);
