@@ -1683,6 +1683,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   pageTransformations = {},
   // eslint-disable-next-line no-unused-vars
   formDesignerEnabled = false,
+  // Where the first document opens: { page, scale?, x?, y? } (a tab that comes
+  // back after a reload); null for the start of it.
+  startPlace = null,
   onDocumentLoaded,
   onDocumentLoadFailed,
   onPageChanged,
@@ -2161,6 +2164,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   const columnLandedRef = useRef(false);
   // Set at load until the first pages are laid out (see openingLandRef's effect).
   const openingLandRef = useRef(false);
+  // Where it opens, and the scroll that put it there. The sizes of the later
+  // pages come in after the first draw and would push the page away: it is put
+  // back in the same frame until they are all in or the reader moves.
+  const startPlaceRef = useRef(startPlace);
+  const startHeldRef = useRef(null);
+  const landAtPlaceRef = useRef(null);
   pageScrollLeftRef.current = (pageIndex, nextScale = scaleRef.current) => {
     const el = scrollerRef.current;
     const dim = dimsPtRef.current[pageIndex];
@@ -2368,14 +2377,17 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           padBottom: metrics.padBottom,
           maxPageWidth: metrics.maxPageWidth,
         }) : NaN;
-        const fit = !hasViewport ? scaleRef.current : Number.isFinite(fitPageScale) && fitPageScale > 0
+        const cameBackScale = Number(startPlaceRef.current?.scale) || 0;
+        const fit = !hasViewport ? scaleRef.current : cameBackScale > 0
+          ? Math.min(getMaximumScaleForLayout(sizes, isMobileSurface), cameBackScale)
+          : Number.isFinite(fitPageScale) && fitPageScale > 0
           ? Math.min(getMaximumScaleForLayout(sizes, isMobileSurface), Math.max(
             getMinimumScaleForLayout(spreadModeRef.current === 'single' ? sizes : [{ w: firstRowW }], el.clientHeight, metrics, cw),
             fitPageScale,
           ))
           : Math.max(0.2, Math.min(2, getFitWidthForContainer(cw, metrics) / (sizes[0]?.w || 612)));
         setScale(fit); scaleRef.current = fit; prevScaleRef.current = fit;
-        phoneOpenFitScaleRef.current = hasViewport ? fit : null;
+        phoneOpenFitScaleRef.current = hasViewport && !cameBackScale ? fit : null;
         setLiveZoom(1); liveZoomRef.current = 1;
         currentPageRef.current = 1;
         lastFitRef.current = null;
@@ -2411,6 +2423,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           batch.forEach(({ pageNumber, size }) => { sizes[pageNumber - 1] = size; });
           setPageSizes(sizes.slice());
         }
+        requestAnimationFrame(() => { startHeldRef.current = null; });
 
         try {
           const outline = await extractPdfOutlineBookmarks(pdf);
@@ -3322,7 +3335,21 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     openingLandRef.current = false;
     if (pendingAnchorRef.current || gestureRef.current) return;
     el.scrollLeft = pageScrollLeftRef.current(0);
+    const place = startPlaceRef.current;
+    startPlaceRef.current = null;
+    if (!place) return;
+    landAtPlaceRef.current?.(place);
+    startHeldRef.current = { place, top: el.scrollTop, left: el.scrollLeft };
   }, [layout, sideRoom]);
+
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    const held = startHeldRef.current;
+    if (!held || !el) return;
+    if (Math.abs(el.scrollTop - held.top) > 1) { startHeldRef.current = null; return; }
+    landAtPlaceRef.current?.(held.place);
+    startHeldRef.current = { place: held.place, top: el.scrollTop, left: el.scrollLeft };
+  }, [layout]);
 
   // Hold the shared centre line still when the column changes width at the
   // SAME zoom and viewport: a mixed document's later page sizes arriving after
@@ -7101,6 +7128,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     if (smooth) glideScrollTopTo(landingTop, { holdsPage: true });
     return true;
   }, [cancelPanInertia, cancelPageGlide, getHorizontalScrollMax, glideScrollTopTo]);
+  landAtPlaceRef.current = (place) => {
+    if (Number.isFinite(place.x) && Number.isFinite(place.y)) {
+      focusPageRect(place.page, { x: place.x - 4, y: place.y - 4, width: 8, height: 8 }, { keepZoom: true });
+    } else goToPage(place.page);
+  };
 
   // Continuous off (KAL-712): Drawboard turns one row per wheel notch. While
   // the row can still scroll that way (zoomed in) the wheel scrolls it; at
@@ -7371,6 +7403,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         ? steppedSpreadPage(spreadPlaceRef.current, currentPageRef.current || 1, step)
         : null),
       getZoomValue: () => Math.round((scaleRef.current || 1) * 100),
+      // The spot of the page in the middle of the view, in page points.
+      getPlace: () => {
+        const view = spotlightViewRef.current?.readView();
+        return view ? { page: view.page, x: Math.round(view.rect.x + view.rect.width / 2), y: Math.round(view.rect.y + view.rect.height / 2) } : null;
+      },
       // The scale a zoom glide is heading to (null when none plays): the next
       // zoom step counts from here, so quick presses add up like slow ones.
       getZoomGlideTarget: () => (zoomGlideRef.current ? zoomGlideRef.current.target : null),

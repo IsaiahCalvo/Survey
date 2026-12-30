@@ -801,7 +801,7 @@ async function readMarksInsidePdf(pdfFile, pdfDoc, isCancelled) {
   return { ...imported, importedAnnotations };
 }
 
-export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, onCloseAfterFailure, tabId, isActive, documentLocked = false, mobileMode = false, onTopToolbarApiChange, onBottomToolbarApiChange, onLeftRailApiChange, onRightRailApiChange, onPageDrop, onUpdatePDFFile, onRequestCreateTemplate, initialViewState, onViewStateChange, templates = [], onTemplatesChange, onRefetchTemplates, user, isMSAuthenticated, msLogin, graphClient, msAccount, msNeedsReconnect, ensureFreshToken, msGetAuthSignals, entities, setEntities, onUnsavedAnnotationsChange, onAnnotationsExistChange, onRemotePdfVersion }) {
+export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName = null, onBack, onCloseAfterFailure, tabId, isActive, documentLocked = false, mobileMode = false, onTopToolbarApiChange, onBottomToolbarApiChange, onLeftRailApiChange, onRightRailApiChange, onPageDrop, onUpdatePDFFile, onRequestCreateTemplate, initialViewState, onViewStateChange, templates = [], onTemplatesChange, onRefetchTemplates, user, isMSAuthenticated, msLogin, graphClient, msAccount, msNeedsReconnect, ensureFreshToken, msGetAuthSignals, entities, setEntities, onUnsavedAnnotationsChange, onAnnotationsExistChange, onRemotePdfVersion }) {
   // Phase 35 UAT diag — mirror current PDF filename to window so the dev-only
   // phase35Diag logger can prefix every gate decision with the file under test.
   // Production-stripped via import.meta.env.MODE check; tree-shakes from prod.
@@ -1323,6 +1323,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const scrollDataRef = useRef({ left: 0, top: 0 });
   const wrapperDragEventAtRef = useRef(0);
   const pendingRendererRestoreRef = useRef(null);
+  const startAtRef = useRef(startAt);
   const [pdfjsPageContainers, setPdfjsPageContainers] = useState({});
   const [pdfjsMountedPages, setPdfjsMountedPages] = useState(new Set());
   // Read by the annotation-overlay watchdog (an interval, so it needs the
@@ -6984,7 +6985,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         zoomMode,
         scrollMode,
         scrollLeft: containerRef.current.scrollLeft,
-        scrollTop: containerRef.current.scrollTop
+        scrollTop: containerRef.current.scrollTop,
+        place: zoomMode === ZOOM_MODES.MANUAL ? pdfjsViewerRef.current?.getPlace?.() : null
       });
       if (!nextViewState) return;
 
@@ -8490,7 +8492,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   const handlePdfjsDocumentLoad = useCallback((payload) => {
     const viewer = pdfjsViewerRef.current;
-    const pendingManualScale = Number(pendingManualZoomBeforeLoadRef.current);
+    // A tab that comes back after a reload opens at the page and zoom it was left at.
+    const cameBackAt = startAtRef.current;
+    startAtRef.current = null;
+    const openFitMode = cameBackAt && cameBackAt.mode !== ZOOM_MODES.MANUAL ? cameBackAt.mode : ZOOM_MODES.FIT_PAGE;
+    const pendingManualScale = Number(pendingManualZoomBeforeLoadRef.current
+      ?? (cameBackAt?.mode === ZOOM_MODES.MANUAL ? cameBackAt.scale : null));
     const hasPendingManualZoom = Number.isFinite(pendingManualScale) && pendingManualScale > 0;
     pendingManualZoomBeforeLoadRef.current = null;
     pdfjsDocumentReadyRef.current = true;
@@ -8528,7 +8535,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     scaleRef.current = restoredScale;
     setScale(restoredScale);
     setManualZoomScale(restoredScale);
-    const restoredZoomMode = isFreshOpen ? ZOOM_MODES.FIT_PAGE : ZOOM_MODES.MANUAL;
+    const restoredZoomMode = isFreshOpen ? openFitMode : ZOOM_MODES.MANUAL;
     zoomModeRef.current = restoredZoomMode;
     setZoomMode(restoredZoomMode);
     setRenderedPages(new Set());
@@ -8565,8 +8572,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // native fit command settles in one pass. Repeating the command here used to
       // make a fresh document visibly grow through several incorrect sizes.
       const fire = () => {
-        if (zoomModeRef.current !== ZOOM_MODES.FIT_PAGE) return;
-        handleZoomModeSelectRef.current?.(ZOOM_MODES.FIT_PAGE);
+        if (zoomModeRef.current !== openFitMode) return;
+        handleZoomModeSelectRef.current?.(openFitMode);
       };
       initialFitPageTimersRef.current = [setTimeout(fire, 0)];
     };
@@ -41953,6 +41960,7 @@ ${pageBlocks}
                     holdPagesForMarks={holdPagesForMarks}
                     className={`survey-pdfjs-viewer ${activeTool === 'select' ? 'survey-pdfjs-select-mode' : 'survey-pdfjs-standard-mode'}`}
                     documentSource={pdfDoc}
+                    startPlace={startAt}
                     visiblePageNumbers={activeSpacePages}
                     pageTransformations={pageTransformations}
                     style={{ width: '100%', height: '100%' }}

@@ -169,6 +169,25 @@ export function tabSessionStorageKey(userId) {
   return userId ? `${TAB_SESSION_PREFIX}${userId}` : null;
 }
 
+const VIEW_MODES = ['fitPage', 'fitWidth', 'fitHeight', 'manual'];
+
+/**
+ * Where someone was in a document, or null at the start of it: { page, mode },
+ * and with a zoom of their own also `scale` and the spot { x, y } of the page
+ * that was in the middle of the view. Takes a tab's view state or a saved place.
+ */
+export function savedPlace(value) {
+  const spot = value?.place || value;
+  const page = Math.trunc(Number(spot?.page ?? value?.pageNum));
+  const scale = Number(value?.scale);
+  let mode = VIEW_MODES.includes(value?.mode ?? value?.zoomMode) ? value.mode ?? value.zoomMode : 'fitPage';
+  if (mode === 'manual' && !(scale > 0 && Number.isFinite(scale))) mode = 'fitPage';
+  if (!(page >= 1) || (page === 1 && mode === 'fitPage')) return null;
+  if (mode !== 'manual') return { page, mode };
+  const at = Number.isFinite(spot.x) && Number.isFinite(spot.y) ? { x: spot.x, y: spot.y } : {};
+  return { page, mode, scale: Math.round(scale * 1e4) / 1e4, ...at };
+}
+
 /** The open tabs as the small record kept in localStorage. */
 export function serializeTabSession(tabs, activeTabId) {
   const entries = [];
@@ -178,7 +197,9 @@ export function serializeTabSession(tabs, activeTabId) {
     const id = persistableDocumentId(tab);
     if (!id || seen.has(id)) continue;
     seen.add(id);
-    entries.push({ id, name: String(tab.name || '') });
+    // A tab not brought to the front yet keeps the place it was saved with.
+    const at = savedPlace(tab.viewState || tab.startAt);
+    entries.push({ id, name: String(tab.name || ''), ...(at ? { at } : {}) });
     if (tab.id === activeTabId) active = id;
   }
   return {
@@ -199,7 +220,10 @@ export function readTabSession(storage, userId) {
     if (!parsed || parsed.v !== TAB_SESSION_VERSION || !Array.isArray(parsed.tabs)) return null;
     const tabs = parsed.tabs
       .filter((entry) => entry && typeof entry.id === 'string' && entry.id)
-      .map((entry) => ({ id: entry.id, name: typeof entry.name === 'string' ? entry.name : '' }));
+      .map((entry) => {
+        const at = savedPlace(entry.at);
+        return { id: entry.id, name: typeof entry.name === 'string' ? entry.name : '', ...(at ? { at } : {}) };
+      });
     return { v: TAB_SESSION_VERSION, tabs, active: typeof parsed.active === 'string' ? parsed.active : null };
   } catch {
     return null;
@@ -257,10 +281,11 @@ export function planTabRestore(session, documents, openTabs = []) {
     alreadyOpen.add(entry.id);
     rows.push(row);
   }
+  const places = Object.fromEntries(session.tabs.filter((entry) => entry.at).map((entry) => [entry.id, entry.at]));
   const activeDocumentId = session.active && rows.some((row) => String(row.id) === session.active)
     ? session.active
     : null;
-  return { rows, activeDocumentId, skipped };
+  return { rows, activeDocumentId, skipped, places };
 }
 
 /** True when the library holds at least one real (not in-flight) document. */
