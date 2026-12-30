@@ -707,6 +707,22 @@ that faces the tip, straight out, then one straight line runs to the tip.
   (`apps/web/src/vendor/survey-viewer/src/utils/`) and Plot
   (`src/vendor/survey-feel/`) carry it byte for byte.
 
+### Hatches
+
+Owner, 2026-12-30 (KAL-1064): a hatch must look made for its shape, "not just
+like the shape I put over and it masked it out".
+
+- Lines are laid out from the shape's own border: the gap at each edge is the
+  gap between two lines, near 6pt. They turn with the shape, stop at its
+  outline, and run into a cloud's bumps.
+- The screen, the print and the exported PDF agree. The hatch icons are drawn
+  by the same rule.
+- The rule is one file, `hatchLines.js`: Survey holds the source
+  (`src/utils/hatchLines.js`), Walkthru
+  (`apps/web/src/vendor/survey-viewer/src/utils/`) carries it byte for byte.
+- Plot's fills are CAD patterns. They hold to the page, as in AutoCAD, so two
+  areas side by side line up. Its Fill type tiles are centred.
+
 ### Hold to shape
 
 Draw with the Pen or Highlighter, keep holding for 450ms, and the sketch turns

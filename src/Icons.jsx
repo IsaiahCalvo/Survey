@@ -1,5 +1,6 @@
 // Minimalist SVG Icons Component
 import { getContentTypeIconColor } from './utils/contentTypeColors.js';
+import { HATCH_ANGLES, hatchIconLines } from './utils/hatchLines.js';
 import { AREA_TOOL_GLYPHS, AREA_TOOL_STROKE_WIDTH } from './utils/areaToolGlyphs.js';
 import textBoldUrl from './assets/icons/text-bold.svg';
 import textItalicUrl from './assets/icons/text-italic.svg';
@@ -148,6 +149,8 @@ const strokeGlyph = (size, color, style, className, paths) => (
 );
 
 const HATCH_BOX = 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z';
+// Spaced by the code that hatches a shape, so an icon is as even as the fill.
+const HATCH_LINES = Object.fromEntries(Object.keys(HATCH_ANGLES).map((id) => [id, hatchIconLines(id)]));
 
 // Lucide's page with a folded corner, the start of every file row's glyph.
 const SHARE_FILE = 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z';
@@ -1147,22 +1150,22 @@ const ICON_RENDERERS = {
     ]),
     // Nightly 'hatch-fill': the pattern choices in the properties panel.
     hatchDiagonal: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      HATCH_BOX, 'M4 12l8-8', 'M5 19L19 5', 'M12 20l8-8',
+      HATCH_BOX, ...HATCH_LINES['diagonal'],
     ]),
     hatchBackDiagonal: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      HATCH_BOX, 'M12 4l8 8', 'M5 5l14 14', 'M4 12l8 8',
+      HATCH_BOX, ...HATCH_LINES['back-diagonal'],
     ]),
     hatchCross: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      HATCH_BOX, 'M4 12l8-8', 'M5 19L19 5', 'M12 20l8-8', 'M12 4l8 8', 'M5 5l14 14', 'M4 12l8 8',
+      HATCH_BOX, ...HATCH_LINES['crosshatch'],
     ]),
     hatchHorizontal: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      HATCH_BOX, 'M4 9.5h16', 'M4 14.5h16',
+      HATCH_BOX, ...HATCH_LINES['horizontal'],
     ]),
     hatchVertical: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      HATCH_BOX, 'M9.5 4v16', 'M14.5 4v16',
+      HATCH_BOX, ...HATCH_LINES['vertical'],
     ]),
     hatchGrid: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      HATCH_BOX, 'M4 9.5h16', 'M4 14.5h16', 'M9.5 4v16', 'M14.5 4v16',
+      HATCH_BOX, ...HATCH_LINES['grid'],
     ]),
     hatch: (size, color, style, className) => strokeGlyph(size, color, style, className, [
       'M6 3l-3 3', 'M21 18l-3 3', 'M11 3l-8 8', 'M16 3l-13 13', 'M21 3l-18 18', 'M21 8l-13 13', 'M21 13l-8 8',

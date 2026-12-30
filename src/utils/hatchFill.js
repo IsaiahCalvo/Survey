@@ -5,20 +5,22 @@
 //
 // The lines are worked out here once, in page space, already cut to the
 // shape's outline, so the page (SVG), the print and the PDF export all draw
-// the very same segments. They turn with the shape and stay put as it moves
-// (they are laid out from the shape's centre).
+// the very same segments. They turn with the shape and stay put as it moves:
+// they are laid out from the shape itself (hatchLines.js), a cloud's from its
+// bumps.
+import { resolveCloudAnnotationGeometry, sampleCloudCommands } from './cloudAnnotationGeometry.js';
+import { HATCH_ANGLES, hatchLines } from './hatchLines.js';
 
 export const HATCH_PATTERNS = Object.freeze([
-  { id: 'diagonal', label: 'Diagonal lines', icon: 'hatchDiagonal', angles: [-45] },
-  { id: 'back-diagonal', label: 'Back diagonal lines', icon: 'hatchBackDiagonal', angles: [45] },
-  { id: 'crosshatch', label: 'Crosshatch', icon: 'hatchCross', angles: [-45, 45] },
-  { id: 'horizontal', label: 'Horizontal lines', icon: 'hatchHorizontal', angles: [0] },
-  { id: 'vertical', label: 'Vertical lines', icon: 'hatchVertical', angles: [90] },
-  { id: 'grid', label: 'Grid', icon: 'hatchGrid', angles: [0, 90] },
+  { id: 'diagonal', label: 'Diagonal lines', icon: 'hatchDiagonal' },
+  { id: 'back-diagonal', label: 'Back diagonal lines', icon: 'hatchBackDiagonal' },
+  { id: 'crosshatch', label: 'Crosshatch', icon: 'hatchCross' },
+  { id: 'horizontal', label: 'Horizontal lines', icon: 'hatchHorizontal' },
+  { id: 'vertical', label: 'Vertical lines', icon: 'hatchVertical' },
+  { id: 'grid', label: 'Grid', icon: 'hatchGrid' },
 ]);
-export const HATCH_SPACING = 6; // page units (pt) between lines
+export const HATCH_SPACING = 6; // page units (pt) between lines, near enough: see hatchLines.js
 export const HATCH_LINE_WIDTH = 0.75;
-export const HATCH_MAX_LINES = 1500; // per direction, so a page-size shape stays cheap
 
 const BY_ID = new Map(HATCH_PATTERNS.map((p) => [p.id, p]));
 const n = (value, fallback = 0) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
@@ -110,52 +112,26 @@ export function hatchOutline(obj) {
 }
 
 /**
- * Lines of `pattern` inside the closed outline: [{ x1, y1, x2, y2 }] in page
- * space. `turn` (degrees) turns the pattern with the shape.
+ * A cloud's edge as one closed ring, bump after bump, in the frame its
+ * geometry is built in (the shape's own corner, not turned).
  */
-export function hatchSegments(outline, pattern, { turn = 0, spacing = HATCH_SPACING } = {}) {
-  const spec = BY_ID.get(pattern);
-  if (!spec || !Array.isArray(outline) || outline.length < 3 || !(spacing > 0)) return [];
-  const cx = outline.reduce((sum, p) => sum + p.x, 0) / outline.length;
-  const cy = outline.reduce((sum, p) => sum + p.y, 0) / outline.length;
-  const out = [];
-  for (const base of spec.angles) {
-    const r = ((base + turn) * Math.PI) / 180;
-    const d = { x: Math.cos(r), y: Math.sin(r) };
-    const nn = { x: -d.y, y: d.x };
-    const proj = outline.map((p) => (p.x - cx) * nn.x + (p.y - cy) * nn.y);
-    const lo = Math.min(...proj);
-    const hi = Math.max(...proj);
-    let k = Math.ceil(lo / spacing);
-    const last = Math.floor(hi / spacing);
-    if (last - k > HATCH_MAX_LINES) k = last - HATCH_MAX_LINES;
-    for (; k <= last; k += 1) {
-      // Half a step off the centre, so a line never runs along an edge or
-      // through a vertex of an axis-aligned shape.
-      const t = (k + 0.5) * spacing;
-      if (t <= lo || t >= hi) continue;
-      const hits = [];
-      for (let i = 0; i < outline.length; i += 1) {
-        const a = outline[i];
-        const b = outline[(i + 1) % outline.length];
-        const na = proj[i] - t;
-        const nb = proj[(i + 1) % outline.length] - t;
-        if ((na < 0 && nb >= 0) || (nb < 0 && na >= 0)) {
-          const u = na / (na - nb);
-          hits.push({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
-        }
-      }
-      hits.sort((p, q) => (p.x * d.x + p.y * d.y) - (q.x * d.x + q.y * d.y));
-      for (let i = 0; i + 1 < hits.length; i += 2) {
-        const p = hits[i];
-        const q = hits[i + 1];
-        if (Math.hypot(q.x - p.x, q.y - p.y) < 0.01) continue;
-        out.push({ x1: p.x, y1: p.y, x2: q.x, y2: q.y });
-      }
-    }
-  }
-  return out;
+export const hatchCloudOutline = (geometry) => (geometry?.outlineRuns || [])
+  .flatMap((run) => sampleCloudCommands(run, 4).flat());
+
+/**
+ * Lines of `pattern` inside the closed outline: [{ x1, y1, x2, y2 }] in page
+ * space. `turn` (degrees) turns the pattern with the shape, `border` is how
+ * thick its outline is drawn, `cloud` says the outline is a cloud's bumps.
+ */
+export function hatchSegments(outline, pattern, { turn = 0, spacing = HATCH_SPACING, border = 0, cloud = false } = {}) {
+  if (!BY_ID.has(pattern)) return [];
+  return hatchLines(outline, HATCH_ANGLES[pattern], { turn, spacing, border, line: HATCH_LINE_WIDTH, solid: cloud });
 }
+
+const isClear = (stroke) => !stroke || stroke === 'transparent' || stroke === 'none' || /^rgba\([^)]*,\s*0(\.0+)?\s*\)$/i.test(stroke);
+
+/** How thick the shape's border shows, 0 when it has none. */
+export const hatchBorder = (obj) => (isClear(typeof obj?.stroke === 'string' ? obj.stroke.trim() : '') ? 0 : Math.max(0, n(obj.strokeWidth)));
 
 /** The colour the lines are drawn in: the border's, or black when it has none. */
 // '#f00', '#ff0000', 'rgb(…)', 'rgba(…)' → { r, g, b, a } (0-255, alpha 0-1), else null.
@@ -173,8 +149,7 @@ function parseColor(value) {
 
 export function hatchColor(obj) {
   const raw = typeof obj?.stroke === 'string' ? obj.stroke.trim() : '';
-  const clear = !raw || raw === 'transparent' || /^rgba\([^)]*,\s*0(\.0+)?\s*\)$/i.test(raw);
-  const line = clear ? '#000000' : raw;
+  const line = isClear(raw) ? '#000000' : raw;
   // #1662: a shape filled in its own border colour (a red rectangle with a
   // solid red fill) drew red lines on red: the pattern was there but could
   // not be seen. Then the lines take black or white, whichever stands off
@@ -195,7 +170,23 @@ export function hatchColor(obj) {
 export function hatchPaint(obj) {
   const pattern = hatchPatternOf(obj);
   if (!pattern) return null;
-  const segments = hatchSegments(hatchOutline(obj), pattern, { turn: n(obj.angle) });
+  const cloud = resolveCloudAnnotationGeometry(obj);
+  let segments;
+  if (cloud) {
+    // The bumps are built unturned at the shape's corner: lay the lines there,
+    // then put them where the cloud is drawn.
+    const place = (x, y) => {
+      const p = rotateAbout({ x, y }, cloud.pivot, cloud.angle);
+      return { x: p.x + cloud.origin.x, y: p.y + cloud.origin.y };
+    };
+    segments = hatchSegments(hatchCloudOutline(cloud), pattern, { border: hatchBorder(obj), cloud: true }).map((s) => {
+      const a = place(s.x1, s.y1);
+      const b = place(s.x2, s.y2);
+      return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+    });
+  } else {
+    segments = hatchSegments(hatchOutline(obj), pattern, { turn: n(obj.angle), border: hatchBorder(obj) });
+  }
   if (segments.length === 0) return null;
   return {
     segments,
