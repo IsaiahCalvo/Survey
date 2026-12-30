@@ -122,8 +122,10 @@ export default function SuiteImportModal({
     >
       <div className="suite-import">
         {!storageOnly && actions.length > 0 && <section aria-label="Create in Survey">
-          <div className="suite-import-actions">{actions.map((action) => (
-            <button key={action.key} className="hub-btn dialog-touch-pad" type="button" disabled={busy} onClick={() => leaveFor(action.run)}>{action.label}</button>
+          <div className="suite-import-actions">{actions.map((action, index) => (
+            // Focus starts here, not in the link field far down: in a short window that
+            // field pulled the list up, and on a phone it threw the keyboard over it.
+            <button key={action.key} data-autofocus={index === 0 ? '' : undefined} className="hub-btn dialog-touch-pad" type="button" disabled={busy} onClick={() => leaveFor(action.run)}>{action.label}</button>
           ))}</div>
         </section>}
         {!storageOnly && <section>
