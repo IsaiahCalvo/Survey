@@ -292,6 +292,7 @@ import { pointerSamples, penSampleFields } from '../utils/stylusPalmRejection.js
 import { hasPassedShapeDragThreshold } from '../utils/dragThreshold.js';
 import { hasPressTravelled, pressStartFacts } from '../utils/moveCommit.js';
 import SnapGuidesLayer from './SnapGuidesLayer.jsx';
+import { HoldSizeGroup, LiveSizeGroup, holdSizeAt } from './HoldSize.jsx';
 import {
   isSnapFreeModifier, isAnnotationSnapFree, snapThreshold, snapMoveFrame, snapResizePoint, buildSnapGuides, snapRotationDegrees, withSquareGuide,
 } from '../utils/snapGuides.js';
@@ -658,8 +659,8 @@ function renderMeasureLabel(label, key, unitsPerPx, page = null, { halo = false 
   const box = layoutMeasureLabel(label, unitsPerPx, page);
   if (!box) return null;
   return (
+    <g key={key} {...holdSizeAt(label.x, label.y)}>
     <g
-      key={key}
       className="measure-label"
       data-measure-kind={label.kind}
       data-measure-caption={label.lines ? label.text : undefined}
@@ -709,6 +710,7 @@ function renderMeasureLabel(label, key, unitsPerPx, page = null, { halo = false 
           ))
           : box.lines[0]}
       </text>
+    </g>
     </g>
   );
 }
@@ -9403,7 +9405,7 @@ const SVGAnnotationLayerBody = memo(({
         </g>
       )}
       {measureLabels.length > 0 && (
-        <g className="measure-labels" data-measure-label-count={measureLabels.length} style={{ pointerEvents: 'none' }}>
+        <HoldSizeGroup pageWidth={width} inverseScale={inverseScale} className="measure-labels" data-measure-label-count={measureLabels.length} style={{ pointerEvents: 'none' }}>
           {measureLabels.map(({ key, index, label, layerId }) => {
             const live = liveMeasureLabels.get(index);
             // The same rule as the line's own halo (annotationIsHovered).
@@ -9418,7 +9420,7 @@ const SVGAnnotationLayerBody = memo(({
               </g>
             );
           })}
-        </g>
+        </HoldSizeGroup>
       )}
       {measureMode && shapeCreation && shapeCreation.tool === 'line' && shapeCreation.start && shapeCreation.current
         && !(measureMode === 'length' && isFeatureOn('measure-plus'))
@@ -9443,7 +9445,7 @@ const SVGAnnotationLayerBody = memo(({
           ) : null;
         })()}
       {measureMode && measureMode !== 'calibrate' && effectiveMeasureScale
-        && renderMeasureScaleBar(effectiveMeasureScale, height, clampInverseScale(inverseScale))}
+        && <LiveSizeGroup pageWidth={width} inverseScale={inverseScale} draw={(live) => renderMeasureScaleBar(effectiveMeasureScale, height, clampInverseScale(live))} />}
       {polyDraft && polyDraft.points.length > 0 && (() => {
         const runPoints = polyDraft.preview
           ? [...polyDraft.points, polyDraft.preview]
@@ -9481,7 +9483,8 @@ const SVGAnnotationLayerBody = memo(({
           <g
             key={action}
             data-poly-draft-action={action}
-            style={{ pointerEvents: enabled ? 'auto' : 'none', cursor: enabled ? 'pointer' : 'default' }}
+            data-hold-size=""
+            style={{ pointerEvents: enabled ? 'auto' : 'none', cursor: enabled ? 'pointer' : 'default', transformOrigin: `${point.x}px ${point.y}px` }}
             onPointerDown={(e) => {
               // Stop the SVG root's pointerdown from also treating this as
               // "place another vertex here".
@@ -9497,22 +9500,20 @@ const SVGAnnotationLayerBody = memo(({
               r={ringR}
               fill={enabled ? '#2f6fed' : '#aeb8c9'}
               stroke="#ffffff"
-              strokeWidth={2}
-              vectorEffect="non-scaling-stroke"
+              strokeWidth={2 * polyHitScale}
             />
             <path
               d={checkPath(point)}
               fill="none"
               stroke="#ffffff"
-              strokeWidth={2.2}
+              strokeWidth={2.2 * polyHitScale}
               strokeLinecap="round"
               strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
             />
           </g>
         );
         return (
-          <g className="poly-creation-preview">
+          <HoldSizeGroup pageWidth={width} inverseScale={inverseScale} className="poly-creation-preview">
             {runJson && (
               <g style={{ pointerEvents: 'none' }}>
                 {runTool === 'polygon'
@@ -9534,9 +9535,9 @@ const SVGAnnotationLayerBody = memo(({
                 r={vertexR}
                 fill="#ffffff"
                 stroke="#4a90e2"
-                strokeWidth={1.5}
-                vectorEffect="non-scaling-stroke"
-                style={{ pointerEvents: 'none' }}
+                strokeWidth={1.5 * polyHitScale}
+                data-hold-size=""
+                style={{ pointerEvents: 'none', transformOrigin: `${p.x}px ${p.y}px` }}
               />
             ))}
             {/* The close checkmark exists only where closing is legal, which
@@ -9546,7 +9547,7 @@ const SVGAnnotationLayerBody = memo(({
                 and no way to shut the run into a shape. */}
             {controls?.first && canClose && finishControl(controls.first, 'close', true)}
             {controls && canFinish && finishControl(controls.last, 'finish', true)}
-          </g>
+          </HoldSizeGroup>
         );
       })()}
       {shapeCreation && shapeCreation.tool === 'survey-marker' && (

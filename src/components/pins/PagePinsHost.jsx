@@ -58,6 +58,8 @@ import { PinKindGlyph, PinSendGlyph } from './PinGlyphs.jsx';
 import { keyboardClockValue } from '../../mobile/keyboardViewport.js';
 import { failureWords } from '../../utils/failureWords.js';
 import { marksHidden, setMarksHidden } from '../../utils/marksHidden.js';
+import { MOTION_MS, prefersReducedMotion } from '../../utils/motion.js';
+import { lookWhileMoving } from '../../utils/lookWhileMoving.js';
 import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from '../../utils/keptWords.js';
 
 const GUTTER = 12;
@@ -130,6 +132,8 @@ function timeLabel(iso) {
   return at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
+const EASE_OUT = 'cubic-bezier(0.33, 1, 0.68, 1)';
+
 /** Beside the pin (right, else left), top-aligned; on a narrow screen, under it. */
 function useBesideAnchor(anchor, width, open) {
   const [pos, setPos] = useState(null);
@@ -138,25 +142,34 @@ function useBesideAnchor(anchor, width, open) {
   useMenuExit(cardRef);
   useLayoutEffect(() => {
     if (!open || !anchor) { setPos(null); return undefined; }
-    let raf = 0;
-    const tick = () => {
-      const el = document.querySelector(`[data-page-pin-anchor="${anchor}"]`);
-      const r = el?.getBoundingClientRect();
-      if (r) {
-        const vw = window.innerWidth;
-        const vh = roomBottom();
-        const h = cardRef.current?.offsetHeight || 160;
-        const leftChrome = chromeRects('.mobile-pdf-tools, .left-rail__column, [data-pinned-dock-shell="left"]');
-        const rightChrome = chromeRects('[data-pinned-dock-shell="right"]');
-        const leftEdge = Math.max(0, ...leftChrome.map((rect) => rect.right));
-        const rightEdge = Math.min(vw, ...rightChrome.map((rect) => rect.left));
-        const next = placePinCard({ anchor: r, width, height: h, leftEdge, rightEdge, viewportHeight: vh });
-        setPos((p) => (p && p.left === next.left && p.top === next.top && p.width === next.width ? p : next));
+    let last = null;
+    return lookWhileMoving(() => {
+      const r = document.querySelector(`[data-page-pin-anchor="${anchor}"]`)?.getBoundingClientRect();
+      if (!r) return false;
+      const card = cardRef.current;
+      const leftChrome = chromeRects('.mobile-pdf-tools, .left-rail__column, [data-pinned-dock-shell="left"]');
+      const rightChrome = chromeRects('[data-pinned-dock-shell="right"]');
+      const next = placePinCard({
+        anchor: r,
+        width,
+        height: card?.offsetHeight || 160,
+        leftEdge: Math.max(0, ...leftChrome.map((rect) => rect.right)),
+        rightEdge: Math.min(window.innerWidth, ...rightChrome.map((rect) => rect.left)),
+        viewportHeight: roomBottom(),
+      });
+      if (last && last.left === next.left && last.top === next.top && last.width === next.width) return false;
+      // No room left on its side: it glides across to the other one.
+      const across = last ? last.left - next.left : 0;
+      if (card && Math.abs(across) > width / 2 && !prefersReducedMotion()) {
+        card.animate?.({ translate: [`${across}px 0`, '0 0'] }, { duration: MOTION_MS.panel, easing: EASE_OUT });
       }
-      raf = requestAnimationFrame(tick);
-    };
-    tick();
-    return () => cancelAnimationFrame(raf);
+      last = next;
+      // On the card in this very frame: by way of React it came one frame
+      // after the page it hangs on.
+      if (card) Object.assign(card.style, { left: `${next.left}px`, top: `${next.top}px`, width: `${next.width}px` });
+      setPos(next);
+      return true;
+    });
   }, [anchor, width, open]);
   return [pos, cardRef];
 }

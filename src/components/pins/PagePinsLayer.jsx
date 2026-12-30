@@ -4,7 +4,7 @@
    the page drops a new pin there (its square bottom-left corner on the
    point) and opens the composer. A click on a pin opens its card; an editor
    can drag a pin to move it (Drawboard can't). Rules: utils/pagePins.js. */
-import { useCallback, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import { PinKindGlyph } from './PinGlyphs.jsx';
 import { getPagePinsState, setPagePinsState, usePagePins } from '../../services/pagePinsStore.js';
 import {
@@ -25,6 +25,7 @@ import {
 import { personLabel } from '../../services/markComments.js';
 import { presenceInitials } from '../presenceIdentity.js';
 import { USER_INITIALS_INK, userColorFill } from '../../utils/userColors.js';
+import { holdScreenSize } from '../../utils/liveHandleZoom.js';
 import { swallowRestOfTap } from '../../utils/restOfTap.js';
 
 export const PIN_MOVE_EVENT = 'survey:page-pin-move';
@@ -115,7 +116,9 @@ function Pin({ pin, anchor, people, open, faded, pageWidth, pageHeight, canMove,
         top: place.top,
         width: PIN_SIZE,
         height: PIN_SIZE,
-        transform: 'translateY(-100%)',
+        // One screen size through a zoom, standing on its tip.
+        transform: 'translateY(-100%) scale(var(--screen-size-k, 1))',
+        transformOrigin: '0 100%',
         boxSizing: 'border-box',
         padding: 3,
         margin: 0,
@@ -226,6 +229,9 @@ export default function PagePinsLayer({ documentId, pageNumber, pageWidth, pageH
     window.addEventListener('pointerup', finish, true);
     window.addEventListener('pointercancel', finish, true);
   }, [canWrite, pageNumber, pointAt]);
+
+  const shows = enabled && (armed || draft?.pageNumber === pageNumber || pins.some((p) => p.pageNumber === pageNumber));
+  useLayoutEffect(() => (shows ? holdScreenSize(layerRef.current) : undefined), [shows]);
 
   if (!enabled) return null;
   const pagePins = pins
