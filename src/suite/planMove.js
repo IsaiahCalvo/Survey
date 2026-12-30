@@ -22,6 +22,9 @@ import {
   MEASURE_SCALES_META_KEY, isValidMeasureScale, metaScaleForPage, nextMeasureScaleMeta, normalizeMeasureScaleMeta,
 } from '../utils/measure/measureScale.js';
 
+/** Every move of a plan on this drawing, oldest first: work that comes late on an older version follows them (services/lateVersionWork.js). */
+export const PLAN_MOVES_META = 'suite.planMoves';
+
 const positive = (value) => Number.isFinite(value) && value > 0;
 
 /** Where the walk's page sits on a sheet, in the sheet's own points. */
@@ -198,6 +201,13 @@ function printsAfter(entries, objects, moved, step) {
   });
 }
 
+/** What moves a mark and a marker of a page through these PLAN_MOVES_META entries, or null when none is for it. */
+export function followPlan(moves, pageNumber) {
+  const steps = moves.filter((move) => move.pageNumber === pageNumber).map(({ from, to }) => stepBetween(from, to)).filter(Boolean);
+  if (!steps.length) return null;
+  return { mark: (object) => steps.reduce(moveWithScale, object), marker: (marker) => steps.reduce(moveMarker, marker) };
+}
+
 /**
  * movePlan, for sendWalkToProject: before a Plot sheet's own devices and marks
  * land in a file, everything there follows the plan to its new place.
@@ -218,8 +228,10 @@ export function movePlan({ handle, plotPages, pageSize, jobId }) {
       ? { width: walk.widthPt, height: walk.heightPt } : null;
     // Another plan under the same sheet: nothing says where a spot on the old one went.
     if (was?.walk && !sameSize(walk, { width: was.walk.widthPt, height: was.walk.heightPt })) continue;
-    const step = stepBetween(own ? { left: 0, top: 0, ...own, page: own } : frameOn(was?.walk, was?.page), frameOn(walk, page));
+    const [from, to] = [own ? { left: 0, top: 0, ...own, page: own } : frameOn(was?.walk, was?.page), frameOn(walk, page)];
+    const step = stepBetween(from, to);
     if (!step || step.still) continue;
+    handle.setMeta(PLAN_MOVES_META, [...(handle.getMeta(PLAN_MOVES_META) || []), { pageNumber, from, to }]);
     const byPage = handle.getByPage() || {};
     const objects = byPage[pageNumber]?.objects || [];
     if (objects.length) {

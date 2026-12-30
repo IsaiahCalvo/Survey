@@ -934,16 +934,37 @@ function jobDevices({ before, nodes, markers, jobIds, jobNodes }) {
   return Object.keys(devices).length ? { devices } : {};
 }
 
+const noteWords = (marker) => (typeof marker?.note === 'string' ? marker.note : marker?.note?.text || '');
+const noteMedia = (marker) => (Array.isArray(marker?.note?.media) ? marker.note.media : []);
+
 /** True when somebody filled in something on this marker that the other one does not have. */
 export function hasMoreThan(marker, other) {
   const base = marker?.suiteWalkBaseline || {};
   const answered = Object.entries(marker?.checklistResponses || {}).some(([id, { selection } = {}]) => selection != null
     && selection !== other?.checklistResponses?.[id]?.selection && selection !== base.answers?.[id]);
-  const wordsOf = (one) => (typeof one?.note === 'string' ? one.note : one?.note?.text || '');
-  const noted = wordsOf(marker) && wordsOf(marker) !== wordsOf(other) && wordsOf(marker) !== (base.note || '');
-  const mediaOf = (one) => (Array.isArray(one?.note?.media) ? one.note.media : []);
-  const has = new Set(mediaOf(other).map((item) => item?.id));
-  return Boolean(answered || noted || mediaOf(marker).some((item) => !item?.sourceId && !has.has(item?.id)));
+  const noted = noteWords(marker) && noteWords(marker) !== noteWords(other) && noteWords(marker) !== (base.note || '');
+  const has = new Set(noteMedia(other).map((item) => item?.id));
+  return Boolean(answered || noted || noteMedia(marker).some((item) => !item?.sourceId && !has.has(item?.id)));
+}
+
+/**
+ * A device on its new sheet, with what somebody filled in on the old one since: `before` is the old one as it was when its
+ * answers were taken along, so what differs from it is newer. Without `before` only what the new one lacks comes in.
+ */
+export function withMoreFrom(marker, old, before = null) {
+  const checklistResponses = { ...marker.checklistResponses };
+  for (const [id, answer] of Object.entries(old.checklistResponses || {})) {
+    const newer = before && JSON.stringify(answer) !== JSON.stringify(before.checklistResponses?.[id]);
+    if (newer || (answer?.selection != null && checklistResponses[id]?.selection == null)) checklistResponses[id] = answer;
+  }
+  const words = noteWords(old);
+  const newWords = before ? words !== noteWords(before) : words && !noteWords(marker);
+  const has = new Set([...noteMedia(marker), ...noteMedia(before)].map((item) => item?.id));
+  const media = noteMedia(old).filter((item) => !item?.sourceId && !has.has(item?.id));
+  const note = newWords && typeof marker.note !== 'object' && !media.length ? words : newWords || media.length
+    ? { ...(typeof marker.note === 'object' ? marker.note : {}), text: newWords ? words : noteWords(marker), ...(media.length || noteMedia(marker).length ? { media: [...noteMedia(marker), ...media] } : {}) }
+    : marker.note;
+  return { ...marker, checklistResponses, ...(note === undefined ? {} : { note }) };
 }
 
 /**
@@ -1284,24 +1305,50 @@ export async function sendWalkToProject({
   }
   if (linksIn.size) await linkPages({ drawings: [...linksIn].map(([documentId, links]) => ({ documentId, links })), openDoc, jobId: walk.walk?.id });
 
-  // Off the sheet it was on, now that it is on the other one.
+  // Off the sheet it was on, now that it is on the other one. What the crew filled in there while this ran goes along.
   const leaving = new Map();
-  const leaves = (documentId, isGone) => leaving.set(documentId, [...(leaving.get(documentId) || []), isGone]);
-  for (const home of movedFrom) leaves(leftIn.get(home)?.[0] || home.documentId, (key, marker) => isHome(home, marker));
+  const leaves = (documentId, isGone, before = null) => leaving.set(documentId, [...(leaving.get(documentId) || []), { isGone, before }]);
+  for (const home of movedFrom) leaves(leftIn.get(home)?.[0] || home.documentId, (key, marker) => isHome(home, marker), home.marker);
   for (const [id, landed] of landedIn) {
-    for (const [documentId, marker] of markerIn.get(id) || []) {
-      if (!landed.has(documentId) && [...landed.values()].some((now) => !hasMoreThan(marker, now))) leaves(documentId, (key) => key === id);
-    }
+    for (const documentId of markerIn.get(id)?.keys() || []) if (!landed.has(documentId)) leaves(documentId, (key) => key === id);
   }
-  for (const [documentId, gone] of leaving) {
-    const handle = await openDoc(documentId);
+  const closing = async (handle) => {
     try {
-      const markers = Object.entries(handle.getSurveyMarkers() || {}).filter(([key, marker]) => !gone.some((isGone) => isGone(key, marker)));
-      handle.applySurveyMarkers(Object.fromEntries(markers));
       await handle.drain?.();
       await handle.flushSnapshot?.();
     } finally {
       await handle.destroy?.();
+    }
+  };
+  for (const [documentId, gone] of leaving) {
+    const handle = await openDoc(documentId);
+    try {
+      const off = Object.entries(handle.getSurveyMarkers() || {}).flatMap(([key, marker]) => {
+        const why = gone.find(({ isGone }) => isGone(key, marker));
+        return why ? [{ key, marker, before: why.before, to: [...(landedIn.get(key)?.keys() || [])][0] || null }] : [];
+      });
+      const going = new Map();
+      for (const to of new Set(off.map((one) => one.to))) {
+        const here = off.filter((one) => one.to === to);
+        const more = to ? here.filter(({ key, marker, before }) => markerWords(withMoreFrom(landedIn.get(key).get(to), marker, before)) !== markerWords(landedIn.get(key).get(to))) : [];
+        const there = {};
+        if (more.length) {
+          const next = await openDoc(to);
+          try {
+            const markers = next.getSurveyMarkers() || {};
+            for (const { key, marker, before } of more) if (markers[key]) there[key] = withMoreFrom(markers[key], marker, before);
+            next.applySurveyMarkers({ ...markers, ...there });
+          } finally {
+            await closing(next);
+          }
+        }
+        for (const { key, marker, before } of here) if (!to || before || !hasMoreThan(marker, there[key] || landedIn.get(key).get(to))) going.set(key, markerWords(marker));
+      }
+      // One somebody changed again in the meantime stays: the next send takes it along.
+      const markers = handle.getSurveyMarkers() || {};
+      handle.applySurveyMarkers(Object.fromEntries(Object.entries(markers).filter(([key, marker]) => !going.has(key) || going.get(key) !== markerWords(marker))));
+    } finally {
+      await closing(handle);
     }
   }
 

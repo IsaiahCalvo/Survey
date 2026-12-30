@@ -1,7 +1,7 @@
 // KAL-1055, round 47: the internet drops in the middle of a send and the person sends again.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hasMoreThan } from '../supabase/functions/_shared/suite/walkthruHandoffRun.js';
+import { hasMoreThan, withMoreFrom } from '../supabase/functions/_shared/suite/walkthruHandoffRun.js';
 import { openDeviceMedia } from '../src/suite/deviceMedia.js';
 import { arrivalWords } from '../src/suite/suiteArrival.js';
 
@@ -34,4 +34,17 @@ test('a voice note that did not come in is counted and named', async (t) => {
   const { text, tone } = arrivalWords({ documents: [], photos: { failed: 1 }, mediaFailed: media.failed });
   assert.match(text, /1 photo and 2 voice notes could not be added\. Send the walk again to try once more\./);
   assert.equal(tone, 'warn');
+});
+
+test('what the crew filled in on the old drawing while the send ran goes along to the new one (round 48)', () => {
+  const before = marker();
+  const landed = marker({ name: 'RENAMED', checklistResponses: { a: { selection: 'No' } } });
+  assert.deepEqual(withMoreFrom(landed, before, before), landed, 'nothing done since: the new one stays as it is');
+  const crew = marker({ checklistResponses: { a: { selection: 'Yes' }, b: { selection: 'No' } }, note: { text: 'Ceiling is wet', media: [{ id: 'crew' }, { id: 'x', sourceId: 'p1' }] } });
+  assert.deepEqual(withMoreFrom(landed, crew, before), marker({
+    name: 'RENAMED', checklistResponses: { a: { selection: 'No' }, b: { selection: 'No' } }, note: { text: 'Ceiling is wet', media: [{ id: 'crew' }] },
+  }));
+  const changed = marker({ checklistResponses: { a: { selection: 'N/A' } } });
+  assert.equal(withMoreFrom(landed, changed, before).checklistResponses.a.selection, 'N/A');
+  assert.equal(withMoreFrom(landed, changed).checklistResponses.a.selection, 'No', 'without the earlier copy only what is missing comes in');
 });

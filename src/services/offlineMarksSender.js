@@ -13,6 +13,7 @@
  * else is left for the viewer, which says why.
  */
 import { offlineDocuments, heldOfflineCopy, bytesSha256 } from './offlineDocuments.js';
+import { forgetLateVersionWork, isLateWorkResting, lateVersionWork, noteLateVersionWork, restLateWork } from './lateVersionNotes.js';
 
 const KEY = 'survey.offlineUnsentMarks.v1';
 const SERVER_ANSWER_MS = 8_000;
@@ -61,8 +62,18 @@ export async function noteOfflineCopyOpen(actorId, documentId, store = offlineDo
   } catch { /* worked out again before sending */ }
 }
 
+const sentHere = new Set(); // documents this window sent marks to
+
 export function forgetUnsentMarks(actorId, documentId) {
-  if (actorId && documentId && unsentDocuments(actorId)[documentId]) setEntry(actorId, documentId, null);
+  if (!actorId || !documentId || !unsentDocuments(actorId)[documentId]) return;
+  sentHere.add(documentId);
+  setEntry(actorId, documentId, null);
+}
+
+/** This document has a newer version now: what was done on it here may have come too late for that one. */
+export function noteWorkOnOlderVersion(actorId, documentId) {
+  if (!actorId || !documentId || !(sentHere.delete(documentId) || unsentDocuments(actorId)[documentId])) return;
+  noteLateVersionWork(actorId, documentId);
 }
 
 async function keptCopySha(actorId, documentId, store) {
@@ -76,7 +87,7 @@ export async function serverRow(supabase, documentId, timeoutMs = SERVER_ANSWER_
   let timer;
   try {
     const reply = await Promise.race([
-      supabase.from('documents').select('id, file_path, content_sha256, locked_at').eq('id', documentId).limit(1),
+      supabase.from('documents').select('id, file_path, content_sha256, locked_at, superseded_by').eq('id', documentId).limit(1),
       new Promise((resolve) => { timer = setTimeout(() => resolve(null), timeoutMs); }),
     ]);
     if (!reply || reply.error) return null;
@@ -123,14 +134,20 @@ async function sendOne({ supabase, actorId, documentId }) {
   return sent;
 }
 
+/* Marks made on a version that has a newer one go on to that one (KAL-1055). */
+async function carryLateWork(args) {
+  const { carryLateVersionWork } = await import('./lateVersionWork.js');
+  return carryLateVersionWork(args);
+}
+
 let running = null;
 
 /** One pass over the noted documents. Never throws; returns how many were sent. */
 export function sendUnsentMarks({
-  supabase, actorId, fileStamp = null, store = offlineDocuments(), send = sendOne, timeoutMs = SERVER_ANSWER_MS,
+  supabase, actorId, fileStamp = null, store = offlineDocuments(), send = sendOne, carryLate = carryLateWork, timeoutMs = SERVER_ANSWER_MS,
 } = {}) {
   if (!supabase?.from || !actorId || globalThis.navigator?.onLine === false) return Promise.resolve(0);
-  if (Object.keys(unsentDocuments(actorId)).length === 0) return Promise.resolve(0);
+  if (Object.keys(unsentDocuments(actorId)).length === 0 && lateVersionWork(actorId).length === 0) return Promise.resolve(0);
   if (running) return running;
   running = (async () => {
     let count = 0;
@@ -142,11 +159,22 @@ export function sendUnsentMarks({
       if (entry.copy && !(await sameFile({ entry, row: answer.row, actorId, store, fileStamp }))) continue;
       try {
         if (await send({ supabase, actorId, documentId })) {
+          if (answer.row.superseded_by) noteLateVersionWork(actorId, documentId);
           forgetUnsentMarks(actorId, documentId);
           count += 1;
         }
       } catch (error) {
         console.warn('[offline-docs] offline marks not sent yet:', error?.message || error);
+      }
+    }
+    for (const documentId of lateVersionWork(actorId)) {
+      if (unsentDocuments(actorId)[documentId] || isLateWorkResting(documentId)) continue; // still on its way to the old version
+      try {
+        await carryLate({ client: supabase, documentId });
+        forgetLateVersionWork(actorId, documentId);
+      } catch (error) {
+        restLateWork(documentId);
+        console.warn('[versions] late work not brought across yet:', error?.message || error);
       }
     }
     return count;

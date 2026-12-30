@@ -868,6 +868,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (replacementId && replacementId !== archiveDocId && isFeatureOn('document-versions')) {
       try {
         if (await supersedeDocument(supabase, archiveDocId, replacementId) === 'superseded') {
+          // What somebody did on the old copy between the marks' copy and now (KAL-1055).
+          await import('./services/lateVersionWork.js')
+            .then(({ carryLateVersionWork }) => carryLateVersionWork({ client: supabase, documentId: archiveDocId }))
+            .catch(async (err) => {
+              console.error('Could not bring the last marks across yet:', err);
+              const { noteLateVersionWork } = await import('./services/lateVersionNotes.js');
+              noteLateVersionWork(user?.id, archiveDocId);
+            })
+            .catch(() => {});
           setDocuments((current) => current.filter((d) => d.id !== archiveDocId));
           refetchDocuments().catch(() => {}); // the server's list still held the old copy
           return;
