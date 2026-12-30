@@ -41,6 +41,7 @@ import ListItemContextMenu from '../components/ListItemContextMenu.jsx';
 import { afterMenuCloses, listMenuPointFrom } from '../utils/listContextMenu.js';
 import SectionIconButton, { SectionIconActions } from '../components/SectionIconButton.jsx';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
+import { setReorderLive } from '../reorder/dragCursor.js';
 import { DRAG_GLIDE, DRAG_GLIDE_CSS, DRAG_GLIDE_EASING, DRAG_GLIDE_MS } from '../reorder/dragMotion.js';
 import BookmarkFolderDialog from './BookmarkFolderDialog.jsx';
 import useDropSettle from '../reorder/useDropSettle.js';
@@ -1208,10 +1209,9 @@ const BookmarksPanel = ({
     dragIntentRef.current = createBookmarkDragIntent(flattenedItems, active.id);
     setActiveId(active.id);
     autoExpandedFoldersRef.current.clear();
-    document.body.style.setProperty('cursor', 'grabbing');
     // The shared "a reorder is live" flag (SortableRearrangeList sets the same
     // class) — sheet gestures and other listeners can stand down while it is on.
-    document.body.classList.add('drag-rearrange-dragging');
+    setReorderLive(true);
   }, [expandedFolders, flattenedItems]);
 
   const resetDragState = useCallback(() => {
@@ -1226,8 +1226,7 @@ const BookmarksPanel = ({
     wake.at = null;
     autoExpandedFoldersRef.current.clear();
     setActiveId(null);
-    document.body.style.setProperty('cursor', '');
-    document.body.classList.remove('drag-rearrange-dragging');
+    setReorderLive(false);
   }, [clearAutoExpandTimer]);
 
   const noteBookmarkDrop = useDropSettle('data-bookmark-drag-row');
@@ -1301,7 +1300,7 @@ const BookmarksPanel = ({
     expandTimeoutsRef.current.forEach((timeout) => clearTimeout(timeout));
     if (collapseLayoutLockTimeoutRef.current) clearTimeout(collapseLayoutLockTimeoutRef.current);
     if (dragIntentWakeRef.current.timer) clearTimeout(dragIntentWakeRef.current.timer);
-    if (dragIntentRef.current) document.body.classList.remove('drag-rearrange-dragging');
+    if (dragIntentRef.current) setReorderLive(false);
   }, [clearAutoExpandTimer]);
 
   useEffect(() => {

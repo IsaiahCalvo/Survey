@@ -196,6 +196,29 @@ test('the new file imports its own markup: old untouched imports and the import 
   assert.equal(copy.getMap('annoMeta').has('embeddedImportIncomplete'), false);
 });
 
+test("Survey's own highlights, links and placed pictures come along, though they name a PDF kind", async () => {
+  const source = new Y.Doc();
+  const markup = (id, markupType, pdfAnnotationType) => ({
+    ...rect(id, 10, 10), pdfAnnotationType, data: { id, type: 'text-markup', markupType },
+  });
+  syncByPageToDoc(source, {
+    1: {
+      objects: [
+        markup('own-highlight', 'highlight', 'Highlight'),
+        markup('own-link', 'link', 'Link'),
+        { ...rect('own-picture', 30, 30), type: 'image', src: 'data:image/png;base64,AAAA', pdfAnnotationType: 'Stamp' },
+        { ...markup('pdf-highlight', 'highlight', 'Highlight'), isPdfImported: true, pdfAnnotationId: '12R' },
+        { ...rect('pdf-stamp', 30, 30), type: 'image', src: 'data:image/png;base64,AAAA', pdfAnnotationType: 'Stamp', isPdfImported: true, pdfAnnotationId: '13R' },
+      ],
+    },
+  });
+  const client = fakeClient({ updates: [{ document_id: OLD, seq: 1, data: bytesToPgHex(Y.encodeStateAsUpdate(source)) }] });
+  await carryMarksToNewVersion({ client, fromDocumentId: OLD, toDocumentId: NEW });
+  const copy = new Y.Doc();
+  Y.applyUpdate(copy, pgHexToBytes(client.appended[0].args.p_data));
+  assert.deepEqual(docToByPage(copy)[1].objects.map((o) => o.id).sort(), ['own-highlight', 'own-link', 'own-picture']);
+});
+
 test('deleted PDF markup travels even with no marks, so it stays deleted', async () => {
   const source = new Y.Doc();
   source.getMap('deletedPdfAnnotations').set('1\u000012R', { pageNumber: 1, pdfAnnotationId: '12R' });

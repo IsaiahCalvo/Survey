@@ -74,6 +74,7 @@ import { normalizePresentationPdf, reflectPdfPagePresentations } from './pdfPage
 import {
   PDF_COUNTER_METADATA_KEY,
   PDF_COUNTER_SUBJECT,
+  parsePdfCounterMetadata,
   serializePdfCounterMetadata,
 } from './pdfCounterMetadata.js';
 import {
@@ -94,6 +95,8 @@ import {
 } from './pdfAppAnnotationMetadata.js';
 import {
   buildWrittenFingerprint,
+  calloutSnapshotHash,
+  counterSnapshotHash,
   exportedMarkEntry,
   markSnapshotHash,
   pdfDateString,
@@ -486,6 +489,15 @@ const applyAppAnnotationMetadataToDict = (annotationDict, options = {}) => {
   annotationDict[PDF_APP_ANNOTATION_METADATA_KEY] = pdfTextString(options.appAnnotationMetadataJson);
 };
 
+// The same for a mark over words or a link box, whose writers make the whole
+// dict: who it is in Survey, so it comes back as itself.
+const applyAppAnnotationMetadataToRef = (pdfDoc, ref, options = {}) => {
+  const dict = ref ? lookupPdfValue(pdfDoc, ref) : null;
+  if (!(dict instanceof PDFDict) || !options.appAnnotationMetadataJson) return;
+  dict.set(PDFName.of('NM'), pdfTextString(options.appAnnotationMetadata.id));
+  dict.set(PDFName.of(PDF_APP_ANNOTATION_METADATA_KEY), pdfTextString(options.appAnnotationMetadataJson));
+};
+
 /**
  * 2026-11-14 (pdfOutsideEdits.js): once a Survey mark's dict is final (after
  * the page-frame remap), give other apps what they show and stamp what
@@ -554,6 +566,49 @@ const stampExportedAppAnnotation = (pdfDoc, ref, { modified = null, created = nu
     opacity: readPdfNativeNumber(pdfDoc, dict.get(PDFName.of('CA'))),
     borderWidth,
     contents: lookupPdfValue(pdfDoc, dict.get(PDFName.of('Contents')))?.decodeText?.() || '',
+    modified,
+    snap,
+  });
+  dict.set(metadataKey, pdfTextString(JSON.stringify(metadata)));
+  return true;
+};
+
+// And for a counter, in its own blob.
+const stampExportedCounter = (pdfDoc, ref, { modified = null, snap = null } = {}) => {
+  const dict = lookupPdfValue(pdfDoc, ref);
+  if (!(dict instanceof PDFDict)) return false;
+  const metadataKey = PDFName.of(PDF_COUNTER_METADATA_KEY);
+  const metadata = parsePdfCounterMetadata(decodePdfLibText(lookupPdfValue(pdfDoc, dict.get(metadataKey))));
+  if (!metadata) return false;
+  metadata.written = buildWrittenFingerprint({
+    rect: readPdfExactNumberArray(pdfDoc, dict.get(PDFName.of('Rect'))),
+    interiorColor: readPdfNativeNumberArray(pdfDoc, dict.get(PDFName.of('IC'))),
+    contents: decodePdfDictText(pdfDoc, dict, 'Contents') || '',
+    modified,
+    snap,
+  });
+  dict.set(metadataKey, pdfTextString(JSON.stringify(metadata)));
+  return true;
+};
+
+// The same for a callout's part, in the callout's own blob. After its /AP and
+// the page frame: another app is compared with the numbers the file holds.
+const stampExportedCalloutPart = (pdfDoc, ref, { modified = null, snap = null } = {}) => {
+  const dict = lookupPdfValue(pdfDoc, ref);
+  if (!(dict instanceof PDFDict)) return false;
+  const metadataKey = PDFName.of(PDF_CALLOUT_METADATA_KEY);
+  const metadata = parsePdfCalloutMetadata(decodePdfLibText(lookupPdfValue(pdfDoc, dict.get(metadataKey))));
+  if (!metadata) return false;
+  const borderStyle = lookupPdfValue(pdfDoc, dict.get(PDFName.of('BS')));
+  const border = readPdfNativeNumberArray(pdfDoc, dict.get(PDFName.of('Border')));
+  metadata.written = buildWrittenFingerprint({
+    rect: readPdfExactNumberArray(pdfDoc, dict.get(PDFName.of('Rect'))),
+    line: readPdfExactNumberArray(pdfDoc, dict.get(PDFName.of('L'))),
+    color: readPdfNativeNumberArray(pdfDoc, dict.get(PDFName.of('C'))),
+    borderWidth: borderStyle instanceof PDFDict
+      ? readPdfNativeNumber(pdfDoc, borderStyle.get(PDFName.of('W')))
+      : (Array.isArray(border) && border.length >= 3 ? border[2] : null),
+    contents: decodePdfDictText(pdfDoc, dict, 'Contents') || '',
     modified,
     snap,
   });
@@ -5111,7 +5166,7 @@ const applyNativePdfAnnotationRemovalPlan = ({
  * job file, where each mark travels beside the PDF and would come in twice.
  * Links and form fields stay the PDF's. The same bytes when there are none.
  */
-export async function withoutNativeCopies(bytes, { annotationsByPage = {}, deletedPdfAnnotations = [] } = {}) {
+export async function withoutNativeCopies(bytes, { annotationsByPage = {}, deletedPdfAnnotations = [], surveyMarkers = {}, importMarker = null } = {}) {
   const requestOf = (kind, pageNumber, mark) => ({
     kind, pageNumber: Number(pageNumber),
     pdfAnnotationId: mark.pdfAnnotationId || mark.data?.pdfAnnotationId,
@@ -5124,11 +5179,12 @@ export async function withoutNativeCopies(bytes, { annotationsByPage = {}, delet
       .map((mark) => requestOf('edited', page, mark)).filter(({ pdfAnnotationType }) => normalizePdfAnnotationSubtype(pdfAnnotationType) !== 'link')),
     ...(deletedPdfAnnotations || []).map((entry) => requestOf('deleted', entry.pageNumber, entry)),
   ].filter(({ pdfAnnotationId }) => pdfAnnotationId);
-  if (!requests.length) return bytes;
+  if (!requests.length && !importMarker) return bytes;
   const pdfDoc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const copies = dropSurveyCopies(pdfDoc, { annotationsByPage, surveyMarkers, importMarker });
   const found = { editedImportedNativeCopiesRemoved: 0, editedImportedNativeCopiesRemoveMisses: 0, deletedImportedNativeCopiesRemoved: 0, deletedImportedNativeCopiesRemoveMisses: 0 };
   applyNativePdfAnnotationRemovalPlan({ pdfDoc, requests, annotationsByPage, exportDiagnostics: found });
-  return found.editedImportedNativeCopiesRemoved || found.deletedImportedNativeCopiesRemoved ? pdfDoc.save({ addDefaultPage: false }) : bytes;
+  return copies || found.editedImportedNativeCopiesRemoved || found.deletedImportedNativeCopiesRemoved ? pdfDoc.save({ addDefaultPage: false }) : bytes;
 }
 
 const PDF_ANNOTATION_FLAG_INVISIBLE = 1;
@@ -5141,6 +5197,76 @@ const isSurveyAuthoredNativeAnnotation = (dict) => (
   [PDF_APP_ANNOTATION_METADATA_KEY, PDF_COUNTER_METADATA_KEY, PDF_CALLOUT_METADATA_KEY]
     .some((key) => dict?.get?.(PDFName.of(key)) !== undefined)
 );
+
+// Which Survey mark a dict in the file was written from, or null.
+const surveyMarkIdOfDict = (pdfDoc, dict) => {
+  const blob = (key) => decodePdfLibText(lookupPdfValue(pdfDoc, dict.get(PDFName.of(key))));
+  const callout = parsePdfCalloutMetadata(blob(PDF_CALLOUT_METADATA_KEY));
+  if (callout) return callout.id ? String(callout.id) : null;
+  const metadata = parsePdfAppAnnotationMetadata(blob(PDF_APP_ANNOTATION_METADATA_KEY))
+    || parsePdfCounterMetadata(blob(PDF_COUNTER_METADATA_KEY));
+  return metadata?.id ? String(metadata.id) : null;
+};
+
+/**
+ * A file Survey exported holds a copy of every mark. Once it is the document's
+ * own file (uploaded as a new version, or back in place), Survey writes those
+ * marks again on the next export, so the file's copies must go first, or each
+ * mark goes out twice and a deleted one still goes out.
+ *
+ * `documentMarks` is the WHOLE document, hidden layers and other modules
+ * included: `{ annotationsByPage, surveyMarkers, importMarker }`. A copy goes when its mark is one of Survey's own, or when the file's marks were
+ * read in (`importMarker`) and no mark has its id: it was deleted. The copy of
+ * a mark read in from this file stays: that one is the mark.
+ */
+const dropSurveyCopies = (pdfDoc, documentMarks) => {
+  if (!documentMarks) return 0;
+  const own = new Set();
+  const fromFile = new Set(); // `<page>:<id>`; a duplicated page repeats the file's copy, and its mark is a new one
+  const sort = (mark, page, id) => {
+    if (!mark) return;
+    const imported = isPdfImportedObject(mark) || isPdfImportedObject(mark.data);
+    [id, mark.id, mark.annotationId, mark.data?.id].filter(Boolean)
+      .forEach((value) => (imported ? fromFile.add(`${page}:${value}`) : own.add(String(value))));
+    [mark.pdfAnnotationId, mark.data?.pdfAnnotationId].filter(Boolean).forEach((value) => fromFile.add(`${page}:${value}`));
+  };
+  Object.entries(documentMarks.annotationsByPage || {}).forEach(([page, entry]) => (entry?.objects || []).forEach((mark) => sort(mark, Number(page))));
+  Object.entries(documentMarks.surveyMarkers || {}).forEach(([id, mark]) => sort(mark, Number(mark?.pageNumber), id));
+  // A page of the file that could not be read holds marks nobody has seen.
+  const readIn = Boolean(documentMarks.importMarker) && !documentMarks.importMarker.incompletePages?.length;
+  let dropped = 0;
+  pdfDoc.getPages().forEach((page, pageIndex) => {
+    const annots = page.node.lookup(PDFName.of('Annots'));
+    if (!(annots instanceof PDFArray)) return;
+    const gone = new Set();
+    annots.asArray().forEach((ref) => {
+      const dict = lookupPdfValue(pdfDoc, ref);
+      if (!(dict instanceof PDFDict) || !isSurveyAuthoredNativeAnnotation(dict)) return;
+      const id = surveyMarkIdOfDict(pdfDoc, dict);
+      if (!id) return;
+      const rawId = ref instanceof PDFRef ? `${ref.objectNumber}R${ref.generationNumber || ''}` : null;
+      if ([id, rawId].some((value) => value && fromFile.has(`${pageIndex + 1}:${value}`))) return;
+      if (own.has(id) || readIn) gone.add(ref);
+    });
+    if (!gone.size) return;
+    for (let index = annots.size() - 1; index >= 0; index -= 1) {
+      const ref = annots.get(index);
+      const dict = lookupPdfValue(pdfDoc, ref);
+      const popupOfGone = dict instanceof PDFDict
+        && dict.get(PDFName.of('Subtype')) === PDFName.of('Popup')
+        && gone.has(dict.get(PDFName.of('Parent')));
+      if (gone.has(ref) || popupOfGone) {
+        annots.remove(index);
+        if (!popupOfGone) dropped += 1;
+      } else if (dict instanceof PDFDict && gone.has(dict.get(PDFName.of('IRT')))) {
+        // A reply someone wrote in another app stays, as a comment of its own.
+        dict.delete(PDFName.of('IRT'));
+        dict.delete(PDFName.of('RT'));
+      }
+    }
+  });
+  return dropped;
+};
 
 // `onScreen`: Flattened export burns in what the page shows, so the Print flag
 // does not count there. Paper does follow it.
@@ -8293,7 +8419,7 @@ export const embedFlattenFontsForNativeExport = (pdfDoc, texts = []) => embedFla
 
 const isLinkTextMark = (obj) => obj?.data?.type === 'text-markup'
   && String(obj.data.markupType || '').toLowerCase() === 'link';
-const isImportedLinkUntouched = (obj) => isPdfImportedObject(obj) && isLinkTextMark(obj) && !isEditedPdfImportedObject(obj);
+const isImportedLinkUntouched = (obj) => isPdfImportedObject(obj) && (isLinkTextMark(obj) || isLinkMark(obj)) && !isEditedPdfImportedObject(obj);
 
 // Flattened export: a link made or changed in Survey stays a link too. Its
 // look is already burned in, so the live one carries no border of its own.
@@ -8305,7 +8431,7 @@ const addFlattenedLinks = (pdfDoc, annotationsByPage, pageSizes) => {
     const pageHeight = Number((pageSizes?.[pageKey] || {}).height) || page.getSize().height;
     (pageData?.objects || []).forEach((obj) => {
       const isBox = isLinkMark(obj);
-      if (!isBox && (!isLinkTextMark(obj) || isImportedLinkUntouched(obj))) return;
+      if ((!isBox && !isLinkTextMark(obj)) || isImportedLinkUntouched(obj)) return;
       try {
         const ref = isBox
           ? adaptLinkBox(obj, {
@@ -8343,6 +8469,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
   const screenAnnotationsByPage = options?.screenAnnotationsByPage || annotationsByPage || {};
   const source = await normalizePresentationPdf(await pdfFile.arrayBuffer());
   const pdfDoc = await PDFDocument.load(source.bytes);
+  dropSurveyCopies(pdfDoc, options?.documentMarks);
   // Rebuild the caller's payload defensively. Survey Markers stay in the same
   // all-visible print set as survey, space, and region shapes.
   const printablePayload = buildPrintableRegularAnnotationPayload({
@@ -8702,6 +8829,7 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
     // Load PDF
     const source = await normalizePresentationPdf(await pdfFile.arrayBuffer());
     const pdfDoc = await PDFDocument.load(source.bytes);
+    dropSurveyCopies(pdfDoc, options?.documentMarks);
 
     let totalAnnotations = 0;
     const exportPlan = buildPdfExportAnnotationPlan({
@@ -8904,6 +9032,7 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
             // Look's case, painting nothing at all (2026-09-10).
             if (annotRef) {
               applyTextMarkupAppearanceToRef(pdfDoc, page, annotRef, obj, pageHeight, markupType);
+              if (markupType !== 'redact') applyAppAnnotationMetadataToRef(pdfDoc, annotRef, appAnnotationOptions);
             }
           }
           break;
@@ -8922,6 +9051,7 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
               author: obj?.data?.authorName || null,
               destinationFor: (targetPageNumber, box) => linkDestinationFor(pdfDoc, pageSizes, targetPageNumber, box),
             });
+            applyAppAnnotationMetadataToRef(pdfDoc, annotRef, appAnnotationOptions);
           } else if (isSurveyMarkerType(item.type)) {
             annotRef = createHighlightAnnotation(pdfDoc, page, obj, pageHeight, appAnnotationOptions);
           } else {
@@ -9021,6 +9151,19 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
         const entry = stamped
           ? exportedMarkEntry(appAnnotationOptions.appAnnotationMetadata?.id, item.pageNumber, snap)
           : null;
+        if (entry) exportedMarkEntriesByItem.set(item, entry);
+      }
+      if (objType === 'callout' && refsToPush.length > 0) {
+        const callout = obj.originalCallout || obj;
+        const snap = calloutSnapshotHash(callout);
+        const stamped = refsToPush.map((ref) => stampExportedCalloutPart(pdfDoc, ref, { modified, snap })).some(Boolean);
+        const entry = stamped ? exportedMarkEntry(callout.id || callout.annotationId, item.pageNumber, snap) : null;
+        if (entry) exportedMarkEntriesByItem.set(item, entry);
+      }
+      if (objType === 'circle' && isCounter && refsToPush.length > 0) {
+        const snap = counterSnapshotHash(obj);
+        const stamped = refsToPush.map((ref) => stampExportedCounter(pdfDoc, ref, { modified, snap })).some(Boolean);
+        const entry = stamped ? exportedMarkEntry(obj.id || obj.data?.id, item.pageNumber, snap) : null;
         if (entry) exportedMarkEntriesByItem.set(item, entry);
       }
       if (!appAnnotationMetadataJson || objType === 'callout' || writesPageFrameDirectly) {

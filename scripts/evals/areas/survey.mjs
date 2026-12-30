@@ -1,6 +1,7 @@
 // Survey mode: place a marker, answer its lines, keep them, take them to Excel.
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { markWords } from '../kinds.mjs';
 
 async function start(t, name) {
   const user = await t.makeUser('survey'); await t.admin.from('templates').delete().eq('user_id', user.id);
@@ -32,6 +33,14 @@ export default [
   {
     name: 'undo takes back a marker, redo brings it back', kind: 'works',
     async run(t) { const { page } = await start(t, 'undo'); await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-301'); const checks = { placed: (await markers(page)).length === 1 }; const a = await t.at(page, 0.8, 0.8); await page.mouse.move(a.x, a.y); let gone = false; for (let i = 0; i < 3 && !gone; i += 1) { await t.key(page, 'Control+z', 700); gone = !(await markers(page)).length; } checks['undo takes it back'] = gone; for (let i = 0; i < 3 && !(await markers(page)).length; i += 1) await t.key(page, 'Control+Shift+Z', 700); checks['redo brings it back'] = (await markers(page)).length === 1; return t.share(checks); },
+  },
+  {
+    name: 'a marker, a highlight, a shape and a callout picked together: Delete takes all, one Undo brings all back', kind: 'works',
+    async run(t) {
+      const { page } = await start(t, 'together'); await place(t, page, [0.2, 0.5, 0.3, 0.62], 'D-401'); await t.idle(page); await t.draw(page, 'r', [0.5, 0.5, 0.6, 0.6]); await t.draw(page, 'q', [0.4, 0.8, 0.5, 0.7]); await t.wait(400); await page.keyboard.type('Note'); await t.key(page, 'Escape', 300); await t.idle(page); await markWords(t, page, 'Highlight text');
+      const count = async () => `${(await markers(page)).length} marker, ${new Set((await t.marks(page)).map((m) => m.id)).size} marks`; const had = await count(); await t.key(page, 'v'); const p = await t.at(page, 0.95, 0.95); await page.mouse.click(p.x, p.y); await t.drag(page, await t.at(page, 0.03, 0.01), await t.at(page, 0.8, 0.95)); await t.wait(500); await t.picture(page, 'survey-together-picked'); await t.key(page, 'Delete', 1500); const gone = await count(); await t.key(page, 'Control+z', 1500); const back = await count();
+      return t.share({ [`all there (${had})`]: had === '1 marker, 3 marks', [`Delete takes all (${gone})`]: gone === '0 marker, 0 marks', [`one Undo (${back})`]: back === had });
+    },
   },
   {
     name: 'Survey opens beside the plan', kind: 'speed',

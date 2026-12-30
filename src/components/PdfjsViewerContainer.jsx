@@ -24,6 +24,7 @@
  * method or callback (PDFViewer assumes the handle never throws).
  */
 import { stepMountWindow } from '../utils/mountWindowStep.js';
+import { holdDragCursor } from '../reorder/dragCursor.js';
 import { TOOL_BAR_FOLD_EASE, TOOL_BAR_FOLD_MS } from '../utils/toolBarFold.js';
 import { holdViewersForLayoutMotion, isLayoutMotionQuiet, LAYOUT_MOTION_EVENT, VIEWER_EDGE_HOLD_EVENT, VIEWER_EDGE_SETTLE_EVENT, resolveEdgeHold } from '../utils/viewerMotion.js';
 import { registerAgentViewer } from '../agent/webmcp';
@@ -1462,8 +1463,7 @@ function ViewportScrollbars({
       hoveredAxisRef.current = hovered;
       setHoveredAxis(hovered);
       showThenFade();
-      document.documentElement.style.removeProperty('cursor');
-      document.documentElement.style.removeProperty('user-select');
+      holdDragCursor(null);
     };
     window.addEventListener('pointermove', onPointerMove, true);
     window.addEventListener('pointerup', finishDrag, true);
@@ -1475,8 +1475,7 @@ function ViewportScrollbars({
       if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
       if (paintedTimerRef.current) clearTimeout(paintedTimerRef.current);
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
-      document.documentElement.style.removeProperty('cursor');
-      document.documentElement.style.removeProperty('user-select');
+      holdDragCursor(null);
     };
   }, [disabled, requestFrame, scrollerRef, showThenFade]);
 
@@ -1526,8 +1525,8 @@ function ViewportScrollbars({
       maxScroll: metrics.maxScroll,
     };
     setHoveredAxis(axis);
-    document.documentElement.style.cursor = 'grabbing';
-    document.documentElement.style.userSelect = 'none';
+    // The press is refused above, so no text gets picked on the way.
+    holdDragCursor('grabbing');
     showThenFade();
     if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
   };

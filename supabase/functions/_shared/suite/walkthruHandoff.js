@@ -905,6 +905,8 @@ export function buildWalkMarkers(input) {
     markerIds = null,
     // A walk is sending, not Plot; and the devices on this sheet that Plot sent.
     fromWalkApp = false, plotDevices = null,
+    // newToJob(suiteId): a Plot job sends this device to a file it was on before Plot had it.
+    newToJob = null,
   } = input || {};
   const typeById = new Map((nodeTypes || []).map((t) => [t.id, t]));
   const categoriesByModule = new Map();
@@ -1033,7 +1035,12 @@ export function buildWalkMarkers(input) {
       // Keep what the field has done: answers, Entity, note, spot, and any
       // Tag or place fields edited in Survey (#1593). Backfill empty notes and
       // any newly carried Walkthru audio clips (#1872, #1873).
-      const movedByJob = Boolean(bounds && clean(node.origin_page_id) && untouchedJobSpot(prior.marker));
+      // It was here before Plot had it, and Plot sends it for the first time: from now on the spot is Plot's.
+      const takenOver = Boolean(bounds && clean(node.origin_page_id) && newToJob?.(suiteId));
+      const movedByJob = Boolean(bounds && clean(node.origin_page_id)
+        && (untouchedJobSpot(prior.marker) || (takenOver && (atWalkSpot(prior.marker, prior.marker.suiteWalkBaseline?.spot)
+          // Found in the field, and Plot took it where it was.
+          || atWalkSpot(prior.marker, { page: pageNumber, x: point[0], y: point[1] })))));
       // Plot owns the spot of a device it sent, so a walk moves only its own.
       const fromWalkOnly = !clean(node.origin_page_id) && !prior.marker.suiteOrigin;
       const spotBefore = prior.marker.suiteWalkBaseline?.spot;
@@ -1089,7 +1096,7 @@ export function buildWalkMarkers(input) {
         checklistResponses: answers.checklistResponses,
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
         bounds: keepSpot ? prior.marker.bounds : (bounds || prior.marker.bounds || null),
-        ...(underPlot ? {} : movedByJob || firstSpot ? { suiteOrigin: originOf(node, page, bounds) } : renumberedOrigin(prior.marker, node, pageNumber)),
+        ...(underPlot ? {} : movedByJob || firstSpot || takenOver ? { suiteOrigin: originOf(node, page, bounds) } : renumberedOrigin(prior.marker, node, pageNumber)),
       };
       updated += 1;
       continue;

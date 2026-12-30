@@ -540,10 +540,14 @@ export function buildHistoryFeed(rows, {
       : historyGroupPassesFilter(group, filter, { currentUserId }) && (!statuses?.length || statuses.includes(historyStatusOf(group.last.kind))) && historyGroupMatchesQuery(group, query)));
   const items = [];
   let lastDay = null;
+  // The day's own name, not its newest line's: a new line keeps the heading.
+  const days = new Map();
   for (const group of groups) {
     const label = historyDayLabel(group.last.ms, now);
     if (label !== lastDay) {
-      items.push({ type: 'day', label, key: `day:${label}:${group.key}` });
+      const nth = days.get(label) || 0;
+      days.set(label, nth + 1);
+      items.push({ type: 'day', label, key: `day:${label}${nth ? `:${nth}` : ''}` });
       lastDay = label;
     }
     items.push({ type: 'group', group });

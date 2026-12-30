@@ -136,7 +136,15 @@ export default function PresenceAvatars({
   // card never lie on it (KAL-999). Only once the pointer rests there: it may
   // cross the dot on its way to the card.
   const dotRest = useRef(0);
-  const pointAtFaces = () => setHoverOpen(!rootRef.current?.querySelector('#sync-status-details'));
+  // The account menu closing under a pointer that has not moved is no reason to
+  // show the people card: the browser says "entered" again once the menu's
+  // cover is gone (Safari at once, Chrome with a real mouse).
+  const pressedAt = useRef(null);
+  const pointAtFaces = (e) => {
+    const at = pressedAt.current; pressedAt.current = null;
+    if (at && e && Math.abs(e.clientX - at.x) < 2 && Math.abs(e.clientY - at.y) < 2) return;
+    setHoverOpen(!rootRef.current?.querySelector('#sync-status-details'));
+  };
   useEffect(() => () => clearTimeout(dotRest.current), []);
   const overDot = ownBadge ? {
     onMouseEnter: () => { dotRest.current = setTimeout(() => { setHoverOpen(false); setPinnedOpen(false); }, 80); },
@@ -213,8 +221,9 @@ export default function PresenceAvatars({
         aria-label={toggle ? 'Open account menu' : summary}
         aria-haspopup={toggle ? 'menu' : undefined}
         aria-expanded={toggle ? menuOpen : listOpen}
-        onClick={() => {
+        onClick={(e) => {
           if (!toggle) { setPinnedOpen((open) => !open); return; }
+          pressedAt.current = { x: e.clientX, y: e.clientY };
           setHoverOpen(false);
           toggle();
         }}

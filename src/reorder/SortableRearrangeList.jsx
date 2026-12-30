@@ -27,6 +27,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { CALM_LIST_AUTO_SCROLL } from './dragAutoScroll.js';
+import { setReorderLive } from './dragCursor.js';
 import { dragGlide, settleDroppedItem } from './dragMotion.js';
 import { restrictToVerticalAxis } from './axisLock.js';
 
@@ -164,12 +165,8 @@ export function SortableRearrangeList({
   );
 
   useEffect(() => {
-    if (activeId) {
-      document.body.classList.add('drag-rearrange-dragging');
-    } else {
-      document.body.classList.remove('drag-rearrange-dragging');
-    }
-    return () => document.body.classList.remove('drag-rearrange-dragging');
+    setReorderLive(Boolean(activeId));
+    return () => setReorderLive(false);
   }, [activeId]);
 
   const modifiers = useMemo(() => [

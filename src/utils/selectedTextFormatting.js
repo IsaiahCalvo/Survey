@@ -443,11 +443,36 @@ export function refitTextboxToText(annotation, measure, { before = null, page = 
 }
 
 /**
+ * Words retyped in another PDF app (Adobe, Bluebeam): that app keeps the box
+ * Survey exported, so longer words were cut off (KAL-1053). The box takes them
+ * as a retype in Survey does: one that hugs its one line widens, any other
+ * grows down.
+ */
+export function refitTextboxToOutsideText(annotation, wordsBefore, measure, { page = null } = {}) {
+  if (!annotation || !['textbox', 'i-text', 'text'].includes(String(annotation.type || '').toLowerCase())) return annotation;
+  const before = { ...annotation, text: String(wordsBefore ?? '') };
+  const { width, font } = textboxTextLayout(annotation, measure);
+  let next = annotation;
+  if (annotation.data?.textAutoFit === true && !(Number(annotation.angle) || 0) && !/\n/.test(before.text + annotation.text)) {
+    const inner = width - 2 * TEXT_BOX_PADDING;
+    const line = (text) => Number(measure({ query: 'oneLine', text: String(text ?? ''), ...font }));
+    const now = line(annotation.text);
+    if (now > inner && line(before.text) <= inner + 1) {
+      const room = Number(page?.width) > 0 ? Number(page.width) - (Number(annotation.left) || 0) : Infinity;
+      const wide = Math.max(width, Math.min(room, Math.ceil(now + 2) + 2 * TEXT_BOX_PADDING));
+      next = { ...annotation, width: wide / Math.abs(Number(annotation.scaleX) || 1) };
+    }
+  }
+  return refitTextboxToText(next, measure, { before, page }) || next;
+}
+
+/**
  * Browser measurer: lays the text out off-screen with the renderers' wrap
  * rules (pre-wrap, the mark's wrap mode; callouts also drop kerning/ligatures) and reads scrollHeight,
  * exactly what the live editor reads. Null outside a browser.
  * With `query: 'widestWord'` it returns the width of the widest single word
- * laid out on one line instead (refitCalloutToText widens a box to it).
+ * laid out on one line instead (refitCalloutToText widens a box to it), with
+ * 'oneLine' the width of all the words on one line.
  */
 export function measureTextLayoutHeight({
   text, innerWidth, fontSize, fontFamily, fontWeight, fontStyle, lineHeight, plainGlyphs = false, query = null,
@@ -481,10 +506,14 @@ export function measureTextLayoutHeight({
     padding: '0',
     margin: '0',
   });
-  if (query === 'widestWord') {
+  if (query === 'widestWord' || query === 'oneLine') {
     Object.assign(el.style, { width: 'auto', whiteSpace: 'pre', display: 'inline-block', minHeight: '0' });
     document.body.appendChild(el);
     try {
+      if (query === 'oneLine') {
+        el.textContent = String(text ?? '');
+        return el.scrollWidth;
+      }
       return String(text ?? '').split(/\s+/).reduce((widest, word) => {
         if (!word) return widest;
         el.textContent = word;

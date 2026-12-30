@@ -824,6 +824,10 @@ export async function sendWalkToProject({
   onProgress = null,
   download = null,
   importMarkups = null,
+  // movePlan({handle, plotPages, pageSize, jobId}): what is on the file here follows the plan to its spot on Plot's sheet (planMove.js).
+  movePlan = null,
+  // takePage({floor, handle, documentId, plotPages, pageSize}): the same for a page of a many-page walk file, which goes to its sheet's own file.
+  takePage = null,
   // drawnMarks({floor, blob, nodes, turnOf, pagesOf}): a live walk's drawing with its
   // redactions cut out, and the marks drawn on it (walkDrawnMarks.js).
   drawnMarks = null,
@@ -987,9 +991,13 @@ export async function sendWalkToProject({
 
       if (hasNodes || hasPageLocations || hasMarkups || plotPages.length || homes?.size) {
         const handle = await openDoc(doc.id);
+        let offThePage = null;
         try {
           let addedCount = 0;
           let updatedCount = 0;
+          const jobHere = handle.getMeta?.(PLOT_JOB_META) || null;
+          if (plotPages.length) movePlan?.({ handle, plotPages, pageSize, jobId: walk.walk.id });
+          if (plotPages.length && takePage) offThePage = await takePage({ floor, handle, documentId: doc.id, plotPages, pageSize });
           if (homes?.size) for (const marker of Object.values(handle.getSurveyMarkers() || {})) if (homes.has(marker?.suiteId)) leftIn.set(marker.suiteId, [...(leftIn.get(marker.suiteId) || []), doc.id]);
           if (hasNodes) {
             const markerIds = await walkMarkerIds(doc.id, floorNodes);
@@ -1011,7 +1019,8 @@ export async function sendWalkToProject({
               pageLocations: floorPageLocations,
               keepWaiting,
               fromWalkApp: walk.source !== 'Plot',
-              plotDevices: handle.getMeta?.(PLOT_JOB_META)?.devices || null,
+              plotDevices: jobHere?.devices || null,
+              newToJob: (suiteId) => plotPages.length > 0 && (!jobHere || Boolean(jobHere.devices && !jobHere.devices[suiteId])),
             });
             if (attachMedia) await attachMedia({ documentId: doc.id, markers: out.markers });
             const next = { ...existing, ...out.markers };
@@ -1061,8 +1070,12 @@ export async function sendWalkToProject({
           }
           if (typeof handle.drain === 'function') await handle.drain();
           if (typeof handle.flushSnapshot === 'function') await handle.flushSnapshot();
+          const leave = offThePage;
+          offThePage = null;
+          await leave?.();
           totals.documents.push({ floorId: floor.id, documentId: doc.id, added: addedCount, updated: updatedCount });
         } finally {
+          await offThePage?.close?.();
           if (typeof handle.destroy === 'function') await handle.destroy();
         }
       } else {

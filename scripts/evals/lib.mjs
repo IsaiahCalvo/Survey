@@ -92,8 +92,11 @@ export async function makeDoc(user, { name, pdf = null, projectId = null } = {})
   return { id, name };
 }
 
+export const ENGINE = process.env.EVAL_ENGINE || 'chromium';
 let browser = null;
 export async function launch() {
+  // Safari's and Firefox's engines run in Playwright's own container (README).
+  if (ENGINE !== 'chromium') browser ||= await playwright[ENGINE].connect(process.env.EVAL_WS || 'ws://127.0.0.1:7801/', { headers: { 'x-playwright-browser': ENGINE } });
   browser ||= await playwright.chromium.launch({ args: ['--no-sandbox', '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests'], ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
   return browser;
 }
@@ -105,7 +108,7 @@ export async function openWindow({ user = null, width = 1440, height = 900, them
   const b = await launch();
   const place = cache ? WEB : BASE;
   const saved = user && states.get(user.id + place);
-  const context = await b.newContext({ viewport: { width, height }, baseURL: place, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...(saved ? { storageState: saved } : {}), ...extra });
+  const context = await b.newContext({ viewport: { width, height }, baseURL: place, acceptDownloads: true, ...(ENGINE === 'chromium' ? { permissions: ['clipboard-read', 'clipboard-write'] } : {}), ...(saved ? { storageState: saved } : {}), ...extra });
   // Routing turns the browser's file cache off, so an offline eval asks for `cache`.
   if (!cache) {
     // The server functions run beside the local database (EVAL_FUNCTIONS), not behind it.
@@ -116,7 +119,8 @@ export async function openWindow({ user = null, width = 1440, height = 900, them
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.faults = [];
-  page.on('pageerror', (error) => page.faults.push(`page error: ${error.message.slice(0, 160)}`));
+  // Safari's engine reports a request cut off by a reload as an access error.
+  page.on('pageerror', (error) => (ENGINE !== 'chromium' && /due to access control checks|ResizeObserver loop/.test(error.message)) || page.faults.push(`page error: ${error.message.slice(0, 160)}`));
   page.on('response', (response) => { if (response.status() >= 500 && !response.url().includes('/functions/v1/')) page.faults.push(`${response.status()} ${response.url().slice(0, 120)}`); });
   if (user) {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -171,7 +175,7 @@ export async function key(page, k, ms = 180) { await page.keyboard.press(k); awa
 export async function idle(page) { await key(page, 'Escape', 90); await key(page, 'Escape', 90); await key(page, 'v', 120); await key(page, 'Escape', 60); await page.mouse.move(720, 60); await wait(220); }
 /** A place on a page: 0 to 1 across and down. */
 export const at = (page, x, y, n = 1) => page.evaluate(([fx, fy, num]) => {
-  const el = [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${num}"]`)].find((e) => e.offsetParent);
+  const el = [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${num}"]`)].find((e) => e.offsetParent && e.checkVisibility({ visibilityProperty: true }));
   const r = el.getBoundingClientRect(); return { x: r.x + fx * r.width, y: r.y + fy * r.height };
 }, [x, y, n]);
 export async function drag(page, a, b, { steps = 6, after = 320 } = {}) {
@@ -183,7 +187,7 @@ export async function draw(page, tool, [x0, y0, x1, y1], n = 1) { await key(page
 
 /** The marks drawn on page n: id, box and a print of the paint, in stack order. */
 export const marks = (page, n = 1) => page.evaluate((num) => {
-  const el = [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${num}"]`)].find((e) => e.offsetParent);
+  const el = [...document.querySelectorAll(`.survey-pdfjs-page-div[data-page-number="${num}"]`)].find((e) => e.offsetParent && e.checkVisibility({ visibilityProperty: true }));
   const svg = el?.querySelector('svg[data-svg-annotation-layer]');
   if (!svg) return null;
   return [...svg.querySelectorAll('[data-annotation-id][data-annotation-index],[data-callout-id]')]

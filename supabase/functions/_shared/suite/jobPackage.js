@@ -33,6 +33,14 @@ const fraction = (value) => {
   return Number.isFinite(n) ? n : null;
 };
 
+/** Where the walk's page a Plot sheet was made from sits on that sheet (Plot kvjob.ts `plan.walk`). Null when it doesn't say. */
+function walkPageBox(walk) {
+  const { x, y, width, height } = walk?.box || {};
+  const { widthPt, heightPt } = walk || {};
+  if (![x, y].every(Number.isFinite) || ![width, height, widthPt, heightPt].every((n) => Number.isFinite(n) && n > 0)) return null;
+  return { box: { x, y, width, height }, widthPt, heightPt };
+}
+
 function parseJson(text, what) {
   try {
     return JSON.parse(text);
@@ -184,10 +192,12 @@ export function jobToWalk(manifest, library = []) {
   if (manifest?.sourceApp === 'plot' && clean(job.suiteJobId)) {
     for (const page of pages) {
       const nativeId = clean(page.source?.nativeId);
+      const onSheet = walkPageBox(page.plan?.walk);
       (floorFor(page).plotPages ??= []).push({
         pageNumber: pageInFile.get(page) + 1,
         pageId: clean(page.pageId),
         ...(nativeId ? { nativeId } : {}),
+        ...(onSheet ? { walk: onSheet } : {}),
       });
     }
   }
