@@ -261,6 +261,24 @@ test('a kept drawing can hold no page code, only shapes', () => {
   assert.equal(b.drawn().querySelector('img, script'), null);
 });
 
+test('a press, a scroll or a key goes to the real screen, and the drawing goes with it (KAL-1016)', async () => {
+  const first = browser({ body: `${HOME}${LIST}` });
+  assert.equal(first.window.railPaint.keep('home'), true);
+  const stored = { [KEY.replace(':doc:', ':home:')]: first.window.localStorage.getItem(KEY.replace(':doc:', ':home:')) };
+  for (const type of ['pointerdown', 'wheel', 'keydown']) {
+    const b = browser({ stored, page: 'home' });
+    assert.ok(b.drawn());
+    // Nothing real is up yet: the drawing is all there is to see, so it stays.
+    b.document.body.dispatchEvent(new b.window.Event(type, { bubbles: true }));
+    assert.ok(b.drawn(), `${type} before the app is up`);
+    b.document.getElementById('root').innerHTML = `${HOME}<p class="filling"></p>${LIST}`;
+    await settle(700);
+    assert.ok(b.drawn(), 'still filling');
+    b.document.body.dispatchEvent(new b.window.Event(type, { bubbles: true }));
+    assert.equal(b.drawn(), null, type);
+  }
+});
+
 test('forget empties what was kept for this app, and nothing else', () => {
   const b = browser({ stored: { [KEY]: kept(), 'survey.other': '1' } });
   b.window.railPaint.forget();
