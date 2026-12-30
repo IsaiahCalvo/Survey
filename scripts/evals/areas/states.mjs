@@ -9,9 +9,17 @@ const LIST = (within) => {
     if (!seen(e) || (within && !e.closest(within))) continue; const r = e.getBoundingClientRect(); const x = r.x + r.width / 2; const y = r.y + r.height / 2;
     if (r.width < 6 || r.height < 6 || x < 0 || y < 0 || x > innerWidth || y > innerHeight || !e.contains(document.elementFromPoint(x, y))) continue;
     // A colour swatch keeps its colour under the finger, on purpose. A grip is held, not pressed.
-    if (e.matches('[aria-label="Edit color"],[title="Edit color"],.hero-swatch') || /^(Drag to|Move pinned)/.test(e.getAttribute('aria-label') || '')) continue;
+    if (e.matches('[aria-label="Edit color"],[title="Edit color"],.hero-swatch,.props-panel__colour') || /^(Drag to|Move pinned)/.test(e.getAttribute('aria-label') || '')) continue;
     const chosen = ['aria-pressed', 'aria-selected', 'aria-checked'].some((a) => e.getAttribute(a) === 'true') || e.hasAttribute('aria-current') || /\b(is-)?(active|selected)\b/.test(e.className);
     e.dataset.evalState = out.length; out.push({ x, y, w: r.width, h: r.height, chosen, name: (e.getAttribute('aria-label') || e.textContent.trim() || '?').slice(0, 30) });
+  }
+  // Tick boxes, switches, lists and links are only asked for the hand.
+  for (const e of document.querySelectorAll('input[type=checkbox],input[type=radio],input[type=range],input[type=color],[role=switch],[role=checkbox],label:has(input[type=checkbox],input[type=radio]),select,summary,a[href]')) {
+    if (!seen(e) || (within && !e.closest(within)) || e.matches('button') || (e.matches('label') && e.querySelector('input:disabled'))) continue; const r = e.getBoundingClientRect(); const x = r.x + r.width / 2; const y = r.y + r.height / 2;
+    if (r.width < 6 || r.height < 6 || x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue; const at = document.elementFromPoint(x, y);
+    if (!at || !(e.contains(at) || at.contains(e))) continue; const cursor = getComputedStyle(at).cursor; const plain = e.matches('select') && getComputedStyle(e).appearance !== 'none';
+    if (!/pointer|grab/.test(cursor) || plain) out.push({ soft: plain ? 'the browser’s own arrow' : `no hand (${cursor})`, name: `${e.tagName.toLowerCase()} ${(e.getAttribute('aria-label') || e.closest('label')?.textContent || e.textContent || '?').trim().slice(0, 30)}` });
+    else out.push({ soft: '', name: '' });
   }
   return out;
 };
@@ -19,6 +27,7 @@ const LIST = (within) => {
 async function scan(t, page, within) {
   const away = [Math.round(page.viewportSize().width / 2), 2]; const wrong = []; const all = await page.evaluate(LIST, within);
   for (const [i, c] of all.entries()) {
+    if (c.soft !== undefined) { if (c.soft) wrong.push(`${c.name}: ${c.soft}`); continue; }
     const picture = () => page.screenshot({ clip: { x: Math.max(0, c.x - c.w / 2 - 3), y: Math.max(0, c.y - c.h / 2 - 3), width: c.w + 6, height: c.h + 6 } });
     await page.mouse.move(...away); await t.wait(170); const rest = await picture(); await page.mouse.move(c.x, c.y); await t.wait(190);
     const hand = await page.evaluate((n) => { const e = document.querySelector(`[data-eval-state="${n}"]`); return e?.matches(':hover') ? getComputedStyle(e).cursor : 'moved away'; }, i); const over = await picture();
@@ -59,6 +68,13 @@ const PARTS = {
     ['View', 'document', '.view-drawer', async (t, page) => { await t.button(page, 'View').last().click(); }],
     ['Pin a tool', 'document', '.pinned-dock-menu', async (t, page) => { await t.button(page, 'Pin a tool').click(); }],
   ],
+  'the settings of every tool': [['p', 'Pen'], ['h', 'Highlighter'], ['t', 'Text box'], ['r', 'Rectangle'], ['a', 'Arrow'], ['e', 'Eraser'], ['q', 'Callout'], ['o', 'Circle'], ['c', 'Counter'], ['l', 'Line']].map(([key, name]) => [name, 'document', '#chrome-sub-toolbar-host', async (t, page) => { await t.key(page, key, 500); }]),
+  'the windows over a document': [
+    ...[['Share', /^Share…/], ['Export PDF', /^Export PDF/]].map(([name, item]) => [name, 'document', WINDOW, async (t, page) => { await t.button(page, 'Share or export').click(); await t.wait(350); await page.getByRole('menuitem', { name: item }).filter({ visible: true }).first().click(); await t.wait(1500); }]),
+    ...['Toolbars', 'Keyboard shortcuts'].map((name) => [name, 'document', WINDOW, async (t, page) => { await t.button(page, name).click(); }]),
+    ['a picked mark’s full panel', 'document', '.props-panel', async (t, page) => { await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.5]); await t.key(page, 'v', 400); const at = await t.at(page, 0.3, 0.4); await page.mouse.click(at.x, at.y); await t.wait(500); const open = t.button(page, 'Expand menu'); if (await open.count()) await open.first().click(); }],
+  ],
+  'Settings': ['Annotations', 'Connected services', 'Subscription', 'Company', 'Crash reports', 'Privacy'].map((name) => [name, 'home', WINDOW, async (t, page) => { await t.button(page, 'Open account menu').first().click(); await t.wait(300); await row(page, 'Settings').click(); await t.wait(900); await page.getByRole('dialog').getByText(name, { exact: true }).filter({ visible: true }).first().click(); }]),
   'a document’s panels': [
     panel('Pages'), panel('Layers'), panel('Annotations', async (t, page) => { await t.draw(page, 'r', [0.2, 0.2, 0.4, 0.4]); await t.idle(page); }),
     panel('Bookmarks', async (t, page) => { await t.button(page, 'Add bookmark').click(); await t.wait(300); await page.keyboard.type('Plan'); await page.keyboard.press('Enter'); }),
@@ -71,9 +87,12 @@ export default Object.entries(PARTS).flatMap(([part, scenes]) => ['dark', 'light
   const user = await t.makeUser('states'); if (!(await t.rows('projects', t.admin.from('projects').select('id').eq('user_id', user.id).limit(1))).length) await t.makeProject(user, 'Tower');
   if (!(await t.rows('documents', t.admin.from('documents').select('id').eq('user_id', user.id).eq('name', 'States.pdf').limit(1))).length) await t.makeDoc(user, { name: 'States.pdf', pdf: await t.plainPdf(3) });
   let count = 0; const wrong = [];
-  await Promise.all(scenes.map(async ([name, where, within, go]) => {
+  // Three windows at a time: all at once is too much for a small machine.
+  const todo = [...scenes]; const next = async () => { while (todo.length) await one(todo.shift()); };
+  const one = async ([name, where, within, go]) => {
     const page = await t.openWindow({ user, theme }); if (where === 'home') { await t.homeReady(page); await t.wait(2600); } else { await t.openDoc(page, await t.makeDoc(user, { name: `States ${name}.pdf`, pdf: await t.plainPdf(3) })); await t.drawn(page); }
-    await go(t, page); await t.wait(where === 'home' ? 1300 : 700); const got = await scan(t, page, within); count += got.count; wrong.push(...got.wrong.map((w) => `${name}, ${w}`)); if (!got.count) wrong.push(`${name}: nothing opened`);
-  }));
-  return { score: count ? Math.max(0, 1 - wrong.length / count) : 0, note: wrong.slice(0, 8).join('; ') || `${count} buttons` };
+    await go(t, page); await t.wait(where === 'home' ? 1300 : 700); const got = await scan(t, page, within); count += got.count; wrong.push(...got.wrong.map((w) => `${name}, ${w}`)); if (!got.count) wrong.push(`${name}: nothing opened`); await page.context().close();
+  };
+  await Promise.all([next(), next(), next()]);
+  return { score: count ? Math.max(0, 1 - wrong.length / count) : 0, note: wrong.slice(0, 12).join('; ') || `${count} buttons` };
 } })));

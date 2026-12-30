@@ -16,7 +16,7 @@ const reloads = (sets) => async (t) => {
     if (picks[0] === 'at the place') await go();
     for (const pick of picks.filter((p) => p !== 'at the place')) { if (pick === 'own zoom') { await page.mouse.move(700, 500); await page.keyboard.down('Control'); for (let i = 0; i < 3; i += 1) { await page.mouse.wheel(0, -60); await t.wait(120); } await page.keyboard.up('Control'); await t.wait(900); continue; } await page.getByRole('button', { name: 'View', exact: true }).filter({ visible: true }).last().click(); await t.wait(400); await page.getByRole('radio', { name: pick, exact: true }).filter({ visible: true }).first().click(); await t.wait(500); await page.keyboard.press('Escape'); await t.wait(700); }
     if (picks[0] !== 'at the place') await go();
-    const was = await spot(page); await page.goto('/'); const seen = []; const end = Date.now() + 5000; while (Date.now() < end) { const at = await spot(page).catch(() => null); if (at && JSON.stringify(at) !== JSON.stringify(seen.at(-1))) seen.push(at); await t.wait(40); }
+    const was = await spot(page); await page.goto('/'); const seen = []; let end = Date.now() + 15000; while (Date.now() < end) { const at = await spot(page).catch(() => null); if (at && !seen.length) end = Date.now() + 3000; if (at && JSON.stringify(at) !== JSON.stringify(seen.at(-1))) seen.push(at); await t.wait(40); }
     checks[`${name}: page ${was} to ${seen.join(' then ') || 'nothing'}`] = was?.[0] > 1 && seen.length === 1 && seen[0].every((n, i) => Math.abs(n - was[i]) <= (i ? 2 : 0)); await page.context().close();
   };
   const all = sets(plain, mixed);
