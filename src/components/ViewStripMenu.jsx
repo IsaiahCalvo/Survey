@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 import './RailFlyout.css';
 import './ViewStripMenu.css';
@@ -27,14 +28,15 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
     if (!open) return undefined;
     // Capture, as the cards inside do; a click in one of their cards is
     // inside this drawer too (they render inside it), so it stays open.
-    const onPointerDown = (event) => {
-      if (buttonRef.current?.contains(event.target) || cardRef.current?.contains(event.target)) return;
+    const stopWatching = watchLightPopover({
       // #1953: a value list inside (Page grid's unit) is portalled to <body>;
       // a press in it is the drawer's. Closing here unmounted the list before
       // its click landed, so with Reduce motion the pick was never saved.
-      if (event.target?.closest?.('.value-select__menu')) return;
-      close();
-    };
+      contains: (target) => Boolean(buttonRef.current?.contains(target) || cardRef.current?.contains(target)
+        || target.closest?.('.value-select__menu')),
+      close: () => close(),
+      escape: false,
+    });
     // Bubble, not capture: an open card inside takes Escape first (its own
     // capture handler stops it), so Escape closes that card, then this one.
     const onKeyDown = (event) => {
@@ -42,10 +44,9 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
       close();
       buttonRef.current?.focus();
     };
-    document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown, true);
+      stopWatching();
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);

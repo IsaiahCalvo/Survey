@@ -1112,7 +1112,7 @@ export default function ArchiveScreen({
   const errorLine = (
     <div role="alert" style={{ display: 'grid', placeItems: 'center', minHeight: 220, padding: 24, textAlign: 'center' }}>
       <div>
-        <p style={{ margin: '0 0 12px', color: 'var(--ink-100)' }}>
+        <p style={{ margin: '0 0 12px', color: 'var(--text-1)' }}>
           Couldn&apos;t load your archive. Check your connection and try again.
         </p>
         <button type="button" className="btn primary" onClick={() => onRetry && onRetry()}>Try again</button>

@@ -234,7 +234,41 @@ async function square(t, phone) {
   return t.share(checks);
 }
 
+/**
+ * Every menu of a document opened in turn. One press on the bare page only
+ * closes it (an armed Line draws nothing), and one press on another button
+ * closes it and does that button's job (docs/DISMISS-RULES.md, KAL-1065).
+ */
+async function menus(t) {
+  const user = await people(t); const doc = await t.makeDoc(user, { name: 'Use menus.pdf', pdf: await blank(t) }); const page = await open(t, doc, false, user); const checks = {};
+  const layers = page.locator('.left-rail__column').getByRole('button', { name: 'Layers', exact: true }).first();
+  const calm = async () => { for (let i = 0; i < 3; i += 1) { await page.keyboard.press('Escape'); await t.wait(60); } };
+  // Home stands behind the document. A side panel and a window with a cover behind it are no menus.
+  const names = await page.evaluate(() => [...document.querySelectorAll('button[aria-haspopup]:not([aria-haspopup="false"]), button[aria-expanded="false"]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 4 && e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }).map((e) => e.getAttribute('aria-label')));
+  const panels = /^(Pages|Search text|Bookmarks|Spaces|Layers|Library|Comments|Annotations|History|Survey|Keyboard shortcuts|Close.*|Home)$/;
+  await t.key(page, 'l', 250); const line = ['Style', 'Endings', 'Opacity: 100%'];
+  const list = [...new Set([...names.filter((n) => n && !panels.test(n)), ...line])];
+  const isOpen = (b) => b.evaluate((e) => e.getAttribute('aria-expanded') === 'true');
+  let row = 0;
+  for (const name of list) {
+    const button = page.getByRole('button', { name, exact: true }).first();
+    await calm(); await t.key(page, 'l', 200);
+    if (!(await button.isVisible().catch(() => false))) { if (line.includes(name)) checks[`${name}: not there with Line on`] = false; continue; }
+    if (!(await button.click({ timeout: 3000 }).then(() => true, () => false))) { checks[`${name}: can't be pressed`] = false; continue; }
+    await t.wait(300); if (!(await isOpen(button))) continue; // it opens no card of its own
+    const was = (await t.marks(page)).length; const a = await t.at(page, 0.12, 0.4 + (row % 12) * 0.04); row += 1;
+    await t.drag(page, a, { x: a.x + 70, y: a.y + 10 }); await t.wait(350);
+    checks[`${name} open, a press on the page: draws a mark`] = (await t.marks(page)).length === was; checks[`${name} open, a press on the page: it stays open`] = !(await isOpen(button).catch(() => false));
+    await calm(); await t.key(page, 'l', 200); if ((await layers.getAttribute('aria-expanded')) === 'true') { await layers.click(); await t.wait(250); }
+    if (!(await button.click({ timeout: 3000 }).then(() => true, () => false))) { checks[`${name}: can't be pressed a second time`] = false; continue; }
+    await t.wait(300); const r = await layers.boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await t.wait(350);
+    checks[`${name} open, one press on Layers: nothing happens`] = (await layers.getAttribute('aria-expanded')) === 'true';
+  }
+  checks[`only ${row} menus opened`] = row >= 9; return t.share(checks);
+}
+
 export default [
+  { name: 'computer: one press with a menu open', kind: 'works', once: true, run: menus },
   ...[true, false].flatMap((phone) => ['dark', 'light'].map((theme) => ({ name: `${phone ? 'phone' : 'computer'}: the panel of every kind of mark, ${theme}`, kind: 'look', once: true, run: (t) => panels(t, phone, theme) }))),
   ...[[0, 3], [4, 7], [8, 9], [10, 13]].map(([from, to]) => ({ name: `computer: each row of the panel does its own job: ${KINDS.slice(from, to + 1).join(', ')}`, kind: 'works', once: true, run: (t) => rows(t, from, to) })),
   ...picks,

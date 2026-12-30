@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import {
   OPENER_OR_FIELD_SELECTOR,
+  TOOL_SWITCH_SELECTOR,
   TYPING_SELECTOR,
   consumeEvent,
   elementOf,
@@ -43,8 +44,8 @@ const typingInside = (insideRefs, insideSelector) => {
  *   R2: a press on the bare PDF page is handled by the shared window guard in
  *   dismissRules.js — it closes this popover and the press goes no further.
  *   R3: while you type in a field inside this popover, the first outside press
- *   only leaves the field — except a press on another popover opener, another
- *   text field or `passthroughSelector`, which leaves the field, closes this
+ *   only leaves the field — except a press on another popover opener, a tool
+ *   button, another text field or `passthroughSelector`, which leaves the field, closes this
  *   popover and works at once.
  *   R5: Escape (topmost only) is routed through the shared registry.
  *   A press on the opener of this very popover (the control whose press
@@ -103,7 +104,7 @@ export default function DismissBarrier({
     const passesThrough = (target) => {
       const element = elementOf(target);
       if (!element) return false;
-      return passesOwn(element) || Boolean(element.closest(OPENER_OR_FIELD_SELECTOR));
+      return passesOwn(element) || Boolean(element.closest(`${OPENER_OR_FIELD_SELECTOR}, ${TOOL_SWITCH_SELECTOR}`));
     };
     // A press on this surface's own opener only closes it (a toggle). The
     // opener is the control whose press opened it, or an expanded opener that

@@ -353,3 +353,48 @@ test('toggle: a right-click forgets the last pressed control, so a context menu 
   press($('line-tool'), { button: 2 });
   assert.equal(recentPressedControl(), null);
 });
+
+test('KAL-1065: typing in an open menu, press a side panel button -> the menu closes AND the panel opens in the same press', async () => {
+  const s = spies();
+  const rail = document.createElement('button');
+  rail.id = 'layers-tab';
+  rail.setAttribute('data-dismiss-opener', 'true');
+  document.body.append(rail);
+  const closed = [];
+  $('hex').focus();
+  const stop = registerLightPopover({
+    kind: 'popover',
+    contains: (target) => Boolean(target.closest('#picker')),
+    typingField: () => (document.activeElement === $('hex') ? $('hex') : null),
+    close: () => closed.push('menu'),
+  });
+  // The menu's own outside press (DismissBarrier) closes it.
+  const outside = (event) => { if (!event.target.closest('#picker')) closed.push('menu'); };
+  document.addEventListener('pointerdown', outside, true);
+  try {
+    const { down, click } = press(rail);
+    assert.equal(down.defaultPrevented, false);
+    assert.equal(click.defaultPrevented, false);
+    assert.deepEqual(closed, ['menu']);
+  } finally { document.removeEventListener('pointerdown', outside, true); stop(); s.stop(); rail.remove(); }
+  const { readFileSync } = await import('node:fs');
+  const sidebar = readFileSync(new URL('../src/PDFSidebar.jsx', import.meta.url), 'utf8');
+  assert.match(sidebar, /aria-label=\{tab\.label\}[\s\S]{0,600}data-dismiss-opener="true"/, 'each rail tab carries it');
+});
+
+test('KAL-1065 R2: every menu is on the shared list, so a press on the bare page only closes it', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const root = new URL('../src/', import.meta.url);
+  // Not menus: the page itself, its own tools, a card on it and a modal editor.
+  const own = new Set(['PageAnnotationLayer.jsx', 'RegionSelectionTool.jsx', 'components/pins/PagePinsHost.jsx', 'components/SurveyAgentPanel.jsx', 'components/SurveyMarkerNotes.jsx', 'components/PdfjsViewerContainer.jsx', 'components/PdfjsRedactionMarkLayer.jsx']);
+  const files = readdirSync(root, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.jsx') && !f.startsWith('prototype/'));
+  assert.ok(files.length > 200);
+  const alone = files.filter((f) => {
+    if (own.has(f)) return false;
+    const src = readFileSync(new URL(f, root), 'utf8');
+    return /document\.addEventListener\('(?:pointerdown|mousedown)'/.test(src) && !/(?:watch|register)LightPopover|<DismissBarrier/.test(src);
+  });
+  assert.deepEqual(alone, [], 'closes on its own outside press: use watchLightPopover');
+  const dropdown = readFileSync(new URL('components/AnnotationDropdown.jsx', root), 'utf8');
+  assert.match(dropdown, /registerLightPopover\(\{[\s\S]*?escape: false,\s*\}\);\s*\}, \[open\]\);/);
+});

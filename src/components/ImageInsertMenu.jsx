@@ -16,6 +16,7 @@ import MenuGlide from './MenuGlide.jsx';
 import { exitMs } from '../utils/motion.js';
 import { pickImageToInsert } from './InsertImage.jsx';
 import { IMAGE_CAMERA_OPEN_EVENT } from './ImageCameraHost.jsx';
+import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 /** The menu's rows, in order. Pure, so tests can read it. */
@@ -60,22 +61,21 @@ export function useImageInsertMenu({ camera = false, onBeforeOpen = null } = {})
 
   useEffect(() => {
     if (!open) return undefined;
-    const onPointerDown = (event) => {
-      if (anchorRef.current?.contains(event.target)) return;
-      if (menuRef.current?.contains(event.target)) return;
-      setOpen(false);
-    };
+    const stopWatching = watchLightPopover({
+      contains: (target) => Boolean(anchorRef.current?.contains(target) || menuRef.current?.contains(target)),
+      close: () => setOpen(false),
+      escape: false,
+    });
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
       setOpen(false);
       anchorRef.current?.focus?.();
     };
-    document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKeyDown, true);
     menuRef.current?.querySelector('button')?.focus({ preventScroll: true });
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown, true);
+      stopWatching();
       document.removeEventListener('keydown', onKeyDown, true);
     };
   }, [open]);

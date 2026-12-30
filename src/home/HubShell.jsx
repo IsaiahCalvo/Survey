@@ -403,16 +403,17 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
   const initials = initialsOf(name);
   const menuLayer = (
         <>
-          {closing ? null : <div
-            className="profile-menu-scrim"
-            aria-hidden="true"
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
+          {/* R1 (dismiss rules, owner 2026-09-23): one press outside closes this
+              menu and still does its own job. An invisible cover over the
+              window used to eat that press (KAL-1065). */}
+          <DismissBarrier
+            active={open}
+            insideRefs={[ref, menuRef]}
+            onDismiss={() => {
               setOpen(false);
               setConfirmSignOut(false);
             }}
-          />}
+          />
           <div ref={closing ? undefined : menuRef} {...(closing ? { 'data-motion-state': 'closing', 'data-motion-kind': 'menu', 'aria-hidden': 'true', inert: true } : {})} className="profile-menu-popup" role="menu" aria-label="Account menu" data-side="top" style={{ position: 'absolute', ...(inDocument ? { position: 'fixed', left: anchor?.left ?? 0, bottom: anchor?.bottom ?? 0, visibility: anchor ? 'visible' : 'hidden' } : { bottom: 'calc(100% + 6px)', left: 0 }), width: 270, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-popover)', overflow: 'hidden', zIndex: 50 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12 }}>
               <Avatar initials={initials} id={user?.id || email || name} size={34} />

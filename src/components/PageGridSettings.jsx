@@ -30,6 +30,7 @@ import {
     setPageGridSettings,
 } from '../utils/pageGrid';
 import './PageGridSettings.css';
+import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 export const usePageGridSettings = () => {
@@ -283,22 +284,22 @@ export function PageGridMenu({ on, toggle, renderButton }) {
     const cardRef = useRef(null);
     useEffect(() => {
         if (!open) return undefined;
-        const onPointerDown = (event) => {
-            if (buttonRef.current?.contains(event.target) || cardRef.current?.contains(event.target)) return;
+        const stopWatching = watchLightPopover({
             // The unit list is portalled to <body>; a press in it is the card's.
-            if (event.target?.closest?.('.value-select__menu')) return;
-            setOpen(false);
-        };
+            contains: (target) => Boolean(buttonRef.current?.contains(target) || cardRef.current?.contains(target)
+                || target.closest?.('.value-select__menu')),
+            close: () => setOpen(false),
+            escape: false,
+        });
         const onKeyDown = (event) => {
             if (event.key !== 'Escape') return;
             event.stopPropagation();
             setOpen(false);
             buttonRef.current?.focus();
         };
-        document.addEventListener('pointerdown', onPointerDown, true);
         document.addEventListener('keydown', onKeyDown, true);
         return () => {
-            document.removeEventListener('pointerdown', onPointerDown, true);
+            stopWatching();
             document.removeEventListener('keydown', onKeyDown, true);
         };
     }, [open]);

@@ -8,6 +8,7 @@ import Spinner from './Spinner';
 import MotionPresence from './MotionPresence.jsx';
 import './SurveyReportMenu.css';
 import { useTooltip } from './Tooltip';
+import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 export const REPORT_FORMATS = Object.freeze([
@@ -28,17 +29,16 @@ export default function SurveyReportMenu({ className, phone = false, disabled, b
   useEffect(() => {
     if (!open) return undefined;
     firstRef.current?.focus();
-    const onDown = (e) => { if (!wrapRef.current?.contains(e.target)) setOpen(false); };
+    const stopWatching = watchLightPopover({ contains: (target) => Boolean(wrapRef.current?.contains(target)), close: () => setOpen(false), escape: false });
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
       e.stopPropagation();
       triggerRef.current?.focus();
       setOpen(false);
     };
-    document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey, true);
     return () => {
-      document.removeEventListener('pointerdown', onDown, true);
+      stopWatching();
       document.removeEventListener('keydown', onKey, true);
     };
   }, [open]);

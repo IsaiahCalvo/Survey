@@ -19,6 +19,7 @@ import { isElectronApp } from '../utils/layoutMode.js';
 import './SheetSyncButton.css';
 import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';
 import { failureWords } from '../utils/failureWords.js';
+import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 // While the survey is open. An Excel workbook's version moves within a
@@ -678,14 +679,13 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
     const foot = footOf();
     if (foot) setWidth(Math.max(240, Math.min(320, Math.floor(foot.getBoundingClientRect().width) - 16)));
     const inside = (target) => buttonRef.current?.contains(target) || panelRef.current?.contains(target);
-    const onDown = (e) => { if (!inside(e.target)) setOpen(false); };
+    const stopWatching = watchLightPopover({ contains: (target) => Boolean(inside(target)), close: () => setOpen(false), escape: false });
     const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); buttonRef.current?.focus(); } };
     const clock = setInterval(() => setNow(Date.now()), 5000);
-    document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey, true);
     return () => {
       clearInterval(clock);
-      document.removeEventListener('pointerdown', onDown, true);
+      stopWatching();
       document.removeEventListener('keydown', onKey, true);
     };
   }, [open]);
