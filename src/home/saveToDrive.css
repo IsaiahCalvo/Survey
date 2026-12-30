@@ -29,7 +29,7 @@
 .save-drive__way > span:not([aria-hidden], [aria-current]) { color: var(--text-2); }
 .save-drive__change, .save-drive__step { border: 0; background: transparent; cursor: pointer; font-size: 13px; line-height: 16px; }
 .save-drive__change { flex: none; min-height: 28px; min-width: 62px; padding: 0 8px; margin-right: -8px; text-align: right; border-radius: 6px; color: var(--accent); font-weight: 500; }
-.save-drive__step { padding: 2px 0; border-radius: 3px; color: var(--text-2); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.save-drive__step { padding: 2px 0; border-radius: 4px; color: var(--text-2); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
 
 /* A line's own choices open under it. */
 .save-drive__fold { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows var(--motion-panel) var(--ease-out), opacity var(--motion-panel) var(--ease-out), visibility 0s var(--motion-panel); }
