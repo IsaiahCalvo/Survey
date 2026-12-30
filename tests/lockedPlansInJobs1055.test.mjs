@@ -56,3 +56,37 @@ test('one page of a locked set in a Plot file comes in readable', async () => {
   const { files } = await readPlotJobDrawing(new TextEncoder().encode(JSON.stringify(job)), 'Job.plt');
   assert.deepEqual(await wordsOf(await files[0].arrayBuffer()), ['ROOF']);
 });
+
+test('answers typed into a locked form land in their own boxes once the lock is off', async () => {
+  const doc = await PDFDocument.create();
+  const form = doc.getForm();
+  const page = doc.addPage([400, 300]);
+  doc.addPage([400, 300]);
+  // Made in another order than they sit on the page, so the numbers change with the lock.
+  for (const [name, y] of [['Checked by', 40], ['Date', 80], ['Sheet', 120]]) form.createTextField(name).addToPage(page, { x: 30, y, width: 150, height: 16 });
+  const choice = form.createRadioGroup('Approved');
+  choice.addOptionToPage('Yes', page, { x: 30, y: 200, width: 14, height: 14 });
+  choice.addOptionToPage('No', page, { x: 60, y: 200, width: 14, height: 14 });
+  const locked = await lock(await doc.save());
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const widgetsOf = async (bytes) => (await (await (await getDocument({ data: new Uint8Array(bytes), verbosity: 0 }).promise).getPage(1)).getAnnotations()).filter((a) => a.subtype === 'Widget');
+  const typed = (await widgetsOf(locked)).map((box) => ({ fieldId: box.id, fieldName: box.fieldName, rect: box.rect, value: box.radioButton ? box.rect[0] === 60 || box.rect[0] === 59.5 : `<${box.fieldName}>` }));
+  assert.equal(typed.filter((entry) => entry.value === true).length, 1);
+
+  const { applyFormFieldValuesToPdfDoc, fillFormFields } = await import('../src/utils/pdfFormFieldExport.js');
+  const wordsIn = async (bytes) => (await widgetsOf(bytes)).filter((box) => !box.radioButton).map((box) => box.fieldValue === `<${box.fieldName}>`);
+  const chosen = async (bytes) => (await widgetsOf(bytes)).filter((box) => box.radioButton && box.fieldValue === box.buttonValue).map((box) => Math.round(box.rect[0]));
+
+  // An export in Survey: the answers know their page and place.
+  const unlocked = await PDFDocument.load(await plainPdfBytes(locked));
+  applyFormFieldValuesToPdfDoc(unlocked, typed.map((entry) => ({ ...entry, pageNumber: 1 })));
+  const exported = await unlocked.save({ updateFieldAppearances: false });
+  assert.deepEqual(await wordsIn(exported), [true, true, true]);
+  assert.equal((await chosen(exported)).length, 1);
+  assert.ok((await chosen(exported))[0] >= 59);
+
+  // A walk's answers know only the box's number and name.
+  const filled = await fillFormFields(locked, typed.map(({ rect, ...entry }) => entry));
+  assert.deepEqual(await wordsIn(filled), [true, true, true]);
+  assert.ok((await chosen(filled))[0] >= 59);
+});
