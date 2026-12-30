@@ -134,7 +134,8 @@ test('wiring: auto re-fits are marked and never land; user fits use the band', (
   // 2026-12-22 (KAL-975): and except when nobody scrolled since the last fit
   // landed (a phone turned on its side), which lands again where it was put.
   assert.match(zoomTo, /const atLastLanding = lastFit\?\.landedTop != null && !pendingAnchorRef\.current/);
-  assert.match(zoomTo, /if \(!isFit \|\| \(auto && !band && !firstFit && !atLastLanding\) \|\| !dimsPtRef\.current\.length\) return;/, 'an automatic re-fit of a scrolled page stops before landing');
+  assert.match(zoomTo, /if \(!isFit \|\| \(auto && !band && !firstFit && !atLastLanding && !rowLanding\) \|\| !dimsPtRef\.current\.length\) return;/, 'an automatic re-fit of a scrolled page stops before landing, but for a row just turned to');
+  assert.match(zoomTo, /const rowLanding = auto && !band \? options\?\.landing : undefined;/);
   // 2026-12-29 (KAL-1048): a page jump right after a fit must not leave the new
   // page's spot behind as the fitted page's, or a resize goes back to page 1.
   assert.match(zoomTo, /if \(!landed\.pageLeft\) landed\.landedTop = el\.scrollTop;/);

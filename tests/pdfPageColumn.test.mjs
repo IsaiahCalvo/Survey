@@ -5,6 +5,7 @@ import {
   resolveCentredPageLeft,
   resolveDocumentColumnWidth,
   resolveDocumentScrollLeftMax,
+  stripPageLeft,
 } from '../src/utils/pdfPageColumn.js';
 
 /*
@@ -88,4 +89,23 @@ test('a column that widens at the same zoom keeps the centre line still on scree
   const scrollLeft = compensateScrollLeftForColumnWidth(0, narrow, wide);
   assert.equal(narrow / 2 - 0, wide / 2 - scrollLeft);
   assert.equal(compensateScrollLeftForColumnWidth(10, 751, 354), 0, 'never negative');
+});
+
+test('in Across a page is where the pages before it end, whatever the pages after it do', () => {
+  const across = (widths) => {
+    const w = widths.reduce((sum, page) => sum + page + 10, -10);
+    let x = 0;
+    const offsetX = widths.map((page) => { const at = x; x += page + 10; return at; });
+    return {
+      stack: widths.map((_, i) => (i ? { hidden: true, w: 0 } : { w })),
+      dims: widths.map((page) => ({ w: page })),
+      place: { leader: widths.map(() => 0), offsetX },
+      columnW: resolveDocumentColumnWidth({ viewportWidth: 1000, widestPageWidth: w * 2, padX: 20 }),
+    };
+  };
+  const asRead = across([600, 600, 600, 600]);
+  const real = across([600, 1200, 600, 1200]);
+  assert.equal(stripPageLeft(asRead, 0, 2), 20);
+  assert.equal(stripPageLeft(real, 0, 2), 20, 'the first page holds still when wider sheets come in after it');
+  assert.equal(stripPageLeft(real, 2, 2) - stripPageLeft(asRead, 2, 2), 1200, 'page 3 moves by what page 2 grew');
 });

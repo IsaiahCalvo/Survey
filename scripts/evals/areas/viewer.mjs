@@ -29,6 +29,27 @@ export default [
       return t.share(checks);
     },
   },
+  // The sizes of the later sheets come in after the first is drawn: nothing may be fitted or placed by the first one's size.
+  {
+    name: 'sheets of mixed sizes: opens on the first, turns to the seventh and comes back to it, in every page layout', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('viewer'); const checks = {}; const mixed = await mixedSet(); const plain = await t.plainPdf(2);
+      const box = (page, n) => page.evaluate((num) => { const v = [...document.querySelectorAll('[data-viewer-tab]')].find((e) => !e.dataset.tabBehind); const r = v?.querySelector(`.survey-pdfjs-page-div[data-page-number="${num}"]`)?.getBoundingClientRect(); return r?.width ? [r.x, r.y, r.width].map(Math.round) : null; }, n);
+      const pick = async (page, name) => { await page.getByRole('button', { name: 'View', exact: true }).filter({ visible: true }).last().click(); await t.wait(400); await page.getByRole('radio', { name, exact: true }).filter({ visible: true }).first().click(); await t.wait(500); await page.keyboard.press('Escape'); await t.wait(900); };
+      const same = (a, b) => Boolean(a && b) && a.every((n, i) => Math.abs(n - b[i]) <= 3);
+      const one = async (picks) => {
+        const name = picks.join(', ').toLowerCase(); const first = await t.makeDoc(user, { name: `Before ${name} ${Date.now() % 1e6}.pdf`, pdf: plain }); const doc = await t.makeDoc(user, { name: `Mixed ${name} ${Date.now() % 1e6}.pdf`, pdf: mixed }); const page = await t.openWindow({ user });
+        await t.openDoc(page, first); await t.wait(1000); for (const layout of picks) await pick(page, layout);
+        await page.goto('/'); await t.wait(1200); await page.goto(`/?docId=${doc.id}`); await t.drawn(page, 3000); const opened = await box(page, 1); await pick(page, 'Fit page'); const fitted = await box(page, 1); checks[`${name}: opens on sheet 1, fitted (${opened}, a new fit ${fitted})`] = same(opened, fitted);
+        await t.button(page, /^Page \d+, click to jump/).click(); await t.wait(200); await page.keyboard.type('7'); await page.keyboard.press('Enter'); await t.wait(1400); const at = await box(page, 7);
+        if (picks.includes('Page by page')) { await pick(page, 'Fit page'); const again = await box(page, 7); checks[`${name}: sheet 7's row is fitted (${at}, a new fit ${again})`] = same(at, again); } else checks[`${name}: sheet 7 in sight (${at})`] = Boolean(at) && at[0] >= 40 && at[0] + at[2] <= 1400 && at[1] >= 100 && at[1] < 500;
+        const was = await box(page, 7); await page.goto('/'); await t.drawn(page, 3000); const back = await box(page, 7); checks[`${name}: sheet 7 after a reload (${was} to ${back})`] = same(was, back); await page.context().close();
+      };
+      const all = [['Double'], ['Grid'], ['Across'], ['Double', 'Across'], ['Page by page'], ['Cover', 'Page by page']];
+      for (let i = 0; i < all.length; i += 3) await Promise.all(all.slice(i, i + 3).map(one));
+      return t.share(checks);
+    },
+  },
   // Each way to go to a place turns to its page, and a side panel that closes keeps the page you read.
   {
     name: 'go to a page, a thumbnail, a word found and a listed mark, in every page layout', kind: 'works',

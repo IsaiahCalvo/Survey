@@ -151,6 +151,7 @@ import { registerSpotlightViewer, spotlightViewMovedByHand } from '../services/a
 import { pdfjsAssetOptions } from '../utils/pdfjsAssets.js';
 import {
   compensateScrollLeftForColumnWidth,
+  stripPageLeft,
   resolveCentredPageLeft,
   resolveFitPageWidth,
   resolveDocumentColumnWidth,
@@ -2521,12 +2522,27 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   }
   previousSpaceLayoutRef.current = { visiblePages: visiblePageNumbers, spread: spreadMode, paged: pagedView, strip: stripView, layout };
   pagedRowsRef.current = layout.paged;
+  // Sheets of mixed sizes: a row of another size gets its own fit, as long as
+  // the zoom is still the one a fit gave. True when that changed the zoom.
+  const refitRow = (landing) => {
+    const fit = lastFitRef.current;
+    const before = scaleRef.current;
+    if (!fit || !(fit.scale > 0) || Math.abs(before - fit.scale) > 1e-3
+      || gestureRef.current || startHeldRef.current || startFitRef.current) return false;
+    autoFitModeRef.current = fit.mode;
+    zoomToScaleRef.current?.(fit.mode, { auto: true, landing });
+    const changed = Math.abs(scaleRef.current - before) > 1e-4;
+    if (!changed) autoFitModeRef.current = null;
+    return changed;
+  };
+  const rowRefittedRef = useRef(false);
   // A turned-to row lands at its top, or at its foot when turning back.
   useLayoutEffect(() => {
     const landing = pagedLandingRef.current;
     pagedLandingRef.current = null;
     const el = scrollerRef.current;
     if (!landing || !el) return;
+    if (refitRow(landing)) { rowRefittedRef.current = true; return; }
     // A row that fits the view has no foot to land on: it lands where turning
     // forward lands it, so the page keeps one spot both ways.
     const rowH = Math.max(0, ...layout.stack.filter((dim) => !dim.hidden).map((dim) => dim.h)) * scaleRef.current;
@@ -3369,15 +3385,36 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     el.scrollLeft = pageScrollLeftRef.current(0);
     const place = startPlaceRef.current;
     startPlaceRef.current = null;
-    if (!place) return;
+    if (!place) {
+      // Across and Page by page centre a row below the tool strips by scroll:
+      // without it the page stood up to 37 px low for a moment, then moved up.
+      const first = layout.dims.findIndex((dim) => !dim.hidden);
+      if (!phoneLayout && first >= 0 && (stripView || pagedView)) {
+        el.scrollTop = resolvePageLandingScrollTop({
+          padTop: layout.padTop,
+          pageTop: layout.tops[first] - layoutMetricsRef.current.gap * scaleRef.current,
+          fixedTopInset: layoutMetricsRef.current.padTop,
+          overlayInset: topInsetRef.current,
+        });
+      }
+      return;
+    }
     landAtPlaceRef.current?.(place);
     startHeldRef.current = { place, top: el.scrollTop, left: el.scrollLeft };
   }, [layout, sideRoom]);
 
-  // The row a jump turned to stands: go to its spot (focusPageRect).
+  // The row a jump turned to stands: go to its spot (focusPageRect). A row that
+  // was just fitted again stands one layout later, and the jump's spot wins
+  // over the fit's.
   const pendingFocusRef = useRef(null);
+  const focusWaitedRef = useRef(false);
   useLayoutEffect(() => {
+    const refitted = rowRefittedRef.current;
+    rowRefittedRef.current = false;
     const go = pendingFocusRef.current;
+    if (go && refitted) { focusWaitedRef.current = true; return; }
+    if (go && focusWaitedRef.current) pendingAnchorRef.current = null;
+    focusWaitedRef.current = false;
     pendingFocusRef.current = null;
     go?.();
   }, [layout]);
@@ -3388,26 +3425,44 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     if (!held || !el) return;
     if (Math.abs(el.scrollTop - held.top) > 1) { startHeldRef.current = null; return; }
     landAtPlaceRef.current?.(held.place);
+    // This landing places the page across too: the centre-line hold below must
+    // not shift it again (Across: a reload came back two pages further on).
+    columnLandedRef.current = true;
     startHeldRef.current = { place: held.place, top: el.scrollTop, left: el.scrollLeft };
   }, [layout]);
 
-  // Hold the shared centre line still when the column changes width at the
-  // SAME zoom and viewport: a mixed document's later page sizes arriving after
-  // page 1 painted. A zoom commit moves scroll itself (pendingAnchorRef), and a
-  // viewport resize re-centres a fitting column on its own.
+  // Hold the page being read still when a mixed document's later page sizes
+  // arrive after page 1 painted: across, the shared centre line, or in Across
+  // the page itself (the pages before it grew, and the centre is another page);
+  // up and down, the page's top. A zoom commit moves scroll itself
+  // (pendingAnchorRef), and a viewport resize re-centres a fitting column on
+  // its own.
   const appliedColumnRef = useRef(null);
   useLayoutEffect(() => {
     const previous = appliedColumnRef.current;
-    appliedColumnRef.current = { width: layout.columnW, scale, viewportW: containerW };
+    appliedColumnRef.current = { layout, pageSizes, stripView, scale, viewportW: containerW };
     const landed = columnLandedRef.current;
     columnLandedRef.current = false;
     if (!previous || landed || pendingAnchorRef.current || gestureRef.current) return;
     if (Math.abs(previous.scale - scale) > 1e-6 || previous.viewportW !== containerW) return;
-    if (Math.abs(previous.width - layout.columnW) < 0.5) return;
     const el = scrollerRef.current;
     if (!el) return;
-    el.scrollLeft = compensateScrollLeftForColumnWidth(el.scrollLeft, previous.width, layout.columnW);
-  }, [layout.columnW, scale, containerW]);
+    const sized = previous.pageSizes !== pageSizes && previous.pageSizes.length === pageSizes.length
+      && previous.stripView === stripView;
+    const page = Math.max(0, (currentPageRef.current || 1) - 1);
+    if (sized && !stripView && el.scrollTop > 1 && !layout.dims[page]?.hidden && !previous.layout.dims[page]?.hidden) {
+      const grew = (layout.tops[page] + layout.padTop) - (previous.layout.tops[page] + previous.layout.padTop);
+      if (Math.abs(grew) >= 0.5) el.scrollTop += grew;
+    }
+    if (stripView) {
+      if (!sized) return;
+      const moved = stripPageLeft(layout, page, scale) - stripPageLeft(previous.layout, page, scale);
+      if (Math.abs(moved) >= 0.5) el.scrollLeft += moved;
+      return;
+    }
+    if (Math.abs(previous.layout.columnW - layout.columnW) < 0.5) return;
+    el.scrollLeft = compensateScrollLeftForColumnWidth(el.scrollLeft, previous.layout.columnW, layout.columnW);
+  }, [layout, pageSizes, stripView, scale, containerW]);
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -6337,6 +6392,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // re-sizes even though the viewer itself did not change, and centres the
     // page in the band, keeping the vertical position.
     const band = auto && options?.band === true;
+    // A row just turned to, or its real size just read (refitRow): it lands
+    // too, at its top or its foot.
+    const rowLanding = auto && !band ? options?.landing : undefined;
     // Fits and the zoom buttons work in the part of the viewer you can SEE:
     // below any tool strips and between any open side panels.
     const side = sideInsetRef.current;
@@ -6434,7 +6492,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // A panel that closes again puts the page back where it was before it
     // opened, unless somebody moved it since (utils/bandReturn.js). So does a
     // phone turned on its side and back, or a window sized and sized back.
-    if ((band || (auto && lastFit)) && pendingAnchorRef.current && Math.abs(scaleRef.current - before) > 1e-4) {
+    if ((band || (auto && lastFit && !rowLanding)) && pendingAnchorRef.current && Math.abs(scaleRef.current - before) > 1e-4) {
       const step = bandReturnStep(bandReturnRef.current, {
         fromScale: before,
         toScale: scaleRef.current,
@@ -6468,13 +6526,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // bottom bar (KAL-975). A reopened document's own scroll is left alone.
     // And it lands again when nobody scrolled since the last fit landed: a
     // phone turned on its side kept the page low, its foot under the bar.
-    const landsTop = target !== 'fitw' && !band && (!firstFit || untouched);
+    const landsTop = (target !== 'fitw' || rowLanding) && !band && (!firstFit || untouched);
     // A document that came back after a reload stands where it was left.
     if (isFit && startFitRef.current) {
       if (!auto) startFitRef.current = null;
       return;
     }
-    if (!isFit || (auto && !band && !firstFit && !atLastLanding) || !dimsPtRef.current.length) return;
+    if (!isFit || (auto && !band && !firstFit && !atLastLanding && !rowLanding) || !dimsPtRef.current.length) return;
     // The size this landing is for: a turn re-fits before React has laid out
     // the new height, and the old one centred the page in the wrong place.
     if (el.clientHeight > 0) containerHRef.current = el.clientHeight;
@@ -6503,7 +6561,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       insets: side,
       maxScrollLeft: getHorizontalScrollMax(s),
     });
-    const landTop = landsTop ? landing.scrollTop : null;
+    const landTop = !landsTop ? null
+      : target === 'fitw' && rowLanding === 'bottom' ? Number.MAX_SAFE_INTEGER : landing.scrollTop;
     const landLeft = landing.scrollLeft;
     // Where it really came to rest: the scroll range may end above the landing.
     if (landTop != null && lastFitRef.current) {
@@ -6693,6 +6752,20 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     zoomToScale('fit', { auto: true });
     phoneOpenFitScaleRef.current = scaleRef.current;
   }, [layout.widestPt, phoneLayout, zoomToScale]);
+
+  // The same off the phone: the fit taken as the document opened knew only page
+  // 1's size. Once the fitted row's real size is in, fit it again; it lands if
+  // it still stands where the fit or a page jump put it.
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    const fit = lastFitRef.current;
+    if (phoneLayout || !el || !fit || pageSizes.length < 2) return;
+    const s = scaleRef.current;
+    const page = Math.max(0, (currentPageRef.current || 1) - 1);
+    const landedAt = topAt(page, s) - Math.min(topInsetRef.current, el.clientHeight) - layoutMetricsRef.current.gap * s;
+    refitRow(el.scrollTop < 1 || Math.abs(el.scrollTop - landedAt) < 2 ? 'top' : undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageSizes]);
 
   // A folding phone opened, or a window pulled from phone width to wide: the
   // resize comes before the layout has changed over, and a fit then left the
