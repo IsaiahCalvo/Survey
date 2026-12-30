@@ -517,7 +517,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
     const from = [...new Set(off.map((item) => item.name).filter(Boolean))];
     said.push(`${what} came off ${from.length ? someNames(from) : count(off.length, 'device')}, as in the ${isWalk ? 'walk' : 'job'}.`);
   }
-  if (result.goneMarks) said.push(`${count(result.goneMarks, 'annotation is', 'annotations are')} no longer in the walk and ${result.goneMarks === 1 ? 'stays' : 'stay'} in Survey.`);
+  if (result.goneMarks) said.push(`${count(result.goneMarks, 'annotation is', 'annotations are')} no longer in the ${isWalk ? 'walk' : 'job'} and ${result.goneMarks === 1 ? 'stays' : 'stay'} in Survey.`);
   const old = result.goneDrawings || [];
   if (old.length) said.push(`${count(old.length, 'drawing is', 'drawings are')} no longer in the ${isWalk ? 'walk' : 'job'} and ${old.length === 1 ? 'stays' : 'stay'} in Survey: ${someNames(old)}.`);
   const kept = result.deletedHere || [];
