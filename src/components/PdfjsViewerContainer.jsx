@@ -112,7 +112,8 @@ import {
   PAN_TEXT_CLICK_SLOP_PX, PAN_TEXT_HOVER_MS, PAN_TEXT_LEAVE_GRACE_MS, hasLivePdfTextSelection, isPanTextTarget,
   panTextLeaveWaits, panTextOwnsPress, resolvePanTextHover, resolvePanTextSelectionChange,
 } from '../utils/panTextSelect.js';
-import { createLongPressTracker, longPressMayArm, markLongPressEvent, pointerDrivesLongPress } from '../utils/touchLongPress.js';
+import { PRESS_HANDLE_SELECTOR, createLongPressTracker, dropsBrowserLongPress, longPressMayArm, markLongPressEvent, pointerDrivesLongPress } from '../utils/touchLongPress.js';
+import { isTypingTarget } from '../utils/listContextMenu.js';
 import {
   compensateScrollTopForRoom,
   computeTopOverlayInset,
@@ -6189,9 +6190,20 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // (which is the normal way to grab a handle by touch) armed the
     // long-press menu underneath instead of starting the transform.
     // A selected poly's side has its own long-press "Add point here" menu.
-    const onHandle = (target) => Boolean(target?.closest?.('[data-resize-handle], [data-rotation-handle], [data-handle-hit-pad], [data-poly-edge-hit]'));
+    const onHandle = (target) => Boolean(target?.closest?.(`${PRESS_HANDLE_SELECTOR}, [data-poly-edge-hit]`));
+    // The browser's own long press never opens a menu over a drag.
+    let landed = null;
+    let wander = 0;
+    const onBrowserPress = (event) => {
+      if (!el.contains(event.target) || isTypingTarget(event)) return;
+      if (!dropsBrowserLongPress(event, wander)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
 
     const onStart = (event) => {
+      landed = event.touches[0];
+      wander = 0;
       if (event.touches.length !== 1) { press.cancel(); return; }
       if (onHandle(event.target)) { press.cancel(); return; }
       const t = event.touches[0];
@@ -6204,6 +6216,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const onMove = (event) => {
       if (event.touches.length !== 1) { press.cancel(); return; }
       const t = event.touches[0];
+      if (landed) wander = Math.max(wander, Math.hypot(t.clientX - landed.clientX, t.clientY - landed.clientY));
       press.move(t.clientX, t.clientY);
     };
     const cancel = () => press.cancel();
@@ -6230,6 +6243,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     el.addEventListener('touchmove', onMove, { capture: true, passive: true });
     el.addEventListener('touchend', cancel, { capture: true, passive: true });
     el.addEventListener('touchcancel', cancel, { capture: true, passive: true });
+    window.addEventListener('contextmenu', onBrowserPress, true);
     el.addEventListener('pointerdown', onPenDown, { capture: true, passive: true });
     el.addEventListener('pointermove', onPenMove, { capture: true, passive: true });
     el.addEventListener('pointerup', onPenEnd, { capture: true, passive: true });
@@ -6240,6 +6254,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       el.removeEventListener('touchmove', onMove, true);
       el.removeEventListener('touchend', cancel, true);
       el.removeEventListener('touchcancel', cancel, true);
+      window.removeEventListener('contextmenu', onBrowserPress, true);
       el.removeEventListener('pointerdown', onPenDown, true);
       el.removeEventListener('pointermove', onPenMove, true);
       el.removeEventListener('pointerup', onPenEnd, true);

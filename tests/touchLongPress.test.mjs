@@ -12,7 +12,9 @@ import {
   LONG_PRESS_MOVE_CANCEL_PX,
   TOUCH_MENU_ROW_PX,
   contextMenuInputOf,
+  PRESS_HANDLE_SELECTOR,
   createLongPressTracker,
+  dropsBrowserLongPress,
   isTouchMenuInput,
   longPressMayArm,
   markLongPressEvent,
@@ -145,4 +147,26 @@ test('a finger lift on the pointer stream cancels the press (touch target re-ren
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/components/PdfjsViewerContainer.jsx'), 'utf8');
   assert.match(src, /const onPenEnd = \(event\) => \{\s*if \(!pointerDrivesLongPress\(event, penId\)\) return;/);
   assert.match(src, /const onPenMove = \(event\) => \{\s*if \(pointerDrivesLongPress\(event, penId\)\) press\.move/);
+});
+
+// KAL-1018: a slow drag of a picked mark by its Move handle opened the page's
+// menu and dropped the drag, on Android.
+test('a finger on any grabber never opens a menu, the Move handle too', () => {
+  for (const grip of ['data-box-move-grip', 'data-resize-handle', 'data-rotation-handle', 'data-line-grabber', 'data-callout-grabber', 'data-add-vertex', 'data-counter-rotate-grabber', 'data-caption-turn-grabber', 'data-text-range-handle-hit-target']) {
+    assert.ok(PRESS_HANDLE_SELECTOR.includes(`[${grip}]`), grip);
+  }
+  const viewer = read('src/components/PdfjsViewerContainer.jsx');
+  assert.match(viewer, /const onHandle = [^\n]*PRESS_HANDLE_SELECTOR/);
+  assert.match(viewer, /window\.addEventListener\('contextmenu', onBrowserPress, true\)/);
+});
+
+test("the browser's own long press is dropped on the page, but for a corner or side held still", () => {
+  const at = (found) => ({ closest: () => (found ? {} : null) });
+  const press = (over) => ({ isTrusted: true, pointerType: 'touch', target: at(false), ...over });
+  assert.equal(dropsBrowserLongPress(press()), true);
+  assert.equal(dropsBrowserLongPress(press({ target: at(true) }), 0), false, 'Delete point / Add point here');
+  assert.equal(dropsBrowserLongPress(press({ target: at(true) }), 8), true, 'a slow drag of a corner');
+  assert.equal(dropsBrowserLongPress(press({ isTrusted: false })), false, 'ours');
+  assert.equal(dropsBrowserLongPress(press({ pointerType: 'pen' })), false, "a pen's button");
+  assert.equal(dropsBrowserLongPress(press({ pointerType: 'mouse' })), false);
 });

@@ -191,8 +191,9 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     const before = await ask(`box("${picked}")`);
     const grip = await find("^Move");
     const from = grip?.at ?? c(0, 0.5);
-    // Towards the middle: a mark stops at the page's edge.
-    await drag([from, [from[0] + (from[0] > wide / 2 ? -24 : 24), from[1] + 24]]);
+    // Towards the middle: a mark stops at the page's edge. Slowly: a finger
+    // still near its start after 0.4 s is no long press on a handle.
+    await drag([from, [from[0] + (from[0] > wide / 2 ? -24 : 24), from[1] + 24]], 1500);
     await until(async () => { const now = await ask(`box("${picked}")`); return now && Math.abs(now[0] - before[0]) > 8; }, "the mark did not move");
     await adds(() => press("^(Duplicate|Copy)"));
     const now = await count();
