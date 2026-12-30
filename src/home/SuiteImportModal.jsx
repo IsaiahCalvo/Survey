@@ -136,7 +136,7 @@ export default function SuiteImportModal({
                 <div role="group" aria-label="Kal Voe source" className="suite-import-sources">
                   {['Walkthru', 'Plot'].map((app) => <button key={app} className="hub-btn" type="button" aria-pressed={source === app} disabled={busy} onClick={() => setSource(app)}>{app}</button>)}
                 </div>
-                <a href={appUrl} target="_blank" rel="noreferrer">Open {source}</a>
+                <a className="dialog-touch-pad" href={appUrl} target="_blank" rel="noreferrer">Open {source}</a>
               </div>
               <section aria-label={`${source} files`} className="suite-import-results">
                 {!done && !rows?.length && <p role="status">Loading {source} files…</p>}

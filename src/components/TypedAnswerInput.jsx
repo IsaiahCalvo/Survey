@@ -98,6 +98,7 @@ function ScoreAnswer({ item, saved, onCommit, phone }) {
     }
     return (
       <select
+        className="phone-pick"
         aria-label={`${label} score`}
         value={saved}
         onClick={stop}
@@ -157,6 +158,7 @@ export function ChoiceSelect({ item, set, value, onCommit, phone = false, disabl
   }
   return (
     <select
+      className="phone-pick"
       aria-label={`${item?.text || 'Checklist'} answer`}
       disabled={disabled}
       value={picked ? picked.value : ''}

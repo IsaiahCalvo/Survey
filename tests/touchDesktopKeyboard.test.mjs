@@ -274,6 +274,42 @@ test('a phone raises a window that is no bottom sheet too; a sheet is left alone
   }
 });
 
+test('a window that fits above the keyboard is lifted whole: its list is not scrolled under its head', () => {
+  const t = createFakeTablet({ height: 800 });
+  const dialog = {
+    style: { translate: '' },
+    getBoundingClientRect: () => ({ top: 200, bottom: 600, height: 400 }),
+    closest: () => null,
+  };
+  const attrs = new Set();
+  const list = {
+    computed: { overflowY: 'auto' },
+    style: { setProperty() {}, removeProperty() {} },
+    clientHeight: 250, scrollHeight: 250, scrollTop: 0,
+    getBoundingClientRect: () => ({ top: 290, bottom: 540, height: 250 }),
+    getClientRects: () => [{}],
+    querySelector: () => null,
+    setAttribute: (name) => attrs.add(name),
+    removeAttribute: (name) => attrs.delete(name),
+    parentElement: null,
+  };
+  const field = fakeInput({
+    getBoundingClientRect: () => ({ top: 480, bottom: 524, height: 44 }),
+    closest: (selector) => (selector.includes('role="dialog"') ? dialog : null),
+    parentElement: list,
+  });
+  field.ownerDocument = t.win.document;
+  t.win.document.activeElement = field;
+  const base = t.win.getComputedStyle;
+  t.win.getComputedStyle = (el) => el.computed || base(el);
+  const controller = createKeyboardViewportController({ window: t.win, root: t.root, preventFocusPan: false });
+  t.keyboard(336);
+  assert.equal(dialog.style.translate, '0 -144px');
+  assert.equal(attrs.has('data-keyboard-room'), false, 'no room, so nothing to scroll into');
+  assert.equal(list.scrollTop, 0);
+  controller.dispose();
+});
+
 test('a panel-sized holder never moves', () => {
   const t = createFakeTablet({ height: 1024 });
   const panel = {

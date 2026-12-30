@@ -73,10 +73,6 @@ async function openShare(page, layout, name) {
 
 async function pickSort(page, layout, dialog, label) {
   const sort = dialog.getByTestId('access-sort');
-  if (layout.phone) {
-    await sort.selectOption({ label });
-    return;
-  }
   await press(layout, sort.getByRole('button'));
   await press(layout, visible(page.getByRole('option', { name: label, exact: true }).or(page.getByRole('menuitemradio', { name: label, exact: true }))));
 }

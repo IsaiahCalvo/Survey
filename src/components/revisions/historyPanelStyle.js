@@ -130,6 +130,8 @@ export function ensureHistoryPanelStyle() {
     .dh-panel--phone .dh-row { min-height: 44px; }
     .dh-panel--phone .dh-chip { min-height: 44px; font-size: 13px; }
     .dh-panel--phone .dh-legend { font-size: 12px; }
+    .dh-panel--phone .dh-legend > button { position: relative; }
+    .dh-panel--phone .dh-legend > button::after { content: ''; position: absolute; inset: -8px -2px -12px; }
     .dh-panel--phone .dh-markchip { font-size: 13px; line-height: 32px; }
     .dh-panel--phone .dh-markchip button { width: 32px; height: 32px; }
     .dh-panel--phone .dh-ib { width: 44px; height: 44px; margin-right: -8px; }

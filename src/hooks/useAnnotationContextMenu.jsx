@@ -471,6 +471,45 @@ function MarkMenuBody({ layout, touchRows, menuTarget, keyHints = true }) {
   );
 }
 
+// The phone's mark menu: the same icon row, then the rows. A row with a
+// submenu swaps the box to its rows, under a row that goes back.
+function PhoneMarkMenu({ quick, rows, onPick, onLayout }) {
+  const [drilled, setDrilled] = useState(false);
+  return (
+    <>
+      {!drilled && (
+        <>
+          <div role="group" aria-label="Edit" className="annotation-menu-quick" data-phone-quick="true">
+            {quick.map((it) => (
+              <button
+                key={it.key}
+                type="button"
+                role="menuitem"
+                data-menu-key={it.key}
+                aria-label={it.label}
+                aria-disabled={it.disabled ? 'true' : undefined}
+                className={`annotation-menu-icon${it.key === 'delete' ? ' annotation-menu-icon--danger' : ''}`}
+                onClick={it.disabled ? undefined : it.onClick}
+              >
+                <Icon name={QUICK_ACTION_ICONS[it.key]} size={18} color="currentColor" />
+              </button>
+            ))}
+          </div>
+          <div role="separator" className="annotation-menu-separator" />
+        </>
+      )}
+      <PageMenuList
+        items={rows}
+        mobile
+        onPick={onPick}
+        onOpenChange={setDrilled}
+        onLayout={onLayout}
+        hoverBg="var(--surface-2)"
+      />
+    </>
+  );
+}
+
 // renderAnnotationContextMenu — the createPortal render builder for the menu.
 // Called from PDFViewer's JSX return with the current menu state, the stable
 // closeAnnotationContextMenu callback, and an `actions` bundle of the viewer
@@ -1566,9 +1605,21 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
     const mobileWidth = pageMenuItems ? 'max-content'
       : (ctx.kind === 'annotation' || ctx.kind === 'group' || ctx.kind === 'callout' || ctx.kind === 'surveyMarker') ? 176 : 154;
     // Chunk 7: a mark menu on the desktop layout (mouse or touch-opened) gets
-    // the icon row + Arrange submenu; the phone menu and the short menus keep
-    // their plain list.
-    const markLayout = !isMobileMenu && !pageMenuItems ? layoutContextMenuItems(items) : null;
+    // the icon row + Arrange submenu; the short menus keep their plain list.
+    // KAL-1018: the phone's mark menu too. It was a plain list of up to 18
+    // words that covered the mark; its submenus open in the same box, as the
+    // phone's page menu does.
+    const markLayout = !pageMenuItems ? layoutContextMenuItems(items) : null;
+    const phoneMarkRows = markLayout && isMobileMenu
+      ? markLayout.rows.map((it) => ({
+        ...it,
+        icon: markRowIcon(it),
+        ...(it.submenu ? { more: it.submenu, backLabel: it.label } : {}),
+      }))
+      : null;
+    const pickMarkMenuItem = (key) => phoneMarkRows
+      .flatMap((it) => (it.more ? it.more : [it]))
+      .find((it) => it.key === key)?.onClick?.();
     const mobileTitle = (ctx.kind === 'annotation' || ctx.kind === 'group') ? 'Annotation'
       : ctx.kind === 'surveyMarker' ? 'Survey Marker'
       : ctx.kind === 'callout' ? 'Callout'
@@ -1629,6 +1680,20 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
       clearMarkMenu(el, ctx, clearBounds);
     };
 
+    // A row that opens its submenu in the same box keeps the box where it is,
+    // under the finger. Only one too tall for that spot is placed again.
+    const keepOrPlacePanel = () => {
+      const el = document.querySelector('[data-annotation-context-menu="true"]');
+      if (!el) return;
+      const was = el.style.maxHeight;
+      el.style.maxHeight = 'none';
+      const dock = document.querySelector('.mobile-pdf-dock')?.getBoundingClientRect();
+      const bottom = dock && dock.height > 0 ? dock.top : window.innerHeight;
+      if (el.getBoundingClientRect().bottom <= bottom) return;
+      el.style.maxHeight = was;
+      placePanel(el);
+    };
+
     const panel = (
       <div
         data-annotation-context-menu="true"
@@ -1655,7 +1720,8 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
           borderRadius: 'var(--radius-md)',
           boxShadow: 'var(--shadow-popover)',
           zIndex: 10000,
-          width: mobileWidth,
+          // A mark's menu is as wide as its row of five 44px icons.
+          width: phoneMarkRows ? 240 : mobileWidth,
           // The page menu is as wide as its longest row, at least 188px
           // (the Pages tab's page menu).
           minWidth: pageMenuItems ? 188 : undefined,
@@ -1687,7 +1753,7 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
       >
         {/* UX: mobile menus lead with a muted title row + divider, matching the
             demo FloatingContextMenu (styles.ts:872-889). Desktop stays title-less. */}
-        {isMobileMenu && !pageMenuItems && (
+        {isMobileMenu && !pageMenuItems && !phoneMarkRows && (
           <>
             <div style={{ color: 'var(--text-3)', font: 'var(--sheet-section)', padding: '4px 6px' }}>{mobileTitle}</div>
             <div role="separator" style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />
@@ -1703,13 +1769,22 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
             items={phonePageItems || pageMenuItems}
             mobile={isMobileMenu}
             onPick={pickPageMenuItem}
-            // A drill-down swaps the rows: place the menu again for its new height.
-            onLayout={() => placePanel(document.querySelector('[data-annotation-context-menu="true"]'))}
+            // A drill-down swaps the rows in the same spot.
+            onLayout={keepOrPlacePanel}
             hoverBg={isMobileMenu ? 'var(--surface-2)' : 'var(--hover)'}
             dangerHoverBg={isMobileMenu ? 'var(--surface-2)' : 'var(--hover)'}
           />
         )}
-        {!pageMenuItems && markLayout && (
+        {phoneMarkRows && (
+          <PhoneMarkMenu
+            key={`${ctx.kind}:${ctx.pageNumber}:${ctx.x}:${ctx.y}`}
+            quick={markLayout.quick}
+            rows={phoneMarkRows}
+            onPick={pickMarkMenuItem}
+            onLayout={keepOrPlacePanel}
+          />
+        )}
+        {markLayout && !isMobileMenu && (
           <MarkMenuBody
             key={`${ctx.kind}:${ctx.pageNumber}:${ctx.x}:${ctx.y}`}
             layout={markLayout}
@@ -1717,10 +1792,7 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
             touchRows={touchRows}
           />
         )}
-        {!pageMenuItems && !markLayout && items.flatMap((it) => (it.submenu
-          // The phone menu is one plain list: a submenu's items join it.
-          ? it.submenu.map((sub) => ({ ...sub, label: it.key === 'moveToLayer' ? `Move to ${sub.label}` : it.key === 'flip' ? `Flip ${sub.label.toLowerCase()}` : sub.label }))
-          : [it])).map((it) => (
+        {!pageMenuItems && !markLayout && items.map((it) => (
           it.separator
             ? <div key={it.key} role="separator" style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />
             : (

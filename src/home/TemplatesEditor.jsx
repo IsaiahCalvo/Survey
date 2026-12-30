@@ -1226,6 +1226,7 @@ export default function TemplatesEditor({
     };
   };
   const pickerSelectProps = ({ value, options, onPick }) => ({
+    className: 'phone-pick',
     value,
     onChange: (e) => onPick(e.target.value),
     children: options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>),

@@ -55,9 +55,6 @@ const ALLOWED = {
   // Projects Issues and Tasks fields (beta 'project-issues'): the phone
   // branch keeps the browser's wheel; desktop uses ValueSelect.
   'src/projectItems/ProjectItemsPanel.jsx': 1,
-  // Share dialog Sort by (beta 'share-extras'): the phone branch keeps the
-  // browser's wheel; desktop uses ValueSelect.
-  'src/home/AccessSortSelect.jsx': 1,
   // Other templates page size (beta 'home-templates'): the phone branch
   // keeps the browser's wheel; desktop uses ValueSelect.
   'src/home/PaperTemplatesDialog.jsx': 1,
@@ -100,4 +97,21 @@ test('ValueSelect is the shared drop-down, and its list is the topmost popover w
   assert.match(css, /\.annotation-dropdown__popover\.value-select__menu \{\s*z-index: 10000;/);
   // The trigger stays the borderless setting pill: no border anywhere.
   assert.doesNotMatch(css, /border:\s*1px/);
+});
+
+test('a phone pick list wears the app\'s own arrow, not the browser\'s', () => {
+  const css = readFileSync(join(root, 'src/components/ValueSelect.css'), 'utf8');
+  const dressed = [...css.matchAll(/select(?:\.|:is\()([^{:]*?)\)? \{\s*-webkit-appearance: none;/g)]
+    .flatMap((m) => m[1].match(/[a-z]+(?:-[a-z]+)+/g));
+  assert.ok(dressed.includes('phone-pick'));
+  // The old edit modal and the admin page are not phone screens; the grid's
+  // unit is a bare word by design (PageGridSettings.css).
+  const left = new Set(['src/PageAnnotationLayer.jsx', 'src/home/KitsAdminPage.jsx', 'src/components/PageGridSettings.jsx']);
+  const bare = [];
+  for (const file of Object.keys(ALLOWED)) {
+    if (left.has(file)) continue;
+    const text = readFileSync(join(root, file), 'utf8');
+    if (!dressed.some((name) => text.includes(name))) bare.push(file);
+  }
+  assert.deepEqual(bare, []);
 });

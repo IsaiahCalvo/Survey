@@ -471,6 +471,10 @@ html[data-theme="light"] .survey-hub {
     position: absolute;
     inset: -9px 0;
   }
+  /* "Open Walkthru" beside the import's app buttons: an 18px line of words. */
+  .suite-import-account-nav > .dialog-touch-pad::after {
+    inset: -13px -8px;
+  }
   /* The dialog field (DialogCard DIALOG_FIELD_STYLE: Rename, the prompt)
      paints 13px / 32px inline. iOS Safari zooms the page on focus of any
      field under 16px, and a finger needs 44, so touch screens get both. */
@@ -6441,12 +6445,6 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
    role / status / More the second. Rows sit in a flex column that scrolls, so
    they must not shrink below their content. */
 .access-grid { grid-template-columns: 30px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 24px; flex-shrink: 0; }
-/* Share extras (flag share-extras): the phone's own list for Sort by. */
-.access-sort-native {
-  height: 32px; padding: 0 8px; min-width: 104px; font: inherit; font-size: 12px;
-  background: var(--surface-1); color: var(--text-1); border: 1px solid var(--border-strong); border-radius: 6px;
-}
-@media (pointer: coarse) { .access-sort-native { height: 44px; } }
 /* The list under them keeps room for three rows (50px + 2px gap each, plus
    its 18px padding), so the dialog opens at the size it keeps: it used to
    open short with "Loading…", then grow ~100px and jump up (it is centred)

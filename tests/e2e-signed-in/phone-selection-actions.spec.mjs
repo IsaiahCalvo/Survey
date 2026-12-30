@@ -61,7 +61,7 @@ test('phone selection actions work by touch alone', async ({ page }) => {
     await page.touchscreen.tap(A.x, A.y);
     await hold(A.x, A.y);
     await expect(menu('Group')).toBeDisabled();
-    for (const name of ['Cut', 'Copy', 'Duplicate', 'Delete', 'Lock', 'Bring to front']) {
+    for (const name of ['Cut', 'Copy', 'Duplicate', 'Delete', 'Lock', 'Arrange']) {
       await expect(menu(name)).toBeEnabled();
     }
 

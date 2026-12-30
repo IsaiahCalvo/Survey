@@ -1213,6 +1213,17 @@ export function createKeyboardViewportController(options = {}) {
   const dropLifts = (keep = null) => {
     [...lifts.keys()].forEach((holder) => { if (holder !== keep) dropLift(holder); });
   };
+  // A window that fits above the keyboard whole is only lifted: how far it has
+  // still to go. Its lists used to scroll first, which cut the row over the
+  // field in half (Apply to pages, KAL-1018). 0 when it does not fit.
+  const wholeLiftLeft = (field) => {
+    const holder = liftHolderOf(field);
+    if (!holder) return 0;
+    const box = holder.getBoundingClientRect();
+    const visibleBottom = (Number(win.innerHeight) || 0) - Math.max(0, inset);
+    if (box.height + 2 * LIFT_TOP_GAP_PX > visibleBottom) return 0;
+    return Math.max(0, box.bottom + LIFT_TOP_GAP_PX - visibleBottom);
+  };
   const liftHolders = (field) => {
     const holder = liftHolderOf(field);
     dropLifts(holder);
@@ -1262,8 +1273,10 @@ export function createKeyboardViewportController(options = {}) {
     if (!field || !(inset > 0)) return;
     applyRooms(inset);
     const raises = desktop || inPhoneWindow(field);
-    if (raises) applyFieldRooms(field, inset);
-    revealAboveKeyboard(field, { win, inset, animate: true });
+    // The lift does this much of the way by itself; its lists do the rest.
+    const listInset = raises ? inset - wholeLiftLeft(field) : inset;
+    if (raises) applyFieldRooms(field, listInset);
+    revealAboveKeyboard(field, { win, inset: listInset, animate: true });
     if (raises) liftHolders(field);
     else dropLifts();
   };

@@ -121,6 +121,7 @@ export default function OwnExcelLayoutDialog({ store, onSaved, onClose, lineName
                   <span className="own-layout__fixed">Checklist answer (that line)</span>
                 ) : phone ? (
                   <select
+                    className="phone-pick"
                     aria-label={`What Survey writes in ${header}`}
                     value={matches[i] || LEAVE_OUT}
                     onChange={(e) => match(i, e.target.value)}

@@ -144,7 +144,7 @@ export default function PaperTemplatesDialog({ existingNames = [], onCreate, onC
               {phone ? (
                 <select
                   aria-label="Page size"
-                  className="dialog-prompt-input"
+                  className="dialog-prompt-input phone-pick"
                   style={DIALOG_FIELD_STYLE}
                   value={sizeId}
                   disabled={busy}
