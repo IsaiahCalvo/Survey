@@ -3612,12 +3612,13 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   }
   .survey-hub .templates-mobile-option {
     min-height: 44px;
-    padding: 0 16px;
+    /* 12px and 13px, the inset and the words of the rows above and below. */
+    padding: 0 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-2);
   }
   .survey-hub .templates-mobile-option--detailed {
@@ -5410,6 +5411,7 @@ button[aria-label="Edit color"]:active > span,
   }
 
   /* An empty module's note is a line in the panel too, not a dashed box. */
+  .survey-hub .templates-mobile-detail-card > .templates-mobile-modules-section > .templates-mobile-empty,
   .survey-hub .templates-mobile-detail-card > .templates-mobile-categories-section > .templates-mobile-empty {
     margin: 0 -12px;
     min-height: 44px;
@@ -5777,6 +5779,11 @@ button[aria-label="Edit color"]:active > span,
    field would come out narrower than its own text. */
 html[data-mobile-viewport="locked"] .hub-autowidth::after {
   font-size: max(16px, 1em);
+}
+/* A pick list takes no typing, so it keeps its own 13px: at 16 it was the
+   biggest word on the page. */
+html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select {
+  font-size: 13px !important;
 }
 
 /* In Select mode the phone's section header becomes the selection bar: the
