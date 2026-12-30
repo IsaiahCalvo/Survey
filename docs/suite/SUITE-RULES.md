@@ -653,6 +653,24 @@ the bar is 36px tall.
   other two rows. A pick is one undo step and never changes the box's size.
 - The screen, the typing box, the print and the exported PDF agree.
 
+### Arrowheads
+
+Owner, 2026-12-30 (KAL-1060): the head stays in proportion to the line as the
+line is resized.
+
+- A head takes its size from the line's thickness, and never takes more than
+  3/8 of the line's length. A short arrow has a small head that grows as you
+  pull the line out, then holds. Two heads leave a quarter of the line between
+  them. It is the same for every kind of end.
+- The length is the whole line, along its bends. A callout uses the leg its
+  head sits on.
+- There is no separate head size setting. Line thickness sets it.
+- A picker's small sample shows the head at full size.
+- The screen, the hover outline, the print and the exported PDF agree.
+- The number is `HEAD_LENGTH_SHARE`: Survey `src/utils/lineRenderHelpers.js`
+  (the source), Walkthru's copy of that file, Plot
+  `src/document/drawing-geometry.ts`.
+
 ### Icons come from one file
 
 Survey's `scripts/build-suite-icons.mjs` draws every icon in `src/Icons.jsx`
@@ -668,6 +686,28 @@ The same two tools in every app: the closed hand is **Pan** (M), the round
 arrow is **Rectangle Select** (V). Space held down pans from any tool, with
 the open hand cursor, then the closed hand while it drags. Rectangle Select
 has the plain arrow cursor over the page.
+
+### Square and circle snap
+
+Owner, 2026-12-30 (KAL-1061), after a recording of Drawboard: a shape should
+help you make a perfect square or circle, but never force it.
+
+- While you draw or resize a Rectangle, an Ellipse or a Cloud (a Survey Marker
+  too), and its sides come close to equal, it settles on the longer side. A
+  thin blue line from corner to corner shows while it is held. Pull on and it
+  lets go.
+- Close is 10 screen px with a mouse and 16 with a finger or a pen, and never
+  more than a tenth of the longer side. Zoom in for finer control.
+- A shape you left a little off square stays that way, and a side grabber pulls
+  a square free at once.
+- Alt draws freely, and the snapping switch (Shift+S) turns it off. Shift still
+  holds a hard square.
+- Lining up with another mark's edge wins. The free side then follows it.
+
+The rule and its numbers live in one file, `squareSnap.js`: Survey holds the
+source (`src/utils/squareSnap.js`), Walkthru
+(`apps/web/src/vendor/survey-viewer/src/utils/`) and Plot
+(`src/vendor/survey-feel/`) carry it byte for byte.
 
 ### The Share menu
 

@@ -187,10 +187,11 @@ export const MARKUP_COLOURS = Object.freeze([
 /** A width step in image pixels: base widths are for a 1000 px long edge. */
 export const strokeScale = (imgW, imgH) => Math.max(1, Math.max(Number(imgW) || 0, Number(imgH) || 0) / 1000);
 
-/** Arrow head points for a shaft from (x1,y1) to (x2,y2). */
+/** Arrow head points for a shaft from (x1,y1) to (x2,y2). The head keeps to 3/8
+    of the shaft, as on a drawing (HEAD_LENGTH_SHARE in lineRenderHelpers.js). */
 export function arrowHead(x1, y1, x2, y2, width) {
   const len = Math.hypot(x2 - x1, y2 - y1) || 1;
-  const head = Math.max(10, width * 4);
+  const head = Math.min(Math.max(10, width * 4), len * 0.375);
   const ux = (x2 - x1) / len;
   const uy = (y2 - y1) / len;
   const bx = x2 - ux * head;

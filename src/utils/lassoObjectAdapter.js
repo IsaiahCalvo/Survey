@@ -2,7 +2,7 @@ import { createInkPathAffine } from './inkGeometryTransform.js';
 import { boundsOfPoints } from './arrayExtrema.js';
 import { normalizeOperationalInkPath } from './inkPathNormalization.js';
 import { commandsToPolylines, sweptDiskPolygon } from './paperAnnotationGeometry.js';
-import { buildArrowheadRenderSpec, ARROWHEAD_STYLES, lineEndingGeometryOf } from './lineRenderHelpers.js';
+import { buildArrowheadRenderSpec, ARROWHEAD_STYLES, lineEndingGeometryOf, pathLength } from './lineRenderHelpers.js';
 import { distanceToLineSegment, getCurveEndAngle, getPointOnCurve } from './lineGeometry.js';
 import { computeLineBboxCenter, getAnnotationBBox, getLineEndpoints } from './svgBoundingBox.js';
 import { getCounterRenderGeometry } from './counterGeometry.js';
@@ -177,7 +177,7 @@ const geometryFromLine = (annotation, offset = { x: 0, y: 0 }) => {
     ...strokeOutlines(centerline, strokeWidth / 2),
     ...arrowheadOutlines(buildArrowheadRenderSpec(
       arrowStyle, end.x, end.y, arrowAngle, annotation.stroke || '#000', strokeWidth,
-      { geometry: lineEndingGeometryOf(annotation) },
+      { geometry: lineEndingGeometryOf(annotation), length: pathLength(centerline) },
     )),
   ];
   const angle = Number(annotation.angle) || 0;
@@ -406,6 +406,7 @@ export function calloutToLassoGeometry(callout, pageWidth, pageHeight) {
     ...arrowheadOutlines(buildArrowheadRenderSpec(
       arrowStyle, arrowTip.x, arrowTip.y, arrowAngle,
       callout.style?.lineColor || callout.lineColor || '#000', radius * 2,
+      { length: Math.hypot(arrowTip.x - knee.x, arrowTip.y - knee.y) },
     )),
     rectangleOutline(textLeft, textTop, textWidth, textHeight, 0, radius),
   ]);

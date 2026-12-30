@@ -35,6 +35,8 @@ import {
   insetOpenPolylinePoints,
   lineEndingBodyInset,
   arrowheadShapePathD,
+  groupArrowHeadSize,
+  pathLength,
 } from './lineRenderHelpers.js';
 // UX 2026-04-21: Imported revision-clouds rebuild their scalloped geometry
 // from the live effective box/points on every render so the number of humps
@@ -925,10 +927,11 @@ const renderArrowheadFromSpec = (spec) => {
  * @param {number} angleDeg - Rotation angle in degrees
  * @param {string} color - Stroke/fill color
  * @param {number} sw - Base line strokeWidth
+ * @param {number} [length] - The line's length: a short line gets a smaller head
  * @returns {React.ReactElement|null}
  */
-export const renderArrowhead = (style, tipX, tipY, angleDeg, color, sw) => {
-  const spec = buildArrowheadRenderSpec(style, tipX, tipY, angleDeg, color, sw);
+export const renderArrowhead = (style, tipX, tipY, angleDeg, color, sw, length) => {
+  const spec = buildArrowheadRenderSpec(style, tipX, tipY, angleDeg, color, sw, { length });
   return renderArrowheadFromSpec(spec);
 };
 
@@ -1197,7 +1200,7 @@ export const renderArrow = (obj, index) => {
   const dy = y2 - y1;
   const angleRad = Math.atan2(dy, dx);
   const angleDeg = angleRad * (180 / Math.PI);
-  const headSize = Math.max(6, (obj.strokeWidth || 2) * 3);
+  const headSize = groupArrowHeadSize(obj.strokeWidth || 2, Math.hypot(dx, dy));
 
   // Shorten line so it ends at the back of the centered arrowhead
   const lineEndX = arrowHead ? x2 - (headSize / 3) * Math.cos(angleRad) : x2;
@@ -1458,19 +1461,19 @@ export const renderPolyline = (obj, index) => {
   // print flattener uses the same helpers.
   // Heads set from the bar carry Drawboard's sizes (geometry), as a Line's do.
   const { startStyle: plStartStyle, endStyle: plEndStyle, interiorColor: plInterior, geometry: plGeometry } = resolveLineEndingStyles(obj);
-  const plHeadOptions = { fill: plInterior, geometry: plGeometry };
   // A curved polyline draws its spans as true cubics (polySpline.js), so it
   // stays smooth at any zoom; its endings sit on the curve's own tangent.
   const splineStep = polySplineStep(obj);
   const drawnPoints = splineStep ? smoothPolylinePoints(obj) : obj.points;
+  const plHeadOptions = { fill: plInterior, geometry: plGeometry, length: pathLength(drawnPoints) };
   const first = drawnPoints[0];
   const second = drawnPoints[1];
   const beforeLast = drawnPoints[drawnPoints.length - 2];
   const last = drawnPoints[drawnPoints.length - 1];
   const stroke = obj.stroke || '#000';
   const strokeWidth = obj.strokeWidth || 1;
-  const startInset = lineEndingBodyInset(plStartStyle, strokeWidth, plGeometry);
-  const endInset = lineEndingBodyInset(plEndStyle, strokeWidth, plGeometry);
+  const startInset = lineEndingBodyInset(plStartStyle, strokeWidth, plGeometry, plHeadOptions.length);
+  const endInset = lineEndingBodyInset(plEndStyle, strokeWidth, plGeometry, plHeadOptions.length);
   const curveD = splineStep ? splinePathD(obj.points, splineStep, startInset, endInset) : null;
   const bodyPointsStr = curveD ? null : insetOpenPolylinePoints(
     obj.points,
@@ -2121,7 +2124,8 @@ export const renderCallout = (callout, index, pageSize, calculateConnection, hid
     * 180 / Math.PI
   );
   const arrowheadSpec = buildArrowheadRenderSpec(
-    arrowheadStyle, arrowTip.x, arrowTip.y, arrowAngleDeg, lineColor, lineThickness
+    arrowheadStyle, arrowTip.x, arrowTip.y, arrowAngleDeg, lineColor, lineThickness,
+    { length: Math.hypot(arrowTip.x - connection.line2Start.x, arrowTip.y - connection.line2Start.y) },
   );
   // UX: shorten line2 into the back of the arrowhead for SOLID_TRIANGLE /
   // OPEN_TRIANGLE so the line tail doesn't poke through — same formula the
@@ -2130,7 +2134,7 @@ export const renderCallout = (callout, index, pageSize, calculateConnection, hid
   let line2EndY = arrowTip.y;
   if (arrowheadStyle === ARROWHEAD_STYLES.SOLID_TRIANGLE
       || arrowheadStyle === ARROWHEAD_STYLES.OPEN_TRIANGLE) {
-    const headSize = Math.max(8, lineThickness * 3);
+    const { headSize } = arrowheadSpec;
     const angleRad = arrowAngleDeg * Math.PI / 180;
     line2EndX = arrowTip.x - (headSize / 3) * Math.cos(angleRad);
     line2EndY = arrowTip.y - (headSize / 3) * Math.sin(angleRad);
