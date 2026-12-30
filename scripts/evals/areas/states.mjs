@@ -51,7 +51,8 @@ async function scan(t, page, within, theme) {
     const [was, now] = [plain, lit].map((v) => (/^rgb\(/.test(v) ? v.match(/\d+/g).map(Number) : null));
     if (!c.chosen && was && now && plain !== lit && Math.max(...was.map((v, k) => Math.abs(v - now[k]))) < 5) wrong.push(`${c.name}: the mouse hardly changes its fill (${plain} to ${lit})`);
     const [atRest, atOver, atDown] = [rest, over, down].map((png) => fillOf(t, png));
-    if (c.chosen && Math.abs(atRest - atOver) > 2) wrong.push(`${c.name}: chosen, and the mouse changes its fill (${atRest} to ${atOver})`);
+    // (A tooltip's shadow over it is not its fill.)
+    if (c.chosen && plain !== lit && Math.abs(atRest - atOver) > 2) wrong.push(`${c.name}: chosen, and the mouse changes its fill (${atRest} to ${atOver})`);
     if (theme === 'light' ? atDown > atOver + 2 : atDown > atRest + 2 && atDown > atOver) wrong.push(`${c.name}: a press makes it lighter (${atOver} to ${atDown})`);
   }
   return { count: all.length, wrong };

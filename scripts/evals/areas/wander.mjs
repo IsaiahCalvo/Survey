@@ -16,7 +16,7 @@ const LOOK = () => {
   for (const e of floats) { const r = e.getBoundingClientRect(); if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push(`out of the window: ${name(e)}`); }
   const menus = floats.filter((e) => e.matches('[role=menu],[role=listbox]')); if (menus.length > 2) bad.push(`${menus.length} menus at once: ${menus.map(name).join(' | ')}`);
   for (const e of document.querySelectorAll('.left-rail__panel')) if (shown(e) && !e.innerText.trim() && !e.querySelector('input,img,canvas,svg')) bad.push('an empty side panel');
-  for (const e of document.querySelectorAll('button')) if (shown(e) && !e.closest('[data-svg-annotation-layer]') && !e.innerText.trim() && !e.querySelector('svg,img,canvas,span,i,div') && !getComputedStyle(e).backgroundImage.includes('url') && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)') bad.push(`a button with nothing in it: ${name(e)}`);
+  for (const e of document.querySelectorAll('button')) if (shown(e) && !e.closest('[data-svg-annotation-layer]') && !e.innerText.trim() && !e.querySelector('svg,img,canvas,span,i,div') && getComputedStyle(e).backgroundImage === 'none' && getComputedStyle(e, '::before').content === 'none' && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)') bad.push(`a button with nothing in it: ${name(e)}`);
   const rail = {}; if (!document.querySelector('[role=dialog]')) for (const e of document.querySelectorAll('button')) { const r = e.getBoundingClientRect(); if (shown(e) && r.right <= 49 && r.width >= 20) rail[name(e)] = `${Math.round(r.x)},${Math.round(r.y)}`; }
   return { bad, rail };
 };
@@ -46,7 +46,8 @@ async function wander(t, page, doc, seed, steps, after = null) {
     if (!await page.evaluate(() => [...document.querySelectorAll('.survey-pdfjs-page-div')].some((e) => e.offsetParent))) { say('the page is gone'); break; }
   }
   for (let i = 0; i < 5; i += 1) await t.key(page, 'Escape', 160);
-  const left = await page.evaluate(() => [...document.querySelectorAll('[role=dialog],[role=menu],[role=listbox]')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().width > 2).map((e) => (e.getAttribute('aria-label') || e.innerText).trim().slice(0, 40)));
+  // A side panel is meant to stay.
+  const left = await page.evaluate(() => [...document.querySelectorAll('[role=dialog],[role=menu],[role=listbox]')].filter((e) => !e.closest('.left-rail__panel') && !/^History$/.test(e.getAttribute('aria-label') || '') && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().width > 2).map((e) => (e.getAttribute('aria-label') || e.innerText).trim().slice(0, 40)));
   return { did, wrong, checks, left, first };
 }
 export { wander, dice };
@@ -56,12 +57,18 @@ export default seeds.map((seed) => ({
   name: `anything in any order, and the window stays whole (seed ${seed})`, kind: 'works',
   async run(t) {
     const user = await t.makeUser('wander'); const doc = await t.makeDoc(user, { name: `Wander ${seed} ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) });
-    const page = await t.openWindow({ user, theme: seed % 2 ? 'dark' : 'light' }); await t.openDoc(page, doc); page.faults.length = 0;
+    const page = await t.openWindow({ user, theme: seed % 2 ? 'dark' : 'light', ...(seed % 3 ? {} : { width: 1100, height: 720 }) }); await t.openDoc(page, doc); page.faults.length = 0;
     const walk = await wander(t, page, doc, seed, Number(process.env.STEPS || 45)); const wrong = walk.wrong;
     if (walk.left.length) wrong.push(`after Escape five times still open: ${walk.left.join(' | ')}`);
-    await t.idle(page); await t.settled(doc, 9000); const end = [await t.marks(page, 1), await t.marks(page, 2), await t.marks(page, 3)];
-    await page.reload({ waitUntil: 'domcontentloaded' }); await t.drawn(page, 1800); await t.idle(page); const again = [await t.marks(page, 1), await t.marks(page, 2), await t.marks(page, 3)];
-    end.forEach((m, n) => { if (m && again[n] && !t.sameMarks(m, again[n])) wrong.push(`after a reload page ${n + 1} is not what it was: ${m.length} marks, then ${again[n].length}${m.length === again[n].length ? ` (${m.findIndex((x, k) => JSON.stringify(x) !== JSON.stringify(again[n][k]))} differs)` : ''}; steps: ${walk.did.join(', ')}`); });
+    await t.idle(page); const all = async () => [await t.marks(page, 1), await t.marks(page, 2), await t.marks(page, 3)]; // An undo may have been the last step: bring that back first, or the redos below go past the start.
+    for (let i = 0; i < 12 && await t.button(page, 'Redo').isEnabled().catch(() => false); i += 1) await t.key(page, 'Control+Shift+z', 260);
+    const end = await all();
+    const turns = 6; for (let i = 0; i < turns; i += 1) await t.key(page, 'Control+z', 260); const back = await all(); for (let i = 0; i < turns; i += 1) await t.key(page, 'Control+Shift+z', 260); await t.wait(500);
+    // A page out of sight has no marks to read; only what was read both times counts.
+    const same = (a, b) => a.every((m, n) => !m || !b[n] || t.sameMarks(m, b[n])); const redone = await all(); if (!same(end, redone)) wrong.push(`${turns} undos and ${turns} redos do not give the page back: ${end.map((m) => m?.length)} marks, after undo ${back.map((m) => m?.length)}, then ${redone.map((m) => m?.length)}; steps: ${walk.did.join(', ')}`);
+    await t.idle(page); await t.settled(doc, 9000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await t.drawn(page, 1800); await t.idle(page); const again = await all();
+    redone.forEach((m, n) => { if (m && again[n] && !t.sameMarks(m, again[n])) wrong.push(`after a reload page ${n + 1} is not what it was: ${m.length} marks, then ${again[n].length}${m.length === again[n].length ? ` (${m.findIndex((x, k) => JSON.stringify(x) !== JSON.stringify(again[n][k]))} differs)` : ''}; steps: ${walk.did.join(', ')}`); });
     // One fault costs a tenth: a walk of 45 steps must not hide it.
     return { score: Math.max(0, 1 - wrong.length / 10), note: wrong.join('; ') || `${walk.checks} steps` };
   },

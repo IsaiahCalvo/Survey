@@ -347,13 +347,13 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
               </div>
             )}
             {plusOn && !markMode && (
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, fontSize: 13, color: 'var(--text-2)' }}>
+              <label className="measure-scale__check">
                 <input type="checkbox" data-measure-apply-existing="true" checked={resetOwn} onChange={(e) => setResetOwn(e.target.checked)} />
                 Apply to existing measurements (ones on their own scale too)
               </label>
             )}
             {plusOn && !markMode && (
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, fontSize: 13, color: 'var(--text-2)' }}>
+              <label className="measure-scale__check">
                 <input type="checkbox" data-measure-set-default="true" checked={setDefault} onChange={(e) => setSetDefault(e.target.checked)} />
                 Set as default (new drawings start at this scale)
               </label>
