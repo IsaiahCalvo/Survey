@@ -1112,7 +1112,9 @@ export function buildWalkMarkers(input) {
       const other = !isTarget && !isWaitingMarker(prior.marker) && Boolean(clean(prior.marker.categoryId)) && hasOtherCategory(prior.marker, type, renames);
       const follow = other && !underPlot && Boolean(target) && priorBaseline?.category === prior.marker.categoryId && !hasAnswers(prior.marker);
       if (other && !follow) otherCategory.push({ name: clean(prior.marker.name) || clean(node.title) || 'No Tag', category: clean(type.doorType) || clean(type.name) });
-      const given = isTarget || follow || isWaitingMarker(prior.marker) ? category.id : priorBaseline?.category;
+      // One that waits goes on waiting for the Category Plot named, also when the walk has another word for it.
+      const waitsForPlot = underPlot && !target && isWaitingMarker(prior.marker);
+      const given = !waitsForPlot && (isTarget || follow || isWaitingMarker(prior.marker)) ? category.id : priorBaseline?.category;
       const answers = withAnswers(prior.marker.checklistResponses, node, (!follow && settledIn) || category, !settledIn && !target, priorBaseline?.answers);
       answersLeft += answers.left;
       const nextNote = (noteText || incomingAudioRefs.length)
@@ -1126,6 +1128,7 @@ export function buildWalkMarkers(input) {
         ...prior.marker,
         ...again.words,
         ...keptCategory(prior.marker, fromWalk, follow),
+        ...(waitsForPlot ? { categoryId: prior.marker.categoryId, libraryEntryId: prior.marker.libraryEntryId ?? fromWalk.libraryEntryId } : {}),
         // One that keeps its own stays under the name that one came with, and is named again the next time.
         ...((underPlot || (other && !follow)) && prior.marker.suiteCategory ? { suiteCategory: prior.marker.suiteCategory } : {}),
         ...merged,
