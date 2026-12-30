@@ -46,7 +46,9 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
     const index = drawing.files.length;
     drawing.files.push(floor.id);
     drawing.pageIds.push(pageOf.get(floor.id)?.pageId);
-    drawing.pageNames.push(pdfName(walk.walk?.name, floor, walk.floors.length));
+    // A walk named after its only drawing says that name once: "Plan, page 2", not "Plan - Plan, page 2".
+    const sameName = walk.floors.length > 1 && floor.name !== drawing.name && drawing.name === String(walk.walk?.name || '').trim();
+    drawing.pageNames.push(sameName ? `${floor.name}.pdf` : pdfName(walk.walk?.name, floor, walk.floors.length));
     drawing.asset = { storage_path: drawing.files.length > 1 ? `${PAGE_FILE}${drawingId}` : floor.id, format: 'pdf' };
     drawing.nodes.push(...floor.nodes.map((node) => ({ ...node, page_index: index })));
     drawing.markups.push(...(floor.markups || []).map((markup) => ({ ...markup, pageNumber: index + 1 })));
