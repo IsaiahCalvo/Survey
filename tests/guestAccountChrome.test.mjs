@@ -43,20 +43,17 @@ test('with no account Settings opens on what this device keeps, never on account
   assert.match(ACCOUNT_SETTINGS, /\{!guest && <section className="account-section" aria-labelledby="account-actions-heading">/);
 });
 
-test('authenticated account menu consumes the first outside click before content can activate', () => {
+test('one press outside the account menu closes it and still does its own job (R1, KAL-1065)', () => {
   const profileMenu = HUB_SHELL.slice(
     HUB_SHELL.indexOf('const ProfileMenu'),
     HUB_SHELL.indexOf('const MobileRailNav'),
   );
 
-  assert.doesNotMatch(profileMenu, /addEventListener\(['"]mousedown['"]/);
-  assert.match(profileMenu, /className="profile-menu-scrim"/);
-  assert.match(profileMenu, /event\.preventDefault\(\);\s*event\.stopPropagation\(\);/s);
+  assert.match(profileMenu, /<DismissBarrier\s+active=\{open\}\s+insideRefs=\{\[ref, menuRef\]\}/);
   assert.match(profileMenu, /setOpen\(false\);\s*setConfirmSignOut\(false\);/s);
-  assert.match(
-    HUB_CSS,
-    /\.survey-hub \.profile-menu-scrim\s*\{[^}]*position:\s*fixed;[^}]*inset:\s*0;[^}]*z-index:\s*49;/s,
-  );
+  // No cover over the window: it would eat the press.
+  assert.doesNotMatch(profileMenu, /scrim/);
+  assert.doesNotMatch(HUB_CSS, /profile-menu-scrim/);
 });
 
 test('authenticated account menu identifies the exact app build without a global overlay', () => {

@@ -106,7 +106,7 @@ for the first).
 | Desktop tool bar More (⋯) menu (narrow windows only, w42 2026-09-26) — a pill opened from inside it stacks on top of it | light | R1, R2, R5 (Escape closes the pill's menu first, then More), R6 |
 | Zoom/fit menu, Survey export menus, Survey module/template/marker dropdowns, page right-click menu, Spaces export menu, annotation right-click menu | light | R1, R2, R5 via `watchLightPopover` |
 | Phone strip dropdowns, header page/zoom, More menu, sync details | light | R1 (the old first-tap swallow is gone), R2, R5 |
-| Home: document/project/template "…" menus, sort/filter menus, title switcher, Bookmarks add menu, sync details, print page list, Manage Team menus | light | R1 (the old first-tap swallow is gone), toggles on their own opener |
+| Home: document/project/template "…" menus, sort/filter menus, title switcher, account menu (its cover over the window went, KAL-1065), Bookmarks add menu, sync details, print page list, Manage Team menus | light | R1 (the old first-tap swallow is gone), toggles on their own opener |
 | Text editor on the page | typing | R3 |
 | Home search, Manage Team search, the right rail's page and zoom fields | typing | R3 (as before) |
 | Phone colour picker sheet | blocking | R4 (its backdrop tap only closes it) |
