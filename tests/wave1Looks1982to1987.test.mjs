@@ -50,7 +50,7 @@ test('#1984: the Share / Export menu stays for its exit, marked closing, inert',
 
 test('#1984: suite phone menu rows use the shared menu text, inset and gap', () => {
   const hub = read('src/home/hub.css');
-  const phone = hub.slice(hub.indexOf('@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {\n  .hub-menu__item {'));
+  const phone = hub.slice(hub.indexOf('@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {\n  .hub-menu__item {'));
   assert.match(phone, /html\[data-look="suite"\] \.hub-menu__item \{\s*gap: var\(--menu-item-gap\);\s*padding: 0 var\(--menu-item-pad-x\);\s*font: var\(--menu-font\);/);
   const tokens = read('src/styles/tokens.css');
   assert.match(tokens, /--menu-font: 400 13px\/16px var\(--font-ui\);/);

@@ -252,7 +252,7 @@
    × left the words a 165px column, so the notice stood 350px tall over the
    page. On a narrow screen the text takes the first line with the ×, and the
    links drop to their own line under the text. */
-@media screen and (max-width: 599px), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
+@media screen and (max-width: 599px), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   .storage-banner {
     flex-wrap: wrap;
     row-gap: 8px;
@@ -282,7 +282,7 @@
    "Live sync is offline" as a ~250px box over the top of the page. For the
    codes in PHONE_BRIEF_BY_CODE the phone keeps one row: the triangle, the
    heading over a short line, Retry, and the cross. */
-@media screen and (max-width: 599px), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
+@media screen and (max-width: 599px), screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   .storage-banner--brief {
     flex-wrap: nowrap;
     align-items: center;

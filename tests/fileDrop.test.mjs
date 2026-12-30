@@ -164,7 +164,7 @@ test('stray-drop guard refuses unclaimed file drags only, and is idempotent', ()
 });
 
 test('phone layout (the shared screen rule) takes no drops; desktop does', () => {
-  const PHONE_Q = 'screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse)';
+  const PHONE_Q = 'screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5)';
   const win = (w, h) => ({ screen: { width: w, height: h }, matchMedia: (q) => ({ matches: q === PHONE_Q && Math.min(w, h) < 600 }) });
   assert.equal(isPhoneLayout(win(390, 844)), true, 'iPhone upright');
   assert.equal(isPhoneLayout(win(844, 390)), true, 'iPhone sideways');

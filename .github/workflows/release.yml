@@ -86,18 +86,18 @@ jobs:
         run: |
           for arch in arm64 x64; do
             hdiutil attach "dist/Survey-mac-$arch.dmg" -nobrowse -readonly -mountpoint "/tmp/survey-$arch"
-            codesign --verify --deep --strict --verbose=2 "/tmp/survey-$arch/survey.app"
+            codesign --verify --deep --strict --verbose=2 "/tmp/survey-$arch/Survey.app"
           done
           mine="$([ "$(uname -m)" = arm64 ] && echo arm64 || echo x64)"
-          cp -R "/tmp/survey-$mine/survey.app" /tmp/survey.app
-          node scripts/check-desktop-app.mjs /tmp/survey.app/Contents/MacOS/survey
+          cp -R "/tmp/survey-$mine/Survey.app" /tmp/Survey.app
+          node scripts/check-desktop-app.mjs /tmp/Survey.app/Contents/MacOS/Survey
 
       - name: Install the Windows app, and start it without and with the internet
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           Start-Process -Wait -FilePath dist/Survey-windows.exe -ArgumentList '/S'
-          node scripts/check-desktop-app.mjs "$env:LOCALAPPDATA/Programs/survey/survey.exe"
+          node scripts/check-desktop-app.mjs "$env:LOCALAPPDATA/Programs/survey/Survey.exe"
 
       - name: Keep the installers for the release
         uses: actions/upload-artifact@v7

@@ -63,7 +63,7 @@ test('tablet pass: the Documents header search gives way so Upload stays on scre
   assert.match(css, /\.survey-hub \.header > \.actions \{ min-width: 0; \}/);
   assert.match(css, /\.survey-hub \.header > \.actions > \.documents-desktop-search \{ min-width: 140px; \}/);
   assert.match(css, /\.documents-desktop-search > \.hub-search \{ max-width: 100%; \}/);
-  assert.match(css, /\(min-device-width: 600px\) and \(min-device-height: 600px\) and \(max-width: 800px\), screen and \(not \(pointer: coarse\)\) and \(max-width: 800px\) \{\n\s*\.survey-hub \.header:has\(> \.actions > \.documents-desktop-search\) \{ flex-wrap: wrap; row-gap: 8px; \}/);
+  assert.match(css, /\(min-device-width: 600px\) and \(min-device-height: 600px\) and \(max-width: 800px\), screen and \(not \(pointer: coarse\)\) and [^{]* and \(max-width: 800px\) \{\n\s*\.survey-hub \.header:has\(> \.actions > \.documents-desktop-search\) \{ flex-wrap: wrap; row-gap: 8px; \}/);
 });
 
 test('tablet pass: review pickers stack in a narrow preview pane', () => {

@@ -113,7 +113,7 @@
    bottom sheet (z 7200+), so an eraser "Undo" was invisible. On a phone it
    sits just above the dock and above every sheet; --mobile-viewer-dock-height
    already includes the home-indicator inset (mobilePdfViewer.css). */
-@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse) {
+@media screen and (max-device-width: 599px) and (pointer: coarse), screen and (max-device-height: 599px) and (pointer: coarse), screen and (max-device-width: 599px) and (hover: none), screen and (max-device-height: 599px) and (hover: none), screen and (max-device-width: 599px) and (any-pointer: coarse) and (max-device-aspect-ratio: 5/9), screen and (max-device-height: 599px) and (any-pointer: coarse) and (min-device-aspect-ratio: 9/5) {
   html.survey-viewer-open .undo-toast {
     bottom: calc(var(--mobile-viewer-dock-height, 62px) + 8px);
     left: calc(50% + var(--mobile-rail-w, 36px) / 2); /* beside the tool rail, as the notices (marksHidden.css) */
@@ -158,7 +158,7 @@
    footer while the panel is up. The left Pages panel has no bottom buttons and
    the zoom / page / fit controls live in the 48px rail, which the centred
    toast never reaches. Phones keep their own placement above. */
-@media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) {
+@media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5)))) {
   html:has(.survey-rail__foot) .undo-toast {
     bottom: 48px;
   }
