@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setImmediate } from 'node:timers/promises';
+import { archiveTrouble } from '../src/home/projectNameRules.js';
 import { archivedMessage } from '../src/home/documentSelection.js';
 import { createToastStore } from '../src/utils/toastQueue.js';
 import { failureWords } from '../src/utils/failureWords.js';
@@ -37,6 +38,7 @@ function setup(archive, refresh = async () => {}, restore = success) {
     console: { error() {} },
     serializeError: String,
     failureWords,
+    archiveTrouble,
   };
   const run = new Function(...Object.keys(deps), body + '\nreturn hubDeleteDocuments;')(...Object.values(deps));
   return { run, scope, undo, notices, attempts, restores, visible: () => scope.current.documents.map((f) => f.id).sort() };
@@ -185,7 +187,7 @@ test('a pending Undo blocks a repeat archive and inserts only confirmed restorat
   finish();
   await setImmediate();
   assert.deepEqual(s.visible(), ['a', 'c']);
-  assert.equal(s.notices.at(-1).message, 'Denied');
+  assert.equal(s.notices.at(-1).message, 'Couldn’t restore Two.pdf. Denied');
   assert.equal(await s.run([a]), true);
   assert.equal(s.undo.at(-1).count, 1);
 });

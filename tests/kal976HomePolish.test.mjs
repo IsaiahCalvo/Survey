@@ -51,7 +51,7 @@ test('focus moved by a tap or a click shows no tooltip', () => {
 
 test('an Archive that cannot load says so in plain words and tries again', () => {
   const screen = read('home/ArchiveScreen.jsx');
-  assert.match(screen, /Couldn&apos;t load your archive\. Check your connection and try again\./);
+  assert.match(screen, /failureWords\('Couldn’t load your archive', error\)/);
   assert.doesNotMatch(screen, /error\?\.message/);
   const container = read('home/ArchiveScreenContainer.jsx');
   assert.match(container, /useAutoRetryLoad\(loadFailed, refresh\)/);
