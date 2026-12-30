@@ -35,6 +35,7 @@ import {
   meterBulkImport,
   nextImportTurn,
 } from '../utils/bulkImportMeter.js';
+import { viewMotionWait } from '../utils/viewMotion.js';
 import {
   ANNOTATION_HYDRATION_PREVIEW_SOURCE,
   ANNOTATION_HYDRATION_UNAVAILABLE_SOURCE,
@@ -443,6 +444,7 @@ export function useAnnotationDoc({
   const heldScreenRef = useRef(null);
   const importMsPerMarkRef = useRef(0);
   const importTurnRef = useRef(null);
+  const importHeldSinceRef = useRef(null);
   const importDrainWaitersRef = useRef([]);
   const captureIntoStoreRef = useRef(null);
   // w29 preview: what the viewer held before the first early paint for this
@@ -1405,7 +1407,10 @@ export function useAnnotationDoc({
     nextImportTurn().then(() => {
       if (importTurnRef.current !== turn) return; // another document, or none
       const pause = capturePauseRef?.current;
-      const pausedFor = pause?.held ? 1500 : (pause?.until || 0) - Date.now();
+      // A share takes 40 to 60 ms: it waits while the page scrolls or zooms.
+      const moving = viewMotionWait(importHeldSinceRef.current);
+      if (moving > 0) importHeldSinceRef.current ??= performance.now();
+      const pausedFor = Math.max(moving, pause?.held ? 1500 : (pause?.until || 0) - Date.now());
       if (pausedFor > 0) {
         setTimeout(() => {
           if (importTurnRef.current !== turn) return;
@@ -1415,6 +1420,7 @@ export function useAnnotationDoc({
         return;
       }
       importTurnRef.current = null;
+      importHeldSinceRef.current = null;
       captureIntoStoreRef.current?.(byPageRef.current, { importTurn: true });
     });
   }

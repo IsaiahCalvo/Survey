@@ -138,9 +138,20 @@ function rememberVisitorChoice() {
   try { globalThis.sessionStorage?.setItem(VISITOR_KEY, '1'); } catch { /* private window */ }
 }
 
-export const useOptionalAuth = () => {
-  const { isAuthenticated, loading } = useAuth();
+export const useOptionalAuth = ({ documentOpen = false } = {}) => {
+  const { isAuthenticated, loading, restoringStoredSession } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
+  // A sign-in that ends while a document is open (Sign out itself reloads the
+  // page). The notice over the page says so and signs in right there; this
+  // card came up over it, on top of the mark being drawn. It waits for Home.
+  const [endedInDocument, setEndedInDocument] = useState(false);
+  const [wasSignedIn, setWasSignedIn] = useState(false);
+  // A saved sign-in still being checked at start is not one yet.
+  const signedIn = isAuthenticated && !restoringStoredSession;
+  if (wasSignedIn !== signedIn) {
+    setWasSignedIn(signedIn);
+    setEndedInDocument(!isAuthenticated && documentOpen);
+  } else if (endedInDocument && !documentOpen) setEndedInDocument(false);
   const [authPromptDismissed, setAuthPromptDismissed] = useState(visitorChoseNoAccount);
   // The card covers the notice in an open document, so it says itself why it came.
   const wasSignedInRef = useRef(false);
@@ -173,13 +184,13 @@ export const useOptionalAuth = () => {
   }, [loading, isAuthenticated]);
 
   useEffect(() => {
-    if (!loading && !isAuthenticated && !authPromptDismissed && !showAuthModal && !visitorChoseNoAccount()) {
+    if (!loading && !isAuthenticated && !authPromptDismissed && !endedInDocument && !showAuthModal && !visitorChoseNoAccount()) {
       // Skip auth modal in dev test mode (eliminated from production builds)
       if (import.meta.env.DEV && window.__devTestPdf) return;
       // Show modal immediately for non-authenticated users
       setShowAuthModal(true);
     }
-  }, [loading, isAuthenticated, authPromptDismissed, showAuthModal]);
+  }, [loading, isAuthenticated, authPromptDismissed, showAuthModal, endedInDocument]);
 
   // 2026-10-07 (phone loading): once someone is signed in, the sign-in sheet
   // has nothing left to do. A saved sign-in that only got through after the

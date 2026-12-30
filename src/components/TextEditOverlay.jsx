@@ -35,6 +35,7 @@ import { flushSync } from 'react-dom';
 import { isTextColorValue } from '../utils/textColorOpacity';
 import {
   buildPlainTextContentStyle,
+  wordsOnPaper,
   buildCalloutTextContentStyle,
 } from '../utils/svgAnnotationRenderers.jsx';
 import {
@@ -1333,6 +1334,10 @@ export default function TextEditOverlay({
         >
           <div
             data-callout-row={isCallout ? s.verticalAlign || 'middle' : undefined}
+            // Dark pages: black words typed on the page show in soft white.
+            data-words-on-paper={wordsOnPaper(isNewText
+              ? s.backgroundColor
+              : (annotationData?.backgroundColor || annotationData?.data?.boxFill))}
             style={{
               position: 'absolute',
               left: pad,

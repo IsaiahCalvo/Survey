@@ -1687,6 +1687,12 @@ const safely = (place) => (
   typeof CSS !== 'undefined' && CSS.supports?.('justify-content', `safe ${place}`) ? `safe ${place}` : place
 );
 
+// Words in a box with no fill sit on the page itself, so Dark pages shows black
+// ones in soft white (styles/darkPages.css). Words on a fill keep their colour.
+export const wordsOnPaper = (fill) => (
+  !fill || /^(none|transparent|rgba\([^)]*,\s*0(\.0+)?\))$/i.test(String(fill).trim()) ? '' : undefined
+);
+
 /**
  * Top, middle or bottom inside a text box (KAL-1024). The box the words are
  * drawn in runs 0.35em past the inset, room for a descender on the last line.
@@ -1954,6 +1960,7 @@ export const renderText = (obj, index, liveBounds = null, hideText = false) => {
       >
         <div
           xmlns="http://www.w3.org/1999/xhtml"
+          data-words-on-paper={wordsOnPaper(obj.backgroundColor)}
           // Style contract lives in buildPlainTextContentStyle (top of file) —
           // shared verbatim with the same-surface text editor so caret and
           // glyphs can never disagree. Historical rationale for the individual
@@ -2353,6 +2360,7 @@ export const renderCallout = (callout, index, pageSize, calculateConnection, hid
               // break-all wrap parity, ×1.13 line step) lives in git history
               // at this site (CALL-10 / Plan 15-04 / 2026-04-19/20).
               data-callout-row={callout.style?.verticalAlign || 'middle'}
+              data-words-on-paper={wordsOnPaper(fillColor)}
               style={buildCalloutTextContentStyle({
                 innerWidth: textBox.width - 2 * TEXT_PADDING,
                 boxHeightWithDescenders,
