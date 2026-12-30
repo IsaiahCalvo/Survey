@@ -19,6 +19,7 @@
 
 import { keepOwnPictures } from './pdfOwnPictures.js';
 import { shownPageSize } from './pdfShownBox.js';
+import { floorCameFrom } from './jobPackage.js';
 import {
   PLOT_JOB_META,
   WALK_DEVICES_META,
@@ -431,8 +432,9 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   const db = walkthru(supabase);
   if (!db) throw new Error('This copy of Survey cannot read Walkthru walks.');
   const [walks, floors, nodes, notes, mediaAssets, audioRecordings, pageLocations] = await Promise.all([
-    rows(db.from('walkthroughs').select('id, name, page_order').eq('id', walkthroughId).limit(1), 'name'),
-    rows(db.from('floors').select('id, name, level_index, active_asset_id, updated_at')
+    // All of it: a database from before `copied_from` has no such column to name.
+    rows(db.from('walkthroughs').select('*').eq('id', walkthroughId).limit(1), 'name'),
+    rows(db.from('floors').select('id, name, level_index, active_asset_id, client_id, updated_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('level_index'), 'floors'),
     rows(db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null), 'nodes'),
@@ -541,7 +543,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   }
 
   return {
-    walk: walks[0],
+    walk: { id: walks[0].id, name: walks[0].name, page_order: walks[0].page_order, ...(walks[0].copied_from ? { copiedFrom: walks[0].copied_from } : {}) },
     pageOrder: walkPageOrder,
     nodeTypes,
     notes,
@@ -557,6 +559,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
       return {
         ...floor,
         ...(pdfPageCount != null ? { page_count: pdfPageCount } : {}),
+        ...(pdfPageCount === 1 && floorCameFrom(floor.client_id) ? { cameFrom: floorCameFrom(floor.client_id) } : {}),
         asset,
         nodes: nodes.filter((n) => n.floor_id === floor.id),
         pageLocations: pageLocations.filter((loc) => loc.floor_id === floor.id),
@@ -869,7 +872,7 @@ export async function sendWalkToProject({
   const jobIds = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map((node) => node?.suite_device_id)));
   const jobNodes = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map((node) => String(node?.id ?? ''))));
   const totals = {
-    documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0, marks: 0, scales: 0, answersLeft: 0, unchanged: 0,
+    documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0, marks: 0, marksChanged: 0, markIds: [], scales: 0, answersLeft: 0, unchanged: 0,
     notInModule: [], skippedFloors: [],
     ...(keepWaiting ? { waiting: 0 } : {}),
   };
@@ -993,6 +996,7 @@ export async function sendWalkToProject({
     const parts = place ? await place({ floor, ...whole }) : [whole];
     for (const part of parts) {
       const markups = part.markups || floor.markups;
+      for (const { mark } of markups || []) if (mark?.id) totals.markIds.push(mark.id);
       const { name, blob: floorBlob, nodes: floorNodes, pageLocations: floorPageLocations } = part;
       const pageLocationsMeta = buildPageLocationsMeta(floorPageLocations);
       const hasPageLocations = Object.keys(pageLocationsMeta).length > 0;
@@ -1074,8 +1078,9 @@ export async function sendWalkToProject({
             }
           }
           if (hasMarkups) {
-            const brought = await importMarkups({ handle, floor: { ...floor, markups }, pageSize, jobId: walk.walk.id, newId, walkIds: walk.walk.walkIds });
+            const brought = await importMarkups({ handle, floor: { ...floor, markups }, pageSize, jobId: walk.walk.id, newId, walkIds: [...(walk.walk.walkIds || []), walk.walk.copiedFrom].filter(Boolean) });
             totals.marks += brought?.marks || 0;
+            totals.marksChanged += brought?.changed || 0;
             totals.scales += brought?.scales || 0;
           }
           if (plotPages.length && typeof handle.setMeta === 'function') {

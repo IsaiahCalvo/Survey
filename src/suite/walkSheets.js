@@ -83,8 +83,26 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
 const deviceId = (node) => String(node?.suite_device_id || node?.id || '');
 const answered = (marker) => Object.keys(marker?.checklistResponses || {}).length > 0;
 
+/** Where the Plot sheet or the drawing here that a walk's plan was made from is in the Project: the walk says which one it is (KAL-1055). `whole` when the printed page itself was the plan. */
+function sheetCameFrom(from, files) {
+  if (from?.app === 'survey') {
+    // surveyJobExport.js names a page `<document id>:<page number>`.
+    const at = from.nativeId.lastIndexOf(':');
+    const docId = from.nativeId.slice(0, at);
+    const file = files.find(({ id, earlierIds }) => id === docId || earlierIds?.includes(docId));
+    const pageNumber = Number(from.nativeId.slice(at + 1));
+    return file && pageNumber >= 1 ? { file, pageNumber, score: 1, whole: true } : null;
+  }
+  if (from?.app !== 'plot') return null;
+  for (const file of files) {
+    const page = file.plotJob?.jobId === from.jobId ? file.plotJob.pages?.find(({ nativeId }) => nativeId === from.nativeId) : null;
+    if (page) return { file, pageNumber: page.pageNumber || 1, score: 1, whole: from.part !== 'plan' };
+  }
+  return null;
+}
+
 /** pageIndex -> the file and page in the Project that hold most of its devices. A page with none goes by the marks its Plot sheet has. */
-function homesOf(nodes, files, markups = []) {
+function homesOf(nodes, files, markups = [], cameFrom = null) {
   const score = new Map();
   for (const node of nodes) {
     if (!Number.isInteger(node?.page_index) || !deviceId(node)) continue;
@@ -114,6 +132,9 @@ function homesOf(nodes, files, markups = []) {
     const file = files.find((entry) => entry.plotJob && Object.keys(entry.markPages || {}).some((id) => ids.has(markInWalk(id))));
     if (file) homes.set(index, { file, pageNumber: 1, score: 1 });
   }
+  const sheet = sheetCameFrom(cameFrom, files);
+  // A drawing made here can have gone on to Plot since: its devices say which sheet has them now.
+  if (sheet && !(cameFrom.app === 'survey' && homes.has(0))) homes.set(0, sheet);
   return homes;
 }
 
@@ -150,6 +171,36 @@ async function samePages(blob, there, loadPdfLib) {
   return { at, free: then.length - taken.size, count: then.length };
 }
 
+const turnOf = (page) => ((page.getRotation().angle % 360) + 360) % 360;
+
+/**
+ * `blob` with its pages turned the way the same pages of `there` are, or null
+ * when they already are. A page turned in Walkthru is the same drawing: taking
+ * the turn too would leave the marks and markers it has in Survey where they
+ * were on the page that lay the other way. Only a page of the same size counts,
+ * so a drawing its maker turned stays as they made it. Pages go by their place.
+ */
+async function turnedAs(blob, there, loadPdfLib) {
+  try {
+    const { PDFDocument, degrees } = await loadPdfLib();
+    const [mine, theirs] = await Promise.all([blob, there].map(async (file) => PDFDocument.load(await bytesOf(file), { ignoreEncryption: true, updateMetadata: false, parseSpeed: 1500 })));
+    if (mine.isEncrypted) return null;
+    const pages = theirs.getPages();
+    let turned = false;
+    for (const [index, page] of mine.getPages().entries()) {
+      const other = pages[index];
+      if (!other || turnOf(page) === turnOf(other)) continue;
+      const [a, b] = [page.getMediaBox(), other.getMediaBox()];
+      if (Math.abs(a.width - b.width) > 1 || Math.abs(a.height - b.height) > 1) continue;
+      page.setRotation(degrees(turnOf(other)));
+      turned = true;
+    }
+    return turned ? pdfBlob(await mine.save({ updateFieldAppearances: false })) : null;
+  } catch {
+    return null;
+  }
+}
+
 // A page in a file of its own: a link to it still finds it, and one to another page is told where that is (pageLinks.js).
 const alone = ({ linkPage, ...markup }, to, floorId) => ({
   ...markup, pageNumber: to, ...(linkPage === markup.pageNumber ? { linkPage: to } : linkPage ? { linkTo: { floorId, pageNumber: linkPage } } : {}),
@@ -165,24 +216,52 @@ const holds = (file, node) => Object.values(file.markers || {}).some((marker) =>
  * @param {Array<{id:string,name:string,file_path:string,markers:object,plotJob:object|null}>} files
  *   the Project's current files, newest first
  * @param {(path:string)=>Promise<Blob|null>} readFile
+ * @param {boolean} [copy] the walk is a duplicate of another, whose files may be here under that one's name
  * @param {(name:string)=>void} [onReuse] told of each part a file here already holds, unchanged
  */
-export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => import('pdf-lib') }) {
+export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdfLib = () => import('pdf-lib') }) {
   const read = async (file) => {
     const blob = await readFile(file.file_path);
     if (!blob) throw new Error(`Could not read ${file.name} in the Project. Check your connection and try again.`);
     return blob;
   };
-  const isSame = async (blob, file) => sameDrawing(await bytesOf(blob), await bytesOf(await read(file)), loadPdfLib);
+  const pagesIn = async (blob) => {
+    const { PDFDocument } = await loadPdfLib();
+    return (await PDFDocument.load(await bytesOf(blob), { ignoreEncryption: true, updateMetadata: false })).getPageCount();
+  };
+  /** One page of a drawing, on its page of a longer file here, which stays as it is. */
+  const ontoPage = (part, { file, pageNumber }, there, index, floorId) => ({
+    ...part, name: file.name, blob: there, document: file, same: true,
+    nodes: onPage(part.nodes, index, pageNumber - 1), pageLocations: onPage(part.pageLocations, index, pageNumber - 1),
+    markups: part.markups.map((markup) => alone(markup, pageNumber, floorId)), pages: [[index + 1, pageNumber]],
+  });
+  /** The drawing as it lies in that file (turnedAs), and if it is still the same one. */
+  const against = async (blob, there) => {
+    const other = await bytesOf(there);
+    if (await sameDrawing(await bytesOf(blob), other, loadPdfLib)) return { blob, same: true };
+    const turned = await turnedAs(blob, there, loadPdfLib);
+    return turned ? { blob: turned, same: await sameDrawing(await bytesOf(turned), other, loadPdfLib) } : { blob, same: false };
+  };
   const partsOf = async ({ floor, name, blob, nodes, pageLocations }) => {
     const whole = { name, blob, nodes, pageLocations };
-    const homes = homesOf(nodes, files, floor.markups);
+    const homes = homesOf(nodes, files, floor.markups, floor.cameFrom);
+    // The job it was made from is here without this sheet: it was deleted here, and an empty page doesn't bring it back.
+    if (!homes.size && !nodes.length && floor.cameFrom && files.some(({ plotJob }) => plotJob?.jobId === floor.cameFrom.jobId)) return [];
     const reused = async (part) => {
       const file = files.find((entry) => entry.name === part.name && !entry.plotJob);
+      if (!file && copy && floor.name) {
+        const ends = ` - ${pdfBase(floor.name)}.pdf`;
+        for (const entry of files.filter(({ name: own, plotJob }) => !plotJob && own?.endsWith(ends))) {
+          const found = await against(part.blob, await read(entry));
+          if (found.same) return { ...part, ...found, name: entry.name, document: entry };
+        }
+      }
       if (!file) return part;
-      if (await isSame(part.blob, file)) return { ...part, document: file, same: true };
+      const there = await read(file);
+      const found = await against(part.blob, there);
+      if (found.same) return { ...part, ...found, document: file };
       // Only its form boxes changed: a new version of that file, not a second one.
-      return await sameUnderTheForm(await bytesOf(await read(file)), await bytesOf(part.blob), loadPdfLib) ? { ...part, document: file } : part;
+      return await sameUnderTheForm(await bytesOf(there), await bytesOf(found.blob), loadPdfLib) ? { ...part, blob: found.blob, document: file } : part;
     };
     const pageMarkups = (index) => (floor.markups || []).filter((markup) => markup.pageNumber === index + 1).map((markup) => alone(markup, 1, floor.id));
     if (!homes.size) {
@@ -195,10 +274,20 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
     }
     const used = [...homes.values()];
     const { file } = used[0];
+    // A walk made from drawings here has each page as a plan of its own: one page of a longer PDF is never the whole of it.
+    if (floor.cameFrom?.app === 'survey' && homes.has(0) && !file.plotJob) {
+      const there = await read(file);
+      if (await pagesIn(there) > 1) {
+        const { pageNumber } = homes.get(0);
+        const loose = nodes.filter((node) => node?.page_index !== 0);
+        const part = ontoPage({ name, blob, nodes, pageLocations, markups: pageMarkups(0), pages: [[1, 1]] }, { file, pageNumber }, there, 0, floor.id);
+        return [{ ...part, nodes: [...part.nodes, ...loose] }];
+      }
+    }
     const isPageFile = (entry) => /, page \d+( \(\d+\))?$/.test(pdfBase(entry.name));
     const oneFilePerPage = isPageFile(file);
     if (!file.plotJob && !oneFilePerPage && [...homes].every(([index, home]) => home.file === file && home.pageNumber === index + 1)) {
-      return [{ ...whole, document: file, same: await isSame(blob, file) }];
+      return [{ ...whole, document: file, ...await against(blob, await read(file)) }];
     }
     const parts = [];
     // A file here is the whole drawing, but its devices are not on the pages they
@@ -209,11 +298,12 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
     let placed = null;
     if (main) {
       const there = await read(main);
-      const found = await samePages(blob, there, loadPdfLib);
+      const turned = await turnedAs(blob, there, loadPdfLib);
+      const found = await samePages(turned || blob, there, loadPdfLib);
       if (found && used.every((home) => home.file === main)) {
         const { at, free, count } = found;
         if (at.length === count && at.every((to, index) => to == null || to === index)) {
-          return [{ ...whole, document: main, same: at.every((to) => to != null) }];
+          return [{ ...whole, ...(turned ? { blob: turned } : {}), document: main, same: at.every((to) => to != null) }];
         }
         // Pages changed and moved at once: nothing says which is which, so the
         // drawing comes in as a file of its own, as it did before.
@@ -246,24 +336,26 @@ export function openWalkSheets({ files, readFile, onReuse, loadPdfLib = () => im
           const at = holds(home.file, node) ? null : files.filter((entry) => holds(entry, node));
           if (at?.length === 1) elsewhere.set(at[0], [...(elsewhere.get(at[0]) || []), node]);
         }
-        const away = new Set([...elsewhere.values()].flat());
+        // On the very page Plot printed, a device the walker added has its spot, and so does a mark they drew.
+        const added = home.whole ? part.nodes.filter((node) => !files.some((entry) => holds(entry, node))) : [];
+        const away = new Set([...added, ...[...elsewhere.values()].flat()]);
         const words = (document, some, pageLocations = [], pages = []) => ({ ...part, pages, pageLocations, name: document.name, nodes: some, markups: [], document, same: true, keepSpots: true });
         parts.push(words(home.file, part.nodes.filter((node) => !away.has(node)), part.pageLocations, [[index + 1, home.pageNumber]]));
         for (const [entry, some] of elsewhere) parts.push(words(entry, some));
+        if (added.length || (home.whole && markups.length)) {
+          const at = home.pageNumber;
+          parts.push({
+            ...part, name: home.file.name, document: home.file, same: true, blob: await read(home.file), pages: [[index + 1, at]],
+            nodes: onPage(added, 0, at - 1), pageLocations: [], markups: markups.map((markup) => alone(markup, at, floor.id)),
+          });
+        }
         continue;
       }
       const there = await read(home.file);
-      const { PDFDocument } = await loadPdfLib();
-      const count = (await PDFDocument.load(await bytesOf(there), { ignoreEncryption: true, updateMetadata: false })).getPageCount();
-      if (count === 1) {
-        parts.push({ ...part, name: home.file.name, document: home.file, same: await sameDrawing(await bytesOf(page), await bytesOf(there), loadPdfLib) });
+      if (await pagesIn(there) === 1) {
+        parts.push({ ...part, name: home.file.name, document: home.file, ...await against(page, there) });
       } else {
-        const to = home.pageNumber - 1;
-        parts.push({
-          ...part, name: home.file.name, blob: there, document: home.file, same: true,
-          nodes: onPage(nodes, index, to), pageLocations: onPage(pageLocations, index, to),
-          markups: markups.map((markup) => alone(markup, home.pageNumber, floor.id)), pages: [[index + 1, home.pageNumber]],
-        });
+        parts.push(ontoPage({ ...part, nodes, pageLocations }, home, there, index, floor.id));
       }
     }
     // A node on no page still travels, with no spot.
@@ -283,6 +375,10 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
   const incoming = new Set((walk?.floors || []).flatMap((floor) => (floor?.nodes || []).map(deviceId)));
   const touched = new Set(touchedIds);
   const jobId = walk?.walk?.id;
+  // One that another walk brought, a duplicate of this one say, was never this walk's to lose.
+  const walksOf = new Map();
+  for (const file of isWalk ? files : []) for (const [id, devices] of Object.entries(file.walkDevices || {})) for (const suiteId of Object.keys(devices)) walksOf.set(suiteId, [...(walksOf.get(suiteId) || []), id]);
+  const ofOther = (suiteId) => walksOf.has(suiteId) && !walksOf.get(suiteId).includes(jobId);
   // A copy the job no longer has, though the device it was made from is still in it.
   const nodes = isWalk ? [] : (walk?.floors || []).flatMap((floor) => floor?.nodes || []);
   const made = new Set(files.flatMap((file) => Object.values(file.markers || {}).map((marker) => marker?.suiteWalkBaseline?.from)));
@@ -296,7 +392,7 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
     if (!own) return [];
     // One made here and sent (sentJob.js) that never came back under another id was never the walk's or the job's to lose.
     return markers.filter(([key, marker]) => marker.suiteWalkBaseline && marker.suiteWalkBaseline.from !== (marker.id || key))
-      .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: !incoming.has(marker.suiteId) || copyGone(marker) }));
+      .map(([key, marker]) => ({ fileId: file.id, key, marker, gone: (!incoming.has(marker.suiteId) && !ofOther(marker.suiteId)) || copyGone(marker) }));
   });
 }
 
@@ -308,7 +404,7 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
  * @param {Array<{markers:object, plotJob?:object|null, walkDevices?:object|null, sentToPlot?:object|null}>} files
  * @returns {Map<string, {suiteId:string, tag:string, pageId:string, nativeId?:string}>} by shared id, a second one by copyKey
  */
-export function deletedJobDevices(files, jobId) {
+export function deletedJobDevices(files, jobId, { copiedFrom = null } = {}) {
   const here = new Map();
   for (const [key, marker] of (files || []).flatMap((file) => Object.entries(file?.markers || {}))) {
     if (!marker || marker.deleted || marker.deletedAt) continue;
@@ -339,6 +435,10 @@ export function deletedJobDevices(files, jobId) {
     for (const [suiteId, [tag, pageId]] of Object.entries({ ...file?.sentToPlot?.[SENT_TO_NEW_JOB]?.devices, ...file?.sentToPlot?.[jobId]?.devices })) {
       if (!here.has(suiteId) && !gone.has(suiteId)) gone.set(suiteId, { suiteId, tag, pageId });
     }
+  }
+  // A duplicated walk has the first one's devices under ids of its own.
+  for (const { suiteId, tag, pageId } of copiedFrom ? deletedJobDevices(files, copiedFrom).values() : []) {
+    if (!here.has(suiteId) && !gone.has(suiteId)) gone.set(suiteId, { suiteId, tag, pageId });
   }
   return gone;
 }
@@ -382,6 +482,15 @@ export function drawingsGone(files, jobId, stillIn) {
 export function devicesGone(input) {
   const names = new Map(walkMarkers(input).filter(({ gone }) => gone).map(({ marker }) => [marker.suiteId, marker.name || 'no Tag']));
   return [...names.values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+
+/** How many of the marks this walk put on the drawings it came to are here and no longer in it. */
+export function marksGone({ walk, files, touchedIds, newIds, isWalk, result }) {
+  // With a drawing left out, nobody can say what it has.
+  if (!isWalk || result?.skippedFloors?.length) return 0;
+  const [incoming, touched] = [new Set(result?.markIds), new Set([...touchedIds, ...(newIds?.keys() || [])])];
+  return (files || []).filter((file) => touched.has(file.id))
+    .reduce((sum, file) => sum + (file.jobMarks?.[walk?.walk?.id] || []).filter((id) => !incoming.has(id)).length, 0);
 }
 
 /**
