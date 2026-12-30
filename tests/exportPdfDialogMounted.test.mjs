@@ -73,11 +73,15 @@ test('PowerPoint uses flattened marks unless Plain is selected', async () => {
     assert.equal(button('Annotated'), undefined);
     await click(exportButton());
     await render('onedrive');
-    assert.equal(document.querySelector('.pdft-h').textContent, 'Save to OneDrive');
-    await click(button('PowerPoint (.pptx)'));
-    await click(exportButton());
+    // A drive has the small shared window (KAL-1073): marks and pages fold away.
+    const save = () => document.querySelector('[data-save-to-drive="onedrive"] [data-save]');
+    assert.equal(save().textContent, 'Save');
+    assert.equal(document.querySelector('[data-line="choices"] .save-drive__words').textContent, 'All pages, editable marks');
+    await click(button('PowerPoint'));
+    assert.equal(document.querySelector('[data-line="choices"] .save-drive__words').textContent, 'All pages, marks burned in');
+    await click(save());
     await click(button('Plain'));
-    await click(exportButton());
+    await click(save());
 
     assert.deepEqual(exports, [
       { mode: 'annotated', deliver: true },

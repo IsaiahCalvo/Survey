@@ -76,12 +76,15 @@ export default function SuiteSendDialog({ appName, fileName, projects, projectId
       as="form"
       title={`Send to ${appName}`}
       message={<span data-suite-send-file="" style={{ overflowWrap: 'anywhere' }}>{fileName}</span>}
+      width={420}
       onClose={onClose}
       // A stray press on the cover never throws typing or a running send away.
       onScrim={() => { if (!sending && !newName) onClose(); }}
       cardProps={{ onSubmit: submit, 'data-suite-send': '', 'aria-busy': sending || undefined }}
       footer={(
         <>
+          {/* Beside the buttons, as in the Save windows: no gap waits for it. */}
+          <p role="alert" style={{ flex: '1 1 0', minWidth: 0, margin: '0 4px 0 0', fontSize: 12, lineHeight: '16px', color: 'var(--danger-text)', overflowWrap: 'anywhere' }}>{problem}</p>
           <button type="button" className="hub-btn dialog-touch-pad" disabled={sending} onClick={onClose}>Cancel</button>
           <button type="submit" className="hub-btn hub-btn--primary dialog-touch-pad" disabled={!ready || sending} style={{ minWidth: 104, justifyContent: 'center' }}>
             {sending ? <><Spinner size={14} color="currentColor" />Sending…</> : 'Send'}
@@ -118,8 +121,6 @@ export default function SuiteSendDialog({ appName, fileName, projects, projectId
           />
         </label>
       )}
-      {/* Room for two lines from the start, so the window never grows. */}
-      <p role="alert" style={{ margin: '12px 0 0', minHeight: 36, color: 'var(--danger-text)' }}>{problem}</p>
     </DialogCard>
   );
 }

@@ -812,14 +812,10 @@ const ICON_RENDERERS = {
     ),
 
     // Nightly 'link-tool': the Hyperlink tool (two chain links).
-    // Nightly 'comment-pins': a page pin (square bottom-left corner).
+    // The Page comment tool: the same speech bubble as in the computer's tool row (PinGlyphs.jsx) and in Walkthru.
     pagePin: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
-        <g stroke={color} strokeWidth={ICON_STROKE_WIDTH} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 20V11a7 7 0 1 1 7 7H6" />
-          <path d="M4 20l2-2" />
-          <path d="M8.5 9.5h5M8.5 13h3" />
-        </g>
+        <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-8.5L6 20.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5Z" stroke={color} strokeWidth={ICON_STROKE_WIDTH} strokeLinejoin="round" />
       </svg>
     ),
 

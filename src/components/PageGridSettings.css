@@ -130,3 +130,20 @@
 @media (hover: none) and (pointer: coarse) {
   .snapping-card__key-hint { display: none; }
 }
+
+/* The Page comment tool's own menu: Comment, Issue, Task. The mark menu's row, on a button. */
+.pin-kind-menu { animation: annotation-menu-in-down var(--motion-menu, 100ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1)); }
+.pin-kind-menu__row {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font: var(--menu-font);
+  text-align: left;
+  transition: background-color var(--motion-state, 150ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1));
+}
+.pin-kind-menu__row[aria-selected='true'] { background: var(--surface-3); }
+.pin-kind-menu__row:active { background: var(--pressed); transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pin-kind-menu { animation: none; }
+  .pin-kind-menu__row { transition: none; }
+}

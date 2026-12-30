@@ -49,9 +49,9 @@ test('a no on Microsoft’s page is heard, and only for the sign-in Survey start
 });
 
 test('saving over a file that changed looks again, so Overwrite does not retry a version that is gone', () => {
-  const dialog = readFileSync(new URL('../src/components/ExportPdfDialog.jsx', import.meta.url), 'utf8');
-  const save = dialog.slice(dialog.indexOf('const save = async (selection, choice)'), dialog.indexOf('if (googleAsk)'));
-  assert.match(save, /isMicrosoftConflict\(err\)[\s\S]*checkOfficeDestination\(graphClient, selection\)[\s\S]*setConflict\(existing\.exists/);
+  const dialog = readFileSync(new URL('../src/components/SaveToDriveWindow.jsx', import.meta.url), 'utf8');
+  const save = dialog.slice(dialog.indexOf('export async function saveInOneDrive'), dialog.indexOf('export default function SaveToDriveWindow'));
+  assert.match(save, /if \(isMicrosoftConflict\(err\)\) throw inUse\(await checkOfficeDestination\(graph, to\)/);
 });
 
 test('Import from OneDrive shows its folder path apart, marks files and folders, and a double-click opens a folder once', () => {

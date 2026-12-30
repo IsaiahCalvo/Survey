@@ -845,6 +845,26 @@ screen on a phone:
   Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
   (`src/vendor/survey-feel/home/`) carry them byte for byte.
 
+### The save windows
+
+Owner, 2026-12-30 (KAL-1073): Save to OneDrive… and Save to Google Drive… open
+one small window, 420px wide, the same in all three apps:
+
+- The kind of file (PDF, PowerPoint…), the name with its ending beside it,
+  the pages where the app has a choice, and the folder: OneDrive › Survey. Save
+  works at once. Change opens the folders in the same window.
+- The folder picked last is kept on the device. SharePoint shows for a work
+  account only.
+- Not connected: the button connects, and what was typed stays. A problem, or
+  a name that is taken, shows beside the buttons.
+- OneDrive asks about a taken name (Save a copy, Overwrite). Google Drive
+  numbers it.
+- Send to Survey, Walkthru and Plot is 420px wide too, with its problem beside
+  the buttons and no empty gap.
+- Survey holds the source: `src/home/saveToDrive.js` and `saveToDrive.css`.
+  Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
+  (`src/vendor/survey-feel/`) carry them byte for byte.
+
 ### Dialogs
 
 The cover behind a dialog is plain dark with no blur. The card has one line
