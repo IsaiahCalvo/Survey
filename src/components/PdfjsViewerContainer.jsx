@@ -2171,6 +2171,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // back in the same frame until they are all in or the reader moves.
   const startPlaceRef = useRef(startPlace);
   const startHeldRef = useRef(null);
+  // The later sheets' sizes are still coming in (a page turned, copied or
+  // deleted changes the sizes too, and keeps its zoom).
+  const sizesArrivingRef = useRef(false);
   // The fit asked for right after a document loads keeps a saved spot where it is.
   // 'done': the page opened at the fit it had. 'fit': the window changed, so fit it again.
   const startFitRef = useRef(null);
@@ -2432,6 +2435,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           }));
           if (cancelled) return;
           batch.forEach(({ pageNumber, size }) => { sizes[pageNumber - 1] = size; });
+          sizesArrivingRef.current = true;
           setPageSizes(sizes.slice());
         }
         requestAnimationFrame(() => { startHeldRef.current = null; });
@@ -6759,7 +6763,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   useLayoutEffect(() => {
     const el = scrollerRef.current;
     const fit = lastFitRef.current;
-    if (phoneLayout || !el || !fit || pageSizes.length < 2) return;
+    const arriving = sizesArrivingRef.current;
+    sizesArrivingRef.current = false;
+    if (!arriving || phoneLayout || !el || !fit) return;
     const s = scaleRef.current;
     const page = Math.max(0, (currentPageRef.current || 1) - 1);
     const landedAt = topAt(page, s) - Math.min(topInsetRef.current, el.clientHeight) - layoutMetricsRef.current.gap * s;
