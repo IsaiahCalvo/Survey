@@ -243,9 +243,9 @@ import {
 } from '../utils/annotationFamilyRules.js';
 // w58: hold Cmd (Mac) / Ctrl (Windows) to move the selection from anywhere in its box.
 import { useMoveModifierHeld, resolveModifierMoveZone, isPointInBoxes, isCopyDragEvent } from '../utils/moveModifier.js';
-import MoveGripSpot from './MoveGripSpot.jsx';
-import { BOX_DRAG_MOVE_FLAG, BOX_MOVE_GRIP_PHONE_ICON_PX, BOX_MOVE_GRIP_PHONE_PX, boxDragMoveKind, boxMoveGripPlacement } from '../utils/boxDragMove.js';
-import moveIconSvg from '../assets/move-icon.svg';
+import rotateIconSvg from '../assets/rotate-icon.svg';
+import { CounterMoveGrip, LoneMoveGrip, MoveGripProvider } from './HandlePair.jsx';
+import { BOX_DRAG_MOVE_FLAG, BOX_MOVE_GRIP_ICON_PX, BOX_MOVE_GRIP_PHONE_ICON_PX, BOX_MOVE_GRIP_PHONE_PX, BOX_MOVE_GRIP_PX, boxDragMoveKind, boxMoveGripPlacement } from '../utils/boxDragMove.js';
 import { getPdfStampProxySvgProps, isPdfStampProxy } from '../utils/pdfStampProxy.js';
 import { isSymbolStamp } from '../utils/symbolLibrary.js';
 import { useLightInkPictures } from '../utils/lightInkPictures.js';
@@ -1691,6 +1691,10 @@ const SVGAnnotationLayerBody = memo(({
   const pageClipId = `svg-page-clip-${pageNumber}-${layerUid.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   // Where a picked Survey Marker's grabbers render, outside the page clip.
   const [selectionChromeHost, setSelectionChromeHost] = useState(null);
+  // The finger's Move press, for the grip drawn beside the rotate handle
+  // (HandlePair.jsx). One function for good, so a new render redraws nothing.
+  const moveGripPressRef = useRef(null);
+  const pressMoveGrip = useCallback((e) => moveGripPressRef.current?.(e), []);
   const shapeCreationRef = useRef(null);
   useEffect(() => { shapeCreationRef.current = shapeCreation; }, [shapeCreation]);
   // Line / arrow / polyline / polygon / measure drawing snaps (drawSnap.js):
@@ -8395,8 +8399,8 @@ const SVGAnnotationLayerBody = memo(({
   // pressed. Text Select keeps the page for text drags; a text box or
   // callout being typed in keeps its text.
   const boxDragKind = boxDragMoveKind(inputKind);
-  const boxDragMoveActive = (() => {
-    if (!boxDragMoveOn() || modifierMoveActive || familySelectionSize === 0 || interactionState !== 'idle') return false;
+  const boxDragMoveReady = (() => {
+    if (!boxDragMoveOn() || modifierMoveActive || familySelectionSize === 0) return false;
     if (activeTool === 'text-select' || isCalloutTextEditMode || (editingAnnotationIndex != null && !isBboxEditMode)) return false;
     if (boxDragKind === 'zone'
       ? !(isSelectTool && (activeTool === 'select' || activeTool === 'pan'))
@@ -8421,6 +8425,7 @@ const SVGAnnotationLayerBody = memo(({
     }
     return false;
   })();
+  const boxDragMoveActive = boxDragMoveReady && interactionState === 'idle';
 
   // UX w58 (owner 2026-09-28): the move zone — while Cmd (Mac) / Ctrl
   // (Windows) is held, the selection's whole box (grown to a comfortable
@@ -8575,6 +8580,8 @@ const SVGAnnotationLayerBody = memo(({
     try { svgRef.current?.setPointerCapture?.(e.pointerId); } catch (_) { /* optional */ }
   };
 
+  moveGripPressRef.current = handleModifierMoveZonePointerDown;
+
   // 'box-drag-move' zone (under the marks): a mouse / pen press inside the
   // pick moves it, the same move the Cmd / Ctrl zone starts. Under Select,
   // Shift (add to the pick / box select) and a finger (pan) are no move: the
@@ -8691,7 +8698,9 @@ const SVGAnnotationLayerBody = memo(({
   const marksClipPath = (isRotating || isSurveyMarkerRotating) ? undefined : pageClipPath;
 
   return (
-    <>
+    // The grip stays beside the rotate handle for the whole of a drag, so the
+    // handle under the finger never shifts.
+    <MoveGripProvider press={boxDragMoveReady && boxDragKind === 'grip' ? pressMoveGrip : null}>
     <svg
       ref={svgRef}
       data-svg-annotation-layer={pageNumber}
@@ -9816,7 +9825,13 @@ const SVGAnnotationLayerBody = memo(({
           // Zoom-out balloon fix: clamp inverseScale first so this visible
           // handle + its shadow stop growing on extreme zoom-out (no-op at rest).
           const is = clampInverseScale(inverseScale);
-          const handleR = HANDLE_RADIUS * is;
+          // A finger gets the Move grip beside it (KAL-1063), so it takes the
+          // look and size of every other pick's rotate handle.
+          const besideGrip = boxDragMoveReady && boxDragKind === 'grip';
+          const gripPhone = isPhoneLayout();
+          const gripR = ((gripPhone ? BOX_MOVE_GRIP_PHONE_PX : BOX_MOVE_GRIP_PX) / 2) * is;
+          const gripIcon = (gripPhone ? BOX_MOVE_GRIP_PHONE_ICON_PX : BOX_MOVE_GRIP_ICON_PX) * is;
+          const handleR = besideGrip ? gripR : HANDLE_RADIUS * is;
           // Owner 2026-10-22: the grabber floats just past the nub tip, in
           // line with it, instead of sitting on the tail. On the tail it
           // turned the pin when you meant to drag it, and zoomed out it
@@ -9906,7 +9921,8 @@ const SVGAnnotationLayerBody = memo(({
                 },
           };
           return (
-            <g key={`counter-rotate-wrapper-${selectedIndex}`} transform={counterDragTransform} data-counter-rotate-grabber="true" data-turn-cx={cx} data-turn-cy={cy}>
+            <g key={`counter-rotate-wrapper-${selectedIndex}`} transform={counterDragTransform}>
+            <g data-counter-rotate-grabber="true" data-turn-cx={cx} data-turn-cy={cy}>
               <circle
                 data-handle-hit-pad="counter-rotate"
                 cx={tipX}
@@ -9922,8 +9938,8 @@ const SVGAnnotationLayerBody = memo(({
                 cy={tipY}
                 r={handleR}
                 fill={HANDLE_FILL}
-                stroke={HANDLE_RING}
-                strokeWidth={1.5}
+                stroke={besideGrip ? HANDLE_EDGE : HANDLE_RING}
+                strokeWidth={besideGrip ? 1 : 1.5}
                 vectorEffect="non-scaling-stroke"
                 style={{
                   // UX: rotation handle is the only interactive chrome in counter
@@ -9939,6 +9955,21 @@ const SVGAnnotationLayerBody = memo(({
                 }}
                 {...counterRotateHandlers}
               />
+              {besideGrip && (
+                <image href={rotateIconSvg} x={tipX - gripIcon / 2} y={tipY - gripIcon / 2} width={gripIcon} height={gripIcon} pointerEvents="none" />
+              )}
+            </g>
+            <CounterMoveGrip
+              centre={{ x: cx, y: cy }}
+              rotate={{ x: tipX, y: tipY }}
+              pinRadius={radius}
+              radius={gripR}
+              icon={gripIcon}
+              // Off while the pin turns: it would swing round with the handle.
+              hidden={Boolean(counterHandlePreview)}
+              inverseScale={inverseScale}
+              handleScale={is}
+            />
             </g>
           );
         }
@@ -11240,68 +11271,28 @@ const SVGAnnotationLayerBody = memo(({
           })()}
         </>
       )}
-      {/* Nightly 'box-drag-move': a finger's move grip, just under the pick,
-          drawn as the rotate grabber's twin (SVGSelectionOverlay's mtr). */}
+      {/* 'box-drag-move': a finger's Move grip for a pick with no rotate
+          handle. With one, the grip is drawn beside it (HandlePair.jsx). */}
       {boxDragMoveActive && boxDragKind === 'grip' && modifierMoveZone && (() => {
         // Anchor to the actual selection. The mouse zone includes a minimum
         // size and padding that would grow with the page during a pinch.
         const bounds = resolveModifierMoveZone(modifierMoveZone.markBoxes, { padScreenPx: 0, minScreenPx: 0 });
-        // Rotate sits below the pick (KAL-968), so the grip goes above; on a
-        // phone it is the larger phone rotate grabber's twin.
+        const handleScale = clampInverseScale(inverseScale);
         const phoneLook = isPhoneLayout();
         const gripOptions = {
           inverseScale,
-          handleScale: clampInverseScale(inverseScale),
-          above: true,
+          handleScale,
           ...(phoneLook ? { sizePx: BOX_MOVE_GRIP_PHONE_PX, iconPx: BOX_MOVE_GRIP_PHONE_ICON_PX } : null),
         };
-        const gripAbove = boxMoveGripPlacement(bounds, gripOptions);
-        if (!gripAbove) return null;
+        const below = boxMoveGripPlacement(bounds, gripOptions);
+        if (!below) return null;
         return (
-          <MoveGripSpot above={gripAbove} below={boxMoveGripPlacement(bounds, { ...gripOptions, above: false })} inverseScale={inverseScale}>{(grip, gripRef) => (
-          <g
-            ref={gripRef}
-            data-box-move-grip="true"
-            role="button"
-            aria-label="Move"
-            style={{
-              cursor: 'move', pointerEvents: 'all', touchAction: 'none',
-              transformOrigin: `${grip.originX}px ${grip.anchorY}px`,
-              transform: 'scale(var(--move-grip-zoom-k, 1))',
-            }}
-            onPointerDown={handleModifierMoveZonePointerDown}
-          >
-            {/* Invisible catch area, drawn first so the disc wins where they meet. */}
-            <rect
-              x={grip.cx - grip.hit / 2}
-              y={grip.cy - grip.hit / 2}
-              width={grip.hit}
-              height={grip.hit}
-              rx={grip.hit / 2}
-              fill="transparent"
-              stroke="none"
-            />
-            <circle
-              cx={grip.cx}
-              cy={grip.cy}
-              r={grip.r}
-              fill={HANDLE_FILL}
-              stroke={HANDLE_EDGE}
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-              // The rotate grabber's shadow, in page units like the disc.
-              style={{ filter: `drop-shadow(0 ${grip.r / 5}px ${grip.r / 2}px rgba(0,0,0,0.25))` }}
-            />
-            <image
-              href={moveIconSvg}
-              x={grip.cx - grip.icon / 2}
-              y={grip.cy - grip.icon / 2}
-              width={grip.icon}
-              height={grip.icon}
-              pointerEvents="none"
-            />
-          </g>
-          )}</MoveGripSpot>
+          <LoneMoveGrip
+            above={boxMoveGripPlacement(bounds, { ...gripOptions, above: true })}
+            below={below}
+            inverseScale={inverseScale}
+            handleScale={handleScale}
+          />
         );
       })()}
       {/* w58: Cmd / Ctrl move zone — on top of everything on the page; a
@@ -11441,7 +11432,7 @@ const SVGAnnotationLayerBody = memo(({
         </div>
       );
     })(), document.body)}
-    </>
+    </MoveGripProvider>
   );
 }, (prev, next) => {
   // zoomGeneration reaches the body through zoomGenerationSignal (below); a

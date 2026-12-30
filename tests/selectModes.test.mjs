@@ -340,10 +340,10 @@ test('the tool-switch rule runs in one effect on activeTool, and Escape listens 
 });
 
 test('the rotation grabber has no connector line to the box (owner 2026-10-02)', () => {
-  const overlay = readFileSync(new URL('../src/components/SVGSelectionOverlay.jsx', import.meta.url), 'utf8');
+  const overlay = readFileSync(new URL('../src/components/HandlePair.jsx', import.meta.url), 'utf8');
   const region = readFileSync(new URL('../src/RegionSelectionTool.jsx', import.meta.url), 'utf8');
   const fabricCustom = readFileSync(new URL('../src/utils/fabricCustomization.js', import.meta.url), 'utf8');
-  for (const [name, src] of [['SVGSelectionOverlay', overlay], ['RegionSelectionTool', region]]) {
+  for (const [name, src] of [['HandlePair', overlay], ['RegionSelectionTool', region]]) {
     const start = src.search(/\n\s+data-rotation-handle="mtr"|<g className="rotation-handle" data-rotation-handle="mtr"/);
     assert.notEqual(start, -1, name);
     const group = src.slice(start, src.indexOf('</g>', start));

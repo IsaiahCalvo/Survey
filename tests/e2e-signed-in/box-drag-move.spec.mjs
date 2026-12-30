@@ -137,7 +137,7 @@ test.describe('desktop', () => {
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test('a finger drags the move grip under a picked rectangle', async ({ page }) => {
+  test('a finger drags the move grip, which stands beside the rotate handle', async ({ page }) => {
     test.setTimeout(150_000);
     await page.addInitScript(() => localStorage.setItem('survey.flag.box-drag-move', '1'));
     const sheet = await seedSheet('Box drag move phone');
@@ -175,11 +175,19 @@ test.describe('phone', () => {
       await expect(grip).toHaveCount(1);
       const g = await grip.locator('circle').boundingBox();
       // The rotate grabber's twin (owner 2026-12-20); KAL-968: on a phone it
-      // is the phone rotate grabber's 24 px disc, and it sits just ABOVE the
-      // box, since Drawboard's rotate grabber went below.
+      // is the phone rotate grabber's 24 px disc. KAL-1063 (owner
+      // 2026-12-30): the two are "next to each other always", level, below.
       expect(g.width).toBeGreaterThan(16);
       expect(g.width).toBeLessThan(30);
-      expect(g.y + g.height).toBeLessThan(before.y);
+      expect(g.y).toBeGreaterThan(before.y + before.height);
+      const besideRotate = async () => {
+        const turn = await page.locator('[data-overlay-page="1"] [data-rotation-handle="mtr"] circle').boundingBox();
+        const move = await grip.locator('circle').boundingBox();
+        expect(Math.abs(turn.y - move.y), JSON.stringify({ turn, move })).toBeLessThan(1);
+        expect(move.x - turn.x, JSON.stringify({ turn, move })).toBeGreaterThan(36);
+        expect(move.x - turn.x, JSON.stringify({ turn, move })).toBeLessThan(44);
+      };
+      await besideRotate();
       // Clear of the quick bar.
       const bar = page.locator('[data-selection-quick-bar][data-visible="true"]');
       if (await bar.count()) {
@@ -203,6 +211,7 @@ test.describe('phone', () => {
       // Pan: the page layer leaves presses to the pan scroller.
       await expect.poll(() => page.evaluate(() => document.querySelector('.survey-pdfjs-page-div[data-page-number="1"] [data-svg-annotation-layer="1"]')?.style.pointerEvents)).toBe('none');
       await expect(grip).toHaveCount(1);
+      await besideRotate();
       const g2 = await grip.locator('circle').boundingBox();
       const from2 = { x: g2.x + g2.width / 2, y: g2.y + g2.height / 2 };
       await fingerDrag(from2, { x: from2.x - 40, y: from2.y + 40 });
