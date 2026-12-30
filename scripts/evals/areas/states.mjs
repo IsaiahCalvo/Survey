@@ -42,11 +42,14 @@ async function scan(t, page, within, theme) {
   for (const [i, c] of all.entries()) {
     if (c.soft !== undefined) { if (c.soft) wrong.push(`${c.name}: ${c.soft}`); continue; }
     const picture = () => page.screenshot({ clip: { x: Math.max(0, c.x - c.w / 2 - 3), y: Math.max(0, c.y - c.h / 2 - 3), width: c.w + 6, height: c.h + 6 } });
-    await page.mouse.move(...away); await t.wait(170); const rest = await picture(); await page.mouse.move(c.x, c.y); await t.wait(190);
-    const hand = await page.evaluate((n) => { const e = document.querySelector(`[data-eval-state="${n}"]`); return e?.matches(':hover') ? getComputedStyle(e).cursor : 'moved away'; }, i); const over = await picture();
+    await page.mouse.move(...away); await t.wait(170); const rest = await picture(); const fill = () => page.evaluate((n) => { const e = document.querySelector(`[data-eval-state="${n}"]`); return e ? getComputedStyle(e).backgroundColor : ''; }, i); const plain = await fill(); await page.mouse.move(c.x, c.y); await t.wait(190);
+    const hand = await page.evaluate((n) => { const e = document.querySelector(`[data-eval-state="${n}"]`); return e?.matches(':hover') ? getComputedStyle(e).cursor : 'moved away'; }, i); const over = await picture(); const lit = await fill();
     await page.mouse.down(); await t.wait(30); const down = await picture(); await page.mouse.move(...away); await page.mouse.up();
     if (hand === 'moved away') { wrong.push(`${c.name}: moved away`); continue; }
     const no = [!c.chosen && !seen(t, rest, over) && 'hover', !seen(t, over, down) && 'press', !c.chosen && !/pointer|grab/.test(hand) && 'hand'].filter(Boolean); if (no.length) wrong.push(`${c.name}: no ${no.join(', no ')}`);
+    // Words that turn darker hide a fill that hardly moves (#f4f4f6 to #f5f5f5).
+    const [was, now] = [plain, lit].map((v) => (/^rgb\(/.test(v) ? v.match(/\d+/g).map(Number) : null));
+    if (!c.chosen && was && now && plain !== lit && Math.max(...was.map((v, k) => Math.abs(v - now[k]))) < 5) wrong.push(`${c.name}: the mouse hardly changes its fill (${plain} to ${lit})`);
     const [atRest, atOver, atDown] = [rest, over, down].map((png) => fillOf(t, png));
     if (c.chosen && Math.abs(atRest - atOver) > 2) wrong.push(`${c.name}: chosen, and the mouse changes its fill (${atRest} to ${atOver})`);
     if (theme === 'light' ? atDown > atOver + 2 : atDown > atRest + 2 && atDown > atOver) wrong.push(`${c.name}: a press makes it lighter (${atOver} to ${atDown})`);

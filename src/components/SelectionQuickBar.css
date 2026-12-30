@@ -69,7 +69,9 @@ html:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar {
 .selection-quick-bar[data-tight~='duplicate'] [data-selection-quick-duplicate],
 .selection-quick-bar[data-tight~='delete'] [data-selection-quick-delete],
 .selection-quick-bar[data-tight~='count'] span:has(> * > .selection-quick-bar__count),
-.selection-quick-bar[data-tight~='count'] span:has(> * > .selection-quick-bar__count) + span > .selection-quick-bar__divider {
+.selection-quick-bar[data-tight~='count'] span:has(> * > .selection-quick-bar__count) + span > .selection-quick-bar__divider,
+.selection-quick-bar[data-tight~='author'] span:has(> * > .selection-quick-bar__author),
+.selection-quick-bar[data-tight~='author'] span:has(> * > .selection-quick-bar__author) + span > .selection-quick-bar__divider {
   display: none !important;
 }
 .selection-quick-bar[data-tight~='words'] .selection-quick-bar__button--text {

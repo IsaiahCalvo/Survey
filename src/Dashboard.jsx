@@ -804,7 +804,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // may be archived: if the copy fails it stays in the list with its marks.
   const carryMarksToReplacement = async (archiveDocId, newDoc, newDocId, sheetFile = null) => {
     if (archiveDocId && replacesWithOlderVersion(newDoc)) return false;
-    if (!archiveDocId || newDoc?.id !== newDocId) return true;
+    // The same PDF was in the Project already. A job's sheet brings the marks to that one too (KAL-1055).
+    const reused = newDoc?.id !== newDocId;
+    if (!archiveDocId || archiveDocId === newDoc?.id || (reused && !sheetFile)) return true;
     try {
       // Fetched here, not on the first load: it brings the mark store and its
       // geometry, which Home never needs until a new version is uploaded.
@@ -813,7 +815,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const { total } = await carryMarksToNewVersion({
         client: supabase,
         fromDocumentId: archiveDocId,
-        toDocumentId: newDocId,
+        toDocumentId: newDoc.id,
         // A job's own sheet sent again: the pages stay as the crew left them (KAL-1055).
         pagesFor: sheetFile ? async (list, sent) => {
           const pages = await pagesForNewSheet(list, sent, archiveDocId, newDoc, sheetFile);
@@ -822,9 +824,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         } : null,
       });
       // Opening it lays the marks again on a turned page that changed size.
-      if (turnedPages) await (await openMarks(newDocId)).destroy?.();
+      if (turnedPages) await (await openMarks(newDoc.id)).destroy?.();
       // Comment threads follow the marks (Nightly, 'mark-comments').
-      const comments = isFeatureOn('mark-comments') ? await carryCommentsToReplacement(archiveDocId, newDocId) : 0;
+      const comments = isFeatureOn('mark-comments') ? await carryCommentsToReplacement(archiveDocId, newDoc.id) : 0;
       const parts = [];
       if (total > 0) parts.push(`${total} mark${total === 1 ? '' : 's'}`);
       if (comments > 0) parts.push(`${comments} comment${comments === 1 ? '' : 's'}`);
@@ -832,6 +834,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return true;
     } catch (err) {
       console.error('Could not bring the marks across to the new version:', err);
+      // They came across in a send that was cut off after it; what was drawn since follows by itself (lateVersionWork.js).
+      if (reused) return true;
       showToast('The new version was added, but its marks couldn’t come across, so the old copy stays in your list.');
       return false;
     }
@@ -1514,7 +1518,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         report(failureWords('Couldn’t save the document to the cloud', upErr, { alwaysSay: true }));
         return 'failed'; // nothing archived, nothing opened — safe retry
       }
-      if (!(duplicateGate.archiveDocId && replacesWithOlderVersion(resolvedDoc))) {
+      if (await carryMarksToReplacement(duplicateGate.archiveDocId, resolvedDoc, newDocId, replaceDocId ? file : null)) {
         await archiveReplacedDocument(duplicateGate.archiveDocId, resolvedDoc.id);
       }
       if (wantsOpen()) await handleDocumentClick(resolvedDoc);
@@ -2757,7 +2761,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         let doc = null;
         let why = '';
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
-        const file = project && !replaced ? await withFreeProjectName(sentFile, { supabase, projectId: project.id }) : sentFile;
+        const { fileForVersion } = await import('./suite/versionFile.js');
+        const named = project && !replaced ? await withFreeProjectName(sentFile, { supabase, projectId: project.id }) : sentFile;
+        const file = await fileForVersion(named, { supabase, userId: user.id, projectId: project?.id, replaced });
         const outcome = await uploadBrowserPdf(file, {
           projectId: project?.id || null, openAfterUpload: false, askDuplicates: false,
           waitForStorage: Boolean(replaced), replaceDocId: replaced?.id || null,
@@ -2932,8 +2938,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         if (same) return replaced;
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
         // A drawing the crew gave its own name keeps it.
-        const file = keepName ? new File([sentFile], keepName, { type: 'application/pdf' })
+        const { fileForVersion } = await import('./suite/versionFile.js');
+        const named = keepName ? new File([sentFile], keepName, { type: 'application/pdf' })
           : replaced || !project ? sentFile : await withFreeProjectName(sentFile, { supabase, projectId: project.id });
+        const file = await fileForVersion(named, { supabase, userId: user.id, projectId: project?.id, replaced });
         const outcome = await uploadBrowserPdf(file, {
           projectId: project?.id || null, openAfterUpload: false, askDuplicates: false, waitForStorage: direct || Boolean(replaced),
           replaceDocId: replaced?.id || null,
@@ -2993,11 +3001,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const asOneUpload = (send) => async (pick) => {
     setActiveUploads((count) => count + 1);
     try {
-      const [{ readLateFiles }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
+      const [{ bringFromArchive, readLateFiles }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
       const { id: projectId } = pick.project || walkthruTargetProject || jobTargetProject || {};
       return await inSendTurn({
         client: supabase, projectId, onWait: () => showToast(SEND_WAITS, 'info', { duration: 10000 }),
-        work: async (waited) => send({ ...pick, here: await readLateFiles({ supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [], here: pick.here || null, again: waited }) }),
+        work: async (waited) => {
+          const read = { supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [] };
+          const late = await readLateFiles({ ...read, here: pick.here || null, again: waited });
+          const { here, names } = await bringFromArchive({ ...read, userId: user?.id, walk: pick.walk, here: late });
+          const result = await send({ ...pick, here });
+          return result && names.length ? { ...result, fromArchive: names } : result;
+        },
       });
     } finally {
       setActiveUploads((count) => Math.max(0, count - 1));
@@ -3225,7 +3239,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (!fieldChanges) {
       let query = supabase.from('documents').select('id,name,file_path,content_sha256')
         .eq('archived', false).order('name');
-      if (!documentId) query = query.eq('project_id', project.id);
+      if (!documentId) query = query.eq('project_id', project.id).is('user_archived_at', null);
       query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
       const { data: rows, error } = await query;
       if (error) throw error;

@@ -14,6 +14,20 @@ const notes = async (t, bytes) => { const { PDFName } = await import('pdf-lib');
 /** Dots of a colour on page 1, drawn by poppler: a reader that is not ours. */
 function dots(bytes, test, t) { const f = `/tmp/eval-${process.pid}-${Math.random().toString(36).slice(2)}`; fs.writeFileSync(`${f}.pdf`, bytes); execFileSync('pdftoppm', ['-r', '72', '-png', '-f', '1', '-l', '1', '-singlefile', `${f}.pdf`, f]); const p = t.PNG.sync.read(fs.readFileSync(`${f}.png`)); let n = 0; for (let i = 0; i < p.data.length; i += 4) if (test(p.data[i], p.data[i + 1], p.data[i + 2])) n += 1; fs.rmSync(`${f}.pdf`); fs.rmSync(`${f}.png`); return n; }
 const red = (r, g, b) => r > 180 && g < 110 && b < 110;
+/** Where the red box stands on page 1, as parts of the page: [left, top, right, bottom], read by poppler. */
+function redBox(bytes, t) {
+  const f = `/tmp/eval-${process.pid}-${Math.random().toString(36).slice(2)}`; fs.writeFileSync(`${f}.pdf`, bytes);
+  execFileSync('pdftoppm', ['-cropbox', '-scale-to', '800', '-png', '-f', '1', '-l', '1', '-singlefile', `${f}.pdf`, f]);
+  const p = t.PNG.sync.read(fs.readFileSync(`${f}.png`)); fs.rmSync(`${f}.pdf`); fs.rmSync(`${f}.png`); const b = [1e9, 1e9, -1, -1];
+  for (let y = 0; y < p.height; y += 1) for (let x = 0; x < p.width; x += 1) { const i = (y * p.width + x) * 4; if (red(p.data[i], p.data[i + 1], p.data[i + 2])) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x + 1); b[3] = Math.max(b[3], y + 1); } }
+  return [b[0] / p.width, b[1] / p.height, b[2] / p.width, b[3] / p.height];
+}
+// media box, crop box, turn, the size of one unit
+const ODD_PAGES = {
+  'cropped and turned': [[0, 0, 1000, 800], [200, 100, 800, 500], 90], 'counted from below zero, turned': [[-300, -200, 500, 400], null, 270],
+  'units twice as big': [[0, 0, 400, 300], null, 0, 2], 'an inch square': [[0, 0, 72, 72]], 'ten metres wide': [[0, 0, 12000, 8000]],
+  'cropped larger than the page': [[0, 0, 600, 400], [-50, -50, 900, 900]], 'corners the wrong way round': [[600, 400, 0, 0]],
+};
 /** Brings the document's file back in from Home, as its next version, and opens it. */
 async function newVersion(t, page, user, doc, bytes, checks) {
   await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click(); await t.homeReady(page); await t.wait(500);
@@ -34,6 +48,18 @@ export default [
       const a = await exportPdf(page, t, 'Annotated'); const list = (await notes(t, a.bytes))[0]; checks['three marks to edit'] = list.filter((x) => x !== 'Popup').sort().join() === 'FreeText,Ink,Line,Line,Square'; checks['its name says annotated'] = /-annotated\.pdf$/.test(a.name); const ink = dots(a.bytes, red, t); checks['its ink shows in another reader'] = ink > 100;
       const f = await exportPdf(page, t, 'Flattened'); checks['no marks to edit when flattened'] = (await notes(t, f.bytes))[0].length === 0; const flat = dots(f.bytes, red, t); checks['the same ink when flattened'] = Math.abs(flat - ink) / ink < 0.15;
       const p = await exportPdf(page, t, 'Plain'); checks['nothing on the plain one'] = dots(p.bytes, red, t) === 0 && (await notes(t, p.bytes))[0].length === 0; return t.share(checks);
+    },
+  },
+  {
+    name: 'a mark on an odd page lands where it was drawn: cropped, turned, tiny, huge', kind: 'works',
+    async run(t) {
+      const { PDFName, degrees } = await import('pdf-lib'); const user = await t.makeUser('files'); const page = await t.openWindow({ user }); const checks = {};
+      for (const [name, [media, crop, turn, unit]] of Object.entries(ODD_PAGES)) {
+        const d = await t.PDFDocument.create(); const g = d.addPage([400, 300]); g.node.set(PDFName.of('MediaBox'), d.context.obj(media)); if (crop) g.node.set(PDFName.of('CropBox'), d.context.obj(crop)); if (turn) g.setRotation(degrees(turn)); if (unit) g.node.set(PDFName.of('UserUnit'), d.context.obj(unit));
+        const doc = await t.makeDoc(user, { name: `Odd ${name}.pdf`, pdf: Buffer.from(await d.save({ useObjectStreams: false })) }); await t.openDoc(page, doc); await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.5]); await t.idle(page);
+        const box = redBox((await exportPdf(page, t, 'Annotated')).bytes, t); checks[name] = [0.3, 0.3, 0.5, 0.5].every((at, k) => Math.abs(box[k] - at) < 0.012);
+      }
+      return t.share(checks);
     },
   },
   {

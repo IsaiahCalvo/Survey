@@ -232,4 +232,24 @@ export default [
       return t.share(checks);
     },
   },
+  {
+    // 150% and 200% in the browser leave a 960 or 720 px window. Not a phone: a mouse, and the computer's screens.
+    name: 'at 150% and 200% in the browser the bar over a pick stays off an open panel, and every window and menu fits', kind: 'look',
+    async run(t) {
+      const user = await t.makeUser('zoomed'); const checks = {};
+      for (const [width, height] of [[960, 600], [720, 450]]) {
+        const page = await t.openWindow({ user, width, height }); const at = `${width} px`;
+        const fits = async (name) => { const off = await page.evaluate(() => { const gone = []; const boxes = [...document.querySelectorAll('[role=dialog],[role=menu],.selection-quick-bar[data-visible=true]')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })); for (const e of boxes) { const b = e.getBoundingClientRect(); if (b.width < 20) continue; if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) gone.push(`${e.getAttribute('aria-label') || e.className} ${[b.left, b.top, b.right, b.bottom].map(Math.round)}`); } if (!boxes.length) gone.push('nothing opened'); if (document.documentElement.scrollWidth > innerWidth) gone.push('the page scrolls sideways'); return gone; }); checks[`${at}, ${name}: ${off.join('; ') || 'fits'}`] = !off.length; };
+        await t.button(page, 'Open account menu').first().click(); await t.wait(400); await fits('the account menu'); await page.getByRole('menuitem', { name: 'Settings' }).filter({ visible: true }).first().click(); await t.wait(900); await fits('Settings'); await t.key(page, 'Escape', 400);
+        await t.openDoc(page, await t.makeDoc(user, { name: `Zoomed ${width}.pdf` })); await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.5]); await t.key(page, 'v', 300);
+        for (const name of ['Pages', 'Layers', 'Comments', 'Spaces']) {
+          await t.button(page, name).first().click(); await t.wait(700); const q = await t.at(page, 0.3, 0.4); await page.mouse.click(q.x, q.y); await t.wait(500); await fits(`the bar with ${name} open`);
+          const over = await page.evaluate(() => { const bar = document.querySelector('.selection-quick-bar[data-visible=true]')?.getBoundingClientRect(); const edge = Math.max(...[...document.querySelectorAll('#chrome-left-host, #chrome-left-host *')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).filter((b) => b.height > 200 && b.width > 20).map((b) => b.right)); return bar && edge > 100 ? Math.round(Math.max(edge - bar.left, 0)) : -1; });
+          checks[`${at}, the bar lies ${over} px over ${name}`] = over === 0; await t.key(page, 'Escape', 300); await t.button(page, name).first().click(); await t.wait(500);
+        }
+        await t.button(page, 'Share or export').click(); await t.wait(400); await fits('the Share menu'); await page.getByRole('menuitem', { name: /^Export PDF/ }).filter({ visible: true }).first().click(); await t.wait(900); await fits('Export PDF'); await page.close();
+      }
+      return t.share(checks);
+    },
+  },
 ];

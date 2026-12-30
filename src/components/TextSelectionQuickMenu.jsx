@@ -211,29 +211,34 @@ export default function TextSelectionQuickMenu({
 
   // Press anywhere but the menu: hide while it is down. A tap or click that
   // leaves the selection as it was is a "click elsewhere" and dismisses it;
-  // a drag (a new selection, a scroll) does not.
+  // a drag (a new selection, a scroll) does not, nor do two fingers (a zoom)
+  // or a press the browser took over.
   useEffect(() => {
     if (!key) return undefined;
     let down = null;
     let timer = 0;
+    const held = new Set();
     const onDown = (event) => {
       if (event.button === 2 || menuRef.current?.contains(event.target)) return;
+      if (event.isPrimary) held.clear(); // a lift that never arrived
+      held.add(event.pointerId);
+      setPressing(true);
+      if (held.size > 1) { down = null; return; }
       down = {
         x: event.clientX,
         y: event.clientY,
         key: keyRef.current,
         onPage: event.button === 0 && !event.shiftKey && Boolean(event.target?.closest?.('.survey-pdfjs-viewer')),
       };
-      setPressing(true);
     };
     const onUp = (event) => {
+      held.delete(event.pointerId);
+      if (held.size) return;
       const start = down;
       down = null;
       setPressing(false);
-      if (!start) return;
-      const moved = event.type === 'pointerup'
-        && Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX;
-      if (moved) return;
+      if (!start || event.type !== 'pointerup') return;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX) return;
       window.clearTimeout(timer);
       // The page records the new selection on the next tick; compare after it.
       timer = window.setTimeout(() => {
@@ -241,7 +246,7 @@ export default function TextSelectionQuickMenu({
         setDismissedKey(start.key);
         // A plain click on blank paper, or beside the page, lets the words go
         // as in every PDF reader. A tool bar click keeps them: it marks them.
-        if (start.onPage && event.type === 'pointerup') window.getSelection?.()?.removeAllRanges?.();
+        if (start.onPage) window.getSelection?.()?.removeAllRanges?.();
       }, 60);
     };
     window.addEventListener('pointerdown', onDown, true);

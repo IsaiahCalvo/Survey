@@ -966,6 +966,12 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
   // Retire the tile: hide it and hand its backing store back. Used only where no
   // tile should be visible at all.
   const dropTile = useCallback(() => {
+    // And give up a draw still under way: one begun in the middle of a zoom out
+    // landed after this at the old zoom's size, and widened the scroller
+    // (Safari kept a side bar half as long as it should be).
+    genRef.current += 1;
+    if (taskRef.current) { try { taskRef.current.cancel(); } catch { /* settled */ } }
+    taskRef.current = null;
     // Hide it in the same frame: an opaque (alpha:false) canvas whose backing
     // store was just released paints as a BLACK box until React re-renders
     // with display:none — seen right after a pinch commit on the phone.
@@ -980,9 +986,6 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
   useLayoutEffect(() => {
     if (prevTilePageIdentityRef.current === tilePageIdentity) return;
     prevTilePageIdentityRef.current = tilePageIdentity;
-    genRef.current += 1;
-    if (taskRef.current) { try { taskRef.current.cancel(); } catch { /* settled */ } }
-    taskRef.current = null;
     dropTile();
   }, [tilePageIdentity, dropTile]);
 
@@ -5760,7 +5763,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // Pencil-only mode: a finger is the Pan tool, so the Text Select layer
       // is not its native target (an Apple Pencil still selects text).
       if (fingerActsAsPan(event)) return false;
-      return interactionModeRef.current === 'TextSelection'
+      // One finger picks words; two zoom through them, as with every tool.
+      return interactionModeRef.current === 'TextSelection' && !(event?.touches?.length >= 2)
         && Boolean(nativeTarget?.closest?.('.textLayer, .pdfjsTextLayer, .annotationLayer, [data-shape-kind^="text-markup-"]'));
     };
 

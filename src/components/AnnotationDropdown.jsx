@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import Icon from '../Icons';
 import { useTooltip } from './Tooltip';
@@ -140,6 +140,9 @@ export default function AnnotationDropdown({
   const renderContent = (content) => <Popover.Portal>{content}</Popover.Portal>;
   const isCompact = compact && !!preview;
   const labelTip = tip(tipLabel, 'below');
+  // The name hides the pill's own words from a screen reader: the value is
+  // read after it ("Pen type, Basic"), unless the name says it already.
+  const valueId = useId();
 
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
@@ -150,6 +153,7 @@ export default function AnnotationDropdown({
             type="button"
             className={`chrome-pill annotation-dropdown__trigger${isCompact ? ' chrome-pill--compact' : ''}`}
             aria-label={label}
+            aria-describedby={String(label ?? '').includes(': ') ? undefined : valueId}
             {...labelTip}
             disabled={disabled}
             {...triggerProps}
@@ -166,7 +170,7 @@ export default function AnnotationDropdown({
             }}
           >
             {preview ? <span className="chrome-pill__preview" aria-hidden="true">{preview}</span> : null}
-            <span className="chrome-pill__label annotation-dropdown__trigger-content">
+            <span id={valueId} className="chrome-pill__label annotation-dropdown__trigger-content">
               {triggerContent ?? options.find((option) => option.value === value)?.label ?? value}
             </span>
             {/* Board 15: the pill's chevron is 9px — smaller than a tool glyph,

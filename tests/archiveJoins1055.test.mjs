@@ -1,0 +1,98 @@
+// A drawing of a walk or Plot job in Survey's Archive between two sends (KAL-1055).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { arrivalWords, bringFromArchive } from '../src/suite/suiteArrival.js';
+import { readReturnDocuments } from '../src/suite/plotReturn.js';
+import { deletedJobDevices } from '../src/suite/walkSheets.js';
+import { PLOT_JOB_META } from '../src/suite/walkthruHandoff.js';
+
+/** `docs`: id -> { name, archivedAt, group, user, project, devices, job, sent }. The filters are the database's own. */
+function store(docs) {
+  const rows = Object.entries(docs).map(([id, doc], index) => ({
+    id, name: doc.name || `${id}.pdf`, file_path: `${id}.pdf`, created_at: `2026-12-0${index + 1}T00:00:00Z`, user_id: doc.user || 'me', project_id: doc.project === undefined ? 'p' : doc.project,
+    archived: false, superseded_by: null, user_archived_at: doc.archivedAt || null, archive_group_id: doc.group || null,
+  }));
+  const opened = [];
+  const restored = [];
+  const supabase = {
+    from: (table) => {
+      let list = table === 'documents' ? rows : table === 'annotation_snapshots' ? rows.map((row) => ({ document_id: row.id })) : [];
+      const query = {
+        select: () => query, limit: () => query, in: () => query,
+        eq: (key, value) => { if (table === 'documents') list = list.filter((row) => row[key] === value); return query; },
+        order: (key, { ascending }) => { list = [...list].sort((a, b) => (ascending ? 1 : -1) * a[key].localeCompare(b[key])); return query; },
+        is: (key, value) => { list = list.filter((row) => row[key] === value); return query; },
+        not: (key, _is, value) => { list = list.filter((row) => row[key] !== value); return query; },
+        then: (done, failed) => Promise.resolve({ data: list, error: null }).then(done, failed),
+      };
+      return query;
+    },
+    rpc: async (name, { p_document_id: id }) => { assert.equal(name, 'restore_document'); restored.push(id); return { data: { ok: !docs[id].stuck }, error: null }; },
+  };
+  const openDoc = async (id) => {
+    opened.push(id);
+    const { devices = [], job, sent = {} } = docs[id];
+    return {
+      getSurveyMarkers: () => Object.fromEntries(devices.map((suiteId) => [`${id}-${suiteId}`, { suiteId, note: { text: 'Crew' } }])), getByPage: () => ({}),
+      getMeta: (key) => (key === PLOT_JOB_META && job ? { jobId: job, name: 'Hoboken', devices: sent } : null),
+    };
+  };
+  return { supabase, openDoc, opened, restored };
+}
+const walk = { source: 'Walkthru', walk: { id: 'w1', name: 'Harbor' }, floors: [{ name: 'Floor 1', nodes: [{ suite_device_id: 'cam-1' }, { suite_device_id: 'cam-2' }] }] };
+const files = (...lists) => ({ files: lists.map((devices, i) => ({ id: `here-${i}`, name: `Here ${i}.pdf`, created_at: '2026-12-09T00:00:00Z', markupJobs: [], markers: Object.fromEntries(devices.map((suiteId) => [suiteId, { suiteId }])) })), linkedTemplates: new Map() });
+const at = '2026-12-10T00:00:00Z';
+
+test('a drawing in Archive comes back when its walk is sent again, with what the crew filled in', async () => {
+  const s = store({ old: { archivedAt: at, devices: ['cam-1', 'cam-2'] }, other: { archivedAt: at, devices: ['cam-9'] } });
+  const { here, names } = await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk, here: files(['cam-7']) });
+  assert.deepEqual([s.restored, names], [['old'], ['old.pdf']]);
+  assert.deepEqual(here.files.map((file) => file.id), ['here-0', 'old']);
+  assert.equal(here.files[1].markers['old-cam-1'].note.text, 'Crew');
+  assert.match(arrivalWords({ fromArchive: names, updated: 2, documents: [] }).text, /2 devices updated\. 1 drawing came back from Archive: old\.pdf\./);
+});
+
+test('one stays in Archive when its devices are on another drawing by now, or the walk has none of them', async () => {
+  const s = store({ old: { archivedAt: at, devices: ['cam-1', 'cam-2'] } });
+  const here = files(['cam-2']);
+  assert.equal((await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk, here })).here, here);
+  const dropped = { ...walk, floors: [{ name: 'Floor 1', nodes: [{ suite_device_id: 'cam-5' }] }] };
+  await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk: dropped, here: files([]) });
+  assert.deepEqual(s.restored, []);
+});
+
+test('of two in Archive with the same devices the newest comes back; a colleague’s and an archived Project’s stay', async () => {
+  const s = store({
+    first: { archivedAt: at, devices: ['cam-1'] }, second: { archivedAt: at, devices: ['cam-1'] },
+    theirs: { archivedAt: at, devices: ['cam-2'], user: 'you' }, ofProject: { archivedAt: at, devices: ['cam-2'], group: 'g' },
+  });
+  await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk, here: files([]) });
+  assert.deepEqual(s.restored, ['second']);
+  const stuck = store({ old: { archivedAt: at, devices: ['cam-1'], stuck: true } });
+  assert.deepEqual((await bringFromArchive({ ...stuck, projectId: 'p', userId: 'me', walk, here: files([]) })).names, []);
+});
+
+test('another Plot job made from the same walk does not bring this job’s drawing back, nor keep it in Archive', async () => {
+  const job = { ...walk, source: 'Plot', walk: { id: 'job-1', name: 'Hoboken' } };
+  const s = store({ mine: { archivedAt: at, devices: ['cam-1'], job: 'job-1' }, copy: { archivedAt: at, devices: ['cam-2'], job: 'job-2' } });
+  const here = files(['cam-1']);
+  here.files[0].plotJob = { jobId: 'job-2' };
+  await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk: job, here });
+  assert.deepEqual(s.restored, ['mine']);
+});
+
+test('with no Project only what is named for the walk is opened', async () => {
+  const s = store({ named: { name: 'Harbor - Yard.pdf', project: null, archivedAt: at, devices: ['cam-1'] }, tax: { name: 'Tax.pdf', project: null, archivedAt: at, devices: ['cam-2'] } });
+  await bringFromArchive({ ...s, userId: 'me', walk, here: files([]) });
+  assert.deepEqual([s.opened, s.restored], [['named'], ['named']]);
+});
+
+test('a whole Project sent back to Plot leaves out what is in Archive, and calls no device on it deleted', async () => {
+  const s = store({
+    b01: { job: 'job-1', devices: ['cam-1'], sent: { 'cam-1': ['C-1', 'b01'], 'cam-2': ['C-2', 'b01'], 'cam-3': ['C-3', 'b01'] } },
+    b02: { job: 'job-1', archivedAt: at, devices: ['cam-2', 'cam-4'], sent: { 'cam-4': ['C-4', 'b02'] } },
+  });
+  const documents = await readReturnDocuments({ client: s.supabase, projectId: 'p', openDoc: s.openDoc });
+  assert.deepEqual(documents.map((doc) => doc.documentId), ['b01']);
+  assert.deepEqual([...deletedJobDevices(documents, 'job-1').keys()], ['cam-3']);
+});

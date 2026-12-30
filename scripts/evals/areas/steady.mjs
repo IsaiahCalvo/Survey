@@ -113,7 +113,7 @@ export default [
   {
     name: 'a screen nobody touches leaves the computer alone', kind: 'look',
     async run(t) {
-      const user = await t.makeUser('rest'); const file = await t.makeDoc(user, { name: 'Rest.pdf' }); const page = await t.openWindow({ user }); const share = {};
+      const user = await t.makeUser('rest'); await t.admin.from('documents').delete().eq('user_id', user.id); /* files of older runs draw their thumbnails first */ const file = await t.makeDoc(user, { name: 'Rest.pdf' }); const page = await t.openWindow({ user }); const share = {};
       const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable'); const busy = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value;
       const rest = async (name) => { await t.wait(2500); let least = Infinity; for (let i = 0; i < 3; i += 1) { const from = await busy(); await t.wait(1500); least = Math.min(least, ((await busy()) - from) * 1000 / 1.5); } share[`${name} ${least.toFixed(0)} ms a second`] = least <= 15; };
       await t.homeReady(page); await rest('Home'); await t.openDoc(page, file); await rest('a document');
