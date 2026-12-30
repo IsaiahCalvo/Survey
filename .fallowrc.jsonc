@@ -8,6 +8,7 @@
     // App — web (Vite) + Electron desktop
     "index.html",
     "src/main.jsx",
+    "src/accounts/main.jsx",
     "src/electron-main.js",
     "src/preload.js",
     // Browser workers / paint worklets loaded by URL, not import

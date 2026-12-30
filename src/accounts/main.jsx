@@ -1,0 +1,27 @@
+// Entry of accounts.kalvoe.com, the one Kal Voe sign-in page (KAL-1057).
+import { createRoot } from 'react-dom/client';
+import ErrorBoundary from '../components/ErrorBoundary';
+import { AuthProvider } from '../contexts/AuthContext';
+import { installFocusRingSource } from '../utils/focusRingSource.js';
+import { markCompanySignInRequired } from '../utils/companySignIn.js';
+import '../styles/tokens.css';
+import '../styles/motion.css';
+import '../styles/states.css';
+import './accounts.css';
+import AccountsApp from './AccountsApp.jsx';
+import { readAccountsRequest } from './accountsRequest.js';
+
+installFocusRingSource(window);
+
+const request = readAccountsRequest(window.location);
+// The app signed this person out because their company asks for its own
+// sign-in: the form opens on that, with the reason.
+if (request.company) markCompanySignInRequired(request.company);
+
+createRoot(document.getElementById('root')).render(
+  <ErrorBoundary>
+    <AuthProvider>
+      <AccountsApp request={request} />
+    </AuthProvider>
+  </ErrorBoundary>,
+);

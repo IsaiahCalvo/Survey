@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The one Kal Voe sign-in page (KAL-1057). functions/_middleware.js
+         serves it for every page of accounts.kalvoe.com. vite-ignore keeps the
+         address whole, so it loads from /sign-in and /password alike. -->
+    <script src="/accounts-boot.js" vite-ignore></script>
+    <title>Sign in · Kal Voe</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="One Kal Voe account for Survey, Walkthru and Plot." />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="origin" />
+    <link rel="icon" type="image/svg+xml" href="/kal-voe/logo.svg" vite-ignore />
+    <link rel="apple-touch-icon" href="/kal-voe/apple-touch-icon.png" vite-ignore />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Turn on JavaScript to sign in to your Kal Voe account.</noscript>
+    <script type="module" src="/src/accounts/main.jsx"></script>
+  </body>
+</html>

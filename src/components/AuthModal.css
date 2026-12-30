@@ -814,3 +814,23 @@ html[data-focus-ring='keyboard'] .auth-form-group input:focus-visible {
   .auth-modal:has(.turnstile-widget) .auth-footer { margin-top: 4px; padding-top: 4px; }
   .auth-modal:has(.turnstile-widget) .auth-dismiss { margin-top: 0; }
 }
+
+/* On the way to accounts.kalvoe.com (AccountsHandOff.jsx). */
+.auth-hand-off {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-size: 13px;
+  line-height: 16px;
+  box-shadow: var(--shadow-dialog);
+}

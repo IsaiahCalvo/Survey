@@ -222,7 +222,7 @@ test('ResetPasswordPage renders the success and expired-link affordances', () =>
 // --- wiring: resend confirmation email ---------------------------------------
 
 test('AuthContext exposes resendConfirmation using supabase.auth.resend', () => {
-  assert.match(AUTH_CONTEXT_SOURCE, /supabase\.auth\.resend\(\{\s*type: 'signup',\s*email,\s*\}\)/);
+  assert.match(AUTH_CONTEXT_SOURCE, /supabase\.auth\.resend\(\{\s*type: 'signup',\s*email,/);
   assert.match(AUTH_CONTEXT_SOURCE, /resendConfirmation,/);
 });
 

@@ -25,17 +25,24 @@ import { companySignInForEmail, ssoRequiredForEmail } from '../services/companyS
 import { termsAcceptance } from '../legal/legalVersions';
 import { SUITE_ACCOUNT_NAME, SUITE_APPS_LINE } from '../suite/suiteName.js';
 import { failureWords } from '../utils/failureWords.js';
+import { usesAccountsPage } from '../utils/kalvoeAccounts.js';
+import AccountsHandOff from './AccountsHandOff.jsx';
 
 // Each opening gets a fresh form, including the password fields and challenge.
 // It leaves as it came: the card shrinks and the dim fades (MotionPresence).
 // The wrapper is the element the presence marks; it draws no box of its own.
-export const AuthModal = props => (
+// On the apps' own web addresses signing in is a page of its own instead,
+// accounts.kalvoe.com (`onLeave` runs just before the browser goes there).
+export const AuthModal = props => (props.isOpen && usesAccountsPage() ? <AccountsHandOff {...props} /> : (
   <MotionPresence open={Boolean(props.isOpen)}>
     {props.isOpen ? <div className="auth-modal-presence" style={{ display: 'contents' }}><AuthForm {...props} /></div> : null}
   </MotionPresence>
-);
+));
 
-const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
+// `page`: the form as a page of its own, on accounts.kalvoe.com
+// (src/accounts/AccountsApp.jsx): nothing behind it to close back to.
+// `brand` is what that page shows over the title.
+export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', page = false, brand = null, initialError = '', initialMessage = '' }) => {
   const [mode, changeMode] = useState(initialMode); // 'login', 'signup', 'confirm', 'sso', 'reset'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,8 +51,8 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
   const [lastName, setLastName] = useState('');
   const [ssoDomain, setSsoDomain] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [error, setError] = useState(initialError);
+  const [message, setMessage] = useState(initialMessage);
   // Epoch-ms of the last confirmation email send (signUp counts as one) and
   // the seconds left on the resend cooldown, ticked down by the effect below.
   const [resendLastSentAt, setResendLastSentAt] = useState(0);
@@ -84,7 +91,7 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
   // keyboard up over half the screen before anyone asked to type. A tap in the
   // field brings the keyboard as usual; a screen reader still starts inside.
   const focusTitleFirst = hasCoarsePointer();
-  useFocusTrap(modalRef, isOpen, { onEscape: handleClose });
+  useFocusTrap(modalRef, isOpen && !page, { onEscape: handleClose });
 
   // Modes that hit a captcha-protected endpoint (signin / signup / recover).
   // Supabase checks the captcha on its SSO endpoint too, so company sign-in
@@ -320,18 +327,20 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
   };
 
   return (
-    <div className="auth-modal-overlay" onClick={handleClose}>
+    <div className={page ? 'auth-modal-overlay auth-page' : 'auth-modal-overlay'} onClick={page ? undefined : handleClose}>
       <div
         className="auth-modal"
         ref={modalRef}
-        role="dialog"
-        aria-modal="true"
+        role={page ? 'main' : 'dialog'}
+        aria-modal={page ? undefined : 'true'}
         aria-labelledby="auth-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="auth-modal-close" onClick={handleClose} aria-label="Close">
-          <Icon name="close" size={13} />
-        </button>
+        {page ? brand : (
+          <button className="auth-modal-close" onClick={handleClose} aria-label="Close">
+            <Icon name="close" size={13} />
+          </button>
+        )}
 
         <div className="auth-modal-header">
           <h2
@@ -339,15 +348,15 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
             tabIndex={focusTitleFirst ? -1 : undefined}
             data-autofocus={focusTitleFirst ? '' : undefined}
           >
-            {mode === 'login' && 'Welcome back'}
-            {mode === 'signup' && 'Create account'}
+            {mode === 'login' && (page ? 'Sign in' : 'Welcome back')}
+            {mode === 'signup' && (page ? `Create your ${SUITE_ACCOUNT_NAME}` : 'Create account')}
             {mode === 'confirm' && 'Check your email'}
             {mode === 'sso' && 'Company sign-in'}
             {mode === 'reset' && 'Reset password'}
           </h2>
           <p className="auth-modal-subtitle">
-            {mode === 'login' && `Sign in to your ${SUITE_ACCOUNT_NAME}`}
-            {mode === 'signup' && `One free ${SUITE_ACCOUNT_NAME} for ${SUITE_APPS_LINE}`}
+            {mode === 'login' && (page ? `One ${SUITE_ACCOUNT_NAME} for ${SUITE_APPS_LINE}` : `Sign in to your ${SUITE_ACCOUNT_NAME}`)}
+            {mode === 'signup' && (page ? `Free, and it works in ${SUITE_APPS_LINE}` : `One free ${SUITE_ACCOUNT_NAME} for ${SUITE_APPS_LINE}`)}
             {mode === 'confirm' && 'Verify your account to finish signing up'}
             {mode === 'sso' && 'Sign in with your company credentials'}
             {mode === 'reset' && 'We\'ll send you a password reset link'}
@@ -362,6 +371,12 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
             <p style={{ fontSize: '14px', lineHeight: 1.5, margin: '0 0 12px' }}>
               We sent a confirmation link to <strong>{email}</strong>.
               Click the link in that email to verify your account, then sign in.
+            </p>
+            <p style={{ fontSize: '13px', lineHeight: 1.5, margin: '0 0 12px', color: 'var(--text-3)' }}>
+              No email? You may already have a {SUITE_ACCOUNT_NAME}.{' '}
+              <button type="button" className="auth-link-btn" onClick={() => setMode('login')} disabled={loading}>Sign in</button>
+              {' '}or{' '}
+              <button type="button" className="auth-link-btn" onClick={() => setMode('reset')} disabled={loading}>reset your password</button>.
             </p>
             <button
               type="button"
@@ -396,6 +411,7 @@ const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
+                autoFocus={page && !focusTitleFirst}
                 disabled={loading}
               />
             </div>

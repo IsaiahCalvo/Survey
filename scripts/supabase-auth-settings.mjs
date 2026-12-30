@@ -28,18 +28,26 @@ export const WATCHED = [
 // Walkthru shares this sign-in server (KAL-579). Its web copies and its phone
 // app (scheme walkthrough://, or exp:// while it runs inside Expo Go) must be
 // allowed return addresses, or Google and Microsoft sign-in send people back to
-// Survey instead. Added, never removed.
+// Survey instead. accounts.kalvoe.com is the one sign-in page of all three apps
+// (KAL-1057): Google, Microsoft and every email link come back to it.
 export const WALKTHRU_REDIRECTS = [
+  'https://accounts.kalvoe.com/**',
   'walkthrough://**',
   'exp://**',
   'https://walkthru.kalvoe.com/**',
   'https://www.walkthru.kalvoe.com/**',
   'https://plot.kalvoe.com/**',
   'https://survey.kalvoe.com/**',
+  'https://survey-nightly.kalvoe.com/**',
+  'https://walkthru-nightly.kalvoe.com/**',
   'https://walkthru.tools/**',
   'https://www.walkthru.tools/**',
-  'https://walkthrough-ashen.vercel.app/**',
   'https://walkthu-nightly.vercel.app/**',
+];
+// Addresses nobody signs in from any more: taken off the list.
+export const RETIRED_REDIRECTS = [
+  // Walkthru's first address. It forwards to walkthru.kalvoe.com.
+  'https://walkthrough-ashen.vercel.app/**',
 ];
 
 const LOWER_UPPER_DIGITS = 'abcdefghijklmnopqrstuvwxyz:ABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789';
@@ -59,7 +67,6 @@ const POOL_PERCENT = 17;
 // a stricter character rule or a lower rate limit already in place is kept.
 export function planAuthPatch(current) {
   const want = {
-    password_hibp_enabled: true,
     mailer_autoconfirm: false,
     mfa_totp_enroll_enabled: true,
     mfa_totp_verify_enabled: true,
@@ -68,9 +75,11 @@ export function planAuthPatch(current) {
     // Guest links (Nightly, flag 'guest-links') sign guests in anonymously;
     // Isaiah approved turning this on 2026-10-28. Turnstile still guards it.
     external_anonymous_users_enabled: true,
-    // "Sign in with company SSO" needs SAML on; each company is then added
-    // with `supabase sso add`. Isaiah approved turning it on 2026-11-01.
-    saml_enabled: true,
+    // Not here: password_hibp_enabled and saml_enabled. Both need a paid plan,
+    // and since 2026-12-23 the project is on Free, where asking for either
+    // refuses the whole change. On a paid plan again, put both back (approved
+    // 2026-10-21 and 2026-11-01); each company is then added with
+    // `supabase sso add`.
   };
   if (!(Number(current.password_min_length) >= MIN_LENGTH)) want.password_min_length = MIN_LENGTH;
   const rule = current.password_required_characters ?? '';
@@ -85,8 +94,9 @@ export function planAuthPatch(current) {
     want.db_max_pool_size = POOL_PERCENT;
   }
   const allowed = String(current.uri_allow_list ?? '').split(',').map((u) => u.trim()).filter(Boolean);
+  const kept = allowed.filter((u) => !RETIRED_REDIRECTS.includes(u));
   const missing = WALKTHRU_REDIRECTS.filter((u) => !allowed.includes(u));
-  if (missing.length) want.uri_allow_list = [...allowed, ...missing].join(',');
+  if (missing.length || kept.length < allowed.length) want.uri_allow_list = [...kept, ...missing].join(',');
   return Object.fromEntries(Object.entries(want).filter(([k, v]) => current[k] !== v));
 }
 

@@ -25,6 +25,7 @@ import { resendCooldownRemainingMs } from '../authFlow.js';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import TurnstileWidget, { TURNSTILE_ENABLED } from '../TurnstileWidget';
+import { openAccountsWindow, usesAccountsPage } from '../../utils/kalvoeAccounts.js';
 import './ReSignInModal.css';
 
 /**
@@ -39,7 +40,35 @@ import './ReSignInModal.css';
 export function ReSignInModal(props) {
   // Leave no password, pending callback or single-use challenge behind on close.
   if (!props.isOpen) return null;
+  if (usesAccountsPage()) return <ReSignInWindow {...props} />;
   return <ReSignInForm key={props.prefillEmail || ''} {...props} />;
+}
+
+// On the apps' own web addresses the password goes in on the one Kal Voe
+// sign-in page, in a small window over the document. AuthContext takes the new
+// sign-in from the shared cookie, and the auth bridge closes this card.
+function ReSignInWindow({ onCloseDocument }) {
+  const dialogRef = useRef(null);
+  const [opened, setOpened] = useState(false);
+  useFocusTrap(dialogRef, true);
+  return (
+    <div className="re-signin-modal" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="re-signin-heading">
+      <h2 id="re-signin-heading" className="re-signin-modal__heading">Sign back in</h2>
+      <p className="re-signin-modal__subtitle">
+        {opened
+          ? 'Finish signing in in the small window. This card closes when you are done.'
+          : "We'll bring you right back to where you left off. Your edits are safe on this device."}
+      </p>
+      <button type="button" className="re-signin-modal__cta" onClick={() => setOpened(openAccountsWindow())}>
+        {opened ? 'Open the window again' : 'Sign in'}
+      </button>
+      <div className="re-signin-modal__secondary">
+        <button type="button" className="re-signin-modal__link-secondary" onClick={() => onCloseDocument?.()}>
+          Close the document
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function ReSignInForm({ isOpen, onSignedIn, onCloseDocument, prefillEmail }) {

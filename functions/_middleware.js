@@ -5,6 +5,14 @@ const KAL_VOE_HOST = 'kalvoe.com';
 const KAL_VOE_PAGE = '/kal-voe/';
 const KAL_VOE_ROOT = '/kal-voe';
 
+// The suite's one sign-in page (KAL-1057, src/accounts). Every page of it is
+// the one built file, accounts/index.html.
+const ACCOUNTS_HOST = 'accounts.kalvoe.com';
+const ACCOUNTS_FILE = '/accounts/';
+const ACCOUNTS_PATHS = new Set([
+  '/', '/sign-in', '/create-account', '/forgot-password', '/reset-password', '/password',
+]);
+
 // Paths on kalvoe.com that keep their normal Survey handling.
 function isKalVoePassthrough(pathname) {
   return (
@@ -109,6 +117,28 @@ async function serveKalVoe(url, request, env) {
   return applySecurityHeaders(new Response(body, { status: 404, statusText: 'Not Found', headers }), `${KAL_VOE_ROOT}/404.html`);
 }
 
+// accounts.kalvoe.com: its own few pages, and the files they load. Anything
+// else there goes to the account page, never to the Survey app.
+async function serveAccounts(url, request, env) {
+  const { pathname } = url;
+  if (LEGAL_PAGES.has(pathname) || pathname.startsWith('/.well-known/')) return null;
+  if (pathname.startsWith('/assets/') || pathname.startsWith(`${KAL_VOE_ROOT}/`) || hasExtension(pathname)) return null;
+  const page = pathname.replace(/\/+$/, '') || '/';
+  if (!ACCOUNTS_PATHS.has(page)) {
+    return applySecurityHeaders(Response.redirect(new URL('/', url.origin).toString(), 302), ACCOUNTS_FILE);
+  }
+  const file = await fetchHtmlAsset(env, url.origin, ACCOUNTS_FILE, `${ACCOUNTS_FILE}index.html`, request);
+  if (!file.ok) return null;
+  const response = applySecurityHeaders(
+    new Response(file.body, { status: 200, statusText: 'OK', headers: file.headers }),
+    ACCOUNTS_FILE,
+  );
+  response.headers.set('X-Robots-Tag', 'noindex');
+  // Its address can carry the page to go back to: only its origin leaves here.
+  response.headers.set('Referrer-Policy', 'origin');
+  return response;
+}
+
 // Legal pages live at public/privacy.html and public/terms.html. On Cloudflare Pages,
 // redirecting /privacy -> /privacy.html fights Pages Pretty URLs (/privacy.html -> 308 /privacy)
 // and causes ERR_TOO_MANY_REDIRECTS (#1835). kalvoe.com serves both forms directly with
@@ -160,6 +190,14 @@ export async function onRequest(context) {
     url.hostname = KAL_VOE_HOST;
     url.port = '';
     return applySecurityHeaders(Response.redirect(url.toString(), 308), pathname);
+  }
+
+  if (url.hostname === ACCOUNTS_HOST && (request.method === 'GET' || request.method === 'HEAD') && env?.ASSETS?.fetch) {
+    const accounts = await serveAccounts(url, request, env);
+    if (accounts) return accounts;
+  } else if (/^\/accounts(?:\/|$)/.test(pathname) && url.hostname.endsWith(`.${KAL_VOE_HOST}`)) {
+    // One address for the sign-in page, so a password is saved for one site.
+    return applySecurityHeaders(Response.redirect(`https://${ACCOUNTS_HOST}/${url.search}`, 302), ACCOUNTS_FILE);
   }
 
   if (url.hostname === KAL_VOE_HOST && (request.method === 'GET' || request.method === 'HEAD')) {
