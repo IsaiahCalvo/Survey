@@ -21,7 +21,7 @@ import LockedPdfDialog from './home/LockedPdfDialog.jsx';
 import UploadReviewModal from './components/UploadReviewModal.jsx';
 import Icon from './Icons';
 import DismissBarrier from './components/DismissBarrier';
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { lateDialog, warmLater } from './utils/lateWindow.js';
 import SurveyHub from './home/SurveyHub';
 import SuiteImportModal from './home/SuiteImportModal.jsx';
@@ -90,7 +90,6 @@ import { documentCreateFailure, jobRoomText } from './utils/documentCreateFailur
 import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
 import { showTemplatesProNote } from './home/useTemplatesNeedPro.js';
 import DriveFilePicker, { DriveConnectDialog } from './components/DriveFilePicker.jsx';
-import WalkthruHandoffDialog, { addingWords, drawingCount } from './home/WalkthruHandoffDialog.jsx';
 import { openWithSurvey, rememberLastSurveyTemplate } from './utils/surveyLastTemplate.js';
 import { announceDriveLinkChanged, chooseGoogleDrivePdf, driveCall, fetchDrivePdf, googlePickerApiKey } from './services/driveFilesClient.js';
 import { findLinkedDocument } from './services/driveLinkedDocument.js';
@@ -112,6 +111,10 @@ import { readWaiting } from './services/offlineLibrary.js';
 import { ToolError } from './tools/errors.js';
 import { LOCAL_FILE_REOPEN_EVENT, linkPickedFile } from './services/localFileLink.js';
 import { FONT_FAMILY, hexToRgba, hasNameConflict } from './viewerShared.js';
+
+// Loads when somebody sends or brings in a walk or a job, with the whole hand-off behind it.
+const HandoffDialog = lazy(() => import('./home/WalkthruHandoffDialog.jsx'));
+const WalkthruHandoffDialog = (props) => <Suspense fallback={null}><HandoffDialog {...props} /></Suspense>;
 
 // Stable for the dialog's effects; the work module loads on first use.
 // #2434: the import stands alone so Vite's preload wrapper covers only the
@@ -2949,6 +2952,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const arrival = await arrivalIn(walk, toProject);
     if (!arrival) return null;
     const { project } = arrival;
+    const { addingWords, drawingCount } = await import('./home/WalkthruHandoffDialog.jsx');
     const drawings = drawingCount(walk);
     let step = 0;
     const onStep = () => { step += 1; setArrivingWords(addingWords({ step, drawings, job: Boolean(walk.download) })); };

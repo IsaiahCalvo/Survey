@@ -5,7 +5,7 @@
 // which stay in More. Expand opens the Survey panel on the marker.
 // Dependency-light so the Node tests run it as it is.
 import { conditionalLinesOn, shownChecklist } from '../services/conditionalLines.js';
-import { formatPlaceLabel } from '../suite/walkthruHandoff.js';
+import { formatPlaceLabel } from '../suite/waitingDevices.js';
 
 const same = (a, b) => a != null && b != null && String(a) === String(b);
 

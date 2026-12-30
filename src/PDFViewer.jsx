@@ -36,7 +36,7 @@ import { sanitizeTemplateConfig } from './utils/templateConfig.js';
 import useSharedDocumentTemplates from './hooks/useSharedDocumentTemplates.js';
 import useWaitingDevices from './hooks/useWaitingDevices.js';
 import { loadProjectLinks, moduleToOpen, waitingGroups } from './suite/templateRule.js';
-import { WAITING_MODULE_ID, isWaitingMarker } from './suite/walkthruHandoff.js';
+import { WAITING_MODULE_ID, isWaitingMarker } from './suite/waitingDevices.js';
 import { migrateSidebarData } from './utils/sidebarPersistence.js';
 import { resolveMarkerEntityFromName } from './utils/surveyMarkerEntityResolver.js';
 import { removeCategoriesFromModules, restoreCategoriesToModules, toCategoryIdList } from './utils/surveyCategoryDelete.js';
@@ -529,7 +529,7 @@ import { IDLE_REMOTE_PDF_STATE, PAGE_OP_BLOCKED_MESSAGE, PAGE_OP_SYNC_FLAG, clea
 import { usePageViewDocument } from './hooks/usePageViewDocument.js';
 import { getPageViewBase, pageViewRecords } from './utils/pageViewDocument.js';
 import { identifyPageRecords, PAGE_RECORDS_FLAG, PAGE_RECORDS_META_KEY, isIdentityPageRecords, newPageRecordsRev, normalizePageRecords, pageRecordsBaseSha, pageRecordsFitBase, pageRecordsToOperations, pageRecordsValue, resolveIncomingPageRecords } from './utils/pageRecords.js';
-import { SUITE_PAGE_LOCATIONS_META_KEY } from './suite/walkthruHandoff.js';
+import { SUITE_PAGE_LOCATIONS_META_KEY } from './suite/waitingDevices.js';
 import { mutatePdfPagesOffThread } from './utils/pdfPageMutationOffThread.js';
 import { destroyPdfDocument, pdfOrDestroy } from './utils/destroyPdfDocument.js';
 import { getSelectFamilyTransition, getToolSwitchSelectionClearReason, isSelectFamilyTool, loadSelectMode, resolveEscape, resolveTextDoubleClick, resolveToolPress, saveSelectMode, selectionGestureRunning, shouldBackdropPressDeselect, shouldEscapeDeselect, shouldShowHoverHalo } from './utils/selectModes.js';

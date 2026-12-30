@@ -147,7 +147,8 @@ export async function pdfPageDrawings(bytes, loadPdfLib = () => import('pdf-lib'
       const parts = [];
       for (const key of keys) {
         const value = page.node.getInheritableAttribute(PDFName.of(key));
-        if (value) parts.push(`${key} ${await say(value)}`);
+        // A page that says it isn't turned lies as one that says nothing.
+        if (value && !(key === 'Rotate' && page.getRotation().angle % 360 === 0)) parts.push(`${key} ${await say(value)}`);
       }
       pages.push(parts.join('\n'));
     }

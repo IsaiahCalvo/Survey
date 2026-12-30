@@ -114,7 +114,7 @@ import {
   isFormFieldObject,
 } from './pdfFormFieldExport.js';
 import { isSurveyMarkerType } from './surveyMarkerType.js';
-import { WAITING_MODULE_ID } from '../suite/walkthruHandoff.js';
+import { WAITING_MODULE_ID } from '../suite/waitingDevices.js';
 import {
   ANNOTATION_VISIBILITY_SCOPE,
   getAnnotationVisibilityScope,

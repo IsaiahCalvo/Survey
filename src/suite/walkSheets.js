@@ -162,8 +162,8 @@ async function splitPages(blob, loadPdfLib) {
 /**
  * Which page of `there` each page of `blob` is, by what the pages draw: the
  * page at the same place first, then the first one not taken yet; null for a
- * page that is not in it. `free` counts the pages of `there` left over. Null
- * when one of the two can't be read.
+ * page that is not in it. `count` is how many pages `there` has. Null when one
+ * of the two can't be read.
  */
 async function samePages(blob, there, loadPdfLib) {
   const [now, then] = await Promise.all([blob, there].map(async (file) => pdfPageDrawings(await bytesOf(file), loadPdfLib)));
@@ -176,7 +176,7 @@ async function samePages(blob, there, loadPdfLib) {
     const other = then.findIndex((entry, place) => entry === page && !taken.has(place));
     if (other >= 0) at[index] = take(other);
   });
-  return { at, free: then.length - taken.size, count: then.length };
+  return { at, count: then.length };
 }
 
 const turnOf = (page) => ((page.getRotation().angle % 360) + 360) % 360;
@@ -207,6 +207,61 @@ async function turnedAs(blob, there, loadPdfLib) {
   } catch {
     return null;
   }
+}
+
+/** Where this page is by its devices. When some of them went to another page of the walk, a copy say, the file is the page's that has the most of them; a Plot sheet takes the words of both. */
+function ownHome(homes, index) {
+  const home = homes.get(index);
+  if (!home || home.file.plotJob) return home;
+  const best = [...homes].filter(([, { file, pageNumber }]) => file === home.file && pageNumber === home.pageNumber)
+    .reduce((a, b) => (b[1].score > a[1].score ? b : a));
+  return best[0] === index ? home : undefined;
+}
+
+/**
+ * Which page of `main` each page was that draws something else now, by its devices: index -> page number. Null when that
+ * leaves a doubt: a page of `main` nobody claims, with no device of the walk that could have said so. A page whose
+ * devices are in another file has its place already.
+ */
+function pagesByDevices(at, count, homes, main) {
+  const out = new Map();
+  const claimed = new Set(at.filter((page) => page != null).map((page) => page + 1));
+  at.forEach((page, index) => {
+    const home = page == null ? ownHome(homes, index) : null;
+    if (home?.file !== main || claimed.has(home.pageNumber) || home.pageNumber > count) return;
+    claimed.add(home.pageNumber);
+    out.set(index, home.pageNumber);
+  });
+  const placed = (index) => at[index] != null || out.has(index) || (homes.has(index) && homes.get(index).file !== main);
+  if (at.every((_, index) => placed(index))) return out;
+  const told = new Set(Object.values(main.markers || {}).filter((marker) => marker?.suiteWalkBaseline && !marker.deleted && !marker.deletedAt).map((marker) => marker.pageNumber));
+  return Array.from({ length: count }, (_, page) => page + 1).every((page) => claimed.has(page) || told.has(page)) ? out : null;
+}
+
+/** `file` with some of its pages, by number, drawn anew. One of the same size lies as the old page did (turnedAs). */
+async function withPages(file, drawn, loadPdfLib) {
+  const pdfLib = await loadPdfLib();
+  const { PDFDocument, degrees } = pdfLib;
+  const load = async (blob) => {
+    const doc = await PDFDocument.load(await plainPdfBytes(await bytesOf(blob)), { updateMetadata: false });
+    noteLayers(pdfLib, doc);
+    return doc;
+  };
+  const was = await load(file);
+  const kept = was.getPageIndices().filter((index) => !drawn.has(index + 1));
+  const out = await PDFDocument.create({ updateMetadata: false });
+  const copies = new Map((await out.copyPages(was, kept)).map((page, at) => [kept[at], page]));
+  for (const [index, old] of was.getPages().entries()) {
+    let page = copies.get(index);
+    if (!page) {
+      [page] = await out.copyPages(await load(drawn.get(index + 1)), [0]);
+      const [a, b] = [page.getMediaBox(), old.getMediaBox()];
+      if (Math.abs(a.width - b.width) <= 1 && Math.abs(a.height - b.height) <= 1 && turnOf(page) !== turnOf(old)) page.setRotation(degrees(turnOf(old)));
+    }
+    out.addPage(page);
+  }
+  keepLayers(pdfLib, out);
+  return pdfBlob(await out.save());
 }
 
 // A page in a file of its own: a link to it still finds it, and one to another page is told where that is (pageLinks.js).
@@ -249,6 +304,12 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     if (await sameDrawing(await bytesOf(blob), other, loadPdfLib)) return { blob, same: true };
     const turned = await turnedAs(blob, there, loadPdfLib);
     return turned ? { blob: turned, same: await sameDrawing(await bytesOf(turned), other, loadPdfLib) } : { blob, same: false };
+  };
+  /** The file has the name this page would take, but it is a page the walker deleted: its devices are not on this one, and it draws something else. */
+  const isAnotherPage = async (file, page) => {
+    const ofWalk = Object.values(file.walkDevices || {}).flatMap((devices) => Object.keys(devices || {}));
+    if (!ofWalk.some((id) => holds(file, { suite_device_id: id })) || file.plotJob) return false;
+    return !(await against(page, await read(file))).same;
   };
   const partsOf = async ({ floor, name, blob, nodes, pageLocations }) => {
     const whole = { name, blob, nodes, pageLocations };
@@ -310,33 +371,53 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     // so the pages themselves are compared.
     const main = used.map((home) => home.file).find((entry) => !entry.plotJob && !isPageFile(entry));
     let placed = null;
+    let changed = null;
     if (main) {
       const there = await read(main);
       const turned = await turnedAs(blob, there, loadPdfLib);
       const found = await samePages(turned || blob, there, loadPdfLib);
-      if (found && used.every((home) => home.file === main)) {
-        const { at, free, count } = found;
-        if (at.length === count && at.every((to, index) => to == null || to === index)) {
+      if (found) {
+        const { at, count } = found;
+        const allHere = used.every((home) => home.file === main);
+        // A page that has a file of its own is not also the one that looks like it here.
+        for (const [index, home] of homes) if (home.file !== main) at[index] = null;
+        if (allHere && at.length === count && at.every((to, index) => to == null || to === index)) {
           return [{ ...whole, ...(turned ? { blob: turned } : {}), document: main, same: at.every((to) => to != null) }];
         }
-        // Pages changed and moved at once: nothing says which is which, so the
-        // drawing comes in as a file of its own, as it did before.
-        if (free && at.includes(null)) return [await reused(whole)];
+        // Pages changed and moved at once. The devices on a page say which one it was; when they
+        // can't, the drawing comes in as a file of its own, as it did before.
+        if (at.includes(null) && at.filter((to) => to != null).length < count) {
+          changed = pagesByDevices(at, count, homes, main);
+          if (!changed && allHere) return [await reused(whole)];
+          for (const [index, pageNumber] of changed || []) at[index] = pageNumber - 1;
+        }
       }
       placed = found?.at || null;
     }
     const anyPlot = used.some((home) => home.file.plotJob);
     const pages = await splitPages(blob, loadPdfLib);
+    if (changed?.size) {
+      // A new version of the file: its pages stay where they are, and the changed ones get their new drawing.
+      const onMain = [...pages.keys()].filter((index) => placed[index] != null);
+      const moved = (rows) => onMain.flatMap((index) => onPage(rows, index, placed[index]));
+      parts.push({
+        name: main.name, document: main, same: false, blob: await withPages(await read(main), new Map([...changed].map(([index, pageNumber]) => [pageNumber, pages[index]])), loadPdfLib),
+        nodes: moved(nodes), pageLocations: moved(pageLocations), pages: onMain.map((index) => [index + 1, placed[index] + 1]),
+        markups: onMain.flatMap((index) => pageMarkups(index).map((markup) => alone(markup, placed[index] + 1, floor.id))),
+      });
+    }
     for (const [index, page] of pages.entries()) {
+      if (changed?.size && placed[index] != null) continue;
       const markups = pageMarkups(index);
       const part = { name, blob: page, nodes: onPage(nodes, index), pageLocations: onPage(pageLocations, index), markups, pages: [[index + 1, 1]] };
       const pageName = `${pdfBase(name)}, page ${index + 1}.pdf`;
       const sibling = oneFilePerPage ? `${pdfBase(file.name).replace(/, page \d+( \(\d+\))?$/, '')}, page ${index + 1}.pdf` : pageName;
       const byName = files.find((entry) => entry.name === sibling);
-      const byDevices = homes.get(index);
+      const byDevices = ownHome(homes, index);
+      const named = byName && !byDevices && await isAnotherPage(byName, page) ? null : byName;
       const home = (byDevices && !(placed && byDevices.file === main) ? byDevices : null)
         || (placed?.[index] != null ? { file: main, pageNumber: placed[index] + 1 } : null)
-        || (byName ? { file: byName, pageNumber: 1 } : null);
+        || (named ? { file: named, pageNumber: 1 } : null);
       if (!home) {
         // A Plot job already has this walk's sheets: an empty page adds none.
         if (part.nodes.length || !anyPlot) parts.push({ ...part, name: sibling });

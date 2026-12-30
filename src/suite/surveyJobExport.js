@@ -7,7 +7,7 @@ import { takeRedactions } from './walkMarkup.js';
 import { MEASURE_UNITS, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects } from '../utils/measure/measureScale.js';
 import { DEFAULT_LAYER_ID, normalizeLayerState } from '../utils/layers.js';
 import { waitingTypeOf } from './templateRule.js';
-import { isWaitingMarker } from './walkthruHandoff.js';
+import { isWaitingMarker } from './waitingDevices.js';
 
 const limit = 150 * 1024 * 1024;
 const clamp = (value) => Math.min(1, Math.max(0, value));

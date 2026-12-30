@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { connectWaiting, loadProjectLinks, waitingTypeOf } from '../suite/templateRule.js';
-import { isWaitingMarker, unseenCategoryIds, withWaitingFor } from '../suite/walkthruHandoff.js';
+import { isWaitingMarker, unseenCategoryIds, withWaitingFor } from '../suite/waitingDevices.js';
 import { askGoneCategories, knownCategoryIds } from '../suite/goneCategories.js';
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

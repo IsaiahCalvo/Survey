@@ -1,5 +1,5 @@
 import { isOnHiddenLayer } from './layers.js';
-import { WAITING_MODULE_ID } from '../suite/walkthruHandoff.js';
+import { WAITING_MODULE_ID } from '../suite/waitingDevices.js';
 /**
  * Source of truth for annotation visibility and page-level visibility controls.
  *

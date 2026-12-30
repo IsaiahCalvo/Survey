@@ -46,7 +46,7 @@ import { parsePickedLineEnds } from '../utils/lineEndingDefaults.js';
 import { SurveyEntitySwatch } from './SurveyEntityBar';
 import SurveyOverflowRow from './SurveyOverflowRow';
 import { markerTapCardModel } from '../survey/markerTapCard.js';
-import { isWaitingMarker } from '../suite/walkthruHandoff.js';
+import { isWaitingMarker } from '../suite/waitingDevices.js';
 import MeasureEditPopover from './MeasureEditPopover';
 import { useHangingPopoverPlace } from './useHangingPopoverPlace.js';
 import { watchLightPopover } from './dismissRules.js';
