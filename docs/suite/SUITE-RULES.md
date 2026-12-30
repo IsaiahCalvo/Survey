@@ -817,9 +817,11 @@ one row, never two, and the file opens again in the app that saved it.
 - **Share shows every file the app can make** (owner 2026-12-30: Survey's Excel
   export was not there). Excel is in all three. Visio and CAD are Plot's only:
   Walkthru and Survey mark up a PDF, they don't draw a plan. A row never hides
-  because a mode is off. When the file would be empty, the row stays, dimmed,
-  and says why ("Add a survey item to export"). A list that follows a panel's
-  own filters stays in that panel.
+  because a mode is off. When Survey's file would be empty, the row stays,
+  dimmed, and says why ("Add a survey item to export"). An empty list from
+  Walkthru or Plot keeps its headings, to fill in. A list that follows a
+  panel's own filters stays in that panel. With no account, Export PDF, Print
+  and PowerPoint still work.
 
 ### The New / Import window
 
