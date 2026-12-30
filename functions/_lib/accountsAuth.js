@@ -12,7 +12,7 @@ import { SIGN_IN_SERVER } from '../../src/utils/signInStart.js';
 
 const PARAMS = {
   '/auth/v1/authorize': [
-    'provider', 'redirect_to', 'scopes', 'prompt', 'login_hint', 'code_challenge', 'code_challenge_method',
+    'provider', 'redirect_to', 'scopes', 'code_challenge', 'code_challenge_method', 'prompt', 'login_hint',
   ],
   '/auth/v1/verify': ['token', 'type', 'redirect_to'],
 };
