@@ -32,6 +32,7 @@ import {
   nudgeOffset,
 } from '../utils/versionCompare.js';
 import { failureWords } from '../utils/failureWords.js';
+import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 async function openVersionPdf(documentId) {
   const { data: row, error } = await supabase.from('documents').select('id, file_path').eq('id', documentId).single();
@@ -179,6 +180,7 @@ export default function VersionCompareDialog({ older, newer, versions = [], onCl
       });
     return () => { cancelled = true; };
   }, [wantedKey, readAgain]);
+  useLoadAgainWhenBack(Boolean(failed), () => setReadAgain((n) => n + 1));
   const pdfsRef = useRef(pdfs);
   pdfsRef.current = pdfs;
   useEffect(() => () => {

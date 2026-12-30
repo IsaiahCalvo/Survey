@@ -28,6 +28,7 @@ import CompanySignOn from './CompanySignOn.jsx';
 import './CompanyPanel.css';
 import { failureWords } from '../../utils/failureWords.js';
 import BusyLabel from '../BusyLabel';
+import useLoadAgainWhenBack from '../../hooks/useLoadAgainWhenBack.js';
 
 const ROLE_OPTIONS = [
   { value: 'member', label: 'Member' },
@@ -328,6 +329,7 @@ function Activity({ company, members, version, setError }) {
 
   // version moves on every change made on this page, so the log shows it.
   useEffect(() => { load(null); }, [load, version]);
+  useLoadAgainWhenBack(failed && !loading && rows.length === 0, () => { setError(''); load(null); });
 
   const download = async () => {
     setNote('Getting the whole log…');
@@ -495,6 +497,8 @@ export default function CompanyPanel() {
   }, []);
 
   useEffect(() => { reload(); }, [reload]);
+  const loadAgain = () => { setLoadFailed(false); setError(''); reload(); };
+  useLoadAgainWhenBack(company === undefined && loadFailed, loadAgain);
 
   // The banner sits at the top of a long, scrolled panel: an error from the
   // domain or invite rows further down landed out of sight, so the button
@@ -517,7 +521,7 @@ export default function CompanyPanel() {
       <section className="account-section">
         <h3>Company</h3>
         {banner}
-        <button type="button" className="account-btn-secondary" onClick={() => { setLoadFailed(false); setError(''); reload(); }}>Try again</button>
+        <button type="button" className="account-btn-secondary" onClick={loadAgain}>Try again</button>
       </section>
     );
   }

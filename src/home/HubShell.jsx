@@ -20,6 +20,7 @@ import useServerReached from '../hooks/useServerReached.js';
 import { isDocumentDrag, readDocumentDragIds } from './documentSelection.js';
 import { isFeatureOn, releaseChannel } from '../featureFlags.js';
 import { NIGHTLY_COLOR } from '../nightlyBrand.js';
+import './newImport.css';
 import './suiteImport.css';
 import { walkthruAppUrl } from '../suite/suiteApps.js';
 import { useBackLayer } from '../utils/backNavigation.js';

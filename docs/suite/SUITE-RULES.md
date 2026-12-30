@@ -590,9 +590,11 @@ first, in all three repos.
 | Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built. At the right end of the tab strip across the top, left of Issue (KAL-908). File's Export… keeps the format picker. |
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
 | Pin a tool | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: Survey's own bar and picker (KAL-990), with Walkthru's Node tool in the list | No pinned tools |
+| A pin's own icons: Duplicate, Unpin, Settings (KAL-1066) | Press and hold a pin, or right-click it: one row of small icons beside the bar. A press only picks the pin. Hold, then move, changes the order (a mouse just drags). Duplicate leaves the row on the copy. Settings picks the pin and opens its tool's own settings: the drawer on a phone, the settings row on a computer. What is changed there is kept by that pin alone. | Built (`PinRow` in `PinnedToolsDock.jsx`) | Built: Survey's own bar | No pinned tools |
 | Your picture and account menu | Only at the bottom left: the foot of Home's rail and the foot of an open document's left rail. Never at the top right, in any app (owner 2026-12-24, KAL-999). | Built | Built | Built |
 | Toolbars: show or hide the tool bar, make it compact, Workspaces | Left rail, at the foot, over Keyboard shortcuts (owner 2026-12-24, KAL-999) | Built (`ToolbarsMenu.jsx`) | Built: Survey's own card | Built (`src/shell/rail-foot.ts`) |
 | Keyboard shortcuts | Left rail, at the foot, under Toolbars | Built | Built | Built |
+| A document's left rail (KAL-1070) | One button for one job. Never a Home button: the Home tab does that. | Built | Built | Built. Panels that are two sides of one job share a button, with a tab for each in the panel: Blocks and Typicals, Closets and Links, Keynotes and Annotations. |
 | Home: the rail | Left: Documents, Projects, Templates; Archive and your picture at the foot. Your picture opens Survey's account menu: picture, name and email on top, then one row per place with its icon (Settings / Account, Connected Storage, Sign out). | Built | Built (KAL-917) | Built (KAL-917). Plot's Blocks and Typicals are tabs on its Templates page, beside Job templates. |
 | Get the desktop app (KAL-993) | The account menu, after Connected Storage, in a computer's browser only. It opens `/desktop-app.html`. | Built | Built | Built |
 | Home: make one | A "New" button at the top of each list card (New project, New template) | Built | New project (KAL-917) | New project, New template (KAL-917). A Block or Typical is still made inside a job. |
@@ -689,6 +691,22 @@ line is resized.
   (the source), Walkthru's copy of that file, Plot
   `src/document/drawing-geometry.ts`.
 
+### A Callout's bend
+
+KAL-1069, as Drawboard: a short leg leaves the middle of the side of the box
+that faces the tip, straight out, then one straight line runs to the tip.
+
+- The leg is 18pt, shorter when the tip is close in front of it. Beside a
+  corner it stays long, so the line never runs along the box.
+- The bend follows the box and the tip: as the box fits its words, moves or
+  changes size, and as the tip moves.
+- A bend a person drags somewhere else stays where they put it. So does the
+  bend of every older Callout.
+- The rule is one file, `calloutBend.js`: Survey holds the source
+  (`src/utils/calloutBend.js`), Walkthru
+  (`apps/web/src/vendor/survey-viewer/src/utils/`) and Plot
+  (`src/vendor/survey-feel/`) carry it byte for byte.
+
 ### Hold to shape
 
 Draw with the Pen or Highlighter, keep holding for 450ms, and the sketch turns
@@ -702,6 +720,14 @@ into a clean shape (KAL-1062). Keep holding and drag to size and turn it.
   of five and six sides, at any turn. What it can't read stays ink.
 - A change to the reader keeps the scores in Survey's
   `tests/shapeReader.test.mjs`: real strokes by 160 people.
+
+### Size sliders
+
+Owner, 2026-12-30 (KAL-1064): the numbers under a slider stand at even gaps,
+as in Drawboard, and the knob on a number gives that number. Survey's
+`src/utils/annotationSize.js` holds the scale for every width and size slider;
+Walkthru and Plot carry it byte for byte. The marks on any other slider are
+even too.
 
 ### Icons come from one file
 
@@ -770,6 +796,28 @@ The word is "Export", never "Download", but for the job file.
   with marks on a PDF the person brought is `X-annotated.pdf` (Survey,
   Walkthru); one with no marks, and every Plot file, is `X.pdf`.
 
+### The New / Import window
+
+Owner, 2026-12-30 (KAL-1067): "optimize this for what theoretically is going to
+be used the most". One small window, 400px wide on a computer, never the whole
+screen on a phone:
+
+- **New document** (Survey, Walkthru): the page size and a button that turns
+  the page, then Blank, Notebook, Grid and Dots. One press makes the paper and
+  opens it. **More** holds every other paper, the name and the number of pages.
+  The size and turn picked last are kept on the device. Plot has one New
+  document row: its pages are print sheets.
+- **Import**: one row each for Choose a file, OneDrive / SharePoint and Google
+  Drive. A file can be dropped anywhere on the window.
+- **Another app is a row only when the account has work there**: a document,
+  a walk, or a Plot job in a Project. Never a tab or a box that says there is
+  nothing. Its files open as a list in the same window, with the transfer link
+  under them.
+- New project is on the Projects page, not here.
+- Survey holds the source: `src/home/newImport.js` and `newImport.css`.
+  Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
+  (`src/vendor/survey-feel/home/`) carry them byte for byte.
+
 ### Dialogs
 
 The cover behind a dialog is plain dark with no blur. The card has one line
@@ -808,6 +856,7 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Annotations | A list led by a circle, a square and a triangle | `annotations` in `src/Icons.jsx` | `markups` in `floor-rail-icons.tsx` | `annotations` in `src/shell/icons.ts` |
 | Summary | Three lines and a spark | none | `actions` in `global-workspace-rail.tsx` | none |
 | Pinned tools | Lucide `pin` | Built | `PinIcon` in `pinned-tools-toggle.tsx` | none |
+| Settings of a pinned tool | A box with a drawer at its foot and an arrow up | `openDrawer` in `src/Icons.jsx` | Survey's own | none |
 | Line, Arrow, Polyline, Polygon, Rectangle, Circle, Cloud | Survey's own tool glyphs | Survey's own | `public/survey-icons/tools/` | `src/shell/icons.ts` |
 | Share (with Export) | Lucide `share-2`: three dots joined by two lines | Built | Built | `share` in `src/shell/icons.ts` |
 | Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button is `panelRight` |

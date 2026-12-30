@@ -19,7 +19,7 @@
  */
 
 import { isTextColorValue } from './textColorOpacity.js';
-import { placeResizedCalloutBox } from './calloutGeometry.js';
+import { calloutKneeAfter, placeResizedCalloutBox } from './calloutGeometry.js';
 import { textWrapsWords, wrapTextCss } from './textWrapMode.js';
 import { hasTextAlignRoom } from './textAlignGrid.js';
 import { textBoxTopOnPage } from './textEditCommit.js';
@@ -261,7 +261,8 @@ const calloutTextLayout = (callout, W, H, measure) => {
 
 /**
  * A callout with its box fitted to its (already patched) text style.
- * The knee and tip never move; the box keeps the edge that faces its leader.
+ * The tip never moves, nor does a knee a person placed; the box keeps the edge
+ * that faces its leader.
  *
  * @param {object} callout the callout with the new style
  * @param {{width:number, height:number}} pageSize unscaled page size
@@ -273,7 +274,15 @@ const calloutTextLayout = (callout, W, H, measure) => {
  *   before the style change (its font size sets the old drawn box edge, and
  *   a box that stood taller than its words only grows)
  */
-export function refitCalloutToText(callout, pageSize, measure, { before = null } = {}) {
+export function refitCalloutToText(callout, pageSize, measure, options = {}) {
+  const fitted = fitCalloutBox(callout, pageSize, measure, options);
+  if (!fitted?.knee || typeof measure !== 'function') return fitted;
+  const knee = calloutKneeAfter(options.before || callout, fitted, Number(pageSize?.width), Number(pageSize?.height));
+  // `callout` may carry a knee newer than `before`'s: only the app's own moves.
+  return !knee || knee === (options.before || callout).knee ? fitted : { ...fitted, knee };
+}
+
+function fitCalloutBox(callout, pageSize, measure, { before = null } = {}) {
   const W = Number(pageSize?.width);
   const H = Number(pageSize?.height);
   if (!callout || !(W > 0) || !(H > 0) || typeof measure !== 'function') return callout;

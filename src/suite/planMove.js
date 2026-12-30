@@ -5,7 +5,7 @@
 // on the wall it was drawn on (KAL-1055). Plot says where the walk's page sits
 // on its sheet: `plan.walk` in the job file, `walk` on a plotPages entry.
 import { JOB_MARKUPS_META } from './jobReturn.js';
-import { PLOT_JOB_META, WALK_DEVICES_META } from './walkthruHandoff.js';
+import { PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META } from './walkthruHandoff.js';
 import { walkMarksOn } from './jobSheets.js';
 import { LAYERS_META_KEY, addLayer, normalizeLayerState } from '../utils/layers.js';
 import { getAnnotationBBox } from '../utils/svgBoundingBox.js';
@@ -203,6 +203,11 @@ function printsAfter(entries, objects, moved, step) {
   });
 }
 
+
+/** The same for the red lines that went to Plot from here (plotReturn.js). */
+const wentAfter = (went, objects, moved, step) => Object.fromEntries(Object.entries(went).map(([jobId, one]) => [jobId, one?.prints
+  ? { ...one, prints: Object.fromEntries(printsAfter(Object.entries(one.prints).map(([id, kept]) => ({ id, ...kept })), objects, moved, step).map(({ id, ...kept }) => [id, kept])) } : one]));
+
 /** The one step these frames say, for a whole page that went to a sheet. */
 export const stepOf = ({ from, to }) => stepBetween(from, to);
 
@@ -244,6 +249,8 @@ export function movePlan({ handle, plotPages, pageSize, jobId }) {
       handle.applyByPage({ ...byPage, [pageNumber]: { ...byPage[pageNumber], objects: moved } }, { onlyPages: [String(pageNumber)] });
       const listed = handle.getMeta(JOB_MARKUPS_META);
       if (listed?.length) handle.setMeta(JOB_MARKUPS_META, printsAfter(listed, objects, moved, step));
+      const went = handle.getMeta(SENT_TO_PLOT_META);
+      if (Object.values(went || {}).some((one) => one?.prints)) handle.setMeta(SENT_TO_PLOT_META, wentAfter(went, objects, moved, step));
     }
     // The page's own scale, or every length on it would read wrong.
     const scales = normalizeMeasureScaleMeta(handle.getMeta(MEASURE_SCALES_META_KEY));

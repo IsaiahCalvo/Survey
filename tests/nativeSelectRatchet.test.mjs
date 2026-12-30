@@ -46,9 +46,9 @@ const ALLOWED = {
   // Company roles picker (beta 'company-admin'): the coarse-pointer branch
   // keeps the browser's wheel; desktop uses ValueSelect.
   'src/components/company/CompanyPanel.jsx': 1,
-  // New blank document (beta 'new-document'): the phone branch keeps the
-  // browser's wheel; desktop uses ValueSelect.
-  'src/home/NewDocumentDialog.jsx': 1,
+  // New / Import page size: the phone branch keeps the browser's wheel;
+  // desktop uses ValueSelect.
+  'src/home/SuiteImportModal.jsx': 1,
   // Save to library card (beta 'mark-library'): the phone branch keeps the
   // browser's wheel; desktop uses ValueSelect.
   'src/markLibrary/MarkLibrarySaveDialog.jsx': 1,
@@ -105,8 +105,9 @@ test('a phone pick list wears the app\'s own arrow, not the browser\'s', () => {
     .flatMap((m) => m[1].match(/[a-z]+(?:-[a-z]+)+/g));
   assert.ok(dressed.includes('phone-pick'));
   // The old edit modal and the admin page are not phone screens; the grid's
-  // unit is a bare word by design (PageGridSettings.css).
-  const left = new Set(['src/PageAnnotationLayer.jsx', 'src/home/KitsAdminPage.jsx', 'src/components/PageGridSettings.jsx']);
+  // unit is a bare word by design (PageGridSettings.css). New / Import's list
+  // is clear, over a box that draws the same arrow (newImport.css).
+  const left = new Set(['src/PageAnnotationLayer.jsx', 'src/home/KitsAdminPage.jsx', 'src/components/PageGridSettings.jsx', 'src/home/SuiteImportModal.jsx']);
   const bare = [];
   for (const file of Object.keys(ALLOWED)) {
     if (left.has(file)) continue;

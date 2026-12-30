@@ -133,7 +133,7 @@ import { canModify, canSelect, isUserLocked } from '../lib/collab/permissionScop
 // Values match combined-tools FabricPDFCanvas collision logic (reference at
 // ~/Desktop/combined-tools/src/lib/calloutGeometry.ts). See isCalloutDragSafe
 // helper below for rule set + rationale.
-import { calculateCalloutConnection } from '../utils/calloutGeometry.js';
+import { calculateCalloutConnection, calloutKneeAfter, calloutKneeFollows } from '../utils/calloutGeometry.js';
 import { HANDLE_RADIUS } from '../utils/handleStyle.js';
 import {
   beginAnnotationGesture,
@@ -2510,11 +2510,15 @@ export function useSVGInteraction({
         // the renderer adds. Without it the bottom edge the rules measure
         // against is shorter than the box the user sees.
         fontSize: callout.style?.fontSize,
+        style: { fontSize: callout.style?.fontSize },
       };
       dragStateRef.current = {
         ...dragStateRef.current,
         active: true,
         mode: 'callout-part',
+        // The app's own bend goes along with the box and the tip (calloutBend.js).
+        kneeFollows: partType !== 'knee' && partType !== 'whole'
+          && calloutKneeFollows(callout, pageWidth || 1, pageHeight || 1),
         partType,
         textBoxCorner,           // 'tl' | 'mt' | 'tr' | 'mr' | 'br' | 'mb' | 'bl' | 'ml' | null
         calloutId,
@@ -4649,6 +4653,7 @@ export function useSVGInteraction({
             20 / W,
             20 / H,
           );
+          if (ds.kneeFollows) resizePatch.knee = calloutKneeAfter(original, { ...original, ...resizePatch }, W, H);
           ds.currentCalloutPatch = resizePatch;
           setVisualTransform({
             id: 'callout',
@@ -4660,6 +4665,7 @@ export function useSVGInteraction({
         default:
           return;
       }
+      if (ds.kneeFollows) proposed.knee = calloutKneeAfter(original, { ...original, ...proposed }, W, H);
       if ((ds.partType === 'textBox' || ds.partType === 'whole') && ds.snapBox && !isAnnotationSnapFree(e)) {
         const shownBox = calloutSnapBox({ ...original, textBoxPosition: proposed.textBoxPosition }, W, H);
         applySnapGuides(shownBox ? buildSnapGuides(shownBox, snapFeatures(shownBox), ds.snapTargets) : null);
@@ -4752,6 +4758,9 @@ export function useSVGInteraction({
       let frameSafe;
       if (ds.partType === 'whole') {
         frameSafe = true;
+      } else if (ds.kneeFollows) {
+        // The bend is always put right, so only the tip has rules to meet.
+        frameSafe = !arrowInsideBox && arrowToBoxDist >= minHandleToBox && frameClearsCorners(atPx);
       } else if (
         ds.partType === 'knee'
         || ds.partType === 'textBox'
@@ -4797,12 +4806,14 @@ export function useSVGInteraction({
       switch (ds.partType) {
         case 'arrowTip':
           patch = { arrowTip: proposed.arrowTip };
+          if (ds.kneeFollows) patch.knee = proposed.knee;
           break;
         case 'knee':
           patch = { knee: proposed.knee };
           break;
         case 'textBox':
           patch = { textBoxPosition: proposed.textBoxPosition };
+          if (ds.kneeFollows) patch.knee = proposed.knee;
           break;
         case 'whole':
           patch = {
@@ -6039,7 +6050,10 @@ export function useSVGInteraction({
           const dropClearsCorners = (p) =>
             dropBoxCorners.every((c) => Math.hypot(p.x - c.x, p.y - c.y) >= minHandleToHandle);
           let dropSafe = true;
-          if (ds.partType === 'knee' || ds.partType === 'textBox' || ds.partType === 'textBoxResize') {
+          if (ds.kneeFollows) {
+            const gap = Math.hypot(Math.max(0, bl - at.x, at.x - br), Math.max(0, bt - at.y, at.y - bb));
+            dropSafe = gap > 0 && gap >= minHandleToBox && dropClearsCorners(at);
+          } else if (ds.partType === 'knee' || ds.partType === 'textBox' || ds.partType === 'textBoxResize') {
             // UX: free drag during mouse-down, release checks the final spot.
             // Invalid if the knee or arrow lands inside the textbox, OR the
             // knee→arrow line cuts through the textbox, OR any handle touches
@@ -6107,11 +6121,11 @@ export function useSVGInteraction({
               textBoxHeight: original.textBoxHeight,
             };
           } else {
-            if (
+            if (!ds.kneeFollows && (
               ds.partType === 'arrowTip'
               || ds.partType === 'textBox'
               || ds.partType === 'textBoxResize'
-            ) {
+            )) {
               // UX: Phase 15 UAT-3 (2026-04-18) — when the final state is
               // valid but required auto-routing (stored knee sits inside
               // the new textbox, or the stored knee→arrow line crosses
@@ -6162,7 +6176,7 @@ export function useSVGInteraction({
       // UX: Phase 14 CALL-10 — four-place invariant: reset callout-part
       // fields alongside the rest of the drag state so the next drag
       // starts with a clean slate. Miss one and the drag gets stuck.
-      partType: null, calloutId: null, originalCalloutPositions: null,
+      partType: null, calloutId: null, originalCalloutPositions: null, kneeFollows: false,
       lastSafeCalloutPositions: null, textBoxCorner: null, currentCalloutPatch: null,
       // Phase 15 LINE-01/02/03 — four-place invariant for the 'midpoint'
       // drag mode. originalMidpoint is SET at pointerdown (both 'midpoint'

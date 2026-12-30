@@ -354,6 +354,19 @@ async function onePress(t, names) {
   }
   return t.share(checks);
 }
+/** New Callouts all round their tips: the line leaves the middle of a side straight out and bends once (KAL-1069). */
+async function newCallouts(t) {
+  const user = await people(t); const doc = await t.makeDoc(user, { name: 'Use callouts.pdf' }); const page = await open(t, doc, false, user);
+  const long = 'Move this camera to the far wall and leave the old box in place until the ceiling is closed'; const checks = {};
+  const read = () => page.evaluate(() => { const g = [...document.querySelectorAll('[data-callout-id]')].filter((e) => e.querySelector('line[data-callout-part="line1"]:not([stroke="transparent"])')).at(-1); const n = (e, k) => Number(e.getAttribute(k)); const a = g.querySelector('line[data-callout-part="line1"]'); const r = g.querySelector('rect[data-callout-part="textBox"]') || g.querySelector('rect'); return { a: ['x1', 'y1', 'x2', 'y2'].map((k) => n(a, k)), r: ['x', 'y', 'width', 'height'].map((k) => n(r, k)) }; });
+  const straight = ({ a: [x1, y1, x2, y2], r: [x, y, w, h] }) => { const side = Math.abs(y1 - y2) < 0.5; return Math.hypot(x1 - x2, y1 - y2) > 10 && (side ? Math.abs(y1 - (y + h / 2)) < 2 : Math.abs(x1 - x2) < 0.5 && Math.abs(x1 - (x + w / 2)) < 2); };
+  for (const [label, words, x0, y0, x1, y1] of [['left', 'Short', 0.3, 0.2, 0.05, 0.12], ['right', long, 0.4, 0.12, 0.6, 0.12], ['below', long, 0.1, 0.4, 0.12, 0.55], ['above', long, 0.55, 0.95, 0.5, 0.6]]) {
+    await t.draw(page, 'q', [x0, y0, x1, y1]); await t.wait(400); await page.keyboard.type(words); await t.wait(250); checks[`${label}, typing`] = straight(await read()); await t.key(page, 'Escape', 300); await t.idle(page); checks[label] = straight(await read());
+  }
+  if (process.env.EVAL_PICTURES) await t.picture(page, 'use-callouts');
+  return t.share(checks);
+}
+
 export default [
   ...[0, 4].map((from) => Object.keys(FIELDS).slice(from, from + 4)).map((names) => ({ name: `computer: one press works while typing in ${names.join(', ')}`, kind: 'works', once: true, run: (t) => onePress(t, names) })),
   ...['document in Home', 'project in Home', 'template in Home', 'document’s tab', 'page in the Pages panel'].map((where) => ({ name: `computer: every row of the menu of a ${where} does something`, kind: 'works', once: true, run: (t) => otherMenus(t, where) })),
@@ -364,6 +377,7 @@ export default [
   ...picks,
   ...[true, false].flatMap((phone) => [[0, 5], [6, 9], [10, 13]].map(([from, to]) => ({ name: `${phone ? 'phone' : 'computer'}: drag ${KINDS.slice(from, to + 1).join(', ')}`, kind: 'look', once: true, run: (t) => drags(t, phone, from, to) }))),
   ...[true, false].map((phone) => ({ name: `${phone ? 'phone' : 'computer'}: arrowheads fit their arrows`, kind: 'look', once: true, run: (t) => arrows(t, phone) })),
+  { name: 'computer: the line of a new Callout leaves its box straight', kind: 'look', once: true, run: newCallouts },
   ...[true, false].map((phone) => ({ name: `${phone ? 'phone' : 'computer'}: near a square comes out square`, kind: 'works', once: true, run: (t) => square(t, phone) })),
   ...[true, false].flatMap((phone) => Object.keys(GROUPS).map((group) => ({ name: `${phone ? 'phone' : 'computer'}: drawers of ${group}`, kind: 'look', once: true, run: (t) => drawers(t, phone, group) }))),
   {

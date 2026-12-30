@@ -47,6 +47,7 @@
  * @param {string|null|undefined} raw
  * @returns {string}
  */
+import { calloutKneeAfter } from './calloutGeometry.js';
 import { deepClone } from './deepClone.js';
 // Shared arrowhead spec — ONE home for the head math (lineRenderHelpers.js),
 // consumed identically by the arrow tool, the live JSX renderCallout, the
@@ -353,6 +354,12 @@ export function fromFabricGroup(fabricGroup, pageSize, originalReactCallout) {
     textBoxHeight: tbHeight / H,
     text: textbox.text ?? originalReactCallout.text ?? '',
   };
+
+  // The app's own bend goes along with the box that grew to fit its words.
+  if (originalReactCallout?.knee && originalReactCallout.arrowTip) {
+    const knee = calloutKneeAfter(originalReactCallout, commitResult, W, H);
+    if (knee !== originalReactCallout.knee) commitResult.knee = knee;
+  }
 
   // UX 2026-04-22: diagnostic log gated behind window.__CALLOUT_LIFECYCLE_DIAG = true.
   // Dumps the Fabric->React commit snapshot so any drift on save (position,

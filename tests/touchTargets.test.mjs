@@ -164,5 +164,8 @@ test('phone: small drawn controls still reach a finger (KAL-1018, measured on ev
   const history = read('src/components/revisions/historyPanelStyle.js');
   assert.match(history, /\.dh-panel--phone \.dh-legend > button::after \{[^}]*inset: -8px -2px -12px/);
   assert.match(read('src/sidebar/CommentsPanel.jsx'), /panel-empty__btn dialog-touch-pad"[^>]*>Comment on this page/);
-  assert.match(read('src/home/SuiteImportModal.jsx'), /<a className="dialog-touch-pad" href=\{appUrl\}/);
+  const newImport = read('src/home/newImport.css');
+  assert.match(newImport, /@media \(pointer: coarse\) \{[\s\S]*\.new-import__row \{ min-height: 44px; \}/);
+  assert.match(newImport, /\.new-import__turn::after \{[^}]*inset: -5px/);
+  assert.match(newImport, /\.new-import__bar > a \{ padding: 14px 0 14px 12px; \}/);
 });

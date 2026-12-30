@@ -140,7 +140,7 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
             {omissions.map((item, index) => <li key={index}>{item}</li>)}
           </ul>
         )}
-        {onSend && <div className="suite-import-actions">
+        {onSend && <div className="project-export__send">
           <button type="button" className="hub-btn dialog-touch-pad" disabled={busy || !files} onClick={() => onSend('walkthru')}>Send to Walkthru</button>
           <button type="button" className="hub-btn dialog-touch-pad" disabled={busy || !files} onClick={() => onSend('plot')}>Send to Plot</button>
         </div>}

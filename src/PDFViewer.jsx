@@ -240,6 +240,7 @@ import {
   resolveTextStyleWrite,
   withSavedTextStyles,
 } from './utils/selectedTextFormatting.js';
+import { calloutKneeAfter, newCalloutKnee } from './utils/calloutGeometry.js';
 import { buildNewTextCommitJSON, NEW_TEXT_BOX_FONT_COLOR, newTextBoxPaint, TEXT_PADDING } from './utils/textEditCommit.js';
 import {
   applyRestyleChange,
@@ -492,6 +493,7 @@ import { heldForOtherDocument, useSharedSidebar } from './hooks/useSharedSidebar
 import { holdsOwnSidebar } from './utils/sharedSidebar.js';
 import { LINK_EDIT_EVENT, applyLinkEdit, selectedLinkOf } from './utils/linkTool.js';
 import { NOTE_EDIT_EVENT, applyNoteEdit, selectedNoteOf } from './utils/stickyNote.js';
+import { readToolExtras, subscribeToolExtras, writeToolExtras } from './pinnedTools/toolExtras.js';
 import { applyHatch, hatchPatternOf, hatchShapeKind } from './utils/hatchFill.js';
 import { applyKeepShape, keepsProportions } from './utils/snapGuides.js';
 import { EQUATION_EDIT_EVENT, EQUATION_OPEN_EVENT, applyEquationEdit, selectedEquationOf } from './utils/equation.js';
@@ -9373,12 +9375,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   // under the Cloud key while a cloud line is chosen (paintPreferenceKey).
   // Read through a ref so the published functions never go stale.
   const toolStyleIoRef = useRef(null);
-  toolStyleIoRef.current = { getToolPreference, updateToolPreference, lineBorderStyle, eraserSize };
+  toolStyleIoRef.current = {
+    getToolPreference, updateToolPreference, lineBorderStyle, eraserSize, eraserMode, textStyles: textStyleDefaultsByTool,
+    // While a mark is picked the bar shows ITS bump; the tool's own is the saved one.
+    get cloudIntensity() { return toolSettingsBeforePickRef.current?.cloudIntensity ?? cloudIntensity; },
+    setEraserMode, setCloudIntensity, setArrowheadStyle,
+    setTextStyle: (tool, textStyle) => {
+      setTextStyleDefaultsByTool((prev) => withSavedTextStyles(prev, { [tool]: { textStyle } }));
+      updateToolPreference(tool, { textStyle });
+    },
+  };
   const readToolStyle = useCallback((tool, lineStyle) => {
     const io = toolStyleIoRef.current;
     // The eraser's only setting is its size (the bar's Size box), kept as the
     // pin's width like every other tool's.
-    if (tool === 'eraser') return { strokeWidth: io.eraserSize };
+    const more = readToolExtras(tool, io);
+    if (tool === 'eraser') return { strokeWidth: io.eraserSize, more };
     const line = lineStyle || io.lineBorderStyle;
     const strokeKey = line === 'cloud' && toolSupportsCloudBorderStyle(tool) ? 'cloud' : tool;
     const own = io.getToolPreference(tool);
@@ -9390,10 +9402,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       fillColor: own.fillColor,
       fillOpacity: own.fillOpacity,
       lineStyle: line,
+      more,
     };
   }, []);
   const writeToolStyle = useCallback((tool, style = {}) => {
     const io = toolStyleIoRef.current;
+    writeToolExtras(tool, style.more, io);
     if (tool === 'eraser') {
       const size = Math.round(Number(style.strokeWidth));
       if (Number.isFinite(size)) {
@@ -14215,6 +14229,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         verticalAlign: textStyleDefaultsByTool.callout.verticalAlign,
       },
     };
+    // The box is drawn taller for a bigger text size: put the bend right for it.
+    const size = pageSizesRef.current?.[newCallout.pageNumber] || pageSizesRef.current?.[String(newCallout.pageNumber)];
+    newCallout.knee = calloutKneeAfter(rawCallout, newCallout, Number(size?.width), Number(size?.height));
     // UX: flag this callout for auto-edit-mode entry once the commit lands —
     // the useEffect below detects the new id in the derived callouts array and
     // fires handleRequestCalloutEditMode (same path as double-click-to-edit).
@@ -30048,6 +30065,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       // Pinned tools dock: a tool's remembered settings, read and written.
       readToolStyle,
       writeToolStyle,
+      subscribeToolStyle: subscribeToolExtras,
+      clearPick: clearAnnotationSelectionForContextChange,
       setActiveCategoryDropdown,
       setTooltip,
       setShowAnnotationColorPicker,
@@ -37568,16 +37587,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         const inPage = (px, py) => px >= 0 && py >= 0 && px <= W && py <= H;
         if (!inPage(arrowX, arrowY) || !inPage(boxX, boxY)) return { ok: false, reason: 'off-page' };
         const boxW = Math.max(40, Number(boxWidth) || 120);
-        // Knee sits 40 page-points out from the arrow toward the box centre,
-        // mirroring the creation gesture in SVGAnnotationLayer.
-        const tbCenter = { x: boxX + boxW / 2, y: boxY + 16 };
-        const kneeDx = tbCenter.x - arrowX;
-        const kneeDy = tbCenter.y - arrowY;
-        const kneeDist = Math.hypot(kneeDx, kneeDy) || 1;
         const callout = makeCalloutDraft(
           Number(page),
           { x: arrowX / W, y: arrowY / H },
-          { x: (arrowX + (kneeDx / kneeDist) * 40) / W, y: (arrowY + (kneeDy / kneeDist) * 40) / H },
+          { x: arrowX / W, y: arrowY / H },
           { x: boxX / W, y: boxY / H },
           boxW / W,
           32 / H,
@@ -37590,6 +37603,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           ...(strokeColor ? { borderColor: strokeColor } : {}),
           ...(fillColor ? { fillColor } : {}),
         };
+        callout.knee = newCalloutKnee(callout, W, H);
         // Grow the box to its text before committing. A hand-drawn callout
         // fits itself in the editor; this path never opens one, so without
         // this a multi-line note commits at the default 32pt height and the
@@ -37599,6 +37613,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           callout.textBoxWidth = fitted.textBoxWidth;
           callout.textBoxHeight = fitted.textBoxHeight;
           callout.textBoxPosition = fitted.textBoxPosition;
+          callout.knee = fitted.knee;
         }
         const scope = annotationScope(page);
         if (scope.selectedModuleId) callout.moduleId = scope.selectedModuleId;
@@ -37744,6 +37759,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
                 next.textBoxWidth = fitted.textBoxWidth;
                 next.textBoxHeight = fitted.textBoxHeight;
                 next.textBoxPosition = fitted.textBoxPosition;
+                next.knee = fitted.knee;
               }
             }
           }

@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import DialogCard, { DIALOG_LABEL_STYLE } from './DialogCard.jsx';
 import ValueSelect from './ValueSelect.jsx';
-import { ChoiceRow, ORIENTATIONS } from '../home/NewDocumentDialog.jsx';
+import { ChoiceRow, ORIENTATIONS } from '../home/ChoiceRow.jsx';
 import { BLANK_PAGE_SIZES, blankPageBox } from '../utils/blankPdf.js';
 
 const SAME = 'same';

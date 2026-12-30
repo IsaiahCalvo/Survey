@@ -8,11 +8,11 @@ import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 
 test('New document: a name ending .pdf is not saved as .pdf.pdf', () => {
-  assert.match(read('home/NewDocumentDialog.jsx'), /uniqueDocumentName\(String\(name\)\.trim\(\)\.replace\(\/\\\.pdf\$\/i, ''\)/);
+  assert.match(read('home/PaperTemplatesDialog.jsx'), /uniqueDocumentName\(String\(name\)\.trim\(\)\.replace\(\/\\\.pdf\$\/i, ''\)/);
 });
 
 test('a stored metric choice only counts while default-units is on', () => {
-  assert.match(read('home/NewDocumentDialog.jsx'), /isFeatureOn\('default-units'\) && readUnits\(\) === 'metric'/);
+  assert.match(read('home/PaperTemplatesDialog.jsx'), /isFeatureOn\('default-units'\) && readUnits\(\) === 'metric'/);
   assert.match(read('components/MeasureScaleDialog.jsx'), /isFeatureOn\('default-units'\) && readUnits\(\) === 'metric'/);
 });
 
@@ -82,13 +82,14 @@ test('an open polygon draft is counted per viewer until released', async () => {
 });
 
 test('Back or Cancel while New is making the file closes it, and the file does not open later', () => {
-  const dialog = read('home/NewDocumentDialog.jsx');
-  assert.match(dialog, /await onCreate\(file, \{ open: \(\) => !dismissedRef\.current \}\);/);
+  const dialog = read('home/PaperTemplatesDialog.jsx');
+  assert.match(dialog, /await onCreate\(new File\([^;]+\), \{ open: \(\) => !dismissedRef\.current \}\);/);
   assert.match(dialog, /onClose=\{dismiss\}/);
   assert.doesNotMatch(dialog, /<DialogCard[^>]*busy=\{busy\}/);
   assert.match(dialog, /<button type="button" className="hub-btn dialog-touch-pad" onClick=\{dismiss\}>Cancel<\/button>/);
-  assert.match(read('home/DocumentsLedger.jsx'), /onCreate=\{\(file, \{ open = true \} = \{\}\) => onDropFiles\(\[file\], \{ projectId: null, open, newDocument: true \}\)\}/);
   const dash = read('Dashboard.jsx');
+  assert.match(dash, /\(file, \{ open = true \} = \{\}\) => handleDroppedFiles\(\[file\], project/);
+  assert.match(dash, /: \{ projectId: null, open, newDocument: true \}\);/);
   assert.match(dash, /const wantsOpen = \(\) => \(typeof openAfterUpload === 'function' \? Boolean\(openAfterUpload\(\)\) : Boolean\(openAfterUpload\)\);/);
   assert.match(dash, /const openUploaded = \(\) => \{\s*if \(!wantsOpen\(\)\) return;\s*recordDocumentOpened\(resolvedDoc\.id, \{ userId: user\?\.id \}\);\s*onDocumentSelect\(fileToOpen\(file\)\);/);
   assert.match(dash, /if \(!openWhenStored\) openUploaded\(\);/);

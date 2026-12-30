@@ -11,22 +11,32 @@ name: published-app
     commands:
       - tapOn: "Open"
 - extendedWaitUntil:
-    visible: "New / Import|New|Continue"
+    visible: "New / Import|New|Continue|Welcome back"
     timeout: 120000
     optional: true
 # Expo Go can sit on the app's start screen on a slow machine: open it once more.
 - runFlow:
     when:
-      notVisible: "New / Import|New|Continue"
+      notVisible: "New / Import|New|Continue|Welcome back"
     commands:
       - stopApp
       - openLink: ${APP_LINK}
 - extendedWaitUntil:
-    visible: "New / Import|New|Continue"
+    visible: "New / Import|New|Continue|Welcome back"
     timeout: 120000
 - tapOn:
     text: "Continue"
     optional: true
+# Signed out, Survey opens on its sign-in page, with a way on without one.
+- runFlow:
+    when:
+      visible: "Welcome back"
+    commands:
+      - takeScreenshot: 0-welcome
+      - scrollUntilVisible:
+          element: "Continue without an account"
+          timeout: 20000
+      - tapOn: "Continue without an account"
 - tapOn:
     text: "Close"
     optional: true
@@ -63,6 +73,14 @@ name: published-app
 - takeScreenshot: 3-google-page
 - assertNotVisible: ".*supabase.*"
 - tapOn: "Cancel|Close|Done"
+# With the keyboard up, the first tap only puts the keyboard away.
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "Email or phone"
+    commands:
+      - tapOn: "Cancel|Close|Done"
 - extendedWaitUntil:
     visible: "Continue with Google"
     timeout: 30000
