@@ -366,4 +366,23 @@ cases.push({ name: 'the menu over picked words stays in the window, off the word
   }
   return t.share(checks);
 } });
+// A notice over the foot of the page, with each side panel open, in a small window (KAL-1053: "No scale set" ran under the Pages panel).
+cases.push({ name: 'a notice over the page stands beside an open panel, never under it', kind: 'look', async run(t) {
+  const checks = {}; const user = await t.makeUser('look-notice'); const doc = await t.makeDoc(user, { name: `Notice ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) });
+  for (const [width, height] of [[920, 760], [1280, 800]]) {
+    const page = await t.openWindow({ user, width, height }); await t.openDoc(page, doc);
+    const look = async (when) => {
+      const bad = await page.evaluate(() => {
+        const e = document.querySelector('.measure-no-scale-chip'); if (!e) return 'no notice'; const r = e.getBoundingClientRect(); const sheet = document.querySelector('.survey-pdfjs-page-div').getBoundingClientRect();
+        const hid = [0.02, 0.5, 0.98].some((f) => !e.contains(document.elementFromPoint(r.x + r.width * f, r.y + r.height / 2))); const off = Math.round((r.x + r.right - sheet.x - sheet.right) / 2);
+        return [hid && 'part of it is hidden', Math.abs(off) > 4 && `${off} px off the middle`, r.height > 40 && 'on two lines'].filter(Boolean).join(', ');
+      }); checks[`${when} at ${width}: ${bad || 'fine'}`] = !bad;
+    };
+    await t.button(page, /^Measure/).first().click(); await t.wait(600); await look('no panel');
+    await t.button(page, /^Pages/).first().click(); await t.wait(900); await look('Pages open');
+    await t.button(page, /^Survey$/).first().click(); await t.wait(1000); await t.button(page, /^Measure/).first().click(); await t.wait(600); await look('Survey open');
+    await page.close();
+  }
+  return t.share(checks);
+} });
 export default cases;

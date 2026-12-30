@@ -172,3 +172,17 @@ export function pageSelectionMarkGroups({ selectedIds, objects, calloutSelected 
   if (surveyMarkerSelected) groups.add(getMarkGroup({ kind: 'survey-marker' }));
   return groups;
 }
+
+/**
+ * The Text and Counter tools work through a sheet over the page. A press on the
+ * picked mark's grabbers goes through it (hooks/useSelectionGrabHandoff), so
+ * the pointer has to say so: it kept the typing or cross cursor over them. The
+ * sheet takes the cursor of the grabber below it, and `own` everywhere else.
+ */
+export function showCursorBelow(event, own) {
+  const sheet = event.currentTarget;
+  if (event.pointerType !== 'mouse' || event.buttons) return;
+  const below = document.elementsFromPoint(event.clientX, event.clientY).find((el) => el.ownerSVGElement?.closest('[data-svg-annotation-layer]'));
+  const cursor = below && getComputedStyle(below).cursor;
+  sheet.style.cursor = cursor && cursor !== 'auto' ? cursor : own;
+}

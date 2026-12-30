@@ -45,7 +45,9 @@ export const limitTagInput = (text) => String(text || '').split(',')
     return piece.slice(0, start + TAG_MAX_LENGTH);
   }).join(',');
 
-const byName = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
+// One collator for every compare: localeCompare with options sorts the same way
+// but took 7 ms of each key typed in the search over 300 files.
+const byName = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true }).compare;
 
 /* The Tags list in the side bar: each tag once with how many of the listed
    documents carry it, a to z. `tagsByDoc` is Map(docId -> string[]). */
