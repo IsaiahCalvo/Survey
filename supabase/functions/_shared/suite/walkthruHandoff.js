@@ -39,6 +39,8 @@ export const WALKTHRU_ASSETS_BUCKET = 'walkthrough-assets';
 // Which Plot job and Sheets a document holds, kept in the document itself so a
 // send back finds the job from any computer, however long after (Plot #882).
 export const PLOT_JOB_META = 'suite.plotJob';
+/** What the walk or job that sent this drawing last called its file. Another name on it now is the crew's (jobSheets.js). */
+export const FILED_AS_META = 'suite.filedAs';
 // The devices each walk put in a document, by walk id, so one deleted in Survey stays out.
 export const WALK_DEVICES_META = 'suite.walkDevices';
 /** By Plot job: the devices and red lines made here that went to Plot, so one deleted since stays out when Plot sends it back. */
@@ -146,6 +148,17 @@ export function collectNodePlainNote(node, notesByNodeId = new Map()) {
  * one that started in Survey is known when the walk brings it back.
  */
 export const broughtMediaId = (asset) => /^job:([A-Za-z0-9-]{1,200})$/.exec(asset?.client_id || '')?.[1] || null;
+
+/**
+ * May a send put this photo, voice note or video on the device? One it brought before and the crew took off
+ * stays off. One a walk or job took off itself comes back when the same sender, or one that knows of it, gives it again.
+ */
+export function mayBringMedia(baseline, key, jobId) {
+  if (!(Array.isArray(baseline?.media) && baseline.media.includes(key))) return true;
+  const by = baseline.mediaOff?.[key];
+  const last = baseline.mediaFrom?.[jobId];
+  return Boolean(by && jobId && (by === jobId || (last && !last.includes(key))));
+}
 
 function collectNodeAudioRefs(node, audioByNodeId, now) {
   const rows = [];
@@ -923,6 +936,8 @@ export function buildWalkMarkers(input) {
     newToJob = null,
     // categoryRenames(): with it, a device that got another Category in the walk or job is told apart and followed or named.
     renames = null,
+    // The walk or job that is sending.
+    jobId = null,
   } = input || {};
   const typeById = new Map((nodeTypes || []).map((t) => [t.id, t]));
   const categoriesByModule = new Map();
@@ -1045,7 +1060,7 @@ export function buildWalkMarkers(input) {
 
     const pageLoc = Number.isInteger(node.page_index) ? lookupPageLocation(node.floor_id, node.page_index) : null;
     const incomingNoteText = collectNodePlainNote(node, notesByNodeId);
-    const incomingAudioRefs = collectNodeAudioRefs(node, audioByNodeId, now);
+    const allAudioRefs = collectNodeAudioRefs(node, audioByNodeId, now);
 
     const fromWalk = {
       name: clean(node.title) || category.name || '',
@@ -1067,6 +1082,7 @@ export function buildWalkMarkers(input) {
     };
 
     const prior = suiteId ? markerFor(suiteId, node) : null;
+    const incomingAudioRefs = allAudioRefs.filter((ref) => mayBringMedia(prior?.marker.suiteWalkBaseline, ref.id.replace('walkthru-audio-', ''), jobId));
     if (prior) {
       // Keep what the field has done: answers, Entity, note, spot, and any
       // Tag or place fields edited in Survey (#1593). Backfill empty notes and
@@ -1148,6 +1164,8 @@ export function buildWalkMarkers(input) {
           ...(given ? { category: given } : {}),
           // The photos and voice notes already brought (deviceMedia.js).
           ...(Array.isArray(priorBaseline?.media) ? { media: priorBaseline.media } : {}),
+          ...(priorBaseline?.mediaFrom ? { mediaFrom: priorBaseline.mediaFrom } : {}),
+          ...(priorBaseline?.mediaOff ? { mediaOff: priorBaseline.mediaOff } : {}),
         },
         checklistResponses: answers.checklistResponses,
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),

@@ -123,6 +123,8 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
     format: JOB_FORMAT, version: JOB_VERSION, sourceApp: 'survey', exportedAt: new Date().toISOString(),
     job: { suiteJobId: project.id, name: project.name || 'Survey project', source: source(project.id) },
     pages, items, annotations, media: packed,
+    // Plot takes a photo off a device once it is gone here, never one that only didn't fit.
+    mediaLeftOut: [...media.values()].map((record) => record.mediaId).filter((id) => !inFile.has(id)),
   };
   zip.file('package.json', JSON.stringify(manifest));
   onPacked({ manifest, ...went });

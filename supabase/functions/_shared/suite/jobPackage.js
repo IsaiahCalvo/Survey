@@ -372,6 +372,7 @@ export function splitJob(manifest) {
     jobs.get(id).pages.push(page);
   }
   if (jobs.size < 2) return [manifest];
+  const allMediaIds = list(manifest.media).map((entry) => clean(entry?.mediaId) || clean(entry?.id)).filter(Boolean);
   return [...jobs.values()].map(({ job, pages: own }) => {
     const ids = new Set(own.map((page) => clean(page.pageId)));
     const here = (entry) => ids.has(clean(entry?.pageId));
@@ -381,6 +382,7 @@ export function splitJob(manifest) {
       ...manifest, job, pages: own, items,
       annotations: list(manifest.annotations).filter(here),
       media: list(manifest.media).filter((entry) => media.has(entry?.mediaId)),
+      allMediaIds,
     };
   });
 }
@@ -401,7 +403,7 @@ export function joinJobResults(results) {
     notInModule: [...missing.values()],
     added: sum('added'), updated: sum('updated'), marks: sum('marks'), marksChanged: sum('marksChanged'), goneMarks: sum('goneMarks'), scales: sum('scales'), answersLeft: sum('answersLeft'), unchanged: sum('unchanged'),
     ...(results.some((result) => result.drawings != null) ? { drawings: sum('drawings') } : {}), waiting: sum('waiting'), defaultNodes: sum('defaultNodes'), unplaced: sum('unplaced'),
-    gone: [...new Set(results.flatMap((result) => list(result.gone)))],
+    gone: [...new Set(results.flatMap((result) => list(result.gone)))], mediaOff: results.flatMap((result) => list(result.mediaOff)), mediaFailed: results.flatMap((result) => list(result.mediaFailed)),
     otherCategory: results.flatMap((result) => list(result.otherCategory)),
     deletedHere: results.flatMap((result) => list(result.deletedHere)), goneDrawings: results.flatMap((result) => list(result.goneDrawings)), closets: sum('closets'), note: results.map((result) => result.note).filter(Boolean).join(' ') || null,
     ...(results.some((result) => result.templateNotLinked) ? { templateNotLinked: true } : {}),
@@ -423,6 +425,25 @@ function mediaDevices(manifest) {
     for (const key of list(item.mediaIds).map(clean).filter(Boolean)) owners.set(key, [...(owners.get(key) || []), id]);
   }
   return (key) => (owners.has(key) ? { deviceIds: owners.get(key) } : {});
+}
+
+/**
+ * What a job file says each device has, to know a photo that went from one since the last send.
+ * `all`: every id it lists. `out`: the ids it left out for their size or because they could not be
+ * read; null when the file doesn't say, and then one that is missing may only have been left out.
+ * @returns {{devices: Map<string, Array<{key:string, from:string|null}>>, all: Set<string>, out: Set<string>|null}}
+ */
+export function jobMediaSaid(manifest) {
+  const several = mediaDevices(manifest);
+  const devices = new Map();
+  for (const item of list(manifest?.items)) {
+    const suiteId = clean(item?.suiteId);
+    if (!suiteId) continue;
+    const said = list(item.mediaIds).map(clean).filter(Boolean).map((key) => ({ key, from: several(key).deviceIds ? clean(item?.source?.nativeId) : null }));
+    devices.set(suiteId, [...(devices.get(suiteId) || []), ...said]);
+  }
+  const all = list(manifest?.media).map((media) => clean(media?.mediaId) || clean(media?.id)).concat(list(manifest?.allMediaIds)).filter(Boolean);
+  return { devices, all: new Set(all), out: Array.isArray(manifest?.mediaLeftOut) ? new Set(manifest.mediaLeftOut.map(clean).filter(Boolean)) : null };
 }
 
 /** The voice notes and videos a job file holds, each with its device; a video says so in `kind`. */

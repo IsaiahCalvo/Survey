@@ -36,6 +36,26 @@ const caption = (...words) => (words.map(clean).find(Boolean) || '').slice(0, CA
 export const walkPhotos = (walk) => walkMedia(walk, 'photo');
 export const walkVideos = (walk) => walkMedia(walk, 'video').map((video) => ({ ...video, kind: 'video' }));
 
+/** What a walk read straight from the database says each device has, as jobMediaSaid gives it for a job file. */
+export function walkMediaSaid(walk) {
+  const nodes = new Map(list(walk?.floors).flatMap((floor) => list(floor?.nodes)).filter((node) => clean(node?.id) && node.node_type_id != null).map((node) => [node.id, node]));
+  const suiteIdOf = (node) => clean(node.suite_device_id) || node.id;
+  const times = new Map();
+  const devices = new Map();
+  for (const node of nodes.values()) { times.set(suiteIdOf(node), (times.get(suiteIdOf(node)) || 0) + 1); devices.set(suiteIdOf(node), []); }
+  const all = new Set();
+  for (const asset of list(walk?.mediaAssets ?? walk?.media_assets)) {
+    const brought = broughtMediaId(asset);
+    const key = brought && !all.has(brought) ? brought : clean(asset?.id);
+    if (!key || all.has(key)) continue;
+    all.add(key);
+    const node = nodes.get(clean(asset?.node_id));
+    if (node) devices.get(suiteIdOf(node)).push({ key, from: times.get(suiteIdOf(node)) > 1 ? node.id : null });
+  }
+  // A list that could not be read says nothing of what went.
+  return { devices, all, out: walk?.mediaRead ? new Set() : null };
+}
+
 function walkMedia(walk, kind) {
   const nodes = new Map();
   const times = new Map();

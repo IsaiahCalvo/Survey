@@ -12,13 +12,15 @@
 //     new version of its file, and only a new one is added.
 import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { plainPdfBytes } from '../utils/plainPdf.js';
-import { markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
+import { crewNamed, markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
 import { asItWent, pageNamed } from './sourcePages.js';
 import { SENT_TO_NEW_JOB, copyKey } from './walkthruHandoff.js';
 import { categoryRenames } from './categoryChange.js';
 
 const PAGE_FILE = 'walk:';
+/** The name a file came with, whatever the crew calls it now. */
+const cameAs = (file) => (crewNamed(file) ? file.filedAs : file.name);
 const pdfBase = (name) => String(name || '').trim().replace(/\.pdf$/i, '');
 const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
 const pdfBlob = (bytes) => new Blob([bytes], { type: 'application/pdf' });
@@ -317,6 +319,8 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     if (!ofWalk.some((id) => holds(file, { suite_device_id: id })) || file.plotJob) return false;
     return !(await against(page, await read(file))).same;
   };
+  /** This page as that file's drawing. A new version follows the walk's name for it, but one the crew typed stays. */
+  const onFile = (part, file) => ({ ...part, document: file, ...(crewNamed(file) || (!file.filedAs && file.name !== part.name) ? { name: file.name } : { filedAs: part.name }) });
   const partsOf = async ({ floor, name, blob, nodes, pageLocations }) => {
     const whole = { name, blob, nodes, pageLocations };
     const homes = homesOf(nodes, files, floor.markups, floor.cameFrom);
@@ -324,15 +328,15 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     if (!homes.size && !nodes.length && floor.cameFrom && files.some(({ plotJob }) => plotJob?.jobId === floor.cameFrom.jobId)) return [];
     const reused = async (part) => {
       // Two drawings of a walk can have one name: each goes to the file that is the same.
-      const named = files.filter((entry) => entry.name === part.name && !entry.plotJob);
+      const named = files.filter((entry) => cameAs(entry) === part.name && !entry.plotJob);
       for (const entry of named.length > 1 ? named : []) {
         const found = await against(part.blob, await read(entry));
-        if (found.same) return { ...part, ...found, document: entry };
+        if (found.same) return { ...onFile(part, entry), ...found };
       }
       const [file] = named;
       if (!file && copy && floor.name) {
         const ends = ` - ${pdfBase(floor.name)}.pdf`;
-        for (const entry of files.filter(({ name: own, plotJob }) => !plotJob && own?.endsWith(ends))) {
+        for (const entry of files.filter((one) => !one.plotJob && cameAs(one)?.endsWith(ends))) {
           const found = await against(part.blob, await read(entry));
           if (found.same) return { ...part, ...found, name: entry.name, document: entry };
         }
@@ -340,9 +344,9 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
       if (!file) return part;
       const there = await read(file);
       const found = await against(part.blob, there);
-      if (found.same) return { ...part, ...found, document: file };
+      if (found.same) return { ...onFile(part, file), ...found };
       // Only its form boxes changed: a new version of that file, not a second one.
-      return await sameUnderTheForm(await bytesOf(there), await bytesOf(found.blob), loadPdfLib) ? { ...part, blob: found.blob, document: file } : part;
+      return await sameUnderTheForm(await bytesOf(there), await bytesOf(found.blob), loadPdfLib) ? { ...onFile(part, file), blob: found.blob } : part;
     };
     const pageMarkups = (index) => (floor.markups || []).filter((markup) => markup.pageNumber === index + 1).map((markup) => alone(markup, 1, floor.id));
     if (!homes.size) {
@@ -365,10 +369,10 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
         return [{ ...part, nodes: [...part.nodes, ...loose] }];
       }
     }
-    const isPageFile = (entry) => /, page \d+( \(\d+\))?$/.test(pdfBase(entry.name));
+    const isPageFile = (entry) => /, page \d+( \(\d+\))?$/.test(pdfBase(cameAs(entry)));
     const oneFilePerPage = isPageFile(file);
     if (!file.plotJob && !oneFilePerPage && [...homes].every(([index, home]) => home.file === file && home.pageNumber === index + 1)) {
-      return [{ ...whole, document: file, ...await against(blob, await read(file)) }];
+      return [{ ...onFile(whole, file), ...await against(blob, await read(file)) }];
     }
     const parts = [];
     // A file here is the whole drawing, but its devices are not on the pages they
@@ -388,7 +392,7 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
         // A page that has a file of its own is not also the one that looks like it here.
         for (const [index, home] of homes) if (home.file !== main) at[index] = null;
         if (allHere && at.length === count && at.every((to, index) => to == null || to === index)) {
-          return [{ ...whole, ...(turned ? { blob: turned } : {}), document: main, same: at.every((to) => to != null) }];
+          return [{ ...onFile(whole, main), ...(turned ? { blob: turned } : {}), same: at.every((to) => to != null) }];
         }
         // Pages changed and moved at once. The devices on a page say which one it was; when they
         // can't, the drawing comes in as a file of its own, as it did before.
@@ -417,8 +421,8 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
       const markups = pageMarkups(index);
       const part = { name, blob: page, nodes: onPage(nodes, index), pageLocations: onPage(pageLocations, index), markups, pages: [[index + 1, 1]] };
       const pageName = `${pdfBase(name)}, page ${index + 1}.pdf`;
-      const sibling = oneFilePerPage ? `${pdfBase(file.name).replace(/, page \d+( \(\d+\))?$/, '')}, page ${index + 1}.pdf` : pageName;
-      const byName = files.find((entry) => entry.name === sibling);
+      const sibling = oneFilePerPage ? `${pdfBase(cameAs(file)).replace(/, page \d+( \(\d+\))?$/, '')}, page ${index + 1}.pdf` : pageName;
+      const byName = files.find((entry) => cameAs(entry) === sibling);
       const byDevices = ownHome(homes, index);
       const named = byName && !byDevices && await isAnotherPage(byName, page) ? null : byName;
       const home = (byDevices && !(placed && byDevices.file === main) ? byDevices : null)
@@ -580,7 +584,7 @@ export function bytesTaken(files, walk) {
   const jobId = walk?.walk?.id;
   const floors = walk?.floors || [];
   const names = new Set(floors.flatMap((floor) => floor.pageNames || [pdfName(walk.walk?.name, floor, floors.length)]));
-  const has = (file) => file.plotJob?.jobId === jobId || Object.keys(file.walkDevices?.[jobId] || {}).length > 0 || file.jobMarks?.[jobId]?.length > 0 || names.has(file.name);
+  const has = (file) => file.plotJob?.jobId === jobId || Object.keys(file.walkDevices?.[jobId] || {}).length > 0 || file.jobMarks?.[jobId]?.length > 0 || names.has(cameAs(file));
   return new Map((jobId ? files || [] : []).filter((file) => file.content_sha256 && has(file)).map((file) => [file.content_sha256, file.id]));
 }
 
@@ -590,8 +594,8 @@ export function drawingsGone(files, jobId, stillIn) {
   // An older double of a drawing that is still in the job has its name; one somebody duplicated here has its sheet (KAL-1055).
   const pagesOf = (file) => (file.plotJob.pages || []).map((page) => page?.nativeId).filter(Boolean);
   const inJob = own.filter((file) => stillIn.has(file.id));
-  const [names, sheets] = [new Set(inJob.map((file) => file.name)), new Set(inJob.flatMap(pagesOf))];
-  return drawingNames(own.filter((file) => !names.has(file.name) && !pagesOf(file).some((id) => sheets.has(id))));
+  const [names, sheets] = [new Set(inJob.map(cameAs)), new Set(inJob.flatMap(pagesOf))];
+  return drawingNames(own.filter((file) => !names.has(cameAs(file)) && !pagesOf(file).some((id) => sheets.has(id))));
 }
 
 const drawingNames = (files) => [...new Set(files.map((file) => file.name).filter(Boolean))]

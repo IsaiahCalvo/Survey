@@ -4,7 +4,7 @@
 // about the rest. What happened is said in one line.
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
-import { PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
+import { FILED_AS_META, PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds, templateVersions } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
@@ -27,7 +27,8 @@ async function inBatches(list, size, work) {
  * add a second set. They are looked for by its name first. A Plot job has a name
  * of its own, and a job can get a new one: a page still not found is looked for
  * by its title, and a file that holds its devices or marks says what the rest of
- * that set is called.
+ * that set is called. A drawing the crew gave another name came in at the same
+ * time as the rest, so the files nearest in time are read last.
  * @param {(documentId:string)=>Promise<object>} openDoc
  * @param {Array<object>} [templates]  a file can keep its own older version of these
  * @param {{userId:string, walk:object}} [loose]
@@ -35,7 +36,7 @@ async function inBatches(list, size, work) {
 export async function readProjectFiles({ supabase, projectId, openDoc, templates = [], loose = null }) {
   const names = loose ? jobNames(loose.walk) : [];
   if (loose && !names.length) return { files: [], linkedTemplates: new Map() };
-  let query = supabase.from('documents').select('id, name, file_path, content_sha256');
+  let query = supabase.from('documents').select('id, name, file_path, content_sha256, created_at');
   query = loose ? query.is('project_id', null).eq('user_id', loose.userId) : query.eq('project_id', projectId);
   const { data, error } = await query.eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
     .order('created_at', { ascending: false });
@@ -43,7 +44,7 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
   const linkedTemplates = new Map();
   const read = (rows) => readFiles({ supabase, rows, openDoc, templates, linkedTemplates });
   // What a walk names as the drawing it was made from can have a newer version here by now.
-  const replaced = supabase.from('documents').select('id, superseded_by');
+  const replaced = supabase.from('documents').select('id, superseded_by, created_at');
   const { data: before } = await (loose ? replaced.is('project_id', null).eq('user_id', loose.userId) : replaced.eq('project_id', projectId)).not('superseded_by', 'is', null);
   const withEarlier = (files) => {
     const next = new Map((before || []).map((row) => [row.id, row.superseded_by]));
@@ -72,6 +73,25 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
     const ofPages = await ours((row) => titles.some((title) => endsWith(row.name, title)));
     const sets = [...new Set(ofPages.map((file) => setName(file.name, titles)).filter(Boolean))];
     found.push(...ofPages, ...(sets.length ? await ours((row) => sets.some((name) => row.name.startsWith(name))) : []));
+  }
+  const allHere = () => !titlesNotIn(found, loose.walk).length && (loose.walk.source !== 'Plot' || found.length >= floorsOf(loose.walk).length);
+  if (!allHere()) {
+    // When each file and each earlier version of it came in.
+    const cameIn = new Map(rows.map((row) => [row.id, [Date.parse(row.created_at)]]));
+    const next = new Map((before || []).map((row) => [row.id, row]));
+    for (const row of before || []) {
+      let now = row;
+      for (let steps = 0; now && steps < 1000; steps += 1) { cameIn.get(now.superseded_by)?.push(Date.parse(row.created_at)); now = next.get(now.superseded_by); }
+    }
+    const ofTheSet = found.flatMap((file) => cameIn.get(file.id) || []);
+    const apart = (row) => Math.min(...cameIn.get(row.id).flatMap((time) => ofTheSet.map((other) => Math.abs(time - other))).filter(Number.isFinite));
+    const left = rows.filter((row) => !opened.has(row.id));
+    // The first time a job comes in there is nothing to find, so that looks at the newest few only.
+    const nearest = found.length ? left.map((row) => [row, apart(row)]).filter(([, ms]) => ms < ONE_SEND_MS).sort((a, b) => a[1] - b[1]).slice(0, 40).map(([row]) => row) : left.slice(0, 10);
+    while (nearest.length && !allHere()) {
+      const some = new Set(nearest.splice(0, 10));
+      found.push(...await ours((row) => some.has(row)));
+    }
   }
   const at = new Map(rows.map((row, index) => [row.id, index]));
   return { files: withEarlier(found.sort((a, b) => at.get(a.id) - at.get(b.id))), linkedTemplates };
@@ -146,6 +166,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         ...row,
         markers: handle.getSurveyMarkers() || {},
         plotJob: handle.getMeta(PLOT_JOB_META) || null,
+        filedAs: handle.getMeta(FILED_AS_META) || null,
         walkDevices: handle.getMeta(WALK_DEVICES_META) || null,
         sentToPlot: handle.getMeta(SENT_TO_PLOT_META) || null,
         sentPages: handle.getMeta(SENT_PAGES_META) || null,
@@ -159,6 +180,9 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
     }
   });
 }
+
+/** The files of one send come in within this time of each other. */
+const ONE_SEND_MS = 30 * 60 * 1000;
 
 const partsOf = (walk) => walk?.parts || [walk];
 const jobNames = (walk) => partsOf(walk).map((part) => String(part?.walk?.name || '').trim()).filter(Boolean);
@@ -291,6 +315,13 @@ export function templateFromJob(walk, templates, newId) {
 
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** ['photo', 'audio'] -> "1 photo and 1 voice note". */
+function mediaWords(kinds) {
+  const said = [['photo', 'photo'], ['video', 'video'], ['audio', 'voice note']].map(([kind, word]) => [kinds.filter((one) => one === kind).length, word])
+    .filter(([n]) => n).map(([n, word]) => count(n, word));
+  return said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0];
+}
+
 /** The walk's or job's own note, as plain words: Survey keeps notes on devices only, so the import says it. */
 export const walkNoteOf = (walk) => walk?.walk?.note || (walk?.notes || [])
   .filter((note) => note && !note.node_id && !note.floor_id).map((note) => extractWalkthruNoteText(note.text)).filter(Boolean).join(' ') || null;
@@ -337,6 +368,12 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (gone.length) {
     said.push(`${count(gone.length, 'device is', 'devices are')} no longer in the ${isWalk ? 'walk' : 'job'}: ${someNames(gone)}.`);
   }
+  const off = result.mediaOff || [];
+  if (off.length) {
+    const what = mediaWords(off.map((item) => item.kind));
+    const from = [...new Set(off.map((item) => item.name).filter(Boolean))];
+    said.push(`${what} came off ${from.length ? someNames(from) : count(off.length, 'device')}, as in the ${isWalk ? 'walk' : 'job'}.`);
+  }
   if (result.goneMarks) said.push(`${count(result.goneMarks, 'annotation is', 'annotations are')} no longer in the walk and ${result.goneMarks === 1 ? 'stays' : 'stay'} in Survey.`);
   const old = result.goneDrawings || [];
   if (old.length) said.push(`${count(old.length, 'drawing is', 'drawings are')} no longer in the ${isWalk ? 'walk' : 'job'} and ${old.length === 1 ? 'stays' : 'stay'} in Survey: ${someNames(old)}.`);
@@ -349,8 +386,9 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (result.templateNotLinked) {
     said.push(`Other people here can’t open these devices until ${template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.`);
   }
-  if (result.photos?.failed) said.push(`${count(result.photos.failed, 'photo')} could not be added.`);
-  return { text: said.join(' '), tone: waiting || other.length || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
+  const failed = [...Array(result.photos?.failed || 0).fill('photo'), ...(result.mediaFailed || [])];
+  if (failed.length) said.push(`${mediaWords(failed)} could not be added. Send the ${isWalk ? 'walk' : 'job'} again to try once more.`);
+  return { text: said.join(' '), tone: waiting || other.length || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || failed.length ? 'warn' : 'success' };
 }
 
 /** The drawing to open after an import: the first with devices, else the first. */

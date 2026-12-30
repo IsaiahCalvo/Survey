@@ -3079,6 +3079,12 @@ export default function App({ devPreviewReturnTab = null }) {
     window.addEventListener(DOCUMENT_VERSIONS_CHANGED_EVENT, onChanged);
     return () => window.removeEventListener(DOCUMENT_VERSIONS_CHANGED_EVENT, onChanged);
   }, []);
+  // Work done here on a copy that turns out to be an older version goes on to the newest one (KAL-1055).
+  const supersededOpenId = fileSuperseded(activeTab?.file) ? activeTab.file.id : null;
+  useEffect(() => {
+    if (!supersededOpenId || !user?.id) return;
+    import('./services/offlineMarksSender.js').then((sender) => sender.noteWorkOnOlderVersion(user.id, supersededOpenId)).catch(() => {});
+  }, [supersededOpenId, user?.id]);
   // An older version opens read-only, with a bar to the current one.
   const olderVersionOpen = documentVersions.open && !documentVersions.open.isCurrent ? documentVersions.open : null;
   const currentVersion = documentVersions.versions.find((v) => v.isCurrent) || null;

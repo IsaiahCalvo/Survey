@@ -96,7 +96,7 @@ function carryClientId(doc, fromDocumentId) {
   return id;
 }
 
-function isEditedImport(object) {
+export function isEditedImport(object) {
   return object?.pdfImportedEditState === 'edited' || object?.data?.pdfImportedEditState === 'edited';
 }
 
