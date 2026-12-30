@@ -167,7 +167,7 @@ test('the ticked fit in the View card can be picked again, and a fresh open land
   assert.match(shell, /again: true,\s*onPick: \(\) => api\.handleZoomModeSelect\(o\.id\)/);
   const viewer = read('src/components/PdfjsViewerContainer.jsx');
   assert.match(viewer, /const untouched = el\.scrollTop === 0 && !pendingAnchorRef\.current;/);
-  assert.match(viewer, /const landsTop = target !== 'fitw' && !band && \(!firstFit \|\| untouched\);/);
+  assert.match(viewer, /const landsTop = \(target !== 'fitw' \|\| rowLanding\) && !band && \(!firstFit \|\| untouched\);/);
 });
 
 test('a one-page sheet fitted in a short view lands clear of the bar below it', () => {

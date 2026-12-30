@@ -50,6 +50,20 @@ const normalizeBoxRect = (box) => {
   };
 };
 
+// PDF 32000-1 14.11.2: a very large sheet says how many points one of its units
+// is. pdf.js shows such a page that many times bigger, so the app's marks are in
+// points while the file's own numbers are in units. Read as pdf.js reads it: on
+// the page itself, never from its parents.
+const pageUserUnit = (page) => {
+  try {
+    const value = page?.node?.lookup?.(PDFName.of('UserUnit'));
+    const unit = typeof value?.asNumber === 'function' ? value.asNumber() : 1;
+    return Number.isFinite(unit) && unit > 0 ? unit : 1;
+  } catch {
+    return 1;
+  }
+};
+
 const usableBoxRect = (box) => Boolean(box) && box.width > 0 && box.height > 0;
 
 const intersectBoxRects = (first, second) => {
@@ -109,12 +123,14 @@ export function getTextMarkupPageGeometry(page, fallbackPageHeight = 0) {
     width: box.width || Number(size.width) || 0,
     height: box.height || Number(size.height) || Number(fallbackPageHeight) || 0,
     rotation: normalizedRightAngle(page?.getRotation?.()?.angle),
+    userUnit: pageUserUnit(page),
   };
 }
 
 export function viewportPointToPdfPoint(point, geometry) {
-  const u = Number(point?.x) || 0;
-  const v = Number(point?.y) || 0;
+  const unit = geometry.userUnit || 1;
+  const u = (Number(point?.x) || 0) / unit;
+  const v = (Number(point?.y) || 0) / unit;
   const { x, y, width, height, rotation } = geometry;
   if (rotation === 90) return { x: x + v, y: y + u };
   if (rotation === 180) return { x: x + width - u, y: y + v };
@@ -194,7 +210,7 @@ function buildTextMarkupDict({
     Subtype: subtype,
     // UX: round-trip authored stroke weight instead of returning a default hairline.
     ...(['Underline', 'StrikeOut', 'Squiggly'].includes(subtype) && Number.isFinite(fabricObj?.data?.lineWidth)
-      ? { BS: { W: Math.max(0, fabricObj.data.lineWidth), S: PDFName.of('S') } } : {}),
+      ? { BS: { W: Math.max(0, fabricObj.data.lineWidth) / geometry.userUnit, S: PDFName.of('S') } } : {}),
     Rect: [minX, minY, maxX, maxY],
     QuadPoints: quadPoints,
     C: color,

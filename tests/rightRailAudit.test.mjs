@@ -99,6 +99,13 @@ test('fit math: width, height and page for landscape, portrait and the viewer\'s
 const appShell = await readFile(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
 const container = await readFile(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
 const viewer = await readFile(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+
+test('a phone held sideways fits a page to its whole width (KAL-1018)', () => {
+  assert.doesNotMatch(container, /maxPageWidth/, 'no fit is capped at a narrow phone');
+  const fit = (mode, viewportW, viewportH) => Math.round(612 * computeFitScale({ mode, pageW: 612, pageH: 792, viewportW, viewportH, padX: 14, gap: 12 }));
+  assert.equal(fit('fitWidth', 852, 393), 824);
+  assert.equal(fit('fitPage', 440, 860), 412);
+});
 const states = await readFile(new URL('../src/styles/states.css', import.meta.url), 'utf8');
 
 test('rail "1 · 36": drawn dot between two equal-height number boxes', () => {

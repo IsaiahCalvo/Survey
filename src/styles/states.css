@@ -9,6 +9,11 @@
   color: transparent;
 }
 
+/* A tap shows the control's own pressed fill. Without this, an Android phone
+   also washes it in the browser's blue, and an iPhone in grey. Children take
+   it from here. */
+html { -webkit-tap-highlight-color: transparent; }
+
 /* A ticked box wears the accent, as Walkthru's, never the browser's blue. */
 input:is([type='checkbox'], [type='radio']) {
   accent-color: var(--accent);
@@ -423,14 +428,20 @@ html[data-focus-ring='pointer'] :is(.tab-strip-list__open, .hero-swatch, .docume
    --hover over 150ms ease out, a mouse or finger press fills it with the
    darker --pressed at once, and the glyph never scales. A selected button
    keeps its own fill under hover; a press still shows on it. The phone
-   dock's round buttons paint their own plate and are left alone. The
+   dock's buttons are left out: its Pages pill has a plate of its own
+   (mobilePdfViewer.css). The
    !important matches the plate resets above, which this has to outrank.
    The View card is left out too (KAL-975): its cells paint their own states
    (ViewStripMenu.css), and hover was repainting the chosen one. */
-html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot) > :not([data-anchored-tooltip]),
+html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.mobile-pdf-dock__side) > :not([data-anchored-tooltip]),
 html[data-look="suite"] [data-press-label] > span:not([data-anchored-tooltip]) {
   scale: none !important;
   transition: none;
+}
+/* The phone dock's two side buttons have no plate (owner 2026-11-16), so
+   their glyph takes the press: it tightens, at once, as on the sheet's tabs. */
+html[data-look="suite"] :is(#chrome-top-host, .mobile-pdf-dock) .mobile-pdf-dock__side:not(:disabled):active > :not([data-anchored-tooltip]) {
+  transition-duration: 0s;
 }
 html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.view-drawer *):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center) {
   transition: var(--state-all);

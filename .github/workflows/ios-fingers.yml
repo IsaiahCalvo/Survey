@@ -8,6 +8,9 @@ name: iPhone fingers check
 # while the label is on), or Actions > iPhone fingers check > Run workflow.
 # Nothing runs without the label. The scores are in the job's log, one line per
 # gesture; pictures and the full record are in the run's artifact.
+#
+# Then one finger uses every tool of the app in turn, and the page says what
+# each one did (.github/ios-sim/tools): one line per tool in the log.
 on:
   pull_request:
     types: [labeled, synchronize]
@@ -34,7 +37,7 @@ jobs:
        (github.event.action != 'labeled' || github.event.label.name == 'ios-fingers'))
     # macOS 15 has free Macs more often than macOS 26, and has iOS 26 too.
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 65
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
@@ -92,6 +95,13 @@ jobs:
         run: |
           # No film: filming slows this Mac, and the frames are the score.
           node .github/ios-sim/fingers/run.mjs "http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo&iosSimPages=6"
+
+      - name: Every tool with a finger
+        if: success() || failure()
+        timeout-minutes: 20
+        run: |
+          curl -fsS http://127.0.0.1:8100/status > /dev/null || { echo "The driver is gone"; exit 1; }
+          node .github/ios-sim/tools/run.mjs iphone "http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo&iosSimPages=6&toolsWalk=1"
 
       - name: Keep the results
         if: always() && env.OUT != ''

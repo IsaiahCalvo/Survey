@@ -1,9 +1,10 @@
 // What a visit to accounts.kalvoe.com asks for, read from its address.
 import { ACCOUNTS_PAGES, SUITE_APPS, safeReturnTo, suiteAppAt } from '../utils/kalvoeAccounts.js';
 import { companyDomainFrom } from '../utils/companySignIn.js';
+import { SIGN_IN_ENDED_WORDS } from '../utils/signOutAsked.js';
 
 const REASON_WORDS = {
-  expired: 'Your sign-in ran out. Sign in again to keep saving.',
+  expired: SIGN_IN_ENDED_WORDS,
   confirmed: 'Your email is confirmed. Sign in to go on.',
   reset: 'That reset link has expired. Ask for a new one.',
 };

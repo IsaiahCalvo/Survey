@@ -48,7 +48,7 @@ function parseEmails(raw) {
   return [...new Set((raw || '').split(/[\s,;]+/).map((s) => s.trim().toLowerCase()).filter(Boolean))];
 }
 
-const coarsePointer = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+const coarsePointer = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse), (hover: none)').matches;
 
 // The app's drop-down on a desktop; phones keep the browser's own list.
 function Picker({ label, value, options, onChange, disabled, width = '120px' }) {

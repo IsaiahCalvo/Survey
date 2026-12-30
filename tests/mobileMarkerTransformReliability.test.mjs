@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
+import { PRESS_HANDLE_SELECTOR } from '../src/utils/touchLongPress.js';
+
 const viewerSource = fs.readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
 const containerSource = fs.readFileSync(
   new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url),
@@ -46,8 +48,12 @@ test('mobile long-press menu never arms from resize or rotation handles', () => 
   // the finger and the pen paths alike.
   assert.match(
     containerSource,
-    /const onHandle = \(target\) => Boolean\(target\?\.closest\?\.\('\[data-resize-handle\], \[data-rotation-handle\], \[data-handle-hit-pad\], \[data-poly-edge-hit\]'\)\);/,
+    /const onHandle = \(target\) => Boolean\(target\?\.closest\?\.\(`\$\{PRESS_HANDLE_SELECTOR\}, \[data-poly-edge-hit\]`\)\);/,
   );
+  // The grabbers' names live in one place since KAL-1018 (the Move handle was missing).
+  for (const grabber of ['data-resize-handle', 'data-rotation-handle', 'data-handle-hit-pad', 'data-box-move-grip']) {
+    assert.ok(PRESS_HANDLE_SELECTOR.includes(`[${grabber}]`), grabber);
+  }
   assert.match(containerSource, /if \(onHandle\(event\.target\)\) \{ press\.cancel\(\); return; \}/);
   assert.match(containerSource, /if \(event\.button !== 0 \|\| onHandle\(event\.target\)\) \{ penId = null; press\.cancel\(\); return; \}/);
 });

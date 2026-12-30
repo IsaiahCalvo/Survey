@@ -6,7 +6,7 @@
 // the middle of the page in view. See utils/insertedImage.js for the mark.
 import { useEffect } from 'react';
 import { armLibraryItem, placeLibraryItem } from '../markLibrary/markLibraryPlacement.js';
-import { decodePicture, isHeicFile } from '../utils/heicPhoto.js';
+import { decodePicture, holdPicture, isHeicFile } from '../utils/heicPhoto.js';
 import { showToast } from '../utils/toast.js';
 import { isTypingTarget } from '../utils/typingTarget.js';
 import {
@@ -69,13 +69,14 @@ export async function imageFileToDataUrl(file, { maxPx = INSERTED_IMAGE_MAX_PX, 
 async function imageItemFromFile(file) {
   if (!file || !(/^image\//i.test(file.type || '') || isHeicFile(file))) return null;
   let picture = null;
-  let noReader = null;
-  try { picture = await imageFileToDataUrl(file); } catch (error) {
-    if (error?.readerMissing) noReader = error.message;
+  let reason = null;
+  try { picture = await imageFileToDataUrl(await holdPicture(file)); } catch (error) {
+    if (error?.readerMissing) reason = error.message;
+    if (error?.notHandedOver) reason = 'Survey couldn’t get that photo from your device. Pick it again.';
     console.warn('[insert-image] could not read the picture', error);
   }
   if (!picture) {
-    showToast(noReader || `Survey can't read ${file.name ? `“${file.name}”` : 'that picture'}. Try a JPG or PNG.`, 'error');
+    showToast(reason || `Survey can't read ${file.name ? `“${file.name}”` : 'that picture'}. Try a JPG or PNG.`, 'error');
     return null;
   }
   return insertedImageItem({
@@ -92,9 +93,11 @@ export async function insertImageFile(file, where = { center: true }) {
   return Boolean(item) && placeLibraryItem(item, where);
 }
 
-// A mouse or pen can aim; a finger-only screen drops the picture mid-page.
+// Only a mouse (or trackpad) as the main pointer aims: the picture waits on it for a click.
+// A phone or tablet drops it mid-page at once. "Has a pen" is no answer: on a phone with
+// one, nothing showed after a photo was taken or picked (KAL-1018).
 function canAim() {
-  try { return typeof window !== 'undefined' && window.matchMedia?.('(any-pointer: fine)')?.matches === true; } catch { return false; }
+  try { return typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches === true; } catch { return false; }
 }
 
 /** Arm a picture file so the next click on a page places it there (tester report #1633). */

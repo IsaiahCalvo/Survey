@@ -27,7 +27,7 @@ import {
 const fakeWindow = (coarse) => {
   const handlers = {};
   return {
-    matchMedia: (q) => ({ matches: q === '(pointer: coarse)' ? coarse : false }),
+    matchMedia: (q) => ({ matches: q === '(pointer: coarse), (hover: none)' ? coarse : false }),
     addEventListener: (type, fn, opts) => { handlers[type] = { fn, opts }; },
     fire(type, init) { handlers[type]?.fn({ type, buttons: 0, screenX: 0, screenY: 0, ...init }); },
     handlers,

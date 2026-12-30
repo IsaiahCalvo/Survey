@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthModal } from './AuthModal';
+import { signInEndedReason } from '../utils/signOutAsked.js';
+import { visitorFileToReopen } from '../tabs/visitorDocument.js';
 
 /**
  * OptionalAuthPrompt Component
@@ -119,7 +121,9 @@ function clearExplicitAuthParams() {
   } catch { /* non-browser or restricted history */ }
 }
 
-// "Continue without an account", kept for this tab only (sessionStorage).
+// "Continue without an account", kept for this tab only (sessionStorage). In
+// the phone apps also over a file the phone closed a moment ago
+// (tabs/visitorDocument.js): that is the same visit.
 const VISITOR_KEY = 'survey.visitorNoAccount.v1';
 export function visitorChoseNoAccount() {
   try {
@@ -127,7 +131,10 @@ export function visitorChoseNoAccount() {
       globalThis.sessionStorage?.removeItem(VISITOR_KEY);
       return false;
     }
-    return globalThis.sessionStorage?.getItem(VISITOR_KEY) === '1';
+    if (globalThis.sessionStorage?.getItem(VISITOR_KEY) === '1') return true;
+    if (!visitorFileToReopen()) return false;
+    globalThis.sessionStorage?.setItem(VISITOR_KEY, '1');
+    return true;
   } catch {
     return false;
   }
@@ -154,6 +161,14 @@ export const useOptionalAuth = ({ documentOpen = false } = {}) => {
     setEndedInDocument(!isAuthenticated && documentOpen);
   } else if (endedInDocument && !documentOpen) setEndedInDocument(false);
   const [authPromptDismissed, setAuthPromptDismissed] = useState(visitorChoseNoAccount);
+  // The card covers the notice in an open document, so it says itself why it came.
+  const wasSignedInRef = useRef(false);
+  const [signInReason, setSignInReason] = useState('');
+  useEffect(() => {
+    if (loading) return;
+    setSignInReason(signInEndedReason({ wasSignedIn: wasSignedInRef.current, isAuthenticated }));
+    wasSignedInRef.current = isAuthenticated;
+  }, [loading, isAuthenticated]);
 
   // Clear dismissal flag for non-authenticated users on app load
   // Only authenticated users should have their dismissal remembered
@@ -207,10 +222,12 @@ export const useOptionalAuth = ({ documentOpen = false } = {}) => {
     // (a new tab or visit asks again for non-authenticated users)
     setAuthPromptDismissed(true);
     setShowAuthModal(false);
+    setSignInReason('');
   };
 
   return {
     showAuthModal,
+    signInReason,
     setShowAuthModal,
     handleDismiss,
     authPromptDismissed,

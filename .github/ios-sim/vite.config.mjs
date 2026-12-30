@@ -1,5 +1,6 @@
 // The app for the simulator run, from the dev server or a real build, with measure.js (and
-// fingers/page.js, which presses Pan by itself: IOS_SIM_PLAIN=1 leaves it out) put into the page; what it reports lands in $MEASURE_LOG, one JSON line each.
+// fingers/page.js, which presses Pan by itself: IOS_SIM_PLAIN=1 leaves it out, and with it
+// tools/wire.js, through which tools/run.mjs asks the page) put into the page; what it reports lands in $MEASURE_LOG, one JSON line each.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadConfigFromFile, mergeConfig } from 'vite';
@@ -36,7 +37,7 @@ export default async (env) => {
         tag: 'script',
         children: `for (const key of ${JSON.stringify(flags)}) localStorage.setItem(key, '1');
 ${readFileSync(new URL('./measure.js', import.meta.url), 'utf8')}
-${readFileSync(new URL(process.env.IOS_SIM_PLAIN ? './shell/ask-sign-in.js' : './fingers/page.js', import.meta.url), 'utf8')}`,
+${(process.env.IOS_SIM_PLAIN ? ['./shell/ask-sign-in.js'] : ['./fingers/page.js', './tools/wire.js']).map((file) => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')}`,
         injectTo: 'head-prepend',
       }],
       configureServer: listen,

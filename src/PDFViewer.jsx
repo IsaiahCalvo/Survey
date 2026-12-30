@@ -1,5 +1,6 @@
 import { checkCounterSeriesEdit } from './utils/counterSeriesActions.js';
 import { exportFailureMessage } from './utils/exportFailureMessage.js';
+import { selectPageText } from './utils/selectPageText.js';
 import { PRINT_DOCUMENT_EVENT, redactionOutlinesToast } from './utils/exportPdfModes.js';
 import { UNREADABLE_PDF_ERROR } from './home/pdfPickCheck.js';
 import { pdfServerTrouble } from './utils/pdfServerTrouble.js';
@@ -419,6 +420,7 @@ import { pageOperationCheckpoint, pageOperationStepId } from './utils/pageOperat
 import { snapshotAnnotationPages } from './utils/historySnapshotShare';
 import { eraseTransitionChangedScreen as eraseTransitionChangedScreenWith, foldIntoCreateStep, getHistoryOrder, historyActionChangedPages, isTransientEraseHistoryFailure, legacyRestoreChangesState, runHistoryPress, scopeLegacyRestoreToOwnSlices, shouldRedoLocalBeforeLegacy, shouldUndoLocalBeforeLegacy } from './utils/historyStacks';
 import { countUnsupportedAnnotations, importAnnotationsFromPdf } from './utils/pdfAnnotationImporter';
+import { readRawAnnotationsOffThread } from './utils/pdfRawAnnotationsOffThread.js';
 import { withoutUnstoredFieldsByPage } from './services/annotationMarkCodec.js';
 import { isBlankCalloutText, resolveCommittedCalloutText, shouldDeleteBlankCalloutOnCommit } from './utils/calloutBlankCommit';
 import { materializeCalloutFromYMap } from './lib/collab/crdtAnnotationBridge.js';
@@ -781,7 +783,7 @@ export { default as YDocProvider } from './components/collab/YDocProvider.jsx';
 /** The marks a PDF carries inside it, in the shape the store keeps them. */
 async function readMarksInsidePdf(pdfFile, pdfDoc, isCancelled) {
   const rawPdfBytes = await readOriginalPdfBytes(pdfFile, pdfDoc);
-  const imported = await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes });
+  const imported = await importAnnotationsFromPdf(pdfDoc, { rawPdfBytes, readRawAnnotations: readRawAnnotationsOffThread });
   const { annotationsByPage: importedWithSource, calloutsByPage: importedCallouts, calloutStackByPage } = imported;
   if (isCancelled()) return null;
   // w33: the store keeps one geometry per imported mark, not the PDF's
@@ -801,7 +803,7 @@ async function readMarksInsidePdf(pdfFile, pdfDoc, isCancelled) {
   return { ...imported, importedAnnotations };
 }
 
-export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, onCloseAfterFailure, tabId, isActive, documentLocked = false, mobileMode = false, onTopToolbarApiChange, onBottomToolbarApiChange, onLeftRailApiChange, onRightRailApiChange, onPageDrop, onUpdatePDFFile, onRequestCreateTemplate, initialViewState, onViewStateChange, templates = [], onTemplatesChange, onRefetchTemplates, user, isMSAuthenticated, msLogin, graphClient, msAccount, msNeedsReconnect, ensureFreshToken, msGetAuthSignals, entities, setEntities, onUnsavedAnnotationsChange, onAnnotationsExistChange, onRemotePdfVersion }) {
+export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName = null, onBack, onCloseAfterFailure, tabId, isActive, documentLocked = false, mobileMode = false, onTopToolbarApiChange, onBottomToolbarApiChange, onLeftRailApiChange, onRightRailApiChange, onPageDrop, onUpdatePDFFile, onRequestCreateTemplate, initialViewState, onViewStateChange, templates = [], onTemplatesChange, onRefetchTemplates, user, isMSAuthenticated, msLogin, graphClient, msAccount, msNeedsReconnect, ensureFreshToken, msGetAuthSignals, entities, setEntities, onUnsavedAnnotationsChange, onAnnotationsExistChange, onRemotePdfVersion }) {
   // Phase 35 UAT diag — mirror current PDF filename to window so the dev-only
   // phase35Diag logger can prefix every gate decision with the file under test.
   // Production-stripped via import.meta.env.MODE check; tree-shakes from prod.
@@ -1323,6 +1325,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const scrollDataRef = useRef({ left: 0, top: 0 });
   const wrapperDragEventAtRef = useRef(0);
   const pendingRendererRestoreRef = useRef(null);
+  const startAtRef = useRef(startAt);
   const [pdfjsPageContainers, setPdfjsPageContainers] = useState({});
   const [pdfjsMountedPages, setPdfjsMountedPages] = useState(new Set());
   // Read by the annotation-overlay watchdog (an interval, so it needs the
@@ -6971,6 +6974,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     return () => clearTimeout(timer);
   }, [areViewStatesEqual, initialViewState, normalizeViewState, pdfDoc, usePdfjsRenderer]); // Run when PDF doc/viewer container is ready
 
+  const inFrontRef = useRef(isActive);
+  useEffect(() => { inFrontRef.current = isActive; }, [isActive]);
+
   // Emit view state changes
   useEffect(() => {
     if (!onViewStateChange || !containerRef.current) return;
@@ -6984,7 +6990,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         zoomMode,
         scrollMode,
         scrollLeft: containerRef.current.scrollLeft,
-        scrollTop: containerRef.current.scrollTop
+        scrollTop: containerRef.current.scrollTop,
+        place: pdfjsViewerRef.current?.getPlace?.() || null
       });
       if (!nextViewState) return;
 
@@ -7017,6 +7024,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     const container = containerRef.current;
     container.addEventListener('scroll', debouncedHandleScroll);
+    // A reload just after a scroll must not lose it: say the place now, and let
+    // the tab list be written before the window goes.
+    const emitOnLeaving = () => {
+      if (inFrontRef.current) flushSync(emitViewState);
+    };
+    window.addEventListener('pagehide', emitOnLeaving);
 
     // Also emit on page/zoom changes immediately, except a page change while
     // scrolling: each emit re-renders the whole app shell and this viewer,
@@ -7027,6 +7040,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     return () => {
       container.removeEventListener('scroll', debouncedHandleScroll);
+      window.removeEventListener('pagehide', emitOnLeaving);
       clearTimeout(timeoutId);
     };
   }, [areViewStatesEqual, normalizeViewState, onViewStateChange, pageNum, scale, usePdfjsRenderer, zoomMode, scrollMode, tabId]);
@@ -8490,7 +8504,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   const handlePdfjsDocumentLoad = useCallback((payload) => {
     const viewer = pdfjsViewerRef.current;
-    const pendingManualScale = Number(pendingManualZoomBeforeLoadRef.current);
+    // A tab that comes back after a reload opens at the page and zoom it was left at.
+    const cameBackAt = startAtRef.current;
+    startAtRef.current = null;
+    const openFitMode = cameBackAt && cameBackAt.mode !== ZOOM_MODES.MANUAL ? cameBackAt.mode : ZOOM_MODES.FIT_PAGE;
+    const pendingManualScale = Number(pendingManualZoomBeforeLoadRef.current
+      ?? (cameBackAt?.mode === ZOOM_MODES.MANUAL ? cameBackAt.scale : null));
     const hasPendingManualZoom = Number.isFinite(pendingManualScale) && pendingManualScale > 0;
     pendingManualZoomBeforeLoadRef.current = null;
     pdfjsDocumentReadyRef.current = true;
@@ -8528,7 +8547,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     scaleRef.current = restoredScale;
     setScale(restoredScale);
     setManualZoomScale(restoredScale);
-    const restoredZoomMode = isFreshOpen ? ZOOM_MODES.FIT_PAGE : ZOOM_MODES.MANUAL;
+    const restoredZoomMode = isFreshOpen ? openFitMode : ZOOM_MODES.MANUAL;
     zoomModeRef.current = restoredZoomMode;
     setZoomMode(restoredZoomMode);
     setRenderedPages(new Set());
@@ -8565,8 +8584,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // native fit command settles in one pass. Repeating the command here used to
       // make a fresh document visibly grow through several incorrect sizes.
       const fire = () => {
-        if (zoomModeRef.current !== ZOOM_MODES.FIT_PAGE) return;
-        handleZoomModeSelectRef.current?.(ZOOM_MODES.FIT_PAGE);
+        if (zoomModeRef.current !== openFitMode) return;
+        handleZoomModeSelectRef.current?.(openFitMode);
       };
       initialFitPageTimersRef.current = [setTimeout(fire, 0)];
     };
@@ -27738,6 +27757,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           try {
             const { nativeLayerPolicyByPage } = await importAnnotationsFromPdf(pdf, {
               rawPdfBytes: arrayBuffer,
+              readRawAnnotations: readRawAnnotationsOffThread,
               diagnosticsOnly: true
             });
             if (isCancelled) return;
@@ -27767,7 +27787,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
             unsupportedCounts,
             nativeLayerPolicyByPage
           } = await importAnnotationsFromPdf(pdf, {
-            rawPdfBytes: arrayBuffer
+            rawPdfBytes: arrayBuffer,
+            readRawAnnotations: readRawAnnotationsOffThread
           });
           if (isCancelled) return;
           setPdfNativeAnnotationLayerPolicyByPage(nativeLayerPolicyByPage || {});
@@ -37972,6 +37993,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     return ocrCacheRef.current.get(cacheKey) || loadCachedOcrResult(cacheKey);
   };
 
+  // For "Text on this page" in a page's menu, which waits for the page's words.
+  const selectPageTextAskRef = useRef(null);
+  const [textWantedPage, setTextWantedPage] = useState(null);
+  const pageTextStateRef = useRef(null);
+  pageTextStateRef.current = { available: textAvailabilityByPage, reading: ocrStateByPage, current: pageNum, read: recognizeTextOnPage };
+
   // Text Select pays the OCR cost only when the user asks for text interaction.
   // A page with embedded text never starts OCR. A scanned page starts once when
   // it becomes current, and the cache above prevents repeat work after reload.
@@ -41428,6 +41455,8 @@ ${pageBlocks}
           hostRef={pdfjsWrapperRef}
           selectedNote={selectedNoteForHost}
           onPatchSelectedNote={handlePatchSelectedNote}
+          documentId={pdfFile?.id || null}
+          userId={user?.id || null}
         />
       )}
       {measureScaleDialog && (
@@ -41558,11 +41587,23 @@ ${pageBlocks}
               selectText: (page) => {
                 // The text layer takes a selection only under Text Select.
                 setActiveToolLogged('text-select', { source: 'page-menu' });
-                requestAnimationFrame(() => requestAnimationFrame(() => {
-                  const layer = pdfjsWrapperRef.current?.querySelector(`.survey-pdfjs-page-div[data-page-number="${page}"] .pdfjsTextLayer`);
-                  if (layer?.textContent?.trim()) window.getSelection()?.selectAllChildren(layer);
-                  else showToast('This page has no text to select.', 'info');
-                }));
+                // A scan has two: the file's own, empty, and the one with the words read from it.
+                const layer = () => [...(queryInViewer(pdfjsWrapperRef.current, `.survey-pdfjs-page-div[data-page-number="${page}"]`)
+                  ?.querySelectorAll('.pdfjsTextLayer') || [])].find((el) => el.textContent.trim());
+                setTextWantedPage(page);
+                const ask = {};
+                selectPageTextAskRef.current = ask;
+                selectPageText({
+                  layer,
+                  wanted: () => selectPageTextAskRef.current === ask && activeToolRef.current === 'text-select',
+                  without: () => {
+                    const { available, reading, current, read } = pageTextStateRef.current;
+                    if (available[page] !== false) return false;
+                    // A scan: its words are read when it is the page in front. Another page on screen is read here.
+                    if (!reading[page]?.status && page !== current && !ask.reading) { ask.reading = true; read(page); }
+                    return ['complete', 'cancelled', 'error'].includes(reading[page]?.status);
+                  },
+                }).then((how) => { if (how === 'none') showToast('This page has no text to select.', 'info'); });
               },
             } : {}),
             selectAll: (page) => {
@@ -41953,6 +41994,7 @@ ${pageBlocks}
                     holdPagesForMarks={holdPagesForMarks}
                     className={`survey-pdfjs-viewer ${activeTool === 'select' ? 'survey-pdfjs-select-mode' : 'survey-pdfjs-standard-mode'}`}
                     documentSource={pdfDoc}
+                    startPlace={startAt}
                     visiblePageNumbers={activeSpacePages}
                     pageTransformations={pageTransformations}
                     style={{ width: '100%', height: '100%' }}
@@ -41986,6 +42028,7 @@ ${pageBlocks}
                     onPageRendered={handlePdfjsPageRenderComplete}
                     onTextSelectionEnd={handlePdfjsTextSelectionEnd}
                     onTextAvailability={handlePdfjsTextAvailability}
+                    textWantedPage={activeTool === 'text-select' ? textWantedPage : null}
                     onPDFBookmarksAvailable={handlePDFBookmarksAvailable}
                     onPageContainersChange={handlePdfjsPageContainersChange}
                     onMountedPagesChange={handlePdfjsMountedPagesChange}
