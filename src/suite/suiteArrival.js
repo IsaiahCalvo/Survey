@@ -5,7 +5,7 @@
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
-import { ARRIVED_IN_META, FILED_AS_META, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
+import { ARRIVED_IN_META, FILED_AS_META, NO_PROJECT, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds, templateVersions } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
@@ -205,32 +205,54 @@ export async function projectWithJob({ supabase, projectIds, openDoc, walk, inAr
  * The drawings of this walk or job that somebody moved from this Project to another one (KAL-1055). Sent again, each would
  * come in as a new file with none of the crew's work. A set another Project got from a send of its own is not one of
  * these: each drawing keeps where it arrived. One from before that was kept counts when the rest of its set is here.
- * @returns {Promise<{drawings:Array<object>, projects:Array<{id:string, name:string}>, all:boolean}|null>}  `all`: none is left here
+ * A set that came in with no Project, sent to a Project now, counts too: this person's own (`userId`), and so does one
+ * of it filed in a Project when the job is opened with no Project again. A Project with no name is no Project.
+ * @returns {Promise<{drawings:Array<object>, projects:Array<{id:string|null, name:string|null}>, all:boolean, ours:Array<object>}|null>}  `all`: none is left here
  */
-export async function movedDrawings({ supabase, projectId, openDoc, walk, here }) {
-  if (!projectId || !here?.files) return null;
+export async function movedDrawings({ supabase, projectId = null, userId = null, openDoc, walk, here }) {
+  if (!here?.files) return null;
   const isOurs = fromWalk(walk);
   const ours = here.files.filter(isOurs);
-  const titles = titlesNotIn(here.files, walk);
+  const isPage = (file, title) => endsWith(file.name, title) || endsWith(file.filedAs || '', title);
+  // A page with nothing on it, such as a Schedule, is known by its title and the job that sent it.
+  const bare = new Set(floorsOf(walk).filter((floor) => !devicesOn(floor).length && !marksOn(floor).length).map((floor) => pageTitle(wholeName(floor.name)))
+    .filter((title) => title && !here.files.some((file) => isPage(file, title))));
+  const jobIds = partsOf(walk).map((part) => part?.walk?.id).filter(Boolean);
+  const titles = [...titlesNotIn(here.files, walk), ...bare];
   if (!titles.length) return null;
   const { data: mine } = await supabase.rpc('plot_my_projects');
   const others = new Map((mine || []).filter((row) => row.project_id !== projectId && ['owner', 'editor'].includes(row.role)).map((row) => [row.project_id, row.name]));
-  if (!others.size) return null;
-  const { data } = await supabase.from('documents').select('id, name, file_path, content_sha256, project_id').in('project_id', [...others.keys()])
-    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
+  const listed = () => supabase.from('documents').select('id, name, file_path, content_sha256, project_id').eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
+  // A send put this set here: a loose one beside it is another set.
+  const sentHere = ours.some((file) => file.arrivedIn === projectId);
+  const [inOthers, inNone] = await Promise.all([
+    others.size ? listed().in('project_id', [...others.keys()]) : { data: [] },
+    projectId && userId && !sentHere ? listed().is('project_id', null).eq('user_id', userId) : { data: [] },
+  ]);
   const names = jobNames(walk);
-  const rows = (data || []).filter((row) => names.some((name) => isNamedFor(row.name, name)) || titles.some((title) => endsWith(row.name, title)));
+  const rows = [...(inOthers.data || []), ...(inNone.data || [])].filter((row) => names.some((name) => isNamedFor(row.name, name)) || titles.some((title) => endsWith(row.name, title)));
   if (!rows.length) return null;
   const sent = new Set(floorsOf(walk).flatMap((floor) => [...devicesOn(floor), ...marksOn(floor)]));
   const holds = (file) => [...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
     .filter((id) => sent.has(id));
   const taken = new Set(ours.flatMap(holds));
-  const drawings = (await readFiles({ supabase, rows, openDoc, templates: [], linkedTemplates: new Map() })).filter((file) => {
+  const cameHere = ({ project_id: at, arrivedIn }) => {
+    if (!projectId) return arrivedIn === NO_PROJECT;
+    if (!at) return true;
+    return arrivedIn && arrivedIn !== NO_PROJECT ? arrivedIn === projectId : ours.length > 0;
+  };
+  const drawings = [];
+  for (const file of await readFiles({ supabase, rows, openDoc, templates: [], linkedTemplates: new Map() })) {
     const ids = isOurs(file) ? holds(file) : [];
-    return ids.length > 0 && !ids.some((id) => taken.has(id)) && (file.arrivedIn ? file.arrivedIn === projectId : ours.length > 0);
-  });
+    const title = ids.length || !jobIds.some((id) => file.sentAt?.[id]) ? null : [...bare].find((one) => isPage(file, one));
+    // A copy of a device shares its id, so one id that is here too doesn't say the drawing is.
+    if ((ids.every((id) => taken.has(id)) && !title) || !cameHere(file)) continue;
+    drawings.push(file);
+    bare.delete(title);
+    ids.forEach((id) => taken.add(id));
+  }
   if (!drawings.length) return null;
-  return { drawings, projects: [...new Set(drawings.map((file) => file.project_id))].map((id) => ({ id, name: others.get(id) })), all: !ours.length };
+  return { drawings, projects: [...new Set(drawings.map((file) => file.project_id))].map((id) => ({ id: id || null, name: others.get(id) || null })), all: !ours.length, ours };
 }
 
 /** This person's own Projects in Archive: the only ones they can bring back. Only `id`, when given. */

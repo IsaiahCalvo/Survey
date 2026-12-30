@@ -3014,18 +3014,28 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Somebody moved some of these drawings to another Project (KAL-1055): back here, there, or as new files? `false`: neither;
   // `{ back }`: they are here again; `{ there }`: the Project that has them all.
   const askMoved = async ({ walk, project, here, there = false }) => {
+    const loose = !project?.id;
+    if (loose && !there) return {};
     const { movedDrawings } = await import('./suite/suiteArrival.js');
     // Offline, or with no answer, the send says what is wrong itself.
-    const moved = await movedDrawings({ supabase, projectId: project?.id, openDoc: openMarks, walk, here }).catch(() => null);
+    const moved = await movedDrawings({ supabase, projectId: project?.id, userId: user && !user.is_anonymous ? user.id : null, openDoc: openMarks, walk, here }).catch(() => null);
     if (!moved) return {};
-    const { movedBackAsk, movedThereAsk } = await import('./suite/movedDrawings.js');
-    const toThere = there && moved.all && moved.projects.length === 1;
-    const answer = await askConfirm(toThere ? movedThereAsk(moved, project.name) : movedBackAsk(moved));
+    const { movedBackAsk, movedInAsk, movedRestAsk, movedThereAsk } = await import('./suite/movedDrawings.js');
+    const [home, ...more] = moved.projects;
+    // Some in one Project, some in another: with no Project to send to, nobody can say where the rest goes.
+    if (loose && more.length) return {};
+    const toThere = loose || (there && moved.all && !more.length && Boolean(home.id));
+    const ask = () => {
+      if (loose) return movedRestAsk(moved);
+      if (toThere) return movedThereAsk(moved, project.name);
+      return home.id || more.length ? movedBackAsk(moved) : movedInAsk(moved, project.name);
+    };
+    const answer = await askConfirm(ask());
     if (!answer) return false;
     if (answer !== 'save') return {};
-    if (toThere) return { there: supabaseProjects?.find((row) => row.id === moved.projects[0].id) || moved.projects[0] };
-    if (!await hubMoveCopyDocuments(moved.drawings, project.id, 'move', { tells: false })) throw new Error('The drawings could not be moved back. Nothing was added.');
-    return { back: true };
+    const [moves, to] = loose ? [moved.ours, home.id] : [moved.drawings, project.id];
+    if ((loose || !toThere) && !await hubMoveCopyDocuments(moves, to, 'move', { tells: false })) throw new Error('The drawings could not be moved. Nothing was added.');
+    return toThere ? { there: supabaseProjects?.find((row) => row.id === home.id) || home } : { back: true };
   };
   const asOneUpload = (send) => async ({ said = false, ...pick }) => {
     if (!said) {
@@ -3094,15 +3104,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const arrivalIn = async (walk, project) => {
     const arrival = await readArrival(walk, project);
-    if (project?.id) {
+    if (project?.id || arrival.here.files.length) {
       const moved = await askMoved({ walk, project: arrival.project, here: arrival.here, there: true });
       if (!moved) return null;
       return moved.back || moved.there ? readArrival(walk, moved.there || project) : arrival;
     }
-    if (arrival.here.files.length) return arrival;
     const home = await askJobProject(walk);
     if (home === false) return null;
-    return home ? readArrival(walk, home) : arrival;
+    return home ? arrivalIn(walk, home) : arrival;
   };
   const arrive = async (walk, toProject) => {
     const arrival = await arrivalIn(walk, toProject);
