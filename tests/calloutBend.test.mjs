@@ -23,6 +23,12 @@ test('a close tip shortens the leg, and a tip in the box has no bend', () => {
   assert.equal(calloutBend(box, { x: 310, y: 310 }), null);
 });
 
+test('a tip beside a corner keeps a clear leg, so the line never runs along the box', () => {
+  // 5 pt right of the box and 5 pt under it, 65 pt from the middle.
+  assert.deepEqual(calloutBend(box, { x: 424, y: 337 }), { x: 360, y: 350 });
+  assert.deepEqual(calloutBend({ ...box, height: 120 }, { x: 425, y: 422 }), { x: 438, y: 360 });
+});
+
 test('the same picture comes out in every unit', () => {
   const inches = calloutBend({ x: 300 / 72, y: 300 / 72, width: 120 / 72, height: 32 / 72 }, { x: 150 / 72, y: 200 / 72 }, 1 / 72);
   assert.ok(Math.abs(inches.x * 72 - 282) < 1e-9 && Math.abs(inches.y * 72 - 316) < 1e-9);

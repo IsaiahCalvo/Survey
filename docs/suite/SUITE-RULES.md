@@ -694,7 +694,8 @@ line is resized.
 KAL-1069, as Drawboard: a short leg leaves the middle of the side of the box
 that faces the tip, straight out, then one straight line runs to the tip.
 
-- The leg is 18pt, shorter when the tip is close.
+- The leg is 18pt, shorter when the tip is close in front of it. Beside a
+  corner it stays long, so the line never runs along the box.
 - The bend follows the box and the tip: as the box fits its words, moves or
   changes size, and as the tip moves.
 - A bend a person drags somewhere else stays where they put it. So does the

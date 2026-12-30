@@ -21,6 +21,9 @@ const TIP_ROOM = 11;
 /** A bend this close to its own spot still counts as there, in points. */
 const SAME_SPOT = 0.6;
 
+/** The leg is never less than this share of how far along the side the tip is. */
+const ALONG_SHARE = 1 / 3;
+
 /** The bend for this box and tip, or null when the tip is in the box. */
 export function calloutBend(box, tip, unit = 1) {
   const right = box.x + box.width;
@@ -29,11 +32,17 @@ export function calloutBend(box, tip, unit = 1) {
   const gapY = Math.max(box.y - tip.y, tip.y - bottom, 0);
   const gap = Math.max(gapX, gapY);
   if (!(gap > 0)) return null;
-  const leg = Math.min(CALLOUT_LEG * unit, Math.max(gap / 2, gap - TIP_ROOM * unit));
-  if (gapX >= gapY) {
-    return { x: tip.x < box.x ? box.x - leg : right + leg, y: box.y + box.height / 2 };
-  }
-  return { x: box.x + box.width / 2, y: tip.y < box.y ? box.y - leg : bottom + leg };
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const sideways = gapX >= gapY;
+  // Beside a corner the tip is close to the side but far along it. A leg cut
+  // short there would run the line along the box's own edge.
+  const along = sideways ? Math.abs(tip.y - middle.y) : Math.abs(tip.x - middle.x);
+  const leg = Math.min(
+    CALLOUT_LEG * unit,
+    Math.max(gap / 2, gap - TIP_ROOM * unit, along * ALONG_SHARE),
+  );
+  if (sideways) return { x: tip.x < box.x ? box.x - leg : right + leg, y: middle.y };
+  return { x: middle.x, y: tip.y < box.y ? box.y - leg : bottom + leg };
 }
 
 /** True while the bend sits where the app puts it, so it follows the box. */
