@@ -2602,7 +2602,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // walk or job updates what is there. src/suite/suiteArrival.js.
   const openMarks = async (documentId) => {
     const [{ openAnnotationDoc }, { openOnSourcePages }] = await Promise.all([import('./services/annotationDocSync.js'), import('./suite/sourcePages.js')]);
-    return openOnSourcePages((id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false }), {
+    return openOnSourcePages((id) => openAnnotationDoc({ documentId: id, supabase, actorUserId: user.id, enableRealtime: false, writesWhole: true }), {
       supabase, pageSizesOf: async (row) => storedPageSizes(await downloadFromStorage(row.file_path)),
     })(documentId);
   };
@@ -2716,7 +2716,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const answers = await readFormAnswers(supabase, walk.walk?.id);
     await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
-      projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), recordings: walkVideos(walk), said: walkMediaSaid(walk), fromWalk: true, files: here?.files,
+      onStep, projectId: project?.id, jobId: walk.walk?.id, photos: walkPhotos(walk), recordings: walkVideos(walk), said: walkMediaSaid(walk), fromWalk: true, files: here?.files,
       otherJobIds: (here?.files || []).map((file) => file.plotJob?.jobId).filter(Boolean),
       read: async (path) => {
         const { data, error } = await downloadWalkthruMedia(supabase, path);
@@ -2740,6 +2740,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       deletedHere: deletedJobDevices(here?.files, walk.walk?.id, walk.walk),
       renames: here ? categoriesRenamed(here.files, walk) : null,
       homes: deviceHomes(here?.files, walk.walk?.id),
+      newestOf: (id) => newIds.get(id) || id,
       taken: bytesTaken(here?.files, walk),
       place: here ? openWalkSheets({ files: here.files, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
@@ -2750,8 +2751,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       plainPdf: async (bytes) => (await import('./utils/plainPdf.js')).plainPdfBytes(bytes),
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
-      addPdfToProject: async (sentFile, _name, _floor, replaced) => {
+      addPdfToProject: async (sentFile, _name, _floor, replaced, saved) => {
         onStep?.();
+        if (replaced) await saved?.(replaced.id);
         let doc = null;
         let why = '';
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
@@ -2877,7 +2879,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (here) await (await import('./suite/copyNames.js')).takeCopyNames(walk, here.files, openMarks);
     if (isWalk) await recordArrivedWalk(project, walk.walk?.id);
     const media = await openArrivalMedia({
-      projectId: project?.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, recordings: walk.recordings, said: walk.mediaSaid, isWalk, files: here?.files,
+      onStep, projectId: project?.id, jobId: walk.walk?.id || walk.walk?.name, photos: walk.photos, recordings: walk.recordings, said: walk.mediaSaid, isWalk, files: here?.files,
       otherJobIds: project?.id ? await projectWalkIds(project.id) : [],
       read: walk.readPhoto,
     });
@@ -2904,6 +2906,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       deletedHere: deletedJobDevices(here?.files, walk.walk?.id, walk.walk),
       renames: here ? categoriesRenamed(here.files, walk) : null,
       homes: deviceHomes(here?.files, walk.walk?.id, { fromPlot: walk.source === 'Plot' }),
+      newestOf: (id) => newIds.get(id) || id,
       taken: bytesTaken(here?.files, walk),
       place: here && isWalk ? openWalkSheets({ files: here.files, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
@@ -2914,7 +2917,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       outlines: (blob, nodes) => readJobOutlines(blob, nodes, loadPdfjs),
-      addPdfToProject: async (sentFile, _name, floor, known) => {
+      addPdfToProject: async (sentFile, _name, floor, known, saved) => {
         onStep?.();
         let doc = null;
         let why = '';
@@ -2923,7 +2926,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         }) : null;
         if (own) return own;
         const { document: replaced, same, keepName } = findSheet ? await findSheet(floor, sentFile) : { document: known };
-        if (replaced) stillIn.add(replaced.id);
+        if (replaced) { stillIn.add(replaced.id); await saved?.(replaced.id); }
         if (same) saveKind(replaced.id, floor);
         if (same) alreadyHere.push(replaced.name);
         if (same) return replaced;
@@ -2946,7 +2949,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
-      takePage: here && !isWalk ? openWalkPages({ floors: walk.floors, files: here.files, openDoc: openMarks, jobId: walk.walk?.id }) : null,
+      takePage: here && !isWalk ? openWalkPages({
+        floors: walk.floors, files: here.files, openDoc: openMarks, jobId: walk.walk?.id, newestOf: (id) => newIds.get(id) || id,
+        later: async (id) => (await import('./services/lateVersionNotes.js')).noteLateVersionWork(user?.id, id),
+      }) : null,
       openDoc: openMarks,
       linkTemplate: await linkArrivalTemplate(template, here),
     });
@@ -2982,13 +2988,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const [arrivalAsk, setArrivalAsk] = useState(null);
   // A walk or job is many uploads: New / Import says "Uploading…" from the
   // first to the last, not on and off between them. The window can stand open
-  // while someone else sends the same walk, so what is here is read again first.
+  // while someone else sends the same walk, so what is here is read again first,
+  // and two sends into one Project never run at the same time.
   const asOneUpload = (send) => async (pick) => {
     setActiveUploads((count) => count + 1);
     try {
-      const { readLateFiles } = await import('./suite/suiteArrival.js');
+      const [{ readLateFiles }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
       const { id: projectId } = pick.project || walkthruTargetProject || jobTargetProject || {};
-      return await send({ ...pick, here: await readLateFiles({ supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [], here: pick.here || null }) });
+      return await inSendTurn({
+        client: supabase, projectId, onWait: () => showToast(SEND_WAITS, 'info', { duration: 10000 }),
+        work: async (waited) => send({ ...pick, here: await readLateFiles({ supabase, projectId, openDoc: openMarks, templates: templatesRef.current || [], here: pick.here || null, again: waited }) }),
+      });
     } finally {
       setActiveUploads((count) => Math.max(0, count - 1));
     }
@@ -3025,7 +3035,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const { project } = arrival;
     const drawings = drawingCount(walk);
     let step = 0;
-    const onStep = () => { step += 1; setArrivingWords(addingWords({ step, drawings, job: Boolean(walk.download) })); };
+    const onStep = (at = null) => { if (!at) step += 1; setArrivingWords(addingWords({ step, drawings, job: Boolean(walk.download), ...at })); };
     const send = (answer) => asOneUpload(walk.download ? sendJobFile : sendWalkthruWalk)({ walk, project, here: arrival.here, ...(walk.download ? { direct: true } : {}), ...answer });
     const result = arrival.plan.waiting.length
       ? await new Promise((resolve) => { setArrivalAsk({ ...arrival, send, resolve }); })

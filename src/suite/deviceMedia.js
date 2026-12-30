@@ -112,11 +112,12 @@ async function walkAssetPaths(supabase, ids) {
  * @param {Array<{markers:object}>} [input.files]  the Project's files as they are now
  * @param {(input:object)=>Promise<{added:number,failed:number}>} [input.addPhotos]  addPhotosToProject
  * @param {(input:object)=>Promise<object>} [input.upload]  uploadSurveyMedia
+ * @param {(at:{photo:number,photos:number})=>void} [input.onStep]  which of the Project's photos it is on
  * @returns {Promise<{photos:object|null, off:Array<{name:string, kind:string}>, failed:string[], attach:(input:{documentId:string,markers:object})=>Promise<void>}>}
  */
 export async function openDeviceMedia({
   supabase, projectId = null, jobId = null, otherJobIds = [], photos = [], recordings = [], read,
-  fromWalk = false, isWalk = fromWalk, said = null, files = [], addPhotos, upload, now = new Date().toISOString(),
+  fromWalk = false, isWalk = fromWalk, said = null, files = [], addPhotos, upload, onStep = null, now = new Date().toISOString(),
 }) {
   const refs = new Map(); // key -> ref
   const wanted = new Set([...photos, ...recordings].map((item) => item.key));
@@ -132,7 +133,7 @@ export async function openDeviceMedia({
   let result = null;
   if (projectId && photos.length) {
     result = await addPhotos({
-      supabase, projectId, jobId, otherJobIds, photos, read,
+      supabase, projectId, jobId, otherJobIds, photos, read, onStep,
       onRow: (photo, row) => refs.set(photo.key, photoRef(photo, row, now)),
     });
   }

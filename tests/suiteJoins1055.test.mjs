@@ -35,7 +35,7 @@ function project() {
   const openDoc = async (id) => {
     const doc = docs.get(id);
     return {
-      getSurveyMarkers: () => doc.markers, applySurveyMarkers: (next) => { doc.markers = next; }, getByPage: () => doc.byPage || {}, applyByPage: (next) => { doc.byPage = next; },
+      getSurveyMarkers: () => doc.markers, getSurveyMarkerKeys: () => Object.keys(doc.markers), applySurveyMarkers: (next) => { doc.markers = next; }, getByPage: () => doc.byPage || {}, applyByPage: (next) => { doc.byPage = next; },
       getMeta: (key) => doc.meta[key] ?? null, setMeta: (key, value) => { doc.meta[key] = value; },
     };
   };
@@ -113,6 +113,23 @@ test('a device deleted in Survey stays out when the walk comes again', async () 
   assert.deepEqual((await p.bring(walk([item(1), item(3), item(4, 'B02')]))).deletedHere, []);
   await p.bring(walk());
   assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3', 'cam-4']);
+});
+
+test('a device somebody deletes while the job is on its way stays out too', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const linkTemplate = async (documentId) => { if (documentId === 'doc-1') delete p.docs.get('doc-2').markers[p.keyOf('doc-2', 'cam-4')]; };
+  assert.deepEqual((await p.bring(plotJob(), { linkTemplate })).deletedHere, ['C-1-04']);
+  assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3']);
+  assert.deepEqual((await p.sendBack()).removed.map(({ suiteId }) => suiteId), ['cam-4']);
+});
+
+test('one deleted on its old drawing while the job takes it to another stays out of that one too', async () => {
+  const p = project();
+  await p.bring(plotJob());
+  const linkTemplate = async (documentId) => { if (documentId === 'doc-1') delete p.docs.get('doc-2').markers[p.keyOf('doc-2', 'cam-4')]; };
+  assert.deepEqual((await p.bring(plotJob([1, 2, 3, 4].map((n) => item(n))), { linkTemplate })).deletedHere, ['C-1-04']);
+  assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3']);
 });
 
 test('a drawing whose sheet Plot deleted is said, and only that one', () => {
@@ -644,4 +661,35 @@ test('a found device moved to another drawing after it was sent is not told as d
   assert.equal((await p.send('doc-1')).removed, undefined);
   delete two.markers.f1;
   assert.deepEqual((await p.send('doc-1')).removed.map((gone) => gone.suiteId), ['f1']);
+});
+
+test('the next drawing is uploaded while the one before it is saved, and a save that fails is not lost', async () => {
+  const run = async (failOn = null) => {
+    const log = [];
+    const job = plotJob();
+    let n = 0;
+    const markers = new Map();
+    const sent = await sendWalkToProject({
+      supabase: null, walk: jobToWalk(job, []), template, moduleId: 'm1', categoryFor: { 'entry:e-cam': 'c-cam' },
+      download: async () => ({ data: new Blob(['pdf']), error: null }),
+      addPdfToProject: async (_file, name) => { const id = name.includes('B01') ? 'doc-1' : 'doc-2'; log.push(`add ${id}`); return { id }; },
+      pageSizes: async () => (at) => (at === 1 ? PAGE : null), newId: () => `id-${++n}`,
+      openDoc: async (id) => ({
+        getSurveyMarkers: () => markers.get(id) || {}, applySurveyMarkers: (next) => markers.set(id, next), getByPage: () => ({}), getMeta: () => null, setMeta: () => {},
+        drain: async () => { await new Promise((done) => { setTimeout(done, id === 'doc-1' ? 40 : 1); }); if (id === failOn) throw new Error('Failed to fetch'); log.push(`saved ${id}`); },
+        destroy: () => log.push(`closed ${id}`),
+      }),
+      linkTemplate: async (id) => { log.push(`linked ${id}`); return true; },
+    }).catch((error) => error);
+    return { log, sent };
+  };
+  const { log, sent } = await run();
+  assert.ok(log.indexOf('add doc-2') < log.indexOf('saved doc-1'));
+  assert.deepEqual(log.slice(-3), ['saved doc-1', 'closed doc-1', 'linked doc-1']);
+  // Said in the job's order, whichever was done first.
+  assert.deepEqual(sent.documents.map(({ documentId, added }) => [documentId, added]), [['doc-1', 3], ['doc-2', 1]]);
+
+  const cut = await run('doc-1');
+  assert.match(cut.sent.message, /Failed to fetch/);
+  assert.ok(cut.log.includes('closed doc-1') && cut.log.includes('closed doc-2'));
 });

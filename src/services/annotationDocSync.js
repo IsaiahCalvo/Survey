@@ -68,6 +68,10 @@ import {
   getMetaValue,
   metaKeyChanged,
   setMetaValue,
+  docToMarkersGoneOn,
+  holdDeliveredObjects,
+  holdDeliveredSurveyMarkers,
+  setMarkersGoneOn,
   docToSurveyMarkers,
   readSurveyMarkerValue,
   syncSurveyMarkersToDoc,
@@ -539,6 +543,10 @@ export async function openAnnotationDoc({
   // w33: routine checkpoint thresholds (see CHECKPOINT_EVERY_ROWS); tests
   // shrink them: { everyRows, ownBytes, minTailRows, idleMs, dueQuietMs }.
   checkpointPolicy = null,
+  // No screen: the caller reads everything, changes it and writes it back (a
+  // hand-off, KAL-1055). What it read and leaves out is then deleted. Without
+  // this only what an earlier write of the same handle held can be deleted.
+  writesWhole = false,
 }) {
   if (!documentId) throw new Error('openAnnotationDoc: documentId required');
   if (!actorUserId) throw new Error('openAnnotationDoc: actorUserId required');
@@ -662,6 +670,7 @@ export async function openAnnotationDoc({
     // What the viewer holds, so a capture writes only the viewer's own edits
     // (per-field sync, 2026-09-24 — see createViewerCaptureState).
     viewer: createViewerCaptureState(),
+    writesWhole,
     // What the screen last showed for Survey Markers (#1963), so a whole-marker
     // save only writes the fields/lines/parts that changed.
     surveyMarkerViewer: createSurveyMarkerCaptureState(),
@@ -7876,6 +7885,7 @@ function buildHandle(state) {
       const byPage = docToByPage(state.doc);
       state.lastByPage = byPage;
       recordViewerDelivery(state.viewer, byPage);
+      if (state.writesWhole) holdDeliveredObjects(state.viewer, byPage);
       return byPage;
     },
 
@@ -8152,7 +8162,20 @@ function buildHandle(state) {
     getSurveyMarkers() {
       const markers = docToSurveyMarkers(state.doc);
       recordSurveyMarkerDelivery(state.surveyMarkerViewer, markers);
+      if (state.writesWhole) holdDeliveredSurveyMarkers(state.surveyMarkerViewer, markers);
       return markers;
+    },
+
+    /** Every device kept here, also one out of sight or on a page nobody sees. */
+    getSurveyMarkerKeys() { return [...getSurveyMarkersMap(state.doc).keys()]; },
+
+    /** Devices that went on to another drawing, as they are here now (src/suite/wentOn.js). */
+    getMarkersGoneOn() {
+      return docToMarkersGoneOn(state.doc);
+    },
+    setMarkersGoneOn(notes) {
+      assertHandleWritable(state);
+      setMarkersGoneOn(state.doc, notes);
     },
 
     /** Push the survey-marker dict into the doc (minimal per-field/line/part diff → ops). */

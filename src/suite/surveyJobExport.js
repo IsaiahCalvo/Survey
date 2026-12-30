@@ -1,3 +1,4 @@
+import { readAhead } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import JSZip from 'jszip';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
@@ -40,8 +41,8 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
 
   // Page 2 before page 10, whatever order the list came in.
   const inOrder = [...documents].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true }));
-  for (const doc of inOrder) {
-    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions, sentPages } = await readDocument(doc);
+  for await (const [doc, read] of readAhead(inOrder, readDocument)) {
+    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions, sentPages } = read;
     went.sentPages.set(doc.id, sentPages);
     const wordsOf = checklistWords(checklistLabelOf, versions);
     bytes += pdf.size;

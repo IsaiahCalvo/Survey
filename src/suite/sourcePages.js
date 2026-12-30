@@ -278,9 +278,10 @@ function onSourcePages(handle, value, records, sizes, { pages: listed = records,
       }
       return handle.applyByPage(next, { ...opts, ...(onlyPages ? { onlyPages: touched } : {}) });
     },
-    getSurveyMarkers() {
+    ...(handle.getMarkersGoneOn ? { getMarkersGoneOn() { return this.getSurveyMarkers(handle.getMarkersGoneOn()); } } : {}),
+    getSurveyMarkers(markers = handle.getSurveyMarkers()) {
       const sources = sourceOf();
-      return Object.fromEntries(Object.entries(handle.getSurveyMarkers() || {}).flatMap(([id, marker]) => {
+      return Object.fromEntries(Object.entries(markers || {}).flatMap(([id, marker]) => {
         const page = pageOf(marker);
         if (page == null) return [[id, marker]];
         const src = sources.get(page);

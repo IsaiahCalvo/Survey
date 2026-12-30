@@ -10,6 +10,7 @@
 //     Project by the devices on it, also when it came the other way or now is
 //     a Plot sheet. An unchanged drawing is reused, a changed one becomes the
 //     new version of its file, and only a new one is added.
+import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { plainPdfBytes } from '../utils/plainPdf.js';
 import { crewNamed, markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
@@ -511,7 +512,7 @@ function walkMarkers({ walk, files, touchedIds, isWalk }) {
  * @param {Array<{markers:object, plotJob?:object|null, walkDevices?:object|null, sentToPlot?:object|null}>} files
  * @returns {Map<string, {suiteId:string, tag:string, pageId:string, nativeId?:string}>} by shared id, a second one by copyKey
  */
-export function deletedJobDevices(files, jobId, { copiedFrom = null } = {}) {
+export function deletedJobDevices(files, jobId, { copiedFrom = null, walkIds: madeFrom = null } = {}) {
   const here = new Map();
   for (const [key, marker] of (files || []).flatMap((file) => Object.entries(file?.markers || {}))) {
     if (!marker || marker.deleted || marker.deletedAt) continue;
@@ -543,8 +544,8 @@ export function deletedJobDevices(files, jobId, { copiedFrom = null } = {}) {
       if (!here.has(suiteId) && !gone.has(suiteId)) gone.set(suiteId, { suiteId, tag, pageId });
     }
   }
-  // A duplicated walk has the first one's devices under ids of its own.
-  for (const { suiteId, tag, pageId } of copiedFrom ? deletedJobDevices(files, copiedFrom).values() : []) {
+  // A duplicated walk has the first one's devices under ids of its own, and so has a Plot job those of the walks it was made from.
+  for (const { suiteId, tag, pageId } of [copiedFrom, ...(madeFrom || [])].flatMap((id) => (id && id !== jobId ? [...deletedJobDevices(files, id).values()] : []))) {
     if (!here.has(suiteId) && !gone.has(suiteId)) gone.set(suiteId, { suiteId, tag, pageId });
   }
   return gone;
@@ -645,7 +646,7 @@ export async function markDevicesGone({ openDoc, newIds = null, ...input }) {
     if (gone ? marker.suiteGone === word : !marker.suiteGone) continue;
     changes.set(fileId, new Map(changes.get(fileId)).set(key, gone));
   }
-  for (const [fileId, keys] of changes) {
+  await fewAtOnce(changes, async ([fileId, keys]) => {
     const handle = await openDoc(newIds?.get(fileId) || fileId);
     try {
       const next = { ...handle.getSurveyMarkers() };
@@ -660,7 +661,7 @@ export async function markDevicesGone({ openDoc, newIds = null, ...input }) {
     } finally {
       await handle.destroy?.();
     }
-  }
+  });
 }
 
 /** The Categories that only got a new name in the walk or job since it last came here. */

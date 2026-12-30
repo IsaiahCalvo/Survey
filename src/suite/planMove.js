@@ -18,6 +18,8 @@ import { turnMarkerBounds, turnPageObject } from '../utils/pageTurnMarks.js';
 import { TEXT_PADDING } from '../utils/textEditCommit.js';
 import { markPrint } from './surveyMarkup.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
+import { WENT_ON_META, goneOn, withDevicesGone } from '../../supabase/functions/_shared/suite/wentOn.js';
+import { carryWentOn } from './wentOn.js';
 import {
   MEASURE_SCALES_META_KEY, isValidMeasureScale, metaScaleForPage, nextMeasureScaleMeta, normalizeMeasureScaleMeta,
 } from '../utils/measure/measureScale.js';
@@ -201,6 +203,9 @@ function printsAfter(entries, objects, moved, step) {
   });
 }
 
+/** The one step these frames say, for a whole page that went to a sheet. */
+export const stepOf = ({ from, to }) => stepBetween(from, to);
+
 /** What moves a mark and a marker of a page through these PLAN_MOVES_META entries, or null when none is for it. */
 export function followPlan(moves, pageNumber) {
   const steps = moves.filter((move) => move.pageNumber === pageNumber).map(({ from, to }) => stepBetween(from, to)).filter(Boolean);
@@ -310,15 +315,64 @@ function layerOn(from, to) {
   };
 }
 
+/** What is on a page goes to its sheet: marks, devices, what a job knows of both, and the page's scale. Returns what went. */
+export function bringPage({ old, from, handle, to, step, after = null }) {
+  const objects = old.getByPage()?.[from]?.objects || [];
+  const onPage = (marker) => (marker?.pageNumber ?? 1) === from && marker?.bounds;
+  const markers = Object.entries(old.getSurveyMarkers() || {}).filter(([, marker]) => onPage(marker));
+  const byPage = handle.getByPage() || {};
+  const there = byPage[to]?.objects || [];
+  const has = new Set(there.map(idOf));
+  const onLayer = layerOn(old, handle);
+  const leaving = objects.filter((object) => !has.has(idOf(object)));
+  const moved = (object) => { const next = moveWithScale(object, step); return after ? after.mark(next) : next; };
+  const coming = leaving.map((object) => withPage(onLayer(moved(object)), to));
+  if (coming.length) handle.applyByPage({ ...byPage, [to]: { ...byPage[to], objects: [...there, ...coming] } }, { onlyPages: [String(to)] });
+
+  const here = handle.getSurveyMarkers() || {};
+  const known = new Set(Object.values(here).map((marker) => marker?.suiteId).filter(Boolean));
+  const came = markers.filter(([key, marker]) => !here[key] && !known.has(marker.suiteId)).map(([key, marker]) => [key, { ...(after?.marker || ((one) => one))(moveMarker(marker, step)), pageNumber: to }]);
+  if (came.length) handle.applySurveyMarkers({ ...here, ...Object.fromEntries(came) });
+
+  // What came from the walk, so the job's copy of a mark is known as the same one, and one deleted here stays out.
+  const listed = handle.getMeta(JOB_MARKUPS_META) || [];
+  const inList = new Set(listed.map((entry) => `${entry.jobId}:${entry.key}`));
+  const more = (old.getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.pageNumber === from && !inList.has(`${entry.jobId}:${entry.key}`));
+  if (more.length) handle.setMeta(JOB_MARKUPS_META, [...listed, ...printsAfter(more, leaving, coming, step).map((entry) => ({ ...entry, pageNumber: to }))]);
+
+  const scales = normalizeMeasureScaleMeta(handle.getMeta(MEASURE_SCALES_META_KEY));
+  const scale = metaScaleForPage(normalizeMeasureScaleMeta(old.getMeta(MEASURE_SCALES_META_KEY)), from);
+  if (scale && !metaScaleForPage(scales, to)) handle.setMeta(MEASURE_SCALES_META_KEY, nextMeasureScaleMeta(scales, to, scaled(scale, step)));
+  return { objects, markers: Object.fromEntries(markers) };
+}
+
+/** Off the page, once the sheet has it. The devices stay behind out of sight, for what somebody still fills in on them here. */
+export function leavePage({ old, from, went, to }) {
+  const now = old.getByPage() || {};
+  const gone = new Set(went.objects.map(idOf));
+  if (gone.size) old.applyByPage({ ...now, [from]: { ...now[from], objects: (now[from]?.objects || []).filter((object) => !gone.has(idOf(object))) } }, { onlyPages: [String(from)] });
+  if (!Object.keys(went.markers).length) return;
+  old.applySurveyMarkers(Object.fromEntries(Object.entries(old.getSurveyMarkers() || {}).flatMap(([key, marker]) => {
+    const seen = went.markers[key];
+    if (seen && !old.getMarkersGoneOn) return [];
+    return [[key, seen ? goneOn(marker, to, seen) : marker]];
+  })));
+}
+
 /**
  * takePage, for sendWalkToProject: a walk that came as one file of many pages
  * gets a file for each sheet from Plot. What is on a page goes to its sheet, or
  * each mark would show on both drawings. It is off the page only once the sheet
- * has it: call what this returns after the sheet is saved.
+ * has it: call what this returns after the sheet is saved. `takePage.done()`,
+ * at the end of the send, takes along what somebody did on those pages while it ran.
+ * `newestOf(id)`: the version this send put in a drawing's place, else the id itself. A sheet
+ * that took its own drawing's place has all of it already: nothing leaves the older version.
+ * `later(id)`: the work on that drawing could not go along now, and has to be tried again.
  */
-export function openWalkPages({ floors, files, openDoc, jobId }) {
+export function openWalkPages({ floors, files, openDoc, jobId, newestOf = (id) => id, later = () => {}, now = () => new Date().toISOString() }) {
   const pages = walkPagesOf({ floors, files });
-  return async ({ floor, handle, documentId, plotPages, pageSize }) => {
+  const taken = new Set(); // the old drawings
+  const takePage = async ({ floor, handle, documentId, plotPages, pageSize }) => {
     const from = plotPages.length === 1 ? pages.get(floor) : null;
     if (!from || from.documentId === documentId) return null;
     const [{ pageNumber, walk: sent }] = plotPages;
@@ -329,45 +383,36 @@ export function openWalkPages({ floors, files, openDoc, jobId }) {
       const seen = pageHere(old, from.pageNumber, jobId);
       const walk = page ? sameWayUp(sent, turnFrom(cameTurned(old, from.pageNumber, seen), sent), page) : sent;
       const own = positive(walk?.widthPt) && positive(walk?.heightPt) && sameSize(walk, seen) ? { width: walk.widthPt, height: walk.heightPt } : null;
-      const step = own && page ? stepBetween({ left: 0, top: 0, ...own, page: own }, frameOn(walk, page)) : null;
+      const frames = own && page ? { from: { left: 0, top: 0, ...own, page: own }, to: frameOn(walk, page) } : null;
+      const step = frames && stepBetween(frames.from, frames.to);
       if (!step) { await close(); return null; }
 
-      const objects = old.getByPage()?.[from.pageNumber]?.objects || [];
-      const onPage = (marker) => (marker?.pageNumber ?? 1) === from.pageNumber && marker?.bounds;
-      const markers = Object.entries(old.getSurveyMarkers() || {}).filter(([, marker]) => onPage(marker));
-      const byPage = handle.getByPage() || {};
-      const there = byPage[pageNumber]?.objects || [];
-      const has = new Set(there.map(idOf));
-      const onLayer = layerOn(old, handle);
-      const leaving = objects.filter((object) => !has.has(idOf(object)));
-      const coming = leaving.map((object) => withPage(onLayer(moveWithScale(object, step)), pageNumber));
-      if (coming.length) handle.applyByPage({ ...byPage, [pageNumber]: { ...byPage[pageNumber], objects: [...there, ...coming] } }, { onlyPages: [String(pageNumber)] });
-
-      const here = handle.getSurveyMarkers() || {};
-      const known = new Set(Object.values(here).map((marker) => marker?.suiteId).filter(Boolean));
-      const came = markers.filter(([key, marker]) => !here[key] && !known.has(marker.suiteId)).map(([key, marker]) => [key, { ...moveMarker(marker, step), pageNumber }]);
-      if (came.length) handle.applySurveyMarkers({ ...here, ...Object.fromEntries(came) });
-
-      // What came from the walk, so the job's copy of a mark is known as the same one, and one deleted here stays out.
-      const listed = handle.getMeta(JOB_MARKUPS_META) || [];
-      const inList = new Set(listed.map((entry) => `${entry.jobId}:${entry.key}`));
-      const more = (old.getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.pageNumber === from.pageNumber && !inList.has(`${entry.jobId}:${entry.key}`));
-      if (more.length) handle.setMeta(JOB_MARKUPS_META, [...listed, ...printsAfter(more, leaving, coming, step).map((entry) => ({ ...entry, pageNumber }))]);
-
-      const scales = normalizeMeasureScaleMeta(handle.getMeta(MEASURE_SCALES_META_KEY));
-      const scale = metaScaleForPage(normalizeMeasureScaleMeta(old.getMeta(MEASURE_SCALES_META_KEY)), from.pageNumber);
-      if (scale && !metaScaleForPage(scales, pageNumber)) handle.setMeta(MEASURE_SCALES_META_KEY, nextMeasureScaleMeta(scales, pageNumber, scaled(scale, step)));
-
-      const [goneObjects, goneMarkers] = [new Set(objects.map(idOf)), new Set(markers.map(([key]) => key))];
+      const went = bringPage({ old, from: from.pageNumber, handle, to: pageNumber, step });
+      if (newestOf(from.documentId) === documentId) { await close(); return null; }
+      const to = { documentId, pageNumber, ...frames, moves: (handle.getMeta(PLAN_MOVES_META) || []).length };
       return Object.assign(async () => {
         try {
-          const now = old.getByPage() || {};
-          if (goneObjects.size) old.applyByPage({ ...now, [from.pageNumber]: { ...now[from.pageNumber], objects: (now[from.pageNumber]?.objects || []).filter((object) => !goneObjects.has(idOf(object))) } }, { onlyPages: [String(from.pageNumber)] });
-          if (goneMarkers.size) old.applySurveyMarkers(Object.fromEntries(Object.entries(old.getSurveyMarkers() || {}).filter(([key]) => !goneMarkers.has(key))));
+          leavePage({ old, from: from.pageNumber, went, to });
+          const before = old.getMeta(WENT_ON_META);
+          const there = handle.getSurveyMarkers() || {};
+          old.setMeta(WENT_ON_META, withDevicesGone({ ...before, pages: { ...before?.pages, [from.pageNumber]: to } }, now(),
+            Object.keys(went.markers).filter((key) => there[key]).map((key) => [key, documentId, there[key]])));
           await old.drain?.();
           await old.flushSnapshot?.();
+          taken.add(from.documentId);
         } finally { await close(); }
       }, { close });
     } catch (error) { await close(); throw error; }
   };
+  return Object.assign(takePage, {
+    opens: (floor) => pages.has(floor),
+    done: async () => {
+      for (const documentId of taken) {
+        await carryWentOn({ openDoc, documentId }).catch((error) => {
+          console.warn('[suite] what was done meanwhile waits:', error?.message || error);
+          return later(documentId);
+        });
+      }
+    },
+  });
 }

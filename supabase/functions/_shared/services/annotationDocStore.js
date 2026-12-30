@@ -658,13 +658,16 @@ export {
   SURVEY_MARKERS_MAP,
   SURVEY_MARKER_PARTS_MAP,
   createSurveyMarkerCaptureState,
+  docToMarkersGoneOn,
   docToSurveyMarkers,
   getSurveyMarkerPartsMap,
   getSurveyMarkersMap,
+  holdDeliveredSurveyMarkers,
   markerIdFromPartKey,
   readSurveyMarkerValue,
   recordSurveyMarkerDelivery,
   recordSurveyMarkerObject,
+  setMarkersGoneOn,
   syncSurveyMarkersToDoc,
 } from '../surveyMarkerDocSync.js';
 
@@ -1190,6 +1193,15 @@ export function recordViewerDelivery(viewer, byPage) {
       viewer.lastDelivered.delete(key);
       viewer.deliveries.delete(key);
     }
+  }
+}
+
+/** For a reader with no screen (a hand-off): what it reads it holds, so a mark it leaves out when it writes is a delete. */
+export function holdDeliveredObjects(viewer, byPage) {
+  for (const [pageKey, page] of Object.entries(byPage || {})) {
+    const keys = (page?.objects || []).map(objectStorageKey).filter((key) => key != null);
+    viewer.pageKeys.set(String(pageKey), new Set(keys));
+    for (const key of keys) viewer.had.add(key);
   }
 }
 

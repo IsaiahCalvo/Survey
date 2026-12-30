@@ -538,6 +538,15 @@ function startStack(args) {
   }
 }
 
+// Supabase's functions program sometimes crashes on its own ("Bus error", exit
+// 135; seen on PRs 2896 and 2919), and nothing started it again, so every later
+// call answered 503. Live, Supabase starts it again; so does this.
+function restartFunctionsOnCrash() {
+  if (EXCLUDED.includes('edge-runtime')) return;
+  const done = spawnSync('docker', ['update', '--restart', 'on-failure:5', `supabase_edge_runtime_${PROJECT_ID}`], { encoding: 'utf8' });
+  if (done.status !== 0) log(`could not set the functions container to start again after a crash: ${String(done.stderr || done.error || '').trim()}`);
+}
+
 async function main() {
   const command = process.argv[2] || 'up';
   if (command === 'up') {
@@ -561,6 +570,7 @@ async function main() {
     startStack(['start', '-x', EXCLUDED.join(','), ...(ignoreHealth ? ['--ignore-health-check'] : [])]);
     const status = readStatus();
     if (!status) fail('stack started but `supabase status` failed');
+    restartFunctionsOnCrash();
     if (ignoreHealth) await waitForStorage(status.API_URL);
     await seed(writeEnvFile(status));
     if (process.env.E2E_R2 !== 'off') await startE2eMinio({ network: `supabase_network_${PROJECT_ID}`, log });

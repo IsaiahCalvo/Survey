@@ -191,6 +191,8 @@ const NOT_SWEPT = {
   project_item_counters: 'service only',
   // Account and project transfers (#2106): only the transfer functions.
   suite_transfers: 'service only',
+  // Which send holds a Project's turn (KAL-1055): only its two functions.
+  project_sends: 'service only',
   ai_credit_budgets: 'service only', ai_credit_spend: 'service only',
   // Undo records for deleted versions (Nightly): only the version functions
   // read or write them.

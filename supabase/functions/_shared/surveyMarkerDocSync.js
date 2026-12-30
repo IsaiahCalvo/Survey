@@ -491,6 +491,16 @@ function overlayMarkerParts(out, fields, entries, markerItem = null) {
   return out;
 }
 
+/**
+ * A device that went on to another drawing (KAL-1055) stays in this document
+ * under this field, out of sight. Deleted, it would take every answer with it
+ * that somebody with no internet gives on it here and sends later: in Yjs a
+ * delete wins over edits inside the deleted thing. What comes late is taken to
+ * the other drawing (src/suite/wentOn.js).
+ */
+export const MARKER_WENT_TO = 'suiteWentTo';
+const wentOn = (value) => Boolean(isYMapValue(value) ? value.get(MARKER_WENT_TO) : value?.[MARKER_WENT_TO]);
+
 function readSurveyMarkerValueWithParts(value, markerId, entries, markerItem = null) {
   if (!value || typeof value !== 'object') return null;
   if (!isYMapValue(value)) {
@@ -504,7 +514,11 @@ function readSurveyMarkerValueWithParts(value, markerId, entries, markerItem = n
 
 /** A stored marker value (plain object or nested Y.Map) as a plain object. */
 export function readSurveyMarkerValue(value, doc = null, markerId = null) {
-  if (!value || typeof value !== 'object') return null;
+  if (!value || typeof value !== 'object' || wentOn(value)) return null;
+  return readStoredMarker(value, doc, markerId);
+}
+
+function readStoredMarker(value, doc, markerId) {
   if (!isYMapValue(value)) {
     if (doc && markerId != null && isPlainObject(value)) {
       const entries = collectMarkerParts(doc, markerId);
@@ -1611,6 +1625,14 @@ export function recordSurveyMarkerDelivery(viewer, markers) {
   }
 }
 
+/**
+ * For a reader with no screen (a hand-off): what it reads it holds, so what it leaves out when it writes is a delete.
+ * A screen only holds what it has painted, and learns that from its own first capture.
+ */
+export function holdDeliveredSurveyMarkers(viewer, markers) {
+  commitSurveyMarkerCapture(viewer, markers, []);
+}
+
 /** Tell the capture state the screen now holds `marker` for `id` (reconcile swap). */
 export function recordSurveyMarkerObject(viewer, id, marker) {
   if (!viewer || !marker || id == null) return;
@@ -1656,6 +1678,7 @@ export function docToSurveyMarkers(doc) {
   const partsByMarker = groupAllPartsByMarker(doc);
   const out = {};
   map.forEach((value, key) => {
+    if (wentOn(value)) return;
     const markerItem = map._map ? map._map.get(key) : null;
     const marker = readSurveyMarkerValueWithParts(
       value,
@@ -1666,6 +1689,31 @@ export function docToSurveyMarkers(doc) {
     if (marker) out[key] = marker;
   });
   return out;
+}
+
+/** The devices that went on to another drawing, as they are here now: { [id]: marker }, each with its MARKER_WENT_TO. */
+export function docToMarkersGoneOn(doc) {
+  const out = {};
+  getSurveyMarkersMap(doc).forEach((value, key) => {
+    if (wentOn(value)) out[key] = readStoredMarker(value, doc, key);
+  });
+  return out;
+}
+
+/** Note anew where these went, once what came late has gone after them: { [id]: MARKER_WENT_TO value }. null: it is here after all. */
+export function setMarkersGoneOn(doc, notes, origin = 'local') {
+  const map = getSurveyMarkersMap(doc);
+  doc.transact(() => {
+    for (const [key, note] of Object.entries(notes)) {
+      const value = map.get(key);
+      if (note === undefined || !wentOn(value)) continue;
+      if (note === null) {
+        if (isYMapValue(value)) value.delete(MARKER_WENT_TO);
+        else { const { [MARKER_WENT_TO]: _went, ...rest } = value; map.set(key, rest); }
+      } else if (isYMapValue(value)) value.set(MARKER_WENT_TO, note);
+      else map.set(key, { ...value, [MARKER_WENT_TO]: note });
+    }
+  }, origin);
 }
 
 function markerForWriteCompare(marker) {
@@ -1704,6 +1752,8 @@ export function syncSurveyMarkersToDoc(
   { origin = 'local', batchSize = 250, protectedIds = null, fieldMaps = false, viewer = null, base = null } = {},
 ) {
   const map = getSurveyMarkersMap(doc);
+  // One that went on to another drawing is not here for anyone who writes.
+  const here = (key) => { const value = map.get(key); return wentOn(value) ? undefined : value; };
   const desired = markers || {};
   const ids = Object.keys(desired);
   const desiredSet = new Set(ids);
@@ -1725,17 +1775,17 @@ export function syncSurveyMarkersToDoc(
         if (desiredSet.has(key)) continue;
         if (protectedSet && protectedSet.has(key)) continue;
         if (viewer.deliveredGone.has(key)) continue;
-        if (map.has(key)) toDelete.push(key);
+        if (here(key) !== undefined) toDelete.push(key);
       }
     } else if (base) {
       for (const key of Object.keys(base)) {
         if (desiredSet.has(key)) continue;
         if (protectedSet && protectedSet.has(key)) continue;
-        if (map.has(key)) toDelete.push(key);
+        if (here(key) !== undefined) toDelete.push(key);
       }
     } else {
-      map.forEach((_value, key) => {
-        if (desiredSet.has(key)) return;
+      map.forEach((value, key) => {
+        if (desiredSet.has(key) || wentOn(value)) return;
         if (protectedSet && protectedSet.has(key)) return;
         toDelete.push(key);
       });
@@ -1755,7 +1805,7 @@ export function syncSurveyMarkersToDoc(
   const checkReconcile = [];
   for (const id of ids) {
     const next = desired[id];
-    const cur = map.get(id);
+    const cur = here(id);
     if (viewer) {
       if (isSurveyMarkerUntouched(viewer, id, next)) continue;
       const known = viewer.base.get(id);

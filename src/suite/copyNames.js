@@ -3,6 +3,8 @@
 // calls it by the copy's own id alone. Here the copy has to answer to that name, or it comes in a second time beside
 // itself (KAL-1055).
 
+import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
+
 const nodesOf = (walk) => (walk?.floors || []).flatMap((floor) => floor?.nodes || []);
 // Its own id here first: on a page copied in Survey both devices say the same walk's Node in `from`.
 const namesOf = (marker, own) => (marker?.suiteId ? [...new Set([own, marker.suiteWalkBaseline?.from].filter(Boolean))].map((id) => `${marker.suiteId}:${id}`) : []);
@@ -45,9 +47,9 @@ export async function takeCopyNames(walk, files, openDoc) {
     }
   }
   if (!names.size) return;
-  for (const file of files || []) {
+  await fewAtOnce(files, async (file) => {
     const mine = Object.entries(file.markers || {}).filter(([, marker]) => names.has(marker)).map(([key, marker]) => [key, marker.suiteId, names.get(marker)]);
-    if (!mine.length) continue;
+    if (!mine.length) return;
     const rename = (all) => {
       const next = { ...all };
       for (const [key, was, name] of mine) if (next[key]?.suiteId === was) next[key] = { ...next[key], suiteId: name };
@@ -62,5 +64,5 @@ export async function takeCopyNames(walk, files, openDoc) {
       await handle.destroy?.();
     }
     file.markers = rename(file.markers);
-  }
+  });
 }

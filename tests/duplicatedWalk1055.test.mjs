@@ -55,6 +55,7 @@ test('a device deleted here stays out when the copy brings it', () => {
   const files = [file('f1', 'Walk - Level 1.pdf', { x: cam('cam') }, { walkDevices: { [FIRST]: { cam: ['C-1', 'P01'], out: ['C-9', 'P01'] } } })];
   assert.deepEqual([...deletedJobDevices(files, COPY, { copiedFrom: FIRST }).keys()], ['out']);
   assert.equal(deletedJobDevices(files, COPY).size, 0, 'another walk is a walk of its own');
+  assert.deepEqual([...deletedJobDevices(files, 'plots-job', { walkIds: [FIRST] }).keys()], ['out'], 'so does it when Plot’s job was made from the walk');
 });
 
 const pdf = async (width) => { const doc = await PDFDocument.create(); doc.addPage([width, 100]); return new Blob([await doc.save()]); };

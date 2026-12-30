@@ -67,3 +67,37 @@ test('a stored photo is read through its signed link, an old one from the note',
   assert.equal(await (await readSurveyMedia(photo('own'))).text(), 'survey-media/doc/m/own.jpg');
   assert.equal(await (await readSurveyMedia({ legacyDataUrl: 'data:image/png;base64,aGVsbG8=' })).text(), 'hello');
 });
+
+test('photos are read four at a time and still land in their own order (KAL-1055)', async () => {
+  let now = 0;
+  let most = 0;
+  const ids = Array.from({ length: 10 }, (_, i) => `p${i}`);
+  const { manifest, said } = await send({ a: { id: 'a', name: 'C1', pageNumber: 1, bounds, note: { media: ids.map((id) => photo(id)) } } }, {
+    readMedia: async (ref) => {
+      now += 1;
+      most = Math.max(most, now);
+      // The first ones take the longest.
+      await new Promise((done) => setTimeout(done, 20 - Number(ref.id.slice(1))));
+      now -= 1;
+      return new Blob([ref.id]);
+    },
+  });
+  assert.equal(most, 4);
+  assert.deepEqual(manifest.media.map((m) => m.mediaId), ids);
+  assert.deepEqual(said, []);
+});
+
+test('one that does not fit is never read ahead, and a smaller one after it still goes (KAL-1055)', async () => {
+  const mb = (n) => n * 1024 * 1024;
+  const markers = { a: { id: 'a', name: 'C1', pageNumber: 1, bounds, note: { media: [photo('one', { size: mb(100) }), photo('two', { size: mb(30) }), photo('long', { size: mb(20) }), photo('last', { size: mb(5) })] } } };
+  const { packMedia } = await import('../src/suite/jobMedia.js');
+  const asked = [];
+  const packed = await packMedia({
+    zip: { file() {} }, room: mb(140),
+    media: markers.a.note.media.map((ref) => ({ mediaId: ref.id, kind: 'photo', file: ref.id, ref })),
+    read: async (ref) => { asked.push(ref.id); return { size: ref.size, arrayBuffer: async () => null }; },
+  });
+  assert.deepEqual(asked, ['one', 'two', 'last']);
+  assert.deepEqual(packed.packed.map((m) => m.mediaId), ['one', 'two', 'last']);
+  assert.equal(packed.left, '1 photo or video did not fit in one send, so it was left out.');
+});
