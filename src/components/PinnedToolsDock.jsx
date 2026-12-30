@@ -645,18 +645,44 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     animateDock(() => { store.removePin(pinId); }, { leavingId: pinId });
   };
 
+  // Scrolls a long bar until `slot` shows whole, in one glide with the dock's
+  // own. By where the slot is laid out: a new pin is still growing in, and its
+  // drawn box is too small to scroll to. Returns what finishes it at once.
+  const glideListTo = (slot) => {
+    const list = listRef.current;
+    const [side, offset, size, view] = vertical
+      ? ['scrollTop', 'offsetTop', 'offsetHeight', 'clientHeight'] : ['scrollLeft', 'offsetLeft', 'offsetWidth', 'clientWidth'];
+    const start = slot[offset] - list.firstElementChild[offset];
+    const from = list[side];
+    const to = Math.max(Math.min(from, start), start + slot[size] - list[view]);
+    const finish = () => { if (list.isConnected) list[side] = to; };
+    if (Math.abs(to - from) < 1) return () => {};
+    if (prefersReducedMotion()) { finish(); return finish; }
+    const t0 = performance.now();
+    let done = false;
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, now - t0) / DOCK_RESIZE_MS);
+      if (done || !list.isConnected) return;
+      list[side] = from + (to - from) * (1 - (1 - t) ** 3);
+      if (t < 1) window.requestAnimationFrame(step);
+    };
+    window.requestAnimationFrame(step);
+    return () => { done = true; finish(); };
+  };
+
   const duplicate = (pin) => {
     const index = pins.findIndex((entry) => entry.id === pin.id);
     const copy = animateDock(() => store.addPin(makePin(pin.kind, pin.style, undefined, pin.ref), index + 1));
     const slot = copy && listRef.current?.querySelector(`[data-pin-slot="${CSS.escape(copy.id)}"]`);
     // Behind "+N" the copy has no place of its own for the row to stand over.
     if (!slot) { closeMenu(); return; }
-    slot.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    const settle = glideListTo(slot);
     // The row is the copy's at once, and moves over it when the dock is still.
     setMenu((open) => (open?.kind === 'pin' ? { ...open, pinId: copy.id } : open));
     window.setTimeout(() => {
       const button = slot.isConnected && slot.querySelector('[data-pin-id]');
       if (!button) return;
+      settle();
       setMenu((open) => (open?.pinId === copy.id ? { ...open, rect: button.getBoundingClientRect(), opener: button } : open));
     }, prefersReducedMotion() ? 0 : DOCK_RESIZE_MS + 20);
   };
