@@ -5760,7 +5760,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // Pencil-only mode: a finger is the Pan tool, so the Text Select layer
       // is not its native target (an Apple Pencil still selects text).
       if (fingerActsAsPan(event)) return false;
-      return interactionModeRef.current === 'TextSelection'
+      // One finger picks words; two zoom through them, as with every tool.
+      return interactionModeRef.current === 'TextSelection' && !(event?.touches?.length >= 2)
         && Boolean(nativeTarget?.closest?.('.textLayer, .pdfjsTextLayer, .annotationLayer, [data-shape-kind^="text-markup-"]'));
     };
 
