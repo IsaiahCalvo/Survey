@@ -651,6 +651,13 @@ test('every app-navigation Playwright harness has a machine-enforced auth classi
     } else if (['scripts/perf/big-doc-open.mjs', 'scripts/perf/big-doc-memory.mjs', 'scripts/perf/drag-frames.mjs', 'scripts/perf/doc-close-workers.mjs', 'scripts/perf/tab-switch-style.mjs', 'scripts/perf/text-search-timing.mjs', 'scripts/perf/scroll-frames.mjs', 'scripts/perf/zoom-bounce-crisp.mjs', 'scripts/perf/time-to-crisp.mjs'].includes(relativePath)) {
       // Local e2e stack accounts only; every non-local request is aborted.
       classified = source.includes("['127.0.0.1', 'localhost'].includes(u.hostname), (r) => r.abort(");
+    } else if (relativePath === 'scripts/evals/lib.mjs') {
+      // Local e2e stack accounts only: it stops when the app or the database
+      // is not on this machine.
+      classified =
+        source.includes("throw new Error('The evals run on the local database only.")
+        && source.includes("throw new Error('The evals open the app on this machine only.")
+        && !/loadVerifiedTestAccounts/.test(source);
     } else if (relativePath.startsWith('debug/scenarios/')) {
       classified = true; // debug config above disables real auto-login.
     } else if (relativePath === 'scripts/prod-smoke.mjs') {

@@ -117,6 +117,14 @@ function formatDate(iso) {
   }
 }
 
+// A full answer still joins the list when it reaches a row already shown. The
+// overlap asks again for rows it has, so 200 marks pasted at once sent the
+// reader back to the top of the list every 10 s for two minutes (KAL-1053).
+function reachesShownHistory(incoming, shown) {
+  const known = new Set((shown || []).filter((row) => !row?.__local).map((row) => row?.client_event_id || row?.id).filter(Boolean));
+  return incoming.some((row) => known.has(row?.client_event_id || row?.id));
+}
+
 // Merge freshly read rows into the rows already shown (dedupe by client id,
 // newest first). Rows already shown stay; a re-read row replaces its copy.
 function mergeHistoryRowLists(current, incoming) {
@@ -317,7 +325,7 @@ export default function RevisionsPanel({
       if (currentDocumentIdRef.current !== documentId) return; // switched documents meanwhile
       setRevisions(rows);
       setNowMs(Date.now());
-      if (arrivedSince && Array.isArray(events) && events.length >= 200) {
+      if (arrivedSince && Array.isArray(events) && events.length >= 200 && !reachesShownHistory(events, historyEventsRef.current)) {
         // Too much arrived to merge safely (a gap could open): start over.
         hasLoadedRef.current = false;
         await refresh({ full: true, silent: true });
@@ -1496,7 +1504,7 @@ export default function RevisionsPanel({
           ) : (
             <span className="dh-count">
               {!headActionsHost && <span className="dh-title">History</span>}
-              <span data-testid="document-history-count">{!hasLoadedRef.current && historyEvents.length === 0 ? '' : feed.groupCount === 1 ? '1 entry' : `${feed.groupCount} entries`}</span>
+              <span data-testid="document-history-count">{!hasLoadedRef.current && historyEvents.length === 0 ? '' : feed.groupCount === 1 ? '1 entry' : `${feed.groupCount}${hasOlder ? '+' : ''} entries`}</span>
             </span>
           )}
           <button

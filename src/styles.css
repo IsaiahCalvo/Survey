@@ -4313,7 +4313,6 @@ body.survey-copy-drag * {
 .survey-mode-chip__hint {
   padding: 0 6px;
   font-weight: 500;
-  opacity: 0.8;
 }
 
 .survey-mode-chip .chrome-pill.annotation-dropdown__trigger {

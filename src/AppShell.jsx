@@ -94,6 +94,7 @@ import { OPEN_SETTINGS_EVENT, setDocumentShown } from './home/openSettings.js';
 import { RenameModal } from './home/BulkModals';
 import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
 import { HubChromeContext } from './home/HubShell.jsx';
+import { expectDocumentOverHome, setHomeCovered } from './home/rowsInTurn.js';
 import { useConfirmDialog } from './components/dialogPrompts';
 import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, hasMarksOnlyInOpenTab, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
@@ -1557,7 +1558,7 @@ export default function App({ devPreviewReturnTab = null }) {
   const [guestChoseSignIn, setGuestChoseSignIn] = useState(false);
   const guestJoinPending = Boolean(guestLinksEnabled && guestLinkToken && !user && !guestChoseSignIn);
   const proLocked = useProLock();
-  const { showAuthModal, setShowAuthModal, handleDismiss } = useOptionalAuth();
+  const { showAuthModal, setShowAuthModal, handleDismiss } = useOptionalAuth({ documentOpen: activeTabId !== HOME_TAB_ID });
   const docAccountChrome = useMemo(() => ({
     user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
     onSettings: () => { setDocSettingsTab(null); setDocSettingsOpen(true); },
@@ -1891,6 +1892,7 @@ export default function App({ devPreviewReturnTab = null }) {
       // 22P02: the address holds something that is not a document id at all.
       if (stopped || deepLinkDocumentIdRef.current !== documentId || data || (error && error.code !== '22P02')) return;
       deepLinkDocumentIdRef.current = null;
+      setHomeCovered(false);
       const url = new URL(window.location.href);
       url.searchParams.delete('comment');
       url.searchParams.delete('docId');
@@ -2435,6 +2437,9 @@ export default function App({ devPreviewReturnTab = null }) {
     const targetId = restoreActivateRef.current;
     if (!targetId || !tabs.some((t) => t.id === targetId)) return;
     restoreActivateRef.current = null;
+    // A link to another document is still waiting for the newest list: that
+    // one comes to the front, so this one is not loaded first (KAL-1053).
+    if (deepLinkDocumentIdRef.current) return;
     if (activeTabIdRef.current !== HOME_TAB_ID || currentView !== 'dashboard') return;
     handleTabClick(targetId);
   }, [tabs]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -2662,6 +2667,13 @@ export default function App({ devPreviewReturnTab = null }) {
   // so its own Settings would show but take no click. This one opens instead
   // (home/openSettings.js).
   const isDocumentOpen = Boolean(isViewerVisible);
+  // Home draws the rest of a long list only while it is in front
+  // (home/rowsInTurn.js).
+  useLayoutEffect(() => {
+    if (isDocumentOpen) setHomeCovered(true);
+    else if (deepLinkDocumentIdRef.current) expectDocumentOverHome();
+    else setHomeCovered(false);
+  }, [isDocumentOpen]);
   useEffect(() => {
     if (!isDocumentOpen) return undefined;
     const onOpen = (event) => {

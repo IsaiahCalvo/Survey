@@ -222,7 +222,8 @@ export function toFabricGroup(reactCallout, pageSize) {
     textBackgroundColor: '',
     hasBorders: false,
     hasControls: false,
-    data: { calloutPart: 'textBox' },
+    // boxFill: the editor asks whether its words sit on a fill or on the page.
+    data: { calloutPart: 'textBox', ...(style.fillColor ? { boxFill: style.fillColor } : {}) },
   };
 
   // Order: [line1, line2, textbox, tipDot]. fromFabricGroup reads by

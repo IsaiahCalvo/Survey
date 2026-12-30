@@ -6,6 +6,7 @@ import Spinner from './Spinner';
 import Icon from '../Icons';
 import { useTooltip, withOwnHandlers } from './Tooltip';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
+import '../home/hub.css';
 
 // UX 2026-04-22: Evolution of the old Save Log toast. When the user triggers
 // Save Log, a banner slides in from the LEFT with a 5-second progress bar
@@ -442,17 +443,8 @@ export default function SaveLogBanner() {
               </div>
               <button
                 type="button"
+                className="hub-btn"
                 onClick={freezeAndOpenDescription}
-                style={{
-                  background: 'var(--accent-soft)',
-                  color: colors.text,
-                  border: `1px solid ${colors.accent}`,
-                  borderRadius: 6,
-                  padding: '4px 10px',
-                  fontSize: 12,
-                  fontWeight: 500,
-                  cursor: 'pointer'
-                }}
               >
                 Description
               </button>
@@ -489,7 +481,7 @@ export default function SaveLogBanner() {
               style={{
                 width: '100%',
                 resize: 'vertical',
-                background: 'rgba(0,0,0,0.25)',
+                background: 'var(--surface-1)',
                 color: colors.text,
                 /* UX: a text input. Its edge is the ONLY thing telling you a
                    field is here, which is exactly the job tokens.css reserves
@@ -507,36 +499,15 @@ export default function SaveLogBanner() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <button
                 type="button"
+                className="hub-btn"
                 onClick={handleCancel}
-                style={{
-                  background: 'transparent',
-                  color: colors.text,
-                  /* UX: an outlined button with no fill — the edge is the only
-                     thing that makes it a button, so it takes the identifying
-                     border token. */
-                  border: '1px solid var(--border-strong)',
-                  borderRadius: 6,
-                  padding: '6px 12px',
-                  fontSize: 12,
-                  fontWeight: 500,
-                  cursor: 'pointer'
-                }}
               >
                 Cancel
               </button>
               <button
                 type="button"
+                className="hub-btn hub-btn--primary"
                 onClick={handleSubmit}
-                style={{
-                  background: colors.accent,
-                  color: 'var(--accent-text)',
-                  border: 'none',
-                  borderRadius: 6,
-                  padding: '6px 14px',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: 'pointer'
-                }}
               >
                 Submit
               </button>
@@ -550,7 +521,7 @@ export default function SaveLogBanner() {
                 track, so the same raised surface step every other track in
                 the app uses. */}
             <Spinner size={14} color={colors.accent} trackColor="var(--surface-3)" />
-            <span>Submitting to GitHub…</span>
+            <span>Saving log…</span>
           </div>
         )}
 
@@ -621,34 +592,15 @@ export default function SaveLogBanner() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <button
                 type="button"
+                className="hub-btn"
                 onClick={handleConfirmEmptyNo}
-                style={{
-                  background: 'transparent',
-                  color: 'var(--text-1)',
-                  /* UX: outlined button, no fill — identifying border. */
-                  border: '1px solid var(--border-strong)',
-                  borderRadius: 6,
-                  padding: '7px 14px',
-                  fontSize: 13,
-                  fontWeight: 500,
-                  cursor: 'pointer'
-                }}
               >
                 No, let me type
               </button>
               <button
                 type="button"
+                className="hub-btn hub-btn--primary"
                 onClick={handleConfirmEmptyYes}
-                style={{
-                  background: 'var(--accent)',
-                  color: 'var(--accent-text)',
-                  border: 'none',
-                  borderRadius: 6,
-                  padding: '7px 14px',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer'
-                }}
               >
                 Yes, submit
               </button>

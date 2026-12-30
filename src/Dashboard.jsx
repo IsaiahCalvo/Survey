@@ -41,7 +41,7 @@ const PdfToolsDialog = lateDialog(() => import('./components/PdfToolsDialog'), '
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
-import { carryUnlocked, fileToOpen, isUnlocked, readableBytes } from './home/lockedPdfUpload.js';
+import { carryUnlocked, fileToOpen, isSkipped, isUnlocked, readableBytes } from './home/lockedPdfUpload.js';
 import { checkPickedPdfs, createProjectOutcomeNote, hasPdfHeader, PDF_READER_ERROR, isDamagedPdfError, isPasswordError, makeAliasSaver, refusedFilesMessage, STORED_PDF_SIZE_ERROR, tooBigToStore, unreadablePdfReason } from './home/pdfPickCheck.js';
 import { SHEET_DETAILS_SAVED_EVENT } from './home/sheetRegisterData.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
@@ -527,6 +527,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         } else {
           if (!session.bytes.has(fileIndex)) session.bytes.set(fileIndex, readBlobAsArrayBuffer(file).then((buf) => readPicked(file, new Uint8Array(buf))));
           const bytes = await session.bytes.get(fileIndex);
+          // "Skip this file" takes it off the list; left on it, it held
+          // Upload back for the files beside it (KAL-1053).
+          if (session.allowRemove && isSkipped(file)) {
+            if (uploadCheckRef.current !== session) return;
+            session.skipped.add(fileIndex);
+            if (session.files.every((_, index) => session.skipped.has(index))) settleUploadCheck(null);
+            else setUploadCheck((current) => (current ? { ...current, rows: current.rows.filter((row) => row.fileIndex !== fileIndex) } : current));
+            return;
+          }
           reading = await readUploadPage({ bytes, fileName: file.name, loadPdfjs, page: page || 1 });
           // Its pages can't be cut out without losing the password.
           if (isUnlocked(file)) reading.pageCount = 1;
@@ -554,7 +563,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     uploadCheckRef.current?.resolve?.(null);
     if (isFeatureOn('upload-review')) {
       return new Promise((resolve) => {
-        const session = { files, resolve, kit, review, bytes: new Map() };
+        const session = { files, resolve, kit, review, bytes: new Map(), allowRemove, skipped: new Set() };
         uploadCheckRef.current = session;
         const rows = review.reviewRows(files);
         setUploadCheck({ rows, review: true, existing: [], allowSplit, allowRemove });
