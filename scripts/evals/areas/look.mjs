@@ -228,6 +228,7 @@ for (const [part, opens, opener = null] of [
       if (spot) { const q = await t.at(page, ...spot); await page.mouse.click(q.x, q.y, { button: 'right' }); } else { await t.button(page, opener || name).click(); if (opener) { await t.wait(300); await page.getByRole('menuitem').filter({ hasText: name }).filter({ visible: true }).first().click(); await t.wait(500); } }
       await t.wait(400); const { open, wrong } = await cutOrCovered(page); checks[`${name}${spot ? ` ${spot.join(' ')}` : ''}: ${open ? wrong.slice(0, 2).join(', ') || 'fits' : 'nothing opened'}`] = open > 0 && !wrong.length;
       for (let i = 0; i < 2; i += 1) await t.key(page, 'Escape', 200);
+      const shut = page.locator('.left-rail__close').filter({ visible: true }).first(); if (await shut.isVisible().catch(() => false)) { await shut.click(); await t.wait(300); }
     }
   }
   return t.share(checks);
