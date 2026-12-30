@@ -1,0 +1,175 @@
+// Each mark used as a hand uses it, on a phone and on a computer: picked in
+// the middle of the view and at its edges, small and zoomed in, moved, sized
+// and turned, with every drawer open. The rules are in ../use-look.mjs.
+import { bring, drawer, finger, inkOf, judge, judgeArrow, pick, readArrow, snap } from '../use-look.mjs';
+import { everyKind } from '../kinds.mjs';
+
+export const KINDS = ['Rectangle', 'Ellipse', 'Line', 'Arrow', 'Pen', 'Highlighter', 'Text box', 'Callout', 'Counter', 'Counter 2', 'Polygon', 'Polyline', 'Cloud', 'Stamp'];
+const PHONE = { width: 440, height: 956, context: { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } };
+const COMPUTER = { width: 1440, height: 900 };
+const PAGE = 4; // of 7: room to scroll on both sides, so a mark can come to the top and the foot
+
+const people = (t) => t.makeUser(`use-${process.env.EVAL_SHARD || 'a'}`);
+async function open(t, doc, phone, user) {
+  const page = await t.openWindow({ user, ...(phone ? PHONE : COMPUTER) });
+  const go = () => page.goto(`/?docId=${doc.id}${phone ? '&nativeShell=expo' : ''}`, { waitUntil: 'domcontentloaded' });
+  await go().catch(async () => { await t.wait(1500); await go(); });
+  await t.drawn(page, 1200); return page;
+}
+/** One sheet set with one of every kind of mark on page 4, drawn once and kept. */
+async function everyMark(t, user) {
+  const name = 'Use every mark v3.pdf';
+  const have = await t.rows('docs', t.admin.from('documents').select('id,name').eq('user_id', user.id).eq('name', name));
+  if (have?.length) return have[0];
+  const doc = await t.makeDoc(user, { name: 'being drawn.pdf', pdf: await t.plainPdf(7) });
+  const page = await open(t, doc, false, user);
+  const there = { ...t, at: (p, x, y, n = PAGE) => t.at(p, x, y, n), draw: (p, tool, box, n = PAGE) => t.draw(p, tool, box, n) };
+  await page.locator(`.survey-pdfjs-page-div[data-page-number="${PAGE}"]`).first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await t.wait(700);
+  await everyKind({ ...there, button: t.button }, page, { words: false });
+  await t.settled(doc); await page.context().close();
+  await t.rows('name', t.admin.from('documents').update({ name }).eq('id', doc.id).select('id'));
+  return { id: doc.id, name };
+}
+
+/** Picks the marks at several places of the view and reads what is wrong. */
+async function walk(t, { phone, zoom, from = 0, to = 99, places }) {
+  const user = await people(t); const doc = await everyMark(t, user); const page = await open(t, doc, phone, user);
+  const ready = () => inkOf(page, PAGE); await page.evaluate((n) => document.querySelector(`.survey-pdfjs-page-div[data-page-number="${n}"]`).scrollIntoView({ block: 'center' }), PAGE);
+  await t.until(async () => (await ready()).length >= KINDS.length, 15000);
+  const hand = phone ? await finger(page) : null; const press = phone ? (x, y) => hand.tap(x, y, 800) : async (x, y) => { await page.mouse.click(x, y); await t.wait(420); };
+  if (!phone) await t.key(page, 'v');
+  const wide = () => page.evaluate((n) => document.querySelector(`.survey-pdfjs-page-div[data-page-number="${n}"]`).getBoundingClientRect().width, PAGE); const first = await wide();
+  for (let turns = 0; turns < 12 && (await wide()) < first * zoom * 0.8; turns += 1) {
+    if (phone) await hand.pinch([240, 480], 55, 110); else { await page.mouse.move(720, 480); await page.keyboard.down('Control'); await page.mouse.wheel(0, -30); await page.keyboard.up('Control'); await t.wait(400); }
+  }
+  const [x0, y0, x1, y1] = (await snap(page)).view; const checks = {}; const list = await ready();
+  for (const [i, mark] of list.entries()) {
+    if (i < from || i > to) continue;
+    for (const [where, fx, fy] of places) {
+      const label = `${KINDS[i] || i}, ${where}`; const now = (await ready()).find((m) => m.id === mark.id); if (!now) { checks[`${label}: gone`] = false; continue; }
+      const [l, u, r, d] = now.box; const w = Math.min((r - l) / 2 + 4, (x1 - x0) / 2); const h = Math.min((d - u) / 2 + 4, (y1 - y0) / 2);
+      await bring(page, [(l + r) / 2, (u + d) / 2], [Math.min(Math.max(x0 + (x1 - x0) * fx, x0 + w), x1 - w), Math.min(Math.max(y0 + (y1 - y0) * fy, y0 + h), y1 - h)]);
+      const got = await pick(page, mark.id, press, undefined, PAGE);
+      if (!got) { checks[`${label}: can't be pressed`] = false; continue; }
+      const faults = judge(await snap(page), { box: (await ready()).find((m) => m.id === mark.id)?.box || got.box });
+      if (faults.length) { for (const f of faults) checks[`${label}: ${f}`] = false; if (process.env.EVAL_PICTURES) await t.picture(page, `use-${phone ? 'phone' : 'computer'}-${zoom}-${label}`); } else checks[label] = true;
+      await page.keyboard.press('Escape'); await t.wait(90); await page.keyboard.press('Escape'); await t.wait(120);
+    }
+  }
+  return t.share(checks);
+}
+const PLACES = [['middle', 0.5, 0.5], ['top', 0.5, 0], ['foot', 0.5, 1], ['corner', 1, 1]];
+const picks = [true, false].flatMap((phone) => [1, 4].flatMap((zoom) => [[0, 3], [4, 7], [8, 10], [11, 13]].map(([from, to]) => ({
+  name: `${phone ? 'phone' : 'computer'}: pick at ${zoom === 1 ? 'full page' : 'four times'}: ${KINDS.slice(from, to + 1).join(', ')}`, kind: 'look', once: true, run: (t) => walk(t, { phone, zoom, from, to, places: PLACES }),
+}))));
+
+
+/** Arrows from short to long, thin to thick, read off the screen as painted. */
+async function arrows(t, phone) {
+  const user = await people(t); const doc = await t.makeDoc(user, { name: 'Use arrows.pdf', pdf: await blank(t) }); const page = await open(t, doc, phone, user);
+  const hand = phone ? await finger(page) : null; const tapOn = async (b) => { const r = await b.boundingBox(); if (phone) await hand.tap(r.x + r.width / 2, r.y + r.height / 2); else await b.click(); await t.wait(200); };
+  const checks = {}; let row = 0; const LONG = phone ? [24, 40, 80, 160] : [16, 30, 60, 160]; // a finger's drag under 12 px is a tap
+  if (phone) { await tapOn(t.button(page, 'Shapes')); await tapOn(t.button(page, 'Arrow')); } else await t.key(page, 'a');
+  const scale = await page.evaluate(() => document.querySelector('.survey-pdfjs-page-div').getBoundingClientRect().width / 612);
+  for (const width of ['1 pt', '3 pt', '8 pt']) {
+    await t.key(page, 'Escape', 90); await t.key(page, 'Escape', 90); // or the new width goes to the last arrow
+    if (phone) { await tapOn(t.button(page, 'Shapes')); await tapOn(t.button(page, 'Arrow')); } else await t.key(page, 'a');
+    await tapOn(t.button(page, /^(Line width|Width)/)); await tapOn(page.getByRole('option', { name: width, exact: true }).first());
+    for (const long of LONG) {
+      row += 1; const from = await t.at(page, 0.12, 0.05 + row * 0.07); const to = { x: from.x + long * scale, y: from.y };
+      // Nothing picked from the arrow before, or this one starts on its handle.
+      await t.key(page, 'Escape', 90); await t.key(page, 'Escape', 90);
+      if (phone) { await tapOn(t.button(page, 'Shapes')); await tapOn(t.button(page, 'Arrow')); await hand.drag([from.x, from.y], [to.x, to.y]); } else { await t.key(page, 'a'); await t.drag(page, from, to); }
+    }
+  }
+  await t.key(page, 'Escape'); await t.key(page, 'Escape'); if (!phone) await page.mouse.move(20, 400); await t.wait(400);
+  const drawn = (await inkOf(page)).filter((m) => m.ends); let i = 0;
+  for (const width of [1, 3, 8]) for (const long of LONG) {
+    const m = drawn[i]; i += 1; if (!m) { checks[`${width} pt, ${long} long: not drawn`] = false; continue; }
+    const far = Math.max(40, m.box[2] - m.box[0]); const clip = { x: Math.max(0, m.box[0] - far / 2), y: Math.max(0, m.box[1] - 25), width: m.box[2] - m.box[0] + far, height: m.box[3] - m.box[1] + 50 };
+    const k = phone ? 2 : 1; const png = await page.screenshot({ clip }); const spot = ([x, y]) => [(x - clip.x) * k, (y - clip.y) * k];
+    const read = readArrow(png, spot(m.ends[0]), spot(m.ends[1]), width * scale * k); const faults = judgeArrow(read);
+    if (process.env.EVAL_PICTURES) console.log(width, long, JSON.stringify(read));
+    if (faults.length) for (const f of faults) checks[`${width} pt line, ${long} pt long: ${f}`] = false; else checks[`${width} pt, ${long} long`] = true;
+  }
+  if (process.env.EVAL_PICTURES) await t.picture(page, `use-arrows-${phone ? 'phone' : 'computer'}`);
+  return t.share(checks);
+}
+/** A blank sheet, so only the marks are inked. */
+async function blank(t, pages = 2) { const pdf = await t.PDFDocument.create(); for (let i = 0; i < pages; i += 1) pdf.addPage([612, 792]); return Buffer.from(await pdf.save()); }
+
+const GROUPS = { Draw: ['Pen', 'Highlighter', 'Eraser'], Shapes: ['Rectangle', 'Ellipse', 'Polygon', 'Cloud', 'Polyline', 'Line', 'Arrow'], Text: ['Text box', 'Callout', 'Redact area'], Measure: ['Length', 'Polylength', 'Perimeter', 'Area', 'Wall area', 'Volume', 'Angle', 'Counter', 'Ruler', 'Page scale'], Insert: ['Page comment', 'Image', 'Hyperlink', 'Signature', 'Stamp'] };
+/** Every tool of a group: each button in its settings row opens something; look at all of it. */
+async function drawers(t, phone, group) {
+  const user = await people(t); const doc = await t.makeDoc(user, { name: `Use ${group}.pdf`, pdf: await blank(t) }); const page = await open(t, doc, phone, user);
+  const hand = phone ? await finger(page) : null; const checks = {};
+  const tapOn = async (b, ms = 550) => { const r = await b.boundingBox(); if (!r) return false; if (phone) await hand.tap(r.x + r.width / 2, r.y + r.height / 2, 60); else await b.click(); await t.wait(ms); return true; };
+  const shut = async () => { for (let i = 0; i < 3; i += 1) { if (!(await drawer(page)).open) break; await page.keyboard.press('Escape'); await t.wait(330); } };
+  const see = async (label) => { const { faults } = await drawer(page); if (process.env.EVAL_PICTURES) await t.picture(page, `drawer-${phone ? 'phone' : 'computer'}-${label}`); if (!faults.length) checks[label] = true; for (const f of faults) checks[`${label}: ${f}`] = false; };
+  await tapOn(t.button(page, group));
+  for (const tool of GROUPS[group]) {
+    const b = t.button(page, tool); if (!await b.isVisible().catch(() => false)) { await tapOn(t.button(page, group)); if (!await b.isVisible().catch(() => false)) continue; }
+    await tapOn(b); if ((await drawer(page)).open) { await see(tool); await shut(); }
+    const row = await page.evaluate(() => [...document.querySelectorAll('button')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && /^(Border and fill|Custom color|Line width|Line style|Width|Style|Endings|Text formatting|More .* settings|Opacity|Eraser size|Font|Fill)/.test(e.getAttribute('aria-label') || '')).map((e) => e.getAttribute('aria-label')));
+    for (const name of [...new Set(row)]) {
+      const one = t.button(page, name); if (!await one.isVisible().catch(() => false)) continue;
+      await tapOn(one); await see(`${tool}, ${name.split(':')[0]}`);
+      const inside = page.locator('.mobile-tool-sheet, [role=dialog], [data-floating]').filter({ visible: true }).getByRole('button', { name: /^(All |Show )/ }).filter({ visible: true });
+      for (let i = await inside.count(); i > 0; i -= 1) { await tapOn(inside.nth(i - 1), 450); await see(`${tool}, ${name.split(':')[0]}, all shown`); }
+      await shut();
+    }
+  }
+  return t.share(checks);
+}
+
+/** Drags by hand: the held handle stays under the finger, the mark ends where it was let go, nothing covers it. */
+async function drags(t, phone, from, to) {
+  const user = await people(t); const doc = await t.makeDoc(user, { name: 'Use drags.pdf', pdf: await t.plainPdf(4) }); const page = await open(t, doc, phone, user); const checks = {};
+  await page.evaluate(() => document.querySelector('.survey-pdfjs-page-div[data-page-number="1"]').scrollIntoView({ block: 'center' })); await t.wait(300);
+  await everyKind(t, page, { words: false, only: [from, to] }); const hand = phone ? await finger(page) : null;
+  const press = phone ? (x, y) => hand.tap(x, y, 800) : async (x, y) => { await page.mouse.click(x, y); await t.wait(420); }; if (!phone) await t.key(page, 'v');
+  const pull = async (a, b, during) => { if (phone) return hand.drag(a, b, { during }); await page.mouse.move(...a); await page.mouse.down(); for (let i = 1; i <= 10; i += 1) { await page.mouse.move(a[0] + ((b[0] - a[0]) * i) / 10, a[1] + ((b[1] - a[1]) * i) / 10); await t.wait(14); } const seen = await during(); await page.mouse.up(); await t.wait(420); return seen; };
+  const list = await inkOf(page);
+  for (const [i, mark] of list.entries()) for (const kind of ['size', 'point', 'move', 'turn', 'body']) {
+    if (phone && kind === 'body') continue; // a finger moves a mark by its Move handle
+    const label = `${KINDS[from + i] || i}, ${kind}`; await page.keyboard.press('Escape'); await t.wait(100); await page.keyboard.press('Escape'); await t.wait(120);
+    const got = await pick(page, mark.id, press); if (!got) { checks[`${label}: can't be pressed`] = false; continue; }
+    const before = await snap(page); const h = kind === 'body' ? { x: got.spot[0], y: got.spot[1], name: 'body' } : [...before.handles].reverse().find((one) => one.kind === kind); if (!h) continue;
+    const by = kind === 'turn' ? [38, -16] : h.name === 'midpoint' ? [31, -24] : [31, 24]; // a bend is pulled across its line: along it, it snaps straight
+    const aim = [h.x + by[0], h.y + by[1]];
+    const boxOf = async () => (await inkOf(page)).find((m) => m.id === mark.id)?.onPage;
+    const mid = await pull([h.x, h.y], aim, async () => { await t.wait(120); const s = await snap(page); if (process.env.EVAL_PICTURES) await t.picture(page, `drag-${phone ? 'phone' : 'computer'}-${label}`); return { s, box: await boxOf() }; });
+    const end = await boxOf(); if (!end) { checks[`${label}: the mark went away`] = false; continue; }
+    const jump = mid.box ? Math.max(...end.map((n, k) => Math.abs(n - mid.box[k]))) : 0; // a moved mark rides in a layer of its own
+    const moved = Math.max(...end.map((n, k) => Math.abs(n - got.onPage[k])));
+    const held = kind === 'turn' ? (await snap(page)).handles.find((one) => one.kind === kind) : null; const swung = held ? Math.hypot(held.x - h.x, held.y - h.y) : 0; // a round counter turns only its tip
+    checks[`${label}: nothing happened`] = moved > 3 || swung > 10; checks[`${label}: jumps ${jump.toFixed(1)} px on letting go`] = jump <= 1.5;
+    if (kind === 'size' || kind === 'point' || kind === 'move') { const now = mid.s.handles.filter((one) => one.kind === kind).map((one) => Math.hypot(one.x - aim[0], one.y - aim[1])); const off = now.length ? Math.min(...now) : null; if (off != null) checks[`${label}: handle ${Math.round(off)} px from the finger`] = off <= 6; }
+    const [bar] = [mid.s.bar]; const f = mid.s.frame; if (bar && f && Math.min(bar[2], f[2]) - Math.max(bar[0], f[0]) > 0 && Math.min(bar[3], f[3]) - Math.max(bar[1], f[1]) > 0) checks[`${label}: the bar lies over it in mid drag`] = false;
+    if (moved > 3 || swung > 10) { await page.keyboard.press('Control+z'); await t.wait(300); }
+  }
+  return t.share(checks);
+}
+
+/** A shape drawn or sized near a square comes out square; one well off it is left alone. */
+async function square(t, phone) {
+  const user = await people(t); const doc = await t.makeDoc(user, { name: 'Use square.pdf', pdf: await blank(t) }); const page = await open(t, doc, phone, user); const checks = {};
+  const hand = phone ? await finger(page) : null; const pull = async (a, b) => { if (phone) await hand.drag(a, b); else { await t.drag(page, { x: a[0], y: a[1] }, { x: b[0], y: b[1] }); await t.wait(300); } };
+  const tapOn = async (b) => { const r = await b.boundingBox(); if (phone) await hand.tap(r.x + r.width / 2, r.y + r.height / 2); else await b.click(); await t.wait(250); };
+  const off = (b) => (b[2] - b[0]) / (b[3] - b[1]); let row = 0;
+  for (const tool of ['Rectangle', 'Ellipse', 'Cloud']) for (const [how, w, h] of [['near', 104, 100], ['far', 140, 100]]) {
+    await t.key(page, 'Escape', 90); await t.key(page, 'Escape', 90); await tapOn(t.button(page, 'Shapes')); await tapOn(t.button(page, tool));
+    const a = await t.at(page, how === 'near' ? 0.1 : 0.5, 0.06 + Math.floor(row / 2) * 0.27); row += 1;
+    await pull([a.x, a.y], [a.x + w, a.y + h]); const mark = (await inkOf(page)).at(-1); if (!mark) { checks[`${tool}, drawn ${how}: nothing drawn`] = false; continue; }
+    const r = off(mark.box); if (how === 'near') checks[`${tool}, drawn near square: comes out ${r.toFixed(3)} to 1`] = Math.abs(r - 1) < 0.012; else checks[`${tool}, drawn far from square: forced to ${r.toFixed(2)} to 1`] = Math.abs(r - 1.4) < 0.06;
+  }
+  return t.share(checks);
+}
+
+export default [
+  ...picks,
+  ...[true, false].flatMap((phone) => [[0, 5], [6, 9], [10, 13]].map(([from, to]) => ({ name: `${phone ? 'phone' : 'computer'}: drag ${KINDS.slice(from, to + 1).join(', ')}`, kind: 'look', once: true, run: (t) => drags(t, phone, from, to) }))),
+  ...[true, false].map((phone) => ({ name: `${phone ? 'phone' : 'computer'}: arrowheads fit their arrows`, kind: 'look', once: true, run: (t) => arrows(t, phone) })),
+  ...[true, false].map((phone) => ({ name: `${phone ? 'phone' : 'computer'}: near a square comes out square`, kind: 'works', once: true, run: (t) => square(t, phone) })),
+  ...[true, false].flatMap((phone) => Object.keys(GROUPS).map((group) => ({ name: `${phone ? 'phone' : 'computer'}: drawers of ${group}`, kind: 'look', once: true, run: (t) => drawers(t, phone, group) }))),
+];

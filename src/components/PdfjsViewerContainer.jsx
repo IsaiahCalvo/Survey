@@ -6310,7 +6310,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // (which is the normal way to grab a handle by touch) armed the
     // long-press menu underneath instead of starting the transform.
     // A selected poly's side has its own long-press "Add point here" menu.
-    const onHandle = (target) => Boolean(target?.closest?.('[data-resize-handle], [data-rotation-handle], [data-handle-hit-pad], [data-poly-edge-hit]'));
+    const onHandle = (target) => Boolean(target?.closest?.('[data-resize-handle], [data-rotation-handle], [data-handle-hit-pad], [data-line-grabber], [data-handle], [data-poly-edge-hit]'));
 
     const onStart = (event) => {
       if (event.touches.length !== 1) { press.cancel(); return; }
@@ -8272,7 +8272,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
            rule as weak as a plain "armed *" so the I-beam and link rules
            still win over it. */
         [data-space-pan='armed'],
-        [data-space-pan='armed'] *:where(:not([data-pan-source='tool'] svg[data-svg-annotation-layer] :is([data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-rotation-handle] *, [data-add-vertex], [data-add-vertex] *, [data-callout-handle-overlay] :is([data-callout-part='knee'], [data-callout-part='arrowTip'])))) { cursor: grab !important; }
+        [data-space-pan='armed'] *:where(:not([data-pan-source='tool'] svg[data-svg-annotation-layer] :is([data-resize-handle], [data-handle-hit-pad], [data-line-grabber], [data-handle], [data-rotation-handle], [data-rotation-handle] *, [data-add-vertex], [data-add-vertex] *, [data-callout-handle-overlay] :is([data-callout-part='knee'], [data-callout-part='arrowTip'])))) { cursor: grab !important; }
         /* Pan opens links on a click, so a link shows the hand (utils/linkClickPolicy.js). */
         [data-space-pan='armed'] :is([data-text-markup-link], [data-pdfjs-link-layer] a) { cursor: pointer !important; }
         /* Under the Pan tool a click goes into a form field, so it shows the

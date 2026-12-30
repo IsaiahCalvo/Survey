@@ -81,6 +81,8 @@ import { subscribeSideRoom } from '../sidebar/panelLayoutStore.js';
 import { SELECTION_CONTROLS } from '../utils/markMenuPlacement.js';
 import { isTypingTarget } from '../utils/typingTarget.js';
 import { liftScaleChipOverBar } from '../utils/phoneBarChip.js';
+import { PICK_CLEAR_WAIT_MS, boxRound, scrollToClear } from '../utils/pickClearOfBars.js';
+import { startPageGlide } from '../utils/pageScrollGlide.js';
 import './SelectionQuickBar.css';
 
 // How many entity swatches the bar draws before "All N" (SurveyOverflowRow).
@@ -599,6 +601,54 @@ export default function SelectionQuickBar({
       }
     };
   }, [active, place, schedule]);
+
+  // KAL-1065: a mark just picked by a finger glides out from under the bars
+  // (pickClearOfBars.js). Only for a press on the page: a pick from a list
+  // has its own move. The next press calls it off.
+  const pagePressRef = useRef(0);
+  useEffect(() => {
+    if (!enabled || !phone) return undefined;
+    const note = (event) => {
+      pagePressRef.current = event.target?.closest?.('[data-mobile-pdf-surface="true"]') ? performance.now() : 0;
+    };
+    window.addEventListener('pointerdown', note, true);
+    window.addEventListener('pointerup', note, true);
+    return () => {
+      window.removeEventListener('pointerdown', note, true);
+      window.removeEventListener('pointerup', note, true);
+    };
+  }, [enabled, phone]);
+  useEffect(() => {
+    if (!active || !phone || !pagePressRef.current || performance.now() - pagePressRef.current > 900) return undefined;
+    let timer = 0;
+    let glides = [];
+    const clear = () => {
+      const scroller = shownElement('[data-mobile-pdf-surface="true"]');
+      const bar = barRef.current;
+      if (!scroller || !bar || document.body?.getAttribute('data-readonly') === 'true' || isTypingTarget(document.activeElement)) return;
+      const { frame, keepOut, gesture, inert } = readSelection(itemsRef.current);
+      const box = gesture || inert ? null : boxRound([frame, ...keepOut]);
+      // Where the bar stands, or will: a mark wholly under the foot bars has
+      // no bar until it is out from under them.
+      const area = viewerBounds(true);
+      const foot = dockedBarPosition(aboveOwnPinnedDock(area), bar.offsetWidth, bar.offsetHeight);
+      const by = scrollToClear(box, { ...area, bottom: foot?.top ?? area.bottom });
+      if (by.top) glides.push(startPageGlide({ el: scroller, to: scroller.scrollTop + by.top, durationMs: MOTION_MS.panel }));
+      if (by.left) glides.push(startPageGlide({ el: scroller, axis: 'left', to: scroller.scrollLeft + by.left, durationMs: MOTION_MS.panel }));
+    };
+    const wait = () => { window.clearTimeout(timer); timer = window.setTimeout(clear, PICK_CLEAR_WAIT_MS); };
+    const stop = () => { window.clearTimeout(timer); glides.forEach((glide) => glide?.cancel('pointer')); glides = []; };
+    // Picked while the finger is still down (a drawn shape): count from its lift.
+    const lifted = () => { wait(); window.removeEventListener('pointerup', lifted, true); };
+    wait();
+    window.addEventListener('pointerup', lifted, true);
+    window.addEventListener('pointerdown', stop, true);
+    return () => {
+      stop();
+      window.removeEventListener('pointerup', lifted, true);
+      window.removeEventListener('pointerdown', stop, true);
+    };
+  }, [active, phone, items]);
 
   // A wheel over the bar scrolls (or, with Ctrl/Cmd, zooms) the page under it.
   useEffect(() => {

@@ -208,6 +208,7 @@ import {
   applyPageAffineToInkObject,
   createInkPathAffine,
 } from '../utils/inkGeometryTransform.js';
+import { rebuildResizedPaperInk } from '../utils/selectionRestyle.js';
 import { pureTranslationOf, translatePathSegmentsToD } from '../utils/svgPathBake.js';
 import {
   ANNOTATION_VISIBILITY_SCOPE,
@@ -7037,7 +7038,14 @@ const SVGAnnotationLayerBody = memo(({
     }
     const absoluteCoordPath = isAbsoluteCoordPath(obj);
     const usesPathPageResize = String(obj?.type || '').toLowerCase() === 'path'
-      && Array.isArray(visualTransform?.resize?.pageMatrix);
+      && visualTransform?.id === i
+      && Array.isArray(visualTransform.resize?.pageMatrix);
+    if (usesPathPageResize) {
+      // Drawn as it will be saved: ink keeps its width while it is sized.
+      // Stretched, a highlighter jumped 4 px on letting go (KAL-1065).
+      renderObj = rebuildResizedPaperInk(applyPageAffineToInkObject(obj, visualTransform.resize.pageMatrix), obj);
+      renderElement = renderPath(renderObj, i);
+    }
     if (
       visualTransform?.resize
       && visualTransform.id === i
@@ -7209,6 +7217,7 @@ const SVGAnnotationLayerBody = memo(({
       if (typeof visualTransform.id === 'number' && visualTransform.id === i) {
         if (visualTransform.previewObjects?.[i]) return undefined;
         if (visualTransform.resize) {
+          if (usesPathPageResize) return undefined;
           if (Array.isArray(visualTransform.resize.pageMatrix)) {
             return `matrix(${visualTransform.resize.pageMatrix.join(' ')})`;
           }
@@ -9922,12 +9931,13 @@ const SVGAnnotationLayerBody = memo(({
               resizeObjType === 'path'
               && Array.isArray(visualTransform.resize.pageMatrix)
             ) {
-              bbox = getAnnotationBBox(
+              bbox = getAnnotationBBox(rebuildResizedPaperInk(
                 applyPageAffineToInkObject(
                   obj,
                   visualTransform.resize.pageMatrix,
                 ),
-              );
+                obj,
+              ));
             } else if (resizeObjType === 'line') {
               // UX 2026-04-19 / 20: live-resize bbox for lines.
               // Mirrors the shifted-final-points math used by the

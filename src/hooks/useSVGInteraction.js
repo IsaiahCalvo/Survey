@@ -216,14 +216,18 @@ import {
 } from '../utils/groupResize.js';
 import { holdDragCursor } from '../reorder/dragCursor.js';
 import { TEXT_PADDING } from '../utils/textEditCommit.js';
-import { fitTextBoxToWords, growTextBoxToFit, isTextSideHandle } from '../utils/textBoxFit.js';
+import { fitTextBoxToWords, growTextBoxToFit, isTextSideHandle, textBoxAfterResize } from '../utils/textBoxFit.js';
 import { measureTextContentHeight } from '../utils/textContentMeasure.js';
+import { markKindOf } from '../utils/markKind.js';
 
 // Last inverse scale measured per page width (page units), shared by every
 // page layer: pages of one set share a width and a zoom.
 const lastInverseScaleByPageWidth = new Map();
 
 const cloneAnnotations = (annotations) => deepClone(annotations);
+
+// How a text box answers this grabber (textBoxFit.js, textBoxAfterResize).
+const sideFit = (handleId) => ({ side: isTextSideHandle(handleId), fit: isFeatureOn('text-fit-height'), measure: measureTextContentHeight });
 
 // Drawboard PDF Pro trial (t2-tools-deep.md bug 9): dragging a callout, or a
 // box select across one, must not leave its words highlighted. The press
@@ -3386,7 +3390,7 @@ export function useSVGInteraction({
             } else if (orig.height) {
               // Drawboard: words rewrapped by a side drag grow the box
               // downward so no line is cut off (textBoxFit.js).
-              Object.assign(target, (isFeatureOn('text-fit-height') ? fitTextBoxToWords : growTextBoxToFit)(target, measureTextContentHeight(target)));
+              Object.assign(target, (isFeatureOn('text-fit-height') && markKindOf(target) !== 'stamp' ? fitTextBoxToWords : growTextBoxToFit)(target, measureTextContentHeight(target)));
             }
           } else {
             target.scaleX = (orig.scaleX || 1) * axis.x;
@@ -4322,6 +4326,21 @@ export function useSVGInteraction({
               left: resizeCommitLeft,
               top: resizeCommitTop,
               data: { ...(objForFlip.data || {}), pointerAngle: counterPointerAngle },
+            },
+          },
+        });
+        return;
+      }
+      if (isTextResize && objForFlip) {
+        // Paint the box exactly as it will be saved.
+        setVisualTransform({
+          id: ds.annotationIndex,
+          dx: 0,
+          dy: 0,
+          previewObjects: {
+            [ds.annotationIndex]: {
+              ...objForFlip,
+              ...textBoxAfterResize(objForFlip, { scaleX: newScaleX, scaleY: newScaleY, left: newLeft, top: newTop }, ds.originalProps, sideFit(ds.handleId)),
             },
           },
         });
@@ -5708,20 +5727,9 @@ export function useSVGInteraction({
           // Owner 2026-11-03: a grabber dragged past the opposite side moves
           // the box over to that side (newLeft / newTop already sit there),
           // but the words stay the right way round, so only |scale| is kept.
-          obj.width = (obj.width || 100) * Math.abs(newScaleX / (ds.originalProps.scaleX || 1));
-          if (obj.height) {
-            obj.height = obj.height * Math.abs(newScaleY / (ds.originalProps.scaleY || 1));
-          }
-          obj.scaleX = 1;
-          obj.scaleY = 1;
-          obj.left = newLeft;
-          obj.top = newTop;
           // Drawboard: words rewrapped by a side drag grow the box downward
-          // so no line is cut off (textBoxFit.js).
-          if (obj.height && isTextSideHandle(ds.handleId)) {
-            // Nightly 'text-fit-height': it shrinks back too, like Drawboard.
-            Object.assign(obj, (isFeatureOn('text-fit-height') ? fitTextBoxToWords : growTextBoxToFit)(obj, measureTextContentHeight(obj)));
-          }
+          // so no line is cut off, and shrink it back (textBoxFit.js).
+          Object.assign(obj, textBoxAfterResize(obj, { scaleX: newScaleX, scaleY: newScaleY, left: newLeft, top: newTop }, ds.originalProps, sideFit(ds.handleId)));
           lockTextboxSizeAfterResize(obj);
         } else if (ds.originalProps.isPointsShape) {
           // UX: polygon/polyline. `newLeft`/`newTop` are in visible-bbox space

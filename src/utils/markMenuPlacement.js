@@ -1,7 +1,7 @@
 import { queryFrontTab } from './tabBehind.js';
 import { selectionItemSelector } from './selectionQuickBar.js';
 
-export const SELECTION_CONTROLS = '.svg-selection-overlay, [data-callout-handle-overlay], [data-resize-handle], [data-curve-handle], [data-handle], [data-handle-hit-pad], [data-add-vertex], [data-rotation-handle], [data-counter-rotate-grabber], [data-caption-turn-grabber]';
+export const SELECTION_CONTROLS = '.svg-selection-overlay, [data-callout-handle-overlay], [data-resize-handle], [data-curve-handle], [data-handle], [data-line-grabber], [data-handle-hit-pad], [data-add-vertex], [data-rotation-handle], [data-counter-rotate-grabber], [data-caption-turn-grabber]';
 
 /** The page area on screen, and the picked marks' frames and handles in it. */
 export function pickedMarkSpace() {
