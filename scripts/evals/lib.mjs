@@ -161,7 +161,7 @@ export async function homeReady(page) {
 export async function openDoc(page, doc) {
   const go = () => page.goto(`/?docId=${doc.id}`, { waitUntil: 'domcontentloaded' });
   // Right after the first sign-in the app may still be loading itself anew.
-  await go().catch(async (error) => { if (!/ERR_ABORTED/.test(error.message)) throw error; await wait(1500); await go(); });
+  await go().catch(async (error) => { if (!/ERR_ABORTED|NS_BINDING_ABORTED/.test(error.message)) throw error; await wait(1500); await go(); });
   await drawn(page);
 }
 export async function drawn(page, ms = 900) {
