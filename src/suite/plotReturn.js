@@ -10,7 +10,7 @@
 import JSZip from 'jszip';
 import { markerMedia, packMedia } from './jobMedia.js';
 import {
-  JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, jobMarkupKey, jobPagesOf,
+  JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, collectJobMarkups, jobMarkupKey, jobPagesOf, keptJobMarkups,
   withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
 import { deletedJobDevices } from './walkSheets.js';
@@ -25,7 +25,9 @@ const SHEET = /^([A-Z]{1,3}\d{1,3}(?:\.\d+)?)(?=\s|$)/i;
 export async function readReturnDocuments({ client, projectId, documentId = null, openDoc }) {
   // Only current files: an older version of a sheet holds the same devices
   // with their old Tags, and the first one read would win (#2632).
-  let query = client.from('documents').select('id, name, file_path').eq('project_id', projectId).eq('archived', false);
+  // One document is read wherever it is: it may be in no Project, or go to another one.
+  let query = client.from('documents').select('id, name, file_path, project_id').eq('archived', false);
+  if (!documentId) query = query.eq('project_id', projectId);
   query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
   const { data: rows, error } = await query;
   if (error) throw error;
@@ -46,19 +48,24 @@ export async function readReturnDocuments({ client, projectId, documentId = null
       await handle.destroy?.();
     }
   }
-  await dropMovedDevices({ client, projectId, documents: documentId ? documents : [], openDoc });
+  if (documentId) await dropMovedDevices({ client, projectId: rows?.[0]?.project_id || null, documents, openDoc });
   return documents;
 }
 
-/** One document sent by itself: a device moved to another drawing of the Project was not deleted. */
+/** One document sent by itself: a device moved to another drawing of the job was not deleted. With no Project, those are found by the job's name. */
 async function dropMovedDevices({ client, projectId, documents, openDoc }) {
   const [doc] = documents;
   const gone = deletedJobDevices(documents, doc?.plotJob?.jobId);
-  if (!gone.size || !projectId) return;
-  const others = await rows(client.from('documents').select('id').eq('project_id', projectId).eq('archived', false).is('superseded_by', null));
+  if (!gone.size) return;
+  const here = client.from('documents').select('id, name').eq('archived', false).is('superseded_by', null);
+  const listed = await rows(projectId ? here.eq('project_id', projectId) : here.is('project_id', null));
+  const others = projectId ? listed : listed.filter((row) => isSheetOf(row, words(doc.plotJob.name)));
   for (const { id } of others.filter((other) => other.id !== doc.documentId)) {
     const handle = await openDoc(id);
     try {
+      // Another Plot job can have the same name, or be a copy of this one with the same devices.
+      const otherJob = handle.getMeta(PLOT_JOB_META)?.jobId;
+      if (otherJob && otherJob !== doc.plotJob.jobId) continue;
       for (const marker of Object.values(handle.getSurveyMarkers() || {})) if (gone.has(marker?.suiteId)) delete doc.plotJob.devices[marker.suiteId];
     } finally {
       await handle.destroy?.();
@@ -87,7 +94,7 @@ export async function findPlotJob({ client, projectId, documents }) {
   for (const doc of documents) {
     if (doc.plotJob?.jobId) jobs.set(doc.plotJob.jobId, { id: doc.plotJob.jobId, name: doc.plotJob.name || '' });
   }
-  const older = documents.filter((doc) => !doc.plotJob?.jobId && arrived(doc));
+  const older = projectId ? documents.filter((doc) => !doc.plotJob?.jobId && arrived(doc)) : [];
   if (older.length) {
     const [catalog, transfers] = await Promise.all([
       rows(client.rpc('plot_list_jobs').eq('project_id', projectId)),
@@ -232,7 +239,8 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
   const marksByDoc = new Map(own.map((doc) => [doc.documentId, doc.marks || {}]));
   const { manifest: back } = buildReturnManifest({
     manifest, documents: own, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
-    markups: collectJobMarkups(own, manifest, marksByDoc), removed: deletedJobDevices(documents, job.id), ...(now ? { now } : {}),
+    markups: collectJobMarkups(own, manifest, marksByDoc), keptMarkups: keptJobMarkups(own, manifest, marksByDoc),
+    removed: deletedJobDevices(documents, job.id), ...(now ? { now } : {}),
   });
   const photos = fieldPhotos(own);
   return {
@@ -289,7 +297,23 @@ export async function plotReturnFromFile({
   const marksByDoc = new Map(documents.map((doc) => [doc.documentId, doc.marks || {}]));
   const { manifest: back } = buildReturnManifest({
     manifest, documents, libraryOf, checklistLabelOf: checklistLabelsFrom(templates),
-    markups: collectJobMarkups(documents, manifest, marksByDoc, matchedPages), removed: deletedJobDevices(documents, manifest.job?.suiteJobId),
+    markups: collectJobMarkups(documents, manifest, marksByDoc, matchedPages), keptMarkups: keptJobMarkups(documents, manifest, marksByDoc),
+    removed: deletedJobDevices(documents, manifest.job?.suiteJobId),
   });
   return writeReturnJob(zip, await withFieldPhotos({ zip, manifest: back, documents, readMedia, onMediaLeftOut, used: size }));
+}
+
+/** Where a job file holds what Survey changed in the Plot job its drawing came from. Plot reads it by this name. */
+export const FIELD_CHANGES_FILE = 'field-changes.kvjob';
+
+/**
+ * A drawing sent on its own is a whole job file, so Plot can open it where the
+ * Plot job isn't. With the changes inside it, Plot opens the job it has and asks
+ * which to take, instead of making a second one out of the printed Sheet.
+ */
+export async function withFieldChanges(blob, changes) {
+  if (!changes) return blob;
+  const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+  zip.file(FIELD_CHANGES_FILE, await changes.arrayBuffer());
+  return zip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
 }

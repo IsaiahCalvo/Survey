@@ -239,7 +239,7 @@ test('a red line on a sheet Plot renumbered is not added a second time', () => {
 test('every way a job comes in updates the sheets it already sent', () => {
   const src = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   // From a job file too: only "whose file is this one drawing" depends on the way in.
-  assert.match(src, /const findSheet = project && here && !isWalk \? await openJobSheets\(/);
+  assert.match(src, /const findSheet = here && !isWalk \? await openJobSheets\(/);
   // Every way in reads the Project first, so `here` is there; a walk's own job file goes through openWalkSheets (KAL-1005).
   assert.match(src, /place: here && isWalk \? openWalkSheets\(/);
   assert.match(src, /const arrival = await readArrival\(walk, project\);/);
