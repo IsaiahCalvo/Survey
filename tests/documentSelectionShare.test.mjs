@@ -36,5 +36,5 @@ test('Select, preview and row menu check the full selection before sharing', asy
   assert.match(src, /documentSelectionShareBlock\(selectedRaw, user\?\.id\)/);
   assert.match(src, /can=\{\{ share: selectionBlock\('share'\)/);
   assert.match(src, /activateOrExplain\(selectionBlock\('share'\)/);
-  assert.match(src, /label: 'Share', reason: selectionBlock\('share'\)/);
+  assert.match(src, /label: 'Invite people or copy link…', reason: selectionBlock\('share'\)/);
 });

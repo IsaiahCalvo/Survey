@@ -21,7 +21,7 @@ test('file menu wires Delete and Share to the check', () => {
   const src = readFileSync(new URL('../src/home/ProjectsFolderTree.jsx', import.meta.url), 'utf8');
   assert.match(src, /canManageProjectFile\(f, open, user\?\.id\)/);
   assert.match(src, /label: 'Delete', danger: true, reason: canManage \? lockedBlock\(\[f\], 'delete'\) : noManageTitle/);
-  assert.match(src, /label: 'Share', reason: canManage \? null : noManageTitle/);
+  assert.match(src, /label: 'Invite people or copy link…', reason: canManage \? null : noManageTitle/);
   // The rows (and the reason tip on a greyed-out row) come from MenuRows.
   assert.match(src, /<MenuRows items=\{items\} tip=\{tip\}/);
   assert.match(readFileSync(new URL('../src/components/MenuRows.jsx', import.meta.url), 'utf8'), /tip\(it\.reason, tipSide\)/);

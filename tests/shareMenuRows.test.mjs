@@ -12,7 +12,7 @@ const all = Object.fromEntries(ids.map((id) => [id, () => id]));
 test('every row, in the shared order and words, with a line between the groups', () => {
   const rows = shareMenuRows(all, { driveSync: { label: 'Sync to OneDrive…', icon: 'oneDrive' } });
   assert.deepEqual(rows.map((row) => row.label), [
-    'Share…', 'Send to Walkthru', 'Send to Plot',
+    'Invite people or copy link…', 'Send to Walkthru', 'Send to Plot',
     'Export PDF…', 'Print…', 'Export PowerPoint (.pptx)', 'Export Excel (.xlsx)', 'Export annotations (XFDF)', 'Export review package (ZIP)', 'PDF tools…',
     'Save to OneDrive…', 'Save to Google Drive…', 'Sync to OneDrive…', 'Download job file (.kvjob)',
   ]);

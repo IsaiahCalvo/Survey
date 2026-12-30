@@ -16,7 +16,7 @@ for (const on of [true, false]) {
       await page.getByRole('button', { name: 'Open file' }).click();
       await expect(page.getByText('Viewer share sheet').filter({ visible: true })).toBeVisible({ timeout: 60_000 });
       await page.getByRole('button', { name: 'Share or export', exact: true }).click();
-      const share = page.getByRole('menuitem', { name: 'Share…', exact: true });
+      const share = page.getByRole('menuitem', { name: 'Invite people or copy link…', exact: true });
       if (!on) {
         await expect(page.getByRole('menuitem', { name: 'Export PDF…', exact: true })).toBeVisible();
         await expect(share).toHaveCount(0);
@@ -69,7 +69,7 @@ test.describe('phone', () => {
       expect(sb.y + sb.height / 2).toBeLessThan(more.y + more.height / 2);
       expect(more.y - sb.y).toBeLessThan(80);
       await share.tap();
-      await page.getByRole('menuitem', { name: 'Share…', exact: true }).tap();
+      await page.getByRole('menuitem', { name: 'Invite people or copy link…', exact: true }).tap();
       const dialog = page.getByRole('dialog').filter({ visible: true }).first();
       await expect(dialog).toBeVisible({ timeout: 10_000 });
       await page.waitForTimeout(400);

@@ -65,7 +65,7 @@ async function openShare(page, layout, name) {
     : visible(page.locator('.documents-ledger-row', { hasText: name }));
   await expect(row).toBeVisible({ timeout: 45_000 });
   await press(layout, row.getByRole('button', { name: 'More' }));
-  await press(layout, visible(page.getByRole('menuitem', { name: 'Share', exact: true })));
+  await press(layout, visible(page.getByRole('menuitem', { name: 'Invite people or copy link…', exact: true })));
   const dialog = page.getByRole('dialog', { name: new RegExp(`Document access: ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) });
   await expect(dialog).toBeVisible({ timeout: 15_000 });
   return dialog;
