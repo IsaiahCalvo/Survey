@@ -315,6 +315,13 @@ export function templateFromJob(walk, templates, newId) {
 
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** ['photo', 'audio'] -> "1 photo and 1 voice note". */
+function mediaWords(kinds) {
+  const said = [['photo', 'photo'], ['video', 'video'], ['audio', 'voice note']].map(([kind, word]) => [kinds.filter((one) => one === kind).length, word])
+    .filter(([n]) => n).map(([n, word]) => count(n, word));
+  return said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0];
+}
+
 /** The walk's or job's own note, as plain words: Survey keeps notes on devices only, so the import says it. */
 export const walkNoteOf = (walk) => walk?.walk?.note || (walk?.notes || [])
   .filter((note) => note && !note.node_id && !note.floor_id).map((note) => extractWalkthruNoteText(note.text)).filter(Boolean).join(' ') || null;
@@ -363,9 +370,7 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   }
   const off = result.mediaOff || [];
   if (off.length) {
-    const kinds = [['photo', 'photo'], ['video', 'video'], ['audio', 'voice note']].map(([kind, word]) => [off.filter((item) => item.kind === kind).length, word])
-      .filter(([n]) => n).map(([n, word]) => count(n, word));
-    const what = kinds.length > 1 ? `${kinds.slice(0, -1).join(', ')} and ${kinds.at(-1)}` : kinds[0];
+    const what = mediaWords(off.map((item) => item.kind));
     const from = [...new Set(off.map((item) => item.name).filter(Boolean))];
     said.push(`${what} came off ${from.length ? someNames(from) : count(off.length, 'device')}, as in the ${isWalk ? 'walk' : 'job'}.`);
   }
@@ -381,8 +386,9 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   if (result.templateNotLinked) {
     said.push(`Other people here can’t open these devices until ${template?.sharedFrom?.ownerName || `the owner of the ${template?.name} template`} opens this drawing.`);
   }
-  if (result.photos?.failed) said.push(`${count(result.photos.failed, 'photo')} could not be added.`);
-  return { text: said.join(' '), tone: waiting || other.length || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || result.photos?.failed ? 'warn' : 'success' };
+  const failed = [...Array(result.photos?.failed || 0).fill('photo'), ...(result.mediaFailed || [])];
+  if (failed.length) said.push(`${mediaWords(failed)} could not be added. Send the ${isWalk ? 'walk' : 'job'} again to try once more.`);
+  return { text: said.join(' '), tone: waiting || other.length || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || failed.length ? 'warn' : 'success' };
 }
 
 /** The drawing to open after an import: the first with devices, else the first. */

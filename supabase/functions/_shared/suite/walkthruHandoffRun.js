@@ -934,6 +934,18 @@ function jobDevices({ before, nodes, markers, jobIds, jobNodes }) {
   return Object.keys(devices).length ? { devices } : {};
 }
 
+/** True when somebody filled in something on this marker that the other one does not have. */
+export function hasMoreThan(marker, other) {
+  const base = marker?.suiteWalkBaseline || {};
+  const answered = Object.entries(marker?.checklistResponses || {}).some(([id, { selection } = {}]) => selection != null
+    && selection !== other?.checklistResponses?.[id]?.selection && selection !== base.answers?.[id]);
+  const wordsOf = (one) => (typeof one?.note === 'string' ? one.note : one?.note?.text || '');
+  const noted = wordsOf(marker) && wordsOf(marker) !== wordsOf(other) && wordsOf(marker) !== (base.note || '');
+  const mediaOf = (one) => (Array.isArray(one?.note?.media) ? one.note.media : []);
+  const has = new Set(mediaOf(other).map((item) => item?.id));
+  return Boolean(answered || noted || mediaOf(marker).some((item) => !item?.sourceId && !has.has(item?.id)));
+}
+
 /**
  * Send one walk into one Survey Project.
  * @returns {Promise<{documents: Array<{floorId:string, documentId:string, added:number, updated:number}>,
@@ -1006,6 +1018,10 @@ export async function sendWalkToProject({
     && (!home.marker.suiteWalkBaseline?.from || !marker.suiteWalkBaseline?.from || marker.suiteWalkBaseline.from === home.marker.suiteWalkBaseline.from);
   // Devices now on another sheet: where they were, and which file holds that drawing now.
   const movedFrom = new Set();
+  // A send that was cut off can leave a device on both sheets: which drawings of this send have each marker, and where the job has it now (KAL-1055).
+  const markerIn = new Map();
+  const landedIn = new Map();
+  const nowIn = (index, key, documentId, marker) => index.set(key, new Map([...(index.get(key) || []), [documentId, marker]]));
   // Which file and page each page of the job is now, and the links that go to another one.
   const pageHomes = new Map();
   const renumbered = new Map();
@@ -1157,7 +1173,8 @@ export async function sendWalkToProject({
           if (plotPages.length) movePlan?.({ handle, plotPages, pageSize, jobId: walk.walk.id });
           if (plotPages.length && takePage) offThePage = await takePage({ floor, handle, documentId: doc.id, plotPages, pageSize });
           if (homes?.size) {
-            for (const marker of Object.values(handle.getSurveyMarkers() || {})) {
+            for (const [key, marker] of Object.entries(handle.getSurveyMarkers() || {})) {
+              if (marker?.suiteId) nowIn(markerIn, key, doc.id, marker);
               const home = marker?.suiteId ? homes.get(copyKey(marker.suiteId, marker.suiteWalkBaseline?.from)) || homes.get(marker.suiteId) : null;
               if (home && isHome(home, marker)) leftIn.set(home, [...(leftIn.get(home) || []), doc.id]);
             }
@@ -1190,6 +1207,7 @@ export async function sendWalkToProject({
             const next = { ...existing, ...out.markers };
             for (const key of out.doubles) delete next[key];
             handle.applySurveyMarkers(next);
+            for (const [key, marker] of Object.entries(out.markers)) nowIn(landedIn, key, doc.id, marker);
             addedCount = out.added;
             updatedCount = out.updated;
             if (keepWaiting) totals.waiting += Object.values(out.markers)
@@ -1268,14 +1286,17 @@ export async function sendWalkToProject({
 
   // Off the sheet it was on, now that it is on the other one.
   const leaving = new Map();
-  for (const home of movedFrom) {
-    const documentId = leftIn.get(home)?.[0] || home.documentId;
-    leaving.set(documentId, [...(leaving.get(documentId) || []), home]);
+  const leaves = (documentId, isGone) => leaving.set(documentId, [...(leaving.get(documentId) || []), isGone]);
+  for (const home of movedFrom) leaves(leftIn.get(home)?.[0] || home.documentId, (key, marker) => isHome(home, marker));
+  for (const [id, landed] of landedIn) {
+    for (const [documentId, marker] of markerIn.get(id) || []) {
+      if (!landed.has(documentId) && [...landed.values()].some((now) => !hasMoreThan(marker, now))) leaves(documentId, (key) => key === id);
+    }
   }
   for (const [documentId, gone] of leaving) {
     const handle = await openDoc(documentId);
     try {
-      const markers = Object.entries(handle.getSurveyMarkers() || {}).filter(([, marker]) => !gone.some((home) => isHome(home, marker)));
+      const markers = Object.entries(handle.getSurveyMarkers() || {}).filter(([key, marker]) => !gone.some((isGone) => isGone(key, marker)));
       handle.applySurveyMarkers(Object.fromEntries(markers));
       await handle.drain?.();
       await handle.flushSnapshot?.();

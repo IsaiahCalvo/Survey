@@ -112,7 +112,7 @@ async function walkAssetPaths(supabase, ids) {
  * @param {Array<{markers:object}>} [input.files]  the Project's files as they are now
  * @param {(input:object)=>Promise<{added:number,failed:number}>} [input.addPhotos]  addPhotosToProject
  * @param {(input:object)=>Promise<object>} [input.upload]  uploadSurveyMedia
- * @returns {Promise<{photos:object|null, off:Array<{name:string, kind:string}>, attach:(input:{documentId:string,markers:object})=>Promise<void>}>}
+ * @returns {Promise<{photos:object|null, off:Array<{name:string, kind:string}>, failed:string[], attach:(input:{documentId:string,markers:object})=>Promise<void>}>}
  */
 export async function openDeviceMedia({
   supabase, projectId = null, jobId = null, otherJobIds = [], photos = [], recordings = [], read,
@@ -153,6 +153,7 @@ export async function openDeviceMedia({
     if (item.suiteId) byDevice.set(item.suiteId, [...(byDevice.get(item.suiteId) || []), item]);
   }
   const off = []; // what came off a device, for the words after
+  const failed = []; // the kind of each one that did not come in
   const attach = async ({ documentId, markers }) => {
     for (const [key, given] of Object.entries(markers)) {
       let marker = given;
@@ -178,11 +179,13 @@ export async function openDeviceMedia({
         const held = list(marker.note?.media).find((media) => media?.id === item.key || media?.sourceId === item.key);
         if (held) { brought.push({ ...held, sourceId: item.key }); continue; }
         if (!mayBringMedia(before, item.key, jobId) || !upload) continue;
+        const kind = recordings.includes(item) ? item.kind || 'audio' : 'photo';
+        // The Project's Photos tab counted its photos already.
+        const missed = () => { if (!(result && kind === 'photo')) failed.push(kind); };
         try {
           const blob = await read(item.file);
-          if (!blob) continue;
+          if (!blob) { missed(); continue; }
           const name = String(item.file).replace(/^.*\//, '');
-          const kind = recordings.includes(item) ? item.kind || 'audio' : 'photo';
           const mime = mimeOf(name, kind);
           const ref = await upload({
             documentId, markerId: key, kind,
@@ -192,10 +195,11 @@ export async function openDeviceMedia({
           brought.push({ ...ref, sourceId: item.key, name: item.caption || NAMES[kind] });
         } catch (error) {
           console.warn('[suite] could not add a device’s photo, voice note or video', error);
+          missed();
         }
       }
       if (brought.length) markers[key] = withBroughtMedia(marker, brought, (one) => mayBringMedia(before, one, jobId));
     }
   };
-  return { photos: result, off, attach };
+  return { photos: result, off, failed, attach };
 }

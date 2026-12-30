@@ -2800,7 +2800,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         console.warn('[suite] could not save the Category links', error);
       }
     }
-    return { ...result, alreadyHere, mediaOff: media.off, ...(media.photos ? { photos: media.photos } : {}), ...(linkOutcome ? { links: linkOutcome } : {}) };
+    return { ...result, alreadyHere, mediaOff: media.off, mediaFailed: media.failed, ...(media.photos ? { photos: media.photos } : {}), ...(linkOutcome ? { links: linkOutcome } : {}) };
   };
   // KAL-617 (Nightly 'suite'): a job file (.kvjob, from Plot before it joins
   // the shared database) into a Project. Same arrival rule as a walk; each
@@ -2957,6 +2957,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       source: walk.source || null,
       alreadyHere,
       mediaOff: media.off,
+      mediaFailed: media.failed,
       ...(media.photos ? { photos: media.photos } : {}),
       ...(linkOutcome ? { links: linkOutcome } : {}),
     };
