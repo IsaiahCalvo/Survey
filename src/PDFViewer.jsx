@@ -29476,7 +29476,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       setActiveCategoryDropdown('insert');
       // A Commenter can only leave Page comments: nothing else is armed.
       const shown = canRestoreFromHistory ? [
-        noteToolEnabled && 'sticky-note',
+        noteToolEnabled && !pinsDocOn && 'sticky-note', // no button of its own beside Page comment
         pinsDocOn && 'pin',
         linkToolOn && 'hyperlink',
         snapshotToolEnabled && 'snapshot',

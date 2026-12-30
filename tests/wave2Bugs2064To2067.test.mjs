@@ -107,6 +107,11 @@ test('#2065: Camera-only Insert stays open over Pan from either Pan or Measure',
   assert.equal(withNote.activeTool, 'sticky-note');
   assert.equal(withNote.toolRowHold, null);
 
+  // Beside Page comment the Note has no button, so Insert never arms it (KAL-1018).
+  const withPins = { activeTool: 'pan' };
+  selectGroup(withPins, { noteToolEnabled: true, pinsDocOn: true });
+  assert.equal(withPins.activeTool, 'pin');
+
   const noTools = { activeTool: 'pan' };
   selectGroup(noTools, { imageCameraEnabled: false });
   assert.equal(shouldCloseToolRow(noTools), true);

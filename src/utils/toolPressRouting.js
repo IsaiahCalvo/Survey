@@ -145,6 +145,18 @@ export function textMarkUnderCalloutBand(target, x, y, objects) {
 const GRIP_SELECTOR = '[data-resize-handle], [data-handle-hit-pad], [data-rotation-handle], [data-text-range-handle-hit-target], [data-box-move-grip], [data-add-vertex], [data-line-grabber], [data-handle]';
 
 /**
+ * #1130: with Line or Arrow on, a finger or a pen that presses the end of the
+ * picked line draws the NEXT line from there. The grab must leave that press to
+ * the tool: once the end dots counted as grips, it took the press and no line
+ * came at all (KAL-1018). A mouse still moves the end.
+ */
+export function startsNextLine(event, grip, tool) {
+  return (tool === 'line' || tool === 'arrow')
+    && (event?.pointerType === 'pen' || event?.pointerType === 'touch')
+    && Boolean(grip?.closest?.('[data-line-grabber], [data-handle-hit-pad="p1"], [data-handle-hit-pad="p2"]'));
+}
+
+/**
  * Is a press outside this layer's page on one of its picked mark's grips,
  * hanging over the neighbouring page or the gap between pages? Only a press
  * that landed on the pages counts: a bar or panel over a grip keeps its own.
