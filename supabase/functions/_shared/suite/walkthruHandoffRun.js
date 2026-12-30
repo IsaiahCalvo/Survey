@@ -1074,7 +1074,7 @@ export async function sendWalkToProject({
             }
           }
           if (hasMarkups) {
-            const brought = await importMarkups({ handle, floor: { ...floor, markups }, pageSize, jobId: walk.walk.id, newId });
+            const brought = await importMarkups({ handle, floor: { ...floor, markups }, pageSize, jobId: walk.walk.id, newId, walkIds: walk.walk.walkIds });
             totals.marks += brought?.marks || 0;
             totals.scales += brought?.scales || 0;
           }
