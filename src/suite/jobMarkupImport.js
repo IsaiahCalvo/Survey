@@ -9,7 +9,7 @@ import { annotationObjectToCallout, calloutToAnnotationObject } from '../utils/c
 import { pageToPoint } from './walkthruHandoff.js';
 import { JOB_MARKUPS_META, PLOT_FIELD_MARK, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { walkMarkToSurvey } from './walkMarkToSurvey.js';
-import { sameSpot } from './surveyMarkup.js';
+import { markPrint, sameSpot } from './surveyMarkup.js';
 import { getAnnotationWorldAABB } from '../utils/svgBoundingBox.js';
 import { colourKey } from '../utils/selectionProperties.js';
 import {
@@ -263,8 +263,20 @@ function importMarks({ handle, floor, pageSize, jobId, newId }) {
     // The mark this is a piece of stays as the walk drew it, so its pieces are not needed.
     const whole = PLOT_MARK_PIECE.test(walkId) ? kept.get(wholeId(mark)) : null;
     if (whole) {
-      imported.push({ key, id: whole, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id });
+      const print = kept.get(`print:${whole}`);
+      imported.push({ key, id: whole, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, ...(print ? { print } : {}) });
       seen.add(key);
+      renumbered = true;
+      continue;
+    }
+    // A red line the field drew here, back from Plot: it is on this very page, so it only gets Plot's name for it. It stays
+    // as it is, since the field may have changed it after Plot took it. It has no print, so Plot looks for itself.
+    const drawnHere = walkId && !imported.some((entry) => entry.sourceId === walkId)
+      ? (byPage[pageNumber]?.objects || []).find((object) => (object?.data?.id || object?.id) === walkId) : null;
+    if (drawnHere) {
+      imported.push({ key, id: walkId, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id });
+      seen.add(key);
+      kept.set(mark.id, walkId);
       renumbered = true;
       continue;
     }
@@ -291,16 +303,18 @@ function importMarks({ handle, floor, pageSize, jobId, newId }) {
     // Words someone changed here stay beside Plot's.
     const taking = walkMark && wordsOf(walkMark) === wordsOf(object);
     if (taking && showsTheSame(walkMark, object, partsOf(mark), page)) {
-      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id });
+      const print = markPrint(walkMark, page);
+      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print });
       seen.add(key);
       kept.set(mark.id, id);
+      kept.set(`print:${id}`, print);
       renumbered = true;
       continue;
     }
     if (walkMark && !taking) { object.id = newId(); object.data = { ...object.data, id: object.id }; }
     if (!taking) count += 1;
     byPage[pageNumber] = { ...entry, objects: taking ? objects.map((one) => (one === walkMark ? { ...object, ...(one.layerId ? { layerId: one.layerId } : {}) } : one)) : [...objects, object] };
-    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id });
+    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id, print: markPrint(object, page) });
     seen.add(key);
     target.add(String(pageNumber));
   }
