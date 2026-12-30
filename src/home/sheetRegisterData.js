@@ -41,13 +41,26 @@ export async function setDocumentSheetDetails(client, documentId, { number, revi
   if (error) throw error;
 }
 
+// The last read, so a list that comes back (another tab and back) stands at its
+// full height at once: "1 open item" is a line of its own in a phone's row.
+let lastRead = { client: null, rows: new Map() };
+
+/** What the last read said of these documents. */
+export function rowsOfLastRead(client, ids) {
+  if (lastRead.client !== client) return new Map();
+  return new Map(ids.filter((id) => lastRead.rows.has(id)).map((id) => [id, lastRead.rows.get(id)]));
+}
+
+/** Keeps a read for the next list. */
+export function keepRead(client, rows) { lastRead = { client, rows }; }
+
 /**
  * The register rows of the listed documents, plus local writes laid over
  * them until the next read agrees: `extras` (id -> server row) and `edits`
  * (id -> { sheetNumber, revision } saved here but not yet in `documents`).
  */
 export function useSheetRegister(enabled, ids, { client = supabase } = {}) {
-  const [extras, setExtras] = useState(() => new Map());
+  const [extras, setExtras] = useState(() => (enabled ? rowsOfLastRead(client, [...ids]) : new Map()));
   const [edits, setEdits] = useState(() => new Map());
   const key = enabled ? [...ids].sort().join(',') : '';
   const tickRef = useRef(0);
@@ -68,6 +81,7 @@ export function useSheetRegister(enabled, ids, { client = supabase } = {}) {
             }
             return merged;
           });
+          keepRead(client, next);
         })
         .catch((err) => console.warn('[sheet-register]', err?.message || err));
     };

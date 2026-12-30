@@ -697,6 +697,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
+        aria-label="Settings"
         onClick={(e) => e.stopPropagation()}
       >
 
