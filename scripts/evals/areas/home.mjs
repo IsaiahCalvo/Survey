@@ -14,6 +14,15 @@ export default [
     },
   },
   {
+    name: 'the list keeps Project and Labels while the preview is open', kind: 'look',
+    async run(t) {
+      const user = await fresh(t, 'home-columns'); const project = await t.makeProject(user, `Tower ${Date.now() % 1e6}`); const doc = await t.makeDoc(user, { name: 'Columns.pdf' });
+      await t.rows('documents', t.admin.from('documents').update({ project_id: project }).eq('id', doc.id)); await t.rows('document_tags', t.admin.from('document_tags').insert({ user_id: user.id, document_id: doc.id, tag: 'Level 2' })); const checks = {};
+      for (const [width, height] of [[1400, 900], [1024, 768]]) { const page = await t.openWindow({ user, width, height }); await t.homeReady(page); await page.reload(); await t.homeReady(page); await t.wait(900); const line = row(page, 'Columns.pdf'); checks[`labels at ${width}`] = await line.getByText('Level 2', { exact: true }).filter({ visible: true }).count() > 0; if (width === 1400) checks[`project at ${width}`] = await line.getByText(/^Tower /).filter({ visible: true }).count() > 0; checks[`name fits at ${width}`] = await line.getByText('Columns.pdf', { exact: true }).evaluate((e) => e.scrollWidth <= e.clientWidth + 1); await t.picture(page, `home-columns-${width}`); await page.context().close(); }
+      return t.share(checks);
+    },
+  },
+  {
     name: 'search: finds, says when nothing matches, clears', kind: 'works',
     async run(t) { const user = await fresh(t, 'home-find'); for (const n of ['Roof plan.pdf', 'Door list.pdf', 'Site photo.pdf']) await t.makeDoc(user, { name: n }); const page = await t.openWindow({ user }); await t.wait(800); const f = page.locator('input[placeholder^="Search documents"]').first(); const checks = {}; await f.fill('door'); await t.wait(900); checks.finds = (await names(page)).length === 1; await f.fill('zzqq'); await t.wait(900); const body = await page.evaluate(() => document.body.innerText); checks['says what was searched'] = /You searched for “zzqq”/.test(body); await page.getByRole('button', { name: /Clear search/ }).filter({ visible: true }).first().click(); await t.wait(700); checks['all back'] = (await names(page)).length === 3; return t.share(checks); },
   },

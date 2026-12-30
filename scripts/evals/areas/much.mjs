@@ -12,6 +12,8 @@ async function typing(page, field, words) {
   return worst;
 }
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+/** Words of a long name that run past the box that cuts them, with no "…". */
+const cut = (page) => page.evaluate(() => { const out = new Set(); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!/Averyvery/.test(n.data)) continue; const el = n.parentElement; if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; const r = document.createRange(); r.selectNodeContents(n); const box = r.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight) continue; let a = el; let dots = false; let edge = innerWidth; while (a && a !== document.body) { const c = getComputedStyle(a); if (c.overflowX !== 'visible') { if (c.textOverflow === 'ellipsis' || c.webkitLineClamp !== 'none') dots = true; edge = Math.min(edge, a.getBoundingClientRect().right); if (box.right > edge + 1) break; } a = a.parentElement; } if (box.right > edge + 1 && !dots) out.add(String(el.className).slice(0, 40)); } return [...out]; });
 const says = (page, re) => page.evaluate((s) => new RegExp(s).test(document.body.innerText), re.source);
 
 export default [
@@ -48,8 +50,8 @@ export default [
   } },
   { name: 'long names never push the page sideways', kind: 'look', async run(t) {
     const checks = {}; const user = await t.makeUser('much-long'); const id = await t.makeProject(user, LONG); const doc = await t.makeDoc(user, { name: `${LONG}.pdf`, projectId: id }); const page = await t.openWindow({ user, width: 1024, height: 768 }); await t.homeReady(page);
-    checks.Documents = !(await wide(page)); await t.button(page, /^Projects/).first().click(); await t.wait(1200); await page.getByText(LONG, { exact: true }).filter({ visible: true }).last().click(); await t.wait(800); checks.Projects = !(await wide(page)); await t.picture(page, 'much-long-project');
-    await t.openDoc(page, doc); await t.wait(800); checks['the document'] = !(await wide(page)); await t.picture(page, 'much-long-doc'); return t.share(checks);
+    checks.Documents = !(await wide(page)); await page.getByText(`${LONG}.pdf`, { exact: true }).filter({ visible: true }).first().click(); await t.wait(700); checks['the preview shows it whole'] = !(await cut(page)).length; await t.button(page, /^Projects/).first().click(); await t.wait(1200); await page.getByText(LONG, { exact: true }).filter({ visible: true }).last().click(); await t.wait(800); checks.Projects = !(await wide(page)) && !(await cut(page)).length; await t.picture(page, 'much-long-project');
+    await t.openDoc(page, doc); await t.wait(800); checks['the document'] = !(await wide(page)) && !(await cut(page)).length; await t.picture(page, 'much-long-doc'); return t.share(checks);
   } },
   { name: 'eight plan sets open in tabs: the eighth opens like the first', kind: 'speed', async run(t) {
     const user = await t.makeUser('much-tabs'); let docs = (await t.admin.from('documents').select('id,name').eq('user_id', user.id).order('name')).data || [];
