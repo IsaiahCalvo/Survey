@@ -3086,6 +3086,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       );
       const prev = sideInsetRef.current;
       if (next.left !== prev.left || next.right !== prev.right) {
+        // Taken before the room changes: in Across the page beside it can show
+        // more of itself in the new room, and it was centred instead.
+        if (!centrePage || !bandCentreGlideRef.current) centrePage = currentPageRef.current;
         sideInsetRef.current = next;
         // Desktop/tablet pass 2026-10-21 (item 1): a panel that now covers
         // part of a fitted page re-fits it to the band between the panels
@@ -3111,7 +3114,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           requestAnimationFrame(() => { refitForBand(); requestCentre(); });
         }
       } else if (widthChanged) {
-        requestCentre();
+        requestCentreHere();
       }
     };
     // Owner 2026-10-28 ("sometimes it's off-center, sometimes it's not ... it
@@ -3126,6 +3129,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     let centreRaf = 0;
     let centreTries = 0;
     let quietFrames = 0;
+    let centrePage = null; // the page being read when the panel moved
     const cancelCentreGlide = () => {
       const glide = bandCentreGlideRef.current;
       bandCentreGlideRef.current = null;
@@ -3133,7 +3137,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     };
     const bandCentreTarget = () => {
       const s = scaleRef.current;
-      const i = Math.max(0, (currentPageRef.current || 1) - 1);
+      const i = Math.max(0, (centrePage || currentPageRef.current || 1) - 1);
       const box = s > 0 ? rowBoxAtScaleRef.current(i, s) : null;
       if (!box) return null;
       const insets = sideInsetRef.current;
@@ -3199,6 +3203,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       quietFrames = 0;
       if (!centreRaf) centreRaf = requestAnimationFrame(() => centreInBand());
     };
+    const requestCentreHere = () => {
+      centrePage = null;
+      requestCentre();
+    };
     // A panel's flip, measured at once: the side room is already applied
     // (flushSync), so when no re-fit is on its way the centring glide starts
     // now, with the panel's slide, instead of after two still frames (Fit page
@@ -3216,7 +3224,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       if (!lastFit || !(lastFit.scale > 0) || gestureRef.current || !el.isConnected) return;
       const s = scaleRef.current;
       if (Math.abs(s - lastFit.scale) > 1e-3) return; // zoomed since the fit: leave it
-      const box = rowBoxAtScaleRef.current(lastFit.pageIndex, s);
+      // Page by page: the page the fit was taken on is put away once you turn,
+      // so measure the row in front (as zoomToScale does).
+      const dims = dimsPtRef.current;
+      const fitted = dims[lastFit.pageIndex]?.hidden ? dims.findIndex((dim) => !dim.hidden) : lastFit.pageIndex;
+      const box = rowBoxAtScaleRef.current(fitted, s);
       if (!box || isInTabBehind(el) || !(el.clientWidth > 0)) return;
       const insets = sideInsetRef.current;
       if (!shouldRefitForBand({
@@ -3285,7 +3297,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     syncObserved();
     const unsubscribe = subscribeViewerSideOccluders(syncObserved);
     window.addEventListener('resize', schedule);
-    sideMeasureRef.current = { schedule, requestCentre };
+    sideMeasureRef.current = { schedule, requestCentre: requestCentreHere };
     return () => {
       sideMeasureRef.current = null;
       unsubscribe();
@@ -3360,6 +3372,14 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     landAtPlaceRef.current?.(place);
     startHeldRef.current = { place, top: el.scrollTop, left: el.scrollLeft };
   }, [layout, sideRoom]);
+
+  // The row a jump turned to stands: go to its spot (focusPageRect).
+  const pendingFocusRef = useRef(null);
+  useLayoutEffect(() => {
+    const go = pendingFocusRef.current;
+    pendingFocusRef.current = null;
+    go?.();
+  }, [layout]);
 
   useLayoutEffect(() => {
     const el = scrollerRef.current;
@@ -6423,6 +6443,18 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       });
       bandReturnRef.current = step.next;
       if (step.top != null) pendingAnchorRef.current = { ...pendingAnchorRef.current, top: step.top, pageIndex };
+      else if (band) {
+        // Growing round the middle pushed the top of the page you read under
+        // the tool strips (a thumbnail picked, then Pages closed). A top that
+        // was in sight stays in sight.
+        const read = Math.max(0, (currentPageRef.current || 1) - 1);
+        const roomWas = topAt(read, before) - topBefore - inset;
+        const top = topAt(read, scaleRef.current) - inset
+          - Math.min(roomWas, layoutMetricsRef.current.gap * scaleRef.current);
+        if (roomWas >= -1 && roomWas < el.clientHeight - inset && pendingAnchorRef.current.top > top) {
+          pendingAnchorRef.current = { ...pendingAnchorRef.current, top: Math.max(0, top) };
+        }
+      }
       requestAnimationFrame(() => requestAnimationFrame(() => { step.next.rest = el.scrollTop; }));
     }
     // An automatic re-fit stops here: the visible middle stays put. The first
@@ -6776,6 +6808,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // `bottomInset` for covers the viewer does not track itself (the phone's
   // tool strip and sheets); the side panels and tool strips it does track
   // always count.
+  const turnPagedRowRef = useRef(null);
+  const focusPageRectRef = useRef(null);
   const focusPageRect = useCallback((pageNumber, rect, options = {}) => {
     const el = scrollerRef.current;
     const dims = dimsPtRef.current;
@@ -6787,6 +6821,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const w = Math.max(8, Number(rect.width) || 0);
     const h = Math.max(8, Number(rect.height) || 0);
     if (![x, y, w, h].every(Number.isFinite)) return false;
+    // Page by page: only the row in front is laid out. Turn to the page's row,
+    // then go to the spot once that row stands.
+    pendingFocusRef.current = null;
+    if (turnPagedRowRef.current(i + 1)) {
+      pendingFocusRef.current = () => focusPageRectRef.current(i + 1, rect, options);
+      return true;
+    }
     // A newer jump replaces one still moving: an older jump's scroll stops, and
     // its pan + zoom (or any zoom glide) lands where it is shown, so this one
     // starts from a laid-out page and can move smoothly too.
@@ -6959,6 +7000,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     }
     return true;
   }, [applyAnchoredScale, cancelFlight, cancelPanInertia, getPageLeftAtScale, getHorizontalScrollMax, glideFlight, isMobileSurface, scheduleZoomGlideFrame, setZoomInteraction]);
+  focusPageRectRef.current = focusPageRect;
 
   // Spotlight (Nightly flag 'spotlight', annotationSpotlight.js). While this
   // tab is in front the viewer tells the spotlight what you see (the view box
@@ -7078,7 +7120,6 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // Continuous off (KAL-712): goToPage's turn to another row. True when the
   // page sits in a row not on screen (the row turns); false lets the jump
   // scroll within the row on screen as usual.
-  const turnPagedRowRef = useRef(null);
   turnPagedRowRef.current = (n, options) => {
     const el = scrollerRef.current;
     const tops = topsRef.current;
@@ -7159,9 +7200,6 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     return true;
   }, [cancelPanInertia, cancelPageGlide, getHorizontalScrollMax, glideScrollTopTo]);
   landAtPlaceRef.current = (place) => {
-    // Page by page: only the row in front is laid out, so turn to it first. The
-    // spot follows with the layout that brings (startHeldRef).
-    if (turnPagedRowRef.current(place.page)) return;
     if (Number.isFinite(place.x) && Number.isFinite(place.y)) {
       focusPageRect(place.page, { x: place.x - 4, y: place.y - 4, width: 8, height: 8 }, { keepZoom: true });
     } else goToPage(place.page);
@@ -8085,6 +8123,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         position: 'absolute',
         inset: 0,
         overflow: 'auto',
+        // Every zoom and re-fit puts the page back itself. Firefox then moved it
+        // once more to keep its own anchor: up to 220 px when a panel opened.
+        overflowAnchor: 'none',
         // The area round the page is --surface-0 on every platform (owner
         // 2026-10-02, one surface rule; desktop was --surface-1).
         background: 'var(--surface-0)',

@@ -29,6 +29,29 @@ export default [
       return t.share(checks);
     },
   },
+  // Each way to go to a place turns to its page, and a side panel that closes keeps the page you read.
+  {
+    name: 'go to a page, a thumbnail, a word found and a listed mark, in every page layout', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('viewer'); const checks = {}; const plain = await t.plainPdf(24);
+      const one = async (picks) => {
+        const name = picks.join(', ').toLowerCase() || 'single'; const doc = await t.makeDoc(user, { name: `Going ${name} ${Date.now() % 1e6}.pdf`, pdf: plain }); const page = await t.openWindow({ user }); await t.openDoc(page, doc); await t.wait(1200);
+        for (const pick of picks) { await page.getByRole('button', { name: 'View', exact: true }).filter({ visible: true }).last().click(); await t.wait(400); await page.getByRole('radio', { name: pick, exact: true }).filter({ visible: true }).first().click(); await t.wait(500); await page.keyboard.press('Escape'); await t.wait(700); }
+        // The share of the page in sight between the side panels (at 100% the whole page fits, but for a word found: there the word is in the middle).
+        const seen = (n) => page.evaluate((num) => { const v = [...document.querySelectorAll('[data-viewer-tab]')].find((e) => !e.dataset.tabBehind); const r = v?.querySelector(`.survey-pdfjs-page-div[data-page-number="${num}"]`)?.getBoundingClientRect(); if (!r?.width) return 0; const left = Math.max(48, ...[...document.querySelectorAll('.left-rail')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().right)); return Math.round(100 * (Math.max(0, Math.min(r.right, innerWidth - 48) - Math.max(r.left, left)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 100))) / (r.width * r.height)); }, n);
+        const check = async (what, n, least) => { const share = await seen(n); checks[`${name}: ${what} (${share}%)`] = share >= least; };
+        await t.button(page, /^Page \d+, click to jump/).click(); await t.wait(200); await page.keyboard.type('14'); await page.keyboard.press('Enter'); await t.wait(1200); await check('page 14 typed', 14, 95);
+        await t.draw(page, 'r', [0.3, 0.3, 0.6, 0.5], 14); await t.idle(page); checks[`${name}: a mark lands on page 14`] = (await t.marks(page, 14)).length === 1;
+        await t.button(page, 'Pages').click(); await t.wait(1000); await check('Pages open', 14, 95); await page.evaluate(() => [...document.querySelectorAll('button[aria-label="Page 17"]')].find((e) => e.checkVisibility())?.scrollIntoView({ block: 'center' })); await t.wait(400); await t.button(page, 'Page 17').click(); await t.wait(1200); await check('thumbnail 17', 17, 95); await t.button(page, 'Pages').click(); await t.wait(1000); await check('Pages closed', 17, 95);
+        await t.button(page, 'Search text').click(); await t.wait(600); const field = page.locator('input[placeholder*=earch]').filter({ visible: true }).first(); await field.fill('Sheet 21'); await page.keyboard.press('Enter'); await t.wait(2000); await check('a word on page 21', 21, 35); const before = await seen(21); await t.button(page, 'Search text').click(); await t.wait(1000); await check('Search closed', 21, Math.min(before, 95));
+        await t.button(page, 'Annotations').click(); await t.wait(900); await page.getByText(/^Rectangle/).filter({ visible: true }).last().click(); await t.wait(1600); await check('the mark picked in the list', 14, 35);
+        await page.context().close();
+      };
+      const all = [[], ['Double'], ['Cover'], ['Grid'], ['Across'], ['Double', 'Across'], ['Page by page'], ['Double', 'Page by page']];
+      for (let i = 0; i < all.length; i += 3) await Promise.all(all.slice(i, i + 3).map(one));
+      return t.share(checks);
+    },
+  },
   { name: 'after a reload each document comes back on its page, at its zoom, with no jump', kind: 'works', async run(t) {
     const { user, doc, page } = await start(t, 'back a', await mixedSet()); const other = await t.makeDoc(user, { name: `View back b ${Date.now() % 1e6}.pdf`, pdf: await mixedSet() });
     const spot = () => page.evaluate(() => { const v = [...document.querySelectorAll('[data-viewer-tab]')].find((e) => !e.dataset.tabBehind); const mid = innerHeight / 2; const at = [...(v?.querySelectorAll('.survey-pdfjs-page-div[data-page-number]') || [])].map((e) => ({ n: +e.dataset.pageNumber, b: e.getBoundingClientRect() })).find(({ b }) => b.width > 50 && b.top <= mid && b.bottom >= mid); return at ? { n: at.n, y: Math.round(at.b.top), w: Math.round(at.b.width) } : null; });
