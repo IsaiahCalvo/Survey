@@ -22,12 +22,11 @@ import {
   migrateLegacyNoteMedia,
   normalizeNoteMedia,
   noteHasLegacyMedia,
-  uploadSurveyMedia,
 } from '../services/surveyMediaService';
 import { extractWalkthruNoteText } from '../suite/walkthruNoteText.js';
 import { deleteSurveyMediaOrQueue, retrySurveyMediaDeletesSoon } from '../services/surveyMediaDeleteQueue';
-import { isWaitForSignalError, removeQueuedSurveyMedia, waitingFileWords } from '../services/surveyMediaUploadQueue.js';
-import { keepMarkerMedia } from '../services/waitingMarkerMedia.js';
+import { removeQueuedSurveyMedia, waitingFileWords } from '../services/surveyMediaUploadQueue.js';
+import { keepMarkerMedia, sendMarkerMedia } from '../services/waitingMarkerMedia.js';
 import { useWaitingMedia, withWaiting } from './useWaitingMedia.js';
 import SurveyMediaStrip, { mediaKindLabel } from './SurveyMediaStrip';
 import { SurveyAudioRecorderBar, SurveyMediaUploadTile, useAudioRecorder } from './SurveyMediaCapture';
@@ -305,7 +304,7 @@ export default function SurveyMarkerNotes({
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         if (mountedRef.current) setPending((list) => list.filter((entry) => entry.key !== key));
       };
-      uploadSurveyMedia({
+      sendMarkerMedia({
         documentId,
         markerId,
         file,
@@ -315,20 +314,18 @@ export default function SurveyMarkerNotes({
           if (!mountedRef.current) return;
           setPending((list) => list.map((entry) => (entry.key === key ? { ...entry, progress } : entry)));
         },
-      }).then((ref) => {
-        onUpdateNote((prev) => buildNoteWithMedia(prev, [...normalizeNoteMedia(prev), ref]), { requireExisting: true });
+        updateNote: (patch) => onUpdateNote(patch, { requireExisting: true }),
+      }).then(({ waiting: waits, onDevice, error }) => {
         finish();
-        // Storage is reachable: retry any media removal that failed earlier.
-        retrySurveyMediaDeletesSoon();
-      }).catch(async (error) => {
-        if (isWaitForSignalError(error)) {
+        if (waits) {
           // #1978: no signal, or our server is down. The file waits on this device and uploads when
           // it can (SurveySpacesRail flushes the queue).
-          const { onDevice } = await keepMarkerMedia({ documentId, markerId, file, kind, durationMs });
-          finish();
           showToast(waitingFileWords(`"${file.name || mediaKindLabel(kind).toLowerCase()}"`, onDevice, error), onDevice ? 'info' : 'warn', onDevice ? {} : { duration: 12000 });
           return;
         }
+        // Storage is reachable: retry any media removal that failed earlier.
+        retrySurveyMediaDeletesSoon();
+      }).catch((error) => {
         finish();
         console.warn('[surveyMedia] upload failed', error);
         showToast(
