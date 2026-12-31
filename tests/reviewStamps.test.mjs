@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
+import { createMarkLibraryStore } from '../src/markLibrary/markLibraryStore.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 import { planLibraryPlacement, sanitizeLibraryPayload } from '../src/markLibrary/markLibraryModel.js';
 import { REVIEW_STAMPS, isReviewStampItem, reviewStampItems, reviewStampPreviewItem } from '../src/markLibrary/reviewStamps.js';
@@ -51,6 +52,20 @@ test('the card pictures the filled-in stamp', () => {
   const preview = reviewStampPreviewItem(item, { now: new Date(2026, 0, 2) });
   assert.equal(preview.payload.items[0].object.text, 'REJECTED\nYour name · Jan 2, 2026');
   assert.notEqual(preview.id, item.id);
+});
+
+test('signed in, the cards show your own name', () => {
+  const store = createMarkLibraryStore({ available: () => false });
+  let told = 0;
+  store.subscribe(() => { told += 1; });
+  store.setContext({ userId: null, projectId: null, authorName: 'Sam Rivera' });
+  assert.equal(store.getState().authorName, 'Sam Rivera');
+  assert.equal(told, 1);
+  const preview = reviewStampPreviewItem(reviewStampItems()[3], { authorName: store.getState().authorName, now: new Date(2026, 0, 2) });
+  assert.equal(preview.payload.items[0].object.text, 'REJECTED\nSam Rivera · Jan 2, 2026');
+  for (const file of ['MarkLibraryPanel', 'MarkLibraryPlacementLayer']) {
+    assert.match(fs.readFileSync(`src/markLibrary/${file}.jsx`, 'utf8'), /reviewStampPreviewItem\(item, \{ authorName/);
+  }
 });
 
 test('flag is rollout (KAL-853) with a migration row', () => {

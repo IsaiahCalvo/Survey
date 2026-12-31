@@ -44,6 +44,7 @@ import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { setReorderLive } from '../reorder/dragCursor.js';
 import { DRAG_GLIDE, DRAG_GLIDE_CSS, DRAG_GLIDE_EASING, DRAG_GLIDE_MS } from '../reorder/dragMotion.js';
 import BookmarkFolderDialog from './BookmarkFolderDialog.jsx';
+import './bookmarkAdd.css';
 import useDropSettle from '../reorder/useDropSettle.js';
 
 // The one interface font (tokens.css --font-ui, owner 2026-10-02).
@@ -1629,10 +1630,10 @@ const BookmarksPanel = ({
   }, [bookmarks, newFolderName, onBookmarkCreate, restoreAddFocus]);
 
   // Existing create/modal handlers remain the same
-  const handleCreateBookmark = useCallback(() => {
-    const trimmedName = newBookmarkName.trim();
-    if (!trimmedName) return;
+  const namedPage = parseBookmarkPage(String(newBookmarkPages).trim(), numPages);
+  const unnamedBookmark = namedPage == null ? 'Bookmark name' : `Page ${namedPage}`;
 
+  const handleCreateBookmark = useCallback(() => {
     const trimmedPage = newBookmarkPages.trim();
     if (!trimmedPage) {
       showToast('Please enter a page number.', 'warn');
@@ -1647,7 +1648,7 @@ const BookmarksPanel = ({
 
     if (onBookmarkCreate) {
       onBookmarkCreate({
-        name: trimmedName,
+        name: newBookmarkName.trim() || `Page ${pageNumber}`,
         pageIds: [pageNumber],
         type: 'bookmark'
       });
@@ -2009,7 +2010,7 @@ const BookmarksPanel = ({
               type="text"
               aria-label="Bookmark name"
               value={newBookmarkName}
-              placeholder="Bookmark name"
+              placeholder={unnamedBookmark}
               autoFocus={!restoringDraftRef.current}
               onChange={(event) => setNewBookmarkName(event.target.value)}
               onKeyDown={(event) => {
@@ -2029,7 +2030,7 @@ const BookmarksPanel = ({
                 if (event.key === 'Enter') handleCreateBookmark();
               }}
             />
-            <button type="button" className="tertiary" disabled={!newBookmarkName.trim() || !String(newBookmarkPages).trim()} onClick={handleCreateBookmark}>Create</button>
+            <button type="button" className="tertiary" disabled={!String(newBookmarkPages).trim()} onClick={handleCreateBookmark}>Create</button>
           </div>
         )}
         {isAddOpen && (
@@ -2206,142 +2207,56 @@ const BookmarksPanel = ({
                   background: 'var(--surface-2)',
                   border: '1px solid var(--border)',
                   borderRadius: '8px',
-                  padding: '4px',
+                  padding: '12px',
                   zIndex: 1000,
                   boxShadow: 'var(--shadow-popover)'
                 }}>
-                  <button
-                    onClick={handleCreateFolder}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      background: 'transparent',
-                      border: 'none',
-                      borderRadius: '4px',
-                      fontSize: '13px',
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                      color: 'var(--text-2)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px'
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = 'var(--hover)'}
-                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                    // The app-wide press rule skips a button whose one child
-                    // element is an icon (it can't see the words beside it).
-                    onMouseDown={(e) => e.currentTarget.style.background = 'var(--pressed)'}
-                    onMouseUp={(e) => e.currentTarget.style.background = 'var(--hover)'}
-                  >
-                    <Icon name="folder" size={14} color="var(--text-3)" />
+                  {/* One line, as on the phone: the name, then its page (it
+                      starts on the page in view). With no name it is called
+                      after its page, so + and Enter bookmark the page. */}
+                  <div className="bookmark-add__fields">
+                    <label className="bookmark-add__field">
+                      <span>Name</span>
+                      <input
+                        type="text"
+                        autoFocus
+                        aria-label="Bookmark name"
+                        placeholder={unnamedBookmark}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' && !event.nativeEvent.isComposing) handleCreateBookmark();
+                        }}
+                        value={newBookmarkName}
+                        onChange={(e) => setNewBookmarkName(e.target.value)}
+                      />
+                    </label>
+                    <label className="bookmark-add__field bookmark-add__field--page">
+                      <span>Page</span>
+                      <input
+                        type="text"
+                        aria-label="Bookmark page"
+                        value={newBookmarkPages}
+                        onChange={(event) => setNewBookmarkPages(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' && !event.nativeEvent.isComposing) handleCreateBookmark();
+                        }}
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                      />
+                    </label>
+                  </div>
+                  <div className="bookmark-add__foot">
                     {/* The phone's words (owner 2026-10-02). */}
-                    New folder
-                  </button>
-                  <div style={{ padding: '8px 12px', borderTop: '1px solid var(--border)' }}>
-                    <input
-                      type="text"
-                      autoFocus
-                      aria-label="Bookmark name"
-                      placeholder="Bookmark name"
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' && !event.nativeEvent.isComposing) handleCreateBookmark();
-                      }}
-                      value={newBookmarkName}
-                      onChange={(e) => setNewBookmarkName(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '8px 10px',
-                        background: 'var(--surface-2)',
-                        color: 'var(--text-2)',
-                        border: '1px solid var(--border-strong)',
-                        borderRadius: '6px',
-                        fontSize: '13px',
-                        fontFamily: FONT_FAMILY,
-                        marginBottom: '8px',
-                        outline: 'none',
-                        transition: 'border-color var(--state-time, 0.15s) var(--state-ease, ease)'
-                      }}
-                      // UX 2026-09-23: focus lifts the border to a lighter
-                      // neutral — no gold ring on a field (owner rule).
-                      onFocus={(e) => e.currentTarget.style.borderColor = 'var(--text-3)'}
-                      onBlur={(e) => e.currentTarget.style.borderColor = 'var(--border-strong)'}
-                    />
-                    <input
-                      type="text"
-                      aria-label="Bookmark page"
-                      placeholder="Page number"
-                      value={newBookmarkPages}
-                      onChange={(event) => setNewBookmarkPages(event.target.value)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' && !event.nativeEvent.isComposing) handleCreateBookmark();
-                      }}
-                      style={{
-                        width: '100%',
-                        padding: '8px 10px',
-                        background: 'var(--surface-2)',
-                        color: 'var(--text-2)',
-                        border: '1px solid var(--border-strong)',
-                        borderRadius: '6px',
-                        fontSize: '13px',
-                        fontFamily: FONT_FAMILY,
-                        marginBottom: '8px',
-                        outline: 'none',
-                        transition: 'border-color var(--state-time, 0.15s) var(--state-ease, ease)'
-                      }}
-                      onFocus={(e) => e.currentTarget.style.borderColor = 'var(--text-3)'}
-                      onBlur={(e) => e.currentTarget.style.borderColor = 'var(--border-strong)'}
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                    />
-                    <button
-                      onClick={() => {
-                        if (pageNum) {
-                          const clampedPage = numPages ? Math.min(pageNum, numPages) : pageNum;
-                          if (clampedPage > 0) {
-                            setNewBookmarkPages(clampedPage.toString());
-                          }
-                        }
-                      }}
-                      style={{
-                        width: '100%',
-                        padding: '6px 12px',
-                        background: 'var(--surface-2)',
-                        color: 'var(--text-2)',
-                        // On the panel-coloured card only its edge shows it is a button.
-                        border: '1px solid var(--border-strong)',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        fontWeight: '500',
-                        cursor: 'pointer',
-                        fontFamily: FONT_FAMILY,
-                        marginBottom: '8px',
-                        transition: 'background var(--state-time, 0.15s) var(--state-ease, ease)'
-                      }}
-                      onMouseEnter={(e) => e.currentTarget.style.background = 'var(--hover)'}
-                      onMouseLeave={(e) => e.currentTarget.style.background = 'var(--surface-2)'}
-                    >
-                      Current page
+                    <button type="button" className="bookmark-add__btn" onClick={handleCreateFolder}>
+                      <Icon name="folder" size={14} color="var(--text-3)" />
+                      New folder
                     </button>
                     {/* Owner 2026-10-02 (phone/desktop consistency): a quiet
                         "Create" - the phone editor's gold word, no gold fill. */}
                     <button
+                      type="button"
+                      className="bookmark-add__btn bookmark-add__btn--create"
                       onClick={handleCreateBookmark}
-                      disabled={!newBookmarkName.trim() || !String(newBookmarkPages).trim()}
-                      style={{
-                        display: 'block',
-                        marginLeft: 'auto',
-                        padding: '6px 8px',
-                        background: 'transparent',
-                        color: 'var(--accent)',
-                        border: 'none',
-                        borderRadius: '4px',
-                        fontSize: '12px',
-                        fontWeight: '600',
-                        cursor: 'pointer',
-                        fontFamily: FONT_FAMILY
-                      }}
-                      onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = 'var(--hover)'; }}
-                      onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                      disabled={!String(newBookmarkPages).trim()}
                     >
                       Create
                     </button>

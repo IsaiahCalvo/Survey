@@ -91,9 +91,9 @@ test('titles are text-width fields on both pages', () => {
   assert.match(editor, /className="hub-autowidth hub-title-field"/);
   assert.match(projects, /className="hub-autowidth hub-title-field"/);
   // A phone's project page says its name once, in the header (KAL-1018).
-  // Project settings renames it.
+  // The Project menu there renames it and opens Project settings (KAL-1076).
   assert.doesNotMatch(projects, /projects-mobile-title-field/);
-  assert.match(projects, /action="settings"[^>]*data-project-settings-open/);
+  assert.match(projects, /data-mobile-project-menu=""/);
   // The phone's 16px input floor applies to the hidden sizing twin too.
   assert.match(hub, /html\[data-mobile-viewport="locked"\] \.hub-autowidth::after \{\s*font-size: max\(16px, 1em\);/);
 });

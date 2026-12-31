@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { menuCutHeight } from '../utils/menuCut.js';
 import './MenuGlide.css';
 
 // The rows a glide follows: any menu item or list option that is a direct
@@ -18,6 +19,14 @@ const ROW_SELECTOR = '[role="menuitem"], [role="option"], [role="menuitemradio"]
  */
 export default function MenuGlide() {
   const ref = useRef(null);
+
+  // A menu that scrolls ends in the middle of a row, so it shows there is more.
+  useLayoutEffect(() => {
+    const host = ref.current?.parentElement;
+    if (!host || !/auto|scroll/.test(getComputedStyle(host).overflowY)) return;
+    const cut = menuCutHeight(host);
+    if (cut !== null) host.style.maxHeight = `${cut + host.offsetHeight - host.clientHeight}px`;
+  }, []);
 
   useEffect(() => {
     const glide = ref.current;

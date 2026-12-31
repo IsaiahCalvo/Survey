@@ -60,22 +60,30 @@
 .signature-card__add:active { background: var(--pressed); transition-duration: 0s; }
 
 .signature-dialog { display: flex; flex-direction: column; gap: 12px; }
-.signature-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+/* The tabs read as every other choice in a dialog does (ButtonGroup.css). */
+.signature-tabs { display: flex; border: 1px solid var(--border); border-radius: 6px; }
 .signature-tabs__tab {
-  padding: 6px 12px;
+  flex: 1 1 0;
+  min-height: 32px;
+  padding: 0 12px;
   border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 6px 6px 0 0;
+  border-radius: 0;
   background: transparent;
-  color: var(--text-3);
+  color: var(--text-2);
   cursor: pointer;
   font: inherit;
+  font-weight: 500;
   transition: background-color var(--motion-state, 150ms) cubic-bezier(0.33, 1, 0.68, 1), color var(--motion-state, 150ms) cubic-bezier(0.33, 1, 0.68, 1);
 }
+.signature-tabs__tab + .signature-tabs__tab { border-left: 1px solid var(--border); }
+.signature-tabs__tab:first-child { border-radius: 5px 0 0 5px; }
+.signature-tabs__tab:last-child { border-radius: 0 5px 5px 0; }
 @media (hover: hover) { .signature-tabs__tab:not(.is-active):hover { color: var(--text-1); background: var(--hover); } }
+.signature-tabs__tab.is-active { color: var(--text-1); background: var(--surface-3); }
 .signature-tabs__tab:active { background: var(--pressed); transition-duration: 0s; }
-.signature-tabs__tab.is-active { color: var(--text-1); border-bottom-color: var(--accent, #2f7cf6); }
-.signature-dialog__row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.signature-dialog__row { display: flex; align-items: center; gap: 12px; min-height: 32px; }
+/* The name stands beside the ink, so Type is as tall as Draw and the window keeps its size. */
+.signature-dialog .signature-name { flex: 1 1 0; min-width: 0; margin: 0; }
 .signature-choice { display: flex; gap: 4px; }
 .signature-choice__option {
   display: flex;
@@ -100,17 +108,22 @@
 .hub-btn.signature-clear { margin-left: auto; }
 .signature-pad {
   display: block;
-  background: #fff;
+  /* A line to sign on. It is the page behind the canvas, so it is never in the picture. */
+  background: #fff linear-gradient(#c9c9ce, #c9c9ce) 50% 76% / calc(100% - 48px) 1px no-repeat;
   /* White on a white card: this line is all that shows where to sign. */
   border: 1px solid var(--border-strong);
   border-radius: 6px;
   cursor: crosshair;
   touch-action: none;
 }
-.signature-fonts { display: flex; flex-direction: column; gap: 6px; }
+/* On a narrow phone the three styles need 144px, so the pad keeps that much room too. */
+.signature-dialog .signature-pad { margin-block: max(0px, calc((144px - 36.3636%) / 2)); }
+/* As tall as the pad it takes the place of. */
+.signature-fonts { display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; min-height: 144px; aspect-ratio: 440 / 160; }
 .signature-fonts__option {
-  min-height: 52px;
-  padding: 6px 12px;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0 14px;
   border: 1px solid var(--border-strong);
   border-radius: 6px;
   background: #fff;
@@ -130,14 +143,15 @@
 
 /* Nightly 'phone-sign': the Phone tab (PhoneSignPanel.jsx) and /sign/<token>
    (PhoneSignPage.jsx). */
-.phone-sign { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+/* As tall as Draw and Type, their Title included. */
+.phone-sign { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 279px; text-align: center; }
 .phone-sign__qr { width: 184px; height: 184px; border-radius: 6px; background: #fff; }
 .phone-sign__qr-paper { fill: #fff; }
 .phone-sign__qr-ink { fill: #000; }
 .phone-sign__qr--empty { border: 1px solid var(--border); }
 .phone-sign__hint { margin: 0; color: var(--text-2); font-size: 13px; max-width: 360px; }
 .phone-sign__wait { margin: 0; color: var(--text-3); font-size: 12px; }
-.phone-sign__link { color: var(--text-3); font-size: 11px; word-break: break-all; }
+.phone-sign__link { color: var(--text-1); }
 .phone-sign-page {
   min-height: 100vh;
   min-height: 100dvh;

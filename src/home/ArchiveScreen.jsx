@@ -1202,7 +1202,7 @@ export default function ArchiveScreen({
                   </button>
                 </div>
                 <div className="documents-preview-body is-column slim-scroll">
-                <div style={{ fontSize: 15, fontWeight: 700, flex: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{previewItem.name}</div>
+                <div className="hub-preview-name">{previewItem.name}</div>
                 <div className="meta" style={{ marginTop: 4, fontSize: 12, flex: 'none' }}>
                   {[
                     archiveTypeLabel(previewItem.type),

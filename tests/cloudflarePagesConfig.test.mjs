@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -202,4 +203,25 @@ test('Cloudflare Pages /api/analytics/track enforces origin allowlist and return
   });
   assert.equal(unconfigured.status, 503);
   assert.equal(unconfigured.headers.get('access-control-allow-origin'), 'https://survey-preview.pages.dev');
+});
+
+// KAL-1075: Cloudflare answers /google-connected.html with a redirect to
+// /google-connected. That address got the app's policy, so the browser blocked
+// the script that hands a new drive connection back to Survey.
+test('a page keeps its own scripts at the address Cloudflare serves it from, with and without .html', () => {
+  const pages = fs.readdirSync(path.join(root, 'public')).filter((f) => f.endsWith('.html') && f !== 'index.html');
+  let checked = 0;
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, 'public', page), 'utf8');
+    for (const [, attrs, body] of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
+      if (/application\/(?:ld\+)?json/.test(attrs)) continue;
+      const hash = `'sha256-${crypto.createHash('sha256').update(body).digest('base64')}'`;
+      for (const address of [`/${page}`, `/${page.replace(/\.html$/, '')}`]) {
+        assert.ok(headersForPath(address)['Content-Security-Policy'].includes(hash), `${address}: its script is blocked`);
+        checked += 1;
+      }
+    }
+  }
+  assert.ok(checked >= 2, 'google-connected.html has an inline script');
+  assert.equal(headersForPath('/google-connected-x')['Content-Security-Policy'], APP_CSP);
 });

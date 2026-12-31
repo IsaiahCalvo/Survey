@@ -20,7 +20,9 @@ test('Library rows carry one More menu, not three bordered buttons', () => {
 });
 
 test('Library section head and rows wear the Templates look', () => {
-  assert.match(screen, /hub-section-label[^>]*>Categories\{unread \? null : <span className="hub-section-count">\{outline\.length\}<\/span>\}/);
+  assert.match(screen, /hub-section-label[^>]*>Categories<\/p>/);
+  // The count stands once, by the page's name, as on every Home page (KAL-1076).
+  assert.match(screen, /<b>\{outline\.length\}<\/b> \{outline\.length === 1 \? 'category' : 'categories'\}/);
   assert.match(screen, /<SectionIconButton action="add" label="Add Category"/);
   assert.match(css, /\.library-card__head \.hub-section-label \{ font-size: 11px; font-weight: 600; color: var\(--text-3\); \}/);
   assert.match(css, /\.library-row__name \{ flex: 1; min-width: 0; font-weight: 500;/);

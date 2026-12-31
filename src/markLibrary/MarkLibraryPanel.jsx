@@ -22,7 +22,7 @@
  * stamps (reviewStamps.js): place one, or copy it to your library to change
  * it. They are read-only here.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import ClearSearch from '../components/ClearSearch.jsx';
 import { Skeleton, SkeletonBlock } from '../components/Skeleton.jsx';
 import { createPortal } from 'react-dom';
@@ -95,7 +95,8 @@ function useThumbnail(item, px) {
 
 function Thumb({ item, px }) {
   // A review stamp pictures its {{tokens}} filled in, as it will land.
-  const shown = useMemo(() => (item?.builtIn ? reviewStampPreviewItem(item) : item), [item]);
+  const authorName = useSyncExternalStore(markLibraryStore.subscribe, () => markLibraryStore.getState().authorName);
+  const shown = useMemo(() => (item?.builtIn ? reviewStampPreviewItem(item, { authorName }) : item), [item, authorName]);
   const url = useThumbnail(shown, px);
   return (
     <span className="mark-library__thumb" aria-hidden="true">

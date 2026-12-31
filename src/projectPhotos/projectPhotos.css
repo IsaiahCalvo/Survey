@@ -7,6 +7,14 @@
   color: var(--text-2); font-size: 13px; pointer-events: none; opacity: 0.92;
 }
 .project-photos__bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px 6px; min-width: 0; flex-wrap: wrap; }
+.project-photos__gap { flex: 1; }
+/* On a phone each day already counts its photos, and Add photo stays on the row. */
+@media (max-width: 640px) {
+  .project-photos__bar > :is(.photo-count.is-all, .project-photos__gap) { display: none; }
+  .project-photos__bar > [data-photo-add] { margin-left: auto; }
+  .project-photos__bar { gap: 8px 6px; }
+  .project-photos__bar > [role="radiogroup"] button { padding-inline: 9px; }
+}
 .project-photos__bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 14px 8px; font-size: 12px; color: var(--text-2); }
 .project-photos__body { flex: 1; min-height: 0; overflow: auto; padding: 4px 14px 24px; }
 .photo-count { font-size: 12px; color: var(--text-3); }
@@ -109,6 +117,10 @@
 .photo-viewer-nav.hub-icon-btn:not(:disabled):active { background: var(--pressed); }
 .photo-viewer-nav.is-prev { left: 8px; }
 .photo-viewer-nav.is-next { right: 8px; }
+/* With a mouse they stand beside the photo, never half over its edge. */
+@media (hover: hover) and (pointer: fine) {
+  .photo-viewer:not(.is-phone) .photo-viewer-stage:has(> .photo-viewer-nav) { padding-inline: 40px; }
+}
 /* Words in place of the photo keep clear of the arrows. */
 .photo-viewer-stage > .photo-empty-note { padding-inline: 60px; }
 .photo-viewer-edit { display: flex; justify-content: center; gap: 8px; }

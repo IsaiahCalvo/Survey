@@ -219,7 +219,7 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
                   style={{ fontSize: 16 }}
                 />
                 {hintLine}
-                <div className="measure-scale__label">Unit</div>
+                <div className="measure-scale__label">Measured in</div>
                 <div className="measure-scale__chips measure-scale__chips--units" role="radiogroup" onKeyDown={moveGroupFocus} aria-label="Unit" data-measure-unit="true">
                   {Object.keys(MEASURE_UNITS).map((u) => chip(u, MEASURE_UNITS[u].label, unit === u, () => { setUnit(u); followUnit(u); }, { 'data-measure-unit-option': u }))}
                 </div>
@@ -229,7 +229,7 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
                 {plusOn && !markMode && (
                   <>
                     <div className="measure-scale__label">Scale</div>
-                    <div className="measure-scale__chips measure-scale__chips--units" role="radiogroup" onKeyDown={moveGroupFocus} aria-label="Scale kind" data-measure-scale-kind="true" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                    <div className="measure-scale__chips measure-scale__chips--pair" role="radiogroup" onKeyDown={moveGroupFocus} aria-label="Scale kind" data-measure-scale-kind="true">
                       {chip('preset', 'Preset', !custom, () => setCustom(false), { 'data-measure-scale-kind-option': 'preset' })}
                       {chip('custom', 'Custom', custom, () => setCustom(true), { 'data-measure-scale-kind-option': 'custom' })}
                     </div>
@@ -363,7 +363,7 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
             {pageCount > 1 && !markMode && (
               <>
                 <div className="measure-scale__label">Apply to</div>
-                <div className="measure-scale__chips measure-scale__chips--apply" role="radiogroup" onKeyDown={moveGroupFocus} aria-label="Apply to" data-measure-apply-to="true">
+                <div className="measure-scale__chips measure-scale__chips--pair" role="radiogroup" onKeyDown={moveGroupFocus} aria-label="Apply to" data-measure-apply-to="true">
                   {chip('this-page', 'This page', !allPages, () => setAllPages(false), { 'data-measure-apply-to-option': 'page' })}
                   {chip('all-pages', `All ${pageCount} pages`, allPages, () => setAllPages(true), { 'data-measure-apply-to-option': 'all' })}
                 </div>

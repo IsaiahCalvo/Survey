@@ -574,7 +574,12 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
 
           <div data-on-ground="" style={{ padding: '12px 16px', borderTop: `1px solid ${C.rule}`, background: C.deep, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 11, color: C.muted, letterSpacing: 0, fontWeight: 600 }}>
-              {fresh ? <>{peopleCount} member{peopleCount === 1 ? '' : 's'} · {emailPending.length} pending · {linkCount} share link{linkCount === 1 ? '' : 's'}</> : null}
+              {/* A count of none is left out. */}
+              {fresh ? [
+                `${peopleCount} member${peopleCount === 1 ? '' : 's'}`,
+                emailPending.length ? `${emailPending.length} pending` : '',
+                linkCount ? `${linkCount} share link${linkCount === 1 ? '' : 's'}` : '',
+              ].filter(Boolean).join(' · ') : null}
             </span>
             <button onClick={onClose} className="hub-btn dialog-touch-pad">Done</button>
           </div>

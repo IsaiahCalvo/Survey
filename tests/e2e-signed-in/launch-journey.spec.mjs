@@ -175,7 +175,7 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   const guest = await inviteeContext.newPage();
   // The invite points to the public app. Follow its route on the local stack.
   await guest.goto(new URL(`${link.pathname}${link.search}${link.hash}`, page.url()).href);
-  await guest.getByRole('button', { name: 'Sign in to continue' }).click();
+  await guest.getByRole('button', { name: 'Sign in' }).click();
   await signUp(guest, invitee);
   await expect(guest.getByText('Welcome!')).toBeVisible({ timeout: 60_000 });
   await expect(guest.getByText('You now have viewer access to this document.')).toBeVisible();

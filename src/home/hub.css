@@ -1277,6 +1277,7 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
 
   /* A tab with nothing for the work row (My library, with no Company) keeps
      one row. The empty second row left a blank band above the divider. */
+  .survey-hub:has(.header > .actions > .documents-desktop-search):not(:has(.header .hub-mobile-search-actions)),
   .survey-hub:not(:has(.header > .actions > *)) {
     --mobile-header-h: calc((var(--mobile-header-pad-y) * 2) + var(--mobile-header-row-h) + 1px);
   }
@@ -1581,6 +1582,9 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   .survey-hub .actions > div {
     width: 100% !important;
   }
+
+  /* Documents with no file yet: its one button is in the empty page. */
+  .survey-hub .actions:has(> .documents-desktop-search):not(:has(> .hub-mobile-search-actions)) { display: none; }
 
   .survey-hub .hub-mobile-search-actions {
     display: flex !important;
@@ -2974,20 +2978,6 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
      lands where each row's content ends. */
   .survey-hub .projects-mobile-project-files-actions {
     margin-right: -9px;
-  }
-
-  .survey-hub .projects-mobile-handoff-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 8px 10px;
-    border-top: 1px solid var(--border);
-  }
-
-  .survey-hub .projects-mobile-handoff-actions .btn {
-    min-height: 36px;
-    font-size: 12px;
-    padding: 0 10px;
   }
 
   /* The file list sits flush in the card: the panel look moves off it. */
@@ -6325,8 +6315,14 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
   .projects-open-tools { flex: 1 1 100%; margin-left: 0; }
   .projects-open-search { flex: 1 1 auto; }
 }
+/* The tabs and, on Files, the files' own tools: one line, or two when narrow. */
+.projects-open-tabs { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--border); }
+.projects-open-tabs > .project-items-tabs { flex: 1 0 auto; border-bottom: 0; }
+.projects-open-tabs > .projects-open-tools { min-height: 40px; padding: 0 14px; }
 .projects-file-grid { grid-template-columns: 24px 40px minmax(0, 1fr) 90px 90px 28px; }
 .projects-file-thumb { display: flex; align-items: center; justify-content: center; min-width: 0; }
+/* A name takes two lines before it is cut, as on Documents. */
+.projects-file-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; overflow-wrap: anywhere; line-height: 16px; }
 /* Rows part with a line, as on Documents (owner, Nov 16: dividers between
    list rows). Inset to the row's rounded fill; none under the last row. */
 .survey-hub .projects-file-rows > :not(:last-child) [data-document-id].projects-file-grid { position: relative; }
@@ -6359,7 +6355,7 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
   transition: none !important;
 }
 @container (max-width: 480px) {
-  .projects-file-grid { grid-template-columns: 24px 32px minmax(0, 1fr) 34px 64px 28px; }
+  .projects-file-grid { grid-template-columns: 24px 32px minmax(0, 1fr) 36px 52px 28px; column-gap: 8px !important; }
   .projects-file-editor-name { display: none; }
 }
 
@@ -6454,6 +6450,17 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
   overflow-y: auto;
 }
 /* Archive: its dates sit at the bottom, over the buttons. */
+/* A file's name takes two lines before it is cut, as in the list beside it. */
+.hub-preview-name {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 700;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 .documents-preview-body.is-column { display: flex; flex-direction: column; }
 .documents-preview-open-hint {
   flex: none;

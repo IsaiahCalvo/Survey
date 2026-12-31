@@ -2,6 +2,7 @@
 // SharePoint connect", 2026-11-10). Each test is a way the connection broke or
 // cost a click, checked against real Microsoft where it could be (a guest in
 // Survey's M365 trial tenant) and pinned here with fakes.
+import { sheetSyncPublicBase } from '../supabase/functions/_shared/sheetSync/publicBase.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -194,7 +195,8 @@ test('the finish page only links to Microsoft\'s sign-in and Survey\'s own admin
   const good = run('?provider=msgraph&result=personal&retry=' + encodeURIComponent('https://login.microsoftonline.com/common/oauth2/v2.0/authorize?prompt=select_account'));
   assert.equal(good.retry.hidden, false);
   assert.match(good.retry.href, /^https:\/\/login\.microsoftonline\.com\//);
-  const ours = 'https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/sheet-sync/oauth/msgraph/admin';
+  const ours = `${sheetSyncPublicBase({ SUPABASE_URL: 'https://cvamwtpsuvxvjdnotbeg.supabase.co' })}/oauth/msgraph/admin`;
+  assert.equal(ours, 'https://accounts.kalvoe.com/drive/oauth/msgraph/admin');
   const admin = run('?provider=msgraph&result=cancelled&admin=' + encodeURIComponent(ours));
   assert.equal(admin.adminBox.hidden, false);
   assert.equal(admin.adminLink.textContent, ours);
@@ -204,6 +206,8 @@ test('the finish page only links to Microsoft\'s sign-in and Survey\'s own admin
     // Same path on a look-alike host: shown to an IT admin as "the approval link".
     'https://evil.example/functions/v1/sheet-sync/oauth/msgraph/admin',
     'https://attacker.supabase.co/functions/v1/sheet-sync/oauth/msgraph/admin',
+    'https://accounts.kalvoe.com.evil.example/drive/oauth/msgraph/admin',
+    'http://accounts.kalvoe.com/drive/oauth/msgraph/admin',
     `${ours}?next=https://evil.example`,
   ]) assert.equal(run('?provider=msgraph&result=cancelled&admin=' + encodeURIComponent(bad)).adminBox.hidden, true, bad);
   assert.equal(run('?provider=msgraph&result=admin_approved').title.textContent, 'Survey is approved');

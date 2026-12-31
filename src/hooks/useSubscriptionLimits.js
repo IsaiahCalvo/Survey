@@ -290,7 +290,8 @@ export const useSubscriptionLimits = () => {
     const k = 1024;
     const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${(bytes / Math.pow(k, i)).toFixed(i >= 2 ? 1 : 0)} ${sizes[i]}`;
+    // "10 GB", as the plan card says it, never "10.0 GB".
+    return `${(bytes / Math.pow(k, i)).toFixed(i >= 2 ? 1 : 0).replace(/\.0$/, '')} ${sizes[i]}`;
   }, []);
 
   /**

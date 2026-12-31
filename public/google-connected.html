@@ -148,12 +148,13 @@ p{margin:0}
   var retry = safeUrl(params.get('retry'), function (u) {
     return (u.protocol === 'https:' && u.hostname === 'login.microsoftonline.com') || local(u);
   });
-  // Survey's own functions host only (the link is shown to be sent to an IT
-  // admin, so a look-alike host in a crafted link must never appear here).
-  var FUNCTIONS_HOSTS = ['cvamwtpsuvxvjdnotbeg.supabase.co'];
+  // Kal Voe's own address only (functions/_lib/accountsDrive.js). The link is
+  // shown to be sent to an IT admin, so a look-alike host in a crafted link
+  // must never appear here. A local test stack keeps its own.
   var admin = safeUrl(params.get('admin'), function (u) {
-    var host = (u.protocol === 'https:' && FUNCTIONS_HOSTS.indexOf(u.hostname) >= 0) || local(u);
-    return host && !u.search && !u.hash && /^\/functions\/v1\/sheet-sync\/oauth\/msgraph\/admin$/.test(u.pathname);
+    if (u.search || u.hash) return false;
+    return (u.origin === 'https://accounts.kalvoe.com' && u.pathname === '/drive/oauth/msgraph/admin')
+      || (local(u) && u.pathname === '/functions/v1/sheet-sync/oauth/msgraph/admin');
   });
 
   // The desktop app waits on this computer. A refusal goes there and comes

@@ -189,8 +189,7 @@ for (const [layout, use] of Object.entries(LAYOUTS)) {
         // 6. Bookmarks: right-click a bookmark for Rename / Go to page / Delete.
         await button(page, 'Bookmarks').click();
         await button(page, 'Add bookmark').click();
-        await page.getByPlaceholder('Bookmark name').fill('Door schedule');
-        await button(page, 'Current page').click();
+        await page.getByRole('textbox', { name: 'Bookmark name' }).fill('Door schedule');
         await button(page, 'Create').click();
         const bookmark = visible(page.locator('[data-bookmark-drag-row]').filter({ hasText: 'Door schedule' }));
         await expect(bookmark).toBeVisible();

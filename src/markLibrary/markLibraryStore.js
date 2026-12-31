@@ -81,6 +81,7 @@ export function createMarkLibraryStore({
   let state = {
     userId: null,
     projectId: null,
+    authorName: '', // whose name a review stamp's card shows
     personal: { status: 'idle', items: [] },
     project: { status: 'idle', items: [] },
     access: EMPTY_ACCESS,
@@ -286,7 +287,8 @@ export function createMarkLibraryStore({
      * nothing by itself (KAL-853): the library is read when something that
      * shows it retains the store.
      */
-    setContext({ userId = null, projectId = null } = {}) {
+    setContext({ userId = null, projectId = null, authorName = '' } = {}) {
+      if (authorName !== state.authorName) set({ authorName });
       if (userId === state.userId && projectId === state.projectId) return;
       const userChanged = userId !== state.userId;
       state = {

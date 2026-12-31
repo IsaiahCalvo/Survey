@@ -29,7 +29,7 @@ test('file menu wires Delete and Share to the check', () => {
   assert.match(src, /can=\{manageCan\(selectedFiles, open, user\?\.id\)\}/);
 });
 
-test('project menu: Share/Delete/Add member are owner-only', async () => {
+test('project menu: Share and Delete are owner-only', async () => {
   const { canManageProject } = await import('../src/home/projectFilePermissions.js');
   assert.equal(canManageProject(owned, 'owner'), true);
   assert.equal(canManageProject({ user_id: 'x', my_role: 'owner' }, 'me'), true);
@@ -39,7 +39,8 @@ test('project menu: Share/Delete/Add member are owner-only', async () => {
   assert.match(src, /canManageProject\(proj, user\?\.id\)/);
   assert.match(src, /label: 'Share', reason: ownerOnly/);
   assert.match(src, /label: 'Delete', danger: true, reason: ownerOnly/);
-  assert.match(src, /label: 'Add member', reason: ownerOnly/);
+  // Share adds a member and makes a link; the menu doesn't say it three times (KAL-1076).
+  assert.doesNotMatch(src, /label: 'Add member'|label: 'Get link'/);
 });
 
 test('projects select bar: Share/Delete are owner-only (phone + desktop)', async () => {

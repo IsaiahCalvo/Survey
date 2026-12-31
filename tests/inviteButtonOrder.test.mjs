@@ -14,6 +14,6 @@ test('Skip for now sits beside Save and continue, before it', () => {
 });
 
 test('the plain button comes before the main one', () => {
-  assert.ok(page.indexOf('>Sign in to continue<') < page.indexOf('>Create free account<'));
+  assert.ok(page.indexOf('>Sign in<') < page.indexOf('>Create free account<'));
   assert.ok(page.indexOf('>Back to Survey<') < page.indexOf('{openLabel}'));
 });

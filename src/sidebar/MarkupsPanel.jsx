@@ -5,7 +5,7 @@
  * search and export; Survey only had History (changes, not marks).
  *
  * Search by words (kind, text, measurement, "p3", author), narrow by kind,
- * person or layer or to measurements only, see the measurements' totals,
+ * person or layer, see the measurements' totals,
  * click a row to go to the mark and pick it, copy the list as CSV (with each
  * measurement's quantity and unit). Reads the live page lists, so it follows
  * edits as they happen. Pure rules: utils/markupList.js.
@@ -23,7 +23,8 @@ import { listMenuPointFrom } from '../utils/listContextMenu.js';
 import { useListGlide } from '../utils/listGlide.js';
 import { copyText } from '../utils/appContextMenuItems.js';
 import { isFeatureOn } from '../featureFlags.js';
-import { needsSwatchHairline, whiteSwatchEdge } from '../utils/quickStylePresets.js';
+import { swatchRingColour } from '../utils/quickStylePresets.js';
+import { markKindGlyph } from '../utils/markKind.js';
 import { markNotePreview } from '../utils/markNote.js';
 import { listCommentPeople } from '../services/markComments.js';
 import {
@@ -38,6 +39,8 @@ import {
 } from '../utils/markupList.js';
 
 const GROUP_BY_KEY = 'survey:markups-group-by';
+// The menu wears its own words ("Group by kind"), so no label stands beside it.
+const GROUP_BY_OPTIONS = MARKUP_GROUPINGS.map((g) => ({ value: g.value, label: `Group by ${g.label.toLowerCase()}` }));
 
 function safeName(name) {
   return String(name || 'document').replace(/\.pdf$/i, '').replace(/[^\w.-]+/g, '_').slice(0, 80) || 'document';
@@ -84,7 +87,6 @@ export default function MarkupsPanel({
   const [kinds, setKinds] = useState(() => new Set());
   const [author, setAuthor] = useState('');
   const [layer, setLayer] = useState('');
-  const [measuresOnly, setMeasuresOnly] = useState(false);
   const [closed, setClosed] = useState(() => new Set());
   const [people, setPeople] = useState([]);
   // Right-click on a row: its own actions, never the browser's menu.
@@ -134,21 +136,19 @@ export default function MarkupsPanel({
     return [...seen.entries()].map(([id, label]) => ({ id, label }));
   }, [rows]);
   const manyLayers = layers.length > 1;
-  const hasMeasures = useMemo(() => rows.some((r) => r.measure), [rows]);
   const shown = useMemo(() => filterMarkupRows(rows, {
     query,
     kinds,
     authors: author ? new Set(labelFor(author) === 'You' ? rows.map((r) => r.authorId || '').filter((id) => labelFor(id || null) === 'You') : [author]) : null,
     layers: layer ? new Set([layer]) : null,
-    measuresOnly,
     labelFor,
-  }), [rows, query, kinds, author, layer, measuresOnly, labelFor]);
+  }), [rows, query, kinds, author, layer, labelFor]);
   const groups = useMemo(() => groupMarkupRows(shown, { by: groupBy, labelFor }), [shown, groupBy, labelFor]);
   const totals = useMemo(() => markupTotals(shown), [shown]);
 
   // Somebody else's mark, or your own, makes room in the list in one glide.
   const panelRef = useRef(null);
-  useListGlide(panelRef, groups, `${isActive} ${query} ${[...kinds]} ${author} ${layer} ${measuresOnly} ${groupBy}`);
+  useListGlide(panelRef, groups, `${isActive} ${query} ${[...kinds]} ${author} ${layer} ${groupBy}`);
 
   const toggleKind = (kind) => setKinds((prev) => {
     const next = new Set(prev);
@@ -182,11 +182,15 @@ export default function MarkupsPanel({
     }
   };
 
-  const narrowed = kinds.size > 0 || author || layer || measuresOnly;
+  const narrowed = kinds.size > 0 || author || layer;
   const filtered = query || narrowed;
   // A search with no hit says so in words, under the count.
   const noMatch = Boolean(query.trim()) && rows.length > 0 && shown.length === 0;
-  const clearFilters = () => { setQuery(''); setKinds(new Set()); setAuthor(''); setLayer(''); setMeasuresOnly(false); };
+  const clearFilters = () => { setQuery(''); setKinds(new Set()); setAuthor(''); setLayer(''); };
+  // The kinds stand on one line; a mouse wheel over them moves them sideways.
+  const slideChips = (event) => {
+    if (!event.deltaX && event.deltaY) event.currentTarget.scrollLeft += event.deltaY;
+  };
   const csvTip = tip('Save this list as CSV', 'below');
 
   return (
@@ -223,8 +227,40 @@ export default function MarkupsPanel({
       </div>
       )}
 
+      {rows.length > 0 && (groupByOn || authors.length > 1 || manyLayers) && (
+        <div className="markups-panel__menus" data-glide="menus">
+          {groupByOn && (
+            <div data-markups-group-by="true">
+              <ValueSelect label="Group by" size="sm" value={groupBy} options={GROUP_BY_OPTIONS} onChange={setGroupBy} />
+            </div>
+          )}
+          {authors.length > 1 && (
+            <div>
+              <ValueSelect
+                label="Made by"
+                size="sm"
+                value={author}
+                options={[{ value: '', label: 'Everyone' }, ...authors.map((a) => ({ value: a.id, label: a.label }))]}
+                onChange={setAuthor}
+              />
+            </div>
+          )}
+          {manyLayers && (
+            <div data-markups-more-filters="true">
+              <ValueSelect
+                label="Layer"
+                size="sm"
+                value={layer}
+                options={[{ value: '', label: 'All layers' }, ...layers.map((l) => ({ value: l.id, label: l.label }))]}
+                onChange={setLayer}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
       {kindCounts.length > 1 && (
-        <div className="markups-panel__chips" role="group" aria-label="Show kinds">
+        <div className="markups-panel__chips" role="group" aria-label="Show kinds" onWheel={slideChips}>
           {kindCounts.map((k) => (
             <button
               key={k.kind}
@@ -235,63 +271,9 @@ export default function MarkupsPanel({
               data-glide={`chip ${k.kind}`}
               onClick={() => toggleKind(k.kind)}
             >
-              {k.label} <span className="markups-panel__count">{k.count}</span>
+              {k.label} <span className="markups-panel__count">{k.count.toLocaleString()}</span>
             </button>
           ))}
-        </div>
-      )}
-
-      {groupByOn && rows.length > 0 && (
-        <div className="markups-panel__author" data-glide="group-by" data-markups-group-by="true">
-          <span aria-hidden="true">Group by</span>
-          <ValueSelect
-            label="Group by"
-            size="sm"
-            value={groupBy}
-            options={MARKUP_GROUPINGS}
-            onChange={setGroupBy}
-          />
-        </div>
-      )}
-
-      {authors.length > 1 && (
-        <div className="markups-panel__author" data-glide="by">
-          <span aria-hidden="true">By</span>
-          <ValueSelect
-            label="Made by"
-            size="sm"
-            value={author}
-            options={[{ value: '', label: 'Everyone' }, ...authors.map((a) => ({ value: a.id, label: a.label }))]}
-            onChange={setAuthor}
-          />
-        </div>
-      )}
-
-      {(manyLayers || hasMeasures) && (
-        <div className="markups-panel__author" data-glide="more" data-markups-more-filters="true">
-          {manyLayers && (
-            <>
-              <span aria-hidden="true">Layer</span>
-              <ValueSelect
-                label="Layer"
-                size="sm"
-                value={layer}
-                options={[{ value: '', label: 'All layers' }, ...layers.map((l) => ({ value: l.id, label: l.label }))]}
-                onChange={setLayer}
-              />
-            </>
-          )}
-          {hasMeasures && (
-            <button
-              type="button"
-              className={`markups-panel__chip${measuresOnly ? ' is-on' : ''}`}
-              aria-pressed={measuresOnly ? 'true' : 'false'}
-              data-markups-measures-only="true"
-              onClick={() => setMeasuresOnly((on) => !on)}
-            >
-              Measurements only
-            </button>
-          )}
         </div>
       )}
 
@@ -303,8 +285,8 @@ export default function MarkupsPanel({
             ? `No annotations yet. The ${surveyMarkerCount} Survey ${surveyMarkerCount === 1 ? 'Marker is' : 'Markers are'} listed in the Survey panel.`
             : 'No annotations yet. Marks you draw show up here.')
           : filtered
-            ? (noMatch ? 'No annotations match your search.' : `${shown.length} of ${rows.length} annotations`)
-            : `${rows.length} ${rows.length === 1 ? 'annotation' : 'annotations'}`}
+            ? (noMatch ? 'No annotations match your search.' : `${shown.length.toLocaleString()} of ${rows.length.toLocaleString()} annotations`)
+            : `${rows.length.toLocaleString()} ${rows.length === 1 ? 'annotation' : 'annotations'}`}
         {filtered && rows.length > 0 && (!noMatch || narrowed) && (
           <button type="button" className="markups-panel__clear" onClick={clearFilters}>
             Clear
@@ -366,7 +348,10 @@ export default function MarkupsPanel({
                     if (point) setRowMenu({ row, ...point });
                   }}
                 >
-                  <span className={`markups-panel__dot${needsSwatchHairline(row.color) ? ' has-hairline' : ''}${whiteSwatchEdge(row.color)}`} style={{ background: row.color || 'var(--text-3)' }} aria-hidden="true" />
+                  {/* What the mark is, in its own colour, as in Drawboard's list. */}
+                  <span className="markups-panel__glyph" style={{ color: row.color ? swatchRingColour(row.color) : 'var(--text-3)' }} aria-hidden="true">
+                    <Icon name={markKindGlyph(row.kind)} size={16} color="currentColor" />
+                  </span>
                   <span className="markups-panel__main">
                     <span className="markups-panel__title">
                       {/* A caption that already holds the reading ("Room 101 · 17' 0\"")
