@@ -12,12 +12,13 @@ const PAGE = { width: 1224, height: 792, rotation: 0 };
 const at = (hour) => `2026-12-31T0${hour}:00:00.000Z`;
 const template = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-cam', name: 'Camera', checklist: [] }] }] };
 const DEVICES = ['dev-1', 'dev-2'];
+const PLOT_HAS = { 'dev-1': ['C-1', 'B01', 'job-1-0'], 'dev-2': ['C-2', 'B01', 'job-1-1'] };
 
 /** One drawing with two devices. `walk` and `plot` send what each has on them now, `said` what Plot last heard from the walk. */
 function drawing() {
   const doc = {
     documentId: 'd', name: 'Job - B01.pdf', filePath: 'd', markers: {}, importedMarkups: null, sentToPlot: null, measureScales: null, marks: {}, ownPages: null, versions: [], sentAt: {},
-    plotJob: { jobId: 'job-1', name: 'Job', pages: [{ pageNumber: 1, pageId: 'B01', page: PAGE }], devices: {} },
+    plotJob: { jobId: 'job-1', name: 'Job', pages: [{ pageNumber: 1, pageId: 'B01', page: PAGE }], devices: PLOT_HAS },
   };
   const send = async (jobId, sentAt, has, said) => {
     const fromPlot = jobId === 'job-1';
@@ -28,6 +29,7 @@ function drawing() {
     const { markers } = buildWalkMarkers({
       nodes, nodeTypes: [{ id: 'nt', name: 'Camera' }], template, moduleId: 'm1', categoryFor: { nt: 'c-cam' }, pageSize: () => PAGE,
       existingMarkers: doc.markers, newId: () => `m${Object.keys(doc.markers).length}-${Math.random()}`, jobId, walkCameAt: doc.sentAt,
+      newToJob: () => fromPlot && !doc.sentAt[jobId], fromWalkApp: !fromPlot, thisWalk: fromPlot ? null : { id: jobId, at: sentAt }, plotDevices: !fromPlot && doc.sentAt['job-1'] ? PLOT_HAS : null,
     });
     doc.markers = { ...doc.markers, ...markers };
     const ids = [...new Set(has.flat())];
@@ -85,6 +87,17 @@ test('a photo of the walk\u2019s that the crew moves is told at once, and one th
   await two.walk(at(2), [[], ['p1']]);
   assert.deepEqual(two.on(), [[], ['p1']]);
   assert.equal((await two.back())?.items['dev-1'], undefined);
+});
+
+test('a photo of the walk\u2019s that the crew moves, tells, and moves back goes back in Plot too', async () => {
+  const one = drawing();
+  await one.plot(at(1), [['p1'], []], { at: at(1), has: [['p1'], []] });
+  await one.walk(at(2), [['p1'], []]);
+  one.crew('p1', 'dev-2');
+  await one.back();
+  await one.plot(at(3), [[], ['p1']], { at: at(1), has: [['p1'], []] });
+  one.crew('p1', 'dev-1');
+  assert.deepEqual((await one.back()).items, { 'dev-1': { has: ['p1'], off: undefined }, 'dev-2': { has: [], off: ['p1'] } });
 });
 
 test('an older list in Plot\u2019s job brings back nothing the walk moved or deleted since', async () => {

@@ -344,8 +344,9 @@ function mediaNews(documents, jobId) {
     },
     also(marker, id) {
       const { off, since } = wentOf.get(marker) || none;
-      const listed = listedOn(marker).includes(id);
-      return off[id] !== undefined ? !listed || off[id] === since : !listed && known.has(id);
+      // One the crew took off and told of is off in Plot too until its own job says otherwise, whatever the walk still has here.
+      if (off[id] !== undefined) return off[id] === since || !marker.suiteWalkBaseline?.mediaFrom?.[jobId]?.includes(id);
+      return !listedOn(marker).includes(id) && known.has(id);
     },
   };
 }
