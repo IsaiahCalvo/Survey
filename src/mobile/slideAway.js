@@ -14,7 +14,11 @@ export function slideAway(sheet, backdrop) {
       if (name === 'id' || name === 'data-testid' || (el === copy && (name === 'role' || name.startsWith('data-')))) el.removeAttribute(name);
     }
   }
+  // It keeps the size and the dim it had, whatever rules those came from.
+  copy.style.height = `${sheet.offsetHeight}px`;
+  copy.style.maxHeight = 'none';
   const dim = backdrop?.cloneNode(false);
+  const shade = backdrop ? getComputedStyle(backdrop).opacity : 1;
   const timing = { duration: SHEET_CLOSE_MS, easing: SHEET_CLOSE_EASING, fill: 'forwards' };
   for (const el of [dim, copy]) {
     if (!el) continue;
@@ -25,7 +29,7 @@ export function slideAway(sheet, backdrop) {
     document.body.appendChild(el);
     const slide = el === copy
       ? [{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }]
-      : [{ opacity: 1 }, { opacity: 0 }];
+      : [{ opacity: shade }, { opacity: 0 }];
     el.animate(slide, timing);
     setTimeout(() => el.remove(), SHEET_CLOSE_MS);
   }
