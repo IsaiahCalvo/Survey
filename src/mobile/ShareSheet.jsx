@@ -68,10 +68,12 @@ function ShareRows({ rows, close }) {
   );
 }
 
+/** A pressed row takes the drawer away at once and a copy slides down, so Share
+    can be pressed again while its file is on the way. */
 export default function ShareSheet({ open, onClose, rows }) {
   return (
     <PhoneSheet open={open} onClose={onClose} title="Share" label="Share or export" className="is-share" data-share-sheet="true">
-      {(close) => <ShareRows rows={rows} close={close} />}
+      <ShareRows rows={rows} close={onClose} />
     </PhoneSheet>
   );
 }
