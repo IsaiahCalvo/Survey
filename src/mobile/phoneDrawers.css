@@ -40,9 +40,9 @@ html[data-theme='light'] .mobile-tool-sheet {
 /* One row on its own (Text alignment, while typing). */
 .mobile-tool-sheet.is-short { min-height: 0; }
 .mobile-tool-sheet.for-shape { min-height: 457px; }
-.mobile-tool-sheet.for-measure:has([data-preview='area'], [data-preview='perimeter']) { min-height: 469px; }
+.mobile-tool-sheet.for-measure:has([data-preview='area'], [data-preview='perimeter'], [data-preview='wall'], [data-preview='volume']) { min-height: 469px; }
 .mobile-tool-sheet.for-text { min-height: 484px; }
-.mobile-tool-sheet.for-callout { min-height: 487px; }
+.mobile-tool-sheet.for-callout { min-height: 510px; }
 
 .mobile-tool-sheet > .mobile-pdf-sheet__handle {
   display: flex;
