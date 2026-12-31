@@ -25,3 +25,41 @@ export function scrollToSpot(spot, { viewWidth, viewHeight, inset = 0, page, max
     top: clamp(page.top + spot.y * page.height - inset - (viewHeight - inset) / 2, maxTop),
   };
 }
+
+/**
+ * A phone can hand over its new edges (the camera's strip moves to the side) a
+ * moment before or after it turns, with no resize of the window. The page's
+ * room changed all the same, so everything that measures on a resize is told.
+ * One watch for the whole window, however many documents are open.
+ */
+let edgeWatch = null;
+export function watchPhoneEdges(win = globalThis.window) {
+  const doc = win?.document;
+  if (!doc?.body || typeof win.ResizeObserver !== 'function') return () => {};
+  if (!edgeWatch) {
+    const node = doc.createElement('div');
+    node.setAttribute('aria-hidden', 'true');
+    node.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;'
+      + 'width:env(safe-area-inset-left,0px);height:env(safe-area-inset-top,0px)';
+    let was = null;
+    const observer = new win.ResizeObserver(() => {
+      const now = `${node.offsetWidth}x${node.offsetHeight}`;
+      if (was !== null && was !== now) win.dispatchEvent(new win.Event('resize'));
+      was = now;
+    });
+    doc.body.append(node);
+    observer.observe(node);
+    edgeWatch = { users: 0, stop: () => { observer.disconnect(); node.remove(); } };
+  }
+  const watch = edgeWatch;
+  watch.users += 1;
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    watch.users -= 1;
+    if (watch.users > 0) return;
+    watch.stop();
+    if (edgeWatch === watch) edgeWatch = null;
+  };
+}

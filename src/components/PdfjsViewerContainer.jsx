@@ -174,7 +174,7 @@ import {
   subscribeViewerSideOccluders,
 } from '../utils/viewerSideOverlay.js';
 import { NO_BAND_RETURN, bandReturnStep } from '../utils/bandReturn.js';
-import { isTurn, scrollToSpot, spotInMiddle } from '../utils/turnedView.js';
+import { isTurn, scrollToSpot, spotInMiddle, watchPhoneEdges } from '../utils/turnedView.js';
 import { applyUniformLineWeight, isIgnoreLineWeightOn, uniformLineWeightKeySuffix, useIgnoreLineWeight } from '../utils/pdfLineWeight';
 import { useScreenDensity } from '../hooks/useScreenDensity.js';
 import { packPageSizes, unpackPageSizes } from '../utils/pageSizeRuns.js';
@@ -2882,11 +2882,29 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   useLayoutEffect(() => {
     const el = scrollerRef.current;
     if (!el) return undefined;
+    let turnedAt = -Infinity;
     const update = () => {
       // A hidden tab has no viewport; keep its last measured page window.
       if (isInTabBehind(el)) return;
       restoreFrontScroll();
       holdTurnedViewRef.current?.();
+      // The page stood where its last fit put it when the view changed size: the
+      // browser may cut that scroll before the fit that follows (zoomToScale).
+      const stood = steadyScrollRef.current;
+      const fit = lastFitRef.current;
+      if (stood && fit?.landedTop != null && !fit.pageLeft && stood.scale === scaleRef.current
+        && (el.clientWidth !== containerWRef.current || el.clientHeight !== containerHRef.current)
+        && Math.abs(stood.top - fit.landedTop) < 2) fit.stoodAt = performance.now();
+      // The header settles into its new width a beat after a turn, which gives
+      // the page more room with no resize of the window: fit it again.
+      if (isPhoneLayout()) {
+        if (isTurn(containerWRef.current, el.clientWidth)) turnedAt = performance.now();
+        const fitted = lastFitRef.current;
+        if (fitted && performance.now() - turnedAt < 1000
+          && fitted.viewW === el.clientWidth && fitted.viewH !== el.clientHeight) {
+          window.dispatchEvent(new Event('resize'));
+        }
+      }
       if (el.clientWidth > 0) setContainerW(el.clientWidth);
       // containerH drives padTop (vertical centering). Guard against a 0 height
       // during mount/teardown so padTop doesn't transiently center against nothing.
@@ -2902,6 +2920,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  useEffect(() => (isMobileSurface ? watchPhoneEdges() : undefined), [isMobileSurface]);
 
   // The tool bar folding away or back moves the viewer's top edge
   // (holdPagesThroughEdgeChange): take the new height in that same frame and
@@ -3537,7 +3556,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       if (!isInTabBehind(el)) {
         frontScrollRef.current = { top: el.scrollTop, left: el.scrollLeft };
         // Not the browser's own cut when the view changes size.
-        if (el.clientWidth === containerWRef.current) steadyScrollRef.current = { ...frontScrollRef.current };
+        if (el.clientWidth === containerWRef.current && el.clientHeight === containerHRef.current) {
+          steadyScrollRef.current = { ...frontScrollRef.current, scale: scaleRef.current, width: el.clientWidth };
+        }
       }
       markMoving();
       if (raf) return;
@@ -3587,6 +3608,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const maxTop = Math.max(0, el.scrollHeight - el.clientHeight);
     el.scrollLeft = Math.min(Math.max(0, p.left), maxLeft);
     el.scrollTop = Math.min(Math.max(0, p.top), maxTop);
+    const landed = lastFitRef.current;
+    if (landed?.landingAnchor === p) {
+      landed.landingAnchor = null;
+      if (!p.wheelFrom && !landed.pageLeft) landed.landedTop = el.scrollTop;
+    }
     // Phone rubber band: whatever the browser's own clamp did differently from
     // the planned scroll is folded into the visual leftover (release spring) or
     // the live gesture's scroll origin (mid-pinch rebase), so it never shows as
@@ -3731,6 +3757,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const kept = turnedSpotRef.current;
     const el = scrollerRef.current;
     const dims = dimsPtRef.current;
+    // A taller view cut the scroll before its pages had their new room (a phone
+    // hands over its new edges a moment after it turns): undo the cut.
+    const steady = steadyScrollRef.current;
+    if (el && steady && isMobileSurface && !pendingAnchorRef.current && !isInTabBehind(el)
+      && steady.width === el.clientWidth && steady.scale === scaleRef.current && el.scrollTop < steady.top) {
+      el.scrollTop = steady.top;
+    }
     if (!kept || kept.landed || !el) return;
     if (kept.scale !== scaleRef.current || !dims[kept.index]) { turnedSpotRef.current = null; return; }
     const sc = kept.scale;
@@ -6651,9 +6684,18 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const inset = Math.min(topInsetRef.current, el.clientHeight);
     // Nobody has scrolled yet and no other move is waiting (see firstFit below).
     const untouched = el.scrollTop === 0 && !pendingAnchorRef.current;
-    const atLastLanding = lastFit?.landedTop != null && !pendingAnchorRef.current
-      && Math.abs(el.scrollTop - Math.min(lastFit.landedTop, el.scrollHeight - el.clientHeight)) < 2;
-    const topBefore = el.scrollTop;
+    // (Or the last fit's own landing is still on its way: a turned phone can
+    // fit twice in a row.)
+    // A view that changed size may have cut the scroll already: ask where it
+    // stood before that.
+    const steady = steadyScrollRef.current;
+    const cut = steady && steady.scale === before && el.scrollTop < steady.top
+      && (el.clientWidth !== containerWRef.current || el.clientHeight !== containerHRef.current);
+    const topBefore = cut ? steady.top : el.scrollTop;
+    const atLastLanding = lastFit?.landedTop != null && (pendingAnchorRef.current
+      ? pendingAnchorRef.current === lastFit.landingAnchor
+      : performance.now() - (lastFit.stoodAt ?? -Infinity) < 1000
+        || Math.abs(topBefore - (cut ? lastFit.landedTop : Math.min(lastFit.landedTop, el.scrollHeight - el.clientHeight))) < 2);
     applyAnchoredScale(newScale, side.left + bandW / 2, inset + (el.clientHeight - inset) / 2);
     if (isFit && lastFitRef.current) lastFitRef.current.scale = scaleRef.current;
     // A panel that closes again puts the page back where it was before it
@@ -6766,6 +6808,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           left: landLeft,
         };
       }
+    }
+    if (landTop != null && lastFitRef.current) {
+      const landed = lastFitRef.current;
+      landed.landedTop = pendingAnchorRef.current ? landTop : el.scrollTop;
+      landed.landingAnchor = pendingAnchorRef.current;
     }
     // KAL-819 (owner 2026-11-17: every app must feel right, motion
     // included): a panel opening or closing re-fits the page in one commit,

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isTurn, scrollToSpot, spotInMiddle } from '../src/utils/turnedView.js';
+import { isTurn, scrollToSpot, spotInMiddle, watchPhoneEdges } from '../src/utils/turnedView.js';
 
 const tall = { viewWidth: 357, viewHeight: 678, inset: 0 };
 const wide = { viewWidth: 816, viewHeight: 278, inset: 0 };
@@ -31,4 +31,31 @@ test('a turn is a big change of width, not a bar or a rail', () => {
   assert.equal(isTurn(357, 816), true);
   assert.equal(isTurn(357, 360), false);
   assert.equal(isTurn(0, 816), false);
+});
+
+test('new phone edges with no window resize are told as one, and the watch ends with its last user', () => {
+  const box = { offsetWidth: 0, offsetHeight: 59, style: {}, setAttribute() {}, remove() { box.gone = true; } };
+  const heard = [];
+  let fire = null;
+  let watches = 0;
+  const win = {
+    document: { body: { append() {} }, createElement: () => box },
+    ResizeObserver: class { constructor(cb) { fire = cb; watches += 1; } observe() {} disconnect() {} },
+    Event: class { constructor(type) { this.type = type; } },
+    dispatchEvent: (event) => heard.push(event.type),
+  };
+  const first = watchPhoneEdges(win);
+  const second = watchPhoneEdges(win);
+  assert.equal(watches, 1);
+  fire();
+  assert.deepEqual(heard, [], 'the first measure is no change');
+  Object.assign(box, { offsetWidth: 59, offsetHeight: 0 });
+  fire();
+  fire();
+  assert.deepEqual(heard, ['resize']);
+  first();
+  first();
+  assert.equal(box.gone, undefined);
+  second();
+  assert.equal(box.gone, true);
 });
