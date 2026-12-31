@@ -2863,6 +2863,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // view's old size, and the spot to put back once the new one is laid out.
   const steadyScrollRef = useRef(null);
   const turnedSpotRef = useRef(null);
+  const cutLandingRef = useRef(null);
   const holdTurnedViewRef = useRef(null);
   const restoreFrontScroll = useCallback(() => {
     const el = scrollerRef.current;
@@ -3608,6 +3609,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const maxTop = Math.max(0, el.scrollHeight - el.clientHeight);
     el.scrollLeft = Math.min(Math.max(0, p.left), maxLeft);
     el.scrollTop = Math.min(Math.max(0, p.top), maxTop);
+    // Laid out for the view's old height: a taller view cuts this landing.
+    cutLandingRef.current = p.top > maxTop + 0.5 && el.clientHeight !== containerHRef.current
+      ? { scale, top: p.top, stands: el.scrollTop } : null;
     const landed = lastFitRef.current;
     if (landed?.landingAnchor === p) {
       landed.landingAnchor = null;
@@ -3753,6 +3757,17 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       spot: spotInMiddle({ scrollLeft: from.left, scrollTop: from.top, viewWidth, viewHeight, inset, page }),
     };
   };
+  // The view's new height is laid out: the fit's landing that the old one cut
+  // short ends where it was meant to (an iPad turned on its side and back kept
+  // its page a tool bar's height low, KAL-1018).
+  useLayoutEffect(() => {
+    const cut = cutLandingRef.current;
+    const el = scrollerRef.current;
+    cutLandingRef.current = null;
+    if (!cut || !el || pendingAnchorRef.current || cut.scale !== scaleRef.current || Math.abs(el.scrollTop - cut.stands) > 0.5) return;
+    el.scrollTop = cut.top;
+    if (lastFitRef.current?.landedTop === cut.stands) lastFitRef.current.landedTop = el.scrollTop;
+  }, [containerH]);
   useLayoutEffect(() => {
     const kept = turnedSpotRef.current;
     const el = scrollerRef.current;

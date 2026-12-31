@@ -31,6 +31,8 @@ import {
   SENT_AT_META,
   WALK_DEVICES_META,
   WALK_PAGES_META,
+  PLAN_DRAWN_META,
+  PLOT_WALK_PAGE_META,
   PLAN_FROM_META,
   SENT_TO_PLOT_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
@@ -1276,6 +1278,8 @@ async function sendDrawings({
                 fromWalkApp: walk.source !== 'Plot',
                 plotDevices: jobHere?.devices || null,
                 renames,
+                walkCameAt: handle.getMeta?.(SENT_AT_META) || null,
+                thisWalk: walk.source !== 'Plot' && walk.walk?.id ? { id: walk.walk.id, at: walk.sentAt || new Date().toISOString() } : null,
                 toldPlot: walk.source === 'Plot' ? handle.getMeta?.(SENT_TO_PLOT_META)?.[walk.walk?.id]?.told?.devices || null : null,
                 newToJob: (suiteId) => plotPages.length > 0 && (!jobHere || Boolean(jobHere.devices && !jobHere.devices[suiteId])),
               });
@@ -1331,6 +1335,9 @@ async function sendDrawings({
             if (walk.walk?.id && typeof handle.setMeta === 'function') handle.setMeta(SENT_AT_META, { ...handle.getMeta?.(SENT_AT_META), [walk.walk.id]: walk.sentAt || new Date().toISOString() });
             // Not when the crew's own plan stays on top (`lastSent`): the last one that came is still the older one.
             if (typeof handle.setMeta === 'function' && !part.keepPlan && !doc.keepPlan && handle.getMeta?.(PLAN_FROM_META) !== doc.id) handle.setMeta(PLAN_FROM_META, doc.id);
+            for (const [key, now] of plotPages.length && typeof handle.setMeta === 'function' ? [[PLAN_DRAWN_META, floor.drawn], [PLOT_WALK_PAGE_META, floor.walkPage]] : []) {
+              if ((handle.getMeta?.(key) || null) !== (now || null)) handle.setMeta(key, now || null);
+            }
             const arrivedIn = projectId || NO_PROJECT;
             if (typeof handle.setMeta === 'function' && handle.getMeta?.(ARRIVED_IN_META) !== arrivedIn) handle.setMeta(ARRIVED_IN_META, arrivedIn);
             const saidPages = (floorPageLocations || []).map((row) => String(Number(row?.page_index ?? row?.pageIndex) + 1));

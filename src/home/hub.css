@@ -476,7 +476,7 @@ html[data-theme="light"] .survey-hub {
      paints 13px / 32px inline. iOS Safari zooms the page on focus of any
      field under 16px, and a finger needs 44, so touch screens get both. */
   .dialog-prompt-input {
-    font-size: 16px !important;
+    font-size: var(--touch-field-size, 16px) !important;
     height: 44px !important;
   }
 }
@@ -5759,7 +5759,7 @@ button[aria-label="Edit color"]:active > span,
    the hidden twin that sizes a text-wide field follows the same rule, or the
    field would come out narrower than its own text. */
 html[data-mobile-viewport="locked"] .hub-autowidth::after {
-  font-size: max(16px, 1em);
+  font-size: max(var(--touch-field-size, 16px), 1em);
 }
 /* A pick list takes no typing, so it keeps its own 13px: at 16 it was the
    biggest word on the page. */

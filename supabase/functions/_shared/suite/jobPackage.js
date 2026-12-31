@@ -237,6 +237,10 @@ export function jobToWalk(manifest, library = []) {
       const onSheet = walkPageBox(page.plan?.walk);
       const startedAs = pageStartedHere(page.plan?.walk);
       if (startedAs) floorFor(page).startedAs ??= startedAs;
+      const drawn = clean(page.plan?.drawn);
+      if (drawn) floorFor(page).drawn = drawn;
+      const ofWalk = clean(page.plan?.walk?.page);
+      if (ofWalk) floorFor(page).walkPage = ofWalk;
       (floorFor(page).plotPages ??= []).push({
         pageNumber: pageInFile.get(page) + 1,
         pageId: clean(page.pageId),
@@ -317,6 +321,8 @@ export function jobToWalk(manifest, library = []) {
       // (KAL-758). Only job files carry it.
       origin_page_id: tracked ? clean(page.pageId) : null,
       ...(tracked && raw.taken && typeof raw.taken === 'object' ? { taken: raw.taken } : {}),
+      // What the walk last told Plot of it, and when, for a walk that comes here by itself too.
+      ...(tracked && clean(job.walkSentAt?.[raw.walk?.from]) ? { walk_said: { id: clean(job.walkIds?.[raw.walk.from]), at: clean(job.walkSentAt[raw.walk.from]), location: clean(raw.walk.location) || '', note: clean(raw.walk.note) || '' } } : {}),
     });
   };
   for (const item of list(manifest?.items)) addNode(item, { tracked: true });

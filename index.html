@@ -157,12 +157,17 @@
          so desktop and ordinary desktop web rendering remain unchanged.
          Not the form fields of a PDF: their size is the file's own, in page
          units, and this rule drew every answer at 16 (KAL-1018). The viewport
-         above says user-scalable=no, so focusing one never zooms. */
-      html[data-mobile-viewport="locked"] input:not([type="hidden"]):not(.pdfjsFormLayer *),
-      html[data-mobile-viewport="locked"] textarea:not(.pdfjsFormLayer *),
-      html[data-mobile-viewport="locked"] select:not(.pdfjsFormLayer *),
-      html[data-mobile-viewport="locked"] [contenteditable="true"] {
-        font-size: max(16px, 1em) !important;
+         above says user-scalable=no, so focusing one never zooms.
+         Not on a tablet: an iPad never zooms on a field (WebKit's
+         _allowScalingToRevealFocusedElement), and in the computer's narrow
+         windows 16 cut "Password (optional)" and stood beside 13px words. */
+      @media (max-device-width: 599px), (max-device-height: 599px) {
+        html[data-mobile-viewport="locked"] input:not([type="hidden"]):not(.pdfjsFormLayer *),
+        html[data-mobile-viewport="locked"] textarea:not(.pdfjsFormLayer *),
+        html[data-mobile-viewport="locked"] select:not(.pdfjsFormLayer *),
+        html[data-mobile-viewport="locked"] [contenteditable="true"] {
+          font-size: max(16px, 1em) !important;
+        }
       }
       /* UX 2026-07-12 (S1, PWA/plain-browser case): when the MOBILE viewer is
          active, its header consumes the top inset and its dock/sheets consume
