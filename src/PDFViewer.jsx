@@ -23758,6 +23758,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   // What the side rails and the phone dock ask before they open Survey.
   const railFeatures = useMemo(() => (sharedWalkOpen || waitingOnly
     ? { ...features, advancedSurvey: true, sharedWalkOpen: true, waitingOnly, viewOnly } : features), [features, sharedWalkOpen, waitingOnly, viewOnly]);
+  const leftRailFeatures = useMemo(() => (viewOnly ? { ...features, viewOnly } : features), [features, viewOnly]);
   const surveyFollowedRef = useRef(null); // once a visit, so a closed dialog or panel stays closed
   useEffect(() => { if (!isActive) surveyFollowedRef.current = null; }, [isActive]);
   // Opened straight from an import, or from another document of the Project where Survey is on:
@@ -40675,7 +40676,7 @@ ${pageBlocks}
     if (typeof onLeftRailApiChange !== 'function') return;
     const nextLeftRailApi = {
       ref: pdfSidebarRef,
-      features,
+      features: leftRailFeatures,
       canManageSpaces,
       pdfDoc,
       pdfDocumentKey: pdfSearchDocumentKey,
@@ -40818,7 +40819,7 @@ ${pageBlocks}
     effectiveActiveLayerId,
     handleLayersChange,
     pdfSidebarRef,
-    features,
+    leftRailFeatures,
     canManageSpaces,
     pdfDoc,
     pdfSearchDocumentKey,
