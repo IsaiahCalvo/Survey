@@ -46,6 +46,7 @@ import { withDevFakePresence } from '../components/presenceIdentity.js';
 import { getSelectFamilyLabel, getSelectFamilyTransition, getSelectModeIconName, SELECT_MODE_OPTIONS } from '../utils/selectModes.js';
 import { useMobileSheetMotion } from './useMobileSheetMotion';
 import { useSheetFocus } from './useSheetFocus';
+import { useDockPress } from './useDockPress.js';
 import { commitPanelTyping } from './keyboardViewport.js';
 import useRailGroupMotion from './useRailGroupMotion.js';
 import MobileStripPresence from './MobileStripPresence.jsx';
@@ -1313,6 +1314,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
     sheetProps: textSheetProps,
     requestClose: requestTextSheetClose,
   } = useMobileSheetMotion(() => { setTextDefaultsOpen(false); setColorPicker(null); setCountsOpen(false); }, { open: textDefaultsOpen });
+  useDockPress(textDefaultsOpen, requestTextSheetClose);
   // KAL-460: the tool settings sheet is modal (focus in, Tab stays in, Escape
   // closes, focus back to "..."). Not while a text box is being typed in: the
   // alignment sheet must leave focus on the text so the edit stays open.

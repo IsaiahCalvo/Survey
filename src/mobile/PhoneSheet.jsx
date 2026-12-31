@@ -16,13 +16,14 @@
  * is what a tap beside it (or Back) does in place of closing: a recording stops
  * and stays in the drawer.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMoreBelow } from '../hooks/useMoreBelow.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 import { PhoneSheetSlot } from './phoneSheetSlot.js';
 import { useMobileSheetMotion } from './useMobileSheetMotion';
 import { drawerRoom, slideAway } from './slideAway.js';
+import { useDockPress } from './useDockPress.js';
 import { useSheetFocus } from './useSheetFocus.js';
 
 const stay = () => {};
@@ -41,20 +42,7 @@ export default function PhoneSheet({ open, onClose, title, label = title, classN
   const focusRef = useSheetFocus(open, leave, sheetProps.ref);
   useBackLayer(open, leave);
   useMoreBelow(scrollEl, open);
-  // The bar under the drawer stays lit. A press on it opens that button's own
-  // panel, so this drawer goes: never two at once. A locked one stays, alone.
-  const leaveRef = useRef(null);
-  leaveRef.current = { leave, locked };
-  useEffect(() => {
-    if (!open) return undefined;
-    const onPress = (event) => {
-      if (!event.target.closest?.('.mobile-pdf-dock button')) return;
-      if (leaveRef.current.locked) event.stopPropagation();
-      leaveRef.current.leave();
-    };
-    document.addEventListener('click', onPress, true);
-    return () => document.removeEventListener('click', onPress, true);
-  }, [open]);
+  useDockPress(open, leave, locked);
   useLayoutEffect(() => {
     if (!open) return undefined;
     slid.current = false;

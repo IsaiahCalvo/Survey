@@ -10,6 +10,8 @@ import { transformWithOxc } from 'vite';
 // over the drawer and left both up.
 const source = readFileSync(new URL('../src/mobile/PhoneSheet.jsx', import.meta.url), 'utf8')
   .replace(/^import .*;$/gm, '');
+const rule = readFileSync(new URL('../src/mobile/useDockPress.js', import.meta.url), 'utf8')
+  .replace(/^import .*;$/gm, '').replace('export ', '');
 const { code } = await transformWithOxc(`
   import {createContext, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from '${import.meta.resolve('react')}';
   import {createPortal} from '${import.meta.resolve('react-dom')}';
@@ -17,6 +19,7 @@ const { code } = await transformWithOxc(`
   const useMoreBelow = () => {}, useBackLayer = () => {}, slideAway = () => {}, drawerRoom = () => {};
   const useSheetFocus = () => () => {};
   const useMobileSheetMotion = (onClose) => ({ sheetProps: {}, requestClose: onClose });
+  ${rule}
   ${source}`, 'PhoneSheet.jsx', { lang: 'jsx' });
 const built = code.replaceAll('"react/jsx-runtime"', JSON.stringify(import.meta.resolve('react/jsx-runtime')));
 const { default: PhoneSheet } = await import('data:text/javascript;base64,' + Buffer.from(built).toString('base64'));
