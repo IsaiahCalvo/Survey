@@ -7,6 +7,7 @@ import { phoneSignTokenFromPath, submitPhoneSignature } from '../signature/phone
 import { SIGNATURE_INKS, SIGNATURE_WIDTHS } from '../signature/signaturePicture.js';
 import { buildAppDestination } from '../utils/accountPlatform';
 import '../components/SignatureCard.css';
+import './lonePage.css';
 import BusyLabel from '../components/BusyLabel';
 
 // #2381: a bad link gets the same centered card as every other bad Survey
@@ -29,7 +30,7 @@ export default function PhoneSignPage() {
   };
 
   return (
-    <main className={`phone-sign-page${status === 'bad-link' ? ' phone-sign-page--card' : ''}`} data-phone-sign-page={status}>
+    <main className={`phone-sign-page${status === 'bad-link' ? ' phone-sign-page--card' : ''}`} data-phone-sign-page={status} data-lone-page="true">
       {status === 'bad-link' && (
         <section className="phone-sign-card" aria-labelledby="phone-sign-bad-title">
           <div className="phone-sign-card__head">

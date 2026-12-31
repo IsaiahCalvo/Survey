@@ -7309,7 +7309,7 @@ export default function App({ devPreviewReturnTab = null }) {
             authReady={!authLoading}
             onSignIn={() => { setGuestChoseSignIn(true); setShowAuthModal(true); }}
           />
-          <GuestBadge user={user} onLeave={() => { authSignOut?.(); }} />
+          {isNarrowShell ? null : <GuestBadge user={user} onLeave={() => { authSignOut?.(); }} />}
         </Suspense>
       ) : null}
       <AuthModal

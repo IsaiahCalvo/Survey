@@ -87,7 +87,7 @@ export default function FinishAccountCard({ user, updatePassword, updateProfile,
         {skip}
         <button type="submit" disabled={busy} style={{
           background: accent || C.gold, color: 'var(--accent-text)', border: 0, borderRadius: 6,
-          padding: '6px 14px', height: 30, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
+          padding: '6px 14px', height: 32, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
         }}>
           <BusyLabel busy={busy} doing="Saving…">Save and continue</BusyLabel>
         </button>

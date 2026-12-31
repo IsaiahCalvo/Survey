@@ -217,50 +217,57 @@
   color: var(--danger-text);
 }
 
+/* The size of the buttons on the other pages that stand alone (lonePage.css). */
+.guest-join__actions .hub-btn {
+  height: 32px;
+  padding: 0 14px;
+  font-size: var(--font-size-md);
+}
+
 @media (pointer: coarse) {
   .guest-join__field input {
     height: 44px;
     font-size: 16px;
   }
+
+  .guest-join__actions .hub-btn {
+    height: 44px;
+  }
 }
 
-/* A guest's reminder of what they are, with a way out. */
+/* A guest's reminder of what they are, with a way out. It sits in the empty
+   right end of the tab strip, so it covers neither the page nor the left
+   rail's account button, and stays under a dialog's cover. A phone has no tab
+   strip: there the account menu on Home has the name and Sign out, and a badge
+   over the page only hid it (KAL-1076). */
 .guest-badge {
   position: fixed;
-  left: 12px;
-  bottom: 12px;
-  z-index: 9000;
+  top: 3px;
+  right: 12px;
+  z-index: 6400;
   display: flex;
   gap: 8px;
   align-items: center;
-  padding: 6px 6px 6px 12px;
-  font-size: var(--font-size-md);
+  height: 26px;
+  padding: 0 3px 0 10px;
+  font-size: var(--font-size-sm);
   color: var(--text-1);
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-dialog);
 }
 
-/* Desktop: the badge sits in the empty right end of the tab strip, so it
-   never covers the left rail's account button or the page. Phone keeps the
-   bottom-left corner (no tab strip there). */
-@media (min-width: 761px) and (pointer: fine) {
-  .guest-badge {
-    top: 3px;
-    right: 12px;
-    bottom: auto;
-    left: auto;
-    height: 26px;
-    padding: 0 3px 0 10px;
-    font-size: var(--font-size-sm);
-    box-shadow: none;
-  }
+.guest-badge .hub-btn {
+  position: relative;
+  height: 20px;
+  min-height: 20px;
+  padding: 0 8px;
+  font-size: var(--font-size-sm);
+}
 
-  .guest-badge .hub-btn {
-    height: 20px;
-    min-height: 20px;
-    padding: 0 8px;
-    font-size: var(--font-size-sm);
-  }
+/* A finger needs more to press than the 20px that shows. */
+.guest-badge .hub-btn::after {
+  position: absolute;
+  inset: -4px -12px -12px -8px;
+  content: '';
 }

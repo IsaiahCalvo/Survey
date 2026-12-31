@@ -1,0 +1,11 @@
+/* The pages that stand alone with one small card (an invite, a new password, a signature sent to a phone):
+   their buttons are 32px with 13px words, and 44px to a finger. */
+[data-lone-page] .hub-btn {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+@media (pointer: coarse) {
+  [data-lone-page] .hub-btn,
+  [data-kal31-invite-page] button:not(.password-requirements-icon) { min-height: 44px; }
+}

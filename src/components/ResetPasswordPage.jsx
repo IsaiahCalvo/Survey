@@ -22,6 +22,7 @@ import PasswordRequirements from './PasswordRequirements';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import { C } from '../uiPalette';
 import './ResetPasswordPage.css';
+import '../home/lonePage.css';
 import { failureWords } from '../utils/failureWords.js';
 
 
@@ -163,6 +164,7 @@ export default function ResetPasswordPage({ productName = 'Survey', backLabel = 
   return (
     <div
       data-reset-password-page="true"
+      data-lone-page="true"
       style={{
         position: 'fixed', inset: 0, background: C.bg, color: C.ink,
         fontFamily: 'var(--font-ui)',
@@ -222,10 +224,10 @@ export default function ResetPasswordPage({ productName = 'Survey', backLabel = 
                 />
               </label>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
+                <button type="button" onClick={onLeave} disabled={submitting} className="hub-btn">Cancel</button>
                 <button type="submit" disabled={submitting} className="hub-btn hub-btn--primary" data-reset-main="true">
                   {submitting ? 'Saving…' : 'Set new password'}
                 </button>
-                <button type="button" onClick={onLeave} disabled={submitting} className="hub-btn">Cancel</button>
               </div>
             </form>
           )}
@@ -253,10 +255,10 @@ export default function ResetPasswordPage({ productName = 'Survey', backLabel = 
                 />
               )}
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
+                <button type="button" onClick={onLeave} disabled={submitting} className="hub-btn">{backLabel}</button>
                 <button type="submit" disabled={submitting} className="hub-btn hub-btn--primary" data-reset-main="true">
                   {submitting ? 'Sending…' : 'Request a new link'}
                 </button>
-                <button type="button" onClick={onLeave} disabled={submitting} className="hub-btn">{backLabel}</button>
               </div>
             </form>
           )}

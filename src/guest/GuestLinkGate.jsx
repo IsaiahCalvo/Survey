@@ -109,6 +109,8 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
     }
   };
 
+  const over = Boolean(user && LINK_IS_OVER.test(error));
+
   if (needsPassword && user) {
     return (
       <div className="guest-join" data-testid="guest-join">
@@ -142,7 +144,7 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
   return (
     <div className="guest-join" data-testid="guest-join">
       <form className="guest-join__card" role="dialog" aria-modal="true" aria-labelledby="guest-join-title" onSubmit={join}>
-        <h2 id="guest-join-title" className="guest-join__title">You're invited as a guest</h2>
+        <h2 id="guest-join-title" className="guest-join__title">{over ? "This link doesn't work any more" : "You're invited as a guest"}</h2>
         {user ? null : (
           <>
             <p className="guest-join__text">Someone shared a document with you. You don't need an account: type your name and you're in.</p>
@@ -167,7 +169,9 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
             ) : null}
           </>
         )}
-        {error ? <div className="guest-join__error" role="alert">{error}</div> : null}
+        {over ? (
+          <p className="guest-join__text" role="alert">{error.replace(/\.?$/, '.')} Ask the person who sent it for a new one.</p>
+        ) : error ? <div className="guest-join__error" role="alert">{error}</div> : null}
         <div className="guest-join__actions">
           {/* An account holder signs in; the link then opens for that account. */}
           <button type="button" className="hub-btn" onClick={() => { setDismissed(true); if (user) dropToken(); else onSignIn?.(); }}>
@@ -179,7 +183,7 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
             </button>
           )}
           {/* Close drops the link for good, so a lost connection needs its own way on. */}
-          {user && !LINK_IS_OVER.test(error) ? (
+          {user && !over ? (
             <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={() => setAttempt((n) => n + 1)} data-guest-retry>
               <BusyLabel busy={busy} doing="Opening…">Try again</BusyLabel>
             </button>
