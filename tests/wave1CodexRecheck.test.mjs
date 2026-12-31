@@ -48,6 +48,19 @@ test('#1983 phone: a finger marks the button at once and lets go on up or cancel
   assert.equal(doc.listeners.size, 0);
 });
 
+test('phone: a held row lets go of its pressed fill though its lift is swallowed on the window', () => {
+  // The menu a hold opens stops the lift before it reaches the document.
+  const doc = fakeDoc();
+  doc.defaultView = fakeDoc();
+  const stop = installFingerPress(doc);
+  const row = fakeButton();
+  doc.fire('pointerdown', { pointerType: 'touch', target: row });
+  doc.defaultView.fire('pointerup', {});
+  assert.equal(row.hasAttribute('data-press'), false);
+  stop();
+  assert.equal(doc.defaultView.listeners.size, 0);
+});
+
 test('#1983 phone: a mouse and a disabled button are never marked', () => {
   const doc = fakeDoc();
   installFingerPress(doc);

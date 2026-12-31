@@ -50,7 +50,7 @@
         'walkthru-device-files': ['files'],
         'walkthru-new-walks': ['walks']
       },
-      keys: /^walkthru:(?:pending-|comment-outbox:)|^walkthrough:[^:]+:(?:node:[^:]+:(?:title|notes)|notes)$/
+      keys: /^walkthru:(?:pending-|comment-outbox:|form-values-waiting:|bookmarks-waiting:)|^walkthrough:[^:]+:(?:node:[^:]+:(?:title|notes)|notes)$/
     },
     plot: { stores: {}, keys: /^plot\.site\.revisions\.v1$/ }
   }[app];
