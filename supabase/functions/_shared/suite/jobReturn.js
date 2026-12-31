@@ -267,6 +267,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         // Keep the original wire values when the displayed text was untouched.
         if (evidence.notes === collectNodePlainNote({ notes: sent.notes })) delete evidence.notes;
         if (evidence.description === clean(sent.description)) delete evidence.description;
+        const describedNoMore = !evidenceNow.description && clean(marker.suiteWalkBaseline?.description) && clean(sent.description);
         const item = {
           ...sent,
           ...evidence,
@@ -274,6 +275,7 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
           ...(where?.pageId ? { pageId: where.pageId } : {}),
           ...(where ? { position: where.spot } : {}),
         };
+        if (describedNoMore) delete item.description;
         if (location) item.location = location;
         else delete item.location;
         // What the note and the answers were when Plot last sent them, so Plot changes only what this person changed
@@ -298,7 +300,10 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         const base = marker.suiteWalkBaseline;
         for (const key of PLACES) {
           const now = clean(marker[key]);
-          if (now && base && Object.prototype.hasOwnProperty.call(base, key) && now !== clean(base[key])) item[key] = now;
+          if (!base || !Object.prototype.hasOwnProperty.call(base, key) || (now || null) === (clean(base[key]) || null)) continue;
+          if (now) item[key] = now;
+          // Cleared here. Plot keeps the Building and the Floor with its sheet, so only a Wing can go.
+          else if (key === 'wing') item.wing = null;
         }
         const moved = Boolean(where?.moved);
         const retagged = tag !== sent.tag;
@@ -557,6 +562,7 @@ function markShape(a, type) {
   if (type === 'arrow' || tool === 'arrow' || a?.data?.arrowEnd || a?.arrowEnd || (head && head.toLowerCase() !== 'none')) return 'arrow';
   if (type.includes('cloud') || num(a?.data?.pdfCloudIntensity) > 0) return 'cloud';
   if (type.includes('text') || type.includes('callout') || type.includes('note')) return 'text';
+  if (type.includes('image')) return 'image';
   if (type.includes('ellipse') || type.includes('circle')) return 'ellipse';
   if (type.includes('polygon')) return 'polygon';
   if (type.includes('polyline')) return 'polyline';
@@ -582,14 +588,16 @@ function isLinkOrTextHighlight(a) {
   return kinds.includes('link') || kinds.includes('highlight') || (Boolean(link) && typeof link === 'object');
 }
 
-export function markupsFromPage(annotations, { pageId, page, author = null }) {
+export function markupsFromPage(annotations, { pageId, page, author = null, sent = null }) {
   const out = [];
   const items = Array.isArray(annotations) ? annotations : list(annotations?.objects);
   for (const a of items) {
     if (!a || a.deleted || a.hidden || isLinkOrTextHighlight(a)) continue;
     const type = typeOf(a);
     const tool = toolOf(a);
-    if (!type || type.includes('surveymarker') || type.includes('marker') || type.includes('highlight') || tool.includes('highlight') || type.includes('image') || type.includes('measure')) continue;
+    if (!type || type.includes('surveymarker') || type.includes('marker') || type.includes('highlight') || type.includes('measure')) continue;
+    // A highlighter stroke or a picture stays in the field, unless the job sent it: then what the crew did to it goes back as with any mark.
+    if ((tool.includes('highlight') || type.includes('image')) && !sent?.has(clean(a.data?.id) || clean(a.id) || clean(a.annotationId))) continue;
     const callout = typeOf(a.data) === 'callout' ? a.data.legacyCallout : null;
     const shape = callout ? 'callout' : markShape(a, type);
     const calloutPoints = callout && [callout.arrowTip, callout.knee, callout.textBoxPosition]
@@ -769,7 +777,7 @@ export function sentMarkIds(documents, manifest) {
 export function collectJobMarkups(documents, manifest, marksByDoc, matchedPages = jobPagesOf(documents, manifest)) {
   const importedById = sentMarkIds(documents, manifest);
   return [...matchedPages.values()].flatMap((at) =>
-    markupsFromPage(marksByDoc.get(at.documentId)?.[at.pageNumber], at).map((mark) => {
+    markupsFromPage(marksByDoc.get(at.documentId)?.[at.pageNumber], { ...at, sent: importedById }).map((mark) => {
       const originalId = importedById.get(mark.id);
       return originalId ? { ...mark, id: originalId } : mark;
     }));

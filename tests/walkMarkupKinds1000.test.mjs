@@ -259,3 +259,11 @@ test('KAL-1044: a snug callout from Plot (words 1.77 pt off its sides) takes the
   near(boxOf(0.6).textBoxPosition.x * 600, 300 - 4.23);
   near(boxOf(0.7).textBoxWidth * 600, 120);
 });
+
+test('a sticky note that went through Walkthru comes back as a sticky note, with the words it has now (KAL-1055)', () => {
+  const square = line(box(100, 100, 122, 122), { shape: { kind: 'rect', fillColor: '#74c0fc', fillOpacity: 1, sticky: true }, note: 'Ask the owner' });
+  const [note] = walkMarkups({ id: 'm1', kind: 'pen', stroke: square }, { pageId: 'P01' });
+  assert.deepEqual([note.shape, note.text, note.note, note.style.sticky, note.box.length], ['text', 'Ask the owner', undefined, '#74c0fc', 4]);
+  const plain = { ...square, shape: { kind: 'rect', fillColor: '#74c0fc', fillOpacity: 1 } };
+  assert.deepEqual(walkMarkups({ id: 'm1', kind: 'pen', stroke: plain }, { pageId: 'P01' }).map((mark) => [mark.shape, mark.note]), [['rectangle', 'Ask the owner']]);
+});

@@ -838,6 +838,11 @@ function saidBefore(marker, nodeId) {
 /** The marker's own names for the words a job file says Plot took. */
 const TAKEN_AS = { name: 'tag', location: 'location', wing: 'wing', description: 'description', note: 'notes', spot: 'spot' };
 
+/** The last of Plot's takings this marker knows of, by Plot's own names for the words. */
+export const takenSeenBy = (marker) => Object.fromEntries(
+  Object.entries(TAKEN_AS).flatMap(([field, key]) => (clean(marker?.suiteWalkBaseline?.taken?.[field]) ? [[key, marker.suiteWalkBaseline.taken[field]]] : [])),
+);
+
 /**
  * What Plot took of this device from Survey, sent once with its own newer words (KAL-1055). A word or a spot still as
  * Plot took it was not changed here since, so Plot's newer one replaces it. Each taking counts the first time it

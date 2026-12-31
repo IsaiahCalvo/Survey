@@ -35,7 +35,7 @@ function project({ withPlace = true } = {}) {
     docs,
     /** name -> the Tags on it */
     get seen() { return Object.fromEntries([...docs.values()].map((doc) => [doc.name, Object.values(doc.markers).map((marker) => marker.name).sort()])); },
-    send: (sent) => sendWalkToProject({
+    send: (sent, more = {}) => sendWalkToProject({
       supabase: null, walk: sent, template, moduleId: 'm1', categoryFor: { cam: 'c-cam' }, keepWaiting: true,
       homes: deviceHomes(files(), 'w1'), taken: bytesTaken(files(), sent),
       place: withPlace ? openWalkSheets({ files: files(), readFile: async (path) => docs.get(path).blob }) : null,
@@ -53,7 +53,7 @@ function project({ withPlace = true } = {}) {
         const doc = docs.get(id);
         return { getSurveyMarkers: () => doc.markers, applySurveyMarkers: (next) => { doc.markers = next; }, getMeta: (key) => doc.meta[key] ?? null, setMeta: (key, value) => { doc.meta[key] = value; } };
       },
-      newId: () => `id-${n += 1}`,
+      newId: () => `id-${n += 1}`, ...more,
     }),
   };
 }
@@ -90,6 +90,14 @@ test('a floor with no devices that got another name is still the drawing it was'
   await p.send(walk(floor('1', []), floor('2', [node('C-2', 0.3)])));
   await p.send(walk({ ...floor('1', []), name: 'Lobby' }, floor('2', [node('C-2', 0.3)])));
   assert.deepEqual(p.seen, { 'Hotel - Floor 1.pdf': [], 'Hotel - Floor 2.pdf': ['C-2'] });
+});
+
+test('a mark the walk leaves to the sheet Plot owns is still on the list of what the walk has', async () => {
+  const p = project();
+  const mark = { mark: { id: 'red-1', shape: 'line' }, pageNumber: 1 };
+  const sent = walk({ ...floor('1', [node('C-1', 0.3)]), markups: [mark] });
+  const result = await p.send(sent, { place: ({ name, blob, nodes, pageLocations }) => [{ name, blob, nodes, pageLocations, markups: [] }] });
+  assert.deepEqual(result.markIds, ['red-1']);
 });
 
 /** Each file, by name: its pages, what each draws, and the Tags on it. `known` is every drawing the test made. */

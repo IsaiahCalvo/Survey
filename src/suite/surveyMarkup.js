@@ -393,12 +393,36 @@ const rounded = (value) => {
  * lock, group and note don't count: Plot is never asked to change those.
  */
 export function markPrint(object, page) {
-  const forms = surveyMarkups([object], { pageId: '', page })
-    .map(({ shape, points, bleed, box, boxes, rings, quads, text, color, rotationDeg, style }) => rounded({ shape, points: bleed || points, box, boxes, rings, quads, text, color, rotationDeg, style }));
+  return inLetters(surveyMarkups([object], { pageId: '', page })
+    .map(({ shape, points, bleed, box, boxes, rings, quads, text, color, rotationDeg, style }) => rounded({ shape, points: bleed || points, box, boxes, rings, quads, text, color, rotationDeg, style })));
+}
+
+function inLetters(forms) {
   let [a, b] = [0x811c9dc5, 0x1000193];
   for (const letter of JSON.stringify(forms)) {
     a = Math.imul(a ^ letter.codePointAt(0), 0x01000193);
     b = Math.imul(b ^ letter.codePointAt(0), 0x5bd1e995);
   }
   return forms.length ? (a >>> 0).toString(36) + (b >>> 0).toString(36) : '';
+}
+
+/** What of a mark is followed on its own: where it is, how it looks and its words. */
+export const MARK_PARTS = [
+  ({ shape, points, bleed, box, boxes, rings, quads, rotationDeg, measure, style }) => ({ shape, points, bleed, box, boxes, rings, quads, rotationDeg, measure, style: { midpoint: style?.midpoint, ink: style?.ink } }),
+  ({ color, style: { midpoint: _bend, ink: _cut, ...style } = {} }) => ({ color, style }),
+  ({ text }) => ({ text }),
+];
+
+const PART_NAMES = ['spot', 'look', 'words'];
+
+/** The parts changed here since the mark came. Undefined when nobody can tell. */
+export function changedParts(object, entry, page) {
+  const now = entry?.parts && partPrints(object, page);
+  return now ? PART_NAMES.filter((_, at) => now[at] !== entry.parts[at]) : undefined;
+}
+
+/** A print of each part, in the order of MARK_PARTS (KAL-1055). Blank for a mark that isn't one form in a job file. */
+export function partPrints(object, page) {
+  const forms = surveyMarkups([object], { pageId: '', page });
+  return forms.length === 1 ? MARK_PARTS.map((part) => inLetters([rounded(part(forms[0]))])) : null;
 }
