@@ -31,7 +31,7 @@ const isCentred = (col) => CENTRED.has(col?.key) || String(col?.key || '').start
 
 // The export's answer colours by tone (src/services/answerSets.js TONE_FILL).
 const DEFAULT_ANSWER_FILLS = Object.freeze([
-  { value: 'Y', argb: 'FFCEEED0' }, { value: 'N', argb: 'FFF6C9CE' }, { value: 'N/A', argb: 'FFA6A6A6' },
+  { value: 'Y', argb: 'FFC6EFCE' }, { value: 'N', argb: 'FFFFC7CE' }, { value: 'N/A', argb: 'FFA6A6A6' },
 ]);
 
 export function columnLetter(index) {

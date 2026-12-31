@@ -8,7 +8,7 @@
 const C = {
   g: '#131315', p: '#1c1c1e', r: '#242426', r2: '#2c2c2f', l: '#2c2c2f', ls: '#3f3f43',
   t: '#e8e7e2', t2: '#d2d1cc', t3: '#9a9a97',
-  walkthru: '#e07a5e', plot: '#5b9cff', survey: '#d8a84e', ok: '#8baa6e',
+  walkthru: '#e07a5e', plot: '#5b9cff', survey: '#d8a84e', ok: '#63be7b',
 };
 const S = '/kal-voe/static/';
 

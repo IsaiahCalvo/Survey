@@ -18,6 +18,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
 import { RECOVERY_SESSION_GRACE_MS, cameFromOtherEmailLink, recoveryLinkAtBoot, resolveRecoveryPhase, validateNewPassword } from './authFlow';
+import BusyLabel from './BusyLabel.jsx';
 import PasswordRequirements from './PasswordRequirements';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import { C } from '../uiPalette';
@@ -223,7 +224,7 @@ export default function ResetPasswordPage({ productName = 'Survey', backLabel = 
               </label>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
                 <button type="submit" disabled={submitting} className="hub-btn hub-btn--primary" data-reset-main="true">
-                  {submitting ? 'Saving…' : 'Set new password'}
+                  <BusyLabel busy={submitting} doing="Saving…">Set new password</BusyLabel>
                 </button>
                 <button type="button" onClick={onLeave} disabled={submitting} className="hub-btn">Cancel</button>
               </div>
@@ -254,7 +255,7 @@ export default function ResetPasswordPage({ productName = 'Survey', backLabel = 
               )}
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
                 <button type="submit" disabled={submitting} className="hub-btn hub-btn--primary" data-reset-main="true">
-                  {submitting ? 'Sending…' : 'Request a new link'}
+                  <BusyLabel busy={submitting} doing="Sending…">Request a new link</BusyLabel>
                 </button>
                 <button type="button" onClick={onLeave} disabled={submitting} className="hub-btn">{backLabel}</button>
               </div>

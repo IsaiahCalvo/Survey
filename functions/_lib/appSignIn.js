@@ -14,6 +14,9 @@
 // in the browser that asked. Anything that goes wrong, but for the person
 // saying no, goes on the older way, through the sign-in server's own return
 // address, and the app gets a code instead.
+//
+// With app_only=1 there is no older way: the app is adding the sign-in to an
+// account, and the older way would sign in as somebody else.
 
 import { comesBackToAccounts, idTokenFor, isProviderReturn, providerAddress } from '../../src/accounts/providerSignIn.js';
 import { secret } from '../../src/utils/signInSecrets.js';
@@ -66,7 +69,8 @@ export async function startAppSignIn(request, url) {
   const older = new URLSearchParams(url.search);
   older.delete('app_state');
   older.delete('app_nonce');
-  const pending = { provider, back, appState, state: secret(), verifier: secret(), older: older.toString() };
+  older.delete('app_only');
+  const pending = { provider, back, appState, state: secret(), verifier: secret(), older: asked('app_only') === '1' ? '' : older.toString() };
   const address = await providerAddress(provider, {
     origin: url.origin, state: pending.state, nonce, verifier: pending.verifier, responseMode: 'form_post',
   });
@@ -104,5 +108,6 @@ export async function finishAppSignIn(request, url, { fetchImpl, timeoutMs }) {
     });
     if (token) return toApp({ id_token: token });
   } catch { /* the older way */ }
+  if (!pending.older) return toApp({ error: 'server_error', error_description: 'Sign-in did not finish.' });
   return goTo(`${url.origin}/auth/v1/authorize?${pending.older}`);
 }

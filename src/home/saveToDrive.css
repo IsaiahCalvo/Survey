@@ -13,8 +13,8 @@
 
 /* File type, and where to look for a folder: one row, one press. */
 .save-drive__types { display: flex; gap: 2px; padding: 2px; margin-bottom: 12px; border-radius: 6px; background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--border); }
-.save-drive__type { flex: 1 1 auto; min-width: 0; height: 28px; padding: 0 6px; border: 0; border-radius: 4px; background: transparent; color: var(--text-2); font-size: 13px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.save-drive__type:is([aria-checked='true'], [aria-pressed='true']) { background: var(--surface-3); color: var(--text-1); font-weight: 500; cursor: default; }
+.save-drive__type { flex: 1 1 auto; min-width: 0; height: 28px; padding: 0 6px; border: 0; border-radius: 4px; background: transparent; color: var(--text-2); font-size: 13px; font-weight: 500; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.save-drive__type:is([aria-checked='true'], [aria-pressed='true']) { background: var(--surface-3); color: var(--text-1); cursor: default; }
 
 /* Name, the app's own choices, Save in: a label, the words, one button. */
 .save-drive__name-row, .save-drive__line { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; min-height: 40px; }

@@ -13,7 +13,7 @@
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { plainPdfBytes } from '../utils/plainPdf.js';
-import { crewNamed, markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
+import { crewNamed, lastSent, markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
 import { asItWent, pageSentAs } from './sourcePages.js';
 import { SENT_TO_NEW_JOB, copyKey } from './walkthruHandoff.js';
@@ -300,7 +300,7 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
   };
   /** One page of a drawing, on its page of a longer file here, which stays as it is. */
   const ontoPage = (part, { file, pageNumber }, there, index, floorId) => ({
-    ...part, name: file.name, blob: there, document: file, same: true,
+    ...part, name: file.name, blob: there, document: file, same: true, keepPlan: true,
     nodes: onPage(part.nodes, index, pageNumber - 1), pageLocations: onPage(part.pageLocations, index, pageNumber - 1),
     markups: part.markups.map((markup) => alone(markup, pageNumber, floorId)), pages: [[index + 1, pageNumber]],
   });
@@ -311,11 +311,22 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     const turned = await turnedAs(blob, there, loadPdfLib);
     return turned ? { blob: turned, same: await sameDrawing(await bytesOf(turned), other, loadPdfLib) } : { blob, same: false };
   };
+  /**
+   * The drawing against that file. When the crew put a version of its own on top and the walk still has the plan it
+   * sent before, the walker has nothing new: theirs stays, and so does the page each device has on it.
+   */
+  const onto = async (blob, file, floor) => {
+    const there = await read(file);
+    const found = await against(blob, there);
+    const sent = found.same ? null : await lastSent(file, floor, readFile);
+    const before = sent && await against(blob, sent);
+    return before?.same && await pagesIn(there) >= await pagesIn(sent) ? { ...before, keepPlan: true } : found;
+  };
   /** The file has the name this page would take, but it is a page the walker deleted: its devices are not on this one, and it draws something else. */
-  const isAnotherPage = async (file, page) => {
+  const isAnotherPage = async (file, page, floor) => {
     const ofWalk = Object.values(file.walkDevices || {}).flatMap((devices) => Object.keys(devices || {}));
     if (!ofWalk.some((id) => holds(file, { suite_device_id: id })) || file.plotJob) return false;
-    return !(await against(page, await read(file))).same;
+    return !(await onto(page, file, floor)).same;
   };
   /** This page as that file's drawing. A new version follows the walk's name for it, but one the crew typed stays. */
   const onFile = (part, file) => ({ ...part, document: file, ...(crewNamed(file) || (!file.filedAs && file.name !== part.name) ? { name: file.name } : { filedAs: part.name }) });
@@ -328,20 +339,20 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
       // Two drawings of a walk can have one name: each goes to the file that is the same.
       const named = files.filter((entry) => cameAs(entry) === part.name && !entry.plotJob);
       for (const entry of named.length > 1 ? named : []) {
-        const found = await against(part.blob, await read(entry));
+        const found = await onto(part.blob, entry, floor);
         if (found.same) return { ...onFile(part, entry), ...found };
       }
       const [file] = named;
       if (!file && copy && floor.name) {
         const ends = ` - ${pdfBase(floor.name)}.pdf`;
         for (const entry of files.filter((one) => !one.plotJob && cameAs(one)?.endsWith(ends))) {
-          const found = await against(part.blob, await read(entry));
+          const found = await onto(part.blob, entry, floor);
           if (found.same) return { ...part, ...found, name: entry.name, document: entry };
         }
       }
       if (!file) return part;
       const there = await read(file);
-      const found = await against(part.blob, there);
+      const found = await onto(part.blob, file, floor);
       if (found.same) return { ...onFile(part, file), ...found };
       // Only its form boxes changed: a new version of that file, not a second one.
       return await sameUnderTheForm(await bytesOf(there), await bytesOf(found.blob), loadPdfLib) ? { ...onFile(part, file), blob: found.blob } : part;
@@ -370,7 +381,7 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     const isPageFile = (entry) => /, page \d+( \(\d+\))?$/.test(pdfBase(cameAs(entry)));
     const oneFilePerPage = isPageFile(file);
     if (!file.plotJob && !oneFilePerPage && [...homes].every(([index, home]) => home.file === file && home.pageNumber === index + 1)) {
-      return [{ ...onFile(whole, file), ...await against(blob, await read(file)) }];
+      return [{ ...onFile(whole, file), ...await onto(blob, file, floor) }];
     }
     const parts = [];
     // A file here is the whole drawing, but its devices are not on the pages they
@@ -379,18 +390,29 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     // so the pages themselves are compared.
     const main = used.map((home) => home.file).find((entry) => !entry.plotJob && !isPageFile(entry));
     let placed = null;
+    let base = null;
     let changed = null;
+    let keepPlan = false;
     if (main) {
-      const there = await read(main);
-      const turned = await turnedAs(blob, there, loadPdfLib);
-      const found = await samePages(turned || blob, there, loadPdfLib);
+      let there = await read(main);
+      const look = async (other) => {
+        const turned = await turnedAs(blob, other, loadPdfLib);
+        return { turned, found: await samePages(turned || blob, other, loadPdfLib) };
+      };
+      let { turned, found } = await look(there);
+      // The crew's own version on top draws every page anew: the plan the walk sent before says which page is which.
+      const sent = !found || found.at.includes(null) ? await lastSent(main, floor, readFile) : null;
+      if (sent && await pagesIn(there) >= await pagesIn(sent)) {
+        const before = await look(sent);
+        if (before.found) { ({ turned, found } = before); there = sent; keepPlan = !found.at.includes(null); }
+      }
       if (found) {
         const { at, count } = found;
         const allHere = used.every((home) => home.file === main);
         // A page that has a file of its own is not also the one that looks like it here.
         for (const [index, home] of homes) if (home.file !== main) at[index] = null;
         if (allHere && at.length === count && at.every((to, index) => to == null || to === index)) {
-          return [{ ...onFile(whole, main), ...(turned ? { blob: turned } : {}), same: at.every((to) => to != null) }];
+          return [{ ...onFile(whole, main), ...(turned ? { blob: turned } : {}), same: at.every((to) => to != null), ...(keepPlan ? { keepPlan } : {}) }];
         }
         // Pages changed and moved at once. The devices on a page say which one it was; when they
         // can't, the drawing comes in as a file of its own, as it did before.
@@ -401,6 +423,7 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
         }
       }
       placed = found?.at || null;
+      base = there;
     }
     const anyPlot = used.some((home) => home.file.plotJob);
     const pages = await splitPages(blob, loadPdfLib);
@@ -409,7 +432,7 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
       const onMain = [...pages.keys()].filter((index) => placed[index] != null);
       const moved = (rows) => onMain.flatMap((index) => onPage(rows, index, placed[index]));
       parts.push({
-        name: main.name, document: main, same: false, blob: await withPages(await read(main), new Map([...changed].map(([index, pageNumber]) => [pageNumber, pages[index]])), loadPdfLib),
+        name: main.name, document: main, same: false, blob: await withPages(base, new Map([...changed].map(([index, pageNumber]) => [pageNumber, pages[index]])), loadPdfLib),
         nodes: moved(nodes), pageLocations: moved(pageLocations), pages: onMain.map((index) => [index + 1, placed[index] + 1]),
         markups: onMain.flatMap((index) => pageMarkups(index).map((markup) => alone(markup, placed[index] + 1, floor.id))),
       });
@@ -422,7 +445,7 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
       const sibling = oneFilePerPage ? `${pdfBase(cameAs(file)).replace(/, page \d+( \(\d+\))?$/, '')}, page ${index + 1}.pdf` : pageName;
       const byName = files.find((entry) => cameAs(entry) === sibling);
       const byDevices = ownHome(homes, index);
-      const named = byName && !byDevices && await isAnotherPage(byName, page) ? null : byName;
+      const named = byName && !byDevices && await isAnotherPage(byName, page, floor) ? null : byName;
       const home = (byDevices && !(placed && byDevices.file === main) ? byDevices : null)
         || (placed?.[index] != null ? { file: main, pageNumber: placed[index] + 1 } : null)
         || (named ? { file: named, pageNumber: 1 } : null);
@@ -442,13 +465,13 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
         // On the very page Plot printed, a device the walker added has its spot, and so does a mark they drew.
         const added = home.whole ? part.nodes.filter((node) => !files.some((entry) => holds(entry, node))) : [];
         const away = new Set([...added, ...[...elsewhere.values()].flat()]);
-        const words = (document, some, pageLocations = [], pages = []) => ({ ...part, pages, pageLocations, name: document.name, nodes: some, markups: [], document, same: true, keepSpots: true });
+        const words = (document, some, pageLocations = [], pages = []) => ({ ...part, pages, pageLocations, name: document.name, nodes: some, markups: [], document, same: true, keepPlan: true, keepSpots: true });
         parts.push(words(home.file, part.nodes.filter((node) => !away.has(node)), part.pageLocations, [[index + 1, home.pageNumber]]));
         for (const [entry, some] of elsewhere) parts.push(words(entry, some));
         if (added.length || (home.whole && markups.length)) {
           const at = home.pageNumber;
           parts.push({
-            ...part, name: home.file.name, document: home.file, same: true, blob: await read(home.file), pages: [[index + 1, at]],
+            ...part, name: home.file.name, document: home.file, same: true, keepPlan: true, blob: await read(home.file), pages: [[index + 1, at]],
             nodes: onPage(added, 0, at - 1), pageLocations: [], markups: markups.map((markup) => alone(markup, at, floor.id)),
           });
         }
@@ -456,7 +479,7 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
       }
       const there = await read(home.file);
       if (await pagesIn(there) === 1) {
-        parts.push({ ...part, name: home.file.name, document: home.file, ...await against(page, there) });
+        parts.push({ ...part, name: home.file.name, document: home.file, ...await onto(page, home.file, floor) });
       } else {
         parts.push(ontoPage({ ...part, nodes, pageLocations }, home, there, index, floor.id));
       }
