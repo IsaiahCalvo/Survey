@@ -1511,17 +1511,17 @@
 }
 
 /* The chosen answer (owner 2026-10-01): a small solid chip - Y green, N red,
-   N/A neutral grey - each a near-white word on an opaque plate of its hue
-   (7:1), so chosen vs not reads at a glance; the others stay --text-3 with
+   N/A grey, each Excel's own preset cell (2026-12-31, KAL-1079) with a line
+   inside its edge, so chosen vs not reads at a glance; the others stay --text-3 with
    no plate. Gold stays the selection accent only. The same three chips as
    the desktop rail (surveyRailPanel.css) and the archived-answer badge. */
 .mobile-survey-sheet .mobile-survey-check-btn.is-active {
   height: 26px;
   border-radius: 4px;
 }
-.mobile-survey-sheet .mobile-survey-check-btn.is-yes { color: var(--on-success-plate); background: var(--success-plate); }
-.mobile-survey-sheet .mobile-survey-check-btn.is-no { color: var(--on-danger-plate); background: var(--danger-plate); }
-.mobile-survey-sheet .mobile-survey-check-btn.is-na { color: var(--text-1); background: var(--border); }
+.mobile-survey-sheet .mobile-survey-check-btn.is-yes { color: var(--on-success-plate); background: var(--success-plate); box-shadow: inset 0 0 0 1px var(--success-plate-line); }
+.mobile-survey-sheet .mobile-survey-check-btn.is-no { color: var(--on-danger-plate); background: var(--danger-plate); box-shadow: inset 0 0 0 1px var(--danger-plate-line); }
+.mobile-survey-sheet .mobile-survey-check-btn.is-na { color: var(--on-neutral-plate); background: var(--neutral-plate); box-shadow: inset 0 0 0 1px var(--neutral-plate-line); }
 
 .mobile-survey-sheet .mobile-survey-detail-empty {
   box-sizing: border-box;

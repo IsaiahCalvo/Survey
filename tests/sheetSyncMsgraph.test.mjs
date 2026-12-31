@@ -410,7 +410,7 @@ test('creates a workbook in the Survey folder with one sheet per scope', async (
     answerValues: ['Pass', 'Fail', 'N/A'],
   };
   const made = await p.createFile({ title: 'Fire/Level 1', layout, answerFills: [
-    { value: 'Pass', argb: 'FFCEEED0' }, { value: 'Fail', argb: 'FFF6C9CE' }, { value: 'N/A', argb: 'FFA6A6A6' },
+    { value: 'Pass', argb: 'FFC6EFCE' }, { value: 'Fail', argb: 'FFFFC7CE' }, { value: 'N/A', argb: 'FFA6A6A6' },
   ] });
   assert.match(made.fileId, /^drives\/b!drive\/items\/NEW-1$/);
   assert.equal(made.url, 'https://x.sharepoint.com/Doc.aspx?sourcedoc=NEW-1');

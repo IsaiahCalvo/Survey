@@ -469,8 +469,25 @@ white. Light mode, public web pages and emails use the light rows.
 | text-off | Disabled. Too faint to read, on purpose | `#5c5c5a` | `#a3a3a3` |
 | danger | A delete icon, a red fill | `#ef4444` | `#d92d20` |
 | danger-text | The word "Delete" | `#f87171` | `#b42318` |
-| ok | Done, synced. A dot or a tick, never a button | `#8baa6e` | `#1f7a4d` |
-| warn | A caution | `#d4a54a` | `#9a5b00` |
+| ok | Done, synced. A dot or a tick, never a button | `#63be7b` | `#107c41` |
+| warn | A caution | `#ffeb84` | `#9c5700` |
+
+Green, yellow and red are Excel's own (owner 2026-12-31, KAL-1079: the muted
+ones were "like a super dark grayish green"). A dot or a word takes the row
+above. A chip that says an answer or a state on its own fill takes Excel's
+preset cell, the same in dark and light, with a 1px line inside its edge:
+
+| Chip | Fill | Words | Line |
+| --- | --- | --- | --- |
+| Good (Y, Pass) | `#c6efce` | `#006100` | `#006100` |
+| Bad (N, Fail) | `#ffc7ce` | `#9c0006` | `#9c0006` |
+| Caution | `#ffeb9c` | `#9c5700` | `#9c5700` |
+| Doesn't count (N/A) | `#f2f2f2` | `#3f3f3f` | `#7f7f7f` |
+
+An answer that is not picked has no fill and no line. Survey:
+`--success-plate`, `--danger-plate` and `--neutral-plate` in
+`src/styles/tokens.css`. The workbook Survey writes uses the same green and
+red. Walkthru and Plot show no answers today.
 
 ### The accents
 

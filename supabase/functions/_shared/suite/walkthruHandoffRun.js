@@ -31,6 +31,8 @@ import {
   SENT_AT_META,
   WALK_DEVICES_META,
   WALK_PAGES_META,
+  PLAN_FROM_META,
+  SENT_TO_PLOT_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
   buildPageLocationsMeta,
   buildWalkMarkers,
@@ -1274,6 +1276,7 @@ async function sendDrawings({
                 fromWalkApp: walk.source !== 'Plot',
                 plotDevices: jobHere?.devices || null,
                 renames,
+                toldPlot: walk.source === 'Plot' ? handle.getMeta?.(SENT_TO_PLOT_META)?.[walk.walk?.id]?.told?.devices || null : null,
                 newToJob: (suiteId) => plotPages.length > 0 && (!jobHere || Boolean(jobHere.devices && !jobHere.devices[suiteId])),
               });
               if (attachMedia) await attachMedia({ documentId: doc.id, markers: out.markers });
@@ -1326,6 +1329,8 @@ async function sendDrawings({
             }
             // A walk read straight from Walkthru is as it is now.
             if (walk.walk?.id && typeof handle.setMeta === 'function') handle.setMeta(SENT_AT_META, { ...handle.getMeta?.(SENT_AT_META), [walk.walk.id]: walk.sentAt || new Date().toISOString() });
+            // Not when the crew's own plan stays on top (`lastSent`): the last one that came is still the older one.
+            if (typeof handle.setMeta === 'function' && !part.keepPlan && !doc.keepPlan && handle.getMeta?.(PLAN_FROM_META) !== doc.id) handle.setMeta(PLAN_FROM_META, doc.id);
             const arrivedIn = projectId || NO_PROJECT;
             if (typeof handle.setMeta === 'function' && handle.getMeta?.(ARRIVED_IN_META) !== arrivedIn) handle.setMeta(ARRIVED_IN_META, arrivedIn);
             const saidPages = (floorPageLocations || []).map((row) => String(Number(row?.page_index ?? row?.pageIndex) + 1));

@@ -337,9 +337,10 @@ function excelMeansPrompt(set) {
   return { showInputMessage: true, promptTitle: 'Answers', prompt: lines.join('\n').slice(0, 255) };
 }
 
-const TONE_FILL = Object.freeze({ good: 'FFCEEED0', bad: 'FFF6C9CE', neutral: 'FFA6A6A6' });
+const TONE_FILL = Object.freeze({ good: 'FFC6EFCE', bad: 'FFFFC7CE', neutral: 'FFA6A6A6' });
 
-/** Excel cell fills per answer, by tone (Y green, N red, N/A grey). */
+/** Excel cell fills per answer, by tone: Excel's own preset green and red
+ *  (KAL-1079), the same as the app's chips, and a grey for N/A. */
 export function excelAnswerFills(set) {
   return set.map((a) => ({ value: a.value, argb: TONE_FILL[a.tone] || TONE_FILL.neutral }));
 }

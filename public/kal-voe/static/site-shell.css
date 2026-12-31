@@ -8,13 +8,13 @@
   --ground:#f4f4f6;--panel:#ffffff;--raised:#f5f5f5;--raised-2:#ebebeb;
   --line:#ececec;--line-strong:#d4d4d4;--edge:#8a8a8f;
   --text:#131313;--text-2:#4b4b4b;--text-3:#666666;
-  --ok:#1f7a4d;--focus:#0062e6;--focus-ring:rgba(0,98,230,.24);
+  --ok:#107c41;--focus:#0062e6;--focus-ring:rgba(0,98,230,.24);
   --walkthru:#ba4f2c;--walkthru-wash:#ba4f2c1a;
   --plot:#0062e6;--plot-wash:#0062e61a;
   --survey:#8b6500;--survey-wash:#8b65001a;
   --ink-btn:#131315;--ink-btn-hover:#2c2c2f;--ink-btn-press:#000;
   --d-ground:#131315;--d-panel:#1c1c1e;--d-raised:#242426;--d-raised-2:#2c2c2f;--d-line:#2c2c2f;--d-line-strong:#3f3f43;
-  --d-text:#e8e7e2;--d-text-2:#d2d1cc;--d-text-3:#9a9a97;--d-ok:#8baa6e;
+  --d-text:#e8e7e2;--d-text-2:#d2d1cc;--d-text-3:#9a9a97;--d-ok:#63be7b;
   --d-walkthru:#e07a5e;--d-plot:#5b9cff;--d-survey:#d8a84e;
   --font:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -27,7 +27,7 @@
   :root{
     --ground:#131315;--panel:#1c1c1e;--raised:#242426;--raised-2:#2c2c2f;
     --line:#2c2c2f;--line-strong:#3f3f43;--edge:#737378;
-    --text:#e8e7e2;--text-2:#d2d1cc;--text-3:#9a9a97;--ok:#8baa6e;--focus:#5b9cff;--focus-ring:rgba(91,156,255,.32);
+    --text:#e8e7e2;--text-2:#d2d1cc;--text-3:#9a9a97;--ok:#63be7b;--focus:#5b9cff;--focus-ring:rgba(91,156,255,.32);
     --walkthru:#e07a5e;--walkthru-wash:#e07a5e26;--plot:#5b9cff;--plot-wash:#5b9cff26;--survey:#d8a84e;--survey-wash:#d8a84e26;
     --ink-btn:#e8e7e2;--ink-btn-hover:#ffffff;--ink-btn-press:#d2d1cc;
     --shadow:0 1px 2px rgba(0,0,0,.3),0 24px 60px -28px rgba(0,0,0,.9);

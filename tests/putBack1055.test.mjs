@@ -183,3 +183,42 @@ test("a crew's sticky note goes to Plot as a note, with its words, paper color a
   assert.deepEqual([note.id, note.shape, note.text, note.style.sticky.toLowerCase(), note.box.length], ['n1', 'text', 'Door swings in', '#74c0fc', 4]);
   assert.deepEqual([note.box[0].x, note.box[0].y].map((at) => Math.round(at * 100)), [50, 50]);
 });
+
+test("what the crew puts back before Plot's next job comes stays, and that crew alone", async () => {
+  const came = send();
+  const { doc, back } = drawing(came);
+  const moved = { ...came, name: 'CREW', location: 'Crew room', note: { ...came.note, text: 'Crew note' }, bounds: { ...came.bounds, x: came.bounds.x + 122.4 } };
+  doc.markers.m = moved;
+  await back();
+  const taken = { tag: { said: 'CREW', at: 'one' }, location: { said: 'Crew room', at: 'one' }, notes: { said: 'Crew note', at: 'one' }, spot: { x: 0.35, y: 0.5, at: 'one' } };
+  const next = (marker, toldPlot) => buildWalkMarkers({
+    nodes: [node({ title: 'CREW', location: 'Crew room', notes: 'Crew note', x_pct: 0.35, taken })], nodeTypes: [{ id: 'nt', name: 'Camera' }], template, moduleId: 'm1', categoryFor: { nt: 'c-cam' },
+    pageSize: () => PAGE, existingMarkers: { m: marker }, newId: () => 'm', toldPlot,
+  }).markers.m;
+  const { devices } = doc.sentToPlot['job-1'].told;
+
+  // Put back as Plot first sent it: that is newer than what Plot took, and Plot hears it at the next return.
+  const kept = next(came, devices);
+  assert.deepEqual([kept.name, kept.location, kept.note.text, kept.bounds], ['C-1', 'Lobby', 'Walk note.', came.bounds]);
+  doc.markers.m = kept;
+  const [item] = (await back()).items;
+  assert.deepEqual([item.tag, item.location, item.notes, item.position.x], ['C-1', 'Lobby', 'Walk note.', 0.25]);
+
+  // The same crew that left its change alone, and another crew that never told it, both follow Plot.
+  for (const marker of [next(moved, devices), next(came, null)]) {
+    assert.deepEqual([marker.name, marker.location, marker.note.text], ['CREW', 'Crew room', 'Crew note']);
+    assert.ok(Math.abs(marker.bounds.x + marker.bounds.width / 2 - 0.35 * 1224) < 0.01);
+  }
+});
+
+test('an answer the crew changed again after telling Plot stays', () => {
+  const cams = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-cam', name: 'Camera', checklist: [{ id: 'q', text: 'Mounted' }] }] }] };
+  const give = (selection, marker, toldPlot = null) => buildWalkMarkers({
+    nodes: [node({ checklist_answers: [{ id: 'q', label: 'Mounted', selection }] })], nodeTypes: [{ id: 'nt', name: 'Camera' }], template: cams, moduleId: 'm1', categoryFor: { nt: 'c-cam' },
+    pageSize: () => PAGE, existingMarkers: marker ? { m: marker } : {}, newId: () => 'm', toldPlot,
+  }).markers.m;
+  const came = give('N');
+  const cleared = give('N', { ...came, checklistResponses: { q: { selection: null } } });
+  assert.equal(cleared.checklistResponses.q.selection, null);
+  assert.equal(give('Y', came).checklistResponses.q.selection, 'Y');
+});
