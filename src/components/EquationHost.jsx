@@ -7,6 +7,7 @@
  * MathJax loads only when the card first opens (utils/equationRender.js).
  * The mark and its rules: utils/equation.js. */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ColourDisc } from './ColourPick.jsx';
 import DialogCard, { DIALOG_LABEL_STYLE } from './DialogCard.jsx';
 import { useTooltip } from './Tooltip';
 import { placeLibraryItem } from '../markLibrary/markLibraryPlacement.js';
@@ -17,6 +18,7 @@ import {
   EQUATION_EDIT_EVENT,
   EQUATION_OPEN_EVENT,
   EQUATION_TEX_MAX,
+  equationColorOrDefault,
   equationItem,
 } from '../utils/equation.js';
 import './EquationHost.css';
@@ -136,6 +138,13 @@ export function EquationDialog({ open, mode = 'create', initial = null, onSubmit
             onClick={() => setColor(c.hex)}
           />
         ))}
+        <ColourDisc
+          value={color}
+          isCurrent={!EQUATION_COLORS.some((c) => c.hex === color)}
+          title="Equation color"
+          className="equation-dialog__custom"
+          onPick={(hex) => setColor(equationColorOrDefault(hex))}
+        />
       </div>
     </DialogCard>
   );

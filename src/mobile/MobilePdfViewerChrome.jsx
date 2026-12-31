@@ -74,7 +74,7 @@ import ToolDrawer, {
   TOOL_LABELS, toHexColor, strokeSample, MOBILE_FONT_FAMILY_OPTIONS, mobileFontSizeOptions,
   MobileTextAlignmentCard, toolDrawerClass, toolSettings, useToolDrawer,
 } from './ToolDrawer.jsx';
-import SheetColorPicker from './SheetColorPicker.jsx';
+import MobileColorPickerSurface from './MobileColorPickerSurface.jsx';
 import ViewSheet from './ViewSheet.jsx';
 import { OPEN_VIEWER_SHARE_EVENT } from '../utils/viewerShare.js';
 import { RENAME_OPEN_DOCUMENT_EVENT } from '../tabs/tabStrip.js';
@@ -253,82 +253,6 @@ const MOBILE_FOCUSABLE_SELECTOR = [
   'textarea:not([disabled])',
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
-
-/**
- * MobileColorPickerSurface — mobile takeover host for the app's ONE shared
- * CompactColorPicker (project rule: every colour control reuses it, never the
- * OS <input type=color>). Mirrors the demo's in-panel gradient/HSV picker
- * (AnnotationEditPanel/styles.ts:1631-1783): SB square + hue + opacity + hex.
- * Rendered as a near-invisible-backdrop popover above the edit sheet, matching
- * the demo's never-dim overlay convention.
- */
-function MobileColorPickerSurface({ color, opacity, showOpacity = true, firstPreset, minOpacity, onChange, onClose, title, tabs = null, trapFocus = true }) {
-  // Owner 2026-09-30: the colour sheet moves like every other phone sheet -
-  // it slides up, follows a swipe down from anywhere on it (the gradient and
-  // sliders keep their own drags), and slides off on a tap outside or Done.
-  const {
-    motionStyle,
-    backdropStyle,
-    sheetProps,
-    requestClose,
-  } = useMobileSheetMotion(onClose);
-  // KAL-460: the sheet is modal, so focus goes in, Tab stays in, Escape closes
-  // and focus goes back to the colour button. Not over live text editing
-  // (`trapFocus={false}`): moving focus off the text being typed would end the
-  // edit and drop the keyboard.
-  const sheetFocusRef = useSheetFocus(trapFocus, requestClose, sheetProps.ref);
-  if (typeof document === 'undefined') return null;
-  return createPortal(
-    <>
-      {/* data-rich-text-toolbar (2026-09-23, owner: tapping the rainbow in the
-          Font color sheet closed the whole sheet): this sheet portals to
-          document.body, outside the text strip that opened it, so without
-          TextEditOverlay's opt-out the FIRST touch anywhere in it - the rainbow,
-          a swatch, the hex field, even the title - landed on the editor's
-          document-level pointerdown listener, which commits and closes the text
-          box. Closing the editor takes its strip and this sheet down with it,
-          so the tap never reached the picker. The backdrop carries it too: a
-          tap there closes only the sheet and leaves the text box open, the
-          same as the text settings panel's backdrop. In every other colour
-          sheet no text box is open, so the attribute changes nothing there. */}
-      <button
-        type="button"
-        className="mobile-pdf-colorpicker-backdrop"
-        data-rich-text-toolbar
-        aria-label={`Close ${title || 'color'} picker`}
-        onClick={() => requestClose()}
-        style={backdropStyle}
-      />
-      {/* PASS 7 (boards 17 & 18): the picker is a bottom sheet in the shared
-          sheet frame, not a floating panel in the middle of the screen. It
-          opened at the Standard panel height until 2026-09-22; it is a SETTINGS
-          sheet, so its CSS sizes it to its content now. Same handle row, same title, same gold Done as every
-          other phone panel, so it arrives from the same edge and closes the same
-          way. The panel inside it is the app's ONE shared CompactColorPicker
-          (project rule) — its presets, grid, gradient and opacity row belong to
-          the picker pass, and this only gives them the sheet to sit in. */}
-      <div
-        className="mobile-pdf-colorpicker-surface"
-        data-rich-text-toolbar
-        role="dialog"
-        aria-modal={trapFocus ? 'true' : undefined}
-        aria-label={`${title || 'Color'} picker`}
-        {...sheetProps}
-        ref={sheetFocusRef}
-        tabIndex={-1}
-        style={motionStyle}
-      >
-        <div className="mobile-pdf-sheet__handle" />
-        <SheetColorPicker
-          insideSelector=".mobile-pdf-colorpicker-surface"
-          config={{ title: title || 'Color', color, opacity, showOpacity, firstPreset, minOpacity, tabs, onChange }}
-          onDone={() => requestClose()}
-        />
-      </div>
-    </>,
-    document.body,
-  );
-}
 
 /**
  * MobileStyledSelect — one reusable app-styled dropdown that replaces the OS
@@ -1666,20 +1590,9 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
             platform="phone"
             value={markupColor}
             onPick={(hex) => applyMarkupPaint(hex)}
+            // The rainbow disc, as in every other row of colors (KAL-1076).
+            onOpenPicker={() => api.setShowAnnotationColorPicker?.(true)}
           />
-          <button
-            type="button"
-            /* No chosen mark on this button: the discs beside it carry it, and
-               the class that used to put a gold ring here has had no rule behind
-               it since the owner reversed that on 2026-09-21. */
-            className="mobile-pdf-properties__color"
-            aria-label="Text annotation color and opacity"
-            {...tip('Text annotation color and opacity', 'left')}
-            aria-expanded={Boolean(api.showAnnotationColorPicker)}
-            onClick={() => api.setShowAnnotationColorPicker?.(true)}
-          >
-            <span style={{ background: markupColor, opacity: markupOpacity }} />
-          </button>
           <MobileStyledSelect
             ariaLabel="Blend"
             minWidth={92}

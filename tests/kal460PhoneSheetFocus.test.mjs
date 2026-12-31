@@ -7,10 +7,12 @@ import { readFileSync } from 'node:fs';
 // the text being typed would end the edit.
 const src = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
 
+const surfaceSrc = readFileSync(new URL('../src/mobile/MobileColorPickerSurface.jsx', import.meta.url), 'utf8');
+
 test('colour picker sheet traps focus unless told not to', () => {
-  assert.match(src, /function MobileColorPickerSurface\(\{[^}]*trapFocus = true[^}]*\}\)/);
-  assert.match(src, /const sheetFocusRef = useSheetFocus\(trapFocus, requestClose, sheetProps\.ref\);/);
-  const surface = src.slice(src.indexOf('className="mobile-pdf-colorpicker-surface"'));
+  assert.match(surfaceSrc, /function MobileColorPickerSurface\(\{[^}]*trapFocus = true[^}]*\}\)/);
+  assert.match(surfaceSrc, /const sheetFocusRef = useSheetFocus\(trapFocus, requestClose, sheetProps\.ref\);/);
+  const surface = surfaceSrc.slice(surfaceSrc.indexOf('className="mobile-pdf-colorpicker-surface"'));
   assert.match(surface.slice(0, 400), /ref=\{sheetFocusRef\}/);
 });
 

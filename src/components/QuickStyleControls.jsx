@@ -106,6 +106,39 @@ const CounterPin = ({ pin, number, count }) => (
 );
 
 /**
+ * The custom disc: a conic rainbow ring with a plus in the middle, always
+ * (owner 2026-12-31: "so that users don't lose track of where the color picker
+ * actually is"). When the current colour is not one of the presets this disc,
+ * and only this disc, is the chosen one: the colour fills its middle, and the
+ * rainbow opens to the size of a chosen preset's ring.
+ */
+export function CustomColourDisc({ value, isCurrent = false, onOpen, className = '' }) {
+  const chromeTip = useTooltip();
+  return (
+    <button
+      type="button"
+      className={`quick-style__dot quick-style__dot--custom${className ? ` ${className}` : ''}${isCurrent ? ' is-current' : ''}`}
+      data-quick-colour-custom="true"
+      style={isCurrent ? {
+        '--quick-style-ring': swatchRingColour(value),
+        '--quick-style-custom': value || undefined,
+        '--quick-style-custom-ink': value ? swatchCheckInk(value) : undefined,
+      } : undefined}
+      {...chromeTip('Custom color', 'below')}
+      aria-label="Custom color"
+      aria-pressed={isCurrent}
+      onMouseDown={(event) => event.stopPropagation()}
+      onClick={() => onOpen?.()}
+    >
+      <span className="quick-style__rainbow" aria-hidden="true" />
+      <span className="quick-style__custom-glyph" aria-hidden="true">
+        <CustomPlus />
+      </span>
+    </button>
+  );
+}
+
+/**
  * The three quick colour discs, plus the rainbow custom disc when the host
  * gives it somewhere to open.
  *
@@ -180,32 +213,7 @@ export function QuickColourDots({
         );
       })}
       {showCustom && (
-        /* The custom disc: a conic rainbow ring with a plus in the middle,
-           always (owner 2026-12-31: "so that users don't lose track of where
-           the color picker actually is"). When the current colour is not one of
-           the presets this disc, and only this disc, is the chosen one: the
-           colour fills its middle, and the rainbow opens to the size of a chosen
-           preset's ring. */
-        <button
-          type="button"
-          className={`quick-style__dot quick-style__dot--custom${customIsCurrent ? ' is-current' : ''}`}
-          data-quick-colour-custom="true"
-          style={customIsCurrent ? {
-            '--quick-style-ring': swatchRingColour(value),
-            '--quick-style-custom': value || undefined,
-            '--quick-style-custom-ink': value ? swatchCheckInk(value) : undefined,
-          } : undefined}
-          {...chromeTip('Custom color', 'below')}
-          aria-label="Custom color"
-          aria-pressed={customIsCurrent}
-          onMouseDown={(event) => event.stopPropagation()}
-          onClick={() => onOpenPicker?.()}
-        >
-          <span className="quick-style__rainbow" aria-hidden="true" />
-          <span className="quick-style__custom-glyph" aria-hidden="true">
-            <CustomPlus />
-          </span>
-        </button>
+        <CustomColourDisc value={value} isCurrent={customIsCurrent} onOpen={onOpenPicker} />
       )}
     </div>
   );
