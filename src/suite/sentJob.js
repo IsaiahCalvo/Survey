@@ -6,7 +6,7 @@ import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
 import { JOB_MARKUPS_META, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { factsKept } from './markFacts.js';
-import { markPrint } from './surveyMarkup.js';
+import { markPrint, partPrints } from './surveyMarkup.js';
 import { PAGE_RECORDS_META_KEY } from '../utils/pageRecords.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
 import { pageNameOf, pageNamed, pagesAreFromOutside, sentPagesValue } from './sourcePages.js';
@@ -24,17 +24,18 @@ const asSent = (marker, id) => ({
   note: noteOf(marker.note), spot: walkSpotOf(marker.bounds, marker.pageNumber), from: id,
 });
 
-function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName, sha, sentPages, late = false }) {
+function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName, sha, sentPages, name, late = false }) {
   // A Plot sheet has all of this from Plot, and goes back as field changes.
   if (handle.getMeta(PLOT_JOB_META)) return false;
   let changed = false;
 
   // The other app counts the pages as they went (sourcePages.js).
   if (sha && !pagesAreFromOutside(handle) && !(late && handle.getMeta(SENT_PAGES_META))) {
+    // `name`: what the drawing was called, so one the crew renames after keeps their name (jobSheets.js).
     // `rotate`: each page's own turn as it went. Plot keeps a plan the way it first came (planMove.js).
     const rotate = [];
     for (const { pageNumber, rotation } of pages.values()) rotate[pageNumber - 1] = rotation;
-    const list = { ...(sentPages || sentPagesValue(handle.getMeta(PAGE_RECORDS_META_KEY), sha)), rotate: Array.from(rotate, (one) => one || 0) };
+    const list = { ...(sentPages || sentPagesValue(handle.getMeta(PAGE_RECORDS_META_KEY), sha)), rotate: Array.from(rotate, (one) => one || 0), ...(name && !late ? { name } : {}) };
     const before = handle.getMeta(SENT_PAGES_META);
     if (!same(before, list)) {
       handle.setMeta(SENT_PAGES_META, list);
@@ -95,7 +96,8 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
     if (!id || !page || went.has(id) || (late && listed.some((entry) => entry.id === id))) continue;
     const { pageNumber, ...size } = page;
     const object = sentObjects.get(id);
-    if (object) went.set(id, { key: jobMarkupKey({ ...mark, id }), id, jobId, pageNumber, pageId: mark.pageId, page: size, sourceId: id, print: markPrint(object, size), facts: factsKept(object) });
+    const parts = object && partPrints(object, size);
+    if (object) went.set(id, { key: jobMarkupKey({ ...mark, id }), id, jobId, pageNumber, pageId: mark.pageId, page: size, sourceId: id, print: markPrint(object, size), ...(parts ? { parts } : {}), facts: factsKept(object) });
   }
   // One deleted here since an earlier send stays on the list, so Plot's copy of it stays out.
   const entries = [...others, ...listed.filter((entry) => entry.jobId === jobId && !went.has(entry.id)), ...went.values()];
@@ -135,17 +137,16 @@ export async function rememberSurveyJob({ packed, openDoc, shaOf = () => undefin
   const docs = new Map();
   for (const page of manifest.pages) {
     const documentId = page.pageId.slice(0, page.pageId.lastIndexOf(':'));
-    if (!docs.has(documentId)) docs.set(documentId, { pages: new Map() });
+    if (!docs.has(documentId)) docs.set(documentId, { name: page.title, pages: new Map() });
     docs.get(documentId).pages.set(page.pageId, { pageNumber: page.pageIndex + 1, width: page.widthPt, height: page.heightPt, rotation: page.rotation || 0 });
   }
-  await fewAtOnce(docs, async ([documentId, { pages }]) => {
+  await fewAtOnce(docs, async ([documentId, { name, pages }]) => {
     const items = manifest.items.filter((item) => pages.has(item.pageId));
     const marks = manifest.annotations.filter((mark) => pages.has(mark?.pageId));
-    if (!items.length && !marks.length && !sentPages?.get(documentId)?.pages) return;
     try {
       const handle = await openDoc(documentId);
       try {
-        if (rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName, sha: shaOf(documentId), sentPages: sentPages?.get(documentId), late })) {
+        if (rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjects, plotName, sha: shaOf(documentId), sentPages: sentPages?.get(documentId), name, late })) {
           await handle.drain?.();
           await handle.flushSnapshot?.();
         }

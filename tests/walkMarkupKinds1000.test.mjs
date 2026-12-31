@@ -267,3 +267,8 @@ test('a sticky note that went through Walkthru comes back as a sticky note, with
   const plain = { ...square, shape: { kind: 'rect', fillColor: '#74c0fc', fillOpacity: 1 } };
   assert.deepEqual(walkMarkups({ id: 'm1', kind: 'pen', stroke: plain }, { pageId: 'P01' }).map((mark) => [mark.shape, mark.note]), [['rectangle', 'Ask the owner']]);
 });
+
+test('Survey is told which of a walk\u2019s marks somebody changed in Walkthru (KAL-1055)', () => {
+  const said = (version) => walkMarkups({ id: 'm1', kind: 'pen', stroke: line(box(0, 0, 10, 10), { shape: { kind: 'rect' } }), version }, { pageId: 'P01' })[0].changedHere;
+  assert.deepEqual([said(undefined), said(1), said(2), said('3')], [undefined, undefined, true, true]);
+});

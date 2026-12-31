@@ -202,8 +202,9 @@ function showsTheSame(own, drawn, parts, page) {
   if (!points.length) return false;
   const b = boxAround(points);
   if (own.data?.type !== 'text-markup') return near(a, b, ['left', 'top', 'width', 'height']);
-  // A line under words lies in the words' box.
-  return near(a, b, ['left', 'width']) && b.top >= a.top - SAME_WITHIN && b.top + b.height <= a.top + a.height + SAME_WITHIN;
+  // A line under words lies in the words' box, from end to end of it: down the box for words that run up or down the page.
+  const inside = (at, size) => b[at] >= a[at] - SAME_WITHIN && b[at] + b[size] <= a[at] + a[size] + SAME_WITHIN;
+  return inside('left', 'width') && inside('top', 'height') && (near(a, b, ['left', 'width']) || near(a, b, ['top', 'height']));
 }
 
 // An id an app made, alone or in one that Plot gave the mark; no two marks have the same by chance.
@@ -251,7 +252,9 @@ function mixedMark(mark, own, drawn, entry, page) {
   const sent = entry.sentParts || entry.parts;
   const yours = mine.map((print, at) => print !== entry.parts[at] && print !== theirs[at]);
   if (!yours.includes(true) || !theirs.some((print, at) => !yours[at] && print !== sent[at] && print !== mine[at])) return null;
-  const [form] = surveyMarkups([own], { pageId: '', page });
+  const [form, ...more] = surveyMarkups([own], { pageId: '', page });
+  // The spot of a pen line of several forms doesn't fit in one mark.
+  if (more.length && yours[0]) return null;
   const mixed = { ...mark };
   MARK_PARTS.forEach((part, at) => {
     if (!yours[at]) return;
@@ -289,6 +292,8 @@ export async function importReturnedMarkups(input) {
   // One that came here in a Plot job goes by the id Plot has for it.
   const fromPlot = listed.filter(({ id, sourceId }) => sourceId && sourceId !== id);
   const throughPlot = [];
+  // How each mark drawn here looked when it went, so one changed here since is told from one the walk or Plot changed.
+  const asWent = new Map(listed.filter(({ id, sourceId, print }) => print && id === sourceId).map(({ id, print, page, parts, facts }) => [String(id), { print, page, ...(parts ? { parts } : {}), ...(facts ? { facts } : {}) }]));
   await Promise.all(fromPlot.map(async ({ id, sourceId }) => {
     const name = await stableId('kalvoe-mark', jobId, sourceId);
     if (arriving.has(name)) ownMarks.set(name, id);
@@ -300,7 +305,7 @@ export async function importReturnedMarkups(input) {
     ...walkIds.map(async (walkId) => {
       const name = await stableId('kalvoe-mark', walkId, id);
       if (arriving.has(name)) ownMarks.set(name, id);
-      if (arriving.has(PLOT_FIELD_MARK + name) && !listed.some((entry) => entry.sourceId === name)) throughPlot.push({ key: `walk:${name}`, id, jobId: walkId, pageNumber, sourceId: name });
+      if (arriving.has(PLOT_FIELD_MARK + name) && !listed.some((entry) => entry.sourceId === name)) throughPlot.push({ ...asWent.get(id), key: `walk:${name}`, id, jobId: walkId, pageNumber, sourceId: name });
     }),
   ]));
   return importJobMarkups({ ...input, ownMarks, throughPlot });
@@ -447,6 +452,23 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     replace(pageNumber, own, object);
     settle(at, { print, ...partsKept(object, object, page), ...wordsKept(object) });
   };
+  // One drawn here that went to Walkthru and comes back for the first time. The walk says if someone changed it there
+  // (`changedHere`); it is then read as any mark its sender changed. From here on it follows the walk (KAL-1055).
+  const followWalk = (at, went, { mark, pageNumber, linkPage }) => {
+    const page = pageSize(pageNumber);
+    const own = went && (byPage[pageNumber]?.objects || []).find((object) => (object?.data?.id || object?.id) === imported[at].id);
+    if (!own) return;
+    const parts = went.parts || (markPrint(own, page) === went.print ? partPrints(own, page) : null);
+    settle(at, { print: went.print, ...(parts ? { parts } : {}), ...factsOf(went) });
+    if (mark.changedHere) {
+      settle(at, { sent: 'here' });
+      asChanged(at, { mark, pageNumber, linkPage });
+      return;
+    }
+    const drawn = parts && drawnOver(own, mark, { page, pageNumber, linkPage, id: imported[at].id });
+    const sentParts = drawn && partPrints(drawn, page);
+    settle(at, { sent: sentPrint(mark), ...(sentParts?.some((print, part) => print !== parts[part]) ? { sentParts } : {}) });
+  };
   // The Note and the Subject of each mark that came, whatever became of its look. Several pieces can be one mark here.
   const settleWords = () => {
     const marks = new Map(floor.markups.map(({ mark }) => [jobMarkupKey(mark), mark]));
@@ -496,10 +518,12 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     if (own) {
       // One a duplicated job brought before: what the copy changed on it since comes in too.
       const first = imported.filter((entry) => entry.jobId !== jobId && entry.id === own && entry.sourceId === mark.id && entry.print && entry.sent).pop();
+      const went = imported.filter((entry) => entry.id === own && entry.sourceId === own && entry.print).pop();
       imported.push({ key, id: own, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, ...(first ? { print: first.print, ...(first.parts ? { parts: first.parts } : {}), ...(first.sentParts ? { sentParts: first.sentParts } : {}), sent: first.sent, ...factsOf(first) } : {}) });
       seen.add(key);
       renumbered = true;
       if (first) asChanged(imported.length - 1, { mark, pageNumber, linkPage });
+      else if (ownMarks.get(String(mark.id || ''))) followWalk(imported.length - 1, went, { mark, pageNumber, linkPage });
       continue;
     }
     // Plot made this sheet from the walk whose file it takes over: its marks are
