@@ -14,6 +14,7 @@ import { configOfRow, mergeTemplateConfig, sameTemplateContent, saveTemplateRow,
 import { announceSent, noteAttempt, readWaiting, settleEntry } from './offlineLibrary.js';
 import { isNetworkFailure } from './offlineDocuments.js';
 import { createOrReuseDocumentRow } from './documentRowDedupe.js';
+import { isUploadHeld } from './uploadsCutShort.js';
 
 const LOCK = 'survey-offline-library';
 const TURNED_DOWN_WAIT_MS = 10 * 60_000;
@@ -134,8 +135,9 @@ async function sendDocument({ env, userId, id, entry, say }) {
   let row = await answer(client.from('documents').select('*').eq('id', id).maybeSingle());
   let bytes = null;
   if (row) {
-    // Its row went in while the connection dropped, before this queue had it.
-    if (!entry.attempted) {
+    // Its row went in while the connection dropped or the page closed, before
+    // this queue had it. One whose file changed since keeps the newer file.
+    if (!entry.attempted && row.file_path === entry.row.file_path && row.content_sha256 === entry.row.content_sha256) {
       bytes = await files.read(userId, id);
       if (bytes) await uploadPdf(row.file_path, bytes);
     }
@@ -243,7 +245,7 @@ async function sendAll(env) {
 
     // Files whose entry never got written (no room, a crash). One seen twice
     // in a row is not on its way into the queue.
-    const left = (await files.ids(userId)).filter((id) => !readWaiting(userId).documents[id]);
+    const left = (await files.ids(userId)).filter((id) => !readWaiting(userId).documents[id] && !isUploadHeld(userId, id));
     for (const id of left) if (orphans.has(id)) await files.remove(userId, id);
     orphans = new Set(left);
   } catch (error) {

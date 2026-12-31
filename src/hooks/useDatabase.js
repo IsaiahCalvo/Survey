@@ -52,6 +52,7 @@ import {
 } from '../services/offlineLibrary.js';
 import { planEditsTemplates } from '../utils/templatePlan.js';
 import { pendingUploadFiles } from '../services/pendingUploadFiles.js';
+import { sendingDocumentByPath } from '../services/uploadsCutShort.js';
 import { readLibraryRows, readLibraryIdChunks, sortLibraryRows } from './libraryPagination.js';
 
 // The device PDF cache follows the signed-in account: emptied on sign-out,
@@ -198,7 +199,7 @@ const NO_ROOM = 'This device has no room to keep it until you’re back online.'
 
 // A PDF added with no connection is only on this device until it is sent.
 const readWaitingPdf = async (userId, filePath) => {
-  const row = waitingDocumentByPath(userId, filePath);
+  const row = waitingDocumentByPath(userId, filePath) || sendingDocumentByPath(userId, filePath);
   const bytes = row ? await pendingUploadFiles().read(userId, row.id).catch(() => null) : null;
   return bytes ? new Blob([bytes], { type: 'application/pdf' }) : null;
 };

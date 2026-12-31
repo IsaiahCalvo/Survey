@@ -194,6 +194,20 @@ export default [
       await pick([locked]); checks['asks again'] = await asked(); const word = page.locator('input[type=password]').filter({ visible: true }).last(); await word.fill('wrong'); await word.press('Enter'); checks['says the password is wrong'] = (await t.until(async () => /wrong|didn.t|doesn.t|incorrect|not right|try again/i.test((await t.said(page)).toString()), 6000)) != null; await word.fill('open sesame'); await word.press('Enter'); checks['opens with the right one'] = (await t.until(async () => { if (!await word.isVisible().catch(() => false)) await go(); return has('Eval locked'); }, 15000, 400)) != null; return t.share(checks);
     },
   },
+  ...['the window closed', 'the page loaded again', 'a new project of three files, the window closed'].map((how, n) => ({
+    name: `a PDF on its way up, ${how}: it is whole at the next open`, kind: 'works',
+    async run(t) {
+      const user = await t.makeUser(`files-cut${n}`); await t.admin.from('documents').delete().eq('user_id', user.id); let page = await t.openWindow({ user }); await t.homeReady(page); const context = page.context(); let going = 0;
+      const pdfs = await Promise.all((n === 2 ? [1, 2, 3] : [2]).map(async (pages, i) => ({ name: `Eval cut ${i}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from(await t.plainPdf(pages)) }))); const up = /\/storage\/v1\/object\/documents\//;
+      const stop = (r) => { if (r.request().method() !== 'POST') return r.fallback(); going += 1; return undefined; }; await context.route(up, stop);
+      if (n === 2) { await t.button(page, /^Projects/).first().click(); await t.wait(900); await page.getByRole('button', { name: 'New project' }).filter({ visible: true }).first().click(); await t.wait(500); const card = page.getByRole('dialog').last(); await card.getByRole('textbox').first().fill(`Eval cut ${Date.now() % 1e6}`); await page.locator('input[type=file]').last().setInputFiles(pdfs); await t.wait(1000); await card.getByRole('button', { name: /^Create/ }).click(); }
+      else { await page.locator('input[type=file]').first().setInputFiles(pdfs); await page.getByRole('button', { name: 'Upload', exact: true }).click(); }
+      const cut = await t.until(() => going > 0, 15000); await t.wait(300); const stored = async () => { const { data } = await t.admin.from('documents').select('*').eq('user_id', user.id); return Promise.all((data || []).map(async (d) => Boolean((await t.admin.storage.from('documents').download(d.file_path)).data))); }; const half = await stored();
+      if (n === 1) { await context.unroute(up, stop); await page.reload(); } else { const next = await context.newPage(); await page.close(); await context.unroute(up, stop); page = next; await page.goto('/'); }
+      const whole = await t.until(async () => { const now = await stored(); return now.length === pdfs.length && now.every(Boolean); }, 15000, 500); const checks = { 'it was cut off': cut != null && !half.some(Boolean), 'every file is in, once': whole != null };
+      if (n === 1) { await t.drawn(page, 800); checks['the open tab shows its page'] = await page.locator('.survey-pdfjs-page-div canvas').count() > 0; } return t.share(checks);
+    },
+  })),
   {
     name: 'an Annotated copy of a 36-sheet set, from the press to the file', kind: 'speed',
     async run(t) { const { page } = await start(t, 'big', `${t.FIX}/package2-rev4.pdf`); await t.draw(page, 'r', [0.1, 0.1, 0.25, 0.25]); await t.idle(page); return t.fast((await exportPdf(page, t, 'Annotated')).ms, 3000, 15000); },
