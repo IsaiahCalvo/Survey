@@ -362,7 +362,7 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
   position: absolute;
   top: 0;
   transform: translateX(-50%);
-  font: 500 11px/12px var(--font-mono);
+  font: 500 11px/12px var(--font-mono, monospace);
   color: var(--text-3);
 }
 
