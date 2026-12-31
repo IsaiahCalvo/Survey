@@ -97,6 +97,7 @@ import { WAL_UPDATE_MAX_BYTES, splitYjsUpdate } from './annotationUpdateSplit.js
 import { carryOverLegacyMarks, legacyCarryOverChangedCount } from './legacyMarksCarryOver.js';
 import { compactAnnotationStore } from './annotationStoreCompaction.js';
 import { syncTrace } from './syncTrace.js';
+import { shareWithOtherTabs } from './otherTabs.js';
 import {
   acquireLiveBus,
   base64ToBytes,
@@ -699,6 +700,7 @@ export async function openAnnotationDoc({
     deleted: false,
     idbProvider: null,
     stopRowNotes: null,     // stops hearing which rows of the log are new
+    stopOtherTabs: null,    // stops telling this device's other tabs (no server)
     notedFromSeq: null,     // lowest seq heard of and not read yet
     notedToSeq: null,       // highest one: a catch-up may cover the lowest only
     notedRowsTimer: null,
@@ -1055,6 +1057,17 @@ export async function openAnnotationDoc({
       // notify (see subscribeRealtime).
     };
     activeDoc.on('update', state.onDocUpdate);
+    if (!supabase && state.idbProvider) {
+      state.stopOtherTabs = shareWithOtherTabs({
+        name: persistenceDatabaseName(documentId, actorUserId, state.persistenceGeneration),
+        doc: activeDoc,
+        isEdit: (origin) => origin !== HYDRATE_ORIGIN && !state.destroyed && !state.deleted,
+        onUpdate: (update) => {
+          if (state.destroyed || state.deleted) return;
+          if (applyToLiveDoc(state, update, HYDRATE_ORIGIN)) notifyChange(state);
+        },
+      });
+    }
 
     // Recover side effects from a core erase that survived a prior crash.
     // The consumer runs only after local/cloud hydration and observer wiring,
@@ -1116,6 +1129,7 @@ export async function openAnnotationDoc({
     clearGapRepairTimer(state);
     if (state.onDocUpdate) { try { activeDoc.off('update', state.onDocUpdate); } catch { /* */ } }
     state.stopRowNotes?.();
+    state.stopOtherTabs?.();
     destroyLocalPersistence(state);
     if (state.onPageHide && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('pagehide', state.onPageHide);
@@ -8523,6 +8537,7 @@ function buildHandle(state) {
       // would accumulate one dead observer per open/close cycle.
       if (state.onDocUpdate) { try { state.doc.off('update', state.onDocUpdate); } catch { /* */ } }
       state.stopRowNotes?.();
+      state.stopOtherTabs?.();
       // A close soon after an open: write its receipt and fill the offline
       // copy first.
       await writeOpenReceipt(state);
@@ -8595,6 +8610,7 @@ export async function purgeAnnotationDoc(documentId) {
     notifyChange(state);
     destroyLocalPersistence(state);
     state.stopRowNotes?.();
+    state.stopOtherTabs?.();
     state.stopRowNotes = null;
   }
 

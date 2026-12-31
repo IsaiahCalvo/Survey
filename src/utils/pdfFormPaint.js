@@ -40,9 +40,14 @@ export function isDrawnWithThePage(mark) {
 }
 
 const pageMarkOptions = new WeakMap();
+let appDrawsThem = false;
+
+/** For an app that draws every mark of a PDF over the page by itself (Walkthru): not twice. */
+export function leaveFileMarksToTheApp(on = true) { appDrawsThem = on; }
 
 /** What `page.render` needs to draw the page with those marks, and none that the app draws itself. */
 export function pageRenderOptions(page) {
+  if (appDrawsThem) return Promise.resolve({ annotationMode: ANNOTATIONS_OFF });
   let options = pageMarkOptions.get(page);
   if (!options) {
     options = Promise.resolve().then(() => page.getAnnotations({ intent: 'display' })).then((marks) => {

@@ -40,3 +40,12 @@ test('a page asks once, and is drawn as before when it has none of these', async
   assert.equal(signed.annotationMode, 1);
   assert.deepEqual(steps.map((_, i) => signed.operationsFilter(i, list)), [true, false, true, false, false, true, true, true, true]);
 });
+
+test('an app that draws every mark of a PDF by itself keeps them off the page (KAL-1053)', async () => {
+  const { leaveFileMarksToTheApp, pageRenderOptions } = await import('../src/utils/pdfFormPaint.js');
+  const page = { getAnnotations: async () => [{ id: '7R', subtype: 'Widget', fieldType: 'Sig', hasAppearance: true }] };
+  assert.equal((await pageRenderOptions(page)).annotationMode, 1);
+  leaveFileMarksToTheApp();
+  try { assert.deepEqual(await pageRenderOptions(page), { annotationMode: 0 }); } finally { leaveFileMarksToTheApp(false); }
+  assert.equal((await pageRenderOptions(page)).annotationMode, 1);
+});

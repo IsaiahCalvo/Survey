@@ -43,8 +43,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.search-text-panel__icon-button:hover:not(:disabled) {
-  opacity: 1;
+@media (hover: hover) {
+  .search-text-panel__icon-button:hover:not(:disabled) { opacity: 1; }
 }
 
 .search-text-panel__icon-button:active:not(:disabled) {
