@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import { isPhoneLayout } from '../utils/layoutMode.js';
+import { getChromeInsets, subscribeChromeInsets } from '../utils/chromeInsets.js';
+import { toastShift } from '../utils/toastShift.js';
 import { exitMs, MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { createToastStore } from '../utils/toastQueue.js';
 import { measureStripRect } from '../utils/viewerTopOverlay.js';
@@ -108,6 +110,7 @@ export default function ToastHost() {
     const updatePlacement = () => {
       if (isPhoneLayout()) {
         host.style.removeProperty('--app-toast-bottom');
+        host.style.removeProperty('--app-toast-shift');
         delete host.dataset.bottomClear;
         let chromeBottom = 0;
         PHONE_TOP_CHROME_SELECTORS.forEach((selector) => {
@@ -149,6 +152,17 @@ export default function ToastHost() {
         host.style.removeProperty('--app-toast-bottom');
         delete host.dataset.bottomClear;
       }
+      // In a small window the middle lies partly over an open side panel, and
+      // a notice that stays ("You are offline") covered History there.
+      const insets = document.documentElement.classList.contains('survey-viewer-open') ? getChromeInsets() : {};
+      const shift = toastShift({
+        width: host.offsetWidth,
+        window: window.innerWidth,
+        left: parseFloat(insets.left) || 0,
+        right: Math.max(parseFloat(insets.right) || 0, parseFloat(insets.rightPanel) || 0),
+      });
+      if (shift) host.style.setProperty('--app-toast-shift', `${shift}px`);
+      else host.style.removeProperty('--app-toast-shift');
     };
     updatePlacement();
     window.addEventListener('resize', updatePlacement);
@@ -172,7 +186,9 @@ export default function ToastHost() {
     const chromeObserver = toasts.length > 0 && typeof MutationObserver !== 'undefined'
       ? new MutationObserver(schedule) : null;
     chromeObserver?.observe(document.body, { childList: true, subtree: true });
+    const offInsets = toasts.length > 0 ? subscribeChromeInsets(schedule) : null;
     return () => {
+      offInsets?.();
       observer?.disconnect();
       chromeObserver?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
@@ -190,27 +206,31 @@ export default function ToastHost() {
   const glideToasts = useCallback((animate = true) => {
     const host = hostRef.current;
     if (!host) { toastTopsRef.current = new Map(); return; }
-    const hostTop = host.getBoundingClientRect().top;
+    const box = host.getBoundingClientRect();
+    const hostTop = box.top;
+    const mid = Math.round(box.left + box.width / 2);
     const reduce = prefersReducedMotion();
     const next = new Map();
     host.querySelectorAll('[data-toast-id]').forEach((el) => {
       // offsetTop ignores the toast's own enter / exit `translate`.
       const top = hostTop + el.offsetTop;
       const id = el.dataset.toastId;
-      next.set(id, top);
+      next.set(id, { top, mid });
       const prev = toastTopsRef.current.get(id);
       if (!animate || prev == null || reduce || typeof el.animate !== 'function') return;
       // A glide still running hands over from where the toast is drawn now.
       let shown = 0;
+      let shownX = 0;
       el.getAnimations?.().forEach((anim) => {
         if (anim.id !== 'toast-glide') return;
-        try { shown = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0; } catch { shown = 0; }
+        try { const at = new DOMMatrixReadOnly(getComputedStyle(el).transform); shown = at.m42 || 0; shownX = at.m41 || 0; } catch { /* from its place */ }
         anim.cancel();
       });
-      const delta = prev + shown - top;
-      if (Math.abs(delta) < 0.5) return;
+      const delta = prev.top + shown - top;
+      const deltaX = prev.mid + shownX - mid;
+      if (Math.abs(delta) < 0.5 && Math.abs(deltaX) < 1.5) return;
       const anim = el.animate(
-        [{ transform: `translateY(${delta}px)` }, { transform: 'none' }],
+        [{ transform: `translate(${deltaX}px, ${delta}px)` }, { transform: 'none' }],
         { duration: MOTION_MS.toast, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
       );
       anim.id = 'toast-glide';
@@ -232,7 +252,7 @@ export default function ToastHost() {
     let resized = false;
     const edges = () => {
       const rect = hostRef.current?.getBoundingClientRect();
-      return rect ? { top: rect.top, bottom: rect.bottom } : null;
+      return rect ? { top: rect.top, bottom: rect.bottom, mid: rect.left + rect.width / 2 } : null;
     };
     const tick = () => {
       const now = edges();
@@ -241,7 +261,7 @@ export default function ToastHost() {
         glideToasts(false);
       } else if (now && last) {
         const moved = now.top - last.top;
-        if (Math.abs(moved) >= 0.5 && Math.abs(moved - (now.bottom - last.bottom)) < 0.5) glideToasts(true);
+        if ((Math.abs(moved) >= 0.5 && Math.abs(moved - (now.bottom - last.bottom)) < 0.5) || Math.abs(now.mid - last.mid) >= 1.5) glideToasts(true);
       }
       last = now;
       frame = window.requestAnimationFrame(tick);
