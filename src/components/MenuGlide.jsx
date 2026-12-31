@@ -40,16 +40,19 @@ export default function MenuGlide() {
       if (row.disabled || row.getAttribute('aria-disabled') === 'true') return null;
       return row;
     };
+    const cover = (row) => {
+      glide.toggleAttribute('data-danger', row.classList.contains('is-danger'));
+      glide.style.width = `${row.offsetWidth}px`;
+      glide.style.height = `${row.offsetHeight}px`;
+      glide.style.transform = `translate(${row.offsetLeft}px, ${row.offsetTop}px)`;
+    };
     const place = (row) => {
       if (row === current) return;
       const jump = !current;
       current = row;
       // The first row it lands on it appears at; after that it glides.
       glide.toggleAttribute('data-instant', jump);
-      glide.toggleAttribute('data-danger', row.classList.contains('is-danger'));
-      glide.style.width = `${row.offsetWidth}px`;
-      glide.style.height = `${row.offsetHeight}px`;
-      glide.style.transform = `translate(${row.offsetLeft}px, ${row.offsetTop}px)`;
+      cover(row);
       if (jump) void glide.offsetWidth;
       glide.setAttribute('data-on', '');
       if (jump) glide.removeAttribute('data-instant');
@@ -79,11 +82,22 @@ export default function MenuGlide() {
       if (!host.contains(event.relatedTarget) && !host.matches(':hover')) hide();
     };
 
+    // Rows can change while the menu is open: Sign out gives its place to
+    // "Sign out of Survey?". The strip goes with the row it sat on, or it
+    // stays behind as a red band over the question.
+    const rows = new MutationObserver(() => {
+      if (!current) return;
+      if (current.parentElement === host) cover(current);
+      else hide();
+    });
+    rows.observe(host, { childList: true });
+
     host.addEventListener('pointerover', onPointerOver);
     host.addEventListener('pointerleave', onPointerLeave);
     host.addEventListener('focusin', onFocusIn);
     host.addEventListener('focusout', onFocusOut);
     return () => {
+      rows.disconnect();
       host.removeEventListener('pointerover', onPointerOver);
       host.removeEventListener('pointerleave', onPointerLeave);
       host.removeEventListener('focusin', onFocusIn);
