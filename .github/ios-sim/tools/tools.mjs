@@ -434,12 +434,12 @@ export async function walk(hand, { only, word = "Page" } = {}) {
       await pick("Insert", "Audio note");
       await press("^Record$");
       await hand.outside(ALLOW, 6000).catch(() => {});
-      await until(() => find("^Stop$"), "it never recorded", 15000);
+      await until(() => find("^(Stop|End recording)$"), "it never recorded", 15000);
       await wait(3000);
       await shot("tools-recording");
-      await press("^Stop$");
+      await press("^(Stop|End recording)$");
       await until(() => find("^Record again$"), "it never stopped");
-      await adds(() => press("^(Save|Add|Done|Insert)$", true));
+      await adds(() => press("^(Save|Add|Add audio note|Done|Insert)$", true));
       await until(() => find("^Play audio note$"), "there is nothing to play");
     });
     const PHOTO = /^Site photo(\.png)?$|^Photo taken/;
