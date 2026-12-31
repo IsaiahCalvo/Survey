@@ -941,9 +941,12 @@ const SurveySpacesRail = ({
   // focus goes in, Tab stays in, and Escape slides the sheet away first (it is
   // the topmost thing, dismiss rule R5); the next Escape puts an armed Survey
   // Marker tool down. Focus comes back after.
+  // KAL-1018: Android's Back comes as that Escape. It takes one step back in
+  // the sheet, as its own "Cancel" and "< Categories" do, before it shuts it.
+  const surveySheetStepBackRef = useRef(null);
   const surveySheetFocusRef = useSheetFocus(
     mobileMode && !isSurveyPanelCollapsed,
-    requestSurveySheetClose,
+    () => { if (!surveySheetStepBackRef.current?.()) requestSurveySheetClose(); },
     surveySheetProps.ref,
   );
 
@@ -1270,6 +1273,17 @@ const SurveySpacesRail = ({
       requestAnimationFrame(() => templateTitleButtonRef.current?.focus({ preventScroll: true }));
     }
   }, []);
+
+  surveySheetStepBackRef.current = () => {
+    if (isMobileTemplateSwitching) {
+      captureRailMorph();
+      closeTemplateSwitcher();
+      return true;
+    }
+    if (!mobileAccordionOpen) return false;
+    collapseMobileAccordion();
+    return true;
+  };
 
   // Owner 2026-10-02 (after bf3888e: "a MORPH, not a fade"): when the
   // panel's page changes - a template picked, another one picked from the
