@@ -12,6 +12,7 @@
  * since nothing can be sent for an account that is gone.
  */
 import { clearSurveyMediaCopies } from './surveyMediaCopies.js';
+import { forgetFileLists } from './fileLists.js';
 import { thumbnailStore } from './thumbnailStore.js';
 import { forgetCrashLog } from '../utils/crashLog.js';
 import { forgetLoadTrace } from '../utils/loadTrace.js';
@@ -42,6 +43,7 @@ export async function forgetAccountTraces({ storage = local(), sessionStore = se
   forgetLoadTrace(storage);
   forgetSavedTabNames(storage);
   forgetDocumentPeople(storage);
+  forgetFileLists(storage);
   forgetConsoleLog(sessionStore);
   try { await thumbs.clear(); } catch { /* pictures only */ }
   await media;

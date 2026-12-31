@@ -7,7 +7,7 @@ import { zipSync, strToU8 } from 'fflate';
 import { PDFArray, PDFDocument, decodePDFRawStream } from 'pdf-lib';
 import { SaxesParser } from 'saxes';
 import { buildPowerPoint, PPTX_MIME } from '../src/utils/pptxExport.js';
-import { browseOfficeDrive, officeImportPdf, openOfficeDriveFile, resolveOfficeDriveLink } from '../src/services/officeDriveImport.js';
+import { officeImportPdf } from '../src/services/officeDriveImport.js';
 import { checkOfficeDestination, safeHttpsUrl, saveOfficeExport } from '../src/services/officeDriveExport.js';
 import { visioToPdf } from '../src/utils/visioImport.js';
 
@@ -174,46 +174,10 @@ test('PDF and PowerPoint saves send the correct MIME and handle create, overwrit
   assert.equal(safeHttpsUrl('https://tenant.sharepoint.com/file'), 'https://tenant.sharepoint.com/file');
 });
 
-test('Home browses personal, shared, and SharePoint library items and imports a picked file', async () => {
-  const graph = graphStub((path) => {
-    switch (path) {
-      case '/me/drive/root/children': return { value: [
-        { id: 'notes', name: 'Notes.pdf', file: {} },
-        { id: 'ignore', name: 'Notes.docx', file: {} },
-      ] };
-      case '/me': return { mail: 'test@example.com', userPrincipalName: 'test@example.com' };
-      case '/sites?search=*': return { value: [{ id: 'hq', name: 'HQ' }] };
-      case '/sites/hq/drives': return { value: [{ id: 'docs', name: 'Documents' }] };
-      case '/drives/docs/items/root/children': return { value: [{ id: 'sheet', name: 'Schedule.xlsx', file: {} }] };
-      case '/drives/shared/items/drawing': return { name: 'Drawing.vsdx', file: {}, '@microsoft.graph.downloadUrl': 'https://drive.example/drawing' };
-      default:
-        assert.match(path, /^\/shares\/u!.+\/driveItem$/);
-        return { id: 'drawing', name: 'Drawing.vsdx', file: {}, parentReference: { driveId: 'shared' } };
-    }
-  }, (path, body) => {
-    assert.equal(path, '/search/query');
-    assert.equal(body.requests[0].query.queryString, 'SharedWithUsersOWSUser:"test@example.com"');
-    return { value: [{ hitsContainers: [{ hits: [
-      { resource: { id: 'wrapper', name: 'Drawing.vsdx', file: {}, remoteItem: { id: 'drawing', parentReference: { driveId: 'shared' } } } },
-    ] }] }] };
-  });
-  assert.deepEqual((await browseOfficeDrive(graph, { kind: 'my' })).map(({ name }) => name), ['Notes.pdf']);
-  const [site] = await browseOfficeDrive(graph, { kind: 'sites' });
-  const [library] = await browseOfficeDrive(graph, site);
-  assert.equal((await browseOfficeDrive(graph, library))[0].name, 'Schedule.xlsx');
-  const [shared] = await browseOfficeDrive(graph, { kind: 'shared' });
-  assert.deepEqual(await resolveOfficeDriveLink(graph, 'https://1drv.ms/d/example'), shared);
-  const file = await openOfficeDriveFile(graph, shared, async (url, options) => {
-    assert.equal(url, 'https://drive.example/drawing');
-    assert.equal(options.credentials, 'omit');
-    return new Response(visioFixture());
-  });
-  assert.equal(file.name, 'Drawing.pdf');
-  assert.equal((await PDFDocument.load(await file.arrayBuffer())).getPageCount(), 2);
-
+test('a file picked in a drive goes into the project it was picked for, and every export saves through one window', async () => {
   const dashboard = await readFile(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  assert.match(dashboard, /onImportOffice=\{canImportOffice \? chooseOfficeImport/);
-  assert.match(dashboard, /openOfficeDriveFile\(graphClient, item\)[\s\S]+uploadBrowserPdf\(file, \{[\s\S]+projectId:/);
+  assert.match(dashboard, /onImportOffice=\{canImportOffice \? chooseFromDrive/);
+  assert.match(dashboard, /addDriveCopy\(await fetchDriveCopy\(picked\), project\)[\s\S]+uploadBrowserPdf\(file, \{[\s\S]+projectId:/);
   const dialog = await readFile(new URL('../src/components/ExportPdfDialog.jsx', import.meta.url), 'utf8');
   assert.match(dialog, /<SaveToDriveWindow/);
   const saveWindow = await readFile(new URL('../src/components/SaveToDriveWindow.jsx', import.meta.url), 'utf8');

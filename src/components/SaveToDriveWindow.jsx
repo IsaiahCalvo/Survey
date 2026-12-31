@@ -7,7 +7,7 @@ import DialogCard from './DialogCard.jsx';
 import Icon from '../Icons';
 import { mountSaveToDrive } from '../home/saveToDrive.js';
 import '../home/saveToDrive.css';
-import { ConnectWaiting } from './DriveFilePicker.jsx';
+import ConnectWaiting from './ConnectWaiting.jsx';
 import { ClaimCodeBox } from './SheetSyncButton.jsx';
 import {
   getDriveType, getSharedDriveFolder, listDriveItems, listFolders, listSharePointSites, listSiteDocumentLibraries,
@@ -199,7 +199,7 @@ export default function SaveToDriveWindow(props) {
 
   const claim = async (_provider, code) => {
     const done = await driveCall('claim', { provider: 'google', code });
-    if (!done || done.error) return false;
+    if (!done || done.error) return failureWords('That code did not work', done?.error);
     view.current?.connected();
     return true;
   };

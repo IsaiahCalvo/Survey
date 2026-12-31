@@ -52,47 +52,21 @@ export function mergePlotImports(jobs, transfers, projects) {
   return [...rows.values()].sort((a, b) => (a.name || '').localeCompare(b.name || '') || a.id.localeCompare(b.id));
 }
 
-const INBOXES_AT_ONCE = 6;
-const INBOX_FRESH_MS = 30_000;
-
 /**
- * Plot jobs and ready transfers. There is one inbox call per project (#2480), so only a
- * few go out at a time, and onRows gets the rows of the projects already read. A row is
- * given once its project's inbox is in, so what its button does never changes.
- * `inboxes` (a Map the caller keeps) reuses an answer for half a minute.
+ * Plot jobs and ready transfers: one call for each, however many projects there
+ * are (KAL-1082; it was one inbox call per project). What did load still shows.
  */
-export async function listPlotImports(client, projects, projectId, { onRows, inboxes } = {}) {
+export async function listPlotImports(client, projects, projectId) {
   if (!projects.length) return { rows: [], error: false };
-  let jobs = null;
   let error = false;
-  const read = [];
-  const transfers = [];
-  const rows = () => mergePlotImports(jobs || [], transfers, read);
-  const catalog = listJobs(client, projectId).then((list) => { jobs = list; }, () => { jobs = []; error = true; })
-    .then(() => { if (read.length) onRows?.(rows()); });
-
-  const waiting = [...projects];
-  const readInboxes = async () => {
-    for (let project = waiting.shift(); project; project = waiting.shift()) {
-      let inbox = inboxes?.get(project.id);
-      if (!inbox || Date.now() - inbox.at > INBOX_FRESH_MS) {
-        try {
-          const { data, error: refused } = await client.rpc('suite_list_project_transfers', { p_project_id: project.id });
-          if (refused) throw refused;
-          inbox = { at: Date.now(), list: data || [] };
-          inboxes?.set(project.id, inbox);
-        } catch {
-          inbox = { list: [] };
-          error = true;
-        }
-      }
-      read.push(project);
-      transfers.push(...inbox.list);
-      if (jobs) onRows?.(rows());
-    }
+  const none = () => { error = true; return []; };
+  const inbox = async () => {
+    const { data, error: refused } = await client.rpc('suite_list_transfers', { p_project_ids: projects.map((project) => project.id) });
+    if (refused) throw refused;
+    return data || [];
   };
-  await Promise.all([catalog, ...Array.from({ length: Math.min(INBOXES_AT_ONCE, projects.length) }, readInboxes)]);
-  return { rows: rows(), error };
+  const [jobs, transfers] = await Promise.all([listJobs(client, projectId).catch(none), inbox().catch(none)]);
+  return { rows: mergePlotImports(jobs, transfers, projects), error };
 }
 
 export function plotImportLabel(row) {

@@ -17,7 +17,7 @@ function catalog(jobs, transfers) {
     ranges, requested,
     rpc(name, params) {
       requested.push([name, params]);
-      if (name === 'suite_list_project_transfers') return Promise.resolve(transfers[params.p_project_id]);
+      if (name === 'suite_list_transfers') return Promise.resolve(transfers instanceof Error ? { error: transfers } : { data: params.p_project_ids.flatMap((id) => transfers[id] || []) });
       assert.equal(name, 'plot_list_jobs');
       let filter;
       return {
@@ -36,8 +36,8 @@ function catalog(jobs, transfers) {
 test('catalog paginates real jobs across projects and prefers the latest matched transfer', async () => {
   const padding = Array.from({ length: 500 }, (_, i) => job(`pad-${i}`, 'elsewhere'));
   const client = catalog([...padding, job('design', 'north', { file_key: 'jobs/design/r1.plt' }), job('draft', 'south'), job('online', 'south', { file_key: 'jobs/online/r1.plt' })], {
-    north: { data: [transfer('latest', 'north', 'DESIGN'), transfer('older', 'north', 'design'), transfer('standalone', 'north'), transfer('walk', 'north', 'draft', { source_app: 'walkthru' })] },
-    south: { data: [transfer('copied', 'south', 'design'), transfer('for-walk', 'south', 'draft', { target_app: 'walkthru' })] },
+    north: [transfer('latest', 'north', 'DESIGN'), transfer('older', 'north', 'design'), transfer('standalone', 'north'), transfer('walk', 'north', 'draft', { source_app: 'walkthru' })],
+    south: [transfer('copied', 'south', 'design'), transfer('for-walk', 'south', 'draft', { target_app: 'walkthru' })],
   });
   const { rows, error } = await listPlotImports(client, projects);
   assert.equal(error, false);
@@ -53,43 +53,24 @@ test('catalog paginates real jobs across projects and prefers the latest matched
 
 test('a project shows jobs when its inbox is down and transfers when the catalog is down', async () => {
   const north = [projects[0]];
-  const brokenInbox = catalog([job('kept', 'north'), job('other', 'south')], { north: { error: Error() } });
+  const brokenInbox = catalog([job('kept', 'north'), job('other', 'south')], Error());
   const first = await listPlotImports(brokenInbox, north, 'north');
   assert.deepEqual(first.rows.map((row) => row.name), ['kept']);
   assert.equal(first.error, true);
   assert.deepEqual(brokenInbox.ranges, [[0, 499, 'north']]);
-  const second = await listPlotImports(catalog(Error(), { north: { data: [transfer('sent', 'north')] } }), north, 'north');
+  const second = await listPlotImports(catalog(Error(), { north: [transfer('sent', 'north')] }), north, 'north');
   assert.equal(second.rows[0].transferId, 'sent');
   assert.equal(second.error, true);
 });
 
-test('75 projects are asked a few at a time, rows come as they arrive, and a second open asks none again (#2480)', async () => {
+test('75 projects take one call for the jobs and one for what was sent (KAL-1082)', async () => {
   const many = Array.from({ length: 75 }, (_, i) => ({ id: `p${i}`, name: `P${i}` }));
-  const client = catalog(many.map((p) => job(`job-${p.id}`, p.id)), Object.fromEntries(many.map((p) => [p.id, { data: [transfer(`t-${p.id}`, p.id, `job-${p.id}`)] }])));
-  const { rpc } = client;
-  let out = 0;
-  let most = 0;
-  client.rpc = (name, params) => {
-    if (name !== 'suite_list_project_transfers') return rpc(name, params);
-    out += 1;
-    most = Math.max(most, out);
-    return new Promise((done) => { setTimeout(() => { out -= 1; done(rpc(name, params)); }, 1); });
-  };
-  const inboxes = new Map();
-  const steps = [];
-  const first = await listPlotImports(client, many, undefined, { inboxes, onRows: (rows) => steps.push(rows) });
-  assert.equal(first.rows.length, 75);
-  assert.ok(most <= 6, `${most} calls at once`);
-  assert.ok(steps[0].length < 10, 'the first rows waited for every project');
-  // A row shown early already does what it does at the end.
-  for (const row of steps.flat()) assert.equal(plotImportLabel(row), 'Import job');
-  const calls = () => client.requested.filter(([name]) => name === 'suite_list_project_transfers').length;
-  assert.equal(calls(), 75);
-  assert.deepEqual((await listPlotImports(client, many, undefined, { inboxes })).rows, first.rows);
-  assert.equal(calls(), 75);
-  for (const inbox of inboxes.values()) inbox.at -= 60_000;
-  await listPlotImports(client, many, undefined, { inboxes });
-  assert.equal(calls(), 150);
+  const client = catalog(many.map((p) => job(`job-${p.id}`, p.id)), Object.fromEntries(many.map((p) => [p.id, [transfer(`t-${p.id}`, p.id, `job-${p.id}`)]])));
+  const { rows, error } = await listPlotImports(client, many);
+  assert.equal(error, false);
+  assert.equal(rows.length, 75);
+  for (const row of rows) assert.equal(plotImportLabel(row), 'Import job');
+  assert.deepEqual(client.requested.map(([name]) => name).sort(), ['plot_list_jobs', 'suite_list_transfers']);
 });
 
 test('real Plot jobs download through the signed file endpoint with length and host checks', async () => {

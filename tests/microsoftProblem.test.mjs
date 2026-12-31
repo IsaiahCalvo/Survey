@@ -53,11 +53,3 @@ test('saving over a file that changed looks again, so Overwrite does not retry a
   const save = dialog.slice(dialog.indexOf('export async function saveInOneDrive'), dialog.indexOf('export default function SaveToDriveWindow'));
   assert.match(save, /if \(isMicrosoftConflict\(err\)\) throw inUse\(await checkOfficeDestination\(graph, to\)/);
 });
-
-test('Import from OneDrive shows its folder path apart, marks files and folders, and a double-click opens a folder once', () => {
-  const dialog = readFileSync(new URL('../src/components/OfficeDriveImportDialog.jsx', import.meta.url), 'utf8');
-  assert.match(dialog, /aria-hidden="true"> › </);
-  assert.match(dialog, /name=\{item\.kind === 'file' \? 'document' : 'folder'\}/);
-  assert.match(dialog, /const items = listed\?\.location === location \? listed\.items : null/);
-  assert.match(dialog, /now\.at\(-1\) === location \? \[\.\.\.now, item\] : now/);
-});

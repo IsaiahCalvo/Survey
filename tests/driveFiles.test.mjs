@@ -10,6 +10,11 @@ import { handleSheetSync } from '../supabase/functions/_shared/sheetSync/service
 import { placeToken, shareIdOf } from '../supabase/functions/_shared/sheetSync/providers/msgraph.js';
 
 import { encryptToken } from '../supabase/functions/_shared/sheetSync/tokenCrypto.js';
+import { dropAccessTokens } from '../supabase/functions/_shared/sheetSync/accessTokens.js';
+
+// Every test here is the same made-up person, and the server keeps a person's
+// token in memory between requests.
+test.beforeEach(() => { for (const provider of ['msgraph', 'google']) dropAccessTokens(provider, 'owner-1'); });
 
 const BASE = 'https://graph.test/v1.0';
 const DRIVE = 'b!drive1';
@@ -292,7 +297,7 @@ test('recent lists the newest PDFs first with a sorted search, and still lists t
   const got = await call('owner-1', { action: 'driveBrowse', search: '', recent: true });
   assert.equal(got.recent, true);
   assert.deepEqual(got.files.map((f) => [f.itemId, f.where]), [['NEW', 'Documents › Survey'], ['OLD', 'Jobs › Shared Documents']]);
-  assert.deepEqual(asked[0], { size: 8, sort: [{ name: 'lastModifiedDateTime', isDescending: true }], q: 'filetype:pdf' });
+  assert.deepEqual(asked[0], { size: 25, sort: [{ name: 'lastModifiedDateTime', isDescending: true }], q: 'filetype:pdf' });
 
   refuseSort = true;
   const again = await call('owner-1', { action: 'driveBrowse', search: '', recent: true });
@@ -453,7 +458,7 @@ test('every field the app sends to the drive actions passes the sheet-sync reque
   const { readFile } = await import('node:fs/promises');
   const src = await readFile(new URL('../supabase/functions/_shared/sheetSync/service.js', import.meta.url), 'utf8');
   const listed = new Set([...src.matchAll(/^\s+(\w+): s\.\w+\(/gm)].map((m) => m[1]));
-  const sent = ['action', 'documentId', 'driveId', 'itemId', 'eTag', 'kind', 'cTag', 'sha', 'force', 'late', 'pushedAt', 'appOrigin', 'provider', 'check', 'syncMinutes', 'syncOff', 'search', 'recent', 'office', 'taken'];
+  const sent = ['action', 'documentId', 'driveId', 'itemId', 'eTag', 'kind', 'cTag', 'sha', 'force', 'late', 'pushedAt', 'appOrigin', 'provider', 'check', 'syncMinutes', 'syncOff', 'search', 'recent', 'shared', 'macros', 'office', 'taken'];
   for (const key of sent) assert.ok(listed.has(key), `sheet-sync schema is missing "${key}"`);
 });
 
@@ -589,6 +594,7 @@ test('SharePoint discovery refreshes with Sites.Read.All and file browsing keeps
     ['driveBrowse', '/v1.0/me/drive/root/children', fileScopes],
   ]) {
     const calls = [];
+    dropAccessTokens('msgraph', userId);
     await driveAction({
       user: { id: userId },
       body: { action, siteId: SITE },
@@ -735,6 +741,7 @@ for (const [provider, action] of [['msgraph', 'driveBrowse'], ['google', 'driveP
     GOOGLE_SHEETS_CLIENT_ID: '123456789012-abc.apps.googleusercontent.com', GOOGLE_SHEETS_CLIENT_SECRET: 's',
   };
   const run = async (answer, body = {}, meanwhile = null) => {
+    dropAccessTokens(provider, 'owner-1');
     const db = fakeDb({ userId: 'owner-1' });
     const row = { user_id: 'owner-1', provider, refresh_token_enc: await encryptToken('old', env.SHEET_SYNC_TOKEN_KEY) };
     db.tables.sheet_sync_connections = new Map([['owner-1', row]]);
@@ -800,4 +807,90 @@ test('browse and open problems say to try again, not that Survey will; a folder 
   assert.equal(await answer(403, { action: 'driveCreate', title: 'Plan.pdf', folder: placeToken('b!sp', 'LIB') }), 'You cannot save files in that OneDrive folder. Pick another folder.');
   assert.equal(await answer(404, { action: 'driveCreate', title: 'Plan.pdf', folder: placeToken('b!sp', 'LIB') }), 'That OneDrive folder was moved or deleted. Pick another folder.');
   assert.equal(await answer(507, { action: 'driveCreate', title: 'Plan.pdf', folder: placeToken('b!sp', 'LIB') }), 'There is no room left in OneDrive for this file.');
+});
+
+test('a kept Microsoft token serves the next request, and one that Microsoft refuses is renewed once (KAL-1082)', async () => {
+  const db = fakeDb({ flags: BETA });
+  const env = {
+    SUPABASE_URL: 'https://unit.test', SHEET_SYNC_TOKEN_KEY: 'test-encryption-key', MS_GRAPH_CLIENT_SECRET: 's',
+    MS_GRAPH_TOKEN_URL: 'https://login.test/token', MS_GRAPH_API_BASE: BASE,
+  };
+  db.tables.sheet_sync_connections = new Map([['owner-1', {
+    user_id: 'owner-1', provider: 'msgraph', refresh_token_enc: await encryptToken('r', env.SHEET_SYNC_TOKEN_KEY),
+  }]]);
+  let signIns = 0;
+  let good = 'graph-1';
+  const run = (action = 'driveBrowse') => driveAction({
+    user: { id: 'owner-1' }, body: { action }, service: db.service, userDb: db.userDbFor('owner-1'), env,
+    fetchImpl: async (url, init) => {
+      if (url === env.MS_GRAPH_TOKEN_URL) { signIns += 1; return Response.json({ access_token: good, expires_in: 3600 }); }
+      if (init.headers.Authorization !== `Bearer ${good}`) return Response.json({ error: { code: 'InvalidAuthenticationToken' } }, { status: 401 });
+      return Response.json({ value: [] });
+    },
+  });
+  await Promise.all([run(), run()]);
+  assert.equal(signIns, 1, 'two calls at once share one sign-in');
+  await run();
+  assert.equal(signIns, 1, 'the next folder does not sign in again');
+  await run('driveSites');
+  assert.equal(signIns, 2, 'finding sites asks for its own permission');
+  good = 'graph-2';
+  await run();
+  assert.equal(signIns, 3, 'a refused token is renewed');
+  dropAccessTokens('msgraph', 'owner-1');
+  await run();
+  assert.equal(signIns, 4, 'a disconnected account keeps none');
+});
+
+test('Shared with me lists what others shared, newest first, folders too (KAL-1082)', async () => {
+  const { graph, call } = setup({ flags: BETA });
+  const asked = [];
+  let search = null;
+  graph.fetch = async (url, init = {}) => {
+    if (url.startsWith(`${BASE}/me?`)) return Response.json({ mail: 'pat@kalvoe.example', userPrincipalName: 'pat@kalvoe.onmicrosoft.example' });
+    if (url === `${BASE}/search/query`) {
+      asked.push(JSON.parse(init.body).requests[0]);
+      if (search) return search();
+      const from = asked.at(-1).from;
+      const at = (id, name, when, more = {}) => ({ resource: { id, name, lastModifiedDateTime: when, size: 4, webUrl: `https://kalvoe.sharepoint.com/sites/Jobs/Shared%20Documents/${name}`, parentReference: { driveId: 'b!sp' }, ...more } });
+      return Response.json({ value: [{ hitsContainers: [{
+        hits: from ? [at('NEW', 'New.pdf', '2026-12-30T00:00:00Z'), at('OLD', 'Old.pdf', '2026-10-01T00:00:00Z')]
+          : [at('OLD', 'Old.pdf', '2026-10-01T00:00:00Z'), at('DOC', 'Notes.docx', '2026-12-01T00:00:00Z'), at('XL', 'Tags.xlsx', '2026-11-01T00:00:00Z'), at('DIR', 'Site plans', '2026-11-02T00:00:00Z', { folder: {} })],
+        moreResultsAvailable: !from,
+      }] }] });
+    }
+    throw new Error(url);
+  };
+  const got = await call('owner-1', { action: 'driveBrowse', shared: true, office: true });
+  assert.deepEqual(got.files.map((file) => file.itemId), ['NEW', 'XL', 'OLD']);
+  assert.equal(got.files[0].where, 'Jobs › Shared Documents');
+  assert.deepEqual(got.places, [{ name: 'Site plans', folder: placeToken('b!sp', 'DIR'), kind: 'shared' }]);
+  assert.equal(got.more, undefined);
+  assert.equal(asked[0].query.queryString, 'SharedWithUsersOWSUser:"pat@kalvoe.example" OR SharedWithUsersOWSUser:"pat@kalvoe.onmicrosoft.example"');
+  assert.deepEqual((await call('owner-1', { action: 'driveBrowse', shared: true })).files.map((file) => file.itemId), ['NEW', 'OLD'], 'PDFs only unless asked');
+  // A home account has no search service: an empty list, not an error.
+  search = () => Response.json({ error: { code: 'BadRequest' } }, { status: 400 });
+  assert.deepEqual((await call('owner-1', { action: 'driveBrowse', shared: true })).files, []);
+  search = () => Response.json({ error: { code: 'tooManyRequests' } }, { status: 429 });
+  await assert.rejects(call('owner-1', { action: 'driveBrowse', shared: true }));
+});
+
+test('.xlsm shows, and opens, only for an app that asks (KAL-1082)', async () => {
+  const { graph, call } = setup({ roles: ROLES, flags: BETA });
+  graph.add('MACRO', { name: 'Tags.xlsm' });
+  const names = async (body) => (await call('owner-1', { action: 'driveBrowse', office: true, ...body })).files.map((file) => [file.itemId, file.kind]);
+  assert.deepEqual(await names({}), []);
+  assert.deepEqual(await names({ macros: true }), [['MACRO', 'xlsm']]);
+  assert.equal((await call('owner-1', { action: 'driveOpen', driveId: DRIVE, itemId: 'MACRO', kind: 'xlsm' })).name, 'Tags.xlsm');
+  await rejects(call('owner-1', { action: 'driveOpen', driveId: DRIVE, itemId: 'MACRO', kind: 'xlsx' }), 'not_xlsx');
+});
+
+test('a home Microsoft account hears it has no SharePoint, not to connect again (KAL-1082)', async () => {
+  const { graph, call } = setup({ flags: BETA });
+  let driveType = 'personal';
+  graph.fetch = async (url) => (url.startsWith(`${BASE}/me/drive?`)
+    ? Response.json({ driveType }) : Response.json({ error: { code: 'accessDenied' } }, { status: 403 }));
+  await rejects(call('owner-1', { action: 'driveSites' }), 'personal_account');
+  driveType = 'business';
+  await rejects(call('owner-1', { action: 'driveSites' }), 'reconnect');
 });

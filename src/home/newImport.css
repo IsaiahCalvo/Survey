@@ -64,6 +64,9 @@
 .new-import__files ul { list-style: none; margin: 0; padding: 0; }
 .new-import__files .new-import__row { width: 100%; margin: 0; padding-inline: 6px; }
 .new-import__files .new-import__row.is-still { cursor: default; }
+/* A list this device never saw: rows of the real size, after a moment. */
+.new-import__wait { display: flex; align-items: center; height: 40px; padding: 0 6px; animation: new-import-in var(--motion-state) var(--ease-out) 120ms backwards; }
+.new-import__wait > i { height: 10px; border-radius: 4px; background: var(--surface-3); }
 .new-import__files > .new-import__note { padding: 6px; color: var(--text-3); font-size: 12px; }
 .new-import__failed { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 4px 6px; }
 .new-import__transfer { flex: none; display: flex; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
@@ -102,8 +105,9 @@
   .new-import__back, .new-import__transfer > input, .new-import__button { height: 44px; }
   .new-import__transfer > input { font-size: 16px; }
   .new-import__row { min-height: 44px; }
+  .new-import__wait { height: 44px; }
   .new-import__bar > a { padding: 14px 0 14px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .new-import__late, .new-import__list { animation: none; }
+  .new-import__late, .new-import__list, .new-import__wait { animation: none; }
 }
