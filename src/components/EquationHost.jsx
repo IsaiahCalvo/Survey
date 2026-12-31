@@ -132,7 +132,8 @@ export function EquationDialog({ open, mode = 'create', initial = null, onSubmit
             aria-checked={color === c.hex}
             aria-label={c.label}
             {...tip(c.label, 'below')}
-            className={`equation-dialog__swatch${color === c.hex ? ' is-on' : ''}`}
+            className="equation-dialog__swatch ink-dot"
+            data-ink-swatch=""
             style={{ background: c.hex }}
             data-equation-colour={c.id}
             onClick={() => setColor(c.hex)}

@@ -135,7 +135,8 @@ export function StickyNoteDialog({ open, mode = 'create', initial = null, readOn
                 aria-checked={color === c.hex}
                 aria-label={c.label}
                 {...tip(c.label, 'below')}
-                className={`sticky-note-dialog__swatch${color === c.hex ? ' is-on' : ''}`}
+                className="sticky-note-dialog__swatch ink-dot"
+                data-ink-swatch=""
                 style={{ background: c.hex }}
                 data-sticky-note-colour={c.id}
                 onClick={() => setColor(c.hex)}

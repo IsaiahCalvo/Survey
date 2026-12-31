@@ -528,22 +528,20 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar[data-phone='
 .measure-edit__swatches {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px 5px;
+  gap: 6px;
   padding: 3px;
 }
 
 .measure-edit__swatch {
   position: relative;
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 999px;
   cursor: pointer;
-}
-
-.measure-edit__swatch.is-current {
-  box-shadow: 0 0 0 2px var(--surface-1, transparent), 0 0 0 4px var(--text-1);
+  --ink-dot-gap: 1px;
+  --ink-dot-ring: 2.5px;
 }
 
 .measure-edit__swatch:focus-visible {

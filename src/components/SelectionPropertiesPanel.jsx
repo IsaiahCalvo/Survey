@@ -750,6 +750,7 @@ export default function SelectionPropertiesPanel({
                   type="button"
                   className={`props-panel__colour${recolourKey === colourKey(c) ? ' is-current' : ''}`}
                   style={{ background: solidColour(c) }}
+                  data-ink-swatch=""
                   data-props-colour={c}
                   aria-label={`Recolor ${colourLabel(c)}`}
                   aria-expanded={recolourKey === colourKey(c)}
