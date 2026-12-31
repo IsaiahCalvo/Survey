@@ -266,6 +266,8 @@ jobs:
       - run: npm ci
       # Throwaway local Supabase with seeded accounts; writes .env.e2e.
       - run: npm run e2e:stack:up
+        env:
+          E2E_FLAGS_AS_LIVE: '1'
       # --mode e2e reads .env.e2e: local API URL and no captcha. The emulator
       # reaches the host's 127.0.0.1 through `adb reverse` below.
       - name: Build web bundle against the local stack
@@ -417,6 +419,7 @@ jobs:
           E2E_REALTIME: 'off'
           E2E_EDGE_RUNTIME: 'off'
           E2E_IGNORE_HEALTH: '1'
+          E2E_FLAGS_AS_LIVE: '1'
       - name: Build web bundle against the local stack
         run: npx vite build --mode e2e
         env:
