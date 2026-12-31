@@ -27,12 +27,14 @@ export async function readPlotJobDrawing(bytes, fileName) {
   } catch {
     throw new Error('Survey could not read the Plot file. Open the job in Plot to export it.');
   }
-  if (job?.kind !== 'plot.plt' || ![1, 2].includes(job.version) || !Array.isArray(job.sheets)) {
+  // Plot keeps its Sheets by Section.
+  const sheets = Array.isArray(job?.sections) ? job.sections.flatMap((section) => section?.sheets || []) : job?.sheets;
+  if (job?.kind !== 'plot.plt' || ![1, 2].includes(job.version) || !Array.isArray(sheets)) {
     throw new Error('This Plot file format needs to be exported from Plot first.');
   }
 
   const sources = new Map();
-  for (const sheet of job.sheets) {
+  for (const sheet of sheets) {
     const source = sheet?.viewport?.underlay?.source;
     if (source?.kind !== 'pdf' || !Number.isInteger(source.page) || source.page < 1) continue;
     const ref = source.bytesBase64;

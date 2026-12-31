@@ -107,10 +107,12 @@ test('reads a standalone PDF, preserves job archives, and copies the referenced 
     const bytesBase64 = version === 1 ? encoded : 'plot-file:f1';
     const sheets = [3, 1, 3].map((page) => ({ viewport: { underlay: { source: { kind: 'pdf', page, fileName: 'Architect.pdf', bytesBase64 } } } }));
     const files = { f1: encoded };
-    const { files: source } = await readPlotJobDrawing(Buffer.from(JSON.stringify({ kind: 'plot.plt', version, sheets, files })), 'Design.plt');
+    // Plot keeps its Sheets by Section; one with no plan is passed over.
+    const sections = [{ letter: 'A', sheets: [{ viewport: { underlay: null } }] }, { letter: 'B', sheets }];
+    const { files: source } = await readPlotJobDrawing(Buffer.from(JSON.stringify({ kind: 'plot.plt', version, sections, files })), 'Design.plt');
     assert.equal(source.length, 1);
     const copied = await PDFDocument.load(await source[0].arrayBuffer());
     assert.deepEqual(copied.getPages().map((page) => page.getWidth()), [100, 300]);
   }
-  await assert.rejects(readPlotJobDrawing(Buffer.from(JSON.stringify({ kind: 'plot.plt', version: 2, sheets: [] })), 'Draft.plt'), /no stored source PDFs/);
+  await assert.rejects(readPlotJobDrawing(Buffer.from(JSON.stringify({ kind: 'plot.plt', version: 2, sections: [] })), 'Draft.plt'), /no stored source PDFs/);
 });

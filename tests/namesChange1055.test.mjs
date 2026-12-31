@@ -57,6 +57,20 @@ test('two sheets with nothing on them that swap numbers and titles go by their p
   assert.deepEqual(await swapped([{}, {}], [{ walkPage: 'p2', drawn: 'd2' }, { walkPage: 'p1', drawn: 'd1' }]), ['one', 'two']);
 });
 
+test('a Plot page with a new title and a new number goes by the name Plot keeps for it', async () => {
+  const on = (one, nativeId) => ({ ...one, plotJob: { ...one.plotJob, pages: [{ pageNumber: 1, nativeId }] } });
+  const as = (name, nativeId) => ({ name, floor: { name, plotPages: [{ pageNumber: 1, nativeId }] } });
+  const files = [on(file('cable', 'Old - G06 Cable Schedule.pdf'), 'G6'), on(file('wifi', 'Old - G07 Wi-Fi Schedule, Camera Schedule.pdf'), 'G7')];
+  const cover = as('Old - A01 Cover Page.pdf', 'A1');
+  const later = as('Old - G06 Wi-Fi Schedule and other Schedules.pdf', 'G7');
+  assert.deepEqual(await whereTo(files, [cover, later], { jobName: 'Old' }), [null, 'wifi']);
+  // Its number is not taken for the page that had it before, when that one is all there is here.
+  assert.deepEqual(await whereTo(files.slice(0, 1), [cover, later], { jobName: 'Old' }), [null, null]);
+  // A page with the same title wins, and a file from before that has no note goes by its number.
+  assert.deepEqual(await whereTo(files, [cover, as('Old - G07 Cable Schedule.pdf', 'G7')], { jobName: 'Old' }), [null, 'cable']);
+  assert.deepEqual(await whereTo([file('cable', 'Old - G06 Cable Schedule.pdf')], [cover, later], { jobName: 'Old' }), [null, 'cable']);
+});
+
 test('a drawing the crew renamed is found, and keeps the crew’s name when it changed', async () => {
   const files = [file('cover', 'Crew cover.pdf', { sent: 'Old - A01 Cover Page.pdf' }), file('two', 'Old - B01 First Floor (2).pdf', { sent: 'Old - B01 First Floor.pdf' })];
   const sheets = [sheet('Old - A01 Cover Page.pdf'), sheet('Old - B01 First Floor.pdf')];
