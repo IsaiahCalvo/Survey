@@ -132,6 +132,22 @@ export default [
     },
   },
   {
+    // Japanese: the letters stand underlined until Enter picks the word. That Enter, and Escape, are not the app's.
+    name: 'a Japanese word: the Enter and Escape that build it send, close and lose nothing', kind: 'works',
+    async run(t) {
+      if (t.ENGINE !== 'chromium') return t.right(true, 'Chromium only');
+      const { user, page, doc } = await start(t, 'japanese'); const checks = {}; let cdp = await page.context().newCDPSession(page); let at = page;
+      const underlined = async (text) => { await cdp.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length }); await t.wait(120); };
+      const inside = async (key) => { await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key, code: key, windowsVirtualKeyCode: 229 }); await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key, windowsVirtualKeyCode: key === 'Enter' ? 13 : 27 }); await t.wait(250); };
+      const field = () => at.evaluate(() => { const e = document.activeElement; return e?.matches('input,textarea,[contenteditable]') ? (e.value ?? e.textContent) : null; });
+      const build = async (name) => { await underlined('かいぎ'); await inside('Escape'); checks[`${name}: Escape`] = await field() !== null; await underlined('かいぎしつ'); await inside('Enter'); checks[`${name}: Enter`] = await field() !== null; await cdp.send('Input.insertText', { text: '会議室' }); await t.wait(200); checks[`${name}: the word`] = (await field() || '').includes('会議室'); };
+      await t.draw(page, 't', [0.2, 0.2, 0.5, 0.28]); await build('text box'); await page.keyboard.press('Escape'); await t.wait(500); checks['on the page once'] = (await page.evaluate(() => [...document.querySelectorAll('.survey-pdfjs-page-div')].map((e) => e.textContent).join(' '))).split('会議室').length === 2; await t.idle(page);
+      const c = await t.at(page, 0.7, 0.4); await page.keyboard.press('n'); await page.mouse.click(c.x, c.y); await t.wait(700); if (await field() === null) checks['comment: a box to type in'] = false; else { await build('comment'); checks['comment: not sent yet'] = !(await t.admin.from('mark_comments').select('id').eq('document_id', doc.id)).data?.length; } await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await t.wait(400);
+      at = await t.openWindow({ user }); await t.homeReady(at); cdp = await at.context().newCDPSession(at); await t.button(at, 'Projects').first().click(); await t.button(at, 'New project').first().click(); await t.wait(500); await at.getByLabel('Project name').filter({ visible: true }).first().focus(); await build('project name');
+      return t.share(checks);
+    },
+  },
+  {
     name: 'words half typed are there after Back and after a reload', kind: 'works',
     async run(t) {
       const { page, doc } = await start(t, 'half'); page.on('dialog', (d) => d.accept()); const checks = {};

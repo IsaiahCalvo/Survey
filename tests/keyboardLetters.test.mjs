@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { agreedKey } from '../src/utils/keyboardLetters.js';
+import { agreedKey, isWordBuildingKey } from '../src/utils/keyboardLetters.js';
 import { isRedoKeyEvent, isUndoKeyEvent } from '../src/utils/undoRedoHotkeys.js';
 
 const press = (key, code, held = {}) => {
@@ -54,6 +54,13 @@ test('words typed in a field, and a name typed to find it in a list, are left al
   assert.equal(agreedKey({ key: 'к', code: 'KeyR' }, { typing: true }), null);
   assert.equal(agreedKey({ key: 'z', code: 'KeyY' }, { typing: true }), null);
   assert.equal(agreedKey({ key: 'к', code: 'KeyR' }, { inList: true }), null);
+});
+
+test('Enter that picks a Japanese word is not the app\'s Enter', () => {
+  assert.equal(isWordBuildingKey({ key: 'Enter', keyCode: 229 }), true);
+  assert.equal(isWordBuildingKey({ key: 'Escape', keyCode: 229 }), true);
+  assert.equal(isWordBuildingKey({ key: 'Enter', keyCode: 13 }), false);
+  assert.equal(isWordBuildingKey({ key: 'Unidentified', keyCode: 229 }), false, 'a letter from a phone keyboard');
 });
 
 test('it hears a key before any other part of the app', () => {

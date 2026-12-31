@@ -12,6 +12,11 @@
  *   - Russian, Greek, Hebrew, Arabic, Korean: R types "к", so no tool key worked.
  * So before any handler sees a key, its letter and its place are made to agree.
  * What is typed in a field is left as it is.
+ *
+ * Japanese, Chinese and Korean words are built before they stand: Enter picks
+ * the word, Escape takes it back, the arrows walk the choices. On a Mac those
+ * keys also reach the page, marked 229, and Enter then sent a half-typed
+ * comment or closed a name. They are the input's own, so the app never sees them.
  */
 import { TYPING_SELECTOR } from '../components/dismissRules.js';
 
@@ -54,8 +59,12 @@ export function agreedKey({ key, code, shiftKey = false, altKey = false } = {}, 
   return null;
 }
 
+const BUILDS_A_WORD = /^(Enter|Escape|Tab|Backspace|Delete|Home|End|Page(Up|Down)|Arrow(Up|Down|Left|Right)| )$/;
+export const isWordBuildingKey = (event) => event?.keyCode === 229 && BUILDS_A_WORD.test(event.key);
+
 export function installKeyboardLetters(win = window) {
   const agree = (event) => {
+    if (isWordBuildingKey(event)) { event.stopImmediatePropagation(); return; }
     if (event.isComposing) return;
     const mod = event.ctrlKey || event.metaKey;
     const at = event.target;
