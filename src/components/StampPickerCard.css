@@ -20,27 +20,19 @@
   aspect-ratio: 2 / 1;
   min-width: 0;
   min-height: 0;
-  padding: 2px;
-  border: 1px solid var(--chrome-border, rgba(255, 255, 255, 0.12));
+  padding: 4px;
+  border: 0;
   border-radius: 6px;
-  background: #fff;
+  background: transparent;
   cursor: pointer;
-  transition: border-color var(--motion-state, 150ms) cubic-bezier(0.33, 1, 0.68, 1), box-shadow var(--motion-state, 150ms) cubic-bezier(0.33, 1, 0.68, 1);
+  transition: background-color var(--motion-state) var(--ease-out);
 }
-/* The tile is paper the theme never paints, so hover shows as a ring, and a
-   press as a thicker one. */
+/* The stamp's own ink, on the card itself: no paper behind it (KAL-1064). */
 @media (hover: hover) {
-  .stamp-card__tile:hover { border-color: var(--border-strong, rgba(255, 255, 255, 0.4)); }
+  .stamp-card__tile:hover { background: var(--hover); }
 }
-.stamp-card__tile:active {
-  border-color: var(--border-strong, rgba(255, 255, 255, 0.4));
-  box-shadow: 0 0 0 2px var(--border-strong, rgba(255, 255, 255, 0.4));
-  transition-duration: 0s;
-}
-.stamp-card__tile[aria-selected='true'] {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
+.stamp-card__tile:active { background: var(--pressed); transition-duration: 0s; }
+.stamp-card__tile[aria-selected='true'] { box-shadow: 0 0 0 1px var(--accent); }
 .stamp-card__stamp {
   display: block;
   width: 100%;
