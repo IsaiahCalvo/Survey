@@ -625,7 +625,7 @@ first, in all three repos.
 | --- | --- | --- | --- | --- |
 | Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built. At the right end of the tab strip across the top (KAL-908), with Issue inside it (KAL-1071). File's Export… keeps the format picker. |
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
-| Pin a tool | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: Survey's own bar and picker (KAL-990), with Walkthru's Node tool in the list | No pinned tools |
+| Pin a tool | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: Survey's own bar and picker (KAL-990), with the same tools (KAL-1076) and Walkthru's Node tool under Insert | No pinned tools |
 | A pin's own icons: Duplicate, Unpin, Settings (KAL-1066) | Press and hold a pin, or right-click it: one row of small icons beside the bar. A press only picks the pin. Hold, then move, changes the order (a mouse just drags). Duplicate leaves the row on the copy. Settings picks the pin and opens its tool's own settings: the drawer on a phone, the settings row on a computer. What is changed there is kept by that pin alone. | Built (`PinRow` in `PinnedToolsDock.jsx`) | Built: Survey's own bar | No pinned tools |
 | Your picture and account menu | Only at the bottom left: the foot of Home's rail and the foot of an open document's left rail. Never at the top right, in any app (owner 2026-12-24, KAL-999). | Built | Built | Built |
 | Toolbars: show or hide the tool bar, make it compact, Workspaces | Left rail, at the foot, over Keyboard shortcuts (owner 2026-12-24, KAL-999) | Built (`ToolbarsMenu.jsx`) | Built: Survey's own card | Built (`src/shell/rail-foot.ts`) |
@@ -801,6 +801,12 @@ like the shape I put over and it masked it out".
 - Plot's fills are CAD patterns. They hold to the page, as in AutoCAD, so two
   areas side by side line up. Its Fill type tiles are centred.
 
+### Dotted lines
+
+KAL-1076, from Isaiah's note on a dotted callout: a dotted line is round, close
+dots right up to the arrowhead, on the screen, in print and in the PDF, in all
+three apps. A PDF's own dash setting (`/BS /D`) still says 2 on, 4 off.
+
 ### Hold to shape
 
 Draw with the Pen or Highlighter, keep holding for 450ms, and the sketch turns
@@ -821,7 +827,8 @@ Owner, 2026-12-30 (KAL-1064): the numbers under a slider stand at even gaps,
 as in Drawboard, and the knob on a number gives that number. Survey's
 `src/utils/annotationSize.js` holds the scale for every width and size slider;
 Walkthru and Plot carry it byte for byte. The marks on any other slider are
-even too.
+even too. On a computer as on a phone (KAL-1076) the track is one even height,
+with one round knob, and an opacity track fades from clear to the color.
 
 ### Icons come from one file
 
@@ -949,8 +956,14 @@ one small window, 420px wide, the same in all three apps:
   works at once. Change opens the folders in the same window.
 - The folder picked last is kept on the device. SharePoint shows for a work
   account only.
-- Not connected: the button connects, and what was typed stays. A problem, or
-  a name that is taken, shows beside the buttons.
+- Not connected: the button connects, and what was typed stays. A Microsoft or
+  Google sign-in opens in its own tab, so the page and the window stay (KAL-1076).
+  Only a browser that blocks the tab leaves the page. The Microsoft tab is
+  `src/home/signInTab.js` and `public/sign-in-answer.js`: Survey holds the
+  source, Plot carries them byte for byte.
+- A problem, or a name that is taken, shows beside the buttons.
+- The Pages row holds Export PDF's own choices, folded away. A file that always
+  holds the same thing (Excel, Visio, CAD) says what goes in, with no Change.
 - OneDrive asks about a taken name (Save a copy, Overwrite). Google Drive
   numbers it.
 - Send to Survey, Walkthru and Plot is 420px wide too, with its problem beside
@@ -1024,6 +1037,9 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Arrange: what sits over what on the page | Two overlapping boxes, one brought to the front (Lucide `bring-to-front`). Never the Layers stack, which means Layers and Move to layer | `arrange` in `src/Icons.jsx`, on the mark menu | Survey's own | `bringFront` in `src/shell/menu-icons.ts` |
 | Pages | An open book | `pages` in `src/Icons.jsx` | Survey's own | `pages` in `src/shell/icons.ts` |
 | Get the desktop app | Lucide `monitor-down`: a screen with an arrow down | `monitorDown` in `src/Icons.jsx` | `monitorDown` in `home-icons.tsx` | `sMonitorDown` in `src/shell/icons.ts` |
+| Move to project, Copy to project | Two sheets with an arrow into the front one. The back sheet is dashed for Move, solid for Copy: the one you copy stays | `moveTo`, `copyTo` in `src/Icons.jsx` | Survey's own | `sMoveTo`, `sCopyTo` in `src/shell/suite-icons.ts` |
+| Save a copy of this document or job | A package | `package` in `src/Icons.jsx` | Survey's own | `package` in `src/shell/suite-icons.ts` |
+| Opacity | A disc, half of it filled | Survey's own | Survey's own | Survey's own |
 | Survey, Walkthru, Plot: wherever an app is named beside an icon (Send to…, New / Import, a project's files) | That app's own mark, as on its tab icon. Never a clipboard, footprints or a compass | `surveyApp`, `walkthruApp`, `plotApp` in `src/Icons.jsx` | `SurveyAppRowIcon` and the rest in `share-menu-icons.tsx`; `home-icons.tsx` | `surveyApp`, `walkthruApp` in `src/shell/suite-icons.ts` |
 | OneDrive, Google Drive, Google Sheets, Excel, PowerPoint, Visio, Google, Microsoft | The maker's own logo | `oneDrive`, `googleDrive`, `excel` and the rest in `src/Icons.jsx` | `BrandLogo` | `SUITE_LOGOS` in `src/shell/suite-icons.ts` |
 | A PDF, CAD or CSV file | Our own page with a band: PDF red, CAD indigo, CSV green | `filePdf`, `fileCsv` | `FilePdfRowIcon`, `CsvRowIcon` | `filePdf`, `fileCad`, `fileCsv` |
