@@ -11,7 +11,8 @@
 // Plot renumbers sheets when one is put in between, and its page ids are those
 // numbers, so a sheet with no file of its name is looked for by its title
 // without the number, then as the same part of a list ("1 of 2" is now
-// "1 of 3"), then by its number (a sheet that got a new title).
+// "1 of 3"), then by the name Plot keeps for the page when its number changes,
+// then by its number (a sheet that got a new title).
 //
 // Each file keeps which job it is from and what that job called it, so a job
 // or a file that got a new name is still found (KAL-1055).
@@ -50,9 +51,10 @@ function byUnique(list, keyOf) {
  * @param {string} jobName
  * @param {(names:string[], files:object[])=>Map<string, object>} [byDevices]  asked before the titles: two sheets can swap those
  * @param {Map<string, {id:string,name:string}>} [known]  the sheets something surer than a name tells: two can swap their names too
+ * @param {(of:string|object)=>string|null} [pageOf]  the job's own name for a sheet's or a file's page, which stays when its number changes
  * @returns {Map<string, {id:string,name:string}>}  sheet name -> the file it already is
  */
-export function matchJobSheets(names, files, jobName, byDevices = () => new Map(), known = new Map()) {
+export function matchJobSheets(names, files, jobName, byDevices = () => new Map(), known = new Map(), pageOf = () => null) {
   const found = new Map();
   const taken = new Set();
   const take = (name, file) => { found.set(name, file); taken.add(file.id); };
@@ -65,15 +67,17 @@ export function matchJobSheets(names, files, jobName, byDevices = () => new Map(
 
   const labelled = (entry, name) => {
     const base = pdfBase(name);
-    return base.startsWith(`${jobName} - `) ? { entry, ...sheetWords(base.slice(jobName.length + 3)) } : null;
+    return base.startsWith(`${jobName} - `) ? { entry, page: pageOf(entry), ...sheetWords(base.slice(jobName.length + 3)) } : null;
   };
-  for (const key of ['title', 'part', 'number']) {
+  for (const key of ['title', 'part', 'page', 'number']) {
     const sheets = names.filter((name) => !found.has(name)).map((name) => labelled(name, name)).filter(Boolean);
     // A set that once came in twice has two files of each name: the newest is the one.
     const left = [...newest.values()].filter((file) => !taken.has(file.id)).map((file) => labelled(file, file.name)).filter(Boolean);
     const leftBy = byUnique(left, (sheet) => sheet[key]);
     for (const [value, sheet] of byUnique(sheets, (entry) => entry[key])) {
       const file = sheet && leftBy.get(value);
+      // Another page has that number now (KAL-1055).
+      if (key === 'number' && file?.page && sheet.page && file.page !== sheet.page) continue;
       if (file) take(sheet.entry, file.entry);
     }
   }
@@ -368,9 +372,10 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
   const fileOf = new Map(files.map((file) => [file.id, file]));
   const inJob = [...files].sort((a, b) => called.has(b.id) - called.has(a.id)).map((file) => ({ ...file, name: called.get(file.id)?.name ?? file.name }));
   const floorOf = new Map([...nameOf].map(([floor, name]) => [name, floor]));
+  const pageOf = (of) => (typeof of === 'string' ? floorOf.get(of)?.plotPages : ofJob.get(of.id)?.plotJob.pages)?.find((page) => page?.nativeId)?.nativeId || null;
   let found = new Map([...matchJobSheets(names, inJob, jobName, (left, open) => sameDevices(left, open, {
     devicesIn: (file) => devices.get(file.id) || new Set(), devicesOn: (name) => devicesOn(floorOf.get(name)),
-  }), samePages(names, inJob.filter((file) => ofJob.has(file.id)), { floorOf: (name) => floorOf.get(name), marksOf: (file) => ofJob.get(file.id) }))].map(([name, { id }]) => [name, fileOf.get(id)]));
+  }), samePages(names, inJob.filter((file) => ofJob.has(file.id)), { floorOf: (name) => floorOf.get(name), marksOf: (file) => ofJob.get(file.id) }), pageOf)].map(([name, { id }]) => [name, fileOf.get(id)]));
   if (names.length === 1 && found.size && !sure
     && !(await fromThisJob(found.get(names[0]), sheets[0].floor))) {
     // One drawing named like the job may be anyone's file: keep both.
