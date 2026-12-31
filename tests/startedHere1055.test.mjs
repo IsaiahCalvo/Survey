@@ -24,7 +24,7 @@ test('Plot\u2019s job file says which drawing a plan started as: sent to Plot it
     format: 'kvjob', version: 1, sourceApp: 'plot', job: { suiteJobId: 'job', name: 'Office' }, items: [], annotations: [], media: [],
     pages: [page('B02', { page: 'survey:doc-1:1' }), page('B03', { page: 'walkthru:f1:0', fromSurvey: 'doc-2:3' }), page('B04', { page: 'walkthru:f2:0' })],
   });
-  assert.deepEqual(floors.map(({ startedAs }) => startedAs || null), ['doc-1:1', 'doc-2:3', null]);
+  assert.deepEqual(floors.map(({ startedAs }) => startedAs || null), ['doc-1:1', 'doc-2:3', 'walkthru:f2:0']);
 });
 
 test('the page is found in the drawing, and in its newer version', () => {
