@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installFirstFrames } from '../src/utils/safariFirstFrames.js';
+import { afterExit, heldMotionLeft, installFirstFrames } from '../src/utils/safariFirstFrames.js';
 
 function bench() {
   const heard = {}; const frames = []; const list = []; let changed = null;
@@ -12,8 +12,11 @@ function bench() {
     requestAnimationFrame: (fn) => frames.push(fn),
   };
   const add = (startTime, ms = 200, currentTime = startTime == null ? 0 : timeline.currentTime - startTime) => {
+    let start = startTime;
     const a = {
-      startTime, currentTime, playState: 'running', effect: { getComputedTiming: () => ({ endTime: ms }) },
+      // As in a browser: a start time sets a waiting motion going.
+      get startTime() { return start; }, set startTime(at) { start = at; if (at != null) this.playState = 'running'; },
+      currentTime, playState: 'running', effect: { getComputedTiming: () => ({ endTime: ms }) },
       pause() { this.playState = 'paused'; this.startTime = null; }, play() { this.playState = 'running'; },
     };
     list.push(a); return a;
@@ -22,6 +25,19 @@ function bench() {
   return { win, heard, add, frame, change: () => changed?.(), at: (t) => { timeline.currentTime = t; }, waits: () => frames.length };
 }
 
+test('a thing on its way out stays until its motion has played, however long that waited', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let gone = 0; afterExit(() => { gone += 1; }, 200); t.mock.timers.tick(200); assert.equal(gone, 1, 'nothing waited: on time');
+  const b = bench(); installFirstFrames(b.win, true);
+  b.heard.click(); const slide = b.add(1000); b.change(); assert.equal(heldMotionLeft(), 200);
+  afterExit(() => { gone += 1; }, 200); t.mock.timers.tick(200); assert.equal(gone, 1, 'still waiting for its first frame');
+  b.frame(1200); b.frame(1216); slide.currentTime = 100; t.mock.timers.tick(100); assert.equal(gone, 1, 'half way');
+  slide.playState = 'finished'; t.mock.timers.tick(100); assert.equal(gone, 2); assert.equal(heldMotionLeft(), 0);
+  const calledOff = afterExit(() => { gone += 1; }, 80); calledOff(); t.mock.timers.tick(1000); assert.equal(gone, 2);
+  const stuck = b.add(null); stuck.playState = 'running'; b.heard.click(); b.at(3000); const never = b.add(null); b.change(); never.pause();
+  afterExit(() => { gone += 1; }, 80); for (let i = 0; i < 12; i += 1) t.mock.timers.tick(100); assert.equal(gone, 3, 'never for ever');
+});
+
 test('a new motion waits at its first picture as soon as the page changes, and goes once it is drawn', () => {
   const b = bench(); installFirstFrames(b.win, true);
   const old = b.add(950); b.heard.click(); b.at(1040); const slide = b.add(1000); const page = b.add(null); b.change();
@@ -29,6 +45,7 @@ test('a new motion waits at its first picture as soon as the page changes, and g
   assert.equal(old.playState, 'running', 'one that ran before the press goes on');
   b.frame(1050); assert.equal(slide.playState, 'paused');
   b.frame(1066); assert.equal(slide.playState, 'running'); assert.equal(page.playState, 'running');
+  assert.equal(slide.startTime, 1066, 'one start for both, known in that frame'); assert.equal(page.startTime, 1066);
 });
 
 test('it waits out slow frames, though not for ever, and a late one leaves with the rest', () => {

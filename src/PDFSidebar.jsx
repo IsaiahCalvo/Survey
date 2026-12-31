@@ -11,6 +11,7 @@
  */
 import React, { useContext, useState, useCallback, useImperativeHandle, useSyncExternalStore, lazy, Suspense } from 'react';
 import Icon from './Icons';
+import { afterExit } from './utils/safariFirstFrames.js';
 import { isFeatureOn } from './featureFlags.js';
 import { PinIcon, getPinnedToolsStore, usePinnedTools } from './pinnedTools/pinnedToolsShared.jsx';
 import { ToolbarsGlyph, ToolbarsMenu } from './components/ToolbarsMenu.jsx';
@@ -447,11 +448,11 @@ const PDFSidebar = React.forwardRef(({
     // also re-fits the page (Fit width) can hold the main thread past 200 ms
     // before that frame, and a timer started here then took the panel away
     // with its slide still at 0 ms (Codex, Dec 3: 390 wide, one-look on).
-    let timer = 0;
+    let callOff = () => {};
     const frame = window.requestAnimationFrame(() => {
-      timer = window.setTimeout(() => setPanelLeaving(false), PANEL_SLIDE_MS);
+      callOff = afterExit(() => setPanelLeaving(false), PANEL_SLIDE_MS);
     });
-    return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer); };
+    return () => { window.cancelAnimationFrame(frame); callOff(); };
   }, [isCollapsed, mobileMode]);
   // Desktop: the rail is laid out open from the moment a panel opens until
   // its closing slide ends - the one width change at each end of the motion.

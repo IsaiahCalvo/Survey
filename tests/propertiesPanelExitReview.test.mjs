@@ -44,7 +44,8 @@ async function loadMotionPresence() {
   const file = path.join(repoRoot, 'src/components/MotionPresence.jsx');
   let source = (await readFile(file, 'utf8'))
     .replace("from 'react';", `from ${JSON.stringify(reactUrl)};`)
-    .replace("from '../utils/motion.js';", `from ${JSON.stringify(motionUrl)};`);
+    .replace("from '../utils/motion.js';", `from ${JSON.stringify(motionUrl)};`)
+    .replace("from '../utils/safariFirstFrames.js';", `from ${JSON.stringify(pathToFileURL(path.join(repoRoot, 'src/utils/safariFirstFrames.js')).href)};`);
   const out = await transformWithOxc(source, file, { lang: 'jsx' });
   source = out.code.replaceAll('"react/jsx-runtime"', JSON.stringify(jsxRuntimeUrl));
   const dir = await mkdtemp(path.join(tmpdir(), 'motion-presence-test-'));

@@ -151,7 +151,7 @@ test('wiring: the rail slides its panel by transform and changes width once per 
   // Laid out open from the moment a panel opens until the closing slide ends.
   assert.match(sidebar, /const layoutOpen = !mobileMode && \(!isCollapsed \|\| panelLeaving\);/);
   assert.match(sidebar, /\(layoutOpen \? `calc\(\$\{LEFT_RAIL_W\}px \+ var\(--left-panel-w\)\)` : `\$\{LEFT_RAIL_W\}px`\)/);
-  assert.match(sidebar, /window\.setTimeout\(\(\) => setPanelLeaving\(false\), PANEL_SLIDE_MS\)/);
+  assert.match(sidebar, /afterExit\(\(\) => setPanelLeaving\(false\), PANEL_SLIDE_MS\)/);
   assert.match(sidebar, /const PANEL_SLIDE_MS = 200;/);
   // Reduced motion: the panel leaves at once.
   assert.match(sidebar, /if \(prefersReducedMotion\(\)\) \{\s*setPanelLeaving\(false\);/);

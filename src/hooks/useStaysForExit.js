@@ -5,6 +5,7 @@
 // Worked out during render, so the render that hides it already keeps it.
 // Pass 0 (reduced motion) and it goes at once.
 import { useEffect, useState } from 'react';
+import { afterExit } from '../utils/safariFirstFrames.js';
 
 export default function useStaysForExit(shown, ms) {
   const [staying, setStaying] = useState(false);
@@ -15,8 +16,7 @@ export default function useStaysForExit(shown, ms) {
   }
   useEffect(() => {
     if (!staying) return undefined;
-    const timer = setTimeout(() => setStaying(false), ms);
-    return () => clearTimeout(timer);
+    return afterExit(() => setStaying(false), ms);
   }, [staying, ms]);
   return Boolean(shown) || staying;
 }

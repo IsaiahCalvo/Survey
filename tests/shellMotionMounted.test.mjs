@@ -24,6 +24,7 @@ const reactUrl = pathToFileURL(require.resolve('react')).href;
 const reactDomUrl = pathToFileURL(require.resolve('react-dom')).href;
 const jsxRuntimeUrl = pathToFileURL(require.resolve('react/jsx-runtime')).href;
 const motionUrl = pathToFileURL(path.join(repoRoot, 'src/utils/motion.js')).href;
+const firstFramesUrl = pathToFileURL(path.join(repoRoot, 'src/utils/safariFirstFrames.js')).href;
 
 async function loadJsx(relPath, rewrite) {
   const file = path.join(repoRoot, relPath);
@@ -44,7 +45,8 @@ const loadUndoToast = () => loadJsx('src/components/collab/UndoToast.jsx', (s) =
 
 const loadPresence = () => loadJsx('src/components/MotionPresence.jsx', (s) => s
   .replace("from 'react';", `from ${JSON.stringify(reactUrl)};`)
-  .replace("from '../utils/motion.js';", `from ${JSON.stringify(motionUrl)};`));
+  .replace("from '../utils/motion.js';", `from ${JSON.stringify(motionUrl)};`)
+  .replace("from '../utils/safariFirstFrames.js';", `from ${JSON.stringify(firstFramesUrl)};`));
 
 function setupDom({ reduced = false } = {}) {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { pretendToBeVisual: true, url: 'http://localhost/' });

@@ -16,9 +16,9 @@ test('the closing Survey panel stays drawn for its whole slide, counted from the
   assert.match(rail, /const RAIL_PANEL_SLIDE_BACKSTOP_MS = 300;/);
   assert.match(rail, /const slide = railPanelElRef\.current\?\.getAnimations\?\.\(\)\s*\.find\(\(animation\) => animation\.animationName === 'surveyRailCollapse'\);/);
   assert.match(rail, /slide\?\.finished\?\.then\(end, \(\) => \{\}\);/);
-  assert.match(rail, /timer = window\.setTimeout\(end, RAIL_PANEL_SLIDE_MS \+ \(slide \? RAIL_PANEL_SLIDE_BACKSTOP_MS : 2 \* \(1000 \/ 60\)\)\);/);
+  assert.match(rail, /callOff = afterExit\(end, RAIL_PANEL_SLIDE_MS \+ \(slide \? RAIL_PANEL_SLIDE_BACKSTOP_MS : 2 \* \(1000 \/ 60\)\)\);/);
   assert.match(rail, /const end = \(\) => \{ if \(live\) setRailPanelLeaving\(false\); \};/);
-  assert.match(rail, /return \(\) => \{ live = false; window\.cancelAnimationFrame\(frame\); window\.clearTimeout\(timer\); \};/);
+  assert.match(rail, /return \(\) => \{ live = false; window\.cancelAnimationFrame\(frame\); callOff\(\); \};/);
   assert.match(rail, /railPanelElRef\.current = el;/);
   assert.match(rail, /railPanelLeaving \? `surveyRailCollapse 0\.2s \$\{PANEL_EASE\} forwards`/);
   assert.match(rail, /const PANEL_EASE = 'cubic-bezier\(0\.33, 1, 0\.68, 1\)';/);

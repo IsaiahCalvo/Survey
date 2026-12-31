@@ -190,4 +190,55 @@ export default [
       return t.share(checks);
     },
   },
+  {
+    // Safari's engine starts a slide before its first frame is drawn. Only a film shows what a person sees.
+    kind: 'look', name: 'Safari\'s engine: a side panel moves the page in one go, on film',
+    async run(t) {
+      if (t.ENGINE !== 'webkit') return t.right(true, 'filmed in Safari\'s engine only: EVAL_ENGINE=webkit');
+      const { execFileSync } = await import('node:child_process'); const { mkdtempSync, rmSync } = await import('node:fs'); const { tmpdir } = await import('node:os');
+      const dir = mkdtempSync(`${tmpdir()}/film-`); const W = 1200;
+      try {
+        const user = await t.makeUser('motion-film'); const doc = await t.makeDoc(user, { name: 'Film.pdf' });
+        const page = await t.openWindow({ user, width: W, height: 760, theme: 'dark', context: { recordVideo: { dir, size: { width: W, height: 760 } } } });
+        await t.openDoc(page, doc); await t.drawn(page); await t.wait(1200);
+        const pages = t.button(page, 'Pages').first(); for (let i = 0; i < 12; i += 1) { await pages.click(); await t.wait(700); }
+        const film = page.video(); await page.context().close(); await film.saveAs(`${dir}/film.webm`);
+        const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', `${dir}/film.webm`, '-vf', `format=gray,crop=${W}:2:0:176`, '-f', 'rawvideo', '-'], { maxBuffer: 1e9 });
+        // The page's right edge in each frame: the last run of 60 white dots, on a row over the page's lines.
+        const edges = []; for (let at = 0; at + W <= raw.length; at += 2 * W) { let run = 0; let edge = null; for (let x = W - 1; x >= 0 && edge === null; x -= 1) { run = raw[at + x] > 200 ? run + 1 : 0; if (run === 60) edge = x; } edges.push(edge); }
+        const seen = edges.slice(edges.lastIndexOf(null) + 1); const far = Math.max(...seen) - Math.min(...seen);
+        // A hop: a good part of the way in one frame, then back the other way within three.
+        let hops = 0; for (let i = 1; i < seen.length; i += 1) { const step = seen[i] - seen[i - 1]; if (Math.abs(step) < far * 0.35) continue; if (seen.slice(i + 1, i + 4).some((x) => (x - seen[i]) * step < 0 && Math.abs(x - seen[i]) > far * 0.25)) hops += 1; }
+        return t.share({ [`the page moves (${far} px)`]: far > 40, [`${hops} hops in 12 presses`]: hops === 0 });
+      } finally { rmSync(dir, { recursive: true, force: true }); }
+    },
+  },
+  {
+    kind: 'look', name: 'a side panel and the page beside it move together, both ways',
+    async run(t) {
+      const user = await t.makeUser('motion-pair'); const doc = await t.makeDoc(user, { name: 'Pair.pdf' });
+      const page = await t.openWindow({ user, width: 1200, height: 760, theme: 'dark' });
+      await t.openDoc(page, doc); await t.drawn(page); await t.wait(1000);
+      const pages = t.button(page, 'Pages').first(); const checks = {}; await pages.click(); await t.wait(1200);
+      for (let i = 0; i < 6; i += 1) {
+        await page.evaluate(() => {
+          const seen = []; window.pairSeen = seen; const end = performance.now() + 1000;
+          const look = () => {
+            const panel = document.querySelector('.left-rail__panel')?.getBoundingClientRect().right ?? 48;
+            const sheet = [...document.querySelectorAll('canvas')].filter((c) => !c.closest('.left-rail__panel')).map((c) => c.getBoundingClientRect()).sort((a, b) => b.width - a.width)[0];
+            if (sheet) seen.push([panel, sheet.left]);
+            if (performance.now() < end) requestAnimationFrame(look);
+          };
+          requestAnimationFrame(look);
+        });
+        await pages.click(); await t.wait(1150);
+        const seen = await page.evaluate(() => window.pairSeen); const open = i % 2 === 1; const last = seen.at(-1); const first = seen[0]; const way = last[1] - first[1];
+        // Opening, the panel is not there until it is drawn at the rail's edge.
+        const from = open ? 48 : first[0]; const to = open ? last[0] : 48;
+        const apart = Math.max(...seen.map(([panel, left]) => Math.abs((panel - from) / (to - from) - (left - first[1]) / way)));
+        checks[`${open ? 'open' : 'close'} ${1 + (i >> 1)}: ${Math.round(100 * apart)}% of the way apart`] = Math.abs(way) > 40 && apart < 0.2;
+      }
+      return t.share(checks);
+    },
+  },
 ];
