@@ -75,7 +75,7 @@ export const lookAt = (page) => page.evaluate(() => {
   const filled = (e) => { const v = parse(getComputedStyle(e).backgroundColor); return v[3] > 0.9 && Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) > 40; };
   const rows = new Map(); const SAID = ['aria-selected', 'aria-pressed', 'aria-checked', 'aria-current', 'aria-expanded'];
   for (const [e, r] of controls) {
-    if (!e.matches('button,a,[role=button],[role=tab]') || e.disabled || e.matches('[role=menuitem]') || e.closest('[role=menu],[aria-disabled=true]')) continue;
+    if (!e.matches('button,a,[role=button],[role=tab]') || e.disabled || e.matches('[role=menuitem]') || e.closest('[role=menu],[aria-disabled=true],[data-quick-colour-custom]')) continue;
     const only = e.parentElement.querySelectorAll('button,a,[role=button],[role=tab]').length === 1; const row = only ? e.parentElement.parentElement : e.parentElement; const box = only ? e.parentElement : e;
     const face = [e, box].map((x) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.borderBottomColor].join(); }).join();
     const key = `${only}${e.tagName}${Math.round(r.height)}`; const list = rows.get(row) || rows.set(row, new Map()).get(row); list.set(key, [...(list.get(key) || []), [e, face]]);

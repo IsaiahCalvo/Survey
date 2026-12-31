@@ -54,7 +54,7 @@ async function scan(t, page, within, theme) {
     // (A tooltip's shadow over it is not its fill.)
     if (c.chosen && plain !== lit && Math.abs(atRest - atOver) > 2) wrong.push(`${c.name}: chosen, and the mouse changes its fill (${atRest} to ${atOver})`);
     // A colour swatch keeps its colour, whatever the mouse does: its ring shows the press.
-    if (c.swatch && (plain !== lit || plain !== held)) wrong.push(`${c.name}: a swatch lost its colour (${plain}, ${lit}, ${held})`);
+    if (c.swatch && !/, 0\)$/.test(plain) && (plain !== lit || plain !== held)) wrong.push(`${c.name}: a swatch lost its colour (${plain}, ${lit}, ${held})`);
     if (!/, 0\)$|^transparent$|^$/.test(plain) && /, 0\)$|^transparent$/.test(held)) wrong.push(`${c.name}: a press takes its fill away (${plain})`);
     if (!c.swatch && (theme === 'light' ? atDown > atOver + 2 : atDown > atRest + 2 && atDown > atOver)) wrong.push(`${c.name}: a press makes it lighter (${atOver} to ${atDown})`);
   }

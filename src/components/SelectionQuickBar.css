@@ -530,6 +530,8 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar[data-phone='
   flex-wrap: wrap;
   gap: 6px;
   padding: 3px;
+  --ink-dot-gap: 1px;
+  --ink-dot-ring: 2.5px;
 }
 
 .measure-edit__swatch {
@@ -540,8 +542,6 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar[data-phone='
   border: 1px solid var(--border);
   border-radius: 999px;
   cursor: pointer;
-  --ink-dot-gap: 1px;
-  --ink-dot-ring: 2.5px;
 }
 
 .measure-edit__swatch:focus-visible {
