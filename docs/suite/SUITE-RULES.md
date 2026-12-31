@@ -303,8 +303,9 @@ sends the work when the internet is back.
   `app.config.cjs`, `package.json`, the icons and Walkthru's
   `worker-data.js`): a window on the live site, plus a worker that keeps the
   site's files on the computer. A site deploy updates the app. A change in
-  `desktop/` needs a higher version in `desktop/package.json`, then the tag
-  `vX.Y.Z` (`.github/workflows/desktop.yml`).
+  `desktop/` needs a higher version in `desktop/package.json`, then a
+  run by hand of `.github/workflows/desktop.yml` on the live branch, which makes
+  the tag and the release (owner 2026-12-30, KAL-1078: from GitHub, from now on).
 - **Survey** carries its own files (`src/electron-main.js`): each new version
   is a release (Survey `docs/RELEASE_PROCESS.md`).
 - **The Mac apps have no Apple signature** (no paid Apple account). The first
@@ -679,6 +680,40 @@ file. A new shared size is added here first.
   only History goes to the panel's right end.
 - Undo and Redo draw at 14px: their arrowheads are solid, so they look level
   with the 16px icons.
+
+### The drawers
+
+Owner, 2026-12-30 and 31 (KAL-1064), from his notes on a page with every drawer.
+A tool's settings on a phone open in one drawer:
+
+- **It takes the whole width of the screen** and stands on the bar below, its two
+  top corners round (24px). This replaces the card that floated 8px in (KAL-969).
+- **One height per drawer**, whatever tab or switch is pressed, and all of them
+  near the same height. Nothing scrolls, nothing flickers. A change that can't
+  keep the height is one smooth move.
+- **The sample** is the mark itself on the drawer, with no white box and no plan
+  behind it. Words say "Text". Every length, area and volume shows the same size.
+  It fades out with the opacity.
+- **Nothing jumps.** A new ending, line style, hatch or bump glides into the next
+  one (Survey `src/utils/sampleMorph.js`). Tabs slide: the line under them and
+  what they show (`src/mobile/tabSlide.js`).
+- **The color row:** the presets, then the custom color. The custom color's button
+  always keeps its rainbow ring and its plus; a custom color fills its middle. The
+  color picker takes over the drawer and Done goes back. Never a drawer on a
+  drawer.
+- **The rows:** slim fields, a slider of one even height, a chosen segment on a
+  raised grey, never the accent. Ten line endings, once each, in two even rows.
+  Curve sits in Style. Bump sits between Style and Hatch when the style is Cloud.
+- **Pen and Highlighter** have two types, Basic and Pressure.
+- **Lasso** kinds are Window, Crossing and Fence, with an i that says what each
+  one does.
+- **Counts:** each keeps its own color, size and number. The list of counts takes
+  over the drawer.
+- The title is the tool's name alone, with no close X.
+- **Where:** Survey holds the source (`src/mobile/ToolDrawer.jsx`,
+  `phoneDrawers.css`, `MobileToolSheetControls.jsx`); Walkthru carries them byte
+  for byte. Plot has no phone app: its style row, line card and panel tabs follow
+  the same rules on a computer.
 
 ### The bar over a picked mark
 
