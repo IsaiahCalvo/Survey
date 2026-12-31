@@ -39,6 +39,31 @@ export default [
     },
   },
   {
+    name: 'an answer still being typed is kept, wherever the next press goes', kind: 'works',
+    async run(t) {
+      const { page } = await start(t, 'exits'); const checks = {}; await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-101'); await t.key(page, 'v');
+      const answer = () => page.getByLabel('Lock model answer').filter({ visible: true }).first(); const spot = async (x, y) => { const p = await t.at(page, x, y); await page.mouse.click(p.x, p.y); };
+      const back = async () => { // The panel may be shut, or its list folded.
+        const rail = page.locator('button').filter({ visible: true }); for (let i = 0; i < 3 && !(await answer().isVisible().catch(() => false)); i += 1) {
+          if (!(await t.button(page, 'Close Survey').isVisible().catch(() => false))) { const all = await rail.evaluateAll((e) => e.map((b, k) => [k, b.getAttribute('aria-label') || b.textContent, b.getBoundingClientRect().x]).filter((b) => /^Survey/.test(b[1]) && b[2] > innerWidth - 60)); if (all[0]) await rail.nth(all[0][0]).click(); }
+          await t.wait(700); const show = t.button(page, 'Show Survey Markers in Doors'); if (await show.isVisible().catch(() => false)) await show.click(); await t.wait(400);
+          if (!(await answer().isVisible().catch(() => false))) { await spot(0.25, 0.26); await t.wait(500); }
+        }
+      };
+      const exits = {
+        'the page': () => spot(0.7, 0.7), 'Close Survey': () => t.button(page, 'Close Survey').click(), 'another panel': () => t.button(page, 'Layers').click(), 'the Home tab and back': async () => { await page.mouse.click(60, 16); await t.wait(1000); await page.mouse.click(230, 16); await t.wait(1000); },
+        'a tool in the bar': () => t.button(page, /^Rectangle/).click(), 'Zoom in': () => t.button(page, 'Zoom in').click(), 'the marker itself': () => spot(0.25, 0.26), 'Enter': () => page.keyboard.press('Enter'), 'Tab': () => page.keyboard.press('Tab'),
+      };
+      let n = 0;
+      for (const [how, go] of Object.entries(exits)) {
+        await back(); if (how === 'a tool in the bar') await t.key(page, 'v'); n += 1; const word = `Lock ${n}`; await answer().click({ timeout: 4000 }); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type(word);
+        await go().catch((e) => { checks[`${how}: could not press (${String(e.message).split('\n')[0].slice(0, 60)})`] = false; }); await t.wait(700); await back();
+        checks[how] = (await answer().inputValue({ timeout: 3000 }).catch(() => 'not shown')) === word;
+      }
+      return t.share(checks);
+    },
+  },
+  {
     name: 'Export data: the workbook holds the names and the answers', kind: 'works',
     async run(t) {
       const { page } = await start(t, 'excel'); await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-201'); const lock = page.getByPlaceholder('Type').filter({ visible: true }).first(); await lock.fill('Mortice 5 lever'); await lock.press('Tab'); await t.wait(600);
