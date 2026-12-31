@@ -43,7 +43,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
   // Page 2 before page 10, whatever order the list came in.
   const inOrder = [...documents].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true }));
   for await (const [doc, read] of readAhead(inOrder, readDocument)) {
-    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions, sentPages, inWalk } = read;
+    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions, sentPages, inWalk, earlierIds } = read;
     went.sentPages.set(doc.id, sentPages);
     const wordsOf = checklistWords(checklistLabelOf, versions);
     bytes += pdf.size;
@@ -89,7 +89,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
         widthPt: page.width, heightPt: page.height, rotation: page.rotation || 0,
         ...placeOfPage(pageLocations, entries, index),
         ...(scale ? { scale, inPerRealIn: scale.ptPerUnit / 72 / MEASURE_UNITS[scale.unit].inches } : {}),
-        source: source(pageId), ...cameFrom(inWalk?.pages.get(index)),
+        source: source(pageId), ...(earlierIds?.length ? { earlier: earlierIds.map((id) => id + pageId.slice(doc.id.length)) } : {}), ...cameFrom(inWalk?.pages.get(index)),
       });
       for (const [key, marker] of entries) {
         const bounds = marker?.bounds;

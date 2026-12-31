@@ -3259,7 +3259,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // this document" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
   const packJobFile = async ({ project, documents: rows, readDocument = null, onPacked, appName = 'the job file', quiet = false }) => {
-    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }, { ownPagesWords, namesInWalk, pagesAreFromOutside, sentPagesValue }] = await Promise.all([
+    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }, { ownPagesWords, namesInWalk, pagesAreFromOutside, sentPagesValue }, { earlierVersions }] = await Promise.all([
       import('./suite/surveyJobExport.js'),
       import('./suite/jobReturn.js'),
       import('./services/surveyMediaService.js'),
@@ -3270,6 +3270,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./services/waitingMarkerMedia.js'),
       import('./suite/goneCategories.js'),
       import('./suite/sourcePages.js'),
+      import('./suite/earlierVersions.js'),
     ]);
     const waiting = new Map(); // photos and recordings not sent yet, by path
     const [{ PAGE_RECORDS_META_KEY }, { MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }, { EMBEDDED_IMPORT_MARKER_KEY }] = await Promise.all([import('./utils/pageRecords.js'), import('./utils/measure/measureScale.js'), import('./utils/layers.js'), import('./utils/embeddedImportGate.js')]);
@@ -3309,6 +3310,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         await handle.destroy?.();
       }
     };
+    const earlier = user?.id && !quiet ? await earlierVersions(supabase, rows.map((row) => row.id)).catch(() => new Map()) : new Map();
     const blob = await exportSurveyJob({
       project, documents: rows, categoryOf: transferCategory,
       pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
@@ -3321,7 +3323,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         const doc = asItCame ? await readStored(row, asItCame) : await (readDocument || readStored)(row);
         const { markers, blobs } = await markersWithWaitingMedia(row.id, doc.markers, user?.id);
         blobs.forEach((blob, path) => waiting.set(path, blob));
-        return { ...doc, markers };
+        return { ...doc, markers, earlierIds: earlier.get(row.id) };
       },
     });
     if (!quiet) {

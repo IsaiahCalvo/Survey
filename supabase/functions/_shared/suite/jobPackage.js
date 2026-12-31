@@ -45,10 +45,15 @@ function walkPageBox(walk) {
   return { box: { x, y, width, height }, widthPt, heightPt, ...(turn ? { turn } : {}), ...([0, 90, 180, 270].includes(walk.rotate) ? { rotate: walk.rotate } : {}) };
 }
 
-/** The drawing here that a Plot sheet's plan started as, "<document id>:<page>" as surveyJobExport.js named it: sent to Plot itself, or through a walk. Null for another sheet. */
+/**
+ * The drawing here that a Plot sheet's plan started as, "<document id>:<page>" as surveyJobExport.js named it: sent to
+ * Plot itself, or through a walk. A walk's own page is "walkthru:<page>": the same walk may have made a drawing here.
+ * Null for another sheet.
+ */
 function pageStartedHere(walk) {
-  const [, own] = /^survey:(.+)$/.exec(clean(walk?.page) || '') || [];
-  return clean(walk?.fromSurvey) || own || null;
+  const page = clean(walk?.page) || '';
+  const [, own] = /^survey:(.+)$/.exec(page) || [];
+  return clean(walk?.fromSurvey) || own || (/^walkthru:./.test(page) ? page : null);
 }
 
 function parseJson(text, what) {

@@ -124,9 +124,18 @@ export function namesInWalk(getMeta) {
 
 /**
  * Where the page that a job file calls "<document id>:<page name>" is now: the drawing or its newer version, and the page.
- * @param {Array<{id:string, earlierIds?:string[], sentPages?:object}>} files
+ * "walkthru:<page>" is a walk's own page: the drawing that walk made here, if Plot hasn't taken it over.
+ * @param {Array<{id:string, earlierIds?:string[], sentPages?:object, walkPages?:object, plotJob?:object}>} files
  */
 export function pageSentAs(nativeId, files) {
+  const [, ofWalk] = /^walkthru:(.+)$/.exec(String(nativeId || '')) || [];
+  if (ofWalk) {
+    for (const file of files) {
+      const page = !file.plotJob && Object.values(file.walkPages || {}).flatMap((ids) => Object.entries(ids || {})).find(([, id]) => id === ofWalk);
+      if (page) return { file, pageNumber: Number(page[0]) };
+    }
+    return null;
+  }
   const at = String(nativeId || '').lastIndexOf(':');
   if (at < 1) return null;
   const docId = nativeId.slice(0, at);
