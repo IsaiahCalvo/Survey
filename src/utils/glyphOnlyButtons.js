@@ -119,13 +119,17 @@ export function installFingerPress(doc) {
     el.setAttribute('data-press', '');
   };
   const opts = { passive: true, capture: true };
+  // The lift is heard on the window, first. A press that opened a menu (a held
+  // row) has its lift swallowed there (dismissRules.js), and the control would
+  // stay dark until the next press.
+  const lifts = doc.defaultView || doc;
   doc.addEventListener('pointerdown', down, opts);
-  doc.addEventListener('pointerup', clear, opts);
-  doc.addEventListener('pointercancel', clear, opts);
+  lifts.addEventListener('pointerup', clear, opts);
+  lifts.addEventListener('pointercancel', clear, opts);
   return () => {
     clear();
     doc.removeEventListener('pointerdown', down, opts);
-    doc.removeEventListener('pointerup', clear, opts);
-    doc.removeEventListener('pointercancel', clear, opts);
+    lifts.removeEventListener('pointerup', clear, opts);
+    lifts.removeEventListener('pointercancel', clear, opts);
   };
 }
