@@ -398,7 +398,7 @@ import {
 import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromMetaSheet, bindWorkbookLocation, workbookLinkDriveFields, exportCapabilityTier, workbookLocationFromDriveItem } from './services/workbookRegistration';
 import { EXPORT_REGISTRATION, resolveExportRegistration } from './services/excelExportRegistration';
 import { excelNameList, excelText, sheetNamer } from './services/excelSafeNames';
-import { changedPlaceNotes, importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
+import { changedPlaceNotes, importNotesMessage, lostRowIdNotes, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
 import { blankPlaceHeaders, matchSheetToCategory, placeColumnsFor, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
 import { belongsToAnotherSurvey, readWorkbookSurvey, workbookTemplateId, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
 import { PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, refusedImportHoldsPush, uploadIfMatch, workbookChangedSincePull } from './services/excelPushGate';
@@ -19095,6 +19095,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     const templateId = workbookTemplateId(templateToUse, workbookId);
     if (!templateId) return false;
 
+    importMeta.notes?.push(...lostRowIdNotes(worksheetDataList));
     try {
       const currentMarkers = surveyMarkersRef.current || surveyMarkers || {};
       const ingestSeq = Date.now();

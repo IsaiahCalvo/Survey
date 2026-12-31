@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  changedPlaceNotes, columnLetter, importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, takeHeaderRow, unmatchedSheetNote, unreadColumnNotes,
+  changedPlaceNotes, columnLetter, importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, takeHeaderRow, unmatchedSheetNote, unreadColumnNotes, lostRowIdNotes,
 } from '../excelImportNotes.js';
 import { DEFAULT_ANSWER_SET } from '../answerSets.js';
 import { generateRowIdToken } from '../rowIdToken.js';
@@ -142,4 +142,15 @@ test('a place typed over in Excel is named; the same place, an empty cell and a 
   assert.equal(pushHoldMessage(notes), '');
   // A sheet with no place columns has nothing to say.
   assert.deepEqual(changedPlaceNotes({ ...args, headerRow: named }), []);
+});
+
+test('a sheet whose Row ID column was deleted says it was not read', () => {
+  const sheet = (sheetName, ...jsonData) => ({ sheetName, headerRow: jsonData[0], jsonData });
+  const notes = lostRowIdNotes([
+    sheet('Doors', ['Item', 'Notes'], ['Door 1', 'Loose']),
+    sheet('Cameras', ['Row ID', 'Item'], ['', 'Cam 1']),
+    sheet('Empty', ['Item', 'Notes']),
+  ]);
+  assert.equal(importNotesMessage(notes), 'The “Row ID” column is gone from “Doors”, so that sheet wasn’t read. Put the column back.');
+  assert.match(pushHoldMessage(notes), /Nothing was pushed/);
 });
