@@ -48,3 +48,19 @@ test('no signal: the copy waits, and a refused or sent file leaves nothing', asy
   await b.removeQueuedSurveyMedia(rows[0]);
   assert.deepEqual(await b.listQueuedSurveyMedia(ID), []);
 });
+
+test('a private Safari window stores no file: its bytes are kept, and it comes back as a file', async () => {
+  const put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function refuseFiles(row, ...rest) {
+    if (row.blob) throw new DOMException('no files here', 'DataCloneError');
+    return put.call(this, row, ...rest);
+  };
+  try {
+    const kept = await a.queueSurveyMediaUpload(args());
+    assert.equal(kept.onDevice, true);
+    const [row] = await b.listQueuedSurveyMedia(ID);
+    assert.equal(row.blob.type, 'image/png');
+    assert.equal(await row.blob.text(), 'x');
+    await b.removeQueuedSurveyMedia(row);
+  } finally { IDBObjectStore.prototype.put = put; }
+});

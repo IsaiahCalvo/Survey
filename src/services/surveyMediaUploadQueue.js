@@ -126,6 +126,11 @@ async function storeItem(item) {
   memory.set(item.key, item);
   // Once stored, the store has the say: another tab may send the file.
   item.stored = Boolean(await withStore('readwrite', (store) => store.put(item)));
+  // A private window in Safari stores no files, but it does store their bytes.
+  if (!item.stored && item.blob?.arrayBuffer) {
+    const bytes = await item.blob.arrayBuffer().catch(() => null);
+    if (bytes) item.stored = Boolean(await withStore('readwrite', (store) => store.put({ ...item, stored: true, blob: null, bytes })));
+  }
   if (!item.stored) askBeforeLeaving();
   changed(item.documentId);
   const { blob: _blob, stored, ...rest } = item;
@@ -219,6 +224,8 @@ export function waitingFileWords(what, onDevice = true, error = null) {
     : `No signal, and this device has no room left. ${what} is not saved on it. Keep Survey open until you're back online, or free up space.`;
 }
 
+const withFile = ({ bytes, ...row }) => (bytes ? { ...row, blob: new Blob([bytes], { type: row.type }) } : row);
+
 /** This document's queued files (optionally one marker's), oldest first. */
 export async function listQueuedSurveyMedia(documentId, markerId = null) {
   if (!documentId) return [];
@@ -228,6 +235,7 @@ export async function listQueuedSurveyMedia(documentId, markerId = null) {
   for (const row of memory.values()) if (row.documentId === documentId && !byKey.has(row.key) && !(row.stored && Array.isArray(stored))) byKey.set(row.key, row);
   return (await notBeingSent([...byKey.values()]))
     .filter((row) => !markerId || row.markerId === markerId)
+    .map(withFile)
     .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 }
 
