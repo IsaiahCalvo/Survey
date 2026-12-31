@@ -8,7 +8,8 @@ import { PDFDocument } from 'pdf-lib';
 import { E2E_ACCOUNTS, E2E_SURVEY } from './accounts.mjs';
 import { writeKeptVersion } from './keptTemplateVersion.mjs';
 import { seedSheet } from './seedSheet.mjs';
-import { expect, signIn, test } from './helpers.mjs';
+import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { bindUsedTemplate, templateFromStoredRow } from '../../src/utils/surveyTemplateBinding.js';
 
 const ROWS = [
   'Invite people or copy link…', 'Send to Walkthru', 'Send to Plot',
@@ -103,6 +104,30 @@ test('with Survey off, every row is there and every file opens', async ({ page }
   await choose(page, 'Sync Excel or Google Sheets…');
   await expect(page.locator('.sheet-sync-panel')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('button', { name: 'Export data' }).filter({ visible: true })).toBeVisible();
+});
+
+// Keep previous version used to ask again on every export, so the file never came (KAL-1074).
+test('on an older template version Excel asks once, then exports', async ({ page }) => {
+  test.setTimeout(150_000);
+  const { data: stored, error } = await adminClient().from('templates').select('id, config').eq('id', E2E_SURVEY.templateId).single();
+  if (error) throw error;
+  const older = { ...templateFromStoredRow({ id: E2E_SURVEY.templateId }, stored), name: `${E2E_SURVEY.templateName} before` };
+  await writeKeptVersion({ had: true, value: bindUsedTemplate(older) });
+  try {
+    await signIn(page, E2E_ACCOUNTS.owner);
+    await open(page, E2E_SURVEY.documentName);
+    await choose(page, 'Export Excel (.xlsx)');
+    const ask = page.getByRole('dialog', { name: 'Survey template updated' });
+    const first = await saved(page, () => ask.getByRole('button', { name: 'Keep previous version' }).click());
+    expect(first.bytes.subarray(0, 2).toString()).toBe('PK');
+    // Survey was off and stays off.
+    await expect(page.getByRole('button', { name: 'Export data' }).filter({ visible: true })).toHaveCount(0);
+    const again = await saved(page, () => choose(page, 'Export Excel (.xlsx)'));
+    expect(again.bytes.subarray(0, 2).toString()).toBe('PK');
+    await expect(ask).toHaveCount(0);
+  } finally {
+    await writeKeptVersion({ had: false });
+  }
 });
 
 test('with no survey item, Excel is dimmed and says why', async ({ page }) => {

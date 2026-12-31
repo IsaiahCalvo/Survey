@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { acceptTemplateVersion, bindUsedTemplate, needsTemplateVersionChoice, templateFingerprint, templateBindingKey, withExcelLinkFrom, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate } from '../src/utils/surveyTemplateBinding.js';
+import { acceptTemplateVersion, bindUsedTemplate, needsTemplateVersionChoice, keepsTemplateVersion, templateFingerprint, templateBindingKey, withExcelLinkFrom, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate } from '../src/utils/surveyTemplateBinding.js';
 const original = { id:'t', name:'Test', modules:[{id:'m', categories:[{id:'c',name:'Wall',checklist:[]}]}], entities:[] };
 const revised = { ...original, name: 'Revised' };
 test('never used templates do not prompt, meaningful used versions do',()=>{
@@ -16,6 +16,15 @@ test('keeping a version keeps its definitions; only a later new edit prompts aga
   assert.equal(needsTemplateVersionChoice(binding,revised),false);
   assert.equal(needsTemplateVersionChoice(binding,{...revised,name:'Third'}),true);
   assert.strictEqual(bindUsedTemplate(revised,binding),binding);
+});
+test('a version kept by choice exports without asking again, until the template changes once more',()=>{
+  const used=bindUsedTemplate(original);
+  assert.equal(keepsTemplateVersion(null,revised),false);
+  assert.equal(keepsTemplateVersion(used,revised),false);
+  const kept=acceptTemplateVersion(used,revised,false);
+  assert.equal(keepsTemplateVersion(kept,revised),true);
+  assert.equal(keepsTemplateVersion(kept,{...revised,name:'Third'}),false);
+  assert.equal(keepsTemplateVersion(acceptTemplateVersion(used,revised,true),revised),false);
 });
 test('using latest replaces the binding without mutating either version; document/user keys differ',()=>{
   const binding=acceptTemplateVersion(bindUsedTemplate(original),revised,true);
