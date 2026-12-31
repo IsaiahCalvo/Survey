@@ -74,3 +74,12 @@ test('a sentence of ours that opens with a small-letter name still shows', () =>
     'signal is aborted without reason',
   ]) assert.equal(isOwnSentence(raw), false, raw);
 });
+
+test('a company web filter that answers in the server’s place is named, never a missing permission (KAL-1053)', () => {
+  const blocked = 'Your network may be blocking this. Try again, or use another connection.';
+  for (const err of [{ status: 403, message: 'HTTP 403 error' }, { status: 403, message: 'Forbidden' }, { status: 403, message: '<html>Blocked</html>' },
+    { message: 'Unexpected token \'<\', "<html>" is not valid JSON' }]) assert.equal(failureReason(err, { isOnline: true }), blocked, err.message);
+  assert.equal(failureReason({ status: 403, message: 'new row violates row-level security policy' }, { isOnline: true }), 'You don’t have permission to do this.');
+  assert.match(failureReason({ status: 502, message: '<html>Bad gateway</html>' }, { isOnline: true }), /on our side/);
+  assert.match(failureReason({ status: 429, message: 'HTTP 429 error' }, { isOnline: true }), /too many tries/);
+});
