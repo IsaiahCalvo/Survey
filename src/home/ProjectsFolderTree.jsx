@@ -179,10 +179,10 @@ const manageCan = (files, project, userId) => {
   return { delete: ok ? lockedBlock(files, 'delete') || true : reason, move: ok ? lockedBlock(files, 'move') || true : reason, share: files.length > 1 ? 'Share one document at a time' : reason };
 };
 
-// A line between groups of rows in a long desktop menu (the project and file
-// menus ran to 10 and 14 rows in one block). Phones keep their plain list.
+// A line between groups of rows in a long menu (the project and file menus ran
+// to 10 and 14 rows in one block), on a phone too, as the document menu has.
 function menuGroupLine(key) {
-  return isPhoneLayout() ? null : { separator: true, key: `group-${key}` };
+  return { separator: true, key: `group-${key}` };
 }
 
 function PopupMenu({ anchorRect, onClose, items, align = 'right', minWidth = 160 }) {
@@ -1245,9 +1245,8 @@ export default function ProjectsFolderTree({
         <span className="projects-mobile-count" aria-live="polite">
           {(mobileDrillProject ? fileSelect && listTab === 'files' : jobsEdit)
             ? <><b>{mobileDrillProject ? mobileDrillFiles.filter((f) => selFiles.has(f.id)).length : selCount}</b> selected</>
-            : <><b>{mobileDrillProject ? mobileDrillFiles.length : filtered.length}</b> {mobileDrillProject
-              ? (mobileDrillFiles.length === 1 ? 'file' : 'files')
-              : (filtered.length === 1 ? 'project' : 'projects')}</>}
+            // An open project's count stands over its files, so its name has the header's width (KAL-1076).
+            : mobileDrillProject ? null : <><b>{filtered.length}</b> {filtered.length === 1 ? 'project' : 'projects'}</>}
         </span>
         {mobileHeaderSelectRow}
       </span>
@@ -1998,52 +1997,32 @@ export default function ProjectsFolderTree({
                       openItemId={openItemId}
                     />
                   ) : (<>
+                  {/* One row over the files: how many, then Open all, Team and the
+                      project's own menu, which holds its settings, the Send rows
+                      and the ways to add files (KAL-1076). */}
                   <div className="projects-mobile-project-files-head">
-                    <span>Files</span>
-                    {/* Icons (owner 2026-10-02), Add last like every header:
-                        [Settings] [Team] [Add files]. */}
+                    <span>{mobileDrillFiles.length} {mobileDrillFiles.length === 1 ? 'file' : 'files'}</span>
                     <SectionIconActions phone className="projects-mobile-project-files-actions">
-                      {accessOn ? <SectionIconButton phone action="settings" icon="settings" label="Project settings" data-project-settings-open onClick={() => setSettingsProject(mobileDrillProject)} /> : null}
-                      <SectionIconButton phone action="team" icon="users" label="Manage team" onClick={() => setTeamModalProject(mobileDrillProject)} />
                       {sheetSetOn && mobileDrillFiles.length > 1 ? (
                         <SectionIconButton phone action="open-all" icon="pages" label={openAllChoice(mobileDrillFiles, fileSelect ? selFiles : null).label} data-open-all-sheets onClick={() => openAllSheets(mobileDrillProject, openAllChoice(mobileDrillFiles, fileSelect ? selFiles : null).files)} />
                       ) : null}
+                      <SectionIconButton phone action="team" icon="users" label="Manage team" onClick={() => setTeamModalProject(mobileDrillProject)} />
                       {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' ? <SectionIconButton phone action="add" label="Add files" onClick={() => addFiles(mobileDrillProject)} /> : null}
+                      <SectionIconButton
+                        phone
+                        action="more"
+                        icon="more"
+                        label="Project menu"
+                        aria-haspopup="menu"
+                        data-mobile-project-menu=""
+                        onClick={(event) => {
+                          const rect = event.currentTarget.getBoundingClientRect();
+                          setFileMenu(null);
+                          setTeamMenu((cur) => (cur && cur.id === mobileDrillProject.id ? null : { id: mobileDrillProject.id, rect }));
+                        }}
+                      />
                     </SectionIconActions>
                   </div>
-                  {(
-                    (projectRoleFor(mobileDrillProject) !== 'viewer' && ((!onSuiteImport && (onAddFromWalkthru || onAddFromJobFile || onAddFromDrive || onImportOffice)) || onSendProjectTransfer
-                      || (onSendBackToPlot && isJobProject(mobileDrillProject?.id))))
-                  ) ? (
-                    <div className="projects-mobile-handoff-actions" data-mobile-project-handoff="">
-                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromWalkthru ? (
-                        <button type="button" className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(mobileDrillProject)}>
-                          <Icon name="walkthruApp" size={14} />From Walkthru
-                        </button>
-                      ) : null}
-                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromJobFile ? (
-                        <button type="button" className="btn" data-project-add-job onClick={() => onAddFromJobFile(mobileDrillProject)}>
-                          <Icon name="upload" size={12} />From a job file
-                        </button>
-                      ) : null}
-                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromDrive ? (
-                        <button type="button" className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(mobileDrillProject)}>
-                          <Icon name="oneDrive" size={14} />Link PDF from OneDrive
-                        </button>
-                      ) : null}
-                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onImportOffice ? (
-                        <button type="button" className="btn" onClick={() => onImportOffice(mobileDrillProject)}>
-                          <Icon name="oneDrive" size={14} />From OneDrive / SharePoint
-                        </button>
-                      ) : null}
-                      {sendButtons(mobileDrillProject)}
-                      {onSendBackToPlot && projectRoleFor(mobileDrillProject) !== 'viewer' && isJobProject(mobileDrillProject?.id) ? (
-                        <button type="button" className="btn" data-project-send-plot onClick={() => onSendBackToPlot(mobileDrillProject)}>
-                          <Icon name="plotApp" size={14} />Send back to Plot
-                        </button>
-                      ) : null}
-                    </div>
-                  ) : null}
                   <div className="projects-mobile-file-list">
                     {mobileDrillFiles.length === 0 ? (
                       <div className="projects-mobile-empty-card">
@@ -2679,7 +2658,7 @@ export default function ProjectsFolderTree({
       {/* Per-project "more" menu — portalled to <body>, fixed-positioned from
           the trigger rect, so no ancestor overflow can clip it. */}
       {teamMenu && (() => {
-        const proj = filtered.find((p) => p.id === teamMenu.id);
+        const proj = filtered.find((p) => p.id === teamMenu.id) || (mobileDrillProject?.id === teamMenu.id ? mobileDrillProject : null);
         if (!proj) return null;
         const projPinned = pinnedIds.has(proj.id);
         const ownerOnly = canManageProject(proj, user?.id) ? null : 'Only the project owner can do this';
@@ -2695,9 +2674,9 @@ export default function ProjectsFolderTree({
             minWidth={184}
             items={[
               // The one project menu of all three apps, in its order (KAL-1001).
-              // Survey's own rows sit between; "Share", "Add member" and "Get
-              // link" open the same box, "Manage team" the list of people.
-              { label: 'Open', onClick: () => { setOpenId(proj.id); if (isPhoneLayout()) setMobileDrillOpenId(proj.id); } },
+              // Survey's own rows sit between. "Share" opens the box that adds a
+              // member and makes a link, so neither has a row too (KAL-1076).
+              ...(mobileDrillProject?.id === proj.id ? [] : [{ label: 'Open', onClick: () => { setOpenId(proj.id); if (isPhoneLayout()) setMobileDrillOpenId(proj.id); } }]),
               { label: 'Rename', reason: viewerBlocked, onClick: () => setRenameTarget({ kind: 'project', id: proj.id, name: proj.name || '' }) },
               ...(accessOn ? [{ label: 'Project settings', onClick: () => setSettingsProject(proj) }] : []),
               { label: 'Duplicate', reason: viewerBlocked ? (myRole === 'commenter' ? COMMENTER_CANNOT_COPY : VIEWER_CANNOT_COPY) : null, onClick: () => duplicateProjects([proj.id]) },
@@ -2709,10 +2688,10 @@ export default function ProjectsFolderTree({
               ...(onSendBackToPlot && isJobProject(proj.id) ? [{ label: 'Send back to Plot', reason: viewerBlocked, onClick: () => onSendBackToPlot(proj) }] : []),
               menuGroupLine('people'),
               { label: 'Manage team', onClick: () => setTeamModalProject(proj) },
-              { label: 'Add member', reason: ownerOnly, onClick: () => onShare && onShare(proj) },
               { label: 'Share', reason: ownerOnly, onClick: () => onShare?.(proj) },
-              { label: 'Get link', reason: ownerOnly, onClick: () => onShare && onShare(proj) },
               menuGroupLine('files'),
+              // New / Import holds every way to add files; an open project has its button on the page.
+              ...(onSuiteImport ? (mobileDrillProject?.id === proj.id ? [] : [{ icon: 'plus', label: 'New / Import', reason: viewerBlocked, onClick: () => { setOpenId(proj.id); addFiles(proj); } }]) : [
               { icon: 'upload', label: 'Upload files', reason: viewerBlocked, onClick: () => { setOpenId(proj.id); addFiles(proj); } },
               // Nightly drive-sync-back: a OneDrive / SharePoint PDF into this
               // project, linked so marks save back (Drawboard Projects'
@@ -2721,6 +2700,7 @@ export default function ProjectsFolderTree({
               ...(onImportOffice ? [{ icon: 'oneDrive', label: 'Import from OneDrive / SharePoint', reason: viewerBlocked, onClick: () => onImportOffice(proj) }] : []),
               ...(onAddFromWalkthru ? [{ label: 'Add from Walkthru', reason: viewerBlocked, onClick: () => onAddFromWalkthru(proj) }] : []),
               ...(onAddFromJobFile ? [{ icon: 'upload', label: 'Add from a job file', reason: viewerBlocked, onClick: () => onAddFromJobFile(proj) }] : []),
+              ]),
               menuGroupLine('keep'),
               ...(exportOn ? [{ label: 'Export', onClick: () => setExportProject(proj) }] : []),
               {

@@ -222,7 +222,9 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
       tab="library"
       onNav={onNav}
       title={company?.id ? 'Library' : LIBRARY_WORDS.mine}
-      subtitle={<span>{!reached && line === 'Synced' ? 'Offline' : unread && line === 'Synced' ? 'Loading…' : line === 'Synced' ? 'Up to date' : line === 'Syncing…' ? 'Saving...' : line}</span>}
+      subtitle={<span>{line !== 'Synced' && line !== 'Syncing…' ? line : !reached ? 'Offline' : unread ? 'Loading…'
+        // The count, as on every Home page. That all is saved, the dot on your picture says (KAL-1076).
+        : <><b>{outline.length}</b> {outline.length === 1 ? 'category' : 'categories'}</>}</span>}
       actions={libraryTabs}
       userName={user?.name || user?.email?.split('@')[0] || 'You'}
       templatesLocked={templatesLocked}
@@ -238,7 +240,7 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
         {/* Clipped, so the last row's divider stops at the rounded corner. */}
         <div className="card library-card" style={{ overflow: 'hidden' }}>
           <div className="hub-section-head library-card__head">
-            <p className="micro hub-section-label" style={{ margin: 0 }}>Categories{unread ? null : <span className="hub-section-count">{outline.length}</span>}</p>
+            <p className="micro hub-section-label" style={{ margin: 0 }}>Categories</p>
             <div className="hub-section-actions">
               <SectionIconButton action="add" label="Add Category" onClick={() => addFieldRef.current?.focus()} />
             </div>

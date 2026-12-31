@@ -67,7 +67,7 @@ test('the long project ⋮ menu splits into groups with lines', async () => {
   assert.deepEqual(keys(arrangeMenuItems([{ key: 'del', danger: true }, { key: 'rename' }, line('x')])), ['rename', '|', 'del']);
   assert.deepEqual(keys(arrangeMenuItems([line('x'), { key: 'del', danger: true }])), ['del']);
   const tree = readFileSync(new URL('../src/home/ProjectsFolderTree.jsx', import.meta.url), 'utf8');
-  assert.match(tree, /function menuGroupLine\(key\) \{\s*return isPhoneLayout\(\) \? null : \{ separator: true, key: `group-\$\{key\}` \};/);
+  assert.match(tree, /function menuGroupLine\(key\) \{\s*return \{ separator: true, key: `group-\$\{key\}` \};/);
   assert.ok((tree.match(/menuGroupLine\('/g) || []).length >= 4);
 });
 
