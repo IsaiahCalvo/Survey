@@ -2,6 +2,7 @@
 import { ACCOUNTS_PAGES, SUITE_APPS, safeReturnTo, suiteAppAt } from '../utils/kalvoeAccounts.js';
 import { companyDomainFrom } from '../utils/companySignIn.js';
 import { SIGN_IN_ENDED_WORDS } from '../utils/signOutAsked.js';
+import { comesBackToAccounts } from './providerSignIn.js';
 
 const REASON_WORDS = {
   expired: SIGN_IN_ENDED_WORDS,
@@ -15,15 +16,21 @@ export function readAccountsRequest(location) {
   const params = new URLSearchParams(location.search || '');
   const path = (location.pathname || '/').replace(/^\/accounts(?=\/|$)/, '').replace(/\/+$/, '') || '/';
   const returnTo = safeReturnTo(params.get('return_to'));
+  const page = PAGE_AT.get(path) || 'home';
+  const provider = params.get('provider') || '';
   const appId = returnTo ? suiteAppAt(new URL(returnTo).hostname) : null;
   return {
-    page: PAGE_AT.get(path) || 'home',
+    page,
     returnTo,
     app: SUITE_APPS.find((app) => app.id === appId) || null,
     noAccount: Boolean(returnTo) && params.get('no_account') === '1',
     company: companyDomainFrom(params.get('company')),
     reason: Object.hasOwn(REASON_WORDS, params.get('reason') || '') ? REASON_WORDS[params.get('reason')] : '',
     popup: params.get('popup') === '1',
+    // A sign-in to add to the account, for an app that waits for the person.
+    ...(page === 'link' && returnTo && comesBackToAccounts(provider) ? {
+      link: { provider, problem: params.get('problem') || '' },
+    } : {}),
   };
 }
 

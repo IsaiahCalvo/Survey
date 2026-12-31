@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { openModalStack } from '../hooks/modalStack.js';
 import '../hooks/modalKeyGuard.js';
 import { notifyBackLayersChanged } from '../utils/backNavigation.js';
-import { nextTabStop, tabbableOrder } from '../hooks/trapTabStep.js';
+import { leaveStepToBrowser, nextTabStop, tabbableOrder } from '../hooks/trapTabStep.js';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -95,9 +95,10 @@ export default function useModalFocusTrap({ active, containerRef, initialFocusRe
       }
       // Every Tab moves focus here, not only at the ends (#2402): Safari's
       // own Tab skips buttons and walked out of the dialog from a field.
+      const next = nextTabStop(tabbableOrder(focusable), document.activeElement, event.shiftKey, containerRef.current);
+      if (leaveStepToBrowser(containerRef.current, document.activeElement, next, event.shiftKey)) return;
       event.preventDefault();
-      nextTabStop(tabbableOrder(focusable), document.activeElement, event.shiftKey, containerRef.current)
-        ?.focus({ preventScroll: true });
+      next?.focus({ preventScroll: true });
     };
 
     const onFocusIn = (event) => {

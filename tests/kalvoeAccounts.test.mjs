@@ -83,6 +83,19 @@ test('an app hands over the page, the theme and what it allows', () => {
   assert.equal(readAccountsRequest(new URL('https://accounts.kalvoe.com/sign-in?no_account=1&return_to=https://evil.test/')).noAccount, false);
 });
 
+test('Settings hands over the sign-in to link, and only Google or Microsoft', () => {
+  const browser = browserAt('https://plot.kalvoe.com/?job=7');
+  assert.equal(goToAccounts('link', { provider: 'google' }, browser), true);
+  const url = new URL(browser.went[0]);
+  assert.equal(url.pathname, '/link');
+  const request = readAccountsRequest(url);
+  assert.deepEqual(request.link, { provider: 'google', problem: '' });
+  assert.equal(request.returnTo, 'https://plot.kalvoe.com/?job=7');
+  for (const query of ['provider=constructor&return_to=https://plot.kalvoe.com/', 'provider=google&return_to=https://evil.test/', '']) {
+    assert.equal(readAccountsRequest(new URL(`https://accounts.kalvoe.com/link?${query}`)).link, undefined, query);
+  }
+});
+
 test('signing in again opens a small window, or goes there when windows are blocked', () => {
   const opened = [];
   const browser = browserAt('https://survey.kalvoe.com/', { open: (url) => { opened.push(url); return { focus() {} }; } });
@@ -130,7 +143,7 @@ async function visit(href, method = 'GET') {
 }
 
 test('accounts.kalvoe.com serves its page on its own paths and never the Survey app', async () => {
-  for (const path of ['/', '/sign-in', '/sign-in/', '/create-account', '/forgot-password', '/reset-password', '/password', '/auth/callback']) {
+  for (const path of ['/', '/sign-in', '/sign-in/', '/create-account', '/forgot-password', '/reset-password', '/password', '/link', '/auth/callback']) {
     const { response, body } = await visit(`https://accounts.kalvoe.com${path}?return_to=x`);
     assert.equal(response.status, 200, path);
     assert.equal(body, 'ACCOUNTS', path);

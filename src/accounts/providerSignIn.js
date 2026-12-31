@@ -8,8 +8,13 @@
 // Anything that goes wrong on the way back, but for the person saying no,
 // signs in the older way: through the server's own return address.
 //
+// The page that adds Google or Microsoft to an account ("Link" in Settings)
+// goes the same way: the answer is added to the person's own account instead of
+// signing in with it (KAL-1075).
+//
 // functions/_lib/appSignIn.js uses the same providers for the apps.
 
+import { accountsUrl, safeReturnTo } from '../utils/kalvoeAccounts.js';
 import { base64Url, hex, secret, sha256 } from '../utils/signInSecrets.js';
 
 export const PROVIDER_RETURN_PATH = '/auth/callback';
@@ -55,10 +60,14 @@ export async function providerAddress(provider, { origin, state, nonce, verifier
   return url.toString();
 }
 
-/** The provider's page for this tab's sign-in. `back` is the accounts page to finish on. */
-export async function providerSignInAddress(provider, back, { origin, storage }) {
+/**
+ * The provider's page for this tab's sign-in. `back` is the accounts page to
+ * finish on. `link` is the id of the account to add the sign-in to; `back` is
+ * then the app's page.
+ */
+export async function providerSignInAddress(provider, back, { origin, storage, link = '' }) {
   const { code } = PROVIDERS[provider];
-  const pending = { provider, back, state: secret(), nonce: secret(), ...(code ? { verifier: secret() } : {}) };
+  const pending = { provider, back, state: secret(), nonce: secret(), ...(code ? { verifier: secret() } : {}), ...(link ? { link } : {}) };
   storage.setItem(PENDING_KEY, JSON.stringify(pending));
   return providerAddress(provider, {
     origin,
@@ -105,8 +114,8 @@ export async function idTokenFor(pending, answer, { origin, fetchImpl, timeoutMs
 
 /**
  * Finishes a sign-in that came back from the provider.
- * Answers `{ goTo }`, the accounts page to open next, or `{ retry, back }`:
- * the provider to sign in with the older way.
+ * Answers `{ goTo }`, the page to open next, or `{ retry, back, link }`: the
+ * provider to sign in with, or to add to the account, the older way.
  */
 export async function finishProviderSignIn({ location, storage, auth, fetchImpl = fetch, timeoutMs = 15_000 }) {
   const { origin } = location;
@@ -119,10 +128,11 @@ export async function finishProviderSignIn({ location, storage, auth, fetchImpl 
   };
   // Not the sign-in this tab started: an old tab, or somebody else's link.
   if (!pending || !answer.get('state') || answer.get('state') !== pending.state
-    || new URL(pending.back, origin).origin !== origin) {
+    || (pending.link ? safeReturnTo(pending.back) !== pending.back : new URL(pending.back, origin).origin !== origin)) {
     return failed(`${origin}/sign-in`, 'server_error');
   }
-  const { back, provider } = pending;
+  const { back, provider, link } = pending;
+  if (link) return finishLink();
   if (answer.get('error') === 'access_denied') return failed(back, 'access_denied');
   try {
     const token = await idTokenFor(pending, answer, { origin, fetchImpl, timeoutMs });
@@ -135,4 +145,31 @@ export async function finishProviderSignIn({ location, storage, auth, fetchImpl 
     console.warn('[accounts] The sign-in could not finish here:', error?.name || 'error');
   }
   return { retry: provider, back };
+
+  async function finishLink() {
+    if (answer.get('error') === 'access_denied') return { goTo: back };
+    // Signed out, or in as somebody else, since the page left for the provider:
+    // the sign-in would land on the wrong account.
+    const now = await auth.getSession();
+    if (now.data?.session?.user?.id !== link) return { goTo: accountsUrl('signIn', { returnTo: back, reason: 'expired' }, null) };
+    try {
+      const token = await idTokenFor(pending, answer, { origin, fetchImpl, timeoutMs });
+      if (token) {
+        const { data, error } = await auth.linkIdentity({ provider, token, nonce: pending.nonce });
+        if (!error && data?.session) return { goTo: back };
+        if (error?.code === 'identity_already_exists') return { goTo: linkProblemAddress(provider, back, 'taken') };
+        console.warn('[accounts] The sign-in server did not add the sign-in:', error?.code || error?.message || 'no session');
+      }
+    } catch (error) {
+      console.warn('[accounts] The sign-in could not be added here:', error?.name || 'error');
+    }
+    return { retry: provider, back, link: true };
+  }
+}
+
+/** The page that says why a sign-in could not be added, with a way to try again. */
+export function linkProblemAddress(provider, back, problem) {
+  const url = new URL(accountsUrl('link', { returnTo: back, provider }, null));
+  url.searchParams.set('problem', problem);
+  return url.toString();
 }
