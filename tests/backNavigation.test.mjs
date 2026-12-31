@@ -26,6 +26,21 @@ test('back closes the newest layer first, and a removed layer is skipped', () =>
   assert.equal(closeTopBackLayer(null), false);
 });
 
+test('back ends the typing first, so a field that saves when you leave it keeps its words', () => {
+  resetBackNavigationForTests();
+  const order = [];
+  const field = {
+    nodeType: 1, tagName: 'INPUT', getAttribute: () => 'text', blur: () => order.push('saved'),
+  };
+  pushBackLayer(() => order.push('closed'));
+  assert.equal(closeTopBackLayer({ activeElement: field }), true);
+  assert.deepEqual(order, ['saved', 'closed']);
+  // A button that has the focus is not typing: it is left alone.
+  assert.equal(closeTopBackLayer({ activeElement: { ...field, tagName: 'BUTTON' } }), true);
+  assert.deepEqual(order, ['saved', 'closed', 'closed']);
+  resetBackNavigationForTests();
+});
+
 // A window whose history.back() lands later, like a browser's.
 function fakeWindow() {
   const entries = [{ state: null }];

@@ -2239,6 +2239,10 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     overscroll-behavior: contain;
   }
 
+  /* The account menu hangs from the header, which stands under the tabs: on
+     its side the phone hid Sign out behind them (KAL-1018). */
+  .survey-hub .header:has(.profile-menu-popup) { z-index: 110; }
+
   .survey-hub .mobile-home-tabs {
     --mobile-tab-safe-bottom: var(--native-safe-area-bottom, env(safe-area-inset-bottom, 0px));
     --mobile-tab-corner-inset: min(8px, max(0px, calc(var(--mobile-tab-safe-bottom) - 10px)));

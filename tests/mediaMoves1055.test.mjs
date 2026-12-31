@@ -65,6 +65,29 @@ test('the crew’s own photo and one given to a checklist step stay; one the cre
   assert.deepEqual(on(markers.a), ['p1', 'crew']);
 });
 
+test('a photo the crew moved to another device stays there when the same job comes again', async () => {
+  const markers = two();
+  const send = walker(markers);
+  await send({ d1: ['p1'], d2: [] }, { jobId: 'plot' });
+  markers.b = { ...markers.b, note: { media: markers.a.note.media } };
+  markers.a = { ...markers.a, note: { media: [] } };
+  await send({ d1: ['p1'], d2: [] }, { jobId: 'plot' });
+  assert.deepEqual([on(markers.a), on(markers.b)], [[], ['p1']]);
+});
+
+test('the crew’s own photo that went to Plot and was deleted since does not come back with the job', async () => {
+  const markers = two();
+  const media = await openDeviceMedia({
+    jobId: 'plot', photos: [{ key: 'crew', file: 'media/crew.jpg', suiteId: 'd1' }], read: async () => new Blob(['x']),
+    said: jobMediaSaid({ items: [{ suiteId: 'd1', mediaIds: ['crew'] }], media: [{ mediaId: 'crew', kind: 'photo', file: 'media/crew.jpg' }], mediaLeftOut: [] }),
+    upload: async ({ mediaId }) => ({ id: mediaId, kind: 'photo', bucket: 'survey-media', path: mediaId }),
+  });
+  await media.attach({ documentId: 'doc', markers, wentToPlot: { d1: { on: { crew: 'one' } } } });
+  assert.deepEqual(on(markers.a), []);
+  // Survey remembers that Plot still has it, to say it is gone.
+  assert.deepEqual([markers.a.suiteWalkBaseline.media, markers.a.suiteWalkBaseline.mediaFrom], [['crew'], { plot: ['crew'] }]);
+});
+
 test('an older job sent after the walk brings back nothing the walk took off', async () => {
   const markers = two();
   const send = walker(markers);

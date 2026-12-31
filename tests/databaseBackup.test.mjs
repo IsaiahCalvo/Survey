@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { r2ConfigFromEnv } from '../supabase/functions/_shared/r2.js';
-import { PREFIX, backupDatabase, checkDatabaseBackup, expiredDays } from '../scripts/database-backup.mjs';
+import { PREFIX, backupDatabase, checkDatabaseBackup, expiredDays, failureKind } from '../scripts/database-backup.mjs';
 
 const r2 = r2ConfigFromEnv((name) => ({ R2_ENDPOINT: 'https://acct.r2.cloudflarestorage.com', R2_BUCKET: 'suite-backups', R2_ACCESS_KEY_ID: 'k', R2_SECRET_ACCESS_KEY: 's' })[name]);
 const days = (from, count) => Array.from({ length: count }, (_, i) =>
@@ -64,6 +64,28 @@ test('no room in the R2 share, or a copy that did not land, keeps every old copy
   const lost = world({ store, lose: true });
   await assert.rejects(backupDatabase({ ...lost.options, dump, today: new Date('2026-12-22T07:00:00Z') }), /not the size/);
   assert.deepEqual([...store.keys()], before);
+});
+
+test('a dump that another job locks out runs again, and gives up after the last wait', async () => {
+  const { store, options } = world();
+  const lines = [];
+  const failing = (times) => {
+    let left = times;
+    return () => { if (left > 0) { left -= 1; throw new Error('signed out by another job'); } return dump(); };
+  };
+  const today = new Date('2026-12-30T15:20:00Z');
+  const { copies } = await backupDatabase({ ...options, dump: failing(2), today, retryWaits: [1, 1], log: (line) => lines.push(line) });
+  assert.ok(copies['2026-12-30'] && store.has(`${PREFIX}2026-12-30.tar.gz`));
+  assert.equal(lines.filter((line) => /trying again/.test(line)).length, 2);
+  const never = world();
+  await assert.rejects(backupDatabase({ ...never.options, dump: failing(3), today, retryWaits: [1, 1] }), /signed out/);
+  assert.equal(never.store.size, 0);
+});
+
+test('a failure is named in fixed words, never the tool\'s own', () => {
+  assert.equal(failureKind('FATAL: password authentication failed for user "x" at db.example.co'), 'signed out by another job');
+  assert.equal(failureKind('Error pulling image: toomanyrequests: Rate exceeded'), 'could not fetch the dump tool');
+  assert.equal(failureKind('COPY public.people: a private row'), 'unknown reason');
 });
 
 test('the check names a missing, old or damaged copy', async () => {

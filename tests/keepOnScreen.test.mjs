@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keepOnScreenFit } from '../src/utils/keepOnScreen.js';
+import { fitElement, frameEdges, keepOnScreenFit } from '../src/utils/keepOnScreen.js';
 import { placeHangingPopover } from '../src/components/useHangingPopoverPlace.js';
 import { nestPageMenuItems, buildPageMenuItems, buildCanvasPageItems } from '../src/sidebar/pageMenuItems.js';
 
@@ -21,6 +21,34 @@ test('a menu keeps clear of the phone clock and camera when each side has its ow
   assert.deepEqual(tall, { dx: 59, dy: 54, maxHeight: 667 - 62 - 42, maxWidth: null });
   const low = keepOnScreenFit({ rect: { left: 100, top: 500, width: 180, height: 200 }, viewportWidth: 375, viewportHeight: 667, edge });
   assert.equal(low.dy, 667 - 42 - 200 - 500);
+});
+
+test("a menu's margins count the room the app's frame leaves for the camera (KAL-1018)", () => {
+  assert.deepEqual(frameEdges({}, () => ({ paddingLeft: '59px', paddingRight: '59px', paddingTop: '0px', paddingBottom: '21px' })),
+    { left: 67, top: 8, right: 67, bottom: 29 });
+  assert.deepEqual(frameEdges(null), { left: 8, top: 8, right: 8, bottom: 8 });
+});
+
+test('a menu slid sideways goes back to its own place once there is room again (KAL-1018)', () => {
+  // A browser writes "38px 0px" back as "38px".
+  let slide = '';
+  const el = {
+    isConnected: true, scrollHeight: 300, at: 29, closest: () => null, getAnimations: () => [],
+    style: { get translate() { return slide; }, set translate(v) { slide = v.replace(/ 0px$/, ''); } },
+    getBoundingClientRect() { return { left: this.at + (Number.parseFloat(slide) || 0), top: 100, width: 176, height: 300 }; },
+  };
+  const had = { window: globalThis.window, getComputedStyle: globalThis.getComputedStyle };
+  globalThis.window = { innerWidth: 393, innerHeight: 852 };
+  globalThis.getComputedStyle = () => ({ position: 'absolute', display: 'block', visibility: 'visible', translate: slide || 'none' });
+  try {
+    fitElement(el, { edge: { left: 67, top: 8, right: 67, bottom: 8 } });
+    assert.equal(slide, '38px');
+    el.at = 88;
+    fitElement(el, { edge: 8 });
+    assert.equal(slide, '');
+  } finally {
+    Object.assign(globalThis, had);
+  }
 });
 
 test('a menu taller than the window is capped and sits 8px from the top', () => {

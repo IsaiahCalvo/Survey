@@ -514,11 +514,12 @@ import { installAppKeys } from './utils/appKeys.js';
 // keyboard is moving focus (owner 2026-10-26, the stray "white border").
 if (typeof window !== 'undefined') installFocusRingSource(window);
 if (typeof window !== 'undefined') installAppKeys(window);
-import { installKeepOnScreen } from './utils/keepOnScreen.js';
+import { frameEdges, installKeepOnScreen } from './utils/keepOnScreen.js';
 import { installMenuExit } from './utils/menuExitWatcher.js';
 // Every floating menu and list stays inside the window, capped and scrolling
-// when the window is too small for it (KAL-793; see the module's note).
-if (typeof document !== 'undefined' && document.body) installKeepOnScreen();
+// when the window is too small for it (KAL-793; see the module's note), and on
+// a phone on its side clear of the camera.
+if (typeof document !== 'undefined' && document.body) installKeepOnScreen({ edge: () => frameEdges(document.getElementById('root')) });
 // #2365: every floating menu fades out on the menu exit time.
 if (typeof document !== 'undefined' && document.body) installMenuExit();
 
