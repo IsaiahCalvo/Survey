@@ -335,7 +335,7 @@
 }
 .pinned-dock-menu button:disabled { color: var(--text-disabled); cursor: default; }
 @media (hover: hover) {
-  .pinned-dock-menu button:not(:disabled):hover { background: var(--hover); color: var(--text-1); }
+  .pinned-dock-menu button:not(:disabled):not(.is-active):hover { background: var(--hover); color: var(--text-1); }
 }
 .pinned-dock-menu button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .pinned-dock-menu button[aria-checked='true'] { color: var(--text-1); }

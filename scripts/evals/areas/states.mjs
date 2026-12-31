@@ -11,7 +11,7 @@ const LIST = (within) => {
     // A colour swatch keeps its colour under the finger, on purpose. A grip is held, not pressed.
     if (e.matches('[aria-label="Edit color"],[title="Edit color"],.hero-swatch,.props-panel__colour') || /^(Drag to|Move pinned)/.test(e.getAttribute('aria-label') || '')) continue;
     const chosen = ['aria-pressed', 'aria-selected', 'aria-checked'].some((a) => e.getAttribute(a) === 'true') || e.hasAttribute('aria-current') || /\b(is-)?(active|selected)\b/.test(e.className);
-    e.dataset.evalState = out.length; out.push({ x, y, w: r.width, h: r.height, chosen, name: (e.getAttribute('aria-label') || e.textContent.trim() || '?').slice(0, 30) });
+    e.dataset.evalState = out.length; out.push({ x, y, w: r.width, h: r.height, chosen, swatch: e.hasAttribute('data-ink-swatch'), name: (e.getAttribute('aria-label') || e.textContent.trim() || '?').slice(0, 30) });
   }
   // Tick boxes, switches, lists and links are only asked for the hand.
   for (const e of document.querySelectorAll('input[type=checkbox],input[type=radio],input[type=range],input[type=color],[role=switch],[role=checkbox],label:has(input[type=checkbox],input[type=radio]),select,summary,a[href]')) {
@@ -53,7 +53,8 @@ async function scan(t, page, within, theme) {
     const [atRest, atOver, atDown] = [rest, over, down].map((png) => fillOf(t, png));
     // (A tooltip's shadow over it is not its fill.)
     if (c.chosen && plain !== lit && Math.abs(atRest - atOver) > 2) wrong.push(`${c.name}: chosen, and the mouse changes its fill (${atRest} to ${atOver})`);
-    if (theme === 'light' ? atDown > atOver + 2 : atDown > atRest + 2 && atDown > atOver) wrong.push(`${c.name}: a press makes it lighter (${atOver} to ${atDown})`);
+    // (A colour swatch keeps its colour: its ring shows the press.)
+    if (!c.swatch && (theme === 'light' ? atDown > atOver + 2 : atDown > atRest + 2 && atDown > atOver)) wrong.push(`${c.name}: a press makes it lighter (${atOver} to ${atDown})`);
   }
   return { count: all.length, wrong };
 }
