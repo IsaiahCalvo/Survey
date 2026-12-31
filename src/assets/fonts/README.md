@@ -15,7 +15,8 @@ that script.
 
 | file | covers | license | shipped size | shaping |
 | --- | --- | --- | --- | --- |
-| `NotoSans-Regular.ttf` | Latin Extended A/B, Greek, Cyrillic, Vietnamese, typographic punctuation (— “ ” • € ° ±) | OFL-1.1 | 244 KB | no |
+| `SurveySans-Regular.ttf`, `-Bold`, `-Italic`, `-BoldItalic` | Latin, Greek, Cyrillic, Vietnamese in the widths the screen draws them in (cut from Liberation Sans, Arial's twin), so bold and italic words print so and lines break where the screen breaks them | OFL-1.1 | 107 to 113 KB each | no |
+| `NotoSans-Regular.ttf` | the rarer Latin, Greek and Cyrillic letters and accents Survey Sans lacks | OFL-1.1 | 244 KB | no |
 | `NotoSansSymbols2-Regular.ttf` | the survey/punch-list vocabulary — ☑ ✓ ✗ ★ ● ■ ⚠ ☐ — plus box drawing and misc symbols | OFL-1.1 | 627 KB | no |
 | `NotoSansSymbols-Regular.ttf` | arrows, ⌀, circled numbers | OFL-1.1 | 130 KB | no |
 | `NotoSansMath-Regular.ttf` | maths signs — ≤ ≥ ≠ ≈ ∑ ∞ ∠ ⊥ ⇒ (a cut of the full font: arrows and operators only) | OFL-1.1 | 58 KB | no |
@@ -41,8 +42,8 @@ actually needs that script (verified in an Electron `file://` renderer with
 * a text box whose characters all fit WinAnsi (the overwhelming majority)
   downloads **0 bytes** and embeds **0 bytes** — that path is byte-for-byte what
   it was before;
-* the first Greek, Cyrillic, Latin-ext or Vietnamese character costs one 244 KB
-  fetch; the first ✓ or ☐ costs 627 KB; the first CJK character costs 3.46 MB.
+* the first Greek, Cyrillic, Latin-ext or Vietnamese character costs one 107 KB
+  fetch for each cut in use (plain, bold, italic, both); the first ✓ or ☐ costs 627 KB; the first CJK character costs 3.46 MB.
   The tiers are independent — CJK text never pulls the Arabic font.
 
 **Bundled is deliberate, and a CDN is deliberately not the default.** Electron
@@ -112,9 +113,9 @@ the letters inside a Hebrew or Arabic run. Draw a run with `drawTextRun`, never
 font puts them, which left Arabic dots, Hebrew points and Thai tones beside their
 letter.
 
-**Line wrapping is per character in logical order.** That is wrong for Thai,
-which has no inter-word spaces and needs dictionary or ICU line breaking, so a
-long Thai paragraph wraps mid-syllable.
+**Lines end where the browser ends them** (`src/utils/linePieces.js`): at a space,
+after a hyphen, between CJK letters and between Thai words. A mark made before
+word wrap still breaks between any two characters, as its screen does.
 
 ## The three traps the build script exists to prevent
 

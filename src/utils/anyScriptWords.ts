@@ -3,8 +3,10 @@ import * as unicodeText from "./pdfUnicodeText.js";
 
 type TextRun = { text: string; font: PDFFont };
 type Fallbacks = readonly unknown[];
+/** Words to come, with the weight and slant they are drawn in when not plain. */
+export type WordsSample = string | { text: string; cut: "Regular" | "Bold" | "Italic" | "BoldItalic" };
 const letters = unicodeText as unknown as {
-  embedUnicodeFallbackFonts: (pdf: PDFDocument, needs: { texts: readonly string[]; probeFont: PDFFont }) => Promise<Fallbacks>;
+  embedUnicodeFallbackFonts: (pdf: PDFDocument, needs: { texts: readonly WordsSample[]; probeFont: PDFFont }) => Promise<Fallbacks>;
   buildTextFontRuns: (text: string, font: PDFFont, fallbacks: Fallbacks) => { runs: TextRun[]; dropped: number[] };
   drawTextRun: (page: PDFPage, run: TextRun, options: object) => void;
   widthOfTextRunsAtSize: (runs: readonly TextRun[], size: number) => number;
@@ -20,7 +22,7 @@ export type AnyScriptWords = {
  * the standard fonts lack (″, Ω, Cyrillic, Chinese, Arabic…) come from the app's
  * own fonts, fetched only when `texts` use them.
  */
-export async function anyScriptWords(pdf: PDFDocument, texts: readonly string[], probeFont: PDFFont): Promise<AnyScriptWords> {
+export async function anyScriptWords(pdf: PDFDocument, texts: readonly WordsSample[], probeFont: PDFFont): Promise<AnyScriptWords> {
   const fallbacks = await letters.embedUnicodeFallbackFonts(pdf, { texts, probeFont });
   const plainLetters = new Set(probeFont.getCharacterSet());
   /** The line in runs of one font each, or null when the standard font has every letter. */

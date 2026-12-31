@@ -48,7 +48,8 @@ export async function buildSurveyReportPdf(PDFLib, input) {
   // Helvetica only draws Latin text. The app's own fallback fonts, the ones a
   // marked-up PDF export uses, draw the rest; "?" stands in only for a
   // character no font has.
-  const samples = [{ text: JSON.stringify(plan), fontSize: 24 }];
+  const words = JSON.stringify(plan);
+  const samples = [{ text: words, fontSize: 24 }, { text: words, fontSize: 24, cut: 'Bold' }];
   const emoji = await embedEmojiRasters(doc, { samples });
   const fallbacks = await embedUnicodeFallbackFonts(doc, {
     texts: samples, probeFont: font, hasEmojiRaster: !!emoji?.complete,

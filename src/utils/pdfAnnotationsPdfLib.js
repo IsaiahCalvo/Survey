@@ -56,6 +56,7 @@ import {
   collectDrawnTextSamples,
   embedEmojiRasters,
   embedUnicodeFallbackFonts,
+  fallbacksInCutOf,
   EMOJI_BASELINE_DROP_EM,
   EMOJI_ADVANCE_EM,
   fontCoversCodePoint,
@@ -190,7 +191,7 @@ import { adaptLinkBox } from './pdfNativeExport/adapters/linkBox.js';
 import {
   getSymbol, isSymbolStamp, symbolStampBox, symbolStampStrokeWidth, transformSymbolPath,
 } from './symbolLibrary.js';
-import { isNoSpaceCluster } from './textWrapMode.js';
+import { wrapTokens } from './textWrapMode.js';
 import { trueQuadratics } from './pdfTrueQuadratics.js';
 import { sizeEveryPage } from './pageWithNoSize.js';
 import { quadPageBox, quadTurn, quarterTurn, turnBox, turnPoint } from './textMarkupTurn.js';
@@ -4238,7 +4239,7 @@ const dominantUnicodeFontForText = (fabricObj, fonts) => {
   );
   let best = null;
   let bestCount = covered(layout.font);
-  for (const record of fallbacks) {
+  for (const record of fallbacksInCutOf(layout.font, fallbacks)) {
     const count = covered(record);
     if (count > bestCount) { best = record.pdfFont; bestCount = count; }
   }
@@ -6543,20 +6544,10 @@ const layoutFlattenedText = (obj, fonts) => {
   // the space before the word that overflows, and inside a word only when that
   // one word is wider than the box.
   const wrapsByWord = obj?.splitByGrapheme === false;
-  const wrapParagraphByWord = (out, clusters) => {
-    // Words, and the space runs between them, with every cluster intact.
-    const tokens = [];
-    clusters.forEach((cluster) => {
-      const space = cluster === ' ' || cluster === '\t';
-      // A CJK character is a word of its own, as in the screen's CSS wrap
-      // (textWrapMode.js), so a line fills up before it breaks.
-      const alone = !space && isNoSpaceCluster(cluster);
-      const last = tokens[tokens.length - 1];
-      if (last && !alone && !last.alone && last.space === space) last.clusters.push(cluster);
-      else tokens.push({ space, alone, clusters: [cluster] });
-    });
+  const wrapParagraphByWord = (out, paragraph) => {
     let line = '';
-    tokens.forEach((token) => {
+    // The same words as the screen's own wrap (textWrapMode.js), clusters intact.
+    wrapTokens(paragraph).forEach((token) => {
       const text = token.clusters.join('');
       // A run of spaces never forces a break of its own: it rides on the line
       // it ends and is trimmed off if a break happens right after it, which is
@@ -6578,10 +6569,9 @@ const layoutFlattenedText = (obj, fonts) => {
     const wrapped = [];
     String(obj?.text || '').split(/\r?\n/).forEach((paragraph) => {
       if (!paragraph) { wrapped.push(''); return; }
-      const clusters = segmentGraphemes(paragraph);
       const tail = wrapsByWord
-        ? wrapParagraphByWord(wrapped, clusters)
-        : appendByCluster(wrapped, '', clusters);
+        ? wrapParagraphByWord(wrapped, paragraph)
+        : appendByCluster(wrapped, '', segmentGraphemes(paragraph));
       wrapped.push(tail);
     });
     return wrapped;

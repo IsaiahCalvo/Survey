@@ -10,6 +10,9 @@
  * Requires: network access and python3 with fonttools on PATH
  * (`pip install fonttools` / `brew install fonttools`).
  *
+ * The four Survey Sans files are cut from the Liberation Sans installed on this
+ * machine (`apt install fonts-liberation`), not downloaded.
+ *
  * WHY these fonts (see src/assets/fonts/README.md for the full rationale):
  *   - Noto Sans (OFL-1.1) closes Latin-ext, Greek, Cyrillic, Vietnamese and
  *     typographic punctuation in one file.
@@ -85,7 +88,30 @@ const COVERAGE = path.join(OUT_DIR, 'fontCoverage.js');
 const NOTO = (family) => `https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/${family}/hinted/ttf/${family}-Regular.ttf`;
 const OFL = (dir) => `https://raw.githubusercontent.com/google/fonts/main/ofl/${dir}/OFL.txt`;
 
+// The screen draws a text box in Helvetica or Arial. Liberation Sans has Arial's
+// own widths, in all four cuts, so a bold Russian or an italic Greek word prints
+// bold or italic and its lines break where the screen breaks them. The letters
+// Noto Sans has and it lacks still come from Noto Sans.
+// Its license keeps the name "Liberation" for the uncut font: ours is renamed.
+const LIBERATION = '/usr/share/fonts/truetype/liberation';
+const arialCut = (id, cut) => ({
+  id,
+  out: `SurveySans-${cut}.ttf`,
+  local: `${LIBERATION}/LiberationSans-${cut}.ttf`, // apt install fonts-liberation (2.x)
+  rename: ['Survey Sans', cut],
+  licenseOut: 'SurveySans-LICENSE.txt',
+  licenseLocal: '/usr/share/doc/fonts-liberation/copyright',
+  instanceAt: null,
+  needsShaping: false,
+  // ASCII and Latin-1 too, so the font named for a mixed line can draw all of it.
+  unicodes: 'U+0020-007E,U+00A0-02FF,U+0370-052F,U+1E00-1FFF,U+2010-2027,U+2030-205E,U+2070-20BF,U+2100-218F',
+});
+
 const SOURCES = [
+  arialCut('arial', 'Regular'),
+  arialCut('arial-bold', 'Bold'),
+  arialCut('arial-italic', 'Italic'),
+  arialCut('arial-bold-italic', 'BoldItalic'),
   {
     id: 'latin',
     out: 'NotoSans-Regular.ttf',
@@ -209,6 +235,11 @@ const run = (command, args, options = {}) => new Promise((resolve, reject) => {
 });
 
 const download = async (url, destination) => {
+  if (url.startsWith('/')) {
+    const bytes = new Uint8Array(await readFile(url));
+    await writeFile(destination, bytes);
+    return bytes;
+  }
   const response = await fetch(url);
   if (!response.ok) throw new Error(`GET ${url} → ${response.status}`);
   const bytes = new Uint8Array(await response.arrayBuffer());
@@ -230,6 +261,13 @@ if 'glyf' not in font or 'loca' not in font:
     raise SystemExit(f'{src} has no glyf/loca table — it is a CFF face, which pdf-lib embeds as '
                      f'CIDFontType0/FontFile3 and Chrome/PDFium renders as nothing. Ship TrueType only.')
 font['glyf'].padding = 2
+if len(sys.argv) > 4:
+    family, cut = sys.argv[4], sys.argv[5]
+    for name_id, value in {1: family, 2: cut, 3: f'{family} {cut}', 4: f'{family} {cut}', 6: f"{family.replace(' ', '')}-{cut}"}.items():
+        font['name'].removeNames(nameID=name_id)
+        font['name'].setName(value, name_id, 3, 1, 0x409)
+    for name_id in (16, 17, 18, 21, 22):
+        font['name'].removeNames(nameID=name_id)
 font.save(dst)
 check = TTFont(dst)
 loca = check['loca']
@@ -340,7 +378,7 @@ if (coverageOnly) {
   try {
     for (const source of selected) {
       const raw = path.join(work, 'raw.ttf');
-      const original = await download(source.url, raw);
+      const original = await download(source.local || source.url, raw);
       let staged = raw;
 
       if (source.instanceAt) {
@@ -366,12 +404,12 @@ if (coverageOnly) {
 
       const padded = path.join(OUT_DIR, source.out);
       const gateLog = await run('python3', [
-        '-c', PAD_AND_GATE_PY, stripped, padded, source.needsShaping ? 'true' : 'false',
+        '-c', PAD_AND_GATE_PY, stripped, padded, source.needsShaping ? 'true' : 'false', ...(source.rename || []),
       ]);
       const gate = JSON.parse(gateLog.trim().split('\n').pop());
 
       const finalBytes = await readFile(padded);
-      await download(source.licenseUrl, path.join(OUT_DIR, source.licenseOut));
+      await download(source.licenseLocal || source.licenseUrl, path.join(OUT_DIR, source.licenseOut));
       console.log(
         `${source.out}: source ${original.length} B (sha256 ${sha256(original)}) → shipped ${finalBytes.length} B`,
       );

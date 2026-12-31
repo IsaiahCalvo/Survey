@@ -5,6 +5,7 @@ import {
 import { inches, visioGeometry, visioScale, type Ink, type Label } from "./visio-geometry.ts";
 import type { VisioPart } from "./visio-read.ts";
 import { type AnyScriptWords, anyScriptWords } from "../anyScriptWords.ts";
+import { linePieces } from "../linePieces.js";
 
 /** The paper, in inches. A drawing with a scale keeps its page in real sizes (an 11x17 plan at 1/8" is 136 ft wide). */
 export function visioPageSize(part: VisioPart) {
@@ -39,21 +40,21 @@ function hatchLines(paths: readonly Ink[], hatch: NonNullable<Ink["hatch"]>): [n
 
 type Fonts = { of: (label: Label) => PDFFont; words: AnyScriptWords };
 
-/** A label's lines, broken at spaces where they are wider than its box. */
+/** A label's lines, broken where a browser breaks them when they are wider than its box. */
 function linesOf(text: string, room: number, widthOf: (line: string) => number): string[] {
   return text.split(/\r\n|[\r\n\u2028\u2029]/).flatMap((line) => {
     // A little over still fits: Helvetica runs wider than the fonts most drawings use.
     if (room <= 0 || widthOf(line) <= room * 1.12) return [line];
     const out: string[] = [];
     let now = "";
-    for (const word of line.split(" ")) {
-      const next = now ? `${now} ${word}` : word;
-      if (now && widthOf(next) > room) {
-        out.push(now);
-        now = word;
-      } else now = next;
+    for (const piece of linePieces(line)) {
+      if (now && widthOf((now + piece).trimEnd()) > room) {
+        out.push(now.trimEnd());
+        now = "";
+      }
+      now += piece;
     }
-    return [...out, now];
+    return [...out, now.trimEnd()];
   });
 }
 
@@ -227,7 +228,9 @@ export async function visioPagesPdf(parts: readonly VisioPart[], masters: readon
     for (let back = part.back; back && !under.includes(back) && back !== part && under.length < 16; back = back.back) under.unshift(back);
     return [...under, part];
   };
-  const texts = parts.flatMap(layersOf).flatMap((part) => geometryOf(part).labels.map((label) => label.text));
+  const texts = parts.flatMap(layersOf).flatMap((part) => geometryOf(part).labels.map((label) => (
+    { text: label.text, cut: (["Regular", "Bold", "Italic", "BoldItalic"] as const)[(label.bold ? 1 : 0) + (label.italic ? 2 : 0)]! }
+  )));
   const fonts: Fonts = {
     of: (label) => embedded[(label.bold ? 1 : 0) + (label.italic ? 2 : 0)]!,
     words: await anyScriptWords(pdf, texts, embedded[0]!),

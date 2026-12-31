@@ -173,3 +173,14 @@ test('tables from other programs and drop-down lists on whole columns do not sto
   const pdf = await PDFDocument.load(await (await officeImportPdf(new File([await zip.generateAsync({ type: 'arraybuffer' })], 'sheet.xlsx'))).arrayBuffer());
   assert.equal(pdf.getPageCount(), 1);
 });
+
+test('a bold heading in Russian prints bold', async () => {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Plan');
+  sheet.columns = [{ width: 16 }, { width: 16 }];
+  sheet.addRow(['Камера', 'Dome']).font = { bold: true };
+  const pdf = await PDFDocument.load(await (await officeImportPdf(await asFile(book))).arrayBuffer());
+  const names = pdf.context.enumerateIndirectObjects().map(([, one]) => String(one)).filter((one) => one.includes('/BaseFont')).join();
+  assert.match(names, /SurveySans-Bold/);
+  assert.doesNotMatch(names, /SurveySans-Regular/);
+});
