@@ -44,8 +44,8 @@ test('Pages sheet tabs press like every other icon: the glyph tightens, no grey 
 });
 
 test('Pages sheet tabs, the select bar and the action pill all have 44px touch boxes', () => {
-  // 34x32 tab + 5px / 6px each side.
-  assert.match(viewer, /\.mobile-pdf-hub-tabs \.mobile-pdf-hub-tab::after \{\s*content: '';\s*position: absolute;\s*inset: -6px -5px;/);
+  // Five named tabs share the row (KAL-1064), each 48px tall.
+  assert.match(viewer, /\.mobile-pdf-hub-tabs \.mobile-pdf-hub-tab \{\s*height: 48px !important;/);
   // 28px words; the sheet body clips above them, so the pad grows down 16px.
   assert.match(viewer, /\.mobile-pages-counter\.is-selecting > button::after \{\s*content: '';\s*position: absolute;\s*inset: 0 -8px -16px;/);
   // 28px chips; 10px up + 6px down (the sheet body clips 4px under the pill).

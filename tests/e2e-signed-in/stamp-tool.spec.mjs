@@ -32,7 +32,8 @@ async function openSheet(page, label, tap = false) {
 }
 
 const card = (page) => page.locator('[data-stamp-picker]');
-const tiles = (page) => card(page).getByRole('option');
+// The review words; the site ones stand under them (KAL-1064).
+const tiles = (page) => card(page).getByRole('listbox', { name: 'Preset stamps' }).getByRole('option');
 const pageBoxes = (marks) => marks.evaluateAll((els) => els.map((g) => {
   const b = g.getBBox();
   return { cx: b.x + b.width / 2, cy: b.y + b.height / 2, w: b.width, h: b.height, text: g.textContent };
@@ -111,7 +112,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
   test.describe(`stamp tool, ${layout.name}`, () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test('the Insert group has Stamp; a tap on a preset drops it on the page', async ({ page }) => {
+    test('the Insert group has Stamp; its drawer drops a tapped preset on the page and closes', async ({ page }) => {
       test.setTimeout(150_000);
       await flags(page, true);
       if (layout.native) {
@@ -124,8 +125,9 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
         await page.getByRole('button', { name: 'Insert', exact: true }).filter({ visible: true }).first().tap();
         await page.getByRole('button', { name: 'Stamp', exact: true }).filter({ visible: true }).last().tap();
         await expect(card(page)).toBeVisible();
-        await expect(tiles(page)).toHaveCount(12);
-        await card(page).getByRole('option', { name: 'REJECTED', exact: true }).tap();
+        await expect(card(page).locator('[data-stamp-preset]')).toHaveCount(12);
+        await card(page).getByRole('button', { name: 'REJECTED', exact: true }).tap();
+        await expect(card(page)).toHaveCount(0);
         await expect(marks).toHaveCount(1);
         expect((await pageBoxes(marks))[0].text).toContain('REJECTED');
       } finally {

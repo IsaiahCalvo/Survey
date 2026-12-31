@@ -44,7 +44,8 @@ test('#1649: the Signature and Stamp cards and the Library panel start the drag 
   for (const file of ['src/components/SignatureCard.jsx', 'src/components/StampPickerCard.jsx']) {
     const src = read(file);
     assert.match(src, /withOwnHandlers\(/, `${file} must merge tooltip props with onPointerDown via withOwnHandlers`);
-    assert.match(src, /dragPressRef\.current = phone \? null : watchLibraryPressDrag\(event, item\);/, file);
+    // The Stamp card is a computer's only; the phone's is a drawer (StampSheet).
+    assert.match(src, /dragPressRef\.current = (phone \? null : )?watchLibraryPressDrag\(event, item\);/, file);
     assert.match(src, /if \(!dragged\) pick\(item\);/, file);
     assert.doesNotMatch(src, /onPointerDown=\{[\s\S]{0,400}\{\.\.\.chip\(/, `${file} must not spread chip() after onPointerDown`);
   }

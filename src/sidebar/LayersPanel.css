@@ -191,7 +191,6 @@ html[data-focus-ring='keyboard'] .layers-row__input:focus-visible {
   font: var(--sheet-row-text);
 }
 .mobile-pdf-sheet .layers-panel__head { min-height: 32px; padding: 0; }
-.mobile-pdf-sheet .layers-opacity > button { min-height: 44px; font: var(--sheet-row-text); }
 .mobile-pdf-sheet .layers-panel__title { font: var(--sheet-section); }
 .mobile-pdf-sheet .layers-panel__text-btn { height: 44px; margin-right: -6px; font: var(--sheet-row-title); }
 .mobile-pdf-sheet .layers-row { min-height: var(--sheet-row-h); padding: 0; }

@@ -4300,15 +4300,10 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 
 
 .mobile-pdf-hub-tabs {
-  min-height: 40px;
-  /* 16px both sides: the close X that took the right 48px is gone (owner
-     2026-09-30 - a sheet closes by a tap outside or a swipe down), so the
-     three tabs centre in the row on their own. */
-  padding: 4px 16px;
+  /* Five named tabs across the sheet (KAL-1064), each a full finger. */
+  padding: 0 8px 4px;
   box-sizing: border-box;
-  align-items: center !important;
-  justify-content: center;
-  gap: 14px;
+  gap: 2px;
   position: relative;
   overflow: visible !important;
   background: var(--sheet-bg) !important;
@@ -4316,16 +4311,15 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 }
 
 .mobile-pdf-hub-tabs .mobile-pdf-hub-tab {
-  width: 34px !important;
-  height: 32px !important;
-  min-width: 34px !important;
-  flex: 0 0 34px !important;
+  height: 48px !important;
   padding: 0 !important;
-  gap: 0 !important;
-  color: var(--text-3) !important;
+  gap: 3px !important;
+  color: var(--text-2) !important;
   background: transparent !important;
   border: 0 !important;
-  border-radius: 16px !important;
+  border-radius: 9px !important;
+  font-size: 11px !important;
+  line-height: 13px !important;
 }
 
 .mobile-pdf-hub-tabs .mobile-pdf-hub-tab.is-active {
@@ -4335,20 +4329,9 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 /* The sheet's tabs are icons, so they press as every other icon in the viewer
    does (states.css section 5): the glyph tightens to 92% and no plate is
    drawn. They used to take a word button's grey press plate, the only icons
-   in the viewer that did (states.css leaves them out of that rule now).
-   The touch box is 44px with nothing drawn: 5px each side of the 34px glyph
-   box (the gap between tabs is 14), 6px above and below. */
+   in the viewer that did (states.css leaves them out of that rule now). */
 .mobile-pdf-hub-tabs .mobile-pdf-hub-tab {
-  position: relative;
-  /* The button clips itself inline (PDFSidebar.jsx), which would cut the
-     touch box below back to the glyph box. */
-  overflow: visible !important;
   -webkit-tap-highlight-color: transparent;
-}
-.mobile-pdf-hub-tabs .mobile-pdf-hub-tab::after {
-  content: '';
-  position: absolute;
-  inset: -6px -5px;
 }
 /* Suite states: the press lands at once, the release eases back on
    --motion-state. */
@@ -4366,9 +4349,34 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   }
 }
 
-/* The word under the glyph hides; a glyph drawn in its own span (Layers)
-   stays. */
-.mobile-pdf-hub-tabs .mobile-pdf-hub-tab > span:not([aria-hidden="true"]) { display: none !important; }
+/* A row of choices in this sheet is the tool drawers' own (SheetSegmented). */
+.mobile-pdf-sheet {
+  --tool-sheet-control-h: 32px;
+  --tool-sheet-well: var(--surface-1);
+  --tool-sheet-on: var(--surface-3);
+}
+html[data-theme='light'] .mobile-pdf-sheet {
+  --tool-sheet-well: var(--surface-3);
+  --tool-sheet-on: var(--panel-bg);
+}
+
+/* Marks | Comments, over the Annotations tab's list. */
+.mobile-pdf-hub-views {
+  flex: 0 0 auto;
+  padding: 8px 16px 0;
+  background: var(--sheet-bg);
+  animation: mobile-hub-views-in var(--motion-panel) var(--ease-out);
+}
+@keyframes mobile-hub-views-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-pdf-hub-views { animation: none; }
+}
+.mobile-pdf-hub-views__count {
+  margin-left: 6px;
+  color: var(--text-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
 
 /* Owner 2026-10-02: the sheet, the panel inside it and the bottom safe-inset
    band are all --sheet-bg now, so the old "darker stripe" patches (two :has()
