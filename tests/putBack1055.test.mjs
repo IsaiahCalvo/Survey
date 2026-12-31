@@ -1,0 +1,185 @@
+// The crew changes something, Plot takes it, and the crew puts it back before the job comes to Survey again (KAL-1055).
+// Survey used to tell Plot only what differs from the last job file, so Plot never heard and kept the crew's older word.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import JSZip from 'jszip';
+import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
+import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
+import { buildPlotReturn } from '../src/suite/plotReturn.js';
+import { buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
+import { withMarkNote } from '../src/utils/markNote.js';
+import { stickyNoteItem } from '../src/utils/stickyNote.js';
+
+const PAGE = { width: 1224, height: 792, rotation: 0 };
+const template = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-cam', name: 'Camera', checklist: [] }] }] };
+const node = (over = {}) => ({
+  id: 'native-1', suite_device_id: 'dev-1', node_type_id: 'nt', page_index: 0, x_pct: 0.25, y_pct: 0.5,
+  title: 'C-1', location: 'Lobby', wing: 'East', notes: 'Walk note.', origin_page_id: 'B01', ...over,
+});
+const send = (over, marker) => buildWalkMarkers({
+  nodes: [node(over)], nodeTypes: [{ id: 'nt', name: 'Camera' }], template, moduleId: 'm1', categoryFor: { nt: 'c-cam' },
+  pageSize: () => PAGE, existingMarkers: marker ? { m: marker } : {}, newId: () => 'm',
+}).markers.m;
+
+/** One drawing of the job, with what Survey keeps on it from send to send. */
+function drawing(marker = null) {
+  const doc = {
+    documentId: 'd', name: 'Job - B01.pdf', filePath: 'd', markers: marker ? { m: marker } : {}, importedMarkups: null, sentToPlot: null, measureScales: null, marks: {}, ownPages: null, versions: [],
+    plotJob: { jobId: 'job-1', name: 'Job', pages: [{ pageNumber: 1, pageId: 'B01', page: PAGE }], devices: {} },
+  };
+  const openDoc = async () => ({ getMeta: () => doc.sentToPlot, setMeta: (_key, value) => { doc.sentToPlot = structuredClone(value); } });
+  const back = async () => {
+    const blob = await buildPlotReturn({ known: { id: 'job-1', name: 'Job' }, documents: [doc], libraryOf: () => null, templates: [], openDoc });
+    const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+    return JSON.parse(await zip.file('package.json').async('string'));
+  };
+  return { doc, back };
+}
+
+test('what the crew puts back goes to Plot, named as put back, until the job comes again', async () => {
+  const came = send();
+  const { doc, back } = drawing(came);
+  assert.deepEqual((await back()).items, []);
+
+  doc.markers.m = { ...came, name: 'CREW', location: 'Crew room', wing: 'Crew wing', note: { ...came.note, text: 'Crew note' }, bounds: { ...came.bounds, x: came.bounds.x + 122.4 } };
+  const [told] = (await back()).items;
+  assert.deepEqual([told.tag, told.location, told.wing, told.notes, told.undone, told.takenSeen], ['CREW', 'Crew room', 'Crew wing', 'Crew note', undefined, {}]);
+
+  doc.markers.m = came;
+  for (let time = 0; time < 2; time += 1) {
+    const [item] = (await back()).items;
+    assert.deepEqual([item.tag, item.location, item.notes, item.position], ['C-1', 'Lobby', 'Walk note.', { x: 0.25, y: 0.5 }]);
+    assert.deepEqual([...item.undone].sort(), ['location', 'notes', 'spot', 'tag', 'wing']);
+    // Which notes were this crew's, so Plot never takes another crew's for one of them.
+    assert.deepEqual(item.was.toldNotes, time ? ['Crew note', 'Walk note.'] : ['Crew note']);
+  }
+
+  // Plot took the Tag and sends the job again: that file holds everything up to then.
+  doc.markers.m = send({ title: 'PLOT', taken: { tag: { said: 'CREW', at: 'one' } } }, came);
+  assert.deepEqual((await back()).items, []);
+});
+
+test('only what was told goes again, beside what the crew changes next', async () => {
+  const came = send();
+  const { doc, back } = drawing({ ...came, name: 'CREW' });
+  await back();
+  doc.markers.m = { ...came, location: 'Crew room' };
+  const [item] = (await back()).items;
+  assert.deepEqual([item.tag, item.location, item.undone], ['C-1', 'Crew room', ['tag']]);
+  assert.equal('position' in item, false);
+  assert.equal('notes' in item, false);
+});
+
+test('a device the crew deleted, told, and brings back goes whole, until the job comes with it', async () => {
+  const came = send();
+  const { doc, back } = drawing(came);
+  doc.plotJob.devices = { [came.suiteId]: ['C-1', 'B01', ...(came.suiteWalkBaseline.from ? [came.suiteWalkBaseline.from] : [])] };
+  doc.sentAt = { 'job-1': 'first' };
+  assert.deepEqual((await back()).items, []);
+  delete doc.markers.m;
+  const deleted = await back();
+  assert.deepEqual([deleted.items, deleted.removed.map((one) => one.suiteId)], [[], [came.suiteId]]);
+
+  doc.markers.m = { ...came, location: 'Crew room' };
+  for (let time = 0; time < 2; time += 1) {
+    const { items: [item], removed } = await back();
+    assert.equal(removed, undefined);
+    assert.deepEqual([item.back, item.tag, item.location, item.notes, item.position], [true, 'C-1', 'Crew room', 'Walk note.', { x: 0.25, y: 0.5 }]);
+    // What Plot's file said too is no change, so a Plot that never deleted it asks about the room alone.
+    assert.deepEqual([...item.undone].sort(), ['notes', 'spot', 'tag', 'wing']);
+  }
+
+  doc.sentAt = { 'job-1': 'second' };
+  doc.markers.m = came;
+  const after = (await back()).items;
+  assert.ok(after.every((item) => !item.back));
+});
+
+test('a word the crew takes off is told as taken off', async () => {
+  const came = send();
+  const { back } = drawing({ ...came, location: '', wing: '' });
+  const [item] = (await back()).items;
+  assert.deepEqual([item.location, item.wing, item.undone], [null, null, undefined]);
+});
+
+test('Plot hears which of its takings the job file here knew of', async () => {
+  const followed = send({ title: 'PLOT', taken: { tag: { said: 'CREW', at: 'one' } } }, { ...send(), name: 'CREW' });
+  const [item] = (await drawing({ ...followed, name: 'CREW' }).back()).items;
+  assert.deepEqual([item.tag, item.takenSeen], ['CREW', { tag: 'one' }]);
+});
+
+/** A drawing with one red line the job brought. */
+function marked(more = {}) {
+  const { doc, back } = drawing();
+  const meta = {};
+  const handle = { getByPage: () => doc.marks, applyByPage: (next) => { doc.marks = next; }, getMeta: (key) => meta[key], setMeta: (key, value) => { meta[key] = value; } };
+  const bring = (over) => {
+    importJobMarkups({ handle, pageSize: () => PAGE, jobId: 'job-1', newId: () => 'new', floor: { markups: [{ pageNumber: 1, mark: { kind: 'markup', id: 'mark', pageId: 'B01', shape: 'line', color: '#ff0000', points: [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.3 }], style: { widthPt: 2 }, ...more, ...over } }] } });
+    doc.importedMarkups = meta[JOB_MARKUPS_META];
+  };
+  bring({});
+  const change = (make) => { doc.marks = { 1: { ...doc.marks[1], objects: doc.marks[1].objects.map(make) } }; };
+  return { doc, bring, change, back: async () => (await back()).annotations[0] };
+}
+
+test('a red line the crew puts back goes to Plot as put back', async () => {
+  const { doc, change, back } = marked();
+  assert.equal((await back()).untouched, true);
+  const before = doc.marks;
+  change((object) => ({ ...object, stroke: '#00aa44' }));
+  const told = await back();
+  assert.deepEqual([told.untouched, told.undone, told.takenSeen, Boolean(told.print)], [undefined, undefined, '', true]);
+  doc.marks = before;
+  const undone = await back();
+  assert.deepEqual([undone.untouched, undone.undone, undone.color.toLowerCase()], [undefined, true, '#ff0000']);
+  assert.notEqual(undone.print, told.print);
+});
+
+test("a red line's Note and Subject go both ways", async () => {
+  const { doc, bring, change, back } = marked({ note: 'Plot note', subject: 'Plot subject' });
+  const words = () => { const { data } = doc.marks[1].objects[0]; return JSON.stringify(data); };
+  assert.match(words(), /Plot note/);
+  assert.deepEqual((await back()).changedFacts, []);
+  change((object) => withMarkNote(object, 'Crew note'));
+  const told = await back();
+  assert.deepEqual([told.untouched, told.note, told.subject, told.changedFacts], [true, 'Crew note', 'Plot subject', ['note']]);
+  // Words only the sender changed come in; the crew's stay.
+  bring({ note: 'Plot note 2', subject: 'Plot subject 2' });
+  assert.match(words(), /Crew note/);
+  assert.match(words(), /Plot subject 2/);
+  // Plot took the crew's Note and the designer changed it after.
+  bring({ note: 'Plot note 3', subject: 'Plot subject 2', factsTaken: { note: 'Crew note', at: 'one' } });
+  assert.match(words(), /Plot note 3/);
+  const settled = await back();
+  assert.deepEqual([settled.changedFacts, settled.factsSeen], [[], 'one']);
+});
+
+test('a red line changed in one way here and in another by its sender takes both, and Plot hears which was the crew\'s', async () => {
+  const { doc, bring, change, back } = marked();
+  const [was] = doc.marks[1].objects;
+  const ink = () => doc.marks[1].objects[0].stroke;
+  const at = () => { const { left } = doc.marks[1].objects[0]; return Math.round(left - was.left); };
+  change((object) => ({ ...object, stroke: '#00aa44' }));
+  assert.deepEqual((await back()).changedParts, ['look']);
+  // The sender moved it: it moves here and keeps the crew's colour.
+  bring({ points: [{ x: 0.2, y: 0.1 }, { x: 0.4, y: 0.3 }] });
+  const moved = at();
+  assert.ok(moved > 10);
+  assert.equal(ink(), 'rgba(0, 170, 68, 1)');
+  const told = await back();
+  assert.deepEqual([told.untouched, told.changedParts], [undefined, ['look']]);
+  // Both changed the colour: the crew's stays, and the rest still follows its sender.
+  bring({ points: [{ x: 0.2, y: 0.1 }, { x: 0.4, y: 0.3 }], color: '#0000ff' });
+  assert.deepEqual([ink(), at()], ['rgba(0, 170, 68, 1)', moved]);
+  bring({ color: '#0000ff' });
+  assert.deepEqual([ink(), at()], ['rgba(0, 170, 68, 1)', 0]);
+});
+
+test("a crew's sticky note goes to Plot as a note, with its words, paper color and spot", async () => {
+  const { doc, back } = drawing();
+  const { object } = stickyNoteItem({ text: 'Door swings in', color: '#74C0FC', id: 'n1' }).payload.items[0];
+  doc.marks = { 1: { objects: [{ ...object, left: 612, top: 396 }] } };
+  const [note] = (await back()).annotations;
+  assert.deepEqual([note.id, note.shape, note.text, note.style.sticky.toLowerCase(), note.box.length], ['n1', 'text', 'Door swings in', '#74c0fc', 4]);
+  assert.deepEqual([note.box[0].x, note.box[0].y].map((at) => Math.round(at * 100)), [50, 50]);
+});

@@ -3312,10 +3312,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // A job that starts here keeps what went, so Plot's sheets take these drawings' place (KAL-1055).
   const keepWhatWent = async (packed) => {
     try {
-      const { rememberSurveyJob } = await import('./suite/sentJob.js');
+      const { drawingShas, rememberSurveyJob } = await import('./suite/sentJob.js');
       const ids = [...new Set(packed.manifest.pages.map(({ pageId }) => pageId.slice(0, pageId.lastIndexOf(':'))))];
-      const { data: stored } = await supabase.from('documents').select('id, content_sha256').in('id', ids);
-      await rememberSurveyJob({ packed, shaOf: (id) => stored?.find((row) => row.id === id)?.content_sha256, openDoc: openAsItIs });
+      const shas = await drawingShas(supabase, ids);
+      await rememberSurveyJob({ packed, shaOf: (id) => shas.get(id), openDoc: openAsItIs });
     } catch (error) {
       console.warn('[suite] could not keep what went', error);
     }
@@ -3328,11 +3328,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const fieldChanges = Boolean(blob);
     let packed = null;
     if (!fieldChanges) {
-      let query = supabase.from('documents').select('id,name,file_path,content_sha256')
-        .eq('archived', false).order('name');
-      if (!documentId) query = query.eq('project_id', project.id).is('user_archived_at', null);
-      query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
-      const { data: rows, error } = await query;
+      const { everyRow } = await import('../supabase/functions/_shared/suite/everyRow.js');
+      const { data: rows, error } = await everyRow(() => {
+        let query = supabase.from('documents').select('id,name,file_path,content_sha256')
+          .eq('archived', false).order('name');
+        if (!documentId) query = query.eq('project_id', project.id).is('user_archived_at', null);
+        return documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
+      });
       if (error) throw error;
       if (rows?.length === 1) sourceId = rows[0].id;
       job = project || { id: documentId, name: String(rows?.[0]?.name || '').replace(/\.pdf$/i, '') };

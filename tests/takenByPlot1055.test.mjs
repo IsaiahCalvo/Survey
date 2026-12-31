@@ -4,6 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
 import { jobToWalk } from '../src/suite/jobPackage.js';
+import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
+import { markPrint } from '../src/suite/surveyMarkup.js';
+import { markupsFromPage } from '../src/suite/jobReturn.js';
 
 const template = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-cam', name: 'Camera', checklist: [] }] }] };
 const node = (over = {}) => ({
@@ -72,4 +75,81 @@ test('the job file carries what Plot took', () => {
     items: [{ suiteId: 'dev-1', tag: 'C-1', library: { categoryName: 'Camera' }, pageId: 'B01', position: { x: 0.1, y: 0.1 }, taken: took, mediaIds: [], source: { app: 'plot', nativeId: 'd' } }],
   }, []);
   assert.deepEqual(walk.floors[0].nodes[0].taken, took);
+});
+
+const PAGE = { width: 1000, height: 500, rotation: 0 };
+const marksPage = () => {
+  let byPage = {}; const meta = {}; let made = 0;
+  const handle = { getByPage: () => byPage, applyByPage: (next) => { byPage = { ...byPage, ...next }; }, getMeta: (key) => meta[key] || null, setMeta: (key, value) => { meta[key] = value; } };
+  return {
+    send: (mark) => importJobMarkups({ handle, floor: { markups: [{ pageNumber: 1, mark }] }, pageSize: () => PAGE, jobId: 'job-1', newId: () => `new-${made += 1}` }).changed,
+    own: () => byPage[1].objects[0],
+    edit: (more) => { byPage = { 1: { objects: [{ ...byPage[1].objects[0], ...more }] } }; },
+    print: () => markPrint(byPage[1].objects[0], PAGE),
+  };
+};
+const drawn = (shape, color, x, more = {}) => ({ id: 'a', pageId: 'p1', shape, color, style: { width: 2 }, points: [{ x, y: 0.1 }, { x: x + 0.1, y: 0.2 }], ...more });
+
+for (const shape of ['rectangle', 'line', 'arrow']) {
+  test(`a ${shape} the crew changed and Plot took follows Plot again, once for each time Plot took it`, () => {
+    const page = marksPage();
+    page.send(drawn(shape, '#ff0000', 0.1));
+    page.edit({ stroke: '#00aa00', left: page.own().left + 30 });
+    const crews = page.own();
+    const taken = { said: page.print(), at: 'monday' };
+
+    // Plot took it and left it alone: nothing to change here.
+    assert.equal(page.send(drawn(shape, '#00aa00', 0.13, { taken })), 0);
+    assert.deepEqual(page.own(), crews);
+
+    // Then the designer moved it and gave it another color.
+    assert.equal(page.send(drawn(shape, '#0000ff', 0.5, { taken, changedHere: true })), 1);
+    assert.match(page.own().stroke, /^rgba\(0, 0, 255/);
+    assert.ok(page.own().left > crews.left + 300);
+
+    // The crew's next change is newer than what Plot took, and stays.
+    page.edit(crews);
+    assert.equal(page.send(drawn(shape, '#0000ff', 0.6, { taken, changedHere: true })), 0);
+    assert.deepEqual(page.own(), crews);
+  });
+}
+
+test('a mark the crew recoloured after Plot took it keeps their colour', () => {
+  for (const shape of ['rectangle', 'line', 'arrow']) {
+    const page = marksPage();
+    page.send(drawn(shape, '#ff0000', 0.1));
+    page.edit({ stroke: '#00aa00' });
+    const taken = { said: page.print(), at: 'monday' };
+    page.edit({ stroke: '#aa0000' });
+    const print = page.print();
+    // Only the color differs, and a line has a black Fill nobody sees.
+    assert.equal(page.send(drawn(shape, '#0000ff', 0.1, { taken, changedHere: true })), 0);
+    assert.equal(page.own().stroke, '#aa0000');
+    assert.equal(page.print(), print);
+    // Where Plot moves it to is no matter of colour: it goes there in the crew's.
+    const { left } = page.own();
+    assert.equal(page.send(drawn(shape, '#0000ff', 0.4, { taken, changedHere: true })), 1, shape);
+    assert.match(page.own().stroke, /^#aa0000$|^rgba\(170, 0, 0, 1\)$/);
+    assert.ok(page.own().left > left + 100);
+  }
+});
+
+test('a highlighter the job sent goes back with what the crew did to it, and one the crew drew stays here', () => {
+  const stroke = (id) => ({ id, type: 'path', tool: 'highlighter', stroke: '#00aa00', data: { id, tool: 'highlighter' }, path: [['M', 10, 10], ['L', 90, 40]], paperCenterline: [{ x: 10, y: 10 }, { x: 90, y: 40 }] });
+  const at = { pageId: 'p1', page: PAGE };
+  assert.deepEqual(markupsFromPage([stroke('h1'), stroke('h2')], { ...at, sent: new Map([['h1', 'plot-1']]) }).map((mark) => [mark.id, mark.color]), [['h1', '#00aa00']]);
+  assert.deepEqual(markupsFromPage([stroke('h1')], at), []);
+});
+
+test('a picture the job sent goes back with what the crew did to it, and one the crew placed stays here', () => {
+  const src = 'data:image/png;base64,iVBORw0KGgo=';
+  const page = marksPage();
+  page.send({ id: 'a', pageId: 'p1', shape: 'image', image: { src, width: 40, height: 20 }, style: { opacity: 1 }, points: [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.1 }, { x: 0.3, y: 0.3 }, { x: 0.1, y: 0.3 }] });
+  const id = page.own().data?.id || page.own().id;
+  page.edit({ left: page.own().left + 100 });
+  const at = { pageId: 'p1', page: PAGE };
+  const [mark, ...more] = markupsFromPage([page.own(), { ...page.own(), id: 'mine', data: { ...page.own().data, id: 'mine' } }], { ...at, sent: new Map([[id, 'plot-1']]) });
+  assert.deepEqual([mark.shape, more.length, Math.round(mark.points[0].x * 1000)], ['image', 0, 200]);
+  assert.equal(JSON.stringify(mark).includes('base64'), false);
+  assert.deepEqual(markupsFromPage([page.own()], at), []);
 });

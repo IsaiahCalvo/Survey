@@ -5,6 +5,7 @@
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { extractWalkthruNoteText } from './walkthruNoteText.js';
 import { JOB_MARKUPS_META, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
+import { factsKept } from './markFacts.js';
 import { markPrint } from './surveyMarkup.js';
 import { PAGE_RECORDS_META_KEY } from '../utils/pageRecords.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
@@ -94,7 +95,7 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
     if (!id || !page || went.has(id) || (late && listed.some((entry) => entry.id === id))) continue;
     const { pageNumber, ...size } = page;
     const object = sentObjects.get(id);
-    if (object) went.set(id, { key: jobMarkupKey({ ...mark, id }), id, jobId, pageNumber, pageId: mark.pageId, page: size, sourceId: id, print: markPrint(object, size) });
+    if (object) went.set(id, { key: jobMarkupKey({ ...mark, id }), id, jobId, pageNumber, pageId: mark.pageId, page: size, sourceId: id, print: markPrint(object, size), facts: factsKept(object) });
   }
   // One deleted here since an earlier send stays on the list, so Plot's copy of it stays out.
   const entries = [...others, ...listed.filter((entry) => entry.jobId === jobId && !went.has(entry.id)), ...went.values()];
@@ -103,6 +104,16 @@ function rememberIn(handle, { jobId, items, marks, pages, sentMarkers, sentObjec
     changed = true;
   }
   return changed;
+}
+
+/** The file each of these drawings has now, by id. Asked for 100 at a time: a longer list of ids does not fit in one address. */
+export async function drawingShas(supabase, ids) {
+  const parts = Array.from({ length: Math.ceil(ids.length / 100) }, (_, at) => ids.slice(at * 100, at * 100 + 100));
+  const found = await fewAtOnce(parts, async (some) => {
+    const { data } = await supabase.from('documents').select('id, content_sha256').in('id', some);
+    return data || [];
+  });
+  return new Map(found.flat().map((row) => [row.id, row.content_sha256]));
 }
 
 /**

@@ -291,6 +291,12 @@ function markupsOf(mark, { pageId, pageIdOf = () => undefined }) {
   if (stroke.shape) {
     const { kind } = stroke.shape;
     if (stroke.points.length < (kind === 'polygon' ? 3 : 2)) return [];
+    // A sticky note from Survey is a small square with a note there: it goes on as the sticky note it is (KAL-1055).
+    const paper = stroke.shape.sticky && kind === 'rect' ? plainColor(stroke.shape.fillColor) : undefined;
+    if (paper && stroke.points.length >= 4) {
+      const box = stroke.points.slice(0, 4).map(point);
+      return [base({ shape: 'text', points: [box[0]], box, text: stroke.note || '', note: undefined, color: '#000000', style: { fontSize: 12, opacity: 1, sticky: paper } })];
+    }
     return [base({
       shape: stroke.lineStyle === 'cloud' ? 'cloud' : kind === 'rect' ? 'rectangle' : kind,
       // The outline a cloud follows; a cloud used to arrive as a box.
