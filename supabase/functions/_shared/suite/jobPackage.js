@@ -237,6 +237,8 @@ export function jobToWalk(manifest, library = []) {
       const onSheet = walkPageBox(page.plan?.walk);
       const startedAs = pageStartedHere(page.plan?.walk);
       if (startedAs) floorFor(page).startedAs ??= startedAs;
+      const drawn = clean(page.plan?.drawn);
+      if (drawn) floorFor(page).drawn = drawn;
       (floorFor(page).plotPages ??= []).push({
         pageNumber: pageInFile.get(page) + 1,
         pageId: clean(page.pageId),

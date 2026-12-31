@@ -47,6 +47,8 @@ export const WALK_DEVICES_META = 'suite.walkDevices';
 export const WALK_PAGES_META = 'suite.walkPages';
 /** The version of the drawing the last send brought. When it isn't this one, the crew put a plan of their own on top. */
 export const PLAN_FROM_META = 'suite.planFrom';
+/** What was drawn on the plan of the last Sheet Plot sent, in a few letters. The same again: only its title block changed. */
+export const PLAN_DRAWN_META = 'suite.planDrawn';
 /** When the last send of each walk or job was made, by its id, so an older one opened later is asked about (olderSend.js). */
 export const SENT_AT_META = 'suite.sentAt';
 /** The Project the last send put this drawing in. In another one now, somebody moved it (movedDrawings.js). */

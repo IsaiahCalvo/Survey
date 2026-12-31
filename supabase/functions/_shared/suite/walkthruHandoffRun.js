@@ -31,6 +31,7 @@ import {
   SENT_AT_META,
   WALK_DEVICES_META,
   WALK_PAGES_META,
+  PLAN_DRAWN_META,
   PLAN_FROM_META,
   SENT_TO_PLOT_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
@@ -1331,6 +1332,7 @@ async function sendDrawings({
             if (walk.walk?.id && typeof handle.setMeta === 'function') handle.setMeta(SENT_AT_META, { ...handle.getMeta?.(SENT_AT_META), [walk.walk.id]: walk.sentAt || new Date().toISOString() });
             // Not when the crew's own plan stays on top (`lastSent`): the last one that came is still the older one.
             if (typeof handle.setMeta === 'function' && !part.keepPlan && !doc.keepPlan && handle.getMeta?.(PLAN_FROM_META) !== doc.id) handle.setMeta(PLAN_FROM_META, doc.id);
+            if (plotPages.length && typeof handle.setMeta === 'function' && (handle.getMeta?.(PLAN_DRAWN_META) || null) !== (floor.drawn || null)) handle.setMeta(PLAN_DRAWN_META, floor.drawn || null);
             const arrivedIn = projectId || NO_PROJECT;
             if (typeof handle.setMeta === 'function' && handle.getMeta?.(ARRIVED_IN_META) !== arrivedIn) handle.setMeta(ARRIVED_IN_META, arrivedIn);
             const saidPages = (floorPageLocations || []).map((row) => String(Number(row?.page_index ?? row?.pageIndex) + 1));

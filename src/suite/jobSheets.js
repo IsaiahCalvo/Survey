@@ -317,7 +317,7 @@ function sameDevices(names, files, { devicesIn, devicesOn }) {
  * @param {(path:string)=>Promise<Blob|null>} input.readFile
  * @param {Array<{id:string,name:string,file_path:string}>} [input.files]  the job's own files when it is in no Project, newest first
  * @param {boolean} [input.sure]  the job was sent into this Project, so its one sheet with the name of a file here is that file
- * @returns {Promise<(floor:object, blob:Blob)=>Promise<{document:object|null, same:boolean, keepName?:string}>>}  `keepName` is what the crew calls the file, `keepPlan` on it says its own new plan stays
+ * @returns {Promise<(floor:object, blob:Blob)=>Promise<{document:object|null, same:boolean, keepName?:string, rename?:boolean}>>}  `keepName` is what the crew calls the file, `rename` says the file takes the name on `document`, `keepPlan` on it says its own new plan stays
  */
 export async function openJobSheets({ supabase, projectId, jobId = null, jobName, sheets, readMarks, readFile, files: own = null, sure = false, loadPdfLib }) {
   const files = own || await currentFiles(supabase, projectId);
@@ -396,15 +396,25 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
     // as its next version and nothing on the old one is lost.
     const inTheJob = called.get(document.id);
     // A drawing that went out from here and first comes back: the name it had then says if the crew renamed it since.
-    const went = ofTheWalk.get(floor) === document ? (await readMarks(document.id)).sentPages?.name : null;
+    const marks = await readMarks(document.id);
+    const went = ofTheWalk.get(floor) === document ? marks.sentPages?.name : null;
+    const keepName = inTheJob?.renamed || crewNamed({ name: document.name, filedAs: went });
+    // The crew's own plan is on top, and only the Sheet's title block is new, such as its number: it stays, under the new name.
+    if (floor?.drawn && floor.drawn === marks.planDrawn && marks.planFrom && marks.planFrom !== document.id) {
+      const [mine, theirs] = await Promise.all([readFile(document.file_path), lastSent({ ...document, ...marks }, floor, readFile)].map((file) => Promise.resolve(file).catch(() => null)));
+      if (mine && !(theirs && await sameDrawing(await bytesOf(mine), await bytesOf(theirs), loadPdfLib))) {
+        const rename = !keepName && document.name !== name;
+        return { document: { ...document, keepPlan: true, ...(rename ? { name } : {}) }, same: true, ...(rename ? { rename } : {}), ...(keepName ? { keepName: document.name } : {}) };
+      }
+    }
     const old = (inTheJob?.renamed ? inTheJob.name : document.name) === name ? await readFile(document.file_path).catch(() => null) : null;
     const now = old && await bytesOf(blob);
     const same = Boolean(old) && await sameDrawing(await bytesOf(old), now, loadPdfLib);
-    const sent = old && !same ? await lastSent({ ...document, ...await readMarks(document.id) }, floor, readFile) : null;
+    const sent = old && !same ? await lastSent({ ...document, ...marks }, floor, readFile) : null;
     const keepPlan = Boolean(sent) && await sameDrawing(await bytesOf(sent), now, loadPdfLib);
     return {
       document: keepPlan ? { ...document, keepPlan } : document, same: same || keepPlan,
-      ...(inTheJob?.renamed || crewNamed({ name: document.name, filedAs: went }) ? { keepName: document.name } : {}),
+      ...(keepName ? { keepName: document.name } : {}),
     };
   };
 }
