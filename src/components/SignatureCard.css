@@ -180,6 +180,17 @@
 .phone-sign-page p { margin: 0; color: var(--text-2); font-size: 14px; }
 .phone-sign-page__actions { display: flex; gap: 8px; justify-content: flex-end; }
 .phone-sign-page__actions .hub-btn { min-height: 44px; min-width: 88px; }
+/* The pad and its words are one column, as wide as leaves Send on the screen:
+   a phone is held sideways to sign. */
+.phone-sign-page--pad { --sign-rest: 224px; align-items: center; }
+.phone-sign-page--pad > * { width: min(100%, 640px, max(240px, (100dvh - var(--sign-rest)) * 2.75)) !important; }
+.phone-sign-page__foot { display: flex; flex-direction: column; gap: 14px; }
+.phone-sign-page__foot p { min-height: 40px; line-height: 20px; }
+@media (max-height: 480px) {
+  .phone-sign-page--pad { --sign-rest: 146px; gap: 10px; padding-block: 12px; }
+  .phone-sign-page__foot { flex-direction: row; align-items: center; }
+  .phone-sign-page__foot p { flex: 1; }
+}
 /* #2381: the bad-link card, laid out as the invite page's card. */
 .phone-sign-page--card { align-items: center; padding: 24px; background: var(--surface-1, #111); }
 .phone-sign-card {
