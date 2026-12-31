@@ -163,7 +163,7 @@ export default function MeasureEditSheet({ open, preview, stroke, label, depth, 
         )}
       </div>
       {look && (
-        <SheetTakeover open={picking}>
+        <SheetTakeover open={picking} onBack={() => setPicking(false)}>
           <SheetColorPicker
             insideSelector=".mobile-tool-sheet"
             config={{
@@ -178,7 +178,7 @@ export default function MeasureEditSheet({ open, preview, stroke, label, depth, 
           />
         </SheetTakeover>
       )}
-      {scale && <SheetTakeover open={listOpen}><ScaleList scale={scale} onDone={() => setListOpen(false)} /></SheetTakeover>}
+      {scale && <SheetTakeover open={listOpen} onBack={() => setListOpen(false)}><ScaleList scale={scale} onDone={() => setListOpen(false)} /></SheetTakeover>}
     </PhoneSheet>
   );
 }

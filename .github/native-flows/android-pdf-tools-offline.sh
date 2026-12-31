@@ -51,7 +51,7 @@ share_sheet() {
   echo "::error::no share sheet after Download ($1)"; exit 1
 }
 open_tools() {
-  pick "More document options"
+  pick "Share or export"
   pick "PDF tools"
   wait_button "Rotate pages" 20
 }

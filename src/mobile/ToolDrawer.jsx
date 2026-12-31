@@ -38,6 +38,7 @@ import { useTooltip } from '../components/Tooltip';
 import SheetColorPicker from './SheetColorPicker.jsx';
 import { colourLabel } from '../utils/quickStylePresets.js';
 import { useMoreBelow } from '../hooks/useMoreBelow.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 import { usePolylineCurve } from '../hooks/usePolylineCurve.js';
 import { POLYLINE_CURVE_SET_EVENT } from '../utils/polySpline.js';
 import { textAlignRowIsLive } from '../utils/textAlignGrid.js';
@@ -784,6 +785,8 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
   const headerRef = useRef(null);
   const openerRef = useRef(null);
   const away = Boolean(colorPickerConfig) || countsOpen;
+  // Android's Back is their Done, not the whole drawer's end.
+  useBackLayer(away, () => { setColorPicker(null); setCountsOpen(false); });
   const goAway = (open) => { openerRef.current = document.activeElement; open(); };
   useEffect(() => {
     const opener = away ? null : openerRef.current;
