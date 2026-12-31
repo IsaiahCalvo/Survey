@@ -1612,10 +1612,11 @@ export default function RevisionsPanel({
       <div
         ref={listRef}
         className="dh-body"
-        role="listbox"
+        // With no line in it there is nothing to pick: a list box with only words breaks a screen reader.
+        role={feed.items.length > 0 ? 'listbox' : 'group'}
         aria-label="History"
-        aria-activedescendant={selectedKey ? `dh-line-${selectedKey}` : undefined}
-        tabIndex={0}
+        aria-activedescendant={selectedKey && feed.items.length > 0 ? `dh-line-${selectedKey}` : undefined}
+        tabIndex={feed.items.length > 0 ? 0 : -1}
         data-testid="document-history-list"
         onScroll={(event) => { const el = event.currentTarget; if (hasOlder && !olderError && el.scrollHeight - el.scrollTop - el.clientHeight < 180) void loadOlder(); }}
         onKeyDown={handleListKeyDown}
