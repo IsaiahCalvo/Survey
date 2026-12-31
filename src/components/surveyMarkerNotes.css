@@ -556,7 +556,7 @@
   width: 200px;
   padding: 4px;
   display: grid;
-  background: var(--surface-3);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);

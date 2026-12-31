@@ -80,10 +80,10 @@ function useSheetSync({ documentId, template, markers, enabled }) {
   const ids = useMemo(() => ({ documentId, templateId }), [documentId, templateId]);
 
   const refreshRef = useRef(null);
-  const apply = useCallback((res) => {
+  const apply = useCallback((res, what = 'Could not finish that') => {
     if (!mounted.current) return res;
     if (res?.error) {
-      setError(failureWords('Could not finish that', res.error));
+      setError(failureWords(what, res.error));
       // The sign-in ended and the server forgot it: show Connect again now.
       if (res.code === 'reconnect') refreshRef.current?.();
       return res;
@@ -103,7 +103,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
     return res;
   }, [documentId, templateId]);
 
-  const refresh = useCallback(async () => apply(await sheetSyncCall('status', ids)), [apply, ids]);
+  const refresh = useCallback(async () => apply(await sheetSyncCall('status', ids), 'Could not check live sync'), [apply, ids]);
   refreshRef.current = refresh;
   /** The first read failed: the card stayed on its words until the file was opened again. */
   const readAgain = () => { setError(null); refresh(); };
@@ -737,6 +737,9 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
     setView('main');
   };
 
+  // One gold button in the card: the service already signed in to, Excel first.
+  const mainService = microsoftOn && (status?.microsoft?.connected || !googleOn || !status?.google?.connected) ? 'msgraph' : 'google';
+
   // One service: logo, name, account; then connect or make.
   const serviceBlock = ({ provider, name, account, makeLabel, makingLabel }) => {
     const making = busy === 'link' && sync.linking === provider;
@@ -744,7 +747,7 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
     return (
       <div className="sheet-sync-body sheet-sync-service-block" key={provider}>
         <div className="sheet-sync-service">
-          <span className="sheet-sync-logo"><Icon name={GLYPH[provider]} size={16} /></span>
+          <span className="sheet-sync-logo"><Icon name={GLYPH[provider]} size={20} /></span>
           <div className="sheet-sync-service__text">
             <p className="sheet-sync-name">{name}</p>
             <p className="sheet-sync-meta">{account?.connected ? (account.email || `Signed in to ${WHO[provider]}`) : 'Not connected'}</p>
@@ -762,7 +765,7 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
               </p>
             )}
             <ActionButton
-              primary block
+              primary={provider === mainService} block
               label={makeLabel} busyLabel={makingLabel}
               busy={making}
               disabled={Boolean(busy)}
@@ -791,7 +794,7 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
               <button type="button" className="sheet-sync-link" disabled={Boolean(busy)} onClick={async () => { if (await sync.connect(provider)) setView('folders'); }}>Change</button>
             </p>
             <ActionButton
-              primary block
+              primary={provider === mainService} block
               label={makeLabel} busyLabel={`Waiting for ${WHO[provider]}…`}
               busy={connecting}
               disabled={Boolean(busy)}
@@ -901,7 +904,7 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
           )}
           <div className="sheet-sync-row">
             {link.fileUrl && (
-              <a href={link.fileUrl} target="_blank" rel="noopener noreferrer" className="sheet-sync-btn sheet-sync-btn--primary sheet-sync-grow">
+              <a href={link.fileUrl} target="_blank" rel="noopener noreferrer" className={`sheet-sync-btn${state === 'broken' ? '' : ' sheet-sync-btn--primary'} sheet-sync-grow`}>
                 {excelLink ? 'Open in Excel' : 'Open in Sheets'}
               </a>
             )}
@@ -925,7 +928,7 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
           {/* Real Excel on the web, 11-10: "Format as Table" was refused ("Can't
               Save Your Changes", unsaved typing lost) when a sync write landed
               first; Data > Filter was fine (0 of 3). */}
-          {excelLink && shownLive && (
+          {excelLink && shownLive && !phone && (
             <p className="sheet-sync-note">For filter buttons in Excel on the web, use Data › Filter. Format as Table may not save while the team is syncing.</p>
           )}
           {link.status === 'broken' && link.isConnectionOwner && !(excelLink ? status.microsoft : status.google)?.connected && (
@@ -1085,7 +1088,7 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
           <div ref={panelRef} role="dialog" aria-label="Live sync" className="sheet-sync-panel" style={{ width }}>
             {head && (
               <div className="sheet-sync-head">
-                {head.glyph && <span className="sheet-sync-logo"><Icon name={head.glyph} size={16} /></span>}
+                {head.glyph && <span className="sheet-sync-logo"><Icon name={head.glyph} size={20} /></span>}
                 <div className="sheet-sync-head__text">
                   <p className="sheet-sync-title">{head.title}</p>
                   {head.status || (head.sub && <p className="sheet-sync-sub">{head.sub}</p>)}
