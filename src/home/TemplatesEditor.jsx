@@ -2891,7 +2891,8 @@ export default function TemplatesEditor({
       onNav={onNav}
       title="Templates"
       subtitle={subtitle}
-      actions={actions}
+      // No templates at all: no search over nothing, and the page's one button is the empty page's (as Archive).
+      actions={rich.length === 0 && !mobileTemplateOpen ? null : actions}
       userName={user?.name || user?.email?.split('@')[0] || 'You'}
       templatesLocked={templatesLocked}
       mobileSwipeSurfaceRef={mobileSwipeSurfaceRef}
@@ -2906,7 +2907,7 @@ export default function TemplatesEditor({
         ) : null}
         <div className="templates-editor-body" style={{ padding: '0 8px 8px 8px', height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {/* Three columns */}
-        <div className="templates-editor-grid" style={{ display: 'grid', gridTemplateColumns: '260px 1fr 268px', gap: 8, height: '100%' }}>
+        <div className={`templates-editor-grid${rich.length === 0 ? ' has-no-templates' : ''}`} style={{ display: 'grid', gridTemplateColumns: rich.length === 0 ? '260px 1fr' : '260px 1fr 268px', gap: 8, height: '100%' }}>
 
           {/* ---------- LEFT: Templates ---------- */}
           <aside style={{
@@ -3517,7 +3518,7 @@ export default function TemplatesEditor({
           </section>
 
           {/* ---------- RIGHT: Entities rail ---------- */}
-          <aside style={{ minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          {rich.length > 0 && <aside style={{ minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <div className="card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
               {/* One header line (owner 2026-10-01): ENTITIES n ... [Select] [+ Entity].
                   In select mode the bulk actions fill the line and Done keeps
@@ -3759,7 +3760,7 @@ export default function TemplatesEditor({
               </div>
               {tpl && <AutoCompleteSwitch template={tpl} onAddComplete={addCompleteEntity} onToggle={() => mutateTpl(tpl.id, (t) => { const { autoComplete: _a, ...rest } = t; return autoCompleteOn(t) ? { ...rest, autoComplete: false } : rest; })} />}
             </div>
-          </aside>
+          </aside>}
 
         </div>
         <div className="templates-mobile-layout slim-scroll">

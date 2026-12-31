@@ -141,10 +141,12 @@ for (const layout of LAYOUTS) {
           await expect(row).toBeVisible({ timeout: 3_000 });
         }).toPass({ timeout: 45_000 });
 
-        // #2280: with New / Import on, the project header has no OneDrive
-        // button of its own; the row's More menu keeps Add from OneDrive.
+        // The project's one way in is New / Import (KAL-1076). Its OneDrive row
+        // makes a copy, and offers the link that saves marks back to the file.
         await press(layout, row.getByRole('button', { name: 'More' }));
-        await press(layout, visible(page.getByRole('menuitem', { name: 'Add from OneDrive' })));
+        await press(layout, visible(page.getByRole('menuitem', { name: 'New / Import' })));
+        await press(layout, visible(page.getByRole('dialog').getByRole('button', { name: /^OneDrive/ })));
+        await press(layout, visible(page.getByRole('button', { name: 'Link PDF from OneDrive' })));
         const picker = page.locator('[data-drive-picker="true"]');
         await expect(visible(page.getByText(`Add to ${projectName} from OneDrive`))).toBeVisible();
         // Recent (KAL-702): the newest PDFs, with where each lives. The phone
@@ -200,10 +202,12 @@ for (const layout of LAYOUTS) {
           await tab.click();
           await expect(row).toBeVisible({ timeout: 3_000 });
         }).toPass({ timeout: 45_000 });
-        // #2280: with New / Import on, the project header has no OneDrive
-        // button of its own; the row's More menu keeps Add from OneDrive.
+        // The project's one way in is New / Import (KAL-1076). Its OneDrive row
+        // makes a copy, and offers the link that saves marks back to the file.
         await press(layout, row.getByRole('button', { name: 'More' }));
-        await press(layout, visible(page.getByRole('menuitem', { name: 'Add from OneDrive' })));
+        await press(layout, visible(page.getByRole('menuitem', { name: 'New / Import' })));
+        await press(layout, visible(page.getByRole('dialog').getByRole('button', { name: /^OneDrive/ })));
+        await press(layout, visible(page.getByRole('button', { name: 'Link PDF from OneDrive' })));
         const picker = page.locator('[data-drive-picker="true"]');
         await expect(picker.getByText('Your Microsoft account has no OneDrive.', { exact: false })).toBeVisible({ timeout: 30_000 });
         await expect(picker.getByText('You do not have access', { exact: false })).toHaveCount(0);

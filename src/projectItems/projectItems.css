@@ -56,6 +56,10 @@
 }
 .item-chip-sep { flex: none; width: 1px; height: 16px; background: var(--border); }
 .item-assignee-filter { flex: none; width: 160px; }
+/* One more chip in the row of chips, not a grey field among them. */
+.item-assignee-filter .value-select .chrome-pill { height: 26px; padding: 0 10px; font-weight: 400; border: 1px solid var(--border); border-radius: 999px; }
+.item-assignee-filter .value-select .chrome-pill:not(:hover, :active, [data-press]) { background: transparent; }
+.project-items.is-phone .item-assignee-filter .value-select .chrome-pill { height: 32px; padding: 0 12px; }
 
 .item-archived-note { margin: 0 14px 6px; font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 4px; }
 .item-archived-note .item-archived-back { height: 24px; padding: 0 8px; font-size: 12px; }

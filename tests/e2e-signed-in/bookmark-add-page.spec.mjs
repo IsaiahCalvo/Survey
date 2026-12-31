@@ -1,5 +1,5 @@
-// Bookmarks "+" keeps the reader on the page they are on, and "use current
-// page" fills that page (Drawboard PDF Pro trial audit 2026-11-09: Survey
+// Bookmarks "+" keeps the reader on the page they are on, and fills in that
+// page (Drawboard PDF Pro trial audit 2026-11-09: Survey
 // jumped to page 1 and filled in page 1).
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { seedSheet } from './seedSheet.mjs';
@@ -20,12 +20,12 @@ test('Add bookmark stays on the current page', async ({ page }) => {
     const pageInView = (n) => page.getByText(`Bookmark add sheet page ${n}`).filter({ visible: true });
     await page.getByRole('button', { name: 'Bookmarks' }).filter({ visible: true }).first().click();
     await page.getByRole('button', { name: 'Add bookmark' }).filter({ visible: true }).first().click();
-    const pageField = page.getByPlaceholder('Page number').filter({ visible: true }).first();
+    const pageField = page.getByRole('textbox', { name: 'Bookmark page' }).filter({ visible: true }).first();
     await expect(pageField).toBeVisible();
     await page.waitForTimeout(600);
     await expect(pageInView(4)).toBeInViewport();
     await expect(pageInView(1)).not.toBeInViewport();
-    await page.getByRole('button', { name: /current page/i }).filter({ visible: true }).first().click();
+    // The card opens with the page you are on filled in (KAL-1076).
     await expect(pageField).toHaveValue('4');
   } finally {
     await sheet.remove();

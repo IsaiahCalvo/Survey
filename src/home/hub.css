@@ -1276,12 +1276,15 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
 
   /* A tab with nothing for the work row (My library, with no Company) keeps
      one row. The empty second row left a blank band above the divider. */
+  .survey-hub:has(.header > .actions > .documents-desktop-search):not(:has(.header .hub-mobile-search-actions)),
   .survey-hub:not(:has(.header > .actions > *)) {
     --mobile-header-h: calc((var(--mobile-header-pad-y) * 2) + var(--mobile-header-row-h) + 1px);
   }
   .survey-hub .header > .actions:empty {
     display: none;
   }
+  /* The computer's 15.5px is for its search box. Here it put the title 2px low. */
+  .survey-hub .header:has(> .actions:empty) { padding-top: var(--mobile-header-pad-y); }
 
   .survey-hub .header-title-block {
     display: contents;
@@ -1575,6 +1578,9 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   .survey-hub .actions > div {
     width: 100% !important;
   }
+
+  /* Documents with no file yet: its one button is in the empty page. */
+  .survey-hub .actions:has(> .documents-desktop-search):not(:has(> .hub-mobile-search-actions)) { display: none; }
 
   .survey-hub .hub-mobile-search-actions {
     display: flex !important;

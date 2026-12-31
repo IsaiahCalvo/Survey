@@ -72,7 +72,7 @@ export const TOOLTIP_SURFACE = {
   maxWidth: '320px',
   whiteSpace: 'normal',
   overflowWrap: 'anywhere',
-  boxShadow: '0 12px 30px rgba(0,0,0,0.5)',
+  boxShadow: 'var(--shadow-tip)',
   pointerEvents: 'none',
 };
 

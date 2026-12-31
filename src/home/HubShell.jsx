@@ -237,7 +237,7 @@ export const Search = ({ placeholder = 'Search', label, width = 240, value, onCh
    as-is, so it must keep rendering identically. Any change here has to leave
    the no-description path byte-for-byte the same. */
 const EMPTY_STATE_CONTENT_TYPE = { doc: 'document', template: 'template' };
-export const EmptyState = ({ icon, line, description, actionLabel, actionIcon = 'plus', onAction, secondaryLabel, onSecondary }) => (
+export const EmptyState = ({ icon, line, description, actionLabel, actionIcon = 'plus', onAction, actionProps, secondaryLabel, onSecondary }) => (
   <div className="hub-empty-state" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '40px 16px', textAlign: 'center', letterSpacing: 0 }}>
     <div style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--ink-600)', border: '1px solid var(--ink-500)', display: 'grid', placeItems: 'center' }}>
       {/* The tile keeps the content-type colour (blue document, purple
@@ -253,7 +253,7 @@ export const EmptyState = ({ icon, line, description, actionLabel, actionIcon = 
       <div style={{ fontSize: 13, color: 'var(--ink-200)' }}>{line}</div>
     )}
     {actionLabel ? (
-      <button className="btn primary" type="button" onClick={() => onAction && onAction()}>
+      <button className="btn primary" type="button" onClick={() => onAction && onAction()} {...actionProps}>
         {actionIcon ? <Icon name={actionIcon} size={12} /> : null}{actionLabel}
       </button>
     ) : null}

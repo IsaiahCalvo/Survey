@@ -1367,7 +1367,8 @@ export default function DocumentsLedger({
   const searchLabel = tagsReady ? 'Search documents and labels' : 'Search documents';
   const actions = (
     <>
-      <div className="documents-mobile-search-actions hub-mobile-search-actions">
+      {/* A phone's empty page has its one New / Import button in the middle. */}
+      {(mapped.length > 0 || sharedViewPending) && <div className="documents-mobile-search-actions hub-mobile-search-actions">
         <Search label={searchLabel} placeholder="Search" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" width="100%" />
         {mobileSortControl}
         {(onSuiteImport || onUpload) && (
@@ -1375,7 +1376,7 @@ export default function DocumentsLedger({
             {uploadBusy ? uploadButtonBody : <><Icon name="plus" size={12} />{onSuiteImport ? 'New / Import' : 'New'}</>}
           </button>
         )}
-      </div>
+      </div>}
       <div className="documents-desktop-search">
         <Search label={searchLabel} placeholder="Search documents" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button, [data-sheet-register-export]" />
       </div>
@@ -2150,8 +2151,9 @@ export default function DocumentsLedger({
                 icon="doc"
                 line="No documents yet"
                 description={onUpload ? "Upload a PDF to start marking it up." : "Nothing has been shared with you yet."}
-                actionIcon={onSuiteImport ? 'plus' : 'upload'}
-                actionLabel={onSuiteImport ? 'New / Import' : onUpload ? 'Upload PDF' : undefined}
+                actionIcon={uploadBusy ? null : onSuiteImport ? 'plus' : 'upload'}
+                actionLabel={!onSuiteImport && !onUpload ? undefined : uploadBusy ? uploadButtonBody : onSuiteImport ? 'New / Import' : 'Upload PDF'}
+                actionProps={{ 'data-home-new': 'phone', disabled: uploadBusy, 'aria-haspopup': onSuiteImport ? 'dialog' : undefined }}
                 onAction={() => onSuiteImport ? openNewImport() : onUpload?.()}
                 {...sampleAction}
               />

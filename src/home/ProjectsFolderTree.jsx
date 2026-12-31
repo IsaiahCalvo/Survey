@@ -1433,7 +1433,8 @@ export default function ProjectsFolderTree({
       title="Projects"
       mobileTitle={mobileDrillProject ? (mobileDrillProject.name || 'Untitled project') : null}
       subtitle={subtitle}
-      actions={actions}
+      // No projects at all: no search over nothing, and the page's one button is the empty page's (as Archive).
+      actions={localProjects.length === 0 && !mobileDrillProject ? null : actions}
       userName={user?.name || user?.email?.split('@')[0] || 'You'}
       templatesLocked={templatesLocked}
       mobileSwipeSurfaceRef={mobileSwipeSurfaceRef}

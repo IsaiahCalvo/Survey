@@ -168,6 +168,7 @@
   --panel-bg: var(--surface-2);
   --panel-well: var(--surface-1);
   --shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.45);
+  --shadow-tip: 0 12px 28px rgba(0, 0, 0, 0.45);
   /* The colour of a one-off drop shadow that is not a popover, sheet or
      dialog (a swipe edge, a side drawer, a drag ghost): lighter in light
      mode (html[data-theme="light"]). */
@@ -634,6 +635,7 @@ html[data-look="suite"] {
   --surface-2: #1c1c1e;
   --surface-3: #2c2c2f;
   --shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.5);
+  --shadow-tip: 0 12px 28px rgba(0, 0, 0, 0.45);
   --shadow-sheet: 0 -15px 38px rgba(0, 0, 0, 0.5);
   --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.55);
 
@@ -727,6 +729,8 @@ html[data-theme="light"] {
   --surface-3: #ebebeb;
   --shadow-color: rgba(0, 0, 0, 0.12);
   --shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.12), 0 0 0 1px #ececec;
+  /* A hint draws its own line, so it takes the drop alone. */
+  --shadow-tip: 0 12px 28px rgba(0, 0, 0, 0.12);
   --shadow-sheet: 0 -10px 30px rgba(0, 0, 0, 0.10);
   --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.16);
 
