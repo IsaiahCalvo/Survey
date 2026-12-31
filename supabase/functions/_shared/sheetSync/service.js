@@ -25,6 +25,7 @@
 //     open the file (the linker left, lost access, or their sign-in ended),
 //     so the team keeps its workbook instead of starting a new one.
 import { buildSyncLayout, layoutProblems } from './layout.js';
+import { knownTimeZone } from '../markerRowValues.js';
 import { initialsOf, namedApart, runSheetRound } from './round.js';
 import { encryptToken, decryptToken } from './tokenCrypto.js';
 import { sheetSyncPublicBase } from './publicBase.js';
@@ -744,7 +745,9 @@ function layoutFrom(body, people = []) {
 // The layout a link or sync call asks for. With item tracking on (the app's
 // flag, sent as `tracking`), the people an item can be given to are read
 // here, as the caller sees them, not taken from the device.
-async function layoutFor(ctx, documentId) {
+// `kept` is the link's layout so far: a sheet keeps the time zone it was first
+// given, or two people in two zones would change each other's Changed Dates.
+async function layoutFor(ctx, documentId, kept = null) {
   if (!ctx.body.template || !ctx.body.kit) return null;
   let people = [];
   if (ctx.body.tracking === true) {
@@ -754,7 +757,9 @@ async function layoutFor(ctx, documentId) {
     if (error) throw new SyncError('Could not read who is on this document. Try again in a moment.', 503, 'people_unavailable');
     people = (data || []).map((row) => ({ id: row.user_id, name: row.name || '', email: row.email || '' }));
   }
-  return layoutFrom(ctx.body, people);
+  const layout = layoutFrom(ctx.body, people);
+  const timeZone = kept?.timeZone || knownTimeZone(ctx.body.timeZone);
+  return layout && timeZone ? { ...layout, timeZone } : layout;
 }
 
 async function providerFor(ctx, connectionUserId, provider = 'google') {
@@ -1456,7 +1461,7 @@ async function syncLink(ctx) {
   await requireEditor(ctx, documentId);
   const link = await linkFor(ctx, documentId, templateId);
   if (!link) throw new SyncError('This survey has no linked sheet.', 404, 'not_linked');
-  const layout = await layoutFor(ctx, documentId);
+  const layout = await layoutFor(ctx, documentId, link.layout);
   if (layout && stable(layout) !== stable(link.layout)) {
     // The template changed (new category, line or entity): sync by the new layout.
     await ctx.service.from('sheet_sync_links').update({ layout }).eq('id', link.id);

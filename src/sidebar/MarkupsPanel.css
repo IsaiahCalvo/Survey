@@ -309,6 +309,6 @@
   transition: opacity var(--motion-state) var(--ease-state, ease-out);
 }
 
-.markups-panel__search-clear:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .markups-panel__search-clear:hover { opacity: 1; }
 }

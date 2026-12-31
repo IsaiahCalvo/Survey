@@ -97,6 +97,7 @@ import { WAL_UPDATE_MAX_BYTES, splitYjsUpdate } from './annotationUpdateSplit.js
 import { carryOverLegacyMarks, legacyCarryOverChangedCount } from './legacyMarksCarryOver.js';
 import { compactAnnotationStore } from './annotationStoreCompaction.js';
 import { syncTrace } from './syncTrace.js';
+import { shareWithOtherTabs } from './otherTabs.js';
 import {
   acquireLiveBus,
   base64ToBytes,
@@ -516,6 +517,7 @@ export async function openAnnotationDoc({
   // Tests shorten these: { expireMs, sweepMs, editExpireMs }.
   livePreviewTimings = null,
   snapshotRetryDelayMs = 400,
+  liveJoinPatienceMs = LIVE_JOIN_PATIENCE_MS,
   repairRetryDelayMs = GAP_REPAIR_RETRY_MS,
   outboxStore = null,
   actorUserId,
@@ -606,6 +608,8 @@ export async function openAnnotationDoc({
     catchupChain: Promise.resolve(), // serializes catch-up reads across reconnects
     realtimePhase: useRealtime ? 'connecting' : 'ready',
     realtimeSubscribed: false,
+    withoutLiveTimer: null,
+    caughtUpWithoutLive: false,
     realtimeCatchupGeneration: 0,
     realtimeCatchupRetryTimer: null,
     realtimeCatchupRetryAttempt: 0,
@@ -699,6 +703,7 @@ export async function openAnnotationDoc({
     deleted: false,
     idbProvider: null,
     stopRowNotes: null,     // stops hearing which rows of the log are new
+    stopOtherTabs: null,    // stops telling this device's other tabs (no server)
     notedFromSeq: null,     // lowest seq heard of and not read yet
     notedToSeq: null,       // highest one: a catch-up may cover the lowest only
     notedRowsTimer: null,
@@ -753,6 +758,7 @@ export async function openAnnotationDoc({
     walUpdateMaxBytes: Math.max(1024, Number(walUpdateMaxBytes) || WAL_UPDATE_MAX_BYTES),
     walReadPageRows: Math.max(1, Math.floor(Number(walReadPageRows) || WAL_READ_PAGE_ROWS)),
     snapshotRetryDelayMs,
+    liveJoinPatienceMs,
     repairRetryDelayMs,
     localPersistenceFactory,
     legacyPersistenceFactory,
@@ -1055,6 +1061,17 @@ export async function openAnnotationDoc({
       // notify (see subscribeRealtime).
     };
     activeDoc.on('update', state.onDocUpdate);
+    if (!supabase && state.idbProvider) {
+      state.stopOtherTabs = shareWithOtherTabs({
+        name: persistenceDatabaseName(documentId, actorUserId, state.persistenceGeneration),
+        doc: activeDoc,
+        isEdit: (origin) => origin !== HYDRATE_ORIGIN && !state.destroyed && !state.deleted,
+        onUpdate: (update) => {
+          if (state.destroyed || state.deleted) return;
+          if (applyToLiveDoc(state, update, HYDRATE_ORIGIN)) notifyChange(state);
+        },
+      });
+    }
 
     // Recover side effects from a core erase that survived a prior crash.
     // The consumer runs only after local/cloud hydration and observer wiring,
@@ -1116,6 +1133,7 @@ export async function openAnnotationDoc({
     clearGapRepairTimer(state);
     if (state.onDocUpdate) { try { activeDoc.off('update', state.onDocUpdate); } catch { /* */ } }
     state.stopRowNotes?.();
+    state.stopOtherTabs?.();
     destroyLocalPersistence(state);
     if (state.onPageHide && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('pagehide', state.onPageHide);
@@ -3387,7 +3405,7 @@ function currentSyncStatus(state) {
       ? (
         queueSize > 0
           ? 'pending'
-          : (state.realtimePhase === 'ready' ? 'idle' : 'hydrating')
+          : (state.realtimePhase === 'ready' || state.caughtUpWithoutLive ? 'idle' : 'hydrating')
       )
       : 'error',
     queueSize,
@@ -6184,8 +6202,27 @@ async function writeSnapshotOnce(state, {
   };
 }
 
+// Some company networks let the app through but not live updates. The channel
+// then never answers, and the document said "Saving..." for half a minute after
+// every change, with all of it saved (KAL-1053). After this long the log is read
+// once the ordinary way: what waits is then only what is really unsent.
+const LIVE_JOIN_PATIENCE_MS = 4_000;
+
+function catchUpWithoutLive(state) {
+  const waiting = () => !state.destroyed && !state.closePromise && !state.realtimeSubscribed
+    && state.realtimePhase === 'connecting' && state.syncHealthy;
+  if (!waiting()) return;
+  void catchUpTail(state, { countsAsReconnect: false }).then((caughtUp) => {
+    if (!caughtUp || !waiting()) return;
+    state.caughtUpWithoutLive = true;
+    notifySyncStatus(state);
+  });
+}
+
 function subscribeRealtime(state) {
   acquireLiveChannel(state);
+  state.withoutLiveTimer = setTimeout(() => catchUpWithoutLive(state), state.liveJoinPatienceMs);
+  state.withoutLiveTimer?.unref?.();
   state.stopRowNotes = listenToRowNotes(state.supabase, {
     scope: 'document',
     id: state.documentId,
@@ -6211,6 +6248,7 @@ function subscribeRealtime(state) {
         state.realtimeSubscribed = false;
         state.realtimeCatchupGeneration += 1;
         state.realtimePhase = 'connecting';
+        state.caughtUpWithoutLive = false;
         markSyncHealth(state, false, new Error(`realtime ${String(status).toLowerCase()}`));
       }
     },
@@ -6330,6 +6368,7 @@ function readNotedRows(state) {
 const REALTIME_CATCHUP_RETRY_BASE_MS = 250;
 
 function clearRealtimeCatchupRetry(state) {
+  clearTimeout(state.withoutLiveTimer);
   if (state.realtimeCatchupRetryTimer) clearTimeout(state.realtimeCatchupRetryTimer);
   state.realtimeCatchupRetryTimer = null;
   state.realtimeCatchupRetryAttempt = 0;
@@ -8523,6 +8562,7 @@ function buildHandle(state) {
       // would accumulate one dead observer per open/close cycle.
       if (state.onDocUpdate) { try { state.doc.off('update', state.onDocUpdate); } catch { /* */ } }
       state.stopRowNotes?.();
+      state.stopOtherTabs?.();
       // A close soon after an open: write its receipt and fill the offline
       // copy first.
       await writeOpenReceipt(state);
@@ -8595,6 +8635,7 @@ export async function purgeAnnotationDoc(documentId) {
     notifyChange(state);
     destroyLocalPersistence(state);
     state.stopRowNotes?.();
+    state.stopOtherTabs?.();
     state.stopRowNotes = null;
   }
 

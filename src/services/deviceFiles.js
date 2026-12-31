@@ -21,6 +21,7 @@
  */
 
 import { readStoredBytes, storableBytes, storeTimeFor } from '../utils/storedBytes.js';
+import { tellOtherTabs } from './deviceFilesTabs.js';
 
 const DB_NAME = 'survey-device-files-v1';
 const DB_VERSION = 1;
@@ -330,6 +331,7 @@ export function deviceFiles() {
     shared = createDeviceFiles({
       onChange: () => {
         try { globalThis.dispatchEvent?.(new CustomEvent(DEVICE_FILES_CHANGED_EVENT)); } catch { /* no DOM */ }
+        tellOtherTabs({ changed: true });
       },
     });
   }

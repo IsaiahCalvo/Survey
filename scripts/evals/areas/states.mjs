@@ -57,6 +57,17 @@ async function scan(t, page, within, theme) {
   }
   return { count: all.length, wrong };
 }
+/** A finger's tap leaves :hover on a button: with nothing that hovers, it may not change its look. */
+async function tapped(page, within) {
+  await page.evaluate(LIST, within);
+  const looks = () => page.evaluate(() => [...document.querySelectorAll('[data-eval-state]')].map((e) => { const s = getComputedStyle(e); return { name: (e.getAttribute('aria-label') || e.textContent.trim() || '?').slice(0, 30), look: [s.backgroundColor, s.color, s.borderColor, s.boxShadow, s.transform, s.opacity, s.textDecorationLine].join(' ') }; }));
+  const still = await page.addStyleTag({ content: '*{transition:none!important}' }); const rest = await looks();
+  const cdp = await page.context().newCDPSession(page); await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+  const { root } = await cdp.send('DOM.getDocument'); const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '[data-eval-state]' });
+  for (const nodeId of nodeIds) await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] });
+  const after = await looks(); await cdp.detach(); await still.evaluate((e) => e.remove());
+  return { count: rest.length, wrong: rest.flatMap(({ name, look }, i) => (after[i]?.look === look ? [] : [`${name}: still lit after a tap`])) };
+}
 const PANEL = '.left-rail__panel'; const MENU = '[role=menu],[data-annotation-context-menu]'; const WINDOW = '[role=dialog]';
 const right = async (t, page, x, y) => { const at = await t.at(page, x, y); await page.mouse.click(at.x, at.y, { button: 'right' }); };
 const row = (page, name) => page.getByRole('menuitem').filter({ hasText: name }).filter({ visible: true }).first();
@@ -114,7 +125,9 @@ const PARTS = {
     panel('Search text', async (t, page) => { await page.keyboard.type('Sheet'); await t.wait(600); }),
   ],
 };
-export default Object.entries(PARTS).flatMap(([part, scenes]) => ['dark', 'light'].map((theme) => ({ name: `every button shows its hover and its press: ${part}, ${theme}`, kind: 'look', run: async (t) => {
+const FINGER = { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true };
+const LOOKS = [['dark'], ['light'], ['dark', true]];
+export default Object.entries(PARTS).flatMap(([part, scenes]) => LOOKS.map(([theme, finger]) => ({ name: finger ? `a finger’s tap leaves no button lit: ${part}` : `every button shows its hover and its press: ${part}, ${theme}`, kind: 'look', run: async (t) => {
   const user = await t.makeUser('states'); if (!(await t.rows('projects', t.admin.from('projects').select('id').eq('user_id', user.id).limit(1))).length) await t.makeProject(user, 'Tower');
   if (!(await t.rows('documents', t.admin.from('documents').select('id').eq('user_id', user.id).eq('name', 'States.pdf').limit(1))).length) await t.makeDoc(user, { name: 'States.pdf', pdf: await t.plainPdf(3) });
   // The files of earlier runs make Home slow and its list long.
@@ -123,8 +136,8 @@ export default Object.entries(PARTS).flatMap(([part, scenes]) => ['dark', 'light
   // Three windows at a time: all at once is too much for a small machine.
   const todo = [...scenes]; const next = async () => { while (todo.length) await one(todo.shift()); };
   const one = async ([name, where, within, go]) => {
-    const page = await t.openWindow({ user, theme }); if (where === 'home') { await t.homeReady(page); await t.wait(2600); } else { await t.openDoc(page, await t.makeDoc(user, { name: `States ${name}.pdf`, pdf: await t.plainPdf(3) })); await t.drawn(page); }
-    await go(t, page); await t.wait(where === 'home' ? 1300 : 700); const got = await scan(t, page, within, theme); count += got.count; wrong.push(...got.wrong.map((w) => `${name}, ${w}`)); if (!got.count) wrong.push(`${name}: nothing opened`); await page.context().close();
+    const page = await t.openWindow({ user, theme, ...(finger && { context: FINGER }) }); if (where === 'home') { await t.homeReady(page); await t.wait(2600); } else { await t.openDoc(page, await t.makeDoc(user, { name: `States ${name}.pdf`, pdf: await t.plainPdf(3) })); await t.drawn(page); }
+    await go(t, page); await t.wait(where === 'home' ? 1300 : 700); const got = finger ? await tapped(page, within) : await scan(t, page, within, theme); count += got.count; wrong.push(...got.wrong.map((w) => `${name}, ${w}`)); if (!got.count) wrong.push(`${name}: nothing opened`); await page.context().close();
   };
   await Promise.all([next(), next(), next()]);
   return { score: count ? Math.max(0, 1 - wrong.length / count) : 0, note: wrong.slice(0, 40).join('; ') || `${count} buttons` };

@@ -232,6 +232,29 @@ test('status is not Up to date until realtime join and its catch-up sweep finish
   await handle.destroy();
 });
 
+test('a network that blocks live updates still reaches Up to date, once the log was read', async () => {
+  const supabase = makeSupabase();
+  const doc = new Y.Doc();
+  const open = (documentId, into) => openAnnotationDoc({ actorUserId: 'test-actor',
+    documentId, supabase, clientId: 'me', liveJoinPatienceMs: 20,
+    enableLocal: false, enableRealtime: true, doc: into,
+  });
+  const later = () => new Promise((resolve) => { setTimeout(resolve, 80); });
+  const handle = await open('doc-no-live', doc);
+  assert.notEqual(handle.getSyncStatus().stage, 'idle');
+  supabase.log.push({ seq: 1, data: makeRemoteOpHex('theirs'), client_id: 'other-device' });
+  await later();
+  assert.equal(handle.getSyncStatus().stage, 'idle');
+  assert.ok(doc.getMap('marks').has('theirs'), 'what came in since the open was read first');
+  await handle.destroy();
+
+  supabase.failTailReads = true;
+  const refused = await open('doc-no-live-no-read', new Y.Doc()).catch(() => null);
+  await later();
+  assert.notEqual(refused?.getSyncStatus().stage, 'idle', 'a log that could not be read is not Up to date');
+  await refused?.destroy();
+});
+
 test('failed catch-up cannot report Up to date', async () => {
   const supabase = makeSupabase();
   const handle = await openAnnotationDoc({ actorUserId: 'test-actor',

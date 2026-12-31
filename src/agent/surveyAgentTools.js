@@ -8,6 +8,7 @@ import { APP_ONLY_KINDS, answerSetFor, isItemIssue, itemAnswerHint, itemAnswerSp
 import { categoriesOf, checklistOf, entitiesOf, itemText, modulesOf } from '../services/templateConfigShape.js';
 import { MARK_COLOR_HEX, normalizeItemName, scoreItemName } from '../../supabase/functions/_shared/surveyAgentSpec.js';
 import { markBox, visiblePageBox } from './planView.js';
+import { localToday } from '../../supabase/functions/_shared/kitShape.js';
 import { answerSetMeaning, moduleKind, moduleMeaning } from '../../supabase/functions/_shared/surveyAgentMeaning.js';
 import { boundsCover, findDescribedOnPages, markerBoxAroundTag, tagShape } from './planText.js';
 import { floorNumberOf, kindFromWord, parseDescribedTarget, scoreDescribedTag, templateKinds, wingLetterOf } from './spokenTag.js';
@@ -355,6 +356,9 @@ function heldText(notSaid, faultOnly, faultHeld, fault, set) {
 function noteFaultText(lines) {
   return `Left open: ${lines.map((t) => `"${t}"`).join(', ')}, because this item's note says there is a fault there. Tell them, and ask if it is fixed.`;
 }
+
+/** The day here, as "2026-12-31 (Thursday)". */
+export const todayWords = (now = new Date()) => `${localToday(now)} (${now.toLocaleDateString('en-US', { weekday: 'long' })})`;
 
 export function createSurveyAgentToolbox({
   getBridge = () => surveyAgentBridge.current,
@@ -966,6 +970,8 @@ export function createSurveyAgentToolbox({
           modules: allModules.map((m) => ({ name: m.name || null, kind: moduleKind(m.name), meaning: moduleMeaning(m.name) })),
           current_module: current ? current.name || null : null,
           selected_item: selected ? { id: b.selectedMarkerId, name: nameOf(selected) } : null,
+          // A model does not know the day: "filled today", "expires in June".
+          ...(list.some(({ category }) => activeChecklist(category).some((item) => itemKind(item) === 'date')) ? { today: todayWords() } : {}),
           page_on_screen: b.getCurrentPage?.() || null,
           can_edit: b.canEdit !== false,
           ...(offered ? { template_editable: templateEditable(b) } : {}),

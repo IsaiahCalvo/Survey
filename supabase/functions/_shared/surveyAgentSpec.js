@@ -167,7 +167,7 @@ export function buildSurveyAgentTools(answerValues, { annotations = false, marku
   // A template with typed lines (answer_kind in get_survey_context) cannot
   // hold set_answers values to the answer list.
   const answerValue = typedLines
-    ? { type: 'string', description: `One of ${answers.join(', ')}; for a line with an answer_kind: text, what was said; number or count, the number only (no unit); score, a whole number on its scale (1 to scale); date, YYYY-MM-DD; many, any of its options joined with commas.` }
+    ? { type: 'string', description: `One of ${answers.join(', ')}; for a line with an answer_kind: text, what was said; number or count, the number only (no unit); score, a whole number on its scale (1 to scale); date, YYYY-MM-DD (work out "today" or "next June" from today in the survey context); many, any of its options joined with commas.` }
     : { type: 'string', enum: answers };
   const tool = (name, description, properties = {}, required = []) => ({
     type: 'function',

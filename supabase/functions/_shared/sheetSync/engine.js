@@ -256,7 +256,7 @@ const FORMER_MEMBER = 'Former member';
  * plus its tracking cells (`layout.people` names who it is assigned to).
  */
 export function appRecordOf(marker, scope, layout = null) {
-  const rec = buildMarkerRowValues({ marker, checklistItems: checklistOfScope(scope), moduleData: {} });
+  const rec = buildMarkerRowValues({ marker, checklistItems: checklistOfScope(scope), moduleData: {}, timeZone: layout?.timeZone || null });
   if (layout?.tracking) {
     const t = trackingOf(marker);
     rec.status = TRACKING_STATUSES.find((s) => s.value === t.status).label;

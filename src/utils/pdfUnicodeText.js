@@ -224,9 +224,18 @@ export const UNICODE_FALLBACK_FONTS = [
 // Zero-width formatting characters. They carry no glyph of their own, so a
 // font that lacks them must not force a run split — they are simply dropped
 // from the drawn run (the true text still ships in /Contents).
-const FORMAT_CODE_POINTS = new Set([0x200b, 0x200c, 0x200d, 0xfeff]);
+const JOINERS = new Set([0x200c, 0x200d]);
 const isFormatCodePoint = (codePoint) => (
-  FORMAT_CODE_POINTS.has(codePoint) || (codePoint >= 0xfe00 && codePoint <= 0xfe0f)
+  JOINERS.has(codePoint) || isUnseen(codePoint) || (codePoint >= 0xfe00 && codePoint <= 0xfe0f)
+);
+// Signs no page ever shows: soft hyphens, direction marks, control signs. Some
+// fonts do have a sign for them, so "12/30/2026" copied from a file's
+// properties was drawn "12 / 30 / 2026", and a soft hyphen as "-".
+const isUnseen = (codePoint) => (
+  (codePoint < 0x20 && codePoint !== 0x09) || (codePoint >= 0x7f && codePoint <= 0x9f)
+  || codePoint === 0xad || codePoint === 0x200b || codePoint === 0xfeff
+  || (codePoint >= 0x200e && codePoint <= 0x200f) || (codePoint >= 0x2028 && codePoint <= 0x202e)
+  || (codePoint >= 0x2060 && codePoint <= 0x206f)
 );
 
 // Deliberately NOT a `typeof window` check: the export tests run in Node with a
@@ -677,7 +686,8 @@ export async function embedUnicodeFallbackFonts(pdfDoc, {
  *   { text: ' ', font, gapEm }      — a tab: a space that is `gapEm` wide
  */
 export function buildTextFontRuns(text, primaryFont, fallbacks = [], options = {}) {
-  const source = String(text ?? '');
+  // U+2028 and U+2029 stand as a space on screen.
+  const source = String(text ?? '').replace(/[\u2028\u2029]/g, ' ');
   const runs = [];
   const dropped = [];
   if (!source || !primaryFont) return { runs, dropped };
@@ -722,6 +732,11 @@ export function buildTextFontRuns(text, primaryFont, fallbacks = [], options = {
         continue;
       }
       const codePoint = character.codePointAt(0);
+      // Between Indian or Arabic letters a joiner shapes them; elsewhere it is nothing.
+      if (isUnseen(codePoint) || (JOINERS.has(codePoint) && !(current && shapedFaces.has(current.font)))) {
+        position += character.length;
+        continue;
+      }
       let font = fontCoversCodePoint(primaryFont, codePoint) ? primaryFont : null;
       if (!font) {
         for (const fallback of fallbacks) {

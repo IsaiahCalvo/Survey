@@ -15,6 +15,8 @@ import {
   DEVICE_FILE_LEAVE_EVENT,
   isDeviceDocumentId,
 } from '../services/deviceFiles.js';
+import { hearOtherTabs, tellOtherTabs } from '../services/deviceFilesTabs.js';
+import { showToast } from '../utils/toast.js';
 
 export const deviceFilesOn = () => isFeatureOn('device-files');
 
@@ -42,7 +44,9 @@ export async function replaceDeviceFilePages(file) {
   const pageCount = await Promise.all([import('./pdfUploadWork.js'), import('../utils/pdfWorkerConfig.js')])
     .then(([{ readPdfPageCount }, { loadPdfjs }]) => readPdfPageCount(file, { readBlobAsArrayBuffer: (blob) => blob.arrayBuffer(), loadPdfjs }))
     .catch(() => undefined);
-  return deviceFiles().replaceBytes(file.id, file, { pageCount });
+  const saved = await deviceFiles().replaceBytes(file.id, file, { pageCount });
+  if (saved) tellOtherTabs({ leave: { id: file.id, why: 'pages' } });
+  return saved;
 }
 
 /** A File for a device-file row, ready for the viewer; null if it is gone. */
@@ -108,11 +112,33 @@ async function carryMarksToCloud({ update, documentId, actorUserId, supabase }) 
 
 /* Close this device file's open tabs before its marks are read, so nothing
    drawn afterwards lands on a copy that is about to go. True if any closed. */
-function leaveOpenTabs(deviceId) {
+function leaveTabsHere(deviceId) {
   const detail = { deviceId, closed: false };
   try { globalThis.dispatchEvent?.(new CustomEvent(DEVICE_FILE_LEAVE_EVENT, { detail })); } catch { /* no DOM */ }
   return detail.closed;
 }
+function leaveOpenTabs(deviceId, why = 'deleted') {
+  tellOtherTabs({ leave: { id: deviceId, why } });
+  return leaveTabsHere(deviceId);
+}
+
+/* What another browser tab did to a file that may be open here. */
+const LEFT_BECAUSE = {
+  deleted: 'This file was deleted in another tab of your browser.',
+  account: 'This file was saved to your account in another tab of your browser. Open it from Documents.',
+  pages: 'The pages of this file changed in another tab of your browser. Open it again to see them.',
+};
+/* This tab is the one behind: a message shown now would be gone before anyone sees it. */
+function whenLookedAt(say) {
+  if (!document.hidden) { say(); return; }
+  const onSeen = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', onSeen); say(); };
+  document.addEventListener('visibilitychange', onSeen);
+}
+hearOtherTabs(({ changed, renamed, leave }) => {
+  if (renamed) confirmLocalRename(renamed.id, beginLocalRename(renamed.id, renamed.name));
+  if (leave && leaveTabsHere(leave.id)) whenLookedAt(() => showToast(LEFT_BECAUSE[leave.why] || LEFT_BECAUSE.deleted, 'info'));
+  if (changed) try { globalThis.dispatchEvent?.(new CustomEvent(DEVICE_FILES_CHANGED_EVENT)); } catch { /* no DOM */ }
+});
 const settle = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -129,10 +155,11 @@ export async function saveDeviceFileToAccount({ row, user, supabase, upload }) {
   const file = new File([kept.bytes], kept.row.name, { type: 'application/pdf' });
   const documentId = await upload(file);
   if (!documentId) return { ok: false, reason: 'upload' };
-  const closedTabs = leaveOpenTabs(row.id);
+  const closedTabs = leaveOpenTabs(row.id, 'account');
   // The viewer lets go of its store as it unmounts; the marks stay in the
-  // shared in-memory document, so this read still sees the last stroke.
-  if (closedTabs) await settle(250);
+  // shared in-memory document, so this read still sees the last stroke. (A
+  // tab of the browser that had it open stores its last one in this time.)
+  await settle(250);
   try {
     const update = await readDeviceMarks(row.id);
     const accepted = await carryMarksToCloud({ update, documentId, actorUserId: user.id, supabase });
@@ -163,7 +190,10 @@ export async function renameDeviceFile(row, nextName) {
   if (!isDeviceDocumentId(row?.id) || !name) return false;
   const token = beginLocalRename(row.id, name);
   const saved = await deviceFiles().update(row.id, { name });
-  if (saved) confirmLocalRename(row.id, token);
+  if (saved) {
+    confirmLocalRename(row.id, token);
+    tellOtherTabs({ renamed: { id: row.id, name } });
+  }
   else failLocalRename(row.id, token, row.name);
   return Boolean(saved);
 }

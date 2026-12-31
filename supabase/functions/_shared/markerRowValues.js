@@ -40,6 +40,38 @@ export const resolveMarkerModuleData = ({
   return (match && match[moduleDataKey]) || {};
 };
 
+// One per time zone: making one is slow, and a sheet asks thousands of times.
+const dayWriters = new Map();
+const dayWriterFor = (timeZone) => {
+  if (!dayWriters.has(timeZone)) dayWriters.set(timeZone, new Intl.DateTimeFormat('en-US', { timeZone }));
+  return dayWriters.get(timeZone);
+};
+
+/**
+ * A marker's Changed Date as the day it was where the people are, "M/D/YYYY".
+ * The browser goes by its own clock. The server's clock is UTC, so it is told
+ * the time zone: without it, work done after 7 pm in New York was written into
+ * the live sheet as the next day. A value that is only a day (no time) is that
+ * day in every time zone.
+ */
+export const changedDay = (raw, timeZone = null) => {
+  if (!raw) return '';
+  const words = String(raw).trim();
+  let day = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(words);
+  if (day) return `${+day[2]}/${+day[3]}/${day[1]}`;
+  day = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(words);
+  if (day) return `${+day[1]}/${+day[2]}/${day[3]}`;
+  const at = new Date(raw);
+  if (Number.isNaN(at.getTime())) return '';
+  return timeZone ? dayWriterFor(timeZone).format(at) : at.toLocaleDateString('en-US');
+};
+
+/** A time zone name this computer knows ("America/New_York"), else null. */
+export const knownTimeZone = (name) => {
+  if (typeof name !== 'string' || !name || name.length > 64) return null;
+  try { return new Intl.DateTimeFormat('en-US', { timeZone: name }).resolvedOptions().timeZone; } catch { return null; }
+};
+
 /**
  * Build the visible Excel-row values for one Survey Marker. The strings produced here are the
  * literal cell contents the export writes and the import reads back.
@@ -48,13 +80,11 @@ export const resolveMarkerModuleData = ({
  * @param {object} params.marker          the Survey Marker (export passes it metadata-ensured)
  * @param {Array}  [params.checklistItems] the category's checklist items ([{id, text}, ...])
  * @param {object} [params.moduleData]    the entity-fallback block from resolveMarkerModuleData
+ * @param {string} [params.timeZone]      whose day Changed Date is (the server passes the sheet's)
  * @returns {{changedBy:string, changedDate:string, item:string, entity:string, notes:string,
  *           answers:Object<string,string>}}
  */
-export const buildMarkerRowValues = ({ marker = {}, checklistItems = [], moduleData = {} } = {}) => {
-  const changedDateRaw = marker?.changedDate || '';
-  // Same MM/DD/YYYY formatting the export writes into the Changed Date cell.
-  const formattedDate = changedDateRaw ? new Date(changedDateRaw).toLocaleDateString('en-US') : '';
+export const buildMarkerRowValues = ({ marker = {}, checklistItems = [], moduleData = {}, timeZone = null } = {}) => {
 
   const responses = marker?.checklistResponses || {};
   const answers = {};
@@ -65,7 +95,7 @@ export const buildMarkerRowValues = ({ marker = {}, checklistItems = [], moduleD
 
   return {
     changedBy: marker?.changedBy || '',
-    changedDate: formattedDate,
+    changedDate: changedDay(marker?.changedDate, timeZone),
     item: marker?.name || '',
     entity: marker?.entityName || moduleData?.entityName || '',
     notes: marker?.note?.text || '',
