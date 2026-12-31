@@ -286,9 +286,11 @@ function besideSidePanels(bounds) {
 export function aboveOwnPinnedDock(bounds) {
   if (!bounds) return bounds;
   let next = bounds;
-  // Then the chips that stand over those: the bar covered "Set scale" and
-  // "Show" (marks hidden), and took their taps.
-  for (const selector of ['.mobile-pdf-dock', '.pinned-dock-shell.is-phone', '.marks-hidden-chip', '.measure-no-scale-chip']) {
+  // Then the chip that stands over those: the bar covered "Show" (marks
+  // hidden) and took its taps. Never the "No scale set" chip: that one steps
+  // over the bar (phoneBarChip.js). With both giving way they swapped places at
+  // every look, so a tap on the bar landed on the page (KAL-1064).
+  for (const selector of ['.mobile-pdf-dock', '.pinned-dock-shell.is-phone', '.marks-hidden-chip']) {
     const node = shownElement(selector);
     const rect = node?.getBoundingClientRect?.();
     if (!rect || !(rect.height > 0)) continue;

@@ -40,5 +40,7 @@ test('KAL-962: the phone bar always docks at the foot of the page area, above th
   assert.match(src, /const dockedNow = phoneNow \|\| \(dockOnRef\.current && isSelectionBarDocked\(\)\);/);
   assert.match(src, /dockedBarPosition\(room,/);
   assert.match(src, /const room = phoneNow \? aboveOwnPinnedDock\(bounds\) : bounds;/);
-  assert.match(src, /\['\.mobile-pdf-dock', '\.pinned-dock-shell\.is-phone', '\.marks-hidden-chip', '\.measure-no-scale-chip'\]/);
+  assert.match(src, /\['\.mobile-pdf-dock', '\.pinned-dock-shell\.is-phone', '\.marks-hidden-chip'\]/);
+  // The scale chip steps over the bar, so the bar must not step over the chip:
+  // both at once swapped places and a tap on the bar missed (KAL-1064).
 });
