@@ -78,7 +78,7 @@ export default function HyperlinkSheet({
       <SheetTakeover open={picking}>
         <SheetColorPicker
           insideSelector=".mobile-tool-sheet"
-          config={{ title: 'Color', color, opacity: 1, showOpacity: false, onChange: (hex) => onColor(hex) }}
+          config={{ title: 'Color', color, opacity: 1, showOpacity: false, firstPreset: 'none', onChange: (hex) => onColor(hex) }}
           onDone={() => setPicking(false)}
         />
       </SheetTakeover>

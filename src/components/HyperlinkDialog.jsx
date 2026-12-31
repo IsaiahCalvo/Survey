@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from './DialogCard.jsx';
 import ButtonGroup from './ButtonGroup.jsx';
 import { LINK_COLORS, LINK_DEFAULT_COLOR, LINK_STYLES, LINK_TARGETS, resolveLinkInput } from '../utils/linkTool.js';
+import AnyColorSwatch from './AnyColorSwatch.jsx';
 import { useTooltip } from './Tooltip';
 import usePhoneLayout from '../hooks/usePhoneLayout.js';
 import HyperlinkSheet from '../mobile/HyperlinkSheet.jsx';
@@ -191,6 +192,7 @@ export default function HyperlinkDialog({
             />
           );
         })}
+        <AnyColorSwatch color={color} own={!LINK_COLORS.some((c) => c.color.toLowerCase() === color.toLowerCase())} onColor={setColor} />
       </div>
     </DialogCard>
   );

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
     RECENT_COLORS_KEY, RECENT_COLORS_MAX, pushRecentColor, loadRecentColors, rememberRecentColor, normaliseRecentColor, hexDigits,
+    recentColorsNow, watchRecentColors,
 } from '../src/utils/recentColors.js';
 
 const memoryStorage = () => {
@@ -48,4 +49,34 @@ test('the hex box keeps the hex digits of what was typed or pasted', () => {
     assert.equal(hexDigits(null), '');
     const picker = readFileSync(new URL('../src/components/CompactColorPicker.jsx', import.meta.url), 'utf8');
     assert.match(picker, /const val = hexDigits\(e\.target\.value\)/);
+});
+
+test('one visit to the picker leaves one recent colour, and every row hears of it', () => {
+    const s = memoryStorage();
+    let told = 0;
+    const stop = watchRecentColors(() => { told += 1; });
+    rememberRecentColor('#AAAAAA', s);
+    rememberRecentColor('#BBBBBB', s);
+    // Still trying shades: the second of this visit takes the first one's place.
+    assert.deepEqual(rememberRecentColor('#CCCCCC', s, { instead: '#BBBBBB' }), ['#CCCCCC', '#AAAAAA']);
+    assert.equal(recentColorsNow(), recentColorsNow(), 'the same list until it changes');
+    assert.deepEqual(recentColorsNow(), ['#CCCCCC', '#AAAAAA']);
+    assert.equal(told, 3);
+    stop();
+    rememberRecentColor('#DDDDDD', s);
+    assert.equal(told, 3);
+});
+
+test('wherever a color is chosen there is a way to any color (owner 2026-12-31)', () => {
+    const read = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+    for (const path of ['StickyNoteHost', 'HyperlinkDialog', 'SignatureCard', 'MeasureEditPopover']) {
+        assert.match(read(`components/${path}.jsx`), /<AnyColorSwatch/, path);
+    }
+    for (const path of ['StickyNoteSheet', 'HyperlinkSheet', 'SignatureSheet', 'MeasureEditSheet']) {
+        const sheet = read(`mobile/${path}.jsx`);
+        assert.match(sheet, /<SheetColorPicker/, path);
+        // Every row of set colors on the sheet ends in the picker.
+        const rows = sheet.match(/<Sheet(PlainSwatches|SwatchRow)[\s\S]*?\/>/g) || [];
+        assert.ok(rows.length && rows.every((row) => /onCustom=/.test(row)), path);
+    }
 });

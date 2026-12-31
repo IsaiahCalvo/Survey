@@ -204,6 +204,15 @@ export function nextCounterSeriesLabel(list, from = list.length + 1) {
   return `Count ${number}`;
 }
 
+/** What a duplicated count is called: "Doors copy", then "Doors copy 2". */
+export function copiedCounterSeriesLabel(list, label) {
+  const taken = new Set(list.map((entry) => entry.label.toLowerCase()));
+  const base = `${label.replace(/ copy( \d+)?$/i, '')} copy`.slice(0, 76);
+  let name = base;
+  for (let n = 2; taken.has(name.toLowerCase()); n += 1) name = `${base} ${n}`;
+  return name;
+}
+
 /**
  * The page writes that put the counts in `orderedIds` order (the counts list's
  * drag to reorder): every pin gets data.seriesOrder, its count's place. A count

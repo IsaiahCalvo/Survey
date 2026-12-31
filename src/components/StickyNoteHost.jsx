@@ -10,6 +10,7 @@
  * The mark and its rules: utils/stickyNote.js. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import DialogCard, { DIALOG_LABEL_STYLE } from './DialogCard.jsx';
+import AnyColorSwatch, { ANY_COLOR_PICKER } from './AnyColorSwatch.jsx';
 import { useTooltip } from './Tooltip';
 import './StickyNoteHost.css';
 import usePhoneLayout from '../hooks/usePhoneLayout.js';
@@ -20,6 +21,7 @@ import {
   NOTE_COLORS,
   NOTE_EDIT_EVENT,
   NOTE_TEXT_MAX,
+  isOwnNoteColor,
   STICKY_NOTE_TOOL_ID,
   readNoteLastColor,
   saveNoteLastColor,
@@ -47,7 +49,7 @@ export function StickyNoteDialog({ open, mode = 'create', initial = null, readOn
     const frame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(focusField) : 0;
     const onFocusIn = (event) => {
       const card = fieldRef.current?.closest?.('[role="dialog"]');
-      if (!card || card.contains(event.target)) return;
+      if (!card || card.contains(event.target) || event.target?.closest?.(ANY_COLOR_PICKER)) return;
       focusField();
     };
     document.addEventListener('focusin', onFocusIn, true);
@@ -139,6 +141,7 @@ export function StickyNoteDialog({ open, mode = 'create', initial = null, readOn
                 onClick={() => setColor(c.hex)}
               />
             ))}
+            <AnyColorSwatch size={26} color={color} own={isOwnNoteColor(color)} onColor={(hex) => setColor(hex.toUpperCase())} />
           </div>
         </>
       )}

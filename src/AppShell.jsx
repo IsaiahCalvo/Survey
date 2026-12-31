@@ -5979,7 +5979,7 @@ export default function App({ devPreviewReturnTab = null }) {
                        so before the first pin (and right after "New") there is
                        no entry to read. The next count's number is the one the
                        next pin will carry: one past however many exist. */
-                    const seriesLabel = activeSeries?.label || nextCounterSeriesLabel(seriesList);
+                    const seriesLabel = activeSeries?.label || bottomToolbarApi.newCounterSeriesName || nextCounterSeriesLabel(seriesList);
                     return toolbarSlot('series', () => (
                       <AnnotationDropdown
                         open={showCounterSeriesMenu}

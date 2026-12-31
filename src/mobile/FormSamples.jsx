@@ -4,6 +4,7 @@
  * as in the tool drawers (ToolSheetSample.jsx).
  */
 import MorphingSvg from '../components/MorphingSvg.jsx';
+import { swatchCheckInk } from '../utils/quickStylePresets.js';
 import { sampleRim } from './ToolSheetSample.jsx';
 
 function Sample({ kind, look = '', rim, children }) {
@@ -34,12 +35,13 @@ export function LinkSample({ style, color }) {
 }
 
 export function NoteSample({ color, words }) {
+  const ink = swatchCheckInk(color);
   const lines = [32, 32, words > 24 ? 22 : 12].slice(0, words ? 3 : 0);
   return (
     <Sample kind="note" look={String(lines.length ? lines[2] : 0)}>
       <path data-m="note" d="M146.500 20H198.500V58L184.500 72H146.500Z" fill={color} />
-      <path data-m="fold" d="M198.500 58H184.500V72Z" fill="black" fillOpacity="0.2" />
-      {lines.map((long, i) => <path key={i} data-m={`line${i}`} d={`M156.500 ${34 + i * 9}h${long}`} fill="none" stroke="black" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" />)}
+      <path data-m="fold" d="M198.500 58H184.500V72Z" fill={ink} fillOpacity="0.2" />
+      {lines.map((long, i) => <path key={i} data-m={`line${i}`} d={`M156.500 ${34 + i * 9}h${long}`} fill="none" stroke={ink} strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" />)}
     </Sample>
   );
 }

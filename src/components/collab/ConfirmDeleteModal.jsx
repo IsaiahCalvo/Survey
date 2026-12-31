@@ -35,7 +35,9 @@ export function ConfirmDeleteModal({ plan, onConfirm, onCancel }) {
   if (plan.mode !== 'counter-series') return null;
 
   const heading = `Delete ${plan.seriesLabel || 'this count'}?`;
-  const body = `This will delete all ${plan.count} pins in this count across the document. This can be undone.`;
+  const body = plan.count === 1
+    ? 'This will delete the 1 pin in this count. This can be undone.'
+    : `This will delete all ${plan.count} pins in this count across the document. This can be undone.`;
   const primaryLabel = 'Delete count';
 
   // UX: stop background pointer events from bleeding through the backdrop —

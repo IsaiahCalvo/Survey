@@ -56,7 +56,7 @@ function CounterPinGlyph({ fill, numberColor, label }) {
  * the app's other colour popovers (owner 2026-11-09: "the dropdown is
  * massive"); the classic menu keeps its old width. */
 export function counterSeriesMenuWidth() {
-  return isFeatureOn('counter-list') ? 'min(248px, calc(100vw - 24px))' : 'min(300px, calc(100vw - 24px))';
+  return isFeatureOn('counter-list') ? 'min(272px, calc(100vw - 24px))' : 'min(300px, calc(100vw - 24px))';
 }
 
 // The counts list under the counter tool's series pill (and the phone's).
@@ -71,7 +71,7 @@ export default function CounterSeriesMenu(props) {
  * The counts list (beta 'counter-list', owner 2026-10-26: "it doesn't even
  * look like it's integrated with the app"). One row per count, in the app's
  * own list grammar (the Spaces and Templates lists):
- *   [grip] [pin] Name ........ 12 pins [rename] [delete]
+ *   [grip] [pin] Name .. 12 pins [rename] [duplicate] [delete]
  * - Press the name to continue that count (the counter tool arms on it).
  * - The pin is the count's own pin, drawn in its pin colour with a number in
  *   its number colour. Press it to fold the shared colour picker open under
@@ -286,6 +286,15 @@ function CounterSeriesList({ api, onClose }) {
                   >
                     <Icon name={renaming === series.seriesId ? 'check' : 'edit'} size={14} color="currentColor" />
                   </button>
+                  {api.onDuplicateCounterSeries && <button
+                    type="button"
+                    className="counter-list__icon"
+                    aria-label={`Duplicate ${series.label}`}
+                    {...tip('Duplicate, with no pins', 'below')}
+                    onClick={() => { api.onDuplicateCounterSeries(series.seriesId); api.setActiveTool?.('counter'); onClose?.(); }}
+                  >
+                    <Icon name="copy" size={14} color="currentColor" />
+                  </button>}
                   <button
                     type="button"
                     className="counter-list__icon is-danger"
@@ -396,7 +405,7 @@ export function CounterSeriesPicker({ api, width }) {
   const [open, setOpen] = useState(false);
   const rows = api.counterSeriesList || [];
   useEffect(() => setOpen(false), [api.__ownerToken]);
-  const label = rows.find(series => series.seriesId === api.activeCounterSeriesId)?.label || nextCounterSeriesLabel(rows);
+  const label = rows.find(series => series.seriesId === api.activeCounterSeriesId)?.label || api.newCounterSeriesName || nextCounterSeriesLabel(rows);
   return <AnnotationDropdown open={open} onOpenChange={setOpen} label="Counter series" triggerContent={label} width={width} contentWidth="min(300px, calc(100vw - 24px))" dataMarker="data-counter-series-menu" className="counter-series-picker--mobile">
     {open && <CounterSeriesMenu api={api} onClose={() => setOpen(false)} />}
   </AnnotationDropdown>;

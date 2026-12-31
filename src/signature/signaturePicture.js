@@ -8,11 +8,12 @@ export const SIGNATURE_INKS = Object.freeze([
   { id: 'blue', label: 'Blue', hex: '#1f3fbf' },
   { id: 'red', label: 'Red', hex: '#c62828' },
 ]);
-export const SIGNATURE_WIDTHS = Object.freeze([
-  { id: 'thin', label: 'Thin', px: 1.5 },
-  { id: 'medium', label: 'Medium', px: 2.5 },
-  { id: 'thick', label: 'Thick', px: 4 },
-]);
+// The line a drawn one is written with, and the size a typed one is set in
+// (owner 2026-12-31: any color, "a slider and an input field for the font size").
+// `stops` are the numbers under the slider.
+export const SIGNATURE_WIDTH = Object.freeze({ stops: Object.freeze([1, 2, 3, 4, 6, 8]), start: 2.5, decimals: 1 });
+export const SIGNATURE_SIZE = Object.freeze({ stops: Object.freeze([16, 24, 36, 48, 72, 96]), start: 48, decimals: 0 });
+export const isOwnInk = (hex) => !SIGNATURE_INKS.some((ink) => ink.hex.toLowerCase() === String(hex).toLowerCase());
 // Typed styles, in fonts the app carries (signatureFonts.css). `grow` evens
 // them out: one hand is drawn smaller in its font than the others.
 export const SIGNATURE_FONTS = Object.freeze([
@@ -113,7 +114,7 @@ export async function signatureFontReady(fontId, text) {
 }
 
 /** Typed text in one of the styles, as a trimmed picture; null for blank text. */
-export function typedSignature(text, { fontId, ink, size = 44, scale = 2 }) {
+export function typedSignature(text, { fontId, ink, size = SIGNATURE_SIZE.start, scale = 2 }) {
   const value = String(text || '').trim();
   if (!value) return null;
   const canvas = document.createElement('canvas');
