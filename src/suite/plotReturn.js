@@ -18,7 +18,7 @@ import {
 import { movedStaysWords } from './movedDrawings.js';
 import { ownPagesWords, stayedWords } from './sourcePages.js';
 import { factsKept, factsToTell } from './markFacts.js';
-import { changedParts, markPrint, surveyMarkups } from './surveyMarkup.js';
+import { changedParts, markPrint, printToTell, surveyMarkups } from './surveyMarkup.js';
 import {
   MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
 } from '../utils/measure/measureScale.js';
@@ -72,7 +72,7 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
         // Plot may have taken what it looked like in between, so it hears that the crew put it back.
         if (asCame && same(toldMarks?.[id], cameAs(entry))) undone.add(back);
         else if (asCame) untouched.add(id);
-        if (print && !untouched.has(id)) prints.set(back, print);
+        if (print && !untouched.has(id)) prints.set(back, printToTell(object, size));
         const changed = print && !asCame && changedParts(object, entry, size);
         if (changed?.length) parts.set(back, changed);
       }
