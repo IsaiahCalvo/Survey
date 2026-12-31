@@ -45,3 +45,14 @@ test('a sheet linked before gets its dates put right once, and then nothing move
   const quiet = await ctx.round();
   assert.deepEqual(quiet.summary, { toSheet: 0, toApp: 0, created: 0, appended: 0, deleted: 0, conflicts: 0 });
 });
+
+test('the survey agent is told the day when a line takes a date, and not otherwise', async () => {
+  const { createSurveyAgentToolbox, todayWords } = await import('../src/agent/surveyAgentTools.js');
+  const contextOf = async (checklist) => {
+    const bridge = { template: { name: 'Fire', modules: [{ id: 'm', name: 'Inspection', categories: [{ id: 'c', name: 'Extinguisher', checklist }] }] }, markers: {}, documentId: 'doc', canEdit: true };
+    return JSON.parse((await createSurveyAgentToolbox({ getBridge: () => bridge }).run('get_survey_context', {})).content);
+  };
+  assert.equal(todayWords(new Date(2026, 11, 31, 23, 50)), '2026-12-31 (Thursday)');
+  assert.match((await contextOf([{ id: 'd', text: 'Filled on', kind: 'date' }])).today, /^\d{4}-\d\d-\d\d \(\w+day\)$/);
+  assert.equal((await contextOf([{ id: 'ok', text: 'Mounted' }])).today, undefined);
+});
