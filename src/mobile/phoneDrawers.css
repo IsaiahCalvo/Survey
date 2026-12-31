@@ -37,6 +37,8 @@ html[data-theme='light'] .mobile-tool-sheet {
 /* The drawers with more in them keep one height each way: Bump comes with the
    Cloud style, and Shape and Text swap, without the top edge moving. */
 .mobile-tool-sheet:is(.for-stroke, .for-highlight) { min-height: 376px; }
+/* One row on its own (Text alignment, while typing). */
+.mobile-tool-sheet.is-short { min-height: 0; }
 .mobile-tool-sheet.for-shape { min-height: 457px; }
 .mobile-tool-sheet.for-text { min-height: 484px; }
 .mobile-tool-sheet.for-callout { min-height: 487px; }
@@ -700,7 +702,7 @@ button.mobile-sheet-counts__row:not(:disabled):active { background: var(--presse
 }
 
 /* On its own (the strip's colour button) it is a drawer of the same height. */
-.mobile-pdf-colorpicker-surface > .mobile-sheet-picker { flex: 1 1 auto; }
+:is(.mobile-pdf-colorpicker-surface, .mobile-tool-sheet) > .mobile-sheet-picker { flex: 1 1 auto; }
 
 .mobile-sheet-picker__header {
   min-height: 28px;

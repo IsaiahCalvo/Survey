@@ -1544,7 +1544,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
             style={textSheetBackdropStyle}
           />
           <section
-            className="mobile-pdf-text-defaults mobile-tool-sheet is-text"
+            className="mobile-pdf-text-defaults mobile-tool-sheet is-text is-short"
             data-rich-text-toolbar
             aria-label={`${TOOL_LABELS[tool] || 'Text'} settings`}
             {...textSheetProps}
