@@ -139,6 +139,10 @@ test('wiring: auto re-fits are marked and never land; user fits use the band', (
   assert.match(container, /if \(landed\?\.landingAnchor === p\) \{\s*landed\.landingAnchor = null;\s*if \(!p\.wheelFrom && !landed\.pageLeft\) landed\.landedTop = el\.scrollTop;/);
   assert.match(zoomTo, /if \(!isFit \|\| \(auto && !band && !firstFit && !atLastLanding && !rowLanding\) \|\| !dimsPtRef\.current\.length\) return;/, 'an automatic re-fit of a scrolled page stops before landing, but for a row just turned to');
   assert.match(zoomTo, /const rowLanding = auto && !band \? options\?\.landing : undefined;/);
+  // KAL-1018: a landing the old view height cut short is finished once the new
+  // height is laid out (an iPad turned and back stood a tool bar's height low).
+  assert.match(container, /cutLandingRef\.current = p\.top > maxTop \+ 0\.5 && el\.clientHeight !== containerHRef\.current/);
+  assert.match(container, /Math\.abs\(el\.scrollTop - cut\.stands\) > 0\.5\) return;\s*el\.scrollTop = cut\.top;[\s\S]{0,140}\}, \[containerH\]\);/);
   // 2026-12-29 (KAL-1048): a page jump right after a fit must not leave the new
   // page's spot behind as the fitted page's, or a resize goes back to page 1.
   assert.match(zoomTo, /if \(!landed\.pageLeft\) landed\.landedTop = el\.scrollTop;/);

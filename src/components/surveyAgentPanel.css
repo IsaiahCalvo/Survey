@@ -497,14 +497,15 @@
 .survey-agent.is-inline .survey-agent__title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .survey-agent.is-inline .survey-agent__beta { display: none; }
-/* Phone: below the sheet's grab handle, so a swipe down still closes it. */
-/* One pixel in on the other sides: the sheet draws its edge line there. */
-.survey-agent.is-inline.is-phone { inset: 35px 1px 1px; border-radius: 0 0 23px 23px; }
+/* Phone: right under the sheet's 20px grab handle and its line, with a heading
+   as low as every other sheet's. One pixel in on the other sides: the sheet
+   draws its edge line there. */
+.survey-agent.is-inline.is-phone { inset: 21px 1px 1px; border-radius: 0 0 23px 23px; }
+.survey-agent.is-inline.is-phone .survey-agent__head { padding-block: 0; }
 /* A phone on its side is low: the box's tools stand beside the words, so the
    messages and, over the keyboard, the box itself have room (KAL-1018). */
 @media (orientation: landscape) and (max-height: 500px) {
   .survey-agent.is-inline.is-phone { inset: 14px 1px 1px; }
-  .survey-agent.is-phone .survey-agent__head { padding-block: 2px; }
   .survey-agent.is-phone .survey-agent__box { flex-flow: row wrap; align-items: center; }
   .survey-agent.is-phone .survey-agent__pending { flex: 1 0 100%; }
   .survey-agent.is-phone :is(.survey-agent__input, .survey-agent__wave-row) { flex: 1; padding-block: 8px; }

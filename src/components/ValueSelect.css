@@ -135,7 +135,7 @@
   .value-select--field .chrome-pill,
   .value-select--field.value-select--sm .chrome-pill {
     height: 44px;
-    font-size: 16px;
+    font-size: var(--touch-field-size, 16px);
   }
   /* The small one sits among 11 to 13px words, not beside a field you type in,
      and it is a button: iOS never zooms on it. */
@@ -144,13 +144,12 @@
   }
   .value-select__menu--field .annotation-dropdown__options > button {
     min-height: 44px;
-    font-size: 16px;
+    font-size: var(--touch-field-size, 16px);
   }
   .annotation-dropdown__popover.value-select__menu {
     max-height: min(240px, var(--radix-popover-content-available-height, 36dvh));
   }
 }
-
 /* A Survey answer list (TypedAnswerInput) whose answer counts as an issue. */
 .typed-answer-select {
   display: inline-flex;

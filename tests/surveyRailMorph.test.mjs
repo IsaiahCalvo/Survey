@@ -150,5 +150,5 @@ test('the armed category has no resting look; arming presses its row, disarming 
 });
 
 test('on touch screens the twin that sizes a marker name is as big as the name, so "C-1-03" is never cut', () => {
-  assert.match(desk, /html\[data-mobile-viewport="locked"\][^{]*\.survey-marker-name-fit::after \{\s*font-size: max\(16px, var\(--sv-label-type\)\);/);
+  assert.match(desk, /html\[data-mobile-viewport="locked"\][^{]*\.survey-marker-name-fit::after \{\s*font-size: max\(var\(--touch-field-size, 16px\), var\(--sv-label-type\)\);/);
 });

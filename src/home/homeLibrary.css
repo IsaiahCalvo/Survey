@@ -115,7 +115,7 @@ html:not([data-focus-ring='pointer']) .documents-ledger-row:focus-visible::after
    44px, and so are the chips. */
 @media (pointer: coarse) {
   .home-tag-popover__field { height: 44px; }
-  .home-tag-popover__field input { align-self: stretch; height: auto; font-size: 16px; }
+  .home-tag-popover__field input { align-self: stretch; height: auto; font-size: var(--touch-field-size, 16px); }
   /* 16px words stop the phone zooming in; the hint fits its box at 14px. */
   .home-tag-popover__field input::placeholder { font-size: 14px; }
   .home-tag-popover__field .hub-icon-btn { width: 44px; height: 44px; margin-right: -2px; }
