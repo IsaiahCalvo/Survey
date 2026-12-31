@@ -75,16 +75,23 @@ final class KalvoeStoreTests: XCTestCase {
         XCTAssertEqual(info["country"] as? String, "GBR")
     }
 
-    func testBuyingKeepsTheAccountAndBothFacts() async throws {
+    func testBuyingKeepsTheAccountAndTheFacts() async throws {
         let purchase = try await buyPro()
         let transaction = try facts(purchase["transaction"])
         XCTAssertEqual((transaction["appAccountToken"] as? String)?.uppercased(), account)
         XCTAssertEqual(transaction["productId"] as? String, pro)
         XCTAssertEqual(purchase["id"] as? String, transaction["originalTransactionId"] as? String)
-        try show("trial", purchase)
+
+        // Apple can answer a purchase before it knows whether it will renew. The
+        // server takes one without it, and the next look brings it.
+        var before = try await held()
+        for _ in 0..<20 where before.first?["renewal"] == nil {
+            try await Task.sleep(nanoseconds: 250_000_000)
+            before = try await held()
+        }
+        try show("trial", try XCTUnwrap(before.first))
 
         // Kept until our server has it, and still held after.
-        let before = try await held()
         XCTAssertEqual(before.compactMap { $0["id"] as? String }, [purchase["id"] as? String])
         _ = try await ask("finish", ["ids": [purchase["id"] as? String ?? ""]])
         for await _ in Transaction.unfinished { XCTFail("a finished purchase came back") }

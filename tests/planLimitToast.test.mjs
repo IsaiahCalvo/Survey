@@ -8,7 +8,7 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 test('See plans opens Settings on Subscription', () => {
   const dash = read('../src/Dashboard.jsx');
   assert.match(dash, /new CustomEvent\(OPEN_SETTINGS_EVENT, \{ detail: \{ tab: 'subscription' \} \}\)/);
-  assert.match(dash, /isPurchaseUiHidden\(\) \? \{\} :/, 'no plans link where purchases are hidden');
+  assert.match(dash, /isPlansPageHidden\(\) \? \{\} :/, 'no plans link where there is no plans page');
   const hub = read('../src/home/SurveyHub.jsx');
   assert.match(hub, /window\.addEventListener\(OPEN_SETTINGS_EVENT, onOpen\)/);
   assert.match(hub, /setSettingsTab\(event\?\.detail\?\.tab \|\| null\)/);
