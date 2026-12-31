@@ -7,25 +7,21 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../Icons';
-import { ZOOM_MODES } from '../utils/zoomController';
-import { ZOOM_MODE_OPTIONS } from '../viewerShared';
 import PhoneSheet from './PhoneSheet.jsx';
 import { SheetRow, SheetScaleSlider, SheetSection, SheetSegmented, SheetSizeField } from './MobileToolSheetControls.jsx';
 
-const FIT_ICONS = { [ZOOM_MODES.FIT_PAGE]: 'fitPage', [ZOOM_MODES.FIT_WIDTH]: 'fitWidth', [ZOOM_MODES.FIT_HEIGHT]: 'fitHeight' };
-const FITS = ZOOM_MODE_OPTIONS.filter((option) => FIT_ICONS[option.id]).map((option) => {
-  const word = option.label.replace(/^Fit\s+/i, '');
-  return {
-    value: option.id,
-    label: word.charAt(0).toUpperCase() + word.slice(1),
-    ariaLabel: option.label,
-    preview: <Icon name={FIT_ICONS[option.id]} size={18} color="currentColor" />,
-  };
-});
+// ZOOM_MODES' own ids (utils/zoomController.js).
+const FITS = [['fitPage', 'Page'], ['fitWidth', 'Width'], ['fitHeight', 'Height']].map(([value, label]) => ({
+  value,
+  label,
+  ariaLabel: `Fit ${label.toLowerCase()}`,
+  preview: <Icon name={value} size={18} color="currentColor" />,
+}));
 
-export const ZOOM_STOPS = [10, 50, 100, 200, 400, 4000];
+// A phone's page zooms to 800% and no further (PdfjsViewerContainer.jsx).
+export const ZOOM_STOPS = [10, 50, 100, 200, 400, 800];
 const ZOOM_MIN = 1;
-const ZOOM_MAX = 4000;
+const ZOOM_MAX = 800;
 
 function ZoomRow({ api, percent }) {
   // The finger leads; the page glides after it (zoomGlide.js), one new goal a
@@ -69,7 +65,7 @@ function ZoomRow({ api, percent }) {
 export default function ViewSheet({ open, onClose, api, percent, toggles }) {
   return (
     <PhoneSheet open={open} onClose={onClose} title="View" className="view-sheet" data-view-sheet="true">
-      <div role="toolbar" aria-label="View options" className="view-sheet__toggles">{toggles}</div>
+      {toggles && <div role="toolbar" aria-label="View options" className="view-sheet__toggles">{toggles}</div>}
       {api && (
         <SheetSection>
           <SheetRow label="Fit">
