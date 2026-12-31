@@ -68,13 +68,35 @@ const sameRuns = (dash, runs, growth = 1) => dash.length === runs.length
 const styleOfRuns = (dash, growth = 1) => Object.keys(LINE_STYLE_DASHES)
   .find((style) => sameRuns(dash, LINE_STYLE_DASHES[style], growth)) || null;
 
-/** One of the styles' own dash arrays, grown for a line this wide. Any other array comes back as it is. */
-export function growDash(dash, strokeWidth) {
-  if (!Array.isArray(dash) || dash.length === 0) return null;
-  const runs = dash.map((run) => Math.max(0, Number(run) || 0));
-  if (!styleOfRuns(runs)) return runs;
+const cleanRuns = (dash) => (Array.isArray(dash) && dash.length > 0
+  ? dash.map((run) => Math.max(0, Number(run) || 0))
+  : null);
+
+const grownRuns = (runs, strokeWidth) => {
   const growth = dashGrowth(strokeWidth);
   return growth === 1 ? runs : runs.map((run) => run * growth);
+};
+
+/*
+ * Dotted is stored as 2 on, 4 off, and DRAWN as round dots: runs of no length
+ * under a round line end, 0.06 in from middle to middle on a 2 pt line, as in
+ * Plot. Two on, four off under round ends came out as short dashes, close to
+ * Dashed (KAL-1076). A dot needs its round end: ask `dashCap` for it.
+ */
+const DOT_RUNS = Object.freeze([0, 4.32]);
+
+/** True for a dash array that draws dots. */
+export const isDots = (dash) => Array.isArray(dash) && dash.length === 2 && Number(dash[0]) === 0 && Number(dash[1]) > 0;
+
+/** The line end a drawn dash array needs: round for dots, else the caller's own. */
+export const dashCap = (dash, otherwise = 'butt') => (isDots(dash) ? 'round' : otherwise);
+
+/** One of the styles' own dash arrays, as it is drawn on a line this wide. Any other array comes back as it is. */
+export function growDash(dash, strokeWidth) {
+  const runs = cleanRuns(dash);
+  const style = runs && styleOfRuns(runs);
+  if (!style) return runs;
+  return grownRuns(style === 'dotted' ? [...DOT_RUNS] : runs, strokeWidth);
 }
 
 // A mark another maker's PDF brought in keeps the dash that file gave it,
@@ -91,7 +113,17 @@ const keepsItsOwnDash = (obj) => Boolean(
  * for a solid line. `strokeWidth` is the width the line is drawn at.
  */
 export function drawnDashArray(obj, strokeWidth = obj?.strokeWidth) {
-  return growDash(obj?.strokeDashArray, keepsItsOwnDash(obj) ? 0 : strokeWidth);
+  return keepsItsOwnDash(obj) ? cleanRuns(obj?.strokeDashArray) : growDash(obj?.strokeDashArray, strokeWidth);
+}
+
+/**
+ * The dash array to WRITE in a PDF mark's border style. An app that redraws the
+ * mark from it ends its dashes square, and a dot of no length would vanish, so
+ * Dotted stays 2 on, 4 off here.
+ */
+export function describedDashArray(obj, strokeWidth = obj?.strokeWidth) {
+  const runs = cleanRuns(obj?.strokeDashArray);
+  return runs && !keepsItsOwnDash(obj) && styleOfRuns(runs) ? grownRuns(runs, strokeWidth) : runs;
 }
 
 /** The data a picked line style leaves on a mark from another maker's PDF, so its dash grows too. */
@@ -106,6 +138,7 @@ export function lineStyleForDash(dash, strokeWidth) {
   if (!Array.isArray(dash) || dash.length < 2) return 'solid';
   const grown = strokeWidth === undefined ? null : styleOfRuns(dash, dashGrowth(strokeWidth));
   if (grown) return grown;
+  if (isDots(dash)) return 'dotted';
   const first = Number(dash[0]);
   if (dash.length >= 4 && first === 11) return 'dashDot';
   if (first === 13) return 'longDash';

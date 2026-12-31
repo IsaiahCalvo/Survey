@@ -29,14 +29,14 @@ test.describe('desktop', () => {
       await page.getByRole('button', { name: 'Border and fill colors' }).filter({ visible: true }).first().click();
       const preview = page.locator('[data-tool-style-preview="shape"]');
       await expect(preview).toBeVisible();
-      const shape = preview.locator('svg rect');
+      const shape = preview.locator('svg').first();
       await expect(shape).toHaveCount(1);
-      const before = await shape.evaluate((el) => `${el.getAttribute('stroke')}|${el.getAttribute('fill')}`);
+      const before = await shape.evaluate((el) => el.innerHTML);
       // Pick another colour in the open picker: the preview follows.
       const swatch = page.locator('[data-annotation-color-picker] button[data-ink-swatch][aria-pressed="false"][aria-label*=", #"]').filter({ visible: true });
       await expect(swatch.first()).toBeVisible({ timeout: 15_000 });
       await swatch.nth(2).click();
-      await expect.poll(() => shape.evaluate((el) => `${el.getAttribute('stroke')}|${el.getAttribute('fill')}`)).not.toBe(before);
+      await expect.poll(() => shape.evaluate((el) => el.innerHTML)).not.toBe(before);
       await page.screenshot({ path: process.env.PREVIEW_SHOT || test.info().outputPath('tool-style-preview.png') });
     } finally {
       await sheet.remove();

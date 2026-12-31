@@ -1,8 +1,6 @@
-// Nightly 'pen-types' (Drawboard PDF's three pens, measured live 2026-11-10,
-// endings-and-pens.md). Basic keeps one width; Calligraphy is thick going
-// down (1.75w) and thin going sideways (0.5w); Pro with a mouse thins out
-// when moved fast. The pick is a Pen setting (remembered) in a pill on the
-// desktop bar and three tiles in the phone sheet.
+// Nightly 'pen-types': Basic keeps one width; Pressure thins out when a mouse
+// moves fast (KAL-1064 took Calligraphy off the list). The pick is a Pen
+// setting (remembered) in a pill on the desktop bar and in the phone sheet.
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { seedSheet } from './seedSheet.mjs';
 import { expect, signIn, test } from './helpers.mjs';
@@ -58,27 +56,16 @@ test('Basic keeps one width; Calligraphy is fat down and thin across; Pro thins 
     await pill.click();
     const tiles = page.locator('[data-pen-types="true"]').filter({ visible: true }).first();
     expect(await tiles.getByRole('radio').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))).toEqual([
-      'Basic: Fixed width', 'Pro: Variable width', 'Calligraphy: Dynamic width',
+      'Basic: Fixed width', 'Pressure: Variable width',
     ]);
-    await tiles.locator('[data-pen-type="calligraphy"]').click();
-    await expect(pill).toContainText('Calligraphy');
-    await stroke(page, box, 330, 100, 330, 300); // down
-    await stroke(page, box, 80, 360, 260, 360); // across
-    await expect(marks).toHaveCount(3);
-    const down = await bbox(marks.nth(1));
-    const across = await bbox(marks.nth(2));
-    expect(down.w / w).toBeGreaterThan(1.5);
-    expect(down.w / w).toBeLessThan(2.0);
-    expect(across.h / w).toBeLessThan(0.75);
-
-    // Pro with a mouse: a fast stroke ends thinner than a slow one.
-    await pill.click();
-    await page.locator('[data-pen-types="true"] [data-pen-type="pro"]').filter({ visible: true }).first().click();
+    // Pressure with a mouse: a fast stroke ends thinner than a slow one.
+    await tiles.locator('[data-pen-type="pro"]').click();
+    await expect(pill).toContainText('Pressure');
     await stroke(page, box, 80, 440, 260, 440, { steps: 90, pause: 12 }); // slow
     await stroke(page, box, 80, 520, 460, 520, { steps: 4, pause: 0 }); // fast
-    await expect(marks).toHaveCount(5);
-    const slow = await bbox(marks.nth(3));
-    const fast = await bbox(marks.nth(4));
+    await expect(marks).toHaveCount(3);
+    const slow = await bbox(marks.nth(1));
+    const fast = await bbox(marks.nth(2));
     expect(slow.h / w).toBeGreaterThan(0.85);
     expect(fast.h).toBeLessThan(slow.h);
     expect(await page.evaluate(() => localStorage.getItem('survey.penType'))).toBe('pro');
@@ -105,7 +92,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
   test.describe(`pen types, ${layout.name}`, () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test("the Pen's settings sheet holds the three pens and keeps the pick", async ({ page }) => {
+    test("the Pen's settings sheet holds the two pens and keeps the pick", async ({ page }) => {
       test.setTimeout(150_000);
       await flagOn(page, true);
       if (layout.native) {
@@ -119,15 +106,15 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
         await page.getByRole('button', { name: 'Draw', exact: true }).filter({ visible: true }).first().tap();
         await page.getByRole('button', { name: 'Pen', exact: true }).filter({ visible: true }).last().tap();
         await page.getByRole('button', { name: 'More Pen settings' }).filter({ visible: true }).first().tap();
-        const tiles = page.locator('[data-pen-types="true"]').filter({ visible: true }).first();
+        const tiles = page.getByRole('radiogroup', { name: 'Pen type' }).filter({ visible: true }).first();
         await expect(tiles).toBeVisible();
-        await expect(tiles.locator('[data-pen-type="basic"]')).toHaveAttribute('aria-checked', 'true');
+        await expect(tiles.getByRole('radio', { name: 'Basic' })).toHaveAttribute('aria-checked', 'true');
         const b = await tiles.boundingBox();
         expect(b.x).toBeGreaterThanOrEqual(0);
         expect(b.x + b.width).toBeLessThanOrEqual(390);
-        await tiles.locator('[data-pen-type="calligraphy"]').tap();
-        await expect(tiles.locator('[data-pen-type="calligraphy"]')).toHaveAttribute('aria-checked', 'true');
-        expect(await page.evaluate(() => localStorage.getItem('survey.penType'))).toBe('calligraphy');
+        await tiles.getByRole('radio', { name: 'Pressure' }).tap();
+        await expect(tiles.getByRole('radio', { name: 'Pressure' })).toHaveAttribute('aria-checked', 'true');
+        expect(await page.evaluate(() => localStorage.getItem('survey.penType'))).toBe('pro');
       } finally {
         await sheet.remove();
       }

@@ -25,7 +25,8 @@ import { readFileSync } from 'node:fs';
  * on one that keeps main's structure alongside palette-v2's tokens.
  */
 
-const CSS = readFileSync(new URL('../src/mobile/mobilePdfViewer.css', import.meta.url), 'utf8');
+const CSS = ['mobilePdfViewer', 'phoneDrawers']
+  .map((name) => readFileSync(new URL(`../src/mobile/${name}.css`, import.meta.url), 'utf8')).join('\n');
 
 const ruleBody = (selector) => {
   const at = CSS.indexOf(selector);

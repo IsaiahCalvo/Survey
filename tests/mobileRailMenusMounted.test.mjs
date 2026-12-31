@@ -8,7 +8,7 @@ import { shareMenuRows } from '../src/utils/shareMenuRows.js';
 
 test('phone rail menus', async (t) => {
   const { window } = new JSDOM('<main></main>', { url: 'http://localhost/', pretendToBeVisual: true });
-  const globals = ['window', 'document', 'HTMLElement', 'Node', 'Element', 'CustomEvent', 'localStorage',
+  const globals = ['window', 'document', 'HTMLElement', 'Node', 'Element', 'CustomEvent', 'MutationObserver', 'localStorage',
     'requestAnimationFrame', 'cancelAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT'];
   for (const key of globals) {
     const prev = Object.getOwnPropertyDescriptor(globalThis, key);
@@ -20,8 +20,7 @@ test('phone rail menus', async (t) => {
   window.HTMLElement.prototype.getClientRects = () => [{ width: 28, height: 28 }];
   Object.defineProperty(window.HTMLElement.prototype, 'offsetHeight', {
     get() {
-      const naturalHeight = this.classList.contains('is-share') ? 199 : 364;
-      return Math.min(naturalHeight, window.innerHeight - 77 - 62);
+      return Math.min(364, window.innerHeight - 77 - 62);
     },
   });
   const { createRoot } = await import('react-dom/client');
@@ -58,7 +57,7 @@ test('phone rail menus', async (t) => {
       assert.equal(menu.querySelectorAll('[role="menuitemradio"]').length, 2);
       assert.ok(document.activeElement === menu.querySelector('[aria-checked="true"]'));
       const actions = [...group.querySelectorAll('button:enabled')];
-      assert.equal(actions.length, 5);
+      assert.equal(actions.length, 4);
       assert.match(actions.at(-1).textContent, /Save log/);
       key('Home');
       for (const action of actions) {
@@ -82,42 +81,19 @@ test('phone rail menus', async (t) => {
       assert.ok(document.activeElement === more);
       assert.equal(more.getAttribute('aria-expanded'), 'false');
     });
-    await t.test('Escape from PDF tools returns to the More button', async () => {
-      more.focus();
-      key('Enter');
-      await act(async () => more.click());
-      const tools = [...rail.querySelectorAll('.is-more button')].find((button) => button.textContent.includes('PDF tools'));
-      tools.focus();
-      await act(async () => key('Escape'));
-      assert.ok(document.activeElement === more);
-      assert.equal(more.getAttribute('aria-expanded'), 'false');
-    });
-    await t.test('Share fits above the dock on a short phone and tracks the rail after rotation', async () => {
-      window.innerHeight = 320;
-      let bottom = 150;
-      share.getBoundingClientRect = () => ({ bottom });
+    await t.test('Share opens a drawer with the web menu\'s rows, and Escape gives focus back', async () => {
       share.focus();
       key('Enter');
       await act(async () => share.click());
-      const menu = rail.querySelector('.is-share');
-      assert.equal(menu.querySelectorAll('[role="menuitem"]').length, 4);
-      assert.ok(document.activeElement === menu.querySelector('button'));
-      assert.equal(menu.style.getPropertyValue('--rail-menu-top'), '77px');
-      assert.equal(menu.style.getPropertyValue('--rail-menu-bottom'), '62px');
-      window.innerHeight = 360;
-      window.dispatchEvent(new window.Event('resize'));
-      assert.equal(menu.style.getPropertyValue('--rail-menu-bottom'), '84px');
-      window.innerHeight = 844;
-      bottom = 670;
-      window.dispatchEvent(new window.Event('resize'));
-      assert.equal(menu.style.getPropertyValue('--rail-menu-bottom'), '174px');
-      bottom = 620;
-      rail.dispatchEvent(new window.Event('scroll'));
-      assert.equal(menu.style.getPropertyValue('--rail-menu-bottom'), '224px');
-      const css = readFileSync(new URL('../src/mobile/mobilePdfViewer.css', import.meta.url), 'utf8');
-      assert.match(css, /bottom: max\(var\(--mobile-viewer-dock-height\), var\(--rail-menu-bottom/);
-      assert.match(css, /max-height: calc\(100dvh - var\(--rail-menu-top[^;]+ - var\(--mobile-viewer-dock-height\)\)/);
+      const sheet = document.querySelector('[data-share-sheet]');
+      assert.equal(sheet.getAttribute('role'), 'dialog');
+      assert.deepEqual([...sheet.querySelectorAll('[role="menuitem"]')].map((row) => row.getAttribute('aria-label')),
+        ['Invite people or copy link…', 'Export PDF…', 'Export annotations (XFDF)', 'Export review package (ZIP)', 'PDF tools…']);
+      assert.ok(![...rail.querySelectorAll('.is-more button')].some((button) => button.textContent.includes('PDF tools')), 'one place for PDF tools');
+      assert.ok(sheet.contains(document.activeElement));
       await act(async () => key('Escape'));
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 400)));
+      assert.equal(document.querySelector('[data-share-sheet]'), null);
       assert.ok(document.activeElement === share);
     });
   } finally {

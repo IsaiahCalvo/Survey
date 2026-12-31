@@ -78,6 +78,27 @@
     },
     /** The place to sign in the signature window. */
     pad: () => { const box = document.querySelector(".signature-pad")?.getBoundingClientRect(); return box?.width ? [box.left, box.top, box.width, box.height] : null; },
+    /** The open drawer of a tool's settings: its box, how much of it is out of
+        sight, and its color row. */
+    drawer: () => {
+      const el = [...document.querySelectorAll(".mobile-tool-sheet:not([inert]), .phone-sheet:not([inert])")].filter((one) => one.getBoundingClientRect().height > 80).at(-1);
+      if (!el) return null;
+      const box = (one) => { const b = one?.getBoundingClientRect(); return b?.width ? [b.left, b.top, b.width, b.height].map((n) => Math.round(n * 10) / 10) : null; };
+      const list = el.querySelector(".mobile-pdf-text-defaults__scroll");
+      const strip = el.querySelector(".mobile-tool-sheet__strip");
+      const any = strip?.parentElement.querySelector(":scope > button, :scope > :not(.mobile-tool-sheet__strip) button");
+      return {
+        box: box(el),
+        hidden: list ? list.scrollHeight - list.clientHeight : 0,
+        wider: el.scrollWidth - el.clientWidth,
+        strip: strip && { box: box(strip), left: Math.round(strip.scrollLeft), more: strip.scrollWidth - strip.clientWidth, cells: strip.querySelectorAll("button").length, chosen: strip.querySelector("[data-selected=true]")?.getAttribute("aria-label") ?? null },
+        any: any && { box: box(any), name: name(any) },
+        spectrum: box(el.querySelector("[data-color-picker-spectrum]")),
+        hue: box(el.querySelector("[data-color-picker-hue]")),
+        hex: el.querySelector('[aria-label="Hex color"]')?.value ?? null,
+        tabs: [...el.querySelectorAll("[role=tab]")].filter((one) => spot(one)).map(name),
+      };
+    },
     /** Pictures placed on the page that really show. */
     pictures: () => [...document.querySelectorAll("svg image")].filter((el) => el.getBoundingClientRect().width > 4 && (el.getAttribute("href") || el.getAttribute("xlink:href"))).length,
     /** How many pages the document has, as the bar at the top says. */

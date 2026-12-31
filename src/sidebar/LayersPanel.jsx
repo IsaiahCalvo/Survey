@@ -13,6 +13,7 @@ import Icon from '../Icons';
 import './LayersPanel.css';
 import SectionIconButton from '../components/SectionIconButton.jsx';
 import ButtonGroup from '../components/ButtonGroup.jsx';
+import { SheetSegmented } from '../mobile/SheetSegmented.jsx';
 import { useTooltip } from '../components/Tooltip.jsx';
 import { showToast } from '../utils/toast';
 import ListItemContextMenu from '../components/ListItemContextMenu.jsx';
@@ -43,7 +44,7 @@ function EyeIcon({ open }) {
 
 const PDF_OPACITY_STEPS = [[100, '100%'], [75, '75%'], [50, '50%'], [25, '25%'], [0, 'Off']];
 
-export default function LayersPanel({ layerState, activeLayerId, onLayersChange, onActiveLayerChange, readOnly = false, headActionsHost = null }) {
+export default function LayersPanel({ layerState, activeLayerId, onLayersChange, onActiveLayerChange, readOnly = false, headActionsHost = null, phone = false }) {
   const state = normalizeLayerState(layerState);
   const [editingId, setEditingId] = useState(null);
   const [draftName, setDraftName] = useState('');
@@ -103,6 +104,13 @@ export default function LayersPanel({ layerState, activeLayerId, onLayersChange,
   };
 
   const opacityPercent = Math.round(state.pdfOpacity * 100);
+  const opacityStep = PDF_OPACITY_STEPS.some(([p]) => p === opacityPercent) ? opacityPercent : null;
+  const opacityOptions = PDF_OPACITY_STEPS.map(([percent, word]) => ({
+    value: percent,
+    label: word,
+    ariaLabel: percent === 0 ? 'Hide PDF content' : `PDF content ${percent}%`,
+  }));
+  const setOpacity = (percent) => commit(setPdfOpacity(state, percent / 100));
   const addInHead = Boolean(headActionsHost) && !readOnly;
 
   return (
@@ -126,19 +134,24 @@ export default function LayersPanel({ layerState, activeLayerId, onLayersChange,
         {/* Owner 2026-11-10 (Layers "needs to be very professional and
             minimal"): the steps are the app's one ButtonGroup (the grid card
             and every choice row use it). */}
-        <ButtonGroup
-          label="PDF content opacity"
-          size="sm"
-          fill
-          className="layers-opacity"
-          value={PDF_OPACITY_STEPS.some(([p]) => p === opacityPercent) ? opacityPercent : null}
-          options={PDF_OPACITY_STEPS.map(([percent, word]) => ({
-            value: percent,
-            label: word,
-            ariaLabel: percent === 0 ? 'Hide PDF content' : `PDF content ${percent}%`,
-          }))}
-          onChange={(percent) => commit(setPdfOpacity(state, percent / 100))}
-        />
+        {phone ? (
+          <SheetSegmented
+            ariaLabel="PDF content opacity"
+            value={opacityStep}
+            options={opacityOptions}
+            onChange={setOpacity}
+          />
+        ) : (
+          <ButtonGroup
+            label="PDF content opacity"
+            size="sm"
+            fill
+            className="layers-opacity"
+            value={opacityStep}
+            options={opacityOptions}
+            onChange={setOpacity}
+          />
+        )}
       </section>
 
       <section className="layers-panel__section" aria-labelledby="layers-markup-head">

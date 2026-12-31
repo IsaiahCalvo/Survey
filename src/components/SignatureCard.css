@@ -84,27 +84,39 @@
 .signature-dialog__row { display: flex; align-items: center; gap: 12px; min-height: 32px; }
 /* The name stands beside the ink, so Type is as tall as Draw and the window keeps its size. */
 .signature-dialog .signature-name { flex: 1 1 0; min-width: 0; margin: 0; }
-.signature-choice { display: flex; gap: 4px; }
-.signature-choice__option {
+.signature-choice { display: flex; align-items: center; gap: 10px; }
+.signature-ink {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  cursor: pointer;
+  transition: box-shadow var(--motion-state, 150ms) cubic-bezier(0.33, 1, 0.68, 1);
+}
+.signature-ink[aria-pressed='true'] { box-shadow: inset 0 0 0 1px var(--border-strong), 0 0 0 2px var(--surface-2), 0 0 0 4px var(--ink-ring-strong); }
+@media (hover: hover) { .signature-ink:not([aria-pressed='true']):hover { box-shadow: inset 0 0 0 1px var(--border-strong), 0 0 0 2px var(--surface-2), 0 0 0 4px var(--border-strong); } }
+.signature-ink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.signature-size { display: flex; align-items: center; gap: 12px; min-height: 32px; }
+.signature-size__label { width: 44px; color: var(--text-2); font-size: 13px; }
+.signature-size > input[type='range'] { flex: 1 1 0; min-width: 0; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.signature-size__field {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--border);
+  gap: 4px;
+  box-sizing: border-box;
+  width: 76px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
-  background: var(--surface-1);
-  cursor: pointer;
-  transition: background-color var(--motion-state, 150ms) cubic-bezier(0.33, 1, 0.68, 1), border-color var(--motion-state, 150ms) cubic-bezier(0.33, 1, 0.68, 1);
+  color: var(--text-3);
+  font-size: 13px;
+  cursor: text;
 }
-@media (hover: hover) { .signature-choice__option:not([aria-checked='true']):hover { background: var(--hover-ground, var(--hover)); border-color: var(--border-strong); } }
-.signature-choice__option:active { background: var(--pressed-ground, var(--pressed)); transition-duration: 0s; }
-.signature-choice__option[aria-checked='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.signature-ink { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--ink-ring, rgba(255, 255, 255, 0.3)); }
-/* Whole pixels: 1.5 and 2.5 drew alike on an ordinary screen. */
-.signature-width { width: 16px; height: 1px; border-radius: 2px; background: var(--text-2); }
-.signature-width[data-width='medium'] { height: 3px; }
-.signature-width[data-width='thick'] { height: 5px; }
+.signature-size__field:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
+.signature-size__field > input { flex: 1 1 0; width: 0; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--text-1); font: inherit; text-align: right; font-variant-numeric: tabular-nums; }
 .hub-btn.signature-clear { margin-left: auto; }
 .signature-pad {
   display: block;
@@ -144,7 +156,7 @@
 /* Nightly 'phone-sign': the Phone tab (PhoneSignPanel.jsx) and /sign/<token>
    (PhoneSignPage.jsx). */
 /* As tall as Draw and Type, their Title included. */
-.phone-sign { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 279px; text-align: center; }
+.phone-sign { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 323px; text-align: center; }
 .phone-sign__qr { width: 184px; height: 184px; border-radius: 6px; background: #fff; }
 .phone-sign__qr-paper { fill: #fff; }
 .phone-sign__qr-ink { fill: #000; }

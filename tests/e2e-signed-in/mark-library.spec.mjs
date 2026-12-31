@@ -283,6 +283,7 @@ test.describe('on a phone', () => {
     }));
     try {
       await flagOn(page);
+      await page.addInitScript(() => localStorage.setItem('survey.flag.stamp-tool', '1'));
       await signIn(page, E2E_ACCOUNTS.owner);
       await page.getByText(name, { exact: true }).filter({ visible: true }).first().tap();
       const openFile = page.getByRole('button', { name: 'Open file' }).filter({ visible: true });
@@ -311,8 +312,10 @@ test.describe('on a phone', () => {
       await card.getByRole('button', { name: 'Save', exact: true }).tap();
       await expect(card).toHaveCount(0);
 
-      await page.getByRole('button', { name: /Open pages/ }).filter({ visible: true }).first().tap();
-      await page.getByRole('button', { name: 'Library', exact: true }).filter({ visible: true }).first().tap();
+      // On a phone the saved marks are the Stamp drawer's third tab (KAL-1064).
+      await page.getByRole('button', { name: 'Insert', exact: true }).filter({ visible: true }).first().tap();
+      await page.getByRole('button', { name: 'Stamp', exact: true }).filter({ visible: true }).last().tap();
+      await page.locator('[data-stamp-picker]').getByRole('tab', { name: 'Saved', exact: true }).tap();
       const panel = page.getByTestId('mark-library-panel');
       await expect(panel).toBeVisible();
       const before = (await markIds(page)).length;

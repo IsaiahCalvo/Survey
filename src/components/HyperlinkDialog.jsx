@@ -7,7 +7,10 @@ import { useEffect, useRef, useState } from 'react';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from './DialogCard.jsx';
 import ButtonGroup from './ButtonGroup.jsx';
 import { LINK_COLORS, LINK_DEFAULT_COLOR, LINK_STYLES, LINK_TARGETS, resolveLinkInput } from '../utils/linkTool.js';
+import AnyColorSwatch from './AnyColorSwatch.jsx';
 import { useTooltip } from './Tooltip';
+import usePhoneLayout from '../hooks/usePhoneLayout.js';
+import HyperlinkSheet from '../mobile/HyperlinkSheet.jsx';
 
 const GAP = { marginBottom: 14 };
 
@@ -27,6 +30,7 @@ export default function HyperlinkDialog({
   onCancel,
 }) {
   const tip = useTooltip();
+  const phone = usePhoneLayout();
   const [kind, setKind] = useState('page');
   const [value, setValue] = useState('');
   const [style, setStyle] = useState('box');
@@ -68,6 +72,29 @@ export default function HyperlinkDialog({
   };
 
   const action = kind === 'area' && !keepsArea ? 'Choose Area' : mode === 'edit' ? 'Save' : 'Create';
+  if (phone) {
+    return (
+      <HyperlinkSheet
+        open={open}
+        mode={mode}
+        numPages={numPages}
+        action={action === 'Create' ? 'Create link' : action}
+        ready={ready}
+        error={error}
+        keepsArea={keepsArea}
+        kind={kind}
+        onKind={pickKind}
+        value={value}
+        onType={(next) => { setValue(next); if (error) setError(''); }}
+        style={style}
+        onStyle={setStyle}
+        color={color}
+        onColor={setColor}
+        onSubmit={submit}
+        onClose={onCancel}
+      />
+    );
+  }
   return (
     <DialogCard
       open={open}
@@ -165,6 +192,7 @@ export default function HyperlinkDialog({
             />
           );
         })}
+        <AnyColorSwatch color={color} own={!LINK_COLORS.some((c) => c.color.toLowerCase() === color.toLowerCase())} onColor={setColor} />
       </div>
     </DialogCard>
   );

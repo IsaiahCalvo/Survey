@@ -88,6 +88,7 @@ export function ThinLinesMenu({ renderButton, glyphSize = 14 }) {
             {renderButton({ open, ref: buttonRef, onClick: () => setOpen((v) => !v), on: value !== 'off' || uniform })}
             {open && (
                 <RailFlyout
+                    onDone={() => setOpen(false)}
                     cardRef={cardRef}
                     role="dialog"
                     aria-label="Thin PDF lines"

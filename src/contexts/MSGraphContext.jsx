@@ -24,12 +24,15 @@ import { clearBrowserTokens, readBrowserTokens, saveBrowserTokens } from '../ser
 import {
     cleanMicrosoftReturnUrl,
     microsoftAnswerIn,
+    microsoftComesBackHere,
     microsoftGraphAccessToken,
     microsoftOAuthErrorMessage,
     microsoftRedirectUriFor,
     microsoftReturnUrlFor,
     microsoftStateFor,
 } from '../utils/microsoftOAuthRouting';
+
+import { openSignInTab, signInTabAnswer, signInTabState } from '../home/signInTab.js';
 
 export { microsoftRedirectUriFor, microsoftReturnUrlFor } from '../utils/microsoftOAuthRouting';
 
@@ -764,7 +767,9 @@ export const MSGraphProvider = ({ children }) => {
 
         // Decode ID token to get user info
         const idTokenParts = tokens.id_token.split('.');
-        const idTokenPayload = JSON.parse(atob(idTokenParts[1]));
+        // base64url, in UTF-8: a name such as Zoë needs both read right.
+        const idTokenBytes = Uint8Array.from(atob(idTokenParts[1].replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0));
+        const idTokenPayload = JSON.parse(new TextDecoder().decode(idTokenBytes));
 
         const accountInfo = {
             homeAccountId: `${idTokenPayload.oid}.${idTokenPayload.tid}`,
@@ -805,9 +810,19 @@ export const MSGraphProvider = ({ children }) => {
 
     // Login using direct OAuth flow (not Supabase linkIdentity)
     const loginInProgress = useRef(false);
-    const login = useCallback(async () => {
+    const tabWait = useRef(null);
+    // In a browser Microsoft opens in a tab of its own, so this page and any
+    // window open on it stay (KAL-1076). A second press starts over with a new
+    // tab. `signal`: the window that asked has closed. Null: nobody waits any more.
+    const login = useCallback(async ({ signal } = {}) => {
         if (loginInProgress.current) return false;
-        loginInProgress.current = true;
+        tabWait.current?.abort();
+        // Opened inside the press: later, a browser blocks it, and the page goes to Microsoft itself.
+        const tab = microsoftComesBackHere() ? openSignInTab('Microsoft') : null;
+        const wait = tab ? new AbortController() : null;
+        tabWait.current = wait;
+        signal?.addEventListener('abort', () => wait?.abort());
+        loginInProgress.current = !tab;
         try {
             setError(null);
 
@@ -837,7 +852,7 @@ export const MSGraphProvider = ({ children }) => {
                 .replace(/\//g, '_')
                 .replace(/=+$/, '');
 
-            const state = microsoftStateFor(crypto.randomUUID());
+            const state = tab ? signInTabState() : microsoftStateFor(crypto.randomUUID());
             const redirectUri = microsoftRedirectUriFor();
 
             // Store PKCE verifier for later use
@@ -889,6 +904,16 @@ export const MSGraphProvider = ({ children }) => {
                 return success;
             }
 
+            if (tab) {
+                tab.location.replace(authUrl.toString());
+                const answer = await signInTabAnswer(state, { signal: wait.signal });
+                if (!answer) return null;
+                if (answer.error) throw new Error(microsoftOAuthErrorMessage(answer.error));
+                const success = await completeOAuthLogin(answer.code, state);
+                clearOAuthSession();
+                return success;
+            }
+
             // Browser fallback: full-page redirect flow.
             window.location.href = authUrl.toString();
             return true;
@@ -897,7 +922,8 @@ export const MSGraphProvider = ({ children }) => {
             setError(err.message);
             throw err;
         } finally {
-            loginInProgress.current = false;
+            try { tab?.close(); } catch { /* it closes itself */ }
+            if (!tab) loginInProgress.current = false;
         }
     }, [clearOAuthSession, completeOAuthLogin, adoptMainAuthResult]);
 

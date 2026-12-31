@@ -12,6 +12,10 @@
 .xpdf-label { font-size: 12px; font-weight: 600; color: var(--text-2); }
 
 .xpdf-modes { width: 100%; }
+/* On a very narrow screen "Annotated" was cut to "Annotat…". */
+@media (max-width: 340px) {
+  .button-group.xpdf-modes > button { padding-inline: 4px; }
+}
 /* Under the choice row: a small page picture of the chosen way, and what it
    means, so the row itself stays the app's one ButtonGroup. */
 .xpdf-mode-detail {

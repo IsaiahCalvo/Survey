@@ -17,8 +17,10 @@ test('both mobile zoom readouts and their step limits use the applied viewer sca
   const header = source('mobile/MobilePdfViewerChrome.jsx');
   assert.match(header, /Math.round\(bottomToolbarApi\?\.zoomScale \* 100\)/);
   for (const [comparison, limit] of [['<=', 'MIN'], ['>=', 'MAX']]) {
-    assert.equal(header.split(`disabled={zoomPercent ${comparison} MOBILE_ZOOM_${limit}_PERCENT}`).length - 1, 2);
+    assert.equal(header.split(`disabled={zoomPercent ${comparison} MOBILE_ZOOM_${limit}_PERCENT}`).length - 1, 1);
   }
+  // The other readout is the View drawer's slider and field (KAL-1064).
+  assert.match(header, /<ViewSheet[\s\S]{0,400}percent=\{zoomPercent\}/);
 });
 
 test('desktop Add bookmark prefills the current page and keeps an edited page draft', () => {

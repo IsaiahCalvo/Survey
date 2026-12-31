@@ -36,39 +36,6 @@
   }
 }
 
-/* #1985: the phone's View card drops from the top bar (ViewStripMenu
-   `phone`): fixed under the bar (its top is set in code), 8px in from each
-   side, every corner rounded, as tall as its rows, scrolling if the screen
-   is short. It slides 8px down on the menu time and fades out on the menu's
-   exit time (suite Motion table). */
-.view-drawer[data-phone='true'] {
-  position: fixed;
-  /* Owner 2026-12-08: a card the width of its rows, centred under the page
-     pill (left is set in code), not the width of the screen. */
-  left: 8px;
-  right: auto;
-  bottom: auto;
-  width: min(264px, calc(100vw - 16px));
-  max-width: none;
-  margin: 0;
-  transform-origin: var(--menu-origin, top center);
-  max-height: calc(100dvh - 120px);
-  overflow-y: auto;
-  border-bottom: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-popover);
-  z-index: 6100;
-}
-.view-drawer[data-phone='true'] .view-drawer__zoom { margin-top: 6px; }
-@media (prefers-reduced-motion: no-preference) {
-  .view-drawer[data-phone='true'][data-phase='open'] {
-    animation: sv-menu-in var(--motion-menu) var(--ease-out);
-  }
-  .view-drawer[data-phone='true'][data-phase='closing'] {
-    animation: sv-fade-out var(--motion-menu-exit) var(--ease-in) forwards;
-  }
-}
-
 .view-drawer__head {
   display: flex;
   align-items: center;
@@ -211,14 +178,6 @@
   border-top: 1px solid var(--border);
 }
 
-/* Grok review (PR 1994): one row of six view buttons squeezed their names
-   to "Pa…" on a phone. The phone card wraps them into two rows of three,
-   as the calm card already does on the phone. */
-.view-drawer[data-phone='true'] .view-drawer__toggles {
-  grid-auto-flow: row;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 /* Menu-backed toggles (Paper, Thin lines, Page grid) wrap their button in
    .page-grid-menu; let the wrapper shrink to its grid track and stretch the
    button to fill it so every toggle matches the bare buttons (#1742). */
@@ -344,21 +303,6 @@
 
 .view-drawer[data-calm='true'] .view-drawer__toggle .view-drawer__word {
   text-overflow: clip;
-}
-
-/* Phone cards keep the wider spacing and wrap buttons into two rows. */
-.view-drawer[data-phone='true'] {
-  padding: 10px 14px;
-}
-
-.view-drawer[data-phone='true'] .view-drawer__rows { padding: 10px 0 12px; }
-.view-drawer[data-phone='true'] .view-drawer__toggle { min-height: 46px; }
-
-.view-drawer[data-calm='true'][data-phone='true'] { padding: 12px; }
-.view-drawer[data-calm='true'][data-phone='true'] .view-drawer__rows { gap: 12px; padding: 12px 0; }
-
-.view-drawer[data-calm='true'][data-phone='true'] .view-drawer__toggles {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 @media (pointer: coarse) {

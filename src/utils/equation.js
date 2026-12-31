@@ -25,9 +25,10 @@ export const EQUATION_COLORS = Object.freeze([
 export const EQUATION_DEFAULT_COLOR = EQUATION_COLORS[0].hex;
 
 export const cleanTex = (tex) => String(tex ?? '').replace(/\r\n?/g, '\n').slice(0, EQUATION_TEX_MAX);
+// Any color his picker gives, not only the four quick ones (KAL-1076).
 export const equationColorOrDefault = (hex) => {
   const value = String(hex || '').toUpperCase();
-  return EQUATION_COLORS.some((c) => c.hex === value) ? value : EQUATION_DEFAULT_COLOR;
+  return /^#[0-9A-F]{6}$/.test(value) ? value : EQUATION_DEFAULT_COLOR;
 };
 
 export const isEquationMark = (obj) => isInsertedImage(obj) && typeof obj?.data?.equation?.tex === 'string';

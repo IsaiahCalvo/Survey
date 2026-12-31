@@ -45,6 +45,9 @@ export const LEFT_PANEL_WIDTH = 320;
 export const LEFT_PANEL_MIN_WIDTH = 200;
 /** The least document an open left panel leaves (about 40% of a 1024px iPad). */
 export const MIN_VIEWER_VISIBLE = 400;
+/** A window this narrow (hub.css has the same number) is the app in a third of
+ * an iPad's screen: 375px or 320px. */
+export const THIRD_OF_TABLET_WIDTH = 480;
 
 /**
  * In Survey: what the survey bar must keep between the left panel's edge and
@@ -83,6 +86,10 @@ export function leftPanelWidth(viewportWidth, room = null) {
   if (room?.surveyCentreX != null && Number.isFinite(centreX)) {
     limit = Math.min(limit, Math.floor(centreX - LEFT_RAIL_WIDTH - SURVEY_CENTRE_CLEARANCE));
   }
+  // A third of an iPad's screen: beside the narrowest panel only a strip of the
+  // page showed, and the panel's own words were cut. The panel takes the strip
+  // too, up to the right rail, as Walkthru's does.
+  if (vw <= THIRD_OF_TABLET_WIDTH && rightCover <= LEFT_RAIL_WIDTH) limit = Math.floor(vw - LEFT_RAIL_WIDTH - rightCover);
   return Math.max(LEFT_PANEL_MIN_WIDTH, Math.min(LEFT_PANEL_WIDTH, limit));
 }
 

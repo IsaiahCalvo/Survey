@@ -6,8 +6,8 @@
 .opacity-menu__controls {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-left: 6px;
+  gap: 16px;
+  padding-left: 8px;
 }
 
 .opacity-menu__slider {
@@ -36,10 +36,10 @@
 }
 
 .opacity-menu__track {
-  inset-inline: -5px;
+  inset-inline: -8px;
   height: 8px;
   transform: translateY(-50%);
-  border-radius: var(--radius-xs);
+  border-radius: 999px;
   background:
     linear-gradient(to right, transparent, var(--opacity-paint)),
     repeating-conic-gradient(#fff 0% 25%, #cfcfcf 0% 50%) 0 0 / 8px 8px;
@@ -48,12 +48,15 @@
 
 .opacity-menu__thumb {
   left: var(--opacity-position);
-  width: 12px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
   transform: translate(-50%, -50%);
-  border: 1px solid var(--text-2);
-  border-radius: var(--radius-xs);
-  background: var(--surface-2);
+  /* The color picker's own thumb: round, filled with the color, a white edge. */
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: var(--opacity-paint);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 .opacity-menu__value {

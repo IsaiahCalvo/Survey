@@ -92,6 +92,7 @@ export function PaperOverlayMenu({ renderButton }) {
             {renderButton({ open, ref: buttonRef, onClick: () => setOpen((v) => !v), on: value !== PAPER_NONE })}
             {open && (
                 <RailFlyout
+                    onDone={() => setOpen(false)}
                     cardRef={cardRef}
                     role="dialog"
                     aria-label="Paper"

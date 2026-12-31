@@ -48,6 +48,12 @@ html[data-tool-bar-size="compact"] :is(#chrome-top-host, #chrome-sub-toolbar-hos
     --menu-origin: bottom left;
 }
 
+/* A third of an iPad's screen: the card keeps clear of the right rail, or its
+   switches lay under it. */
+@media (max-width: 380px) {
+    .toolbars-menu .rail-flyout.toolbars-card { left: calc(100% + 8px); width: calc(100vw - 112px); }
+}
+
 /* Workspaces (utils/workspaces.js), under the Toolbars switches. */
 .toolbars-card__workspaces {
     margin-top: 6px;

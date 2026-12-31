@@ -40,6 +40,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import { useTooltip } from './Tooltip';
+import { ColourDots } from './ColourPick.jsx';
 import { QuickColourDots, QuickPaintSwatch } from './QuickStyleControls';
 import { FILL_QUICK_COLOURS, FILL_QUICK_COLOUR_NAMES, quickColoursForTool } from '../utils/quickStylePresets.js';
 import { LineEndingsPanel, LineEndsSample } from './LineEndingsPicker.jsx';
@@ -80,7 +81,7 @@ import { linkGoToLabel } from '../utils/linkTool.js';
 import { composeTextColor, splitTextColor } from '../utils/textColorOpacity.js';
 import { MOTION_MS } from '../utils/motion.js';
 import { subscribeSideRoom } from '../sidebar/panelLayoutStore.js';
-import { SELECTION_CONTROLS } from '../utils/markMenuPlacement.js';
+import { SELECTION_CONTROLS, pickedMarkSpace } from '../utils/markMenuPlacement.js';
 import { isTypingTarget } from '../utils/typingTarget.js';
 import { ownPressOnly } from '../utils/ownPress.js';
 import { liftScaleChipOverBar } from '../utils/phoneBarChip.js';
@@ -286,9 +287,11 @@ function besideSidePanels(bounds) {
 export function aboveOwnPinnedDock(bounds) {
   if (!bounds) return bounds;
   let next = bounds;
-  // Then the chips that stand over those: the bar covered "Set scale" and
-  // "Show" (marks hidden), and took their taps.
-  for (const selector of ['.mobile-pdf-dock', '.pinned-dock-shell.is-phone', '.marks-hidden-chip', '.measure-no-scale-chip']) {
+  // Then the chip that stands over those: the bar covered "Show" (marks
+  // hidden) and took its taps. Never the "No scale set" chip: that one steps
+  // over the bar (phoneBarChip.js). With both giving way they swapped places at
+  // every look, so a tap on the bar landed on the page (KAL-1064).
+  for (const selector of ['.mobile-pdf-dock', '.pinned-dock-shell.is-phone', '.marks-hidden-chip']) {
     const node = shownElement(selector);
     const rect = node?.getBoundingClientRect?.();
     if (!rect || !(rect.height > 0)) continue;
@@ -399,6 +402,15 @@ const sameLook = (a, b) => a.visible === b.visible && a.side === b.side && a.loc
   && Boolean(a.tight) === Boolean(b.tight);
 
 // One of the bar's cards. It plays the menu exit when the bar takes it away.
+/** The picker opened from the bar covers neither the mark nor the bar's own rows. */
+function barPickerSpace() {
+  const space = pickedMarkSpace();
+  if (!space) return null;
+  const rows = [...document.querySelectorAll('[data-selection-quick-bar], [data-selection-quick-bar-popover]')]
+    .map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+  return { bounds: space.bounds, rects: [...space.rects, ...rows] };
+}
+
 function BarPopover({ popoverRef, children, ...rest }) {
   useMenuExit(popoverRef);
   return <div ref={popoverRef} {...rest}>{children}</div>;
@@ -865,7 +877,7 @@ export default function SelectionQuickBar({
   useEffect(() => {
     if (!kindOpen) return undefined;
     return watchLightPopover({
-      contains: (target) => Boolean(target?.closest?.('[data-selection-quick-bar-popover], [data-selection-quick-kind]')),
+      contains: (target) => Boolean(target?.closest?.('[data-selection-quick-bar-popover], [data-selection-quick-kind], [data-own-color-picker]')),
       close: () => setKindOpen(null),
     });
   }, [kindOpen]);
@@ -1493,11 +1505,15 @@ export default function SelectionQuickBar({
             {...chromeTip('No fill', 'below')}
             onClick={clearFill}
           />
-          <QuickColourDots
+          <ColourDots
             value={fillNone || api?.selectionMixed?.fillColor ? null : paint.fill.color}
+            customActive={fillNone || api?.selectionMixed?.fillColor ? false : undefined}
             colours={FILL_QUICK_COLOURS}
             names={FILL_QUICK_COLOUR_NAMES}
+            title="Fill color"
+            getKeepClear={barPickerSpace}
             onPick={(hex) => paint.fill.apply(hex, paint.fill.opacity > 0 ? paint.fill.opacity : 1)}
+            onChange={(hex, _alpha, meta) => paint.fill.apply(hex, paint.fill.opacity > 0 ? paint.fill.opacity : 1, meta)}
           />
         </div>
       )}
@@ -1505,11 +1521,14 @@ export default function SelectionQuickBar({
       {kindOpen === 'textColour' && canTextColour && (
         <div className="selection-quick-bar__fill-row">
           {/* The fill's colours: white words read on a dark fill. */}
-          <QuickColourDots
+          <ColourDots
             value={textColour.hex}
             colours={FILL_QUICK_COLOURS}
             names={FILL_QUICK_COLOUR_NAMES}
+            title="Text color"
+            getKeepClear={barPickerSpace}
             onPick={(hex) => textFormat.api.setFontColor(composeTextColor(hex, textColour.opacity))}
+            onChange={(hex, _alpha, meta) => textFormat.api.setFontColor(composeTextColor(hex, textColour.opacity), meta)}
           />
         </div>
       )}

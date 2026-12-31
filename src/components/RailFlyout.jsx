@@ -1,5 +1,8 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useContext, useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import './RailFlyout.css';
+import { PhoneSheetSlot } from '../mobile/phoneSheetSlot.js';
+import { prefersReducedMotion } from '../utils/motion.js';
 import { phoneFlyoutTop } from '../utils/phoneFlyoutTop.js';
 
 /**
@@ -15,7 +18,58 @@ import { phoneFlyoutTop } from '../utils/phoneFlyoutTop.js';
  * growing out of that corner. Put it inside a positioned wrapper that also
  * holds the button.
  */
-export default function RailFlyout({ title, headerEnd = null, cardRef = null, className = '', gap = 8, children, ...rest }) {
+export default function RailFlyout({ onDone = null, ...props }) {
+  const slot = useContext(PhoneSheetSlot);
+  return slot?.el
+    ? createPortal(<SheetPlace slot={slot} onDone={onDone} {...props} />, slot.el)
+    : <RailCard {...props} />;
+}
+
+const give = (ref, node) => {
+  if (typeof ref === 'function') ref(node);
+  else if (ref) ref.current = node;
+};
+
+/** In a phone drawer (PhoneSheet.jsx) the card takes the drawer's place, with
+    its title and Done on one line, and both fade (KAL-1064). */
+function SheetPlace({ slot, onDone, title, headerEnd = null, cardRef = null, className = '', gap, children, ...rest }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    slot.take(true);
+    return () => {
+      slot.take(false);
+      if (prefersReducedMotion() || !node?.animate) return;
+      // The card is gone at once for the app; a still copy of it fades out.
+      const ghost = node.cloneNode(true);
+      ghost.inert = true;
+      ghost.setAttribute('aria-hidden', 'true');
+      slot.el.appendChild(ghost);
+      const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-out', fill: 'forwards' });
+      const drop = () => ghost.remove();
+      fade.onfinish = drop;
+      fade.oncancel = drop;
+    };
+  }, [slot]);
+  return (
+    <div
+      ref={(node) => { ref.current = node; give(cardRef, node); }}
+      className={`mobile-tool-sheet__takeover rail-flyout--sheet${className ? ` ${className}` : ''}`}
+      {...rest}
+    >
+      <div className="mobile-sheet-picker">
+        <header className="mobile-sheet-picker__header">
+          <strong>{title}</strong>
+          {headerEnd}
+          <button type="button" onClick={() => onDone?.()}>Done</button>
+        </header>
+        <div className="rail-flyout__sheet-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function RailCard({ title, headerEnd = null, cardRef = null, className = '', gap = 8, children, ...rest }) {
   const ref = useRef(null);
 
   useLayoutEffect(() => {
@@ -70,8 +124,7 @@ export default function RailFlyout({ title, headerEnd = null, cardRef = null, cl
 
   const setRef = (node) => {
     ref.current = node;
-    if (typeof cardRef === 'function') cardRef(node);
-    else if (cardRef) cardRef.current = node;
+    give(cardRef, node);
   };
 
   return (

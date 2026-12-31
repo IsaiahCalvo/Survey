@@ -19,6 +19,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
+import { ColourDots } from './ColourPick.jsx';
+import { pickedMarkSpace } from '../utils/markMenuPlacement.js';
 import { QuickColourDots } from './QuickStyleControls';
 import { useSelectedItems, watchRightCardFrame } from './SelectionQuickBar.jsx';
 import { isFeatureOn } from '../featureFlags.js';
@@ -45,7 +47,7 @@ import {
 import { composeTextColor, splitTextColor } from '../utils/textColorOpacity.js';
 import { FILL_QUICK_COLOURS, FILL_QUICK_COLOUR_NAMES, colourLabel, quickColoursForTool } from '../utils/quickStylePresets.js';
 import { HATCH_PATTERNS } from '../utils/hatchFill.js';
-import { PEN_TYPES } from '../utils/penTypes.js';
+import { PEN_TYPES, OFFERED_PEN_TYPES } from '../utils/penTypes.js';
 import {
   TRANSFORM_SELECTION_EVENT,
   formatPt,
@@ -391,7 +393,9 @@ export default function SelectionPropertiesPanel({
   const dockEl = usePropertiesDockElement();
   const [frame, setFrame] = useState(null);
   // The "Selected colors" swatch whose colour row is open.
-  const [recolourFrom, setRecolourFrom] = useState(null);
+  // { color, pick, held }: held once the picker has changed it, so the picker
+  // stays up for another try while the page is redrawn in the new color.
+  const [recolourRow, setRecolourRow] = useState(null);
   const chromeTip = tip || (() => ({}));
   // The document's people, so a mark's maker reads by name here as on the
   // selection bar (r5b #12, 2026-11-24: the bar said "Cal Tester", this said
@@ -594,10 +598,14 @@ export default function SelectionPropertiesPanel({
     window.dispatchEvent(new CustomEvent(TRANSFORM_SELECTION_EVENT, { detail: { pageNumber: picked.pageNumber, op: 'note', text } }));
   };
 
+  // Another pick starts its sliders fresh: a value just set on the last mark never shows on this one.
+  const pickKey = picked.list.map((item) => `${item.pageNumber}:${item.typeKey}:${item.id}`).join(' ');
   // "Selected colors": a swatch opens a row of colours; a pick recolours
   // every use of that colour in the pick.
-  const recolour = (from, to) => {
-    setRecolourFrom(null);
+  const recolour = (from, hex, { keepOpen = false } = {}) => {
+    // As see-through as the color it takes the place of.
+    const to = composeTextColor(hex, splitTextColor(from).opacity);
+    setRecolourRow(keepOpen ? { color: to, pick: pickKey, held: true } : null);
     if (picked.pageNumber == null) return;
     window.dispatchEvent(new CustomEvent(TRANSFORM_SELECTION_EVENT, { detail: { pageNumber: picked.pageNumber, op: 'recolour', from, to } }));
   };
@@ -615,8 +623,6 @@ export default function SelectionPropertiesPanel({
   // A Counter has a pin and the number on it, not a line and a fill (KAL-1065).
   const countPaint = tool === 'counter' && caps.fill && Boolean(paint?.number);
   const mixed = api?.selectionMixed || {};
-  // Another pick starts its sliders fresh: a value just set on the last mark never shows on this one.
-  const pickKey = picked.list.map((item) => `${item.pageNumber}:${item.typeKey}:${item.id}`).join(' ');
   // Nightly 'line-endings': the pictures with Start | End, for one line or for
   // the lines in a bigger pick.
   const endsGrid = isFeatureOn('line-endings') && Boolean(api?.selectedLineEnds) && (caps.arrowheads || picked.list.length > 1);
@@ -630,6 +636,8 @@ export default function SelectionPropertiesPanel({
   const author = about ? authorLabel(markAuthorId(about, viewerId), { viewerId, peopleById, pdfName: pdfAuthorNameOf(about) }) : null;
   const created = about ? formatDate(markCreatedAt(about)) : '';
   const colours = [...new Map(picked.objects.flatMap(recolourableColoursOf).map((c) => [colourKey(c), c])).values()].slice(0, 12);
+  const recolourFrom = recolourRow?.pick === pickKey && (recolourRow.held || colours.includes(recolourRow.color)) ? recolourRow.color : null;
+  const recolourKey = recolourFrom ? colourKey(recolourFrom) : null;
   const styleValue = (api?.lineBorderStyle === 'cloud' && !api?.supportsCloudStyle) ? 'solid' : (api?.lineBorderStyle || 'solid');
   const textParts = splitTextColor(textFormat?.state?.fontColor);
   const fillNone = Boolean(paint?.fill) && !mixed.fillOpacity && paint.fill.opacity <= 0;
@@ -740,21 +748,30 @@ export default function SelectionPropertiesPanel({
                 <button
                   key={c}
                   type="button"
-                  className={`props-panel__colour${recolourFrom === c ? ' is-current' : ''}`}
+                  className={`props-panel__colour${recolourKey === colourKey(c) ? ' is-current' : ''}`}
                   style={{ background: solidColour(c) }}
                   data-props-colour={c}
                   aria-label={`Recolor ${colourLabel(c)}`}
-                  aria-expanded={recolourFrom === c}
+                  aria-expanded={recolourKey === colourKey(c)}
                   disabled={picked.pageNumber == null}
                   {...chromeTip('Change this color everywhere in the selection', 'below')}
-                  onClick={() => setRecolourFrom((cur) => (cur === c ? null : c))}
+                  onClick={() => setRecolourRow(recolourKey === colourKey(c) ? null : { color: c, pick: pickKey })}
                 />
               ))}
             </div>
-            {recolourFrom && colours.includes(recolourFrom) && (
+            {recolourFrom && colours.length > 0 && (
               <div className="props-panel__row props-panel__recolour" data-props-recolour={recolourFrom}>
                 <span className="props-panel__row-label">To</span>
-                <QuickColourDots {...quickColoursForTool(api?.quickColourTool || tool, isFeatureOn('tool-quick-colours'))} value={recolourFrom} onPick={(hex) => recolour(recolourFrom, hex)} />
+                <ColourDots
+                  {...quickColoursForTool(api?.quickColourTool || tool, isFeatureOn('tool-quick-colours'))}
+                  value={splitTextColor(recolourFrom).hex}
+                  title="Recolor"
+                  getKeepClear={pickedMarkSpace}
+                  onPick={(hex) => recolour(recolourFrom, hex)}
+                  onChange={(hex, _alpha, meta) => {
+                    if (meta?.phase !== 'preview') recolour(recolourFrom, hex, { keepOpen: true });
+                  }}
+                />
               </div>
             )}
           </Section>
@@ -786,11 +803,14 @@ export default function SelectionPropertiesPanel({
             <Section title="Number" id="number">
               <div className="props-panel__row">
                 <span className="props-panel__row-label">Color</span>
-                <QuickColourDots
+                <ColourDots
                   value={paint.number.color}
                   colours={FILL_QUICK_COLOURS}
                   names={FILL_QUICK_COLOUR_NAMES}
+                  title="Number color"
+                  getKeepClear={pickedMarkSpace}
                   onPick={(hex) => paint.number.apply(hex, 1)}
+                  onChange={(hex, _alpha, meta) => paint.number.apply(hex, 1, meta)}
                 />
               </div>
             </Section>
@@ -827,7 +847,8 @@ export default function SelectionPropertiesPanel({
               <div className="props-panel__row" role="radiogroup" aria-label="Pen type" data-props-pen-type>
                 <span className="props-panel__row-label">Pen</span>
                 <div className="props-panel__chips">
-                  {PEN_TYPES.map((type) => {
+                  {/* An old Calligraphy stroke still names its own type. */}
+                  {(api.selectedPenType.type === 'calligraphy' ? PEN_TYPES : OFFERED_PEN_TYPES).map((type) => {
                     const current = api.selectedPenType.type === type.id;
                     return (
                       <button
@@ -923,11 +944,15 @@ export default function SelectionPropertiesPanel({
                   {...chromeTip('No fill', 'below')}
                   onClick={clearFill}
                 />
-                <QuickColourDots
+                <ColourDots
                   value={fillNone || mixed.fillColor ? null : paint.fill.color}
+                  customActive={fillNone || mixed.fillColor ? false : undefined}
                   colours={FILL_QUICK_COLOURS}
                   names={FILL_QUICK_COLOUR_NAMES}
+                  title="Fill color"
+                  getKeepClear={pickedMarkSpace}
                   onPick={(hex) => paint.fill.apply(hex, paint.fill.opacity > 0 ? paint.fill.opacity : 1)}
+                  onChange={(hex, _alpha, meta) => paint.fill.apply(hex, paint.fill.opacity > 0 ? paint.fill.opacity : 1, meta)}
                 />
               </div>
             )}
@@ -981,9 +1006,12 @@ export default function SelectionPropertiesPanel({
           <Section title="Text" id="text">
             <div className="props-panel__row" data-props-text-colour>
               <span className="props-panel__row-label">Color</span>
-              <QuickColourDots
+              <ColourDots
                 value={textParts.hex}
+                title="Text color"
+                getKeepClear={pickedMarkSpace}
                 onPick={(hex) => textFormat.api.setFontColor?.(composeTextColor(hex, textParts.opacity))}
+                onChange={(hex, _alpha, meta) => textFormat.api.setFontColor?.(composeTextColor(hex, textParts.opacity), meta)}
               />
             </div>
             <SliderRow

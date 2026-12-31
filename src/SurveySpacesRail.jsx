@@ -2761,7 +2761,9 @@ const SurveySpacesRail = ({
                 bottom: mobileMode ? 0 : 'auto',
                 left: mobileMode ? 0 : 'auto',
                 height: mobileMode ? 'var(--mobile-sheet-height, var(--mobile-panel-standard))' : '100%',
-                width: mobileMode ? '100%' : '320px',
+                // A third of an iPad's screen (320px) can't hold the panel beside
+                // this rail: it hung off the left edge, its first column gone.
+                width: mobileMode ? '100%' : 'min(320px, calc(100vw - 48px))',
                 background: 'var(--panel-bg)',
                 borderLeft: mobileMode ? 'none' : '1px solid var(--border)',
                 // Desktop: the hairline between the two is the Survey rail's own.
@@ -5231,7 +5233,7 @@ const SurveySpacesRail = ({
                   </div>
                   <button
                     type="button"
-                    onClick={msLogin}
+                    onClick={() => msLogin().catch(() => showToast('Failed to reconnect to Microsoft.', 'error'))}
                     style={{
                       background: COLORS.modal.primaryButton,
                       border: `1px solid ${COLORS.modal.borderActive}`,

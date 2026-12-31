@@ -23,6 +23,7 @@ const FOLDER = 'Survey';
 const TYPES = [
   { id: 'pdf', label: 'PDF', ending: '.pdf' },
   { id: 'pptx', label: 'PowerPoint', ending: '.pptx' },
+  { id: 'xlsx', label: 'Excel', ending: '.xlsx' },
 ];
 const problem = (kind, message, more) => Object.assign(new Error(message), { kind, ...more });
 
@@ -155,9 +156,10 @@ export default function SaveToDriveWindow(props) {
         await learnAccount();
         return true;
       },
-      connect: async () => {
-        // In a browser this leaves for Microsoft's page and comes back here.
-        const done = await latest.current.connectMicrosoft();
+      connect: async ({ signal }) => {
+        const done = await latest.current.connectMicrosoft({ signal });
+        // The sign-in reaches this window with the next draw.
+        for (let tries = 0; done && !graph() && tries < 40; tries += 1) await new Promise((r) => { setTimeout(r, 50); });
         if (graph()) await learnAccount();
         return Boolean(done || graph());
       },
@@ -176,7 +178,7 @@ export default function SaveToDriveWindow(props) {
       drive: where,
       company: google ? 'Google' : 'Microsoft',
       types: TYPES.map((type) => ({ ...type, get name() { return latest.current.startName(type.id); } })),
-      choices: { label: 'Pages', words: () => latest.current.choiceWords, mount: slot('choices') },
+      choices: { label: 'Pages', words: () => latest.current.choiceWords, mount: slot('choices'), fixed: (type) => type === 'xlsx' },
       onType: (type) => latest.current.onType(type),
       make: (type) => latest.current.make(type),
       saved: ({ name, url, place }) => {

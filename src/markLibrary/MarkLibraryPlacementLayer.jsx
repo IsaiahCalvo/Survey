@@ -98,7 +98,7 @@ export default function MarkLibraryPlacementLayer({ active = false, rootRef = nu
     let cancelled = false;
     setPicture(null);
     if (!item || !active) return undefined;
-    libraryThumbnail(item.builtIn ? reviewStampPreviewItem(item, { authorName: markLibraryStore.getState().authorName }) : item, { px: 320 }).then((url) => { if (!cancelled) setPicture(url); });
+    libraryThumbnail(item.builtIn ? reviewStampPreviewItem(item, { authorName: markLibraryStore.getState().authorName, signedIn: Boolean(markLibraryStore.getState().userId) }) : item, { px: 320 }).then((url) => { if (!cancelled) setPicture(url); });
     return () => { cancelled = true; };
   }, [item, active]);
 

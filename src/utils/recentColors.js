@@ -44,9 +44,35 @@ export const loadRecentColors = (storage = defaultStorage()) => {
     }
 };
 
-/** Records a colour and returns the new list (still returned if saving fails). */
-export const rememberRecentColor = (color, storage = defaultStorage()) => {
-    const next = pushRecentColor(loadRecentColors(storage), color);
+// Every row that shows the recent colours reads this one list, so a colour
+// picked in one drawer is in all of them at once.
+let shown = null;
+const listeners = new Set();
+const show = (list) => {
+    shown = list;
+    listeners.forEach((tell) => tell());
+};
+
+/** For useSyncExternalStore: the list as it stands, the same array until it changes. */
+export const recentColorsNow = () => {
+    if (!shown) shown = loadRecentColors();
+    return shown;
+};
+export const watchRecentColors = (tell) => {
+    listeners.add(tell);
+    return () => { listeners.delete(tell); };
+};
+
+/**
+ * Records a colour and returns the new list (still returned if saving fails).
+ * `instead` is a colour to take out for it: trying five shades in one visit to
+ * the picker keeps the one you settled on, not all five.
+ */
+export const rememberRecentColor = (color, storage = defaultStorage(), { instead = null } = {}) => {
+    const dropped = normaliseRecentColor(instead);
+    const before = loadRecentColors(storage).filter((c) => c !== dropped);
+    const next = pushRecentColor(before, color);
     try { storage?.setItem(RECENT_COLORS_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    show(next);
     return next;
 };

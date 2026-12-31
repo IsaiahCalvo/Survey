@@ -425,8 +425,8 @@ function SizeCard({
 }
 
 /**
- * The size card's slider: a wedge that grows left to right, filled to the
- * thumb (the phone sheet's look), on the shared size scale
+ * The size card's slider: one even height, filled to the thumb (the phone
+ * drawer's look), on the shared size scale
  * (utils/annotationSize.js sizeSliderValueAt). Each move previews (`onSlide`, a draft); letting go
  * commits once (`onRelease`), so one drag is one undo step.
  */
@@ -499,12 +499,6 @@ function SizeSlider({ label, unit, min, max, decimals, value, onSlide, onRelease
         className="annotation-size-card__track"
         style={{ '--size-slider-at': fraction === null ? '0%' : `calc(9px + (100% - 18px) * ${fraction})` }}
       >
-        <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
-          <path className="annotation-size-card__wedge" d="M0 5.3 L100 0 L100 12 L0 6.7 Z" />
-        </svg>
-        <svg className="annotation-size-card__wedge-fill" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 5.3 L100 0 L100 12 L0 6.7 Z" />
-        </svg>
         {fraction !== null && (
           <span className="annotation-size-card__thumb" style={{ left: `calc(9px + (100% - 18px) * ${fraction})` }} />
         )}
