@@ -1599,7 +1599,12 @@ export default function DocumentsLedger({
   const closeTags = () => {
     const opener = tagPopover?.opener;
     setTagPopover(null);
-    if (opener?.isConnected) requestAnimationFrame(() => { if (opener.isConnected) opener.focus({ preventScroll: true }); });
+    // Only when closing left the focus nowhere: a press that opened another menu
+    // has the focus already, and taking it back shut that menu.
+    if (opener?.isConnected) requestAnimationFrame(() => {
+      const at = document.activeElement;
+      if (opener.isConnected && (!at || at === document.body)) opener.focus({ preventScroll: true });
+    });
   };
   const HOME_HEAD_LABEL = { project: 'Project', opened: 'Last opened', created: 'Created', edited: 'Last edited', size: 'Size', tags: 'Labels' };
   const homeHeaderCell = (key) => {

@@ -3,7 +3,7 @@
 // "Nothing jumps"). What the press itself swaps (a list sorted anew) is left out.
 const NOT = /sign|delete|open all|^open |^(grid|list)$|log ?out|upload|import|onedrive|google|desktop|full screen|print|close tab|\.pdf$|^home$|reload|record|voice|account|eval|active users|send|^(file|project|last opened|last edited|size|created|sheet|status)( [↑↓])?$/i;
 const FILM = () => {
-  if (window.film) window.film.stop = true; const film = window.film = { moves: {} }; const last = new Map(); const wire = new MessageChannel();
+  if (window.film) window.film.stop = true; const film = window.film = { moves: {}, from: performance.now() }; const last = new Map(); const wire = new MessageChannel();
   // Read after the paint: a look before it sees places nobody is shown.
   const look = () => {
     if (film.stop) return;
@@ -16,14 +16,15 @@ const FILM = () => {
       // What lies behind a document or a window is not seen to move; the picked mark's bar goes with the mark.
       const top = d > 0.7 && document.elementFromPoint(Math.min(innerWidth - 2, Math.max(1, r.x + r.width / 2)), Math.min(innerHeight - 2, Math.max(1, r.y + r.height / 2)));
       // A glide that runs under a panel for a while is still one glide.
-      if (d > 0.7 && !e.closest('[data-selection-quick-bar]')) (film.moves[(e.getAttribute('aria-label') || e.innerText || e.placeholder || e.tagName).toString().trim().replace(/\s+/g, ' ').slice(0, 28)] ||= []).push({ d, seen: Boolean(top && (e.contains(top) || top.contains(e))) });
+      if (d > 0.7 && !e.closest('[data-selection-quick-bar]')) (film.moves[(e.getAttribute('aria-label') || e.innerText || e.placeholder || e.tagName).toString().trim().replace(/\s+/g, ' ').slice(0, 28)] ||= []).push({ d, at: performance.now(), seen: Boolean(top && (e.contains(top) || top.contains(e))) });
       last.set(e, { x: r.x, y: r.y, w: r.width, h: r.height });
     }
     requestAnimationFrame(() => wire.port2.postMessage(0));
   };
   wire.port1.onmessage = look; look();
 };
-const SNAPS = () => Object.entries(window.film.moves).map(([name, steps]) => ({ name, far: steps.reduce((a, s) => a + s.d, 0), most: Math.max(0, ...steps.map((s) => (s.seen ? s.d : 0))), steps: steps.length })).filter((m) => m.far >= 2 && m.steps < 3 && m.most > m.far * 0.7).map((m) => `${m.name} ${Math.round(m.far)} px`);
+// A glide that ran as the film began or ended is cut off, so it is not judged.
+const SNAPS = () => Object.entries(window.film.moves).filter(([, steps]) => steps[0].at - window.film.from > 50 && performance.now() - steps.at(-1).at > 50).map(([name, steps]) => ({ name, far: steps.reduce((a, s) => a + s.d, 0), most: Math.max(0, ...steps.map((s) => (s.seen ? s.d : 0))), steps: steps.length })).filter((m) => m.far >= 2 && m.steps < 3 && m.most > m.far * 0.7).map((m) => `${m.name} ${Math.round(m.far)} px`);
 const BUTTONS = (only) => [...document.querySelectorAll('button,[role=tab],[role=switch]')].filter((e) => { const r = e.getBoundingClientRect(); if ((only && !e.closest(only)) || r.width < 8 || r.height < 8 || e.disabled || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false; const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return at && e.contains(at); }).map((e) => { const r = e.getBoundingClientRect(); return { name: (e.getAttribute('aria-label') || e.innerText).trim().replace(/\s+/g, ' ').slice(0, 40), x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
 const FLOATS = () => [...document.querySelectorAll('[role=dialog],[role=menu],[role=listbox]')].some((e) => e.checkVisibility() && !e.closest('.left-rail__panel'));
 
