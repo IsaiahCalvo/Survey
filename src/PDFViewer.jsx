@@ -29721,7 +29721,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         : [selectedAnnot]).filter((mark) => mark && mark.data?.type !== 'callout'),
       ...(selectedCalloutIds?.size ? (callouts || []).filter((callout) => selectedCalloutIds.has(callout.id)) : []),
     ];
-    const pickLocked = pickedMarks.length > 0 && pickedMarks.every(isUserLocked);
+    // Nor does any pick of someone who may only look.
+    const pickLocked = pickedMarks.length > 0 && (!canRestoreFromHistory || pickedMarks.every(isUserLocked));
     if (pickLocked) selectionMappedTool = null;
     const contextTool = (pickBarTool === 'select' && selectionMappedTool)
       ? selectionMappedTool
@@ -42574,6 +42575,7 @@ ${pageBlocks}
                                  over a field is not eaten by the control. */
                               interactive={activeTool === 'pan' || activeTool === 'select' || activeTool === 'text-select'}
                               persistedValues={pageFormFieldValues}
+                              canFill={canRestoreFromHistory}
                               onFieldChange={(payload) => handlePdfjsFormFieldChange(pageNumber, payload)}
                               onFieldBlur={(payload) => handlePdfjsFormFieldBlur(pageNumber, payload)}
                             />

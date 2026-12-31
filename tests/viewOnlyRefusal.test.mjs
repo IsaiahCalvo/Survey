@@ -32,3 +32,16 @@ test('the viewer keeps tools read-only but shows no lasting error for view-only'
   const hook = readFileSync(new URL('../src/hooks/useAnnotationDoc.js', import.meta.url), 'utf8');
   assert.match(hook, /presentEditBlocked\(\{ editBlocked, syncStatus, docRole \}\)/);
 });
+
+test("a PDF's form fields are locked for someone who can't save what they type", () => {
+  const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+  assert.match(viewer, /<PdfjsFormLayer[\s\S]{0,2200}canFill=\{canRestoreFromHistory\}/);
+  const layer = readFileSync(new URL('../src/components/PdfjsFormLayer.jsx', import.meta.url), 'utf8');
+  assert.match(layer, /canFill \? widget : \{ \.\.\.widget, readOnly: true \}/);
+  assert.match(layer, /\[pdf, pageNumber, canFill\]/);
+});
+
+test('a mark picked by someone who may only look brings up no settings', () => {
+  const src = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+  assert.match(src, /const pickLocked = pickedMarks\.length > 0 && \(!canRestoreFromHistory \|\| pickedMarks\.every\(isUserLocked\)\);\s*if \(pickLocked\) selectionMappedTool = null;/);
+});
