@@ -34,14 +34,19 @@ function Bars({ bars, played, live }) {
   );
 }
 
-/** What the microphone hears: the newest sound comes in at the right. */
-function useLiveBars(stream) {
+/** What the microphone hears: the newest sound comes in at the right. While the
+ *  take is paused they stand still. */
+function useLiveBars(stream, held) {
   const [bars, setBars] = useState(STILL);
+  const heldRef = useRef(held);
+  heldRef.current = held;
   useEffect(() => {
     if (!stream) return undefined;
     setBars(STILL);
     const meter = startStreamMeter(stream);
-    const timer = setInterval(() => setBars((list) => [...list.slice(1), getMicLevel()]), LIVE_STEP_MS);
+    const timer = setInterval(() => {
+      if (!heldRef.current) setBars((list) => [...list.slice(1), getMicLevel()]);
+    }, LIVE_STEP_MS);
     return () => { clearInterval(timer); meter.stop(); };
   }, [stream]);
   return bars;
@@ -92,15 +97,16 @@ function useClipPlayer(clip, onFail) {
 
 export default function AudioNoteSheet({ open, clip, recorder, stream, reading, error, onError, onRecord, onFile, onSubmit, onClose }) {
   const fileRef = useRef(null);
-  const recording = recorder.state === 'recording';
+  const paused = recorder.state === 'paused';
+  const recording = recorder.state === 'recording' || paused;
   const busy = recorder.state !== 'idle';
-  const liveBars = useLiveBars(stream);
+  const liveBars = useLiveBars(stream, paused);
   const heard = useClipBars(clip?.src);
   const player = useClipPlayer(clip, () => onError('This clip could not be played here.'));
   const playing = player.at !== null;
   const length = formatAudioDuration(clip?.durationMs);
   let words = 'Record up to 2 minutes, or choose an audio file.';
-  if (recording) words = `${formatAudioDuration(recorder.elapsedMs)} of ${formatAudioDuration(AUDIO_NOTE_MAX_MS)}`;
+  if (recording) words = `${paused ? 'Paused at ' : ''}${formatAudioDuration(recorder.elapsedMs)} of ${formatAudioDuration(AUDIO_NOTE_MAX_MS)}`;
   else if (busy) words = 'Starting microphone…';
   else if (reading) words = 'Reading audio…';
   else if (error) words = error;
@@ -126,9 +132,14 @@ export default function AudioNoteSheet({ open, clip, recorder, stream, reading, 
         </SheetSay>
         <SheetActions>
           {busy ? (
-            <SheetButton key="stop" kind="danger" disabled={!recording} data-audio-note-stop="" onClick={recorder.stop}>
-              <Icon name="stop" size={18} color="currentColor" />Stop
-            </SheetButton>
+            <>
+              <SheetButton key="pause" disabled={!recording} data-audio-note-pause="" onClick={paused ? recorder.resume : recorder.pause}>
+                <Icon name={paused ? 'play' : 'pause'} size={18} color="currentColor" />{paused ? 'Resume' : 'Pause'}
+              </SheetButton>
+              <SheetButton key="stop" kind="danger" disabled={!recording} data-audio-note-stop="" onClick={recorder.stop}>
+                <Icon name="stop" size={18} color="currentColor" />End recording
+              </SheetButton>
+            </>
           ) : (
             <>
               {clip && (

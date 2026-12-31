@@ -60,9 +60,9 @@ export function SheetSection({ label, aside = null, className = '', children }) 
 }
 
 /** One 40px row: its label on the left, its control filling the rest. */
-export function SheetRow({ label, className = '', children }) {
+export function SheetRow({ label, className = '', idle = false, children }) {
   return (
-    <div className={`mobile-tool-sheet__row${className ? ` ${className}` : ''}`}>
+    <div className={`mobile-tool-sheet__row${className ? ` ${className}` : ''}`} inert={idle || undefined} data-idle={idle || undefined}>
       <strong>{label}</strong>
       {children}
     </div>
@@ -251,7 +251,7 @@ const thumbLeft = (fraction) => `calc(${THUMB_INSET}px + (100% - ${2 * THUMB_INS
  * ramp to the live colour, a thumb filled with that colour), with its value
  * in percent in a field beside it, as every size has. `onChange(percent, meta)`.
  */
-export function SheetOpacitySlider({ color, value, min = 0, onChange }) {
+export function SheetOpacitySlider({ color, value, min = 0, idle = false, onChange }) {
   const [local, setLocal] = useState(value);
   const dragging = useRef(false);
   useEffect(() => { if (!dragging.current) setLocal(value); }, [value]);
@@ -264,7 +264,7 @@ export function SheetOpacitySlider({ color, value, min = 0, onChange }) {
   const step = (next) => { const v = clamp(next, floor, 100); setLocal(v); onChange(v); };
   const shown = Math.round(local ?? 100);
   return (
-    <SheetRow label="Opacity">
+    <SheetRow label="Opacity" idle={idle}>
       <div
         ref={ref}
         className="mobile-tool-sheet__slider"
