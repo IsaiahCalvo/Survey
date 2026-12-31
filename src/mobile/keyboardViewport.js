@@ -773,9 +773,10 @@ export function revealAboveKeyboard(field, { win = typeof window !== 'undefined'
   return revealNow(field, win, doc, inset, false);
 }
 
-/** The foot of the button that sends the form `field` is in; 0 with none on screen. */
-function formButtonBottom(field) {
+/** The foot of the button that sends the form `field` is in; 0 with none on screen, or when `scroller` can't move it (it stands under the list, as in Add signature). */
+function formButtonBottom(field, scroller) {
   const button = field.form?.querySelector?.('button[type="submit"], button:not([type]), input[type="submit"]');
+  if (scroller?.contains?.(button) === false) return 0;
   const rect = button?.getBoundingClientRect?.();
   return rect?.height > 0 ? rect.bottom : 0;
 }
@@ -785,10 +786,10 @@ function revealNow(field, win, doc, inset, animate) {
   // A target too tall for the room left keeps the field and what is under it
   // (its button) in sight; when even that is too tall, the field alone.
   // In a plain form that is the button that sends it, when both fit.
-  const targetRect = (room) => {
+  const targetRect = (room, scroller) => {
     const rect = target.getBoundingClientRect();
     if (target === field) {
-      const foot = formButtonBottom(field);
+      const foot = formButtonBottom(field, scroller);
       return foot > rect.bottom && foot - rect.top <= room
         ? { top: rect.top, bottom: foot, height: foot - rect.top }
         : rect;
@@ -817,7 +818,7 @@ function revealNow(field, win, doc, inset, animate) {
       const box = el.getBoundingClientRect();
       const top = Math.max(box.top, 0) + 4;
       const bottom = Math.min(box.bottom, visibleBottom) - margin;
-      let rect = targetRect(bottom - top);
+      let rect = targetRect(bottom - top, el);
       if (rect.height > bottom - top && field.isContentEditable) {
         rect = caretRectIn(win, field) || rect;
       }
@@ -1229,14 +1230,18 @@ export function createKeyboardViewportController(options = {}) {
   };
   // A window that fits above the keyboard whole is only lifted: how far it has
   // still to go. Its lists used to scroll first, which cut the row over the
-  // field in half (Apply to pages, KAL-1018). 0 when it does not fit.
+  // field in half (Apply to pages, KAL-1018). So is one a little too tall, when
+  // its title may leave by the top with the field still in sight (Add signature
+  // on a small phone: its list scrolled too, and left a gap over the buttons).
+  // 0 when the lift can't do it alone.
   const wholeLiftLeft = (field) => {
     const holder = liftHolderOf(field);
     if (!holder) return 0;
     const box = holder.getBoundingClientRect();
     const visibleBottom = (Number(win.innerHeight) || 0) - Math.max(0, inset);
-    if (box.height + 2 * LIFT_TOP_GAP_PX > visibleBottom) return 0;
-    return Math.max(0, box.bottom + LIFT_TOP_GAP_PX - visibleBottom);
+    const left = Math.max(0, box.bottom + LIFT_TOP_GAP_PX - visibleBottom);
+    const whole = box.height + 2 * LIFT_TOP_GAP_PX <= visibleBottom;
+    return whole || left <= field.getBoundingClientRect().top - LIFT_LABEL_PX ? left : 0;
   };
   const liftHolders = (field) => {
     const holder = liftHolderOf(field);

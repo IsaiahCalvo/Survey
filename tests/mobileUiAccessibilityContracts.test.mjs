@@ -246,3 +246,10 @@ test('desktop Documents preview uses Share, not an ellipsis glyph', () => {
   assert.match(documents, /aria-label="Invite people or copy link"[\s\S]{0,120}<Icon name="share"/);
   assert.doesNotMatch(documents, /aria-label="Invite people or copy link"[\s\S]{0,120}<Icon name="more"/);
 });
+
+test('a row\'s three dots say which row they belong to, so a screen reader does not hear "More" over and over', () => {
+  for (const [file, name] of [['home/DocumentsLedger.jsx', 'd'], ['home/ProjectsFolderTree.jsx', 'p'], ['home/ProjectsFolderTree.jsx', 'f'], ['home/TemplatesEditor.jsx', 't'], ['home/ArchiveScreen.jsx', 'item'], ['library/LibraryScreen.jsx', 'entry']]) {
+    const src = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+    assert.ok(src.includes(`aria-label="More" aria-description={${name}.name}`), file);
+  }
+});
