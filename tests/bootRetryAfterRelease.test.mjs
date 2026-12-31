@@ -28,7 +28,7 @@ function open({ store = new Map(), now = 1_000_000_000, started = false, onLine 
     ...(native ? { Capacitor: {} } : {}),
   };
   const root = { querySelector: () => (started ? null : {}), append: (note) => page.notes.push(note) };
-  const document = { getElementById: () => root, createElement: element };
+  const document = { documentElement: { getAttribute: () => null }, getElementById: () => root, createElement: element };
   vm.runInNewContext(script, { window, document, setTimeout: (fn, ms) => page.timers.push({ fn, ms }), Date: { now: () => now } });
   page.fire = (type, event) => (listeners[type] || []).forEach((fn) => fn(event));
   page.miss = (src = 'https://survey.test/assets/main-AB12.js') => page.fire('error', { target: { tagName: 'SCRIPT', src } });
@@ -70,6 +70,17 @@ test('after two minutes it stops and says so', () => {
   assert.match(page.notes[0].kids[0].textContent, /Survey didn't load/);
 });
 
+test('a long wait says so, and the same words change when it gives up', async () => {
+  const page = open({ store: new Map([['survey:boot-first-miss', '1000000000']]), now: 1_000_002_000 });
+  page.miss();
+  for (const notes of [0, 0, 1, 1]) {
+    page.tick();
+    await new Promise((done) => { setImmediate(done); });
+    assert.equal(page.notes.length, notes);
+  }
+  assert.match(page.notes[0].kids[0].textContent, /Still trying/);
+});
+
 test('it never reloads over a running app, for another site\'s file, or in the desktop and phone apps', () => {
   for (const options of [{ started: true }, { protocol: 'file:' }, { native: true }]) {
     const page = open(options);
@@ -86,6 +97,7 @@ test('offline it waits for the connection', () => {
   const page = open({ onLine: false });
   page.miss();
   assert.equal(page.timers.length + page.reloads, 0);
+  assert.match(page.notes[0].kids[0].textContent, /You're offline/);
   page.fire('online');
   assert.equal(page.reloads, 1);
 });
