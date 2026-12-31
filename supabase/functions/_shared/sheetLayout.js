@@ -52,7 +52,8 @@ const cellAnswer = (item, answer) => {
 
 /** A cell read back from Excel as the text the app saves (10 -> "10", a date -> "2026-10-22"). */
 export function excelCellAnswer(value) {
-  if (typeof value === 'number') return String(value);
+  // Excel keeps 15 digits: 0.1+0.2 is 0.3 there.
+  if (typeof value === 'number') return String(Number(value.toPrecision(15)));
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (value instanceof Date) return dateAnswerOf(value) ?? value;
   if (!value || typeof value !== 'object') return value;

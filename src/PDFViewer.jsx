@@ -399,6 +399,7 @@ import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromM
 import { EXPORT_REGISTRATION, resolveExportRegistration } from './services/excelExportRegistration';
 import { excelNameList, excelText, sheetNamer } from './services/excelSafeNames';
 import { changedPlaceNotes, importNotesMessage, lostRowIdNotes, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
+import { takeShownWords } from './services/excelShownWords';
 import { blankPlaceHeaders, matchSheetToCategory, placeColumnsFor, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
 import { belongsToAnotherSurvey, readWorkbookSurvey, workbookTemplateId, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
 import { PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, refusedImportHoldsPush, uploadIfMatch, workbookChangedSincePull } from './services/excelPushGate';
@@ -21293,6 +21294,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           const { category: matchedCategory, moduleId: matchedModuleId, moduleName: matchedModuleName } = sheetMatch;
           // A checklist item renamed in the app keeps its column (hidden column list).
           renameMovedHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
+          takeShownWords({ worksheet, jsonData, headerRow, checklistItems: matchedCategory.checklist || [] });
           importMeta.notes.push(...unreadColumnNotes({ sheetName, headerRow, jsonData }), ...oddAnswerNotes({
             sheetName, headerRow, jsonData, checklistItems: matchedCategory.checklist || [],
             answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
@@ -21593,6 +21595,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           const { category: matchedCategory, moduleId: matchedModuleId, moduleName: matchedModuleName } = sheetMatch;
           // A checklist item renamed in the app keeps its column (hidden column list).
           renameMovedHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
+          takeShownWords({ worksheet, jsonData, headerRow, checklistItems: matchedCategory.checklist || [] });
           importMeta.notes.push(...unreadColumnNotes({ sheetName, headerRow, jsonData }), ...oddAnswerNotes({
             sheetName, headerRow, jsonData, checklistItems: matchedCategory.checklist || [],
             answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
