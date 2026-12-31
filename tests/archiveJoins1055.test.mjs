@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { arrivalWords, bringFromArchive } from '../src/suite/suiteArrival.js';
 import { readReturnDocuments } from '../src/suite/plotReturn.js';
 import { deletedJobDevices } from '../src/suite/walkSheets.js';
+import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
 import { PLOT_JOB_META } from '../src/suite/walkthruHandoff.js';
 
 /** `docs`: id -> { name, archivedAt, group, user, project, devices, job, sent }. The filters are the database's own. */
@@ -32,10 +33,10 @@ function store(docs) {
   };
   const openDoc = async (id) => {
     opened.push(id);
-    const { devices = [], job, sent = {}, sentBy = null } = docs[id];
+    const { devices = [], marks = [], pages = [], meta = {}, job, sent = {}, sentBy = null } = docs[id];
     return {
       getSurveyMarkers: () => Object.fromEntries(devices.map((suiteId) => [`${id}-${suiteId}`, { suiteId, note: { text: 'Crew' } }])), getByPage: () => ({}),
-      getMeta: (key) => (key === PLOT_JOB_META && job ? { jobId: job, name: 'Hoboken', devices: sent } : key === 'suite.sentAt' && sentBy ? { [sentBy]: '2026-12-30' } : null),
+      getMeta: (key) => (key === PLOT_JOB_META && job ? { jobId: job, name: 'Hoboken', pages, devices: sent } : key === 'suite.sentAt' && sentBy ? { [sentBy]: '2026-12-30' } : key === JOB_MARKUPS_META && marks.length ? marks.map((markId) => ({ id: markId, sourceId: markId, jobId: 'w1', pageNumber: 1 })) : meta[key] ?? null),
     };
   };
   return { supabase, openDoc, opened, restored };
@@ -53,6 +54,34 @@ test('a drawing in Archive comes back when its walk is sent again, with what the
   assert.match(arrivalWords({ fromArchive: names, updated: 2, documents: [] }).text, /2 devices updated\. 1 drawing came back from Archive: old\.pdf\./);
 });
 
+test('a mark on a page that went on to a Sheet of its own does not keep that Sheet in Archive', async () => {
+  const s = store({ sheet: { archivedAt: at, marks: ['m1'] } });
+  const marked = { ...walk, floors: [{ name: 'Floor 1', nodes: [], markups: [{ pageNumber: 1, mark: { id: 'm1' } }] }] };
+  const book = (wentPages) => { const here = files([]); Object.assign(here.files[0], { markPages: { m1: 1 }, wentPages }); return here; };
+  await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk: marked, here: book(null) });
+  assert.deepEqual(s.restored, [], 'the mark is on that page still');
+  await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk: marked, here: book({ 1: { documentId: 'sheet' } }) });
+  assert.deepEqual(s.restored, ['sheet']);
+});
+
+test('a page with nothing on it comes back from Archive under its older name', async () => {
+  const bare = (source, floor) => ({ source, walk: { id: 'w1', name: 'Harbor' }, floors: [{ nodes: [], ...floor }] });
+  const sheet = { archivedAt: at, name: 'Harbor - B02 Late.pdf', job: 'w1', pages: [{ pageNumber: 1, nativeId: 'S2' }], meta: { 'suite.plotWalkPage': 'walkthru:f1:0' } };
+  const book = { archivedAt: at, name: 'Harbor - Late.pdf', meta: { 'suite.walkPages': { w1: { 1: 'f1:0' } } } };
+  const back = async (doc, what, here = files([])) => { const s = store({ old: doc }); await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk: what, here }); return s.restored; };
+  const walked = bare('Walkthru', { id: 'f1', name: 'Level 10', page_count: 1 });
+  assert.deepEqual(await back(sheet, walked), ['old'], 'the walker renamed it, and Plot has it too');
+  assert.deepEqual(await back(book, walked), ['old']);
+  assert.deepEqual(await back(sheet, bare('Plot', { name: 'B02 Design', plotPages: [{ pageNumber: 1, nativeId: 'S2' }] })), ['old'], 'the designer renamed it');
+  assert.deepEqual(await back(sheet, bare('Walkthru', { id: 'f2', name: 'Level 10', page_count: 1 })), [], 'another page');
+  // The page is on a drawing here already, unless it went on from there.
+  const here = files([]);
+  here.files[0].walkPages = { w1: { 1: 'f1:0' } };
+  assert.deepEqual(await back(sheet, walked, here), []);
+  here.files[0].wentPages = { 1: { documentId: 'old' } };
+  assert.deepEqual(await back(sheet, walked, here), ['old']);
+});
+
 test('one stays in Archive when its devices are on another drawing by now, or the walk has none of them', async () => {
   const s = store({ old: { archivedAt: at, devices: ['cam-1', 'cam-2'] } });
   const here = files(['cam-2']);
@@ -60,6 +89,18 @@ test('one stays in Archive when its devices are on another drawing by now, or th
   const dropped = { ...walk, floors: [{ name: 'Floor 1', nodes: [{ suite_device_id: 'cam-5' }] }] };
   await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk: dropped, here: files([]) });
   assert.deepEqual(s.restored, []);
+});
+
+test('the drawing of a page that is on none here comes back, though a device of it is on another page by now', async () => {
+  const sheet = (n) => ({ archivedAt: at, devices: ['cam-1', 'cam-2'], job: 'j1', pages: [{ pageNumber: 1, nativeId: `S${n}` }] });
+  const job = { source: 'Plot', walk: { id: 'j1', name: 'Harbor' }, floors: [{ name: 'B02 Lobby', nodes: walk.floors[0].nodes, plotPages: [{ pageNumber: 1, nativeId: 'S2' }] }] };
+  const back = async (docs, here) => { const s = store(docs); await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk: job, here }); return s.restored; };
+  const on = (nativeId) => { const here = files(['cam-2']); if (nativeId) here.files[0].plotJob = { jobId: 'j1', pages: [{ pageNumber: 1, nativeId }] }; return here; };
+  assert.deepEqual(await back({ old: sheet(2) }, on('S3')), ['old']);
+  assert.deepEqual(await back({ old: sheet(2) }, on('S2')), [], 'the page is here');
+  assert.deepEqual(await back({ old: sheet(9) }, on('S3')), [], 'this send has no such page');
+  assert.deepEqual(await back({ old: sheet(2) }, on(null)), [], 'the drawing here may be that very page');
+  assert.deepEqual(await back({ first: sheet(2), second: sheet(2) }, on('S3')), ['second'], 'one of the two');
 });
 
 test('of two in Archive with the same devices the newest comes back; a colleague’s and an archived Project’s stay', async () => {

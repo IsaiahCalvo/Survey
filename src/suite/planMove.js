@@ -227,6 +227,20 @@ function printsAfter(entries, objects, moved, step) {
 const wentAfter = (went, objects, moved, step) => Object.fromEntries(Object.entries(went).map(([jobId, one]) => [jobId, one?.prints
   ? { ...one, prints: Object.fromEntries(printsAfter(Object.entries(one.prints).map(([id, kept]) => ({ id, ...kept })), objects, moved, step).map(({ id, ...kept }) => [id, kept])) } : one]));
 
+/** What Plot was told of a device says which spot of Plot's it was told from (toldPlotOf): that one moved with the plan too. */
+function toldAfter(went, origins) {
+  const spots = new Map(origins.filter(([was, now]) => was && now && (was.x !== now.x || was.y !== now.y)).map(([was, now]) => [`${was.pageId} ${was.x} ${was.y}`, now]));
+  if (!spots.size) return went;
+  const after = (kept) => {
+    let of;
+    try { of = JSON.parse(kept.of); } catch { return kept; }
+    const now = Array.isArray(of) && spots.get(`${of[2]} ${of[3]?.x} ${of[3]?.y}`);
+    return now ? { ...kept, of: JSON.stringify(Object.assign([...of], { 3: { x: now.x, y: now.y } })) } : kept;
+  };
+  return Object.fromEntries(Object.entries(went).map(([jobId, one]) => [jobId, one?.told?.devices
+    ? { ...one, told: { ...one.told, devices: Object.fromEntries(Object.entries(one.told.devices).map(([id, kept]) => [id, after(kept)])) } } : one]));
+}
+
 /** The one step these frames say, for a whole page that went to a sheet. */
 export const stepOf = ({ from, to }) => stepBetween(from, to);
 
@@ -277,7 +291,12 @@ export function movePlan({ handle, plotPages, pageSize, jobId }) {
     if (scale) handle.setMeta(MEASURE_SCALES_META_KEY, nextMeasureScaleMeta(scales, pageNumber, scaled(scale, step)));
     const markers = handle.getSurveyMarkers() || {};
     const here = Object.entries(markers).filter(([, marker]) => (marker?.pageNumber ?? 1) === pageNumber && marker?.bounds);
-    if (here.length) handle.applySurveyMarkers({ ...markers, ...Object.fromEntries(here.map(([key, marker]) => [key, moveMarker(marker, step)])) });
+    if (here.length) {
+      const moved = Object.fromEntries(here.map(([key, marker]) => [key, moveMarker(marker, step)]));
+      handle.applySurveyMarkers({ ...markers, ...moved });
+      const went = handle.getMeta(SENT_TO_PLOT_META);
+      if (went) handle.setMeta(SENT_TO_PLOT_META, toldAfter(went, here.map(([key, marker]) => [marker.suiteOrigin, moved[key].suiteOrigin])));
+    }
   }
 }
 
@@ -399,9 +418,11 @@ export function leavePage({ old, from, went, to }) {
  * at the end of the send, takes along what somebody did on those pages while it ran.
  * `newestOf(id)`: the version this send put in a drawing's place, else the id itself. A sheet
  * that took its own drawing's place has all of it already: nothing leaves the older version.
+ * `newestVersion(id)`: the version of a drawing in use now, whichever send or person made it. A page can have gone to its sheet
+ * many versions ago. Null when it can't be written.
  * `later(id)`: the work on that drawing could not go along now, and has to be tried again.
  */
-export function openWalkPages({ floors, files, openDoc, jobId, newestOf = (id) => id, later = () => {}, now = () => new Date().toISOString() }) {
+export function openWalkPages({ floors, files, openDoc, jobId, newestOf = (id) => id, newestVersion = async (id) => newestOf(id), later = () => {}, now = () => new Date().toISOString() }) {
   const pages = walkPagesOf({ floors, files });
   const taken = new Set(); // the old drawings
   const takePage = async ({ floor, handle, documentId, plotPages, pageSize }) => {
@@ -446,7 +467,7 @@ export function openWalkPages({ floors, files, openDoc, jobId, newestOf = (id) =
     opens: (floor) => pages.has(floor),
     done: async () => {
       for (const documentId of taken) {
-        await carryWentOn({ openDoc, documentId }).catch((error) => {
+        await carryWentOn({ openDoc, documentId, newestOf: newestVersion }).catch((error) => {
           console.warn('[suite] what was done meanwhile waits:', error?.message || error);
           return later(documentId);
         });
