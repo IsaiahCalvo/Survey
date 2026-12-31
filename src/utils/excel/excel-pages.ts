@@ -1,5 +1,5 @@
 import type { Cell, Workbook, Worksheet } from "exceljs";
-import { PDFDocument, type PDFFont, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { anyScriptWords } from "../anyScriptWords.ts";
 import { excelColours } from "./excel-colours.ts";
 import { ruleLooks } from "./excel-rules.ts";
