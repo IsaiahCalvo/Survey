@@ -52,6 +52,19 @@ export default [
     },
   },
   {
+    name: 'closing the tab keeps a half-drawn path and words still being typed', kind: 'works',
+    async run(t) {
+      const { page, doc } = await setup(t, 'halfclose'); const checks = {}; const count = async () => (await t.marks(page)).length; const start = await count();
+      const close = async () => { await page.locator('[data-pdf-tab-id] button[aria-label^="Close "]').first().click(); await t.homeReady(page); await t.settled(doc); };
+      const open = async () => { await t.openDoc(page, doc); await t.wait(800); };
+      if (!await t.button(page, 'Polyline').isVisible().catch(() => false)) { await t.button(page, 'Shapes').first().click(); await t.wait(350); } await t.button(page, 'Polyline').first().click(); await t.wait(350);
+      for (const [x, y] of [[0.2, 0.2], [0.35, 0.3], [0.5, 0.2]]) { const a = await t.at(page, x, y); await page.mouse.click(a.x, a.y); await t.wait(320); }
+      await close(); await open(); checks[`the path (${await count() - start} new)`] = await count() - start === 1;
+      await t.key(page, 't'); await t.drag(page, await t.at(page, 0.2, 0.5), await t.at(page, 0.5, 0.6)); await page.keyboard.type('Half typed');
+      await close(); await open(); checks['the words'] = await page.locator('[data-svg-annotation-layer]').getByText('Half typed').count() > 0; return t.share(checks);
+    },
+  },
+  {
     name: 'every drag tool: drawn, kept after a reload, same paint', kind: 'works',
     async run(t) {
       const { page, doc } = await setup(t, 'tools');

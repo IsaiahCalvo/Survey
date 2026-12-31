@@ -3687,7 +3687,7 @@ const SVGAnnotationLayerBody = memo(({
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
-    const releaseOpen = markPolyDraftOpen(polyDraftOwner);
+    const releaseOpen = markPolyDraftOpen(polyDraftOwner, () => finishPolyDraftRef.current?.('finish', { select: false }));
     return () => {
       window.removeEventListener('keydown', onKeyDown, true);
       releaseOpen();

@@ -275,7 +275,7 @@ import { buildAnnotationSelectionContextKey, didAnnotationSelectionContextChange
 import { buildBulkDeletePlan } from './lib/collab/bulkDeletePlan.js';
 import { guardLockedMarksOnSave, lockedMarksOnPage, withCalloutLock, withMarkLock, withSurveyMarkerLock } from './utils/markLock.js';
 import { calloutToAnnotationObject, projectCalloutsIntoByPage, deriveCalloutsFromByPage, applyCalloutListToByPage } from './utils/calloutAnnotationBridge';
-import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, SAVE_LOCAL_FILES_EVENT } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, FINISH_DRAFTS_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, SAVE_LOCAL_FILES_EVENT } from './tabs/tabStrip.js';
 import { notOnDeviceWords } from './utils/syncStatusViewModel.js';
 import { buildHistoryEventRowFromDebugEvent, recordDocumentHistoryEvent, recordAndNotifyDocumentHistoryEvent, buildPartialEraseHistoryRow } from './services/documentHistoryService.js';
 import { buildTextSearchDiagLogSection, emitTextSearchDiag } from './utils/textSearchDiag';
@@ -349,7 +349,7 @@ import { shouldAutoSelectAfterCommit } from './utils/autoSelectAfterCommit';
 import { isSurveyScopedHistoryEvent, resolveHistoryEntryContext } from './utils/historyContextRestore';
 import { projectAnnotationForHistoryPreview } from './utils/historyPreviewAnnotation';
 import { isUndoKeyEvent, isRedoKeyEvent, isUndoRedoBlocked } from './utils/undoRedoHotkeys';
-import { hasOpenPolyDraft, hasPolyDraftUndo, stepBackPolyDraftForUndo, subscribePolyDraftUndo } from './utils/polyDraft.js';
+import { finishOpenPolyDrafts, hasOpenPolyDraft, hasPolyDraftUndo, stepBackPolyDraftForUndo, subscribePolyDraftUndo } from './utils/polyDraft.js';
 import { measureKeyBadge, measureKindForKey } from './utils/measure/measureKeys.js';
 import { getCalloutSyncFingerprint } from './utils/calloutSyncPayload';
 import { isPlacedSurveyMarker } from './services/surveyMarkerSyncDiff';
@@ -26259,6 +26259,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     window.addEventListener(DISCARD_LOCAL_DRAFT_EVENT, onDiscard);
     return () => window.removeEventListener(DISCARD_LOCAL_DRAFT_EVENT, onDiscard);
   }, [tabId, pdfId, pdfFile?.id]);
+
+  // This tab is closing: finish a path that is half drawn, so it is kept.
+  useEffect(() => {
+    const onFinish = ({ detail }) => {
+      if (detail?.tabIds?.includes(tabId) && finishOpenPolyDrafts(polyDraftOwner)) detail.finished = true;
+    };
+    window.addEventListener(FINISH_DRAFTS_EVENT, onFinish);
+    return () => window.removeEventListener(FINISH_DRAFTS_EVENT, onFinish);
+  }, [tabId, polyDraftOwner]);
 
   // Cloud docs still need an instant first paint on refresh. This cache is
   // display-only: Y.Doc/Supabase remains authoritative and replaces it after

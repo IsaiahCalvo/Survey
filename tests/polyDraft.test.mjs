@@ -388,3 +388,17 @@ test('another tool finishes the draft with the tool, measure and colours that dr
   assert.ok(finish > 0 && drop > finish && src.indexOf('}, [activeTool, measureMode]);', drop) > drop);
   assert.ok(renew > drop, 'the new finish is stored after the old one was used');
 });
+
+test('a closing tab finishes what its own viewer has half drawn, and nothing in another tab (KAL-1053)', async () => {
+  const { finishOpenPolyDrafts, hasOpenPolyDraft, markPolyDraftOpen } = await import('../src/utils/polyDraft.js');
+  const mine = {}; const other = {}; const done = [];
+  const release = [markPolyDraftOpen(mine, () => done.push('page 1')), markPolyDraftOpen(mine, () => done.push('page 2')), markPolyDraftOpen(other, () => done.push('other'))];
+  assert.equal(finishOpenPolyDrafts(mine), true);
+  assert.deepEqual(done, ['page 1', 'page 2']);
+  release[0](); release[0](); assert.equal(hasOpenPolyDraft(mine), true, 'page 2 is still open');
+  release[1](); assert.equal(hasOpenPolyDraft(mine), false);
+  assert.equal(finishOpenPolyDrafts(mine), false);
+  release[2]();
+  const shell = fs.readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
+  assert.match(shell, /CustomEvent\(FINISH_DRAFTS_EVENT[\s\S]{0,200}const confirm = closeConfirmFor/, 'before the ask, so a local file asks about the finished mark');
+});
