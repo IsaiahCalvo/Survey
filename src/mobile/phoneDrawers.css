@@ -40,7 +40,7 @@ html[data-theme='light'] .mobile-tool-sheet {
 .mobile-tool-sheet.is-short { min-height: 0; }
 .mobile-tool-sheet.for-shape { min-height: 441px; }
 .mobile-tool-sheet.for-measure:has([data-preview='area'], [data-preview='perimeter'], [data-preview='wall'], [data-preview='volume']) { min-height: 453px; }
-.mobile-tool-sheet.for-text { min-height: 468px; }
+.mobile-tool-sheet.for-text { min-height: 472px; }
 .mobile-tool-sheet.for-callout { min-height: 494px; }
 
 .mobile-tool-sheet > .mobile-pdf-sheet__handle {
@@ -197,6 +197,10 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
 }
 
 /* A row whose control fills the rest (segments, a menu, a button). */
+/* A row the picked tab has no use for stays, dimmed, so nothing moves. */
+.mobile-tool-sheet__row { transition: opacity var(--motion-state) var(--ease-out); }
+.mobile-tool-sheet__row[data-idle] { opacity: 0.35; }
+
 .mobile-tool-sheet__row > :nth-child(2):last-child {
   grid-column: 2 / 4;
 }

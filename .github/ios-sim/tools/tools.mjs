@@ -100,6 +100,8 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     console.log(`${rows.at(-1).ok ? "ok  " : "MISS"} | ${name} | ${typeof why === "string" ? why : JSON.stringify(why)}`);
     await stands();
     // Whatever stayed open is put away with Pan, so the next step starts clean.
+    const left = rows.at(-1).ok ? null : await ask("drawer()");
+    if (left) { await tap([wide / 2, left.box[1] - 24]); await wait(900); }
     if (!rows.at(-1).ok) for (const way of ["^(Cancel|Close|Done|Discard)$", exact("Pan")]) { const found = await find(way); if (found) { await tap(found.at); await wait(500); } }
   };
 
@@ -262,6 +264,112 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await until(async () => (await count()) < now, "Delete left the mark");
     await clear();
     return grip ? "by its grip" : "by its line";
+  });
+  await away();
+
+  // The drawers (KAL-1064): the whole width of the screen, nothing out of
+  // sight, a color row a finger can swipe, and a color picker that takes the
+  // drawer over at the drawer's own height.
+  const MORE = "^More (settings for .+|.+ settings)$";
+  const drawer = async () => {
+    let was = "";
+    return until(async () => {
+      await wait(300);
+      const now = await ask("drawer()");
+      const same = now && JSON.stringify(now.box) === was;
+      was = JSON.stringify(now?.box);
+      return same && now;
+    }, "no drawer came up");
+  };
+  const fits = (now) => {
+    if (Math.abs(now.box[0]) > 0.5 || Math.abs(now.box[2] - wide) > 1) fail(`the drawer is ${now.box[2]} wide from ${now.box[0]}, the screen ${wide}`);
+    if (now.wider > 1) fail(`${now.wider} of it stand past its side`);
+    if (!short && now.hidden > 1) fail(`${now.hidden} of its rows are out of sight`);
+    return `${now.box[2]} by ${now.box[3]}`;
+  };
+  const middle = ([left, top, width, height]) => [left + width / 2, top + height / 2];
+  const lower = async () => {
+    const now = await ask("drawer()");
+    if (!now) return;
+    await tap([now.box[0] + now.box[2] / 2, now.box[1] - 24]);
+    await until(async () => !(await ask("drawer()")), "a tap beside the drawer did not shut it");
+    await wait(300);
+  };
+  for (const [group, ...names] of [["Draw", "Pen", "Highlighter", "Eraser"], ["Shapes", "Arrow", "Polyline", "Rectangle"], ["Text", "Text", "Callout"], ["Measure", "Length", "Area", "Counter"]]) {
+    for (const tool of names) {
+      await step(`Drawer: ${tool}`, async () => {
+        await pick(group, tool);
+        await press(MORE);
+        const now = await drawer();
+        await shot(`drawer-${tool}`);
+        const size = fits(now);
+        const other = now.tabs.length > 1 && (await find(exact(now.tabs[1])));
+        if (other) {
+          await tap(other.at);
+          const then = await drawer();
+          await shot(`drawer-${tool}-${now.tabs[1].replace(/\W+/g, "-")}`);
+          fits(then);
+          if (Math.abs(then.box[3] - now.box[3]) > 1) fail(`its height went from ${now.box[3]} to ${then.box[3]} under ${now.tabs[1]}`);
+        }
+        await lower();
+        return size;
+      });
+    }
+  }
+  await step("Drawer: the color picker and the color row", async () => {
+    await pick("Draw", "Pen");
+    await press(MORE);
+    const first = await drawer();
+    if (!first.strip || !first.any) fail("no color row");
+    const picked = [];
+    // Four colors of one's own, each from another spot of the field: the row
+    // is then longer than the screen is wide.
+    for (const [x, y, hue] of [[0.9, 0.2, 0.1], [0.8, 0.35, 0.4], [0.6, 0.15, 0.6], [0.95, 0.5, 0.85]]) {
+      await tap(middle((await drawer()).any.box));
+      await wait(500);
+      let open = await drawer();
+      if (!open.spectrum) { await press("^Color spectrum$"); open = await drawer(); }
+      if (Math.abs(open.box[3] - first.box[3]) > 1) fail(`the picker made the drawer ${open.box[3]} tall, it was ${first.box[3]}`);
+      fits(open);
+      const on = ([left, top, width, height], across, down) => [left + width * across, top + height * down];
+      await tap(on(open.hue, hue, 0.5));
+      await wait(300);
+      await drag([on(open.spectrum, 0.4, 0.6), on(open.spectrum, x, y)], 500);
+      await wait(400);
+      const after = await ask("drawer()");
+      if (!after) fail("the drag in the color field shut the drawer");
+      if (after.hex === open.hex) fail(`the finger did not change the color ${open.hex}`);
+      if (!picked.length) await shot("drawer-picker");
+      picked.push(after.hex);
+      await press("^Done$");
+    }
+    const row = await drawer();
+    await shot("drawer-row");
+    if (Math.abs(row.box[3] - first.box[3]) > 1) fail(`the drawer came back ${row.box[3]} tall, it was ${first.box[3]}`);
+    if (row.strip.cells - first.strip.cells < 4) fail(`${row.strip.cells - first.strip.cells} of 4 own colors are in the row`);
+    if (row.strip.more < 20) fail("the row has nothing to swipe to");
+    // A sideways swipe goes along the row and picks nothing.
+    const [left, top, width, height] = row.strip.box;
+    const y = top + height / 2;
+    const swipe = async (from, to) => { await drag([[left + width * from, y], [left + width * to, y]], 350); await wait(900); return ask("drawer()"); };
+    const back = await swipe(0.15, 0.9);
+    if (!back) fail("the swipe shut the drawer");
+    const ends = row.strip.left > 5 ? back.strip.left < row.strip.left - 10 : true;
+    if (!ends) fail(`a swipe right left the row at ${back.strip.left}, it was at ${row.strip.left}`);
+    await shot("drawer-row-start");
+    const far = await swipe(0.9, 0.1);
+    if (!far) fail("the swipe shut the drawer");
+    if (far.strip.left < back.strip.left + 10) fail(`a swipe left did not move the row: ${back.strip.left} to ${far.strip.left}`);
+    if (far.strip.chosen !== row.strip.chosen) fail(`the swipe picked ${far.strip.chosen}`);
+    if (String(far.any.box) !== String(row.any.box)) fail("the custom color button moved with the row");
+    await shot("drawer-row-end");
+    // One of them, pressed, is the pen's color.
+    await tap([left + width - height / 2 - 6, y]);
+    await wait(500);
+    const taken = await ask("drawer()");
+    if (!/yours$/.test(taken?.strip.chosen ?? "")) fail(`a press on an own color picked ${taken?.strip.chosen}`);
+    await lower();
+    return `${picked.join(", ")}; the row goes ${far.strip.left} along`;
   });
   await away();
   await step("Page comment", async () => {

@@ -543,6 +543,7 @@ export function toolSettings(api, tool, drawer) {
   // same write the shared colour picker's Opacity slider uses for that tab.
   const channelOpacity = Math.round(Number(shapeSection === 'fill' ? (api.fillOpacity ?? 100) : (api.strokeOpacity ?? 100)));
   const channelOpacityHandler = shapeSection === 'fill' ? api.handleFillOpacityChange : api.handleStrokeOpacityChange;
+  const otherOpacityHandler = shapeSection === 'fill' ? api.handleStrokeOpacityChange : api.handleFillOpacityChange;
   const widthMixed = !!api.selectionMixed?.width;
   const textColor = splitTextColor(textDefaults.fontColor);
   // w41: picked marks with different line styles read "Mixed" (no row
@@ -755,7 +756,7 @@ export function toolSettings(api, tool, drawer) {
     isEraser, showWidth, showBorderStyle, showArrowhead, lineEndingsOn, showStroke, sizeLabel,
     sizeValue, sizeMin, sizeMax, handleSizeDraft, handleSizeCommit, handleSizeFocus, textDefaults,
     updateTextDefaults, isTextTool, sheetTitle, sheetTab, hasFillSheet, shapeSection, shapeColor,
-    applyShapeColor, shapeSectionLabel, channelWord, channelOpacity, channelOpacityHandler,
+    applyShapeColor, shapeSectionLabel, channelWord, channelOpacity, channelOpacityHandler, otherOpacityHandler,
     widthMixed, textColor, lineStylePlaceholder, lineStyleValue, eraserModeOptions,
     lineStyleOptions, penTypeOffered, curveOffered, polylineCurved, setPolylineCurved, hatchOffered, shownHatch,
     applyHatchChoice, arrowheadValue, arrowheadOptions, arrowEndsValue, applyArrowEnds,
@@ -771,7 +772,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
     isEraser, showWidth, showBorderStyle, showArrowhead, lineEndingsOn, sizeLabel, sizeValue,
     sizeMin, sizeMax, handleSizeDraft, handleSizeCommit, handleSizeFocus, textDefaults,
     updateTextDefaults, isTextTool, sheetTitle, sheetTab, hasFillSheet, shapeSection, shapeColor,
-    applyShapeColor, shapeSectionLabel, channelWord, channelOpacity, channelOpacityHandler,
+    applyShapeColor, shapeSectionLabel, channelWord, channelOpacity, channelOpacityHandler, otherOpacityHandler,
     widthMixed, textColor, lineStyleValue, eraserModeOptions, lineStyleOptions, penTypeOffered, curveOffered,
     polylineCurved, setPolylineCurved, hatchOffered, shownHatch, applyHatchChoice, arrowheadValue,
     arrowheadOptions, arrowEndsValue, applyArrowEnds, canResizeRotate, sheetPreview,
@@ -974,12 +975,15 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
                 onPick={applyShapeColor}
                 onCustom={() => goAway(() => setColorPicker(shapeSection))}
               />
-              {typeof channelOpacityHandler === 'function' && (
+              {/* A side with no opacity of its own (a count's number) keeps the
+                  row, dimmed: the drawer's height never changes with the tab. */}
+              {(typeof channelOpacityHandler === 'function' || (hasFillSheet && typeof otherOpacityHandler === 'function')) && (
                 <SheetOpacitySlider
                   color={shapeColor}
+                  idle={typeof channelOpacityHandler !== 'function'}
                   value={channelOpacity}
                   min={shapeSection === 'fill' ? 0 : api.host?.minOpacity || 0}
-                  onChange={(percent, meta) => channelOpacityHandler(percent, meta)}
+                  onChange={(percent, meta) => channelOpacityHandler?.(percent, meta)}
                 />
               )}
             </SheetSection>
