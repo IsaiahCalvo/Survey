@@ -24,7 +24,7 @@ async function runArea(name) {
   const only = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
   const results = [];
   for (const one of cases) {
-    if ((only && !only.test(one.name)) || (process.env.KIND && one.kind !== process.env.KIND)) continue;
+    if ((only && !only.test(one.name)) || (process.env.KIND && !new RegExp(process.env.KIND).test(one.kind))) continue;
     const tries = []; const start = Date.now();
     // A case that falls short runs once more, so one slow moment of the machine
     // is told apart from a fault. The score is the mean of the two.

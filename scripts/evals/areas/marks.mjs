@@ -269,6 +269,35 @@ export default [
     },
   },
   {
+    // A screenshot shortcut or another program takes the mouse: the browser hears no release, only a mouse with no button down somewhere else. A mark jumped there.
+    name: 'a drag whose release was never heard ends where it was', kind: 'works',
+    async run(t) {
+      const { user, page } = await setup(t, 'cut'); const mouse = await page.context().newCDPSession(page); const checks = {};
+      const send = (type, x, y, held = false) => mouse.send('Input.dispatchMouseEvent', { type, x, y, button: held ? 'left' : 'none', buttons: held ? 1 : 0, clickCount: type === 'mousePressed' ? 1 : 0 });
+      const cut = async (x, y, dx, dy) => {
+        await send('mouseMoved', x, y); await send('mousePressed', x, y, true);
+        for (let i = 1; i <= 8; i += 1) { await send('mouseMoved', x + (dx * i) / 8, y + (dy * i) / 8, true); await t.wait(30); }
+        await t.wait(350); await send('mouseMoved', 1000, 640); await send('mouseMoved', 1010, 630); await t.wait(700);
+      };
+      const box = () => page.evaluate(() => { const all = [...document.querySelectorAll('[data-annotation-index]')]; const r = all.at(-1)?.getBoundingClientRect(); return r ? [r.x, r.y, r.width, r.height].map(Math.round) : null; });
+      const near = (got, want) => Boolean(got) && got.every((n, i) => Math.abs(n - want[i]) <= 4);
+      const p = await t.at(page, 0.2, 0.3);
+      await t.key(page, 'r'); await cut(p.x, p.y, 120, 80); const drawn = await box(); checks[`a box (${drawn})`] = near(drawn, [p.x, p.y, 120, 80]);
+      await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await t.key(page, 'v'); await page.mouse.click(p.x + 30, p.y); await t.wait(400);
+      await cut(p.x + 30, p.y, 60, 40); const moved = await box(); checks[`a moved box (${moved})`] = near(moved, [p.x + 60, p.y + 40, 120, 80]);
+      await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+      await t.button(page, 'Pages').click(); await t.wait(900);
+      const cards = () => page.evaluate(() => [...document.querySelectorAll('.pages-panel-card')].filter((e) => e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }));
+      const first = (await cards())[0]; await cut(first.x, first.y, 0, 30);
+      checks['a page is let go'] = await page.evaluate(() => !document.querySelector('[data-drag-cursor],[data-drag-lifted],body.drag-rearrange-dragging'));
+      await t.button(page, 'Pages').click(); await t.wait(500);
+      await t.openDoc(page, await t.makeDoc(user, { name: 'Cut two.pdf' })); await t.wait(600);
+      const tab = await page.locator('.tab-bar').getByText('Cut two').first().boundingBox();
+      await cut(tab.x + 10, tab.y + tab.height / 2, -60, 0); checks['a tab is let go'] = await page.evaluate(() => !document.querySelector('[data-drag-cursor],[data-drag-lifted],body.drag-rearrange-dragging'));
+      await t.picture(page, 'marks-cut'); return t.share(checks);
+    },
+  },
+  {
     name: 'Dark pages: black words can be read, while typing too', kind: 'look',
     async run(t) {
       const { page } = await setup(t, 'dark'); const checks = {};
