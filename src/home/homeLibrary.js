@@ -217,6 +217,11 @@ const FIXED = 32 + 36 + 2;
 // The name can be 160 px at the least; Size only shows once the name has 220.
 const NAME_MIN = 160;
 const NAME_ROOM = 220;
+// On a wide list the name has far more than it needs while the Project beside
+// it was cut at 120 px: past this, each gets half of what is left, until the
+// longest usual project name fits.
+const NAME_PLENTY = 420;
+const PROJECT_MOST = 360;
 
 export function homeLedgerColumns({ width = 0, opened = false, created = false, tags = false, thumb = 54, show = null } = {}) {
   // KAL-907 round 4: `show` is the Filter popover's Columns choice (a Set of
@@ -241,7 +246,9 @@ export function homeLedgerColumns({ width = 0, opened = false, created = false, 
   // A list too narrow for even the name (a third of an iPad's screen) gives the
   // name what is left, so each row's menu button stays on the list.
   const nameMin = width > 0 ? Math.min(NAME_MIN, Math.max(60, Math.floor(width - 32 - (thumb + 24) - 36))) : NAME_MIN;
-  const template = ['32px', `${thumb + 24}px`, `minmax(${nameMin}px, 2fr)`, ...visible.map((key) => `${COLUMN_WIDTH[key]}px`), '36px'].join(' ');
+  const spare = width > 0 ? Math.max(0, Math.floor((width - need(NAME_PLENTY)) / 2)) : 0;
+  const wide = (key) => (key === 'project' ? Math.min(PROJECT_MOST, COLUMN_WIDTH.project + spare) : COLUMN_WIDTH[key]);
+  const template = ['32px', `${thumb + 24}px`, `minmax(${nameMin}px, 2fr)`, ...visible.map((key) => `${wide(key)}px`), '36px'].join(' ');
   return { keys: visible, template };
 }
 

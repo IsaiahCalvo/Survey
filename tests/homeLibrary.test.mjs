@@ -106,6 +106,9 @@ test('columns drop one at a time as the list narrows, the name keeps 160 px', ()
   assert.equal(wide.template.split(/ (?![^(]*\))/).length, 3 + wide.keys.length + 1);
   // Flags off for the extras: Survey's own four columns.
   assert.deepEqual(homeLedgerColumns({ width: 2000 }).keys, ['project', 'edited', 'size']);
+  // A wide list gives the Project part of the room the name does not need (KAL-1053).
+  const projectWidth = (width) => Number(homeLedgerColumns({ width, opened: true, tags: true }).template.match(/2fr\) (\d+)px/)[1]);
+  assert.deepEqual([900, 1300, 2000, 3400].map(projectWidth), [120, 203, 360, 360]);
   // A third of an iPad's screen: the name takes what is left, so the row's menu
   // button (the last 36px) is still on the list.
   const third = homeLedgerColumns({ width: 254, opened: true, created: true, thumb: 30 });
