@@ -193,7 +193,7 @@ export default function LibraryScreen({ user, onNav, templatesLocked = false, te
         className="hub-icon-btn library-row__more"
         aria-haspopup="menu"
         aria-expanded={menu?.entry.id === entry.id}
-        aria-label="More"
+        aria-label="More" aria-description={entry.name}
         {...tip(`More for ${entry.name}`)}
         onClick={(event) => openMenu(entry, menuPointFor(event.currentTarget))}
       ><Icon name="more" size={14} /></button>

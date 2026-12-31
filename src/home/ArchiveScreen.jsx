@@ -949,7 +949,7 @@ export default function ArchiveScreen({
                 type="button"
                 onClick={(event) => openRowMenu(event, item)}
                 className="hub-icon-btn"
-                aria-label="More" {...tip('More')}
+                aria-label="More" aria-description={item.name} {...tip('More')}
               ><Icon name="more" size={14} /></button>
             )}
           </div>
