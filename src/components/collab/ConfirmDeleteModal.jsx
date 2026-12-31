@@ -14,6 +14,7 @@
 // Any other plan renders nothing.
 
 import { useRef } from 'react';
+import { createPortal } from 'react-dom';
 import Icon from '../../Icons.jsx';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 import { useDialogExit } from '../../hooks/useMenuExit.js';
@@ -47,7 +48,9 @@ export function ConfirmDeleteModal({ plan, onConfirm, onCancel }) {
     }
   };
 
-  return (
+  // On the body, not inside the viewer: a phone's tool drawer is on the body
+  // too, and covered this window when Delete was pressed there.
+  return createPortal(
     <div
       ref={scrimRef}
       className="confirm-delete-modal__backdrop"
@@ -99,7 +102,8 @@ export function ConfirmDeleteModal({ plan, onConfirm, onCancel }) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

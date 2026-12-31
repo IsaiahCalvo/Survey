@@ -15,11 +15,11 @@ import './CounterSeriesMenu.css';
 const CompactColorPicker = latePanel(() => import('./CompactColorPicker.jsx'), 'the color picker');
 
 const pinsLabel = (count) => `${count} ${count === 1 ? 'pin' : 'pins'}`;
-const RENAME_ERROR = {
+export const COUNTER_SERIES_RENAME_ERROR = {
   locked: 'Unlock all pins in this count before renaming it.',
   default: 'This count could not be renamed. Check your permission and try again.',
 };
-const EDIT_ERROR = {
+export const COUNTER_SERIES_EDIT_ERROR = {
   locked: 'Unlock all pins in this count before changing it.',
   default: 'This count could not be changed. Check your permission and try again.',
 };
@@ -148,7 +148,7 @@ function CounterSeriesList({ api, onClose }) {
     const trimmed = name.trim();
     if (!trimmed || trimmed === current?.label) { setRenaming(null); setError(''); return; }
     const result = api.onRenameCounterSeries?.(renaming, trimmed);
-    if (result?.ok === false) { setError(RENAME_ERROR[result.reason] || RENAME_ERROR.default); return; }
+    if (result?.ok === false) { setError(COUNTER_SERIES_RENAME_ERROR[result.reason] || COUNTER_SERIES_RENAME_ERROR.default); return; }
     setRenaming(null);
     setError('');
   };
@@ -162,7 +162,7 @@ function CounterSeriesList({ api, onClose }) {
     const result = api.onSetCounterSeriesStart?.(series.seriesId, next);
     if (result?.ok === false) {
       setStartDraft(String(series.start || 1));
-      setError(EDIT_ERROR[result.reason] || EDIT_ERROR.default);
+      setError(COUNTER_SERIES_EDIT_ERROR[result.reason] || COUNTER_SERIES_EDIT_ERROR.default);
     } else setError('');
   };
 
@@ -184,7 +184,7 @@ function CounterSeriesList({ api, onClose }) {
     setDraftPaint(null);
     if ((layer === 'number' ? series.numberColor : series.color) === hex) return;
     const result = api.onRecolorCounterSeries?.(series.seriesId, { [key]: hex });
-    if (result?.ok === false) setError(EDIT_ERROR[result.reason] || EDIT_ERROR.default);
+    if (result?.ok === false) setError(COUNTER_SERIES_EDIT_ERROR[result.reason] || COUNTER_SERIES_EDIT_ERROR.default);
     else setError('');
   };
 
@@ -198,7 +198,7 @@ function CounterSeriesList({ api, onClose }) {
     const result = api.onReorderCounterSeries?.(next);
     if (result?.ok === false) {
       setOptimisticIds(null);
-      setError(EDIT_ERROR[result.reason] || EDIT_ERROR.default);
+      setError(COUNTER_SERIES_EDIT_ERROR[result.reason] || COUNTER_SERIES_EDIT_ERROR.default);
     }
   };
 

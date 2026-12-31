@@ -91,7 +91,8 @@ export const canSnapshotToolSettings = (loadedTool, activeTool) => (
 export const SIZE_SLIDER_MARKS = Object.freeze([1, 2, 5, 10, 20, 50, 100]);
 
 /** The ends of the slider and the marks between them. A mark close to an end gives way to it. */
-const sizeSliderStops = (min, max) => {
+const sizeSliderStops = (min, max, marks = null) => {
+  if (marks?.length > 1) return marks;
   const lo = Math.max(0.1, Number(min) || 1);
   const hi = Math.max(lo, Number(max) || lo);
   if (hi === lo) return [lo];
@@ -104,10 +105,11 @@ const sizeSliderStops = (min, max) => {
  * size between two of them sits in proportion between them, so the thin
  * widths people use most still get most of the track. Values land on a clean
  * step: halves under 10 when the field keeps a decimal, whole numbers
- * otherwise.
+ * otherwise. `marks` gives a slider its own numbers, first and last included
+ * (a counter's 4 to 76, a text size's 8 to 72).
  */
-export const sizeSliderValueAt = (fraction, min = 1, max = 100, decimals = 0) => {
-  const stops = sizeSliderStops(min, max);
+export const sizeSliderValueAt = (fraction, min = 1, max = 100, decimals = 0, marks = null) => {
+  const stops = sizeSliderStops(min, max, marks);
   const last = stops.length - 1;
   if (last === 0) return stops[0];
   const at = Math.min(1, Math.max(0, Number(fraction) || 0)) * last;
@@ -119,11 +121,11 @@ export const sizeSliderValueAt = (fraction, min = 1, max = 100, decimals = 0) =>
 };
 
 /** Where a size sits on the slider (0..1), or null for no value. */
-export const sizeSliderFractionOf = (value, min = 1, max = 100) => {
+export const sizeSliderFractionOf = (value, min = 1, max = 100, marks = null) => {
   if (value === null || value === undefined || String(value).trim() === '') return null;
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return null;
-  const stops = sizeSliderStops(min, max);
+  const stops = sizeSliderStops(min, max, marks);
   const last = stops.length - 1;
   if (last === 0 || parsed <= stops[0]) return 0;
   if (parsed >= stops[last]) return 1;
@@ -132,6 +134,6 @@ export const sizeSliderFractionOf = (value, min = 1, max = 100) => {
 };
 
 /** The numbers under a size slider, each with its place on it (0..1). */
-export const sizeSliderMarks = (min = 1, max = 100) => sizeSliderStops(min, max)
-  .filter((stop) => SIZE_SLIDER_MARKS.includes(stop))
-  .map((mark) => ({ value: mark, fraction: sizeSliderFractionOf(mark, min, max) }));
+export const sizeSliderMarks = (min = 1, max = 100, marks = null) => sizeSliderStops(min, max, marks)
+  .filter((stop) => marks || SIZE_SLIDER_MARKS.includes(stop))
+  .map((mark) => ({ value: mark, fraction: sizeSliderFractionOf(mark, min, max, marks) }));

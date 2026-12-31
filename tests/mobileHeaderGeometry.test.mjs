@@ -99,7 +99,7 @@ test('every icon button in the header and the rich-text strip centres its glyph 
     '.mobile-pdf-properties__format',
     /* RULED 2026-09-23 (owner: restore the per-tool panels): the settings
        panel's own B / I / U / S are back, so their rule is centred again. */
-    '.mobile-pdf-text-defaults__format > button',
+    '.mobile-pdf-text-defaults__format > button,\n.mobile-pdf-text-defaults__alignments > button',
   ]) {
     const rule = block(css, selector);
     assert.match(rule, /display: grid/, `${selector} must centre geometrically`);

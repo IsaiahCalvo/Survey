@@ -49,7 +49,6 @@ import {
   dropDurationMs,
   magnetPull,
   makePin,
-  matchPinKinds,
   pinBadge,
   pinDescription,
   pinFaceColor,
@@ -66,11 +65,10 @@ import { armPin, endPinSession, pinEditFromViewer, sessionStatus, startingStyleF
 import { askForToolSettings } from '../pinnedTools/toolSettingsEvent.js';
 import {
   armSurveyPin,
-  choiceIsPinned,
   isSurveyPinKind,
   markerPinKindForMode,
-  matchSurveyPinChoices,
   surveyPinChoices,
+  surveyPinKey,
   surveyPinStatus,
 } from '../pinnedTools/surveyPins.js';
 import { isFeatureOn } from '../featureFlags.js';
@@ -79,6 +77,11 @@ import { setMarkerDrawMode, useShownMarkerDrawMode } from '../survey/markerDrawM
 import { getMarkerShapeProviders, subscribeMarkerShapeProviders } from '../survey/markerShapeProviders.js';
 import { PinIcon, getPinnedToolsStore, usePinnedTools } from '../pinnedTools/pinnedToolsShared.jsx';
 import { pickImageToInsert } from './InsertImage.jsx';
+import { setSignatureCardOpen, setStampPickerOpen } from './insertCardStore.js';
+import PinPicker from './PinPicker.jsx';
+import PhoneSheet from '../mobile/PhoneSheet.jsx';
+import { toggleRuler } from '../utils/ruler.js';
+import { AUDIO_NOTE_OPEN_EVENT } from '../utils/audioNote.js';
 import './PinnedToolsDock.css';
 
 export { PinIcon, getPinnedToolsStore, usePinnedTools };
@@ -152,6 +155,26 @@ function PinGlyph({ kindId, color, size = 16, pin = null }) {
   );
 }
 
+/** Whether the feature a kind belongs to is on; most kinds have none. */
+const kindIsOn = (kind) => !kind?.flag || isFeatureOn(kind.flag);
+
+/** What a pin with no tool to keep picked up does: its toolbar button's job. */
+function runPinAction(action, api) {
+  if (action === 'ruler') { toggleRuler(); return; }
+  if (action === 'note') {
+    setStampPickerOpen(false);
+    setSignatureCardOpen(false);
+    // One way to comment: Page comment where it can be saved, else a Note.
+    api.setActiveTool(api.pinsAvailable ? 'pin' : 'sticky-note', { source: 'pinned-tool' });
+    return;
+  }
+  // Placed from their card, so the tool picked up before lets go first.
+  if (action === 'stamp' || action === 'signature') api.holdInsertRow?.();
+  setStampPickerOpen(action === 'stamp');
+  setSignatureCardOpen(action === 'signature');
+  if (action === 'audio-note') window.dispatchEvent(new CustomEvent(AUDIO_NOTE_OPEN_EVENT));
+}
+
 function GripIcon({ vertical }) {
   const dots = vertical
     ? [[9, 7], [15, 7], [9, 12], [15, 12], [9, 17], [15, 17]]
@@ -183,6 +206,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
   const pins = shownSet.pins.filter((pin) => {
     if (!surveyPinsShown && isSurveyPinKind(pin.kind)) return false;
     if (!insertImageOn && pinKind(pin.kind)?.action === 'insert-image') return false;
+    if (!kindIsOn(pinKind(pin.kind))) return false;
     return true;
   });
   const { visible } = state;
@@ -282,6 +306,14 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
         setSession(null);
       }
       pickImageToInsert();
+      return;
+    }
+    if (pinKind(pin.kind)?.action) {
+      if (sessionRef.current) {
+        endPinSession(sessionRef.current);
+        setSession(null);
+      }
+      runPinAction(pinKind(pin.kind).action, current);
       return;
     }
     if (isSurveyPinKind(pin.kind)) {
@@ -510,9 +542,11 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
 
   // --- menus ---------------------------------------------------------------
   const closeMenu = useCallback(() => setMenu(null), []);
-  useMenuFocus(menuRef, Boolean(menu), { opener: menu?.opener || null });
+  // On a phone "Pin a tool" is a drawer, with the drawers' own focus and close.
+  const pickerSheetOpen = Boolean(phone && menu?.kind === 'add');
+  useMenuFocus(menuRef, Boolean(menu) && !pickerSheetOpen, { opener: menu?.opener || null });
   useEffect(() => {
-    if (!menu) return undefined;
+    if (!menu || pickerSheetOpen) return undefined;
     return watchLightPopover({
       contains: (target) => Boolean(
         menuRef.current?.contains(target)
@@ -525,7 +559,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
         setMenu(null);
       },
     });
-  }, [menu]);
+  }, [menu, pickerSheetOpen]);
 
   const openMenu = (kind, element, extra = {}) => {
     if (menu?.kind === kind && menu.pinId === extra.pinId) {
@@ -621,6 +655,34 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     closeMenu();
     const pin = animateDock(() => store.addPin(makePin(kindId, style, undefined, ref)));
     if (pin) arm(pin);
+  };
+
+  const addKind = (kindId) => addPin(kindId, startingStyleFor(apiRef.current, sessionRef.current, kindId), pinKind(kindId)?.currentRef?.(apiRef.current) || null);
+  // In the phone's drawer a tap pins the tool and another takes it off. The
+  // drawer stays, so several can be pinned in one go; none is picked up.
+  const takeOff = (isIt) => {
+    const pin = pins.findLast(isIt);
+    if (pin) animateDock(() => { store.removePin(pin.id); }, { leavingId: pin.id });
+    return Boolean(pin);
+  };
+  const toggleKind = (kindId) => {
+    if (takeOff((pin) => pin.kind === kindId)) return;
+    const style = startingStyleFor(apiRef.current, sessionRef.current, kindId);
+    animateDock(() => store.addPin(makePin(kindId, style, undefined, pinKind(kindId)?.currentRef?.(apiRef.current) || null)));
+  };
+  const toggleSurvey = (choice) => {
+    if (takeOff((pin) => surveyPinKey(pin) === choice.key)) return;
+    animateDock(() => store.addPin(makePin(choice.kind, {}, undefined, choice.ref || null)));
+  };
+  const picker = {
+    pins,
+    include: { includeImage: insertImageOn, more: kindIsOn },
+    surveyChoices: surveyPinsShown && api ? surveyPinChoices(api.surveyToolbar, { smartFillReady }) : null,
+    face: (choice) => {
+      const pin = makePin(choice.kind, {}, 'preview', choice.ref);
+      return <span className="pinned-dock-menu__face is-small"><PinGlyph kindId={choice.kind} color={pinFaceColor(pin)} pin={pin} /></span>;
+    },
+    surveyIcon: (choice, size) => <Icon name={pinKind(choice.kind)?.iconName} size={size} color="currentColor" />,
   };
 
   const surveyMarkerKind = surveyPinsShown && api?.activeTool === 'survey-marker' && api?.surveyToolbar
@@ -1575,7 +1637,12 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
           )}
         </div>
       </div>
-      {menu ? createPortal(
+      {phone ? (
+        <PhoneSheet open={pickerSheetOpen} onClose={closeMenu} title="Pin a tool" className="is-pins" data-pinned-tools-picker="true">
+          <PinPicker {...picker} phone onKind={toggleKind} onSurvey={toggleSurvey} />
+        </PhoneSheet>
+      ) : null}
+      {menu && !pickerSheetOpen ? createPortal(
         <PinnedToolsMenu
           menuRef={menuRef}
           menu={menu}
@@ -1591,9 +1658,8 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
           editing={editing}
           currentKind={currentKind}
           onPinCurrent={pinCurrent}
-          onAdd={(kindId) => addPin(kindId, startingStyleFor(apiRef.current, sessionRef.current, kindId), pinKind(kindId)?.currentRef?.(apiRef.current) || null)}
-          insertImage={insertImageOn}
-          surveyChoices={surveyPinsShown ? surveyPinChoices(api.surveyToolbar, { smartFillReady }) : null}
+          onAdd={addKind}
+          picker={picker}
           onAddSurvey={(choice) => addPin(choice.kind, {}, choice.ref || null)}
           onUnpin={unpin}
           onDuplicate={duplicate}
@@ -1784,25 +1850,13 @@ function PresetBarControls({ store, bars }) {
 
 function PinnedToolsMenu({
   menuRef, menu, placement, phone, pins, hiddenPins, renderPin, compact, pinSet, editing, currentKind, onPinCurrent, onAdd,
-  onUnpin, onDuplicate, onPinSettings, viewOnly, bindTip, onPlacement, onToggleCompact, onToggleEditing, onHide, api, insertImage = false, surveyChoices = null, onAddSurvey, presetStore, presetBars,
+  onUnpin, onDuplicate, onPinSettings, viewOnly, bindTip, onPlacement, onToggleCompact, onToggleEditing, onHide, api, picker, onAddSurvey, presetStore, presetBars,
 }) {
-  // The picker's search words; a fresh picker starts empty.
-  const [query, setQuery] = useState('');
-  const searchInputRef = useRef(null);
-  useEffect(() => {
-    if (menu.kind !== 'add') {
-      setQuery('');
-      return;
-    }
-    if (!phone) {
-      searchInputRef.current?.focus?.({ preventScroll: true });
-    }
-  }, [menu.kind, phone]);
   // The "+N" grid: five pins a row, each the dock's own pin button.
   const moreColumns = Math.min(5, Math.max(1, hiddenPins.length));
   const [showPresetBars, setShowPresetBars] = useState(false);
   useEffect(() => { setShowPresetBars(false); }, [menu.kind]);
-  const width = showPresetBars && menu.kind === 'settings' ? 265 : menu.kind === 'add' ? 264 : menu.kind === 'more' ? moreColumns * 34 + 10 : 200;
+  const width = showPresetBars && menu.kind === 'settings' ? 265 : menu.kind === 'add' ? 300 : menu.kind === 'more' ? moreColumns * 34 + 10 : 200;
   const style = { ...menuPosition(menu.rect, placement, width), width };
   // A menu above a bottom dock slides up into place (motion.css), not down.
   const side = placement === 'bottom' ? 'top' : undefined;
@@ -1879,11 +1933,6 @@ function PinnedToolsMenu({
       </div>
     );
   }
-  const found = matchPinKinds(query, { includeImage: insertImage });
-  const groups = [...new Set(found.map((kind) => kind.group))];
-  // Survey mode (Nightly 'survey-mode-tools'): its own things come first.
-  const surveyFound = surveyChoices ? matchSurveyPinChoices(query, surveyChoices) : [];
-  const searching = query.trim().length > 0;
   const currentStyle = currentKind && !currentKind.survey && typeof api?.readToolStyle === 'function'
     ? api.readToolStyle(currentKind.tool, currentKind.lineStyle)
     : null;
@@ -1891,112 +1940,27 @@ function PinnedToolsMenu({
   const currentPreview = currentKind && !currentPinned
     ? makePin(currentKind.id, { ...currentStyle, lineStyle: currentKind.lineStyle || api?.lineBorderStyle }, 'preview', currentKind.currentRef?.(api))
     : null;
-  const surveyGroups = ['Survey markers', 'Entities', 'Modules', 'Categories'];
   return (
     <div ref={menuRef} role="menu" aria-label="Pin a tool" className="pinned-dock-menu is-picker" style={style} data-pinned-tools-picker="true" data-side={side}>
-      {currentPreview ? (
-        <>
-          <button type="button" role="menuitem" className="pinned-dock-menu__current" onClick={onPinCurrent} data-pin-current="true">
-            <span className="pinned-dock-menu__face">
-              <PinGlyph kindId={currentPreview.kind} color={pinFaceColor(currentPreview)} pin={currentPreview} />
-            </span>
-            <span className="pinned-dock-menu__text">
-              <span>Pin the tool in use</span>
-              <span className="pinned-dock-menu__sub">{pinDescription(currentPreview)}</span>
-            </span>
-          </button>
-          <div className="pinned-dock-menu__rule" />
-        </>
-      ) : null}
-      {/* Drawboard's add-tool sheet has a search: type a name ("circle",
-          "cloud", "note") and Enter pins the first match. Not focused on a
-          phone, so the keyboard only comes up when asked for. */}
-      <div className="pinned-dock-menu__search">
-        <Icon name="search" size={14} color="currentColor" />
-        <input
-          ref={searchInputRef}
-          type="search"
-          value={query}
-          placeholder="Find a tool"
-          aria-label="Find a tool"
-          data-pin-search="true"
-          autoFocus={!phone}
-          enterKeyHint="done"
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== 'Escape') event.stopPropagation();
-            const firstSurvey = surveyFound.find((choice) => !choiceIsPinned(choice, pins));
-            if (event.key === 'Enter' && searching && firstSurvey) {
-              event.preventDefault();
-              onAddSurvey?.(firstSurvey);
-            } else if (event.key === 'Enter' && searching && found.length) {
-              event.preventDefault();
-              onAdd(found[0].id);
-            } else if (event.key === 'ArrowDown') {
-              event.preventDefault();
-              menuRef.current?.querySelector('[data-pin-kind]:not(:disabled), [data-pin-survey]:not(:disabled)')?.focus();
-            }
-          }}
-        />
-      </div>
-      {searching && !found.length && !surveyFound.length ? (
-        <p className="pinned-dock-menu__note" data-pin-search-empty="true">No tool matches “{query.trim()}”.</p>
-      ) : null}
-      {surveyGroups.map((group) => {
-        const choices = surveyFound.filter((choice) => choice.group === group);
-        if (!choices.length) return null;
-        const markers = group === 'Survey markers';
-        return (
-          <div key={group} role="group" aria-label={group} data-pin-survey-group={group}>
-            <div className="pinned-dock-menu__heading">{group}</div>
-            <div className={markers ? 'pinned-dock-menu__grid' : 'pinned-dock-menu__list'}>
-              {choices.map((choice) => {
-                const pinned = choiceIsPinned(choice, pins);
-                const face = makePin(choice.kind, {}, 'preview', choice.ref);
-                return (
-                  <button
-                    key={choice.key}
-                    type="button"
-                    role="menuitem"
-                    data-pin-survey={choice.key}
-                    disabled={pinned}
-                    aria-label={pinned ? `${choice.label}, pinned` : choice.label}
-                    onClick={() => onAddSurvey?.(choice)}
-                  >
-                    {markers
-                      ? <Icon name={pinKind(choice.kind)?.iconName} size={16} color="currentColor" />
-                      : <span className="pinned-dock-menu__face is-small"><PinGlyph kindId={choice.kind} color={pinFaceColor(face)} pin={face} /></span>}
-                    <span className={markers ? undefined : 'pinned-dock-menu__text'}>
-                      <span>{choice.label}</span>
-                      {!markers && (choice.sub || pinned)
-                        ? <span className="pinned-dock-menu__sub">{pinned ? 'Pinned' : choice.sub}</span>
-                        : null}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })}
-      {surveyFound.length && found.length ? <div className="pinned-dock-menu__rule" /> : null}
-      {groups.map((group) => {
-        const kinds = found.filter((kind) => kind.group === group);
-        if (!kinds.length) return null;
-        return (
-        <div key={group} role="group" aria-label={group}>
-          <div className="pinned-dock-menu__heading">{group}</div>
-          <div className="pinned-dock-menu__grid">
-            {kinds.map((kind) => (
-              <button key={kind.id} type="button" role="menuitem" data-pin-kind={kind.id} onClick={() => onAdd(kind.id)}>
-                <Icon name={kind.iconName} size={16} color="currentColor" />
-                <span>{kind.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        );
-      })}
+      <PinPicker
+        {...picker}
+        onKind={onAdd}
+        onSurvey={onAddSurvey}
+        before={currentPreview ? (
+          <>
+            <button type="button" role="menuitem" className="pinned-dock-menu__current" onClick={onPinCurrent} data-pin-current="true">
+              <span className="pinned-dock-menu__face">
+                <PinGlyph kindId={currentPreview.kind} color={pinFaceColor(currentPreview)} pin={currentPreview} />
+              </span>
+              <span className="pinned-dock-menu__text">
+                <span>Pin the tool in use</span>
+                <span className="pinned-dock-menu__sub">{pinDescription(currentPreview)}</span>
+              </span>
+            </button>
+            <div className="pinned-dock-menu__rule" />
+          </>
+        ) : null}
+      />
     </div>
   );
 }

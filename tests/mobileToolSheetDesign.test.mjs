@@ -15,7 +15,7 @@ const overlay = read('../src/components/TextEditOverlay.jsx');
  */
 test('the sheet is titled with the tool and says nothing it does not mean', () => {
   assert.doesNotMatch(chrome, /<span>Focused on/, 'no "Focused on Shape" line under the title');
-  assert.match(chrome, /<header className="mobile-tool-sheet__header">\s*<strong>\{sheetTitle\}<\/strong>\s*<\/header>/);
+  assert.match(chrome, /<header className="mobile-tool-sheet__header">\s*<strong>\{sheetTitle\}<\/strong>/);
   // A pen has one colour: no "Border" word unless the tool has two colours.
   assert.match(chrome, /const channelWord = hasFillSheet \? shapeSectionLabel\(shapeSection\) : '';/);
   // No raw hex line, no lone big swatch.
@@ -29,8 +29,8 @@ test('the colour row is the shared presets that fit the gutter, the last one cus
   assert.match(chrome, /const MOBILE_ANNOTATION_COLORS = PRESET_COLORS;/);
   assert.match(chrome, /import CompactColorPicker, \{ PRESET_COLORS \} from '\.\.\/components\/CompactColorPicker';/);
   assert.match(controls, /mobile-tool-sheet__custom/);
-  assert.match(css, /\.mobile-tool-sheet__swatches \{[\s\S]{0,120}justify-content: space-between/);
-  assert.match(css, /\.mobile-tool-sheet__swatch \{\s*width: 32px;\s*height: 32px;/);
+  assert.match(css, /\.mobile-tool-sheet__swatches \{[\s\S]{0,160}grid-auto-columns: minmax\(0, 1fr\)/);
+  assert.match(css, /\.mobile-tool-sheet__swatch \{\s*width: 28px;\s*height: 28px;/);
 });
 
 test('no setting in the sheet opens a list outside it; width keeps its typed field', () => {
@@ -42,9 +42,12 @@ test('no setting in the sheet opens a list outside it; width keeps its typed fie
   assert.match(controls, /onChange\(next, \{ phase: 'commit' \}\)/);
 });
 
-test('every row is a 44px finger row on one label column', () => {
-  assert.match(css, /\.mobile-tool-sheet__row \{[\s\S]{0,80}min-height: var\(--sheet-row-h\);[\s\S]{0,80}grid-template-columns: var\(--tool-sheet-label-w\)/);
-  assert.match(css, /\.mobile-tool-sheet__seg > button::after \{[\s\S]{0,60}inset: -8px 0;/);
+// KAL-1064 (owner 2026-12-30: rows "too tall and thick"): 40px rows, and the
+// finger target of a small control is the whole row.
+test('every row is a slim finger row on one label column', () => {
+  assert.match(css, /--tool-sheet-row-h: 40px;/);
+  assert.match(css, /\.mobile-tool-sheet__row \{[\s\S]{0,80}min-height: var\(--tool-sheet-row-h\);[\s\S]{0,80}grid-template-columns: var\(--tool-sheet-label-w\)/);
+  assert.match(css, /\.mobile-tool-sheet__seg > button::after \{[\s\S]{0,60}inset: -6px 0;/);
 });
 
 /*

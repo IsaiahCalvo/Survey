@@ -351,4 +351,3 @@
   border-radius: var(--radius-lg, 10px);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
 }
-.tool-style-preview .mobile-tool-sheet__preview { margin-bottom: 0; height: 40px; }

@@ -62,6 +62,8 @@ export function armPin(api, session, pin, now = Date.now()) {
   // last pin's.
   const more = { ...next.snapshots[cls]?.more, ...pin.style?.more };
   if (canStyle && hasStyle) api.writeToolStyle(tool, Object.keys(more).length ? { ...pin.style, more } : pin.style);
+  // Line, Polyline and Polygon also measure: a pin of the plain tool draws.
+  if (api.measureMode && !kind.measure) api.setMeasureMode?.(null);
   kind.onArm?.(pin, api);
   if (api.activeTool !== tool) api.setActiveTool(tool, { source: 'pinned-tool' });
   return next;

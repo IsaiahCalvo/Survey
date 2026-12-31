@@ -4346,11 +4346,11 @@ export default function App({ devPreviewReturnTab = null }) {
     const viewLook = (labelled, on) => (labelled
       ? { className: 'view-drawer__toggle', 'data-on': on ? 'true' : undefined }
       : { style: { ...footerBtn(), color: on ? 'var(--text-1)' : 'var(--text-3)' } });
-    // withSnapping (#1985): the phone's View card keeps Snapping, since the
-    // phone has no rail to hold it.
-    const viewButtons = (tipSide, labelled = false, { withSnapping = false } = {}) => {
+    // onPhone (#1985): the phone's View drawer keeps Snapping, since the phone
+    // has no rail to hold it.
+    const viewButtons = (tipSide, labelled = false, { onPhone = false } = {}) => {
       const viewWord = (word) => (labelled
-        ? <span className="view-drawer__word">{viewToggleWord(word, viewCardCalm || !withSnapping)}</span>
+        ? <span className="view-drawer__word">{viewToggleWord(word, true)}</span>
         : null);
       const pinFilterButton = ({ open, ref, onClick, on }) => (
         <button
@@ -4449,7 +4449,7 @@ export default function App({ devPreviewReturnTab = null }) {
               View drawer (labelled) leaves it out, owner 2026-11-26
               ("a lot of this seems extra"): snapping is a drawing
               setting, kept in Settings > Annotations and Shift+S. */}
-          {labelled && !withSnapping ? null : snapContentEnabled ? (
+          {labelled && !onPhone ? null : snapContentEnabled ? (
             // Nightly (flag 'snap-content'): the magnet opens the
             // Snapping card - Marks and Drawing switches.
             <SnappingMenu renderButton={({ open, ref, onClick, on }) => (
@@ -4533,7 +4533,7 @@ export default function App({ devPreviewReturnTab = null }) {
     // (ViewStripMenu.jsx): even rows of choices (Fit, Pages,
     // Columns, Scroll) spread down the drawer, then the view
     // settings in one even row on its foot.
-    const viewCardBody = ({ withSnapping = false } = {}) => {
+    const viewCardBody = () => {
       const gridOn = isGridMode(pageSpread);
       const columns = gridOn ? pageSpread.slice(5) : null;
       const refit = () => {
@@ -4654,7 +4654,7 @@ export default function App({ devPreviewReturnTab = null }) {
               2026-11-26: the row of bare icons threw him, and
               Snapping and On the page were extra here). */}
           <div role="toolbar" aria-label="View options" className="view-drawer__toggles">
-            {viewButtons('above', true, { withSnapping })}
+            {viewButtons('above', true)}
           </div>
         </>
       );
@@ -4736,10 +4736,9 @@ export default function App({ devPreviewReturnTab = null }) {
             activeSpace={(mobileDocumentPanelState.isOpen || mobileSurveyPanelOpen || mobileAuxPanel) ? null : activeSpaceForChip}
             onOpenSpaces={openSpacesFromChip}
             onTurnOffSpace={turnOffSpaceFromChip}
-            // #1985, Nightly 'view-strip': the page pill's chevron opens the
-            // same View card as the desktop rail's Page fit.
-            viewCard={viewStripEnabled && bottomToolbarApi ? () => buildRailFooterParts(bottomToolbarApi).viewCardBody({ withSnapping: true }) : null}
-            viewCardCalm={viewCardCalm}
+            // #1985: the page pill's chevron opens the View drawer
+            // (mobile/ViewSheet.jsx), with the View card's own switches.
+            viewToggles={viewStripEnabled && bottomToolbarApi ? () => buildRailFooterParts(bottomToolbarApi).viewButtons('above', true, { onPhone: true }) : null}
             canShare={Boolean(activeShareDocId && user?.id && !user.is_anonymous)}
           />
         ) : (
@@ -6163,7 +6162,7 @@ export default function App({ devPreviewReturnTab = null }) {
                     with its unit, and a chevron onto the list. */}
 
                 {/* Nightly 'pen-types': Drawboard's three pens (a tool
-                    setting, so only while the Pen is armed). */}
+                    setting, so only while the Pen or the Highlighter is armed). */}
                 {isFeatureOn('pen-types') && bottomToolbarApi.selectedPenType && typeof bottomToolbarApi.setSelectedPenType === 'function'
                   ? toolbarSlot('pen', (compact) => (
                     // Picked Pen strokes (tester report #1619): the pill edits them.
@@ -6174,7 +6173,7 @@ export default function App({ devPreviewReturnTab = null }) {
                       onPick={bottomToolbarApi.setSelectedPenType}
                     />
                   ))
-                  : (isFeatureOn('pen-types') && bottomToolbarApi.activeTool === 'pen' && toolbarSlot('pen', (compact) => (
+                  : (isFeatureOn('pen-types') && ['pen', 'highlighter'].includes(bottomToolbarApi.activeTool) && toolbarSlot('pen', (compact) => (
                     <PenTypeMenu tip={chromeTip} compact={compact} />
                   )))}
                 {(bottomToolbarApi.contextTool === 'pen'

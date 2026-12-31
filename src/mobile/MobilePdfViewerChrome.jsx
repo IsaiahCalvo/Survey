@@ -2,11 +2,14 @@ import { OPEN_TOOL_SETTINGS_EVENT } from '../pinnedTools/toolSettingsEvent.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import CloudBumpInput from '../components/CloudBumpInput.jsx';
 import { CounterSeriesPicker } from '../components/CounterSeriesMenu.jsx';
+import Expander from '../components/Expander.jsx';
+import { LASSO_KINDS } from '../utils/lassoSelection.js';
+import { SheetCountButton, SheetCounts } from './SheetCounts.jsx';
 import { EQUATION_OPEN_EVENT } from '../utils/equation.js';
 import { AUDIO_NOTE_OPEN_EVENT } from '../utils/audioNote.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 import { slideScreens } from './screenSlide.js';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
 import { createPortal } from 'react-dom';
@@ -21,8 +24,9 @@ import PageGridToggle from '../components/PageGridToggle';
 import DarkPagesToggle from '../components/DarkPagesToggle';
 import { PageGridSettingsPanel } from '../components/PageGridSettings';
 import { isFeatureOn } from '../featureFlags.js';
-import { LineEndingsPanel, useLineEndingsControl } from '../components/LineEndingsPicker.jsx';
-import { PenTypeTiles } from '../components/penTypeParts.js';
+import LineEndingsPicker, { LineEndingsPanel, useLineEndingsControl } from '../components/LineEndingsPicker.jsx';
+import { usePenType } from '../utils/penTypes.js';
+import { setToolHatch, useToolHatch } from '../utils/toolHatch.js';
 import { setStampPickerOpen, useStampPickerOpen } from '../components/insertCardStore.js';
 import { setSignatureCardOpen, useSignatureCardOpen } from '../components/insertCardStore.js';
 import { pickImageToInsert } from '../components/InsertImage.jsx';
@@ -37,7 +41,10 @@ import { composeTextColor, splitTextColor } from '../utils/textColorOpacity';
 import { resolveFontSizeDraft } from '../utils/fontSizeDraft.js';
 import { QuickColourDots, QuickPaintSwatch } from '../components/QuickStyleControls';
 import { isPaintSelectionMixed } from '../utils/paintSelectionMixed.js';
-import { SheetOpacitySlider, SheetPreview, SheetRow, SheetScaleSlider, SheetSection, SheetSegmented, SheetSizeField, SheetSwatchRow } from './MobileToolSheetControls';
+import {
+  PenTypeSegments, SheetHatchRow, SheetOpacitySlider, SheetPreview, SheetRow, SheetScaleSlider,
+  SheetSection, SheetSegmented, SheetSizeField, SheetSwatchRow,
+} from './MobileToolSheetControls';
 import MeasureToolMenu from '../components/MeasureToolMenu';
 import DismissBarrier from '../components/DismissBarrier';
 import { watchLightPopover } from '../components/dismissRules';
@@ -76,7 +83,7 @@ import './mobilePdfViewer.css';
 import { useTooltip } from '../components/Tooltip';
 import { SECTION_DONE_ICON } from '../components/SectionIconButton.jsx';
 import { OPEN_EXPORT_PDF_EVENT } from '../utils/exportPdfModes.js';
-import ViewStripMenu from '../components/ViewStripMenu.jsx';
+import ViewSheet from './ViewSheet.jsx';
 import { OPEN_VIEWER_SHARE_EVENT } from '../utils/viewerShare.js';
 import { RENAME_OPEN_DOCUMENT_EVENT } from '../tabs/tabStrip.js';
 import { usePolylineCurve } from '../hooks/usePolylineCurve.js';
@@ -304,7 +311,63 @@ const TOOL_LABELS = {
   callout: 'Callout',
   // 2026-09-23: the eraser has a "..." and a settings panel like every tool.
   eraser: 'Eraser',
+  tape: 'Tape',
 };
+
+/* A measuring tool's drawer says what it measures, not the shape it draws with
+   (a Length is a line inside, an Area a polygon). KAL-1064. */
+const MEASURE_LABELS = {
+  length: 'Length',
+  polylength: 'Polylength',
+  perimeter: 'Perimeter',
+  area: 'Area',
+  wallArea: 'Wall area',
+  volume: 'Volume',
+  angle: 'Angle',
+};
+const MEASURE_SAMPLES = { wallArea: 'wall' };
+
+/**
+ * The color picker as a drawer's own content (KAL-1064, owner 2026-12-30: "it
+ * should take over that drawer. It shouldn't be a drawer on top of a drawer ...
+ * hit Done, and then they go back to that drawer", at the same height). The
+ * title, Fill / Border and Done share one line; the shared picker fills what is
+ * left, its grid and its gradient taking up the slack.
+ */
+function SheetColorPicker({ config, insideSelector, onDone }) {
+  const { title = 'Color', tabs = null, ...picker } = config;
+  return (
+    <div className="mobile-sheet-picker" data-sheet-picker="true">
+      <header className="mobile-sheet-picker__header">
+        <strong>{title}</strong>
+        {tabs && (
+          <SheetSegmented
+            kind="tab"
+            className="is-compact"
+            ariaLabel="Which color"
+            value={tabs.active}
+            options={tabs.items.map((item) => ({ value: item.id, label: item.label }))}
+            onChange={tabs.onSelect}
+          />
+        )}
+        <button type="button" aria-label="Done" onClick={onDone}>Done</button>
+      </header>
+      {/* The project's one CompactColorPicker: `fill` gives it the drawer's
+          height. dismissInsideSelector keeps a tap on the drawer's own title or
+          Done from counting as outside, and "blocking" keeps a tap past the
+          drawer from reaching the page (owner 2026-09-23 dismiss rules). */}
+      <CompactColorPicker
+        platform="phone"
+        chrome={false}
+        fill
+        dismissInsideSelector={insideSelector}
+        dismissMode="blocking"
+        onClose={onDone}
+        {...picker}
+      />
+    </div>
+  );
+}
 
 /**
  * MobileColorPickerSurface — mobile takeover host for the app's ONE shared
@@ -371,45 +434,11 @@ function MobileColorPickerSurface({ color, opacity, showOpacity = true, firstPre
         style={motionStyle}
       >
         <div className="mobile-pdf-sheet__handle" />
-        <header className="mobile-pdf-tool-sheet__header">
-          <strong>{title || 'Color'}</strong>
-          <button type="button" aria-label="Done" onClick={() => requestClose()}>Done</button>
-        </header>
-        <div className="mobile-pdf-colorpicker-surface__body">
-          <CompactColorPicker
-            /* platform="phone" gives the picker its 12-preset phone layout, and
-               chrome={false} turns off its own panel background, border, radius
-               and padding, because on boards 17 and 18 the SHEET is the panel and
-               the presets run edge to edge across its band. Both props belong to
-               the picker pass; until that branch lands they are simply ignored,
-               and the desktop-width picker still fits this sheet. */
-            platform="phone"
-            chrome={false}
-            color={color}
-            opacity={opacity}
-            showOpacity={showOpacity}
-            firstPreset={firstPreset}
-            minOpacity={minOpacity}
-            /* Boards 17 and 18: a mark with two colours gets the Border / Fill
-               tabs at the top of the sheet body. A single-colour control (a pen's
-               stroke, a text colour) passes none, and the sheet opens straight
-               onto the presets. */
-            tabs={tabs}
-            /* The sheet's own handle, title and Done are part of the picker: a
-               tap on Done must close it through its own click, not as an
-               "outside" tap. Counted as outside, the tap armed the picker's
-               trailing-click blocker, which then swallowed the NEXT tap for up
-               to 0.9s - so the first tap on the settings panel or the strip
-               right after Done did nothing. */
-            dismissInsideSelector=".mobile-pdf-colorpicker-surface"
-            /* R4 (owner 2026-09-23 dismiss rules): the sheet sits over a
-               full-screen backdrop, so a tap outside it only closes the sheet
-               and never reaches the strip or the page behind. */
-            dismissMode="blocking"
-            onChange={onChange}
-            onClose={() => requestClose()}
-          />
-        </div>
+        <SheetColorPicker
+          insideSelector=".mobile-pdf-colorpicker-surface"
+          config={{ title: title || 'Color', color, opacity, showOpacity, firstPreset, minOpacity, tabs, onChange }}
+          onDone={() => requestClose()}
+        />
       </div>
     </>,
     document.body,
@@ -749,8 +778,8 @@ function MobileStripSegmented({ ariaLabel, value, options, onChange, width, larg
  * The lasso's touch choices behind the Select strip's "...", as every other
  * tool strip keeps its extras (owner 2026-12-21, KAL-962: copy Drawboard's
  * phone select). Touch has no Shift, Alt or Space, so these give a finger the
- * same choices before it draws: Add to the pick, Take from it, and Window,
- * Crossing or Fence. They used to float over the foot of the page, on top of
+ * same choices before it draws: add to the pick or take from it, and the three
+ * ways a lasso picks, each with its own picture and an i that says what it does. They used to float over the foot of the page, on top of
  * the pinned bar and the picked-mark bar.
  */
 function MobileLassoMore({ api }) {
@@ -763,8 +792,9 @@ function MobileLassoMore({ api }) {
       close: () => setOpen(false),
     });
   }, [open]);
+  const [told, setTold] = useState(null);
   const operation = api?.lassoTouchOperation;
-  const mode = api?.lassoTouchMode === 'crossing' ? 'Crossing' : api?.lassoTouchMode === 'fence' ? 'Fence' : 'Window';
+  const mode = api?.lassoTouchMode || 'window';
   return (
     <span className="mobile-pdf-lasso-more" ref={wrapRef}>
       <MobileStripDivider />
@@ -784,25 +814,49 @@ function MobileLassoMore({ api }) {
       <MotionPresence open={open} kind="menu">
         {open ? (
           <div className="mobile-pdf-lasso-controls" role="group" aria-label="Lasso options" data-mobile-lasso-controls="true">
-            <button
-              type="button"
-              aria-pressed={operation === 'add'}
-              className={operation === 'add' ? 'is-active' : ''}
-              onClick={() => api?.setLassoTouchOperation?.(operation === 'add' ? 'replace' : 'add')}
-            >
-              Add
-            </button>
-            <button
-              type="button"
-              aria-pressed={operation === 'subtract'}
-              className={operation === 'subtract' ? 'is-active' : ''}
-              onClick={() => api?.setLassoTouchOperation?.(operation === 'subtract' ? 'replace' : 'subtract')}
-            >
-              Subtract
-            </button>
-            <button type="button" onClick={() => api?.cycleLassoTouchMode?.()}>
-              {mode}
-            </button>
+            {[['add', 'plus', 'Add to what is picked'], ['subtract', 'minus', 'Take from what is picked']].map(([id, icon, label]) => (
+              <button
+                key={id}
+                type="button"
+                className="mobile-pdf-lasso-controls__row"
+                aria-pressed={operation === id}
+                onClick={() => api?.setLassoTouchOperation?.(operation === id ? 'replace' : id)}
+              >
+                <Icon name={icon} size={20} color="currentColor" />
+                <span>{label}</span>
+              </button>
+            ))}
+            <div role="radiogroup" aria-label="What the lasso picks" className="mobile-pdf-lasso-controls__kinds">
+              {LASSO_KINDS.map((kind) => (
+                <Fragment key={kind.id}>
+                  <div className="mobile-pdf-lasso-controls__kind">
+                    <button
+                      type="button"
+                      role="radio"
+                      className="mobile-pdf-lasso-controls__row"
+                      aria-checked={mode === kind.id}
+                      onClick={() => api?.setLassoTouchMode?.(kind.id)}
+                    >
+                      <Icon name={kind.icon} size={20} color="currentColor" />
+                      <span>{kind.label}</span>
+                      <span className="mobile-pdf-lasso-controls__tick" aria-hidden="true">
+                        <Icon name="check" size={16} color="currentColor" />
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="mobile-pdf-lasso-controls__info"
+                      aria-label={`What ${kind.label} does`}
+                      aria-expanded={told === kind.id}
+                      onClick={() => setTold((was) => (was === kind.id ? null : kind.id))}
+                    >
+                      <Icon name="infoCircle" size={18} color="currentColor" />
+                    </button>
+                  </div>
+                  <Expander open={told === kind.id}><p>{kind.says}</p></Expander>
+                </Fragment>
+              ))}
+            </div>
           </div>
         ) : null}
       </MotionPresence>
@@ -955,8 +1009,16 @@ const MOBILE_FONT_SIZE_PRESETS = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 
    one). */
 const MOBILE_FONT_SHORT_NAMES = { 'Times New Roman': 'Times', 'Courier New': 'Courier' };
 
-// The cloud's Bump runs 1..20 (the desktop bar's clamp).
-const CLOUD_BUMP_STOPS = Array.from({ length: 20 }, (_, index) => index + 1);
+/* The numbers under each size slider, at even gaps (owner 2026-12-30). The ends
+   are the tool's own limits; a cloud's Bump runs 1..20 (the desktop's clamp). */
+const SHEET_SIZE_STOPS = {
+  width: [1, 2, 5, 10, 20, 50],
+  tape: [1, 2, 5, 10, 20, 50, 100],
+  eraser: [1, 5, 10, 20, 50, 100],
+  counter: [COUNTER_SIZE_MIN, 8, 16, 32, COUNTER_SIZE_MAX],
+  bump: [1, 2, 5, 10, 20],
+  text: [8, 12, 18, 36, 72],
+};
 
 /* Board 12 + the units ruling: a size field says "16 pt", never a bare "16". A
    size the presets do not hold — one typed on the desktop, one carried in by an
@@ -1079,11 +1141,10 @@ function MobileFontSizeField({ value, onCommit }) {
    `keepFocus` is the live editor's pointerdown guard; the defaults panel passes
    none. Labels are the panel's own ("Left horizontal alignment", US "Center"). */
 function MobileTextAlignmentCard({ textAlign = 'left', verticalAlign = 'top', onTextAlign, onVerticalAlign, keepFocus, canMoveUpDown = true }) {
-  // Owner 2026-10-02 (Test 19): the alignment card is a section of the sheet
-  // like every other - two labelled 44px rows of three, no card around them.
+  // One row (KAL-1064): across, then up and down, three each.
   return (
     <SheetSection className="mobile-tool-sheet__alignment">
-      <SheetRow label="Align">
+      <SheetRow label="Align" className="is-pair">
         <div className="mobile-tool-sheet__seg mobile-pdf-text-defaults__alignments" role="toolbar" aria-label="Text alignment">
           {['left', 'center', 'right'].map((alignment) => (
             <button
@@ -1099,10 +1160,8 @@ function MobileTextAlignmentCard({ textAlign = 'left', verticalAlign = 'top', on
             </button>
           ))}
         </div>
-      </SheetRow>
-      {/* KAL-1024: callouts too. A box that hugs its words has nowhere to
-          move them, so its other two rows are dimmed. */}
-      <SheetRow label="Vertical">
+        {/* KAL-1024: callouts too. A box that hugs its words has nowhere to
+            move them, so its other two rows are dimmed. */}
         <div className="mobile-tool-sheet__seg mobile-pdf-text-defaults__alignments" role="toolbar" aria-label="Vertical text alignment">
           {['top', 'middle', 'bottom'].map((alignment) => (
             <button
@@ -1135,7 +1194,7 @@ function MobileTextSizeRow({ value, onCommit }) {
     <SheetRow label="Size">
       <SheetScaleSlider
         ariaLabel="Text size"
-        stops={MOBILE_FONT_SIZE_PRESETS}
+        stops={SHEET_SIZE_STOPS.text}
         value={shown}
         unit="pt"
         onSlide={setSliding}
@@ -1159,7 +1218,7 @@ function MobileTextSizeRow({ value, onCommit }) {
 // the pdf.js viewer: zoomController FIT_HEIGHT + PDFViewer handleZoomModeSelect).
 const ZOOM_FIT_OPTIONS = ZOOM_MODE_OPTIONS.filter((option) => option.id !== 'manual');
 
-export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi, bottomToolbarApi, activeSpace = null, onOpenSpaces = null, onTurnOffSpace = null, driveSync = null, onOpenDriveSync = null, viewCard = null, viewCardCalm = false, canShare = false }) {
+export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi, bottomToolbarApi, activeSpace = null, onOpenSpaces = null, onTurnOffSpace = null, driveSync = null, onOpenDriveSync = null, viewToggles = null, canShare = false }) {
   const tip = useTooltip();
   // OWNER DECISION 2 (2026-07-12): the page pill has two tap zones — the
   // fraction opens an inline page-jump input (type-to-jump), the chevron opens
@@ -1167,6 +1226,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
   // gone. (demo App.tsx:462-475 inline input; :1215-1239 pill; :410-428 menu.)
   const [pageEditing, setPageEditing] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
   const [shareExportOne] = useState(() => isFeatureOn('share-export-one'));
   const pagesRef = useRef(null);
   const dismissInsideRefs = useMemo(() => [pagesRef], []);
@@ -1363,52 +1423,21 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
               pill's second tap zone is the bare chevron again, as it was
               before the zoom % was folded into the pill. The live zoom number
               lives in the menu, between minus and plus. */}
-          {/* #1985, Nightly 'view-strip': the chevron opens the View card,
-              the same card as the desktop rail's Page fit (AppShell builds
-              its body), with the zoom steps on top since the phone has no
-              rail to hold them. */}
-          {viewCard ? (
-            <ViewStripMenu
-              phone
-              calm={viewCardCalm}
-              renderButton={({ open, ref, onClick }) => (
-                <button
-                  ref={ref}
-                  type="button"
-                  className="mobile-pdf-header__page-chevron"
-                  aria-label="View"
-                  aria-haspopup="dialog"
-                  aria-expanded={open}
-                  data-view-strip-toggle="true"
-                  onClick={() => { setPageEditing(false); onClick(); }}
-                >
-                  <Icon name="chevronDown" size={11} color="currentColor" />
-                </button>
-              )}
+          {/* #1985, KAL-1064: the chevron opens the View drawer: the desktop
+              View card's switches, Fit, and the zoom as a slider with a
+              field, lowest and nearest the thumb. */}
+          {viewToggles ? (
+            <button
+              type="button"
+              className="mobile-pdf-header__page-chevron"
+              aria-label="View"
+              aria-haspopup="dialog"
+              aria-expanded={viewOpen}
+              data-view-strip-toggle="true"
+              onClick={() => { setPageEditing(false); setViewOpen(true); }}
             >
-              {bottomToolbarApi && (
-                <div className="mobile-pdf-header__zoom-steppers view-drawer__zoom" role="group" aria-label="Zoom level">
-                  <button
-                    type="button"
-                    aria-label="Zoom out"
-                    disabled={zoomPercent <= MOBILE_ZOOM_MIN_PERCENT}
-                    onClick={() => bottomToolbarApi.zoomOut?.()}
-                  >
-                    <Icon name="minus" size={HEADER_GLYPH} color="currentColor" />
-                  </button>
-                  <span className="mobile-pdf-header__zoom-percent" aria-live="polite">{`${zoomPercent}%`}</span>
-                  <button
-                    type="button"
-                    aria-label="Zoom in"
-                    disabled={zoomPercent >= MOBILE_ZOOM_MAX_PERCENT}
-                    onClick={() => bottomToolbarApi.zoomIn?.()}
-                  >
-                    <Icon name="plus" size={HEADER_GLYPH} color="currentColor" />
-                  </button>
-                </div>
-              )}
-              {viewCard()}
-            </ViewStripMenu>
+              <Icon name="chevronDown" size={11} color="currentColor" />
+            </button>
           ) : (
           <button
             type="button"
@@ -1430,7 +1459,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
               visibility flips off only once the close has finished, so it
               leaves the tab order when closed. prefers-reduced-motion drops
               the motion. */}
-          {bottomToolbarApi && !viewCard && (
+          {bottomToolbarApi && !viewToggles && (
             <div
               className={`mobile-pdf-header__zoom-menu${zoomOpen ? ' is-open' : ''}`}
               aria-hidden={!zoomOpen}
@@ -1612,6 +1641,15 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
           />
         </div>
       )}
+      {viewToggles && (
+        <ViewSheet
+          open={viewOpen}
+          onClose={() => setViewOpen(false)}
+          api={bottomToolbarApi}
+          percent={zoomPercent}
+          toggles={viewOpen ? viewToggles() : null}
+        />
+      )}
     </header>
   );
 }
@@ -1709,21 +1747,32 @@ function MobileSurveyProperties({ survey, onOpenSurveyList }) {
   );
 }
 
-// The sheet's preview; a Line or Arrow shows its own Start and End heads.
+// The drawer's preview; a line shows its own Start and End heads, a pen its type.
 function ToolSheetPreview({ api, tool, endsOn, preview }) {
   const ends = useLineEndingsControl(api, tool);
-  return <SheetPreview {...preview} ends={endsOn && ends && preview.kind === 'line' ? { start: ends.start, end: ends.end } : null} />;
+  const penType = usePenType();
+  const headed = endsOn && ends && !preview.measure && (preview.kind === 'line' || preview.kind === 'polyline');
+  return (
+    <SheetPreview
+      {...preview}
+      penType={isFeatureOn('pen-types') ? penType : 'basic'}
+      ends={headed ? { start: ends.start, end: ends.end } : preview.ends}
+    />
+  );
 }
 
 function MobileActiveToolProperties({ api, showSurveyPlacement }) {
   const tip = useTooltip();
   const polylineCurve = usePolylineCurve();
+  const toolHatch = useToolHatch();
   // 2026-07-12 (Phase E, demo parity): which colour control has the shared
   // CompactColorPicker takeover open. null | 'textColor' | 'fill' | 'stroke'
   // | 'fontColorLive'. Replaces the old OS <input type=color> swatches so
   // every mobile colour control reuses the app's one shared picker (project
   // rule: color_picker_unified).
   const [colorPicker, setColorPicker] = useState(null);
+  // The Counter's list of counts, in the drawer's place.
+  const [countsOpen, setCountsOpen] = useState(false);
   const [textDefaultsOpen, setTextDefaultsOpen] = useState(false);
   // Phase F (motion & feel): the text-defaults sheet gets the shared bottom-sheet
   // motion — finger-follow drag off the handle, dy>82/vy>0.65 dismiss, spring-
@@ -1734,13 +1783,18 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
     backdropStyle: textSheetBackdropStyle,
     sheetProps: textSheetProps,
     requestClose: requestTextSheetClose,
-  } = useMobileSheetMotion(() => setTextDefaultsOpen(false), { open: textDefaultsOpen });
+  } = useMobileSheetMotion(() => { setTextDefaultsOpen(false); setColorPicker(null); setCountsOpen(false); }, { open: textDefaultsOpen });
   // KAL-460: the tool settings sheet is modal (focus in, Tab stays in, Escape
   // closes, focus back to "..."). Not while a text box is being typed in: the
   // alignment sheet must leave focus on the text so the edit stays open.
   const textSheetFocusRef = useSheetFocus(
     textDefaultsOpen && !api?.richTextEditor,
-    requestTextSheetClose,
+    // Escape in the color picker or the counts goes back to the drawer.
+    () => {
+      if (colorPicker) setColorPicker(null);
+      else if (countsOpen) setCountsOpen(false);
+      else requestTextSheetClose();
+    },
     textSheetProps.ref,
   );
   /* RESTORED 2026-09-23 (owner: "We had panels for every single annotation ...
@@ -1791,6 +1845,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
     wasLiveTextEditingRef.current = liveTextEditing;
     if (editContinues || Date.now() - settingsAskedAtRef.current < 500) return;
     setColorPicker(null);
+    setCountsOpen(false);
     setTextDefaultsOpen(false);
     api?.setShowAnnotationColorPicker?.(false);
   }, [tool, liveTextEditing]);
@@ -2138,7 +2193,10 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
   const showBorderStyle = BORDER_STYLE_TOOLS.has(tool) && typeof api.setLineBorderStyle === 'function'
     && selectionCaps?.lineStyle !== false;
   const showArrowhead = (tool === 'arrow' || tool === 'callout') && typeof api.setArrowheadStyle === 'function';
-  const lineEndingsOn = (tool === 'arrow' || tool === 'line') && isFeatureOn('line-endings') && (api.selectionCount || 0) <= 1;
+  // A measuring tool draws with a line, polyline or polygon but is its own tool:
+  // its own name, its own sample, and no heads, curve or hatch to set.
+  const measure = !api.selectionCount && ['line', 'polyline', 'polygon', 'rect'].includes(tool) ? (api.measureMode || null) : null;
+  const lineEndingsOn = ['arrow', 'line', 'polyline'].includes(tool) && !measure && isFeatureOn('line-endings') && (api.selectionCount || 0) <= 1;
   const showStroke = !isEraser && (WIDTH_TOOLS.has(tool) || FILL_TOOLS.has(tool));
   const sizeLabel = isEraser || tool === 'counter' ? 'Size' : 'Width';
   const sizeValue = isEraser ? api.eraserSizeInputValue : api.strokeWidthInputValue;
@@ -2187,7 +2245,9 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
   // for EVERY annotation tool (demo AnnotationEditPanel), not just text/callout.
   // Non-text tools show only the shape-side cards; the eraser shows its own card.
   const isTextTool = tool === 'text' || tool === 'callout';
-  const sheetTitle = TOOL_LABELS[tool] || 'Annotation';
+  const sheetTitle = MEASURE_LABELS[measure]
+    || (tool === 'rect' && !api.selectionCount && api.lineBorderStyle === 'cloud' ? 'Cloud' : TOOL_LABELS[tool])
+    || 'Annotation';
   // Effective panel tab: text/callout keep the Text/Shape segmented control;
   // pen/shape/counter force the shape-side cards.
   const sheetTab = isTextTool ? textDefaultsTab : 'shape';
@@ -2318,6 +2378,21 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
     preview: lineStyleSample(option.value, 18),
     menuPreview: lineStyleSample(option.value, 24),
   }));
+  const curveOffered = polylineCurve.available && !measure && (tool === 'polyline' || api.selectedPolyline);
+  const polylineCurved = Boolean(curveOffered && (api.selectedPolyline ? api.selectedPolyline.curved : polylineCurve.on));
+  const setPolylineCurved = (curved) => {
+    polylineCurve.set(curved);
+    if (api.selectedPolyline) window.dispatchEvent(new CustomEvent(POLYLINE_CURVE_SET_EVENT, { detail: { curved } }));
+  };
+  // The picked shape's own hatch, or the one the next shapes take.
+  const hatchOffered = isFeatureOn('hatch-fill') && (api.selectionCount
+    ? Boolean(api.selectedHatch && api.setSelectedHatch)
+    : ['rect', 'ellipse', 'polygon'].includes(tool));
+  const shownHatch = !hatchOffered ? 'none' : (api.selectionCount ? api.selectedHatch.pattern : toolHatch) || 'none';
+  const applyHatchChoice = (pattern) => {
+    if (api.selectionCount) api.setSelectedHatch(pattern);
+    else setToolHatch(pattern);
+  };
   const arrowheadValue = api.arrowheadStyle || 'solidTriangle';
   /* PASS 7 (boards 15 + 16): the six heads the boards offer, in board order,
      each named with ONE word — None, Solid, Open, Circle, Square, Bar. The list
@@ -2379,33 +2454,48 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
      still fits a 375px phone with it (tests/mobileToolPropertiesReach). */
   const showMoreOnStrip = true;
   // The live preview at the top of the sheet: what the tool will draw.
-  const strokePaint = ensureRgbaOpacity(toHexColor(api.strokeColor, '#ff0000'), Math.max(0, Math.min(1, (api.strokeOpacity ?? 100) / 100)));
-  const fillPaint = ensureRgbaOpacity(toHexColor(api.fillColor, '#ffffff'), Math.max(0, Math.min(1, (api.fillOpacity ?? 100) / 100)));
-  const sheetPreview = isEraser
-    ? { kind: 'eraser', width: sizeValue }
-    : sheetTab === 'text'
-      ? {
-        kind: 'text',
+  const share = (percent) => Math.max(0, Math.min(1, (percent ?? 100) / 100));
+  const samplePaint = {
+    stroke: toHexColor(api.strokeColor, '#ff0000'),
+    strokeOpacity: share(api.strokeOpacity),
+    fill: toHexColor(api.fillColor, '#ffffff'),
+    fillOpacity: hasFillSheet ? share(api.fillOpacity) : 0,
+    width: api.strokeWidthInputValue,
+    lineStyle: showBorderStyle ? lineStyleValue || 'solid' : 'solid',
+    bump: api.cloudIntensity ?? 2,
+  };
+  const sampleKind = () => {
+    if (isEraser) return { kind: 'eraser', width: sizeValue, mode: api.eraserMode === 'entire' ? 'entire' : 'partial' };
+    if (isTextTool) {
+      return {
+        ...samplePaint,
+        kind: tool === 'callout' ? 'callout' : 'text',
+        ends: tool === 'callout' ? { start: 'none', end: api.arrowheadStyle || 'solidTriangle' } : null,
         text: {
-          fontFamily: textDefaults.fontFamily || 'Arial',
-          fontSize: `${Math.max(10, Math.min(28, Number(textDefaults.fontSize) || 16))}px`,
-          fontWeight: textDefaults.bold ? 700 : 400,
-          fontStyle: textDefaults.italic ? 'italic' : 'normal',
-          textDecoration: [textDefaults.underline && 'underline', textDefaults.strike && 'line-through'].filter(Boolean).join(' ') || 'none',
-          color: composeTextColor(textColor.hex, textColor.opacity),
+          family: textDefaults.fontFamily || 'Arial',
+          size: textDefaults.fontSize ?? 16,
+          bold: textDefaults.bold,
+          italic: textDefaults.italic,
+          underline: textDefaults.underline,
+          strike: textDefaults.strike,
+          align: textDefaults.textAlign || 'left',
+          vertical: textDefaults.verticalAlign || 'top',
+          color: textColor.hex,
+          opacity: textColor.opacity,
         },
-      }
-      : tool === 'counter'
-        ? { kind: 'counter', stroke: strokePaint, fill: fillPaint, width: api.strokeWidthInputValue }
-        : hasFillSheet
-          ? { kind: 'shape', shape: tool, stroke: strokePaint, fill: fillPaint, width: api.strokeWidthInputValue, lineStyle: lineStyleValue }
-          : {
-            kind: tool === 'line' || tool === 'arrow' ? 'line' : tool === 'polyline' ? 'polyline' : 'stroke',
-            stroke: strokePaint,
-            width: api.strokeWidthInputValue,
-            lineStyle: showBorderStyle ? lineStyleValue : 'solid',
-            arrowhead: tool === 'arrow' ? (api.arrowheadStyle || 'solidTriangle') : 'none',
-          };
+      };
+    }
+    if (measure === 'length' || measure === 'polylength') return { ...samplePaint, kind: measure === 'length' ? 'line' : 'polyline', measure };
+    if (measure) return { ...samplePaint, kind: 'measure', measure: MEASURE_SAMPLES[measure] || measure };
+    if (tool === 'counter') return { ...samplePaint, kind: 'counter' };
+    if (hasFillSheet) return { ...samplePaint, kind: 'shape', shape: tool, hatch: shownHatch };
+    if (tool === 'polyline') return { ...samplePaint, kind: 'polyline', curved: polylineCurved };
+    if (tool === 'line' || tool === 'arrow') {
+      return { ...samplePaint, kind: 'line', ends: { start: 'none', end: tool === 'arrow' ? (api.arrowheadStyle || 'solidTriangle') : 'none' } };
+    }
+    return { ...samplePaint, kind: tool === 'highlighter' ? 'highlight' : 'stroke' };
+  };
+  const sheetPreview = sampleKind();
 
   /* PASS 7 (boards 17 and 18): the COLOUR SHEET the strip's colour controls
      open — titled "Color", with a gold Done, the shared picker's 12 presets
@@ -2676,7 +2766,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
           style={textSheetBackdropStyle}
         />
         <section
-          className={`mobile-pdf-text-defaults mobile-tool-sheet is-${isEraser ? 'eraser' : sheetTab}${tool === 'callout' ? ' is-callout' : ''}`}
+          className={`mobile-pdf-text-defaults mobile-tool-sheet is-${isEraser ? 'eraser' : sheetTab} for-${sheetPreview.kind}${tool === 'callout' ? ' is-callout' : ''}${colorPickerConfig || countsOpen ? ' is-picking' : ''}`}
           role="dialog"
           aria-modal="true"
           aria-label={`${sheetTitle} settings`}
@@ -2693,22 +2783,23 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
               and read wrong on a pen. */}
           <header className="mobile-tool-sheet__header">
             <strong>{sheetTitle}</strong>
+            {/* Shape / Text only for the text box and callout - the two tools
+                that have both a box and the words in it. On the title's line,
+                so it costs no row. */}
+            {isTextTool && (
+              <SheetSegmented
+                kind="tab"
+                className="mobile-tool-sheet__tabs"
+                ariaLabel="Annotation settings section"
+                value={textDefaultsTab}
+                options={[
+                  { value: 'shape', label: 'Shape', ariaLabel: 'Shape settings' },
+                  { value: 'text', label: 'Text', ariaLabel: 'Text settings' },
+                ]}
+                onChange={setTextDefaultsTab}
+              />
+            )}
           </header>
-          {/* Shape / Text only for the text box and callout - the two tools
-              that have both a box and the words in it. */}
-          {isTextTool && (
-            <SheetSegmented
-              kind="tab"
-              className="mobile-tool-sheet__tabs"
-              ariaLabel="Annotation settings section"
-              value={textDefaultsTab}
-              options={[
-                { value: 'shape', label: 'Shape', ariaLabel: 'Shape settings' },
-                { value: 'text', label: 'Text', ariaLabel: 'Text settings' },
-              ]}
-              onChange={setTextDefaultsTab}
-            />
-          )}
           <div className="mobile-pdf-text-defaults__scroll">
             <ToolSheetPreview api={api} tool={tool} endsOn={lineEndingsOn} preview={sheetPreview} />
             {isEraser ? (
@@ -2717,16 +2808,16 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                   <SheetSegmented
                     ariaLabel="Eraser mode"
                     value={api.eraserMode === 'entire' ? 'entire' : 'partial'}
-                    options={eraserModeOptions.map(({ icon, ...option }) => (
-                      icon ? { ...option, preview: <Icon name={icon} size={16} color="currentColor" /> } : option
-                    ))}
+                    options={eraserModeOptions.map(({ icon, ...option }) => ({
+                      ...option, preview: icon ? <Icon name={icon} size={18} color="currentColor" /> : null,
+                    }))}
                     onChange={(mode) => api.setEraserMode?.(mode)}
                   />
                 </SheetRow>
                 <SheetRow label="Size">
                   <SheetScaleSlider
                     ariaLabel="Eraser size"
-                    stops={sizePresets}
+                    stops={SHEET_SIZE_STOPS.eraser}
                     value={sizeValue}
                     onSlide={(size) => handleSizeDraft(String(size))}
                     onRelease={(size) => { handleSizeDraft(String(size)); handleSizeCommit(String(size)); }}
@@ -2738,13 +2829,14 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                     max={sizeMax}
                     onDraft={handleSizeDraft}
                     onCommit={handleSizeCommit}
+                    unit="pt"
                     onFocusChange={handleSizeFocus}
                   />
                 </SheetRow>
               </SheetSection>
             ) : sheetTab === 'text' ? (
-              <>
-                <SheetSection label="Color">
+              <div className="mobile-tool-sheet__side" key="text">
+                <SheetSection>
                   <SheetSwatchRow
                     colors={MOBILE_ANNOTATION_COLORS}
                     value={textColor.hex}
@@ -2815,23 +2907,25 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                   onTextAlign={(textAlign) => updateTextDefaults({ textAlign })}
                   onVerticalAlign={(verticalAlign) => updateTextDefaults({ verticalAlign })}
                 />
-              </>
+              </div>
             ) : (
-              <>
-                {/* 'pen-types': Drawboard's Basic / Pro / Calligraphy pens,
-                    a setting of the armed Pen. First under the sample, as
-                    Drawboard's phone Pen sheet has them (KAL-965). */}
-                {tool === 'pen' && api.activeTool === 'pen' && isFeatureOn('pen-types') && (
+              <div className="mobile-tool-sheet__side" key="shape">
+                {/* 'pen-types': how the width behaves, Basic or Pressure, for the
+                    armed Pen or Highlighter. */}
+                {(tool === 'pen' || tool === 'highlighter') && api.activeTool === tool && isFeatureOn('pen-types') && (
                   <SheetSection>
-                    <PenTypeTiles tip={tip} />
+                    <SheetRow label="Type">
+                      <PenTypeSegments />
+                    </SheetRow>
                   </SheetSection>
                 )}
+
                 {/* COLOR. A line tool has one colour (its stroke) and the row
-                    is just "Color" - a pen has no border. A shape, text box,
+                    needs no name over it (KAL-1064) - a pen has no border. A shape, text box,
                     callout or counter has two, picked with Fill / Border (Fill
                     / Number on a counter) at the end of the label line. */}
                 <SheetSection
-                  label="Color"
+                  label={hasFillSheet ? 'Color' : ''}
                   aside={hasFillSheet ? (
                     <SheetSegmented
                       kind="tab"
@@ -2876,9 +2970,9 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                             here and still places the thumb. */}
                         <SheetScaleSlider
                           ariaLabel={tool === 'counter' ? 'Counter size' : 'Line width'}
-                          stops={tool === 'counter' ? ANNOTATION_SIZE_PRESETS.counter : ANNOTATION_SIZE_PRESETS.width}
+                          stops={SHEET_SIZE_STOPS[tool === 'counter' || tool === 'tape' ? tool : 'width']}
                           // Owner 2026-12-21: a line width slides to any size.
-                          continuous={tool === 'counter' ? null : { decimals: ANNOTATION_WIDTH_DECIMALS }}
+                          decimals={tool === 'counter' ? 0 : ANNOTATION_WIDTH_DECIMALS}
                           value={widthMixed ? null : api.strokeWidthInputValue}
                           unit={tool === 'counter' ? '' : 'pt'}
                           onSlide={(width) => api.handleStrokeWidthInputChange?.({ target: { value: String(width) } })}
@@ -2902,7 +2996,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                       </SheetRow>
                     )}
                     {showBorderStyle && (
-                      <SheetRow label="Style">
+                      <SheetRow label="Style" className={curveOffered ? 'has-toggle' : ''}>
                         <SheetSegmented
                           ariaLabel="Stroke style"
                           value={lineStyleValue}
@@ -2913,49 +3007,56 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                           }))}
                           onChange={(value) => api.setLineBorderStyle?.(value)}
                         />
+                        {/* Curve ('spline-polyline'): the next polylines, and a
+                            picked one, bend through their corners. One button
+                            beside the styles, never a row of its own (owner
+                            2026-12-30). */}
+                        {curveOffered && (
+                          <div className="mobile-tool-sheet__seg">
+                            <button
+                              type="button"
+                              aria-label="Curve"
+                              aria-pressed={polylineCurved}
+                              className={polylineCurved ? 'is-active' : ''}
+                              {...tip('Curve', 'above')}
+                              onClick={() => setPolylineCurved(!polylineCurved)}
+                            >
+                              <Icon name="polylineCurve" size={22} color="currentColor" />
+                            </button>
+                          </div>
+                        )}
                       </SheetRow>
                     )}
-                    {/* Curve (Nightly, flag 'spline-polyline'): the next
-                        polylines, and a picked one, bend through their corners. */}
-                    {polylineCurve.available && (tool === 'polyline' || api.selectedPolyline) && (
-                      <SheetRow label="Curve">
-                        <SheetSegmented
-                          ariaLabel="Polyline curve"
-                          value={(api.selectedPolyline ? api.selectedPolyline.curved : polylineCurve.on) ? 'curved' : 'straight'}
-                          options={[
-                            { value: 'straight', label: 'Straight', ariaLabel: 'Straight sides' },
-                            { value: 'curved', label: 'Curved', ariaLabel: 'Curved through corners' },
-                          ]}
-                          onChange={(value) => {
-                            const curved = value === 'curved';
-                            polylineCurve.set(curved);
-                            if (api.selectedPolyline) window.dispatchEvent(new CustomEvent(POLYLINE_CURVE_SET_EVENT, { detail: { curved } }));
-                          }}
-                        />
-                      </SheetRow>
-                    )}
-                    {/* UX 2026-09-09: once Cloud is picked the Bump size sits
-                        right under it - same 1..20 clamp as the desktop bar,
-                        so a cloud looks the same wherever it was set. */}
-                    {showBorderStyle && api.supportsCloudStyle && api.lineBorderStyle === 'cloud' && api.setCloudIntensity && (
-                      <SheetRow label="Bump">
-                        <SheetScaleSlider
-                          ariaLabel="Cloud bump"
-                          stops={CLOUD_BUMP_STOPS}
-                          value={api.cloudIntensity ?? 2}
-                          onSlide={(value) => api.setCloudIntensity(value)}
-                          onRelease={(value) => api.setCloudIntensity(value)}
-                        />
-                        <label className="mobile-tool-sheet__field">
-                          <CloudBumpInput
-                            aria-label="Cloud bump size"
-                            // UX 2026-09-10: numeric chrome field - yields
-                            // Enter / Escape to a click-to-place draft.
-                            data-draft-yields-keys="true"
+                    {/* Bump: between Style and Hatch on every shape and box
+                        (owner 2026-12-30), folding open when Cloud is picked.
+                        Same 1..20 clamp as the desktop bar. */}
+                    {showBorderStyle && api.supportsCloudStyle && api.setCloudIntensity && (
+                      <Expander open={api.lineBorderStyle === 'cloud'}>
+                        <SheetRow label="Bump">
+                          <SheetScaleSlider
+                            ariaLabel="Cloud bump"
+                            stops={SHEET_SIZE_STOPS.bump}
+                            showMarks={false}
                             value={api.cloudIntensity ?? 2}
-                            onCommit={api.setCloudIntensity}
+                            onSlide={(value) => api.setCloudIntensity(value)}
+                            onRelease={(value) => api.setCloudIntensity(value)}
                           />
-                        </label>
+                          <label className="mobile-tool-sheet__field">
+                            <CloudBumpInput
+                              aria-label="Cloud bump size"
+                              // UX 2026-09-10: numeric chrome field - yields
+                              // Enter / Escape to a click-to-place draft.
+                              data-draft-yields-keys="true"
+                              value={api.cloudIntensity ?? 2}
+                              onCommit={api.setCloudIntensity}
+                            />
+                          </label>
+                        </SheetRow>
+                      </Expander>
+                    )}
+                    {hatchOffered && (
+                      <SheetRow label="Hatch">
+                        <SheetHatchRow value={shownHatch} onPick={applyHatchChoice} />
                       </SheetRow>
                     )}
                   </SheetSection>
@@ -2973,18 +3074,30 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                 )}
                 {showArrowhead && !lineEndingsOn && (
                   <SheetSection>
-                    <SheetRow label="Head">
-                      <SheetSegmented
-                        ariaLabel="Arrowhead"
-                        value={arrowheadValue}
-                        options={arrowheadOptions.map((option) => ({
-                          value: option.value,
-                          ariaLabel: option.label,
-                          preview: arrowheadSample(option.value, 20),
-                        }))}
-                        onChange={(value) => api.setArrowheadStyle?.(value)}
-                      />
-                    </SheetRow>
+                    {tool === 'callout' && isFeatureOn('line-endings') ? (
+                      <SheetRow label="Head">
+                        <LineEndingsPicker
+                          compact
+                          side="end"
+                          title="Head"
+                          tip={tip}
+                          control={{ start: 'none', end: arrowheadValue, pick: (_, style) => api.setArrowheadStyle?.(style) }}
+                        />
+                      </SheetRow>
+                    ) : (
+                      <SheetRow label="Head">
+                        <SheetSegmented
+                          ariaLabel="Arrowhead"
+                          value={arrowheadValue}
+                          options={arrowheadOptions.map((option) => ({
+                            value: option.value,
+                            ariaLabel: option.label,
+                            preview: arrowheadSample(option.value, 20),
+                          }))}
+                          onChange={(value) => api.setArrowheadStyle?.(value)}
+                        />
+                      </SheetRow>
+                    )}
                     {tool === 'arrow' && typeof api.setArrowBothEnds === 'function' && (
                       <SheetRow label="Ends">
                         <SheetSegmented
@@ -3002,13 +3115,13 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                   </SheetSection>
                 )}
 
-                {/* The counter's series: the strip's own series pill and this
-                    one are the same control (one option list, one handler). */}
+                {/* The count in use. Its button opens every count in the
+                    drawer's place (SheetCounts). */}
                 {(tool === 'counter' || canResizeRotate) && (
                   <SheetSection>
                     {tool === 'counter' && (
-                      <SheetRow label="Series">
-                        <CounterSeriesPicker api={api} />
+                      <SheetRow label="Count" className="is-count">
+                        <SheetCountButton api={api} onOpen={() => setCountsOpen(true)} />
                       </SheetRow>
                     )}
                     {/* A selected line / polygon / polyline / counter can
@@ -3027,14 +3140,28 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
                     )}
                   </SheetSection>
                 )}
-              </>
+              </div>
             )}
           </div>
+          <MotionPresence open={Boolean(colorPickerConfig)} kind="state">
+            {colorPickerConfig ? (
+              <div className="mobile-tool-sheet__takeover">
+                <SheetColorPicker insideSelector=".mobile-tool-sheet" config={colorPickerConfig} onDone={() => setColorPicker(null)} />
+              </div>
+            ) : null}
+          </MotionPresence>
+          <MotionPresence open={countsOpen} kind="state">
+            {countsOpen ? (
+              <div className="mobile-tool-sheet__takeover">
+                <SheetCounts api={api} onDone={() => setCountsOpen(false)} />
+              </div>
+            ) : null}
+          </MotionPresence>
         </section>
       </>,
       document.body
     )}
-    {colorPickerConfig && (
+    {colorPickerConfig && !textDefaultsOpen && (
       <MobileColorPickerSurface
         title={colorPickerConfig.title}
         color={colorPickerConfig.color}

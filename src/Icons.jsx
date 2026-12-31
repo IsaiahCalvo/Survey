@@ -1532,6 +1532,23 @@ const ICON_RENDERERS = {
     // grid units at 16px and 4 at the 12px phone strip — which sat it low and
     // made it read smaller. Its asset is now drawn centred on the grid instead,
     // so the placement scales with the glyph. Do not add a nudge back here.
+    // The three ways a lasso picks (KAL-1064): a mark inside the loop, a mark
+    // half in it, a mark a line goes through.
+    lassoInside: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
+        <ellipse cx="12" cy="12" rx="9.5" ry="8.5" stroke={color} strokeWidth="1.5" strokeDasharray="3 2.4" /><rect x="8.5" y="8.5" width="7" height="7" rx="1" fill={color} />
+      </svg>
+    ),
+    lassoTouching: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
+        <ellipse cx="9.5" cy="12" rx="7.5" ry="8" stroke={color} strokeWidth="1.5" strokeDasharray="3 2.4" /><rect x="13.5" y="8.5" width="7.5" height="7" rx="1" fill={color} />
+      </svg>
+    ),
+    lassoLine: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
+        <path d="M3 19C7 19 6 12 11 12S17 5 21 5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeDasharray="3 2.4" /><rect x="8" y="9" width="7" height="6.5" rx="1" fill={color} />
+      </svg>
+    ),
     lassoSelect: (size, color, style, className) => renderMaskIcon(lassoSelectUrl, size, color, style, className),
     textSelect: (size, color, style, className) => renderMaskIcon(textSelectUrl, size, color, style, className),
     formatSquiggle: (size, color, style, className) => renderMaskIcon(textSquiggleUrl, size, color, style, className),

@@ -201,7 +201,8 @@ import { withMarkNote } from '../utils/markNote.js';
 import { getAnnotationBBox, getAnnotationWorldAABB, getGroupBBox, isImportedPath, isAbsoluteCoordPath, getLineEndpoints, computeLineBboxCenter } from '../utils/svgBoundingBox';
 import { resolveMidpointHandlePosition } from '../utils/lineDragMath.js';
 import { buildArrowheadRenderSpec, curvedLineLength, groupArrowHeadSize, resolveLineEndingStyles, arrowheadShapePathD } from '../utils/lineRenderHelpers.js';
-import { lineEndingCreateOptions } from '../utils/lineEndingDefaults.js';
+import { lineEndingCreateOptions, withLineEndingDefaults } from '../utils/lineEndingDefaults.js';
+import { withToolHatch } from '../utils/toolHatch.js';
 import { activePenType, penWidthFactors, smoothPenInputPoints } from '../utils/penTypes.js';
 import { smoothInkCenterline } from '../utils/inkSmoothing.js';
 import { variableWidthPreviewD } from '../utils/penWidthInk.js';
@@ -3212,7 +3213,7 @@ const SVGAnnotationLayerBody = memo(({
         selectedModuleId,
         stampRegionId,
         activeRegionId,
-        penType: variablePenRef.current || (tool === 'pen' ? activePenType() : 'basic'),
+        penType: variablePenRef.current || (tool === 'pen' || tool === 'highlighter' ? activePenType() : 'basic'),
       });
       endLiveStroke(Boolean(json), points);
       if (json) dispatchCommit(json);
@@ -3296,7 +3297,7 @@ const SVGAnnotationLayerBody = memo(({
     };
     let json = (tool === 'line' || tool === 'arrow')
       ? buildLineCommitJSON({ ...shared, tool, arrowheadStyle, arrowStartStyle, ...(measureMode ? {} : lineEndingCreateOptions(tool)) })
-      : buildBoundaryShapeCommitJSON({ ...shared, tool, fillColor, fillOpacity });
+      : withToolHatch(buildBoundaryShapeCommitJSON({ ...shared, tool, fillColor, fillOpacity }));
     if (json && tool === 'line' && measureMode === 'calibrate') {
       const [a, b] = measureLineEndpoints(json);
       // Kept as a Length once the scale applies: a dimension line under measure-plus, like any new Length.
@@ -3448,9 +3449,11 @@ const SVGAnnotationLayerBody = memo(({
       curve: openPerimeter || measureMode === 'angle' ? false : polylineCurve,
     });
     if (!builtJson) return false;
-    let rawJson = builtJson;
+    // Only a closed shape takes the tool's hatch, a measured one too.
+    const hatched = withToolHatch(builtJson);
+    let rawJson = measureMode ? hatched : withLineEndingDefaults(hatched);
     if (openPerimeter) rawJson = stampMeasure(builtJson, 'polylength', effectiveMeasureScale);
-    else if (isPolyMeasureFor(tool, measureMode)) rawJson = stampMeasure(builtJson, measureMode, effectiveMeasureScale, { depth: measureDepth });
+    else if (isPolyMeasureFor(tool, measureMode)) rawJson = stampMeasure(hatched, measureMode, effectiveMeasureScale, { depth: measureDepth });
 
     const json = stampAnnotationCreationIdentity(rawJson, { authorId: viewerId });
     updateAnnotationGesture(draft.gestureId, { annotationId: id });
@@ -8996,9 +8999,10 @@ const SVGAnnotationLayerBody = memo(({
                 resetSmartInk();
                 freehandPointsRef.current = [];
                 const penType = activePenType();
-                variablePenRef.current = tool === 'pen'
+                // The Pen and the Highlighter share one type (KAL-1064).
+                variablePenRef.current = tool === 'pen' || tool === 'highlighter'
                   ? (penType === 'basic' && e.pointerType === 'pen' ? 'pro' : penType === 'basic' ? null : penType)
-                  : tool === 'highlighter' && e.pointerType === 'pen' ? 'pro' : null;
+                  : null;
                 appendCoalescedPagePoints(e.nativeEvent);
                 // w32: other screens see this stroke grow while it is drawn.
                 const liveId = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
@@ -9324,7 +9328,7 @@ const SVGAnnotationLayerBody = memo(({
         // UX 2026-10-02 (owner): built by the commit builder itself, so the
         // dash style (dashed / dotted) shows while dragging too — before, the
         // preview hand-copied the geometry and fill but not the dash.
-        const previewObj = buildBoundaryShapeCommitJSON({
+        const previewObj = withToolHatch(buildBoundaryShapeCommitJSON({
           tool: shapeCreation.tool,
           id: `creation-preview-p${pageNumber}`,
           start: shapeCreation.start,
@@ -9336,7 +9340,7 @@ const SVGAnnotationLayerBody = memo(({
           strokeWidth: Number(strokeWidth) || 3,
           lineBorderStyle,
           cloudIntensity,
-        });
+        }));
         return (
           <g className="shape-creation-preview" style={{ pointerEvents: 'none' }}>
             {!previewObj ? null : shapeCreation.tool === 'ellipse'
@@ -9473,7 +9477,7 @@ const SVGAnnotationLayerBody = memo(({
         // A polygon is only a polygon from 3 corners; before that the run is
         // drawn as the open line it currently is, in the polygon's stroke.
         const runTool = polyDraft.tool === 'polygon' && runPoints.length >= 3 ? 'polygon' : 'polyline';
-        const runJson = buildPolyShapeCommitJSON({
+        const builtRun = buildPolyShapeCommitJSON({
           tool: runTool,
           id: `creation-preview-p${pageNumber}`,
           points: runPoints,
@@ -9486,6 +9490,9 @@ const SVGAnnotationLayerBody = memo(({
           cloudIntensity,
           curve: polylineCurve && measureMode !== 'angle',
         });
+        // Ends and hatch show while drawing, as they land.
+        const runJson = measureMode ? withToolHatch(builtRun)
+          : polyDraft.tool === 'polyline' ? withLineEndingDefaults(builtRun) : withToolHatch(builtRun);
         const controls = polyDraftFinishControlPoints(polyDraft);
         const canClose = canClosePolyDraft(polyDraft);
         // An Angle ends by itself on its third point, so it has no tick.

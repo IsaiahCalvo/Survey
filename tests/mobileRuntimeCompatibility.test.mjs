@@ -732,11 +732,11 @@ test('mobile annotation settings retain the preserved app geometry and controls'
   /* RULED CHANGE 2026-10-02 (owner, Test 19: "it doesn't look like a designer
      built this"): the panel's cards are gone - the 150px colour card and the
      85px arrowhead card this pinned. The sheet is sections split by one
-     hairline, made of 44px rows, and the colour row is eight equal circles
-     across the gutter. Those are what is pinned now. */
-  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__row \{[\s\S]{0,80}min-height: var\(--sheet-row-h\)/);
-  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__section \+ \.mobile-tool-sheet__section \{\s*border-top: var\(--sheet-divider\)/);
-  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__swatches \{[\s\S]{0,120}justify-content: space-between/);
+     hairline, made of even rows, and the colour row is nine equal cells across
+     the gutter (KAL-1064, owner 2026-12-30: slim rows). Those are pinned now. */
+  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__row \{[\s\S]{0,80}min-height: var\(--tool-sheet-row-h\)/);
+  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__section \+ \.mobile-tool-sheet__section \{[^}]{0,40}border-top: var\(--sheet-divider\)/);
+  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__swatches \{[\s\S]{0,160}grid-auto-columns: minmax\(0, 1fr\)/);
   assert.doesNotMatch(MOBILE_VIEWER_CSS_SOURCE, /mobile-pdf-text-card/);
 });
 

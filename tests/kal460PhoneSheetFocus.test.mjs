@@ -21,7 +21,10 @@ test('the live font colour sheet leaves focus on the text being typed', () => {
 });
 
 test('tool settings sheet traps focus, but not during text editing', () => {
-  assert.match(src, /useSheetFocus\(\s*textDefaultsOpen && !api\?\.richTextEditor,\s*requestTextSheetClose,\s*textSheetProps\.ref,\s*\)/);
+  assert.match(src, /useSheetFocus\(\s*textDefaultsOpen && !api\?\.richTextEditor,[\s\S]{0,260}else requestTextSheetClose\(\);\s*\},\s*textSheetProps\.ref,\s*\)/);
+  // KAL-1064: the colour picker and the counts are pages of this drawer, so
+  // Escape there goes back to it first.
+  assert.match(src, /if \(colorPicker\) setColorPicker\(null\);\s*else if \(countsOpen\) setCountsOpen\(false\);/);
   const sheet = src.slice(src.indexOf('aria-label={`${sheetTitle} settings`}') - 200);
   assert.match(sheet.slice(0, 500), /role="dialog"[\s\S]*aria-modal="true"[\s\S]*ref=\{textSheetFocusRef\}/);
 });

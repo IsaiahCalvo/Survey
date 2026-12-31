@@ -121,7 +121,7 @@ test('RULED 2026-09-23: every desktop picker takes one slim scale (thin sliders,
   // One desktop scale for the canvas popover AND the Templates entity panel;
   // `dense` is a phone-only switch now (the Templates Entities sheet).
   assert.match(SOURCE, /const isDesktop = !isPhone;/);
-  assert.match(SOURCE, /const dense = isPhone && denseLayout === true;/);
+  assert.match(SOURCE, /const dense = isPhone && \(denseLayout === true \|\| fill\);/);
   // The same eight presets over the same eight columns, discs 20px on desktop.
   assert.match(SOURCE, /const columns = isPhone \? 12 : 8/);
   assert.match(SOURCE, /\.\.\.\(isDesktop \? \{ width: '20px', height: '20px' \} : null\)/);

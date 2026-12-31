@@ -44,11 +44,11 @@ test('the full-screen media dialog traps focus and opens on Close', () => {
   assert.match(viewer, /data-autofocus=""[^>]+aria-label="Close viewer"/);
 });
 
-test('a screen reader comes into the phone View card and back to its button', () => {
-  const card = source('components/ViewStripMenu.jsx');
-  assert.match(card, /tabIndex=\{phone \? -1 : undefined\}/);
-  assert.match(card, /if \(!open \|\| !phone\) return undefined;\s*const card = cardRef\.current;\s*card\?\.focus\(\{ preventScroll: true \}\);/);
-  assert.match(card, /card\?\.contains\(at\)\) buttonRef\.current\?\.focus\(\{ preventScroll: true \}\);/);
+test('a screen reader comes into the phone View drawer and back to its button', () => {
+  assert.match(source('mobile/ViewSheet.jsx'), /<PhoneSheet open=\{open\}/);
+  const sheet = source('mobile/PhoneSheet.jsx');
+  assert.match(sheet, /const focusRef = useSheetFocus\(open, requestClose, sheetProps\.ref\);/);
+  assert.match(sheet, /role="dialog"\s+aria-modal="true"/);
 });
 
 test("a row's menu on Home says what it is", () => {

@@ -45,7 +45,7 @@ import {
 import { composeTextColor, splitTextColor } from '../utils/textColorOpacity.js';
 import { FILL_QUICK_COLOURS, FILL_QUICK_COLOUR_NAMES, quickColoursForTool } from '../utils/quickStylePresets.js';
 import { HATCH_PATTERNS } from '../utils/hatchFill.js';
-import { PEN_TYPES } from '../utils/penTypes.js';
+import { PEN_TYPES, OFFERED_PEN_TYPES } from '../utils/penTypes.js';
 import {
   TRANSFORM_SELECTION_EVENT,
   formatPt,
@@ -827,7 +827,8 @@ export default function SelectionPropertiesPanel({
               <div className="props-panel__row" role="radiogroup" aria-label="Pen type" data-props-pen-type>
                 <span className="props-panel__row-label">Pen</span>
                 <div className="props-panel__chips">
-                  {PEN_TYPES.map((type) => {
+                  {/* An old Calligraphy stroke still names its own type. */}
+                  {(api.selectedPenType.type === 'calligraphy' ? PEN_TYPES : OFFERED_PEN_TYPES).map((type) => {
                     const current = api.selectedPenType.type === type.id;
                     return (
                       <button

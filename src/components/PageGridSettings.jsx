@@ -308,6 +308,7 @@ export function PageGridMenu({ on, toggle, renderButton }) {
             {renderButton({ open, ref: buttonRef, onClick: () => setOpen((v) => !v) })}
             {open && (
                 <RailFlyout
+                    onDone={() => setOpen(false)}
                     cardRef={cardRef}
                     role="dialog"
                     aria-label="Page grid"

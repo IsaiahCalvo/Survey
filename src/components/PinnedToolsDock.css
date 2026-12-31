@@ -360,44 +360,7 @@
   font: 600 10px/14px var(--font-ui);
   color: var(--text-3);
 }
-/* "Find a tool" in the Pin a tool picker. */
-.pinned-dock-menu__search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 2px 2px 4px;
-  padding: 0 8px;
-  min-height: 30px;
-  border: 1px solid var(--border);
-  border-radius: var(--chrome-radius, 6px);
-  background: var(--surface-1);
-  color: var(--text-3);
-}
-.pinned-dock-menu__search:focus-within { border-color: var(--focus); }
-.pinned-dock-menu__search input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--text-1);
-  font: var(--menu-font);
-}
-.pinned-dock-menu__search input::placeholder { color: var(--text-3); }
-/* The app's thin quiet cross, as in Search text; never the browser's bold white one. */
-.pinned-dock-menu__search input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  cursor: pointer;
-  background: var(--text-3);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-/* By finger: a taller field, and 16px text so iOS does not zoom on focus. */
 @media (pointer: coarse) {
-  .pinned-dock-menu__search { min-height: 40px; }
-  .pinned-dock-menu__search input { font-size: 16px; }
   /* Every row a finger's height, as the other phone menus. */
   .pinned-dock-menu button { min-height: 44px; }
   /* Three in a line stay small: wide enough for a finger, not as tall. */
@@ -405,21 +368,6 @@
 }
 .pinned-dock-menu__note { margin: 0; padding: 6px 8px 4px; font: 400 11px/15px var(--font-ui); color: var(--text-3); }
 .pinned-dock-menu__rule { height: 1px; margin: 4px 2px; background: var(--border); }
-.pinned-dock-menu__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px;
-}
-.pinned-dock-menu__grid button {
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  min-height: 52px;
-  padding: 6px 2px;
-  text-align: center;
-  font-size: 11px;
-  white-space: normal;
-}
 .pinned-dock-menu__current { min-height: 40px; }
 .pinned-dock-menu__face {
   width: 28px;
@@ -601,8 +549,7 @@ html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
 /* A pin whose entity, module or category is not in the template in use. */
 .pinned-dock__pin.is-unavailable { color: var(--text-disabled); cursor: not-allowed; }
 .pinned-dock__pin.is-unavailable .pinned-dock__glyph { opacity: 0.45; }
-/* The picker's entity, module and category rows: face, name, module. */
-.pinned-dock-menu__list { display: flex; flex-direction: column; gap: 1px; }
+/* The picker's entity, module and category rows (PinPicker.css) wear this face. */
 .pinned-dock-menu__face.is-small { width: 24px; height: 24px; background: transparent; }
 .pinned-dock .pinned-dock__pin.is-unavailable.btn-ghost:hover,
 .pinned-dock .pinned-dock__pin.is-unavailable.btn-ghost:active { background: transparent; }

@@ -8,7 +8,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 test('Pin a tool hands useMenuFocus its opener', () => {
   assert.match(read('../src/hooks/useMenuFocus.js'), /openerHolder\.current \|\| \(document\.activeElement/);
-  assert.match(read('../src/components/PinnedToolsDock.jsx'), /useMenuFocus\(menuRef, Boolean\(menu\), \{ opener: menu\?\.opener \|\| null \}\)/);
+  assert.match(read('../src/components/PinnedToolsDock.jsx'), /useMenuFocus\(menuRef, Boolean\(menu\) && !pickerSheetOpen, \{ opener: menu\?\.opener \|\| null \}\)/);
 });
 
 test('the sheet list gives focus back on Escape', () => {

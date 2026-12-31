@@ -545,7 +545,6 @@ import { dropStashedSelection, hasAnyPageSelection, isItemSelected, pageHasSelec
 import { isSelectionGrabPress, noteOverlayTapPick } from './hooks/useSelectionGrabHandoff.js';
 import { revealInOwnScroller } from './utils/revealInOwnScroller.js';
 import { FIVE_GROUP_INSERT_ARMED_TOOLS, FIVE_GROUP_SHAPE_IDS, fiveGroupRowForTool, resolveSurveyBarPush, resolveToolBarGroup, reviewRowFor, showsSurveyRow, TOOL_BAR_GROUPS, widestLoadoutTools } from './utils/toolbarRows.js';
-import { cycleLassoMode } from './utils/lassoSelection.js';
 import { pageCountChange, pageNumberAfterOperation, transformPageState } from './utils/pageAnnotationReindex.js';
 import { movePageKeyedMeta } from './utils/pageKeyedMeta.js';
 import { usePdfjsFormFieldPersistence } from './hooks/usePdfjsFormFieldPersistence.js';
@@ -3440,9 +3439,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   const [selectionMode, setSelectionMode] = useState(loadSelectMode);
   const [lassoTouchOperation, setLassoTouchOperation] = useState('replace');
   const [lassoTouchMode, setLassoTouchMode] = useState('window');
-  const cycleLassoTouchMode = useCallback(() => {
-    setLassoTouchMode((current) => cycleLassoMode(current));
-  }, []);
   // Counts every tool request, so a late Escape-to-Pan can tell that a tool
   // was picked after the Escape and must not override it.
   const toolRequestSeqRef = useRef(0);
@@ -9798,11 +9794,25 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       : prev));
   }, []);
 
+  // How strong the count in use is painted now. The tool's own strength can be
+  // the last shape's: a rectangle with no fill is 0, and a new colour for the
+  // count then painted its pins clear (KAL-1064).
+  const activeCounterPaint = (channel) => resolveCounterSeriesPaint(
+    counterSeriesList,
+    activeCounterSeriesIdRef.current,
+    activeCounterSeriesColorRef.current || '#ef4444',
+    activeCounterSeriesNumberColorRef.current || '#ffffff',
+  )[channel];
+  const activeCounterPaintOpacity = (channel) => getOpacityFromEntityColor(activeCounterPaint(channel));
+
   const handleStrokeColorChange = useCallback((color) => {
     const previousStrokeColor = strokeColorStateRef.current;
     strokeColorStateRef.current = color;
     setStrokeColor(color);
-    const nextNumberColor = composeColorForPatch(color, strokeOpacityStateRef.current);
+    const nextNumberColor = composeColorForPatch(
+      color,
+      pickBarTool === 'counter' ? activeCounterPaintOpacity('numberColor') : strokeOpacityStateRef.current,
+    );
     if (pickBarTool === 'counter') {
       activeCounterSeriesNumberColorRef.current = nextNumberColor;
       const activeSeriesId = activeCounterSeriesIdRef.current;
@@ -9882,7 +9892,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     const previousStrokeOpacity = strokeOpacityStateRef.current;
     strokeOpacityStateRef.current = opacity;
     setStrokeOpacity(opacity);
-    const nextNumberColor = composeColorForPatch(strokeColorStateRef.current, opacity);
+    const nextNumberColor = composeColorForPatch(pickBarTool === 'counter' ? getHexFromColor(activeCounterPaint('numberColor')) : strokeColorStateRef.current, opacity);
     if (pickBarTool === 'counter') {
       activeCounterSeriesNumberColorRef.current = nextNumberColor;
       const activeSeriesId = activeCounterSeriesIdRef.current;
@@ -9921,7 +9931,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     const previousFillColor = fillColorStateRef.current;
     fillColorStateRef.current = color;
     setFillColor(color);
-    const nextFillColor = composeColorForPatch(color, fillOpacityStateRef.current);
+    const nextFillColor = composeColorForPatch(
+      color,
+      pickBarTool === 'counter' ? activeCounterPaintOpacity('fill') : fillOpacityStateRef.current,
+    );
     if (pickBarTool === 'counter') {
       activeCounterSeriesColorRef.current = nextFillColor;
       const activeSeriesId = activeCounterSeriesIdRef.current;
@@ -9951,7 +9964,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     const previousFillOpacity = fillOpacityStateRef.current;
     fillOpacityStateRef.current = opacity;
     setFillOpacity(opacity);
-    const nextFillColor = composeColorForPatch(fillColorStateRef.current, opacity);
+    const nextFillColor = composeColorForPatch(pickBarTool === 'counter' ? getHexFromColor(activeCounterPaint('fill')) : fillColorStateRef.current, opacity);
     if (pickBarTool === 'counter') {
       activeCounterSeriesColorRef.current = nextFillColor;
       const activeSeriesId = activeCounterSeriesIdRef.current;
@@ -29029,6 +29042,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     try { window.__APP_DEBUG === true && console.log(`[InteractionDiag] zoom-applied @ ${Math.round(performance.now())}ms dir=out from=${basisScale.toFixed(3)} to=${nextScale.toFixed(3)}`); } catch (_e) { /* swallow */ }
   }, [reconcilePdfjsScaleFromRenderedPage]);
 
+  // The phone's View drawer: its zoom slider and field (KAL-1064).
+  const setZoomPercent = useCallback((percent, options = {}) => {
+    const value = Number(percent);
+    if (!Number.isFinite(value) || value <= 0) return;
+    zoomControllerRef.current?.setScale(clampScale(value / 100), options.animate ? { animate: true } : undefined);
+  }, []);
+
   const resetZoom = useCallback(() => {
     const controller = zoomControllerRef.current;
     if (!controller) return;
@@ -29853,7 +29873,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       lassoTouchOperation,
       setLassoTouchOperation,
       lassoTouchMode,
-      cycleLassoTouchMode,
+      setLassoTouchMode,
       contextTool,
       quickColourTool,
       // w44: the tool whose group's tools the tool bar shows ('select' when
@@ -30103,6 +30123,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       zoomOut,
       zoomIn,
       resetZoom,
+      setZoomPercent,
       handleZoomInputChange,
       handleZoomInputKeyDown,
       handleZoomInputBlur,
@@ -30166,7 +30187,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     selectionMode,
     lassoTouchOperation,
     lassoTouchMode,
-    cycleLassoTouchMode,
+    setLassoTouchMode,
     annotationsByPage,
     selectedToolbarAnnotation,
     selectedToolbarIndices,
@@ -30264,6 +30285,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     zoomOut,
     zoomIn,
     resetZoom,
+    setZoomPercent,
     handleZoomInputChange,
     handleZoomInputKeyDown,
     handleZoomInputBlur,

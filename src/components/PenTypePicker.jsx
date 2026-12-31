@@ -1,11 +1,10 @@
-// Nightly 'pen-types': Drawboard's three pens as three round tiles, each with
-// its name and what it does ("Fixed width", "Variable width", "Dynamic
-// width"). Each disc draws a sample stroke with that pen's own width rule
-// (the same factors a real stroke gets), so the tile shows what you will draw.
-// The picked tile has a ring. The width stays shared across the three.
+// Nightly 'pen-types': how a Pen or Highlighter stroke's width behaves, as two
+// plain tiles with a name and what it does (KAL-1064, owner 2026-12-30: "the
+// icons look like shit"). The bar's pill draws a small sample stroke with the
+// pen's own width rule. The width stays shared by both.
 import { useState } from 'react';
 import AnnotationDropdown from './AnnotationDropdown.jsx';
-import { PEN_TYPES, penWidthFactors, setPenType, usePenType } from '../utils/penTypes.js';
+import { OFFERED_PEN_TYPES, PEN_TYPES, penWidthFactors, setPenType, usePenType } from '../utils/penTypes.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { variableWidthPreviewD } from '../utils/penWidthInk.js';
 import './PenTypePicker.css';
@@ -45,7 +44,7 @@ export default function PenTypeTiles({ tip, onPicked, value, onPick }) {
   const current = controlled ? value : toolPen;
   return (
     <div className="pen-types" role="radiogroup" aria-label="Pen type" data-pen-types="true">
-      {PEN_TYPES.map((type) => {
+      {OFFERED_PEN_TYPES.map((type) => {
         const on = type.id === current;
         return (
           <button
@@ -62,7 +61,6 @@ export default function PenTypeTiles({ tip, onPicked, value, onPick }) {
               onPicked?.(type.id);
             }}
           >
-            <span className="pen-types__disc"><PenTypeSample type={type.id} /></span>
             <span className="pen-types__name">{type.label}</span>
             <span className="pen-types__sub">{type.sub}</span>
           </button>
