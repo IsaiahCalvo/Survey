@@ -3006,7 +3006,7 @@ input[type="text"].spaces-transfer__input {
      panel, so the edge is decoration (tokens.css revision 4). */
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--surface-3);
+  background: var(--surface-2);
   color: var(--text-2);
   box-shadow: var(--shadow-popover);
   font-size: 11px;
@@ -3030,7 +3030,7 @@ input[type="text"].spaces-transfer__input {
   top: 100%;
   width: 8px;
   height: 8px;
-  background: var(--surface-3);
+  background: var(--surface-2);
   /* Matches the tooltip edge above; an arrow must never be a second grey. */
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
@@ -3284,7 +3284,7 @@ input[type="text"].spaces-transfer__input {
   z-index: 100;
   width: 220px;
   overflow: hidden;
-  background: var(--surface-3);
+  background: var(--surface-2);
   /* A menu: its own surface plus a drop shadow separate it — subtle edge. */
   border: 1px solid var(--border);
   /* The one popup corner and shadow (polish 3). */
@@ -3301,7 +3301,7 @@ input[type="text"].spaces-transfer__input {
   flex-direction: column;
   width: max-content;
   overflow: hidden;
-  background: var(--surface-3);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 6px;
   box-shadow: var(--shadow-popover);
@@ -3534,7 +3534,7 @@ input[type="text"].spaces-transfer__input {
   width: 100%;
   z-index: 1200;
   padding: 4px;
-  background: var(--surface-3);
+  background: var(--surface-2);
   /* A menu: its own surface plus a drop shadow separate it — subtle edge. */
   border: 1px solid var(--border);
   border-radius: 5px;

@@ -12,6 +12,8 @@ test('the live-sync notice has a one-line phone form', () => {
   const jsx = read('src/components/collab/StorageFailureBanner.jsx');
   assert.match(jsx, /PHONE_BRIEF_BY_CODE = \{\s*transport_offline: 'Trying to reconnect',/);
   assert.match(jsx, /'storage-banner storage-banner--brief'/);
+  // A guest who can only look came for the drawing: his notice is one line too (KAL-1076).
+  assert.match(jsx, /PHONE_BRIEF_BY_CODE = \{[^}]*viewer_access: '[^']+',\s*commenter_access: '[^']+',/);
   assert.match(jsx, /className="storage-banner__brief"/);
   const css = read('src/components/collab/StorageFailureBanner.css');
   assert.match(css, /\.storage-banner__brief \{ display: none; \}/, 'hidden off the phone');
@@ -26,4 +28,10 @@ test('on a phone the notice hangs under the tool settings strip', () => {
   assert.match(shell, /if \(isMobileViewer\) \{\s*document\.querySelectorAll\('\.mobile-pdf-properties'\)/);
   assert.match(shell, /bannerTop = Math\.max\(bannerTop, rect\.bottom - 8\)/);
   assert.match(shell, /isMobileViewer \? subscribeViewerTopOverlays\(scheduleUpdate\) : null/);
+});
+
+test('someone who can only look gets no bar of pinned tools', () => {
+  const shell = read('src/AppShell.jsx');
+  assert.match(shell, /pinnedToolsEnabled && !textViewOnly && \(\s*<button/);
+  assert.match(shell, /pinnedToolsEnabled && isViewerVisible && !textViewOnly && \(\s*<PinnedToolsDock/);
 });

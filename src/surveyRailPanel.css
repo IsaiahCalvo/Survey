@@ -184,9 +184,9 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  /* Floating over the --panel-bg rail: --surface-3 + the one popover shadow
+  /* Floating over the --panel-bg rail: --surface-2 + the one popover shadow
      (owner 2026-10-02, one surface rule). */
-  background: var(--surface-3);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
@@ -382,7 +382,7 @@
 .survey-rail .survey-marker-export-compact-menu,
 .survey-rail .survey-marker-entity-options {
   padding: 5px;
-  background: var(--surface-3);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);

@@ -184,7 +184,7 @@ test(
     assert.ok(src.includes('viewer_access'), 'viewer_access code present in the copy maps');
     assert.ok(src.includes('View-only access'), "heading 'View-only access' present");
     assert.ok(
-      src.includes('You have view-only access to this document'),
+      src.includes("You can look through everything, but you can't change it."),
       'viewer body copy present and distinct from the revoked-access copy'
     );
   }

@@ -327,7 +327,7 @@
   display: grid;
   gap: 0;
   /* --surface-3, a menu raised over the --surface-2 sheet. */
-  background: var(--surface-3);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: var(--shadow-popover);
@@ -1331,7 +1331,7 @@
   display: grid;
   gap: 0;
   /* --surface-3, a menu raised over the --surface-2 sheet. */
-  background: var(--surface-3);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: var(--shadow-popover);

@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { forgetEchoedFormValues, formValuesBackToFile, pdfFormFieldFileValue, shouldApplyPersistedFormValue } from './pdfjsFormLocalValueGuard.js';
-import { autoMultilineFontSize, fitMultilineFontSize, getPdfjsFormTextSizing, multilineFitSignature } from './pdfjsFormTextSizing.js';
+import {
+  forgetEchoedFormValues, formControlValue, formValuesBackToFile, pdfFormFieldFileValue,
+  shouldApplyPersistedFormValue, showFormControlValue, splitPickedRows,
+} from './pdfjsFormLocalValueGuard.js';
+import { autoMultilineFontSize, fitMultilineFontSize, getPdfjsFormTextSizing, listBoxFontSize, multilineFitSignature } from './pdfjsFormTextSizing.js';
 import { planWidgetChrome } from './pdfjsFormWidgetChrome.js';
 import { pdfFormFieldAccessibleName } from './pdfjsFormFieldName.js';
+import { forwardClickToFormWidget } from '../utils/formWidgetPointerTargets.js';
 import { getPdfWidgetVisualStyle } from '../utils/pdfAnnotationImporter.js';
 
 /**
@@ -149,6 +153,18 @@ function ensureFormLayerCss() {
       border: 0;
       color: #111;
     }
+    /* A field the file locks is not one to type in. */
+    .pdfjsFormLayer section > :is(input, textarea, select):disabled { background: none; cursor: default; }
+    /* One letter to a box. The control runs one box past its field, cut off
+       there, so the gap after the last letter never scrolls the first ones out. */
+    .pdfjsFormLayer .textWidgetAnnotation input.comb {
+      width: calc(var(--pdf-widget-page-w, 0) * 1px + var(--comb-width));
+      clip-path: inset(0 var(--comb-width) 0 0);
+      font-family: monospace;
+      letter-spacing: calc(var(--comb-width) - 1ch);
+      padding-left: calc((var(--comb-width) - 1ch) / 2);
+      padding-right: 0;
+    }
     .pdfjsFormLayer .buttonWidgetAnnotation.checkBox input {
       appearance: none; -webkit-appearance: none;
       background-color: var(--pdf-widget-background, #fff) !important;
@@ -184,17 +200,25 @@ function ensureFormLayerCss() {
        scaled by the zoom transform, which would thin the ring when zoomed out.
        #2387: a form field sits on the page's paper, not on the dark chrome,
        and the app's light grey ring measured 1.5:1 on white. On a PDF control
-       the ring is two-tone: a dark 2px line (reads on white) inside a light
-       band (reads on a dark page). Every control's ring sits on its section,
+       the ring is two-tone: a dark 2px line (reads on white) inside a white
+       edge (reads on a dark page), both fixed, as paper has no dark mode. It
+       hugs the field, so it never covers the label over it. Every control's ring sits on its section,
        so it stays 2px wide when the page is zoomed out. */
     .pdfjsFormLayer section > :is(input[type='checkbox'], input[type='radio'], select):focus-visible {
       outline: none !important;
       box-shadow: none !important;
     }
     html[data-focus-ring='keyboard'] .pdfjsFormLayer section:has(> :is(input, textarea, select):focus-visible) {
-      outline: 2px solid var(--surface-0);
-      outline-offset: 2px;
-      box-shadow: 0 0 0 6px var(--text-1);
+      outline: 2px solid #131315;
+      outline-offset: 0;
+      box-shadow: 0 0 0 4px #fff;
+    }
+    /* A finger is wider than a 7px tick box on a phone at page fit. The room
+       round a box lies under every field, so it never takes a neighbour's tap. */
+    @media (pointer: coarse) {
+      .pdfjsFormLayer { isolation: isolate; }
+      .pdfjsFormLayer section::before { content: ''; position: absolute; z-index: -1; inset: -4px 0; }
+      .pdfjsFormLayer .buttonWidgetAnnotation::before { inset: -6px; }
     }
     .pdfjsFormLayer .pdfWidgetTick { display: none; }
     .pdfjsFormLayer input:checked ~ .pdfWidgetChrome .pdfWidgetTick { display: block; }
@@ -226,8 +250,7 @@ function applyPersistedToInputs(div, seed, localDirtyValues) {
       // Only typing is held back: a drop-down just picked keeps the focus, and
       // Undo must still show there.
       if (el === active && el.tagName !== 'SELECT') continue;
-      const want = pv.value == null ? '' : String(pv.value);
-      if (el.value !== want) el.value = want;
+      showFormControlValue(el, pv.value);
     }
   }
 }
@@ -302,7 +325,8 @@ function installWidgetChrome(div, pageWidthPoints, pageHeightPoints, widgetMetaB
     } else if (isRadio) {
       if (meta.background) control.style.setProperty('--pdf-widget-background', meta.background);
       if (!containerBorder) controlBorder = FIELD_OUTLINE_PAGE_UNITS;
-    } else if (control) {
+    } else if (control && !meta.readOnly) {
+      // Blue says "type here". A field the file locks keeps the file's own border only.
       controlBorder = FIELD_OUTLINE_PAGE_UNITS;
     }
 
@@ -355,6 +379,19 @@ function installWidgetChrome(div, pageWidthPoints, pageHeightPoints, widgetMetaB
       rect.setAttribute('stroke-width', String(outline.strokeWidth));
       rect.setAttribute('data-pdf-widget-outline', outline.kind);
       svg.appendChild(rect);
+    }
+    // One box to a letter, as the PDF asks (a job number, a date).
+    if (meta.comb && containerBorder > 0) {
+      for (let cell = 1; cell < meta.comb; cell += 1) {
+        const x = String((pageWidth * cell) / meta.comb);
+        const line = document.createElementNS(SVG_NS, 'line');
+        line.setAttribute('x1', x); line.setAttribute('x2', x);
+        line.setAttribute('y1', '0'); line.setAttribute('y2', String(pageHeight));
+        line.setAttribute('stroke', containerColor);
+        line.setAttribute('stroke-width', String(containerBorder));
+        line.setAttribute('data-pdf-widget-comb', String(cell));
+        svg.appendChild(line);
+      }
     }
     if (isRadio) {
       const dot = document.createElementNS(SVG_NS, 'circle');
@@ -507,6 +544,10 @@ export default function PdfjsFormLayer({
             visualStyle: getPdfWidgetVisualStyle(w),
             background: w.backgroundColor ? `rgb(${[...w.backgroundColor].join(',')})` : null,
             textSizing: getPdfjsFormTextSizing(w),
+            listFontSize: listBoxFontSize(w),
+            manyRows: w.multiSelect === true,
+            readOnly: w.readOnly === true,
+            comb: w.comb === true && Number(w.maxLen) > 0 ? Number(w.maxLen) : 0,
           });
         }
         fileValuesRef.current = new Map([...widgetMetaById].map(([id, meta]) => [
@@ -520,7 +561,8 @@ export default function PdfjsFormLayer({
         const seedNow = Array.isArray(persistedRef.current) ? persistedRef.current : [];
         for (const pv of seedNow) {
           if (pv && pv.fieldId != null) {
-            try { pdf.annotationStorage.setValue(String(pv.fieldId), { value: pv.value }); } catch { /* ignore */ }
+            const value = widgetMetaById.get(String(pv.fieldId))?.manyRows ? splitPickedRows(pv.value) : pv.value;
+            try { pdf.annotationStorage.setValue(String(pv.fieldId), { value }); } catch { /* ignore */ }
           }
         }
 
@@ -564,6 +606,12 @@ export default function PdfjsFormLayer({
         // persisted carrier object and its bounds.
         const multilineFitTargets = [];
         multilineFitTargetsRef.current = multilineFitTargets;
+        // A tap in the room round a small field (the ::before above) is the field's.
+        const onRoomTap = (event) => {
+          if (event.target?.matches?.('section[data-annotation-id]')) forwardClickToFormWidget(event.target);
+        };
+        div.addEventListener('click', onRoomTap);
+        detachers.push(() => div.removeEventListener('click', onRoomTap));
         const inputs = div.querySelectorAll('input, textarea, select');
         inputs.forEach((el) => {
           const section = el.closest('section');
@@ -595,6 +643,9 @@ export default function PdfjsFormLayer({
               signature: null,
             });
           }
+          // pdf.js sizes the rows of a drop-down but not those of a list box:
+          // they came out at the browser's 16 px beside 10 pt fields.
+          if (meta.listFontSize && el.tagName === 'SELECT') el.style.fontSize = `${meta.listFontSize}px`;
           if (meta.visualStyle && el.type === 'checkbox') {
             el.style.setProperty('--pdf-widget-background', meta.visualStyle.backgroundColor);
             // The outline and the tick are SVG now (installWidgetChrome); this
@@ -605,7 +656,7 @@ export default function PdfjsFormLayer({
           }
           const readValue = () => {
             if (el.type === 'checkbox' || el.type === 'radio') return el.checked;
-            return el.value;
+            return formControlValue(el);
           };
           const emit = (value) => ({
             fieldId,
