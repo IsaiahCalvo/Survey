@@ -4,7 +4,9 @@
 // the shell's native Google client. So the shell offers one more bridge
 // message: the page asks Supabase for a sign-in address (PKCE), the shell opens
 // it in the phone's own sign-in sheet, and the sheet's return address comes
-// back to the page, which trades the one-time code for a session.
+// back to the page, which trades the one-time code for a session. From
+// accounts.kalvoe.com the sheet brings the provider's signed answer instead of
+// a code (KAL-1075, ./appSignIn.js).
 //
 // The shell says what it can do with window.__surveyNativeShell (set by
 // mobile-expo/App.tsx before the page loads):
@@ -20,6 +22,7 @@
 //   files           see src/mobile/expoShellFiles.js
 // An older shell sets none of this and keeps its old behaviour.
 
+import { askForSignedAnswer } from './appSignIn.js';
 import { kalvoeSignInStart } from './signInStart.js';
 
 export const NATIVE_OAUTH_REQUEST = 'survey:oauth-session';
@@ -42,8 +45,8 @@ export function nativeShellAuth(win = defaultWindow()) {
   };
 }
 
-// Reads the sign-in answer from the sheet's return address: a code, an
-// error, or null when the address carries neither.
+// Reads the sign-in answer from the sheet's return address: the provider's
+// signed answer, a code, an error, or null when the address carries none.
 export function parseOAuthReturn(rawUrl) {
   if (typeof rawUrl !== 'string' || !rawUrl) return null;
   let url;
@@ -57,6 +60,8 @@ export function parseOAuthReturn(rawUrl) {
   const pick = (key) => params.get(key) || hash.get(key) || '';
   const error = pick('error_description') || pick('error');
   if (error) return { error: error.replace(/\+/g, ' ') };
+  const idToken = pick('id_token');
+  if (idToken) return { idToken, state: pick('state') };
   const code = pick('code');
   return code ? { code } : null;
 }
@@ -101,6 +106,7 @@ export async function signInThroughNativeSession({
   scopes,
   queryParams,
   win = defaultWindow(),
+  olderWay = false,
 }) {
   const client = createSignInClient();
   if (!client) throw new Error('Supabase is not configured');
@@ -117,14 +123,26 @@ export async function signInThroughNativeSession({
   if (!data?.url) throw new Error('Could not open the sign-in page. Try again.');
 
   const start = nativeShellAuth(win)?.kalvoeSignIn ? kalvoeSignInStart(data.url) : data.url;
-  const opened = await openNativeOAuthSession(start, { win });
+  // Kal Voe's own address only: a local stack answers with a code.
+  const asked = olderWay || start === data.url ? null : await askForSignedAnswer(start);
+  const opened = await openNativeOAuthSession(asked?.url || start, { win });
   if (opened.cancelled) return { cancelled: true };
 
   const answer = parseOAuthReturn(opened.url);
-  if (!answer) throw new Error('Sign-in did not come back to Survey. Try again.');
+  if (!answer || (answer.idToken && (!asked || answer.state !== asked.state))) {
+    throw new Error('Sign-in did not come back to Survey. Try again.');
+  }
   if (answer.error) throw new Error(`Sign-in failed: ${answer.error}`);
 
-  const exchanged = await client.auth.exchangeCodeForSession(answer.code);
+  const exchanged = answer.idToken
+    ? await client.auth.signInWithIdToken({ provider, token: answer.idToken, nonce: asked.nonce })
+    : await client.auth.exchangeCodeForSession(answer.code);
+  if (exchanged.error && answer.idToken) {
+    console.warn('[sign-in] The server refused the signed answer:', exchanged.error.code || exchanged.error.message);
+    return signInThroughNativeSession({
+      supabase, createSignInClient, provider, redirectTo, scopes, queryParams, win, olderWay: true,
+    });
+  }
   if (exchanged.error) throw exchanged.error;
   const tokens = exchanged.data?.session;
   if (!tokens?.access_token || !tokens?.refresh_token) {

@@ -149,6 +149,8 @@ jobs:
 
       - name: Keep the results
         if: always() && env.OUT != ''
+        # The pictures and logs are for a person to look at. GitHub failing to take them is not a failed test.
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: phone-shell-${{ github.run_id }}-${{ github.run_attempt }}

@@ -5595,6 +5595,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // scrolling must never fight a coast. Passive, so native scrolling and the
     // ctrl+wheel zoom path are both left exactly as they were.
     const onWheelStopGlide = () => { cancelPanInertia(); };
+    // So does any press, whatever tool it is for (a finger's: onTouchStart
+    // below): the page must not slide on under a new Rectangle, a text
+    // selection or a menu.
+    const onPressStopGlide = (event) => {
+      if (event.pointerType !== 'touch' && panMomentumRef.current?.isRunning()) cancelPanInertia();
+    };
     // #2338: a plain wheel while a panel's band re-fit waits to lay out. The
     // anchor effect would write the scroll planned before the wheel and wipe
     // it, so note where the wheel started; the effect keeps what the wheel
@@ -5620,6 +5626,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       else if (event.type === 'pointercancel') onPointerAbort(event);
     });
 
+    el.addEventListener('pointerdown', onPressStopGlide, { capture: true, passive: true });
     el.addEventListener('pointerdown', onPointerDown, { capture: true, passive: false });
     el.addEventListener('pointermove', onPointerMove, { capture: true, passive: false });
     el.addEventListener('pointerup', onPointerUp, { capture: true, passive: false });
@@ -5633,6 +5640,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       unsubscribeGated();
       el.removeEventListener('mousedown', stopMiddleDefault, true);
       el.removeEventListener('auxclick', stopMiddleDefault, true);
+      el.removeEventListener('pointerdown', onPressStopGlide, true);
       el.removeEventListener('pointerdown', onPointerDown, true);
       el.removeEventListener('pointermove', onPointerMove, true);
       el.removeEventListener('pointerup', onPointerUp, true);

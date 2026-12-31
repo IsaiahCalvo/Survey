@@ -143,7 +143,8 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
       }
       return places;
     },
-    async browse(folder = '') {
+    // `office`: Excel workbooks too, for an app that opens them (Walkthru).
+    async browse(folder = '', { office = false } = {}) {
       const target = folderTarget(folder);
       const sub = target.sub ? `${target.base}:/${target.sub.split('/').map(encodeURIComponent).join('/')}:` : target.base;
       let next = `${sub}/children?$select=${SELECT},remoteItem&$top=200`;
@@ -156,10 +157,10 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
           if (it?.folder) folders.push(String(it.name));
           else if (it?.remoteItem?.folder && it.remoteItem.id && it.remoteItem.parentReference?.driveId) {
             places.push({ name: String(it.name), folder: placeToken(it.remoteItem.parentReference.driveId, it.remoteItem.id) });
-          } else if (it?.file && /\.(pdf|vsdx)$/i.test(String(it.name || ''))) {
+          } else if (isPdfFile(it) || isVisioFile(it) || (office && isWorkbook(it))) {
             files.push({
               name: String(it.name),
-              ...(isVisioFile(it) ? { kind: 'vsdx' } : {}),
+              ...kindOf(it),
               driveId: String(it.parentReference?.driveId || ''),
               itemId: String(it.id),
               size: Number(it.size) || 0,
@@ -183,14 +184,18 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
     // service: their own OneDrive's search answers instead.
     // `recent`: the newest PDFs first (Microsoft retired drive/recent in
     // November 2026, so Search sorted by last change stands in for it).
-    async search(text, { recent = false } = {}) {
+    // `office`: Visio drawings and Excel workbooks too.
+    async search(text, { recent = false, office = false } = {}) {
+      const wanted = office ? /\.(pdf|vsdx|xlsx)$/i : /\.pdf$/i;
+      const types = office ? '(filetype:pdf OR filetype:vsdx OR filetype:xlsx)' : 'filetype:pdf';
       const words = String(text || '').replace(/[():"*\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
       const files = [];
       const add = (it) => {
-        if (!it?.id || !/\.pdf$/i.test(String(it.name || '')) || it.folder) return;
+        if (!it?.id || !wanted.test(String(it.name || '')) || it.folder) return;
         if (files.some((f) => f.itemId === String(it.id))) return;
         files.push({
           name: String(it.name),
+          ...kindOf(it),
           driveId: String(it.parentReference?.driveId || ''),
           itemId: String(it.id),
           size: Number(it.size) || 0,
@@ -201,7 +206,7 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
       const ask = (sorted) => call('POST', 'search/query', {
         body: { requests: [{
           entityTypes: ['driveItem'],
-          query: { queryString: `${words ? `${words} ` : ''}filetype:pdf` },
+          query: { queryString: `${words ? `${words} ` : ''}${types}` },
           from: 0,
           size: recent ? RECENT_SIZE : 50,
           fields: ['id', 'name', 'size', 'webUrl', 'parentReference', 'lastModifiedDateTime'],
@@ -257,12 +262,13 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
     },
     // A new file in `folder` ("" = the drive's top, "A/B", or a shared place
     // token): an upload link the app sends the bytes to. A same-named file is
-    // kept; Microsoft adds " 1" to the new one.
-    async newFileSession(folder, name) {
+    // kept and Microsoft adds " 1" to the new one ('rename'), refused ('fail')
+    // or written over ('replace').
+    async newFileSession(folder, name, taken = 'rename') {
       const target = folderTarget(folder);
       const parts = [...String(target.sub || '').split('/').filter(Boolean), name].map(encodeURIComponent).join('/');
       return call('POST', `${target.base}:/${parts}:/createUploadSession`, {
-        body: { item: { '@microsoft.graph.conflictBehavior': 'rename' } },
+        body: { item: { '@microsoft.graph.conflictBehavior': taken } },
       });
     },
     async uploadSession(driveId, itemId, { ifMatch = null } = {}) {
@@ -542,9 +548,10 @@ async function browse(ctx) {
   if (providerOf(ctx.body.provider) === 'google') throw new DriveError('Pick Google Drive files with Google’s picker.', 400, 'use_picker');
   const client = await driveClientFor(ctx, ctx.user.id);
   let folder = String(ctx.body.folder || '');
+  const office = ctx.body.office === true;
   if (typeof ctx.body.search === 'string') {
     const recent = ctx.body.recent === true && !ctx.body.search.trim();
-    try { return { search: ctx.body.search.trim(), ...(recent ? { recent: true } : {}), ...(await client.search(ctx.body.search, { recent })) }; } catch (err) { throw graphProblem(err, { where: 'browse' }); }
+    try { return { search: ctx.body.search.trim(), ...(recent ? { recent: true } : {}), ...(await client.search(ctx.body.search, { recent, office })) }; } catch (err) { throw graphProblem(err, { where: 'browse' }); }
   }
   try {
     let name;
@@ -557,14 +564,13 @@ async function browse(ctx) {
         throw err;
       }
       if (it?.file) {
-        const visio = isVisioFile(it);
-        if (!visio && !isPdfFile(it)) throw new DriveError('That link is to a file that is not a PDF.', 400, 'not_pdf');
-        return { file: { ...(visio ? { kind: 'vsdx' } : {}), name: String(it.name), driveId: String(it.parentReference?.driveId || ''), itemId: String(it.id), size: Number(it.size) || 0 } };
+        if (!isVisioFile(it) && !isPdfFile(it) && !(office && isWorkbook(it))) throw new DriveError(office ? 'That link is to a file that is not a PDF, Visio or Excel file.' : 'That link is to a file that is not a PDF.', 400, 'not_pdf');
+        return { file: { ...kindOf(it), name: String(it.name), driveId: String(it.parentReference?.driveId || ''), itemId: String(it.id), size: Number(it.size) || 0 } };
       }
       folder = placeToken(it.parentReference?.driveId, it.id);
       name = String(it.name || 'Folder');
     }
-    const listed = await client.browse(folder);
+    const listed = await client.browse(folder, { office });
     return { folder, ...(name ? { name } : {}), ...listed };
   } catch (err) {
     if (!(err instanceof DriveError) && noOwnDrive(err, folder)) {
@@ -833,6 +839,10 @@ async function unlink(ctx) {
 // go straight to the upload URL. This endpoint only creates the session.
 const NEW_FILE_NAME = /^[^\\/:*?"<>|\u0000-\u001f]{1,180}\.(xlsx|csv|pdf|pptx)$/i;
 
+// What a save does when the folder already has a file of that name. An app that
+// doesn't say gets a numbered copy.
+const TAKEN = { ask: 'fail', replace: 'replace', copy: 'rename' };
+
 /** An upload link for a new file in the person's own OneDrive or a shared place. */
 async function create(ctx) {
   if (providerOf(ctx.body.provider) === 'google') throw new DriveError('Saving new files works with OneDrive only.', 400, 'msgraph_only');
@@ -840,8 +850,10 @@ async function create(ctx) {
   if (!NEW_FILE_NAME.test(name) || /^\.|\.$/.test(name)) throw new DriveError('Give the file a plain name ending in .xlsx, .csv, .pdf or .pptx.', 400, 'bad_name');
   const folder = String(ctx.body.folder || '');
   const client = await driveClientFor(ctx, ctx.user.id);
+  const taken = TAKEN[ctx.body.taken] || TAKEN.copy;
   let session;
-  try { session = await client.newFileSession(folder, name); } catch (err) {
+  try { session = await client.newFileSession(folder, name, taken); } catch (err) {
+    if (taken === 'fail' && Number(err?.status) === 409) throw new DriveError('That name is taken.', 409, 'taken');
     if (noOwnDrive(err, folder)) throw new DriveError('Your Microsoft account has no OneDrive. Pick a SharePoint or Teams folder instead.', 409, 'no_onedrive');
     throw graphProblem(err, { where: 'create' });
   }
@@ -851,6 +863,8 @@ async function create(ctx) {
 
 const isWorkbook = (it) => Boolean(it?.file) && !it?.folder && /\.xlsx$/i.test(String(it?.name || ''));
 const isVisioFile = (it) => Boolean(it?.file) && !it?.folder && /\.vsdx$/i.test(String(it?.name || ''));
+/** The kind the app must name to open it; a PDF needs none. */
+const kindOf = (it) => (/\.vsdx$/i.test(String(it?.name || '')) ? { kind: 'vsdx' } : /\.xlsx$/i.test(String(it?.name || '')) ? { kind: 'xlsx' } : {});
 const isPdfFile = (it) => Boolean(it?.file) && !it?.folder && /\.pdf$/i.test(String(it?.name || ''));
 
 /**

@@ -453,7 +453,7 @@ test('every field the app sends to the drive actions passes the sheet-sync reque
   const { readFile } = await import('node:fs/promises');
   const src = await readFile(new URL('../supabase/functions/_shared/sheetSync/service.js', import.meta.url), 'utf8');
   const listed = new Set([...src.matchAll(/^\s+(\w+): s\.\w+\(/gm)].map((m) => m[1]));
-  const sent = ['action', 'documentId', 'driveId', 'itemId', 'eTag', 'kind', 'cTag', 'sha', 'force', 'late', 'pushedAt', 'appOrigin', 'provider', 'check', 'syncMinutes', 'syncOff', 'search', 'recent'];
+  const sent = ['action', 'documentId', 'driveId', 'itemId', 'eTag', 'kind', 'cTag', 'sha', 'force', 'late', 'pushedAt', 'appOrigin', 'provider', 'check', 'syncMinutes', 'syncOff', 'search', 'recent', 'office', 'taken'];
   for (const key of sent) assert.ok(listed.has(key), `sheet-sync schema is missing "${key}"`);
 });
 
@@ -482,6 +482,49 @@ test('driveCreate opens an upload for a new file in a folder or a shared place, 
   await rejects(call('owner-1', { action: 'driveCreate', title: '../x.xlsx' }), 'bad_name');
   await rejects(call('owner-1', { action: 'driveCreate', title: 'x.xlsx', provider: 'google' }), 'msgraph_only');
   await rejects(call('nobody', { action: 'driveCreate', title: 'x.xlsx' }), 'not_connected');
+});
+
+test('driveCreate asks about a name in use, writes over it, or numbers the new file, as the app says', async () => {
+  const { graph, call } = setup({ roles: ROLES, flags: BETA });
+  const inner = graph.fetch;
+  graph.fetch = async (url, init = {}) => {
+    if (!/createUploadSession$/.test(url)) return inner(url, init);
+    // Graph's own answer for a name in use.
+    if (JSON.parse(init.body).item['@microsoft.graph.conflictBehavior'] === 'fail') {
+      return Response.json({ error: { code: 'nameAlreadyExists', message: 'An item with the same name already exists.' } }, { status: 409 });
+    }
+    return Response.json({ uploadUrl: `https://up.test/${JSON.parse(init.body).item['@microsoft.graph.conflictBehavior']}` });
+  };
+  const save = (taken) => call('owner-1', { action: 'driveCreate', title: 'Plan.pdf', ...(taken ? { taken } : {}) });
+  await rejects(save('ask'), 'taken');
+  assert.equal((await save('replace')).uploadUrl, 'https://up.test/replace');
+  assert.equal((await save('copy')).uploadUrl, 'https://up.test/rename');
+  assert.equal((await save()).uploadUrl, 'https://up.test/rename', 'an app that does not say still gets a numbered copy');
+});
+
+test('an app that opens Excel sees workbooks and Visio drawings in folders, search and links; others see none', async () => {
+  const { graph, call } = setup({ roles: ROLES, flags: BETA });
+  graph.add('PDF1', { name: 'A-201 Plan.pdf' });
+  graph.add('XL1', { name: 'Nodes.xlsx' });
+  graph.add('DOC1', { name: 'Letter.docx' });
+  const inner = graph.fetch;
+  const asked = [];
+  graph.fetch = async (url, init = {}) => {
+    if (url !== `${BASE}/search/query`) return inner(url, init);
+    asked.push(JSON.parse(init.body).requests[0].query.queryString);
+    const hit = (id, name) => ({ resource: { id, name, webUrl: `https://x/${name}`, parentReference: { driveId: 'b!sp' } } });
+    return Response.json({ value: [{ hitsContainers: [{ hits: [hit('PDF1', 'A.pdf'), hit('XL1', 'N.xlsx'), hit('V1', 'V.vsdx'), hit('DOC1', 'L.docx')] }] }] });
+  };
+  const names = (listing) => listing.files.map((f) => [f.itemId, f.kind || 'pdf']);
+  const browse = (more) => call('owner-1', { action: 'driveBrowse', ...more });
+  assert.deepEqual(names(await browse()), [['PDF1', 'pdf']]);
+  assert.deepEqual(names(await browse({ office: true })), [['PDF1', 'pdf'], ['XL1', 'xlsx']]);
+  assert.deepEqual(names(await browse({ search: 'A' })), [['PDF1', 'pdf']]);
+  assert.deepEqual(names(await browse({ search: 'A', office: true })), [['PDF1', 'pdf'], ['XL1', 'xlsx'], ['V1', 'vsdx']]);
+  assert.deepEqual(asked, ['A filetype:pdf', 'A (filetype:pdf OR filetype:vsdx OR filetype:xlsx)']);
+  const link = 'https://contoso.example/f/XL1';
+  await rejects(browse({ folderLink: link }), 'not_pdf');
+  assert.equal((await browse({ folderLink: link, office: true })).file.kind, 'xlsx');
 });
 
 test('a workbook opens with kind xlsx and is replaced only with the eTag the app read', async () => {
