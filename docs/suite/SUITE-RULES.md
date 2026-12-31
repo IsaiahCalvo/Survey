@@ -303,8 +303,9 @@ sends the work when the internet is back.
   `app.config.cjs`, `package.json`, the icons and Walkthru's
   `worker-data.js`): a window on the live site, plus a worker that keeps the
   site's files on the computer. A site deploy updates the app. A change in
-  `desktop/` needs a higher version in `desktop/package.json`, then the tag
-  `vX.Y.Z` (`.github/workflows/desktop.yml`).
+  `desktop/` needs a higher version in `desktop/package.json`, then a
+  run by hand of `.github/workflows/desktop.yml` on the live branch, which makes
+  the tag and the release (owner 2026-12-30, KAL-1078: from GitHub, from now on).
 - **Survey** carries its own files (`src/electron-main.js`): each new version
   is a release (Survey `docs/RELEASE_PROCESS.md`).
 - **The Mac apps have no Apple signature** (no paid Apple account). The first
