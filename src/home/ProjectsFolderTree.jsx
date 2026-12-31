@@ -733,8 +733,8 @@ export default function ProjectsFolderTree({
   const canTransferOpenFiles = projectRoleFor(open) !== 'viewer';
   const sendButtons = (project) => onSendProjectTransfer && projectRoleFor(project) !== 'viewer' && (
     <>
-      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'plot')}><Icon name="plotApp" size={14} />Send to Plot</button>
       <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'walkthru')}><Icon name="walkthruApp" size={14} />Send to Walkthru</button>
+      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'plot')}><Icon name="plotApp" size={14} />Send to Plot</button>
     </>
   );
   const itemMembers = (proj) => {

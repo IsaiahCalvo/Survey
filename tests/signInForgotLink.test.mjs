@@ -33,3 +33,11 @@ test('sign-up puts First and Last name on one row, stacked on a narrow card', ()
   assert.match(css, /\.auth-name-row \{\s*display: grid;\s*grid-template-columns: 1fr 1fr;/);
   assert.match(css, /@media \(max-width: 480px\) \{\s*\.auth-name-row \{ grid-template-columns: 1fr;/);
 });
+
+test('each press of the button brings its message into view, and a met password rule ticks in green', () => {
+  assert.match(jsx, /noticeRef\.current\?\.scrollIntoView\?\.\(\{ block: 'nearest' \}\);\s*\}, \[error, message, presses\]\);/);
+  assert.match(jsx, /<div ref=\{noticeRef\} role="alert" className="auth-error">/);
+  assert.match(jsx, /<div ref=\{noticeRef\} role="status" className="auth-message">/);
+  const rules = readFileSync(new URL('../src/components/PasswordRequirements.jsx', import.meta.url), 'utf8');
+  assert.match(rules, /good: 'var\(--success\)'/);
+});

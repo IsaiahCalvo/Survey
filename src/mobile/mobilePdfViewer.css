@@ -1497,6 +1497,22 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* More rows past the foot: the last ones fade, as in Walkthru's Share menu
+   (no scrollbar shows on a phone). */
+.mobile-pdf-tools__popover:is(.is-more, .is-share)::after {
+  content: '';
+  position: sticky;
+  bottom: -6px;
+  z-index: 1;
+  display: block;
+  height: 40px;
+  margin: -40px -6px 0;
+  background: linear-gradient(to top, var(--surface-2), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-state) var(--ease-out);
+}
+.mobile-pdf-tools__popover[data-more-below='true']::after { opacity: 1; }
 .mobile-pdf-tools__popover-rule {
   height: 1px;
   margin: 4px 6px;
@@ -1644,7 +1660,7 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
   color: var(--text-1);
   /* The bar's fill and its bottom rule are one gradient rather than a
      background plus a border, because the box is 8px taller than the bar. */
-  background: linear-gradient(to bottom, var(--panel-bg) 0 35px, var(--surface-0) 35px 36px, transparent 36px);
+  background: linear-gradient(to bottom, var(--panel-bg) 0 35px, var(--border) 35px 36px, transparent 36px);
   border: 0;
   border-radius: 0;
   box-shadow: none;

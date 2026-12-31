@@ -80,6 +80,7 @@ import ViewStripMenu from '../components/ViewStripMenu.jsx';
 import { OPEN_VIEWER_SHARE_EVENT } from '../utils/viewerShare.js';
 import { RENAME_OPEN_DOCUMENT_EVENT } from '../tabs/tabStrip.js';
 import { usePolylineCurve } from '../hooks/usePolylineCurve.js';
+import { useMoreBelow } from '../hooks/useMoreBelow.js';
 import { POLYLINE_CURVE_SET_EVENT } from '../utils/polySpline.js';
 import { driveIcon, drivePlace } from '../utils/driveLinks.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
@@ -3094,6 +3095,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   const moreMenuRef = useRef(null);
   useMenuFocus(shareMenuRef, shareOpen);
   useMenuFocus(moreMenuRef, moreOpen);
+  useMoreBelow(shareMenuRef, shareOpen);
+  useMoreBelow(moreMenuRef, moreOpen);
   const { drawMode } = usePencilMode();
   const [holdToShape, setHoldToShape] = useState(isHoldToShapeEnabled);
   // Back (browser / Android) closes an open rail flyout first ('back-button').
