@@ -3,6 +3,9 @@ import test from 'node:test';
 import ExcelJS from 'exceljs';
 import { PDFDocument, decodePDFRawStream } from 'pdf-lib';
 import { excelCellWords } from '../src/utils/excel/excel-cell-words.ts';
+import { strToU8, unzipSync, strFromU8, zipSync } from 'fflate';
+import { excelCellAnswer, excelCellHolds } from '../src/services/exportFormats/sheetLayout.js';
+import { loadWorkbook } from '../src/utils/excel/loadWorkbook.js';
 import { officeImportPdf } from '../src/services/officeDriveImport.js';
 
 const asFile = async (book, name = 'sheet.xlsx') => new File([await book.xlsx.writeBuffer()], name);
@@ -19,6 +22,13 @@ test('cells read as Excel shows them', () => {
     [{ formula: 'A2*2', result: 2499 }, '$#,##0.00', '$2,499.00'],
     [{ formula: '1/0', result: { error: '#DIV/0!' } }, undefined, '#DIV/0!'],
     ['Room 101', undefined, 'Room 101'],
+    // A formula that came to nothing or No is an answer, not an empty cell.
+    [{ formula: 'A1-A1', result: 0 }, '0.0', '0.0'],
+    [{ formula: 'FALSE()', result: false }, undefined, 'FALSE'],
+    [null, undefined, ''],
+    // Hours that count on past a day, and parts of a second.
+    [new Date(Date.UTC(1900, 0, 9, 15, 10, 10)), '[h]:mm:ss', '255:10:10'],
+    [new Date(Date.UTC(1899, 11, 30, 0, 1, 10, 100)), 'mm:ss.0', '01:10.1'],
   ]) {
     const cell = new ExcelJS.Workbook().addWorksheet('s').getCell('A1');
     cell.value = value;
@@ -51,4 +61,56 @@ test('cells keep letters outside plain Latin', async () => {
   // A question mark is 3F in the standard fonts.
   assert.doesNotMatch(ink, /<(?:[0-9A-F]{2})*?3F(?:[0-9A-F]{2})*> Tj/);
   assert.ok(new Set([...ink.matchAll(/\/(\S+) [\d.]+ Tf/g)].map((found) => found[1])).size >= 3);
+});
+
+test('an empty merged box, and a sheet that claims a million rows', async () => {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Doors');
+  sheet.addRow(['Door', 'Lock']);
+  sheet.mergeCells('A3:B4');
+  sheet.getCell('A1048576').font = { bold: true };
+  const pdf = await PDFDocument.load(await (await officeImportPdf(await asFile(book))).arrayBuffer());
+  assert.equal(pdf.getPageCount(), 1);
+});
+
+test('a workbook another program wrote its own way is read', async () => {
+  const book = new ExcelJS.Workbook();
+  book.addWorksheet('Doors').addRows([['Door', 'Lock'], ['101', 'Mortise']]);
+  const files = unzipSync(new Uint8Array(await book.xlsx.writeBuffer()));
+  const change = (name, work) => { files[name] = strToU8(work(strFromU8(files[name]))); };
+  const prefix = (xml) => xml.replace(/<(\/?)(?=[a-zA-Z])/g, '<$1x:').replace(' xmlns=', ' xmlns:x=');
+  change('xl/workbook.xml', prefix);
+  change('xl/worksheets/sheet1.xml', (xml) => prefix(xml.replace(/(<(?:c|row)[^>]*?) r="[A-Z]*\d+"/g, '$1')));
+  change('docProps/core.xml', (xml) => xml.replace('</cp:coreProperties>', '<cp:other>1</cp:other></cp:coreProperties>'));
+  const read = await loadWorkbook(ExcelJS, zipSync(files));
+  assert.deepEqual(read.getWorksheet('Doors').getRow(2).values.slice(1), ['101', 'Mortise']);
+  await assert.rejects(loadWorkbook(ExcelJS, new Uint8Array([1, 2, 3])));
+});
+
+test('an answer is read from a formula, a link and words with two looks', async () => {
+  const book = new ExcelJS.Workbook();
+  book.addWorksheet('Doors').addRow([
+    { formula: 'B9', result: 'Y' }, { formula: 'A9', result: 0 }, { formula: '1/0', result: { error: '#DIV/0!' } },
+    { richText: [{ text: 'N' }, { font: { bold: true }, text: '/A' }] }, { text: 'See photo', hyperlink: 'https://example.com' }, 4,
+  ]);
+  const read = new ExcelJS.Workbook();
+  await read.xlsx.load(await book.xlsx.writeBuffer());
+  const answers = [1, 2, 3, 4, 5, 6].map((at) => excelCellAnswer(excelCellHolds(read.worksheets[0].getCell(1, at))));
+  assert.deepEqual(answers, ['Y', '0', null, 'N/A', 'See photo', '4']);
+});
+
+test('a cell coloured from the theme or by number keeps its colour', async () => {
+  const { excelColours } = await import('../src/utils/excel/excel-colours.ts');
+  const book = new ExcelJS.Workbook();
+  book.addWorksheet('Doors').getCell('A1').value = 'Door';
+  const read = new ExcelJS.Workbook();
+  await read.xlsx.load(await book.xlsx.writeBuffer());
+  const colourOf = excelColours(read);
+  const hex = (colour) => { const ink = colourOf(colour); return ink && [ink.red, ink.green, ink.blue].map((part) => Math.round(part * 255).toString(16).padStart(2, '0')).join(''); };
+  assert.deepEqual([{ theme: 0 }, { theme: 1 }, { theme: 4 }, { indexed: 10 }, { argb: 'FF123456' }].map(hex), ['ffffff', '000000', '4f81bd', 'ff0000', '123456']);
+  // Excel's "Lighter 80%" and "Darker 25%", which it rounds its own way.
+  const near = (colour, wanted) => [0, 2, 4].every((at) => Math.abs(parseInt(hex(colour).slice(at, at + 2), 16) - parseInt(wanted.slice(at, at + 2), 16)) <= 1);
+  assert.ok(near({ theme: 4, tint: 0.7999816888943144 }, 'dce6f1'));
+  assert.ok(near({ theme: 4, tint: -0.249977111117893 }, '366092'));
+  assert.deepEqual([undefined, {}, { indexed: 64 }].map(hex), [null, null, null]);
 });

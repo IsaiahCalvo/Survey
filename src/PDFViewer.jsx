@@ -715,7 +715,7 @@ import { useBriefHold } from './hooks/useBriefHold.js';
 import { setMarkerShapePdfDocument } from './survey/markerShapeProviders.js';
 import { FloatingTooltip, makeTooltipBinding } from './components/Tooltip';
 import { getExportKit, DEFAULT_EXPORT_KIT_ID } from './services/exportFormats/registry.js';
-import { buildSheetLayout, buildSheetRow, excelCellAnswer } from './services/exportFormats/sheetLayout.js';
+import { buildSheetLayout, buildSheetRow, excelCellAnswer, excelCellHolds } from './services/exportFormats/sheetLayout.js';
 import { APP_ONLY_KINDS, answerSetFor, excelAnswerFills, excelValidationFor, itemKind } from './services/answerSets.js';
 import { createTextMarkupAnnotation, getExcludedPdfTextMarkupIds, getSelectionPageRanges, normalizeTextLinkUrl, quadBounds, resolveTextMarkupEditPaint, restorePdfjsTextSelection, TEXT_MARKUP_DEFAULT_PAINT } from './utils/pdfTextMarkup.js';
 import { setActiveSmartFillTemplate } from './survey/smartFillTemplateShapes.js';
@@ -21264,7 +21264,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
             const rowData = [];
             row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
               // Number and date cells come back as text, like the app saves them.
-              rowData[colNumber - 1] = excelCellAnswer(cell.value);
+              rowData[colNumber - 1] = excelCellAnswer(excelCellHolds(cell));
             });
             // TRUE 1-based sheet row (eachRow skips empty rows, so the jsonData index
             // is "nth non-empty row", NOT the sheet row). Non-index expando on the row
@@ -21564,7 +21564,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
             const rowData = [];
             row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
               // Number and date cells come back as text, like the app saves them.
-              rowData[colNumber - 1] = excelCellAnswer(cell.value);
+              rowData[colNumber - 1] = excelCellAnswer(excelCellHolds(cell));
             });
             // TRUE 1-based sheet row (eachRow skips empty rows, so the jsonData index
             // is "nth non-empty row", NOT the sheet row). Non-index expando on the row

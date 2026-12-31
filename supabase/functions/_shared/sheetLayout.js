@@ -54,7 +54,18 @@ const cellAnswer = (item, answer) => {
 export function excelCellAnswer(value) {
   if (typeof value === 'number') return String(value);
   if (value instanceof Date) return dateAnswerOf(value) ?? value;
-  return value;
+  if (!value || typeof value !== 'object') return value;
+  // Words with more than one look, a link, or a formula someone put in.
+  if (Array.isArray(value.richText)) return value.richText.map((run) => run?.text ?? '').join('');
+  if ('text' in value) return excelCellAnswer(value.text);
+  if ('formula' in value || 'sharedFormula' in value) return excelCellAnswer(value.result ?? null);
+  return 'error' in value ? null : value;
+}
+
+/** What an ExcelJS cell holds. Its `value` leaves out a formula that came to 0 or FALSE. */
+export function excelCellHolds(cell) {
+  const own = cell?.isMerged ? cell.master : cell;
+  return own?.result ?? cell?.value;
 }
 
 /** One data row in the kit's column order. `cells` holds a value per field. */
