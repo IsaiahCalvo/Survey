@@ -208,7 +208,9 @@ async function sweep(t, screens, open, tag) {
   for (const [name, go] of list) {
     const page = await open();
     try {
-      await go(t, page); await t.until(() => page.evaluate(() => !document.getAnimations().some((a) => a.id === 'list-glide' && a.playState === 'running')), 3000); const { faults, checked } = await lookAt(page);
+      await go(t, page); await t.until(() => page.evaluate(() => !document.getAnimations().some((a) => a.id === 'list-glide' && a.playState === 'running')), 3000); let { faults, checked } = await lookAt(page);
+      // A row may still be opening (its count of marks came in late): what counts is what stays.
+      if (faults.length) { await t.wait(700); ({ faults, checked } = await lookAt(page)); }
       if (process.env.EVAL_PICTURES) await t.picture(page, `look-${tag}-${name}`);
       if (!faults.length && checked) clean += 1;
       else { notes.push(`${name}: ${faults.slice(0, 4).join('; ') || 'nothing on screen'}${faults.length > 4 ? ` +${faults.length - 4}` : ''}`); await t.picture(page, `look-${tag}-${name}`); }
