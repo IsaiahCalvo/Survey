@@ -45,6 +45,7 @@ import { setReorderLive } from '../reorder/dragCursor.js';
 import { DRAG_GLIDE, DRAG_GLIDE_CSS, DRAG_GLIDE_EASING, DRAG_GLIDE_MS } from '../reorder/dragMotion.js';
 import BookmarkFolderDialog from './BookmarkFolderDialog.jsx';
 import './bookmarkAdd.css';
+import { useBackLayer } from '../utils/backNavigation.js';
 import useDropSettle from '../reorder/useDropSettle.js';
 
 // The one interface font (tokens.css --font-ui, owner 2026-10-02).
@@ -822,6 +823,8 @@ const BookmarksPanel = ({
   // the bottom sheet. Reuses the same navigate + onBookmarkUpdate(order) paths as
   // desktop; no new store writes. Desktop rendering is untouched.
   mobileMode = false,
+  // The phone's sheet keeps its panels mounted: only the one that shows answers Back.
+  isActive = true,
   // Desktop (owner 2026-10-07, rail headers round): the rail's title row slot
   // the header actions are drawn into, in line with the "Bookmarks" title.
   headActionsHost = null,
@@ -859,6 +862,14 @@ const BookmarksPanel = ({
     });
   }, [mobileMode, draftKey, showCreateMenu, newBookmarkName, newBookmarkPages, showMobileFolderEditor,
     newFolderName, mobileEditingBookmarkId, mobileEditName, mobileEditPage]);
+  // Android's Back ends the open line first, then Edit, then the sheet itself.
+  // What was typed in a new line stays for the next Add.
+  useBackLayer(mobileMode && isActive && isEditMode, () => setIsEditMode(false));
+  useBackLayer(mobileMode && isActive && Boolean(showCreateMenu || showMobileFolderEditor || mobileEditingBookmarkId), () => {
+    setShowCreateMenu(false);
+    setShowMobileFolderEditor(false);
+    setMobileEditingBookmarkId(null);
+  });
   const [showBookmarkGroupModal, setShowBookmarkGroupModal] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [groupBookmarks, setGroupBookmarks] = useState([]);

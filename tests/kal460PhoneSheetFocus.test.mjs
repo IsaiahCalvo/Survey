@@ -44,4 +44,7 @@ test('Back ends Select in a phone list before it shuts the sheet (KAL-1018)', ()
   assert.match(read('PDFSidebar.jsx'), /isActive=\{activeTab === 'pages' && !isCollapsed\}/);
   assert.match(read('markLibrary/MarkLibraryPanel.jsx'), /useBackLayer\(phone && isActive && selectMode,/);
   assert.match(read('projectItems/ProjectItemsPanel.jsx'), /usePhoneBackLayer\(selecting,/);
+  // Bookmarks: the open line first, its words kept, then Edit.
+  assert.match(read('sidebar/BookmarksPanel.jsx'), /useBackLayer\(mobileMode && isActive && isEditMode, [\s\S]{0,80}useBackLayer\(mobileMode && isActive && Boolean\(showCreateMenu/);
+  assert.match(read('PDFSidebar.jsx'), /isActive=\{activeTab === 'bookmarks' && !isCollapsed\}/);
 });

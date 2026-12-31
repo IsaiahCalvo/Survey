@@ -1491,6 +1491,7 @@ const PDFSidebar = React.forwardRef(({
                 pageNum={pageNum}
                 numPages={numPages}
                 mobileMode={mobileMode}
+                isActive={activeTab === 'bookmarks' && !isCollapsed}
                 draftKey={pdfDocumentKey}
                 headActionsHost={mobileMode ? null : bookmarksHeadHost}
               />
