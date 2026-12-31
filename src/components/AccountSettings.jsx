@@ -79,6 +79,49 @@ import BusyLabel from './BusyLabel';
 const SHORT_DURATION = { '4 hours': '4h', '1 day': '1d', '1 week': '1w', '1 month': '1mo', '2 months': '2mo', '6 months': '6mo' };
 const SUBSCRIPTION_TIMEOUT_MS = 10_000;
 
+// What each plan has, said once for the cards and the phone app's own card.
+const PLAN_FEATURES = {
+  free: [
+    '1 project',
+    '5 documents',
+    '100 MB storage',
+    'Basic annotations',
+    'PDF viewer',
+  ],
+  pro: [
+    'Unlimited projects',
+    'Unlimited documents',
+    '10 GB storage',
+    'Survey tools',
+    'Templates & Spaces',
+    'Export data',
+    'Share and edit together live',
+    'OneDrive integration',
+  ],
+  enterprise: [
+    'Everything in Pro for every person',
+    '100 GB of storage a person, shared',
+    'Priority support',
+    'Company single sign-on (SSO)',
+    'Admin console: coming soon',
+    'Custom integrations',
+  ],
+};
+
+/** A developer account has no list. The stores turn down words like "coming
+ * soon", so the phone apps leave that line out. */
+function PlanFeatures({ tier, phoneApp = false }) {
+  const features = (PLAN_FEATURES[tier] || []).filter((feature) => !phoneApp || !/coming soon/i.test(feature));
+  if (!features.length) return null;
+  return (
+    <div className="account-subscription-features">
+      <ul>
+        {features.map((feature) => <li key={feature}>{feature}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 // A session refresh can replace the user object. Keep the current draft for
 // the same person, but never carry names, passwords or providers across users.
 export const AccountSettings = (props) => {
@@ -1275,7 +1318,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                     {/* Native iOS/Android apps show plan status only — no plan
                         picker, prices or purchase buttons (store review). */}
                     {isPurchaseUiHidden() ? (
-                      <div className="account-subscription-card" data-testid="native-plan-status" style={{ border: '2px solid var(--accent)' }}>
+                      <div className="account-subscription-card" data-testid="native-plan-status" style={{ borderColor: 'var(--border-strong)' }}>
                         <div className="account-subscription-header">
                           <div className="account-plan-name">
                             {viaCompany
@@ -1284,8 +1327,9 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                                 ? `${subscription.tier.charAt(0).toUpperCase()}${subscription.tier.slice(1)} plan`
                                 : 'Free plan'}
                           </div>
+                          <div style={{ color: 'var(--text-3)', fontSize: '13px' }}>{viaCompany ? `Through ${companySeat.name}` : 'Current plan'}</div>
                         </div>
-                        <div style={{ color: 'var(--text-3)', fontSize: '13px' }}>{viaCompany ? `Through ${companySeat.name}` : 'Current plan'}</div>
+                        <PlanFeatures tier={viaCompany ? 'enterprise' : subscription?.tier || 'free'} phoneApp />
                       </div>
                     ) : (
                     <div className="account-subscription-grid">
@@ -1300,15 +1344,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                             <span className="price-period">/month</span>
                           </div>
                         </div>
-                        <div className="account-subscription-features">
-                          <ul>
-                            <li>1 project</li>
-                            <li>5 documents</li>
-                            <li>100 MB storage</li>
-                            <li>Basic annotations</li>
-                            <li>PDF viewer</li>
-                          </ul>
-                        </div>
+                        <PlanFeatures tier="free" />
                         <div className="account-subscription-actions">
                           {subscription?.tier === 'free' && viaCompany ? (
                             <button className="account-btn-secondary" disabled>
@@ -1363,18 +1399,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                             )}
                           </div>
                         </div>
-                        <div className="account-subscription-features">
-                          <ul>
-                            <li>Unlimited projects</li>
-                            <li>Unlimited documents</li>
-                            <li>10 GB storage</li>
-                            <li>Survey tools</li>
-                            <li>Templates & Spaces</li>
-                            <li>Export data</li>
-                            <li>Share and edit together live</li>
-                            <li>OneDrive integration</li>
-                          </ul>
-                        </div>
+                        <PlanFeatures tier="pro" />
                         <div className="account-subscription-actions">
                           {subscription?.tier === 'pro' ? (
                             <div className="account-btn-outline-blue account-plan-mark">
@@ -1419,16 +1444,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                             </div>
                           </div>
                         </div>
-                        <div className="account-subscription-features">
-                          <ul>
-                            <li>Everything in Pro for every person</li>
-                            <li>100 GB of storage a person, shared</li>
-                            <li>Priority support</li>
-                            <li>Company single sign-on (SSO)</li>
-                            <li>Admin console: coming soon</li>
-                            <li>Custom integrations</li>
-                          </ul>
-                        </div>
+                        <PlanFeatures tier="enterprise" />
                         <div className="account-subscription-actions">
                           {subscription?.tier === 'enterprise' ? (
                             <div className="account-btn-outline-gold account-plan-mark">

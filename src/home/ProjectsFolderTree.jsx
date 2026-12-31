@@ -1633,11 +1633,6 @@ export default function ProjectsFolderTree({
                   {accessOn && open.description ? <div className="project-description-line" data-project-description>{open.description}</div> : null}
                 </div>
                 <div className="projects-open-actions" style={{ display: 'flex', gap: 8, flex: 'none' }}>
-                  {accessOn && (
-                    <button className="hub-icon-btn" data-project-settings-open aria-label="Project settings" {...tip('Project settings', 'below')} onClick={() => setSettingsProject(open)}>
-                      <Icon name="settings" size={14} />
-                    </button>
-                  )}
                   {/* Add files — opens the OS file picker; picked PDFs are
                       added to this project's document list. */}
                   {projectRoleFor(open) !== 'viewer' ? (
@@ -1668,6 +1663,11 @@ export default function ProjectsFolderTree({
                   {/* Manage Team — opens the Manage Team modal (NOT the share
                       link modal) for the currently open project. */}
                   <button className="btn" onClick={() => setTeamModalProject(open)}><Icon name="users" size={12} />Manage team</button>
+                  {accessOn && (
+                    <button className="hub-icon-btn" data-project-settings-open aria-label="Project settings" {...tip('Project settings', 'below')} onClick={() => setSettingsProject(open)}>
+                      <Icon name="settings" size={14} />
+                    </button>
+                  )}
                   {tabsOn ? null : fileTools}
                 </div>
               </div>
@@ -1810,7 +1810,7 @@ export default function ProjectsFolderTree({
                               borderRadius: 6,
                               display: 'grid',
                               gap: 12, alignItems: 'center', padding: '8px 10px', fontSize: 12,
-                              height: 42, boxSizing: 'border-box',
+                              minHeight: 42, boxSizing: 'border-box',
                               cursor: isDragging ? 'grabbing' : 'pointer',
                               transition: isDragging ? 'none' : 'background 0.15s ease, opacity 0.15s ease',
                             }}
@@ -1834,7 +1834,7 @@ export default function ProjectsFolderTree({
                               />
                             </span>
                             <div style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-                              <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: '16px' }}>{f.name}</span>
+                              <span className="projects-file-name">{f.name}</span>
                               {/* The same marks as in Documents. */}
                               {f.locked_at != null && <LockedBadge note={f.locked_label || ''} />}
                               {offline.isKept(f.id) && <OfflineBadge />}
