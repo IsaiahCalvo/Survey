@@ -42,7 +42,10 @@ async function walk(t, { phone, zoom, from = 0, to = 99, places }) {
   for (let turns = 0; turns < 12 && (await wide()) < first * zoom * 0.8; turns += 1) {
     if (phone) await hand.pinch([240, 480], 55, 110); else { await page.mouse.move(720, 480); await page.keyboard.down('Control'); await page.mouse.wheel(0, -30); await page.keyboard.up('Control'); await t.wait(400); }
   }
-  const [x0, y0, x1, y1] = (await snap(page)).view; const checks = {}; const list = await ready();
+  const [x0, y0, x1, foot] = (await snap(page)).view;
+  // The lowest a finger can reach a small mark: above the pinned bar, not under it.
+  const bar = await page.evaluate(() => { const e = document.querySelector('.pinned-dock'); const r = e?.checkVisibility() ? e.getBoundingClientRect() : null; return r && r.width > r.height ? r.top : null; }); const y1 = phone && bar ? Math.min(foot, bar) : foot;
+  const checks = {}; const list = await ready();
   for (const [i, mark] of list.entries()) {
     if (i < from || i > to) continue;
     for (const [where, fx, fy] of places) {
@@ -267,6 +270,90 @@ async function menus(t) {
   checks[`only ${row} menus opened`] = row >= 9; return t.share(checks);
 }
 
+const MENU_SPOTS = { page: [0.75, 0.75], mark: [0.2, 0.37], 'text box': [0.1, 0.29], callout: [0.47, 0.33], stamp: [0.2, 0.75], 'picked pair': [0.2, 0.37] };
+/** Each row of a right-click menu, pressed once with the Hand: something on the screen or in the marks must change. Copy and the bar's place show nothing by themselves, so the next menu must have changed. */
+async function menuRows(t, where) {
+  const user = await t.makeUser('use-menu'); const doc = await t.makeDoc(user, { name: `Menu ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) }); const page = await t.openWindow({ user, width: 1280 }); await t.openDoc(page, doc);
+  const only = { 'text box': 6, callout: 7, stamp: 13 }[where]; const pair = where === 'picked pair'; let spot = MENU_SPOTS[where];
+  if (only) { await everyKind(t, page, { words: false, only: [only, only] }); const m = await page.evaluate((c) => { const e = [...document.querySelectorAll('.survey-pdfjs-page-div[data-page-number="1"]')].find((x) => x.checkVisibility()); const p = e.getBoundingClientRect(); const g = [...e.querySelectorAll(c ? '[data-callout-id]' : '[data-ann-id], [data-annotation-id], [data-annotation-index]')].map((x) => x.getBoundingClientRect()).filter((r) => r.width > 20)[0]; return g ? [(g.left + g.width / 2 - p.left) / p.width, (g.top + g.height / 2 - p.top) / p.height] : null; }, only === 7); if (m && only !== 7) spot = m; }
+  else { await t.draw(page, 'r', [0.2, 0.3, 0.4, 0.45]); await t.draw(page, 'o', [0.35, 0.4, 0.55, 0.6]); }
+  await t.key(page, 'Escape', 150); await t.key(page, 'Escape', 150); await t.idle(page); if (!pair) await t.button(page, 'Pan').click(); const checks = {};
+  const rest = async () => { const q = await t.at(page, 0.9, 0.9); await page.mouse.move(q.x, q.y); await t.wait(350); };
+  const ready = async () => { if (pair) { await t.key(page, 'v'); await t.key(page, 'Control+a', 350); } };
+  const open = async () => { const q = await t.at(page, ...spot); await page.mouse.click(q.x, q.y, { button: 'right' }); await t.wait(350); };
+  const list = () => page.evaluate(() => [...document.querySelectorAll('[role=menu] [role=menuitem]')].filter((e) => e.checkVisibility()).map((e) => ({ name: (e.getAttribute('aria-label') || e.innerText).trim(), off: e.disabled || e.getAttribute('aria-disabled') === 'true', more: e.getAttribute('aria-haspopup') != null && e.getAttribute('aria-haspopup') !== 'false' })));
+  await ready(); await open(); const rows = await list(); await t.key(page, 'Escape', 250); const wakes = { 'Dock bar to bottom': 'Float bar by mark', Copy: 'Paste', 'Copy format': 'Paste format' };
+  checks['the menu is the right one'] = where === 'page' ? !rows.some((x) => x.name === 'Cut') : rows.some((x) => x.name === 'Cut' && !x.off); if (process.env.EVAL_PICTURES) console.log(where, rows.map((x) => `${x.name}${x.off ? ' (off)' : ''}`).join(', '));
+  for (const row of rows.filter((x) => !x.off && !x.more && !/^Delete page/.test(x.name))) {
+    await ready(); await rest(); const before = await page.screenshot(); const marks = JSON.stringify(await t.marks(page)); await open();
+    const at = page.getByRole('menuitem', { name: row.name, exact: true }).filter({ visible: true }).first(); if (!(await at.count())) { checks[`${row.name}: gone from the menu`] = false; continue; }
+    await at.click({ timeout: 2000 }); await t.wait(700); await rest(); const changed = JSON.stringify(await t.marks(page)) !== marks; let done = changed || t.differ(before, await page.screenshot()).count > 40
+      || await page.evaluate(() => Boolean(document.activeElement?.closest('.props-panel'))); // a box you type in shows its caret alone (owner, Sep 23)
+    if (!done && wakes[row.name]) { await open(); done = (await list()).some((x) => x.name.startsWith(wakes[row.name]) && !x.off); }
+    checks[row.name] = done; for (let n = 0; n < 3; n += 1) await t.key(page, 'Escape', 130);
+    if (changed) { await t.key(page, 'Control+z', 500); await t.key(page, 'Escape', 130); }
+    if (row.name === 'Dock bar to bottom') { await ready(); await open(); await page.getByRole('menuitem', { name: 'Float bar by mark' }).first().click(); await t.wait(300); }
+  }
+  return t.share(checks);
+}
+/** The same for the menus of Home, of a document's tab and of a page in the Pages panel. Each row starts from a fresh screen, and a download counts. */
+async function otherMenus(t, where) {
+  const user = await t.makeUser(`use-m${where.length}`); const name = `Menus ${Date.now() % 1e6}`; const doc = await t.makeDoc(user, { name: `${name}.pdf`, pdf: await t.plainPdf(4) });
+  const hub = { 'project in Home': 'Projects', 'template in Home': 'Templates' }[where]; if (hub === 'Projects') await t.makeProject(user, name);
+  if (hub === 'Templates') { const part = { id: 'm1', name: 'Doors', categories: [{ id: 'c1', name: 'Lock', checklist: [{ id: 'k1', text: 'Type' }] }] }; await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name, config: { id: 't1', name, spaces: [part], modules: [part] } })); }
+  const page = await t.openWindow({ user, width: 1280 }); let files = 0; page.on('download', () => { files += 1; }); const checks = {};
+  const toHome = () => page.goto('/').catch(() => t.wait(900).then(() => page.goto('/'))); // a press may still be loading a page
+  const fresh = async () => { if (hub) { await toHome(); await page.getByText(hub, { exact: true }).filter({ visible: true }).first().click({ timeout: 20000 }); await page.getByText(name, { exact: true }).filter({ visible: true }).first().waitFor(); await t.wait(400); return; } if (where === 'document in Home') { await toHome(); await t.wait(500); const home = page.getByText('Home', { exact: true }).filter({ visible: true }).first(); if (await home.count()) await home.click(); await t.homeReady(page); await page.locator('.documents-ledger-name-cell').first().waitFor(); return; } await t.openDoc(page, doc); if (where === 'page in the Pages panel') { if (!await page.locator('.left-rail canvas, .left-rail img').filter({ visible: true }).count()) await t.button(page, 'Pages').click(); await t.wait(700); } };
+  const spot = () => (where === 'page in the Pages panel' ? page.locator('.left-rail canvas, .left-rail img') : where === 'document in Home' ? page.locator('.documents-ledger-name-cell').getByText(name) : page.getByText(`${name}.pdf`)).filter({ visible: true }).first();
+  const open = async () => { await (hub ? page.getByText(name, { exact: true }).filter({ visible: true }).first() : spot()).click({ button: 'right' }); await t.wait(350); };
+  const list = () => page.evaluate(() => [...document.querySelectorAll('[role=menu] [role=menuitem]')].filter((e) => e.checkVisibility()).map((e) => ({ name: (e.getAttribute('aria-label') || e.innerText).trim(), off: e.disabled || e.getAttribute('aria-disabled') === 'true' })));
+  await fresh(); await open(); const rows = (await list()).filter((x) => !x.off); checks['the menu opens'] = rows.length > 3;
+  if (hub === 'Projects') rows.splice(rows.findIndex((x) => x.name === 'Open'), 1); // the only project is open already
+  for (const row of rows) {
+    if (hub === 'Projects' && /^(Delete|Close)/.test(row.name)) { const made = await t.admin.from('projects').select('id,closed_at').eq('user_id', user.id).eq('name', name); if (!made.data?.some((x) => !x.closed_at)) await t.makeProject(user, name); }
+    await fresh(); await page.mouse.move(640, 5); await t.wait(300); const before = await page.screenshot(); const got = files; await open();
+    const at = page.getByRole('menuitem', { name: row.name, exact: true }).filter({ visible: true }).first(); if (!(await at.count())) { checks[`${row.name}: gone from the menu`] = false; continue; }
+    await at.click({ timeout: 2000 }); await t.wait(900); await page.mouse.move(640, 5); await t.wait(250); let done = files > got || t.differ(before, await page.screenshot()).count > 40;
+    if (!done && /^(Copy|Cut)$/.test(row.name)) { await open(); done = (await list()).some((x) => /^Paste/.test(x.name) && !x.off); }
+    if (!done) done = await t.until(async () => files > got || t.differ(before, await page.screenshot()).count > 40, 4000).then(Boolean, () => false);
+    checks[row.name] = done; const raw = await page.evaluate(() => (document.body.innerText.match(/\b(undefined|NaN|\[object)\b/) || [])[0]); if (raw) checks[`${row.name}: shows "${raw}"`] = false;
+    const bare = await page.evaluate(() => { const d = [...document.querySelectorAll('[role=dialog]')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 340).pop(); return Boolean(d) && !d.querySelector('[aria-label^="Close"]'); }); if (bare) checks[`${row.name}: its window has no Close`] = false;
+    // Every window with a title line: the title 19 px in, the cross 25 px from the right and level with the title block, 10 px corners.
+    const off = await page.evaluate(() => {
+      const d = [...document.querySelectorAll('[role=dialog]')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 340).pop(); const cross = d?.querySelector('[aria-label="Close"] svg')?.getBoundingClientRect(); if (!cross) return ''; const box = d.getBoundingClientRect();
+      const words = [...d.querySelectorAll('*')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return { s: parseFloat(getComputedStyle(e).fontSize), b: r.getBoundingClientRect() }; }).filter((x) => x.b.top - box.top < 60 && x.b.left - box.left < 40);
+      if (!words.length) return ''; const big = words.reduce((a, c) => (c.s > a.s ? c : a)); const say = [];
+      if (Math.abs(big.b.left - box.left - 19) > 1.5) say.push(`title ${Math.round(big.b.left - box.left)} px in, not 19`);
+      if (Math.abs(box.right - cross.right - 24.5) > 2) say.push(`cross ${Math.round(box.right - cross.right)} px from the right, not 25`);
+      if (cross.top - box.top < 23.5 || cross.top - box.top > 33) say.push(`cross ${Math.round(cross.top - box.top)} px from the top`);
+      if (Math.round(parseFloat(getComputedStyle(d).borderTopLeftRadius)) !== 10) say.push('its corners'); return say.join(', ');
+    }); if (off) checks[`${row.name}: ${off}`] = false;
+    if (process.env.EVAL_PICTURES) await t.picture(page, `menu-${where}-${row.name}`);
+  }
+  return t.share(checks);
+}
+// While a box has the keyboard, a mouse press elsewhere must do its job the first time.
+const FIELDS = {
+  'the text search': async (t, page, b) => { await b('Search text').click(); await t.wait(300); await page.keyboard.type('Sheet'); },
+  'a comment': async (t, page) => { await t.draw(page, 'r', [0.3, 0.3, 0.45, 0.42]); await t.key(page, 'v', 60); const p = await t.at(page, 0.3, 0.36); await page.mouse.click(p.x, p.y); await t.wait(250); await page.locator('[data-selection-quick-bar]').getByRole('button', { name: /comment/i }).first().click(); await t.wait(300); await page.keyboard.type('Hello'); },
+  'a space’s name': async (t, page, b) => { await b('Spaces').click(); await t.wait(300); await b('Create space').click(); await t.wait(200); await page.keyboard.type('Lobby'); },
+  'a bookmark’s name': async (t, page, b) => { await b('Bookmarks').click(); await t.wait(300); await b('Add bookmark').click(); await t.wait(200); await page.keyboard.type('Plan'); },
+  'a layer’s name': async (t, page, b) => { await b('Layers').click(); await t.wait(300); await b(/(New|Add|Create) layer/).click(); await t.wait(200); await page.keyboard.type('Red'); },
+  'the page number': async (t, page, b) => { await b(/click to jump/).click(); await t.wait(200); await page.keyboard.type('2'); },
+  'the zoom': async (t, page) => { await page.locator('[data-rail-zoom-button]').filter({ visible: true }).first().click(); await t.wait(200); await page.keyboard.type('90'); },
+  'a page comment': async (t, page) => { await page.keyboard.press('Shift+N'); const p = await t.at(page, 0.6, 0.6); await page.mouse.click(p.x, p.y); await t.wait(300); await page.keyboard.type('Hi'); },
+};
+async function onePress(t, names) {
+  const user = await t.makeUser(`onepress${names.length}${names[0].length}`); const doc = await t.makeDoc(user, { name: 'Press.pdf', pdf: await t.plainPdf(3) }); const page = await t.openWindow({ user, width: 1440, height: 900 }); await t.openDoc(page, doc); await t.wait(1200);
+  const b = (name) => t.button(page, name).first(); const checks = {};
+  for (const field of names) for (const press of ['Pages', 'Pan', 'View', 'Zoom in']) {
+    await t.idle(page); const shut = page.locator('[data-rail-panel-close]').filter({ visible: true }).first(); if (await shut.count()) await shut.click(); await t.wait(250);
+    await FIELDS[field](t, page, b); await t.wait(150); const target = press === 'View' ? t.button(page, press).last() : b(press);
+    await target.evaluate((e) => { window.pressed = 0; e.addEventListener('click', () => { window.pressed += 1; }, { once: true }); }); await target.click(); await t.wait(300);
+    checks[`${press}, typing in ${field}`] = await page.evaluate(() => window.pressed === 1); if (press === 'View') await t.button(page, press).last().click();
+  }
+  return t.share(checks);
+}
 /** New Callouts all round their tips: the line leaves the middle of a side straight out and bends once (KAL-1069). */
 async function newCallouts(t) {
   const user = await people(t); const doc = await t.makeDoc(user, { name: 'Use callouts.pdf' }); const page = await open(t, doc, false, user);
@@ -281,6 +368,9 @@ async function newCallouts(t) {
 }
 
 export default [
+  ...[0, 4].map((from) => Object.keys(FIELDS).slice(from, from + 4)).map((names) => ({ name: `computer: one press works while typing in ${names.join(', ')}`, kind: 'works', once: true, run: (t) => onePress(t, names) })),
+  ...['document in Home', 'project in Home', 'template in Home', 'document’s tab', 'page in the Pages panel'].map((where) => ({ name: `computer: every row of the menu of a ${where} does something`, kind: 'works', once: true, run: (t) => otherMenus(t, where) })),
+  ...Object.keys(MENU_SPOTS).map((where) => ({ name: `computer: every row of the right-click menu of a ${where} does something`, kind: 'works', once: true, run: (t) => menuRows(t, where) })),
   { name: 'computer: one press with a menu open', kind: 'works', once: true, run: menus },
   ...[true, false].flatMap((phone) => ['dark', 'light'].map((theme) => ({ name: `${phone ? 'phone' : 'computer'}: the panel of every kind of mark, ${theme}`, kind: 'look', once: true, run: (t) => panels(t, phone, theme) }))),
   ...[[0, 3], [4, 7], [8, 9], [10, 13]].map(([from, to]) => ({ name: `computer: each row of the panel does its own job: ${KINDS.slice(from, to + 1).join(', ')}`, kind: 'works', once: true, run: (t) => rows(t, from, to) })),
@@ -290,4 +380,14 @@ export default [
   { name: 'computer: the line of a new Callout leaves its box straight', kind: 'look', once: true, run: newCallouts },
   ...[true, false].map((phone) => ({ name: `${phone ? 'phone' : 'computer'}: near a square comes out square`, kind: 'works', once: true, run: (t) => square(t, phone) })),
   ...[true, false].flatMap((phone) => Object.keys(GROUPS).map((group) => ({ name: `${phone ? 'phone' : 'computer'}: drawers of ${group}`, kind: 'look', once: true, run: (t) => drawers(t, phone, group) }))),
+  {
+    name: 'Comment pressed again puts the caret back in its box', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('again'); const doc = await t.makeDoc(user, { name: 'Again.pdf' }); const page = await t.openWindow({ user }); await t.openDoc(page, doc);
+      await t.draw(page, 'r', [0.2, 0.2, 0.3, 0.3]); await t.idle(page); await t.key(page, 'v', 150); const at = await t.at(page, 0.25, 0.2); await page.mouse.click(at.x, at.y); await t.wait(600);
+      const press = async () => { await page.locator('[data-selection-quick-comment]').first().click(); await t.wait(600); }; const words = () => page.evaluate(() => [document.activeElement.tagName, document.activeElement.value].join(' '));
+      await press(); await page.keyboard.type('ab'); const first = await words(); await page.evaluate(() => document.activeElement.blur()); await press(); await page.keyboard.type('cd'); const again = await words();
+      return t.share({ [`the box opens with the caret in it (${first})`]: first === 'TEXTAREA ab', [`pressed again it goes on (${again})`]: again === 'TEXTAREA abcd' });
+    },
+  },
 ];

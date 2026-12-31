@@ -7,6 +7,7 @@
 // from any computer and after the 7 days a transfer lives. Only what changed
 // goes: a Device or value the field left alone is Plot's own, and Plot may have
 // changed it since.
+import { everyRow } from '../../supabase/functions/_shared/suite/everyRow.js';
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import JSZip from 'jszip';
 import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
@@ -14,13 +15,14 @@ import {
   JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, checklistWords, collectJobMarkups, deviceKeys, jobMarkupKey, jobPagesOf, keptJobMarkups,
   sentMarkIds, withReturnPageSizes, writeReturnJob,
 } from './jobReturn.js';
-import { ownPagesWords } from './sourcePages.js';
+import { movedStaysWords } from './movedDrawings.js';
+import { ownPagesWords, stayedWords } from './sourcePages.js';
 import { markPrint, surveyMarkups } from './surveyMarkup.js';
 import {
   MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
 } from '../utils/measure/measureScale.js';
 import { deletedJobDevices } from './walkSheets.js';
-import { PLOT_JOB_META, SENT_TO_PLOT_META, copyKey, leftOutHere } from './walkthruHandoff.js';
+import { ARRIVED_IN_META, PLOT_JOB_META, SENT_TO_PLOT_META, copyKey, leftOutHere } from './walkthruHandoff.js';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 import { templateVersions } from './goneCategories.js';
 
@@ -91,11 +93,12 @@ export async function readReturnDocuments({ client, projectId, documentId = null
   // Only current files: an older version of a sheet holds the same devices
   // with their old Tags, and the first one read would win (#2632).
   // One document is read wherever it is: it may be in no Project, or go to another one.
-  let query = client.from('documents').select('id, name, file_path, project_id').eq('archived', false);
-  // What is in Archive stays here.
-  if (!documentId) query = query.eq('project_id', projectId).is('user_archived_at', null);
-  query = documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
-  const { data: rows, error } = await query;
+  const { data: rows, error } = await everyRow(() => {
+    let query = client.from('documents').select('id, name, file_path, project_id').eq('archived', false);
+    // What is in Archive stays here.
+    if (!documentId) query = query.eq('project_id', projectId).is('user_archived_at', null);
+    return documentId ? query.eq('id', documentId) : query.is('superseded_by', null);
+  });
   if (error) throw error;
   const documents = await fewAtOnce(rows, async (row) => {
     const handle = await openDoc(row.id);
@@ -128,8 +131,8 @@ export async function readReturnDocuments({ client, projectId, documentId = null
 async function dropMovedDevices({ client, projectId, documents, openDoc, whole }) {
   const missing = documents.map((doc) => [doc, deletedJobDevices(documents, doc.plotJob?.jobId)]).filter(([, gone]) => gone.size);
   if (!missing.length) return;
-  const here = client.from('documents').select('id, name, user_archived_at').eq('archived', false).is('superseded_by', null);
-  const listed = (await rows(projectId ? here.eq('project_id', projectId) : here.is('project_id', null))).filter((row) => !whole || row.user_archived_at);
+  const here = () => client.from('documents').select('id, name, user_archived_at').eq('archived', false).is('superseded_by', null);
+  const listed = (await rows(everyRow(() => (projectId ? here().eq('project_id', projectId) : here().is('project_id', null))))).filter((row) => !whole || row.user_archived_at);
   const others = projectId ? listed : listed.filter((row) => isSheetOf(row, words(documents[0].plotJob.name)));
   await fewAtOnce(others.filter((other) => !documents.some((doc) => doc.documentId === other.id)), async ({ id }) => {
     const handle = await openDoc(id);
@@ -249,13 +252,48 @@ function fieldPhotos(documents, { shared, keyOf, itemOf }, labelOf) {
   return photos;
 }
 
+/** The job's drawings that somebody moved from this Project to another one: this send has nothing of them. */
+async function movedAway({ client, projectId, job, own, openDoc }) {
+  if (!projectId || !openDoc) return [];
+  const names = new Map((await rows(client.rpc('plot_my_projects'))).filter((row) => row.project_id !== projectId).map((row) => [row.project_id, row.name]));
+  if (!names.size) return [];
+  // Named for the job, or as the rest of the set is.
+  const sets = new Set([job.name, ...own.map((doc) => baseName(doc.name).split(' - ').slice(0, -1).join(' - '))].filter(Boolean));
+  const listed = (await rows(everyRow(() => client.from('documents').select('id, name, project_id').in('project_id', [...names.keys()])
+    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null)))).filter((row) => [...sets].some((name) => isSheetOf(row, name)));
+  const found = await fewAtOnce(listed, async (row) => {
+    const handle = await openDoc(row.id);
+    try {
+      return handle.getMeta(ARRIVED_IN_META) === projectId && handle.getMeta(PLOT_JOB_META)?.jobId === job.id ? { name: row.name, projectName: names.get(row.project_id) } : null;
+    } finally {
+      await handle.destroy?.();
+    }
+  }, 6);
+  return found.filter(Boolean);
+}
+
+/** What the field put on the Project's other drawings, in words: a copy a PDF tool made, or a file of its own. Plot has no Sheet for it. */
+function fieldWorkElsewhere(others) {
+  const sum = { pages: 0, marks: 0, markers: 0 };
+  for (const doc of others) {
+    const came = new Set((doc.importedMarkups || []).map((entry) => entry.id));
+    const drawn = Object.values(doc.marks || {}).flatMap((page) => (Array.isArray(page) ? page : page?.objects) || []);
+    const marks = drawn.filter((mark) => !came.has(String(mark?.data?.id || mark?.id || ''))).length;
+    const markers = Object.values(doc.markers || {}).filter((marker) => marker && !marker.deleted && !marker.suiteOrigin).length;
+    if (marks || markers) sum.pages += 1;
+    sum.marks += marks;
+    sum.markers += markers;
+  }
+  return stayedWords(sum, 'Plot', sum.pages === 1 ? 'a drawing that isn’t in this Plot job' : 'drawings that aren’t in this Plot job');
+}
+
 /** The manifest with the field's photos, and their files in the zip. */
-async function withFieldPhotos({ zip, manifest, documents, labelOf, readMedia, onMediaLeftOut, used = 0 }) {
+async function withFieldPhotos({ zip, manifest, documents, isSheet = () => true, labelOf, readMedia, onMediaLeftOut, used = 0, moved = '' }) {
   const keys = deviceKeys(manifest.items);
   const photos = fieldPhotos(documents, keys, labelOf);
   const sent = new Set((manifest.media || []).map((entry) => entry.mediaId));
   const media = manifest.items.flatMap((item) => [...(photos.get(keys.keyOf(item))?.values() || [])]).filter((item) => !sent.has(item.mediaId));
-  const stays = ownPagesWords(documents);
+  const stays = [ownPagesWords(documents), fieldWorkElsewhere(documents.filter((doc) => !isSheet(doc))), moved].filter(Boolean).join(' ');
   if (!media.length) {
     if (stays) onMediaLeftOut(stays);
     return manifest;
@@ -372,14 +410,23 @@ export function plotReturnManifest({ job, documents, libraryOf = () => null, tem
 /**
  * A Sheet imported before PLOT_JOB_META that arrived with no Device on it says which
  * Sheet it is only in its file name. Its size comes from the PDF.
+ *
+ * A PDF tool names what it makes after the drawing ("Job - B05 First Floor (rotated)"). That is another
+ * drawing, with other pages, so a Sheet that is here already is never found by name.
  */
 async function nameOlderSheets(documents, job, pageSizesOf) {
-  for (const doc of documents) {
-    if (doc.plotJob?.jobId || arrived(doc) || !isSheetOf(doc, job.name)) continue;
+  const here = new Set(documents.flatMap((doc) => (doc.plotJob?.jobId
+    ? (doc.plotJob.jobId === job.id ? (doc.plotJob.pages || []).map((page) => words(page.pageId)) : [])
+    : Object.values(doc.markers).map((marker) => words(marker?.suiteOrigin?.pageId)))).filter(Boolean));
+  // The drawing itself has the shorter name.
+  const byName = documents.filter((doc) => !doc.plotJob?.jobId && !arrived(doc) && isSheetOf(doc, job.name)).sort((a, b) => a.name.length - b.name.length);
+  for (const doc of byName) {
+    const pageId = SHEET.exec(baseName(doc.name).slice(job.name.length + 3))?.[1];
+    if (!pageId || here.has(pageId)) continue;
+    here.add(pageId);
     const drawn = Object.values(doc.marks || {}).some((entry) => (Array.isArray(entry) ? entry : entry?.objects)?.length);
     if (!drawn && !Object.keys(doc.markers).length) continue;
-    const pageId = SHEET.exec(baseName(doc.name).slice(job.name.length + 3))?.[1];
-    const page = pageId ? (await pageSizesOf(doc))?.(1) : null;
+    const page = (await pageSizesOf(doc))?.(1);
     if (page) doc.plotJob = { jobId: job.id, name: job.name, pages: [{ pageNumber: 1, pageId, page }] };
   }
 }
@@ -430,17 +477,23 @@ async function rememberSent({ manifest, documents, openDoc }) {
   });
 }
 
-/** The file to send Plot, or null when these documents came from no Plot job. */
+/** The file to send Plot, or null when these documents came from no Plot job. `known` is the job when it needs no finding; `whole`: all of the Project goes. */
 export async function buildPlotReturn({
-  client, projectId, documents, libraryOf, templates, pageSizesOf, openDoc = null, readMedia = async () => null, onMediaLeftOut = () => {},
+  client, projectId, documents, known = null, whole = false, libraryOf, templates, pageSizesOf = null, openDoc = null, readMedia = async () => null, onMediaLeftOut = () => {},
 }) {
-  const job = await findPlotJob({ client, projectId, documents });
+  const job = known || await findPlotJob({ client, projectId, documents });
   if (!job) return null;
-  await nameOlderSheets(documents, job, pageSizesOf);
+  if (pageSizesOf) await nameOlderSheets(documents, job, pageSizesOf);
   const manifest = plotReturnManifest({ job, documents, libraryOf, templates });
   if (!manifest) return null;
+  const isSheet = (doc) => doc.plotJob?.jobId === job.id || arrived(doc);
+  // The send goes on without these words when the other Projects can't be read.
+  const moved = whole ? movedStaysWords(await movedAway({ client, projectId, job, own: documents.filter(isSheet), openDoc }).catch(() => [])) : '';
   const zip = new JSZip();
-  const file = await writeReturnJob(zip, await withFieldPhotos({ zip, manifest, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut }));
+  const file = await writeReturnJob(zip, await withFieldPhotos({
+    zip, manifest, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut,
+    isSheet, moved,
+  }));
   await rememberSent({ manifest, documents, openDoc });
   return file;
 }
@@ -449,6 +502,13 @@ export async function buildPlotReturn({
 export async function plotReturnFromFile({
   zip, size = 0, manifest: sent, documents, libraryOf, templates, readPageSizes, openDoc = null, readMedia = async () => null, onMediaLeftOut = () => {},
 }) {
+  // The drawings know this job: they hold what Plot last sent, and the picked file may be older. Read against an old
+  // file, what another crew or the designer changed since would go back to Plot as undone.
+  const jobId = words(sent?.job?.suiteJobId);
+  if (jobId && documents.some((doc) => doc.plotJob?.jobId === jobId)) {
+    const own = documents.filter((doc) => !doc.plotJob?.jobId || doc.plotJob.jobId === jobId);
+    return buildPlotReturn({ documents: own, known: { id: jobId, name: own.find((doc) => doc.plotJob)?.plotJob.name || '' }, libraryOf, templates, openDoc, readMedia, onMediaLeftOut });
+  }
   const manifest = await withReturnPageSizes(sent, async (path) => {
     const file = zip.file(path);
     if (!file) return null;
@@ -465,7 +525,10 @@ export async function plotReturnFromFile({
     markups: withMarkLooks(collectJobMarkups(documents, manifest, marksByDoc, matchedPages), documents, manifest, marksByDoc, matchedPages), keptMarkups: keptJobMarkups(documents, manifest, marksByDoc),
     removed: deletedJobDevices(documents, manifest.job?.suiteJobId),
   });
-  const file = await writeReturnJob(zip, await withFieldPhotos({ zip, manifest: back, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut, used: size }));
+  const sheets = new Set([...matchedPages.values()].map((at) => at.documentId));
+  const file = await writeReturnJob(zip, await withFieldPhotos({
+    zip, manifest: back, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut, used: size, isSheet: (doc) => sheets.has(doc.documentId),
+  }));
   await rememberSent({ manifest: back, documents, openDoc });
   return file;
 }

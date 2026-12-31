@@ -16,10 +16,13 @@ import { PinIcon, getPinnedToolsStore, usePinnedTools } from './pinnedTools/pinn
 import { ToolbarsGlyph, ToolbarsMenu } from './components/ToolbarsMenu.jsx';
 import { applyLayerFocusCss, layerFocusCss, useLayerFocus } from './utils/layerFocus.js';
 import PagesPanel from './sidebar/PagesPanel';
+import { canFetchChunksNow } from './utils/preloadedComponent.js';
 import { safeLazyPanel, SidebarPanelErrorBoundary } from './sidebar/lazyPanel.jsx';
 // Lazy so pdf.js (statically imported by SearchTextPanel for text-layer rendering)
-// stays out of the first-paint bundle; it loads only when Search is opened (#1819).
+// stays out of the first-paint bundle (#1819). It is fetched a moment after the
+// rail is up, so Ctrl+F puts the first letter typed in the box, not on the page.
 const SearchTextPanel = safeLazyPanel(() => import('./sidebar/SearchTextPanel'), 'Search');
+const SEARCH_PANEL_WARM_MS = 1500;
 import BookmarksPanel from './sidebar/BookmarksPanel';
 import SpacesPanel from './sidebar/SpacesPanel';
 import LayersPanel from './sidebar/LayersPanel';
@@ -30,7 +33,7 @@ import MarkupsPanel from './sidebar/MarkupsPanel';
 import { OPEN_MARK_COMMENTS_EVENT, takePendingMarkCommentsFocus } from './services/markCommentsFocus.js';
 import SyncStatusChip from './components/SyncStatusChip';
 import PresenceAvatars from './components/PresenceAvatars';
-import { withDevFakePresence } from './components/presenceIdentity.js';
+import { presencePeopleRows, withDevFakePresence } from './components/presenceIdentity.js';
 import { HubChromeContext, ProfileMenu } from './home/HubShell.jsx';
 import RevisionsPanel from './components/revisions/RevisionsPanel';
 import { DEVICE_ACTOR_ID, isDeviceDocumentId } from './services/deviceFiles.js';
@@ -308,6 +311,10 @@ const PDFSidebar = React.forwardRef(({
   pdfDisplayName = '',
 }, ref) => {
   const commentsOn = Boolean(commentsEnabled && documentId);
+  React.useEffect(() => {
+    const warm = window.setTimeout(() => { if (canFetchChunksNow()) SearchTextPanel.load().catch(() => {}); }, SEARCH_PANEL_WARM_MS);
+    return () => window.clearTimeout(warm);
+  }, []);
   // Flags load async: read them at mount, never at module level.
   const [toolbarSettingsOn] = useState(() => isFeatureOn('toolbar-settings'));
   const [pinnedToolsOn] = useState(() => isFeatureOn('pinned-tools'));
@@ -780,6 +787,8 @@ const PDFSidebar = React.forwardRef(({
   // sync: it is the document's only way to Settings and Sign out (KAL-999).
   const showFooter = !mobileMode && (cloudSyncEnabled || footerPresence.fake || Boolean(accountUser));
   const syncFooter = cloudSyncEnabled || footerPresence.fake;
+  // A second face makes the rail's foot taller: RailFootFlip glides it there.
+  const hasCompany = presencePeopleRows(footerPresence.presence, { currentUserId: footerPresence.currentUserId || accountUser?.id }).length > 1;
   const accountMenu = accountUser ? (face, people) => (
     <div className="survey-hub doc-account-menu">
       <ProfileMenu showShortcuts face={face} people={people} sideways={isCollapsed} />
@@ -859,7 +868,7 @@ const PDFSidebar = React.forwardRef(({
       ...(mobileMode ? sheetMotionStyle : null)
     }}>
       {!mobileMode && (
-        <RailFootFlip watch={isCollapsed} also={showPinnedToolsInRail} enabled={tabActive !== false} rootRef={railRootRef} railWidth={LEFT_RAIL_W} />
+        <RailFootFlip watch={isCollapsed} also={`${showPinnedToolsInRail} ${hasCompany}`} enabled={tabActive !== false} rootRef={railRootRef} railWidth={LEFT_RAIL_W} />
       )}
       {/* Phone: the sheet's grab handle - a swipe down anywhere closes it, as
           does a tap outside or its dock button again. Owner 2026-10-07: the
@@ -1104,7 +1113,8 @@ const PDFSidebar = React.forwardRef(({
             the rail and the panel (below, owner 2026-10-07 rail headers). */}
         {showFooter && isCollapsed && (
           <div data-chrome-rail="true" data-presence-footer="collapsed" style={{
-            borderTop: '1px solid var(--border)',
+            position: 'relative',
+            borderTop: '1px solid transparent',
             // 8 under your picture, as in the band: it keeps its spot as a panel opens.
             padding: '10px 6px 8px',
             display: 'flex',
@@ -1113,6 +1123,8 @@ const PDFSidebar = React.forwardRef(({
             gap: '10px',
             background: 'var(--panel-bg)'
           }}>
+            {/* The line over the foot, apart so it glides with the buttons. */}
+            <span data-rail-flip="line" aria-hidden="true" style={{ position: 'absolute', top: '-1px', left: 0, right: 0, height: '1px', background: 'var(--border)' }} />
             {/* Owner 2026-12-08: no sync chip of its own. Your picture's
                 dot below carries the save state (PresenceAvatars ownBadge). */}
             {documentId && (

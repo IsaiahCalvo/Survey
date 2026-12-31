@@ -740,11 +740,14 @@ html[data-theme="light"] .survey-hub {
   color: var(--danger-text);
 }
 
-/* A brand mark (OneDrive) is wider than the icon slot. It hangs over the slot
-   evenly on both sides, so its row's word starts where every other row's does. */
-.hub-menu__item > img {
+/* A logo is 2px bigger than a line icon, so its shapes stay clear (KAL-1072). It
+   hangs over the slot evenly, so its row's word starts where every other
+   row's does. */
+.hub-menu__item > [data-logo] {
   flex: none;
-  margin: 0 calc((var(--row-icon) - var(--row-icon) * 1.45) / 2);
+  width: calc(var(--row-icon) + 2px);
+  height: calc(var(--row-icon) + 2px);
+  margin: -1px;
 }
 
 /* MenuRows (components/MenuRows.jsx): the icon is quieter than the word, the
@@ -855,8 +858,9 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     width: var(--sheet-icon);
     height: var(--sheet-icon);
   }
-  .hub-menu__item > img {
-    margin: 0 calc((var(--sheet-icon) - var(--row-icon) * 1.45) / 2);
+  .hub-menu__item > [data-logo] {
+    width: calc(var(--sheet-icon) + 2px);
+    height: calc(var(--sheet-icon) + 2px);
   }
   /* #1984, suite look (one-look): menu rows read the same on the phone as on
      the desktop (SUITE-RULES "Menu text": 13px words, 16px line, 10px side

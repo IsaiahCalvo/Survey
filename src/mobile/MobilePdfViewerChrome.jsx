@@ -1,4 +1,5 @@
 import { OPEN_TOOL_SETTINGS_EVENT } from '../pinnedTools/toolSettingsEvent.js';
+import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import CloudBumpInput from '../components/CloudBumpInput.jsx';
 import { CounterSeriesPicker } from '../components/CounterSeriesMenu.jsx';
 import { EQUATION_OPEN_EVENT } from '../utils/equation.js';
@@ -3324,7 +3325,9 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
     const main = railMainEl;
     const wrap = groupToolsEl;
     if (!railGroupKey || !main || !wrap) return undefined;
-    const timer = setTimeout(() => {
+    let gone = false;
+    const reveal = () => {
+      if (gone) return;
       // Sideways phones scroll the whole rail, not just its main part:
       // move whichever box actually scrolls.
       let box = main;
@@ -3336,10 +3339,21 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
       // open group's chip must land below them, not under them.
       const pinned = main.querySelector('.mobile-pdf-tools__pinned');
       const topEdge = pinned ? Math.max(m.top, pinned.getBoundingClientRect().bottom) : m.top;
-      const delta = Math.min(w.bottom - m.bottom, w.top - 40 - topEdge);
+      // 8px more than the last tool needs, so it clears the column's fade.
+      const delta = Math.min(w.bottom + 8 - m.bottom, w.top - 40 - topEdge);
       if (delta > 1) box.scrollTo({ top: box.scrollTop + delta, behavior: 'smooth' });
+    };
+    // A slow phone is still opening the group at 230ms, and half a group
+    // measured too short: its last tools stayed cut off. Wait for the glide.
+    const timer = setTimeout(() => {
+      const gliding = wrap.getAnimations?.({ subtree: true }) || [];
+      if (!gliding.length) reveal();
+      else Promise.allSettled(gliding.map((glide) => glide.finished)).then(reveal);
     }, 230);
-    return () => clearTimeout(timer);
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
   }, [railGroupKey, railMainEl, groupToolsEl]);
   const surveyRailBudget = useMobileSurveyRailSlots({
     mainEl: railMainEl,
@@ -3776,9 +3790,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   key={item.label}
                   type="button"
                   role="menuitem"
+                  aria-disabled={item.offReason ? true : undefined}
                   onClick={() => {
-                    setShareOpen(false);
-                    item.onSelect();
+                    if (!item.offReason) setShareOpen(false);
+                    activateOrExplain(item.offReason, item.onSelect);
                   }}
                 >
                   <Icon name={item.icon} size={16} color="currentColor" />
@@ -3855,7 +3870,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     bottomToolbarApi?.exportAnnotatedPdf?.();
                   }}
                 >
-                  <Icon name="download" size={16} color="currentColor" />
+                  <Icon name="filePdf" size={16} color="currentColor" />
                   Export annotated PDF
                 </button>
                 {/* KAL-393: the marks alone as an XFDF file; the PDF stays the same. */}
@@ -3868,7 +3883,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     bottomToolbarApi?.exportXfdf?.();
                   }}
                 >
-                  <Icon name="download" size={16} color="currentColor" />
+                  <Icon name="fileDown" size={16} color="currentColor" />
                   Export annotations (XFDF)
                 </button>
                 {/* KAL-410: marks, change log and page pictures in one ZIP. */}
@@ -3881,7 +3896,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     bottomToolbarApi?.exportReviewBundle?.();
                   }}
                 >
-                  <Icon name="download" size={16} color="currentColor" />
+                  <Icon name="fileArchive" size={16} color="currentColor" />
                   Export review package (ZIP)
                 </button>
                 </>

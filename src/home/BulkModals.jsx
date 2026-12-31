@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from './HubShell';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import Spinner from '../components/Spinner';
+import BusyLabel from '../components/BusyLabel';
 import { C } from '../uiPalette';
 import { useTooltip } from '../components/Tooltip';
 import { renameSelectionRange } from './documentSelection.js';
@@ -85,7 +86,7 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
     <MotionPresence open>
     <div onClick={submitting ? undefined : onClose} style={overlay}>
       <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Move or copy documents" onClick={(e) => e.stopPropagation()} style={{ width: 420, maxWidth: '92vw', background: C.card, border: `1px solid ${C.rule}`, borderRadius: 'var(--radius-dialog)', boxShadow: 'var(--shadow-dialog)', color: C.ink, overflow: 'hidden' }}>
-        <div style={{ padding: '16px 18px 14px', borderBottom: `1px solid ${C.rule}`, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ padding: '16px 18px 14px', borderBottom: `1px solid ${C.rule}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div className="dialog-heading">
             <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600 }}>Move or copy</div>
             <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.015em', marginTop: 4, overflowWrap: 'anywhere' }}>{count === 1 && itemName ? itemName : `${count} ${count === 1 ? 'document' : 'documents'}`}</div>
@@ -167,9 +168,8 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
             onClick={handleConfirm}
             className="hub-btn hub-btn--primary dialog-touch-pad"
           >
-            {/* KAL-73: ring to the left of the participle label while the batch runs. */}
-            {submitting && <Spinner size={14} color="currentColor" />}
-            {submitting ? (mode === 'move' ? 'Moving…' : 'Copying…') : (mode === 'move' ? 'Move here' : 'Copy here')}
+            {/* KAL-73: a ring over the words while the batch runs. */}
+            <BusyLabel busy={submitting} doing={mode === 'move' ? 'Moving…' : 'Copying…'}>{mode === 'move' ? 'Move here' : 'Copy here'}</BusyLabel>
           </button>
         </div>
       </div>
@@ -237,8 +237,7 @@ export function ConfirmModal({ open, onClose, children, title = 'Are you sure?',
             onClick={handleConfirm}
             className={danger ? 'hub-btn hub-btn--primary is-danger dialog-touch-pad' : 'hub-btn hub-btn--primary dialog-touch-pad'}
           >
-            {submitting && <Spinner size={14} color="currentColor" />}
-            {submitting ? (busyLabel || `${confirmLabel}…`) : confirmLabel}
+            <BusyLabel busy={submitting} doing={busyLabel || `${confirmLabel}…`}>{confirmLabel}</BusyLabel>
           </button>
           )}
         </>

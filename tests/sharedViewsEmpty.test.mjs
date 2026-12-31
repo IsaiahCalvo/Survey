@@ -23,7 +23,7 @@ test('a view with nothing in it drops the chips and column heads it cannot use',
   // popover, never over the list.
   assert.doesNotMatch(src, /!viewIsEmpty && \(\s*<ReviewChips/);
   assert.doesNotMatch(src, /!viewIsEmpty && \(\s*<RegisterChips/);
-  assert.match(src, /\{!viewIsEmpty && <div className=\{gridClass\}/);
+  assert.match(src, /\{!viewIsEmpty && mapped.length > 0 && <div className=\{gridClass\}/);
 });
 
 test('an empty shared view keeps the count row and Export list, dimmed, as an empty list does (KAL-1001)', () => {

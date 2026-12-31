@@ -32,11 +32,20 @@ Do these in order, every time.
    Code written is not Done: tests and checks must pass first.
 8. **Then archive it.** Once a ticket is Done and its work is merged, archive
    it in Linear (archive, never delete). Linear's free plan caps open tickets.
+9. **Mind the line.** GitHub runs 20 jobs at once for the three repos
+   together, and one ready PR takes 4 to 12 of them (KAL-1077, 2026-12-30).
+   - Keep a PR a draft until you are finished: a draft gets the quick checks
+     only. Then rebase once (step 6), mark it ready, and stop pushing. A push
+     while the long tests run throws them away and starts them again.
+   - When several finished PRs of one repo wait, join them into one PR and
+     test that once. Ask their owners first.
+   - A cancelled Survey run can hold on to its line. If the newer push stays
+     "pending", force-cancel your own old run (`…/actions/runs/<id>/force-cancel`).
 
 | Repo | Default branch | Checks |
 | --- | --- | --- |
 | Survey | `main` | GitHub checks run. Merging to `main` also pushes new database migrations to the live database on the next production deploy. |
-| Walkthru | `master` | GitHub's own checks do not start in this repo. Run `npm run verify` yourself before merging. |
+| Walkthru | `master` | GitHub runs `verify` on each PR and on `master`. The phone checks start with a label (`ios-sim`, `android-sim`, `ios-fingers`): add it once the PR is finished, since each push runs them again. |
 | Plot | `claude/gallant-brahmagupta-12ilw6` | `main` is stale (since 2026-09-30). PRs target the live branch. |
 
 ## Where the plan lives
@@ -707,6 +716,22 @@ that faces the tip, straight out, then one straight line runs to the tip.
   (`apps/web/src/vendor/survey-viewer/src/utils/`) and Plot
   (`src/vendor/survey-feel/`) carry it byte for byte.
 
+### Hatches
+
+Owner, 2026-12-30 (KAL-1064): a hatch must look made for its shape, "not just
+like the shape I put over and it masked it out".
+
+- Lines are laid out from the shape's own border: the gap at each edge is the
+  gap between two lines, near 6pt. They turn with the shape, stop at its
+  outline, and run into a cloud's bumps.
+- The screen, the print and the exported PDF agree. The hatch icons are drawn
+  by the same rule.
+- The rule is one file, `hatchLines.js`: Survey holds the source
+  (`src/utils/hatchLines.js`), Walkthru
+  (`apps/web/src/vendor/survey-viewer/src/utils/`) carries it byte for byte.
+- Plot's fills are CAD patterns. They hold to the page, as in AutoCAD, so two
+  areas side by side line up. Its Fill type tiles are centred.
+
 ### Hold to shape
 
 Draw with the Pen or Highlighter, keep holding for 450ms, and the sketch turns
@@ -775,11 +800,16 @@ leaves out a row it has no use for, never moves one:
 1. Invite people or copy link…
 2. Send to Survey, Send to Walkthru, Send to Plot (never the app you are in)
 3. Plot only: Issue Revision N…, the final PDF with its revision marked. Then
-   Export PDF…, Print…, then the app's other files (PowerPoint, Excel, Visio…)
+   Export PDF…, Print…, then the app's other files, in this order: PowerPoint,
+   Excel, Visio and CAD (Plot only), Survey's survey report, then the lists
+   (CSV, XFDF, ZIP)
 4. Save to OneDrive…, Save to Google Drive…
-5. Download job file (.kvjob)
+5. Save a copy of this job (Plot, a .plt file), Save a copy of this document
+   (Survey and Walkthru, a .kvjob file)
 
-The word is "Export", never "Download", but for the job file.
+The word is "Export", never "Download". Row 5 says what the file is for (owner
+2026-12-30, on "Download job file" and "Save backup": what are they for?). It is
+one row, never two, and the file opens again in the app that saved it.
 
 - **Row 1** says what it does (owner 2026-12-30, KAL-1071: he pressed "Share…"
   and looked for Google Drive there). It opens Document access: people by email
@@ -790,10 +820,11 @@ The word is "Export", never "Download", but for the job file.
   project; Plot leaves it out, a job is always one document), its Project
   ("No project" first, then yours, then New project…), Cancel and Send. It says
   "Sending…" in the button and shows a failure in the window. A file sent with
-  no project is its sender's alone.
+  no project is its sender's alone. In Plot the window also has "No internet?
+  Save a file" (a .kvjob), since Survey and Walkthru can't open a .plt.
 - **Someone who can only view** (an invite as Viewer, or a public link) gets
   Export PDF… and Print…, and with an invite the other files too. Share, Send
-  and the job file stay with the people who can edit.
+  and the saved copy stay with the people who can edit.
 - **Export PDF…** opens one window: which pages, and Annotated, Flattened or
   Original where the app has them. It ends with the toast "Exported <file>". A copy
   with marks on a PDF the person brought is `X-annotated.pdf` (Survey,
@@ -806,7 +837,16 @@ The word is "Export", never "Download", but for the job file.
   Template's row stay "Share".
 - **The live Excel list** is one row, "Sync Excel workbook" (Walkthru, Plot),
   with the rows that save to a drive. With no workbook yet, it asks which one,
-  or where to keep a new one.
+  or where to keep a new one. Survey's goes to Google too, so its row is "Sync
+  Excel or Google Sheets…"; it opens Survey with the live sync panel up.
+- **Share shows every file the app can make** (owner 2026-12-30: Survey's Excel
+  export was not there). Excel is in all three. Visio and CAD are Plot's only:
+  Walkthru and Survey mark up a PDF, they don't draw a plan. A row never hides
+  because a mode is off. When Survey's file would be empty, the row stays,
+  dimmed, and says why ("Add a survey item to export"). An empty list from
+  Walkthru or Plot keeps its headings, to fill in. A list that follows a
+  panel's own filters stays in that panel. With no account, Export PDF, Print
+  and PowerPoint still work.
 
 ### The New / Import window
 
@@ -829,6 +869,26 @@ screen on a phone:
 - Survey holds the source: `src/home/newImport.js` and `newImport.css`.
   Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
   (`src/vendor/survey-feel/home/`) carry them byte for byte.
+
+### The save windows
+
+Owner, 2026-12-30 (KAL-1073): Save to OneDrive… and Save to Google Drive… open
+one small window, 420px wide, the same in all three apps:
+
+- The kind of file (PDF, PowerPoint…), the name with its ending beside it,
+  the pages where the app has a choice, and the folder: OneDrive › Survey. Save
+  works at once. Change opens the folders in the same window.
+- The folder picked last is kept on the device. SharePoint shows for a work
+  account only.
+- Not connected: the button connects, and what was typed stays. A problem, or
+  a name that is taken, shows beside the buttons.
+- OneDrive asks about a taken name (Save a copy, Overwrite). Google Drive
+  numbers it.
+- Send to Survey, Walkthru and Plot is 420px wide too, with its problem beside
+  the buttons and no empty gap.
+- Survey holds the source: `src/home/saveToDrive.js` and `saveToDrive.css`.
+  Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
+  (`src/vendor/survey-feel/`) carry them byte for byte.
 
 ### Dialogs
 
@@ -877,7 +937,27 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Arrange: what sits over what on the page | Two overlapping boxes, one brought to the front (Lucide `bring-to-front`). Never the Layers stack, which means Layers and Move to layer | `arrange` in `src/Icons.jsx`, on the mark menu | Survey's own | `bringFront` in `src/shell/menu-icons.ts` |
 | Pages | An open book | `pages` in `src/Icons.jsx` | Survey's own | `pages` in `src/shell/icons.ts` |
 | Get the desktop app | Lucide `monitor-down`: a screen with an arrow down | `monitorDown` in `src/Icons.jsx` | `monitorDown` in `home-icons.tsx` | `sMonitorDown` in `src/shell/icons.ts` |
-| Send to Survey, Send to Walkthru, Send to Plot | The app it goes to: Lucide `clipboard-check` (Survey), `footprints` (Walkthru), `drafting-compass` (Plot) | Words only where its menus show no icons | `walkthrough-card-menu.tsx` (Home card menu), `share-menu-icons.tsx` (Share menu) | To change: Send to Survey and Send to Walkthru in `src/shell/head-menus.ts` still use `share` |
+| Survey, Walkthru, Plot: wherever an app is named beside an icon (Send to…, New / Import, a project's files) | That app's own mark, as on its tab icon. Never a clipboard, footprints or a compass | `surveyApp`, `walkthruApp`, `plotApp` in `src/Icons.jsx` | `SurveyAppRowIcon` and the rest in `share-menu-icons.tsx`; `home-icons.tsx` | `surveyApp`, `walkthruApp` in `src/shell/suite-icons.ts` |
+| OneDrive, Google Drive, Google Sheets, Excel, PowerPoint, Visio, Google, Microsoft | The maker's own logo | `oneDrive`, `googleDrive`, `excel` and the rest in `src/Icons.jsx` | `BrandLogo` | `SUITE_LOGOS` in `src/shell/suite-icons.ts` |
+| A PDF, CAD or CSV file | Our own page with a band: PDF red, CAD indigo, CSV green | `filePdf`, `fileCsv` | `FilePdfRowIcon`, `CsvRowIcon` | `filePdf`, `fileCad`, `fileCsv` |
+
+### Logos
+
+Owner, 2026-12-30 (KAL-1072): "it needs to be the right icon for Survey, Plot,
+same thing for Walkthru, in all three apps", and one icon for each kind of file.
+
+- Every logo comes from one file, `src/utils/brandLogos.js`. Survey holds the
+  source: `brand/logos/` has each maker's own file, with where it came from and
+  its rules of use in the README there. `scripts/build-brand-logos.mjs` makes
+  the file; Walkthru (`apps/web/src/vendor/survey-look/`) and Plot
+  (`src/vendor/survey-feel/`) carry it byte for byte.
+- Never redraw, recolour, crop or turn a maker's logo, and never type one in by
+  hand. A new maker: get the file from the maker's own site first.
+- Adobe's PDF mark and Autodesk's marks need a licence, so PDF and CAD wear our
+  own page. Don't put theirs in.
+- A logo is drawn 2px over the icons beside it (16 in a 14 slot) and takes the
+  same room. It fades when its row is off.
+- Two rows for one maker share its logo (Export Excel, Sync Excel workbook).
 
 ## Shared words
 

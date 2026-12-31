@@ -37,6 +37,9 @@ fail() {
 adb reverse tcp:54421 tcp:54421 || fail "adb reverse"
 # A slow CI emulator pops "Pixel Launcher isn't responding" over the app.
 adb shell settings put global hide_error_dialogs 1
+# Large text on the phone, as many people have it: the app's words, and the
+# words on a drawing, must keep their size.
+adb shell settings put system font_scale 1.3
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk || fail "install"
 # Editor first, then wipe the app so the owner signs in fresh.
 timeout 400 bash .github/native-flows/android-editor-project-menu.sh "$OUT" || fail "editor project menu"

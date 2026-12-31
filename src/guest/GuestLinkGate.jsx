@@ -8,6 +8,7 @@ import TurnstileWidget, { TURNSTILE_ENABLED } from '../components/TurnstileWidge
 import { GUEST_NAME_MAX, GUEST_LINK_PARAM, GUEST_PASSWORD_MAX, cleanGuestName, redeemGuestLink } from '../services/guestLinks.js';
 import './guestLinks.css';
 import { failureWords } from '../utils/failureWords.js';
+import BusyLabel from '../components/BusyLabel';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 function openDocument(documentId) {
@@ -130,7 +131,7 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
           <div className="guest-join__actions">
             <button type="button" className="hub-btn" onClick={() => { setDismissed(true); dropToken(); }}>Close</button>
             <button type="submit" className="hub-btn hub-btn--primary" disabled={busy || !password} data-guest-password-submit>
-              {busy ? 'Opening…' : 'Open'}
+              <BusyLabel busy={busy} doing="Opening…">Open</BusyLabel>
             </button>
           </div>
         </form>
@@ -174,13 +175,13 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
           </button>
           {user ? null : (
             <button type="submit" className="hub-btn hub-btn--primary" disabled={busy} data-guest-join>
-              {busy ? 'Opening…' : 'Join as guest'}
+              <BusyLabel busy={busy} doing="Opening…">Join as guest</BusyLabel>
             </button>
           )}
           {/* Close drops the link for good, so a lost connection needs its own way on. */}
           {user && !LINK_IS_OVER.test(error) ? (
             <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={() => setAttempt((n) => n + 1)} data-guest-retry>
-              {busy ? 'Opening…' : 'Try again'}
+              <BusyLabel busy={busy} doing="Opening…">Try again</BusyLabel>
             </button>
           ) : null}
         </div>

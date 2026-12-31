@@ -6,6 +6,7 @@
  * definite email failure offers one "Try again" for all of them.
  */
 import { useState } from 'react';
+import BusyLabel from '../components/BusyLabel';
 
 const TONE = {
   warning: { background: 'var(--alert-warning-bg)', border: 'var(--alert-warning-border)' },
@@ -66,7 +67,7 @@ export default function InviteSendNotice({ summary, busy = false, onCopyLink, on
           {single && items[0] ? copyButton(items[0]) : null}
           {canRetry && (
             <button type="button" className="hub-btn share-dialog-touch-pad" disabled={busy} data-invite-notice-retry="true" onClick={onRetry}>
-              {busy ? 'Trying again…' : 'Try again'}
+              <BusyLabel busy={busy} doing="Trying again…">Try again</BusyLabel>
             </button>
           )}
         </div>

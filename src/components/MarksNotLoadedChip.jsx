@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { PageFootChip } from './MarksHiddenChip.jsx';
 import { marksNotLoadedWords } from '../utils/marksNotLoadedWords.js';
+import BusyLabel from './BusyLabel';
 
 export default function MarksNotLoadedChip({ hydration, onRetry }) {
   const [trying, setTrying] = useState(false);
@@ -15,7 +16,7 @@ export default function MarksNotLoadedChip({ hydration, onRetry }) {
       <span>{text}</span>
       {canRetry && (
         <button type="button" disabled={trying} onClick={() => { setTrying(true); onRetry?.(); }}>
-          {trying ? 'Trying…' : 'Try again'}
+          <BusyLabel busy={trying} doing="Trying…">Try again</BusyLabel>
         </button>
       )}
     </PageFootChip>

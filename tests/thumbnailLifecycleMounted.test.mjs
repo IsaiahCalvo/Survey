@@ -67,6 +67,7 @@ async function mount(t, { priority = false, failDownload = false } = {}) {
     .replace("from '../services/deviceFiles.js'", `from ${JSON.stringify(new URL('../src/services/deviceFiles.js', import.meta.url).href)}`)
     .replace("from '../services/thumbnailAspects.js'", `from ${JSON.stringify(new URL('../src/services/thumbnailAspects.js', import.meta.url).href)}`)
     .replace("import { thumbnailStore, thumbCacheKey } from '../services/thumbnailStore';", "const thumbnailStore = () => ({ get: async () => null, put: async () => true }); const thumbCacheKey = doc => doc?.id;")
+    .replace(/import (.*) from '\.\.\/hooks\/useDialogGrow\.js';/, 'const useDialogGrow = () => {};')
     .replace("from './thumbnailRequestPolicy'", `from ${JSON.stringify(new URL('../src/home/thumbnailRequestPolicy.js', import.meta.url).href)}`);
   const transformed = await transformWithOxc(source, fileURLToPath(componentUrl), { lang: 'jsx' });
   const executable = transformed.code.replaceAll('"react/jsx-runtime"', JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href));

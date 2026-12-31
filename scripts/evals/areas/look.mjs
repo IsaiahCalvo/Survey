@@ -45,6 +45,18 @@ export const lookAt = (page) => page.evaluate(() => {
     const ink = over([...parse(c.color).slice(0, 3), parse(c.color)[3] * fade], back); const k = ratio(ink, back); const big = parseFloat(c.fontSize) >= 24 || (parseFloat(c.fontSize) >= 18.66 && +c.fontWeight >= 700);
     if (k < (big ? 3 : 4.5) - 0.05) say('hard to read', e, `${k.toFixed(2)}:1`);
   }
+  // Pictures: an icon that can be used, or that says something, stands out 3:1 from the fill behind it.
+  for (const e of document.querySelectorAll('svg')) {
+    if (inPage(e) || e.closest('[disabled],[aria-disabled="true"],[inert],[data-face],[class*=avatar],[class*=swatch],[data-quick-colour],[data-svg-annotation-layer]') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const r = shown(e); if (!r || r.width < 9 || r.width > 40 || r.height < 9 || !onTop(e, r.x + r.width / 2, r.y + r.height / 2)) continue;
+    let back = [0, 0, 0, 0]; let picture = false; let fade = 1;
+    for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); fade *= +c.opacity; if (c.backgroundImage !== 'none') { picture = true; break; } back = over(back, parse(c.backgroundColor)); if (back[3] > 0.99) break; }
+    if (picture || back[3] < 0.9) continue;
+    let best = 0;
+    for (const part of e.querySelectorAll('path,rect,circle,line,polyline,polygon,ellipse')) { const c = getComputedStyle(part); for (const paint of [c.stroke, c.fill]) { if (paint === 'none' || paint.startsWith('url')) continue; const v = parse(paint); const k = v[3] * fade * +c.opacity; if (k > 0.05) best = Math.max(best, ratio(over([...v.slice(0, 3), k], back), back)); } }
+    if (!best) continue;
+    checked += 1; if (best < 2.95) say('hard to see', e.closest('button,[role],a,label') || e.parentElement, `icon ${best.toFixed(2)}:1`);
+  }
   // Things that float and stay open side by side never lie on each other.
   const floats = [...document.querySelectorAll('.props-panel:not(.props-panel--docked),.sheet-set-bar,.pinned-dock,[data-selection-quick-bar][data-visible="true"]')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width > 8 && r.height > 8);
   for (const [i, [a, p]] of floats.entries()) for (const [b, q] of floats.slice(i + 1)) if (!a.contains(b) && !b.contains(a) && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) say('one bar under another', a, `and ${String(b.className).split(' ')[0]}`);
@@ -382,6 +394,26 @@ cases.push({ name: 'a notice over the page stands beside an open panel, never un
     await t.button(page, /^Pages/).first().click(); await t.wait(900); await look('Pages open');
     await t.button(page, /^Survey$/).first().click(); await t.wait(1000); await t.button(page, /^Measure/).first().click(); await t.wait(600); await look('Survey open');
     await page.close();
+  }
+  return t.share(checks);
+} });
+cases.push({ name: 'every left panel starts at the same edge: words under its title, fields and buttons four pixels before it', kind: 'look', async run(t) {
+  const checks = {}; const user = await t.makeUser('look-edge'); const doc = await t.makeDoc(user, { name: `Edge ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) }); const page = await t.openWindow({ user }); await t.openDoc(page, doc);
+  await t.draw(page, 'r', [0.2, 0.3, 0.4, 0.45]); await t.idle(page); await t.key(page, 'Escape', 200); await t.key(page, 'Escape', 200);
+  for (const name of ['Search text', 'Layers', 'Library', 'Annotations', 'History']) {
+    await t.button(page, name).first().click(); await t.wait(700);
+    const at = await page.evaluate((title) => {
+      const words = (e) => { const n = [...e.childNodes].find((x) => x.nodeType === 3 && x.data.trim()); if (!n) return null; const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
+      const panel = document.querySelector('#left-rail-panel'); const box = panel.getBoundingClientRect(); const all = [...panel.querySelectorAll('*')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+      const head = words(all.find((e) => words(e) && e.textContent.trim() === title)); const under = (r) => r && r.width > 6 && r.top > head.bottom && r.left < box.left + 60; const min = (list) => (list.length ? Math.round(Math.min(...list)) : null);
+      const paints = (e) => { const s = getComputedStyle(e); return parseFloat(s.borderLeftWidth) > 0 || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== getComputedStyle(panel).backgroundColor); };
+      const fields = all.map((e) => [e, e.getBoundingClientRect()]).filter(([e, r]) => under(r) && r.height >= 22 && r.height <= 44 && r.width < box.width - 4 && paints(e)).map(([, r]) => r.left - head.left);
+      const loose = all.filter((e) => !e.closest('button,input,[role=option],[role=row],[role=group]') && getComputedStyle(e).textAlign !== 'center').map(words).filter(under).map((r) => r.left - head.left);
+      return { fields: min(fields), words: min(loose) };
+    }, name);
+    if (at.fields != null) checks[`${name}: fields ${at.fields} from the title`] = Math.abs(at.fields + 4) <= 1;
+    if (at.words != null) checks[`${name}: words ${at.words} from the title`] = Math.abs(at.words) <= 1;
+    await t.button(page, name).first().click().catch(() => {}); await t.wait(250);
   }
   return t.share(checks);
 } });

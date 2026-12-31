@@ -167,7 +167,10 @@ on:
   # waiting for that check forever. Pull requests now always run; the `changes`
   # job below spots a docs-only one (scripts/ci-docs-only.mjs, same two places
   # as the list above) and the gate passes without building.
+  # 2026-12-30 (KAL-1077) — ready_for_review: marking a draft ready starts the
+  # browser tests, which this workflow now calls once its own checks are green.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   # 2026-09-15 — added so .github/workflows/dependabot-auto-merge.yml can
   # re-run this workflow on main after it squash-merges a bump. GitHub creates
   # NO workflow run for a push made with the repository's GITHUB_TOKEN, so the
@@ -220,6 +223,7 @@ jobs:
       pull-requests: read
     outputs:
       docs_only: ${{ steps.decide.outputs.docs_only }}
+      browser_tests: ${{ steps.decide.outputs.browser_tests }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -239,9 +243,11 @@ jobs:
           if ! gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" \
             --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed.txt"; then
             echo "Could not list the changed files — running everything."
-            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            printf '%s\n' "docs_only=false" "browser_tests=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          node scripts/ci-browser-tests.mjs "$CHANGED_FILES" < "$RUNNER_TEMP/changed.txt" \
+            || echo "browser_tests=true" >> "$GITHUB_OUTPUT"
           node scripts/ci-docs-only.mjs "$CHANGED_FILES" < "$RUNNER_TEMP/changed.txt" \
             || echo "docs_only=false" >> "$GITHUB_OUTPUT"
 
@@ -404,6 +410,14 @@ jobs:
       ISOLATED_RESULT: ${{ needs.isolated.result }}
       PERF_RESULT: ${{ needs.isolated.outputs.perf || 'not run' }}
     steps:
+      # 2026-12-30 (KAL-1077) — a newer push cancelled this run. Its next run
+      # can't start until this job ends, so end it red at once, with no build.
+      - name: Stop here when a newer push cancelled the tests
+        if: ${{ needs.test.result == 'cancelled' || needs.changes.result == 'cancelled' }}
+        run: |
+          echo "::error::The tests were cancelled, so this commit is not checked."
+          exit 1
+
       - if: env.DOCS_ONLY != 'true'
         uses: actions/checkout@v7
 
@@ -577,3 +591,24 @@ jobs:
             exit 1
           fi
           echo "All blocking CI jobs succeeded."
+
+  # 2026-12-30 (KAL-1077) — the browser tests start here, once everything above
+  # is green. They used to be a workflow of their own that held one machine for
+  # each pull request, asking every 15 seconds whether this one had finished:
+  # 17 machine hours on Dec 30, out of the 20 machines all three apps share.
+  # Informational, as before: main requires "Build the app and gate the run",
+  # and nothing requires these.
+  browser-tests:
+    name: Browser tests
+    needs: [changes, ci-gate]
+    # !cancelled() because the isolated suites are skipped on pull requests, and
+    # a skipped job up the line would skip this one too.
+    if: >-
+      ${{ !cancelled()
+      && github.event_name == 'pull_request'
+      && github.event.pull_request.draft == false
+      && github.triggering_actor != 'dependabot[bot]'
+      && needs.ci-gate.result == 'success'
+      && needs.changes.outputs.docs_only != 'true'
+      && needs.changes.outputs.browser_tests == 'true' }}
+    uses: ./.github/workflows/e2e-signed-in.yml

@@ -36,6 +36,8 @@ const {
   registerBarePageProbe,
   registerLightPopover,
   watchLightPopover,
+  searchBoxPasses,
+  mousePressesButton,
 } = await import('../src/components/dismissRules.js');
 
 const $ = (id) => document.getElementById(id);
@@ -418,4 +420,20 @@ test('KAL-1065 R2: every menu is on the shared list, so a press on the bare page
   assert.deepEqual(alone, [], 'closes on its own outside press: use watchLightPopover');
   const dropdown = readFileSync(new URL('components/AnnotationDropdown.jsx', root), 'utf8');
   assert.match(dropdown, /registerLightPopover\(\{[\s\S]*?escape: false,\s*\}\);\s*\}, \[open\]\);/);
+});
+
+test('R3 in a search box: a mouse press does its own job at once, a finger only ends the typing (KAL-1053)', () => {
+  const win = (mouse) => ({ matchMedia: () => ({ matches: mouse }) });
+  assert.equal(searchBoxPasses('.export', win(true)), '*');
+  assert.equal(searchBoxPasses('.export', win(false)), '[data-clear-search], .export');
+  assert.equal(searchBoxPasses(), '[data-clear-search]');
+});
+
+test('R3 in a field: a mouse press on a button presses it at once; on the page, or with a finger, it only ends the typing (KAL-1053)', () => {
+  const dom = new JSDOM('<button><i id="in"></i></button><div id="page"></div>');
+  const at = (id) => dom.window.document.getElementById(id);
+  const win = (mouse) => ({ matchMedia: () => ({ matches: mouse }) });
+  assert.equal(mousePressesButton(at('in'), win(true)), true);
+  assert.equal(mousePressesButton(at('page'), win(true)), false);
+  assert.equal(mousePressesButton(at('in'), win(false)), false);
 });

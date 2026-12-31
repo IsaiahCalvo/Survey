@@ -99,8 +99,12 @@ import {
 import CompactColorPicker from '../components/CompactColorPicker';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
+import { useListGlide } from '../utils/listGlide.js';
+import BusyLabel from '../components/BusyLabel';
 import { dragGlide } from '../reorder/dragMotion.js';
 import useDropSettle from '../reorder/useDropSettle.js';
+import { TAB_LIFT_MS, useHeldTab } from '../tabs/heldTab.js';
+import { swallowRestOfPress } from '../components/dismissRules.js';
 import {
   archiveChecklistItem,
   isActiveChecklistItem,
@@ -402,7 +406,7 @@ function AutoCompleteSwitch({ template, onToggle, onAddComplete, phone = false }
       <p className="template-auto-complete__hint">
         {!complete ? (
           <>
-            Turns items Complete once every line is answered and none is an issue. Needs a Complete entity
+            Works once this template has a Complete entity
             {onAddComplete ? (
               <>
                 {': '}
@@ -685,7 +689,7 @@ function SortableModuleTabs({
   const indexOf = new Map(modules.map((mod, mi) => [mod.id, mi]));
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 160, tolerance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: TAB_LIFT_MS, tolerance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
@@ -702,10 +706,24 @@ function SortableModuleTabs({
   ], []);
 
   const noteDrop = useDropSettle('data-module-tab-id');
-  const handleDragEnd = useCallback(({ active, over }) => {
+  const { lifted, meant } = useHeldTab();
+  const handleDragEnd = useCallback((event) => {
+    const { active, over } = event;
     setActiveId(null);
     dragClampBoundsRef.current = null;
     noteDrop(active.id);
+    // A finger that rested on the tab lifted it: it still does what a tap does,
+    // and held on it opens the tab's menu.
+    const held = meant(event);
+    if (held) {
+      const index = modules.findIndex((mod) => mod.id === active.id);
+      const box = active.rect.current.initial;
+      if (index >= 0 && onOpenMenu && box && (held === 'menu' || index === openMod)) {
+        swallowRestOfPress({ type: 'pointerup' });
+        onOpenMenu(active.id, box);
+      } else if (index >= 0) onOpenModule(index);
+      return;
+    }
     if (!over || active.id === over.id) return;
     const fromIndex = modules.findIndex((mod) => mod.id === active.id);
     const toIndex = modules.findIndex((mod) => mod.id === over.id);
@@ -713,7 +731,7 @@ function SortableModuleTabs({
     flushSync(() => {
       onReorderModules(fromIndex, toIndex);
     });
-  }, [modules, noteDrop, onReorderModules]);
+  }, [meant, modules, noteDrop, onOpenMenu, onOpenModule, onReorderModules, openMod]);
 
   return (
     <DndContext
@@ -722,6 +740,7 @@ function SortableModuleTabs({
       modifiers={modifiers}
       autoScroll={CALM_STRIP_AUTO_SCROLL}
       onDragStart={({ active }) => {
+        lifted();
         dragClampBoundsRef.current = getModuleTabClampBounds(active.id);
         setActiveId(active.id);
       }}
@@ -1486,6 +1505,9 @@ export default function TemplatesEditor({
     return rich.filter((template) => templateMatchesSearch(template, q));
   }, [rich, search]);
   const selTpls = useVisibleSelection(visibleTemplates, templatePicks, setSelTpls);
+  // A template that comes or goes lets the others glide.
+  const sideListRef = useRef(null);
+  useListGlide(sideListRef, visibleTemplates.map((template) => template.id).join(' '), search);
 
   useEffect(() => {
     if (!visibleTemplates.length || selectedId == null) return;
@@ -1519,6 +1541,10 @@ export default function TemplatesEditor({
   }, []);
 
   const tpl = rich.find((t) => t.id === selectedId) || visibleTemplates[0] || rich[0] || null;
+  // A category or line that is added or taken away moves the rest in one glide.
+  const categoriesRef = useRef(null);
+  const linesKey = (tpl?.modules || []).flatMap((mod) => (mod.categories || []).flatMap((cat) => [cat.id, ...(cat.items || []).map((it) => `${it.id}${it.archived ? '-' : ''}`)])).join(' ');
+  useListGlide(categoriesRef, linesKey, `${tpl?.id} ${openMod} ${openCat} ${search}`);
   const orderedMods = tpl ? tpl.modules : [];
 
   /* Cancel can take away the module that was open (one just added). With no
@@ -1818,7 +1844,7 @@ export default function TemplatesEditor({
       actionLabel={showUpgrade ? freeTemplatesPrompt.upgradeLabel : undefined}
       actionIcon={null}
       onAction={showUpgrade ? startProCheckout : undefined}
-      {...(onDropFiles ? { secondaryLabel: sampleBusy ? 'Opening sample…' : 'Try a sample drawing', onSecondary: trySample } : {})}
+      {...(onDropFiles ? { secondaryLabel: <BusyLabel busy={sampleBusy} doing="Opening sample…">Try a sample drawing</BusyLabel>, onSecondary: trySample } : {})}
     />
   ) : (
     <EmptyState
@@ -2939,7 +2965,7 @@ export default function TemplatesEditor({
                 )}
               </div>
             </div>
-            <div className="slim-scroll hub-side-list" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 0, overflow: 'auto', paddingRight: 4 }}>
+            <div ref={sideListRef} className="slim-scroll hub-side-list" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 0, overflow: 'auto', paddingRight: 4 }}>
               {/* Polish round 2 (2026-10-04): with no templates at all the
                   centre empty state already says "No templates yet", so the
                   list stays quiet (as on the phone); it still says when a
@@ -2963,7 +2989,9 @@ export default function TemplatesEditor({
                     <SwipeActionsRow label={t.name} disabled={tplEdit} actions={templateSwipeActions(t)} className="tpl-swipe-row">
                     <div
                       data-drag-rearrange-row
+                      data-glide={t.id}
                       className={`tpl-list-row${(tplEdit ? isSel : active) ? ' is-selected' : ''}`}
+                      data-held-menu=""
                       onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setTplMenu({ id: t.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                       onClick={() => { if (tplEdit) toggleTplSel(t.id); else { setSelected(t.id); setOpenCat(-1); setOpenMod(0); } }}
                       {...keyboardControlProps()}
@@ -3217,7 +3245,7 @@ export default function TemplatesEditor({
               </div>
 
               {/* Expandable category list */}
-              <div className="slim-scroll" style={{ overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6, paddingRight: 4, flex: 1, minHeight: 0 }}>
+              <div ref={categoriesRef} className="slim-scroll" style={{ overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6, paddingRight: 4, flex: 1, minHeight: 0 }}>
                 {visibleCats.length === 0 && (
                   <div className="meta" style={{ padding: '16px 4px', fontSize: 12 }}>{templateCategoryEmptyText(orderedMods.length)}</div>
                 )}
@@ -3246,6 +3274,7 @@ export default function TemplatesEditor({
                     >
                       {({ attributes, listeners, isDragging }) => (
                     <div
+                      data-glide={c.id}
                       className="card-line"
                       style={{
                         overflow: 'hidden',
@@ -3262,6 +3291,7 @@ export default function TemplatesEditor({
                       <SwipeActionsRow label={c.name} disabled={catEdit} actions={categorySwipeActions(c)}>
                       <div
                         data-drag-rearrange-row
+                        data-held-menu=""
                         onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setCatMenu({ id: c.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                         className={`tpl-cat-row${open ? ' is-open' : ''}${catEdit ? ' is-selecting' : ''}${catEdit && isSel ? ' is-selected' : ''}`}
                         onClick={() => { if (catEdit) toggleCatSel(c.id); else setOpenCat(open ? -1 : i); }}
@@ -3370,6 +3400,7 @@ export default function TemplatesEditor({
                               <SwipeActionsRow label={it.text || 'Checklist item'} actions={buildSwipeActions({ onDelete: () => deleteItem(i, it.id) })} style={{ '--swipe-row-bg': 'var(--paper-deep)' }}>
                               <div
                                 data-drag-rearrange-row
+                                data-glide={it.id}
                                 style={{
                                   display: 'grid', gridTemplateColumns: '24px minmax(0, 1fr) 16px',
                                   alignItems: 'center', gap: 6, padding: '3px 0',
@@ -3411,6 +3442,7 @@ export default function TemplatesEditor({
                             ))}
                             </SortableRearrangeList>
                             <button
+                              data-glide={`add ${c.id}`}
                               onMouseDown={keepBlankLine}
                               onClick={() => addItem(i)}
                               style={{
@@ -3490,7 +3522,7 @@ export default function TemplatesEditor({
               {/* One header line (owner 2026-10-01): ENTITIES n ... [Select] [+ Entity].
                   In select mode the bulk actions fill the line and Done keeps
                   the right edge; the label steps aside so they fit the rail. */}
-              <div className="hub-section-head" style={{ padding: '8px 8px 8px 8px', borderBottom: '1px solid var(--rule)', flex: 'none', minHeight: 64, boxSizing: 'border-box' }}>
+              <div className="hub-section-head" style={{ padding: '8px 8px 8px 12px', borderBottom: '1px solid var(--rule)', flex: 'none', minHeight: 64, boxSizing: 'border-box' }}>
                 {!entityEdit ? (
                   <p className="micro hub-section-label" style={{ margin: 0 }}>Entities<span className="hub-section-count">{tpl ? tpl.roster.length : 0}</span></p>
                 ) : null}
@@ -3530,7 +3562,7 @@ export default function TemplatesEditor({
                 {/* Only an open template can have no entities; with no
                     template open there is nothing to say here. */}
                 {tpl && tpl.roster.length === 0 && (
-                  <div className="meta" style={{ fontSize: 12, padding: '12px 2px' }}>No entities on this template yet.</div>
+                  <div className="meta" style={{ fontSize: 12, padding: '12px 4px' }}>No entities on this template yet.</div>
                 )}
                 {tpl && (
                 <SortableRearrangeList ids={tpl.roster.map((r) => r.id)} onReorder={reorderEntities} gap={4}>
@@ -3562,6 +3594,7 @@ export default function TemplatesEditor({
                       <div
                         data-drag-rearrange-row
                         data-entity-row
+                        data-held-menu=""
                         onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setEntityMenu({ id: r.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                         className={`card-line tpl-entity-row${isOpen ? ' is-open' : ''}${entityEdit ? ' is-selecting' : ''}${entityEdit && isSel ? ' is-selected' : ''}`}
                         aria-expanded={entityEdit ? undefined : isOpen}
@@ -3755,6 +3788,7 @@ export default function TemplatesEditor({
                               /* Selected takes the panel's cue: a --surface-3
                                  step and a 2px gold left edge, matching the
                                  desktop template list. */
+                              data-held-menu=""
                               onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setTplMenu({ id: t.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                               className={`templates-mobile-row reorderable${tplEdit && isSel ? ' is-selected' : ''}`}
                               onClick={() => {
@@ -4027,6 +4061,7 @@ export default function TemplatesEditor({
                               <SwipeActionsRow label={c.name} disabled={catEdit} actions={categorySwipeActions(c)}>
                               <div
                                 data-drag-rearrange-row
+                                data-held-menu=""
                                 onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setCatMenu({ id: c.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                                 className={`templates-mobile-category-row${open ? ' is-open' : ''}${catEdit ? ' is-selecting' : ''}${catEdit && isSel ? ' is-selected' : ''}`}
                                 aria-expanded={catEdit ? undefined : open}
@@ -4264,6 +4299,7 @@ export default function TemplatesEditor({
                               <div
                                 data-drag-rearrange-row
                                 data-entity-row
+                                data-held-menu=""
                                 onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setEntityMenu({ id: r.id, rect: { left: event.clientX, right: event.clientX + 150, top: event.clientY, bottom: event.clientY } }); }}
                                 className={`templates-mobile-entity-row${isOpen ? ' is-open' : ''}${entityEdit ? ' is-selecting' : ''}${entityEdit && isSel ? ' is-selected' : ''}`}
                                 aria-expanded={entityEdit ? undefined : isOpen}

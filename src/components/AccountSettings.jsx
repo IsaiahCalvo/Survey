@@ -18,7 +18,6 @@ import { useProLock } from '../hooks/useProLock.js';
 import UsageIndicator from './UsageIndicator';
 import './AccountSettings.css';
 import PasswordRequirements from './PasswordRequirements';
-import Spinner from './Spinner';
 import { AUTH_SERVER_HICCUP_MESSAGE, authErrorMessage, passwordMeetsRequirements } from './authFlow';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import Icon from '../Icons';
@@ -72,6 +71,7 @@ import { linkedAccountRows, unlinkConfirmWords } from './linkedAccountsModel.js'
 import { failureWords } from '../utils/failureWords.js';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 import { accountsUrl, usesAccountsPage } from '../utils/kalvoeAccounts.js';
+import BusyLabel from './BusyLabel';
 
 // "1 week" reads "1w" on the button; its full words are its name.
 const SHORT_DURATION = { '4 hours': '4h', '1 day': '1d', '1 week': '1w', '1 month': '1mo', '2 months': '2mo', '6 months': '6mo' };
@@ -984,8 +984,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                             treatment — 14px ring left of a present-participle
                             label, disabled until the save resolves. */}
                         <button type="submit" className="account-btn-primary" disabled={loading || !hasProfileChanges}>
-                          {loading && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}
-                          {loading ? 'Saving…' : 'Save changes'}
+                          <BusyLabel busy={loading} doing="Saving…">Save changes</BusyLabel>
                         </button>
                         <button
                           type="button"
@@ -1052,10 +1051,15 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                   <div className="account-pref-row account-action-row account-data-export">
                     <div className="account-pref-copy">
                       <div className="account-pref-title">Your data</div>
-                      <p className="account-pref-description">
-                        One ZIP file with your Survey documents, Plot jobs and Walkthru walks, with their marks, photos and audio, and your account details.{' '}
-                        <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy policy</a>
-                      </p>
+                      {/* The progress takes the place of the words, at their
+                          size, so the row and its button hold still. */}
+                      <div className="account-export-words">
+                        <p className="account-pref-description" style={exportProgress !== null ? { visibility: 'hidden' } : undefined}>
+                          One ZIP file with your Survey documents, Plot jobs and Walkthru walks, with their marks, photos and audio, and your account details.{' '}
+                          <a href="https://kalvoe.com/privacy" target="_blank" rel="noreferrer">Privacy policy</a>
+                        </p>
+                        {exportProgress !== null && <p className="account-pref-description" role="status">{exportProgress.total ? `Downloading files: ${exportProgress.done} of ${exportProgress.total}` : 'Gathering your data…'}</p>}
+                      </div>
                     </div>
                     <button
                       className="account-btn-secondary account-btn-sm"
@@ -1063,12 +1067,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                       disabled={loading || exportProgress !== null}
                       onClick={handleDownloadMyData}
                     >
-                      {exportProgress !== null && <Spinner size={14} />}
-                      {exportProgress === null
-                        ? 'Download my data'
-                        : exportProgress.total
-                          ? `Downloading files ${exportProgress.done} of ${exportProgress.total}…`
-                          : 'Gathering your data…'}
+                      <BusyLabel busy={exportProgress !== null} doing="Downloading…">Download my data</BusyLabel>
                     </button>
                   </div>
                   <div className="account-pref-row account-action-row">
@@ -1240,7 +1239,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                             e.target.style.background = 'transparent';
                           }}
                         >
-                          {portalOpening ? 'Opening billing…' : 'Manage Billing & Payments'}
+                          <BusyLabel busy={portalOpening} doing="Opening billing…">Manage Billing &amp; Payments</BusyLabel>
                         </button>
                       </div>
                     )}

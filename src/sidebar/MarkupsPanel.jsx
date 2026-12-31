@@ -10,7 +10,7 @@
  * measurement's quantity and unit). Reads the live page lists, so it follows
  * edits as they happen. Pure rules: utils/markupList.js.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../Icons';
 import ValueSelect from '../components/ValueSelect';
 import './MarkupsPanel.css';
@@ -20,6 +20,7 @@ import { showToast } from '../utils/toast';
 import ClearSearch from '../components/ClearSearch.jsx';
 import ListItemContextMenu from '../components/ListItemContextMenu.jsx';
 import { listMenuPointFrom } from '../utils/listContextMenu.js';
+import { useListGlide } from '../utils/listGlide.js';
 import { copyText } from '../utils/appContextMenuItems.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { needsSwatchHairline, whiteSwatchEdge } from '../utils/quickStylePresets.js';
@@ -145,6 +146,10 @@ export default function MarkupsPanel({
   const groups = useMemo(() => groupMarkupRows(shown, { by: groupBy, labelFor }), [shown, groupBy, labelFor]);
   const totals = useMemo(() => markupTotals(shown), [shown]);
 
+  // Somebody else's mark, or your own, makes room in the list in one glide.
+  const panelRef = useRef(null);
+  useListGlide(panelRef, groups, `${isActive} ${query} ${[...kinds]} ${author} ${layer} ${measuresOnly} ${groupBy}`);
+
   const toggleKind = (kind) => setKinds((prev) => {
     const next = new Set(prev);
     if (next.has(kind)) next.delete(kind); else next.add(kind);
@@ -185,7 +190,7 @@ export default function MarkupsPanel({
   const csvTip = tip('Save this list as CSV', 'below');
 
   return (
-    <div className="markups-panel" data-testid="markups-panel">
+    <div className="markups-panel" data-testid="markups-panel" ref={panelRef}>
       {/* Nothing drawn yet: no search box or CSV button over an empty list,
           the same bare empty line as Bookmarks, Search and Comments. */}
       {rows.length > 0 && (
@@ -227,6 +232,7 @@ export default function MarkupsPanel({
               className={`markups-panel__chip${kinds.has(k.kind) ? ' is-on' : ''}`}
               aria-pressed={kinds.has(k.kind) ? 'true' : 'false'}
               data-markup-kind-chip={k.kind}
+              data-glide={`chip ${k.kind}`}
               onClick={() => toggleKind(k.kind)}
             >
               {k.label} <span className="markups-panel__count">{k.count}</span>
@@ -236,7 +242,7 @@ export default function MarkupsPanel({
       )}
 
       {groupByOn && rows.length > 0 && (
-        <div className="markups-panel__author" data-markups-group-by="true">
+        <div className="markups-panel__author" data-glide="group-by" data-markups-group-by="true">
           <span aria-hidden="true">Group by</span>
           <ValueSelect
             label="Group by"
@@ -249,7 +255,7 @@ export default function MarkupsPanel({
       )}
 
       {authors.length > 1 && (
-        <div className="markups-panel__author">
+        <div className="markups-panel__author" data-glide="by">
           <span aria-hidden="true">By</span>
           <ValueSelect
             label="Made by"
@@ -262,7 +268,7 @@ export default function MarkupsPanel({
       )}
 
       {(manyLayers || hasMeasures) && (
-        <div className="markups-panel__author" data-markups-more-filters="true">
+        <div className="markups-panel__author" data-glide="more" data-markups-more-filters="true">
           {manyLayers && (
             <>
               <span aria-hidden="true">Layer</span>
@@ -289,7 +295,7 @@ export default function MarkupsPanel({
         </div>
       )}
 
-      <div className={`markups-panel__summary${rows.length === 0 ? ' is-empty' : ''}`} aria-live="polite">
+      <div data-glide="summary" className={`markups-panel__summary${rows.length === 0 ? ' is-empty' : ''}`} aria-live="polite">
         {rows.length === 0
           ? hiddenBySurveyMode > 0
             ? `Survey mode hides ${hiddenBySurveyMode === 1 ? '1 annotation' : `${hiddenBySurveyMode} annotations`}. Exit Survey mode to see ${hiddenBySurveyMode === 1 ? 'it' : 'them'}.`
@@ -313,7 +319,7 @@ export default function MarkupsPanel({
       )}
 
       {totals.length > 0 && (
-        <div className="markups-panel__totals" data-markups-totals="true" aria-label="Measurement totals">
+        <div className="markups-panel__totals" data-glide="totals" data-markups-totals="true" aria-label="Measurement totals">
           {totals.map((t) => (
             <span key={`${t.kind}|${t.unit}`} className="markups-panel__total" data-markups-total={t.kind}>
               <span className="markups-panel__total-name">{t.name}</span>
@@ -331,6 +337,7 @@ export default function MarkupsPanel({
               <button
                 type="button"
                 className="markups-panel__group-head"
+                data-glide={`head ${group.kind}`}
                 aria-expanded={open ? 'true' : 'false'}
                 onClick={() => toggleGroup(group.kind)}
               >
@@ -343,6 +350,7 @@ export default function MarkupsPanel({
                   key={`${row.pageNumber}:${row.id}`}
                   type="button"
                   className="markups-panel__row"
+                  data-glide={`${row.pageNumber}:${row.id}`}
                   data-markup-row={row.id}
                   onClick={(event) => {
                     // Shift adds the row's mark to the pick; Ctrl / Cmd adds
@@ -352,6 +360,7 @@ export default function MarkupsPanel({
                     if (!add) onRequestSheetClose?.();
                     onOpenMark?.(row, add ? { add: true, toggle } : undefined);
                   }}
+                  data-held-menu=""
                   onContextMenu={(event) => {
                     const point = listMenuPointFrom(event);
                     if (point) setRowMenu({ row, ...point });

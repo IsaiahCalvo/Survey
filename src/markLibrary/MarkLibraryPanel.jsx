@@ -134,6 +134,7 @@ function LibraryTile({
     <div
       className={`mark-library__tile mark-library__tile--${layout}${armed ? ' is-armed' : ''}${selected ? ' is-selected' : ''}`}
       data-mark-library-item={item.id}
+      data-held-menu=""
       onContextMenu={(event) => { event.preventDefault(); onMenu(item, { x: event.clientX, y: event.clientY }); }}
     >
       <button

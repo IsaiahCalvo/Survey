@@ -19,8 +19,8 @@ import { createServer } from 'vite';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SUITE_ICONS_PATH = join(root, 'src/utils/suiteIcons.js');
 
-/** Other makers' logos keep their own colours and stay out. */
-const BRANDS = new Set(['google', 'microsoft', 'apple', 'oneDrive', 'googleDrive']);
+/** Apple's logo keeps its own shape and stays out. The rest are in brandLogos.js. */
+const BRANDS = new Set(['apple']);
 
 /** Every name in the icon file, aliases included, in the order it lists them. */
 export function iconNames(source) {

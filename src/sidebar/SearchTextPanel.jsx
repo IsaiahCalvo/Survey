@@ -8,7 +8,7 @@
  * onNavigateToMatch/onNavigateToPage and emits diagnostics through textSearchDiag.
  */
 import { isInTabBehind, queryFrontTab } from '../utils/tabBehind.js';
-import { memo, useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { SearchResultsSkeleton } from '../components/Skeleton';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import Icon from '../Icons';
@@ -1364,7 +1364,10 @@ const SearchTextPanel = ({
     };
   }, []);
 
-  useEffect(() => {
+  // The box takes the keyboard before the panel's first paint: someone who
+  // presses Ctrl+F types at once, and a letter that comes too early would go to
+  // the page as a tool's key.
+  useLayoutEffect(() => {
     if (!isActive || !searchInputRef.current) {
       return undefined;
     }
@@ -1376,40 +1379,25 @@ const SearchTextPanel = ({
     }
 
     lastHandledFocusTokenRef.current = focusRequestToken;
-    let retryTimer = null;
 
     const focusInput = () => {
       const input = searchInputRef.current;
-      if (!input) return;
+      // Never twice: selecting again would drop what was typed since.
+      if (!input || document.activeElement === input) return;
       input.focus({ preventScroll: true });
       if (selectOnFocus) {
         input.select();
       }
     };
 
-    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-      const frame = window.requestAnimationFrame(() => {
-        focusInput();
-        // Retry after sidebar expansion/layout in case initial focus lands too early.
-        retryTimer = window.setTimeout(focusInput, 140);
-      });
-      return () => {
-        window.cancelAnimationFrame(frame);
-        if (retryTimer !== null) {
-          window.clearTimeout(retryTimer);
-        }
-      };
-    }
-
-    const timer = setTimeout(() => {
-      focusInput();
-      retryTimer = setTimeout(focusInput, 140);
-    }, 0);
+    if (document.activeElement === searchInputRef.current && selectOnFocus) searchInputRef.current.select();
+    focusInput();
+    // Again after the panel has opened, in case the first came too early.
+    const frame = window.requestAnimationFrame(focusInput);
+    const retryTimer = window.setTimeout(focusInput, 140);
     return () => {
-      clearTimeout(timer);
-      if (retryTimer !== null) {
-        clearTimeout(retryTimer);
-      }
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(retryTimer);
     };
   }, [focusRequestToken, isActive, selectOnFocus]);
 

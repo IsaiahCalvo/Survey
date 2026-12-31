@@ -25,7 +25,7 @@ import { QUICK_PAPERS, driveWord, keepPaper, lastPaper, sheetPaths, sheetSize } 
 
 const SIZE_OPTIONS = BLANK_PAGE_SIZES.map((size) => ({ value: size.id, label: size.label }));
 const APPS = ['Walkthru', 'Plot'];
-const APP_ICONS = { Walkthru: 'sendToWalkthru', Plot: 'sendToPlot' };
+const APP_ICONS = { Walkthru: 'walkthruApp', Plot: 'plotApp' };
 const deviceStorage = () => { try { return window.localStorage; } catch { return null; } };
 const startSize = () => (isFeatureOn('default-units') && readUnits() === 'metric' ? 'a4' : 'letter');
 
@@ -327,11 +327,11 @@ export default function SuiteImportModal({
               />
             </>}
             <Row
-              icon="oneDrive" iconSize={14} words="OneDrive / SharePoint" side={driveWord({ signedIn, connected: microsoftLinked })} disabled={busy}
+              icon="oneDrive" words="OneDrive / SharePoint" side={driveWord({ signedIn, connected: microsoftLinked })} disabled={busy}
               onClick={() => leaveFor(signedIn ? () => onMicrosoft({ linked: microsoftLinked === true }) : onSignIn)}
             />
             <Row
-              icon="googleDrive" iconSize={16} words="Google Drive"
+              icon="googleDrive" words="Google Drive"
               disabled={busy || (signedIn && !onGoogle)}
               side={doing === 'google' ? <Spinner size={14} color="currentColor" /> : signedIn && !onGoogle ? 'Not in this build' : driveWord({ signedIn, connected: googleLinked })}
               onClick={() => (signedIn ? run('google', onGoogle) : leaveFor(onSignIn))}

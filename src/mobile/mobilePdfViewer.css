@@ -1572,7 +1572,8 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
   text-align: left;
 }
 
-.mobile-pdf-tools__popover button:active { background: var(--pressed); }
+.mobile-pdf-tools__popover button:not([aria-disabled='true']):active { background: var(--pressed); }
+.mobile-pdf-tools__popover button[aria-disabled='true'] { color: var(--text-3); }
 .mobile-pdf-tools__popover strong { display: block; padding: 5px 7px 8px; font-size: 12px; }
 
 .mobile-pdf-tools__popover > div:not([role="menu"]) {

@@ -30,7 +30,7 @@ export function hubGuide() {
         bullet('Send the design to Survey', 'Choose <strong>Share → Send to Survey</strong> and pick the Project. Survey matches each Device to a Category in your template and asks only about the ones it can’t match.'),
         bullet('Verify the install in Survey', 'Record checklist answers, status and field notes on the issued plans. When the work is ready to go back, choose <strong>Send back to Plot</strong> in the Project.'),
         bullet('Review and apply the return in Plot', 'Plot lists the field changes. Accept the ones you want to keep. One Undo takes them all back.'),
-      ], 'ol') + p('No connection, or a job for another company? Choose <strong>Share → Download job file (.kvjob)</strong> and open that file in the next app.') + p(`See ${link('/docs/plot#job-handoff', 'Plot commands for the handoff')} or ${link('/docs/agents#prompt-recipes', 'ask an agent to help')}.`), 'field changes package import export handoff as built stage field return'],
+      ], 'ol') + p('No connection, or a job for another company? Choose <strong>Share → Save a copy of this document</strong> (in Plot, <strong>Send to Survey</strong>, then <strong>Save a file</strong>) and open that file in the next app.') + p(`See ${link('/docs/plot#job-handoff', 'Plot commands for the handoff')} or ${link('/docs/agents#prompt-recipes', 'ask an agent to help')}.`), 'field changes package import export handoff as built stage field return'],
       ['help-and-reference', 'Help and reference', list([
         `${link('/docs/account', 'Accounts and billing')}: sign in, plan limits, cancel, export and delete.`,
         `${link('/docs/requirements', 'Requirements')}: devices, browsers, offline work and file size limits.`,
@@ -79,7 +79,7 @@ export function surveyGuide(app) {
         bullet('Reviews', 'Use document review to see status, owner and annotation count. Review stamps can show the outcome on the drawing.'),
       ]), 'sheet set drawing revisions issue tracking review stamps project areas'],
       ['offline-and-sync', 'Offline work and multi-tab sync', p('While connected, choose <strong>Make available offline</strong> from the document’s menu. The Mac and Windows app also keeps the documents you open. Wait for Survey to show that the document is kept on this device. A cloud document you haven’t kept may require a connection to open.') + p('Check the save status while you work. Changes to an open document can sync between tabs, and pending edits on this device can sync to the cloud when you reconnect. Keep the original browser profile or app data until the work shows as synced.'), 'multi tab multi-tab offline device local cloud save sync no signal'],
-      ['live-spreadsheets', 'Microsoft 365 and Google Sheets', p('Export an .xlsx file to open in Excel or Google Sheets. For a live link, open <strong>Live sync</strong> in the Survey tools and connect the Microsoft or Google account that owns or can edit the sheet.') + list([
+      ['live-spreadsheets', 'Microsoft 365 and Google Sheets', p('Choose <strong>Share → Export Excel (.xlsx)</strong> for a file that opens in Excel or Google Sheets. For a live link, choose <strong>Share → Sync Excel or Google Sheets…</strong> and connect the Microsoft or Google account that owns or can edit the sheet.') + list([
         'Link a workbook or Google Sheet from the provider shown in the panel. Use Survey’s mapped rows and columns for sync.',
         'Make a test answer from Survey, check the linked sheet, then make a supported edit in the sheet and check Survey.',
         'Use the live sync status to check whether edits have reached both sides. Keep the sheet connected and online for the exchange.',
@@ -118,7 +118,7 @@ export function walkthruGuide(app) {
         bullet('Email invite', 'Invite collaborators by email and choose the access the share dialog offers. Use invites when the person needs signed-in access.'),
         bullet('Public share', 'Copy the public link for a read-only review. Check what the link shows before sharing field photos or notes.'),
         bullet('PDF and CSV', 'Export the PDF when a reviewer needs the plan and walk context. Use CSV for a tabular list of Nodes. The markups list has its own CSV export.'),
-        bullet('Plot and Survey', `Choose <strong>Share → Send to Plot</strong> or <strong>Send to Survey</strong> to pass the walk on, or download it as a .kvjob job file. See ${workflow}.`),
+        bullet('Plot and Survey', `Choose <strong>Share → Send to Plot</strong> or <strong>Send to Survey</strong> to pass the walk on, or save a copy of it as a .kvjob file. See ${workflow}.`),
       ]), 'public share email invite PDF CSV report export kvjob handoff Plot'],
       ['agent-access', 'Walkthru WebMCP and HTTP MCP', p(`When agent tools are available in your Walkthru build, use WebMCP in a signed-in tab and start with ${code('walkthru_whoami')}. The remote MCP endpoint is ${code('https://walkthru.kalvoe.com/api/mcp')} over Streamable HTTP. The same Survey-issued ${code('sat_')} credential can read your own records, including records on company walks. See ${agents} for rollout status and write access.`), 'agent API WebMCP MCP OAuth remote shared sat token'],
       ['alternatives', 'Walkthru compared with field tools', guideCompare('Walkthru', [

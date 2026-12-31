@@ -341,6 +341,7 @@ const BookmarkTreeRow = ({
         // 2026-10-01): solid raised surface, soft shadow, no inner block.
         data-drag-lifted={isClone || isActiveRow ? '' : undefined}
         {...(isClone ? {} : keyboardControlProps(null, { enterOnly: true }))}
+        data-held-menu={isClone ? undefined : ''}
         onContextMenu={isClone ? undefined : (event) => {
           const point = listMenuPointFrom(event);
           if (point) setRowMenu(point);

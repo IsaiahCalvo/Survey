@@ -16,7 +16,7 @@ test('#1971: every empty Templates spot uses the one plan-aware empty state', ()
   assert.match(block, /templatesPlanLocked \? proLockPrompt\('templates'\) : null/);
   assert.match(block, /showUpgrade = Boolean\(freeTemplatesPrompt\?\.showUpgrade && isFeatureOn\(PRO_LOCK_FLAG\)\)/);
   assert.match(block, /onAction=\{showUpgrade \? startProCheckout : undefined\}/);
-  assert.match(block, /secondaryLabel: sampleBusy \? 'Opening sample…' : 'Try a sample drawing', onSecondary: trySample/);
+  assert.match(block, /secondaryLabel: <BusyLabel busy=\{sampleBusy\} doing="Opening sample…">Try a sample drawing<\/BusyLabel>, onSecondary: trySample/);
   assert.doesNotMatch(block.slice(0, block.indexOf(') : (')), /createTemplate/, 'Free is never offered New template here');
 });
 

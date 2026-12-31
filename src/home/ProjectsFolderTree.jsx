@@ -52,6 +52,7 @@ import { PROJECT_NAME_MAX } from './projectNameRules.js';
 import { lockedBlock, manageSelectionBlock } from './documentPermissions.js';
 import { LockedBadge, OfflineBadge } from './DocumentsLedger';
 import { KeepPlace, placeStyle } from './keepPlace.js';
+import { useListGlide } from '../utils/listGlide.js';
 import DragRearrangeHandle from '../reorder/DragRearrangeHandle';
 import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/SortableRearrangeList';
 import { pickByIds } from './selectionById';
@@ -76,6 +77,7 @@ import ProjectActivityPanel from '../projectItems/ProjectActivityPanel.jsx';
 import { useProjectWalks } from '../projectItems/ProjectWalkthruPanel.jsx';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { ITEM_LINK_EVENT, takePendingItemLink } from '../projectItems/itemLink.js';
+import { openLinkedDocument } from '../utils/documentLink.js';
 import { SHEET_VIEW_EVENT, openAllChoice, projectSheets, storedProjectOrder } from '../sheets/sheetSet.js';
 import { SheetViewGlyph } from '../sheets/SheetSetBar.jsx';
 import useMenuExit from '../hooks/useMenuExit.js';
@@ -456,6 +458,10 @@ export default function ProjectsFolderTree({
     const q = searchKey(fileSearch).trim();
     return q ? openFiles.filter((d) => searchKey(d.name).includes(q)) : openFiles;
   }, [openFiles, fileSearch]);
+  // A project or file that comes or goes lets the others glide.
+  const sideListRef = useRef(null);
+  useListGlide(sideListRef, filtered, `${search} ${showClosed}`);
+  useListGlide(filesBoxRef, shownFiles, `${open?.id} ${fileSearch}`);
   const mobileDrillProject = mobileDrillOpenId
     ? filtered.find((p) => p.id === mobileDrillOpenId) || null
     : null;
@@ -686,6 +692,8 @@ export default function ProjectsFolderTree({
   // A tab pinned in Teams (teams/teamsPin.js) opens a list, or a drawing
   // once that drawing is listed.
   const pendingDocRef = useRef(null);
+  const stopAskingRef = useRef(null);
+  useEffect(() => () => stopAskingRef.current?.(), []);
   useEffect(() => {
     const take = () => {
       const link = takePendingItemLink(localProjects.map((p) => p.id));
@@ -699,6 +707,9 @@ export default function ProjectsFolderTree({
       setListTab(offered[link.list] ? link.list : 'files');
       setOpenItemId(link.itemId || null);
       pendingDocRef.current = link.docId ? { projectId: link.projectId, docId: link.docId } : null;
+      stopAskingRef.current?.();
+      // Not in that project any more: it opens where it is, or a toast says why not.
+      stopAskingRef.current = link.docId ? openLinkedDocument(link.docId, { onAsked: () => { pendingDocRef.current = null; } }) : null;
     };
     take();
     window.addEventListener(ITEM_LINK_EVENT, take);
@@ -710,6 +721,7 @@ export default function ProjectsFolderTree({
     const doc = localDocs.find((d) => d.id === want.docId && d.project_id === want.projectId);
     if (!doc) return;
     pendingDocRef.current = null;
+    stopAskingRef.current?.();
     onOpenDocument(doc);
   });
   const projectRoleFor = (proj) => {
@@ -721,8 +733,8 @@ export default function ProjectsFolderTree({
   const canTransferOpenFiles = projectRoleFor(open) !== 'viewer';
   const sendButtons = (project) => onSendProjectTransfer && projectRoleFor(project) !== 'viewer' && (
     <>
-      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'plot')}>Send to Plot</button>
-      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'walkthru')}>Send to Walkthru</button>
+      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'plot')}><Icon name="plotApp" size={14} />Send to Plot</button>
+      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'walkthru')}><Icon name="walkthruApp" size={14} />Send to Walkthru</button>
     </>
   );
   const itemMembers = (proj) => {
@@ -1334,6 +1346,7 @@ export default function ProjectsFolderTree({
       <SwipeActionsRow key={`${keyPrefix}-${f.id}`} label={f.name} disabled={fileSelect} actions={fileSwipeActions(f)}>
       <div
         data-document-id={f.id}
+        data-held-menu=""
         onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setFileMenu({ id: f.id, rect: { left: event.clientX, right: event.clientX + 168, top: event.clientY, bottom: event.clientY } }); setTeamMenu(null); }}
         className={`projects-mobile-file-row ${dragHandle ? 'reorderable' : ''}${fileSelect && isChecked ? ' is-selected' : ''}`}
         onClick={() => { if (fileSelect) { toggleFileSel(f.id); return; } onOpenDocument && onOpenDocument(f); }}
@@ -1432,7 +1445,7 @@ export default function ProjectsFolderTree({
               )}
             </div>
           </div>
-          <div className="slim-scroll hub-side-list" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 0, overflow: 'auto', paddingRight: 4 }}>
+          <div ref={sideListRef} className="slim-scroll hub-side-list" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 0, overflow: 'auto', paddingRight: 4 }}>
             {/* Polish round 2 (2026-10-04): with no projects at all the
                 detail pane's empty state already says "No projects yet", so
                 the list stays quiet (as on the phone); it still says when a
@@ -1460,7 +1473,9 @@ export default function ProjectsFolderTree({
                   <div
                     data-drag-rearrange-row
                     data-project-id={p.id}
+                    data-glide={p.id}
                     className={`projects-list-row${(jobsEdit ? isSel : isOpen) ? ' is-selected' : ''}`}
+                    data-held-menu=""
                     onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setTeamMenu({ id: p.id, rect: { left: event.clientX, right: event.clientX + 184, top: event.clientY, bottom: event.clientY } }); setFileMenu(null); }}
                     onClick={() => { if (jobsEdit) toggleProjSel(p.id); else setOpenId(p.id); }}
                     onFocus={(event) => { if (event.target === event.currentTarget) nameTip.onFocus?.(event); }}
@@ -1589,15 +1604,15 @@ export default function ProjectsFolderTree({
                     <button className={onSuiteImport ? "btn primary" : "btn"} aria-haspopup={onSuiteImport ? "dialog" : undefined} onClick={() => addFiles(open)}><Icon name={onSuiteImport ? 'plus' : 'upload'} size={12} />{onSuiteImport ? 'New / Import' : 'Add files'}</button>
                   ) : null}
                   {!onSuiteImport && onAddFromDrive && projectRoleFor(open) !== 'viewer' ? (
-                    <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={12} />Link PDF from OneDrive</button>
+                    <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={14} />Link PDF from OneDrive</button>
                   ) : null}
                   {!onSuiteImport && onImportOffice && projectRoleFor(open) !== 'viewer' ? (
-                    <button type="button" className="btn" onClick={() => onImportOffice(open)}><Icon name="oneDrive" size={12} />From OneDrive / SharePoint</button>
+                    <button type="button" className="btn" onClick={() => onImportOffice(open)}><Icon name="oneDrive" size={14} />From OneDrive / SharePoint</button>
                   ) : null}
                   {/* Kal Voe suite (KAL-594, Nightly flag 'suite'): a Walkthru
                       walk's plan and nodes, as Survey Markers. */}
                   {!onSuiteImport && onAddFromWalkthru && projectRoleFor(open) !== 'viewer' ? (
-                    <button className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(open)}><Icon name="pagePin" size={12} />From Walkthru</button>
+                    <button className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(open)}><Icon name="walkthruApp" size={14} />From Walkthru</button>
                   ) : null}
                   {/* KAL-617 (Nightly 'suite'): a job file (.kvjob) from Plot. */}
                   {!onSuiteImport && onAddFromJobFile && projectRoleFor(open) !== 'viewer' ? (
@@ -1608,7 +1623,7 @@ export default function ProjectsFolderTree({
                       whose original it can't find (suite/jobProjects.js). */}
                   {sendButtons(open)}
                   {onSendBackToPlot && projectRoleFor(open) !== 'viewer' && isJobProject(open?.id) ? (
-                    <button className="btn" data-project-send-plot onClick={() => onSendBackToPlot(open)}><Icon name="sendToPlot" size={12} />Send back to Plot</button>
+                    <button className="btn" data-project-send-plot onClick={() => onSendBackToPlot(open)}><Icon name="plotApp" size={14} />Send back to Plot</button>
                   ) : null}
                   {/* Manage Team — opens the Manage Team modal (NOT the share
                       link modal) for the currently open project. */}
@@ -1769,7 +1784,9 @@ export default function ProjectsFolderTree({
                           <div
                             data-drag-rearrange-row
                             data-document-id={f.id}
+                            data-glide={f.id}
                             className="projects-file-grid"
+        data-held-menu=""
         onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setFileMenu({ id: f.id, rect: { left: event.clientX, right: event.clientX + 168, top: event.clientY, bottom: event.clientY } }); setTeamMenu(null); }}
                             onClick={() => { if (fileSelect) { toggleFileSel(f.id); return; } onOpenDocument && onOpenDocument(f); }}
                             {...keyboardControlProps()}
@@ -1990,7 +2007,7 @@ export default function ProjectsFolderTree({
                     <div className="projects-mobile-handoff-actions" data-mobile-project-handoff="">
                       {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromWalkthru ? (
                         <button type="button" className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(mobileDrillProject)}>
-                          <Icon name="pagePin" size={12} />From Walkthru
+                          <Icon name="walkthruApp" size={14} />From Walkthru
                         </button>
                       ) : null}
                       {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromJobFile ? (
@@ -2000,18 +2017,18 @@ export default function ProjectsFolderTree({
                       ) : null}
                       {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromDrive ? (
                         <button type="button" className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(mobileDrillProject)}>
-                          <Icon name="oneDrive" size={12} />Link PDF from OneDrive
+                          <Icon name="oneDrive" size={14} />Link PDF from OneDrive
                         </button>
                       ) : null}
                       {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onImportOffice ? (
                         <button type="button" className="btn" onClick={() => onImportOffice(mobileDrillProject)}>
-                          <Icon name="oneDrive" size={12} />From OneDrive / SharePoint
+                          <Icon name="oneDrive" size={14} />From OneDrive / SharePoint
                         </button>
                       ) : null}
                       {sendButtons(mobileDrillProject)}
                       {onSendBackToPlot && projectRoleFor(mobileDrillProject) !== 'viewer' && isJobProject(mobileDrillProject?.id) ? (
                         <button type="button" className="btn" data-project-send-plot onClick={() => onSendBackToPlot(mobileDrillProject)}>
-                          <Icon name="download" size={12} />Send back to Plot
+                          <Icon name="plotApp" size={14} />Send back to Plot
                         </button>
                       ) : null}
                     </div>
@@ -2064,6 +2081,7 @@ export default function ProjectsFolderTree({
                           <div
                             data-drag-rearrange-row
                             data-project-id={p.id}
+                    data-held-menu=""
                     onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); setTeamMenu({ id: p.id, rect: { left: event.clientX, right: event.clientX + 184, top: event.clientY, bottom: event.clientY } }); setFileMenu(null); }}
                             role="button"
                             tabIndex={0}

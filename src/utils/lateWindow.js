@@ -64,7 +64,7 @@ if (typeof window !== 'undefined') window.addEventListener?.('unhandledrejection
 // Once it has come, it is there for good, offline too.
 function guarded(importer, pick) {
   let component = null;
-  return () => {
+  const load = () => {
     if (component) return Promise.resolve(component);
     if (!canFetchChunksNow()) return Promise.reject(new Error('offline'));
     return importer().then((module) => {
@@ -73,6 +73,8 @@ function guarded(importer, pick) {
       return component;
     });
   };
+  load.loaded = () => component;
+  return load;
 }
 
 /** Why it did not open, and what to do. */
@@ -124,5 +126,5 @@ export function latePanel(importer, name, pick = (module) => module.default) {
   }
   const load = guarded(importer, pick);
   warmLater(load);
-  return retryingLazy(() => load().then((component) => ({ default: component })), CouldNotShow);
+  return Object.assign(retryingLazy(() => load().then((component) => ({ default: component })), CouldNotShow, load.loaded), { load });
 }

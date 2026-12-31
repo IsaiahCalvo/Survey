@@ -9,6 +9,7 @@ import DialogCard from './DialogCard';
 import BodyPortal from './BodyPortal';
 import Icon from '../Icons';
 import Spinner from './Spinner';
+import BusyLabel from './BusyLabel';
 import { Z_INDEX } from '../theme';
 import { syncedAgo } from '../services/sheetSyncClient.js';
 import { driveCompany, driveIcon, drivePlace } from '../utils/driveLinks.js';
@@ -124,7 +125,7 @@ export function DriveSyncDialogs({ state, cardOpen, onCloseCard }) {
               <button type="button" className="hub-btn dialog-touch-pad" onClick={onCloseCard}>Close</button>
               {state.canPush && !link.syncOff && (
                 <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" disabled={saving} onClick={() => state.syncNow()}>
-                  {saving ? (<><Spinner size={14} color="currentColor" />Saving…</>) : `Sync to ${place} now`}
+                  <BusyLabel busy={saving} doing="Saving…">{`Sync to ${place} now`}</BusyLabel>
                 </button>
               )}
             </>

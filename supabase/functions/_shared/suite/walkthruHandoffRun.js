@@ -26,6 +26,9 @@ import { isDrawing, isPicture, pictureToPdf } from './picturePage.js';
 import {
   FILED_AS_META,
   PLOT_JOB_META,
+  ARRIVED_IN_META,
+  NO_PROJECT,
+  SENT_AT_META,
   WALK_DEVICES_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
   buildPageLocationsMeta,
@@ -992,6 +995,8 @@ async function sendDrawings({
   saves, openNow, supabase, walk, template, moduleId, categoryFor, entityId = null,
   addPdfToProject, pageSizes, openDoc, linkTemplate = null, newId, outlines = null,
   onProgress = null,
+  // The Project these drawings go in, kept on each one.
+  projectId = null,
   download = null,
   importMarkups = null,
   // linkPages({drawings, openDoc, jobId}): a link to a page that is in another file here goes to that file (pageLinks.js).
@@ -1297,6 +1302,10 @@ async function sendDrawings({
               const { devices } = jobDevices({ before: before?.[walk.walk.id], nodes: floorNodes, markers: handle.getSurveyMarkers?.(), jobIds, jobNodes });
               if (devices) handle.setMeta(WALK_DEVICES_META, { ...before, [walk.walk.id]: devices });
             }
+            // A walk read straight from Walkthru is as it is now.
+            if (walk.walk?.id && typeof handle.setMeta === 'function') handle.setMeta(SENT_AT_META, { ...handle.getMeta?.(SENT_AT_META), [walk.walk.id]: walk.sentAt || new Date().toISOString() });
+            const arrivedIn = projectId || NO_PROJECT;
+            if (typeof handle.setMeta === 'function' && handle.getMeta?.(ARRIVED_IN_META) !== arrivedIn) handle.setMeta(ARRIVED_IN_META, arrivedIn);
             const saidPages = (floorPageLocations || []).map((row) => String(Number(row?.page_index ?? row?.pageIndex) + 1));
             const prevMeta = typeof handle.getMeta === 'function' ? handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) : null;
             const hadPlaces = prevMeta && typeof prevMeta === 'object' && !Array.isArray(prevMeta);

@@ -30,6 +30,23 @@ export function onDocumentLink(open) {
   return () => { if (opener === open) opener = null; };
 }
 
+/**
+ * Open a document by its id alone, wherever it is now, for a link that names
+ * its Project too. Asks after `wait`, so the Project's own list goes first, and
+ * again until the document list is in. Returns the way to stop.
+ */
+export function openLinkedDocument(documentId, { wait = 1500, tries = 20, onAsked } = {}) {
+  let left = tries;
+  let timer = null;
+  const ask = () => {
+    left -= 1;
+    if (opener?.({ documentId: String(documentId), pageNumber: 1 })) onAsked?.();
+    else if (left > 0) timer = setTimeout(ask, 1000);
+  };
+  timer = setTimeout(ask, wait);
+  return () => clearTimeout(timer);
+}
+
 let waiting = null;
 
 /** True when this href is a document that opened in the app. */

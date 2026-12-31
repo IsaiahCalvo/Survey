@@ -16,6 +16,7 @@ import { connectForDrive, driveCall } from '../services/driveFilesClient.js';
 import { ClaimCodeBox } from './SheetSyncButton.jsx';
 import './SheetSyncButton.css';
 import { failureWords } from '../utils/failureWords.js';
+import BusyLabel from './BusyLabel';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 const isPlace = (folder) => String(folder || '').startsWith('~');
@@ -50,7 +51,7 @@ function useDriveConnect(connect) {
 
 // Under "Waiting for …": what to do, and a way back to the sign-in page when
 // the browser blocked its tab or the person closed it.
-function ConnectWaiting({ who, page }) {
+export function ConnectWaiting({ who, page }) {
   const link = page?.url ? <a className="sheet-sync-link" href={page.url} target="_blank" rel="noopener noreferrer">{page.blocked ? `Open ${who} sign-in` : 'Open it again'}</a> : null;
   if (page?.blocked) return <p className="sheet-sync-note" role="alert">Your browser stopped the sign-in window. {link}</p>;
   return <p className="sheet-sync-note">Say yes on the {who} page. Survey finishes on its own.{link ? <> Closed it? {link}</> : null}</p>;
@@ -392,7 +393,7 @@ export default function DriveFilePicker({ onPick, onClose, intoName = null, call
                 onChange={(e) => { setPasted(e.target.value); setPasteError(''); }}
               />
               <button type="submit" className="sheet-sync-btn" disabled={!pasted.trim() || Boolean(busy)}>
-                {busy === 'link' ? 'Opening…' : 'Open'}
+                <BusyLabel busy={busy === 'link'} doing="Opening…">Open</BusyLabel>
               </button>
             </div>
           </form>

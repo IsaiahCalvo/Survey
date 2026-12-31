@@ -41,8 +41,8 @@ test('no row of the project and file menus is left without an icon, and no two m
   assert.equal(menuIconFor('Manage team'), 'users');
   assert.notEqual(menuIconFor('Add member'), menuIconFor('Manage team'));
   // One icon for one thing: the app a row sends to or takes from.
-  assert.equal(menuIconFor('Send back to Plot'), 'sendToPlot');
-  assert.equal(menuIconFor('Add from Walkthru'), 'sendToWalkthru');
+  assert.equal(menuIconFor('Send back to Plot'), 'plotApp');
+  assert.equal(menuIconFor('Add from Walkthru'), 'walkthruApp');
   assert.equal(menuIconFor('Manage access'), 'settings');
 });
 

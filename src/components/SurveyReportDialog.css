@@ -1,0 +1,38 @@
+.survey-report-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 calc(-1 * var(--menu-item-pad-x));
+}
+
+.survey-report-dialog__row {
+  display: flex;
+  align-items: center;
+  gap: var(--menu-item-gap);
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--menu-item-pad-x);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-1);
+  font: var(--menu-font);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+
+.survey-report-dialog__row[aria-disabled='true'] { cursor: progress; }
+
+@media (hover: hover) and (pointer: fine) {
+  .survey-report-dialog__row:not([aria-disabled='true']):hover { background: var(--hover); }
+}
+
+.survey-report-dialog__row:not([aria-disabled='true']):is(:active, [data-press]) {
+  background: var(--pressed);
+  transition: none;
+}
+
+@media (pointer: coarse) {
+  .survey-report-dialog__row { min-height: 44px; }
+}

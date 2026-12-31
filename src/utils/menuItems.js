@@ -16,9 +16,9 @@ const ICON_BY_LABEL = [
   [/^edit details\b/i, 'editList'],
   [/^details\b/i, 'infoCircle'],
   // The app the file goes to (SUITE-RULES, "One icon for one thing").
-  [/^send to walkthru\b/i, 'sendToWalkthru'],
-  [/^send (back )?to plot\b/i, 'sendToPlot'],
-  [/^add from walkthru\b/i, 'sendToWalkthru'],
+  [/^send to walkthru\b/i, 'walkthruApp'],
+  [/^send (back )?to plot\b/i, 'plotApp'],
+  [/^add from walkthru\b/i, 'walkthruApp'],
   [/^(add|edit) labels?\b/i, 'tag'],
   [/^pdf tools\b/i, 'document'],
   [/^merge\b/i, 'pages'],

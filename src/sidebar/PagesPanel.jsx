@@ -39,7 +39,8 @@ import { pageHasTransform } from '../utils/disabledActions.js';
 import Icon from '../Icons';
 import { PageThumbsSkeleton } from '../components/Skeleton';
 import { useTooltip } from '../components/Tooltip';
-import { watchLightPopover } from '../components/dismissRules.js';
+import { swallowRestOfPress, watchLightPopover } from '../components/dismissRules.js';
+import { useHeldTab } from '../tabs/heldTab.js';
 import { placeAnchoredMenu } from '../utils/floatingUiGeometry.js';
 import { PageMenuList } from './PageActionsMenu.jsx';
 import { availableActions, buildPageMenuItems, runPageMenuAction } from './pageMenuItems.js';
@@ -1555,7 +1556,9 @@ const PagesPanel = ({
   }, []);
   useEffect(() => endDrag, [endDrag]);
 
+  const { lifted, meant } = useHeldTab(PAGE_DRAG_TOUCH_DELAY_MS);
   const handleDndStart = useCallback(({ active, activatorEvent }) => {
+    lifted();
     // A drop still on its way to the viewer goes first: this drag starts
     // from the real order.
     flushPendingDrop();
@@ -1572,7 +1575,7 @@ const PagesPanel = ({
     dragLiveRef.current = true;
     // Sheets and other gestures leave a live reorder alone (useMobileSheetMotion).
     setReorderLive(true);
-  }, [flushPendingDrop, mobileMode]);
+  }, [flushPendingDrop, lifted, mobileMode]);
 
   // Show `finalPages` now; run the page change once that frame is painted.
   const landDrop = useCallback((finalPages, run, nextSelection = null) => {
@@ -1598,12 +1601,23 @@ const PagesPanel = ({
     setTimeout(dispatch, 120);
   }, [pdfDoc]);
 
-  const handleDndEnd = useCallback(({ active, over }) => {
+  const handleDndEnd = useCallback((event) => {
+    const { active, over } = event;
     const start = dragStartRef.current;
     endDrag();
+    const source = pageByCardKey.get(active.id);
+    // A finger that rested on the page picked it up and never moved it: it
+    // still does what a tap does; held on, a tablet shows the page's menu.
+    const held = source ? meant(event) : null;
+    if (held) {
+      const finger = event.activatorEvent.touches?.[0];
+      swallowRestOfPress({ type: 'pointerup' });
+      if (held === 'menu' && !mobileMode) handleContextMenu({ preventDefault() {}, stopPropagation() {}, clientX: finger?.clientX ?? 0, clientY: finger?.clientY ?? 0 }, source);
+      else handlePageClick(source);
+      return;
+    }
     suppressClickRef.current = true;
     requestAnimationFrame(() => { suppressClickRef.current = false; });
-    const source = pageByCardKey.get(active.id);
     const target = over ? pageByCardKey.get(over.id) : null;
     const block = start?.block;
     if (import.meta.env?.DEV && typeof window !== 'undefined') {
@@ -1647,7 +1661,7 @@ const PagesPanel = ({
     // Phone: held and let go in place = the page goes back (owner
     // 2026-10-07: a hold is only ever a drag; the menu is a double-tap or
     // the "..." button).
-  }, [cardKeys, endDrag, landDrop, numPages, onReorderPages, pageByCardKey, sortableIds, visiblePages]);
+  }, [cardKeys, endDrag, handleContextMenu, handlePageClick, landDrop, meant, mobileMode, numPages, onReorderPages, pageByCardKey, sortableIds, visiblePages]);
 
   const dropAnimation = useMemo(() => (reducedMotion || !dropGlide ? null : {
     duration: DRAG_GLIDE.duration,

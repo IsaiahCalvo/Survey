@@ -75,6 +75,8 @@ import {
 import { useHomeExtras } from './homeLibraryData.js';
 import { RowsInTurn } from './rowsInTurn.js';
 import { KeepPlace, placeStyle } from './keepPlace.js';
+import { useListGlide } from '../utils/listGlide.js';
+import BusyLabel from '../components/BusyLabel';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
 import { clearDocumentsViewRequest, peekDocumentsViewRequest, publishDocumentsRail } from './documentsRail.js';
 import { HOME_VIEW_LABEL, HomeFilterButton, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
@@ -603,6 +605,10 @@ export default function DocumentsLedger({
     return arr;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapped, search, sortKey, sortDir, extrasOn, columnsOn, homeView, tagFilters, projectFilter, editedFilter, sharedViewsOn, tagsReady, homeExtras.sharedByMeIds, reviewOn, reviews, reviewFilter, user?.id, registerOn, infoById, register.extras, registerFilter]);
+  // A file that comes or goes lets the others glide; what the person typed, sorted or filtered shows at once.
+  const listChosen = useMemo(() => ({}), [search, sortKey, sortDir, homeView, tagFilters, projectFilter, editedFilter, reviewFilter, registerFilter, density]); // eslint-disable-line react-hooks/exhaustive-deps
+  useListGlide(listScrollRef, docs, listChosen);
+  useListGlide(mobileListRef, docs, listChosen);
   const mobileDetailDoc = docs.find((d) => d.id === mobileDetailId) || null;
 
   /* Idle thumbnail backfill (2026-09-23): fills missing thumbnails one at a
@@ -627,7 +633,7 @@ export default function DocumentsLedger({
   // An empty Home offers a made-up floor plan (useSampleDrawing.js).
   const { sampleBusy, trySample } = useSampleDrawing(onDropFiles, 'DocumentsLedger');
   const sampleAction = onDropFiles
-    ? { secondaryLabel: sampleBusy ? 'Opening sample…' : 'Try a sample drawing', onSecondary: trySample }
+    ? { secondaryLabel: <BusyLabel busy={sampleBusy} doing="Opening sample…">Try a sample drawing</BusyLabel>, onSecondary: trySample }
     : {};
   const backfillDocs = useMemo(() => docs.map((d) => d.raw), [docs]);
   useThumbnailBackfill(backfillDocs, { downloadDocument, hostRef: backfillHostRef });
@@ -1353,10 +1359,8 @@ export default function DocumentsLedger({
 
   /* KAL-73: cloud uploads run in the background after the picker closes; the
      Upload button is the one fixed point that can show that work honestly.
-     Ring + participle label, disabled until the bytes are durable. */
-  const uploadButtonBody = uploadBusy
-    ? (<><Spinner size={14} color="currentColor" />Uploading…</>)
-    : (<><Icon name="upload" size={12} />Upload</>);
+     A ring over the words, disabled until the bytes are durable. */
+  const uploadButtonBody = <BusyLabel busy={uploadBusy} doing="Uploading…">{onSuiteImport ? <><Icon name="plus" size={12} />New / Import</> : <><Icon name="upload" size={12} />Upload</>}</BusyLabel>;
   const searchLabel = tagsReady ? 'Search documents and labels' : 'Search documents';
   const actions = (
     <>
@@ -1379,7 +1383,7 @@ export default function DocumentsLedger({
       )}
       {(onSuiteImport || onUpload) && (
         <button className="btn primary documents-desktop-upload" data-home-new={onSuiteImport ? 'desktop' : undefined} disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? openNewImport() : onUpload()}>
-          {onSuiteImport && !uploadBusy ? <><Icon name="plus" size={12} />New / Import</> : uploadButtonBody}
+          {uploadButtonBody}
         </button>
       )}
     </>
@@ -1505,6 +1509,7 @@ export default function DocumentsLedger({
       <SwipeActionsRow key={`mobile-${d.id}`} label={d.name} disabled={docSelectMode} actions={documentSwipeActions(d)} className="mobile-doc-swipe">
       <div
         data-document-id={d.id}
+        data-glide={d.id}
         className={`mobile-doc-card${docSelectMode && isChecked ? ' is-selected' : ''}`}
         {...rowHold.props(d, !docSelectMode)}
         onPointerDown={(event) => {
@@ -1718,7 +1723,7 @@ export default function DocumentsLedger({
             <div>
               {/* KAL-907 round 4: the review and register chip rows moved
                   into the Filter popover (Review status, Sheet details). */}
-              {!viewIsEmpty && <div className={gridClass} style={{ ...ledgerHeader, display: 'grid', gridTemplateColumns: grid, position: 'sticky', top: 0, zIndex: 3 }}>
+              {!viewIsEmpty && mapped.length > 0 && <div className={gridClass} style={{ ...ledgerHeader, display: 'grid', gridTemplateColumns: grid, position: 'sticky', top: 0, zIndex: 3 }}>
                 {!showTiles && <span className="documents-ledger-head-check" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {docSelectMode && docs.length > 0 && (
                     <button
@@ -1838,6 +1843,7 @@ export default function DocumentsLedger({
                   <SwipeActionsRow key={d.id} label={d.name} disabled={docSelectMode} actions={documentSwipeActions(d)}>
                   <div
                     data-document-id={d.id}
+                    data-glide={d.id}
                     className={`documents-ledger-row ${gridClass}${isFilled ? ' is-selected' : ''}${isDragging ? ' is-dragging' : ''}${homeCols ? ` is-density-${density}` : ''}`}
                     // KAL-66: data-, not aria-selected - a plain div may not
                     // carry aria-selected (axe aria-allowed-attr); the row's
@@ -1855,6 +1861,7 @@ export default function DocumentsLedger({
                       if (event.key === 'Enter' && !docSelectMode && onOpenDocument) onOpenDocument(d.raw);
                       else event.currentTarget.click();
                     })}
+                    data-held-menu=""
                     onContextMenu={(event) => onDesktopRowContextMenu(event, d)}
                     onDoubleClick={(event) => {
                       if (docSelectMode || event.shiftKey || event.metaKey || event.ctrlKey) return;

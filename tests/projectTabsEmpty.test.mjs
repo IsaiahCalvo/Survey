@@ -36,7 +36,7 @@ test('Photos: no second Add photo over the empty state; the file input stays', (
 test('Clear search works on the first press, while the search field is still in use', () => {
   const shell = readFileSync(new URL('../src/home/HubShell.jsx', import.meta.url), 'utf8');
   const clear = readFileSync(new URL('../src/components/ClearSearch.jsx', import.meta.url), 'utf8');
-  assert.match(shell, /passthroughSelector=\{\['\[data-clear-search\]', dismissActionSelector\]/);
+  assert.match(shell, /passthroughSelector=\{searchBoxPasses\(dismissActionSelector\)\}/);
   assert.match(clear, /data-clear-search=""/);
 });
 

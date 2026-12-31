@@ -7,7 +7,8 @@
  * this site's /api, and a request that never got an answer while the device
  * says it is online. Not counted: 4xx (usually a normal "no" such as an
  * expired session), requests to anyone else, the crash reporter's own call,
- * and anything while offline.
+ * anything while offline, and a request cut off because the page itself was
+ * left or reloaded.
  *
  * The message is "METHOD /path -> status" with ids and query strings taken
  * out, so the same failure from different people groups together and no
@@ -55,6 +56,11 @@ export function installRequestErrorLog({
   const origins = [win.location?.origin, supabaseUrl].filter(Boolean);
   return onNetworkEntry((entry) => {
     const crash = requestErrorRecord(entry, { origins, online: win.navigator?.onLine !== false });
-    if (crash) record(crash);
+    if (!crash) return;
+    // Leaving or reloading a page cuts its open requests off with the same error
+    // as a dead connection, just before the page goes. A page still here a second
+    // later was not the reason.
+    if (entry.status) record(crash);
+    else win.setTimeout(() => record(crash), 1000);
   });
 }

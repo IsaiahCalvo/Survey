@@ -799,6 +799,9 @@ function SurveyApp() {
         javaScriptEnabled
         domStorageEnabled
         setBuiltInZoomControls={false}
+        // Android enlarges a page's words with the phone's own text size, the
+        // words drawn on a drawing too. An iPhone does not.
+        textZoom={100}
         allowsBackForwardNavigationGestures
         allowsInlineMediaPlayback
         // Survey media (owner 2026-10-01): the in-app audio recorder calls

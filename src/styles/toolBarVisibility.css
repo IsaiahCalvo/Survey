@@ -106,4 +106,3 @@ html[data-tool-bar-size="compact"] :is(#chrome-top-host, #chrome-sub-toolbar-hos
     font-size: 12px;
     cursor: pointer;
 }
-.toolbars-card__workspace-save button:disabled { opacity: 0.5; cursor: default; }

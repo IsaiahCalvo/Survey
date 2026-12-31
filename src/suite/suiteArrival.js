@@ -2,13 +2,15 @@
 // (KAL-1005): the Project's files and Templates are read first, the Template
 // rule (templateRule.js) answers what it can, and the person is asked only
 // about the rest. What happened is said in one line.
+import { everyRow } from '../../supabase/functions/_shared/suite/everyRow.js';
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
-import { FILED_AS_META, PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
+import { ARRIVED_IN_META, FILED_AS_META, NO_PROJECT, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds, templateVersions } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
+import { olderSend } from './olderSend.js';
 import { markInWalk, pageTitle } from './jobSheets.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
 import { checklistItems, sharedChecklist } from './typicalChecklists.js';
@@ -31,16 +33,18 @@ import { checklistItems, sharedChecklist } from './typicalChecklists.js';
 export async function readProjectFiles({ supabase, projectId, openDoc, templates = [], loose = null }) {
   const names = loose ? jobNames(loose.walk) : [];
   if (loose && !names.length) return { files: [], linkedTemplates: new Map() };
-  let query = supabase.from('documents').select('id, name, file_path, content_sha256, created_at');
-  query = loose ? query.is('project_id', null).eq('user_id', loose.userId) : query.eq('project_id', projectId);
-  const { data, error } = await query.eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
-    .order('created_at', { ascending: false });
+  const listed = (columns) => {
+    const query = supabase.from('documents').select(columns);
+    return loose ? query.is('project_id', null).eq('user_id', loose.userId) : query.eq('project_id', projectId);
+  };
+  const { data, error } = await everyRow(() => listed('id, name, file_path, content_sha256, created_at')
+    .eq('archived', false).is('user_archived_at', null).is('superseded_by', null)
+    .order('created_at', { ascending: false }));
   if (error) throw new Error(`Could not read ${loose ? 'your' : 'the Project’s'} files. Check your connection and try again.`);
   const linkedTemplates = new Map();
   const read = (rows) => readFiles({ supabase, rows, openDoc, templates, linkedTemplates });
   // What a walk names as the drawing it was made from can have a newer version here by now.
-  const replaced = supabase.from('documents').select('id, superseded_by, created_at');
-  const { data: before } = await (loose ? replaced.is('project_id', null).eq('user_id', loose.userId) : replaced.eq('project_id', projectId)).not('superseded_by', 'is', null);
+  const { data: before } = await everyRow(() => listed('id, superseded_by, created_at').not('superseded_by', 'is', null));
   const withEarlier = (files) => {
     const next = new Map((before || []).map((row) => [row.id, row.superseded_by]));
     const byId = new Map(files.map((file) => [file.id, file]));
@@ -100,8 +104,8 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
 export async function readLateFiles({ supabase, projectId, openDoc, templates = [], here, again = false }) {
   if (!projectId || !here?.files) return here;
   if (!again) {
-    const { data, error } = await supabase.from('documents').select('id').eq('project_id', projectId)
-      .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
+    const { data, error } = await everyRow(() => supabase.from('documents').select('id').eq('project_id', projectId)
+      .eq('archived', false).is('user_archived_at', null).is('superseded_by', null));
     if (error || !data) return here;
     const known = new Set(here.files.map((file) => file.id));
     if (data.length === known.size && data.every((row) => known.has(row.id))) return here;
@@ -117,10 +121,12 @@ export async function readLateFiles({ supabase, projectId, openDoc, templates = 
  */
 export async function refuseLocked({ supabase, projectId = null, userId, walk, here }) {
   if (!here?.files?.length || !walk) return;
-  let query = supabase.from('documents').select('id, name, user_id').is('superseded_by', null);
-  query = projectId ? query.eq('project_id', projectId) : query.is('project_id', null).eq('user_id', userId);
+  const listed = () => {
+    const query = supabase.from('documents').select('id, name, user_id').is('superseded_by', null);
+    return projectId ? query.eq('project_id', projectId) : query.is('project_id', null).eq('user_id', userId);
+  };
   // Read now, not when the window opened: the person may have unlocked it since. With no answer the send goes on.
-  const { data } = await query.not('locked_at', 'is', null);
+  const { data } = await everyRow(() => listed().not('locked_at', 'is', null));
   const locked = new Map((data || []).map((row) => [row.id, row]));
   const shut = here.files.filter(fromWalk(walk)).map((file) => locked.get(file.id)).filter(Boolean);
   if (shut.length) throw new Error(lockedWords(shut, userId));
@@ -135,40 +141,61 @@ export function lockedWords(rows, userId) {
 }
 
 /**
+ * The pages of this walk or job with nothing on them, such as a Schedule, that `files` has no drawing of. Each is known
+ * by its whole title ("G06 Cable and other Schedules" is not the page "Schedules") and the job that sent it (KAL-1055).
+ */
+function barePages(walk, files) {
+  const isPage = (file, title) => [file.name, file.filedAs].some((name) => name && endsWith(name, title) && /(^| - )(\S*\d\S* )?$/.test(wholeName(name).slice(0, -title.length)));
+  const bare = new Set(floorsOf(walk).filter((floor) => !devicesOn(floor).length && !marksOn(floor).length).map((floor) => pageTitle(wholeName(floor.name)))
+    .filter((title) => title && !files.some((file) => isPage(file, title))));
+  const jobIds = partsOf(walk).map((part) => part?.walk?.id).filter(Boolean);
+  return { bare, titleOf: (file) => (jobIds.some((id) => file.sentAt?.[id]) ? [...bare].find((title) => isPage(file, title)) || null : null) };
+}
+
+/**
  * A drawing of this walk or job that its owner put in Archive comes back out when the walk or job is sent again, with
  * what the crew filled in on it: a second one would have each device twice once the first is taken out by hand
  * (KAL-1055). One whose devices are on another drawing here by now stays where it is. Only its owner sees it there.
- * @returns {Promise<{here:object, names:Array<string>}>}  the files with the ones that came back
+ * One a newer send made is asked about first, unless the person said yes already (`olderSaid`): `older` names those, and
+ * nothing is restored.
+ * @returns {Promise<{here:object, names:Array<string>, older?:Array<object>}>}  the files with the ones that came back
  */
-export async function bringFromArchive({ supabase, projectId = null, userId, openDoc, templates = [], walk, here }) {
+export async function bringFromArchive({ supabase, projectId = null, userId, openDoc, templates = [], walk, here, olderSaid = false }) {
   const none = { here, names: [] };
   if (!here?.files || !userId || !walk) return none;
-  let query = supabase.from('documents').select('id, name, file_path, content_sha256, created_at, user_id, locked_at').eq('user_id', userId);
-  query = projectId ? query.eq('project_id', projectId) : query.is('project_id', null);
-  const { data, error } = await query.eq('archived', false).not('user_archived_at', 'is', null).is('archive_group_id', null).is('superseded_by', null)
-    .order('created_at', { ascending: false });
+  const { data, error } = await everyRow(() => {
+    const query = supabase.from('documents').select('id, name, file_path, content_sha256, created_at, user_id, locked_at').eq('user_id', userId);
+    return (projectId ? query.eq('project_id', projectId) : query.is('project_id', null))
+      .eq('archived', false).not('user_archived_at', 'is', null).is('archive_group_id', null).is('superseded_by', null)
+      .order('created_at', { ascending: false });
+  });
   if (error || !data?.length) return none;
   // With no Project it is everything the person has in Archive, so only what has a name of this walk or job is opened.
   const names = jobNames(walk);
-  const titles = titlesNotIn([], walk);
+  const { bare, titleOf } = barePages(walk, here.files);
+  const titles = [...titlesNotIn([], walk), ...bare];
   const rows = projectId ? data : data.filter((row) => names.some((name) => isNamedFor(row.name, name)) || titles.some((title) => endsWith(row.name, title)));
   const isOurs = fromWalk(walk);
   const sent = new Set(floorsOf(walk).flatMap((floor) => [...devicesOn(floor), ...marksOn(floor)]));
   const holds = (file) => [...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
     .filter((id) => sent.has(id));
   const linkedTemplates = new Map();
-  const put = (await readFiles({ supabase, rows, openDoc, templates, linkedTemplates })).filter(isOurs);
+  const put = (await readFiles({ supabase, rows, openDoc, templates, linkedTemplates })).filter((file) => isOurs(file) || titleOf(file));
   const taken = new Set(here.files.filter(isOurs).flatMap(holds));
   const back = [];
-  const wanted = (file) => { const ids = holds(file); return ids.length > 0 && !ids.some((id) => taken.has(id)); };
+  const wanted = (file) => { const ids = holds(file); return ids.length ? !ids.some((id) => taken.has(id)) : Boolean(titleOf(file)); };
   const shut = put.filter((file) => file.locked_at && wanted(file));
   if (shut.length) throw new Error(lockedWords(shut, userId));
+  const older = olderSaid ? [] : put.filter(wanted);
+  if (olderSend({ walk, files: older })) return { ...none, older };
   for (const file of put) {
     if (!wanted(file)) continue;
     const ids = holds(file);
+    const title = ids.length ? null : titleOf(file);
     const { data: restored, error: failed } = await supabase.rpc('restore_document', { p_document_id: file.id });
     if (failed || restored?.ok !== true) continue;
     back.push(file);
+    bare.delete(title);
     ids.forEach((id) => taken.add(id));
   }
   if (!back.length) return none;
@@ -185,8 +212,10 @@ export async function bringFromArchive({ supabase, projectId = null, userId, ope
  */
 export async function projectWithJob({ supabase, projectIds, openDoc, walk, inArchive = false }) {
   if (!projectIds.length) return null;
-  const query = supabase.from('documents').select('id, name, file_path, content_sha256, project_id').in('project_id', projectIds).eq('archived', false);
-  const { data, error } = await (inArchive ? query.not('user_archived_at', 'is', null) : query.is('user_archived_at', null)).is('superseded_by', null);
+  const { data, error } = await everyRow(() => {
+    const query = supabase.from('documents').select('id, name, file_path, content_sha256, project_id').in('project_id', projectIds).eq('archived', false);
+    return (inArchive ? query.not('user_archived_at', 'is', null) : query.is('user_archived_at', null)).is('superseded_by', null);
+  });
   if (error) return null;
   const names = jobNames(walk);
   const titles = titlesNotIn([], walk);
@@ -199,6 +228,56 @@ export async function projectWithJob({ supabase, projectIds, openDoc, walk, inAr
     if (found.size) return found.size === 1 ? [...found][0] : null;
   }
   return null;
+}
+
+/**
+ * The drawings of this walk or job that somebody moved from this Project to another one (KAL-1055). Sent again, each would
+ * come in as a new file with none of the crew's work. A set another Project got from a send of its own is not one of
+ * these: each drawing keeps where it arrived. One from before that was kept counts when the rest of its set is here.
+ * A set that came in with no Project, sent to a Project now, counts too: this person's own (`userId`), and so does one
+ * of it filed in a Project when the job is opened with no Project again. A Project with no name is no Project.
+ * @returns {Promise<{drawings:Array<object>, projects:Array<{id:string|null, name:string|null}>, all:boolean, ours:Array<object>}|null>}  `all`: none is left here
+ */
+export async function movedDrawings({ supabase, projectId = null, userId = null, openDoc, walk, here }) {
+  if (!here?.files) return null;
+  const isOurs = fromWalk(walk);
+  const ours = here.files.filter(isOurs);
+  const { bare, titleOf } = barePages(walk, here.files);
+  const titles = [...titlesNotIn(here.files, walk), ...bare];
+  if (!titles.length) return null;
+  const { data: mine } = await supabase.rpc('plot_my_projects');
+  const others = new Map((mine || []).filter((row) => row.project_id !== projectId && ['owner', 'editor'].includes(row.role)).map((row) => [row.project_id, row.name]));
+  const listed = () => supabase.from('documents').select('id, name, file_path, content_sha256, project_id').eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
+  // A send put this set here: a loose one beside it is another set.
+  const sentHere = ours.some((file) => file.arrivedIn === projectId);
+  const [inOthers, inNone] = await Promise.all([
+    others.size ? everyRow(() => listed().in('project_id', [...others.keys()])) : { data: [] },
+    projectId && userId && !sentHere ? everyRow(() => listed().is('project_id', null).eq('user_id', userId)) : { data: [] },
+  ]);
+  const names = jobNames(walk);
+  const rows = [...(inOthers.data || []), ...(inNone.data || [])].filter((row) => names.some((name) => isNamedFor(row.name, name)) || titles.some((title) => endsWith(row.name, title)));
+  if (!rows.length) return null;
+  const sent = new Set(floorsOf(walk).flatMap((floor) => [...devicesOn(floor), ...marksOn(floor)]));
+  const holds = (file) => [...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
+    .filter((id) => sent.has(id));
+  const taken = new Set(ours.flatMap(holds));
+  const cameHere = ({ project_id: at, arrivedIn }) => {
+    if (!projectId) return arrivedIn === NO_PROJECT;
+    if (!at) return true;
+    return arrivedIn && arrivedIn !== NO_PROJECT ? arrivedIn === projectId : ours.length > 0;
+  };
+  const drawings = [];
+  for (const file of await readFiles({ supabase, rows, openDoc, templates: [], linkedTemplates: new Map() })) {
+    const ids = isOurs(file) ? holds(file) : [];
+    const title = ids.length ? null : titleOf(file);
+    // A copy of a device shares its id, so one id that is here too doesn't say the drawing is.
+    if ((ids.every((id) => taken.has(id)) && !title) || !cameHere(file)) continue;
+    drawings.push(file);
+    bare.delete(title);
+    ids.forEach((id) => taken.add(id));
+  }
+  if (!drawings.length) return null;
+  return { drawings, projects: [...new Set(drawings.map((file) => file.project_id))].map((id) => ({ id: id || null, name: others.get(id) || null })), all: !ours.length, ours };
 }
 
 /** This person's own Projects in Archive: the only ones they can bring back. Only `id`, when given. */
@@ -249,6 +328,8 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         plotJob: handle.getMeta(PLOT_JOB_META) || null,
         filedAs: handle.getMeta(FILED_AS_META) || null,
         walkDevices: handle.getMeta(WALK_DEVICES_META) || null,
+        sentAt: handle.getMeta(SENT_AT_META) || null,
+        arrivedIn: handle.getMeta(ARRIVED_IN_META) || null,
         sentToPlot: handle.getMeta(SENT_TO_PLOT_META) || null,
         sentPages: handle.getMeta(SENT_PAGES_META) || null,
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),

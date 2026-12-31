@@ -5,6 +5,7 @@ import ValueSelect from '../components/ValueSelect.jsx';
 import { listExportKits } from '../services/exportFormats/registry.js';
 import { OWN_KIT_CHOICES, OWN_KIT_LIMITS, buildOwnKit, followsChecklistColumn, guessOwnKitMatches, isRowIdHeader, ownKitId, readSheetHeaders } from '../services/exportFormats/ownKits.js';
 import { failureWords } from '../utils/failureWords.js';
+import BusyLabel from '../components/BusyLabel';
 
 const LEAVE_OUT = '';
 
@@ -83,7 +84,7 @@ export default function OwnExcelLayoutDialog({ store, onSaved, onClose, lineName
         <>
           <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={state === 'saving'}>Cancel</button>
           <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={save} disabled={busy || !headers || !matched || !label.trim()}>
-            {state === 'saving' ? 'Saving…' : 'Save layout'}
+            <BusyLabel busy={state === 'saving'} doing="Saving…">Save layout</BusyLabel>
           </button>
         </>
       )}
@@ -97,7 +98,7 @@ export default function OwnExcelLayoutDialog({ store, onSaved, onClose, lineName
         onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ''; }}
       />
       <button type="button" className="hub-btn dialog-touch-pad own-layout__pick" onClick={() => fileRef.current?.click()} disabled={busy}>
-        {state === 'reading' ? 'Reading…' : headers ? 'Pick another spreadsheet' : 'Pick your spreadsheet (.xlsx)'}
+        <BusyLabel busy={state === 'reading'} doing="Reading…">{headers ? 'Pick another spreadsheet' : 'Pick your spreadsheet (.xlsx)'}</BusyLabel>
       </button>
       {headers ? (
         <>

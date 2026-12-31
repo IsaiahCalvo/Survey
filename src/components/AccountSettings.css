@@ -515,6 +515,14 @@
 /* "Privacy policy" at the end of a description: the calm underlined link
    (--link), as under the survey agent's notice. It was the browser's own
    link colour, the only purple words in the app. */
+.account-export-words {
+  display: grid;
+}
+
+.account-export-words > * {
+  grid-area: 1 / 1;
+}
+
 .account-pref-description a {
   color: var(--link);
 }

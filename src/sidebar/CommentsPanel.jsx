@@ -57,6 +57,7 @@ import { PIN_KIND_LABELS, pinCode } from '../utils/pagePins.js';
 import { failureWords } from '../utils/failureWords.js';
 import { marksHidden, setMarksHidden } from '../utils/marksHidden.js';
 import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from '../utils/keptWords.js';
+import { useListGlide } from '../utils/listGlide.js';
 import { loadFailedWords } from '../utils/loadFailedWords.js';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
@@ -361,11 +362,14 @@ export default function CommentsPanel({
   // The thread whose mark was last shown on the page (it stays marked).
   const [activeThreadId, setActiveThreadId] = useState(null);
   const listRef = useRef(null);
+  // Somebody's new thread or answer lets the others make room in one glide.
+  useListGlide(listRef, `${shown.map((thread) => `${thread.id}:${thread.replies.length}`).join()} ${Boolean(draft)} ${replyingTo}`, `${documentId} ${view}`);
   const userId = user?.id || null;
 
   // Start a comment on a mark, or show one from a link. A mark that already
   // has a thread opens that thread (reply box ready) instead of a second one,
-  // as Drawboard does; the request waits until the comments have loaded.
+  // as Drawboard does. Until the comments have loaded we can't know, so the box
+  // opens at once and what is typed in it goes along to the thread.
   const [pendingMarkRequest, setPendingMarkRequest] = useState(null);
   useEffect(() => {
     if (!focusRequest) return;
@@ -378,10 +382,22 @@ export default function CommentsPanel({
     }
   }, [focusRequest]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!pendingMarkRequest || status === 'loading' || status === 'idle') return;
+    if (!pendingMarkRequest || status === 'idle') return;
     const markId = String(pendingMarkRequest.markId);
     const existing = threads.find((t) => t.markId != null && String(t.markId) === markId);
+    const openBox = () => setDraft((open) => (open?.markId === markId ? open : { markId, pageNumber: Number(pendingMarkRequest.pageNumber) || pageNum || 1 }));
+    if (!existing && status === 'loading') {
+      if (canWrite) openBox();
+      return;
+    }
     setPendingMarkRequest(null);
+    const draftKey = keptWordsKey(userId, documentId, `panel-${markId}`);
+    const typed = existing && draft?.markId === markId ? readKeptWords(draftKey) : null;
+    if (typed && existing.root.resolvedAt) return; // nowhere to reply: the words stay in their own box
+    if (typed) {
+      keepWords(keptWordsKey(userId, documentId, `reply-${existing.id}`), typed);
+      dropKeptWords(draftKey);
+    }
     if (existing) {
       setDraft(null);
       setActiveThreadId(existing.id);
@@ -389,9 +405,20 @@ export default function CommentsPanel({
       if (canWrite && !existing.root.resolvedAt) setReplyingTo(existing.id);
       setHighlightId(existing.root.id);
     } else if (canWrite) {
-      setDraft({ markId, pageNumber: Number(pendingMarkRequest.pageNumber) || pageNum || 1 });
+      openBox();
     }
-  }, [pendingMarkRequest, status, threads, canWrite, pageNum]);
+  }, [pendingMarkRequest, status, threads, canWrite, pageNum]); // eslint-disable-line react-hooks/exhaustive-deps
+  const closeDraft = () => { setDraft(null); setPendingMarkRequest(null); };
+  // Comment pressed again while its box is open puts the caret back in the box
+  // (a box that opens takes it by itself).
+  useEffect(() => {
+    if (!focusRequest || focusRequest.commentId || !canWrite) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const box = listRef.current?.querySelector('[data-comment-draft] textarea') || listRef.current?.querySelector('textarea');
+      if (box && box !== document.activeElement) box.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest, canWrite]);
 
   // A linked comment in a resolved thread opens the Resolved list (and back),
   // once per link: later list changes never pull the list back to it.
@@ -623,7 +650,7 @@ export default function CommentsPanel({
   };
 
   const filter = threads.length > 0 ? (
-    <div className="comments-filter" role="group" aria-label="Show threads">
+    <div className="comments-filter" data-glide="filter" role="group" aria-label="Show threads">
       {[['open', 'Open', lists.open.length], ['resolved', 'Resolved', lists.resolved.length]].map(([key, label, count]) => (
         <button
           key={key}
@@ -670,16 +697,16 @@ export default function CommentsPanel({
             submitLabel="Post"
             autoFocus
             busy={busy}
-            onCancel={() => setDraft(null)}
+            onCancel={closeDraft}
             onSubmit={async (body, mentions) => {
               const ok = await post({ body, mentions, markId: draft.markId, pageNumber: draft.pageNumber });
-              if (ok) setDraft(null);
+              if (ok) closeDraft();
               return ok;
             }}
           />
         </div>
       )}
-      {status === 'loading' && threads.length === 0 && <div className="comments-empty">Loading comments…</div>}
+      {status === 'loading' && threads.length === 0 && !draft && <div className="comments-empty">Loading comments…</div>}
       {status === 'error' && (
         <div className="comments-empty">
           {loadFailedWords('Comments couldn’t load')}
@@ -703,6 +730,7 @@ export default function CommentsPanel({
           key={thread.id}
           className={`comments-thread${[thread.root, ...thread.replies].some((c) => c.id === highlightId) ? ' is-highlighted' : ''}${activeThreadId === thread.id ? ' is-active' : ''}${thread.root.resolvedAt ? ' is-resolved' : ''}`}
           data-comment-thread={thread.id}
+          data-glide={thread.id}
           data-comment-resolved={thread.root.resolvedAt ? 'true' : undefined}
           onClick={(event) => openThread(event, thread)}
         >

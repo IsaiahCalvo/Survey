@@ -55,6 +55,8 @@ function ovalIn(corners) {
   });
 }
 
+/** What a cloud's bumps are of their usual size, when its plan was made smaller or bigger with it on. */
+const cloudUnitOf = (a) => { const unit = num(a.data?.pdfCloudUnitScale, 1); return unit > 0 && Math.abs(unit - 1) > 0.001 ? round3(unit) : undefined; };
 const cloudOf = (a) => (num(a.data?.pdfCloudIntensity) > 0 ? num(a.data.pdfCloudIntensity) : undefined);
 const dashOf = (a) => {
   const style = cloudOf(a) ? 'solid' : lineStyleForDash(a.strokeDashArray, a.strokeWidth);
@@ -311,7 +313,7 @@ function markFormsOf(a, where) {
   const cloud = cloudOf(a);
   return [{
     ...drawn, ...(cloud ? { shape: 'cloud', outline: drawn.shape } : {}),
-    style: only({ ...drawn.style, dash: dashOf(a), cloud, hatch: hatchPatternOf(a) || undefined }),
+    style: only({ ...drawn.style, dash: dashOf(a), cloud, cloudUnit: cloud ? cloudUnitOf(a) : undefined, hatch: hatchPatternOf(a) || undefined }),
   }];
 }
 

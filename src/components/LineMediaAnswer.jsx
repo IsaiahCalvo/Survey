@@ -30,6 +30,7 @@ import { lineMediaAnswer, lineMediaOf } from '../services/lineMedia.js';
 import { isWaitForSignalError, listQueuedSurveyMedia, removeQueuedSurveyMedia, waitingFileWords } from '../services/surveyMediaUploadQueue.js';
 import { keepMarkerMedia } from '../services/waitingMarkerMedia.js';
 import { useWaitingMedia, WAITING_MEDIA_WORDS, withWaiting } from './useWaitingMedia.js';
+import BusyLabel from './BusyLabel';
 
 const stop = (e) => e.stopPropagation();
 
@@ -165,7 +166,7 @@ function SignaturePad({ title, phone, onSave, onClose }) {
         <div data-on-ground="" style={{ padding: '12px 14px', borderTop: '1px solid var(--border)', background: 'var(--surface-1)', display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button type="button" onClick={clear} disabled={!inked || saving} className="hub-btn" style={{ marginRight: 'auto' }}>Clear</button>
           <button type="button" onClick={onClose} className="hub-btn">Cancel</button>
-          <button type="button" onClick={save} disabled={!inked || saving} className="hub-btn hub-btn--primary">{saving ? 'Saving…' : 'Save'}</button>
+          <button type="button" onClick={save} disabled={!inked || saving} className="hub-btn hub-btn--primary"><BusyLabel busy={saving} doing="Saving…">Save</BusyLabel></button>
         </div>
       </div>
     </div>,
@@ -263,7 +264,7 @@ export default function LineMediaAnswer({ item, value, onCommit, phone = false, 
           </>
         ) : (
           <button type="button" className={buttonClass} disabled={!canEdit || busy} aria-label={`Sign ${label}`} onClick={(e) => { stop(e); setSigning(true); }}>
-            {busy ? 'Saving…' : 'Sign'}
+            <BusyLabel busy={busy} doing="Saving…">Sign</BusyLabel>
           </button>
         )}
         {signing && (

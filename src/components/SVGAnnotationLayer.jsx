@@ -115,7 +115,7 @@ import { shouldAutoSelectAfterCommit } from '../utils/autoSelectAfterCommit.js';
 import { canToolGrabSelection, isSelectFamilyTool, isSelectionGestureActive } from '../utils/selectModes.js';
 import { liftedMoveIndices as liftedMoveIndicesFor, liftTranslate } from '../utils/dragLift.js';
 import { createMarkWrapperCache, mapMarkWrappers, markWrapperIsLive } from '../utils/markWrapperCache.js';
-import { classifySelectionGrabTarget, isPageCalloutSelected, pageSelectionMarkGroups, resolvePagePress, textMarkUnderCalloutBand } from '../utils/toolPressRouting.js';
+import { classifySelectionGrabTarget, isPageCalloutSelected, pageSelectionMarkGroups, resolvePagePress, startsNextLine, textMarkUnderCalloutBand } from '../utils/toolPressRouting.js';
 import {
   clearOtherPageSelections, dropStashedSelection, hasOtherPageSelection, onOtherPageClear, peekStashedSelection,
   stashPageSelection,
@@ -1554,6 +1554,7 @@ const SVGAnnotationLayerBody = memo(({
       selectedMarkerIds: selectedSurveyMarkerIds,
       objects: annotations?.objects,
     }),
+    leavesToTool: (event, grip) => startsNextLine(event, grip, activeTool),
     onDoublePress: (info, event) => {
       const fake = {
         target: info.el,

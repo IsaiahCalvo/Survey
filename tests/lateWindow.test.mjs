@@ -18,6 +18,7 @@ const warmedAhead = async () => { while (timers.length) { timers.shift()(); awai
 
 const { act, createElement, Suspense } = await import('react');
 const { createRoot } = await import('react-dom/client');
+const { flushSync } = await import('react-dom');
 const { lateDialog, latePanel } = await import('../src/utils/lateWindow.js');
 const settle = () => act(async () => { for (let i = 0; i < 5; i += 1) await new Promise((done) => { setImmediate(done); }); });
 
@@ -52,6 +53,17 @@ test('a panel says why in its place, and fills in when the connection is back', 
   await act(async () => { dom.window.dispatchEvent(new dom.window.Event('online')); });
   await settle();
   assert.equal(host.textContent, 'the panel');
+});
+
+test('a panel whose code is already here shows in its first render, not after a stand-in', async () => {
+  online = true;
+  const Panel = latePanel(async () => ({ default: () => 'at once' }), 'Search');
+  await Panel.load();
+  const host = document.createElement('div');
+  const root = createRoot(host);
+  flushSync(() => root.render(createElement(Panel)));
+  assert.equal(host.textContent, 'at once');
+  root.unmount();
 });
 
 test('a fetch that fails while online never throws to the page', async () => {

@@ -4,9 +4,9 @@ name: Signed-in E2E
 # Supabase stack: every migration replayed from the repo, seeded test accounts,
 # the app served by Vite. How-to: docs/E2E-SIGNED-IN.md.
 #
-# INFORMATIONAL ONLY. Nothing depends on this workflow: deploy-production.yml
-# keys off "Build and tests" (ci.yml) by name, and this job must never be made a
-# required check without the owner's say-so.
+# INFORMATIONAL ONLY. "Build and tests" (ci.yml) calls it on pull requests only,
+# after its own checks; deploy-production.yml reads that workflow's runs on main.
+# This job must never be made a required check without the owner's say-so.
 #
 # Speed: the specs run one at a time against one database, so a single
 # machine took ~31 minutes. They now run split across the shard machines at
@@ -16,7 +16,8 @@ name: Signed-in E2E
 # runners cost nothing; each run holds one job slot per shard for ~20 minutes
 # (8 shards, 35 minute cap per shard: owner OK 2026-11-12).
 # It still skips Dependabot and drafts, runs only when a pull request touches
-# something the suite exercises, and cancels superseded runs.
+# something the suite exercises (scripts/ci-browser-tests.mjs), and a newer push
+# cancels it.
 
 on:
   workflow_dispatch:
@@ -51,33 +52,10 @@ on:
       perf_suite:
         description: 'Which profilers to run, comma-separated: open, link (share-link open), memory, profile (perf runs only)'
         default: 'open,memory,profile'
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'src/**'
-      - 'supabase/migrations/**'
-      - 'supabase/config.toml'
-      - 'scripts/e2e-local-supabase.mjs'
-      - 'scripts/e2e-fake-*.mjs'
-      - 'scripts/e2e-preview.config.mjs'
-      - 'tests/e2e-signed-in/**'
-      - 'playwright.e2e-signed-in.config.mjs'
-      - 'tests/e2e-speed/**'
-      - 'playwright.speed.config.mjs'
-      - 'scripts/perf/big-doc-seed.mjs'
-      - 'vite.config.js'
-      - 'viteEnvConfig.mjs'
-      - 'index.html'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/e2e-signed-in.yml'
-      # 2026-12-16 (KAL-944) — notes and unit tests kept beside the code in
-      # src/ change nothing the browser runs, so a PR that touches only those
-      # (and nothing listed above) skips the eight shards. Negations must stay
-      # last: GitHub applies the list in order.
-      - '!src/**/*.md'
-      - '!src/**/__tests__/**'
-      - '!src/**/*.test.*'
+  # 2026-12-30 (KAL-1077) — "Build and tests" (ci.yml) calls this on a pull
+  # request, once its unit tests and build are green. What starts it is in
+  # scripts/ci-browser-tests.mjs.
+  workflow_call:
 
 concurrency:
   group: e2e-signed-in-${{ github.ref }}
@@ -90,67 +68,8 @@ env:
   NODE_VERSION: '24'
 
 jobs:
-  # 2026-12-10 (KAL-922) — on a pull request, wait for this commit's "Build
-  # and tests" before starting the eight shards. A quick second push now
-  # cancels this one cheap job instead of eight shards that were on average
-  # 16 minutes in (25% of all E2E runner time, Dec 3-10, went to runs a newer
-  # push cancelled), and a commit whose unit tests or build fail does not
-  # spend ~170 runner-minutes here. Unit tests take ~3 minutes now. If the
-  # check cannot be read, or takes over 25 minutes, the suite runs anyway.
-  wait-for-unit-tests:
-    name: Wait for Build and tests
-    if: >-
-      github.event_name == 'pull_request'
-      && github.event.pull_request.draft == false
-      && github.triggering_actor != 'dependabot[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      actions: read
-      pull-requests: read
-    outputs:
-      run: ${{ steps.wait.outputs.run }}
-    steps:
-      - name: Wait for this commit's Build and tests
-        id: wait
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-          PR: ${{ github.event.pull_request.number }}
-        # Reads only the newest Build and tests run for this commit (a re-run
-        # keeps its run id, so the newest id is the one that counts) and waits
-        # while it is still going. A newer push to the pull request ends the
-        # wait, even when that push touched nothing this workflow watches (so
-        # no newer E2E run came to cancel this one).
-        run: |
-          for i in $(seq 1 100); do
-            head="$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha' 2>/dev/null || true)"
-            if [ -n "$head" ] && [ "$head" != "$SHA" ]; then
-              echo "A newer push replaced this commit, so the browser tests are skipped here."
-              echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
-            fi
-            state="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=pull_request&per_page=10" \
-              --jq '[.workflow_runs[]] | sort_by(.id) | last | if . == null then "" elif .status == "completed" then .conclusion else "pending" end' 2>/dev/null || true)"
-            case "$state" in
-              success) echo "Build and tests passed."; echo "run=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
-              failure|timed_out)
-                echo "Build and tests went red on this commit, so the browser tests are skipped."
-                echo "Fix that first; the next push runs them."
-                echo "run=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
-            esac
-            sleep 15
-          done
-          echo "No finished Build and tests after 25 minutes; running the suite anyway."
-          echo "run=true" >> "$GITHUB_OUTPUT"
-
   signed-in-e2e:
     name: Signed-in E2E (local Supabase) ${{ inputs.perf && 'perf' || format('{0}/{1}', matrix.shard, strategy.job-total) }}
-    needs: wait-for-unit-tests
-    if: >-
-      !cancelled()
-      && (github.event_name == 'workflow_dispatch'
-          || needs.wait-for-unit-tests.outputs.run == 'true')
     # Playwright 1.59 has no browsers for ubuntu-26.04, which ubuntu-latest
     # became in October 2026.
     runs-on: ubuntu-24.04
@@ -161,6 +80,11 @@ jobs:
       matrix:
         shard: ${{ inputs.perf && fromJSON('[1]') || fromJSON('[1, 2, 3, 4, 5, 6, 7, 8]') }}
     steps:
+      # The local Supabase listens on ports 54420 to 54480, which lie in the range
+      # Linux hands to outgoing connections. An install that still held one of them
+      # stopped the database from starting (PR 2932, "address already in use").
+      - name: Keep the local Supabase ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54420-54480
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7

@@ -8,6 +8,7 @@ import PasswordRequirements from '../components/PasswordRequirements';
 import { termsAcceptance } from '../legal/legalVersions';
 import { C } from '../uiPalette';
 import { finishAccountError } from './finishAccount';
+import BusyLabel from '../components/BusyLabel';
 
 const labelStyle = { display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0, fontSize: 12, fontWeight: 600, color: C.ink };
 const inputStyle = {
@@ -88,7 +89,7 @@ export default function FinishAccountCard({ user, updatePassword, updateProfile,
           background: accent || C.gold, color: 'var(--accent-text)', border: 0, borderRadius: 6,
           padding: '6px 14px', height: 30, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
         }}>
-          {busy ? 'Saving…' : 'Save and continue'}
+          <BusyLabel busy={busy} doing="Saving…">Save and continue</BusyLabel>
         </button>
       </div>
     </form>

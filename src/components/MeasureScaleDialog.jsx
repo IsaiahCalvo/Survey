@@ -16,6 +16,7 @@ import { readUnits } from '../utils/annotationPreferences.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { Icon } from '../home/HubShell';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useDialogGrow } from '../hooks/useDialogGrow.js';
 import { useDialogExit } from '../hooks/useMenuExit.js';
 import MotionPresence from './MotionPresence.jsx';
 import ValueSelect from './ValueSelect.jsx';
@@ -140,6 +141,7 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
       : custom ? (lengthHint(paper, paperUnit) || lengthHint(customReal, customUnit)) : null;
   const hintLine = <div id="measure-scale-hint" role="status" className="measure-scale__hint" data-measure-hint="true">{hint}</div>;
   useFocusTrap(cardRef, true, { onEscape: onCancel });
+  useDialogGrow(cardRef, true);
   const submit = (e) => {
     e.preventDefault();
     if (!scale) return;

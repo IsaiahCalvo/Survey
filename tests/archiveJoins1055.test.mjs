@@ -1,6 +1,7 @@
 // A drawing of a walk or Plot job in Survey's Archive between two sends (KAL-1055).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { arrivalWords, bringFromArchive } from '../src/suite/suiteArrival.js';
 import { readReturnDocuments } from '../src/suite/plotReturn.js';
 import { deletedJobDevices } from '../src/suite/walkSheets.js';
@@ -31,10 +32,10 @@ function store(docs) {
   };
   const openDoc = async (id) => {
     opened.push(id);
-    const { devices = [], job, sent = {} } = docs[id];
+    const { devices = [], job, sent = {}, sentBy = null } = docs[id];
     return {
       getSurveyMarkers: () => Object.fromEntries(devices.map((suiteId) => [`${id}-${suiteId}`, { suiteId, note: { text: 'Crew' } }])), getByPage: () => ({}),
-      getMeta: (key) => (key === PLOT_JOB_META && job ? { jobId: job, name: 'Hoboken', devices: sent } : null),
+      getMeta: (key) => (key === PLOT_JOB_META && job ? { jobId: job, name: 'Hoboken', devices: sent } : key === 'suite.sentAt' && sentBy ? { [sentBy]: '2026-12-30' } : null),
     };
   };
   return { supabase, openDoc, opened, restored };
@@ -95,4 +96,29 @@ test('a whole Project sent back to Plot leaves out what is in Archive, and calls
   const documents = await readReturnDocuments({ client: s.supabase, projectId: 'p', openDoc: s.openDoc });
   assert.deepEqual(documents.map((doc) => doc.documentId), ['b01']);
   assert.deepEqual([...deletedJobDevices(documents, 'job-1').keys()], ['cam-3']);
+});
+
+test('a page with nothing on it comes back by its whole title and the job that sent it', async () => {
+  const job = { ...walk, floors: [...walk.floors, { name: 'Schedules', nodes: [] }] };
+  const page = { archivedAt: at, sentBy: 'w1' };
+  const s = store({
+    old: { ...page, name: 'Harbor - G01 Schedules.pdf' }, longer: { ...page, name: 'Harbor - G06 Cable and other Schedules.pdf' },
+    another: { ...page, name: 'Harbor - Schedules.pdf', sentBy: 'w9' },
+  });
+  const here = files(['cam-1', 'cam-2']);
+  assert.deepEqual((await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk: job, here })).names, ['Harbor - G01 Schedules.pdf']);
+  const live = { ...here, files: [...here.files, { id: 'new', name: 'Harbor - G01 Schedules.pdf', markers: {}, markupJobs: [] }] };
+  assert.equal((await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk: job, here: live })).here, live, 'one is here already');
+});
+
+test('an older send of what is in Archive is asked about before anything is restored', async () => {
+  const s = store({ old: { archivedAt: at, devices: ['cam-1', 'cam-2'], sentBy: 'w1' } });
+  const from = { ...s, projectId: 'p', userId: 'me', here: files([]) };
+  const older = await bringFromArchive({ ...from, walk: { ...walk, sentAt: '2026-12-29T00:00:00Z' } });
+  assert.deepEqual([older.older.map((file) => file.name), older.names, s.restored], [['old.pdf'], [], []]);
+  assert.deepEqual((await bringFromArchive({ ...from, walk: { ...walk, sentAt: '2026-12-29T00:00:00Z' }, olderSaid: true })).names, ['old.pdf']);
+  assert.equal((await bringFromArchive({ ...from, walk: { ...walk, sentAt: '2026-12-31T00:00:00Z' } })).older, undefined, 'a newer send comes in at once');
+  const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dashboard, /if \(older\) return \{ older \};\s+const result = await send\(/);
+  assert.match(dashboard, /return await olderIsFine\(pick\.walk, done\.older\) \? await inTurn\(\) : null;/);
 });

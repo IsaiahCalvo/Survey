@@ -56,6 +56,7 @@ import { SHEET_KINDS, placementWords } from '../agent/sheetKind.js';
 import { decodePicture } from '../utils/heicPhoto.js';
 import './surveyAgentPanel.css';
 import { failureWords } from '../utils/failureWords.js';
+import BusyLabel from './BusyLabel';
 
 // What the agent learned per project (names, note wording), shared by every
 // panel so the item lookups see what a save just added.
@@ -1774,7 +1775,7 @@ export default function SurveyAgentPanel({
             {consentError ? <p className="survey-agent__status" role="alert">{consentError}</p> : null}
             <div className="survey-agent__suggestions">
               <button type="button" className="survey-agent__suggestion is-primary" disabled={consentSaving || !auth?.updateProfile} onClick={allowAi}>
-                {consentSaving ? 'Saving…' : 'Allow and continue'}
+                <BusyLabel busy={consentSaving} doing="Saving…">Allow and continue</BusyLabel>
               </button>
               <button type="button" className="survey-agent__suggestion" onClick={onClose}>
                 Not now
@@ -1865,7 +1866,7 @@ export default function SurveyAgentPanel({
                   {offer.state === 'open' || offer.state === 'adding' ? (
                     <div className="survey-agent__offer-actions">
                       <button type="button" className="survey-agent__suggestion is-primary" disabled={offer.state === 'adding'} onClick={() => answerOffer(entry, i, true)}>
-                        {offer.state === 'adding' ? 'Adding…' : 'Yes'}
+                        <BusyLabel busy={offer.state === 'adding'} doing="Adding…">Yes</BusyLabel>
                       </button>
                       <button type="button" className="survey-agent__suggestion" disabled={offer.state === 'adding'} onClick={() => answerOffer(entry, i, false)}>
                         No
@@ -1897,7 +1898,9 @@ export default function SurveyAgentPanel({
                   disabled={entry.reported === 'sending' || entry.reported === 'sent'}
                   onClick={() => reportEntry(entry)}
                 >
-                  {entry.reported === 'sent' ? 'Reported. Thanks' : entry.reported === 'failed' ? 'Could not report. Try again' : entry.reported === 'sending' ? 'Reporting…' : 'Report answer'}
+                  <BusyLabel busy={entry.reported === 'sending'} doing="Reporting…">
+                    {entry.reported === 'sent' ? 'Reported. Thanks' : entry.reported === 'failed' ? 'Could not report. Try again' : 'Report answer'}
+                  </BusyLabel>
                 </button>
               ) : null}
               {entry.summary ? (

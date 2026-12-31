@@ -21,6 +21,7 @@ import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';
 import { failureWords } from '../utils/failureWords.js';
 import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
+import { onSheetPanelRequest, takeSheetPanelRequest } from '../services/sheetPanelRequest.js';
 
 // While the survey is open. An Excel workbook's version moves within a
 // second or two of an edit, and checking it is one cheap read, so Excel is
@@ -382,7 +383,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
   return { status, busy, error, live, consentLink, connectNote, linking, connecting, connect, claimCode, link, folders, choose, putBackTab, chooseForLink, unlink, takeOver, relink, disconnect, syncNow, readAgain };
 }
 
-const GLYPH = { google: 'google', msgraph: 'microsoft' };
+const GLYPH = { google: 'googleSheets', msgraph: 'excel' };
 const WHO = { google: 'Google', msgraph: 'Microsoft' };
 
 // A button that keeps its words while it works: a spinner joins them and
@@ -673,6 +674,20 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
   // Viewers see the sheet's state; only owners and editors change anything.
   const canEdit = status?.role === 'owner' || status?.role === 'editor';
 
+  // Share's live sheet row opens this panel, once this button is on screen.
+  useEffect(() => {
+    if (!ready) return undefined;
+    let timer = null;
+    const take = () => {
+      if (!takeSheetPanelRequest(documentId)) return;
+      // The rail glides open first (--motion-panel): the panel measures its foot.
+      timer = setTimeout(() => setOpen(true), 260);
+    };
+    take();
+    const stop = onSheetPanelRequest(take);
+    return () => { clearTimeout(timer); stop(); };
+  }, [ready, documentId]);
+
   useEffect(() => {
     if (!open) return undefined;
     setView('main');
@@ -872,7 +887,7 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
         <div className="sheet-sync-body">
           {link.title && (
             <div className="sheet-sync-file">
-              <Icon name="document" size={16} color="var(--text-3)" />
+              <Icon name={GLYPH[linkProvider]} size={16} />
               <div className="sheet-sync-file__text">
                 <p className="sheet-sync-name">{excelLink ? `${link.title}.xlsx` : link.title}</p>
                 <p className="sheet-sync-meta">{excelLink ? where : 'Google Drive'}</p>
