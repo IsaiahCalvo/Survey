@@ -1,0 +1,92 @@
+/* The recorder of a Survey Marker's note and of New audio note
+   (SurveyMediaCapture.jsx). Pause and End recording look as they do on a walk
+   in Walkthru: a grey button and a red one, side by side. */
+.survey-media-recorder {
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  background: var(--panel-well);
+  border-radius: 8px;
+}
+
+.survey-media-recorder__line {
+  min-width: 0;
+  min-height: 28px;
+  padding-left: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.survey-media-recorder__dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  background: var(--text-3);
+  border-radius: 50%;
+}
+
+.survey-media-recorder__dot.is-live {
+  background: var(--danger);
+  animation: surveyMediaRecPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes surveyMediaRecPulse {
+  50% { opacity: 0.35; }
+}
+
+.survey-media-recorder__time {
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.survey-media-recorder__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.survey-media-recorder__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 6px;
+}
+
+/* .hub-btn gives each its rest, hover, press, focus and off looks. */
+.survey-media-recorder .survey-media-recorder__cancel {
+  height: 28px;
+}
+
+.survey-media-recorder .survey-media-recorder__pause,
+.survey-media-recorder .survey-media-recorder__stop {
+  height: 32px;
+  min-width: 0;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.survey-media-recorder .survey-media-recorder__actions svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+@media (pointer: coarse) {
+  .survey-media-recorder .survey-media-recorder__pause,
+  .survey-media-recorder .survey-media-recorder__stop { height: 44px; }
+  .survey-media-recorder .survey-media-recorder__cancel { height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .survey-media-recorder__dot.is-live { animation: none; }
+}
