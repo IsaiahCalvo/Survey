@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 const html = readFileSync(resolve('index.html'), 'utf8');
 
 test('the launch mark sits outside #root, so React never has to remove it', () => {
-  assert.match(html, /<div id="root"><div class="boot-frame" aria-hidden="true"><\/div><\/div>\s*<div class="boot-mark" aria-hidden="true"><svg viewBox="957 957 818 818">/);
+  assert.match(html, /<div id="root" data-viewer-scope><div class="boot-frame" aria-hidden="true"><\/div><\/div>\s*<div class="boot-mark" aria-hidden="true"><svg viewBox="957 957 818 818">/);
 });
 
 test('it shows on phone screens only while the boot frame is still in #root', () => {
