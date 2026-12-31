@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import {
   clearCrashReports, crashKindLabel, formatCrashReports, onCrashRecorded, readCrashReports,
 } from '../utils/crashLog';
+import { shortDate } from '../utils/dateWords.js';
 
 async function copyText(text) {
   try {
@@ -34,7 +35,7 @@ async function copyText(text) {
 const when = (iso) => {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso || '';
-  return date.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return shortDate(date, { time: true });
 };
 
 export default function CrashReportsPanel() {

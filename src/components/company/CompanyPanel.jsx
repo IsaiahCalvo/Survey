@@ -29,6 +29,7 @@ import './CompanyPanel.css';
 import { failureWords } from '../../utils/failureWords.js';
 import BusyLabel from '../BusyLabel';
 import useLoadAgainWhenBack from '../../hooks/useLoadAgainWhenBack.js';
+import { shortDate } from '../../utils/dateWords.js';
 
 const ROLE_OPTIONS = [
   { value: 'member', label: 'Member' },
@@ -42,7 +43,7 @@ const when = (iso) => {
   if (!iso) return '';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return shortDate(date, { time: true });
 };
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 

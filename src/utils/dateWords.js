@@ -22,3 +22,20 @@ export function dateWords(date, locale, options) {
   }
   return formatter.format(date);
 }
+
+/** Whole days on the calendar from one moment to a later one: 11 PM to 1 AM is one. */
+export function daysApart(ms, now = Date.now()) {
+  const day = (at) => { const d = new Date(at); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  return Math.round((day(now) - day(ms)) / 86400000);
+}
+
+/** "Nov 3" this year, "Nov 3, 2025" in another; `time` adds "2:14 PM". */
+export function shortDate(value, { now = Date.now(), time = false } = {}) {
+  const date = new Date(value);
+  return dateWords(date, undefined, {
+    month: 'short',
+    day: 'numeric',
+    ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }),
+    ...(time ? { hour: 'numeric', minute: '2-digit' } : {}),
+  });
+}
