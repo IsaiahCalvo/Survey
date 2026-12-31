@@ -11,6 +11,37 @@ export default [
     async run(t) { const { other, doc } = await shared(t, 'viewer', 'view'); const p = await t.openWindow({ user: other }); await t.openDoc(p, doc); await t.wait(1200); await t.draw(p, 'r', [0.2, 0.2, 0.4, 0.4]); await t.wait(2500); return t.share({ 'no mark': (await t.marks(p)).length === 0, 'nothing saved': (await t.saves(doc)) === 0, 'no page errors': !p.faults.length }); },
   },
   {
+    // Plot's view-only panels still offered changes (Dec 31); here Spaces told somebody with Pro to buy it.
+    name: 'a viewer is offered no change: words, keys, paste, drop, panels, menus', kind: 'works',
+    async run(t) {
+      const { owner, other, doc } = await shared(t, 'viewer', 'offer'); const checks = {};
+      const a = await t.openWindow({ user: owner }); await t.openDoc(a, doc); await t.draw(a, 'r', [0.1, 0.2, 0.3, 0.35]); await t.idle(a);
+      await t.draw(a, 't', [0.4, 0.2, 0.7, 0.3]); await a.keyboard.type('Owner words'); await t.idle(a); await t.settled(doc); await a.context().close();
+      const p = await t.openWindow({ user: other }); await t.openDoc(p, doc); await t.wait(1200); const before = JSON.stringify(await t.marks(p)); const saves = await t.saves(doc);
+      const press = async (x, y, how) => { const at = await t.at(p, x, y); await p.mouse[how === 'double' ? 'dblclick' : 'click'](at.x ?? at[0], at.y ?? at[1], how === 'right' ? { button: 'right' } : {}); await t.wait(400); };
+      const shows = (words) => p.evaluate((source) => { const re = new RegExp(source, 'i'); return [...document.querySelectorAll('button,[role=menuitem]')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.disabled && e.getAttribute('aria-disabled') !== 'true').map((e) => (e.getAttribute('aria-label') || e.innerText || '').trim()).filter((name) => re.test(name)); }, words);
+      await press(0.45, 0.23, 'double'); await t.wait(300); checks['a double-click opens no editor'] = !(await p.evaluate(() => document.activeElement?.matches('textarea,[contenteditable=true]'))); await p.keyboard.press('Escape');
+      await press(0.2, 0.2); for (const k of ['Delete', 'Control+a', 'Delete', 'Control+v', 'Control+d', 'Enter', 'Escape']) await t.key(p, k, 120);
+      await p.evaluate(async () => {
+        const c = document.createElement('canvas'); c.width = 60; c.height = 40; c.getContext('2d').fillRect(0, 0, 60, 40); const blob = await new Promise((ok) => { c.toBlob(ok); });
+        const data = () => { const d = new DataTransfer(); d.items.add(new File([blob], 'photo.png', { type: 'image/png' })); return d; };
+        document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data(), bubbles: true, cancelable: true }));
+        const page = document.querySelector('.survey-pdfjs-page-div'); const box = page.getBoundingClientRect(); const on = { bubbles: true, cancelable: true, clientX: box.x + 300, clientY: box.y + 300, dataTransfer: data() };
+        for (const type of ['dragenter', 'dragover', 'drop']) page.dispatchEvent(new DragEvent(type, on));
+      });
+      await t.wait(900); await p.keyboard.press('Escape'); await t.wait(300); // a dropped picture becomes a new document of their own, after a window that asks
+      await press(0.2, 0.27, 'right'); checks['right-click a mark'] = !(await shows('^(cut|delete|duplicate|edit|lock|group|arrange)')).length; await p.keyboard.press('Escape');
+      const offers = '^(new|add|create|rename|delete|insert|upgrade|edit|rotate|cut|paste|move)\\b(?! label)'; const own = /bookmark/i; // a bookmark they add is their own
+      for (const name of ['Pages', 'Bookmarks', 'Spaces', 'Layers', 'Library', 'Comments', 'Annotations']) {
+        const tab = t.button(p, new RegExp(`^${name}`)).first(); const shut = await shows(offers); await tab.click(); await t.wait(600);
+        const now = (await shows(offers)).filter((label) => !shut.includes(label) && !own.test(label)); checks[`${name} offers no change${now.length ? ` (${now.join(', ')})` : ''}`] = !now.length;
+        if (name === 'Pages') { await p.getByRole('button', { name: 'Page 1 actions' }).click(); await t.wait(400); const menu = (await shows(offers)).filter((label) => !shut.includes(label)); checks[`a page's menu${menu.length ? ` (${menu.join(', ')})` : ''}`] = !menu.length; await p.keyboard.press('Escape'); await t.wait(200); }
+        await tab.click(); await t.wait(350);
+      }
+      await t.wait(800); return t.share({ ...checks, 'marks as they were': JSON.stringify(await t.marks(p)) === before, 'nothing saved': (await t.saves(doc)) === saves, 'no page errors': !p.faults.length });
+    },
+  },
+  {
     name: 'an editor made viewer: told so, tools go, and come back', kind: 'works',
     async run(t) {
       const { other, doc } = await shared(t, 'editor', 'role'); const p = await t.openWindow({ user: other }); await t.openDoc(p, doc); await t.wait(1500); const checks = {}; await t.draw(p, 'r', [0.1, 0.1, 0.2, 0.2]); await t.idle(p); await t.settled(doc);
@@ -95,7 +126,7 @@ export default [
   {
     name: 'a browser that keeps no site data: says so, signs in, draws, and the mark reaches the server', kind: 'works',
     async run(t) {
-      if (t.ENGINE !== 'chromium') return t.right(true, 'Chromium only');
+      if (/webkit|firefox/.test(t.ENGINE)) return t.right(true, 'Chrome only');
       const user = await t.makeUser('keeps-nothing'); const doc = await t.makeDoc(user, { name: `No store ${Date.now() % 1e6}.pdf` }); const page = await t.keepsNothing(); const checks = {};
       try {
         await page.goto('/'); await t.button(page, 'Sign in').click(); await t.wait(600); checks['says what to change'] = /set to keep no site data/.test(await page.evaluate(() => document.body.innerText)); await t.picture(page, 'access-keeps-nothing');

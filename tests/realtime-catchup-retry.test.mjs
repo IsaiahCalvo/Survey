@@ -12,7 +12,9 @@ test('rejoin retries a missed mark after the read API recovers on a healthy sock
   let socketJoined = false;
   let tailReadsAfterRecovery = 0;
   let failedOnce = false;
+  let signedIn;
   const client = {
+    auth: { onAuthStateChange(cb) { signedIn = cb; } },
     from(table) {
       if (table === 'annotation_snapshots') {
         return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) };
@@ -52,6 +54,10 @@ test('rejoin retries a missed mark after the read API recovers on a healthy sock
     log.push({ seq: 1, client_id: 'writer', data: __test.bytesToPgHex(Y.encodeStateAsUpdate(author)) });
 
     socketJoined = true;
+    // A channel the server shut stays shut: the next join is a new channel, asked
+    // for at once when somebody signs in again (rowNotes.js).
+    signedIn('SIGNED_IN', { access_token: 'token' });
+    await delay(5);
     // The mark predates this join, so it can only arrive through a catch-up read.
     await onStatus('SUBSCRIBED');
     assert.equal(failedOnce, true);
