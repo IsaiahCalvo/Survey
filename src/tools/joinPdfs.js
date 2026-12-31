@@ -3,6 +3,7 @@
 // between its pages. Art the files repeat (a title block on every sheet) is
 // kept once. The way Walkthru joins a walk's plans (join-plans.ts there).
 // Pure pdf-lib, no DOM.
+import { readPageLabels, writePageLabels } from '../utils/pdfPageLabels.js';
 import {
   PDFArray, PDFBool, PDFDict, PDFHexString, PDFName, PDFNull, PDFNumber, PDFObjectCopier, PDFPage, PDFRawStream,
   PDFRef, PDFStream, PDFString, degrees,
@@ -299,7 +300,10 @@ function dropUnused(out) {
 export async function joinPages(out, parts) {
   const bookmarks = [];
   const taken = new Set();
+  const labels = [...(readPageLabels(out) || Array(out.getPageCount()).fill(null))];
   for (const { src, pages, name } of parts) {
+    const names = readPageLabels(src);
+    labels.push(...pages.map(({ index, blank }) => (blank ? null : names?.[index] || null)));
     openNamedPlaces(src);
     const copier = PDFObjectCopier.for(src.context, out.context);
     // A link names its page. Every page has its new number (or none, when it
@@ -346,6 +350,7 @@ export async function joinPages(out, parts) {
     else bookmarks.push({ dict: out.context.obj({ Title: PDFHexString.fromText(name) }), open: false, children: list });
   }
   writeBookmarks(out, bookmarks);
+  if (labels.some(Boolean)) writePageLabels(out, labels);
   dropUnused(out);
   shareEqualStreams(out.context);
 }

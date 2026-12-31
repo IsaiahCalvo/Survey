@@ -6,6 +6,7 @@ import { keepOwnPicturesEverywhere } from './pdfOwnPictures.js';
 import { applyFormFieldValuesToPdfDoc, collectFormFieldValues, fontsForAnswers } from './pdfFormFieldExport.js';
 import { PDF_APP_LAYER_STATE_KEY } from './pdfAppAnnotationMetadata.js';
 import { readPdfLibText } from './pdfLibValueReaders.js';
+import { readPageLabels, writePageLabels } from './pdfPageLabels.js';
 import { pdfTextString } from './pdfUnicodeText.js';
 import { keepTagInSight, normalizePresentationPdf, reflectPdfPagePresentations } from './pdfPagePresentation.js';
 
@@ -128,11 +129,13 @@ export async function withoutDeletedPages(src) {
 export async function keepOnlyPages(src, pages) {
   const doc = await PDFDocument.load(await toBytes(src), { ignoreEncryption: true, updateMetadata: false });
   const keep = new Set(pages);
+  const labels = readPageLabels(doc)?.filter((_, i) => keep.has(i + 1));
   const cut = dropPointersToCutPages(doc, doc.getPages().filter((_, i) => keep.has(i + 1)));
   for (let i = doc.getPageCount() - 1; i >= 0; i -= 1) {
     if (!keep.has(i + 1)) doc.removePage(i);
   }
   clearCutPages(doc, cut);
+  writePageLabels(doc, labels);
   const readJson = (key) => {
     try { return JSON.parse(readPdfLibText(doc.catalog.lookup(PDFName.of(key))) || 'null'); } catch { return null; }
   };
