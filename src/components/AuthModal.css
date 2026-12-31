@@ -142,6 +142,11 @@
   font-family: inherit;
 }
 
+/* Brought back into view, it keeps the title above it. */
+.auth-error,
+.auth-message {
+  scroll-margin-block: calc(env(safe-area-inset-top, 0px) + 82px) 16px;
+}
 /* Inline error — low-opacity danger background + danger border/text. */
 /* UX (KAL-72, revised 2026-10-02): the app's one calm alert (tokens.css
    --alert-*) — a soft destructive tint inside a thin red edge all the way
