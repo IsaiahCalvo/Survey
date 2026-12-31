@@ -3485,6 +3485,11 @@ const SVGAnnotationLayerBody = memo(({
   ]);
   // After the effect that reads it, on purpose: see finishPolyDraftRef above.
   useEffect(() => { finishPolyDraftRef.current = commitPolyDraft; }, [commitPolyDraft]);
+  // A page scrolled far away is put away, and its draft went with it: finish
+  // that one too.
+  useEffect(() => () => {
+    if (polyDraftRef.current) finishPolyDraftRef.current?.('finish', { select: false });
+  }, []);
 
   const cancelPolyDraft = useCallback(() => {
     if (!polyDraftRef.current) return false;

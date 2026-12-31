@@ -13,6 +13,23 @@ const TOOLS = { rectangle: 'r', ellipse: 'o', line: 'l', arrow: 'a', counter: 'c
 
 export default [
   {
+    name: 'a half-drawn path stays through Home and zoom, and is finished when its page is scrolled far away', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('marks'); const doc = await t.makeDoc(user, { name: `Half far ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(30) }); const page = await t.openWindow({ user });
+      await t.openDoc(page, doc); const checks = {}; let n = 0; const scroll = async (dy) => { await page.mouse.move(700, 500); for (let i = 0; i < 20; i += 1) { await page.mouse.wheel(0, dy); await t.wait(40); } };
+      const go = async (label, away, back, left) => {
+        const before = (await t.marks(page)).length; if (!await t.button(page, 'Polyline').isVisible().catch(() => false)) { await t.button(page, 'Shapes').first().click(); await t.wait(300); } await t.button(page, 'Polyline').first().click(); await t.wait(300);
+        for (const [x, y] of [[0.2, 0.3 + 0.12 * n], [0.4, 0.4 + 0.12 * n]]) { const a = await t.at(page, x, y); await page.mouse.click(a.x, a.y); await t.wait(320); }
+        n += 1; await away(); await t.wait(1200); await back(); await t.wait(1200); checks[`${label}: ${left ? 'still being drawn' : 'finished'}`] = Boolean(await page.locator('[data-poly-draft-action]').count()) === left;
+        await t.key(page, 'Enter', 400); checks[`${label}: one mark more`] = (await t.marks(page))?.length === before + 1; await t.key(page, 'Escape', 200);
+      };
+      await go('scroll', () => scroll(1000), () => scroll(-1000), false);
+      await go('Home', () => page.getByText('Home', { exact: true }).first().click(), () => page.getByText(/^Half far \d/).filter({ visible: true }).first().click(), true);
+      await go('zoom', async () => { for (let i = 0; i < 6; i += 1) await t.key(page, 'Control+=', 200); }, () => t.key(page, 'Control+0', 500), true);
+      return t.share(checks);
+    },
+  },
+  {
     // One slip onto another tool used to lose every corner, with no Undo.
     name: 'a half-drawn path is kept when another tool is picked', kind: 'works',
     async run(t) {
