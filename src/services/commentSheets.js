@@ -4,28 +4,34 @@
 import { useSyncExternalStore } from 'react';
 import { placeComments, savedPlace } from '../utils/commentSheets.js';
 
-const EMPTY = Object.freeze({ keys: null, settled: false, canComment: false, canEdit: false });
-const states = new Map(); // documentId -> { keys, settled, canComment, canEdit }
+const EMPTY = Object.freeze({ keys: null, turns: null, settled: false, canComment: false, canEdit: false });
+const states = new Map(); // documentId -> { keys, turns, settled, canComment, canEdit }
 const seenByDocument = new Map(); // documentId -> Map(comment id -> sheet key)
+const pinTurnsByDocument = new Map(); // documentId -> Map (`seen` in utils/pinTurns.js)
 const rowsByDocument = new Map(); // documentId -> the rows last loaded
 const movesByDocument = new Map(); // documentId -> { id: { from, page } } (placeComments)
 const listeners = new Set();
 
 export const getCommentSheets = (documentId) => states.get(documentId) || EMPTY;
 
-/** `keys`: commentSheetKeys of the pages shown; `settled` once the saved page list is on screen. */
+/** `keys`: commentSheetKeys of the pages shown; `turns`: how they are turned (pageViewTurns); `settled` once the saved page list is on screen. */
 export function setCommentSheets(documentId, next) {
   if (!documentId) return;
   const now = getCommentSheets(documentId);
   if (JSON.stringify(now) === JSON.stringify(next || EMPTY)) return;
   if (next) states.set(documentId, next);
-  else { states.delete(documentId); seenByDocument.delete(documentId); rowsByDocument.delete(documentId); movesByDocument.delete(documentId); }
+  else { states.delete(documentId); seenByDocument.delete(documentId); pinTurnsByDocument.delete(documentId); rowsByDocument.delete(documentId); movesByDocument.delete(documentId); }
   for (const listener of listeners) listener();
 }
 
 export function seenCommentSheets(documentId) {
   if (!seenByDocument.has(documentId)) seenByDocument.set(documentId, new Map());
   return seenByDocument.get(documentId);
+}
+
+export function seenPinTurns(documentId) {
+  if (!pinTurnsByDocument.has(documentId)) pinTurnsByDocument.set(documentId, new Map());
+  return pinTurnsByDocument.get(documentId);
 }
 
 export const setCommentRows = (documentId, comments) => { if (documentId) rowsByDocument.set(documentId, comments || []); };
