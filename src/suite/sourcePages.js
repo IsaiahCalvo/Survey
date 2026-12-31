@@ -248,6 +248,16 @@ function onSourcePages(handle, value, records, sizes, { pages: listed = records,
   };
 
   return Object.assign(Object.create(handle), {
+    /** A spot on a page as shown, as the other app has it: the same shape as a marker. Null on a page made here. */
+    spotToSource(marker) {
+      const src = sourceOf().get(marker.pageNumber);
+      return src == null ? null : markerToSource(marker, src, places.get(src));
+    },
+    /** The other way. Null when the page is off the drawing here. */
+    spotToShown(marker) {
+      const place = places.get(marker.pageNumber);
+      return place ? markerToShown(marker, marker.pageNumber, place) : null;
+    },
     getMeta(key) {
       // Read through here the pages are the ones the other app has.
       if (key === PAGE_RECORDS_META_KEY) return null;

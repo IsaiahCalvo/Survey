@@ -27,6 +27,8 @@ import {
 
 /** Every move of a plan on this drawing, oldest first: work that comes late on an older version follows them (services/lateVersionWork.js). */
 export const PLAN_MOVES_META = 'suite.planMoves';
+/** On a sheet that took a many-page file's place: the page of it that this is, and the way its plan went. */
+export const PAGE_FROM_META = 'suite.pageFrom';
 
 const positive = (value) => Number.isFinite(value) && value > 0;
 
@@ -418,8 +420,12 @@ export function openWalkPages({ floors, files, openDoc, jobId, newestOf = (id) =
       if (!step) { await close(); return null; }
 
       const went = bringPage({ old, from: from.pageNumber, handle, to: pageNumber, step });
-      if (newestOf(from.documentId) === documentId) { await close(); return null; }
       const to = { documentId, pageNumber, ...frames, moves: (handle.getMeta(PLAN_MOVES_META) || []).length };
+      if (newestOf(from.documentId) === documentId) {
+        handle.setMeta(PAGE_FROM_META, { ...to, documentId: from.documentId, fromPage: from.pageNumber });
+        await close();
+        return null;
+      }
       return Object.assign(async () => {
         try {
           leavePage({ old, from: from.pageNumber, went, to });
@@ -435,6 +441,8 @@ export function openWalkPages({ floors, files, openDoc, jobId, newestOf = (id) =
     } catch (error) { await close(); throw error; }
   };
   return Object.assign(takePage, {
+    /** The drawings that pages went away from. */
+    left: () => [...taken],
     opens: (floor) => pages.has(floor),
     done: async () => {
       for (const documentId of taken) {
