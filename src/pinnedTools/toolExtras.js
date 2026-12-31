@@ -18,7 +18,7 @@ const CLOUD_TOOLS = new Set(['rect', 'ellipse', 'polygon', 'text', 'callout']);
 export function readToolExtras(tool, io) {
   const more = {};
   if (tool === 'eraser') more.mode = io.eraserMode;
-  if (tool === 'pen') more.penType = getPenType();
+  if (tool === 'pen' || tool === 'highlighter') more.penType = getPenType();
   if (tool === 'line' || tool === 'arrow') {
     const { start, end } = getLineEndingDefaults(tool);
     more.startHead = start;
@@ -35,7 +35,7 @@ export function readToolExtras(tool, io) {
 export function writeToolExtras(tool, more, io) {
   if (!more) return;
   if (tool === 'eraser' && (more.mode === 'entire' || more.mode === 'partial')) io.setEraserMode(more.mode);
-  if (tool === 'pen') setPenType(more.penType);
+  if (tool === 'pen' || tool === 'highlighter') setPenType(more.penType);
   if (tool === 'line' || tool === 'arrow') {
     setLineEndingDefault(tool, 'start', more.startHead);
     setLineEndingDefault(tool, 'end', more.endHead);

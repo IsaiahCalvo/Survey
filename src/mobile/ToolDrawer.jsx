@@ -771,6 +771,24 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
     arrowheadOptions, arrowEndsValue, applyArrowEnds, canResizeRotate, sheetPreview,
     colorPickerConfig,
   } = settings;
+  // The picker and the counts stand in the drawer's place. Coming back, focus
+  // goes to what opened them, or to the sheet: left on a button that is gone,
+  // Escape, Tab and VoiceOver would start from the page behind.
+  const headerRef = useRef(null);
+  const openerRef = useRef(null);
+  const away = Boolean(colorPickerConfig) || countsOpen;
+  const goAway = (open) => { openerRef.current = document.activeElement; open(); };
+  useEffect(() => {
+    const opener = away ? null : openerRef.current;
+    if (!away && !opener) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const sheet = headerRef.current?.closest('[role="dialog"]');
+      // The sheet first: a row still fading in can't take focus yet.
+      sheet?.focus({ preventScroll: true });
+      if (sheet?.contains(opener)) opener.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [away]);
   return (
     <>
       {/* Owner 2026-09-30: no close X - a tap outside or a swipe down
@@ -778,7 +796,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
           Owner 2026-10-02 (Test 19): the title is the tool's name and
           nothing under it - "Focused on Shape" named a tab, not the tool,
           and read wrong on a pen. */}
-      <header className="mobile-tool-sheet__header">
+      <header ref={headerRef} className="mobile-tool-sheet__header">
         <strong>{sheetTitle}</strong>
         {/* Shape / Text only for the text box and callout - the two tools
             that have both a box and the words in it. On the title's line,
@@ -841,7 +859,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
                 swatchLabel={(color) => `Set Text color ${color}`}
                 customLabel="Open Text color picker"
                 onPick={(color) => updateTextDefaults({ fontColor: composeTextColor(color, textColor.opacity) })}
-                onCustom={() => setColorPicker('textColor')}
+                onCustom={() => goAway(() => setColorPicker('textColor'))}
               />
               {/* The text colour carries its opacity (UX 2026-09-23); the
                   picker's floor is 5%, so this slider's is too. */}
@@ -946,7 +964,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
                 swatchLabel={(color) => `Set ${channelWord ? `${channelWord} color` : 'color'} ${color}`}
                 customLabel={`Open ${channelWord ? `${channelWord} color` : 'color'} picker`}
                 onPick={applyShapeColor}
-                onCustom={() => setColorPicker(shapeSection)}
+                onCustom={() => goAway(() => setColorPicker(shapeSection))}
               />
               {typeof channelOpacityHandler === 'function' && (
                 <SheetOpacitySlider
@@ -1120,7 +1138,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
               <SheetSection>
                 {tool === 'counter' && (
                   <SheetRow label="Count" className="is-count">
-                    <SheetCountButton api={api} onOpen={() => setCountsOpen(true)} />
+                    <SheetCountButton api={api} onOpen={() => goAway(() => setCountsOpen(true))} />
                   </SheetRow>
                 )}
                 {/* A selected line / polygon / polyline / counter can

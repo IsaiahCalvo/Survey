@@ -798,3 +798,15 @@ html[data-theme='light'] .mobile-pdf-sheet {
 .rail-flyout__sheet-body::-webkit-scrollbar { display: none; }
 .rail-flyout--sheet .rail-flyout__row { min-height: 44px; padding: 0 2px; font: 400 14px/20px var(--sheet-font); }
 .rail-flyout--sheet .page-grid-settings { padding: 8px 2px; }
+
+/* ---- a phone on its side ---------------------------------------------------- */
+
+/* Little height, twice the width: the drawing and its colour stand on the left,
+   the rest on the right, so nothing scrolls out of sight. */
+@media (min-width: 640px) and (max-height: 499px) {
+  .mobile-tool-sheet.mobile-tool-sheet { min-height: 300px; max-height: calc(100dvh - 48px); }
+  .mobile-pdf-text-defaults__scroll { display: block; columns: 2; column-gap: 32px; }
+  .mobile-tool-sheet__section { break-inside: avoid; }
+  .mobile-tool-sheet__preview { break-inside: avoid; }
+  .mobile-tool-sheet__preview > svg { max-height: 84px; }
+}
