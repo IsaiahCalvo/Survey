@@ -322,7 +322,7 @@ export function jobToWalk(manifest, library = []) {
       origin_page_id: tracked ? clean(page.pageId) : null,
       ...(tracked && raw.taken && typeof raw.taken === 'object' ? { taken: raw.taken } : {}),
       // What the walk last told Plot of it, and when, for a walk that comes here by itself too.
-      ...(tracked && clean(job.walkSentAt?.[raw.walk?.from]) ? { walk_said: { id: clean(job.walkIds?.[raw.walk.from]), at: clean(job.walkSentAt[raw.walk.from]), location: clean(raw.walk.location) || '', note: clean(raw.walk.note) || '' } } : {}),
+      ...(tracked && clean(job.walkSentAt?.[raw.walk?.from]) ? { walk_said: { id: clean(job.walkIds?.[raw.walk.from]), at: clean(job.walkSentAt[raw.walk.from]), location: clean(raw.walk.location) || '', note: clean(raw.walk.note) || '', ...(Array.isArray(raw.walk.media) ? { media: raw.walk.media.map(clean).filter(Boolean), mediaAt: clean(job.walkMediaAt?.[raw.walk.from]) || clean(job.walkSentAt[raw.walk.from]) } : {}) } } : {}),
     });
   };
   for (const item of list(manifest?.items)) addNode(item, { tracked: true });
