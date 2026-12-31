@@ -103,6 +103,10 @@ export function acceptTemplateVersion(binding, latest, useLatest) {
     ? { used: true, snapshot: JSON.parse(JSON.stringify(latest)), fingerprint: templateFingerprint(latest), reviewedFingerprint: null }
     : { ...binding, reviewedFingerprint: templateFingerprint(latest) };
 }
+/** The person saw this change to the template and chose to keep the older version. */
+export function keepsTemplateVersion(binding, latest) {
+  return Boolean(binding?.used && latest && binding.reviewedFingerprint) && binding.reviewedFingerprint === templateFingerprint(latest);
+}
 
 export function isRetainedSurveyTemplate(binding, active, latest) {
   return Boolean(binding?.used && active && latest && active.id === latest.id

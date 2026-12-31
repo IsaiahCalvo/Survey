@@ -3125,7 +3125,33 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (home === false) return null;
     return home ? arrivalIn(walk, home) : arrival;
   };
+  // With no account a job file opens on this device, as a PDF does (KAL-1074).
+  const openJobOnDevice = async ({ walk, template, categoryFor, onStep = null }) => {
+    const [{ putJobOnDevice }, { sendWalkToProject, readPdfPageSizes }, { readJobOutlines }, { importReturnedMarkups }, { linkPages }, { movePlan }, { deviceFiles, DEVICE_ACTOR_ID }, { openAnnotationDoc }] = await Promise.all([
+      import('./suite/jobOnDevice.js'), import('./suite/walkthruHandoffRun.js'), import('./suite/jobOutlines.js'), import('./suite/jobMarkupImport.js'),
+      import('./suite/pageLinks.js'), import('./suite/planMove.js'), import('./services/deviceFiles.js'), import('./services/annotationDocSync.js'),
+    ]);
+    const result = await putJobOnDevice({
+      walk, template, categoryFor, onStep, noRoom: NO_ROOM_ON_DEVICE,
+      steps: {
+        sendWalkToProject, importMarkups: importReturnedMarkups, linkPages, movePlan,
+        pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs), outlines: (blob, nodes) => readJobOutlines(blob, nodes, loadPdfjs),
+      },
+      device: {
+        list: () => deviceFiles().list(),
+        read: (id) => deviceFiles().read(id),
+        keep: async (file) => keepFileOnDevice(file, { pageCount: await countPdfPages(new Uint8Array(await file.arrayBuffer())).catch(() => null) }),
+        openDoc: (documentId) => openAnnotationDoc({ documentId, supabase: null, actorUserId: DEVICE_ACTOR_ID, enableRealtime: false }),
+      },
+    });
+    if (template?.id) for (const doc of result.documents) rememberLastSurveyTemplate(doc.documentId, template.id);
+    return result;
+  };
   const arrive = async (walk, toProject) => {
+    const noAccount = !user?.id || user.is_anonymous;
+    // With no Template there is no Category to pick: the file opens as a
+    // drawing, and its devices wait on it.
+    const asDrawing = noAccount && !templates?.length;
     const arrival = await arrivalIn(walk, toProject);
     if (!arrival) return null;
     if (!await olderIsFine(walk, arrival.here.files)) return null;
@@ -3133,17 +3159,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const drawings = drawingCount(walk);
     let step = 0;
     const onStep = (at = null) => { if (!at) step += 1; setArrivingWords(addingWords({ step, drawings, job: Boolean(walk.download), ...at })); };
-    const send = (answer) => asOneUpload(walk.download ? sendJobFile : sendWalkthruWalk)({ walk, project, here: arrival.here, ...(walk.download ? { direct: true } : {}), ...answer, said: true });
-    const result = arrival.plan.waiting.length
+    const send = (answer) => noAccount ? openJobOnDevice({ walk, ...answer }) : asOneUpload(walk.download ? sendJobFile : sendWalkthruWalk)({ walk, project, here: arrival.here, ...(walk.download ? { direct: true } : {}), ...answer, said: true });
+    const result = arrival.plan.waiting.length && !asDrawing
       ? await new Promise((resolve) => { setArrivalAsk({ ...arrival, send, resolve }); })
       : await send({ template: arrival.plan.template, categoryFor: arrival.plan.categoryFor, onStep }).finally(() => setArrivingWords(''));
     if (!result) return null;
     if (!result.documents.length) throw new Error('No PDF drawings could be imported.');
     const withDevices = new Set(walk.floors.filter((floor) => floor.nodes?.length).map((floor) => floor.id));
-    openWithSurvey(...result.documents.filter((doc) => withDevices.has(doc.floorId)).map((doc) => doc.documentId));
+    if (!asDrawing) openWithSurvey(...result.documents.filter((doc) => withDevices.has(doc.floorId)).map((doc) => doc.documentId));
     const { arrivalWords } = await import('./suite/suiteArrival.js');
     const { text, tone } = arrivalWords(result, result);
     showToast(text, tone, tone === 'warn' || text.length > 90 ? { duration: 10000 } : undefined);
+    // One drawing opens at once, as a PDF does with no account.
+    const files = noAccount ? [...new Set(result.documents.map((doc) => doc.documentId))] : [];
+    if (files.length === 1) {
+      const opened = await openDeviceFile({ id: files[0] });
+      if (opened) onDocumentSelect(opened);
+    }
     return { ...result, project };
   };
   const closeArrivalAsk = (result = null) => {
@@ -3775,7 +3807,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const importSuiteLocal = async (file) => {
     const project = suiteImport.project;
     if (/\.kvjob$/i.test(file.name)) {
-      if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
       return Boolean(await importSuiteJob(file, project));
     }
     let failure;
