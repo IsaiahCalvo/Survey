@@ -90,7 +90,12 @@ const PIN_KIND_WORDS = Object.freeze({
 export function matchPinKinds(query, { includeImage = false, more = null } = {}) {
   const extra = more ? moreKinds.filter(more) : [];
   const image = includeImage ? [INSERT_IMAGE_PIN_KIND] : [];
-  const pool = extra.length || image.length ? [...offeredKinds, ...image, ...extra] : offeredKinds;
+  // Image leads the Insert tools, also where the app hands in Insert tools of its own.
+  const insertAt = offeredKinds.findIndex((kind) => kind.group === INSERT_IMAGE_PIN_KIND.group);
+  const at = insertAt < 0 ? offeredKinds.length : insertAt;
+  const pool = extra.length || image.length
+    ? [...offeredKinds.slice(0, at), ...image, ...offeredKinds.slice(at), ...extra]
+    : offeredKinds;
   const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return pool;
   const found = pool.filter((kind) => {

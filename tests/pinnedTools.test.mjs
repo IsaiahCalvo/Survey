@@ -365,7 +365,7 @@ test('the Pin a tool search matches names, groups and everyday words', async () 
 
 test('Pin a tool sorts its tools into the tool bar\'s groups, and a measure pin picks its kind up', async () => {
   const { matchPinKinds, pinGroupsOf, pinKind } = await import('../src/pinnedTools/pinnedTools.js');
-  const { MORE_PIN_KINDS } = await import('../src/pinnedTools/morePinKinds.js');
+  const { MORE_PIN_KINDS, setPinPageComments } = await import('../src/pinnedTools/morePinKinds.js');
   const { FEATURE_FLAGS } = await import('../src/featureFlags.js');
   const all = matchPinKinds('', { includeImage: true, more: () => true });
   assert.deepEqual(pinGroupsOf(all), ['Draw', 'Shapes', 'Text', 'Insert', 'Measure']);
@@ -373,6 +373,13 @@ test('Pin a tool sorts its tools into the tool bar\'s groups, and a measure pin 
   // A tool whose feature is off is not offered.
   assert.equal(matchPinKinds('angle', { more: (kind) => kind.flag !== 'measure-angle' }).some((kind) => kind.id === 'measure-angle'), false);
   for (const kind of MORE_PIN_KINDS) if (kind.flag) assert.ok(FEATURE_FLAGS[kind.flag], kind.flag);
+  // The Note pin wears the tool it arms: Page comment where the document takes one.
+  const note = () => [pinKind('note').label, pinKind('note').iconName];
+  assert.deepEqual(note(), ['Note', 'stickyNote']);
+  setPinPageComments(true);
+  assert.deepEqual(note(), ['Page comment', 'pagePin']);
+  assert.deepEqual(matchPinKinds('note', { more: () => true }).map((kind) => kind.id).includes('note'), true);
+  setPinPageComments(false);
   const seen = [];
   const api = { activeTool: 'pan', measureMode: null, setActiveTool: (tool) => seen.push(tool), setMeasureMode: (mode) => seen.push(mode) };
   armPin(api, null, makePin('measure-area', {}));

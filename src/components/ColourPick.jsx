@@ -41,7 +41,7 @@ function useOwnPicker({ value, title = 'Color', opacity = 1, showOpacity = false
   const close = useCallback(() => setOpen(false), []);
   useFocusTrap(cardRef, open && !phone && under > 0, { onEscape: close, autoFocus: false });
   const picker = {
-    color: value || '#000000',
+    color: value,
     opacity,
     showOpacity,
     minOpacity,
