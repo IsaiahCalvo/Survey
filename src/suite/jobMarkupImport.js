@@ -263,6 +263,9 @@ function mixedMark(mark, own, drawn, entry, page) {
     // A part's own style words take the place of the sender's, and the rest of the style stays the sender's.
     if (style) mixed.style = { ...Object.fromEntries(Object.entries(mark.style || {}).filter(([key]) => !(key in (part(mark).style || {})))), ...style };
   });
+  // The room round words belongs to the box they came with, or the box shrinks and Plot moves the words (KAL-1055).
+  const { padding } = (yours[0] ? form : mark).style || {};
+  if (mixed.style && mark.shape === 'text') mixed.style = { ...mixed.style, padding };
   return mixed;
 }
 
