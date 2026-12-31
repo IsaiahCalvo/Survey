@@ -36,6 +36,8 @@ end_page() { # <app pid>
   [ -n "$page" ] || { echo "::error::no process of the page's own to end"; return 1; }
   adb shell su 0 kill -9 "$page"
   sleep 3
+  # "screen gone: true" is a screen Android had already replaced (MainActivity.java).
+  adb logcat -d -s SurveyPage | grep "page ended" | tail -2 || true
   [ "$(adb shell pidof "$APP" | tr -d '\r')" = "$1" ] || { closed "$1"; return 1; }
 }
 

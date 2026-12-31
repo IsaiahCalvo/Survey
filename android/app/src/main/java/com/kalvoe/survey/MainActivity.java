@@ -2,6 +2,7 @@ package com.kalvoe.survey;
 
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.util.Log;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
@@ -33,7 +34,11 @@ public class MainActivity extends BridgeActivity {
                 new WebViewListener() {
                     @Override
                     public boolean onRenderProcessGone(WebView webView, RenderProcessGoneDetail detail) {
-                        if (pageEnded) return true;
+                        // Android can make this screen twice at a start. The
+                        // first one's page is gone from view but still hears
+                        // the end: counting it too made one end into two.
+                        Log.i("SurveyPage", "page ended, screen gone: " + isDestroyed());
+                        if (pageEnded || isDestroyed()) return true;
                         long now = SystemClock.elapsedRealtime();
                         if (pageEnds[0] != 0 && now - pageEnds[0] < MINUTE_MS) return false;
                         pageEnds[0] = pageEnds[1];
