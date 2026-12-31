@@ -8,6 +8,7 @@ import {
   rgb,
 } from 'pdf-lib';
 
+import { linePieces } from '../utils/linePieces.js';
 import { bakeNormalAppearance } from '../utils/pdfAppearanceBake.js';
 import { ToolError } from './errors.js';
 import { joinPages } from './joinPdfs.js';
@@ -536,8 +537,8 @@ async function takeAnswersHelveticaLacks(doc, form) {
     const wrap = () => (multiline ? text.split(/\r\n?|\n/) : [text.replace(/[\r\n]+/g, ' ')]).flatMap((line) => {
       if (!multiline) return [line];
       const lines = [''];
-      // Chinese has no spaces: break at a letter when a word is wider than the box.
-      for (const word of (line.match(/[^ ]* ?/g) || []).flatMap((w) => (widthAt(w, size) > width ? [...w] : [w]))) {
+      // A word wider than the box breaks at a letter.
+      for (const word of linePieces(line).flatMap((w) => (widthAt(w, size) > width ? [...w] : [w]))) {
         if (lines.at(-1) && widthAt(lines.at(-1) + word.trimEnd(), size) > width) lines.push(word);
         else lines[lines.length - 1] += word;
       }
@@ -661,11 +662,11 @@ export async function textToPdf(text, { pageSize = 'letter', font = 'sans', size
     if (f.widthOfTextAtSize(line, size) <= maxW) return [line];
     const out = [];
     let cur = '';
-    for (const word of line.split(/(\s+)/)) {
-      if (f.widthOfTextAtSize(cur + word, size) <= maxW) { cur += word; continue; }
+    for (const word of linePieces(line)) {
+      if (f.widthOfTextAtSize((cur + word).trimEnd(), size) <= maxW) { cur += word; continue; }
       if (cur.trim()) out.push(cur.trimEnd());
       cur = word.trimStart();
-      while (f.widthOfTextAtSize(cur, size) > maxW) {
+      while (f.widthOfTextAtSize(cur.trimEnd(), size) > maxW) {
         const letters = [...cur];
         let n = 1;
         while (n < letters.length && f.widthOfTextAtSize(letters.slice(0, n + 1).join(''), size) <= maxW) n += 1;

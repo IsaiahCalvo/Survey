@@ -122,9 +122,10 @@ const makeMayCover = (id) => {
  * it. Adding a script is one entry here, one entry in the build script's
  * SOURCES, and the font file under src/assets/fonts/.
  *
- * ORDER RATIONALE. Cheap-and-broad first: Noto Sans (250 KB) closes
- * Latin-ext / Greek / Cyrillic / Vietnamese in one file, so those scripts
- * never reach a second fetch. The symbol tiers come next because a punch
+ * ORDER RATIONALE. Cheap-and-broad first: Survey Sans (107 KB a cut) closes
+ * Latin-ext / Greek / Cyrillic / Vietnamese in the widths the screen draws them
+ * in, bold and italic too, so those scripts never reach a second fetch. Noto
+ * Sans has the rarer letters it lacks. The symbol tiers come next because a punch
  * list's ticks and ballot boxes are core survey vocabulary. The per-script
  * tiers are tiny. CJK is last of the real fonts because it is by far the
  * biggest (3.46 MB), and the monochrome emoji font is last of all — in a
@@ -137,6 +138,39 @@ const makeMayCover = (id) => {
 // what the unit tests and the fidelity harnesses read. One expression, both
 // runtimes, no bundler-only import syntax anywhere in the module graph.
 export const UNICODE_FALLBACK_FONTS = [
+  // Four cuts of one font: a text box takes the one its own words are set in.
+  {
+    id: 'arial',
+    cut: 'Regular',
+    label: 'Survey Sans',
+    file: 'SurveySans-Regular.ttf',
+    mayCover: makeMayCover('arial'),
+    assetUrl: () => new URL('../assets/fonts/SurveySans-Regular.ttf', import.meta.url),
+  },
+  {
+    id: 'arial-bold',
+    cut: 'Bold',
+    label: 'Survey Sans Bold',
+    file: 'SurveySans-Bold.ttf',
+    mayCover: makeMayCover('arial-bold'),
+    assetUrl: () => new URL('../assets/fonts/SurveySans-Bold.ttf', import.meta.url),
+  },
+  {
+    id: 'arial-italic',
+    cut: 'Italic',
+    label: 'Survey Sans Italic',
+    file: 'SurveySans-Italic.ttf',
+    mayCover: makeMayCover('arial-italic'),
+    assetUrl: () => new URL('../assets/fonts/SurveySans-Italic.ttf', import.meta.url),
+  },
+  {
+    id: 'arial-bold-italic',
+    cut: 'BoldItalic',
+    label: 'Survey Sans Bold Italic',
+    file: 'SurveySans-BoldItalic.ttf',
+    mayCover: makeMayCover('arial-bold-italic'),
+    assetUrl: () => new URL('../assets/fonts/SurveySans-BoldItalic.ttf', import.meta.url),
+  },
   {
     id: 'latin',
     label: 'Noto Sans',
@@ -590,6 +624,14 @@ export async function embedEmojiRasters(pdfDoc, { samples = [] } = {}) {
 // 4. Embedding, run splitting, measuring
 // ---------------------------------------------------------------------------
 
+const cutName = (bold, italic) => `${bold ? 'Bold' : ''}${italic ? 'Italic' : ''}` || 'Regular';
+/** The fallbacks for words set in `font`, the ones in its own weight and slant first. */
+export const fallbacksInCutOf = (font, fallbacks) => {
+  if (!fallbacks.some((record) => record.cut)) return fallbacks;
+  const cut = cutName(/bold/i.test(font?.name), /italic|oblique/i.test(font?.name));
+  return [...fallbacks.filter((record) => record.cut === cut), ...fallbacks.filter((record) => record.cut !== cut)];
+};
+
 const sampleText = (sample) => (typeof sample === 'string' ? sample : String(sample?.text ?? ''));
 
 /**
@@ -608,9 +650,11 @@ export async function embedUnicodeFallbackFonts(pdfDoc, {
   hasEmojiRaster = false,
 } = {}) {
   if (!pdfDoc) return [];
+  const wanted = new Set();
   const unencodable = new Set();
   for (const sample of texts) {
     const text = sampleText(sample);
+    const ownCut = UNICODE_FALLBACK_FONTS.find((descriptor) => descriptor.cut === (sample?.cut || 'Regular'));
     // An emoji grapheme the rasteriser will paint must not drag the monochrome
     // font in behind it.
     const units = hasEmojiRaster ? segmentGraphemes(text) : [text];
@@ -621,17 +665,16 @@ export async function embedUnicodeFallbackFonts(pdfDoc, {
         if (isFormatCodePoint(codePoint)) continue;
         if (probeFont && fontCoversCodePoint(probeFont, codePoint)) continue;
         if (!probeFont && codePoint < 0x80) continue;
-        unencodable.add(codePoint);
+        if (ownCut?.mayCover(codePoint)) wanted.add(ownCut);
+        else unencodable.add(codePoint);
       }
     }
   }
-  if (unencodable.size === 0) return [];
-
-  const wanted = UNICODE_FALLBACK_FONTS.filter((descriptor) => (
-    !(hasEmojiRaster && descriptor.lastResortEmoji)
-    && [...unencodable].some((codePoint) => descriptor.mayCover(codePoint))
-  ));
-  if (wanted.length === 0) return [];
+  for (const descriptor of UNICODE_FALLBACK_FONTS) {
+    if (descriptor.cut || (hasEmojiRaster && descriptor.lastResortEmoji)) continue;
+    if ([...unencodable].some((codePoint) => descriptor.mayCover(codePoint))) wanted.add(descriptor);
+  }
+  if (wanted.size === 0) return [];
 
   let perDoc = embeddedFontsByDoc.get(pdfDoc);
   if (!perDoc) {
@@ -640,7 +683,8 @@ export async function embedUnicodeFallbackFonts(pdfDoc, {
   }
 
   const records = [];
-  for (const descriptor of wanted) {
+  for (const descriptor of UNICODE_FALLBACK_FONTS) {
+    if (!wanted.has(descriptor)) continue;
     if (perDoc.has(descriptor.id)) {
       const cached = perDoc.get(descriptor.id);
       if (cached) records.push(cached);
@@ -654,6 +698,7 @@ export async function embedUnicodeFallbackFonts(pdfDoc, {
         record = {
           id: descriptor.id,
           label: descriptor.label,
+          cut: descriptor.cut,
           kit: loaded.kit,
           pdfFont: await pdfDoc.embedFont(loaded.bytes, { subset: true }),
         };
@@ -692,6 +737,7 @@ export function buildTextFontRuns(text, primaryFont, fallbacks = [], options = {
   const dropped = [];
   if (!source || !primaryFont) return { runs, dropped };
   const emojiStore = options.emojiStore || null;
+  const inCut = fallbacksInCutOf(primaryFont, fallbacks);
   const fontSize = Number(options.fontSize) || 12;
   const reorder = bidi && RIGHT_TO_LEFT.test(source);
   let position = 0;
@@ -739,7 +785,7 @@ export function buildTextFontRuns(text, primaryFont, fallbacks = [], options = {
       }
       let font = fontCoversCodePoint(primaryFont, codePoint) ? primaryFont : null;
       if (!font) {
-        for (const fallback of fallbacks) {
+        for (const fallback of inCut) {
           if (fontCoversCodePoint(fallback, codePoint)) { font = fallback.pdfFont; break; }
         }
       }
@@ -917,7 +963,7 @@ export function widthOfTextRunsAtSize(runs, size) {
  * resolution to rasterise emoji before any drawing starts (embedding is async,
  * drawing is not).
  *
- * Returns `{ text, fontSize }` entries. `embedUnicodeFallbackFonts` and
+ * Returns `{ text, fontSize, cut }` entries, `cut` being bold, italic or both. `embedUnicodeFallbackFonts` and
  * `embedEmojiRasters` both accept either these or bare strings.
  */
 export function collectDrawnTextSamples(items) {
@@ -925,7 +971,12 @@ export function collectDrawnTextSamples(items) {
   const take = (holder) => {
     if (!holder || typeof holder !== 'object') return;
     const fontSize = Number(holder.fontSize) || undefined;
-    if (typeof holder.text === 'string' && holder.text) samples.push({ text: holder.text, fontSize });
+    const looks = [holder, holder.style || {}];
+    const cut = cutName(
+      looks.some((look) => look.bold === true || look.fontWeight === 'bold' || Number(look.fontWeight) >= 600),
+      looks.some((look) => look.italic === true || look.fontStyle === 'italic' || look.fontStyle === 'oblique'),
+    );
+    if (typeof holder.text === 'string' && holder.text) samples.push({ text: holder.text, fontSize, ...(cut === 'Regular' ? {} : { cut }) });
     if (typeof holder.noteText === 'string' && holder.noteText) samples.push({ text: holder.noteText, fontSize });
   };
   for (const entry of Array.isArray(items) ? items : []) {

@@ -14,6 +14,7 @@
  * measurer, canvas proxy, PDF export) reads the mode from here, so they all
  * break lines at the same places. Pure and worker-safe: no DOM, no flags.
  */
+import { linePieces } from './linePieces.js';
 import { segmentGraphemes } from './textGraphemes.js';
 
 /** Does this text box (or callout projection) wrap at spaces? */
@@ -37,23 +38,18 @@ export function wrapTextCss(wrapWords) {
     : { wordWrap: 'break-word', wordBreak: 'break-all' };
 }
 
-// Scripts written without spaces: CSS may break between any two of these
-// characters, so the canvas wrapper treats each one as a word of its own.
-const NO_SPACE_SCRIPT = /[⺀-鿿ꥠ-꥿가-퟿豈-﫿︰-﹏＀-￯]|[\u{20000}-\u{3FFFF}]/u;
-
-/** A CJK (or other no-space script) cluster: a word of its own when wrapping. */
-export function isNoSpaceCluster(cluster) {
-  return NO_SPACE_SCRIPT.test(cluster);
-}
-
-function tokens(clusters) {
+/**
+ * A paragraph as the words and the space runs between them, each as whole
+ * clusters. A "word" ends where the browser may end a line: at a space, and
+ * after the hyphen of "wall-mounted", round a long dash, between CJK letters
+ * and between Thai words (linePieces.js).
+ */
+export function wrapTokens(paragraph) {
   const out = [];
-  for (const cluster of clusters) {
-    const space = cluster === ' ' || cluster === '\t';
-    const alone = !space && isNoSpaceCluster(cluster);
-    const last = out[out.length - 1];
-    if (last && !alone && !last.alone && last.space === space) last.clusters.push(cluster);
-    else out.push({ space, alone, clusters: [cluster] });
+  for (const piece of linePieces(paragraph)) {
+    const word = piece.replace(/[ \t]+$/, '');
+    if (word) out.push({ space: false, clusters: segmentGraphemes(word) });
+    if (word.length < piece.length) out.push({ space: true, clusters: [...piece.slice(word.length)] });
   }
   return out;
 }
@@ -65,7 +61,7 @@ function tokens(clusters) {
  * CSS pre-wrap; it is not trimmed, because CSS keeps hanging spaces too.
  */
 export function wrapParagraph(paragraph, maxWidth, measure, { wrapWords = false } = {}) {
-  const clusters = segmentGraphemes(String(paragraph ?? ''));
+  const words = String(paragraph ?? '');
   const fits = (value) => {
     try { return measure(value) <= maxWidth; } catch { return true; }
   };
@@ -83,11 +79,11 @@ export function wrapParagraph(paragraph, maxWidth, measure, { wrapWords = false 
     return line;
   };
   if (!wrapWords) {
-    lines.push(byCluster('', clusters));
+    lines.push(byCluster('', segmentGraphemes(words)));
     return lines;
   }
   let line = '';
-  for (const token of tokens(clusters)) {
+  for (const token of wrapTokens(words)) {
     const text = token.clusters.join('');
     if (token.space || fits(line + text)) {
       line += text;
