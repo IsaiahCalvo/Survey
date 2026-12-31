@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FEATURE_FLAGS, FLAG_CACHE_KEY } from '../../src/featureFlags.js';
@@ -109,6 +110,17 @@ export async function layoutOf({ main, any, hover, width, height }) {
     await page.goto('/'); await page.locator('.survey-hub').first().waitFor();
     return await page.evaluate(() => ([...document.querySelectorAll('.documents-desktop-card')].some((e) => e.checkVisibility()) ? 'computer' : 'phone'));
   } finally { await b.close(); }
+}
+/** A Chromium window with "Don't allow sites to save data" set, as some companies do. Close its context when done. */
+export async function keepsNothing({ width = 1280, height = 800 } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-keeps-nothing-'));
+  fs.mkdirSync(path.join(dir, 'Default'));
+  fs.writeFileSync(path.join(dir, 'Default/Preferences'), JSON.stringify({ profile: { default_content_setting_values: { cookies: 2 } } }));
+  const context = await playwright.chromium.launchPersistentContext(dir, { args: ['--no-sandbox', '--headless=new'], ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), baseURL: BASE, viewport: { width, height } });
+  await context.route((url) => !['data:', 'blob:'].includes(url.protocol) && !['127.0.0.1', 'localhost'].includes(url.hostname), (route) => route.abort('blockedbyclient'));
+  const page = context.pages()[0]; page.setDefaultTimeout(8000); page.faults = [];
+  page.on('pageerror', (error) => page.faults.push(`page error: ${error.message.slice(0, 160)}`));
+  return page;
 }
 export async function done() { await browser?.close(); browser = null; }
 

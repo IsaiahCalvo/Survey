@@ -92,4 +92,17 @@ export default [
     },
   },
   { name: 'a password reset link opened on another device', kind: 'works', async run(t) { const user = await t.makeUser('reset'); const { data, error } = await t.admin.auth.admin.generateLink({ type: 'recovery', email: user.email, options: { redirectTo: `${t.BASE}/reset-password` } }); if (error) throw error; const page = await t.openWindow({}); await page.goto(data.properties.action_link); const ok = await t.until(() => page.evaluate(() => document.querySelector('[data-reset-password-phase]')?.dataset.resetPasswordPhase === 'ready'), 8000); return t.right(ok != null, ok == null ? 'it says the link is no longer valid' : ''); } },
+  {
+    name: 'a browser that keeps no site data: says so, signs in, draws, and the mark reaches the server', kind: 'works',
+    async run(t) {
+      if (t.ENGINE !== 'chromium') return t.right(true, 'Chromium only');
+      const user = await t.makeUser('keeps-nothing'); const doc = await t.makeDoc(user, { name: `No store ${Date.now() % 1e6}.pdf` }); const page = await t.keepsNothing(); const checks = {};
+      try {
+        await page.goto('/'); await t.button(page, 'Sign in').click(); await t.wait(600); checks['says what to change'] = /set to keep no site data/.test(await page.evaluate(() => document.body.innerText)); await t.picture(page, 'access-keeps-nothing');
+        await t.signIn(page, user); await t.homeReady(page); await page.locator('.documents-ledger-row', { hasText: doc.name }).first().dblclick(); await t.drawn(page); checks['says to stay online'] = (await t.until(async () => /Local saving is offline/.test(await t.said(page)), 6000)) != null;
+        await t.draw(page, 'r', [0.2, 0.3, 0.4, 0.5]); checks['the mark is drawn'] = (await t.until(async () => (await t.marks(page)).length === 1, 5000)) != null; checks['and saved'] = (await t.until(async () => (await t.saves(doc)) > 0, 12000)) != null; checks['no page errors'] = !page.faults.length;
+      } finally { await page.context().close(); }
+      return t.share(checks);
+    },
+  },
 ];
