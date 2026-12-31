@@ -73,9 +73,17 @@ test.describe('Home labels, desktop', () => {
       await cell.click();
       await expect(popover).toBeVisible();
       expect(await popover.evaluate((el) => getComputedStyle(el).animationName)).toBe('sv-menu-in');
+      // The fade lasts 80ms, so the page itself notes it: a slow machine that
+      // asks from outside finds the popover already gone.
+      await page.evaluate(() => {
+        window.sawLabelsFade = false;
+        new MutationObserver(() => {
+          if (document.querySelector('[data-home-tag-popover][data-motion-state="closing"]')) window.sawLabelsFade = true;
+        }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-motion-state'] });
+      });
       await page.keyboard.press('Escape');
-      await expect(popover).toHaveAttribute('data-motion-state', 'closing');
       await expect(popover).toHaveCount(0);
+      expect(await page.evaluate(() => window.sawLabelsFade)).toBe(true);
       await expect(cell).toBeFocused();
       // By keyboard too: Enter on the focused cell, Escape, focus back.
       await page.keyboard.press('Enter');
