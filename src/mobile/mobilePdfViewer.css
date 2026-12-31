@@ -2410,8 +2410,8 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
   max-height: 244px;
   overflow-y: auto;
   color: var(--text-1);
-  /* Floating: --surface-3 + the one popover shadow (owner 2026-10-02). */
-  background: var(--surface-3);
+  /* Floating: --surface-2 + the one popover shadow (owner 2026-10-02). */
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
@@ -2590,7 +2590,7 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
   flex-direction: column;
   gap: 2px;
   color: var(--text-2);
-  background: var(--surface-3);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);

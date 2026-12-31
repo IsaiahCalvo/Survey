@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SRC = join(ROOT, 'src');
-// Named by a library at run time.
-const FROM_ELSEWHERE = /^--radix-/;
+// Named by a library at run time: Radix, and pdf.js, which sets --comb-width on a comb field.
+const FROM_ELSEWHERE = /^--(radix-|comb-width$)/;
 
 test('every colour and size name that is used has a value', () => {
   // The free tools' pages (src/tools) take theirs from the public site's shell.

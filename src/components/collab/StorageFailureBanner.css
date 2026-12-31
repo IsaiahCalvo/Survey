@@ -71,6 +71,11 @@
 .storage-banner:is([data-code='viewer_access'], [data-code='commenter_access']) {
   background: var(--surface-2);
   border: var(--alert-neutral-border);
+  /* As wide as its words, in the middle: edge to edge it hid the top of the page a guest had come to see. */
+  width: fit-content;
+  max-width: calc(100% - var(--app-sidebar-width, 48px) - var(--app-right-rail-width, 48px) - var(--app-right-panel-width, 0px) - 16px);
+  margin-inline: auto;
+  padding: 12px 16px;
 }
 .storage-banner:is([data-code='viewer_access'], [data-code='commenter_access']) .storage-banner__icon {
   color: var(--text-3);

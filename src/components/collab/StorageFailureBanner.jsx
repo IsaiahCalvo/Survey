@@ -163,12 +163,12 @@ const COPY = {
   // the × dismiss hides the notice while ReadOnlyGate keeps the toolbar
   // dimmed and mutation keystrokes suppressed for the whole session.
   viewer_access: {
-    body: "You have view-only access to this document. You can look through everything here, but you can't make changes.",
+    body: "You can look through everything, but you can't change it.",
     action: null,
   },
   // Owner 2026-11-24: a Commenter reads and comments, never draws.
   commenter_access: {
-    body: "You can comment on this document. You can look through everything and add comments, but you can't draw or change answers.",
+    body: "You can look through everything and add comments, but you can't draw or change answers.",
     action: null,
   },
 };
@@ -238,8 +238,8 @@ const SECONDARY_BY_CODE = {
   sync_residue_cleanup: 'Only you (the document owner) see this notice',
   // 2026-07-01 — viewer-role notice: point at the escalation path rather than
   // implying the app is broken.
-  viewer_access: 'Ask the document owner for edit access if you need to make changes',
-  commenter_access: 'Ask the document owner for edit access if you need to make changes',
+  viewer_access: 'Need to make changes? Ask the owner for edit access.',
+  commenter_access: 'Need to make changes? Ask the owner for edit access.',
 };
 
 // Phone only (launch polish 2026-11-02): the codes whose notice shrinks to one
@@ -250,6 +250,9 @@ const SECONDARY_BY_CODE = {
 // cross on one row. The full words stay on desktop.
 export const PHONE_BRIEF_BY_CODE = {
   transport_offline: 'Trying to reconnect',
+  // Three lines that said one thing stood 200px tall over a guest's drawing (KAL-1076).
+  viewer_access: 'Ask the owner for edit access',
+  commenter_access: 'Ask the owner for edit access',
 };
 
 /*
