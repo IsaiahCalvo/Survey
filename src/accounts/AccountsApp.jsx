@@ -7,15 +7,19 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../supabaseClient';
 import { AuthForm } from '../components/AuthModal';
 import ResetPasswordPage from '../components/ResetPasswordPage';
+import BusyLabel from '../components/BusyLabel.jsx';
 import Spinner from '../components/Spinner';
 import { SUITE_APPS } from '../utils/kalvoeAccounts.js';
 import { SUITE_ACCOUNT_NAME, SUITE_APPS_LINE, SUITE_NAME } from '../suite/suiteName.js';
 import { cameFromOtherEmailLink, expiredEmailLinkIn, isAuthServerHiccup } from '../components/authFlow.js';
 import ChangePasswordCard from './ChangePasswordCard.jsx';
 import { mayGoBackByItself, signInFailureIn } from './accountsRequest.js';
+import { olderWayAddress } from './olderWay.js';
+import { linkProblemAddress, providerSignInAddress } from './providerSignIn.js';
 
 const TITLES = {
   create: 'Create account', forgot: 'Reset password', reset: 'Reset password', password: 'Change password',
+  link: 'Link an account',
 };
 const FORM_MODE = { create: 'signup', forgot: 'reset' };
 
@@ -86,7 +90,7 @@ function AccountHome({ user, returnTo, app, onSignOut }) {
       <div className="accounts-foot">
         <a href={`/password${window.location.search}`}>Change password</a>
         <button type="button" disabled={leaving} onClick={() => { setLeaving(true); onSignOut(); }}>
-          {leaving ? 'Signing out…' : 'Sign out'}
+          <BusyLabel busy={leaving} doing="Signing out…">Sign out</BusyLabel>
         </button>
       </div>
     </Card>
@@ -103,9 +107,51 @@ function PopupDone() {
   );
 }
 
+const PROVIDER_NAMES = { google: 'Google', azure: 'Microsoft' };
+
+// "Link Google" in an app's Settings: on to the provider, which comes back to
+// /auth/callback (ProviderReturn.jsx).
+async function goLink(provider, returnTo, userId) {
+  let address;
+  try {
+    address = await providerSignInAddress(provider, returnTo, {
+      origin: window.location.origin, storage: window.sessionStorage, link: userId,
+    }).catch(() => olderWayAddress({ retry: provider, back: returnTo, link: true })); // storage off
+  } catch {
+    address = linkProblemAddress(provider, returnTo, 'failed');
+  }
+  // Replaced, or Back from the provider would land here and leave again.
+  window.location.replace(address);
+}
+
+function LinkProblem({ link, returnTo, app, user }) {
+  const [leaving, setLeaving] = useState(false);
+  const name = PROVIDER_NAMES[link.provider];
+  return (
+    <Card title={`${name} is not linked`}>
+      <p className="accounts-note" role="alert">
+        {link.problem === 'taken'
+          ? `That ${name} account is already in use on a ${SUITE_ACCOUNT_NAME}. Choose another one.`
+          : `Something went wrong on our side. Your ${SUITE_ACCOUNT_NAME} is as it was.`}
+      </p>
+      <button
+        type="button"
+        className="accounts-main"
+        disabled={leaving}
+        onClick={() => { setLeaving(true); goLink(link.provider, returnTo, user.id); }}
+      >
+        <BusyLabel busy={leaving} doing={`Opening ${name}…`}>
+          {link.problem === 'taken' ? `Choose another ${name} account` : 'Try again'}
+        </BusyLabel>
+      </button>
+      <div className="accounts-foot"><a href={returnTo}>Back to {app.name}</a></div>
+    </Card>
+  );
+}
+
 export default function AccountsApp({ request }) {
   const { user, loading, restoringStoredSession, signOut } = useAuth();
-  const { page, returnTo, app, popup } = request;
+  const { page, returnTo, app, popup, link } = request;
   // A guest from a share link has no account of their own yet.
   const signedIn = Boolean(user && !user.is_anonymous);
   const [atStart] = useState(() => ({
@@ -119,16 +165,17 @@ export default function AccountsApp({ request }) {
   const asked = useRef(false);
 
   useEffect(() => {
-    document.title = `${signedIn && page !== 'password' ? 'Your account' : TITLES[isReset ? 'reset' : page] || 'Sign in'} · ${SUITE_NAME}`;
-  }, [signedIn, page, isReset]);
+    document.title = `${signedIn && page !== 'password' && !link ? 'Your account' : TITLES[isReset ? 'reset' : page] || 'Sign in'} · ${SUITE_NAME}`;
+  }, [signedIn, page, isReset, link]);
 
   // Ask the server first: a sign-in ended somewhere else still sits in the
   // cookie, and the app would send the person straight back here.
   useEffect(() => {
-    if (!goesBack || loading || restoringStoredSession || asked.current) return;
+    if (!goesBack || link?.problem || loading || restoringStoredSession || asked.current) return;
     asked.current = true;
     const leave = () => {
-      if (popup) setPopupDone(true);
+      if (link) goLink(link.provider, returnTo, user.id);
+      else if (popup) setPopupDone(true);
       else if (mayGoBackByItself(returnTo, { storage: window.sessionStorage })) window.location.replace(returnTo);
       else setStuck(true);
     };
@@ -136,7 +183,7 @@ export default function AccountsApp({ request }) {
       if (error && !isAuthServerHiccup(error)) signOut();
       else leave();
     }, leave);
-  }, [goesBack, loading, restoringStoredSession, returnTo, popup, signOut]);
+  }, [goesBack, loading, restoringStoredSession, returnTo, popup, link, user, signOut]);
 
   const brand = useMemo(() => <Brand />, []);
   const backLabel = signedIn ? `Continue to ${app ? app.name : 'your account'}` : 'Back to sign in';
@@ -167,6 +214,7 @@ export default function AccountsApp({ request }) {
     );
   }
   if (popupDone) return <PopupDone />;
-  if (goesBack && !stuck) return <Waiting words={popup || !app ? 'Checking your sign-in…' : `Opening ${app.name}…`} />;
+  if (goesBack && link?.problem) return <LinkProblem link={link} returnTo={returnTo} app={app} user={user} />;
+  if (goesBack && !stuck) return <Waiting words={popup || !app ? 'Checking your sign-in…' : `Opening ${link ? PROVIDER_NAMES[link.provider] : app.name}…`} />;
   return <AccountHome user={user} returnTo={returnTo} app={app} onSignOut={signOut} />;
 }

@@ -36,6 +36,8 @@ async function setup(t, captcha = true, accountsPage = false) {
     const useFocusTrap = () => {}, useAuth = () => globalThis.recoveryAuth;
     const TURNSTILE_ENABLED = ${captcha};
     const usesAccountsPage = () => ${accountsPage}, openAccountsWindow = () => { globalThis.recoveryAuth.openWindow(); return true; };
+    // What a person hears while it works (the real one also keeps the width).
+    const BusyLabel = ({ busy, doing, children }) => <span>{busy ? doing : children}</span>;
     function TurnstileWidget({onToken, action}) {
       return <button type="button" onClick={() => onToken(action + '-token')}>{action}</button>;
     }

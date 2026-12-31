@@ -33,6 +33,7 @@ export const ACCOUNTS_PAGES = Object.freeze({
   forgot: '/forgot-password',
   reset: '/reset-password',
   password: '/password',
+  link: '/link',
 });
 
 // 'expired': the sign-in ran out in the middle of work. 'confirmed': the email
@@ -108,15 +109,16 @@ export function safeReturnTo(value) {
 
 /**
  * The accounts page's address for this window.
- * `page`: 'signIn', 'create', 'forgot' or 'password'.
+ * `page`: 'signIn', 'create', 'forgot', 'password' or 'link'.
  * `returnTo`: where to come back to; the page on screen when left out.
  * `noAccount`: the app can be used with no account, so offer that.
  * `company`: the work domain that must sign in with its company account.
  * `popup`: a window over the app: the page closes itself when done.
  * `reason`: why the person is asked, one of ACCOUNTS_REASONS. The page has the
  *   words for each, so an address can't put words of its own on it.
+ * `provider`: for 'link', the sign-in to add to the account: 'google' or 'azure'.
  */
-export function accountsUrl(page = 'signIn', { returnTo, noAccount = false, company = '', popup = false, reason = '' } = {}, browser = defaultBrowser()) {
+export function accountsUrl(page = 'signIn', { returnTo, noAccount = false, company = '', popup = false, reason = '', provider = '' } = {}, browser = defaultBrowser()) {
   const url = new URL(ACCOUNTS_PAGES[page] || ACCOUNTS_PAGES.signIn, ACCOUNTS_ORIGIN);
   const back = safeReturnTo(returnAddress(returnTo || browser.location.href));
   if (back) url.searchParams.set('return_to', back);
@@ -124,6 +126,7 @@ export function accountsUrl(page = 'signIn', { returnTo, noAccount = false, comp
   if (company) url.searchParams.set('company', company);
   if (popup) url.searchParams.set('popup', '1');
   if (ACCOUNTS_REASONS.includes(reason)) url.searchParams.set('reason', reason);
+  if (provider) url.searchParams.set('provider', provider);
   const theme = browser?.document?.documentElement?.getAttribute?.('data-theme');
   if (theme === 'light' || theme === 'dark') url.searchParams.set('theme', theme);
   return url.toString();

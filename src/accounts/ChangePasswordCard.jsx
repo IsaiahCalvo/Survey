@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../supabaseClient';
 import PasswordRequirements from '../components/PasswordRequirements';
-import Spinner from '../components/Spinner';
+import BusyLabel from '../components/BusyLabel.jsx';
 import TurnstileWidget, { TURNSTILE_ENABLED } from '../components/TurnstileWidget';
 import { WRONG_PASSWORD_MESSAGE, authErrorMessage, validateNewPassword } from '../components/authFlow.js';
 
@@ -122,8 +122,7 @@ export default function ChangePasswordCard({ user, backLabel, onLeave }) {
         <TurnstileWidget key={captchaNonce} onToken={setCaptchaToken} onError={() => setCaptchaBroken(true)} action="account" />
       )}
       <button type="submit" className="auth-submit-btn" disabled={busy || hasPassword === null}>
-        {busy && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" />}
-        {busy ? 'Saving…' : 'Change password'}
+        <BusyLabel busy={busy} doing="Saving…">Change password</BusyLabel>
       </button>
       <div className="accounts-foot">
         {hasPassword ? <a href={`/forgot-password${window.location.search}`}>Forgot your current password?</a> : <span />}

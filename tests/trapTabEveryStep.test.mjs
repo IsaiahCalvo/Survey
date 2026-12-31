@@ -17,7 +17,7 @@ function setupDom(html = '<div id="root"></div>') {
   return dom;
 }
 
-const { tabbableOrder, nextTabStop } = await import('../src/hooks/trapTabStep.js');
+const { tabbableOrder, nextTabStop, leaveStepToBrowser } = await import('../src/hooks/trapTabStep.js');
 
 test('tab order: positive tabindex first, then page order; a radio group is one stop', () => {
   setupDom(`<div id="box">
@@ -63,6 +63,28 @@ test('next stop wraps at both ends, and focus outside comes back in', () => {
   // Focus on the container itself goes to the first stop inside it.
   box.tabIndex = -1;
   assert.equal(id(nextTabStop(order, box, false, box)), 'a');
+});
+
+test('the step past Cloudflare\'s check is the browser\'s, both ways, and never leaves the dialog', async () => {
+  setupDom('<div id="box"><input id="a"><input id="b"><div data-tab-inside></div><button id="c">C</button><button id="d">D</button></div>');
+  window.Element.prototype.getClientRects = () => [1];
+  const box = document.getElementById('box');
+  const order = tabbableOrder([...box.querySelectorAll('input, button')]);
+  const left = (id, backwards) => {
+    const active = document.getElementById(id);
+    return leaveStepToBrowser(box, active, nextTabStop(order, active, backwards, box), backwards);
+  };
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((id) => left(id, false)), [false, true, false, false]);
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((id) => left(id, true)), [false, false, true, false]);
+  // Safari's own Tab skips buttons and can walk out: focus comes back.
+  document.getElementById('b').focus();
+  left('b', false);
+  document.getElementById('behind').focus();
+  await new Promise((done) => { setTimeout(done, 5); });
+  assert.equal(document.activeElement.id, 'c');
+  // At the end of the dialog, with nothing after it.
+  box.append(document.querySelector('[data-tab-inside]'));
+  assert.deepEqual([left('d', false), left('a', true), left('c', false)], [true, false, false]);
 });
 
 test('useFocusTrap moves focus itself on a Tab from the middle of the dialog', async () => {
