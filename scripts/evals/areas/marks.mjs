@@ -230,7 +230,7 @@ export default [
       await page.keyboard.press('Escape'); await t.wait(300); await t.idle(page); checks['light on the page'] = (await words()) > 200;
       const spot = await t.at(page, 0.11, 0.21); await page.mouse.click(spot.x, spot.y); await t.wait(400);
       await page.getByRole('button', { name: /fill/i }).filter({ visible: true }).first().click(); await t.wait(400);
-      await page.getByRole('button', { name: /^(White|#fff(fff)?)$/i }).filter({ visible: true }).first().click(); await t.wait(400); await t.idle(page);
+      await page.getByRole('button', { name: /^(White\b|#fff)/i }).filter({ visible: true }).first().click(); await t.wait(400); await t.idle(page);
       checks['black on a white box'] = (await words()) < 40;
       // A double-click opens the words of a box that is already picked (as Drawboard).
       await page.mouse.click(spot.x, spot.y); await t.wait(700); await page.mouse.dblclick(spot.x, spot.y); await t.wait(700); checks['black while typing in it'] = (await typed()) < 40;
