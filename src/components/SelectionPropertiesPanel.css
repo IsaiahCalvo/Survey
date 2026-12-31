@@ -276,3 +276,17 @@ body:has(.pinned-dock-shell.is-right:not(.is-phone)) .props-panel:not(.props-pan
 }
 .props-panel__hatch:hover { background: var(--surface-3); color: var(--text-1); }
 .props-panel__hatch.is-current { background: var(--surface-3); border-color: var(--border-strong); color: var(--text-1); }
+/* A third of an iPad's screen has no room for the card beside the pinned
+   tools: it lies over them, and never over the left rail. */
+@media (max-width: 480px) {
+  body:has(.pinned-dock-shell.is-right:not(.is-phone)) .props-panel:not(.props-panel--docked) { --card-pins: 0px; }
+  .props-panel:not(.props-panel--docked) { max-width: calc(100vw - 106px); }
+}
+/* 320px: the numbers whole, the slider and its reading on one line. */
+@media (max-width: 340px) {
+  aside .props-panel__field:has(> .props-panel__unit) > .props-panel__number { padding-right: 4px; }
+  aside .props-panel__unit { display: none; }
+  aside .props-panel__row-label { min-width: 50px; }
+  aside :is(.props-panel__row, .props-panel__slider-row) { gap: 6px; }
+  aside .props-panel__slider-row input[type='range'] { min-width: 60px; }
+}

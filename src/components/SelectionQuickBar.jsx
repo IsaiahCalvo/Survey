@@ -69,6 +69,7 @@ import {
   computeSelectionQuickBarPosition,
   fitSelectionQuickBar,
   leastOverPanel,
+  overTheRails,
   isQuickBarWidth,
   planSelectionQuickBar,
   selectionCommandKey,
@@ -567,6 +568,7 @@ export default function SelectionQuickBar({
         if (bar.offsetWidth > clearWidth) {
           fitSelectionQuickBar(bar, area.right - area.left - 2 * QUICK_BAR_MARGIN, { nameless: true });
           bounds = leastOverPanel(area, clear, bar.offsetWidth + 2 * QUICK_BAR_MARGIN + 1);
+          if (!phoneNow) bounds = overTheRails(bounds, bar.offsetWidth + 2 * QUICK_BAR_MARGIN, window.innerWidth);
         }
         // On a phone the page runs on under the foot bars; no spot may.
         const room = phoneNow ? aboveOwnPinnedDock(bounds) : bounds;
