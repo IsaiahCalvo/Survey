@@ -23,7 +23,7 @@ import { HATCH_ANGLES, hatchLines } from '../utils/hatchLines.js';
 import { getCounterRenderGeometry } from '../utils/counterGeometry.js';
 import { flattenPath } from '../utils/iconMorph.js';
 import { ERASER_RAIL, eraserRub } from './eraserSample.js';
-import { dashForLineStyle, growDash } from '../utils/lineStyleOptions.js';
+import { dashCap, dashForLineStyle, growDash } from '../utils/lineStyleOptions.js';
 
 const W = 345;
 const H = 96;
@@ -46,15 +46,15 @@ export const SAMPLE_MEASURES = Object.freeze({ length: '10 ft', area: '100 sq ft
 const tame = (width) => (width <= 5 ? width : 5 + (width - 5) * 0.1);
 
 /** The dashes the page draws on a line this wide (KAL-995). */
-const dashFor = (style, width) => growDash(dashForLineStyle(style), width)?.map(at).join(' ');
+const dashFor = (style, width) => growDash(dashForLineStyle(style), width);
 
 const line = (color, width, style = 'solid', cap = 'round') => ({
   fill: 'none',
   stroke: color,
   strokeWidth: at(width),
   strokeLinejoin: 'round',
-  strokeLinecap: dashForLineStyle(style) ? 'butt' : cap,
-  strokeDasharray: dashFor(style, width),
+  strokeLinecap: dashForLineStyle(style) ? dashCap(dashFor(style, width)) : cap,
+  strokeDasharray: dashFor(style, width)?.map(at).join(' '),
 });
 
 /**

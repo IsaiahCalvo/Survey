@@ -62,6 +62,7 @@ import {
   visiblePinCount,
 } from '../pinnedTools/pinnedTools.js';
 import { armPin, endPinSession, pinEditFromViewer, sessionStatus, startingStyleFor } from '../pinnedTools/pinSession.js';
+import { setPinPageComments } from '../pinnedTools/morePinKinds.js';
 import { askForToolSettings } from '../pinnedTools/toolSettingsEvent.js';
 import {
   armSurveyPin,
@@ -192,6 +193,7 @@ export function pinTipText(description, index, phone = false) {
 }
 
 export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone = false }) {
+  setPinPageComments(api?.pinsAvailable);
   const store = suppliedStore || getPinnedToolsStore();
   const state = usePinnedTools(store);
   // Survey pins (Nightly 'survey-mode-tools') belong to Survey mode's set and

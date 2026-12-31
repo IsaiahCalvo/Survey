@@ -815,7 +815,16 @@ button.mobile-sheet-counts__row:not(:disabled):active { background: var(--presse
   gap: 8px;
 }
 
-/* On its own (the strip's colour button) it is a drawer of the same height. */
+/* On its own (a colour button with no drawer under it) it is a drawer of the
+   same height. The picker fills the height it is given, so without one its grid
+   had no room at all. */
+.mobile-pdf-colorpicker-surface { min-height: 360px; }
+/* Over a dialog the dock is out of use, or not there at all (Home): the drawer
+   stands on the screen's own bottom edge. */
+.mobile-pdf-colorpicker-surface[data-over-dialog] {
+  bottom: 0;
+  padding-bottom: calc(24px + var(--mobile-dock-reserve));
+}
 :is(.mobile-pdf-colorpicker-surface, .mobile-tool-sheet) > .mobile-sheet-picker { flex: 1 1 auto; }
 /* On its own (the text strip's color, a highlight's), no tool drawer gives it a height, and the grid had none. */
 .mobile-pdf-colorpicker-surface { min-height: 360px; }

@@ -8,6 +8,7 @@
    writes a separate marked copy). Survey extras: Ctrl+Z undoes the last
    mark, Delete removes the picked mark, and a drag in Select moves it. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ColourDisc } from '../components/ColourPick.jsx';
 import { useTooltip } from '../components/Tooltip';
 import { Icon } from '../home/HubShell';
 import {
@@ -310,6 +311,14 @@ export default function PhotoMarkupEditor({ src, onSave, onCancel, busy = false,
               <span className="photo-markup-dot" style={{ background: c.value }} />
             </button>
           ))}
+          <span className="photo-markup-custom">
+            <ColourDisc
+              value={colour}
+              isCurrent={!MARKUP_COLOURS.some((c) => c.value === colour)}
+              title="Markup color"
+              onPick={setColour}
+            />
+          </span>
         </div>
         <div className="photo-markup-group">
           <button type="button" className="photo-markup-tool" data-photo-undo disabled={!history.length} onClick={undo}>

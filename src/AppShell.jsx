@@ -7395,6 +7395,10 @@ export default function App({ devPreviewReturnTab = null }) {
           ensureFreshToken={ensureFreshToken}
           connectMicrosoft={msLogin}
           fileName={activeTab?.name || activeTab?.file?.name || ''}
+          // The survey's workbook, for a drive (KAL-1076); none until there is a survey item.
+          excel={shareSurveyTemplate && surveyApi?.handleExportSurveyToExcel ? {
+            make: () => surveyApi.handleExportSurveyToExcel(null, { template: shareSurveyTemplate, deliver: false }),
+          } : null}
           onClose={() => setExportPdfDialogKind(null)}
         />
       )}

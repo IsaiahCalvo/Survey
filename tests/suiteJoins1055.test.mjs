@@ -772,3 +772,15 @@ test('the next drawing is uploaded while the one before it is saved, and a save 
   assert.match(cut.sent.message, /Failed to fetch/);
   assert.ok(cut.log.includes('closed doc-1') && cut.log.includes('closed doc-2'));
 });
+
+test('a drawing keeps what was drawn on the Sheet it came from, and forgets it when Plot no longer says', async () => {
+  const p = project();
+  const job = (drawn) => ({ ...plotJob(), pages: [{ ...page(1), plan: { box: {}, ...(drawn ? { drawn } : {}) } }, page(2)] });
+  const kept = () => p.docs.get('doc-1').meta['suite.planDrawn'] ?? null;
+  await p.bring(job('9.abc'));
+  assert.deepEqual([kept(), p.docs.get('doc-2').meta['suite.planDrawn'] ?? null], ['9.abc', null]);
+  await p.bring(job('9.abd'));
+  assert.equal(kept(), '9.abd');
+  await p.bring(job());
+  assert.equal(kept(), null);
+});

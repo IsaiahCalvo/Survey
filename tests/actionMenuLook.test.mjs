@@ -28,7 +28,7 @@ test('every common home action gets an icon', () => {
     'Get link', 'Manage team', 'Send to Plot', 'Send to Walkthru', 'Send back to Plot', 'Add from Walkthru', 'Project settings', 'Export', 'Merge into one PDF']) {
     assert.ok(menuIconFor(label), `no icon for "${label}"`);
   }
-  assert.equal(menuIconFor('Copy to project'), 'moveTo');
+  assert.equal(menuIconFor('Copy to project'), 'copyTo');
   assert.equal(menuIconFor('Copy'), 'copy');
 });
 
