@@ -32,6 +32,11 @@ button.project-app-files__name { align-self: stretch; margin: 4px 0 4px -8px; pa
   .project-app-files__name { flex-basis: calc(100% - 52px); }
   .project-app-files__actions { padding-left: 52px; }
 }
+/* A third of an iPad's screen (a phone's row is wider): the buttons start under
+   the picture, or Import ran off the pane. */
+@container (max-width: 300px) {
+  .project-app-files__actions { padding-left: 0; }
+}
 .projects-mobile-project-card { container-type: inline-size; }
 .projects-mobile-project-card .project-app-files { padding: 0 0 4px; }
 .projects-mobile-project-card .project-app-files > h3 { padding: 0 10px; font-size: 13px; }

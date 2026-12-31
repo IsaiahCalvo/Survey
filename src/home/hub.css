@@ -205,6 +205,25 @@ html[data-theme="light"] .survey-hub {
   .survey-hub .header > .actions { flex: 1 1 180px; max-width: 100%; justify-content: flex-end; }
   .survey-hub .projects-desktop-search { flex: 1 1 160px; }
 }
+/* The app in a third of an iPad's screen (375px, 320px): the side menu took
+   half of it, and the lists ran off the right edge with their row menus. Here
+   it is icons only, as wide as an open document's rail. The words stay in the
+   buttons for a screen reader. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) and (max-width: 480px), screen and (not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5)))) and (max-width: 480px) {
+  .survey-hub .shell { grid-template-columns: 48px minmax(0, 1fr); }
+  .survey-hub .side { padding-left: 8px; padding-right: 7px; }
+  .survey-hub .side > .nav:not(.nav-bottom) { margin-left: -8px; margin-right: -7px; padding-left: 8px; padding-right: 7px; }
+  .survey-hub .side .brand { height: 21px; font-size: 0; text-align: center; }
+  .survey-hub .side .brand .brand-dot { margin: 7px 0 0; }
+  .survey-hub .side .nav button { justify-content: center; gap: 0; height: 40px; padding: 0; font-size: 0; }
+  .survey-hub .side .nav .nav-docs-row > button:first-child { padding-right: 0; }
+  .survey-hub .side .nav :is(.nav-count, .nav-fold-toggle), .survey-hub .side .nav-docs-fold { display: none; }
+  .survey-hub .side .who > button { justify-content: center; padding: 4px 0 !important; }
+  .survey-hub .side .who :is(.name, .who-meta) { display: none; }
+  /* Too little room for the search box beside the buttons: they take the row under it. */
+  .survey-hub .header > .actions { flex-wrap: wrap; }
+  .survey-hub .header > .actions > .documents-desktop-search { flex-grow: 1; }
+}
 /* A list that could not load: the words, then Try again, on one line. */
 .list-load-error { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
 
@@ -6318,6 +6337,12 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
 /* The tabs and, on Files, the files' own tools: one line, or two when narrow. */
 .projects-open-tabs { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--border); }
 .projects-open-tabs > .project-items-tabs { flex: 1 0 auto; border-bottom: 0; }
+/* In a third of an iPad's screen the last tabs hung off the pane: the row
+   swipes sideways instead. */
+@container (max-width: 380px) {
+  .projects-open-tabs > .project-items-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .projects-open-tabs > .project-items-tabs > * { flex: none; }
+}
 .projects-open-tabs > .projects-open-tools { min-height: 40px; padding: 0 14px; }
 .projects-file-grid { grid-template-columns: 24px 40px minmax(0, 1fr) 90px 90px 28px; }
 .projects-file-thumb { display: flex; align-items: center; justify-content: center; min-width: 0; }
@@ -6357,6 +6382,11 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
 @container (max-width: 480px) {
   .projects-file-grid { grid-template-columns: 24px 32px minmax(0, 1fr) 36px 52px 28px; column-gap: 8px !important; }
   .projects-file-editor-name { display: none; }
+}
+/* A third of an iPad's screen: the picture, the name and the menu. */
+@container (max-width: 330px) {
+  .projects-file-grid { grid-template-columns: 24px 32px minmax(0, 1fr) 28px; }
+  .projects-file-grid > :is(:nth-child(4), :nth-child(5)) { display: none !important; }
 }
 
 /* Documents list with the preview open. On a tablet the list pane is only
