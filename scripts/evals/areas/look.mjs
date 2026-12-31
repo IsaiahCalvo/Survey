@@ -404,6 +404,24 @@ cases.push({ name: 'the menu over picked words stays in the window, off the word
   return t.share(checks);
 } });
 // A notice over the foot of the page, with each side panel open, in a small window (KAL-1053: "No scale set" ran under the Pages panel).
+cases.push({ name: 'a typed signature writes every European letter in its own hand', kind: 'look', async run(t) {
+  const user = await t.makeUser('look-hands'); const doc = await t.makeDoc(user, { name: 'Hands.pdf' }); const page = await t.openWindow({ user }); await t.openDoc(page, doc);
+  await t.button(page, 'Insert').click(); await t.wait(300); await t.button(page, 'Signature').click(); await t.wait(400); await page.locator('.signature-card__add').click(); await t.wait(300); await page.getByRole('tab', { name: 'Type' }).click(); await t.wait(300);
+  const letters = 'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝŸŒŠŽŁĆŃŚŹŻČŇŘĚĎŤŐŰŮĄĘĞİŞĀĒĪŪàáâãäåæçèéêëìíîïñòóôõöøùúûüýÿœšžłćńśźżčňřěďťőűůąęğışāēīū';
+  await page.getByRole('dialog').getByRole('textbox').first().fill(letters.slice(0, 40)); await t.wait(400);
+  const checks = await page.evaluate(async (all) => {
+    const ctx = document.createElement('canvas').getContext('2d'); const out = {}; const hands = [...document.querySelectorAll('[role=dialog] *')].filter((e) => !e.children.length && /^ÀÁ/.test(e.textContent)).map((e) => getComputedStyle(e).fontFamily.split(',')[0]);
+    for (const hand of new Set(hands)) {
+      await document.fonts.load(`40px ${hand}`, all); const wide = (letter, other) => { ctx.font = `40px ${hand}, ${other}`; return ctx.measureText(letter).width; };
+      // A letter the hand lacks takes the width of whichever stand-in follows it.
+      const lacks = [...all].filter((letter) => wide(letter, 'monospace') !== wide(letter, 'serif')); out[`${hand}${lacks.length ? ` lacks ${lacks.join('')}` : ''}`] = !lacks.length;
+      const ink = (letter) => { ctx.font = `400px ${hand}`; const m = ctx.measureText(letter); return m.actualBoundingBoxAscent; };
+      const squashed = ['úu', 'ùu', 'áa', 'ée', 'óo'].filter(([accented, plain]) => ink(accented) < ink(plain) * 1.34); out[`${hand}: an accent stands over its letter${squashed.length ? `, not on ${squashed.join(' ')}` : ''}`] = !squashed.length;
+    } return out;
+  }, letters);
+  checks['three hands to pick from'] = Object.keys(checks).length === 6; await page.close(); return t.share(checks);
+} });
+
 cases.push({ name: 'a notice over the page stands beside an open panel, never under it', kind: 'look', async run(t) {
   const checks = {}; const user = await t.makeUser('look-notice'); const doc = await t.makeDoc(user, { name: `Notice ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) });
   for (const [width, height] of [[920, 760], [1280, 800]]) {
