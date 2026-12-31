@@ -155,9 +155,10 @@ export default function SaveToDriveWindow(props) {
         await learnAccount();
         return true;
       },
-      connect: async () => {
-        // In a browser this leaves for Microsoft's page and comes back here.
-        const done = await latest.current.connectMicrosoft();
+      connect: async ({ signal }) => {
+        const done = await latest.current.connectMicrosoft({ signal });
+        // The sign-in reaches this window with the next draw.
+        for (let tries = 0; done && !graph() && tries < 40; tries += 1) await new Promise((r) => { setTimeout(r, 50); });
         if (graph()) await learnAccount();
         return Boolean(done || graph());
       },

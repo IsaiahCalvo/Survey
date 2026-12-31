@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { isElectronApp } from '../utils/layoutMode.js';
 import DialogCard from './DialogCard.jsx';
 import Icon from '../Icons';
@@ -54,6 +54,22 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
     }
   };
 
+  // The button stays live while Microsoft's own tab is open: a second press starts over.
+  const closed = useRef(null);
+  useEffect(() => {
+    const window = new AbortController();
+    closed.current = window.signal;
+    return () => window.abort();
+  }, []);
+  const signIn = async () => {
+    setError('');
+    try {
+      await connect({ signal: closed.current });
+    } catch (err) {
+      setError(microsoftProblem(err, 'Microsoft sign-in did not finish. Try again.'));
+    }
+  };
+
   const importFile = async (item) => {
     await onImport(item);
     onClose();
@@ -86,7 +102,7 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
         // Microsoft sign-in, even when the account's OneDrive link is on.
         <div className="sheet-sync-body">
           <p style={{ margin: '0 0 10px' }}>Sign in to Microsoft once {isElectronApp() ? 'on this computer' : 'in this browser'} to see your files here.</p>
-          <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={() => run(connect)}>Sign in to Microsoft</button>
+          <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={signIn}>Sign in to Microsoft</button>
         </div>
       ) : (
         <div className="sheet-sync-body">
