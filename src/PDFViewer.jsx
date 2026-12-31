@@ -398,7 +398,8 @@ import {
 import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromMetaSheet, bindWorkbookLocation, workbookLinkDriveFields, exportCapabilityTier, workbookLocationFromDriveItem } from './services/workbookRegistration';
 import { EXPORT_REGISTRATION, resolveExportRegistration } from './services/excelExportRegistration';
 import { excelNameList, excelText, sheetNamer } from './services/excelSafeNames';
-import { changedPlaceNotes, importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
+import { changedPlaceNotes, importNotesMessage, lostRowIdNotes, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
+import { takeShownWords } from './services/excelShownWords';
 import { blankPlaceHeaders, matchSheetToCategory, placeColumnsFor, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
 import { belongsToAnotherSurvey, readWorkbookSurvey, workbookTemplateId, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
 import { PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, refusedImportHoldsPush, uploadIfMatch, workbookChangedSincePull } from './services/excelPushGate';
@@ -715,7 +716,7 @@ import { useBriefHold } from './hooks/useBriefHold.js';
 import { setMarkerShapePdfDocument } from './survey/markerShapeProviders.js';
 import { FloatingTooltip, makeTooltipBinding } from './components/Tooltip';
 import { getExportKit, DEFAULT_EXPORT_KIT_ID } from './services/exportFormats/registry.js';
-import { buildSheetLayout, buildSheetRow, excelCellAnswer } from './services/exportFormats/sheetLayout.js';
+import { buildSheetLayout, buildSheetRow, excelCellAnswer, excelCellHolds } from './services/exportFormats/sheetLayout.js';
 import { APP_ONLY_KINDS, answerSetFor, excelAnswerFills, excelValidationFor, itemKind } from './services/answerSets.js';
 import { createTextMarkupAnnotation, getExcludedPdfTextMarkupIds, getSelectionPageRanges, normalizeTextLinkUrl, quadBounds, resolveTextMarkupEditPaint, restorePdfjsTextSelection, TEXT_MARKUP_DEFAULT_PAINT } from './utils/pdfTextMarkup.js';
 import { setActiveSmartFillTemplate } from './survey/smartFillTemplateShapes.js';
@@ -19095,6 +19096,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     const templateId = workbookTemplateId(templateToUse, workbookId);
     if (!templateId) return false;
 
+    importMeta.notes?.push(...lostRowIdNotes(worksheetDataList));
     try {
       const currentMarkers = surveyMarkersRef.current || surveyMarkers || {};
       const ingestSeq = Date.now();
@@ -21264,7 +21266,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
             const rowData = [];
             row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
               // Number and date cells come back as text, like the app saves them.
-              rowData[colNumber - 1] = excelCellAnswer(cell.value);
+              rowData[colNumber - 1] = excelCellAnswer(excelCellHolds(cell));
             });
             // TRUE 1-based sheet row (eachRow skips empty rows, so the jsonData index
             // is "nth non-empty row", NOT the sheet row). Non-index expando on the row
@@ -21292,6 +21294,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           const { category: matchedCategory, moduleId: matchedModuleId, moduleName: matchedModuleName } = sheetMatch;
           // A checklist item renamed in the app keeps its column (hidden column list).
           renameMovedHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
+          takeShownWords({ worksheet, jsonData, headerRow, checklistItems: matchedCategory.checklist || [] });
           importMeta.notes.push(...unreadColumnNotes({ sheetName, headerRow, jsonData }), ...oddAnswerNotes({
             sheetName, headerRow, jsonData, checklistItems: matchedCategory.checklist || [],
             answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
@@ -21564,7 +21567,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
             const rowData = [];
             row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
               // Number and date cells come back as text, like the app saves them.
-              rowData[colNumber - 1] = excelCellAnswer(cell.value);
+              rowData[colNumber - 1] = excelCellAnswer(excelCellHolds(cell));
             });
             // TRUE 1-based sheet row (eachRow skips empty rows, so the jsonData index
             // is "nth non-empty row", NOT the sheet row). Non-index expando on the row
@@ -21592,6 +21595,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           const { category: matchedCategory, moduleId: matchedModuleId, moduleName: matchedModuleName } = sheetMatch;
           // A checklist item renamed in the app keeps its column (hidden column list).
           renameMovedHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
+          takeShownWords({ worksheet, jsonData, headerRow, checklistItems: matchedCategory.checklist || [] });
           importMeta.notes.push(...unreadColumnNotes({ sheetName, headerRow, jsonData }), ...oddAnswerNotes({
             sheetName, headerRow, jsonData, checklistItems: matchedCategory.checklist || [],
             answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
