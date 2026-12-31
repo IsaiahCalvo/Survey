@@ -213,7 +213,7 @@ export default function SheetSetBar({ sheets, currentId, view = 'single', onView
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <div role="listbox" aria-label="Project sheets" className="sheet-set-picker__list slim-scroll">
+          <div role={shown.length === 0 ? 'group' : 'listbox'} aria-label="Project sheets" className="sheet-set-picker__list slim-scroll">
             {shown.length === 0 ? (
               <div className="sheet-set-picker__empty">No sheets match<ClearSearch query={query} onClear={() => setQuery('')} center /></div>
             ) : shown.map((doc) => {

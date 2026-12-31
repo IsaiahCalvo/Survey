@@ -140,6 +140,35 @@ export default [
     },
   },
   {
+    name: 'two windows on a network that blocks live updates: marks and comments of each come to the other', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('nolive2'); const doc = await t.makeDoc(user, { name: 'No live twice.pdf' }); const checks = {};
+      const blocked = async () => { const page = await t.openWindow({ user }); await page.context().routeWebSocket(/realtime/, (ws) => ws.close({ code: 1011 })); await t.openDoc(page, doc); return page; };
+      const [one, two] = await Promise.all([blocked(), blocked()]); await t.wait(6000);
+      for (const [n, from, to] of [[1, two, one], [2, one, two]]) { await t.draw(from, 'r', [0.1, 0.2 * n, 0.3, 0.2 * n + 0.1]); await t.idle(from); await t.until(async () => (await t.marks(to)).length === n, 26000); checks[`mark ${n} comes in`] = (await t.marks(to)).length === n; }
+      const comment = async (page) => page.locator('[data-page-pin-anchor]').count(); await two.keyboard.press('Shift+N'); const at = await t.at(two, 0.6, 0.5); await two.mouse.click(at.x, at.y); await t.wait(500); await two.keyboard.type('Check this'); await two.keyboard.press('Control+Enter');
+      await t.until(async () => (await comment(one)) === 1, 30000); checks['a comment comes in'] = (await comment(one)) === 1;
+      checks['both say Up to date'] = (await Promise.all([one, two].map((page) => page.getByLabel(/^Up to date/).filter({ visible: true }).first().waitFor({ timeout: 6000 }).then(() => true, () => false)))).every(Boolean);
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'a company web filter holds back the files: said so, a kept document opens, and its copy stays', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('filter'); const doc = await t.makeDoc(user, { name: `Filtered ${Date.now() % 1e6}.pdf` }); const kept = await t.makeDoc(user, { name: `Kept ${Date.now() % 1e6}.pdf` }); const checks = {};
+      const page = await t.openWindow({ user, cache: true }); await row(page, kept).click({ button: 'right' }); await page.getByText(/^Make available offline/).filter({ visible: true }).first().click(); await t.wait(3500);
+      const files = (u) => /storage\/v1/.test(u.pathname); const card = () => page.locator('.pdf-open-failure-room').innerText().catch(() => '');
+      for (const status of [403, 200]) {
+        await page.context().route(files, (r) => r.fulfill({ status, contentType: 'text/html', headers: { 'access-control-allow-origin': '*' }, body: '<html>Blocked by your company</html>' })); await page.reload(); await row(page, doc).waitFor();
+        await row(page, doc).dblclick(); await t.until(async () => /Couldn’t open/.test(await card()), 12000); checks[`${status}: says the network may be blocking it`] = /network may be blocking/.test(await card());
+        await page.getByRole('button', { name: 'Back to documents' }).click(); await t.openDoc(page, kept).catch(() => {}); checks[`${status}: the kept one opens`] = await page.locator('.survey-pdfjs-page-div canvas').first().isVisible().catch(() => false);
+        await page.context().unroute(files); await t.button(page, /^Home/).click(); await row(page, doc).waitFor();
+      }
+      await page.context().setOffline(true); await t.wait(500); await row(page, kept).dblclick(); await t.wait(3000); checks['still kept with no signal'] = await page.locator('.survey-pdfjs-page-div canvas').first().isVisible().catch(() => false);
+      return t.share(checks);
+    },
+  },
+  {
     name: 'five quick undos and five quick redos on a slow server', kind: 'works',
     async run(t) {
       const { page, doc, user } = await start(t, 'quick', { cache: false }); await page.context().route(/rest\/v1\//, async (r) => { await t.wait(1500); await r.continue().catch(() => {}); });

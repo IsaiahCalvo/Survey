@@ -4,6 +4,7 @@
 //   node scripts/evals/run.mjs                 every area
 //   node scripts/evals/run.mjs marks look      some areas
 //   ONLY="<words>" node scripts/evals/run.mjs marks   some cases by name
+//   KIND=speed node scripts/evals/run.mjs              the speed cases alone (on a quiet machine)
 //
 // Needs the local signed-in stack (see tests/e2e-signed-in) and a build of the
 // app served on EVAL_BASE (default http://127.0.0.1:5199, `vite build --mode
@@ -23,7 +24,7 @@ async function runArea(name) {
   const only = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
   const results = [];
   for (const one of cases) {
-    if (only && !only.test(one.name)) continue;
+    if ((only && !only.test(one.name)) || (process.env.KIND && !new RegExp(process.env.KIND).test(one.kind))) continue;
     const tries = []; const start = Date.now();
     // A case that falls short runs once more, so one slow moment of the machine
     // is told apart from a fault. The score is the mean of the two.
@@ -64,7 +65,7 @@ if (process.argv[2] === '--area') {
   for (const name of wanted) if (!areas.includes(name)) throw new Error(`No area "${name}". There are: ${areas.join(', ')}`);
   // One area at a time: two at once would spoil each other's speed.
   for (const name of wanted) await new Promise((next) => { spawn(process.execPath, [fileURLToPath(import.meta.url), '--area', name], { stdio: 'inherit' }).on('exit', next); });
-  if (!process.env.ONLY) {
+  if (!process.env.ONLY && !process.env.KIND) {
     const { OUT } = await import('./lib.mjs');
     const all = wanted.flatMap((n) => { try { return JSON.parse(fs.readFileSync(path.join(OUT, `${n}.json`), 'utf8')); } catch { return []; } });
     fs.writeFileSync(path.join(OUT, 'scores.json'), JSON.stringify({ at: new Date().toISOString(), results: all }, null, 1));

@@ -23,6 +23,7 @@ import { withUpgradeHint } from '../utils/accountPlatform.js';
 import { decodePicture, isHeicBytes } from '../utils/heicPhoto.js';
 import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { localDay } from '../utils/localDay.js';
+import { sentAWebPage } from '../utils/webFilterAnswer.js';
 import { forgetSurveyMediaCopies, keepSurveyMediaCopy, keepsMediaCopies, readSurveyMediaCopy } from './surveyMediaCopies.js';
 
 export const SURVEY_MEDIA_BUCKET = 'survey-media';
@@ -756,7 +757,7 @@ async function keepShownFile(actorId, ref, url) {
   if (ref.kind === 'video' || !(await keepsMediaCopies(actorId, ref.path))) return null;
   try {
     const response = await fetch(url);
-    const blob = response.ok ? await response.blob() : null;
+    const blob = response.ok && !sentAWebPage(response) ? await response.blob() : null;
     return blob && await keepSurveyMediaCopy(actorId, ref.path, blob) ? blob : null;
   } catch {
     return null;
@@ -819,7 +820,7 @@ export async function getSurveyMediaUrl(ref) {
 export async function readSurveyMedia(ref) {
   if (!ref?.path) return ref?.legacyDataUrl ? dataUrlToBlob(ref.legacyDataUrl)?.blob ?? null : null;
   const response = await fetch(await getSurveyMediaUrl(ref));
-  return response.ok ? response.blob() : null;
+  return response.ok && !sentAWebPage(response) ? response.blob() : null;
 }
 
 /** The signed-in user's id (from the local session; no network), or null. */

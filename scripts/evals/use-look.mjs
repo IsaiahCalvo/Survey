@@ -17,8 +17,9 @@ export const SURVEY = {
   sheet: '.mobile-tool-sheet, [role=dialog], [role=menu], [role=listbox], .survey-surface-in, [data-floating]',
 };
 
-/** A finger, as Chromium's own touch events. */
+/** A finger, as Chromium's own touch events. Other engines can only tap. */
 export async function finger(page) {
+  if (page.context().browser()?.browserType().name() !== 'chromium') return { tap: async (x, y, after = 420) => { await page.touchscreen.tap(x, y); await wait(after); } };
   const cdp = await page.context().newCDPSession(page);
   const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id, radiusX: 8, radiusY: 8 })) });
   const tap = async (x, y, after = 420) => { await send('touchStart', [[x, y]]); await wait(35); await send('touchEnd', []); await wait(after); };
@@ -138,7 +139,10 @@ export const drawer = (page, where = SURVEY) => page.evaluate((w) => {
   const name = (e) => (e.getAttribute('aria-label') || e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 40);
   for (const root of outer) {
     const R = root.getBoundingClientRect(); const title = name(root).slice(0, 24);
-    if (R.left < -1 || R.top < -1 || R.right > innerWidth + 1 || R.bottom > innerHeight + 1) faults.push(`${title}: runs off the screen`);
+    // A list inside a card that scrolls is cut by the card, not by the screen.
+    let box = root.parentElement; while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+    const scrolls = box && box !== document.body && box !== document.documentElement && box.getBoundingClientRect().bottom <= innerHeight + 1;
+    if (R.left < -1 || R.right > innerWidth + 1 || (!scrolls && (R.top < -1 || R.bottom > innerHeight + 1))) faults.push(`${title}: runs off the screen`);
     const items = [...root.querySelectorAll('button,[role=radio],[role=option],[role=menuitem],[role=menuitemradio]')].filter(on);
     const twice = {}; for (const e of items) { const n = name(e); if (n) twice[n] = (twice[n] || 0) + 1; }
     const again = Object.entries(twice).filter(([k, n]) => n > 1 && !/#[0-9a-f]{3,8}$/i.test(k)) // a colour may stand in the quick row and in the grid

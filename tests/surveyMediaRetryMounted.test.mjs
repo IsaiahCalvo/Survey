@@ -14,6 +14,7 @@ async function viewer() {
     import {useState, useEffect, useCallback, useRef} from '${import.meta.resolve('react')}';
     import {createPortal} from '${import.meta.resolve('react-dom')}';
     import {loadFailedWords} from '${new URL('../src/utils/loadFailedWords.js', import.meta.url)}';
+    import {sentAWebPage} from '${new URL('../src/utils/webFilterAnswer.js', import.meta.url)}';
     const useFocusTrap = () => {}, Icon = () => null, formatMediaDuration = String, useTooltip = () => () => ({});
     const WAITING_MEDIA_WORDS = '';
     const getSurveyMediaUrl = (ref) => window.link(ref);
@@ -87,6 +88,13 @@ test('a photo whose bytes never came says so, and the same link is tried again',
   up = true;
   await act(async () => h.button().click());
   assert.ok(h.img());
+});
+
+test('a web filter that answers with a page of its own is a file that never came (KAL-1053)', async (t) => {
+  const h = await open(t, { link: async () => 'https://x/a.jpg', fetch: async () => new Response('<html>Blocked</html>', { headers: { 'content-type': 'text/html' } }) });
+  await h.fails('img');
+  assert.match(h.words(), /Couldn’t open this file/);
+  assert.ok(h.button());
 });
 
 test('a file that arrives but this browser cannot show has no Try again', async (t) => {

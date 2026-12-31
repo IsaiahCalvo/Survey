@@ -68,6 +68,12 @@ test('a stored photo is read through its signed link, an old one from the note',
   assert.equal(await (await readSurveyMedia({ legacyDataUrl: 'data:image/png;base64,aGVsbG8=' })).text(), 'hello');
 });
 
+test('a web filter’s page is never taken for a photo (KAL-1053)', async (t) => {
+  t.after(() => __setSurveyMediaClientForTests(null));
+  __setSurveyMediaClientForTests({ storage: { from: () => ({ createSignedUrl: async (path) => ({ data: { signedUrl: `data:text/html,<p>Blocked</p>${path}` } }) }) } });
+  assert.equal(await readSurveyMedia(photo('filtered')), null);
+});
+
 test('photos are read four at a time and still land in their own order (KAL-1055)', async () => {
   let now = 0;
   let most = 0;

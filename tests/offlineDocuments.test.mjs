@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
+import { WEB_PAGE_CAME, isStorageRefusal } from '../supabase/functions/_shared/services/pdfCacheMetadata.js';
 import {
   createOfflineDocuments,
   readPdfWithOfflineCopy,
@@ -144,6 +145,18 @@ test('a refusal drops the copy and never opens it', async () => {
   }), /not allowed/);
   assert.equal(s.isPinned('a', 'doc-1'), false);
   assert.equal(await s.readByPath('a', ROW.file_path), null);
+});
+
+test('a web filter that answers in the server\'s place: the kept copy opens and stays (KAL-1053)', async () => {
+  const s = store();
+  await s.pin({ actorId: 'a', row: ROW, bytes: bytes(300) });
+  for (const error of [Object.assign(new Error('Forbidden'), { status: 403 }), new Error(WEB_PAGE_CAME)]) {
+    const blob = await readPdfWithOfflineCopy({
+      store: s, actorId: 'a', path: ROW.file_path, refusal: isStorageRefusal, read: async () => { throw error; },
+    });
+    assert.equal(blob.size, 300);
+  }
+  assert.equal(s.isPinned('a', 'doc-1'), true);
 });
 
 test('online: the server copy wins and a changed file refreshes the kept copy', async () => {

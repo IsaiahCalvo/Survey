@@ -36,7 +36,7 @@ import { resolveOpenDocumentSource } from '../services/openDocumentStreamSource.
 import { isPdfUploadPending, trackPdfUpload, waitForPdfUpload } from '../services/pendingPdfUploads.js';
 import { openSourceHeadStarts, openSourceCacheStamp } from '../services/openSourceHeadStart.js';
 import { requestR2PdfLink, downloadPdfFromR2 } from '../services/pdfR2Source.js';
-import { retryStorageRead } from '../services/storageRetry.js';
+import { fileNotWebPage, retryStorageRead } from '../services/storageRetry.js';
 import { canReachServer, readUnlessServerGone } from '../utils/serverReachable.js';
 import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { bindLibraryListCacheToAuth, readLibraryListCache } from './libraryListCache.js';
@@ -156,7 +156,7 @@ export async function downloadCachedCloudPdf(filePath, { actorId = undefined } =
         .from('documents')
         .download(filePath, {}, { cache: 'no-store' }));
       if (error) throw error;
-      return data;
+      return fileNotWebPage(data);
     },
   }));
 }
@@ -1307,7 +1307,7 @@ export const useStorage = () => {
           .from('documents')
           .download(filePath, {}, { cache: 'no-store' }));
         if (error) throw error;
-        return data;
+        return fileNotWebPage(data);
       },
     }));
     // A kept document has its copy to open, so one unanswered check will do.

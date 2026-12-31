@@ -10,6 +10,9 @@ const OURS = /statement timeout|too many connections|internal server error|bad g
 const SIGN_IN = /\bjwt\b|token (is|has) expired|invalid (refresh )?token|refresh token|auth session missing|not authenticated|session (has )?expired/i;
 const REFUSED = /permission denied|row-level security|insufficient privilege|not authorized|access denied/i;
 const BUSY = /rate limit|too many requests/i;
+// A company's web filter answers with a page of its own, or with only the
+// status's name. Our server always says why (KAL-1053).
+const FILTERED = /^HTTP 4(?!29)\d\d( error)?$|^(Forbidden|Bad Request|Proxy Authentication Required|Unavailable For Legal Reasons)$|unexpected token '?<|web page answered in the server|^\s*<(!doctype|html|head|body)/i;
 
 // Words only a server, a parser or a program writes. Our own sentences pass.
 const RAW = [
@@ -32,7 +35,7 @@ const textOf = (err) => {
 };
 const statusOf = (err) => Number(err?.status ?? err?.statusCode ?? err?.context?.status ?? err?.cause?.status) || 0;
 
-const KNOWN = [NETWORK, OURS, SIGN_IN, REFUSED, BUSY];
+const KNOWN = [NETWORK, FILTERED, OURS, SIGN_IN, REFUSED, BUSY];
 
 /** True for words a server, a parser or the browser wrote, never fit for a person. */
 export function isRawWords(message) {
@@ -57,6 +60,7 @@ export function failureReason(err, { isOnline = online() } = {}) {
   const text = textOf(err);
   const status = statusOf(err);
   const code = String(err?.code ?? '');
+  if (FILTERED.test(text) && status < 500 && !OURS.test(text)) return 'Your network may be blocking this. Try again, or use another connection.';
   if (NETWORK.test(text)) {
     return isOnline
       ? 'We can’t reach the server. Check your connection and try again.'

@@ -125,6 +125,25 @@ export async function keepsNothing({ width = 1280, height = 800 } = {}) {
 export async function done() { await browser?.close(); browser = null; }
 
 const states = new Map();
+// EVAL_EXTENSIONS=1: every page with what a writing checker, a password keeper
+// and a dark-page extension leave in it: a strange element beside each field,
+// marks on every element, style sheets in the head.
+const EXTENSIONS = () => {
+  const mark = (root) => {
+    if (root.nodeType !== 1 || root.closest('checker-extension')) return;
+    for (const el of [root, ...root.querySelectorAll('*')]) {
+      if (el.style?.color || el.style?.backgroundColor) { el.setAttribute('data-darkreader-inline-color', ''); el.style.setProperty('--darkreader-inline-color', el.style.color || 'inherit'); }
+      if (!el.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),[contenteditable=true]') || el.dataset.gramm) continue;
+      el.dataset.gramm = 'false'; el.setAttribute('data-lt-tmp-id', 'lt-1'); el.setAttribute('spellcheck', 'false');
+      const beside = document.createElement('checker-extension'); beside.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none'; beside.attachShadow({ mode: 'open' }).innerHTML = '<div style="position:absolute;width:20px;height:20px;border-radius:50%"></div>'; el.after(beside);
+    }
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    const sheet = document.createElement('style'); sheet.className = 'darkreader'; sheet.textContent = '[data-darkreader-inline-color]{outline-color:currentcolor}'; document.head.append(sheet);
+    const button = document.createElement('com-keeper-button'); document.documentElement.append(button); mark(document.body);
+    new MutationObserver((changes) => { for (const c of changes) for (const n of c.addedNodes) mark(n); }).observe(document.body, { childList: true, subtree: true });
+  });
+};
 // EVAL_TRANSLATED=1: every page as Chrome's "Translate this page" leaves it.
 // Each text is taken out and put back inside two <font> tags, also what comes
 // later. The words stay the same here, so every eval runs on it as it is.
@@ -160,11 +179,14 @@ export async function openWindow({ user = null, width = 1440, height = 900, them
   await context.addInitScript(([k, v]) => { try { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); } catch { /* a page with no storage */ } }, [FLAG_CACHE_KEY, FIRST_FLAGS]);
   await context.addInitScript((t) => { try { localStorage.setItem('kalvoe.appearance', t); } catch { /* a page with no storage */ } }, theme);
   if (process.env.EVAL_TRANSLATED) await context.addInitScript(TRANSLATE);
+  if (process.env.EVAL_EXTENSIONS) await context.addInitScript(EXTENSIONS);
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   // Right after the first sign-in the app may still be loading itself anew.
-  const own = page.goto.bind(page);
-  page.goto = (...args) => own(...args).catch(async (error) => { if (!/ERR_ABORTED|NS_BINDING_ABORTED/.test(error.message)) throw error; await wait(1500); return own(...args); });
+  for (const way of ['goto', 'reload']) {
+    const own = page[way].bind(page);
+    page[way] = (...args) => own(...args).catch(async (error) => { if (!/ERR_ABORTED|NS_BINDING_ABORTED/.test(error.message)) throw error; await wait(1500); return own(...args); });
+  }
   page.faults = [];
   // Safari's engine reports a request cut off by a reload as an access error.
   page.on('pageerror', (error) => (ENGINE !== 'chromium' && /due to access control checks|ResizeObserver loop/.test(error.message)) || page.faults.push(`page error: ${error.message.slice(0, 160)}`));

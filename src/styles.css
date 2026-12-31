@@ -260,6 +260,21 @@ html:has(#chrome-right-host .survey-rail:not(.is-collapsed)) .unsupported-annota
   translate: -320px 0;
 }
 
+/* The zoom and page stack in a low window (a small laptop with enlarged text):
+   its last buttons, Full screen and the hand, stood under the window's edge
+   where no mouse reaches. It closes its gaps first, then leaves out the page
+   count and the lines, then the page arrows (the wheel and the keys do that). */
+@media (max-height: 470px) {
+  .rail-stack { padding: 4px 0 !important; gap: 0 !important; }
+  .rail-stack > div:empty { margin: 1px 0 !important; }
+}
+@media (max-height: 374px) {
+  .rail-stack > :is([data-rail-page-dot], [data-rail-page-total], div:empty) { display: none !important; }
+}
+@media (max-height: 342px) {
+  .rail-stack > :has(> :is([aria-label='Previous page'], [aria-label='Next page'])) { display: none !important; }
+}
+
 html.survey-viewer-open:has(.mobile-pdf-sheet:not(.is-collapsed)) .unsupported-annotations-notice {
   visibility: hidden;
 }

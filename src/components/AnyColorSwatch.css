@@ -21,6 +21,7 @@
 @media (hover: hover) { .any-color:not(.is-own):hover .any-color__middle { background: var(--hover); color: var(--text-1); } }
 .any-color:not(.is-own):active .any-color__middle { background: var(--pressed); transition: none; }
 /* The same ring a chosen color beside it wears. */
-.any-color.is-own { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 4px var(--text-1); }
+.any-color.is-own { box-shadow: 0 0 0 var(--ink-dot-gap, 2px) var(--surface-2), 0 0 0 var(--ink-dot-ring, 4px) var(--ink-ring-strong); }
+.any-color.is-own:active { box-shadow: 0 0 0 1px var(--surface-2), 0 0 0 var(--ink-dot-ring, 4px) var(--text-2); }
 .any-color:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .any-color__card { position: absolute; top: 100%; left: 50%; margin-top: 10px; transform: translateX(-50%); }

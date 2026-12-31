@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { isTransientStorageError, retryStorageRead } from '../src/services/storageRetry.js';
+import { fileNotWebPage, isTransientStorageError, retryStorageRead } from '../src/services/storageRetry.js';
 
 // Launch audit 2026-10-30: one 544 ("The connection to the database timed
 // out") from Storage failed the whole PDF open, so the iPhone app walk showed
@@ -62,4 +62,12 @@ test('the PDF open path retries its info, sign and download reads', () => {
   assert.match(source, /return retryStorageRead\(\(\) => fetchStoredPdfInfoOnce\(filePath\)\)/);
   assert.match(source, /retryStorageRead\(\(\) => supabase\.storage\s*\.from\('documents'\)\s*\.createSignedUrl/);
   assert.match(source, /retryStorageRead\(\(\) => supabase\.storage\s*\.from\('documents'\)\s*\.download/);
+});
+
+test("a web filter's page sent in a PDF's place is never taken as the file (KAL-1053)", async () => {
+  await assert.rejects(fileNotWebPage(new Blob(['\n<!DOCTYPE html><html>Blocked</html>'])), /web page came/);
+  const pdf = new Blob(['%PDF-1.7\n']);
+  assert.equal(await fileNotWebPage(pdf), pdf);
+  const odd = new Blob(['junk before %PDF-1.4']);
+  assert.equal(await fileNotWebPage(odd), odd);
 });

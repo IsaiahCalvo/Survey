@@ -25,9 +25,6 @@
   border-radius: 50%;
   cursor: pointer;
 }
-.sticky-note-dialog__swatch.is-on {
-  box-shadow: 0 0 0 2px var(--surface-3), 0 0 0 3px var(--border-strong);
-}
 @media (pointer: coarse) {
   .sticky-note-dialog__text { font-size: var(--touch-field-size, 16px); }
   .sticky-note-dialog__swatch { width: 36px; height: 36px; }

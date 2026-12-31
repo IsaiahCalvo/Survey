@@ -289,6 +289,7 @@ export function acquireProjectLive({ client, projectId, tables, onChange, onRejo
       doc,
       random,
       ...(hiddenGraceMs != null ? { hiddenGraceMs } : {}),
+      onBehind: rejoin,
       subscribe: () => {
         let up = false;
         return listenToRows(client, {

@@ -1562,7 +1562,7 @@ function ViewportScrollbars({
     zIndex: 80,
     opacity: visible ? 1 : 0,
     // UX: scroll/zoom reveals the rail at once; only its disappearance fades.
-    transition: visible ? 'none' : `opacity ${VIEWPORT_SCROLLBAR_FADE_MS}ms ease-in-out, background-color ${VIEWPORT_SCROLLBAR_FADE_MS}ms ease-in-out`,
+    transition: visible || prefersReducedMotion() ? 'none' : `opacity ${VIEWPORT_SCROLLBAR_FADE_MS}ms ease-in-out, background-color ${VIEWPORT_SCROLLBAR_FADE_MS}ms ease-in-out`,
     background: 'transparent',
     pointerEvents: 'none',
   };

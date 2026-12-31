@@ -6,6 +6,8 @@
  * (recovery-session phase resolution + new-password validation).
  */
 
+import { failureReason, isRawWords } from '../utils/failureWords.js';
+
 // How long the resend-confirmation button stays disabled after each send.
 export const RESEND_COOLDOWN_MS = 30_000;
 
@@ -183,6 +185,7 @@ export function authErrorMessage(error, fallback = 'An error occurred') {
   if (code === 'invalid_credentials' || /^invalid login credentials$/i.test(text)) return WRONG_PASSWORD_MESSAGE;
   if (code === 'user_already_exists' || /^user already registered$/i.test(text)) return ACCOUNT_EXISTS_MESSAGE;
   if (code === 'email_not_confirmed' || /^email not confirmed$/i.test(text)) return EMAIL_NOT_CONFIRMED_MESSAGE;
+  if (isRawWords(text)) return failureReason(error);
   return text || fallback;
 }
 

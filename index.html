@@ -311,32 +311,42 @@
         var KEY = 'survey:boot-first-miss';
         var LOAD = /dynamically imported module|Importing a module script failed|Unable to preload/i;
         var waiting = false;
+        var FAILED = "Survey didn't load. Reload the page to try again.";
+        var TRYING = 'Survey is taking a while to load. Still trying.';
+        var OFFLINE = "You're offline. Survey opens when your internet is back.";
         function starting() {
           var root = document.getElementById('root');
           return !root || Boolean(root.querySelector('.boot-frame'));
         }
         function again() { if (starting()) window.location.reload(); }
-        function say() {
+        var shown = null;
+        function say(text) {
           var root = document.getElementById('root');
-          if (!root) return;
+          if (!root || !starting()) return;
+          if (shown) { shown.textContent = text; return; }
+          var light = document.documentElement.getAttribute('data-theme') === 'light';
           var note = document.createElement('div');
           note.setAttribute('role', 'alert');
-          note.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:24px;font:14px/20px Geist,system-ui,sans-serif;color:#9a9a97';
+          note.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:24px;font:14px/20px Geist,system-ui,sans-serif;color:' + (light ? '#666666' : '#9a9a97');
           var words = document.createElement('p');
-          words.textContent = "Survey didn't load. Reload the page to try again.";
+          words.textContent = text;
+          shown = words;
           var button = document.createElement('button');
           button.type = 'button';
           button.textContent = 'Reload';
-          button.style.cssText = 'font:inherit;color:inherit;background:none;border:1px solid #737378;border-radius:6px;padding:6px 14px;cursor:pointer';
+          button.style.cssText = 'font:inherit;color:inherit;background:none;border-radius:6px;padding:6px 14px;cursor:pointer;border:1px solid ' + (light ? '#8a8a8f' : '#737378');
           button.addEventListener('click', function () { window.location.reload(); });
           note.append(words, button);
           root.append(note);
         }
         /* The site answers a missing file with the page itself, as text/html. */
         function whenThere(file, until) {
+          var asks = 0;
           function ask() {
             if (!starting()) return;
-            if (Date.now() > until) { say(); return; }
+            if (Date.now() > until) { say(FAILED); return; }
+            asks += 1;
+            if (asks === 3) say(TRYING);
             window.fetch(file, { method: 'HEAD', cache: 'no-store' }).then(function (answer) {
               if (answer.ok && !/text\/html/.test(answer.headers.get('content-type') || '')) again();
               else setTimeout(ask, 2000);
@@ -347,14 +357,14 @@
         function miss(file) {
           if (waiting || !starting()) return;
           waiting = true;
-          if (window.navigator.onLine === false) { window.addEventListener('online', again); return; }
+          if (window.navigator.onLine === false) { window.addEventListener('online', again); say(OFFLINE); return; }
           var now = Date.now();
           var first = 0;
           try {
             first = Number(window.sessionStorage.getItem(KEY)) || 0;
             if (now - first > 600000) { first = now; window.sessionStorage.setItem(KEY, String(now)); }
           } catch (e) { /* no memory between loads, so never loop */ }
-          if (now - first > 120000) { say(); return; }
+          if (now - first > 120000) { say(FAILED); return; }
           if (now !== first && file && window.fetch) whenThere(file, first + 120000);
           else setTimeout(again, now === first ? 1500 : 10000);
         }

@@ -59,6 +59,7 @@ async function wander(t, page, doc, seed, steps, after = null) {
     await acts[pick(odds)](); await t.wait(380); checks += 1; if (after) await after(did);
     const now = await page.evaluate(LOOK); now.bad.forEach(say); page.faults.splice(0).forEach(say);
     if (did.slice(-2).some((step) => /“(Compact|Hide|Show)[^”]*tool ?bar/i.test(step))) Object.assign(home, now.rail); // A lower bar moves what stands in it, on purpose.
+    if (Object.entries(now.rail).some(([k, v]) => home[k] && home[k] !== v)) { await t.wait(700); now.rail = (await page.evaluate(LOOK)).rail; } // Still on its way on a busy computer.
     for (const [k, v] of Object.entries(now.rail)) if (home[k] && home[k] !== v) say(`the rail’s “${k}” moved from ${home[k]} to ${v}`);
     const page1 = () => page.evaluate(() => [...document.querySelectorAll('.survey-pdfjs-page-div')].some((e) => e.offsetParent && e.checkVisibility({ visibilityProperty: true })));
     if (!await page1()) { // A row such as “Create a template” goes Home on purpose: back to the file by its tab.

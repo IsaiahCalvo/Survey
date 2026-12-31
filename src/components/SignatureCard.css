@@ -97,6 +97,8 @@
 }
 .signature-ink[aria-pressed='true'] { box-shadow: inset 0 0 0 1px var(--border-strong), 0 0 0 2px var(--surface-2), 0 0 0 4px var(--ink-ring-strong); }
 @media (hover: hover) { .signature-ink:not([aria-pressed='true']):hover { box-shadow: inset 0 0 0 1px var(--border-strong), 0 0 0 2px var(--surface-2), 0 0 0 4px var(--border-strong); } }
+/* Pressed: the ring thickens inward. The ink itself keeps its colour. */
+.signature-ink:is(:active, [aria-pressed='true']:active) { box-shadow: inset 0 0 0 1px var(--border-strong), 0 0 0 1px var(--surface-2), 0 0 0 4px var(--text-2); transition-duration: 0s; }
 .signature-ink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .signature-size { display: flex; align-items: center; gap: 12px; min-height: 32px; }
 .signature-size__label { width: 44px; color: var(--text-2); font-size: 13px; }

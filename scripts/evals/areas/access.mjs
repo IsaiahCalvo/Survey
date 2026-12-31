@@ -70,6 +70,19 @@ export default [
     },
   },
   {
+    name: 'a company web filter answers when the sign-in key renews: still signed in, and the kept file still opens', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('renewal'); const kept = await t.makeDoc(user, { name: `Kept ${Date.now() % 1e6}.pdf` }); const checks = {};
+      const page = await t.openWindow({ user, cache: true }); const row = page.getByText(kept.name, { exact: true }).filter({ visible: true }).first();
+      await row.click({ button: 'right' }); await page.getByText(/^Make available offline/).filter({ visible: true }).first().click(); await t.wait(3500);
+      await page.evaluate(() => { for (const key of Object.keys(localStorage)) { let held = null; try { held = JSON.parse(localStorage[key]); } catch { /* not a sign-in */ } if (held?.refresh_token) localStorage[key] = JSON.stringify({ ...held, expires_at: Math.floor(Date.now() / 1000) - 60 }); } });
+      await page.context().route((u) => /\/(rest|functions|auth|storage)\/v1/.test(u.pathname), (r) => r.fulfill({ status: 403, contentType: 'text/html', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: '<html>Blocked</html>' }));
+      await page.reload(); await t.wait(7000); checks['still signed in'] = !/Guest/.test(await page.evaluate(() => document.body.innerText));
+      await row.dblclick({ timeout: 4000 }).catch(() => {}); checks['the kept file opens'] = await page.locator('.survey-pdfjs-page-div canvas').first().waitFor({ timeout: 9000 }).then(() => true, () => false);
+      return t.share(checks);
+    },
+  },
+  {
     name: 'a computer whose clock runs behind: a finished sign-in key is renewed, lists load, marks save', kind: 'works',
     async run(t) {
       const user = await t.makeUser('access-late'); t.forgetSignIn(user); const doc = await t.makeDoc(user, { name: `Late ${Date.now() % 1e6}.pdf` }); const p = await t.openWindow({ user }); const checks = {}; let asked = 0;

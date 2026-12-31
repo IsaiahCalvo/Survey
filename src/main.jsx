@@ -24,6 +24,7 @@ import { isFetchingAhead } from './utils/fetchAhead.js';
 import { newerBuildIsOut } from './utils/newerBuild.js';
 import { isKnownAppPath } from './utils/knownAppPath.js';
 import { cleanEveryPaste } from './utils/pastedText.js';
+import { endLostDrags } from './utils/lostRelease.js';
 
 // KAL-899: a web visit to surveytool.app moves to survey.kalvoe.com when
 // nothing would be stranded here. Settles at once on every other address.
@@ -45,6 +46,8 @@ if (typeof document !== 'undefined') {
 }
 
 installSurveyAnalytics();
+// A drag whose release the browser never heard ends where it was.
+endLostDrags();
 // Pasted words come in without the signs nobody sees.
 cleanEveryPaste();
 // A text drag that ends outside a dialog must not close it.

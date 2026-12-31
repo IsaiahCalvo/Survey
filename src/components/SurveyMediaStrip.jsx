@@ -5,6 +5,7 @@ import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
+import { sentAWebPage } from '../utils/webFilterAnswer.js';
 import { getSurveyMediaUrl } from '../services/surveyMediaService';
 import { formatMediaDuration } from './SurveyMediaCapture';
 import { useTooltip } from './Tooltip';
@@ -69,7 +70,7 @@ async function mediaArrives(url) {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
     response.body?.cancel().catch(() => {});
-    return response.ok;
+    return response.ok && !sentAWebPage(response);
   } catch {
     return false;
   }

@@ -101,7 +101,7 @@ export default function SurveyPickList({
           />
         </label>
       )}
-      <div className="survey-pick__body" role="listbox" aria-label={ariaLabel}>
+      <div className="survey-pick__body" role={shown.length === 0 ? 'group' : 'listbox'} aria-label={ariaLabel}>
         {shown.length === 0 ? (
           <div className="survey-pick__empty">{emptyText}<ClearSearch query={query} onClear={() => setQuery('')} center /></div>
         ) : shown.map((section) => (

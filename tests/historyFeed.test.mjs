@@ -191,7 +191,7 @@ test('History panel source (option A): gold only on the selected glyph, Restore 
   assert.match(look, /\.dh-row\.sel \.dh-g \{ color: var\(--accent\); \}/);
   assert.doesNotMatch(look, /border[^;\n]*var\(--accent/, 'no gold boxes or rings');
   assert.match(panel, /isDeleted && canRestore && Boolean\(onRestoreHistoryActivity\)/);
-  assert.match(panel, /role="listbox"/, 'Up / Down belong to the list (the nudge treats a listbox as a typing target)');
+  assert.match(panel, /role=\{feed\.items\.length > 0 \? 'listbox' : 'group'\}/, 'Up / Down belong to the list (the nudge treats a listbox as a typing target)');
   const overlay = readFileSync(new URL('../src/components/revisions/historyPageOverlay.js', import.meta.url), 'utf8');
   assert.match(overlay, /#4a90e2/, 'the page highlight is the selection blue');
   assert.doesNotMatch(overlay, /infinite/, 'the highlight never pulses forever');

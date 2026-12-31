@@ -633,7 +633,8 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
             <span className="measure-edit__swatches">
               <button
                 type="button"
-                className={`measure-edit__swatch measure-edit__swatch--auto${!captionStyle.color ? ' is-current' : ''}`}
+                className="measure-edit__swatch measure-edit__swatch--auto ink-dot"
+                data-ink-swatch=""
                 style={{ background: mark?.stroke || 'currentColor' }}
                 data-measure-edit-caption-color="auto"
                 aria-label="Same as the line"
@@ -645,7 +646,8 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
                 <button
                   key={option.id}
                   type="button"
-                  className={`measure-edit__swatch${captionStyle.color === option.color ? ' is-current' : ''}`}
+                  className="measure-edit__swatch ink-dot"
+                  data-ink-swatch=""
                   style={{ background: option.color }}
                   data-measure-edit-caption-color={option.id}
                   aria-label={`${option.label} text`}
@@ -668,7 +670,8 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
             <span className="measure-edit__swatches">
               <button
                 type="button"
-                className={`measure-edit__swatch measure-edit__swatch--none${!captionStyle.bg ? ' is-current' : ''}`}
+                className="measure-edit__swatch measure-edit__swatch--none ink-dot"
+                data-ink-swatch=""
                 data-measure-edit-caption-bg="none"
                 aria-label="No background"
                 aria-pressed={!captionStyle.bg}
@@ -679,7 +682,8 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
                 <button
                   key={option.id}
                   type="button"
-                  className={`measure-edit__swatch${captionStyle.bg === option.color ? ' is-current' : ''}`}
+                  className="measure-edit__swatch ink-dot"
+                  data-ink-swatch=""
                   style={{ background: option.color }}
                   data-measure-edit-caption-bg={option.id}
                   aria-label={`${option.label} background`}

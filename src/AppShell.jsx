@@ -6680,7 +6680,7 @@ export default function App({ devPreviewReturnTab = null }) {
           )}
         </div>
         )}
-        <div className={isMobileViewer ? 'mobile-pdf-work-area' : undefined} data-chrome-work-area="true" style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex' }}>
+        <div className={isMobileViewer ? 'mobile-pdf-work-area' : undefined} data-chrome-work-area="true" style={{ flex: 1, minWidth: 0, minHeight: 0, overflow: 'clip' /* 'hidden' let Tab slide it */, position: 'relative', display: 'flex' }}>
           {/* Phone: the host is exactly the rail (--mobile-rail-w, 36px on
               board 1). It used to be a fixed 44px and left an 8px empty strip
               beside the rail; the owner spotted it on 2026-09-22. */}
@@ -7090,7 +7090,7 @@ export default function App({ devPreviewReturnTab = null }) {
               // rail's full height; a transparent background lets the strip's
               // --panel-bg show through.
                 return (
-                  <div data-chrome-rail="true" data-keyboard-lift="" style={{ position: 'relative', zIndex: 2, width: '100%', borderTop: '1px solid var(--border)', padding: '8px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', background: 'transparent' }}>
+                  <div data-chrome-rail="true" data-keyboard-lift="" style={{ position: 'relative', zIndex: 2, width: '100%', borderTop: '1px solid var(--border)', padding: '8px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', background: 'transparent' }} className="rail-stack">
                     {/* data-keyboard-lift (owner 2026-10-13, touch audit K1):
                         on an iPad these zoom / page fields sit where the
                         on-screen keyboard lands, so while one is typed in the
@@ -7141,7 +7141,7 @@ export default function App({ devPreviewReturnTab = null }) {
                         field / gap / dot / gap / field and the dot lands on the
                         midpoint of the two numbers by construction. */}
                     <span aria-hidden="true" data-rail-page-dot style={RAIL_PAGE_DOT_STYLE} />
-                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 'var(--chrome-field-h)', color: 'var(--text-3)', fontSize: '10px', fontFamily: FONT_FAMILY, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
+                    <span data-rail-page-total="" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 'var(--chrome-field-h)', color: 'var(--text-3)', fontSize: '10px', fontFamily: FONT_FAMILY, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
                       {formatPageTotal(api.numPages, api.activeSpaceHasNoPages)}
                     </span>
                     <span {...chromeTip(atLastPage ? 'Already on the last page' : 'Next page', 'left')} style={{ display: 'inline-flex' }}>

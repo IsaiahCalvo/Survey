@@ -30,7 +30,7 @@ import {
   createAnnotationOutbox,
   normalizeSnapshotIdentity,
 } from './annotationDocOutbox.js';
-import { listenToRowNotes } from './rowNotes.js';
+import { isRefused, listenToRowNotes } from './rowNotes.js';
 import { erasedPathSurvivorsShareGeometry } from '../utils/pageSpaceEraser.js';
 import {
   ERASE_OUTBOX_MAP,
@@ -518,6 +518,7 @@ export async function openAnnotationDoc({
   livePreviewTimings = null,
   snapshotRetryDelayMs = 400,
   liveJoinPatienceMs = LIVE_JOIN_PATIENCE_MS,
+  liveBlockedReadMs = LIVE_BLOCKED_READ_MS,
   repairRetryDelayMs = GAP_REPAIR_RETRY_MS,
   outboxStore = null,
   actorUserId,
@@ -610,6 +611,7 @@ export async function openAnnotationDoc({
     realtimeSubscribed: false,
     withoutLiveTimer: null,
     caughtUpWithoutLive: false,
+    liveRefused: false,
     realtimeCatchupGeneration: 0,
     realtimeCatchupRetryTimer: null,
     realtimeCatchupRetryAttempt: 0,
@@ -759,6 +761,7 @@ export async function openAnnotationDoc({
     walReadPageRows: Math.max(1, Math.floor(Number(walReadPageRows) || WAL_READ_PAGE_ROWS)),
     snapshotRetryDelayMs,
     liveJoinPatienceMs,
+    liveBlockedReadMs,
     repairRetryDelayMs,
     localPersistenceFactory,
     legacyPersistenceFactory,
@@ -6203,32 +6206,80 @@ async function writeSnapshotOnce(state, {
 }
 
 // Some company networks let the app through but not live updates. The channel
-// then never answers, and the document said "Saving..." for half a minute after
-// every change, with all of it saved (KAL-1053). After this long the log is read
-// once the ordinary way: what waits is then only what is really unsent.
+// then never answers: the document said "Saving..." for half a minute after
+// every change, with all of it saved, and other people's marks never came in
+// (KAL-1053). So after this long the log is read the ordinary way, and again
+// every LIVE_BLOCKED_READ_MS until live updates get through.
 const LIVE_JOIN_PATIENCE_MS = 4_000;
+const LIVE_BLOCKED_READ_MS = 20_000;
 
-function catchUpWithoutLive(state) {
+function armReadWithoutLive(state, waitMs = state.liveJoinPatienceMs) {
+  clearTimeout(state.withoutLiveTimer);
+  state.withoutLiveTimer = setTimeout(() => {
+    state.withoutLiveTimer = null;
+    void readWithoutLive(state);
+  }, waitMs);
+  state.withoutLiveTimer?.unref?.();
+}
+
+// Is anything in the log that this screen has not taken in? One small read.
+async function logHasNewRows(state) {
+  const { data, error } = await withCloudRequest(state, state.supabase
+    .from('annotation_updates')
+    .select('seq')
+    .eq('document_id', state.documentId)
+    .gt('seq', Number(state.coveredSeq) || 0)
+    .order('seq', { ascending: true })
+    .limit(1), 'new rows check');
+  if (error) throw error;
+  return (data || []).length > 0;
+}
+
+async function readWithoutLive(state) {
   const waiting = () => !state.destroyed && !state.closePromise && !state.realtimeSubscribed
-    && state.realtimePhase === 'connecting' && state.syncHealthy;
+    && !state.liveRefused && state.realtimePhase === 'connecting';
   if (!waiting()) return;
-  void catchUpTail(state, { countsAsReconnect: false }).then((caughtUp) => {
-    if (!caughtUp || !waiting()) return;
+  const offline = globalThis.navigator?.onLine === false;
+  if (offline || globalThis.document?.visibilityState === 'hidden') {
+    if (offline) lostWithoutLive(state);
+    armReadWithoutLive(state);
+    return;
+  }
+  let caughtUp = false;
+  try {
+    caughtUp = (state.caughtUpWithoutLive && !(await logHasNewRows(state)))
+      || await catchUpTail(state, { countsAsReconnect: false });
+  } catch (error) {
+    console.warn('[annotationDocSync] read without live updates failed', error?.message);
+  }
+  if (!waiting()) return;
+  if (!caughtUp) {
+    lostWithoutLive(state);
+  } else {
+    const first = !state.caughtUpWithoutLive;
     state.caughtUpWithoutLive = true;
-    notifySyncStatus(state);
-  });
+    // Only the lost channel is healed by this, never a failed save.
+    if (!state.syncHealthy && !state.durabilityGap && /^realtime /.test(state.lastSyncError || '')) markSyncHealth(state, true);
+    if (first) notifySyncStatus(state);
+  }
+  armReadWithoutLive(state, state.liveBlockedReadMs);
+}
+
+function lostWithoutLive(state) {
+  if (!state.caughtUpWithoutLive) return;
+  state.caughtUpWithoutLive = false;
+  markSyncHealth(state, false, new Error('realtime away and the log could not be read'));
 }
 
 function subscribeRealtime(state) {
   acquireLiveChannel(state);
-  state.withoutLiveTimer = setTimeout(() => catchUpWithoutLive(state), state.liveJoinPatienceMs);
-  state.withoutLiveTimer?.unref?.();
+  armReadWithoutLive(state);
   state.stopRowNotes = listenToRowNotes(state.supabase, {
     scope: 'document',
     id: state.documentId,
     tables: ['annotation_updates'],
     onNote: ({ rows }) => hearNewCloudRows(state, rows),
-    onStatus: (status) => {
+    onStatus: (status, error) => {
       // Fires on the initial join AND after every reconnect re-join. Each time,
       // sweep the log for ops that landed while we weren't listening.
       if (status === 'SUBSCRIBED') {
@@ -6237,6 +6288,10 @@ function subscribeRealtime(state) {
           acquireLiveChannel(state);
         }
         clearRealtimeCatchupRetry(state);
+        clearTimeout(state.withoutLiveTimer);
+        state.withoutLiveTimer = null;
+        state.caughtUpWithoutLive = false;
+        state.liveRefused = false;
         state.realtimeSubscribed = true;
         const catchupGeneration = ++state.realtimeCatchupGeneration;
         return runRealtimeCatchup(state, catchupGeneration);
@@ -6248,8 +6303,13 @@ function subscribeRealtime(state) {
         state.realtimeSubscribed = false;
         state.realtimeCatchupGeneration += 1;
         state.realtimePhase = 'connecting';
+        // Shut by the server (no more access, a sign-in that ended) is not a
+        // network without live updates: that one stays red until it is let in.
+        state.liveRefused = status === 'CLOSED' || isRefused(error);
+        if (state.caughtUpWithoutLive && !state.liveRefused) return;
         state.caughtUpWithoutLive = false;
         markSyncHealth(state, false, new Error(`realtime ${String(status).toLowerCase()}`));
+        if (!state.liveRefused && !state.withoutLiveTimer) armReadWithoutLive(state);
       }
     },
   });
@@ -6368,7 +6428,6 @@ function readNotedRows(state) {
 const REALTIME_CATCHUP_RETRY_BASE_MS = 250;
 
 function clearRealtimeCatchupRetry(state) {
-  clearTimeout(state.withoutLiveTimer);
   if (state.realtimeCatchupRetryTimer) clearTimeout(state.realtimeCatchupRetryTimer);
   state.realtimeCatchupRetryTimer = null;
   state.realtimeCatchupRetryAttempt = 0;
@@ -8523,6 +8582,7 @@ function buildHandle(state) {
         state.outboxReplayTimer = null;
       }
       clearGapRepairTimer(state);
+      clearTimeout(state.withoutLiveTimer);
       clearRealtimeCatchupRetry(state);
       state.realtimeSubscribed = false;
       clearRealtimeRowRecovery(state);
@@ -8609,6 +8669,7 @@ export async function purgeAnnotationDoc(documentId) {
       state.outboxReplayTimer = null;
     }
     clearGapRepairTimer(state);
+    clearTimeout(state.withoutLiveTimer);
     clearRealtimeCatchupRetry(state);
     state.realtimeSubscribed = false;
     clearRealtimeRowRecovery(state);

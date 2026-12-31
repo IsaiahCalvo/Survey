@@ -106,6 +106,7 @@
 .props-panel__colour:disabled { cursor: default; }
 .props-panel__colour.is-current { box-shadow: inset 0 0 0 1px var(--border-strong), 0 0 0 2px var(--panel-bg), 0 0 0 3.5px var(--ink-ring-strong); }
 @media (hover: hover) { .props-panel__colour:not(.is-current):hover { box-shadow: inset 0 0 0 1px var(--border-strong), 0 0 0 2px var(--panel-bg), 0 0 0 3.5px var(--border-strong); } }
+.props-panel__colour:is(:not(:disabled):active, .is-current:active) { box-shadow: inset 0 0 0 1px var(--border-strong), 0 0 0 1px var(--panel-bg), 0 0 0 3.5px var(--text-2); }
 .props-panel__colour:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .props-panel__recolour { margin-top: 8px; }
 .props-panel__chips, .props-panel__tiles { display: flex; flex-wrap: wrap; gap: 4px; }

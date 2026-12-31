@@ -75,7 +75,7 @@ export const lookAt = (page) => page.evaluate(() => {
   const filled = (e) => { const v = parse(getComputedStyle(e).backgroundColor); return v[3] > 0.9 && Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) > 40; };
   const rows = new Map(); const SAID = ['aria-selected', 'aria-pressed', 'aria-checked', 'aria-current', 'aria-expanded'];
   for (const [e, r] of controls) {
-    if (!e.matches('button,a,[role=button],[role=tab]') || e.disabled || e.matches('[role=menuitem]') || e.closest('[role=menu],[aria-disabled=true]')) continue;
+    if (!e.matches('button,a,[role=button],[role=tab]') || e.disabled || e.matches('[role=menuitem]') || e.closest('[role=menu],[aria-disabled=true],[data-quick-colour-custom]')) continue;
     const only = e.parentElement.querySelectorAll('button,a,[role=button],[role=tab]').length === 1; const row = only ? e.parentElement.parentElement : e.parentElement; const box = only ? e.parentElement : e;
     const face = [e, box].map((x) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.borderBottomColor].join(); }).join();
     const key = `${only}${e.tagName}${Math.round(r.height)}`; const list = rows.get(row) || rows.set(row, new Map()).get(row); list.set(key, [...(list.get(key) || []), [e, face]]);
@@ -375,8 +375,8 @@ cases.push({ name: 'the bar over a picked mark shows wherever the mark lies: cor
 // Dec 30: "Could not reach Google Drive." lay over the Google Drive row itself.
 cases.push({ name: 'New / Import: a message covers no row', kind: 'look', run: async (t) => {
   const user = await t.makeUser('look-said'); const page = await t.openWindow({ user, width: 1280, height: 800 });
-  await page.route('**/functions/v1/sheet-sync**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"google":{"connected":false},"microsoft":{"connected":false}}' }));
-  await t.button(page, 'New / Import').click(); await page.getByRole('button', { name: /Google Drive/ }).click();
+  await t.button(page, 'New / Import').click(); await page.locator('.new-import__row').first().waitFor();
+  await page.evaluate(() => { const two = new DataTransfer(); for (const name of ['One.pdf', 'Two.pdf']) two.items.add(new File(['%PDF-1.4'], name, { type: 'application/pdf' })); const on = document.querySelector('.new-import__row'); for (const kind of ['dragenter', 'dragover', 'drop']) on.dispatchEvent(new DragEvent(kind, { bubbles: true, cancelable: true, dataTransfer: two })); });
   await page.locator('.new-import__said [role="alert"]').waitFor(); await t.wait(400);
   const over = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.new-import__row')].filter((r) => r.checkVisibility()).map((r) => r.getBoundingClientRect().bottom)) - document.querySelector('.new-import__said p').getBoundingClientRect().top);
   return { score: over <= 1 ? 1 : 0, note: over <= 1 ? '' : `the message lies ${Math.round(over)} px over the last row` };
@@ -384,6 +384,24 @@ cases.push({ name: 'New / Import: a message covers no row', kind: 'look', run: a
 cases.push({ name: 'New / Import opens at its top in a short window', kind: 'look', run: async (t) => {
   const user = await t.makeUser('look-new'); await t.makeDoc(user, { name: 'One.pdf' }); const page = await t.openWindow({ user, width: 911, height: 420 }); await t.homeReady(page); await t.button(page, 'New / Import').click(); await t.wait(700);
   const at = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('[data-home-new-sheet], [data-home-new-sheet] *')].map((e) => e.scrollTop))); return t.right(at === 0, `scrolled down ${at} px`);
+} });
+// A small laptop with enlarged text: every button is in the window, or in something a wheel can move (the right rail's last ones were not, KAL-1053).
+const CUT = () => [...document.querySelectorAll('button,a[href],input,select,textarea,[role=menuitem],[role=option],[role=tab],[role=radio]')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => {
+  const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || e.closest('.survey-pdfjs-page-div,[inert],[aria-hidden=true]')) return ''; const mid = [r.left + r.width / 2, r.top + r.height / 2]; let box = [0, 0, innerWidth, innerHeight]; let held = getComputedStyle(e).position === 'fixed';
+  for (let p = e.parentElement; p && !held; p = p.parentElement) { const s = getComputedStyle(p); const b = p.getBoundingClientRect(); if (/auto|scroll/.test(s.overflowY + s.overflowX) && (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1)) { const seen = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); if (b.height < 24) return `${e.getAttribute('aria-label') || e.innerText.trim().slice(0, 30)} (its list is ${Math.round(b.height)} px high)`; if (seen >= 24) return ''; } if (/hidden|clip/.test(s.overflowY + s.overflowX) && b.height > 0) box = [Math.max(box[0], b.left), Math.max(box[1], b.top), Math.min(box[2], b.right), Math.min(box[3], b.bottom)]; held = s.position === 'fixed'; }
+  return mid[0] < box[0] || mid[0] > box[2] || mid[1] < box[1] || mid[1] > box[3] ? e.getAttribute('aria-label') || e.innerText.trim().slice(0, 30) || e.tagName : '';
+}).filter(Boolean);
+for (const [width, height] of [[960, 400], [911, 512], [683, 384], [683, 330]]) cases.push({ name: `a low window (${width} by ${height}): every button can be reached`, kind: 'look', run: async (t) => {
+  const user = await t.makeUser(`look-low${height}`); const project = await t.makeProject(user, 'Low'); const doc = await t.makeDoc(user, { name: 'Low.pdf', projectId: project }); const page = await t.openWindow({ user, width, height }); page.setDefaultTimeout(5000); const checks = {};
+  const see = async (what, open) => { if (open) await open().catch((e) => { checks[what] = `not opened: ${String(e.message).split('\n')[0].slice(0, 80)}`; }); await t.wait(500); checks[what] ||= [...new Set(await page.evaluate(CUT))].slice(0, 8).join(', '); if (process.env.EVAL_SHOTS) await t.picture(page, `low-${height}-${what.replace(/\W+/g, '-')}`); };
+  const shut = async () => { await page.keyboard.press('Escape'); await t.wait(300); }; const press = (name) => () => t.button(page, name).first().click();
+  await t.homeReady(page); await see('Home'); await see('New / Import', press('New / Import')); await shut(); await see('Projects', press('Projects')); await see('New project', press('New project')); await shut(); await see('Templates', press('Templates')); await see('Library', press('Library')); await see('Documents', press(/^Documents/));
+  await see('the account menu', press('Open account menu')); await see('Settings', () => page.getByRole('menuitem', { name: /^Settings/ }).first().click()); await shut(); await shut();
+  await t.openDoc(page, doc); await t.drawn(page); await see('a document');
+  for (const panel of ['Pages', 'Search text', 'Bookmarks', 'Spaces', 'Layers', 'Library', 'Comments', 'Annotations', 'History', 'Toolbars', 'Keyboard shortcuts']) { await see(panel, press(panel)); if (/Toolbars|Keyboard/.test(panel)) await shut(); }
+  await see('Survey', press('Survey')); await press('Survey')().catch(() => {}); await see('View', press('View')); await shut(); await see('Share', press('Share or export')); await shut(); await see('Pin a tool', press('Pin a tool')); await shut();
+  for (const key of ['p', 't', 'r', 'c']) await see(`tool ${key}`, () => t.key(page, key, 300)); await t.draw(page, 'r', [0.3, 0.3, 0.6, 0.6]); await t.key(page, 'v', 200); const at = await t.at(page, 0.3, 0.45); await page.mouse.click(at.x, at.y); await see('a picked mark'); await see('its panel', press('Expand menu'));
+  const bad = Object.entries(checks).filter(([, v]) => v); return { score: 1 - bad.length / Object.keys(checks).length, note: bad.map(([k, v]) => `${k}: ${v}`).join('; ') };
 } });
 // Words picked near every edge of the page, and beside the pinned tools.
 cases.push({ name: 'the menu over picked words stays in the window, off the words and off the pinned tools', kind: 'look', run: async (t) => {

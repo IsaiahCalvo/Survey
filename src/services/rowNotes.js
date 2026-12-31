@@ -59,11 +59,14 @@ function askAgainOnSignIn(client, byTopic) {
   });
 }
 
+// A join takes a second or two; after this long the notes are not coming.
+const BEHIND_AFTER_MS = 8_000;
+
 export function rowNotesTopic(scope, id) {
   return `rows:${scope}:${id}`;
 }
 
-const isRefused = (error) => /unauthori|permission|forbidden|denied|not allowed/i
+export const isRefused = (error) => /unauthori|permission|forbidden|denied|not allowed/i
   .test(String(error?.message || error || ''));
 
 function eachListener(entry, call) {
@@ -118,6 +121,7 @@ function join(client, topic, entry, asked = false) {
   channel.subscribe((status, error) => {
     if (entry.channel !== channel) return;
     entry.joined = status === 'SUBSCRIBED';
+    entry.downSince = entry.joined ? null : (entry.downSince ?? Date.now());
     if (entry.joined) entry.refusals = 0;
     const told = eachListener(entry, (listener) => {
       listener.told = true;
@@ -142,7 +146,9 @@ function join(client, topic, entry, asked = false) {
 /**
  * Hear every note about `tables` on one topic. `onStatus` gets the channel's
  * status, as `channel.subscribe` gives it; a listener that comes to a channel
- * already joined is told SUBSCRIBED too. Returns a stop function.
+ * already joined is told SUBSCRIBED too. Returns a stop function, with
+ * `behind()`: notes have not come for a while, though nobody refused them (a
+ * company network that shuts live updates), so the caller should read by itself.
  */
 export function listenToRowNotes(client, { scope, id, tables, onNote, onStatus } = {}) {
   if (!scope || !id || !tables?.length || typeof client?.channel !== 'function') return () => {};
@@ -155,7 +161,7 @@ export function listenToRowNotes(client, { scope, id, tables, onNote, onStatus }
   const topic = rowNotesTopic(scope, id);
   let entry = byTopic.get(topic);
   if (!entry) {
-    entry = { listeners: new Set(), channel: null, joined: false, leaving: null, refusals: 0, retryTimer: null, closeTimer: null };
+    entry = { listeners: new Set(), channel: null, joined: false, downSince: Date.now(), leaving: null, refusals: 0, retryTimer: null, closeTimer: null };
     byTopic.set(topic, entry);
   }
   clearTimeout(entry.closeTimer);
@@ -174,7 +180,7 @@ export function listenToRowNotes(client, { scope, id, tables, onNote, onStatus }
       throw error;
     }
   }
-  return () => {
+  const stop = () => {
     if (!entry.listeners.delete(listener) || entry.listeners.size) return;
     // Not at once: a screen that swaps one listener for another keeps the channel.
     entry.closeTimer = setTimeout(() => {
@@ -186,6 +192,8 @@ export function listenToRowNotes(client, { scope, id, tables, onNote, onStatus }
       });
     }, 0);
   };
+  stop.behind = () => !entry.joined && !entry.refusals && Date.now() - (entry.downSince ?? Date.now()) > BEHIND_AFTER_MS;
+  return stop;
 }
 
 /**
@@ -265,9 +273,11 @@ export function listenToRows(client, { scope, id, tables, onChange, onStatus, ga
       }
     },
   });
-  return () => {
+  const stopAll = () => {
     stopped = true;
     for (const timer of timers) clearTimeout(timer);
     stop();
   };
+  stopAll.behind = stop.behind;
+  return stopAll;
 }

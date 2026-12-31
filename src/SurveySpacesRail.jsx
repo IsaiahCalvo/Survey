@@ -48,7 +48,7 @@ import { useDocumentPeople } from './hooks/useDocumentPeople.js';
 import { EMPTY_TRACKING_FILTER, nextTracking, passesTrackingFilter, todayKey } from './utils/markerTracking.js';
 import { recordAndNotifyDocumentHistoryEvent } from './services/documentHistoryService.js';
 import { buildSurveyMarkerUpdateHistoryRow } from './services/surveyMarkerHistory.js';
-import { buildNoteWithMedia, getSurveyMediaUrl, normalizeNoteMedia, uploadSurveyMedia } from './services/surveyMediaService';
+import { buildNoteWithMedia, getSurveyMediaUrl, normalizeNoteMedia, readSurveyMedia, uploadSurveyMedia } from './services/surveyMediaService';
 import { deleteSurveyMediaOrQueue } from './services/surveyMediaDeleteQueue';
 import { flushSurveyMediaUploads } from './services/surveyMediaUploadQueue.js';
 import { lineAnswerOf, noteWithRef, sendWaitingMedia } from './services/waitingMarkerMedia.js';
@@ -1937,12 +1937,7 @@ const SurveySpacesRail = ({
       updateNote: (annotationId, updater) => updateSurveyMarkerNote(annotationId, updater, { requireExisting: true }),
       // KAL-532: an item's photos, oldest first, and one photo's file.
       photosOf: (annotationId) => normalizeNoteMedia(surveyMarkers?.[annotationId]?.note).filter((m) => m?.kind === 'photo' && !m.unavailable),
-      readMedia: async (ref) => {
-        const url = await getSurveyMediaUrl(ref);
-        if (!url) return null;
-        const res = await fetch(url);
-        return res.ok ? res.blob() : null;
-      },
+      readMedia: async (ref) => (await getSurveyMediaUrl(ref) ? readSurveyMedia(ref) : null),
       uploadMedia: (annotationId, file, kind) => uploadSurveyMedia({ documentId: pdfFile?.id || null, markerId: annotationId, file, kind }),
       addMediaRefs: (annotationId, refs) => updateSurveyMarkerNote(
         annotationId,
