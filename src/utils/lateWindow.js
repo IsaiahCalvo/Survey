@@ -24,7 +24,10 @@ function warm(afterMs = WARM_AFTER_MS) {
   if (warming || typeof window === 'undefined') return;
   warming = true;
   const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 200));
-  const next = () => idle(() => {
+  const gone = () => typeof window === 'undefined';
+  // A test's page can be taken down before this wait is over.
+  const next = () => gone() || idle(() => {
+    if (gone()) return;
     // Offline: go on once the connection is back.
     if (!canFetchChunksNow()) { warming = false; window.addEventListener('online', () => warm(), { once: true }); return; }
     // A person saving data: leave them until they are asked for.

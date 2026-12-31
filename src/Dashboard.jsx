@@ -2774,8 +2774,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       renames: here ? categoriesRenamed(here.files, walk) : null,
       homes: deviceHomes(here?.files, walk.walk?.id),
       newestOf: (id) => newIds.get(id) || id,
+      renameDocument: renamedByWalk(project),
       taken: bytesTaken(here?.files, walk),
-      place: here ? openWalkSheets({ files: here.files, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
+      place: here ? openWalkSheets({ files: here.files, floors: walk.floors, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       drawnMarks: drawn,
       fillForm: walkFormFiller(answers),
@@ -2881,6 +2882,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     for (const part of walk.parts) results.push(await sendOneJob({ walk: part, ...pick }));
     return { ...joinJobResults(results), alreadyHere: results.flatMap((result) => result.alreadyHere || []) };
   };
+  /** A drawing the walker gave another name, with nothing else new in it (KAL-1055). */
+  const renamedByWalk = (project) => async (doc, wanted) => {
+    const { freeFileName, projectFileNames } = await import('./suite/projectFileName.js');
+    const others = (await projectFileNames(supabase, project?.id)).filter((name) => name !== doc.name);
+    // One this person can't rename, a locked one say, keeps its name.
+    return updateSupabaseDocument(doc.id, { name: freeFileName(wanted, others), updated_at: new Date().toISOString() }).then(Boolean, () => false);
+  };
   const sendOneJob = async ({ walk, template, categoryFor, links = [], project = jobTargetProject, direct = false, here = null, onStep = null }) => {
     if (!user?.id || user.is_anonymous) throw new Error('Sign in to import a job file.');
     const [{ sendWalkToProject, readPdfPageSizes, pdfName }, { readJobOutlines }, { loadPdfjs }, { saveJobCategoryLinks }, { importReturnedMarkups }, { linkPages }, { openJobSheets, ownDocumentOf, savePlotSheetKind }, { bytesTaken, categoriesRenamed, deletedJobDevices, deviceHomes, drawingsGone, openWalkSheets }, { movePlan, openWalkPages }] = await Promise.all([
@@ -2944,8 +2952,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       renames: here ? categoriesRenamed(here.files, walk) : null,
       homes: deviceHomes(here?.files, walk.walk?.id, { fromPlot: walk.source === 'Plot' }),
       newestOf: (id) => newIds.get(id) || id,
+      renameDocument: renamedByWalk(project),
       taken: bytesTaken(here?.files, walk),
-      place: here && isWalk ? openWalkSheets({ files: here.files, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
+      place: here && isWalk ? openWalkSheets({ files: here.files, floors: walk.floors, copy: Boolean(walk.walk?.copiedFrom), readFile: downloadFromStorage, onReuse: (name) => { alreadyHere.push(name); onStep?.(); } }) : null,
       attachMedia: media.attach,
       download: walk.download,
       importMarkups: importReturnedMarkups,
@@ -2991,6 +3000,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       },
       takePage: takePage = here && !isWalk ? openWalkPages({
         floors: walk.floors, files: here.files, openDoc: openMarks, jobId: walk.walk?.id, newestOf: (id) => newIds.get(id) || id,
+        newestVersion: async (id) => (await import('./suite/lateWentOn.js')).newestVersionOf(supabase)(id),
         later: async (id) => (await import('./services/lateVersionNotes.js')).noteLateVersionWork(user?.id, id),
       }) : null,
       openDoc: openMarks,

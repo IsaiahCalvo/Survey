@@ -420,7 +420,8 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
     // A drawing that went out from here and first comes back: the name it had then says if the crew renamed it since.
     const marks = await readMarks(document.id);
     const went = ofTheWalk.get(floor) === document ? marks.sentPages?.name : null;
-    const keepName = inTheJob?.renamed || crewNamed({ name: document.name, filedAs: went });
+    // One a walk brought says what the walk called it, however long ago the crew renamed it.
+    const keepName = inTheJob?.renamed || crewNamed({ name: document.name, filedAs: went }) || (ofTheWalk.get(floor) === document && crewNamed({ name: document.name, filedAs: marks.filedAs }));
     // The crew's own plan is on top, and only the Sheet's title block is new, such as its number: it stays, under the new name.
     if (floor?.drawn && floor.drawn === marks.planDrawn && marks.planFrom && marks.planFrom !== document.id) {
       const [mine, theirs] = await Promise.all([readFile(document.file_path), lastSent({ ...document, ...marks }, floor, readFile)].map((file) => Promise.resolve(file).catch(() => null)));

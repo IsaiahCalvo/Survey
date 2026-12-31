@@ -14,7 +14,7 @@ import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
 import { plainPdfBytes } from '../utils/plainPdf.js';
 import { crewNamed, lastSent, markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
-import { pdfName } from './walkthruHandoffRun.js';
+import { pdfName, walkPageId } from './walkthruHandoffRun.js';
 import { asItWent, pageSentAs } from './sourcePages.js';
 import { SENT_TO_NEW_JOB, copyKey } from './walkthruHandoff.js';
 import { categoryRenames } from './categoryChange.js';
@@ -107,6 +107,22 @@ function sheetCameFrom(from, files) {
     if (page) return { file, pageNumber: page.pageNumber || 1, score: 1, whole: from.part !== 'plan' };
   }
   return null;
+}
+
+/**
+ * The files here whose pages are all of other floors of this walk. A device the walker moved from there to this
+ * floor says nothing about the file: this page took its place, and the other floor's plan came in a second time (KAL-1055).
+ */
+function filesOfOthers(floor, files, floors) {
+  // A job file, a live walk and Plot each write a floor's id their own way: walk:<id>, <id>:<page>, walkthru:<id>:<page>.
+  const plainId = (id) => String(id || '').replace(/^walk(thru)?:/, '').replace(/:\d+$/, '');
+  const idOf = (one) => plainId(one?.copied_from || one?.id);
+  const others = new Set(floors.map(idOf).filter((id) => id && id !== idOf(floor)));
+  const floorsOf = ({ plotJob, walkPage, walkPages }) => (plotJob ? [walkPage] : Object.values(walkPages || {}).flatMap((pages) => Object.values(pages || {})))
+    .filter(Boolean).map(plainId);
+  // Once a file here is this floor's own, one of a floor that is gone from the walk is not.
+  const known = files.some((file) => floorsOf(file).includes(idOf(floor)));
+  return new Set(files.filter((file) => { const of = floorsOf(file); return of.length > 0 && of.every((id) => (known ? id !== idOf(floor) : others.has(id))); }));
 }
 
 /** pageIndex -> the file and page in the Project that hold most of its devices. A page with none goes by the marks its Plot sheet has. */
@@ -285,9 +301,10 @@ const holds = (file, node) => Object.values(file.markers || {}).some((marker) =>
  *   the Project's current files, newest first
  * @param {(path:string)=>Promise<Blob|null>} readFile
  * @param {boolean} [copy] the walk is a duplicate of another, whose files may be here under that one's name
+ * @param {Array<{id:string, copied_from?:string}>} [floors] every floor of the walk
  * @param {(name:string)=>void} [onReuse] told of each part a file here already holds, unchanged
  */
-export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdfLib = () => import('pdf-lib') }) {
+export function openWalkSheets({ files, readFile, onReuse, floors = [], copy = false, loadPdfLib = () => import('pdf-lib') }) {
   const read = async (file) => {
     const blob = await readFile(file.file_path);
     if (!blob) throw new Error(`Could not read ${file.name} in the Project. Check your connection and try again.`);
@@ -330,9 +347,39 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
   };
   /** This page as that file's drawing. A new version follows the walk's name for it, but one the crew typed stays. */
   const onFile = (part, file) => ({ ...part, document: file, ...(crewNamed(file) || (!file.filedAs && file.name !== part.name) ? { name: file.name } : { filedAs: part.name }) });
-  const partsOf = async ({ floor, name, blob, nodes, pageLocations }) => {
+  /** A device of a Plot sheet that the walker moved to this floor stays on its sheet, which gets its words: Plot owns the spot. One of two copies is still on that floor too, and this one is its own. */
+  const plotsOwn = (drawing) => {
+    const { floor, nodes } = drawing;
+    const sheets = [...filesOfOthers(floor, files, floors)].filter((file) => file.plotJob);
+    const onSheet = new Map();
+    for (const node of nodes) {
+      const [file, ...more] = sheets.filter((one) => holds(one, node));
+      if (!file || more.length || floors.some((other) => other !== floor && other.id !== floor.id && (other.nodes || []).some((one) => deviceId(one) === deviceId(node)))) continue;
+      onSheet.set(file, [...(onSheet.get(file) || []), node]);
+    }
+    const gone = new Set([...onSheet.values()].flat());
+    return {
+      mine: gone.size ? { ...drawing, nodes: nodes.filter((node) => !gone.has(node)) } : drawing,
+      away: [...onSheet].map(([file, some]) => ({ blob: drawing.blob, name: file.name, nodes: some, pageLocations: [], markups: [], pages: [], document: file, same: true, keepPlan: true, keepSpots: true })),
+    };
+  };
+  const partsOf = async ({ floor, name, blob, nodes, pageLocations, pageIndexes }) => {
     const whole = { name, blob, nodes, pageLocations };
-    const homes = homesOf(nodes, files, floor.markups, floor.cameFrom);
+    const ofOthers = filesOfOthers(floor, files, floors);
+    const homes = homesOf(nodes, ofOthers.size ? files.filter((file) => !ofOthers.has(file)) : files, floor.markups, floor.cameFrom);
+    // A drawing that nothing on it tells: the walk's own id for each page says which file it is, whatever it draws or is called now.
+    if (!homes.size && !floor.cameFrom) {
+      const count = await pagesIn(blob);
+      const owns = Array.from({ length: count }, (_, index) => {
+        const page = `walkthru:${walkPageId(floor, index + 1, pageIndexes)}`;
+        const sheet = files.find((file) => file.plotJob && file.walkPage === page);
+        return sheet ? { file: sheet, pageNumber: 1 } : pageSentAs(page, files);
+      });
+      const whole = owns.every((own) => own?.file === owns[0]?.file);
+      if (owns.every(Boolean) && (await Promise.all([...new Set(owns.map(({ file }) => file))].map(async (file) => await pagesIn(await read(file)) === (whole ? count : 1)))).every(Boolean)) {
+        owns.forEach((own, index) => homes.set(index, { ...own, score: 0 }));
+      }
+    }
     // The job it was made from is here without this sheet: it was deleted here, and an empty page doesn't bring it back.
     if (!homes.size && !nodes.length && floor.cameFrom && files.some(({ plotJob }) => plotJob?.jobId === floor.cameFrom.jobId)) return [];
     const reused = async (part) => {
@@ -442,7 +489,7 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
       const markups = pageMarkups(index);
       const part = { name, blob: page, nodes: onPage(nodes, index), pageLocations: onPage(pageLocations, index), markups, pages: [[index + 1, 1]] };
       const pageName = `${pdfBase(name)}, page ${index + 1}.pdf`;
-      const sibling = oneFilePerPage ? `${pdfBase(cameAs(file)).replace(/, page \d+( \(\d+\))?$/, '')}, page ${index + 1}.pdf` : pageName;
+      const sibling = oneFilePerPage && !file.plotJob ? `${pdfBase(cameAs(file)).replace(/, page \d+( \(\d+\))?$/, '')}, page ${index + 1}.pdf` : pageName;
       const byName = files.find((entry) => cameAs(entry) === sibling);
       const byDevices = ownHome(homes, index);
       const named = byName && !byDevices && await isAnotherPage(byName, page, floor) ? null : byName;
@@ -490,7 +537,8 @@ export function openWalkSheets({ files, readFile, onReuse, copy = false, loadPdf
     return parts;
   };
   return async (drawing) => {
-    const parts = await partsOf(drawing);
+    const { mine, away } = plotsOwn(drawing);
+    const parts = [...await partsOf(mine), ...away];
     for (const part of parts) if (part.same) onReuse?.(part.document.name);
     return parts;
   };

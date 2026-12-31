@@ -28,3 +28,8 @@ test('owner not listed and not me falls back to "Owner", not the viewer', () => 
   assert.equal(rows[0].name, 'Owner');
   assert.equal(rows.length, 1);
 });
+
+test('an account whose name is its email shows the part before the @', () => {
+  const rows = documentTeamRows(doc, [], { id: 'owner', email: 'me@x.com', name: 'me@x.com' });
+  assert.equal(rows[0].name, 'me');
+});

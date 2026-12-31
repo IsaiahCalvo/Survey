@@ -154,10 +154,10 @@ test('a newer version keeps a device that only its older version says went on', 
 
 const size = () => ({ width: 1000, height: 800 });
 const plotPages = [{ pageNumber: 1, walk: { box: { x: 0.1, y: 0.25, width: 0.5, height: 0.5 }, widthPt: 1000, heightPt: 800 } }];
-const takes = async (all, newestOf) => {
+const takes = async (all, newestOf, more = {}) => {
   const files = [{ id: 'a', markers: Object.fromEntries(Object.entries(all.markers('a')).map(([id, marker]) => [id, { ...marker, suiteWalkBaseline: { from: id } }])) }];
   const floor = { nodes: ['C1', 'C2', 'C3'].map((id) => ({ suite_device_id: `s-${id}` })) };
-  const takePage = openWalkPages({ floors: [floor], files, openDoc: all.openDoc, jobId: 'job', ...(newestOf ? { newestOf } : {}) });
+  const takePage = openWalkPages({ floors: [floor], files, openDoc: all.openDoc, jobId: 'job', ...(newestOf ? { newestOf } : {}), ...more });
   const handle = await all.openDoc('b');
   const leave = await takePage({ floor, handle, documentId: 'b', plotPages, pageSize: size });
   return { leave: async () => { await leave?.(); await handle.destroy(); }, takePage, left: Boolean(leave) };
@@ -186,6 +186,20 @@ test('a page that goes to Plot’s sheet: an answer, a move and a new device fro
   assert.ok(there.C1.checklistResponses.two);
   assert.equal(there.C2.bounds.x - was, 100, '200 on the walk’s page is 100 on the sheet');
   assert.deepEqual(all.markers('a'), {});
+});
+
+test('work from before the internet came back goes to the version of the sheet in use now', async () => {
+  const all = await room();
+  const back = await all.away('a', (handle) => { handle.applySurveyMarkers({ ...handle.getSurveyMarkers(), N1: device('N1') }); });
+  const { leave, takePage } = await takes(all, null, { newestVersion: async (id) => (id === 'b' ? 'b2' : id) });
+  await leave();
+  const next = new Y.Doc();
+  Y.applyUpdate(next, Y.encodeStateAsUpdate(all.docs.get('b')));
+  all.docs.set('b2', next);
+  back();
+  await takePage.done();
+  assert.ok(all.markers('b2').N1);
+  assert.equal(all.markers('b').N1, undefined, 'the older version is left as it was');
 });
 
 test('a sheet that took its own drawing’s place leaves the older version as it is', async () => {

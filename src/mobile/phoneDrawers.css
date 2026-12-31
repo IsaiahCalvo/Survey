@@ -73,6 +73,9 @@ html[data-theme='light'] .mobile-tool-sheet {
 .mobile-pdf-text-defaults__scroll {
   flex: 1 1 auto;
   min-height: 0;
+  /* Room at the sides for the ring round a field or a picked colour. */
+  margin: 0 -6px;
+  padding: 0 6px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -823,11 +826,9 @@ button.mobile-sheet-counts__row:not(:disabled):active { background: var(--presse
    stands on the screen's own bottom edge. */
 .mobile-pdf-colorpicker-surface[data-over-dialog] {
   bottom: 0;
-  padding-bottom: calc(24px + var(--mobile-dock-reserve));
+  padding-bottom: calc(24px + var(--mobile-dock-reserve, env(safe-area-inset-bottom, 0px)));
 }
 :is(.mobile-pdf-colorpicker-surface, .mobile-tool-sheet) > .mobile-sheet-picker { flex: 1 1 auto; }
-/* On its own (the text strip's color, a highlight's), no tool drawer gives it a height, and the grid had none. */
-.mobile-pdf-colorpicker-surface { min-height: 360px; }
 
 .mobile-sheet-picker__header {
   min-height: 28px;
@@ -934,9 +935,10 @@ html[data-theme='light'] .mobile-pdf-sheet {
 /* Little height, twice the width: the drawing and its colour stand on the left,
    the rest on the right, so nothing scrolls out of sight. */
 @media (min-width: 640px) and (max-height: 499px) {
-  .mobile-tool-sheet.mobile-tool-sheet { min-height: 300px; max-height: calc(100dvh - 48px); }
+  .mobile-tool-sheet.mobile-tool-sheet.mobile-tool-sheet { min-height: 300px; max-height: calc(100dvh - 48px); }
   .mobile-pdf-text-defaults__scroll { display: block; columns: 2; column-gap: 32px; }
   .mobile-tool-sheet__section { break-inside: avoid; }
+  .mobile-tool-sheet__section + .mobile-tool-sheet__section { border-top-color: transparent; }
   .mobile-tool-sheet__preview { break-inside: avoid; }
   .mobile-tool-sheet__preview > svg { max-height: 84px; }
 }
