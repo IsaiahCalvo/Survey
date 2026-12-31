@@ -67,7 +67,7 @@ export function SheetRow({ label, className = '', children }) {
 
 /** One colour circle - the HeroUI swatch (src/styles/swatches.css): chosen =
     its own colour as the ring, and a check. Never gold. */
-function SheetSwatch({ color, chosen, label, onPick }) {
+function SheetSwatch({ color, chosen, label, onPick, ...rest }) {
   return (
     <button
       type="button"
@@ -78,6 +78,7 @@ function SheetSwatch({ color, chosen, label, onPick }) {
       aria-pressed={chosen}
       style={{ borderRadius: '50%', '--hero-swatch-ring': swatchRingColour(color) }}
       onClick={onPick}
+      {...rest}
     >
       <span
         className={`hero-swatch__fill${needsSwatchHairline(color) ? ' has-hairline' : ''}${whiteSwatchEdge(color)}`}
@@ -90,6 +91,17 @@ function SheetSwatch({ color, chosen, label, onPick }) {
         )}
       </span>
     </button>
+  );
+}
+
+/** A few set colours beside a row's label, and no custom one (a note's five). */
+export function SheetPlainSwatches({ colors, value, ariaLabel, onPick }) {
+  return (
+    <div className="mobile-tool-sheet__swatches is-few" role="group" aria-label={ariaLabel}>
+      {colors.map(({ color, label, props }) => (
+        <SheetSwatch key={color} color={color} chosen={color === value} label={label} onPick={() => onPick(color)} {...props} />
+      ))}
+    </div>
   );
 }
 

@@ -349,10 +349,11 @@ export function sampleRim(hex) {
  * `kind`: stroke, highlight, eraser, line, polyline, shape, counter, text,
  * callout or measure. Colours are plain hex, their opacities 0 to 1 beside
  * them. They are the user's own, so they are passed in and never themed.
+ * `children` is drawn over the sample: the arrow a depth or a height reads.
  */
 export function SheetPreview({
   kind, stroke = '#ff0000', strokeOpacity = 1, fill = '#ffffff', fillOpacity = 0, width = 2, lineStyle = 'solid',
-  ends = null, curved = false, shape = 'rect', bump = 2, hatch = 'none', text = null, penType = 'basic', mode = 'partial', measure = null,
+  ends = null, curved = false, shape = 'rect', bump = 2, hatch = 'none', text = null, penType = 'basic', mode = 'partial', measure = null, children = null,
 }) {
   const id = useId().replace(/[^\w-]/g, '');
   const w = tame(Math.max(0.5, Number(width) || 1));
@@ -412,6 +413,7 @@ export function SheetPreview({
         data-rim={ink ? sampleRim(ink) : undefined}
       >
         {body}
+        {children}
       </MorphingSvg>
     </div>
   );

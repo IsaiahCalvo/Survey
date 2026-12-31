@@ -12,6 +12,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import DialogCard, { DIALOG_LABEL_STYLE } from './DialogCard.jsx';
 import { useTooltip } from './Tooltip';
 import './StickyNoteHost.css';
+import usePhoneLayout from '../hooks/usePhoneLayout.js';
+import StickyNoteSheet from '../mobile/StickyNoteSheet.jsx';
 import { pointerMayUseTool } from '../utils/pencilMode.js';
 import { pageElementAt, placeLibraryItem } from '../markLibrary/markLibraryPlacement.js';
 import {
@@ -29,6 +31,7 @@ const CONTROL = 'button, input, textarea, select, a[href], [role="menu"], [role=
 
 export function StickyNoteDialog({ open, mode = 'create', initial = null, readOnly = false, onType, onSubmit, onCancel }) {
   const tip = useTooltip();
+  const phone = usePhoneLayout();
   const [text, setText] = useState('');
   const [color, setColor] = useState(NOTE_COLORS[0].hex);
   const fieldRef = useRef(null);
@@ -38,7 +41,7 @@ export function StickyNoteDialog({ open, mode = 'create', initial = null, readOn
     setColor(initial?.color || NOTE_COLORS[0].hex);
   }, [open, initial]);
   useEffect(() => {
-    if (!open || readOnly) return undefined;
+    if (!open || readOnly || phone) return undefined;
     const focusField = () => fieldRef.current?.focus?.();
     focusField();
     const frame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(focusField) : 0;
@@ -52,9 +55,26 @@ export function StickyNoteDialog({ open, mode = 'create', initial = null, readOn
       if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
       document.removeEventListener('focusin', onFocusIn, true);
     };
-  }, [open, readOnly]);
+  }, [open, readOnly, phone]);
   const title = mode === 'edit' ? 'Note' : 'New note';
   const submit = () => onSubmit?.({ text, color });
+  const type = (next) => { setText(next); onType?.(next); };
+  if (phone) {
+    return (
+      <StickyNoteSheet
+        open={open}
+        mode={mode}
+        title={title}
+        readOnly={readOnly}
+        text={text}
+        onType={type}
+        color={color}
+        onColor={setColor}
+        onSubmit={submit}
+        onClose={onCancel}
+      />
+    );
+  }
   return (
     <DialogCard
       open={open}
@@ -90,7 +110,7 @@ export function StickyNoteDialog({ open, mode = 'create', initial = null, readOn
         readOnly={readOnly}
         rows={5}
         value={text}
-        onChange={(e) => { setText(e.target.value); onType?.(e.target.value); }}
+        onChange={(e) => type(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
             e.preventDefault();

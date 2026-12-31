@@ -1,0 +1,112 @@
+/* The parts of a phone drawer that asks for something (SheetForm.jsx). */
+.sheet-form { flex: 1 0 auto; display: flex; flex-direction: column; min-width: 0; }
+.sheet-say { margin: 6px 0 0; color: var(--text-3); font: 400 13px/18px var(--sheet-font, var(--font-ui)); overflow-wrap: anywhere; }
+.sheet-say.is-big { color: var(--text-2); font-size: 14px; line-height: 20px; }
+
+.sheet-problem { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--motion-collapse) var(--ease-out); }
+.sheet-problem[data-on] { grid-template-rows: 1fr; }
+.sheet-problem > div { min-height: 0; overflow: hidden; color: var(--danger-text); font: 400 13px/18px var(--sheet-font, var(--font-ui)); overflow-wrap: anywhere; }
+.sheet-problem[data-on] > div { padding-top: 6px; animation: tool-sheet-in var(--motion-state) var(--ease-out); }
+
+.sheet-actions { margin-top: auto; padding-top: 12px; display: flex; gap: 8px; }
+.sheet-button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--hover);
+  color: var(--text-1);
+  font: 600 15px/20px var(--sheet-font, var(--font-ui));
+  cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.sheet-button:active:not(:disabled) { background: var(--pressed-2); transition: none; }
+.sheet-button.is-main { background: var(--accent); color: var(--accent-text); }
+.sheet-button.is-main:active:not(:disabled) { background: var(--accent-press); }
+.sheet-button.is-danger { background: #d92d20; color: #fff; }
+.sheet-button.is-danger:active:not(:disabled) { background: #b42318; }
+.sheet-button:disabled { background: var(--tool-sheet-well, var(--surface-1)); color: var(--text-disabled); cursor: not-allowed; }
+.sheet-button:focus-visible, .sheet-cells button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sheet-button.is-slim { flex: none; height: 32px; border-radius: 9px; font: 500 13px/18px var(--sheet-font, var(--font-ui)); }
+
+.sheet-input {
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text-3);
+  font: 400 14px/20px var(--sheet-font, var(--font-ui));
+}
+.sheet-input input, .sheet-area {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  /* 16px: an iPhone zooms the whole page into anything smaller. */
+  font: 400 16px/22px var(--sheet-font, var(--font-ui));
+  outline: none;
+}
+.sheet-input input { flex: 1 1 0; width: 100%; height: 100%; padding: 0; }
+.sheet-area {
+  display: block;
+  width: 100%;
+  height: 86px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  resize: none;
+}
+.sheet-input:focus-within, .sheet-area:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.sheet-input input::placeholder, .sheet-area::placeholder { color: var(--text-3); opacity: 1; }
+.sheet-input.is-short { width: 116px; justify-self: end; }
+
+.sheet-switch.sheet-switch { width: 100%; min-height: 40px; padding: 0; text-align: left; font: 400 14px/20px var(--sheet-font, var(--font-ui)); }
+
+.sheet-cells { display: grid; grid-template-columns: repeat(var(--sheet-cells), minmax(0, 1fr)); gap: 6px; }
+.sheet-cells button {
+  min-width: 0;
+  height: 34px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--tool-sheet-well, var(--surface-1));
+  color: var(--text-2);
+  font: 400 13px/18px var(--sheet-font, var(--font-ui));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out), box-shadow var(--motion-state) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.sheet-cells button[aria-checked='true'] { background: var(--tool-sheet-on, var(--surface-3)); color: var(--text-1); font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+/* A light panel is as white as the chosen cell, so its edge shows it. */
+[data-theme='light'] :is(.sheet-cells button[aria-checked='true'], .scale-sheet__saved > div[data-on]) { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.sheet-cells button:active { background: var(--pressed); transition: none; }
+
+/* A row that has no use for the choice above it dims and stays. */
+.sheet-dims { transition: opacity var(--motion-state) var(--ease-out); }
+.sheet-dims[inert] { opacity: 0.35; }
+
+/* One slot for what each choice needs: a field, or a line of words. */
+.sheet-slot { min-height: 48px; display: grid; align-items: center; }
+.sheet-slot > * { grid-area: 1 / 1; animation: tool-sheet-in var(--motion-state) var(--ease-out); }
+.sheet-slot > .sheet-say { margin: 0; }
+
+/* A note's five colours stand together beside their label. */
+.mobile-tool-sheet__swatches.is-few { margin: 0; grid-auto-columns: 40px; justify-content: start; }
+.sheet-button.is-wide { flex-grow: 1.6; }

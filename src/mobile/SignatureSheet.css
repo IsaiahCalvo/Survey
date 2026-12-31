@@ -1,0 +1,78 @@
+/* The phone's Signature drawer (SignatureSheet.jsx). Its list and Add signature
+   share one height: Add signature takes the list's place. */
+.signature-sheet .sheet-form { min-height: 314px; }
+.signature-sheet__list {
+  flex: 1 1 0;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.signature-sheet__list::-webkit-scrollbar { display: none; }
+.signature-sheet__tile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  background: var(--tool-sheet-well, var(--surface-1));
+}
+.signature-sheet__tile button {
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.signature-sheet__tile button:active { background: var(--pressed); transition: none; }
+.signature-sheet__tile button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.signature-sheet__tile > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 76px;
+  padding: 0 4px 0 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px 0 0 12px;
+  text-align: left;
+}
+.signature-sheet__tile img { display: block; width: 100%; height: 56px; object-fit: contain; object-position: left center; }
+.signature-sheet__tile span { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/18px var(--sheet-font, var(--font-ui)); }
+.signature-sheet__tile .signature-sheet__remove { width: 44px; height: 76px; display: grid; place-items: center; border-radius: 0 12px 12px 0; }
+/* Ink made for paper: on a dark drawer black turns light and blue stays blue. */
+html:not([data-theme='light']) .signature-sheet__tile img { filter: invert(1) hue-rotate(180deg); }
+.signature-sheet__none { flex: 1 1 0; display: grid; place-content: center; justify-items: center; gap: 8px; color: var(--text-3); text-align: center; }
+.signature-sheet__none .sheet-say { max-width: 250px; }
+
+.signature-add .mobile-tool-sheet__seg[role='tablist'] { width: 160px; }
+.signature-add__pad {
+  position: relative;
+  height: 125px;
+  margin-top: 10px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  animation: tool-sheet-in var(--motion-state) var(--ease-out);
+}
+html[data-theme='light'] .signature-add__pad { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.signature-add__pad canvas { position: relative; z-index: 1; width: 100%; height: 100%; border: 0; background: transparent; touch-action: none; }
+.signature-add__line {
+  position: absolute;
+  inset: auto 20px 26px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #c9c9ce;
+  color: transparent;
+  font: 400 13px/18px var(--sheet-font, var(--font-ui));
+  text-align: center;
+  transition: color var(--motion-state) var(--ease-out);
+}
+.signature-add__line[data-empty] { color: #6f6f75; }
+.signature-add__typed { max-width: 100%; padding: 0 16px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color var(--motion-state) var(--ease-out); }
+.signature-add__row { margin-top: 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }

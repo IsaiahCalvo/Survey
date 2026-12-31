@@ -27,7 +27,7 @@ test('the colour row is the shared presets that fit the gutter, the last one cus
   // both platforms - the desktop picker's eight (which open with the three
   // quick colours), then the custom cell: nine circles.
   assert.match(chrome, /const MOBILE_ANNOTATION_COLORS = PRESET_COLORS;/);
-  assert.match(chrome, /import CompactColorPicker, \{ PRESET_COLORS \} from '\.\.\/components\/CompactColorPicker';/);
+  assert.match(chrome, /import \{ PRESET_COLORS \} from '\.\.\/components\/CompactColorPicker';/);
   assert.match(controls, /mobile-tool-sheet__custom/);
   assert.match(css, /\.mobile-tool-sheet__swatches \{[\s\S]{0,160}grid-auto-columns: minmax\(0, 1fr\)/);
   assert.match(css, /\.mobile-tool-sheet__swatch \{\s*width: 28px;\s*height: 28px;/);

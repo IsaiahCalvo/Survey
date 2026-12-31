@@ -1,0 +1,15 @@
+/* The phone's Audio note drawer (AudioNoteSheet.jsx). */
+.audio-sheet__bars rect {
+  rx: 1.5px;
+  fill: var(--border-strong);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--motion-collapse) var(--ease-out), fill var(--motion-state) var(--ease-out);
+}
+.audio-sheet__bars rect[data-on] { fill: var(--accent); }
+.audio-sheet__bars[data-live] rect { transition: transform 90ms linear, fill 90ms linear; }
+/* One line in every state, so the buttons under it stay put. */
+.audio-sheet__say { min-height: 18px; text-align: center; font-variant-numeric: tabular-nums; animation: tool-sheet-in var(--motion-state) var(--ease-out); }
+.audio-sheet__say.is-problem { color: var(--danger-text); }
+.audio-sheet__add { display: flex; padding-top: 8px; }
+.sheet-actions > .sheet-button { animation: tool-sheet-in var(--motion-state) var(--ease-out); }

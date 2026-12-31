@@ -46,9 +46,9 @@ import {
 import './SelectionPropertiesPanel.css';
 import './SignatureCard.css';
 import '../signature/signatureFonts.css';
-import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
 import { SIGNATURE_ITEM_PREFIX, setSignatureCardOpen, useSignatureCardOpen } from './insertCardStore.js';
 import { useBackLayer } from '../utils/backNavigation.js';
+import SignatureSheet from '../mobile/SignatureSheet.jsx';
 
 const useArmedId = () => useSyncExternalStore(
   subscribeLibraryPlacement,
@@ -232,7 +232,6 @@ export function AddSignatureDialog({ onClose, onSaved, userId = null, userName =
 }
 
 const closeCard = () => setSignatureCardOpen(false);
-const PRESS_OUTSIDE = { cardSelector: '[data-signature-card]', toggleLabel: 'Signature' };
 
 // The copy that plays the exit is found by nothing.
 const LEAVING_PROPS = Object.freeze({ 'data-signature-card': undefined, 'data-mark-library-panel': undefined });
@@ -248,12 +247,12 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
   const pointerTypeRef = useRef('mouse');
   // A press that moved into a drag (dropped where it is let go) is not a pick.
   const dragPressRef = useRef(null);
-  const active = enabled && isOpen;
+  const active = enabled && isOpen && !phone;
 
   useEffect(() => {
     if (!active) return undefined;
-    return watchRightCardFrame(phone, setFrame);
-  }, [active, phone]);
+    return watchRightCardFrame(false, setFrame);
+  }, [active]);
 
   useEffect(() => {
     if (!active || adding) return undefined;
@@ -266,22 +265,30 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
   }, [active, armedId, adding]);
 
   useBackLayer(active, closeCard);
-  useCloseCardOnPressOutside(active && phone && !adding, closeCard, PRESS_OUTSIDE);
 
   useEffect(() => () => setSignatureCardOpen(false), []);
   useEffect(() => { if (!active) setAdding(false); }, [active]);
 
   const pick = useCallback((item) => {
-    if (pointerTypeRef.current === 'touch' || phone) {
-      // As the Stamp card: it goes away, so the signature it placed is in sight.
-      if (placeLibraryItem(item, { center: true }) && phone) setSignatureCardOpen(false);
-      return;
-    }
+    if (pointerTypeRef.current === 'touch') { placeLibraryItem(item, { center: true }); return; }
     if (getArmedLibraryItem()?.item?.id === item.id) disarmLibraryItem();
     else armLibraryItem(item, { keep: true });
-  }, [phone]);
+  }, []);
 
   if (!enabled || typeof document === 'undefined') return null;
+  if (phone) {
+    return (
+      <SignatureSheet
+        open={isOpen}
+        items={items}
+        // The drawer goes away, so the signature it placed is in sight.
+        onPick={(item) => { if (placeLibraryItem(item, { center: true })) closeCard(); }}
+        onRemove={(row) => store.remove(row.id)}
+        onAdd={(row) => store.add(row)}
+        onClose={closeCard}
+      />
+    );
+  }
   const shown = Boolean(active && frame);
   // It glides in and out as the Properties card does.
   const presence = (card) => createPortal(
@@ -324,11 +331,11 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
                     className="signature-card__tile"
                     data-signature-id={row.id}
                     {...withOwnHandlers(
-                      chip(phone ? row.title : `${row.title}: pick or drag onto the page`, 'below'),
+                      chip(`${row.title}: pick or drag onto the page`, 'below'),
                       {
                         onPointerDown: (event) => {
                           pointerTypeRef.current = event.pointerType || 'mouse';
-                          dragPressRef.current = phone ? null : watchLibraryPressDrag(event, item);
+                          dragPressRef.current = watchLibraryPressDrag(event, item);
                         },
                       },
                     )}
@@ -382,7 +389,7 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
           onSaved={(row) => {
             // A new signature is picked at once, ready to place.
             const item = signatureItem(row);
-            if (item && !phone) armLibraryItem(item, { keep: true });
+            if (item) armLibraryItem(item, { keep: true });
           }}
         />
       )}

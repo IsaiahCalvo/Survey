@@ -21,6 +21,8 @@ import { useDialogExit } from '../hooks/useMenuExit.js';
 import MotionPresence from './MotionPresence.jsx';
 import ValueSelect from './ValueSelect.jsx';
 import { useTooltip } from './Tooltip';
+import usePhoneLayout from '../hooks/usePhoneLayout.js';
+import MeasureScaleSheet from '../mobile/MeasureScaleSheet.jsx';
 import { moveGroupFocus } from '../utils/radioGroupKeys.js';
 import './MeasureScaleDialog.css';
 import {
@@ -62,6 +64,7 @@ const OTHER = MEASURE_PRESETS.filter((p) => p.unit !== 'ft');
 export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt = null, currentScale = null, onApply, onCalibrate, onCancel, markMode = null, editIndex = -1 }) {
   const tip = useTooltip();
   const cardRef = useRef(null);
+  const phone = usePhoneLayout();
   // Its caller unmounts it, so MotionPresence never plays the exit.
   const scrimRef = useRef(null);
   useDialogExit(scrimRef);
@@ -140,8 +143,8 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
     : calibrating ? lengthHint(real, unit)
       : custom ? (lengthHint(paper, paperUnit) || lengthHint(customReal, customUnit)) : null;
   const hintLine = <div id="measure-scale-hint" role="status" className="measure-scale__hint" data-measure-hint="true">{hint}</div>;
-  useFocusTrap(cardRef, true, { onEscape: onCancel });
-  useDialogGrow(cardRef, true);
+  useFocusTrap(cardRef, !phone, { onEscape: onCancel });
+  useDialogGrow(cardRef, !phone);
   const submit = (e) => {
     e.preventDefault();
     if (!scale) return;
@@ -149,6 +152,46 @@ export default function MeasureScaleDialog({ pageNumber, pageCount = 1, lengthPt
     if (plusOn && scale.custom) rememberCustomMeasureScale(scale);
     onApply(scale, { allPages: allPages && pageCount > 1, setDefault: plusOn && setDefault, resetOwn: plusOn && resetOwn });
   };
+  if (phone) {
+    const pickPreset = (id, from, take) => { setCustom(false); take(id); followUnit(from.unit); };
+    return (
+      <MeasureScaleSheet
+        markMode={markMode}
+        pageNumber={pageNumber}
+        pageCount={pageCount}
+        currentScale={currentScale}
+        scale={scale}
+        hint={hint}
+        plusOn={plusOn}
+        line={calibrating ? { unit, real, setReal, setUnit: (u) => { setUnit(u); followUnit(u); }, paper: paperLengthWords(lengthPt, ['m', 'cm', 'mm'].includes(unit)) } : null}
+        preset={{
+          id: preset,
+          recent,
+          recentPick,
+          pick: (id) => pickPreset(id, MEASURE_PRESETS.find((p) => p.id === id), (next) => { setPreset(next); setRecentPick(null); }),
+          pickRecent: (i) => pickPreset(i, recent[i], setRecentPick),
+        }}
+        custom={{
+          on: custom,
+          turnOn: () => setCustom(true),
+          turnOff: () => setCustom(false),
+          paper, setPaper, paperUnit, setPaperUnit,
+          real: customReal, setReal: setCustomReal, realUnit: customUnit, fractional: isFractionalDisplay(display),
+          title: customTitle, setTitle: setCustomTitle,
+          titleHint: customMeasureScale({ paper, paperUnit, realText: customReal, display, precision })?.label,
+          saved: customs,
+          savedIndex: custom ? customMeasureScaleIndex(customs, scale) : -1,
+          pickSaved: pickCustomScale,
+          removeSaved: (i) => setCustoms(forgetCustomMeasureScale(i)),
+        }}
+        units={{ display, setDisplay: (next) => { unitsPickedRef.current = true; pickDisplay(next); }, precision, setPrecision }}
+        reach={{ allPages, setAllPages, resetOwn, setResetOwn, setDefault, setSetDefault }}
+        onCalibrate={onCalibrate}
+        onSubmit={submit}
+        onCancel={onCancel}
+      />
+    );
+  }
   const chip = (id, label, active, onPick, marker) => (
     <button
       key={id}

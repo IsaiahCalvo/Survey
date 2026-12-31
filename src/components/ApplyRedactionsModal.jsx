@@ -1,6 +1,8 @@
 import DialogCard from './DialogCard.jsx';
 import { C } from '../uiPalette';
 import BusyLabel from './BusyLabel';
+import usePhoneLayout from '../hooks/usePhoneLayout.js';
+import RedactSheet from '../mobile/RedactSheet.jsx';
 
 /**
  * The last stop before a permanent redaction is written: it names how many
@@ -16,6 +18,20 @@ export default function ApplyRedactionsModal({
   onCancel,
   onConfirm,
 }) {
+  const phone = usePhoneLayout();
+  if (phone) {
+    return (
+      <RedactSheet
+        open={open}
+        count={redactionCount}
+        busy={busy}
+        progress={progress}
+        error={error}
+        onClose={onCancel}
+        onConfirm={onConfirm}
+      />
+    );
+  }
   if (!open) return null;
   const countLabel = `${redactionCount} redaction${redactionCount === 1 ? '' : 's'}`;
   return (

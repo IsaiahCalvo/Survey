@@ -345,6 +345,11 @@ const CompactColorPicker = ({
         if (!openingCustom || recentColors.some((c) => sameColour(c, openingCustom))) return recentColors;
         return [openingCustom, ...recentColors].slice(0, RECENT_COLORS_MAX);
     }, [openingCustom, recentColors]);
+    // Filling a drawer, the row is the one the picker opened with, so a pick
+    // never makes a row appear or jump; one colour alone joins the presets.
+    const [recentsAtOpen] = useState(shownRecents);
+    const recents = fill ? recentsAtOpen : shownRecents;
+    const loneRecent = fill && recents.length === 1;
     // RULED 2026-09-22 (owner): switching grid <-> spectrum must not change the
     // sheet's height or move the Opacity row and the bottom row. The spectrum
     // therefore takes EXACTLY the grid's box: its area is the grid's height
@@ -1025,7 +1030,7 @@ const CompactColorPicker = ({
                grid has twelve columns, so they cannot sit on it. */
             ? { display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: '4px', justifyItems: 'center', ...lockedStyle }
             : { display: 'flex', alignItems: 'center', justifyContent: 'space-between', ...lockedStyle }}>
-            {presets.map((preset) => renderSwatch(preset))}
+            {(loneRecent ? [...presets, recents[0]] : presets).map((preset) => renderSwatch(preset))}
         </div>
     );
 
@@ -1414,7 +1419,7 @@ const CompactColorPicker = ({
 
             {presetsRow}
 
-            {shownRecents.length > 0 && (
+            {recents.length > 0 && !loneRecent && (
                 <div data-recent-colors="true" style={{ display: 'grid', gap: isDesktop ? '3px' : '6px', ...lockedStyle }}>
                     {!fill && <div style={{ color: 'var(--text-3)', font: `${isDesktop ? 400 : 600} ${(dense || isDesktop) ? '10.5px' : '11px'}/1 ${FONT}` }}>Recent</div>}
                     <div style={isDesktop
@@ -1424,7 +1429,7 @@ const CompactColorPicker = ({
                            a preset disc (a packed 8px-gap row drifted left of
                            them, by ~70px at 390 wide). */
                         : { display: 'grid', gridTemplateColumns: `repeat(${presets.length}, max-content)`, justifyContent: 'space-between', alignItems: 'center' }}>
-                        {shownRecents.map((c) => renderSwatch(c))}
+                        {recents.map((c) => renderSwatch(c))}
                     </div>
                 </div>
             )}
