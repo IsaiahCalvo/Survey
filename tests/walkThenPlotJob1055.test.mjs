@@ -305,3 +305,14 @@ test('a job file says what the walk last told Plot, and Survey says back which w
   assert.deepEqual([back(start).walk, back(start).walkSaid], [undefined, undefined]);
   assert.deepEqual(back(passing({ from: 'walk', location: 'Attic', sent: at(4) }, start)).walkSaid, { location: { said: 'Attic', id: W, at: at(4) } });
 });
+
+test('a word Plot took counts once, also after the drawing is saved and read again', () => {
+  const taken = { location: { said: 'Roof', at: at(3) }, notes: { said: 'High', at: at(3) } };
+  const heard = passing({ from: 'plot', location: 'Roof', note: 'High', taken }, passing({ from: 'plot', location: 'Roof', note: 'High' }));
+  assert.deepEqual(heard.k1.suiteWalkBaseline.taken, { location: at(3), note: at(3) });
+  // The crew writes the same words again later: that is new, and Plot's next ones don't go over them.
+  const next = passing({ from: 'plot', location: 'Room 4', note: 'By the door', taken }, passing({ from: 'plot', location: 'Yard', note: 'Low', taken }, heard));
+  assert.deepEqual([next.k1.location, next.k1.note.text], ['Room 4', 'By the door']);
+  const again = passing({ from: 'plot', location: 'Room 5', taken }, { k1: { ...next.k1, location: 'Roof' } });
+  assert.equal(again.k1.location, 'Roof');
+});

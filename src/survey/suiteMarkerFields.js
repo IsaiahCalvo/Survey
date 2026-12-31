@@ -177,6 +177,9 @@ export function suiteFieldsFromRowData(annotationData) {
       picked.answers = Object.fromEntries(Object.entries(answers).filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value)));
       hasAny = true;
     }
+    // Which words Plot took from here have been heard already: each counts once (KAL-1055).
+    const heard = Object.entries(walkBaseline.taken && typeof walkBaseline.taken === 'object' ? walkBaseline.taken : {}).filter(([, at]) => nonEmpty(at));
+    if (heard.length) picked.taken = Object.fromEntries(heard);
     // Where the walk put it, so it follows its node until someone moves it here.
     const { spot } = walkBaseline;
     if (spot && [spot.page, spot.x, spot.y].every(Number.isFinite)) {
