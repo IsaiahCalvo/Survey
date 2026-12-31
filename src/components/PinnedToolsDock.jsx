@@ -82,6 +82,7 @@ import { setSignatureCardOpen, setStampPickerOpen } from './insertCardStore.js';
 import PinPicker from './PinPicker.jsx';
 import PhoneSheet from '../mobile/PhoneSheet.jsx';
 import { toggleRuler } from '../utils/ruler.js';
+import { startHold } from '../utils/touchLongPress.js';
 import { AUDIO_NOTE_OPEN_EVENT } from '../utils/audioNote.js';
 import './PinnedToolsDock.css';
 
@@ -1239,12 +1240,12 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     const startY = event.clientY;
     let handlers = null;
     let held = false;
-    let timer = 0;
+    let stopHold = () => {};
     // Once a finger holds the pin, nothing may scroll under it.
     const blockScroll = (ev) => { if ((handlers || held) && ev.cancelable) ev.preventDefault(); };
     const end = (ev, cancelled) => {
       if (ev && ev.pointerId !== pointerId) return;
-      window.clearTimeout(timer);
+      stopHold();
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onCancel);
@@ -1273,7 +1274,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
         if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < DRAG_START_PX) return;
         // Moved before the hold finished: it is a scroll, not a drag.
         if (touch && !held) { end(null, true); return; }
-        window.clearTimeout(timer);
+        stopHold();
         slotEl?.removeAttribute('data-held');
         if (held) setMenu(null);
         handlers = onStart();
@@ -1283,7 +1284,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     };
     const onUp = (ev) => end(ev, false);
     const onCancel = (ev) => end(ev, true);
-    timer = window.setTimeout(() => {
+    stopHold = startHold(() => {
       held = true;
       touchDragRef.current = true;
       slotEl?.setAttribute('data-held', 'true');

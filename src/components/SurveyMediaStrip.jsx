@@ -10,6 +10,7 @@ import { formatMediaDuration } from './SurveyMediaCapture';
 import { useTooltip } from './Tooltip';
 import { WAITING_MEDIA_WORDS } from './useWaitingMedia.js';
 import { loadFailedWords } from '../utils/loadFailedWords.js';
+import { startHold } from '../utils/touchLongPress.js';
 import { onServerBack } from '../utils/serverReachable.js';
 
 const LONG_PRESS_MS = 500;
@@ -90,7 +91,7 @@ function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
   const label = `${mediaKindLabel(item.kind)}${item.name ? `: ${item.name}` : ''}`;
 
   const clearPress = () => {
-    if (pressRef.current) window.clearTimeout(pressRef.current.timer);
+    if (pressRef.current) pressRef.current.stop();
     pressRef.current = null;
   };
   useEffect(() => clearPress, []);
@@ -103,7 +104,7 @@ function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
       pressRef.current = {
         x: touch.clientX,
         y: touch.clientY,
-        timer: window.setTimeout(() => {
+        stop: startHold(() => {
           pressRef.current = null;
           suppressClickRef.current = true;
           try { navigator.vibrate?.(10); } catch { /* not supported */ }

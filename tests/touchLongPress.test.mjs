@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  LONG_PRESS_MS,
+  LONG_PRESS_MS, startHold,
   LONG_PRESS_MOVE_CANCEL_PX,
   TOUCH_MENU_ROW_PX,
   contextMenuInputOf,
@@ -169,4 +169,27 @@ test("the browser's own long press is dropped on the page, but for a corner or s
   assert.equal(dropsBrowserLongPress(press({ isTrusted: false })), false, 'ours');
   assert.equal(dropsBrowserLongPress(press({ pointerType: 'pen' })), false, "a pen's button");
   assert.equal(dropsBrowserLongPress(press({ pointerType: 'mouse' })), false);
+});
+
+test('a quick tap on a busy app is no hold, and a finger still down is', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  let held = 0;
+  const lifts = startHold(() => { held += 1; }, LONG_PRESS_MS);
+  // The app hears nothing for 800 ms: the time is up, the lift still waits.
+  t.mock.timers.setTime(800);
+  t.mock.timers.tick(1);
+  assert.equal(held, 0);
+  lifts();
+  t.mock.timers.tick(1000);
+  assert.equal(held, 0, 'the lift was heard first');
+
+  startHold(() => { held += 1; }, LONG_PRESS_MS);
+  t.mock.timers.setTime(Date.now() + 800);
+  t.mock.timers.tick(1);
+  t.mock.timers.tick(100);
+  assert.equal(held, 1, 'no lift came: the finger is held');
+
+  startHold(() => { held += 1; }, LONG_PRESS_MS);
+  t.mock.timers.tick(LONG_PRESS_MS);
+  assert.equal(held, 2, 'an app that keeps up waits no longer than before');
 });

@@ -95,6 +95,26 @@ export function contextMenuInputOf(event) {
 /** Should a menu opened by `input` use the 44 px touch rows? */
 export const isTouchMenuInput = (input) => input === 'touch' || input === 'pen';
 
+/** A hold that ends this late means the app was too busy to hear the finger. */
+const LATE_MS = 50;
+/** Long enough for a lift that waits its turn to be heard. */
+const HEAR_LIFT_MS = 60;
+
+/**
+ * Calls `onHeld` once a finger has been down for `ms`; returns what stops it.
+ * While the app is busy it hears nothing, so a quick tap looked like a hold
+ * and opened a menu. When the time is up late, it lets a waiting lift or move
+ * be heard first, and that stops it.
+ */
+export function startHold(onHeld, ms, win = globalThis) {
+  const due = Date.now() + ms;
+  let timer = win.setTimeout(() => {
+    if (Date.now() - due > LATE_MS) timer = win.setTimeout(onHeld, HEAR_LIFT_MS);
+    else onHeld();
+  }, ms);
+  return () => win.clearTimeout(timer);
+}
+
 /**
  * One press at a time: start / move / cancel, fire once after `delayMs` held
  * within `slopPx`. Timers are injected so the tests run without a clock.
@@ -113,8 +133,8 @@ export function createLongPressTracker({
   onFire,
   delayMs = LONG_PRESS_MS,
   slopPx = LONG_PRESS_MOVE_CANCEL_PX,
-  setTimer = (fn, ms) => setTimeout(fn, ms),
-  clearTimer = (id) => clearTimeout(id),
+  setTimer = startHold,
+  clearTimer = (stop) => stop(),
 } = {}) {
   let timer = null;
   let press = null;
