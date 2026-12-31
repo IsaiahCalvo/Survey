@@ -9,10 +9,11 @@ const src = fs.readFileSync(new URL('../src/components/PdfjsFormLayer.jsx', impo
 
 test('the ring on every field\'s section is two-tone', () => {
   const rule = src.match(/section:has\(> :is\(input, textarea, select\):focus-visible\) \{([^}]*)\}/)[1];
-  assert.match(rule, /outline: 2px solid var\(--surface-0\);/);
-  assert.match(rule, /outline-offset: 2px;/);
-  assert.match(rule, /box-shadow: 0 0 0 6px var\(--text-1\);/);
-  assert.doesNotMatch(rule, /--text-2/, 'not the light grey alone');
+  assert.match(rule, /outline: 2px solid #131315;/);
+  assert.match(rule, /outline-offset: 0;/);
+  assert.match(rule, /box-shadow: 0 0 0 4px #fff;/);
+  // Paper is white in light and dark: the app's own colours swap over and one of the two tones is lost.
+  assert.doesNotMatch(rule, /var\(--/, 'no colour of the app');
 });
 
 // KAL-975: a ring on the control itself is scaled by the zoom, so it thinned to
