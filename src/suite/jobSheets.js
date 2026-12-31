@@ -49,15 +49,17 @@ function byUnique(list, keyOf) {
  * @param {Array<{id:string,name:string}>} files  the Project's current files, newest first
  * @param {string} jobName
  * @param {(names:string[], files:object[])=>Map<string, object>} [byDevices]  asked before the titles: two sheets can swap those
+ * @param {Map<string, {id:string,name:string}>} [known]  the sheets something surer than a name tells: two can swap their names too
  * @returns {Map<string, {id:string,name:string}>}  sheet name -> the file it already is
  */
-export function matchJobSheets(names, files, jobName, byDevices = () => new Map()) {
+export function matchJobSheets(names, files, jobName, byDevices = () => new Map(), known = new Map()) {
   const found = new Map();
   const taken = new Set();
   const take = (name, file) => { found.set(name, file); taken.add(file.id); };
   const newest = new Map();
   for (const file of files) if (!newest.has(file.name)) newest.set(file.name, file);
-  for (const name of names) if (newest.has(name)) take(name, newest.get(name));
+  for (const [name, file] of known) take(name, file);
+  for (const name of names) if (!found.has(name) && newest.has(name) && !taken.has(newest.get(name).id)) take(name, newest.get(name));
   const rest = names.filter((name) => !found.has(name));
   for (const [name, file] of byDevices(rest, files.filter((one) => !taken.has(one.id)))) take(name, file);
 
@@ -294,6 +296,23 @@ function calledInJob(file, { plotJob, filedAs }, { jobId, jobName }) {
   return base ? { renamed, name: `${job && base.startsWith(job) ? `${jobName}${base.slice(job.length)}` : base}.pdf` } : null;
 }
 
+/**
+ * The sheets of a job a file here is for certain: made from the same page of the walk, else with the same plan drawn on
+ * it. Two pages with no device on them, put in another order and renamed in one go, were taken for each other (KAL-1055).
+ */
+function samePages(names, files, { floorOf, marksOf }) {
+  const found = new Map();
+  for (const [onSheet, onFile] of [['walkPage', 'walkPage'], ['drawn', 'planDrawn']]) {
+    const open = files.filter((file) => ![...found.values()].includes(file));
+    const here = byUnique(open, (file) => marksOf(file)?.[onFile]);
+    for (const [key, name] of byUnique(names.filter((one) => !found.has(one)), (one) => floorOf(one)?.[onSheet])) {
+      const file = name && here.get(key);
+      if (file) found.set(name, file);
+    }
+  }
+  return found;
+}
+
 /** Most of the devices of each on the other, for sheets and files of one job. */
 function sameDevices(names, files, { devicesIn, devicesOn }) {
   const found = new Map();
@@ -337,8 +356,11 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
   // This job's own files first, each by the name the job knows it by.
   const called = new Map();
   const devices = new Map();
+  const ofJob = new Map();
   for (const file of files) {
-    const { plotJob, filedAs, markers } = await readMarks(file.id);
+    const read = await readMarks(file.id);
+    const { plotJob, filedAs, markers } = read;
+    if (jobId && plotJob?.jobId === jobId) ofJob.set(file.id, read);
     const name = calledInJob(file, { plotJob, filedAs }, { jobId, jobName });
     if (name) called.set(file.id, name);
     if (jobId && plotJob?.jobId === jobId) devices.set(file.id, new Set(Object.values(markers || {}).filter((marker) => marker?.suiteId && marker.suiteOrigin && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId)));
@@ -348,7 +370,7 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
   const floorOf = new Map([...nameOf].map(([floor, name]) => [name, floor]));
   let found = new Map([...matchJobSheets(names, inJob, jobName, (left, open) => sameDevices(left, open, {
     devicesIn: (file) => devices.get(file.id) || new Set(), devicesOn: (name) => devicesOn(floorOf.get(name)),
-  }))].map(([name, { id }]) => [name, fileOf.get(id)]));
+  }), samePages(names, inJob.filter((file) => ofJob.has(file.id)), { floorOf: (name) => floorOf.get(name), marksOf: (file) => ofJob.get(file.id) }))].map(([name, { id }]) => [name, fileOf.get(id)]));
   if (names.length === 1 && found.size && !sure
     && !(await fromThisJob(found.get(names[0]), sheets[0].floor))) {
     // One drawing named like the job may be anyone's file: keep both.

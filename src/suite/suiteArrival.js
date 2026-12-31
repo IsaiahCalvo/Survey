@@ -6,7 +6,7 @@ import { everyRow } from '../../supabase/functions/_shared/suite/everyRow.js';
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
-import { ARRIVED_IN_META, FILED_AS_META, NO_PROJECT, PLAN_DRAWN_META, PLAN_FROM_META, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, WALK_PAGES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
+import { ARRIVED_IN_META, FILED_AS_META, NO_PROJECT, PLAN_DRAWN_META, PLAN_FROM_META, PLOT_JOB_META, PLOT_WALK_PAGE_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, WALK_PAGES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds, templateVersions } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
@@ -340,6 +340,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         arrivedIn: handle.getMeta(ARRIVED_IN_META) || null,
         planFrom: handle.getMeta(PLAN_FROM_META) || null,
         planDrawn: handle.getMeta(PLAN_DRAWN_META) || null,
+        walkPage: handle.getMeta(PLOT_WALK_PAGE_META) || null,
         sentToPlot: handle.getMeta(SENT_TO_PLOT_META) || null,
         sentPages: handle.getMeta(SENT_PAGES_META) || null,
         walkPages: handle.getMeta(WALK_PAGES_META) || null,

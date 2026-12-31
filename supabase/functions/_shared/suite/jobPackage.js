@@ -239,6 +239,8 @@ export function jobToWalk(manifest, library = []) {
       if (startedAs) floorFor(page).startedAs ??= startedAs;
       const drawn = clean(page.plan?.drawn);
       if (drawn) floorFor(page).drawn = drawn;
+      const ofWalk = clean(page.plan?.walk?.page);
+      if (ofWalk) floorFor(page).walkPage = ofWalk;
       (floorFor(page).plotPages ??= []).push({
         pageNumber: pageInFile.get(page) + 1,
         pageId: clean(page.pageId),

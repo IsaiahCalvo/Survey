@@ -49,6 +49,8 @@ export const WALK_PAGES_META = 'suite.walkPages';
 export const PLAN_FROM_META = 'suite.planFrom';
 /** What was drawn on the plan of the last Sheet Plot sent, in a few letters. The same again: only its title block changed. */
 export const PLAN_DRAWN_META = 'suite.planDrawn';
+/** The walk's page a Plot Sheet was made from, as Plot names it: the Sheet is known by it whatever its number and title. */
+export const PLOT_WALK_PAGE_META = 'suite.plotWalkPage';
 /** When the last send of each walk or job was made, by its id, so an older one opened later is asked about (olderSend.js). */
 export const SENT_AT_META = 'suite.sentAt';
 /** The Project the last send put this drawing in. In another one now, somebody moved it (movedDrawings.js). */

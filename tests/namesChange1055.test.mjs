@@ -42,6 +42,21 @@ test('two sheets that swap their titles go by their devices', async () => {
   assert.deepEqual(await whereTo(files, sheets, { jobName: 'Old' }), ['one', 'two']);
 });
 
+test('two sheets with nothing on them that swap numbers and titles go by their page in the walk, else by their plan', async () => {
+  const [one, two] = [file('one', 'Old - B01 First Floor.pdf'), file('two', 'Old - B02 Second Floor.pdf')];
+  const [lower, upper] = [sheet('Old - B02 First Floor.pdf'), sheet('Old - B01 Second Floor.pdf')];
+  const swapped = (here, there) => whereTo([{ ...one, ...here[0] }, { ...two, ...here[1] }],
+    [{ ...upper, floor: { ...upper.floor, ...there[0] } }, { ...lower, floor: { ...lower.floor, ...there[1] } }].map((next, at) => ({ ...next, name: [one.name, two.name][at] })), { jobName: 'Old' });
+  // B01 is now the page that was B02, and wears B01's old name.
+  assert.deepEqual(await swapped([{ walkPage: 'p1' }, { walkPage: 'p2' }], [{ walkPage: 'p2' }, { walkPage: 'p1' }]), ['two', 'one']);
+  assert.deepEqual(await swapped([{ planDrawn: 'd1' }, { planDrawn: 'd2' }], [{ drawn: 'd2' }, { drawn: 'd1' }]), ['two', 'one']);
+  // The walk's page wins over the plan: that page got the other's plan.
+  assert.deepEqual(await swapped([{ walkPage: 'p1', planDrawn: 'd1' }, { walkPage: 'p2', planDrawn: 'd2' }], [{ walkPage: 'p1', drawn: 'd2' }, { walkPage: 'p2', drawn: 'd1' }]), ['one', 'two']);
+  // One plan on both tells nothing, and a file from before has no note: their names do.
+  assert.deepEqual(await swapped([{ planDrawn: 'd' }, { planDrawn: 'd' }], [{ drawn: 'd' }, { drawn: 'd' }]), ['one', 'two']);
+  assert.deepEqual(await swapped([{}, {}], [{ walkPage: 'p2', drawn: 'd2' }, { walkPage: 'p1', drawn: 'd1' }]), ['one', 'two']);
+});
+
 test('a drawing the crew renamed is found, and keeps the crew’s name when it changed', async () => {
   const files = [file('cover', 'Crew cover.pdf', { sent: 'Old - A01 Cover Page.pdf' }), file('two', 'Old - B01 First Floor (2).pdf', { sent: 'Old - B01 First Floor.pdf' })];
   const sheets = [sheet('Old - A01 Cover Page.pdf'), sheet('Old - B01 First Floor.pdf')];
