@@ -114,7 +114,7 @@ for (const shape of ['rectangle', 'line', 'arrow']) {
   });
 }
 
-test('a mark the crew changed after Plot took it stays as the crew left it', () => {
+test('a mark the crew recoloured after Plot took it keeps their colour', () => {
   for (const shape of ['rectangle', 'line', 'arrow']) {
     const page = marksPage();
     page.send(drawn(shape, '#ff0000', 0.1));
@@ -125,9 +125,12 @@ test('a mark the crew changed after Plot took it stays as the crew left it', () 
     // Only the color differs, and a line has a black Fill nobody sees.
     assert.equal(page.send(drawn(shape, '#0000ff', 0.1, { taken, changedHere: true })), 0);
     assert.equal(page.own().stroke, '#aa0000');
-    const entry = page.own();
-    assert.equal(page.send(drawn(shape, '#0000ff', 0.4, { taken, changedHere: true })), 0, shape);
-    assert.deepEqual([page.own(), page.print()], [entry, print]);
+    assert.equal(page.print(), print);
+    // Where Plot moves it to is no matter of colour: it goes there in the crew's.
+    const { left } = page.own();
+    assert.equal(page.send(drawn(shape, '#0000ff', 0.4, { taken, changedHere: true })), 1, shape);
+    assert.match(page.own().stroke, /^#aa0000$|^rgba\(170, 0, 0, 1\)$/);
+    assert.ok(page.own().left > left + 100);
   }
 });
 

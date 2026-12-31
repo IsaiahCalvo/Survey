@@ -10,7 +10,7 @@ import { SENT_TO_PLOT_META, WALK_DEVICES_META, pageToPoint, stableId } from './w
 import { JOB_MARKUPS_META, PLOT_FIELD_MARK, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { walkMarkToSurvey } from './walkMarkToSurvey.js';
 import { settleFacts } from './markFacts.js';
-import { markPrint, sameSpot, surveyMarkups } from './surveyMarkup.js';
+import { MARK_PARTS, markPrint, partPrints, sameSpot, surveyMarkups } from './surveyMarkup.js';
 import { getAnnotationWorldAABB } from '../utils/svgBoundingBox.js';
 import { colourKey } from '../utils/selectionProperties.js';
 import {
@@ -188,7 +188,8 @@ const SAME_WITHIN = 4;
 function showsTheSame(own, drawn, parts, page) {
   if (wordsOf(own) !== wordsOf(drawn)) return false;
   const [inks, theirs] = [inksOf(own), inksOf(drawn)];
-  if (inks.length && theirs.length && !theirs.some((ink) => inks.includes(ink))) return false;
+  // A colour of the sender's that isn't here is news, also when a Fill of the two is the same.
+  if (inks.length && !theirs.every((ink) => inks.includes(ink))) return false;
   const [thin, thick] = [Number(own.strokeWidth), Number(drawn.strokeWidth)].sort((one, two) => one - two);
   if (thin > 0 && thick - thin > 1 && thick / thin > 1.5) return false;
   const near = (a, b, sides) => sides.every((side) => Math.abs((Number(a[side]) || 0) - (Number(b[side]) || 0)) <= SAME_WITHIN);
@@ -227,6 +228,39 @@ const wordsKept = (object) => { const words = wordsOf(object); return words ? { 
 function sentPrint({ id: _id, pageId: _page, layer: _layer, groupId: _group, author: _author, createdAt: _made, updatedAt: _changed, untouched: _same, changedHere: _theirs, taken: _taken, factsTaken: _tookFacts, style, ...mark }) {
   const { stackOrder: _order, ...look } = style || {};
   return inFewLetters(JSON.stringify([mark, look], (key, value) => (typeof value === 'number' ? Math.round(value * 1e5) / 1e5 : value)));
+}
+
+/**
+ * The mark as it is here and as its sender drew it, part by part (MARK_PARTS), kept with its print. The two differ
+ * when the one here stayed because it shows the same.
+ */
+function partsKept(own, drawn, page) {
+  const parts = own && partPrints(own, page);
+  const sent = drawn === own ? parts : drawn && partPrints(drawn, page);
+  if (!parts || !sent) return {};
+  return { parts, ...(sent.some((print, at) => print !== parts[at]) ? { sentParts: sent } : {}) };
+}
+
+/**
+ * The sender's mark with what someone changed here since: a mark the walker moved keeps the colour the crew gave it
+ * (KAL-1055). Null when they changed the same part, or nobody can tell.
+ */
+function mixedMark(mark, own, drawn, entry, page) {
+  const [mine, theirs] = [partPrints(own, page), partPrints(drawn, page)];
+  if (!entry.parts || !mine || !theirs) return null;
+  const sent = entry.sentParts || entry.parts;
+  const yours = mine.map((print, at) => print !== entry.parts[at] && print !== theirs[at]);
+  if (!yours.includes(true) || !theirs.some((print, at) => !yours[at] && print !== sent[at] && print !== mine[at])) return null;
+  const [form] = surveyMarkups([own], { pageId: '', page });
+  const mixed = { ...mark };
+  MARK_PARTS.forEach((part, at) => {
+    if (!yours[at]) return;
+    const { style, ...rest } = part(form);
+    Object.assign(mixed, rest);
+    // A part's own style words take the place of the sender's, and the rest of the style stays the sender's.
+    if (style) mixed.style = { ...Object.fromEntries(Object.entries(mark.style || {}).filter(([key]) => !(key in (part(mark).style || {})))), ...style };
+  });
+  return mixed;
 }
 
 /** Plot writes the Tag of a Survey device it has no Block for on its sheet. The device itself is here, so its Tag is not a mark here. */
@@ -356,7 +390,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     const object = drawnFrom(mark, { page, pageNumber, linkPage, id: entry.id });
     if (!object) return;
     byPage[pageNumber] = { ...byPage[pageNumber], objects: [...objects, object] };
-    imported[at] = { ...entry, page, sent: sentPrint(mark), print: markPrint(object, page) };
+    imported[at] = { ...entry, page, sent: sentPrint(mark), print: markPrint(object, page), ...partsKept(object, object, page) };
     target.add(String(pageNumber));
   };
   // The lines of a cut pen that are no longer in the file, though the pen is: erased there, or the cut undone. One
@@ -377,6 +411,10 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
       target.add(String(entry.pageNumber));
     });
   };
+  const settle = (at, fields) => {
+    const { sentParts: _before, ...entry } = imported[at];
+    imported[at] = { ...entry, ...fields };
+  };
   // One that came before and that its sender changed since: it changes here too, unless someone changed it here (KAL-1055).
   const asChanged = (at, { mark, pageNumber, linkPage }) => {
     const entry = imported[at];
@@ -389,18 +427,25 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     const objects = byPage[pageNumber]?.objects || [];
     const own = entry.sent && page && objects.find((object) => (object?.data?.id || object?.id) === entry.id);
     const taken = tookThis(mark, own, entry.page || page, entry.taken);
-    if (taken && !mark.changedHere) { imported[at].print = markPrint(own, page); return; }
+    if (taken && !mark.changedHere) { settle(at, { print: markPrint(own, page), ...partsKept(own, drawnOver(own, mark, { page, pageNumber, linkPage, id: entry.id }), page) }); return; }
     const object = own && drawnOver(own, mark, { page, pageNumber, linkPage, id: entry.id });
     if (!object) return;
     const print = markPrint(object, page);
     if (print === entry.print && !taken) return;
     if (!taken && markPrint(own, page) !== entry.print) {
-      // Someone changed it here and the sender took that: from here on it follows the sender again.
-      if (showsTheSame(own, object, partsOf(mark), page)) imported[at].print = markPrint(own, page);
+      const mixed = mixedMark(mark, own, object, entry, page);
+      const both = mixed && drawnOver(own, mixed, { page, pageNumber, linkPage, id: entry.id });
+      if (both) {
+        replace(pageNumber, own, both);
+        settle(at, { print, ...partsKept(object, object, page), ...wordsKept(object) });
+      } else if (showsTheSame(own, object, partsOf(mark), page)) {
+        // Someone changed it here and the sender took that: from here on it follows the sender again.
+        settle(at, { print: markPrint(own, page), ...partsKept(own, object, page) });
+      } else if (entry.parts) settle(at, partsKept(object, object, page));
       return;
     }
     replace(pageNumber, own, object);
-    Object.assign(imported[at], { print, ...wordsKept(object) });
+    settle(at, { print, ...partsKept(object, object, page), ...wordsKept(object) });
   };
   // The Note and the Subject of each mark that came, whatever became of its look. Several pieces can be one mark here.
   const settleWords = () => {
@@ -451,7 +496,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     if (own) {
       // One a duplicated job brought before: what the copy changed on it since comes in too.
       const first = imported.filter((entry) => entry.jobId !== jobId && entry.id === own && entry.sourceId === mark.id && entry.print && entry.sent).pop();
-      imported.push({ key, id: own, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, ...(first ? { print: first.print, sent: first.sent, ...factsOf(first) } : {}) });
+      imported.push({ key, id: own, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, ...(first ? { print: first.print, ...(first.parts ? { parts: first.parts } : {}), ...(first.sentParts ? { sentParts: first.sentParts } : {}), sent: first.sent, ...factsOf(first) } : {}) });
       seen.add(key);
       renumbered = true;
       if (first) asChanged(imported.length - 1, { mark, pageNumber, linkPage });
@@ -480,7 +525,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
       const theirs = asWent && mark.changedHere ? drawnOver(drawnHere, mark, { page, pageNumber, linkPage, id: walkId }) : null;
       const shown = theirs || drawnHere;
       if (theirs) replace(pageNumber, drawnHere, theirs);
-      imported.push({ key, id: walkId, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, sent: sentPrint(mark), ...factsOf(went), ...(mark.taken?.at ? { taken: mark.taken.at } : {}), ...(asWent ? { print: markPrint(shown, page) } : {}) });
+      imported.push({ key, id: walkId, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, sent: sentPrint(mark), ...factsOf(went), ...(mark.taken?.at ? { taken: mark.taken.at } : {}), ...(asWent ? { print: markPrint(shown, page), ...partsKept(shown, theirs || drawnOver(drawnHere, mark, { page, pageNumber, linkPage, id: walkId }), page) } : {}) });
       seen.add(key);
       kept.set(mark.id, walkId);
       renumbered = true;
@@ -516,7 +561,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     // One the designer gave a dash or a Fill in Plot does too, and Plot says so (`changedHere`).
     if (taking && asCame !== false && !(asCame && mark.changedHere) && showsTheSame(walkMark, object, partsOf(mark), page)) {
       const print = markPrint(walkMark, page);
-      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, sent: sentPrint(mark), ...factsOf(fromWalk) });
+      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, ...partsKept(walkMark, object, page), sent: sentPrint(mark), ...factsOf(fromWalk) });
       seen.add(key);
       kept.set(mark.id, id);
       kept.set(`print:${id}`, print);
@@ -526,7 +571,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     // Moved, drawn another way or given other words here since the walk brought it: it stays so, and Plot is asked.
     if (asCame === false && (sameWords || wordsKept(object).words === fromWalk.words)) {
       const print = markPrint(object, page);
-      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, sent: sentPrint(mark), ...factsOf(fromWalk) });
+      imported.push({ key, id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id, print, ...partsKept(object, object, page), sent: sentPrint(mark), ...factsOf(fromWalk) });
       seen.add(key);
       kept.set(mark.id, id);
       kept.set(`print:${id}`, print);
@@ -536,7 +581,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     if (walkMark && !taking) { object.id = newId(); object.data = { ...object.data, id: object.id }; }
     if (!taking) count += 1;
     byPage[pageNumber] = { ...entry, objects: taking ? objects.map((one) => (one === walkMark ? { ...object, ...(one.layerId ? { layerId: one.layerId } : {}) } : one)) : [...objects, object] };
-    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id, print: markPrint(object, page), sent: sentPrint(mark), ...(taking ? factsOf(fromWalk) : {}), ...wordsKept(object) });
+    imported.push({ key, id: object.id, jobId, pageNumber, pageId: mark.pageId, page, sourceId: mark.id || id, print: markPrint(object, page), ...partsKept(object, object, page), sent: sentPrint(mark), ...(taking ? factsOf(fromWalk) : {}), ...wordsKept(object) });
     seen.add(key);
     target.add(String(pageNumber));
   }

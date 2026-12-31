@@ -152,3 +152,24 @@ test("a red line's Note and Subject go both ways", async () => {
   const settled = await back();
   assert.deepEqual([settled.changedFacts, settled.factsSeen], [[], 'one']);
 });
+
+test('a red line changed in one way here and in another by its sender takes both, and Plot hears which was the crew\'s', async () => {
+  const { doc, bring, change, back } = marked();
+  const [was] = doc.marks[1].objects;
+  const ink = () => doc.marks[1].objects[0].stroke;
+  const at = () => { const { left } = doc.marks[1].objects[0]; return Math.round(left - was.left); };
+  change((object) => ({ ...object, stroke: '#00aa44' }));
+  assert.deepEqual((await back()).changedParts, ['look']);
+  // The sender moved it: it moves here and keeps the crew's colour.
+  bring({ points: [{ x: 0.2, y: 0.1 }, { x: 0.4, y: 0.3 }] });
+  const moved = at();
+  assert.ok(moved > 10);
+  assert.equal(ink(), 'rgba(0, 170, 68, 1)');
+  const told = await back();
+  assert.deepEqual([told.untouched, told.changedParts], [undefined, ['look']]);
+  // Both changed the colour: the crew's stays, and the rest still follows its sender.
+  bring({ points: [{ x: 0.2, y: 0.1 }, { x: 0.4, y: 0.3 }], color: '#0000ff' });
+  assert.deepEqual([ink(), at()], ['rgba(0, 170, 68, 1)', moved]);
+  bring({ color: '#0000ff' });
+  assert.deepEqual([ink(), at()], ['rgba(0, 170, 68, 1)', 0]);
+});

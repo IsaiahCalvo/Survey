@@ -18,7 +18,7 @@ import {
 import { movedStaysWords } from './movedDrawings.js';
 import { ownPagesWords, stayedWords } from './sourcePages.js';
 import { factsKept, factsToTell } from './markFacts.js';
-import { markPrint, surveyMarkups } from './surveyMarkup.js';
+import { changedParts, markPrint, surveyMarkups } from './surveyMarkup.js';
 import {
   MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
 } from '../utils/measure/measureScale.js';
@@ -52,6 +52,7 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
   const facts = new Map();
   const seen = new Map();
   const undone = new Set();
+  const parts = new Map();
   for (const doc of documents) {
     const toldMarks = doc.sentToPlot?.[jobId]?.told?.marks;
     const entries = doc.importedMarkups || [];
@@ -72,6 +73,8 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
         if (asCame && same(toldMarks?.[id], cameAs(entry))) undone.add(back);
         else if (asCame) untouched.add(id);
         if (print && !untouched.has(id)) prints.set(back, print);
+        const changed = print && !asCame && changedParts(object, entry, size);
+        if (changed?.length) parts.set(back, changed);
       }
     }
   }
@@ -103,6 +106,8 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
       // Plot gives this back with the mark once it is taken (`taken`), so Survey knows which look Plot took.
       ...(prints.has(one.id) ? { print: prints.get(one.id) } : {}),
       ...(undone.has(one.id) ? { undone: true } : {}),
+      // Where only one part changed here, Plot keeps what its designer gave the others (KAL-1055).
+      ...(parts.has(one.id) ? { changedParts: parts.get(one.id) } : {}),
       ...(seen.has(one.id) ? { takenSeen: seen.get(one.id) } : {}),
       ...facts.get(one.id),
     };
