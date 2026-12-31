@@ -285,7 +285,7 @@ html[data-look="suite"] .ed-scope .card-line { background: var(--surface-2); }
     grid-template-rows: minmax(140px, 28%) minmax(440px, 1fr) minmax(240px, 30%);
     overflow-y: auto;
   }
-  .survey-hub .ed-scope .templates-editor-grid.has-no-templates { grid-template-rows: minmax(140px, 28%) minmax(0, 1fr); overflow-y: visible; }
+  .survey-hub .ed-scope .templates-editor-grid.has-no-templates { grid-template-rows: minmax(64px, 28%) minmax(190px, 1fr); }
 }
 /* On a touch tablet the pair is a 44px target, but drawn 28px: drawn 44px
    tall in the 22px subtitle row it stood over the "Templates" title and the

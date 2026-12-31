@@ -9,7 +9,7 @@ const LIST = (within) => {
     if (!seen(e) || (within && !e.closest(within))) continue; const r = e.getBoundingClientRect(); const x = r.x + r.width / 2; const y = r.y + r.height / 2;
     if (r.width < 6 || r.height < 6 || x < 0 || y < 0 || x > innerWidth || y > innerHeight || !e.contains(document.elementFromPoint(x, y))) continue;
     // A colour swatch keeps its colour under the finger, on purpose. A grip is held, not pressed.
-    if (e.matches('[aria-label="Edit color"],[title="Edit color"],.hero-swatch,.props-panel__colour') || /^(Drag to|Move pinned)/.test(e.getAttribute('aria-label') || '')) continue;
+    if (e.matches('[aria-label="Edit color"],[title="Edit color"],.hero-swatch') || /^(Drag to|Move pinned)/.test(e.getAttribute('aria-label') || '')) continue;
     const chosen = ['aria-pressed', 'aria-selected', 'aria-checked'].some((a) => e.getAttribute(a) === 'true') || e.hasAttribute('aria-current') || /\b(is-)?(active|selected)\b/.test(e.className);
     e.dataset.evalState = out.length; out.push({ x, y, w: r.width, h: r.height, chosen, swatch: e.matches('[data-ink-swatch], [data-quick-colour-preset], [data-quick-colour-custom], [data-quick-paint-swatch]'), name: (e.getAttribute('aria-label') || e.textContent.trim() || '?').slice(0, 30) });
   }

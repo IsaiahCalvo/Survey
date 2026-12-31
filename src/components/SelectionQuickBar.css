@@ -518,9 +518,11 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar[data-phone='
 }
 
 .measure-edit__size.is-current {
-  background: var(--pressed);
+  background: var(--surface-3);
   color: var(--text-1);
 }
+
+.measure-edit__size.is-current:active { background: var(--pressed); }
 
 /* Caption style rows (measure-plus): the name above, the picks below. */
 .measure-edit__sizes--stack {
