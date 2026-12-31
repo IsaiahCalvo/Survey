@@ -5625,7 +5625,7 @@ export default function App({ devPreviewReturnTab = null }) {
                           top: '50%',
                           transform: 'translateY(-50%)',
                           color: 'var(--text-3)',
-                          font: '600 11px/1 Helvetica, Arial, sans-serif',
+                          font: `600 11px/1 ${FONT_FAMILY}`,
                           letterSpacing: '-0.01em',
                           whiteSpace: 'nowrap',
                           pointerEvents: 'none',
