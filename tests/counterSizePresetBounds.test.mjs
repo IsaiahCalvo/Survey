@@ -6,7 +6,7 @@ const read = (relativePath) => readFileSync(new URL(relativePath, import.meta.ur
 
 const appShellSource = read('../src/AppShell.jsx');
 const viewerSource = read('../src/PDFViewer.jsx');
-const mobileSource = read('../src/mobile/MobilePdfViewerChrome.jsx');
+const mobileSource = (read('../src/mobile/MobilePdfViewerChrome.jsx') + read('../src/mobile/ToolDrawer.jsx'));
 
 // Tape (Nightly 'tape-tool', 2026-11-10) is the one other tool past 50: its
 // Drawboard widths run to 100 pt. Every other tool stays at 50.

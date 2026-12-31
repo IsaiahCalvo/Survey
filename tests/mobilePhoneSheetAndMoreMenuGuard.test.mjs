@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const mobileChrome = read('../src/mobile/MobilePdfViewerChrome.jsx');
-const mobileCss = read('../src/mobile/mobilePdfViewer.css');
+const mobileCss = `${read('../src/mobile/mobilePdfViewer.css')}\n${read('../src/mobile/phoneDrawers.css')}`;
 const sidebar = read('../src/PDFSidebar.jsx');
 // The sheet's numbers and release rule live in sheetMotionMath.js (KAL-966),
 // which the hook imports; read both as one.

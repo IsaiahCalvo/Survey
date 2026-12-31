@@ -539,7 +539,7 @@ test('a picked text box (no leader) fits both ways with its top edge fixed (widt
 test('text size is clamped to the editor range and the phone field saves once', () => {
   const current = readCalloutTextStyle({});
   assert.deepEqual(buildSelectedTextStylePatch('callout', current, { ...current, fontSize: 2 }), { fontSize: 6 });
-  const mobile = read('src/mobile/MobilePdfViewerChrome.jsx');
+  const mobile = (read('src/mobile/MobilePdfViewerChrome.jsx') + read('src/mobile/ToolDrawer.jsx'));
   // RULED 2026-09-23 (w15 hardening): the field's body grew (an unmount save)
   // and its parse + clamp moved into resolveFontSizeDraft, shared by blur /
   // Enter and the unmount save, so the slice runs to the next function and the
@@ -567,7 +567,7 @@ test('callout text aligns up and down too, dimmed only when the box hugs its wor
   assert.match(overlay, /canMoveUpDown/);
   assert.doesNotMatch(read('src/PDFViewer.jsx'), /textVerticalAlignSupported/);
   assert.doesNotMatch(read('src/AppShell.jsx'), /textVerticalAlignSupported/);
-  const mobile = read('src/mobile/MobilePdfViewerChrome.jsx');
+  const mobile = (read('src/mobile/MobilePdfViewerChrome.jsx') + read('src/mobile/ToolDrawer.jsx'));
   assert.doesNotMatch(mobile, /showVertical/);
   assert.match(mobile, /textAlignRowIsLive\(/);
 });
@@ -579,7 +579,7 @@ test('the drag phase reaches the save pipeline from every text colour picker', (
   // unchanged, which is what these two lines guard.
   assert.match(shell, /const patch = \(fields, meta\) => api\.onTextStyleDefaultsChange\(\{ \.\.\.defaults, \.\.\.fields \}, meta, fields\);/);
   assert.match(shell, /setFontColor: \(hex, meta\) => patch\(\{ fontColor: hex \}, meta\)/);
-  const mobile = read('src/mobile/MobilePdfViewerChrome.jsx');
+  const mobile = (read('src/mobile/MobilePdfViewerChrome.jsx') + read('src/mobile/ToolDrawer.jsx'));
   assert.match(mobile, /const updateTextDefaults = \(patch, meta\) => api\.onTextStyleDefaultsChange\?\.\(\{ \.\.\.textDefaults, \.\.\.patch \}, meta, patch\);/);
   assert.match(mobile, /onChange: \(hex, alpha, meta\) => updateTextDefaults\(\{/);
   assert.match(mobile, /onChange=\{\(hex, alpha, meta\) => editorApi\.setFontColor\?\.\(/);
@@ -742,7 +742,7 @@ test('the phone size draft saves once, clamped, and not when unchanged', () => {
   assert.equal(resolveFontSizeDraft('2', 16), 6);
   assert.equal(resolveFontSizeDraft('16', 16), null);
   // The unmount save: once (the draft is cleared first), from the latest props.
-  const mobile = read('src/mobile/MobilePdfViewerChrome.jsx');
+  const mobile = (read('src/mobile/MobilePdfViewerChrome.jsx') + read('src/mobile/ToolDrawer.jsx'));
   const fieldStart = mobile.indexOf('function MobileFontSizeField(');
   const field = mobile.slice(fieldStart, mobile.indexOf('\nfunction ', fieldStart + 1));
   assert.match(field, /latestRef\.current = \{ value, onCommit \};/);

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const chrome = read('../src/mobile/MobilePdfViewerChrome.jsx');
+const chrome = (read('../src/mobile/MobilePdfViewerChrome.jsx') + read('../src/mobile/ToolDrawer.jsx'));
 const controls = read('../src/mobile/MobileToolSheetControls.jsx');
-const css = read('../src/mobile/mobilePdfViewer.css');
+const css = `${read('../src/mobile/mobilePdfViewer.css')}\n${read('../src/mobile/phoneDrawers.css')}`;
 const overlay = read('../src/components/TextEditOverlay.jsx');
 
 /*

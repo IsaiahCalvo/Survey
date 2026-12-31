@@ -68,6 +68,6 @@ test('a beta flag with its migration, wired into the eraser and both mode toggle
   assert.match(eraser, /const eraserCursor = eraserLookRef\.current \? ERASER_LOOK_CURSOR : nativeEraserCursor/);
   const shell = read('src/AppShell.jsx');
   assert.match(shell, /\['entire', null, 'Full Eraser', 'eraserModeFull'\], \['partial', null, 'Partial Eraser', 'eraserModePartial'\]/);
-  const mobile = read('src/mobile/MobilePdfViewerChrome.jsx');
+  const mobile = (read('src/mobile/MobilePdfViewerChrome.jsx') + read('src/mobile/ToolDrawer.jsx'));
   assert.match(mobile, /const eraserModeOptions = isFeatureOn\('eraser-look'\)/);
 });

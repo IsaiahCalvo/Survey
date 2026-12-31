@@ -47,7 +47,7 @@ test('the full-screen media dialog traps focus and opens on Close', () => {
 test('a screen reader comes into the phone View drawer and back to its button', () => {
   assert.match(source('mobile/ViewSheet.jsx'), /<PhoneSheet open=\{open\}/);
   const sheet = source('mobile/PhoneSheet.jsx');
-  assert.match(sheet, /const focusRef = useSheetFocus\(open, requestClose, sheetProps\.ref\);/);
+  assert.match(sheet, /const focusRef = useSheetFocus\(open, leave, sheetProps\.ref\);/);
   assert.match(sheet, /role="dialog"\s+aria-modal="true"/);
 });
 

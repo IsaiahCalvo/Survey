@@ -31,8 +31,9 @@ const UNSUPPORTED_NOTICE_SOURCE = readFileSync(new URL('../src/components/Unsupp
 // creation strokes now lives in SVGAnnotationLayer (the live creation surface).
 const SVG_ANNOTATION_LAYER_SOURCE = readFileSync(new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url), 'utf8');
 const PDF_VIEWER_SOURCE = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
-const MOBILE_VIEWER_CHROME_SOURCE = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
-const MOBILE_VIEWER_CSS_SOURCE = readFileSync(new URL('../src/mobile/mobilePdfViewer.css', import.meta.url), 'utf8');
+const MOBILE_VIEWER_CHROME_SOURCE = (readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8') + readFileSync(new URL('../src/mobile/ToolDrawer.jsx', import.meta.url), 'utf8'));
+const MOBILE_VIEWER_CSS_SOURCE = ['mobilePdfViewer', 'phoneDrawers']
+  .map((name) => readFileSync(new URL(`../src/mobile/${name}.css`, import.meta.url), 'utf8')).join('\n');
 const PAGES_PANEL_SOURCE = readFileSync(new URL('../src/sidebar/PagesPanel.jsx', import.meta.url), 'utf8');
 const SPACES_PANEL_SOURCE = readFileSync(new URL('../src/sidebar/SpacesPanel.jsx', import.meta.url), 'utf8');
 const SURVEY_RAIL_SOURCE = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');

@@ -49,6 +49,6 @@ test('a phone View flyout stops above the bottom dock', () => {
 });
 
 test('the phone View drawer sets its switches in rows of three', () => {
-  const css = read('src/mobile/mobilePdfViewer.css');
+  const css = `${read('src/mobile/mobilePdfViewer.css')}\n${read('src/mobile/phoneDrawers.css')}`;
   assert.match(css, /\.view-sheet__toggles \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
 });

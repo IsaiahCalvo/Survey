@@ -428,7 +428,7 @@ test('the bar hides what the pick cannot change and shows mixed values (desktop 
   assert.match(shell, /selectionCapabilities\?\.width !== false/);
   assert.match(shell, /mixed=\{bottomToolbarApi\.activeTool !== 'eraser' && !!bottomToolbarApi\.selectionMixed\?\.width\}/);
   assert.match(shell, /triggerContent=\{styleMixed \? 'Mixed' : undefined\}/);
-  const phone = fs.readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
+  const phone = (fs.readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8') + fs.readFileSync(new URL('../src/mobile/ToolDrawer.jsx', import.meta.url), 'utf8'));
   assert.match(phone, /selectionCaps\?\.width !== false/);
   assert.match(phone, /value=\{quickColourShown\}/);
   // A mixed width field shows empty and leaving it untouched changes nothing.
@@ -699,7 +699,7 @@ test('real path: the Arrow ends menu on picked arrows is ONE write and keeps eac
     assert.equal(screen.mark('a2').data.startArrowheadStyle, 'none');
     const shell = fs.readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
     assert.match(shell, /bottomToolbarApi\.setGroupArrowEnds\(next\);/);
-    const phone = fs.readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
+    const phone = (fs.readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8') + fs.readFileSync(new URL('../src/mobile/ToolDrawer.jsx', import.meta.url), 'utf8'));
     assert.match(phone, /api\.setGroupArrowEnds\(next\);/);
   } finally {
     await close();

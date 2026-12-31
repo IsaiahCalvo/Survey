@@ -1,0 +1,800 @@
+/* The phone drawers (KAL-1064): every drawer's rows, sliders, segments, samples
+   and color picker. Walkthru carries this file as it is, so a drawer is changed
+   here once for both apps. The frame it sits in (the card, its slide, the dim
+   behind it) is .mobile-pdf-text-defaults in mobilePdfViewer.css; this file is
+   loaded after that one. */
+
+/* ==========================================================================
+   THE "<Tool>" SETTINGS DRAWER (KAL-1064, owner 2026-12-30). Markup:
+   MobileToolProperties + src/mobile/MobileToolSheetControls + ToolSheetSample.
+
+   Every drawer is close to one height, holds every control without a scroll and
+   has no box in it: the sample sits on the drawer itself. One 64px label column
+   and one 60px number column, so every control starts on one line and every
+   value ends on one line. Rows are 40px, controls 28px on a dark (or grey)
+   well, and what is chosen is raised, never the accent.
+   ========================================================================== */
+.mobile-tool-sheet {
+  --tool-sheet-label-w: 64px;
+  --tool-sheet-value-w: 60px;
+  --tool-sheet-row-h: 40px;
+  --tool-sheet-control-h: 32px;
+  --tool-sheet-well: var(--surface-1);
+  --tool-sheet-on: var(--surface-3);
+  --tool-sheet-track: #3f3f43; /* line-strong, the suite's colour table */
+  /* 330 for the card and 8 round it: no drawer is shorter than the eraser's,
+     so moving from tool to tool hardly moves the top edge. */
+  min-height: 346px;
+  padding-bottom: 14px;
+}
+
+html[data-theme='light'] .mobile-tool-sheet {
+  --tool-sheet-well: var(--surface-3);
+  --tool-sheet-on: var(--panel-bg);
+  --tool-sheet-track: #d4d4d4;
+}
+
+/* The drawers with more in them keep one height each way: Bump comes with the
+   Cloud style, and Shape and Text swap, without the top edge moving. */
+.mobile-tool-sheet:is(.for-stroke, .for-highlight) { min-height: 376px; }
+.mobile-tool-sheet.for-shape { min-height: 457px; }
+.mobile-tool-sheet.for-text { min-height: 484px; }
+.mobile-tool-sheet.for-callout { min-height: 487px; }
+
+.mobile-tool-sheet > .mobile-pdf-sheet__handle {
+  display: flex;
+  align-items: center;
+}
+
+.mobile-tool-sheet__header {
+  position: relative;
+  min-height: 28px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-1);
+}
+
+.mobile-tool-sheet__header > strong {
+  font: 600 17px/22px var(--sheet-font);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The body scrolls inside the sheet's shared height cap when it must (a small
+   phone on its side). */
+.mobile-pdf-text-defaults__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.mobile-pdf-text-defaults__scroll::-webkit-scrollbar { display: none; }
+
+/* What the tool will draw, on the drawer itself: no paper, no box. Spare height
+   in a short drawer goes to it. */
+.mobile-tool-sheet__preview {
+  flex: 1 0 auto;
+  display: grid;
+  align-items: center;
+  pointer-events: none;
+}
+
+.mobile-tool-sheet__preview > svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+/* A new style, hatch or head turns into the next (MorphingSvg); a colour
+   glides on the drawing itself. */
+.mobile-tool-sheet__preview > svg :is(path, rect, circle, text) {
+  transition: fill var(--motion-state) var(--ease-out), stroke var(--motion-state) var(--ease-out);
+}
+.mobile-tool-sheet__preview > svg[data-morph-to] * { transition: none; }
+@keyframes tool-sheet-in { from { opacity: 0; } }
+@keyframes tool-sheet-out { to { opacity: 0; } }
+
+/* Shape and Text, and the list of counts and its Edit, fade in where they are. */
+.mobile-tool-sheet__side { animation: tool-sheet-in var(--motion-state) var(--ease-out); }
+
+/* A soft edge round ink that would vanish into this drawer, and only then. */
+html:not([data-theme='light']) .mobile-tool-sheet__preview > svg[data-rim='dark'] {
+  filter: drop-shadow(0 0 0.8px rgba(255, 255, 255, 0.75)) drop-shadow(0 0 1.2px rgba(255, 255, 255, 0.45));
+}
+
+html[data-theme='light'] .mobile-tool-sheet__preview > svg[data-rim='light'] {
+  filter: drop-shadow(0 0 0.8px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 1.2px rgba(0, 0, 0, 0.35));
+}
+
+.mobile-tool-sheet__sample-tag {
+  stroke: var(--panel-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: 600 14px var(--font-ui);
+}
+
+/* The eraser's sample: one plain grey stroke, the eraser on it, and a dashed
+   outline round what goes. */
+.mobile-tool-sheet__preview { --sample-rub: #8c8c8e; }
+html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
+.mobile-tool-sheet__sample-line { fill: var(--sample-rub); }
+.mobile-tool-sheet__sample-lost { fill: var(--sample-rub); fill-opacity: 0.1; }
+
+.mobile-tool-sheet__sample-dash {
+  fill: none;
+  stroke: var(--sample-rub);
+  stroke-dasharray: 4 3.5;
+  stroke-linejoin: round;
+}
+
+.mobile-tool-sheet__sample-eraser {
+  fill: var(--text-1);
+  fill-opacity: 0.22;
+  stroke: var(--text-1);
+}
+
+.mobile-tool-sheet__section {
+  flex: 0 0 auto;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-tool-sheet__section + .mobile-tool-sheet__section {
+  margin-top: 8px;
+  border-top: var(--sheet-divider);
+}
+
+/* A section's label line: the label left, an optional control (Fill / Border)
+   right, on a 32px line so a compact tab pair fits it without moving the row. */
+.mobile-tool-sheet__head {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobile-tool-sheet__head > strong,
+.mobile-tool-sheet__row > strong {
+  color: var(--text-1);
+  font: 500 13px/16px var(--sheet-font);
+}
+
+.mobile-tool-sheet__row {
+  min-height: var(--tool-sheet-row-h);
+  display: grid;
+  grid-template-columns: var(--tool-sheet-label-w) minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: center;
+}
+
+/* A row whose control fills the rest (segments, a menu, a button). */
+.mobile-tool-sheet__row > :nth-child(2):last-child {
+  grid-column: 2 / 4;
+}
+
+/* Two controls sharing one row: across and up-and-down alignment. */
+.mobile-tool-sheet__row.is-pair {
+  grid-template-columns: var(--tool-sheet-label-w) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* A choice with one switch beside it: the line styles and Curve. */
+.mobile-tool-sheet__row.has-toggle {
+  grid-template-columns: var(--tool-sheet-label-w) minmax(0, 1fr) 44px;
+}
+
+/* Two lines of segments (the six fonts). */
+.mobile-tool-sheet__row.is-tall {
+  padding: 4px 0;
+  align-items: start;
+}
+
+.mobile-tool-sheet__row.is-tall > strong {
+  line-height: var(--tool-sheet-control-h);
+}
+
+/* ---- colour ---------------------------------------------------------------- */
+
+/* Nine circles, equal cells, the first and last on the gutter. */
+.mobile-tool-sheet__swatches {
+  height: var(--tool-sheet-row-h);
+  margin: 0 -6px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  place-items: center;
+}
+
+.mobile-tool-sheet__swatch {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+
+/* The finger target is the whole cell, not the 28px circle. */
+.mobile-tool-sheet__swatch::after {
+  content: '';
+  position: absolute;
+  inset: -8px -6px;
+}
+
+/* The custom colour at rest: a rainbow ring with a plus - "any colour", not a
+   colour. Holding a colour that is not in the row it shows that colour instead,
+   ringed and checked like a preset. */
+.mobile-tool-sheet__rainbow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, #0ea5e9, #a855f7, #f33, #f97316, #fc0, #22c55e, #0ea5e9);
+  -webkit-mask: radial-gradient(circle, transparent 10px, #000 10.5px);
+  mask: radial-gradient(circle, transparent 10px, #000 10.5px);
+  pointer-events: none;
+}
+
+.mobile-tool-sheet__plus {
+  position: relative;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+  color: var(--text-2);
+  pointer-events: none;
+}
+
+/* ---- sliders --------------------------------------------------------------- */
+
+/* The slider's box is the row's full height, so a thumb is easy to catch; the
+   track is painted in the middle. */
+.mobile-tool-sheet__slider {
+  height: var(--tool-sheet-row-h);
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  cursor: ew-resize;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* With numbers under it: the row is 8px taller, and its label and its field
+   keep to the track, not to the middle of the two. */
+.mobile-tool-sheet__slider.has-marks {
+  height: calc(var(--tool-sheet-row-h) + 8px);
+  padding-bottom: 12px;
+  box-sizing: border-box;
+}
+
+.mobile-tool-sheet__row:has(> .has-marks) > strong,
+.mobile-tool-sheet__row:has(> .has-marks) > .mobile-tool-sheet__field {
+  transform: translateY(-6px);
+}
+
+.mobile-tool-sheet__marks {
+  position: absolute;
+  inset: calc(100% + 9px) 0 auto;
+  height: 12px;
+  pointer-events: none;
+}
+
+.mobile-tool-sheet__marks > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font: 500 11px/12px var(--font-mono);
+  color: var(--text-3);
+}
+
+.mobile-tool-sheet__slider:focus-visible .mobile-tool-sheet__track {
+  box-shadow: 0 0 0 2px var(--sheet-bg), 0 0 0 4px var(--focus, var(--text-2));
+}
+
+.mobile-tool-sheet__track {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* Opacity: the shared picker's track - a chequer under a ramp to the colour. */
+.mobile-tool-sheet__track--alpha {
+  background:
+    linear-gradient(to right, transparent, var(--sheet-slider-ink)),
+    repeating-conic-gradient(#6b7280 0 25%, #d1d5db 0 50%) 0 0 / 8px 8px;
+}
+
+/* A size: one even height (owner 2026-12-30), filled up to the thumb. */
+.mobile-tool-sheet__track--size {
+  background: linear-gradient(
+    to right,
+    var(--text-3) var(--sheet-slider-at, 0%),
+    var(--tool-sheet-track) var(--sheet-slider-at, 0%)
+  );
+}
+
+/* The thumb: 18px, a soft shadow; on the opacity track it is filled with the
+   live colour and takes a thin white edge. */
+.mobile-tool-sheet__thumb {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #e8e7e2;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 4px rgba(0, 0, 0, 0.45);
+  transition: left var(--motion-state) var(--ease-out), background-color var(--motion-state) var(--ease-out);
+}
+
+.mobile-tool-sheet__slider[data-dragging] .mobile-tool-sheet__thumb { transition: none; }
+
+.mobile-tool-sheet__track--alpha > .mobile-tool-sheet__thumb { border: 1.5px solid #fff; }
+
+/* A row's value, in the one right-hand column. */
+.mobile-tool-sheet__value {
+  width: var(--tool-sheet-value-w);
+  color: var(--text-3);
+  font: 500 13px/16px var(--sheet-font);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* A typed value: the same column, slim, with its unit. The digits render at
+   16px on a phone (index.html keeps iOS from zooming). */
+.mobile-tool-sheet__field {
+  position: relative;
+  width: var(--tool-sheet-value-w);
+  height: 24px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: var(--tool-sheet-well);
+  border-radius: 7px;
+  cursor: text;
+}
+
+.mobile-tool-sheet__field::after {
+  content: '';
+  position: absolute;
+  inset: -10px 0;
+}
+
+/* A phone field renders at 16px (index.html: iOS zooms on a smaller focused
+   field), so the digits are drawn at 13/16 scale to sit at the sheet's 13px
+   beside the 13px labels and values. */
+.mobile-tool-sheet__field > input {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  transform: scale(0.8125);
+  transform-origin: right center;
+  color: var(--text-1);
+  background: transparent;
+  border: 0;
+  outline: none;
+  font: 400 16px/1 var(--sheet-font);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.mobile-tool-sheet__field > input::placeholder { color: var(--text-3); }
+
+.mobile-tool-sheet__field > span {
+  flex: 0 0 auto;
+  color: var(--text-3);
+  font: 400 12px/1 var(--sheet-font);
+}
+
+.mobile-tool-sheet__field:focus-within {
+  box-shadow: 0 0 0 2px var(--focus, var(--accent));
+}
+
+/* ---- segments -------------------------------------------------------------- */
+
+/* A choice of a few, all on show, in one well; the chosen one is raised. */
+.mobile-tool-sheet__seg {
+  height: var(--tool-sheet-control-h);
+  padding: 2px;
+  box-sizing: border-box;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  background: var(--tool-sheet-well);
+  border-radius: 9px;
+  isolation: isolate;
+}
+
+.mobile-tool-sheet__seg > button {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  font: 400 13px/1.2 var(--sheet-font);
+  white-space: nowrap;
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-tool-sheet__seg > button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Each segment is hit at the row's 40px over its 28px paint. */
+.mobile-tool-sheet__seg > button::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.mobile-tool-sheet__seg > button.is-active,
+.mobile-tool-sheet__seg > button[aria-pressed='true'] {
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+/* The raised spot under the choice. It is a layer of its own, so it can slide
+   from the old choice to the new one (useSlidingChoice). */
+.mobile-tool-sheet__seg > button.is-active::before,
+.mobile-tool-sheet__seg > button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tool-sheet-on);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transform-origin: 0 0;
+}
+
+@media (hover: hover) {
+  .mobile-tool-sheet__seg > button:not(:disabled):not(.is-active):not([aria-pressed='true']):hover {
+    color: var(--text-1);
+    background: var(--hover);
+  }
+}
+
+.mobile-tool-sheet__seg > button:not(:disabled):active {
+  background: var(--pressed);
+  transition: none;
+}
+
+.mobile-tool-sheet__seg > button:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.mobile-tool-sheet__seg > button:focus:not(:focus-visible) { outline: none; }
+
+/* Shape / Text, on the title's line. */
+.mobile-tool-sheet__seg.mobile-tool-sheet__tabs {
+  width: 150px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+
+/* Fill / Border on the Color label line. */
+.mobile-tool-sheet__seg.is-compact {
+  width: 144px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+
+/* Seven small boxes, each filled the way the shape will be. */
+.mobile-tool-sheet__seg.is-hatch > button { padding: 0; }
+
+/* The six fonts: two lines of three. */
+.mobile-tool-sheet__seg.is-grid-3 {
+  height: auto;
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 28px;
+}
+
+.mobile-tool-sheet__seg.is-grid-3 > button::after { inset: -1px 0; }
+
+/* B / I / U / S are toggles, each in its own segment; so are the alignments. */
+.mobile-pdf-text-defaults__format > button,
+.mobile-pdf-text-defaults__alignments > button {
+  display: grid;
+  place-items: center;
+}
+
+.mobile-tool-sheet__action {
+  position: relative;
+  justify-self: end;
+  height: var(--tool-sheet-control-h);
+  padding: 0 12px;
+  color: var(--text-1);
+  background: var(--tool-sheet-well);
+  border: 0;
+  border-radius: 9px;
+  font: 500 13px/1 var(--sheet-font);
+}
+
+.mobile-tool-sheet__action::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* ---- the colour picker, in the drawer's place ------------------------------ */
+
+/* It takes over the drawer (owner 2026-12-30: "It shouldn't be a drawer on top
+   of a drawer"), which keeps its height: the rows stay laid out under it, not
+   shown and not reachable, and Done brings them back. */
+.mobile-tool-sheet > :is(.mobile-tool-sheet__header, .mobile-pdf-text-defaults__scroll) {
+  transition: opacity var(--motion-state) var(--ease-out), visibility var(--motion-state);
+}
+
+.mobile-tool-sheet.is-picking > :is(.mobile-tool-sheet__header, .mobile-pdf-text-defaults__scroll) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.mobile-tool-sheet__takeover {
+  position: absolute;
+  inset: 20px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  animation: tool-sheet-in var(--motion-state) var(--ease-out);
+}
+
+.mobile-tool-sheet__takeover[data-motion-state='closing'] { animation: tool-sheet-out var(--motion-dialog-exit) var(--ease-out) both; }
+.mobile-tool-sheet__takeover > .mobile-sheet-picker { flex: 1 1 auto; }
+
+/* ---- the counter's counts, in the drawer's place --------------------------- */
+
+.mobile-tool-sheet__row.is-count { padding-top: 4px; }
+
+.mobile-sheet-counts__row {
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-1);
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+
+.mobile-sheet-counts__row.is-well {
+  position: relative;
+  min-height: 40px;
+  padding: 0 10px 0 8px;
+  background: var(--tool-sheet-well);
+}
+
+.mobile-sheet-counts__row > svg { flex: 0 0 auto; }
+.mobile-sheet-counts__row > svg:last-child { color: var(--text-3); }
+
+.mobile-sheet-counts__row > strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: 500 14px/20px var(--sheet-font);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mobile-sheet-counts__row > small {
+  flex: 0 0 auto;
+  color: var(--text-3);
+  font: 400 13px/16px var(--sheet-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.mobile-sheet-counts__tick {
+  width: 18px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  button.mobile-sheet-counts__row:not(:disabled):hover { background: var(--hover); }
+}
+button.mobile-sheet-counts__row:not(:disabled):active { background: var(--pressed); transition: none; }
+
+.mobile-sheet-counts__list {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: tool-sheet-in var(--motion-state) var(--ease-out);
+}
+
+.mobile-sheet-counts__row > input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  color: var(--text-1);
+  background: var(--tool-sheet-well);
+  border: 0;
+  border-radius: 9px;
+  outline: none;
+  font: 400 16px/1 var(--sheet-font);
+}
+.mobile-sheet-counts__row > input:focus { box-shadow: inset 0 0 0 2px var(--focus, var(--accent)); }
+
+.mobile-sheet-counts__delete {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+}
+.mobile-sheet-counts__delete:active { color: var(--danger-text); background: var(--pressed); }
+
+.mobile-sheet-counts__new {
+  height: 40px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-1);
+  background: var(--tool-sheet-well);
+  border: 0;
+  border-radius: 10px;
+  font: 500 14px/1 var(--sheet-font);
+}
+.mobile-sheet-counts__new:active { background: var(--pressed); }
+.mobile-sheet-counts__new:disabled { color: var(--text-disabled); }
+
+.mobile-sheet-counts__error { margin: 0; color: var(--danger-text); font: 400 13px/18px var(--sheet-font); }
+
+.mobile-sheet-picker__header > button.is-quiet { color: var(--text-2); font-weight: 500; }
+
+.mobile-sheet-picker {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* On its own (the strip's colour button) it is a drawer of the same height. */
+.mobile-pdf-colorpicker-surface > .mobile-sheet-picker { flex: 1 1 auto; }
+
+.mobile-sheet-picker__header {
+  min-height: 28px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-1);
+}
+
+.mobile-sheet-picker__header > strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: 600 17px/22px var(--sheet-font);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mobile-sheet-picker__header > button {
+  position: relative;
+  min-width: 44px;
+  height: 28px;
+  padding: 0;
+  flex: 0 0 auto;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  font: 600 14px/28px var(--sheet-font);
+  text-align: right;
+}
+
+.mobile-sheet-picker__header > button::after {
+  content: '';
+  position: absolute;
+  inset: -8px -6px;
+}
+
+/* A row of choices in this sheet is the tool drawers' own (SheetSegmented). */
+.mobile-pdf-sheet {
+  --tool-sheet-control-h: 32px;
+  --tool-sheet-well: var(--surface-1);
+  --tool-sheet-on: var(--surface-3);
+}
+html[data-theme='light'] .mobile-pdf-sheet {
+  --tool-sheet-well: var(--surface-3);
+  --tool-sheet-on: var(--panel-bg);
+}
+
+/* ---- the View drawer (ViewSheet.jsx) and the cards its switches open ------- */
+
+/* The page is what you look at while you zoom: it stays undimmed. */
+.mobile-pdf-sheet-backdrop:has(+ .view-sheet) { background: transparent; }
+
+.view-sheet > .mobile-pdf-text-defaults__scroll { justify-content: flex-end; gap: 6px; }
+
+.view-sheet__toggles {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.view-sheet__toggles > .page-grid-menu { min-width: 0; }
+
+.view-sheet__toggles .view-drawer__toggle {
+  width: 100%;
+  min-width: 0;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 0;
+  color: var(--text-2);
+  background: var(--tool-sheet-well);
+  border: 0;
+  border-radius: 10px;
+  font: 400 12px/16px var(--sheet-font);
+}
+
+.view-sheet__toggles .view-drawer__toggle > svg { width: 20px; height: 20px; }
+.view-sheet__toggles .view-drawer__toggle:is([data-on='true'], [aria-pressed='true']) { color: var(--accent); background: var(--tool-sheet-on); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+.view-sheet__toggles .view-drawer__toggle:active { background: var(--pressed); transition: none; }
+
+.mobile-tool-sheet__seg.is-fit > button { gap: 6px; }
+
+/* A switch's own choices, in the drawer's place (RailFlyout.jsx). */
+.rail-flyout--sheet.mobile-tool-sheet__takeover { width: auto; max-width: none; font-size: 14px; }
+.rail-flyout--sheet .paper-overlay-card__scroll { max-height: none; padding: 0; overflow: visible; }
+.rail-flyout--sheet .paper-overlay-card__group-title { margin-left: 0; }
+.rail-flyout--sheet .page-grid-settings__hint.thin-lines-card__hint { margin: 6px 2px 0; max-width: none; }
+.rail-flyout__sheet-body { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.rail-flyout__sheet-body::-webkit-scrollbar { display: none; }
+.rail-flyout--sheet .rail-flyout__row { min-height: 44px; padding: 0 2px; font: 400 14px/20px var(--sheet-font); }
+.rail-flyout--sheet .page-grid-settings { padding: 8px 2px; }

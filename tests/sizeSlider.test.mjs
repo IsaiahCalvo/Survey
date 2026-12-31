@@ -55,7 +55,7 @@ test('the desktop size card has the slider between the typed number and the pick
 });
 
 test('the phone sheet Width slides on the same scale; Counter size slides by whole points', () => {
-  const chrome = read('../src/mobile/MobilePdfViewerChrome.jsx');
+  const chrome = (read('../src/mobile/MobilePdfViewerChrome.jsx') + read('../src/mobile/ToolDrawer.jsx'));
   assert.match(chrome, /decimals=\{tool === 'counter' \? 0 : ANNOTATION_WIDTH_DECIMALS\}/);
   const controls = read('../src/mobile/MobileToolSheetControls.jsx');
   assert.match(controls, /sizeSliderValueAt\(t, lo, hi, decimals, stops\)/);

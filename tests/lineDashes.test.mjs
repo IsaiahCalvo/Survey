@@ -65,7 +65,7 @@ test('a beta flag with its migration; callouts keep three styles; every picker i
   assert.match(read('supabase/migrations/20261110143000_line_dashes_flag.sql'), /\('line-dashes', 'off'/);
   assert.match(read('src/AppShell.jsx'), /lineStyleOptionsWith\(lineDashesOn && bottomToolbarApi\.contextTool !== 'callout'\)/);
   assert.match(read('src/components/SelectionQuickBar.jsx'), /lineStyleOptionsWith\(isFeatureOn\('line-dashes'\) && api\?\.contextTool !== 'callout'\)/);
-  assert.match(read('src/mobile/MobilePdfViewerChrome.jsx'), /isFeatureOn\('line-dashes'\) && tool !== 'callout'/);
+  assert.match((read('src/mobile/MobilePdfViewerChrome.jsx') + read('src/mobile/ToolDrawer.jsx')), /isFeatureOn\('line-dashes'\) && tool !== 'callout'/);
   assert.match(read('src/pinnedTools/pinnedTools.js'), /'longDash', 'dashDot'/);
 });
 

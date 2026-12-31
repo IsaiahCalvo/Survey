@@ -1536,17 +1536,17 @@ const ICON_RENDERERS = {
     // half in it, a mark a line goes through.
     lassoInside: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
-        <ellipse cx="12" cy="12" rx="9.5" ry="8.5" stroke={color} strokeWidth="1.5" strokeDasharray="3 2.4" /><rect x="8.5" y="8.5" width="7" height="7" rx="1" fill={color} />
+        <ellipse cx="12" cy="12" rx="9.5" ry="8.5" stroke={color} strokeWidth="1.5" strokeDasharray="3 2.4" /><rect x="8.5" y="8.5" width="7" height="7" rx="0.78" fill={color} />
       </svg>
     ),
     lassoTouching: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
-        <ellipse cx="9.5" cy="12" rx="7.5" ry="8" stroke={color} strokeWidth="1.5" strokeDasharray="3 2.4" /><rect x="13.5" y="8.5" width="7.5" height="7" rx="1" fill={color} />
+        <ellipse cx="9.5" cy="12" rx="7.5" ry="8" stroke={color} strokeWidth="1.5" strokeDasharray="3 2.4" /><rect x="13.5" y="8.5" width="7.5" height="7" rx="0.78" fill={color} />
       </svg>
     ),
     lassoLine: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
-        <path d="M3 19C7 19 6 12 11 12S17 5 21 5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeDasharray="3 2.4" /><rect x="8" y="9" width="7" height="6.5" rx="1" fill={color} />
+        <path d="M3 19C7 19 6 12 11 12S17 5 21 5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeDasharray="3 2.4" /><rect x="8" y="9" width="7" height="6.5" rx="0.72" fill={color} />
       </svg>
     ),
     lassoSelect: (size, color, style, className) => renderMaskIcon(lassoSelectUrl, size, color, style, className),

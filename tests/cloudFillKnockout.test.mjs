@@ -484,7 +484,7 @@ test('width readout: the Width control, shells and viewer handlers all carry the
   assert.match(control, /event\.key === '\.' && !allowsDecimals/);
   const shell = read('../src/AppShell.jsx');
   assert.match(shell, /decimals=\{bottomToolbarApi\.activeTool === 'eraser' \|\| bottomToolbarApi\.contextTool === 'counter'\s*\? 0\s*: ANNOTATION_WIDTH_DECIMALS\}/);
-  const mobile = read('../src/mobile/MobilePdfViewerChrome.jsx');
+  const mobile = (read('../src/mobile/MobilePdfViewerChrome.jsx') + read('../src/mobile/ToolDrawer.jsx'));
   // RULED CHANGE 2026-09-21 (pass 7, owner: "Width is a dropdown ONLY — stroke
   // sample + '2 pt' + chevron"). The phone had TWO typed Width fields carrying
   // this contract, one on the strip and one in the tool sheet. The strip's is now

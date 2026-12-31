@@ -10,7 +10,7 @@ const read = (relativePath) => {
 };
 
 const appShellSource = read('../src/AppShell.jsx');
-const mobileChromeSource = read('../src/mobile/MobilePdfViewerChrome.jsx');
+const mobileChromeSource = (read('../src/mobile/MobilePdfViewerChrome.jsx') + read('../src/mobile/ToolDrawer.jsx'));
 const colorPickerSource = read('../src/components/CompactColorPicker.jsx');
 const sizeControlSource = read('../src/components/AnnotationSizeControl.jsx');
 const packageSource = read('../package.json');
@@ -63,6 +63,6 @@ test('desktop and mobile annotation sizes use one Radix-backed whole-number cont
   // floating outside the sheet. The sheet shows the SAME preset lists
   // (ANNOTATION_SIZE_PRESETS) as a slider, beside a typed field with this
   // control's draft / clamp-on-blur / "Mixed" contract (SheetSizeField).
-  assert.match(mobileChromeSource, /ANNOTATION_SIZE_PRESETS\.counter/);
+  assert.match(mobileChromeSource, /counter: \[COUNTER_SIZE_MIN, 8, 16, 32, COUNTER_SIZE_MAX\]/);
   assert.match(mobileChromeSource, /<SheetSizeField/);
 });

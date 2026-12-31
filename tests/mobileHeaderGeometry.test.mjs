@@ -26,7 +26,7 @@ import { assetInk, ICON_GRID } from './helpers/iconInk.mjs';
  */
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const css = read('../src/mobile/mobilePdfViewer.css');
+const css = `${read('../src/mobile/mobilePdfViewer.css')}\n${read('../src/mobile/phoneDrawers.css')}`;
 const icons = read('../src/Icons.jsx');
 
 const block = (source, selector, skip = 0) => {
