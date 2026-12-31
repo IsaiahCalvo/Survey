@@ -212,6 +212,12 @@ test('a tab that glides open is covered until it stands', async () => {
   assert.equal(b.drawn(), null);
 });
 
+test('the drawing stands through a slow line, and still ends (KAL-1053)', () => {
+  const longest = Number(/var LONGEST_SHOW = (\d+);/.exec(paint)[1]);
+  // At 400 kbit/s a document takes some 45 seconds to open.
+  assert.ok(longest >= 45000 && longest <= 120000, String(longest));
+});
+
 test('an error takes the drawing away at once, and is never kept as the good one', async () => {
   const b = browser({ page: 'doc', stored: { [KEY]: kept() } });
   b.document.getElementById('root').innerHTML = '<p role="alert" data-box="0 0 0 0"></p>';
