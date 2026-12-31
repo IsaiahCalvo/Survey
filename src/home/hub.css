@@ -6315,6 +6315,10 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
   .projects-open-tools { flex: 1 1 100%; margin-left: 0; }
   .projects-open-search { flex: 1 1 auto; }
 }
+/* The tabs and, on Files, the files' own tools: one line, or two when narrow. */
+.projects-open-tabs { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--border); }
+.projects-open-tabs > .project-items-tabs { flex: 1 0 auto; border-bottom: 0; }
+.projects-open-tabs > .projects-open-tools { min-height: 40px; padding: 0 14px; }
 .projects-file-grid { grid-template-columns: 24px 40px minmax(0, 1fr) 90px 90px 28px; }
 .projects-file-thumb { display: flex; align-items: center; justify-content: center; min-width: 0; }
 /* Rows part with a line, as on Documents (owner, Nov 16: dividers between

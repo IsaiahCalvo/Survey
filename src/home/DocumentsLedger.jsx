@@ -93,6 +93,9 @@ import useMenuExit from '../hooks/useMenuExit.js';
 /* A whole-pixel line: at the page's 1.4 the row came to 61.58px, and the
    opaque name cell then rounded over the 1px line under some rows. */
 const rowNameStyle = { fontWeight: 600, fontSize: 13, lineHeight: '18px', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' };
+/* Two lines before a name is cut: with the preview open the column holds about
+   22 letters, and a drawing's name says its floor and trade at the end. */
+const rowNameTwoLines = { ...rowNameStyle, whiteSpace: 'normal', overflowWrap: 'anywhere', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2 };
 
 const ledgerHeader = {
   background: 'var(--ink-700)',
@@ -1940,7 +1943,7 @@ export default function DocumentsLedger({
                       {showReviewLine || showSheetLine ? (
                         <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                           <span style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-                            <span style={rowNameStyle}>{d.name}</span>
+                            <span style={density === 'compact' ? rowNameStyle : rowNameTwoLines}>{d.name}</span>
                             {rowBadges(d)}
                           </span>
                           {showSheetLine && <SheetLine info={infoById.get(d.id)} openItems={openItemsOf(d.id)} />}
@@ -1948,7 +1951,7 @@ export default function DocumentsLedger({
                         </div>
                       ) : (
                         <>
-                          <span style={rowNameStyle}>{d.name}</span>
+                          <span style={density === 'compact' ? rowNameStyle : rowNameTwoLines}>{d.name}</span>
                           {rowBadges(d)}
                         </>
                       )}
@@ -2314,16 +2317,18 @@ export default function DocumentsLedger({
             // sheet (team, review status and owner, dates, labels), which
             // nothing opened before (2318 tester pass).
             // The rest is the one row menu of all three apps, in its order
-            // (KAL-1001). PDF tools and Lock are Survey's own.
+            // (KAL-1001), with a line between the kinds of job (KAL-1076). PDF tools and Lock are Survey's own.
             ...(onOpenDocument ? [{ label: 'Open', onClick: () => onOpenDocument(doc.raw) }] : []),
             ...(isPhoneLayout() ? [{ label: 'Details', onClick: () => showDocumentDetails(doc) }] : []),
             { label: 'Rename', reason: manageSelectionBlock([doc.raw], user?.id, 'rename'), onClick: () => setRenameTarget(doc.raw) },
             ...(registerOn ? [{ label: 'Edit details…', onClick: () => { setDocMenu(null); setDetailsTarget(doc.id); } }] : []),
+            { separator: true, key: 'line-copies' },
             ...(onDuplicate ? [{ label: 'Duplicate', reason: duplicateSelection([doc.raw], user?.id).reason, onClick: () => duplicateDocument(doc.raw) }] : []),
             { label: 'Copy', onClick: () => setClipboardDoc(doc.raw) },
             { label: 'Paste', disabled: !clipboardDoc, onClick: () => clipboardDoc && onDuplicate && onDuplicate([clipboardDoc], projectNameById.has(doc.raw?.project_id) ? doc.raw.project_id : null) },
             ...(onPdfTools ? [{ label: 'PDF tools…', onClick: () => onPdfTools([doc.raw]) }] : []),
             ...(tagsReady ? [{ label: doc.tags.length ? 'Edit labels…' : 'Add label…', onClick: () => openTags([doc], docMenu.rect || (docMenu.point ? { left: docMenu.point.x, right: docMenu.point.x, top: docMenu.point.y, bottom: docMenu.point.y } : null)) }] : []),
+            { separator: true, key: 'line-send' },
             ...(homeDownloadOn && onOpenDocument && canDownloadDoc(doc.raw) ? [{
               label: 'Export PDF',
               onClick: () => { requestHomeDownload(doc.raw.id); onOpenDocument(doc.raw); },
@@ -2333,6 +2338,7 @@ export default function DocumentsLedger({
               { label: 'Send to Plot', onClick: () => onSendDocument(doc.raw, 'plot') },
             ] : []),
             { label: 'Invite people or copy link…', reason: manageSelectionBlock([doc.raw], user?.id, 'share'), onClick: () => onShare && onShare([doc.raw]) },
+            { separator: true, key: 'line-place' },
             ...(onMoveCopy ? [
               { label: 'Move to project…', reason: moveBlock([doc.raw]), onClick: () => startTransfer('move', [doc.raw]) },
               { label: 'Copy to project…', reason: cloudDocumentSelectionBlock([doc.raw], user?.id), onClick: () => startTransfer('copy', [doc.raw]) },

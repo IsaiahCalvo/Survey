@@ -1387,6 +1387,46 @@ export default function ProjectsFolderTree({
     );
   };
 
+  // Search, List / Grid and Open all work on the project's files, so they
+  // stand on the tabs' line and only while Files shows (KAL-1076).
+  const fileTools = open ? (
+    <span className="projects-open-tools">
+      <span className="projects-open-search">
+        <Search
+          placeholder="Search documents"
+          label="Search documents"
+          width="100%"
+          shortcut={false}
+          dismissActionSelector="[data-open-all-view], .projects-open-body button"
+          value={fileSearch}
+          onChange={(value) => { setFileSearch(value); setListTab('files'); }}
+        />
+      </span>
+      {/* How the files show, and how Open all opens them. */}
+      <span role="radiogroup" aria-label="View" className="projects-open-all-views">
+        {[['list', 'List'], ['grid', 'Grid']].map(([view, label]) => (
+          <button
+            key={view}
+            type="button"
+            role="radio"
+            aria-checked={openAllView === view}
+            aria-label={label}
+            data-open-all-view={view}
+            className={`projects-open-all-view${openAllView === view ? ' is-picked' : ''}`}
+            onClick={() => { pickOpenAllView(view); setListTab('files'); }}
+            {...tip(label, 'below')}
+          >
+            {view === 'list' ? <Icon name="listRows" size={14} /> : <SheetViewGlyph view="grid" />}
+          </button>
+        ))}
+      </span>
+      {sheetSetOn && openFiles.length > 1 ? (() => {
+        const choice = openAllChoice(openFiles, fileSelect ? selFiles : null);
+        return <button className="btn" data-open-all-sheets onClick={() => openAllSheets(open, choice.files)}><Icon name="pages" size={12} />{choice.label}</button>;
+      })() : null}
+    </span>
+  ) : null;
+
   return (
     <HubShell
       tab="projects"
@@ -1628,45 +1668,16 @@ export default function ProjectsFolderTree({
                   {/* Manage Team — opens the Manage Team modal (NOT the share
                       link modal) for the currently open project. */}
                   <button className="btn" onClick={() => setTeamModalProject(open)}><Icon name="users" size={12} />Manage team</button>
-                  <span className="projects-open-tools">
-                    <span className="projects-open-search">
-                      <Search
-                        placeholder="Search documents"
-                        label="Search documents"
-                        width="100%"
-                        shortcut={false}
-                        dismissActionSelector="[data-open-all-view], .projects-open-body button"
-                        value={fileSearch}
-                        onChange={(value) => { setFileSearch(value); setListTab('files'); }}
-                      />
-                    </span>
-                    {/* How the files show, and how Open all opens them. */}
-                    <span role="radiogroup" aria-label="View" className="projects-open-all-views">
-                      {[['list', 'List'], ['grid', 'Grid']].map(([view, label]) => (
-                        <button
-                          key={view}
-                          type="button"
-                          role="radio"
-                          aria-checked={openAllView === view}
-                          aria-label={label}
-                          data-open-all-view={view}
-                          className={`projects-open-all-view${openAllView === view ? ' is-picked' : ''}`}
-                          onClick={() => { pickOpenAllView(view); setListTab('files'); }}
-                          {...tip(label, 'below')}
-                        >
-                          {view === 'list' ? <Icon name="listRows" size={14} /> : <SheetViewGlyph view="grid" />}
-                        </button>
-                      ))}
-                    </span>
-                    {sheetSetOn && openFiles.length > 1 ? (() => {
-                      const choice = openAllChoice(openFiles, fileSelect ? selFiles : null);
-                      return <button className="btn" data-open-all-sheets onClick={() => openAllSheets(open, choice.files)}><Icon name="pages" size={12} />{choice.label}</button>;
-                    })() : null}
-                  </span>
+                  {tabsOn ? null : fileTools}
                 </div>
               </div>
 
-              {tabsOn && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} />}
+              {tabsOn && (
+                <div className="projects-open-tabs">
+                  <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} />
+                  {listTab === 'files' ? fileTools : null}
+                </div>
+              )}
               {photosOn && listTab === 'photos' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
                 <Suspense fallback={<div style={{ flex: 1 }} />}>
                   <ProjectPhotosPanelLazy project={open} user={user} role={projectRoleFor(open)} lookupMember={lookupMember} itemsOn={issuesOn} onOpenItem={openItemFromPhoto} />
@@ -2750,12 +2761,14 @@ export default function ProjectsFolderTree({
               // The one row menu of all three apps, in its order (KAL-1001).
               ...(onOpenDocument ? [{ label: 'Open', onClick: () => onOpenDocument(f) }] : []),
               ...(onRenameDocument ? [{ label: 'Rename', reason: manageSelectionBlock([f], user?.id, 'rename'), onClick: () => setRenameTarget({ kind: 'file', id: f.id, name: f.name || '' }) }] : []),
+              { separator: true, key: 'line-copies' },
               ...(canTransferOpenFiles ? [
                 { label: 'Duplicate', onClick: () => duplicateFiles([f.id]) },
                 { label: 'Copy', onClick: () => copyFile(f) },
                 { label: 'Paste', disabled: !clipboard, onClick: () => pasteFile() },
               ] : []),
               ...(onPdfTools ? [{ label: 'PDF tools…', onClick: () => onPdfTools([f]) }] : []),
+              { separator: true, key: 'line-send' },
               ...(homeDownloadOn && onOpenDocument && f.id && !String(f.id).startsWith('temp-') ? [{
                 label: 'Export PDF',
                 onClick: () => { requestHomeDownload(f.id); onOpenDocument(f); },
@@ -2765,6 +2778,7 @@ export default function ProjectsFolderTree({
                 { label: 'Send to Plot', onClick: () => onSendProjectTransfer(open, 'plot', { documentId: f.id }) },
               ] : []),
               ...(onShareDocument ? [{ label: 'Invite people or copy link…', reason: canManage ? null : noManageTitle, onClick: () => onShareDocument([f]) }] : []),
+              { separator: true, key: 'line-place' },
               ...(canTransferOpenFiles ? [
                 { label: 'Move to project…', reason: canManage ? lockedBlock([f], 'move') : noManageTitle, onClick: () => openMoveCopy([f], 'move') },
                 { label: 'Copy to project…', onClick: () => openMoveCopy([f], 'copy') },
