@@ -108,7 +108,10 @@ test('the chevron is a labelled button that says what it controls', () => {
 });
 
 test('the rows below sit where they would with no fold, open or shut', () => {
-  assert.match(HUB_CSS, /\.survey-hub \.nav \{ margin-top: 18px; display: grid; grid-template-columns: minmax\(0, 1fr\); gap: 2px; \}/);
+  // Flex, not a grid: a grid row does not take in the fold's -2px, so the gap
+  // under Documents was twice the others (KAL-1053).
+  assert.match(HUB_CSS, /\.survey-hub \.nav \{ margin-top: 18px; display: flex; flex-direction: column; gap: 2px; \}/);
+  assert.match(HUB_CSS, /\.survey-hub \.nav > \* \{ flex: none; min-width: 0; \}/);
   assert.match(HUB_CSS, /\.survey-hub \.nav-docs-fold \{ min-width: 0; margin-top: -2px; \}/);
   assert.match(HUB_CSS, /\.survey-hub \.nav-docs-fold \.home-nav-section \{ padding-top: 2px; \}/);
   // The chevron's 24px button lies over the row's 30px right padding.
