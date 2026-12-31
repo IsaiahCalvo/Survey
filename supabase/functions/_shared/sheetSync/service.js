@@ -27,6 +27,7 @@
 import { buildSyncLayout, layoutProblems } from './layout.js';
 import { initialsOf, namedApart, runSheetRound } from './round.js';
 import { encryptToken, decryptToken } from './tokenCrypto.js';
+import { sheetSyncPublicBase } from './publicBase.js';
 import {
   googleEndpoints, googleAuthUrl, googleSheetsProvider, exchangeGoogleCode, refreshGoogleToken, revokeGoogleToken,
 } from './providers/google.js';
@@ -364,7 +365,7 @@ export async function handleSheetSync(req, deps) {
 const googleConfig = (env) => {
   const clientId = env.GOOGLE_SHEETS_CLIENT_ID;
   const clientSecret = env.GOOGLE_SHEETS_CLIENT_SECRET;
-  const base = (env.SHEET_SYNC_PUBLIC_URL || `${String(env.SUPABASE_URL || '').replace(/\/$/, '')}/functions/v1/sheet-sync`).replace(/\/$/, '');
+  const base = sheetSyncPublicBase(env);
   return { clientId, clientSecret, redirectUri: `${base}/oauth/callback`, endpoints: googleEndpoints(env), configured: Boolean(clientId && clientSecret) };
 };
 
@@ -540,7 +541,7 @@ async function disconnectGoogle(ctx) {
 // so the stored one is replaced as it rotates.
 
 const msgraphConfig = (env) => {
-  const base = (env.SHEET_SYNC_PUBLIC_URL || `${String(env.SUPABASE_URL || '').replace(/\/$/, '')}/functions/v1/sheet-sync`).replace(/\/$/, '');
+  const base = sheetSyncPublicBase(env);
   return msgraphAuthConfigFromEnv((name) => env[name], { redirectUri: `${base}/oauth/msgraph/callback` });
 };
 
@@ -560,7 +561,7 @@ async function connectMicrosoft(ctx) {
 // The address a person sends their company's Microsoft admin when Microsoft
 // says "Need admin approval": no Survey sign-in needed, it opens Microsoft's
 // approve-for-everyone page.
-const msgraphAdminLink = (env) => `${(env.SHEET_SYNC_PUBLIC_URL || `${String(env.SUPABASE_URL || '').replace(/\/$/, '')}/functions/v1/sheet-sync`).replace(/\/$/, '')}/oauth/msgraph/admin`;
+const msgraphAdminLink = (env) => `${sheetSyncPublicBase(env)}/oauth/msgraph/admin`;
 
 async function msgraphAdminConsent(deps) {
   const ms = msgraphConfig(deps.env);

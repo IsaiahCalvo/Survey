@@ -115,5 +115,6 @@ export default function TurnstileWidget({ onToken, onError, action }) {
   }, []);
 
   if (!TURNSTILE_ENABLED) return null;
-  return <div ref={containerRef} className="turnstile-widget" style={unavailable ? { display: 'none' } : { marginTop: 12, minHeight: compact ? 140 : 65 }} />;
+  // data-tab-inside: a dialog's focus trap lets Tab into it (hooks/trapTabStep.js).
+  return <div ref={containerRef} data-tab-inside className="turnstile-widget" style={unavailable ? { display: 'none' } : { marginTop: 12, minHeight: compact ? 140 : 65 }} />;
 }

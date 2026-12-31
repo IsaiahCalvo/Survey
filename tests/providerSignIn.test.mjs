@@ -6,6 +6,8 @@ import {
   comesBackToAccounts, finishProviderSignIn, isProviderReturn, providerSignInAddress,
 } from '../src/accounts/providerSignIn.js';
 
+import { readAccountsRequest } from '../src/accounts/accountsRequest.js';
+
 const ORIGIN = 'https://accounts.kalvoe.com';
 const BACK = `${ORIGIN}/sign-in?return_to=${encodeURIComponent('https://plot.kalvoe.com/?job=7')}`;
 
@@ -36,6 +38,49 @@ function comeBack(storage, hash, { token = { id_token: 'signed' }, ok = true, se
     auth: { signInWithIdToken: async (given) => { sent.given = given; return { data: { session }, error }; } },
   }).then((next) => ({ next, sent }));
 }
+
+// "Link" in an app's Settings: the answer is added to the account in hand.
+const APP = 'https://plot.kalvoe.com/?job=7';
+async function linkBack({ hash, who = 'me', answer = { data: { session: {} }, error: null } }) {
+  const storage = memory();
+  const asked = new URL(await providerSignInAddress('google', APP, { origin: ORIGIN, storage, link: 'me' }));
+  const sent = {};
+  const next = await finishProviderSignIn({
+    location: new URL(`${ORIGIN}/auth/callback#${hash}&state=${asked.searchParams.get('state')}`),
+    storage,
+    fetchImpl: async () => assert.fail('Google sends the answer itself'),
+    auth: {
+      getSession: async () => ({ data: { session: who ? { user: { id: who } } : null } }),
+      linkIdentity: async (given) => { sent.given = given; return answer; },
+      signInWithIdToken: async () => assert.fail('it would sign in as somebody else'),
+    },
+  });
+  return { next, sent, asked };
+}
+
+test('linking adds the signed answer to the account and goes back to the app', async () => {
+  const { next, sent, asked } = await linkBack({ hash: 'id_token=fromGoogle' });
+  assert.deepEqual(next, { goTo: APP });
+  assert.equal(sent.given.token, 'fromGoogle');
+  assert.equal(sha(sent.given.nonce, 'hex'), asked.searchParams.get('nonce'));
+  assert.doesNotMatch(asked.toString(), /supabase/);
+});
+
+test('linking never lands on another account, and says why when it can not', async () => {
+  for (const who of ['', 'somebody else']) {
+    const { next, sent } = await linkBack({ hash: 'id_token=t', who });
+    const back = new URL(next.goTo);
+    assert.equal(back.pathname, '/sign-in');
+    assert.equal(back.searchParams.get('return_to'), APP);
+    assert.deepEqual(sent, {});
+  }
+  assert.deepEqual((await linkBack({ hash: 'error=access_denied' })).next, { goTo: APP });
+  const taken = await linkBack({ hash: 'id_token=t', answer: { data: {}, error: { code: 'identity_already_exists' } } });
+  assert.deepEqual(readAccountsRequest(new URL(taken.next.goTo)).link, { provider: 'google', problem: 'taken' });
+  for (const lost of [{ hash: 'error=server_error' }, { hash: 'id_token=t', answer: { data: {}, error: { code: 'bad' } } }]) {
+    assert.deepEqual((await linkBack(lost)).next, { retry: 'google', back: APP, link: true });
+  }
+});
 
 const sha = (text, as) => createHash('sha256').update(text).digest(as);
 

@@ -37,7 +37,7 @@ import { openModalStack } from './modalStack.js';
 import './modalKeyGuard.js';
 import { notifyBackLayersChanged } from '../utils/backNavigation.js';
 import { focusQuietly } from '../utils/quietFocus.js';
-import { nextTabStop, tabbableOrder } from './trapTabStep.js';
+import { leaveStepToBrowser, nextTabStop, tabbableOrder } from './trapTabStep.js';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -198,8 +198,10 @@ export const useFocusTrap = (containerRef, isOpen, { onEscape, autoFocus = true,
       // Move focus ourselves on every Tab, wrapping at both ends (#2402):
       // Safari's own Tab skips buttons, so leaving the middle steps to the
       // browser walked out of the dialog from a text field.
+      const next = nextTabStop(tabbableOrder(focusable), document.activeElement, e.shiftKey, container);
+      if (leaveStepToBrowser(container, document.activeElement, next, e.shiftKey)) return;
       e.preventDefault();
-      nextTabStop(tabbableOrder(focusable), document.activeElement, e.shiftKey, container)?.focus();
+      next?.focus();
     };
 
     window.addEventListener('keydown', handleKey, true);
