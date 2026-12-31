@@ -20,6 +20,7 @@ import { useProLock } from '../hooks/useProLock.js';
 import UsageIndicator from './UsageIndicator';
 import './AccountSettings.css';
 import PasswordRequirements from './PasswordRequirements';
+import { provenFactors } from '../utils/secondStep.js';
 import { AUTH_SERVER_HICCUP_MESSAGE, authErrorMessage, passwordMeetsRequirements } from './authFlow';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import Icon from '../Icons';
@@ -134,6 +135,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   const tip = useTooltip();
   const {
     user,
+    session,
     updateProfile,
     updatePassword,
     signIn,
@@ -315,6 +317,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   const [captchaNonce, setCaptchaNonce] = useState(0);
   const [captchaBroken, setCaptchaBroken] = useState(false);
   const [onAccountsPage] = useState(() => usesAccountsPage());
+  const twoStep = provenFactors(session?.user).length > 0;
   const resetCaptcha = () => { setCaptchaToken(''); setCaptchaNonce((n) => n + 1); };
 
   // Subscription state
@@ -953,7 +956,8 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
 
                       <hr className="account-divider" />
 
-                      {onAccountsPage ? (
+                      {/* With two-step sign-in on, that page also asks for the code. */}
+                      {onAccountsPage || twoStep ? (
                       <div className="account-subsection">
                         <div className="account-subsection-header">
                           <div className="account-subsection-title">Password</div>
@@ -961,7 +965,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                             One password for Survey, Walkthru and Plot.
                           </p>
                         </div>
-                        <a className="account-text-link" style={{ fontSize: '12px', fontWeight: 600, textDecoration: 'underline' }} href={accountsUrl('password')}>
+                        <a className="account-text-link" style={{ fontSize: '12px', fontWeight: 600, textDecoration: 'underline' }} href={accountsUrl('password')} {...(onAccountsPage ? {} : { target: '_blank', rel: 'noreferrer' })}>
                           Change password
                         </a>
                       </div>
@@ -1105,6 +1109,19 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                     settings. Delete sits last, away from the everyday ones. */}
                 {!guest && <section className="account-section" aria-labelledby="account-actions-heading">
                   <h3 id="account-actions-heading">Account</h3>
+                  <div className="account-pref-row account-action-row" data-pref-row="sign-in-security">
+                    <div className="account-pref-copy">
+                      <div className="account-pref-title">Passkeys and two-step sign-in</div>
+                      <p className="account-pref-description">Sign in with your face or finger, and ask for a code after your password.</p>
+                    </div>
+                    <a
+                      className="account-btn-secondary account-btn-sm"
+                      href={accountsUrl('security')}
+                      {...(onAccountsPage ? {} : { target: '_blank', rel: 'noreferrer' })}
+                    >
+                      Manage
+                    </a>
+                  </div>
                   <div className="account-pref-row account-action-row account-data-export">
                     <div className="account-pref-copy">
                       <div className="account-pref-title">Your data</div>

@@ -34,6 +34,7 @@ export const ACCOUNTS_PAGES = Object.freeze({
   reset: '/reset-password',
   password: '/password',
   link: '/link',
+  security: '/security',
 });
 
 // 'expired': the sign-in ran out in the middle of work. 'confirmed': the email
@@ -109,7 +110,7 @@ export function safeReturnTo(value) {
 
 /**
  * The accounts page's address for this window.
- * `page`: 'signIn', 'create', 'forgot', 'password' or 'link'.
+ * `page`: 'signIn', 'create', 'forgot', 'password', 'link' or 'security'.
  * `returnTo`: where to come back to; the page on screen when left out.
  * `noAccount`: the app can be used with no account, so offer that.
  * `company`: the work domain that must sign in with its company account.

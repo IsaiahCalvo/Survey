@@ -96,6 +96,8 @@ export const supabase = supabaseUrl && supabaseAnonKey
         persistSession: true,
         detectSessionInUrl: true,
         lock: clampedAuthLock,
+        // Passkeys (KAL-1086): supabase-js keeps them behind this switch.
+        experimental: { passkey: true },
         // Always named: left to itself, auth-js first tries a write, and on a
         // device whose storage is full it then forgets the saved sign-in.
         ...(typeof window === 'undefined' ? {} : { storage: sharedAuthStorage || createKalvoeSharedAuthStorage() }),
@@ -147,6 +149,7 @@ export const createPkceSignInClient = () => (supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
         flowType: 'pkce',
+        experimental: { passkey: true },
         persistSession: false,
         autoRefreshToken: false,
         detectSessionInUrl: false,

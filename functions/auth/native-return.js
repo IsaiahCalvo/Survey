@@ -11,7 +11,8 @@
 // The target is fixed: this is never a general redirect. Only the sign-in
 // answer (code or error) is passed on.
 
-export const NATIVE_APP_RETURN = 'com.kalvoe.survey.expo://auth-callback';
+import { NATIVE_APP_RETURN } from '../../src/accounts/appReturn.js';
+
 const FORWARDED_PARAMS = ['code', 'error', 'error_code', 'error_description'];
 
 export function nativeReturnLocation(requestUrl) {

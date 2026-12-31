@@ -21,6 +21,7 @@ import { RECOVERY_SESSION_GRACE_MS, cameFromOtherEmailLink, recoveryLinkAtBoot, 
 import BusyLabel from './BusyLabel.jsx';
 import PasswordRequirements from './PasswordRequirements';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
+import SecondStepForm from './SecondStepForm.jsx';
 import { C } from '../uiPalette';
 import './ResetPasswordPage.css';
 import '../home/lonePage.css';
@@ -41,9 +42,12 @@ function goHome() {
 // three apps and goes back to the one the person came from.
 export default function ResetPasswordPage({ productName = 'Survey', backLabel = 'Back to Survey', onLeave = goHome }) {
   const auth = useContext(AuthContext) || {};
-  const { session, loading, updatePassword, resetPassword } = auth;
+  // `secondStep`: the link worked, and the account also wants the code from the
+  // authenticator app before the password may change (KAL-1086).
+  const { session, secondStep, proveSecondStep, enterRecoveryCode, loading, updatePassword, resetPassword } = auth;
 
-  const [phase, setPhase] = useState('checking'); // checking | ready | success | invalid | link-sent
+  const [settled, setPhase] = useState('checking'); // checking | ready | success | invalid | link-sent
+  const phase = settled === 'checking' && secondStep ? 'code' : settled;
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [resendEmail, setResendEmail] = useState('');
@@ -64,10 +68,10 @@ export default function ResetPasswordPage({ productName = 'Survey', backLabel = 
   // boot itself (which performs the URL code exchange) can take arbitrarily
   // long on a cold connection.
   useEffect(() => {
-    if (loading || graceElapsed) return undefined;
+    if (loading || graceElapsed || secondStep) return undefined;
     const timer = setTimeout(() => setGraceElapsed(true), RECOVERY_SESSION_GRACE_MS);
     return () => clearTimeout(timer);
-  }, [loading, graceElapsed]);
+  }, [loading, graceElapsed, secondStep]);
 
   // Derive checking → ready | invalid. Only ever moves forward out of
   // 'checking' so a submit-side phase (success / link-sent) is never clobbered
@@ -132,6 +136,7 @@ export default function ResetPasswordPage({ productName = 'Survey', backLabel = 
   const heading = (() => {
     switch (phase) {
       case 'checking': return otherLink ? 'Checking your link…' : 'Checking your reset link…';
+      case 'code': return 'Enter your code';
       case 'ready': return 'Choose a new password';
       case 'success': return 'Password updated';
       case 'link-sent': return 'New link sent';
@@ -143,6 +148,7 @@ export default function ResetPasswordPage({ productName = 'Survey', backLabel = 
   const description = (() => {
     switch (phase) {
       case 'checking': return otherLink ? 'One moment…' : 'Validating your password reset link. One moment…';
+      case 'code': return `Two-step sign-in is on for ${secondStep.user?.email}. Enter the code first, then choose a new password.`;
       case 'ready': return `Set a new password${session?.user?.email ? ` for ${session.user.email}` : ''}. You'll stay signed in after saving.`;
       case 'success': return 'Your password has been changed. Use it the next time you sign in.';
       case 'link-sent': return `If an account exists for ${resendEmail}, a ${otherLink ? 'new' : 'fresh reset'} link is on its way. Check your email.`;
@@ -197,6 +203,8 @@ export default function ResetPasswordPage({ productName = 'Survey', backLabel = 
               {error}
             </div>
           )}
+
+          {phase === 'code' && <SecondStepForm onCode={proveSecondStep} onRecoveryCode={enterRecoveryCode} />}
 
           {phase === 'ready' && (
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

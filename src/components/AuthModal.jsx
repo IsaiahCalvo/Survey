@@ -28,6 +28,9 @@ import { failureWords } from '../utils/failureWords.js';
 import { usesAccountsPage } from '../utils/kalvoeAccounts.js';
 import BrowserSignInWait from './BrowserSignInWait.jsx';
 import AccountsHandOff from './AccountsHandOff.jsx';
+import SecondStepForm from './SecondStepForm.jsx';
+import { sessionNeedsSecondStep } from '../utils/secondStep.js';
+import { isPasskeyCancel, passkeyErrorMessage, passkeyWay, passkeysAreOn } from '../services/passkeys.js';
 import { browserKeepsNothing, KEEPS_NOTHING_MESSAGE } from '../utils/browserKeepsNothing.js';
 
 const BROWSER_KEEPS_NOTHING = browserKeepsNothing();
@@ -73,7 +76,20 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
   const noticeRef = useRef(null);
   const [presses, setPresses] = useState(0);
 
-  const { signIn, signUp, signInWithGoogle, signInWithMicrosoft, signInWithSSO, resetPassword, resendConfirmation } = useAuth();
+  const {
+    signIn, signUp, signInWithGoogle, signInWithMicrosoft, signInWithSSO, signInWithPasskey, resetPassword, resendConfirmation,
+    secondStep, proveSecondStep, enterRecoveryCode, leaveSecondStep,
+  } = useAuth();
+  // Passkeys show where this window has a way to one and the server takes them.
+  const [passkeys, setPasskeys] = useState(false);
+  useEffect(() => {
+    let left = false;
+    if (passkeyWay()) {
+      passkeysAreOn({ url: import.meta.env?.VITE_SUPABASE_URL, publicKey: import.meta.env?.VITE_SUPABASE_ANON_KEY })
+        .then((on) => { if (!left) setPasskeys(on); });
+    }
+    return () => { left = true; };
+  }, []);
   // Beta (Nightly). Hidden in the iPhone and Android apps like Google, so
   // the stores never ask for Sign in with Apple.
   const [microsoftOn] = useState(() => isFeatureOn('microsoft-sign-in'));
@@ -199,7 +215,9 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
           return;
         }
         try {
-          await authAnswerWithin(signIn(email, password, captchaToken), SIGN_IN_ANSWER_MS - (Date.now() - pressedAt));
+          const signedIn = await authAnswerWithin(signIn(email, password, captchaToken), SIGN_IN_ANSWER_MS - (Date.now() - pressedAt));
+          // The card asks for the code now (secondStep, below).
+          if (sessionNeedsSecondStep(signedIn?.session)) { setPassword(''); resetCaptcha(); return; }
         } catch (signInError) {
           if (isAuthNoAnswer(signInError)) throw signInError;
           // An email that isn't confirmed yet opens the page with the Resend
@@ -326,6 +344,21 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
     }
   };
 
+  const handlePasskeySignIn = async () => {
+    setError('');
+    setMessage('');
+    setLoading(true);
+    try {
+      const result = await signInWithPasskey(captchaToken);
+      if (!result?.cancelled) onClose();
+    } catch (err) {
+      if (!isPasskeyCancel(err)) setError(isAuthNoAnswer(err) ? authNoAnswerMessage('login') : passkeyErrorMessage(err));
+    } finally {
+      if (captchaToken) resetCaptcha();
+      setLoading(false);
+    }
+  };
+
   const handleResendConfirmation = async () => {
     setError('');
     setMessage('');
@@ -357,6 +390,19 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
           </button>
         )}
 
+        {secondStep ? (
+          <>
+            <div className="auth-modal-header">
+              <h2 id="auth-modal-title">Enter your code</h2>
+              <p className="auth-modal-subtitle">Two-step sign-in is on for {secondStep.user?.email}</p>
+            </div>
+            <SecondStepForm
+              onCode={async (code) => { await proveSecondStep(code); onClose(); }}
+              onRecoveryCode={async (code) => { await enterRecoveryCode(code); onClose(); }}
+              onLeave={leaveSecondStep}
+            />
+          </>
+        ) : (<>
         <div className="auth-modal-header">
           <h2
             id="auth-modal-title"
@@ -598,6 +644,18 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
               <span>or</span>
             </div>
 
+            {passkeys && mode === 'login' && (
+              <button
+                type="button"
+                className="auth-google-btn"
+                onClick={handlePasskeySignIn}
+                disabled={loading}
+              >
+                <Icon name="passkey" size={18} />
+                Sign in with a passkey
+              </button>
+            )}
+
             {!isGoogleSignInHidden() && (
               <button
                 type="button"
@@ -710,6 +768,7 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
             </p>
           )}
         </div>
+        </>)}
 
         {onDismiss && (
           <div className="auth-dismiss">

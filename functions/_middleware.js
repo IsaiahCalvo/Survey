@@ -13,7 +13,7 @@ const ACCOUNTS_HOST = 'accounts.kalvoe.com';
 const ACCOUNTS_FILE = '/accounts/';
 const ACCOUNTS_PATHS = new Set([
   '/', '/sign-in', '/create-account', '/forgot-password', '/reset-password', '/password',
-  '/link', '/auth/callback',
+  '/link', '/security', '/passkey', '/auth/callback',
 ]);
 
 // Paths on kalvoe.com that keep their normal Survey handling.

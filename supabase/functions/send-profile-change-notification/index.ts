@@ -93,10 +93,10 @@ Deno.serve(async (req) => {
     }
 
     // Get request body
-    // Only the fields AccountSettings can change; anything else would put
+    // Only what a person can change on their account; anything else would put
     // caller-chosen text into the email subject.
     const parsed = parseBody({
-      changedFields: s.array(s.enum(['name', 'password']), { max: 2 }),
+      changedFields: s.array(s.enum(['name', 'password', 'passkey', 'second_step']), { max: 2 }),
     }, await req.json().catch(() => ({})))
     const changedFields = parsed.ok ? [...new Set(parsed.value.changedFields as string[])] : []
 
@@ -131,6 +131,8 @@ Deno.serve(async (req) => {
     const fieldList = changedFields.map((field: string) => {
       if (field === 'name') return 'name'
       if (field === 'password') return 'password'
+      if (field === 'passkey') return 'list of passkeys'
+      if (field === 'second_step') return 'two-step sign-in'
       return field
     }).join(' and ')
 

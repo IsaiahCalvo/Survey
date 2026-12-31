@@ -13,7 +13,8 @@ import {
   signInThroughNativeSession,
 } from '../src/utils/nativeOAuthSession.js';
 import { isAllowedOAuthStartUrl } from '../mobile-expo/src/nativeShellProtocol.js';
-import { NATIVE_APP_RETURN, nativeReturnLocation, onRequest } from '../functions/auth/native-return.js';
+import { nativeReturnLocation, onRequest } from '../functions/auth/native-return.js';
+import { NATIVE_APP_RETURN } from '../src/accounts/appReturn.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 import { SIGN_IN_SERVER } from '../src/utils/signInStart.js';
 

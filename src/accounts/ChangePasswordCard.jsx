@@ -8,7 +8,8 @@ import { supabase } from '../supabaseClient';
 import PasswordRequirements from '../components/PasswordRequirements';
 import BusyLabel from '../components/BusyLabel.jsx';
 import TurnstileWidget, { TURNSTILE_ENABLED } from '../components/TurnstileWidget';
-import { WRONG_PASSWORD_MESSAGE, authErrorMessage, validateNewPassword } from '../components/authFlow.js';
+import { WRONG_PASSWORD_MESSAGE, authErrorMessage, secondStepErrorMessage, validateNewPassword } from '../components/authFlow.js';
+import { provenFactors } from '../utils/secondStep.js';
 
 function Field({ id, label, value, onChange, autoComplete, disabled, children }) {
   return (
@@ -29,7 +30,9 @@ function Field({ id, label, value, onChange, autoComplete, disabled, children })
 }
 
 export default function ChangePasswordCard({ user, backLabel, onLeave }) {
-  const { signIn, updatePassword, resetPassword } = useAuth();
+  const { signIn, updatePassword, resetPassword, session, changePasswordWithCode } = useAuth();
+  const twoStep = provenFactors(session?.user).length > 0;
+  const [code, setCode] = useState('');
   const [linkSent, setLinkSent] = useState(false);
   const [hasPassword, setHasPassword] = useState(null);
   const [current, setCurrent] = useState('');
@@ -60,10 +63,19 @@ export default function ChangePasswordCard({ user, backLabel, onLeave }) {
       setError('Please complete the "I\'m human" check below, then try again.');
       return;
     }
+    if (hasPassword && twoStep && code.length !== 6) { setError('Enter the 6 numbers from your authenticator app.'); return; }
     setError('');
     setBusy(true);
     try {
-      if (hasPassword) {
+      if (hasPassword && twoStep) {
+        try {
+          await changePasswordWithCode(next, { email: user.email, currentPassword: current, code, captchaToken });
+        } finally {
+          setCode('');
+          setCaptchaToken('');
+          setCaptchaNonce((n) => n + 1);
+        }
+      } else if (hasPassword) {
         try {
           await signIn(user.email, current, captchaToken);
         } finally {
@@ -71,7 +83,7 @@ export default function ChangePasswordCard({ user, backLabel, onLeave }) {
           setCaptchaNonce((n) => n + 1);
         }
       }
-      await updatePassword(next, hasPassword ? { currentPassword: current } : {});
+      if (!hasPassword || !twoStep) await updatePassword(next, hasPassword ? { currentPassword: current } : {});
       setDone(true);
       supabase.functions.invoke('send-profile-change-notification', { body: { changedFields: ['password'] } }).catch(() => {});
     } catch (err) {
@@ -80,6 +92,7 @@ export default function ChangePasswordCard({ user, backLabel, onLeave }) {
         const sent = await resetPassword(user.email).then(() => true, () => false);
         if (sent) { setLinkSent(true); return; }
       }
+      if (err?.code === 'mfa_verification_failed') { setError(secondStepErrorMessage(err)); return; }
       const words = authErrorMessage(err, "Couldn't change your password. Please try again.");
       setError(words === WRONG_PASSWORD_MESSAGE ? 'Your current password is incorrect.' : words);
     } finally {
@@ -118,6 +131,22 @@ export default function ChangePasswordCard({ user, backLabel, onLeave }) {
         <PasswordRequirements password={next} email={user.email} inline />
       </Field>
       <Field id="confirmPassword" label="Confirm new password" value={again} onChange={setAgain} autoComplete="new-password" disabled={busy} />
+      {hasPassword && twoStep && (
+        <div className="auth-form-group">
+          <label htmlFor="passwordCode">Code from your authenticator app</label>
+          <input
+            id="passwordCode"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            placeholder="123456"
+            value={code}
+            onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+            disabled={busy}
+            required
+          />
+        </div>
+      )}
       {hasPassword && (
         <TurnstileWidget key={captchaNonce} onToken={setCaptchaToken} onError={() => setCaptchaBroken(true)} action="account" />
       )}

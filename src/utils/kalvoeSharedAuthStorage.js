@@ -10,7 +10,9 @@ export function isKalvoeCookieHost(hostname) {
   return hostname === 'kalvoe.com' || hostname?.endsWith('.kalvoe.com') === true;
 }
 
-export function watchKalvoeAccount(browser, getCurrentUserId, onAccountChange) {
+// `isSignedIn(session)`: the app's own word on a saved sign-in, such as one that
+// still waits for its second step (secondStep.js).
+export function watchKalvoeAccount(browser, getCurrentUserId, onAccountChange, isSignedIn = () => true) {
   if (!isKalvoeCookieHost(browser.location.hostname)) return undefined;
   const { readSession } = createKalvoeSharedAuthStorage(browser);
   let changing = false;
@@ -19,7 +21,7 @@ export function watchKalvoeAccount(browser, getCurrentUserId, onAccountChange) {
     let storedUserId = null;
     try {
       const stored = JSON.parse(readSession());
-      if (stored?.access_token && stored?.refresh_token) storedUserId = stored.user?.id || null;
+      if (stored?.access_token && stored?.refresh_token && isSignedIn(stored)) storedUserId = stored.user?.id || null;
     } catch { /* An unreadable cookie cannot represent the current session. */ }
     return storedUserId !== getCurrentUserId();
   };

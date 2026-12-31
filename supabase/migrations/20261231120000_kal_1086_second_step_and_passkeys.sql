@@ -154,6 +154,25 @@ $$;
 revoke all on function public.begin_auth_change(text, uuid, text) from public, anon;
 grant execute on function public.begin_auth_change(text, uuid, text) to authenticated, service_role;
 
+-- Same as 20261022020200, but a passkey may take longer: the device's own window
+-- is open in between, and Auth itself waits five minutes for it.
+create or replace function public.take_auth_change_intent(p_user_id uuid, p_action text, p_target text default '')
+returns boolean
+language sql
+security definer
+set search_path = ''
+as $$
+  with used as (
+    delete from public.auth_change_intents
+     where user_id = p_user_id and action = p_action and target = p_target
+       and created_at > now() - case p_action when 'passkey' then interval '6 minutes' else interval '2 minutes' end
+    returning 1
+  )
+  select exists (select 1 from used);
+$$;
+
+revoke all on function public.take_auth_change_intent(uuid, text, text) from public, anon, authenticated;
+
 -- One function for both tables: 'passkey' or 'second_step' is the argument.
 create or replace function public.guard_sign_in_way()
 returns trigger
@@ -260,6 +279,8 @@ begin
   if v_user is null or public.is_agent_session() then
     raise exception 'not signed in' using errcode = '42501';
   end if;
+  -- Used already, and the answer was lost on the way.
+  if public.second_step_done() then return 'ok'; end if;
   select * into v_row from public.auth_recovery_codes where user_id = v_user for update;
   if not found then return 'wrong'; end if;
   if v_row.tries_since < now() - interval '1 hour' then

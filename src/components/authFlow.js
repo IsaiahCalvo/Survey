@@ -201,3 +201,14 @@ export async function retryAuthServerHiccups(attempt, { canRetry = true, delaysM
     await sleep(delaysMs[i]);
   }
 }
+
+// Two-step sign-in (KAL-1086, SecondStepForm.jsx).
+export function secondStepErrorMessage(error) {
+  if (isAuthNoAnswer(error)) return AUTH_SERVER_HICCUP_MESSAGE;
+  const code = String(error?.code || '');
+  if (code === 'mfa_verification_failed') return "That code isn't right. Enter the newest one your app shows.";
+  if (code === 'recovery_code_wrong') return "That recovery code isn't right. Check it and try again.";
+  if (code === 'recovery_code_wait') return 'Too many wrong codes. Try again in an hour.';
+  if (code === 'over_request_rate_limit' || error?.status === 429) return 'Too many tries. Wait a few minutes, then try again.';
+  return 'Something went wrong on our side. Please try again.';
+}

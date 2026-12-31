@@ -20,27 +20,10 @@
 
 import { comesBackToAccounts, idTokenFor, isProviderReturn, providerAddress } from '../../src/accounts/providerSignIn.js';
 import { secret } from '../../src/utils/signInSecrets.js';
-import { NATIVE_APP_RETURN } from '../auth/native-return.js';
+import { appReturn } from '../../src/accounts/appReturn.js';
 
 const COOKIE = '__Host-kv_app_sign_in';
 const COOKIE_SECONDS = 15 * 60;
-
-// The apps an answer may go back to. Never wider than the sign-in server's own
-// list (scripts/supabase-auth-settings.mjs).
-const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
-// Survey's and Walkthru's projects on Expo. A published update can also be
-// addressed by its own id alone.
-const OUR_PROJECTS = '(?:7522d24f-7afd-4d5b-a5c0-58f2ea863c28|37099fcd-5298-4641-ad9f-a5002e64c4de)';
-const IN_EXPO_GO = new RegExp(
-  `^exp://u\\.expo\\.dev/(?:update/${UUID}|${OUR_PROJECTS}(?:/(?:branch|group)/${UUID})?)/--/auth-callback(?:\\?[\\w.~%&=+-]*)?$`,
-);
-
-/** The app's own address for an answer, or '' when it is not one of our apps. */
-export function appReturn(redirectTo) {
-  if (redirectTo === 'https://survey.kalvoe.com/auth/native-return') return NATIVE_APP_RETURN;
-  if (redirectTo === 'walkthrough://auth-callback' || IN_EXPO_GO.test(redirectTo)) return redirectTo;
-  return '';
-}
 
 function goTo(location, cookie) {
   return new Response(null, {
