@@ -193,3 +193,36 @@ test('a join waits for the saved sign-in to be read, and asks for it once', asyn
   assert.equal(client.channels.length, 1);
   stops.forEach((stop) => stop());
 });
+
+test('signed out elsewhere: a topic the server shuts is asked for again, and at once after a new sign-in', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const flush = async () => { for (let i = 0; i < 8; i += 1) await Promise.resolve(); };
+  const client = fakeNotesClient();
+  let signedIn;
+  client.auth = { onAuthStateChange: (heard) => { signedIn = heard; } };
+  const statuses = [];
+  const stop = listenToRowNotes(client, { scope: 'document', id: 'd1', tables: ['documents'], onStatus: (s) => statuses.push(s) });
+  signedIn('INITIAL_SESSION', { access_token: 'one' });
+  t.mock.timers.tick(0);
+  client.channels.at(-1).status('SUBSCRIBED');
+  client.channels.at(-1).status('CLOSED');
+  await flush();
+  for (const wait of [2_000, 8_000]) {
+    t.mock.timers.tick(wait);
+    await flush();
+    client.channels.at(-1).status('CHANNEL_ERROR', new Error('Unauthorized'));
+    await flush();
+  }
+  const asked = client.channels.length;
+  signedIn('SIGNED_IN', { access_token: 'one' });
+  t.mock.timers.tick(0);
+  await flush();
+  assert.equal(client.channels.length, asked, 'the same sign-in, said again by a tab that comes back');
+  signedIn('SIGNED_IN', { access_token: 'two' });
+  t.mock.timers.tick(0);
+  await flush();
+  assert.equal(client.channels.length, asked + 1, 'the next wait was 32 seconds');
+  client.channels.at(-1).status('SUBSCRIBED');
+  assert.equal(statuses.at(-1), 'SUBSCRIBED');
+  stop();
+});

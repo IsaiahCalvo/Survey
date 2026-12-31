@@ -119,6 +119,7 @@ import { canCommentRole, drawingRole } from '../../utils/collaboratorRoles.js';
 import { createBackoffState } from '../../utils/pollingBackoff.js';
 import { onServerBack } from '../../utils/serverReachable.js';
 import { CleanupResidueReviewPanel } from './CleanupResidueReviewPanel.jsx';
+import { OverTheDocument } from './OverTheDocument.jsx';
 
 // Phase 35 Plan 05 — sticky-per-document dismissal persistence. Stored as a
 // JSON array of documentIds in localStorage; the audit short-circuits on
@@ -244,6 +245,8 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
     return `session-${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
   }, [docId]);
 
+  // Who was signed in, for the card that asks them to sign in again.
+  const lastEmailRef = useRef(null);
   const lifecycleRef = useRef(null);
   const providerRef = useRef(null);
   const bridgeRef = useRef(null);
@@ -685,6 +688,7 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
       try {
         const session = await getSupabaseSession('YDocProvider.undoManager');
         userId = session?.user?.id ?? null;
+        if (session?.user?.email) lastEmailRef.current = session.user.email;
       } catch (err) {
         // eslint-disable-next-line no-console
         console.warn('[YDocProvider] Phase 29 undoManager: failed to read auth session', err?.message);
@@ -1742,6 +1746,18 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
     if (isActive !== false) void refreshRoleRef.current?.('active');
   }, [docId, isActive]);
 
+  // Signed in again: ask at once who shares this document and what I may do.
+  // Both had failed while signed out, and the wait after a failure grows to
+  // five minutes, so "Saving…" stayed up although all was saved.
+  const wasExpiredRef = useRef(false);
+  useEffect(() => {
+    if (wasExpiredRef.current && !loginExpired) {
+      void refreshSharedStateRef.current?.({ force: true });
+      void refreshRoleRef.current?.('signed-in');
+    }
+    wasExpiredRef.current = loginExpired;
+  }, [loginExpired]);
+
   // Banner gates: must have a non-ok storage state AND the user has not dismissed it this session.
   // CONTEXT.md forbids silent fallback — every non-ok code surfaces, NB: the banner component itself
   // gates the dismiss button for permission_revoked, so that code stays visible after a stale dismiss.
@@ -1881,12 +1897,10 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
         onClose={() => setReviewPanelOpen(false)}
         onCleanupAll={handleCleanupBannerAction}
       />
-      {reSignInModalOpen && (
-        <ReSignInModal
+      {reSignInModalOpen && isActive !== false && (
+        <OverTheDocument><ReSignInModal
           isOpen={reSignInModalOpen}
-          // Phase 33 will pass auth.user.email here; for Phase 28 we leave it
-          // null and the user types their email. Easy upgrade later.
-          prefillEmail={null}
+          prefillEmail={lastEmailRef.current}
           onSignedIn={() => {
             // UX: successful re-sign-in. Close modal, clear loginExpired flag,
             // clear the login_expiry_failure banner so the user lands back on
@@ -1899,7 +1913,7 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
             }
           }}
           onCloseDocument={() => value.closeDocument()}
-        />
+        /></OverTheDocument>
       )}
       {/* Phase 29 — Plan 29-06 Task 4 render layer: remote-delete toast stack.
           UX (UI-SPEC §"Multiple-toast handling"): up to 3 toasts visible at

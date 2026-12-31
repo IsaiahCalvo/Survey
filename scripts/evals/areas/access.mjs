@@ -33,7 +33,7 @@ export default [
       await t.admin.auth.admin.signOut(dead, 'global').catch(() => {});
       await p.context().route(/rest\/v1|storage\/v1/, (r) => ((r.request().headers().authorization || '').includes(dead) ? r.fulfill({ status: 401, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"code":"PGRST303","message":"JWT expired"}' }) : r.fallback()));
       await t.draw(p, 'r', [0.3, 0.1, 0.4, 0.2]); await t.draw(p, 'r', [0.5, 0.1, 0.6, 0.2]); await t.idle(p); checks['told so'] = (await t.until(async () => /sign/i.test(await t.said(p)), 20000)) != null; checks['no window over the drawing'] = !await p.getByRole('dialog').filter({ visible: true }).count(); checks['marks still there'] = (await t.marks(p)).length === 3;
-      const link = p.getByText('Click here to sign in again').filter({ visible: true }).first(); if (await link.count()) await link.click(); await t.wait(900); const pw = p.getByLabel('Password').filter({ visible: true }).first(); checks['can sign in there'] = !!await pw.count();
+      const link = p.getByRole('button', { name: 'Sign in again', exact: true }).filter({ visible: true }).first(); if (await link.count()) await link.click(); await t.wait(900); const pw = p.getByLabel('Password', { exact: true }).filter({ visible: true }).first(); checks['can sign in there'] = !!await pw.count();
       if (await pw.count()) { const email = p.getByLabel('Email').filter({ visible: true }).first(); if (await email.count() && !await email.inputValue()) await email.fill(user.email); await pw.fill(user.password); await p.keyboard.press('Enter'); await t.wait(8000); }
       t.forgetSignIn(user); const other = await t.openWindow({ user }); await t.openDoc(other, doc); await t.wait(2000); checks['all three sent'] = (await t.marks(other)).length === 3; return t.share(checks);
     },
@@ -103,6 +103,20 @@ export default [
         await t.draw(page, 'r', [0.2, 0.3, 0.4, 0.5]); checks['the mark is drawn'] = (await t.until(async () => (await t.marks(page)).length === 1, 5000)) != null; checks['and saved'] = (await t.until(async () => (await t.saves(doc)) > 0, 12000)) != null; checks['no page errors'] = !page.faults.length;
       } finally { await page.context().close(); }
       return t.share(checks);
+    },
+  },
+  {
+    name: 'signed out elsewhere with a document open: the card stands over all, one sign-in, and "Up to date" again', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('access-elsewhere'); t.forgetSignIn(user); const doc = await t.makeDoc(user, { name: `Elsewhere ${Date.now() % 1e6}.pdf` }); const p = await t.openWindow({ user }); await p.clock.install(); await t.openDoc(p, doc); await t.draw(p, 'r', [0.1, 0.1, 0.2, 0.2]); await t.idle(p); await t.settled(doc); const checks = {};
+      const key = await p.evaluate(() => JSON.parse(localStorage[Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x))]).access_token); await t.admin.auth.admin.signOut(key, 'global');
+      await p.clock.pauseAt(new Date(Date.now() + 5000)); await p.clock.fastForward(2 * 3600e3); await p.clock.resume();
+      checks['told so'] = (await t.until(async () => /Your sign-in expired/.test(await t.said(p)), 20000)) != null; await t.idle(p); await t.draw(p, 'r', [0.4, 0.4, 0.5, 0.5]); await p.getByRole('button', { name: 'Sign in again', exact: true }).filter({ visible: true }).first().click(); await t.wait(700);
+      const email = p.getByLabel('Email').filter({ visible: true }).first(); const pass = p.getByLabel('Password', { exact: true }).filter({ visible: true }).first(); checks['the email is there'] = (await email.inputValue()) === user.email;
+      checks['nothing lies over the card'] = await p.evaluate(() => { const card = document.querySelector('.re-signin-modal'); const r = card.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && [0.03, 0.5, 0.97].every((x) => [0.03, 0.5, 0.97].every((y) => card.contains(document.elementFromPoint(r.x + r.width * x, r.y + r.height * y)))); }); await t.picture(p, 'access-elsewhere');
+      await pass.fill(user.password); await p.keyboard.press('Enter'); checks['the card goes'] = (await t.until(async () => !(await pass.count()), 8000)) != null;
+      checks['up to date again'] = (await t.until(async () => /Up to date/.test(await p.evaluate(() => [...document.querySelectorAll('[data-presence-own-badge] *')].map((e) => e.getAttribute('aria-label')).join(' '))), 12000)) != null;
+      t.forgetSignIn(user); const other = await t.openWindow({ user }); await t.openDoc(other, doc); checks['another computer has both'] = (await t.until(async () => (await t.marks(other)).length === 2, 8000)) != null; checks['no page errors'] = !p.faults.length; return t.share(checks);
     },
   },
 ];

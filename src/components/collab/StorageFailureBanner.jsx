@@ -88,7 +88,7 @@ const COPY = {
   // device while they sign back in.
   login_expiry_failure: {
     body: "We can't keep saving your changes until you sign in again. Your recent edits are safe on this device while you sign back in.",
-    action: 'Click here to sign in again',
+    action: 'Sign in again',
   },
 
   // ---- Phase 29 code (new — per 29-UI-SPEC.md §1) -------------------------
@@ -223,7 +223,7 @@ const SECONDARY_BY_CODE = {
   // for permission_revoked, 'sign in without losing your place' for login_expiry.
   transport_offline:    'Trying to reconnect · Stay on this page to keep your edits queued',
   permission_revoked:   'Document open in read-only mode · Close when ready',
-  login_expiry_failure: 'Click below to sign in without losing your place',
+  login_expiry_failure: 'You keep your place in this document',
   // Phase 29 — annotation_remote_deleted has no secondary metadata (per
   // 29-UI-SPEC.md §"Toast secondary metadata: (none)"). The body copy +
   // two-action button row is the entire toast.

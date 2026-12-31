@@ -17,21 +17,17 @@
  */
 
 .re-signin-modal {
-  /* UX: position absolute inside the document scroll container — NOT fixed.
-   * The modal stays anchored to the document area, not the viewport, so the
-   * user retains visual context with the page they were editing.
-   * top:32px (xl spacing token) keeps the modal off the very top so the
-   * storage-failure / login-expiry banner above can still be seen.
-   * left:50% + translateX(-50%) horizontal-center inside the document area.
-   * width: min(400px, 90vw) — narrower than AuthModal's 440px so it reads
-   * as a peer of the banners, not a fullscreen takeover. */
-  position: absolute;
-  top: 32px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(400px, 90vw, calc(100% - 16px));
+  /* In the middle of the page's own area, under the bars and between the rails,
+   * where the notice that opens it stands. It was measured from the document's
+   * box before, so the tool settings row covered its top. */
+  position: fixed;
+  top: calc(var(--app-banner-top, var(--app-chrome-top, 96px)) + 16px);
+  left: var(--app-sidebar-width, 48px);
+  right: calc(var(--app-right-rail-width, 48px) + var(--app-right-panel-width, 0px));
+  margin: 0 auto;
+  width: min(400px, calc(100% - var(--app-sidebar-width, 48px) - var(--app-right-rail-width, 48px) - var(--app-right-panel-width, 0px) - 16px));
   box-sizing: border-box;
-  max-height: min(calc(100% - 40px), calc(100dvh - 40px));
+  max-height: calc(100dvh - var(--app-banner-top, var(--app-chrome-top, 96px)) - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
@@ -55,10 +51,9 @@
    * interactive surface above your content." */
   box-shadow: var(--shadow-dialog);
 
-  /* UX: z-index 200 — above the banner (z-index 100) so the modal that the
-   * banner action opens covers the banner; below AuthModal's 10000 so any
-   * future fullscreen auth flow still wins layer order. */
-  z-index: 200;
+  /* Over the whole window (OverTheDocument): a picked mark's bar lay across
+   * the password and the button. */
+  z-index: 10000;
 
   /* UX: mount animation — opacity 0→1 + translateY(-8px)→0 over 220ms.
    * Same easing curve as the Phase 27 banner hydration animation
@@ -85,14 +80,13 @@
 }
 
 @keyframes re-signin-modal-enter {
-  /* The from-translate keeps the X centering (-50%) while easing in the Y. */
   from {
     opacity: 0;
-    transform: translate(-50%, -8px);
+    transform: translateY(-8px);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: none;
   }
 }
 
@@ -289,7 +283,7 @@
 }
 
 .re-signin-modal__link-secondary {
-  /* UX: Sign in with a different account — quieter visual weight in
+  /* UX: Use Google, Microsoft or another account — quieter visual weight in
    * --text-muted color. Underline appears only on hover so the link reads
    * as secondary at rest. Reset native button chrome so it looks like a
    * link rather than a button. */
