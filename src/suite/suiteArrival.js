@@ -6,11 +6,12 @@ import { everyRow } from '../../supabase/functions/_shared/suite/everyRow.js';
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
-import { ARRIVED_IN_META, FILED_AS_META, NO_PROJECT, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
+import { ARRIVED_IN_META, FILED_AS_META, NO_PROJECT, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, WALK_PAGES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds, templateVersions } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
 import { olderSend } from './olderSend.js';
+import { pageSentAs } from './sourcePages.js';
 import { markInWalk, pageTitle } from './jobSheets.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
 import { checklistItems, sharedChecklist } from './typicalChecklists.js';
@@ -64,9 +65,12 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
   const ours = async (wanted) => {
     const some = rows.filter((row) => !opened.has(row.id) && wanted(row));
     some.forEach((row) => opened.add(row.id));
-    return (await read(some)).filter(isOurs);
+    return withEarlier(await read(some)).filter(isOurs);
   };
-  const found = await ours((row) => names.some((name) => isNamedFor(row.name, name)));
+  // A drawing made here that went out and is on its way back, under whatever name.
+  const made = new Set(floorsOf(loose.walk).map((floor) => String(floor?.startedAs || '').replace(/:[^:]*$/, '')).filter(Boolean));
+  const isMade = (row) => made.size > 0 && (withEarlier([{ id: row.id }])[0].earlierIds || []).concat(row.id).some((id) => made.has(id));
+  const found = await ours((row) => names.some((name) => isNamedFor(row.name, name)) || isMade(row));
   const titles = titlesNotIn(found, loose.walk);
   if (titles.length) {
     const ofPages = await ours((row) => titles.some((title) => endsWith(row.name, title)));
@@ -93,7 +97,7 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
     }
   }
   const at = new Map(rows.map((row, index) => [row.id, index]));
-  return { files: withEarlier(found.sort((a, b) => at.get(a.id) - at.get(b.id))), linkedTemplates };
+  return { files: found.sort((a, b) => at.get(a.id) - at.get(b.id)), linkedTemplates };
 }
 
 /**
@@ -146,7 +150,7 @@ export function lockedWords(rows, userId) {
  */
 function barePages(walk, files) {
   const isPage = (file, title) => [file.name, file.filedAs].some((name) => name && endsWith(name, title) && /(^| - )(\S*\d\S* )?$/.test(wholeName(name).slice(0, -title.length)));
-  const bare = new Set(floorsOf(walk).filter((floor) => !devicesOn(floor).length && !marksOn(floor).length).map((floor) => pageTitle(wholeName(floor.name)))
+  const bare = new Set(floorsOf(walk).filter((floor) => !devicesOn(floor).length && !marksOn(floor).length && !pageSentAs(floor.startedAs, files)).map((floor) => pageTitle(wholeName(floor.name)))
     .filter((title) => title && !files.some((file) => isPage(file, title))));
   const jobIds = partsOf(walk).map((part) => part?.walk?.id).filter(Boolean);
   return { bare, titleOf: (file) => (jobIds.some((id) => file.sentAt?.[id]) ? [...bare].find((title) => isPage(file, title)) || null : null) };
@@ -177,8 +181,9 @@ export async function bringFromArchive({ supabase, projectId = null, userId, ope
   const rows = projectId ? data : data.filter((row) => names.some((name) => isNamedFor(row.name, name)) || titles.some((title) => endsWith(row.name, title)));
   const isOurs = fromWalk(walk);
   const sent = new Set(floorsOf(walk).flatMap((floor) => [...devicesOn(floor), ...marksOn(floor)]));
-  const holds = (file) => [...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
-    .filter((id) => sent.has(id));
+  const started = startedIn(walk);
+  const holds = (file) => [...[...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
+    .filter((id) => sent.has(id)), ...started(file)];
   const linkedTemplates = new Map();
   const put = (await readFiles({ supabase, rows, openDoc, templates, linkedTemplates })).filter((file) => isOurs(file) || titleOf(file));
   const taken = new Set(here.files.filter(isOurs).flatMap(holds));
@@ -258,8 +263,9 @@ export async function movedDrawings({ supabase, projectId = null, userId = null,
   const rows = [...(inOthers.data || []), ...(inNone.data || [])].filter((row) => names.some((name) => isNamedFor(row.name, name)) || titles.some((title) => endsWith(row.name, title)));
   if (!rows.length) return null;
   const sent = new Set(floorsOf(walk).flatMap((floor) => [...devicesOn(floor), ...marksOn(floor)]));
-  const holds = (file) => [...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
-    .filter((id) => sent.has(id));
+  const started = startedIn(walk);
+  const holds = (file) => [...[...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
+    .filter((id) => sent.has(id)), ...started(file)];
   const taken = new Set(ours.flatMap(holds));
   const cameHere = ({ project_id: at, arrivedIn }) => {
     if (!projectId) return arrivedIn === NO_PROJECT;
@@ -332,6 +338,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         arrivedIn: handle.getMeta(ARRIVED_IN_META) || null,
         sentToPlot: handle.getMeta(SENT_TO_PLOT_META) || null,
         sentPages: handle.getMeta(SENT_PAGES_META) || null,
+        walkPages: handle.getMeta(WALK_PAGES_META) || null,
         markupJobs: (handle.getMeta(JOB_MARKUPS_META) || []).map((entry) => entry.jobId),
         jobMarks: marksStillHere(handle),
         ownMarks: ownMarksOf(handle),
@@ -416,12 +423,18 @@ const isNamedFor = (fileName, name) => {
 const floorsOf = (walk) => partsOf(walk).flatMap((part) => part?.floors || []);
 const devicesOn = (floor) => (floor?.nodes || []).map((node) => node?.suite_device_id || node?.id).filter(Boolean);
 const marksOn = (floor) => (floor?.markups || []).map(({ mark }) => markInWalk(mark?.id)).filter(Boolean);
+/** The pages of this walk or job that started as this drawing. */
+const startedIn = (walk) => {
+  const pages = floorsOf(walk).map((floor) => floor?.startedAs).filter(Boolean);
+  return (file) => pages.filter((page) => pageSentAs(page, [file]));
+};
 const marksIn = (file) => Object.keys(file.markPages || {}).map(markInWalk);
 
 /** The titles of the pages with a device or mark on them, none of which is in these files. */
 function titlesNotIn(files, walk) {
   const here = new Set(files.flatMap((file) => [...Object.values(file.markers).map((marker) => marker?.suiteId), ...marksIn(file)]));
   const missing = floorsOf(walk).filter((floor) => {
+    if (pageSentAs(floor.startedAs, files)) return false;
     const on = [...devicesOn(floor), ...marksOn(floor)];
     return on.length && !on.some((id) => here.has(id));
   });
@@ -448,11 +461,12 @@ function fromWalk(walk) {
   const devices = new Set(floorsOf(walk).flatMap(devicesOn));
   const marks = new Set(floorsOf(walk).flatMap(marksOn));
   const idsIn = ownIdsIn(walk);
+  const started = startedIn(walk);
   return (file) => {
     const { jobId } = file.plotJob || {};
     if (jobId && (jobIds.has(jobId) || walk.source === 'Plot')) return jobIds.has(jobId);
     return file.markupJobs.some((id) => jobIds.has(id)) || Object.values(file.markers).some((marker) => devices.has(marker?.suiteId))
-      || marksIn(file).some((id) => marks.has(id)) || Object.values(idsIn(file)).some((ids) => ids.length > 0);
+      || marksIn(file).some((id) => marks.has(id)) || Object.values(idsIn(file)).some((ids) => ids.length > 0) || started(file).length > 0;
   };
 }
 

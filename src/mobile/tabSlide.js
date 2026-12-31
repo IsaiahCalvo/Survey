@@ -62,7 +62,7 @@ export function slideTab(box, direction) {
     pointerEvents: 'none',
     zIndex: '1',
   });
-  frame.appendChild(still);
+  frame.insertBefore(still, box);
   scrolls.forEach(([node, copy]) => {
     copy.scrollTop = node.scrollTop;
     copy.scrollLeft = node.scrollLeft;

@@ -2736,8 +2736,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               }}
             />
             {/* A visitor's file on this device has no one else on it, and
-                the visitor no name: the "U" face read as a stranger. */}
-            {!isDeviceDocumentId(leftRailApi?.documentId) && (
+                the visitor no name: the "U" face read as a stranger. While a
+                document still opens with no account, no face either: it came
+                and went, and pushed the buttons over it down. */}
+            {(leftRailApi?.documentId ? !isDeviceDocumentId(leftRailApi.documentId) : Boolean(signedInUser)) && (
             <RailButton
               label={`${syncWord}${presenceCount} active user${presenceCount === 1 ? '' : 's'}`}
               aria-haspopup="dialog"

@@ -58,6 +58,8 @@ export function mapCommentRow(row) {
       kind: row.pin_kind,
       x: Number(row.pin_x) || 0,
       y: Number(row.pin_y) || 0,
+      // How its page was turned when x and y were written (utils/pinTurns.js).
+      turn: row.pin_turn == null ? null : Number(row.pin_turn),
       status: row.pin_status || null,
       number: row.pin_number == null ? null : Number(row.pin_number),
     } : null,
@@ -72,8 +74,9 @@ export async function listMarkComments(client, documentId) {
   // Page by id past PostgREST's row cap, then sort oldest first for display.
   const read = (columns) => readLibraryRows(() => client
     .from('mark_comments').select(columns).eq('document_id', documentId));
-  let { data, error } = await read(`${COMMENT_COLUMNS}, sheet_key, sheet_gone`);
-  // A server without the sheet columns yet: the page numbers still work.
+  let { data, error } = await read(`${COMMENT_COLUMNS}, sheet_key, sheet_gone, pin_turn`);
+  // A server without the newest columns yet: the page numbers still work.
+  if (error?.code === '42703') ({ data, error } = await read(`${COMMENT_COLUMNS}, sheet_key, sheet_gone`));
   if (error?.code === '42703') ({ data, error } = await read(COMMENT_COLUMNS));
   if (error) throw new Error(error.message || 'Could not read the comments');
   return [...data]
@@ -149,6 +152,17 @@ export async function saveCommentSheets(client, documentId, { sheets = null, key
     if (error) console.warn('[comments] sheets not saved', error.message || error);
   } catch (err) {
     console.warn('[comments] sheets not saved', err?.message || err);
+  }
+}
+
+/** Tell the database how the pages of these pins are turned (pinTurnChanges). Never throws, like saveCommentSheets. */
+export async function savePinTurns(client, documentId, pins) {
+  if (!documentId || isDeviceDocumentId(documentId)) return;
+  try {
+    const { error } = await client.rpc('set_pin_turns', { p_document_id: documentId, p_pins: pins });
+    if (error) console.warn('[comments] pin turns not saved', error.message || error);
+  } catch (err) {
+    console.warn('[comments] pin turns not saved', err?.message || err);
   }
 }
 

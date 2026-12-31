@@ -151,3 +151,10 @@ test('a touchstart never overrules the pen pointerdown claim, and a claimed pres
   const walk = readFileSync(new URL('../.github/native-flows/android-delete-point.sh', import.meta.url), 'utf8');
   assert.match(walk, /set -- \$xy; set -- "\$1" "\$\(\(\$2 \+ TOP\)\)"/);
 });
+
+test('a point added with the + on a side is the picked point, as one added by a double tap is', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url), 'utf8');
+  const plus = src.slice(src.indexOf('aria-label="Add vertex"'), src.indexOf('aria-label="Add vertex"') + 420);
+  assert.match(plus, /setFocusedPolyVertex\(\{ annotationIndex: selectedIndex, vertexIndex: \(i \+ 1\) \* \(splineStep \|\| 1\) \}\)/);
+});

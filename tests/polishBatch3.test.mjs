@@ -15,6 +15,8 @@ test('a phone hub header with no work row is one row tall', () => {
   const css = read('src/home/hub.css');
   assert.match(css, /\.survey-hub:not\(:has\(\.header > \.actions > \*\)\) \{\s*--mobile-header-h: calc\(\(var\(--mobile-header-pad-y\) \* 2\) \+ var\(--mobile-header-row-h\) \+ 1px\);/);
   assert.match(css, /\.survey-hub \.header > \.actions:empty \{\s*display: none;/);
+  // Its title and your picture sit where they do on the other tabs (KAL-1018).
+  assert.match(css, /\n  \.survey-hub \.header:has\(> \.actions:empty\) \{\s*padding-top: var\(--mobile-header-pad-y\);/);
 });
 
 test('Settings buttons: the plain one rests clear so hover lightens, and Delete account changes under the pointer', () => {

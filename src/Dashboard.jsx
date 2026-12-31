@@ -827,7 +827,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       // Opening it lays the marks again on a turned page that changed size.
       if (turnedPages) await (await openMarks(newDoc.id)).destroy?.();
       // Comment threads follow the marks (Nightly, 'mark-comments').
-      const comments = isFeatureOn('mark-comments') ? await carryCommentsToReplacement(archiveDocId, newDoc.id) : 0;
+      // A job's sheet gets them at the end of the send, when its plan is where Plot has it (finishArrival).
+      const later = sheetFile && isFeatureOn('document-versions');
+      const comments = isFeatureOn('mark-comments') && !later ? await carryCommentsToReplacement(archiveDocId, newDoc.id) : 0;
       const parts = [];
       if (total > 0) parts.push(`${total} mark${total === 1 ? '' : 's'}`);
       if (comments > 0) parts.push(`${comments} comment${comments === 1 ? '' : 's'}`);
@@ -2665,13 +2667,24 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       console.warn('[suite] could not record the walk on the Project', error);
     }
   };
-  const finishArrival = async ({ result, walk, template, here, isWalk, links, project, newIds }) => {
+  const bringCommentsAlong = async (documentIds, leftIds) => {
+    if (!isFeatureOn('mark-comments')) return;
+    try {
+      const [{ bringComments }, { newestVersionOf }] = await Promise.all([import('./suite/commentsFollow.js'), import('./suite/lateWentOn.js')]);
+      await bringComments({ client: supabase, openDoc: openMarks, documentIds, leftIds, newestOf: newestVersionOf(supabase) });
+    } catch (error) {
+      console.error('[suite] could not bring the comments along:', error);
+      showToast('The comments couldn’t come across. They are still on the old version.');
+    }
+  };
+  const finishArrival = async ({ result, walk, template, here, isWalk, links, project, newIds, leftIds = [] }) => {
     const [{ devicesGone, markDevicesGone, marksGone, walkDrawingsGone }, { linksToKeep, saveProjectLinks }, { walkNoteOf }] = await Promise.all([import('./suite/walkSheets.js'), import('./suite/templateRule.js'), import('./suite/suiteArrival.js')]);
     saveProjectLinks(project?.id, linksToKeep(links, walk));
     if (template?.id) for (const doc of result.documents) rememberLastSurveyTemplate(doc.documentId, template.id);
     const arrived = { walk, files: here?.files || [], touchedIds: result.documents.map((doc) => doc.documentId), isWalk };
     await markDevicesGone({ ...arrived, newIds, openDoc: openMarks })
       .catch((error) => console.warn('[suite] could not say on the devices that they are gone', error));
+    await bringCommentsAlong([...new Set(arrived.touchedIds)], leftIds);
     refetchDocuments?.();
     return {
       ...result,
@@ -2908,6 +2921,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     let drawings = 0;
     let changed = 0;
     const newIds = new Map(); // a drawing that changed: its old document to the new one
+    let takePage = null; // gives a page of a long walk file to its own sheet
     const sent = await sendWalkToProject({
       supabase,
       projectId: project?.id || null,
@@ -2965,7 +2979,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         saveKind(doc.id, floor, replaced?.id);
         return doc;
       },
-      takePage: here && !isWalk ? openWalkPages({
+      takePage: takePage = here && !isWalk ? openWalkPages({
         floors: walk.floors, files: here.files, openDoc: openMarks, jobId: walk.walk?.id, newestOf: (id) => newIds.get(id) || id,
         later: async (id) => (await import('./services/lateVersionNotes.js')).noteLateVersionWork(user?.id, id),
       }) : null,
@@ -2974,7 +2988,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     });
     const goneDrawings = sent.skippedFloors.length ? [] : drawingsGone(here?.files, walk.walk?.id, stillIn);
     await Promise.all(kinds);
-    const result = await finishArrival({ result: { ...sent, drawings, changed, goneDrawings }, walk, template, here, isWalk, links, project, newIds });
+    const result = await finishArrival({ result: { ...sent, drawings, changed, goneDrawings }, walk, template, here, isWalk, links, project, newIds, leftIds: takePage?.left() });
     // The list read the last sheet before its kind was saved, and showed B01 as Geotechnical.
     if (kinds.length) window.dispatchEvent(new Event(SHEET_DETAILS_SAVED_EVENT));
     let linkOutcome = null;
@@ -3209,13 +3223,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./suite/walkthruHandoffRun.js'),
       import('./services/surveyMediaService.js'),
     ]);
-    const photos = { readMedia: readSurveyMedia, onMediaLeftOut: (sentence) => showToast(sentence, 'warn') };
+    const left = []; // what stays in Survey, told in one message
+    const photos = { readMedia: readSurveyMedia, onMediaLeftOut: (sentence) => left.push(sentence) };
     const readPageSizes = (pdf) => readPdfPageSizes(pdf, loadPdfjs);
     const picked = file ? await (await import('./suite/jobPackage.js')).openJobFile(file) : null;
     const openDoc = openMarks;
     const documents = await ret.readReturnDocuments({ client: supabase, projectId: project?.id || null, documentId, openDoc, templates });
-    if (picked) return ret.plotReturnFromFile({ ...picked, size: file.size, documents, libraryOf: transferCategory, templates, readPageSizes, openDoc, ...photos });
-    return ret.buildPlotReturn({
+    const made = picked ? await ret.plotReturnFromFile({ ...picked, size: file.size, documents, libraryOf: transferCategory, templates, readPageSizes, openDoc, ...photos })
+      : await ret.buildPlotReturn({
       client: supabase, projectId: project?.id || null, documents, whole: !documentId, libraryOf: transferCategory, templates, openDoc, ...photos,
       pageSizesOf: async (doc) => {
         const pdf = await downloadFromStorage(doc.filePath);
@@ -3223,6 +3238,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return readPageSizes(pdf);
       },
     });
+    if (made) left.push(await commentsStay(documents.map((doc) => doc.documentId || doc.id)));
+    if (left.some(Boolean)) showToast(left.filter(Boolean).join(' '), 'warn');
+    return made;
+  };
+  // Comments are between the people here, so a send leaves them and says so (KAL-1055).
+  const commentsStay = async (documentIds) => {
+    if (!isFeatureOn('mark-comments') || !user?.id) return '';
+    const { commentsStayWords } = await import('./suite/commentsFollow.js');
+    return commentsStayWords(supabase, documentIds.filter(Boolean));
   };
 
   const transferSending = useRef(false);
@@ -3267,7 +3291,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // this document" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
   const packJobFile = async ({ project, documents: rows, readDocument = null, onPacked, appName = 'the job file', quiet = false }) => {
-    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }, { ownPagesWords, pagesAreFromOutside, sentPagesValue }] = await Promise.all([
+    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }, { ownPagesWords, namesInWalk, pagesAreFromOutside, sentPagesValue }, { earlierVersions }] = await Promise.all([
       import('./suite/surveyJobExport.js'),
       import('./suite/jobReturn.js'),
       import('./services/surveyMediaService.js'),
@@ -3278,6 +3302,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       import('./services/waitingMarkerMedia.js'),
       import('./suite/goneCategories.js'),
       import('./suite/sourcePages.js'),
+      import('./suite/earlierVersions.js'),
     ]);
     const waiting = new Map(); // photos and recordings not sent yet, by path
     const [{ PAGE_RECORDS_META_KEY }, { MEASURE_SCALES_META_KEY }, { LAYERS_META_KEY }, { EMBEDDED_IMPORT_MARKER_KEY }] = await Promise.all([import('./utils/pageRecords.js'), import('./utils/measure/measureScale.js'), import('./utils/layers.js'), import('./utils/embeddedImportGate.js')]);
@@ -3307,6 +3332,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           sentPages: own || !row.content_sha256 ? undefined : sentPagesValue(handle.getMeta(PAGE_RECORDS_META_KEY), row.content_sha256),
           markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
           measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY), versions: templateVersions(handle, templates),
+          inWalk: namesInWalk((key) => handle.getMeta(key)),
           native: {
             annotationsByPage: handle.getByPage(), surveyMarkers: handle.getSurveyMarkers(),
             importMarker: handle.getMeta(EMBEDDED_IMPORT_MARKER_KEY) || null, deletedPdfAnnotations: handle.getDeletedPdfAnnotations(),
@@ -3316,6 +3342,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         await handle.destroy?.();
       }
     };
+    const earlier = user?.id && !quiet ? await earlierVersions(supabase, rows.map((row) => row.id)).catch(() => new Map()) : new Map();
     const blob = await exportSurveyJob({
       project, documents: rows, categoryOf: transferCategory,
       pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
@@ -3328,11 +3355,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         const doc = asItCame ? await readStored(row, asItCame) : await (readDocument || readStored)(row);
         const { markers, blobs } = await markersWithWaitingMedia(row.id, doc.markers, user?.id);
         blobs.forEach((blob, path) => waiting.set(path, blob));
-        return { ...doc, markers };
+        return { ...doc, markers, earlierIds: earlier.get(row.id) };
       },
     });
-    const left = ownPagesWords(stayed, appName);
-    if (left && !quiet) showToast(left, 'warn');
+    if (!quiet) {
+      const left = [ownPagesWords(stayed, appName), await commentsStay(rows.map((row) => row.id))].filter(Boolean).join(' ');
+      if (left) showToast(left, 'warn');
+    }
     return blob;
   };
   // What would be in a job file of these drawings, with no file to keep.

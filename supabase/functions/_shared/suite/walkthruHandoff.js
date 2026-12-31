@@ -43,6 +43,8 @@ export const PLOT_JOB_META = 'suite.plotJob';
 export const FILED_AS_META = 'suite.filedAs';
 // The devices each walk put in a document, by walk id, so one deleted in Survey stays out.
 export const WALK_DEVICES_META = 'suite.walkDevices';
+/** { [walk id]: { [page number]: the walk's own id for that page } }: a job file says which page of the walk each page is (sourcePages.js, cameFromWalk). */
+export const WALK_PAGES_META = 'suite.walkPages';
 /** When the last send of each walk or job was made, by its id, so an older one opened later is asked about (olderSend.js). */
 export const SENT_AT_META = 'suite.sentAt';
 /** The Project the last send put this drawing in. In another one now, somebody moved it (movedDrawings.js). */

@@ -33,7 +33,7 @@ export async function readDrawnMarks(supabase, walkthroughId) {
   const nameOf = (mark, first) => { if (!first || named.has(first)) return mark; named.add(first); return { ...mark, id: first }; };
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await db.from('annotations')
-      .select(`id, floor_id, page_index, kind, stroke, created_at${walk.data?.copied_from ? ', copied_from' : ''}`)
+      .select(`id, floor_id, page_index, kind, stroke, version, created_at${walk.data?.copied_from ? ', copied_from' : ''}`)
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null)
       .order('created_at').order('id').range(from, from + PAGE - 1);
     if (error) throw new Error(`Could not read the walk's marks: ${error.message || error}`);

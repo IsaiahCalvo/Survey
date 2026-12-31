@@ -1378,7 +1378,7 @@ export default function ProjectsFolderTree({
               setFileMenu((cur) => (cur && cur.id === f.id ? null : { id: f.id, rect }));
             }}
             className="hub-icon-btn"
-            aria-label="More" {...tip('More')}
+            aria-label="More" aria-description={f.name} {...tip('More')}
           ><Icon name="more" size={14} /></button>
         )}
       </div>
@@ -1585,7 +1585,7 @@ export default function ProjectsFolderTree({
                           setTeamMenu((cur) => (cur && cur.id === p.id ? null : { id: p.id, rect }));
                         }}
                         className="hub-icon-btn"
-                        aria-label="More" {...tip('More')}
+                        aria-label="More" aria-description={p.name} {...tip('More')}
                       ><Icon name="more" size={14} /></button>
                     )}
                   </div>
@@ -1869,7 +1869,7 @@ export default function ProjectsFolderTree({
                                   setFileMenu((cur) => (cur && cur.id === f.id ? null : { id: f.id, rect }));
                                 }}
                                 className="hub-icon-btn"
-                                aria-label="More" {...tip('More')}
+                                aria-label="More" aria-description={f.name} {...tip('More')}
                               ><Icon name="more" size={14} /></button>
                             )}
                           </div>
@@ -2127,7 +2127,7 @@ export default function ProjectsFolderTree({
                                   setTeamMenu((cur) => (cur && cur.id === p.id ? null : { id: p.id, rect }));
                                 }}
                                 className="hub-icon-btn"
-                                aria-label="More" {...tip('More')}
+                                aria-label="More" aria-description={p.name} {...tip('More')}
                               ><Icon name="more" size={14} /></button>
                             )}
                           </div>
@@ -2411,7 +2411,7 @@ export default function ProjectsFolderTree({
                     setTeamMenu((cur) => (cur && cur.id === p.id ? null : { id: p.id, rect }));
                   }}
                   className="hub-icon-btn"
-                  aria-label="More" {...tip('More')}
+                  aria-label="More" aria-description={p.name} {...tip('More')}
                 ><Icon name="more" size={14} /></button>
               )}
             </div>
@@ -2577,7 +2577,7 @@ export default function ProjectsFolderTree({
                           setFileMenu((cur) => (cur && cur.id === f.id ? null : { id: f.id, rect }));
                         }}
                         className="hub-icon-btn"
-                        aria-label="More" {...tip('More')}
+                        aria-label="More" aria-description={f.name} {...tip('More')}
                       ><Icon name="more" size={14} /></button>
                     )}
                   </div>

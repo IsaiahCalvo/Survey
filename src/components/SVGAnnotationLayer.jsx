@@ -10700,7 +10700,8 @@ const SVGAnnotationLayerBody = memo(({
                   onContextMenu={onEdgeContextMenu}
                 />
               )}
-              {/* Midsegment handles insert one point, then use the normal vertex drag.
+              {/* Midsegment handles insert one point, pick it (Delete takes it back
+                  off, not the whole mark), then use the normal vertex drag.
                   Hidden while a corner is being dragged (they would trail the
                   old outline) and on sides too short to fit one beside the
                   corner dots. */}
@@ -10711,7 +10712,7 @@ const SVGAnnotationLayerBody = memo(({
                 const onCurve = splineStep ? splineSpanMidpoint(worldPoints, splineStep, i) : null;
                 const x = onCurve ? onCurve.x : (wp.x + next.x) / 2;
                 const y = onCurve ? onCurve.y : (wp.y + next.y) / 2;
-                return <g key={`insert-vertex-${i}`} role="button" aria-label="Add vertex" data-add-vertex={i} onPointerDown={(e) => { e.stopPropagation(); handleHandlePointerDown(e, `insert-vertex-${i}`); }} style={{ cursor: 'crosshair', pointerEvents: 'auto' }}>
+                return <g key={`insert-vertex-${i}`} role="button" aria-label="Add vertex" data-add-vertex={i} onPointerDown={(e) => { e.stopPropagation(); setFocusedPolyVertex({ annotationIndex: selectedIndex, vertexIndex: (i + 1) * (splineStep || 1) }); handleHandlePointerDown(e, `insert-vertex-${i}`); }} style={{ cursor: 'crosshair', pointerEvents: 'auto' }}>
                   <circle cx={x} cy={y} r={vTouchHitR || vHandleR * 2} fill="transparent" />
                   <circle cx={x} cy={y} r={vHandleR * 0.75} fill={HANDLE_FILL} stroke={HANDLE_RING} strokeWidth={vHandleIs} />
                   <path d={`M ${x - vHandleR * 0.35} ${y} H ${x + vHandleR * 0.35} M ${x} ${y - vHandleR * 0.35} V ${y + vHandleR * 0.35}`} stroke={HANDLE_RING} strokeWidth={vHandleIs} pointerEvents="none" />

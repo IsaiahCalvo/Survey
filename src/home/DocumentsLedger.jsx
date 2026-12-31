@@ -1455,7 +1455,7 @@ export default function DocumentsLedger({
       type="button"
       onClick={(e) => openDocMenu(e, d)}
       className="hub-icon-btn"
-      aria-label="More" {...tip('More')}
+      aria-label="More" aria-description={d.name} {...tip('More')}
     ><Icon name="more" size={14} /></button>
   );
   /* UX 2026-09-22: an unchecked box has no fill, so its edge is the whole
@@ -1983,7 +1983,7 @@ export default function DocumentsLedger({
                         onClick={(e) => openDocMenu(e, d)}
                         onDoubleClick={(e) => e.stopPropagation()}
                         className="hub-icon-btn"
-                        aria-label="More" {...tip('More')}
+                        aria-label="More" aria-description={d.name} {...tip('More')}
                       ><Icon name="more" size={14} /></button>
                     </div>
                   </div>

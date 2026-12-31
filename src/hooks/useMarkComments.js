@@ -8,9 +8,10 @@
 // Realtime subscriptions and pause while the browser tab is hidden.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient.js';
-import { listCommentPeople, listMarkComments, mapCommentRow, mergeComment, saveCommentSheets } from '../services/markComments.js';
-import { commentMoves, seenCommentSheets, setCommentRows, useCommentSheets } from '../services/commentSheets.js';
+import { listCommentPeople, listMarkComments, mapCommentRow, mergeComment, saveCommentSheets, savePinTurns } from '../services/markComments.js';
+import { commentMoves, seenCommentSheets, seenPinTurns, setCommentRows, useCommentSheets } from '../services/commentSheets.js';
 import { commentSheetChanges, noteCommentSheets, placeComments } from '../utils/commentSheets.js';
+import { notePinTurns, pinTurnChanges, turnPins } from '../utils/pinTurns.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
 import { listenToRows } from '../services/rowNotes.js';
 import { createVisibilityGatedSubscription } from '../utils/realtimePolicy.js';
@@ -138,7 +139,11 @@ export function useMarkComments(documentId, { enabled = true } = {}) {
   const placed = useMemo(() => {
     const seen = seenCommentSheets(documentId);
     if (sheets.settled) noteCommentSheets(comments, sheets.keys, seen);
-    return placeComments(comments, sheets.keys, seen, commentMoves(documentId));
+    const onPages = placeComments(comments, sheets.keys, seen, commentMoves(documentId));
+    // A pin turns with its page (utils/pinTurns.js).
+    const turned = seenPinTurns(documentId);
+    if (sheets.settled) notePinTurns(onPages, sheets.turns, turned);
+    return turnPins(onPages, sheets.turns, turned);
   }, [comments, sheets, documentId]);
   useEffect(() => { if (status === 'ready') setCommentRows(documentId, comments); }, [documentId, comments, status]);
   // Once the pages have settled, say so in the database, for everything that
@@ -150,9 +155,11 @@ export function useMarkComments(documentId, { enabled = true } = {}) {
       if (Object.keys(change.keys).length || (change.moved && sheets.canEdit)) {
         saveCommentSheets(supabase, documentId, { sheets: sheets.keys, keys: change.keys });
       }
+      const pins = pinTurnChanges(placed, sheets.turns, seenPinTurns(documentId), { canEdit: sheets.canEdit });
+      if (Object.keys(pins).length) savePinTurns(supabase, documentId, pins);
     }, 600);
     return () => clearTimeout(timer);
-  }, [documentId, comments, status, sheets]);
+  }, [documentId, comments, placed, status, sheets]);
 
   return { comments: placed, people, status, applyLocal, reload };
 }
