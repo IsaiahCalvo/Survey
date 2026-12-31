@@ -32,6 +32,7 @@
 
 import { IndexeddbPersistence } from 'y-indexeddb';
 import * as Y from 'yjs';
+import { browserKeepsNothing } from '../../utils/browserKeepsNothing.js';
 import { attachStorageFailureDetector } from './storageFailureDetector.js';
 
 // Origin tag for BroadcastChannel-applied updates.
@@ -64,6 +65,8 @@ export function attachLifecycle(ydoc, documentId, options) {
     !navigator.locks ||
     typeof BroadcastChannel === 'undefined'
   ) {
+    // A browser set to keep no site data: say so, work is on the server only.
+    if (typeof window !== 'undefined' && browserKeepsNothing(window)) onStorageState({ code: 'invalid_state', role: 'unknown' });
     return {
       detach: () => {},
       role: () => 'unknown',

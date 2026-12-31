@@ -28,6 +28,9 @@ import { failureWords } from '../utils/failureWords.js';
 import { usesAccountsPage } from '../utils/kalvoeAccounts.js';
 import BrowserSignInWait from './BrowserSignInWait.jsx';
 import AccountsHandOff from './AccountsHandOff.jsx';
+import { browserKeepsNothing, KEEPS_NOTHING_MESSAGE } from '../utils/browserKeepsNothing.js';
+
+const BROWSER_KEEPS_NOTHING = browserKeepsNothing();
 
 // Each opening gets a fresh form, including the password fields and challenge.
 // It leaves as it came: the card shrinks and the dim fades (MotionPresence).
@@ -376,7 +379,7 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
         </div>
 
         <BrowserSignInWait />
-        {error && <div ref={noticeRef} role="alert" className="auth-error">{error}</div>}
+        {(error || BROWSER_KEEPS_NOTHING) && <div ref={noticeRef} role="alert" className="auth-error">{error || KEEPS_NOTHING_MESSAGE}</div>}
         {(message || (mode === 'login' && !error && reason)) && (
           <div ref={noticeRef} role="status" className="auth-message">{message || reason}</div>
         )}

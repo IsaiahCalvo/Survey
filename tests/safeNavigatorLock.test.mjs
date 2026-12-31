@@ -64,3 +64,19 @@ test('a lock wanted only if free never throws inside the browser callback', asyn
   await assert.rejects(createSafeNavigatorLock(never, locksWith({}))('auth', 0, async () => { throw new Error('refused'); }), /refused/);
   await inside;
 });
+
+test('a browser that refuses every lock still lets the sign-in go on, once', async () => {
+  const refused = () => Promise.reject(new DOMException('The request was denied.', 'SecurityError'));
+  const navigatorObject = { locks: { request: refused } };
+  let ran = 0;
+  const run = async () => { ran += 1; return 'in'; };
+  const lock = createSafeNavigatorLock(refused, navigatorObject);
+  assert.equal(await lock('auth', 5000, run), 'in');
+  assert.equal(await lock('auth', 0, run), 'in');
+  assert.equal(ran, 2);
+  // An error of the work itself is not the browser's no: it isn't run again.
+  let tries = 0;
+  const failing = createSafeNavigatorLock((name, wait, callback) => callback(), navigatorObject);
+  await assert.rejects(failing('auth', 5000, async () => { tries += 1; throw new DOMException('no', 'SecurityError'); }), /no/);
+  assert.equal(tries, 1);
+});
