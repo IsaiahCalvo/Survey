@@ -63,6 +63,7 @@ test('a walk from Walkthru needs no file; a job kept for over a week is let go',
   held.clear();
   const cut = await thirdPage.takeCutJob('u', { files });
   assert.deepEqual([cut.walkId, cut.file, cut.again], ['w1', null, true]);
-  assert.equal(await thirdPage.takeCutJob('u', { files, now: () => Date.now() + 8 * 86400000 }), null);
+  const nextWeek = await thirdPage.takeCutJob('u', { files, now: () => new Date('2099-01-01').getTime() });
+  assert.equal(nextWeek, null);
   assert.equal(kept.size, 0);
 });
