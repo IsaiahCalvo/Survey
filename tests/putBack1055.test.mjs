@@ -49,6 +49,8 @@ test('what the crew puts back goes to Plot, named as put back, until the job com
     const [item] = (await back()).items;
     assert.deepEqual([item.tag, item.location, item.notes, item.position], ['C-1', 'Lobby', 'Walk note.', { x: 0.25, y: 0.5 }]);
     assert.deepEqual([...item.undone].sort(), ['location', 'notes', 'spot', 'tag', 'wing']);
+    // Which notes were this crew's, so Plot never takes another crew's for one of them.
+    assert.deepEqual(item.was.toldNotes, time ? ['Crew note', 'Walk note.'] : ['Crew note']);
   }
 
   // Plot took the Tag and sends the job again: that file holds everything up to then.
@@ -65,6 +67,31 @@ test('only what was told goes again, beside what the crew changes next', async (
   assert.deepEqual([item.tag, item.location, item.undone], ['C-1', 'Crew room', ['tag']]);
   assert.equal('position' in item, false);
   assert.equal('notes' in item, false);
+});
+
+test('a device the crew deleted, told, and brings back goes whole, until the job comes with it', async () => {
+  const came = send();
+  const { doc, back } = drawing(came);
+  doc.plotJob.devices = { [came.suiteId]: ['C-1', 'B01', ...(came.suiteWalkBaseline.from ? [came.suiteWalkBaseline.from] : [])] };
+  doc.sentAt = { 'job-1': 'first' };
+  assert.deepEqual((await back()).items, []);
+  delete doc.markers.m;
+  const deleted = await back();
+  assert.deepEqual([deleted.items, deleted.removed.map((one) => one.suiteId)], [[], [came.suiteId]]);
+
+  doc.markers.m = { ...came, location: 'Crew room' };
+  for (let time = 0; time < 2; time += 1) {
+    const { items: [item], removed } = await back();
+    assert.equal(removed, undefined);
+    assert.deepEqual([item.back, item.tag, item.location, item.notes, item.position], [true, 'C-1', 'Crew room', 'Walk note.', { x: 0.25, y: 0.5 }]);
+    // What Plot's file said too is no change, so a Plot that never deleted it asks about the room alone.
+    assert.deepEqual([...item.undone].sort(), ['notes', 'spot', 'tag', 'wing']);
+  }
+
+  doc.sentAt = { 'job-1': 'second' };
+  doc.markers.m = came;
+  const after = (await back()).items;
+  assert.ok(after.every((item) => !item.back));
 });
 
 test('a word the crew takes off is told as taken off', async () => {
