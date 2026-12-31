@@ -23,6 +23,16 @@ test('a curved Polylength writes one caption for each clicked side', () => {
   assert.ok(Math.abs(polylineLengthPt(mark.points) - 2 * side) < 1);
 });
 
+test('a side too short for its words shows them beside it, and only the total says there is no scale', () => {
+  const mark = (length) => ({ type: 'polyline', left: 0, top: 0, points: [{ x: 0, y: 50 }, { x: length, y: 50 }], data: { measure: { kind: 'polylength' } } });
+  const [long] = measureSegmentCaptions(mark(144), null);
+  assert.deepEqual([long.text, long.place, long.y], ['2 in', 'inline', 50]);
+  const [short] = measureSegmentCaptions(mark(20), null);
+  assert.equal(short.place, 'above');
+  assert.ok(short.y < 45, 'beside the line, not on it');
+  assert.match(buildMeasureLabel(mark(20), null).text, /\(no scale\)/);
+});
+
 test('an angle drawn with Curve on reads the angle between its clicked arms', () => {
   const straight = { ...curved('angle'), points: corners, data: { measure: { kind: 'angle' } } };
   assert.equal(buildMeasureLabel(curved('angle'), null).text, buildMeasureLabel(straight, null).text);
