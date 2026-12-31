@@ -105,7 +105,8 @@ const goingFor = (kept) => {
  * @param {(drive: string, ask: { signal: AbortSignal }) => Promise<boolean | void>} o.connect called inside the press;
  *   false when the page is leaving for the sign-in
  * @param {(host: HTMLElement, drive: string) => (void | (() => void))} [o.connectHelp] under the Connect button
- * @param {Record<string, { company: string, name: string }>} o.drives by a place's `drive`
+ * @param {Record<string, { company: string, name: string, hint?: string }>} o.drives by a place's `drive`.
+ *   `hint` is said over Connect where a sign-in does not last (Plot's Microsoft one)
  * @param {string} o.kinds the files this app opens, as it says them: "PDF, Excel or Visio"
  * @param {Record<string, string>} o.kindWords by a row's `kind`, for a screen reader
  * @param {Record<string, string>} o.icons markup by icon name and by row kind, plus search, back and clear
@@ -275,7 +276,7 @@ export function mountFileBrowser({ body, foot }, o) {
       const only = error?.only;
       replaceList(message(
         error?.again && !only ? `Your ${drive.company} sign-in has ended` : only ? `${here().name} needs one more yes` : `See your ${drive.name} files here`,
-        only ? `Say yes to ${here().name} on ${drive.company}’s page. The rest of your files work without it.` : `Connect ${drive.company} once. You stay signed in.`,
+        only ? `Say yes to ${here().name} on ${drive.company}’s page. The rest of your files work without it.` : drive.hint || `Connect ${drive.company} once. You stay signed in.`,
         button, help));
       undoHelp = o.connectHelp?.(help, here().drive) || null;
       return;
