@@ -17,8 +17,9 @@ export const SURVEY = {
   sheet: '.mobile-tool-sheet, [role=dialog], [role=menu], [role=listbox], .survey-surface-in, [data-floating]',
 };
 
-/** A finger, as Chromium's own touch events. */
+/** A finger, as Chromium's own touch events. Other engines can only tap. */
 export async function finger(page) {
+  if (page.context().browser()?.browserType().name() !== 'chromium') return { tap: async (x, y, after = 420) => { await page.touchscreen.tap(x, y); await wait(after); } };
   const cdp = await page.context().newCDPSession(page);
   const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id, radiusX: 8, radiusY: 8 })) });
   const tap = async (x, y, after = 420) => { await send('touchStart', [[x, y]]); await wait(35); await send('touchEnd', []); await wait(after); };
