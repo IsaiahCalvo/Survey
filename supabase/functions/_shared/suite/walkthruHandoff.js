@@ -837,6 +837,34 @@ function walkSaidToPlot(node, base, walkCameAt) {
   return there > here ? { ...base.walk, location: said.location, note: said.note } : base.walk;
 }
 
+/**
+ * The photos and voice notes already brought, and what each sender last had on this device (deviceMedia.js). Plot says
+ * what the walk had when it came there (KAL-1055):
+ *   - later than here: one the walker moves or deletes next comes off here too when the walk comes by itself, and one
+ *     it took off before counts as Plot's until deviceMedia.js has read this job, so it comes off now;
+ *   - before it came here: one the walk has moved or deleted since doesn't come back with Plot's job.
+ */
+function mediaBefore(node, marker, walkCameAt, jobId) {
+  const { media, mediaFrom: from, mediaOff } = marker?.suiteWalkBaseline || {};
+  const kept = { ...(Array.isArray(media) ? { media } : {}), ...(from ? { mediaFrom: from } : {}), ...(mediaOff ? { mediaOff } : {}) };
+  const said = node.walk_said;
+  // No list is kept for a device the walk came with and had nothing on.
+  const here = from?.[said?.id] || (marker ? [] : null);
+  const [there, came] = [Date.parse(said?.mediaAt), Date.parse(walkCameAt?.[said?.id] || '')];
+  if (!said?.media) return kept;
+  const withJob = (ids) => (ids.length && jobId ? { [jobId]: [...new Set([...(from?.[jobId] || []), ...ids])] } : {});
+  if (!(came >= there)) return { ...kept, mediaFrom: { ...from, ...withJob((here || []).filter((key) => !said.media.includes(key))), [said.id]: said.media } };
+  const old = here && came > there ? said.media.filter((key) => !here.includes(key)) : [];
+  if (!old.length) return kept;
+  const has = new Set((Array.isArray(marker.note?.media) ? marker.note.media : []).map((item) => item?.sourceId || item?.id));
+  const never = old.filter((key) => !media?.includes(key) && !has.has(key));
+  return {
+    media: [...(media || []), ...never],
+    mediaFrom: { ...from, ...withJob(old) },
+    ...(mediaOff || never.length ? { mediaOff: { ...mediaOff, ...Object.fromEntries(never.map((key) => [key, said.id])) } } : {}),
+  };
+}
+
 /** The same note, though one app keeps a blank line between its parts and another doesn't. */
 const sameNote = (a, b) => (a ?? '').replace(/\n\s*\n/g, '\n') === (b ?? '').replace(/\n\s*\n/g, '\n');
 
@@ -1317,9 +1345,7 @@ export function buildWalkMarkers(input) {
           // The Category a send gave it, to know one picked in Survey from it.
           ...(given ? { category: given } : {}),
           // The photos and voice notes already brought (deviceMedia.js).
-          ...(Array.isArray(priorBaseline?.media) ? { media: priorBaseline.media } : {}),
-          ...(priorBaseline?.mediaFrom ? { mediaFrom: priorBaseline.mediaFrom } : {}),
-          ...(priorBaseline?.mediaOff ? { mediaOff: priorBaseline.mediaOff } : {}),
+          ...mediaBefore(node, prior.marker, walkCameAt, clean(jobId)),
         },
         checklistResponses: answers.checklistResponses,
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
@@ -1347,6 +1373,7 @@ export function buildWalkMarkers(input) {
         ...(fromWalkApp ? { walk: walkBaselineOf(fromWalk, incomingNoteText) } : {}),
         ...(bounds && !clean(node.origin_page_id) ? { spot: walkSpotOf(bounds, pageNumber) } : {}),
         ...(clean(node.origin_page_id) ? { answers: answers.brought } : {}),
+        ...mediaBefore(node, null, walkCameAt, null),
         ...(clean(node.id) ? { from: clean(node.id) } : {}),
         ...takenByPlot(node, null).seen,
       },

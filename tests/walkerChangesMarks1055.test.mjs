@@ -93,3 +93,24 @@ test('several job files opened as one add up', () => {
   const joined = joinJobResults([{ documents: [], marksChanged: 1, goneMarks: 2 }, { documents: [], marksChanged: 2 }]);
   assert.deepEqual([joined.marksChanged, joined.goneMarks], [3, 2]);
 });
+
+test('a text box moved by one side and recoloured by the other keeps its size', () => {
+  const words = (x, color = '#ff0000') => ({ id: 't', pageId: 'p1', shape: 'text', text: 'Confirm height', color, points: [{ x, y: 0.1 }], box: [{ x, y: 0.1 }, { x: x + 0.2, y: 0.1 }, { x: x + 0.2, y: 0.2 }, { x, y: 0.2 }], style: { fontSize: 12, padding: 2 } });
+  const green = { fill: 'rgba(0, 128, 0, 1)', stroke: 'rgba(0, 128, 0, 1)' };
+  const size = ({ left, top, width, height }) => [left, top, width, height].map((side) => Math.round(side * 100) / 100);
+
+  const crewColours = drawing();
+  crewColours.send([words(0.1)]);
+  const [left, top, width, height] = size(crewColours.objects()[0]);
+  crewColours.edit(0, green);
+  assert.deepEqual(crewColours.send([words(0.3)]), [0, 1]);
+  assert.deepEqual(size(crewColours.objects()[0]), [left + 200, top, width, height]);
+  assert.match(crewColours.objects()[0].fill, /^rgba\(0, 128, 0/);
+
+  const crewMoves = drawing();
+  crewMoves.send([words(0.1)]);
+  crewMoves.edit(0, { left: left + 50 });
+  assert.deepEqual(crewMoves.send([words(0.1, '#0000ff')]), [0, 1]);
+  assert.deepEqual(size(crewMoves.objects()[0]), [left + 50, top, width, height]);
+  assert.match(crewMoves.objects()[0].fill, /^rgba\(0, 0, 255/);
+});
