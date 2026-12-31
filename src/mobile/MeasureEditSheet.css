@@ -10,3 +10,6 @@
 /* "Background" whole, and a flat line needs less room over the rows. */
 .measure-sheet .mobile-tool-sheet__seg.is-compact { width: 188px; }
 .measure-sheet .mobile-tool-sheet__preview[data-preview='caption'] { height: 64px; }
+/* In a color's circle: the line it follows, or a slash for none. */
+.measure-sheet__dash { width: 13px; height: 2.5px; border-radius: 2px; }
+.measure-sheet__dash.is-slash { width: 16px; transform: rotate(-45deg); }

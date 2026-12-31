@@ -78,11 +78,9 @@ const SEGMENT_PLACE_TIPS = Object.freeze({
   above: 'Each side\u2019s length beside the side',
 });
 
-/** In a swatch's circle: the line's own colour, or none at all. */
+/** In a swatch's circle: the line's own color, or none at all. */
 const LineGlyph = ({ color, slash = false }) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" focusable="false">
-    <path d={slash ? 'M3 13L13 3' : 'M2 8H14'} />
-  </svg>
+  <span className={`measure-sheet__dash${slash ? ' is-slash' : ''}`} style={{ background: color }} aria-hidden="true" />
 );
 
 // Add / Edit scale opens Set page scale in a short form. Loaded on first use,

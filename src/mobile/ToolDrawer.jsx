@@ -102,6 +102,10 @@ const MEASURE_LABELS = {
 };
 const MEASURE_SAMPLES = { wallArea: 'wall' };
 
+// What a tool draws with until it has a color of its own.
+const NEW_LINE_COLOR = '#ff0000';
+const NEW_FILL_COLOR = '#ffffff';
+
 export const toHexColor = (value, fallback = '#d8a84e') => {
   const source = String(value || '').trim();
   if (/^#[0-9a-f]{6}$/i.test(source)) return source;
@@ -509,8 +513,8 @@ export function toolSettings(api, tool, drawer) {
   const hasFillSheet = FILL_TOOLS.has(tool);
   const shapeSection = hasFillSheet ? textShapeColorSection : 'stroke';
   const shapeColor = shapeSection === 'fill'
-    ? toHexColor(api.fillColor, '#ffffff')
-    : toHexColor(api.strokeColor, '#ff0000');
+    ? toHexColor(api.fillColor, NEW_FILL_COLOR)
+    : toHexColor(api.strokeColor, NEW_LINE_COLOR);
   const applyShapeColor = (color) => {
     if (shapeSection === 'fill') {
       api.handleFillColorChange?.(color);
@@ -649,9 +653,9 @@ export function toolSettings(api, tool, drawer) {
   // The live preview at the top of the sheet: what the tool will draw.
   const share = (percent) => Math.max(0, Math.min(1, (percent ?? 100) / 100));
   const samplePaint = {
-    stroke: toHexColor(api.strokeColor, '#ff0000'),
+    stroke: toHexColor(api.strokeColor, NEW_LINE_COLOR),
     strokeOpacity: share(api.strokeOpacity),
-    fill: toHexColor(api.fillColor, '#ffffff'),
+    fill: toHexColor(api.fillColor, NEW_FILL_COLOR),
     fillOpacity: hasFillSheet ? share(api.fillOpacity) : 0,
     width: api.strokeWidthInputValue,
     lineStyle: showBorderStyle ? lineStyleValue || 'solid' : 'solid',
@@ -717,7 +721,7 @@ export function toolSettings(api, tool, drawer) {
       ? {
         title: 'Color',
         tabs: paintTabs,
-        color: toHexColor(api.fillColor, '#ffffff'),
+        color: toHexColor(api.fillColor, NEW_FILL_COLOR),
         opacity: Math.max(0, Math.min(1, (api.fillOpacity ?? 100) / 100)),
         showOpacity: typeof api.handleFillOpacityChange === 'function',
         firstPreset: 'transparent',
@@ -732,7 +736,7 @@ export function toolSettings(api, tool, drawer) {
         ? {
           title: 'Color',
           tabs: paintTabs,
-          color: toHexColor(api.strokeColor, '#ff0000'),
+          color: toHexColor(api.strokeColor, NEW_LINE_COLOR),
           opacity: Math.max(0, Math.min(1, (api.strokeOpacity ?? 100) / 100)),
           showOpacity: typeof api.handleStrokeOpacityChange === 'function',
           firstPreset: 'transparent',
