@@ -118,6 +118,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('fileWatcher:error', subscription);
   },
 
+  // KAL-1078: a sign-in in the person's own browser (src/electron/browserSignIn.cjs).
+  browserSignIn: {
+    start: () => ipcRenderer.invoke('signIn:start'),
+    open: (url) => ipcRenderer.invoke('signIn:open', url),
+    openConsent: (url) => ipcRenderer.invoke('signIn:openConsent', url),
+    cancel: () => ipcRenderer.invoke('signIn:cancel'),
+  },
+
   // Live sheet sign-in: the main process reads the consent window's last page
   // (src/electron/sheetSyncConsent.cjs). The code is saved below, where the
   // connect loop looks; this tells the app about a refusal or error too.

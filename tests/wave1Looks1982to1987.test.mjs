@@ -43,7 +43,7 @@ test('#1984: suite action menus slide in at --motion-menu, fade out at --motion-
 test('#1984: the Share / Export menu stays for its exit, marked closing, inert', () => {
   const jsx = read('src/components/ExportMenu.jsx');
   assert.match(jsx, /import \{ exitMs \} from '\.\.\/utils\/motion\.js';/);
-  assert.match(jsx, /setTimeout\(\(\) => setPresence\('closed'\), exitMs\('menu'\)\)/);
+  assert.match(jsx, /afterExit\(\(\) => setPresence\('closed'\), exitMs\('menu'\)\)/);
   assert.match(jsx, /\(open \|\| closing\) && \(/);
   assert.match(jsx, /'data-motion-state': 'closing', 'data-motion-kind': 'menu', 'aria-hidden': 'true', inert: true/);
 });

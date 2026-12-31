@@ -64,3 +64,26 @@ test('Unlink asks first and says what stops working (#2564)', async () => {
   assert.ok(settings.indexOf('askConfirm(unlinkConfirmWords(row))') < settings.indexOf('await msLogout()'));
   assert.ok(settings.includes('askConfirm(unlinkConfirmWords(row))'));
 });
+
+// KAL-1053: a OneDrive or Google Drive connected in New / Import, in Save to
+// OneDrive… or in another Kal Voe app is kept by the server. Settings read only
+// its own link and said "Not linked" while OneDrive worked.
+test('a drive the server keeps shows as linked, and Unlink lets it go', async () => {
+  const { linkedAccountRows, unlinkConfirmWords } = await import('../src/components/linkedAccountsModel.js');
+  const email = { provider: 'email', identity_id: 'e' };
+  const googleId = { provider: 'google', identity_id: 'g', identity_data: { email: 'me@gmail.test' } };
+  const drives = { microsoft: { connected: true, email: 'me@corp.test' }, google: { connected: true, email: 'me@gmail.test' } };
+  const [, ms, google] = linkedAccountRows({ user: {}, identities: [email], drives });
+  assert.deepEqual([ms.state, ms.action, ms.unlinkBlocked, ms.status], ['linked', 'unlink', false, 'Linked as me@corp.test · OneDrive']);
+  assert.deepEqual([google.state, google.action, google.unlinkBlocked, google.status], ['linked', 'unlink', false, 'Linked as me@gmail.test · Google Drive']);
+  assert.equal(unlinkConfirmWords(google).message, 'You won’t be able to open your Google Drive files until you link it again.');
+  assert.equal(linkedAccountRows({ user: {}, identities: [email, googleId], drives })[2].status, 'Linked as me@gmail.test · sign-in and Google Drive');
+  // The only sign-in stays, but its drive can still be let go.
+  assert.equal(linkedAccountRows({ user: {}, identities: [googleId], drives })[2].unlinkBlocked, false);
+  assert.equal(linkedAccountRows({ user: {}, identities: [googleId], drives: {} })[2].unlinkBlocked, true);
+  for (const identities of [[email], [email, googleId]]) {
+    assert.deepEqual(linkedAccountRows({ user: {}, identities, drives: { checking: true } }).slice(1).map((r) => r.state), ['checking', 'checking']);
+    assert.deepEqual(linkedAccountRows({ user: {}, identities, drives: { failed: true } }).slice(1).map((r) => r.action), ['retry', 'retry']);
+  }
+  assert.match(settings, /driveCall\('disconnect'/);
+});

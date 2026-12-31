@@ -13,6 +13,58 @@ const TOOLS = { rectangle: 'r', ellipse: 'o', line: 'l', arrow: 'a', counter: 'c
 
 export default [
   {
+    name: 'a half-drawn path stays through Home and zoom, and is finished when its page is scrolled far away', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('marks'); const doc = await t.makeDoc(user, { name: `Half far ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(30) }); const page = await t.openWindow({ user });
+      await t.openDoc(page, doc); const checks = {}; let n = 0; const scroll = async (dy) => { await page.mouse.move(700, 500); for (let i = 0; i < 20; i += 1) { await page.mouse.wheel(0, dy); await t.wait(40); } };
+      const go = async (label, away, back, left) => {
+        const before = (await t.marks(page)).length; if (!await t.button(page, 'Polyline').isVisible().catch(() => false)) { await t.button(page, 'Shapes').first().click(); await t.wait(300); } await t.button(page, 'Polyline').first().click(); await t.wait(300);
+        for (const [x, y] of [[0.2, 0.3 + 0.12 * n], [0.4, 0.4 + 0.12 * n]]) { const a = await t.at(page, x, y); await page.mouse.click(a.x, a.y); await t.wait(320); }
+        n += 1; await away(); await t.wait(1200); await back(); await t.wait(1200); checks[`${label}: ${left ? 'still being drawn' : 'finished'}`] = Boolean(await page.locator('[data-poly-draft-action]').count()) === left;
+        await t.key(page, 'Enter', 400); checks[`${label}: one mark more`] = (await t.marks(page))?.length === before + 1; await t.key(page, 'Escape', 200);
+      };
+      await go('scroll', () => scroll(1000), () => scroll(-1000), false);
+      await go('Home', () => page.getByText('Home', { exact: true }).first().click(), () => page.getByText(/^Half far \d/).filter({ visible: true }).first().click(), true);
+      await go('zoom', async () => { for (let i = 0; i < 6; i += 1) await t.key(page, 'Control+=', 200); }, () => t.key(page, 'Control+0', 500), true);
+      return t.share(checks);
+    },
+  },
+  {
+    // One slip onto another tool used to lose every corner, with no Undo.
+    name: 'a half-drawn path is kept when another tool is picked', kind: 'works',
+    async run(t) {
+      const { page, doc } = await setup(t, 'half'); const checks = {}; const count = async () => (await t.marks(page)).length;
+      const arm = async (group, tool) => { if (!await t.button(page, tool).isVisible().catch(() => false)) { await t.button(page, group).first().click(); await t.wait(350); } await t.button(page, tool).first().click(); await t.wait(350); };
+      const TRIED = [['Shapes', 'Polyline', 3], ['Shapes', 'Polyline', 1], ['Shapes', 'Polygon', 3], ['Shapes', 'Polygon', 2], ['Measure', 'Polylength', 3], ['Measure', 'Perimeter', 3], ['Measure', 'Area', 3], ['Measure', 'Angle', 2]];
+      let row = 0;
+      for (const [group, tool, corners] of TRIED) for (const next of ['p', 'v', group === 'Measure' ? 'Area' : 'Rectangle']) {
+        if (next === tool) continue;
+        await arm(group, tool); const before = await count(); const y = 0.1 + (row % 8) * 0.1; const x = 0.12 + (Math.floor(row / 8) % 3) * 0.28; row += 1;
+        for (const [dx, dy] of [[0, 0], [0.09, 0.05], [0.17, 0.01]].slice(0, corners)) { const a = await t.at(page, x + dx, y + dy); await page.mouse.click(a.x, a.y); await t.wait(320); }
+        if (next.length === 1) await t.key(page, next, 450); else await arm(group, next);
+        const keeps = corners >= (tool === 'Polyline' ? 2 : 3); const after = await count(); const label = `${tool}, ${corners} corners, then ${next}`;
+        checks[`${label}: ${after - before} mark${after - before === 1 ? '' : 's'}`] = after - before === (keeps ? 1 : 0);
+        checks[`${label}: a press elsewhere starts afresh`] = !(await page.locator('[data-poly-draft-action]').count());
+        if (keeps && next === 'v') { await t.key(page, 'Control+z', 450); checks[`${label}: Undo takes it back`] = await count() === before; await t.key(page, 'Control+Shift+z', 450); checks[`${label}: Redo brings it`] = await count() === after; }
+      }
+      const had = await t.marks(page); await t.settled(doc); await page.reload(); await t.drawn(page, 1500); checks['the same after a reload'] = t.sameMarks(had, await t.marks(page));
+      await t.picture(page, 'marks-half'); return t.share(checks);
+    },
+  },
+  {
+    name: 'closing the tab keeps a half-drawn path and words still being typed', kind: 'works',
+    async run(t) {
+      const { page, doc } = await setup(t, 'halfclose'); const checks = {}; const count = async () => (await t.marks(page)).length; const start = await count();
+      const close = async () => { await page.locator('[data-pdf-tab-id] button[aria-label^="Close "]').first().click(); await t.homeReady(page); await t.settled(doc); };
+      const open = async () => { await t.openDoc(page, doc); await t.wait(800); };
+      if (!await t.button(page, 'Polyline').isVisible().catch(() => false)) { await t.button(page, 'Shapes').first().click(); await t.wait(350); } await t.button(page, 'Polyline').first().click(); await t.wait(350);
+      for (const [x, y] of [[0.2, 0.2], [0.35, 0.3], [0.5, 0.2]]) { const a = await t.at(page, x, y); await page.mouse.click(a.x, a.y); await t.wait(320); }
+      await close(); await open(); checks[`the path (${await count() - start} new)`] = await count() - start === 1;
+      await t.key(page, 't'); await t.drag(page, await t.at(page, 0.2, 0.5), await t.at(page, 0.5, 0.6)); await page.keyboard.type('Half typed');
+      await close(); await open(); checks['the words'] = await page.locator('[data-svg-annotation-layer]').getByText('Half typed').count() > 0; return t.share(checks);
+    },
+  },
+  {
     name: 'every drag tool: drawn, kept after a reload, same paint', kind: 'works',
     async run(t) {
       const { page, doc } = await setup(t, 'tools');
@@ -191,7 +243,7 @@ export default [
       await page.keyboard.press('Escape'); await t.wait(300); await t.idle(page); checks['light on the page'] = (await words()) > 200;
       const spot = await t.at(page, 0.11, 0.21); await page.mouse.click(spot.x, spot.y); await t.wait(400);
       await page.getByRole('button', { name: /fill/i }).filter({ visible: true }).first().click(); await t.wait(400);
-      await page.getByRole('button', { name: /^(White|#fff(fff)?)$/i }).filter({ visible: true }).first().click(); await t.wait(400); await t.idle(page);
+      await page.getByRole('button', { name: /^(White\b|#fff)/i }).filter({ visible: true }).first().click(); await t.wait(400); await t.idle(page);
       checks['black on a white box'] = (await words()) < 40;
       // A double-click opens the words of a box that is already picked (as Drawboard).
       await page.mouse.click(spot.x, spot.y); await t.wait(700); await page.mouse.dblclick(spot.x, spot.y); await t.wait(700); checks['black while typing in it'] = (await typed()) < 40;

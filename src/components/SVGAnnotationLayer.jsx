@@ -3034,12 +3034,17 @@ const SVGAnnotationLayerBody = memo(({
     }
     return () => window.removeEventListener('blur', clearSmartInkPreview);
   }, [activeTool, endLiveStroke, resetSmartInk]);
-  // UX: changing the tool abandons an unfinished polygon / polyline draft. A
-  // half-placed run has no meaning under another tool, and leaving the
-  // rubber-band edge on screen would look like a stuck annotation. The measure
-  // tools share these two tools, so the kind of measure counts as the tool: a
-  // Perimeter's points once became the corners of the next Angle.
+  // UX: changing the tool finishes a polygon / polyline that has enough points,
+  // as Enter does: one slip onto another tool used to lose every corner, and
+  // Undo did not bring them back (KAL-1053, as Walkthru). One with too few is
+  // dropped, for it has no meaning under another tool. The measure tools share
+  // these two tools, so the kind of measure counts as the tool: a Perimeter's
+  // points once became the corners of the next Angle. The ref still holds the
+  // last render's finish, so the tool, the measure and the colours that drew
+  // the shape are the ones that save it.
+  const finishPolyDraftRef = useRef(null);
   useEffect(() => {
+    if (polyDraftRef.current) finishPolyDraftRef.current?.('finish', { select: false });
     polyDraftRef.current = null;
     setPolyDraft(null);
     setDrawSnapEndpoint(null);
@@ -3398,7 +3403,7 @@ const SVGAnnotationLayerBody = memo(({
   // only a POLYGON draft can be asked that — a polyline is a line and never
   // closes, so resolvePolyDraftFinish refuses 'close' on one. 'finish' ends the
   // shape where it stands: closed for the Polygon tool, open for Polyline.
-  const commitPolyDraft = useCallback((action = 'finish') => {
+  const commitPolyDraft = useCallback((action = 'finish', { select = true } = {}) => {
     const draft = polyDraftRef.current;
     if (!draft) return false;
     const resolved = resolvePolyDraftFinish(draft, action);
@@ -3460,7 +3465,7 @@ const SVGAnnotationLayerBody = memo(({
     const current = annotationsRef.current;
     // Same Drawboard contract as the drag-out shapes above: the finished
     // polygon / polyline is selected the instant it lands, tool still armed.
-    if (shouldAutoSelectAfterCommit(tool)) {
+    if (select && shouldAutoSelectAfterCommit(tool)) {
       justDrawnRef.current = { id: getAnnotationRenderIdentity(json).annotationId, tool: activeTool };
       selectAnnotation((current?.objects?.length || 0));
     }
@@ -3481,6 +3486,13 @@ const SVGAnnotationLayerBody = memo(({
     lineBorderStyle, onSaveAnnotations, pageNumber, polylineCurve, selectAnnotation, selectedModuleId,
     selectedSpaceId, spaces, strokeColor, strokeOpacity, strokeWidth, viewerId,
   ]);
+  // After the effect that reads it, on purpose: see finishPolyDraftRef above.
+  useEffect(() => { finishPolyDraftRef.current = commitPolyDraft; }, [commitPolyDraft]);
+  // A page scrolled far away is put away, and its draft went with it: finish
+  // that one too.
+  useEffect(() => () => {
+    if (polyDraftRef.current) finishPolyDraftRef.current?.('finish', { select: false });
+  }, []);
 
   const cancelPolyDraft = useCallback(() => {
     if (!polyDraftRef.current) return false;
@@ -3678,7 +3690,7 @@ const SVGAnnotationLayerBody = memo(({
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
-    const releaseOpen = markPolyDraftOpen(polyDraftOwner);
+    const releaseOpen = markPolyDraftOpen(polyDraftOwner, () => finishPolyDraftRef.current?.('finish', { select: false }));
     return () => {
       window.removeEventListener('keydown', onKeyDown, true);
       releaseOpen();

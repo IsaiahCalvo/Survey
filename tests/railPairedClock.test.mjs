@@ -234,7 +234,8 @@ test('the band re-fit ease rides the slide, and the Survey panel\'s slide is fou
   // On the animation's own start once it plays, else the slide's (or one frame in after a stall).
   assert.match(src, /pairedLeft\(a\.slide, now, waapiStart \?\? \(a\.pairStarted \? a\.t0 : undefined\)\)/);
   // A late first paired frame starts one frame in, not caught up in one jump.
-  assert.match(src, /if \(now - a\.t0 > 2 \* FRAME_MS\) a\.t0 = now - FRAME_MS;/);
+  // Not in Safari: the slide has waited for its own first frame there.
+  assert.match(src, /if \(!isWebKit\(\) && now - a\.t0 > 2 \* FRAME_MS\) a\.t0 = now - FRAME_MS;/);
   // Linear in scale, as the Web Animation interpolates it.
   assert.match(src, /e\.z = paired\.done \? 1 : 1 \+ \(z0 - 1\) \* paired\.left;/);
   assert.match(src, /const RIGHT_PANEL_SLIDES = new Set\(\['surveyRailExpand', 'surveyRailCollapse'\]\);/);
@@ -346,4 +347,10 @@ test('the ride starts at the height the page was drawn at, wherever it lands', (
   assert.equal(resolveRefitLift({ fromTop: pivotY + (36 - pivotY) * z, toTop: 36, pivotY, z }), 0);
   const src = read('../src/components/PdfjsViewerContainer.jsx');
   assert.match(src, /toTop: topAt\(pageIndex, s\) - anchor\.top,/);
+});
+
+test('a slide that waits for its first frame in Safari keeps the page waiting beside it (KAL-1053)', () => {
+  const slide = { startTime: null, pending: false, playState: 'paused' };
+  assert.deepEqual(pairedLeft(slide, 1000), { left: 1, done: false }, 'it is not gone, so the page does not leave without it');
+  assert.equal(pairedLeft({ ...slide, playState: 'idle' }, 1000), null, 'one that was called off is gone');
 });

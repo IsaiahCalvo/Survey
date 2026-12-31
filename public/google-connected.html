@@ -93,8 +93,11 @@ p{margin:0}
 // It gets back with nothing typed (src/services/sheetSyncClaim.js):
 //   * web: the Survey tab that opened this one reads it from localStorage and
 //     removes it once used, which this page hears and says "connected";
-//   * desktop (&app=desktop): this page is the app's own window; the app reads
-//     the code and closes the window (src/electron/sheetSyncConsent.cjs);
+//   * desktop (&app=desktop&back=…): this page is in the person's browser and
+//     hands the code to the app, which waits at an address on this computer
+//     (src/electron/browserSignIn.cjs). Without &back (an older app) it is the
+//     app's own window; the app reads the code and closes the window
+//     (src/electron/sheetSyncConsent.cjs);
 //   * phone (&app=phone): "Open Survey" opens the app through its own link
 //     scheme with the code (src/mobile/nativeDeepLinks.js).
 // Someone who was sent another person's consent link keeps the code here and
@@ -152,6 +155,17 @@ p{margin:0}
     var host = (u.protocol === 'https:' && FUNCTIONS_HOSTS.indexOf(u.hostname) >= 0) || local(u);
     return host && !u.search && !u.hash && /^\/functions\/v1\/sheet-sync\/oauth\/msgraph\/admin$/.test(u.pathname);
   });
+
+  // The desktop app waits on this computer. A refusal goes there and comes
+  // straight back (&told=1), so this page can say why.
+  var back = app === 'desktop' && !params.has('told') && /^(\d{4,5})-([a-f0-9]{24})$/.exec(params.get('back') || '');
+  function tellDesktop(more) {
+    location.replace('http://127.0.0.1:' + back[1] + '/' + back[2] + '?provider=' + provider + '&result=' + encodeURIComponent(result) + more);
+  }
+  if (back && result !== 'finish' && result.indexOf('admin_') !== 0) {
+    tellDesktop('&next=' + encodeURIComponent(location.origin + location.pathname + location.search + '&told=1'));
+    return;
+  }
 
   if (result !== 'finish') {
     // Tell the Survey tab that waits for this sign-in how it ended, so it
@@ -218,6 +232,16 @@ p{margin:0}
     setTimeout(ranOut, GOOD_FOR_MS);
     // Try once on its own; browsers that need a tap get the button.
     setTimeout(function () { try { location.href = open.href; } catch (e) { /* the button stays */ } }, 400);
+    return;
+  }
+
+  if (back) {
+    // The code shows first, for the day the app is no longer waiting.
+    say('Go back to Survey', 'If Survey is still waiting, press “Enter its code” there and type this code.', 'working');
+    $('codeHow').textContent = '';
+    showCodeBox();
+    setTimeout(ranOut, GOOD_FOR_MS);
+    tellDesktop('&code=' + encodeURIComponent(code));
     return;
   }
 

@@ -36,6 +36,7 @@ import { ARROWHEAD_MENU_ORDER, ARROWHEAD_SHORT_LABELS } from '../components/Call
 import MotionPresence from '../components/MotionPresence.jsx';
 import { useTooltip } from '../components/Tooltip';
 import SheetColorPicker from './SheetColorPicker.jsx';
+import { colourLabel } from '../utils/quickStylePresets.js';
 import { useMoreBelow } from '../hooks/useMoreBelow.js';
 import { usePolylineCurve } from '../hooks/usePolylineCurve.js';
 import { POLYLINE_CURVE_SET_EVENT } from '../utils/polySpline.js';
@@ -863,7 +864,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
                 colors={MOBILE_ANNOTATION_COLORS}
                 value={textColor.hex}
                 ariaLabel="Text color"
-                swatchLabel={(color) => `Set Text color ${color}`}
+                swatchLabel={(color) => `Set Text color ${colourLabel(color)}`}
                 customLabel="Open Text color picker"
                 onPick={(color) => updateTextDefaults({ fontColor: composeTextColor(color, textColor.opacity) })}
                 onCustom={() => goAway(() => setColorPicker('textColor'))}
@@ -968,7 +969,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
                 colors={MOBILE_ANNOTATION_COLORS}
                 value={shapeColor}
                 ariaLabel={channelWord ? `${channelWord} color` : 'Color'}
-                swatchLabel={(color) => `Set ${channelWord ? `${channelWord} color` : 'color'} ${color}`}
+                swatchLabel={(color) => `Set ${channelWord ? `${channelWord} color` : 'color'} ${colourLabel(color)}`}
                 customLabel={`Open ${channelWord ? `${channelWord} color` : 'color'} picker`}
                 onPick={applyShapeColor}
                 onCustom={() => goAway(() => setColorPicker(shapeSection))}

@@ -82,12 +82,15 @@ export default function AnnotationDropdown({
   // A press on the page closes an open menu. Radix closes on a press it hears
   // on the document, and the page's own layers keep a press from getting
   // there, so a page click left the Pen type and Opacity menus open (Codex
-  // wave 1 recheck). Menus portal to <body>, never into the page, so a
-  // capture listener scoped to the page can't close one from inside itself.
+  // wave 1 recheck). The picked mark's bar and the colour button keep their
+  // presses too, so Opacity stayed open under the menu they opened (KAL-1053).
+  // A press in this menu, or in one opened over it, is not outside.
   useEffect(() => {
     if (!open || typeof document === 'undefined') return undefined;
     const onPagePress = (event) => {
-      if (!event.target?.closest?.('[data-mobile-pdf-surface]')) return;
+      const target = event.target;
+      if (hostRef.current?.contains(target) || contentRef.current?.contains(target)) return;
+      if (!target?.closest?.('[data-mobile-pdf-surface], .selection-quick-bar, [data-annotation-color-trigger]')) return;
       onOpenChange?.(false);
     };
     document.addEventListener('pointerdown', onPagePress, true);

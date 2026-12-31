@@ -119,6 +119,21 @@ export default [
     }
     return t.share(checks);
   } },
+  {
+    name: 'what is pressed before the page has drawn does its job', kind: 'works',
+    async run(t) {
+      const { doc, page } = await start(t, 'early'); const checks = {}; const slow = async (route) => { await t.wait(700); await route.continue().catch(() => {}); };
+      const armed = (word) => page.evaluate((w) => [...document.querySelectorAll('button[aria-pressed="true"]')].some((e) => e.getBoundingClientRect().width && e.getAttribute('aria-label') === w), word);
+      const panel = () => page.locator('.left-rail__panel').filter({ visible: true }).count(); const seen = (role) => page.locator(`[role="${role}"]`).filter({ visible: true }).count();
+      const cases = [['Shapes', () => t.button(page, 'Shapes').click(), () => armed('Shapes')], ['Pages', () => t.button(page, 'Pages').click(), panel], ['Layers', () => t.button(page, 'Layers').click(), panel], ['Share or export', () => t.button(page, 'Share or export').click(), () => seen('menu')], ['the R key', () => page.keyboard.press('r'), () => armed('Rectangle')], ['the pen’s key', () => page.keyboard.press('p'), () => armed('Pen')], ['Find', () => page.keyboard.press('Control+f'), () => page.evaluate(() => document.activeElement?.tagName === 'INPUT')]];
+      for (const [name, act, check] of cases) {
+        await page.goto('/', { waitUntil: 'domcontentloaded' }); await t.homeReady(page); await page.route(/(storage|rest)\/v1/, slow); await page.goto(`/?docId=${doc.id}`, { waitUntil: 'commit' });
+        await t.button(page, 'Share or export').waitFor({ timeout: 20000 }); const drawn = await page.locator('.survey-pdfjs-page-div canvas').count(); let told = ''; try { await act(); } catch (e) { told = e.message.split('\n')[0]; }
+        await page.unroute(/(storage|rest)\/v1/, slow); await page.locator('.survey-pdfjs-page-div canvas').filter({ visible: true }).first().waitFor({ timeout: 20000 }); await t.wait(900); checks[`${name}${drawn ? ' (the page was up already)' : ''}${told ? `: ${told}` : ''}`] = !!await check();
+      }
+      return t.share(checks);
+    },
+  },
   { name: 'a link opens its document over the one left open', kind: 'works', async run(t) { const { user, doc, page } = await start(t, 'left'); await t.openDoc(page, doc); await t.wait(2500); const checks = {}; for (const n of [1, 2]) { const next = await t.makeDoc(user, { name: `Linked ${n} ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(2, `Linked ${n}`) }); await page.goto(`/?docId=${next.id}`, { waitUntil: 'commit' }); checks[`${n}: drawing gone, its tab in front`] = await t.until(() => page.evaluate((name) => !document.querySelector('[data-rail-paint]') && [...document.querySelectorAll('.survey-pdfjs-page-div canvas')].some((c) => { const b = c.getBoundingClientRect(); return b.width > 50 && b.left > 0 && b.left < innerWidth; }) && [...document.querySelectorAll('.tab-bar *')].some((e) => e.textContent.trim() === name), next.name), 5000) != null; await t.wait(2500); } return t.share(checks); } },
   { name: 'another tab picked while the first still opens', kind: 'works', async run(t) { const { user, doc, page } = await start(t, 'pick'); const other = await t.makeDoc(user, { name: `Other ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(2, 'Other') }); await t.openDoc(page, doc); await t.openDoc(page, other); await t.wait(2500); await page.goto('/', { waitUntil: 'commit' }); const tab = page.locator('.tab-bar').getByText(doc.name, { exact: true }).first(); await tab.waitFor(); await tab.click({ force: true }); const ok = await t.until(() => page.evaluate(() => !document.querySelector('[data-rail-paint]') && [...document.querySelectorAll('.survey-pdfjs-page-div canvas')].some((c) => { const b = c.getBoundingClientRect(); return b.width > 50 && b.left > 0 && b.left < innerWidth; })), 5000); return t.right(ok != null, ok == null ? 'the start drawing still stands after 5 s' : `${ok} ms`); } },
   {

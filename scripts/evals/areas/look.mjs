@@ -46,8 +46,9 @@ export const lookAt = (page) => page.evaluate(() => {
     if (k < (big ? 3 : 4.5) - 0.05) say('hard to read', e, `${k.toFixed(2)}:1`);
   }
   // Pictures: an icon that can be used, or that says something, stands out 3:1 from the fill behind it.
+  // (A drawn sheet of paper in New / Import has faint lines on purpose; its frame and its name say what it is.)
   for (const e of document.querySelectorAll('svg')) {
-    if (inPage(e) || e.closest('[disabled],[aria-disabled="true"],[inert],[data-face],[class*=avatar],[class*=swatch],[data-quick-colour],[data-svg-annotation-layer]') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    if (inPage(e) || e.closest('[disabled],[aria-disabled="true"],[inert],[data-face],[class*=avatar],[class*=swatch],[data-quick-colour],[data-svg-annotation-layer],.new-import__paper') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
     const r = shown(e); if (!r || r.width < 9 || r.width > 40 || r.height < 9 || !onTop(e, r.x + r.width / 2, r.y + r.height / 2)) continue;
     let back = [0, 0, 0, 0]; let picture = false; let fade = 1;
     for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); fade *= +c.opacity; if (c.backgroundImage !== 'none') { picture = true; break; } back = over(back, parse(c.backgroundColor)); if (back[3] > 0.99) break; }
@@ -180,7 +181,7 @@ async function pinEverything(t, p) {
 const VIEWER = { 'The document': async () => {} };
 for (const panel of ['Pages', 'Search text', 'Bookmarks', 'Spaces', 'Layers', 'Library', 'Comments', 'Annotations', 'History', 'Survey', 'Toolbars', 'Keyboard shortcuts', 'View', 'Pin a tool']) VIEWER[panel] = (t, p) => press(t, p, panel);
 for (const group of ['Draw', 'Shapes', 'Text', 'Measure', 'Insert']) VIEWER[`${group} row`] = (t, p) => press(t, p, group);
-for (const [name, item] of Object.entries({ 'Share window': /^Share…/, 'Export PDF window': /^Export PDF/ })) VIEWER[name] = async (t, p) => { await press(t, p, 'Share or export'); await p.getByRole('menuitem', { name: item }).click(); await t.wait(1200); };
+for (const [name, item] of Object.entries({ 'Share window': /^Invite people/, 'Export PDF window': /^Export PDF/ })) VIEWER[name] = async (t, p) => { await press(t, p, 'Share or export'); await p.getByRole('menuitem', { name: item }).click(); await t.wait(1200); };
 VIEWER['Share menu'] = (t, p) => press(t, p, 'Share or export');
 VIEWER['A picked mark'] = async (t, p) => { await t.draw(p, 'r', [0.3, 0.3, 0.5, 0.45]); await t.idle(p); const a = await t.at(p, 0.3, 0.38); await p.mouse.click(a.x, a.y); await t.wait(600); const more = t.button(p, 'Expand menu'); if (await more.count()) { await more.click(); await t.wait(500); } };
 
@@ -199,7 +200,7 @@ const PHONE_HOME = {
 };
 const PHONE_VIEWER = { 'The document': async () => {} };
 for (const name of ['Jump to page', 'View', 'Draw', 'Shapes', 'Text', 'Measure', 'Insert', 'Share or export', 'More document options', 'History', /active user/, 'Pin a tool', 'Pinned tools menu', 'Open spaces', 'Open pages, search, and bookmarks', 'Open survey']) PHONE_VIEWER[String(name).replace(/\W+/g, ' ').trim()] = (t, p) => tap(t, p, name);
-for (const [name, item] of Object.entries({ 'Share window': /^Share…/, 'Export PDF window': /^Export PDF/ })) PHONE_VIEWER[name] = async (t, p) => { await tap(t, p, 'Share or export'); await p.getByRole('menuitem', { name: item }).tap(); await t.wait(1200); };
+for (const [name, item] of Object.entries({ 'Share window': /^Invite people/, 'Export PDF window': /^Export PDF/ })) PHONE_VIEWER[name] = async (t, p) => { await tap(t, p, 'Share or export'); await p.getByRole('menuitem', { name: item }).tap(); await t.wait(1200); };
 PHONE_VIEWER['A picked mark'] = async (t, p) => { await tap(t, p, 'Shapes'); await tap(t, p, 'Rectangle'); const a = await t.at(p, 0.3, 0.4); const b = await t.at(p, 0.6, 0.55); await (await finger(p)).drag([a.x, a.y], [b.x, b.y]); await t.wait(700); };
 
 async function sweep(t, screens, open, tag) {
@@ -207,7 +208,9 @@ async function sweep(t, screens, open, tag) {
   for (const [name, go] of list) {
     const page = await open();
     try {
-      await go(t, page); const { faults, checked } = await lookAt(page);
+      await go(t, page); await t.until(() => page.evaluate(() => !document.getAnimations().some((a) => a.id === 'list-glide' && a.playState === 'running')), 3000); let { faults, checked } = await lookAt(page);
+      // A row may still be opening (its count of marks came in late): what counts is what stays.
+      if (faults.length) { await t.wait(700); ({ faults, checked } = await lookAt(page)); }
       if (process.env.EVAL_PICTURES) await t.picture(page, `look-${tag}-${name}`);
       if (!faults.length && checked) clean += 1;
       else { notes.push(`${name}: ${faults.slice(0, 4).join('; ') || 'nothing on screen'}${faults.length > 4 ? ` +${faults.length - 4}` : ''}`); await t.picture(page, `look-${tag}-${name}`); }
@@ -327,7 +330,7 @@ const cutOrCovered = (page) => page.evaluate(() => {
 });
 for (const [part, opens, opener = null] of [
   ['the rails and the page', ['Share or export', 'Toolbars', 'Keyboard shortcuts', 'History', 'Open account menu', 'Pin a tool', 'Pinned tools menu', 'View', 'corner']],
-  ['Share or export', ['Share…', 'Send to Walkthru', 'Send to Plot', 'Export PDF…', 'Export PowerPoint', 'Save to OneDrive…', 'Save to Google Drive…'], 'Share or export'],
+  ['Share or export', ['Invite people', 'Send to Walkthru', 'Send to Plot', 'Export PDF…', 'Export PowerPoint', 'Save to OneDrive…', 'Save to Google Drive…'], 'Share or export'],
   ['the account menu', ['Settings', 'Connected Storage', 'Help & support'], 'Open account menu'],
 ]) cases.push({ name: `every menu and window fits a short window: ${part}`, kind: 'look', run: async (t) => {
   const user = await t.makeUser('look-short'); const doc = await t.makeDoc(user, { name: `Short ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) }); const page = await t.openWindow({ user, width: 911, height: 512 }); await t.openDoc(page, doc); await t.drawn(page); const checks = {};
@@ -354,6 +357,15 @@ cases.push({ name: 'the bar over a picked mark shows wherever the mark lies: cor
     else { await t.key(page, 'Delete', 300); await t.key(page, 'Escape', 200); }
   }
   return t.share(checks);
+} });
+// Dec 30: "Could not reach Google Drive." lay over the Google Drive row itself.
+cases.push({ name: 'New / Import: a message covers no row', kind: 'look', run: async (t) => {
+  const user = await t.makeUser('look-said'); const page = await t.openWindow({ user, width: 1280, height: 800 });
+  await page.route('**/functions/v1/sheet-sync**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"google":{"connected":false},"microsoft":{"connected":false}}' }));
+  await t.button(page, 'New / Import').click(); await page.getByRole('button', { name: /Google Drive/ }).click();
+  await page.locator('.new-import__said [role="alert"]').waitFor(); await t.wait(400);
+  const over = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.new-import__row')].filter((r) => r.checkVisibility()).map((r) => r.getBoundingClientRect().bottom)) - document.querySelector('.new-import__said p').getBoundingClientRect().top);
+  return { score: over <= 1 ? 100 : 0, note: over <= 1 ? '' : `the message lies ${Math.round(over)} px over the last row` };
 } });
 cases.push({ name: 'New / Import opens at its top in a short window', kind: 'look', run: async (t) => {
   const user = await t.makeUser('look-new'); await t.makeDoc(user, { name: 'One.pdf' }); const page = await t.openWindow({ user, width: 911, height: 420 }); await t.homeReady(page); await t.button(page, 'New / Import').click(); await t.wait(700);

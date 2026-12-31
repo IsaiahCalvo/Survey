@@ -35,13 +35,22 @@ import { clearCompanySignInRequired, markCompanySignInRequired } from '../utils/
 import { createBackoffState } from '../utils/pollingBackoff.js';
 import { nativeShellAuth, signInThroughNativeSession } from '../utils/nativeOAuthSession.js';
 import { kalvoeSignInStart } from '../utils/signInStart.js';
+import { linkProviderOnDesktop, signInWithCompanyOnDesktop, signInWithProviderOnDesktop } from '../utils/desktopSignIn.js';
 import { comesBackToAccounts, providerSignInAddress } from '../accounts/providerSignIn.js';
 
 // Google or Microsoft in this window. A browser shows the address it goes to, so
-// it starts on accounts.kalvoe.com (KAL-1059). The desktop window has no address
-// bar, and it follows only the sign-in server itself (mainWindowAuthPolicy.cjs).
+// it starts on accounts.kalvoe.com (KAL-1059). The desktop app opens the person's
+// own browser (KAL-1078): Google refuses a sign-in inside an app's window. Only
+// when that can't start does it use its window, which follows only the sign-in
+// server itself (mainWindowAuthPolicy.cjs).
 async function goToProvider(provider, options) {
   const inBrowser = !window.electronAPI;
+  if (!inBrowser) {
+    const signedIn = await signInWithProviderOnDesktop({
+      supabase, createSignInClient: createPkceSignInClient, provider, scopes: options.scopes, queryParams: options.queryParams,
+    });
+    if (signedIn) return signedIn;
+  }
   if (isAccountsHost() && comesBackToAccounts(provider)) {
     let address = '';
     try {
@@ -926,6 +935,11 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Supabase is not configured');
     }
 
+    const onDesktop = window.electronAPI && await signInWithCompanyOnDesktop({
+      supabase, createSignInClient: createPkceSignInClient, domain, captchaToken,
+    });
+    if (onDesktop) return onDesktop;
+
     // Without redirectTo Supabase sends everyone back to the Site URL
     // (surveytool.app), which drops Nightly, /mobile and desktop users on the
     // wrong app after their company login.
@@ -1101,7 +1115,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const linkedIdentityActions = useMemo(
-    () => createLinkedIdentityActions(supabase?.auth, authRedirectTarget), [],
+    () => createLinkedIdentityActions(supabase?.auth, authRedirectTarget, {
+      linkOutside: (page) => linkProviderOnDesktop({ supabase, createSignInClient: createPkceSignInClient, ...page }),
+    }), [],
   );
   const value = {
     ...linkedIdentityActions,

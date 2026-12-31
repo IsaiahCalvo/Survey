@@ -16,7 +16,7 @@ const LOOK = () => {
   for (const e of floats) { const r = e.getBoundingClientRect(); if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push(`out of the window: ${name(e)}`); }
   const menus = floats.filter((e) => e.matches('[role=menu],[role=listbox]')); if (menus.length > 2) bad.push(`${menus.length} menus at once: ${menus.map(name).join(' | ')}`);
   for (const e of document.querySelectorAll('.left-rail__panel')) if (shown(e) && !e.innerText.trim() && !e.querySelector('input,img,canvas,svg')) bad.push('an empty side panel');
-  for (const e of document.querySelectorAll('button')) if (shown(e) && !e.closest('[data-svg-annotation-layer]') && !e.innerText.trim() && !e.querySelector('svg,img,canvas,span,i,div') && getComputedStyle(e).backgroundImage === 'none' && getComputedStyle(e, '::before').content === 'none' && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)') bad.push(`a button with nothing in it: ${name(e)}`);
+  for (const e of document.querySelectorAll('button')) if (shown(e) && !e.closest('[data-svg-annotation-layer]') && !e.innerText.trim() && !e.querySelector('svg,img,canvas,span,i,div') && getComputedStyle(e).backgroundImage === 'none' && ['::before', '::after'].every((part) => getComputedStyle(e, part).content === 'none') && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)') bad.push(`a button with nothing in it: ${name(e)}`);
   const rail = {}; if (!document.querySelector('[role=dialog]')) for (const e of document.querySelectorAll('button')) { const r = e.getBoundingClientRect(); if (shown(e) && r.right <= 49 && r.width >= 20) rail[name(e)] = `${Math.round(r.x)},${Math.round(r.y)}`; }
   return { bad, rail };
 };

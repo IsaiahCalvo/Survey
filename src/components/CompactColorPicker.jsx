@@ -31,7 +31,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import DismissBarrier from './DismissBarrier';
 import { loadRecentColors, rememberRecentColor, normaliseRecentColor, hexDigits, RECENT_COLORS_MAX } from '../utils/recentColors';
-import { swatchCheckInk, swatchRingColour, needsSwatchHairline, normaliseQuickColour, whiteSwatchEdge } from '../utils/quickStylePresets';
+import { colourLabel, swatchCheckInk, swatchRingColour, needsSwatchHairline, normaliseQuickColour, whiteSwatchEdge } from '../utils/quickStylePresets';
 import { useTooltip } from './Tooltip';
 
 /*
@@ -986,9 +986,9 @@ const CompactColorPicker = ({
                            over the colour being chosen. states.css excludes it
                            by this attribute. */
                         data-ink-swatch="true"
-                        aria-label={preset}
+                        aria-label={colourLabel(preset)}
                         aria-pressed={isSelected}
-                        {...tip(preset, 'below')}
+                        {...tip(colourLabel(preset), 'below')}
                         onClick={() => applyHex(preset)}
                         /* HeroUI swatch (owner 2026-09-23): hover grows the
                            colour, choosing rings it in its own colour and pops
@@ -1063,7 +1063,7 @@ const CompactColorPicker = ({
                 const background = isTransparent ? CHECKER_FILL : { background: swatch };
                 const title = isMatchSlot
                     ? (matchIsToggle && firstPreset.linked ? 'Match fill (on) - click to unlink' : 'Match fill')
-                    : (isTransparent ? 'Transparent' : cell);
+                    : (isTransparent ? 'Transparent' : colourLabel(cell));
                 return (
                     <button
                         type="button"

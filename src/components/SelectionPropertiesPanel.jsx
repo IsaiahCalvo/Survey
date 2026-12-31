@@ -43,7 +43,7 @@ import {
   usePropertiesPanelPinned,
 } from '../utils/propertiesPanelStore.js';
 import { composeTextColor, splitTextColor } from '../utils/textColorOpacity.js';
-import { FILL_QUICK_COLOURS, FILL_QUICK_COLOUR_NAMES, quickColoursForTool } from '../utils/quickStylePresets.js';
+import { FILL_QUICK_COLOURS, FILL_QUICK_COLOUR_NAMES, colourLabel, quickColoursForTool } from '../utils/quickStylePresets.js';
 import { HATCH_PATTERNS } from '../utils/hatchFill.js';
 import { PEN_TYPES, OFFERED_PEN_TYPES } from '../utils/penTypes.js';
 import {
@@ -743,7 +743,7 @@ export default function SelectionPropertiesPanel({
                   className={`props-panel__colour${recolourFrom === c ? ' is-current' : ''}`}
                   style={{ background: solidColour(c) }}
                   data-props-colour={c}
-                  aria-label={`Recolor ${c}`}
+                  aria-label={`Recolor ${colourLabel(c)}`}
                   aria-expanded={recolourFrom === c}
                   disabled={picked.pageNumber == null}
                   {...chromeTip('Change this color everywhere in the selection', 'below')}

@@ -96,6 +96,6 @@ test('a failed company sign-in comes back with a plain reason and a clean addres
   assert.equal(takeCompanySignInFailure(fakeWindow('https://surveytool.app/#error=access_denied&error_code=otp_expired')), null);
   const late = takeCompanySignInFailure(fakeWindow('https://surveytool.app/?x=2#error=server_error&error_description=SAML+RelayState+has+expired.+Try+logging+in+again%3F', ''));
   assert.match(late.message, /took too long/);
-  assert.match(AUTH_MODAL_SOURCE, /noteCompanySignInAttempt\(domain\);\s*await authAnswerWithin\(signInWithSSO/);
+  assert.match(AUTH_MODAL_SOURCE, /noteCompanySignInAttempt\(domain\);\s*const going = await authAnswerWithin\(signInWithSSO/);
   assert.match(AUTH_MODAL_SOURCE, /takeCompanySignInFailure\(\)/);
 });

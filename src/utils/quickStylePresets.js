@@ -213,3 +213,39 @@ export const isQuickWidth = (value, width) => {
   const current = Number(value);
   return Number.isFinite(current) && Math.abs(current - width) < 0.001;
 };
+
+/** A colour in plain words ("dark green"), for a screen reader and for hints. */
+const NAMED_COLOURS = {
+  '#ff0000': 'red', '#0000ff': 'blue', '#000000': 'black', '#ffffff': 'white',
+  '#ffff00': 'yellow', '#00ff00': 'green', '#008000': 'green', '#ef4444': 'red',
+  '#c42747': 'crimson', '#1e293b': 'dark slate', '#ffa500': 'orange', '#800080': 'purple',
+};
+// The hue at which each name ends, in degrees round the wheel.
+const HUES = [[14, 'red'], [42, 'orange'], [68, 'yellow'], [160, 'green'], [190, 'teal'], [252, 'blue'], [290, 'purple'], [344, 'pink'], [361, 'red']];
+
+export function colourWords(hex) {
+  const key = String(hex || '').trim().toLowerCase();
+  if (NAMED_COLOURS[key]) return NAMED_COLOURS[key];
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})(?:[0-9a-f]{2})?$/.exec(key.replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/, '#$1$1$2$2$3$3'));
+  if (!match) return key;
+  const [r, g, b] = match.slice(1).map((part) => parseInt(part, 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const light = (max + min) / 2;
+  const spread = max - min;
+  if (light < 0.06) return 'black';
+  if (light > 0.97) return 'white';
+  const tone = light < 0.36 ? 'dark ' : light > 0.68 ? 'light ' : '';
+  if (spread < 0.08) return `${tone}gray`;
+  const turn = max === r ? ((g - b) / spread) % 6 : max === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
+  const hue = (turn * 60 + 360) % 360;
+  // A dark orange is what people call brown.
+  if (hue >= 14 && hue < 42 && light < 0.36) return 'brown';
+  return tone + HUES.find(([end]) => hue < end)[1];
+}
+
+/** The words with the code behind them, so two near colours never share a name: "Dark green, #1a6b2f". */
+export function colourLabel(hex) {
+  const words = colourWords(hex);
+  return words.startsWith('#') || !String(hex || '').startsWith('#') ? String(hex || '') : `${words[0].toUpperCase()}${words.slice(1)}, ${hex}`;
+}

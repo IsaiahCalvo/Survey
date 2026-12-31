@@ -306,7 +306,8 @@ export function cssEasing(text) {
 export function pairedLeft(animation, now, start = animation?.startTime) {
   if (!animation) return null;
   if (animation.startTime == null) {
-    return animation.pending ? { left: 1, done: false } : null;
+    // Paused: it waits for its first frame in Safari (safariFirstFrames.js).
+    return animation.pending || animation.playState === 'paused' ? { left: 1, done: false } : null;
   }
   if (animation.playState === 'idle') return null;
   const { duration, delay, keyEasing, easing } = pairedTiming(animation);

@@ -14,6 +14,7 @@ import AnchoredPopover from './AnchoredPopover';
 import Icon from '../Icons';
 import MenuGlide from './MenuGlide.jsx';
 import { exitMs } from '../utils/motion.js';
+import { afterExit } from '../utils/safariFirstFrames.js';
 import { pickImageToInsert } from './InsertImage.jsx';
 import { IMAGE_CAMERA_OPEN_EVENT } from './ImageCameraHost.jsx';
 import { watchLightPopover } from './dismissRules.js';
@@ -54,8 +55,7 @@ export function useImageInsertMenu({ camera = false, onBeforeOpen = null } = {})
   else if (!open && presence === 'open') setPresence(exitMs('menu') > 0 ? 'closing' : 'closed');
   useEffect(() => {
     if (presence !== 'closing') return undefined;
-    const timer = setTimeout(() => setPresence('closed'), exitMs('menu'));
-    return () => clearTimeout(timer);
+    return afterExit(() => setPresence('closed'), exitMs('menu'));
   }, [presence]);
   const closing = !open && presence === 'closing';
 

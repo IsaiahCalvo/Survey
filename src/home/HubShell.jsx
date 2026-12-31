@@ -25,6 +25,7 @@ import './suiteImport.css';
 import { walkthruAppUrl } from '../suite/suiteApps.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 import { exitMs } from '../utils/motion.js';
+import { afterExit } from '../utils/safariFirstFrames.js';
 import Expander from '../components/Expander.jsx';
 import { docsNavCountPlacement, nextDocsNavOpen, readDocsNavOpen, writeDocsNavOpen } from './homeLibrary.js';
 import { accountDisplayName } from './accountName.js';
@@ -365,8 +366,7 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
   else if (!open && presence === 'open') setPresence(exitMs('menu') > 0 ? 'closing' : 'closed');
   useEffect(() => {
     if (presence !== 'closing') return undefined;
-    const timer = setTimeout(() => setPresence('closed'), exitMs('menu'));
-    return () => clearTimeout(timer);
+    return afterExit(() => setPresence('closed'), exitMs('menu'));
   }, [presence]);
   const closing = !open && presence === 'closing';
   useEffect(() => {
