@@ -85,7 +85,7 @@ export async function makeDoc(user, { name, pdf = null, projectId = null } = {})
   const source = pdf ? (Buffer.isBuffer(pdf) ? pdf : fs.readFileSync(pdf)) : await plainPdf();
   const bytes = Buffer.concat([source, Buffer.from(`\n%eval ${id}\n`)]);
   const filePath = `${user.id}/${id}.pdf`;
-  const pages = await PDFDocument.load(bytes, { ignoreEncryption: true }).then((d) => d.getPageCount(), () => 1);
+  const pages = await PDFDocument.load(bytes, { ignoreEncryption: true }).then((d) => d.getPageCount()).catch(() => 1);
   await must('upload', admin.storage.from('documents').upload(filePath, new Blob([bytes], { type: 'application/pdf' }), { contentType: 'application/pdf', upsert: true }));
   await must('document', admin.from('documents').insert({
     id, user_id: user.id, project_id: projectId, name, file_path: filePath, file_size: bytes.length, page_count: pages,
