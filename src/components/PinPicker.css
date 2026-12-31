@@ -79,7 +79,7 @@ html[data-theme='light'] .pinned-dock-menu.is-picker {
 /* Every group stands in the same room, so a tab never moves the card's edge. */
 .pinned-dock-menu.is-picker .pin-picker__list { min-height: 112px; }
 
-/* By finger on a tablet: a taller field, and 16px text so iOS does not zoom. */
+/* By finger on a tablet: a taller field. */
 @media (pointer: coarse) {
   .pin-picker__search { height: 40px; }
   .pin-picker__search input { font-size: var(--touch-field-size, 16px); }
