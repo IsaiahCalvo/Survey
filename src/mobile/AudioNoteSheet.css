@@ -13,3 +13,7 @@
 .audio-sheet__say.is-problem { color: var(--danger-text); }
 .audio-sheet__add { display: flex; padding-top: 8px; }
 .sheet-actions > .sheet-button { animation: tool-sheet-in var(--motion-state) var(--ease-out); }
+/* A small phone: "End recording" stays on one line. */
+@media (max-width: 359px) {
+  .sheet-actions > .sheet-button[data-audio-note-stop] { flex-grow: 1.4; }
+}
