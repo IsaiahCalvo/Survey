@@ -6294,17 +6294,15 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
 .projects-desktop-layout {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-rows: minmax(420px, 1fr);
   gap: 8px;
   height: 100%;
   min-height: 0;
 }
 @container (max-width: 620px) {
-  /* A low window (a small laptop with enlarged text) scrolls the two, so the
-     open project's files always have room, as on the Templates page. */
   .projects-desktop-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(140px, 34%) minmax(420px, 1fr);
-    overflow-y: auto;
   }
 }
 .projects-open-pane { container-type: inline-size; }
@@ -6432,6 +6430,9 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
    without it the pane's buttons still took Tab, out of sight. */
 @media screen and (min-device-width: 600px) and (min-device-height: 600px), screen and (not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5)))) {
   .survey-hub .documents-ledger-body { container: docs-body / inline-size; }
+  /* A low window (a small laptop with enlarged text) scrolls the project list
+     and the open project, so its files always have room, as on Templates. */
+  .survey-hub .projects-tab-body { overflow-y: auto !important; }
 }
 @container docs-body (width < 610px) {
   .survey-hub .documents-desktop-card { grid-template-columns: minmax(0, 1fr) minmax(0, 0fr) !important; }
