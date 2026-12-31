@@ -20,6 +20,8 @@ export const REALTIME_RECONNECT_JITTER_RATIO = 0.25;
 
 export const DEFAULT_HIDDEN_UNSUBSCRIBE_GRACE_MS = 15_000;
 export const DEFAULT_VISIBLE_RESUME_JITTER_MS = 1_500;
+/** With live updates shut out by the network, how often the list is read instead (KAL-1053). */
+export const BEHIND_READ_MS = 20_000;
 
 /**
  * Exponential reconnect delay for `@supabase/supabase-js` `realtime.reconnectAfterMs`.
@@ -55,6 +57,8 @@ export function computeRealtimeReconnectDelayMs(
  * @param {object} config
  * @param {() => (() => void)|void} config.subscribe
  * @param {() => void} [config.onResume]
+ * @param {() => void} [config.onBehind] - Read again: live updates are not coming, as the
+ *   function `subscribe` gave back says with `behind()`. `onResume` when not given.
  * @param {number} [config.hiddenGraceMs]
  * @param {number} [config.resumeJitterMs]
  * @param {Document|null} [config.doc]
@@ -64,6 +68,8 @@ export function computeRealtimeReconnectDelayMs(
 export function createVisibilityGatedSubscription({
   subscribe,
   onResume = null,
+  onBehind = onResume,
+  behindReadMs = BEHIND_READ_MS,
   hiddenGraceMs = DEFAULT_HIDDEN_UNSUBSCRIBE_GRACE_MS,
   resumeJitterMs = DEFAULT_VISIBLE_RESUME_JITTER_MS,
   doc = typeof document !== 'undefined' ? document : null,
@@ -74,6 +80,7 @@ export function createVisibilityGatedSubscription({
   let hideTimer = null;
   let resumeTimer = null;
   let pausedByHidden = false;
+  let behindTimer = null;
 
   const isHidden = () => Boolean(doc && doc.visibilityState === 'hidden');
 
@@ -91,6 +98,7 @@ export function createVisibilityGatedSubscription({
   const detach = () => {
     const fn = teardown;
     teardown = null;
+    clearInterval(behindTimer);
     if (typeof fn === 'function') {
       try { fn(); } catch { /* best-effort teardown */ }
     }
@@ -101,6 +109,13 @@ export function createVisibilityGatedSubscription({
     if (typeof subscribe !== 'function') return;
     const cleanup = subscribe();
     teardown = typeof cleanup === 'function' ? cleanup : () => {};
+    if (typeof cleanup?.behind === 'function' && typeof onBehind === 'function') {
+      behindTimer = setInterval(() => {
+        if (isHidden() || globalThis.navigator?.onLine === false || !cleanup.behind()) return;
+        try { onBehind(); } catch { /* the next one tries again */ }
+      }, behindReadMs);
+      behindTimer?.unref?.();
+    }
     if (resuming && typeof onResume === 'function') {
       try { onResume(); } catch { /* best-effort catch-up */ }
     }

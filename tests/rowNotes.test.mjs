@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { listenToRowNotes, listenToRows, rowNotesTopic } from '../src/services/rowNotes.js';
+import { createVisibilityGatedSubscription } from '../src/utils/realtimePolicy.js';
 import { afterReads, fakeNotesClient } from './helpers/rowNote.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -225,4 +226,31 @@ test('signed out elsewhere: a topic the server shuts is asked for again, and at 
   client.channels.at(-1).status('SUBSCRIBED');
   assert.equal(statuses.at(-1), 'SUBSCRIBED');
   stop();
+});
+
+test('a network that shuts live updates: the list is read by itself until notes come, never after a refusal', async (t) => {
+  let now = 1_000_000;
+  t.mock.method(Date, 'now', () => now);
+  const open = () => {
+    const client = fakeNotesClient();
+    let reads = 0;
+    const gated = createVisibilityGatedSubscription({
+      doc: null, behindReadMs: 5, onResume: () => { reads += 1; },
+      subscribe: () => listenToRows(client, { scope: 'document', id: 'd1', tables: { mark_comments: '*' } }),
+    });
+    return { channel: client.channels[0], gated, reads: async () => { reads = 0; await afterReads(30); return reads; } };
+  };
+  const shut = open();
+  assert.equal(await shut.reads(), 0, 'a join gets its few seconds');
+  now += 9_000;
+  assert.ok(await shut.reads() > 0, 'then the list is read');
+  shut.channel.status('SUBSCRIBED');
+  assert.equal(await shut.reads(), 0, 'notes come: no more reads');
+  shut.gated.dispose();
+
+  const refused = open();
+  refused.channel.status('CHANNEL_ERROR', new Error('Unauthorized'));
+  now += 9_000;
+  assert.equal(await refused.reads(), 0, 'no access: nothing to read');
+  refused.gated.dispose();
 });

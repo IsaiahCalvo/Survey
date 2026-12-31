@@ -140,6 +140,19 @@ export default [
     },
   },
   {
+    name: 'two windows on a network that blocks live updates: marks and comments of each come to the other', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('nolive2'); const doc = await t.makeDoc(user, { name: 'No live twice.pdf' }); const checks = {};
+      const blocked = async () => { const page = await t.openWindow({ user }); await page.context().routeWebSocket(/realtime/, (ws) => ws.close({ code: 1011 })); await t.openDoc(page, doc); return page; };
+      const [one, two] = await Promise.all([blocked(), blocked()]); await t.wait(6000);
+      for (const [n, from, to] of [[1, two, one], [2, one, two]]) { await t.draw(from, 'r', [0.1, 0.2 * n, 0.3, 0.2 * n + 0.1]); await t.idle(from); await t.until(async () => (await t.marks(to)).length === n, 26000); checks[`mark ${n} comes in`] = (await t.marks(to)).length === n; }
+      const comment = async (page) => page.locator('[data-page-pin-anchor]').count(); await two.keyboard.press('Shift+N'); const at = await t.at(two, 0.6, 0.5); await two.mouse.click(at.x, at.y); await t.wait(500); await two.keyboard.type('Check this'); await two.keyboard.press('Control+Enter');
+      await t.until(async () => (await comment(one)) === 1, 30000); checks['a comment comes in'] = (await comment(one)) === 1;
+      checks['both say Up to date'] = (await Promise.all([one, two].map((page) => page.getByLabel(/^Up to date/).filter({ visible: true }).first().waitFor({ timeout: 6000 }).then(() => true, () => false)))).every(Boolean);
+      return t.share(checks);
+    },
+  },
+  {
     name: 'five quick undos and five quick redos on a slow server', kind: 'works',
     async run(t) {
       const { page, doc, user } = await start(t, 'quick', { cache: false }); await page.context().route(/rest\/v1\//, async (r) => { await t.wait(1500); await r.continue().catch(() => {}); });

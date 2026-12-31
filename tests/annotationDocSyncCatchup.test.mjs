@@ -255,6 +255,53 @@ test('a network that blocks live updates still reaches Up to date, once the log 
   await refused?.destroy();
 });
 
+test('with live updates blocked, what others draw keeps coming in, and a lost connection is said', async () => {
+  const supabase = makeSupabase();
+  const doc = new Y.Doc();
+  const handle = await openAnnotationDoc({ actorUserId: 'test-actor',
+    documentId: 'doc-no-live-for-long', supabase, clientId: 'me', liveJoinPatienceMs: 20, liveBlockedReadMs: 20,
+    enableLocal: false, enableRealtime: true, doc,
+  });
+  const until = async (done) => { for (let i = 0; i < 100 && !done(); i += 1) await new Promise((resolve) => { setTimeout(resolve, 20); }); };
+  await until(() => handle.getSyncStatus().stage === 'idle');
+  for (const [at, id] of ['first', 'second', 'third'].entries()) {
+    supabase.log.push({ seq: at + 1, data: makeRemoteOpHex(id), client_id: `other-device-${id}` });
+    await until(() => doc.getMap('marks').has(id));
+    assert.ok(doc.getMap('marks').has(id), `${id} comes in`);
+  }
+  assert.equal(handle.getSyncStatus().stage, 'idle');
+  supabase.failTailReads = true;
+  await until(() => handle.getSyncStatus().stage === 'error');
+  assert.equal(handle.getSyncStatus().stage, 'error', 'no live updates and no reads: not Up to date');
+  supabase.failTailReads = false;
+  await until(() => handle.getSyncStatus().stage === 'idle');
+  assert.equal(handle.getSyncStatus().stage, 'idle', 'and right again once the log can be read');
+  await handle.destroy();
+});
+
+test('live updates lost on the way: the log is read instead; shut out by the server, it stays red', async () => {
+  const supabase = makeSupabase();
+  const doc = new Y.Doc();
+  const handle = await openAnnotationDoc({ actorUserId: 'test-actor',
+    documentId: 'doc-live-lost', supabase, clientId: 'me', liveJoinPatienceMs: 20, liveBlockedReadMs: 20,
+    enableLocal: false, enableRealtime: true, doc,
+  });
+  const later = () => new Promise((resolve) => { setTimeout(resolve, 150); });
+  await supabase.fireSubscribed();
+  supabase.fireStatus('CHANNEL_ERROR');
+  assert.equal(handle.getSyncStatus().stage, 'error');
+  supabase.log.push({ seq: 1, data: makeRemoteOpHex('theirs'), client_id: 'other-device' });
+  await later();
+  assert.equal(handle.getSyncStatus().stage, 'idle');
+  assert.ok(doc.getMap('marks').has('theirs'));
+  supabase.fireStatus('TIMED_OUT');
+  assert.equal(handle.getSyncStatus().stage, 'idle', 'a join that fails again changes nothing');
+  supabase.fireStatus('CLOSED');
+  await later();
+  assert.equal(handle.getSyncStatus().stage, 'error');
+  await handle.destroy();
+});
+
 test('failed catch-up cannot report Up to date', async () => {
   const supabase = makeSupabase();
   const handle = await openAnnotationDoc({ actorUserId: 'test-actor',

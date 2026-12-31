@@ -149,7 +149,7 @@ export function createMarkLibraryStore({
         const tables = { mark_library_items: SELECT_COLUMNS };
         const stops = [listenToRows(supabase, { scope: 'user', id: userId, tables, onChange })];
         if (canReadProject) stops.push(listenToRows(supabase, { scope: 'project', id: projectId, tables, onChange }));
-        return () => { for (const stop of stops) stop(); };
+        return Object.assign(() => { for (const stop of stops) stop(); }, { behind: () => stops.some((stop) => stop.behind()) });
       },
       onResume: () => {
         if (online() && demand > 0) void load();
