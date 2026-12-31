@@ -10,7 +10,7 @@
 import React from 'react';
 import { hatchPaint, hatchPathData } from './hatchFill.js';
 import { isLinkMark, linkMarkPaint } from './linkMarkPaint.js';
-import { drawnDashArray, growDash } from './lineStyleOptions.js';
+import { dashCap, drawnDashArray, growDash } from './lineStyleOptions.js';
 import { dimensionMarkLayout } from './measure/dimensionLayout.js';
 import { DIMENSION_CAPTION_BG_PAD_PT, DIMENSION_EXTENSION_PT, isDimensionMeasure } from './measure/dimensionLine.js';
 import { TEXT_DESCENDER_RATIO } from './pageAnchoredControls.js';
@@ -176,6 +176,11 @@ const CloudOutline = ({
   );
 };
 
+// A drawn dash as SVG props. Dots need a round line end.
+const dashProps = (dash) => (dash
+  ? { strokeDasharray: dash.join(' '), ...(dashCap(dash) === 'round' ? { strokeLinecap: 'round' } : {}) }
+  : {});
+
 // Owner Test 15 (2026-10-02): a see-through border must not show the fill
 // under its inner half (shapeFillKnockout.js). These two paint a shape whose
 // fill stops at the stroke's inner edge; they are used ONLY when
@@ -184,7 +189,7 @@ const CloudOutline = ({
 // Rect / text box: the fill is the stroke rect pulled in by half the stroke
 // width - exact for any join, so no mask is needed.
 const KnockoutRect = ({
-  x, y, width, height, transform, fill, stroke, strokeWidth, strokeDasharray,
+  x, y, width, height, transform, fill, stroke, strokeWidth, strokeDasharray, strokeLinecap,
   opacity, style, shapeId, shapeKind, onClick,
 }) => {
   const inner = insetRectForFill({ x, y, width, height }, strokeWidth);
@@ -199,7 +204,7 @@ const KnockoutRect = ({
       onClick={onClick}
     >
       <rect x={inner.x} y={inner.y} width={inner.width} height={inner.height} fill={fill} stroke="none" data-knockout-fill="true" />
-      <rect x={x} y={y} width={width} height={height} fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeDasharray={strokeDasharray} />
+      <rect x={x} y={y} width={width} height={height} fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeDasharray={strokeDasharray} strokeLinecap={strokeLinecap} />
     </g>
   );
 };
@@ -208,7 +213,7 @@ const KnockoutRect = ({
 // outline stroked black at the ink width (the cloud's knockout), so the fill
 // ends exactly on the stroke's inner edge for any curve or join.
 const KnockoutMaskedShape = ({
-  tag: Tag, geometry, bounds, transform, fill, stroke, strokeWidth, strokeDasharray,
+  tag: Tag, geometry, bounds, transform, fill, stroke, strokeWidth, strokeDasharray, strokeLinecap,
   strokeLinejoin, opacity, style, shapeId, shapeKind, onClick,
 }) => {
   const maskId = `shape-fill-knockout-${String(React.useId()).replace(/[^a-zA-Z0-9_-]/g, '') || 'x'}`;
@@ -240,6 +245,7 @@ const KnockoutMaskedShape = ({
         stroke={stroke}
         strokeWidth={strokeWidth}
         strokeDasharray={strokeDasharray}
+        strokeLinecap={strokeLinecap}
         strokeLinejoin={strokeLinejoin}
       />
     </g>
@@ -676,7 +682,7 @@ const renderRectBase = (obj, index) => {
   // Cloud rects skip this path entirely (cloud + dashed are mutually
   // exclusive in the picker), so we only need to emit it here on the
   // straight-stroke outline. Empty/missing arrays render solid.
-  const dashArrayAttr = drawnDashArray(obj)?.join(' ');
+  const dash = dashProps(drawnDashArray(obj));
 
   // Owner Test 15 (2026-10-02): a see-through border over a fill - the fill
   // stops at the stroke's inner edge (shapeFillKnockout.js). The stroke keeps
@@ -696,7 +702,7 @@ const renderRectBase = (obj, index) => {
         fill={obj.fill}
         stroke={obj.stroke}
         strokeWidth={knockSw}
-        strokeDasharray={dashArrayAttr}
+        {...dash}
         opacity={obj.opacity ?? 1}
         style={isHighlight ? { mixBlendMode: 'multiply' } : undefined}
         shapeId={shapeId}
@@ -716,7 +722,7 @@ const renderRectBase = (obj, index) => {
       fill={obj.fill || 'transparent'}
       stroke={obj.stroke || 'transparent'}
       strokeWidth={obj.strokeWidth || 0}
-      strokeDasharray={dashArrayAttr}
+      {...dash}
       opacity={obj.opacity ?? 1}
       style={isHighlight ? { mixBlendMode: 'multiply' } : undefined}
       clipPath={clipId ? `url(#${clipId})` : undefined}
@@ -757,7 +763,7 @@ const renderRectBase = (obj, index) => {
       fill={obj.fill || 'transparent'}
       stroke={obj.stroke || 'transparent'}
       strokeWidth={sw}
-      strokeDasharray={dashArrayAttr}
+      {...dash}
       opacity={obj.opacity ?? 1}
       data-shape-id={shapeId}
       data-shape-kind="rect"
@@ -967,7 +973,7 @@ export const renderArrowhead = (style, tipX, tipY, angleDeg, color, sw, length) 
 const pts = (list) => list.map((p) => `${p.x},${p.y}`).join(' ');
 export { dimensionMarkLayout };
 
-function renderDimensionLine(obj, spec, key, opacity, rotateTransform, dashArray) {
+function renderDimensionLine(obj, spec, key, opacity, rotateTransform, dash) {
   const { stroke, strokeWidth } = spec.line;
   const { label, lines, fontPt, lineHeight, captionWidth, captionHeight, geo, style } = dimensionMarkLayout(obj, spec.line);
   if (!geo) return <g key={key} />;
@@ -978,7 +984,7 @@ function renderDimensionLine(obj, spec, key, opacity, rotateTransform, dashArray
         <line key={`e${i}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={stroke} strokeWidth={DIMENSION_EXTENSION_PT} />
       ))}
       {geo.segments.map(([p, q], i) => (
-        <line key={`s${i}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={stroke} strokeWidth={sw} strokeDasharray={dashArray} strokeLinecap="butt" />
+        <line key={`s${i}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={stroke} strokeWidth={sw} strokeLinecap="butt" {...dash} />
       ))}
       {geo.elbow && (
         <polyline data-dimension-elbow="true" points={pts(geo.elbow)} fill="none" stroke={stroke} strokeWidth={DIMENSION_EXTENSION_PT} />
@@ -1127,7 +1133,7 @@ export const renderLine = (obj, index) => {
   const lineDashArrayAttr = drawnDashArray(obj)?.join(' ');
 
   if (spec.kind !== 'curved' && isDimensionMeasure(obj)) {
-    return renderDimensionLine(obj, spec, key, opacity, rotateTransform, lineDashArrayAttr);
+    return renderDimensionLine(obj, spec, key, opacity, rotateTransform, dashProps(drawnDashArray(obj)));
   }
 
   if (spec.kind === 'curved') {
@@ -1327,7 +1333,7 @@ const renderPolygonBase = (obj, index) => {
   // UX 2026-04-21: Border Style picker dashed support. Cloud polygons go
   // through the path branch above (cloud + dashed mutually exclusive), so
   // we only emit strokeDasharray on the plain polygon outline here.
-  const polyDashArrayAttr = drawnDashArray(obj)?.join(' ');
+  const polyDash = dashProps(drawnDashArray(obj));
 
   // Owner Test 15 (2026-10-02): a see-through border over a fill - the fill
   // is masked off under the stroke band (shapeFillKnockout.js), round joins
@@ -1343,7 +1349,7 @@ const renderPolygonBase = (obj, index) => {
         fill={obj.fill}
         stroke={obj.stroke}
         strokeWidth={Number(obj.strokeWidth) || 1}
-        strokeDasharray={polyDashArrayAttr}
+        {...polyDash}
         strokeLinejoin="round"
         opacity={obj.opacity ?? 1}
         style={isHighlight ? { mixBlendMode: 'multiply' } : undefined}
@@ -1362,7 +1368,7 @@ const renderPolygonBase = (obj, index) => {
       fill={obj.fill || 'transparent'}
       stroke={obj.stroke || 'transparent'}
       strokeWidth={obj.strokeWidth || 1}
-      strokeDasharray={polyDashArrayAttr}
+      {...polyDash}
       opacity={obj.opacity ?? 1}
       strokeLinejoin="round"
       style={isHighlight ? { mixBlendMode: 'multiply' } : undefined}
@@ -1602,7 +1608,7 @@ const renderEllipseBase = (obj, index) => {
         fill={obj.fill}
         stroke={obj.stroke}
         strokeWidth={knockSw}
-        strokeDasharray={drawnDashArray(obj)?.join(' ')}
+        {...dashProps(drawnDashArray(obj))}
         opacity={obj.opacity ?? 1}
         style={isHighlight ? { mixBlendMode: 'multiply' } : undefined}
         shapeId={shapeId}
@@ -1622,7 +1628,7 @@ const renderEllipseBase = (obj, index) => {
       fill={obj.fill || 'transparent'}
       stroke={obj.stroke || 'transparent'}
       strokeWidth={obj.strokeWidth || 0}
-      strokeDasharray={drawnDashArray(obj)?.join(' ')}
+      {...dashProps(drawnDashArray(obj))}
       opacity={obj.opacity ?? 1}
       style={isHighlight ? { mixBlendMode: 'multiply' } : undefined}
       data-shape-id={shapeId}
@@ -1656,7 +1662,7 @@ const renderEllipseBase = (obj, index) => {
       fill={obj.fill || 'transparent'}
       stroke={obj.stroke || 'transparent'}
       strokeWidth={sw}
-      strokeDasharray={drawnDashArray(obj)?.join(' ')}
+      {...dashProps(drawnDashArray(obj))}
       opacity={obj.opacity ?? 1}
       data-shape-id={shapeId}
       data-shape-kind="ellipse"
@@ -1935,7 +1941,7 @@ export const renderText = (obj, index, liveBounds = null, hideText = false) => {
           fill="none"
           stroke={obj.stroke}
           strokeWidth={obj.strokeWidth}
-          strokeDasharray={drawnDashArray(obj)?.join(' ')}
+          {...dashProps(drawnDashArray(obj))}
           data-stroke-uniform={obj.strokeUniform ? 'true' : undefined}
         />
       ) : null}
@@ -2297,7 +2303,7 @@ export const renderCallout = (callout, index, pageSize, calculateConnection, hid
             strokeWidth={Math.max(1, lineThickness * 0.7)}
             // UX (2026-07-17): box border shares the leader's line style —
             // shapes' precedent (the Style picker dashes a rect's outline).
-            strokeDasharray={leaderDashAttr}
+            {...dashProps(leaderDash)}
             rx={0}
             ry={0}
           />

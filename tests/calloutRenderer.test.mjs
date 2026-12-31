@@ -284,7 +284,7 @@ const partOf = (spec, part) => findAll(
 )[0];
 
 test('renderCallout spec emits the shared dash pattern for each line style', () => {
-  const expectations = { dashed: '6 4', dotted: '2 4' };
+  const expectations = { dashed: '6 4', dotted: '0 4.32' };
   for (const [lineStyle, dash] of Object.entries(expectations)) {
     const spec = specWithLineStyle(lineStyle);
     for (const part of ['line1', 'line2', 'textBox']) {

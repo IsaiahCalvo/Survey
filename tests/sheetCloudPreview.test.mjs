@@ -23,5 +23,5 @@ test('the shape preview switches to the cloud path for Line style Cloud', () => 
 
 test('a dashed sample uses the dashes the page draws, with or without an arrowhead', () => {
   assert.match(src, /growDash\(dashForLineStyle\(style\), width\)/);
-  assert.match(src, /strokeLinecap: dashForLineStyle\(style\) \? 'butt' : cap/);
+  assert.match(src, /strokeLinecap: dashForLineStyle\(style\) \? dashCap\(dashFor\(style, width\)\) : cap/);
 });

@@ -139,7 +139,7 @@ import { createInkPathAffine } from './inkGeometryTransform.js';
 // (buildArrowheadRenderSpec in lineRenderHelpers.js). Pure JS, Node-safe.
 import { ARROWHEAD_STYLES, DRAWBOARD_HEAD_REACH, LINE_ENDING_SET_DRAWBOARD, arrowheadShapePathD, buildArrowheadRenderSpec, buildCurvedLineBody, calloutLineDashArray, curvedLineLength, insetOpenPolylinePoints, lineEndingBodyInset, pathLength, resolveLineEndingStyles } from './lineRenderHelpers.js';
 import { polySplineStep, smoothPolylinePoints, trimPointsByLength } from './polySpline.js';
-import { drawnDashArray, growDash } from './lineStyleOptions.js';
+import { describedDashArray, drawnDashArray, growDash, isDots } from './lineStyleOptions.js';
 import { getCounterLabelLayout } from './counterGeometry.js';
 import {
   adaptHighlight,
@@ -265,6 +265,13 @@ const drawSvgPathLinear = (page, path, options = {}) => {
     borderLineCap: options.borderLineCap ?? undefined,
     graphicsState,
   })));
+};
+
+/** A dash as drawSvgPathLinear, drawRectangle and drawEllipse take it. Dots need a round line end. */
+const borderDashProps = (dash, cap) => {
+  if (!dash) return {};
+  const borderLineCap = isDots(dash) ? LineCapStyle.Round : cap;
+  return { borderDashArray: dash, borderDashPhase: 0, ...(borderLineCap === undefined ? {} : { borderLineCap }) };
 };
 
 const pdfExportDebug = (...args) => {
@@ -625,7 +632,7 @@ const describePlainPaint = (pdfDoc, ref, obj) => {
   if (!(dict instanceof PDFDict)) return;
   const subtype = String(dict.get(PDFName.of('Subtype'))?.toString?.() || '').replace(/^\//, '');
   if (!PLAIN_PAINT_SUBTYPES.has(subtype) || dict.get(PDFName.of('BE')) !== undefined) return;
-  const dash = drawnDashArray(obj);
+  const dash = describedDashArray(obj);
   if (dash && dict.get(PDFName.of('BS')) === undefined) {
     dict.set(PDFName.of('BS'), pdfDoc.context.obj({
       Type: 'Border', W: Number(obj.strokeWidth) || 1, S: 'D', D: dash,
@@ -3545,6 +3552,7 @@ const createEllipseAnnotation = (pdfDoc, page, fabricObj, pageHeight, options = 
       content.push(`${n(strokeWidth)} w`);
       const outlineDash = drawnDashArray(fabricObj, strokeWidth);
       if (outlineDash) content.push(`[${outlineDash.map(n).join(' ')}] 0 d`);
+      if (isDots(outlineDash)) content.push('1 J');
       if (knockout) {
         // Form space is y-up with the ellipse in [0, 2rx] x [0, 2ry]; the
         // band is symmetric, so the y-down outline maps over unchanged.
@@ -4058,7 +4066,7 @@ const createLineAnnotation = (pdfDoc, page, fabricObj, pageHeight, options = {})
     // /BS border-style dict (/S /D + /D dash array) so external viewers draw
     // the same dash pattern the app renders. Solid lines omit /BS entirely —
     // byte-identical to the pre-fix export.
-    const dash = drawnDashArray(fabricObj);
+    const dash = describedDashArray(fabricObj);
     if (dash) {
       annotationDict.BS = {
         Type: 'Border',
@@ -6261,7 +6269,7 @@ const drawFlattenedDimensionLine = (page, obj, pageHeight, dim, fonts) => {
   };
   dim.extensions.forEach((pair) => polyline(pair, DIMENSION_EXTENSION_PT, LineCapStyle.Butt));
   if (dim.elbow) polyline(dim.elbow, DIMENSION_EXTENSION_PT, LineCapStyle.Butt);
-  dim.segments.forEach((pair) => polyline(pair, width, LineCapStyle.Butt, Boolean(dash)));
+  dim.segments.forEach((pair) => polyline(pair, width, isDots(dash) ? LineCapStyle.Round : LineCapStyle.Butt, Boolean(dash)));
   dim.chevrons.forEach((points) => polyline(points, width, LineCapStyle.Round));
   if (!dim.lines.length) return;
   const rad = (dim.caption.angle * Math.PI) / 180;
@@ -6650,7 +6658,7 @@ const drawFlattenedText = (page, obj, pageHeight, fonts) => {
       borderWidth,
       borderOpacity: borderWidth > 0 ? (border?.opacity ?? 1) * objectOpacity : undefined,
       // Dashed / dotted line style, as the screen draws it (renderText).
-      borderDashArray: (borderWidth > 0 && drawnDashArray(obj)) || undefined,
+      ...(borderWidth > 0 ? borderDashProps(drawnDashArray(obj)) : {}),
     };
     const drawBox = (box, paint) => {
       if (angle) {
@@ -6685,7 +6693,7 @@ const drawFlattenedText = (page, obj, pageHeight, fonts) => {
         borderColor: common.borderColor,
         borderWidth,
         borderOpacity: common.borderOpacity,
-        borderDashArray: common.borderDashArray,
+        ...borderDashProps(common.borderDashArray),
       });
     } else {
       drawBox(outer, common);
@@ -7250,11 +7258,7 @@ const drawFlattenedPolygon = (page, obj, pageHeight, closePath = true) => {
   // KAL-995: a dashed outline printed solid here. An open line's dashes end
   // round, a closed shape's square, as renderPolyline / renderPolygon draw them.
   const outlineDash = strokeWidth > 0 ? drawnDashArray(obj) : null;
-  const dashProps = outlineDash ? {
-    borderDashArray: outlineDash,
-    borderDashPhase: 0,
-    ...(closePath ? {} : { borderLineCap: LineCapStyle.Round }),
-  } : {};
+  const dashProps = borderDashProps(outlineDash, closePath ? undefined : LineCapStyle.Round);
   // Owner Test 15: a see-through border never shows the fill under it - the
   // fill is clipped off the stroke band (round joins, like the screen).
   if (fill?.color && stroke && strokeWidth > 0 && shouldKnockOutShapeFill({
@@ -7664,7 +7668,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
         }
         page.drawRectangle({
           x, y: getPdfY(pageHeight, y + h), width: w, height: h, ...strokeOnly,
-          ...(rectDash ? { borderDashArray: rectDash, borderDashPhase: 0 } : {}),
+          ...borderDashProps(rectDash),
         });
       }
       return 1;
@@ -7680,7 +7684,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     } else {
       page.drawRectangle({
         x, y: getPdfY(pageHeight, y + h), width: w, height: h, ...common,
-        ...(rectDash ? { borderDashArray: rectDash, borderDashPhase: 0 } : {}),
+        ...borderDashProps(rectDash),
       });
     }
     return 1;
@@ -7694,7 +7698,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     const yRadius = Math.max(0, ry - borderInset);
     const angle = Number(shifted?.angle) || 0;
     const drawnEllipseDash = drawnDashArray(shifted);
-    const ellipseDash = drawnEllipseDash ? { borderDashArray: drawnEllipseDash, borderDashPhase: 0 } : {};
+    const ellipseDash = borderDashProps(drawnEllipseDash);
     const common = { ...ellipseDash, borderColor: stroke?.color, borderWidth: strokeWidth, color: fill?.color, opacity: fill?.opacity ?? 1, borderOpacity: stroke?.opacity, blendMode: shifted?.globalCompositeOperation === 'multiply' ? BlendMode.Multiply : undefined };
     // UX 2026-09-09: an ellipse/circle carrying the Cloud style prints its
     // scalloped edge, exactly like a cloud rect - same shared resolver, same

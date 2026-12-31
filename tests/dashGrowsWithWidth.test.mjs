@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { PDFDocument, PDFName, PDFArray, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import {
-  dashForLineStyle, drawnDashArray, growDash, lineStyleForDash, pickedLineStyleData,
+  dashCap, dashForLineStyle, describedDashArray, drawnDashArray, growDash, lineStyleForDash, pickedLineStyleData,
 } from '../src/utils/lineStyleOptions.js';
 import { applyRestyleChange, readRestyleStyle } from '../src/utils/selectionRestyle.js';
 import { calloutLineStyleFromDash } from '../src/components/Callout/types.js';
@@ -85,7 +85,6 @@ test('a dash keeps its stored size up to 2 pt and grows in proportion past it', 
   for (const width of [0, 0.5, 1, 2]) assert.deepEqual(growDash([6, 4], width), [6, 4]);
   assert.deepEqual(growDash([6, 4], 3), [9, 6]);
   assert.deepEqual(growDash([6, 4], 8), [24, 16]);
-  assert.deepEqual(growDash([2, 4], 8), [8, 16]);
   assert.deepEqual(growDash([13, 6], 8), [52, 24]);
   assert.deepEqual(growDash([11, 4, 2, 4], 8), [44, 16, 8, 16]);
   assert.deepEqual(growDash([5, 5], 8), [5, 5], 'not a line style: a marker that needs an Entity');
@@ -100,7 +99,8 @@ test("a mark from another maker's PDF keeps its own dash until a line style is p
   assert.deepEqual(drawnDashArray({ ...foreign, data: { appAnnotationMetadata: { id: 'rect-1' } } }), [24, 16]);
   const picked = applyRestyleChange(foreign, { kind: 'lineStyle', style: 'dotted' });
   assert.deepEqual(picked.strokeDashArray, [2, 4]);
-  assert.deepEqual(drawnDashArray(picked), [8, 16]);
+  assert.deepEqual(drawnDashArray({ ...foreign, strokeDashArray: [2, 4] }), [2, 4], 'its own dash, not our dots');
+  assert.deepEqual(drawnDashArray(picked), [0, 17.28]);
   assert.deepEqual(pickedLineStyleData(mark('rect', 8)), {}, 'a mark made here needs no note');
 });
 
@@ -124,6 +124,29 @@ for (const type of Object.keys(RENDERERS)) {
       assert.match(await printed(obj), new RegExp(`\\[${svgDash}\\] 0 d`));
       assert.match(await exportedAppearance(obj), new RegExp(`\\[${svgDash}\\] 0 d`));
       assert.deepEqual(obj, saved);
+    }
+  });
+}
+
+test('Dotted is round dots, on every surface, and a PDF describes it with a dash another app can redraw', () => {
+  assert.deepEqual(growDash([2, 4], 1), [0, 4.32]);
+  assert.deepEqual(growDash([2, 4], 8), [0, 17.28]);
+  assert.equal(dashCap([0, 4.32]), 'round');
+  assert.equal(dashCap([6, 4]), 'butt');
+  assert.deepEqual(describedDashArray(mark('rect', 8, 'dotted')), [8, 16]);
+  assert.equal(lineStyleForDash([0, 17.28]), 'dotted');
+});
+
+for (const type of Object.keys(RENDERERS)) {
+  test(`${type}: the dots have round ends on the page, the canvas, in print and in the exported PDF`, async () => {
+    const obj = mark(type, 8, 'dotted');
+    const drawn = markupOf(obj).match(/<[a-z]+ [^>]*stroke-dasharray="0 17.28"[^>]*>/g);
+    assert.ok(drawn?.length);
+    for (const tag of drawn) assert.match(tag, /stroke-linecap="round"/);
+    assert.deepEqual(canvasDashes(obj)[0], [0, 17.28]);
+    for (const content of [await printed(obj), await exportedAppearance(obj)]) {
+      assert.match(content, /\[0 17\.28\] 0 d/);
+      assert.match(content, /\b1 J\b/);
     }
   });
 }

@@ -175,8 +175,8 @@ test('print flatten carries the dash operator for dashed and dotted callouts', a
   assert.ok(/\[\s*6\s+4\s*\]\s+0\s+d\b/.test(dashed),
     'dashed flatten must set the [6 4] dash pattern');
   const dotted = await flattenCalloutContent('dotted');
-  assert.ok(/\[\s*2\s+4\s*\]\s+0\s+d\b/.test(dotted),
-    'dotted flatten must set the [2 4] dash pattern');
+  assert.ok(/\[\s*0\s+4\.32\s*\]\s+0\s+d\b/.test(dotted),
+    'dotted flatten must set the round dots the screen draws');
 });
 
 test('print flatten of a solid callout sets no dash pattern', async () => {
