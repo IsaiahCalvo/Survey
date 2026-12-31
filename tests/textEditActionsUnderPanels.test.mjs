@@ -86,8 +86,7 @@ test('the page layer that holds the pair stays under every phone bar, sheet and 
 });
 
 test('the phone colour sheet and its backdrop opt out of the text editor commit-on-tap', () => {
-  const start = CHROME.indexOf('function MobileColorPickerSurface(');
-  const body = CHROME.slice(start, CHROME.indexOf('\n}\n', start));
+  const body = read('../src/mobile/MobileColorPickerSurface.jsx');
   assert.match(body, /className="mobile-pdf-colorpicker-backdrop"\s+data-rich-text-toolbar/);
   // (2026-09-30: the sheet root now spans several lines - it carries the shared
   // sheet motion props too.)

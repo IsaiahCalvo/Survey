@@ -148,6 +148,7 @@ export function SnappingMenu({ renderButton }) {
             {renderButton({ open, ref: buttonRef, onClick: () => setOpen((v) => !v), on: marks || drawing })}
             {open && (
                 <RailFlyout
+                    onDone={() => setOpen(false)}
                     cardRef={cardRef}
                     role="dialog"
                     aria-label="Snapping"

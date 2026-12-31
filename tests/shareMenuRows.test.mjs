@@ -40,8 +40,8 @@ test('a row that cannot work is left out, and its group keeps its line', () => {
 test('a row that is off for now stays, with its reason', () => {
   const rows = shareMenuRows(all, { exportXlsx: { offReason: 'Add a survey item to export' } });
   assert.equal(rows.find((row) => row.id === 'exportXlsx').offReason, 'Add a survey item to export');
-  for (const file of ['src/components/ExportMenu.jsx', 'src/mobile/MobilePdfViewerChrome.jsx']) {
-    assert.match(read(file), /activateOrExplain\(item\.offReason, item\.onSelect\)/, file);
+  for (const file of ['src/components/ExportMenu.jsx', 'src/mobile/ShareSheet.jsx']) {
+    assert.match(read(file), /activateOrExplain\((item|row)\.offReason, \1\.onSelect\)/, file);
   }
 });
 
@@ -92,4 +92,12 @@ test('someone who can only view gets no Share, Send, live sheet or saved copy', 
   }
   assert.match(shell, /liveSheet: shareSurveyTemplate && sheetSyncOn && !shareViewOnly/);
   assert.match(read('src/PDFViewer.jsx'), /const viewOnly = Boolean\(pdfFile\?\.id\) && yjsDocRole === 'viewer'/);
+});
+
+test('the phone\'s Share drawer keeps every row of the web menu, in its order', async () => {
+  const source = await import('node:fs').then((fs) => fs.readFileSync(new URL('../src/mobile/ShareSheet.jsx', import.meta.url), 'utf8'));
+  const inDrawer = [...source.slice(source.indexOf('SHARE_GROUPS'), source.indexOf(']);')).matchAll(/ids: \[([^\]]+)\]/g)]
+    .flatMap((match) => match[1].match(/\w+/g));
+  const every = new Proxy({}, { get: () => () => {} });
+  assert.deepEqual(inDrawer, shareMenuRows(every).map((row) => row.id));
 });

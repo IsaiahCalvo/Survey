@@ -23,7 +23,7 @@
 import { hatchPaint } from './hatchFill.js';
 import { calculateCalloutConnection } from './calloutGeometry.js';
 import { isLinkMark, linkMarkPaint } from './linkMarkPaint.js';
-import { drawnDashArray, growDash } from './lineStyleOptions.js';
+import { dashCap, drawnDashArray, growDash } from './lineStyleOptions.js';
 import { calloutWrapsWords, textWrapsWords, wrapParagraph } from './textWrapMode.js';
 import { renderPathToSvgAttrs, renderPathToSvgD } from './svgPathAttrs.js';
 import {
@@ -552,7 +552,7 @@ function paintDimensionLine(context, object, line, dash) {
   geo.extensions.forEach((pair) => strokePoints(pair, DIMENSION_EXTENSION_PT, 'butt'));
   if (geo.elbow) strokePoints(geo.elbow, DIMENSION_EXTENSION_PT, 'butt');
   setDash(dash);
-  geo.segments.forEach((pair) => strokePoints(pair, sw, 'butt'));
+  geo.segments.forEach((pair) => strokePoints(pair, sw, dashCap(dash)));
   setDash([]);
   geo.chevrons.forEach((points) => strokePoints(points, sw));
   if (!lines.length) return;
@@ -902,11 +902,10 @@ function drawPoints(context, object, close) {
   context.beginPath();
   tracePoints(context);
 
-  if (typeof context.setLineDash === 'function') {
-    context.setLineDash(drawnDashArray(object) || []);
-  }
+  const outlineDash = drawnDashArray(object) || [];
+  if (typeof context.setLineDash === 'function') context.setLineDash(outlineDash);
   // A closed outline's dashes end square, as renderPolygon draws them.
-  context.lineCap = close ? 'butt' : 'round';
+  context.lineCap = close ? dashCap(outlineDash) : 'round';
   context.lineJoin = 'round';
   paintCurrentPath(context, {
     // Polygon: stroke defaults to invisible like SVG (renderPolygon:780);
@@ -1100,9 +1099,9 @@ function drawText(context, object) {
   if (!cloudBorderGeometry && toNumber(object.strokeWidth) > 0 && isVisiblePaint(object.stroke)) {
     context.strokeStyle = object.stroke;
     context.lineWidth = toNumber(object.strokeWidth);
-    if (typeof context.setLineDash === 'function') {
-      context.setLineDash(drawnDashArray(object) || []);
-    }
+    const borderDash = drawnDashArray(object) || [];
+    if (typeof context.setLineDash === 'function') context.setLineDash(borderDash);
+    context.lineCap = dashCap(borderDash);
     context.strokeRect(0, 0, effectiveWidth, effectiveHeight);
     if (typeof context.setLineDash === 'function') context.setLineDash([]);
   }
@@ -1655,7 +1654,10 @@ function drawAnnotationObjectInk(context, object, displayScale = 1) {
   traceShape(context);
   if (typeof context.setLineDash === 'function') {
     const dash = drawnDashArray(object);
-    if (dash) context.setLineDash(dash);
+    if (dash) {
+      context.setLineDash(dash);
+      context.lineCap = dashCap(dash);
+    }
   }
   paintCurrentPath(context, {
     fill: fillPaint,
@@ -1784,6 +1786,7 @@ function drawCallout(context, callout, pageWidth, pageHeight, displayScale = 1) 
   // Box border shares the leader's line style (paintArrowheadSpec restored
   // its own dash state, so re-assert before the rect stroke).
   if (typeof context.setLineDash === 'function') context.setLineDash(leaderDash);
+  context.lineCap = dashCap(leaderDash);
   if (!boxCloudGeometry) context.strokeRect(textBox.x, textBox.y, textBox.width, boxHeightWithDescenders);
   if (typeof context.setLineDash === 'function') context.setLineDash([]);
 

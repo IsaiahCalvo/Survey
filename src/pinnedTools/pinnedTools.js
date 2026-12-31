@@ -11,6 +11,7 @@
 // saved list (one per browser, not per document) and the dock's placement
 // maths. components/PinnedToolsDock.jsx draws it and arms pins.
 
+import { MORE_PIN_KINDS } from './morePinKinds.js';
 import { colourWords } from '../utils/quickStylePresets.js';
 import { SEED_MARKER_KINDS, isSurveyPinKind, sanitizeSurveyRef, surveyPinDescription, surveyPinKind } from './surveyPins.js';
 
@@ -43,14 +44,15 @@ export const INSERT_IMAGE_PIN_KIND = Object.freeze({
   tool: 'image',
   label: 'Insert image',
   iconName: 'image',
-  group: 'Text',
+  group: 'Insert',
   action: 'insert-image',
 });
 
 // The kinds in use. Walkthru runs this same dock with its own tool names and
 // its Node, and hands them in through setPinKinds; Survey keeps the list above.
 let offeredKinds = PINNABLE_TOOLS;
-let kindById = new Map(PINNABLE_TOOLS.map((entry) => [entry.id, entry]));
+let moreKinds = MORE_PIN_KINDS;
+let kindById = new Map([...MORE_PIN_KINDS, ...PINNABLE_TOOLS].map((entry) => [entry.id, entry]));
 
 /**
  * Put another app's tools in the dock. `offered` is what "Pin a tool" lists,
@@ -62,7 +64,8 @@ let kindById = new Map(PINNABLE_TOOLS.map((entry) => [entry.id, entry]));
  */
 export function setPinKinds(offered = PINNABLE_TOOLS, kept = []) {
   offeredKinds = offered;
-  kindById = new Map([...kept, ...offered].map((entry) => [entry.id, entry]));
+  moreKinds = offered === PINNABLE_TOOLS ? MORE_PIN_KINDS : [];
+  kindById = new Map([...moreKinds, ...kept, ...offered].map((entry) => [entry.id, entry]));
 }
 
 // Other words people type for a tool in the "Pin a tool" search.
@@ -84,8 +87,15 @@ const PIN_KIND_WORDS = Object.freeze({
 });
 
 /** The pinnable tools whose name, group or other words hold every typed word. */
-export function matchPinKinds(query, { includeImage = false } = {}) {
-  const pool = includeImage ? [...offeredKinds, INSERT_IMAGE_PIN_KIND] : offeredKinds;
+export function matchPinKinds(query, { includeImage = false, more = null } = {}) {
+  const extra = more ? moreKinds.filter(more) : [];
+  const image = includeImage ? [INSERT_IMAGE_PIN_KIND] : [];
+  // Image leads the Insert tools, also where the app hands in Insert tools of its own.
+  const insertAt = offeredKinds.findIndex((kind) => kind.group === INSERT_IMAGE_PIN_KIND.group);
+  const at = insertAt < 0 ? offeredKinds.length : insertAt;
+  const pool = extra.length || image.length
+    ? [...offeredKinds.slice(0, at), ...image, ...offeredKinds.slice(at), ...extra]
+    : offeredKinds;
   const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return pool;
   const found = pool.filter((kind) => {
@@ -209,6 +219,14 @@ export function pinStyleCovers(style = {}, pinStyle = {}) {
 /** Whether two pin styles hold the same settings. */
 export function pinStylesEqual(a = {}, b = {}) {
   return STYLE_FIELDS.every((field) => (a[field] ?? null) === (b[field] ?? null)) && sameMore(a.more, b.more);
+}
+
+/** The group tabs of "Pin a tool", in tool-bar order; anything else follows. */
+const PIN_GROUPS = ['Draw', 'Shapes', 'Text', 'Insert', 'Measure'];
+export function pinGroupsOf(kinds) {
+  const groups = [...new Set(kinds.map((kind) => kind.group))];
+  const place = (group) => (PIN_GROUPS.indexOf(group) + 1) || PIN_GROUPS.length + 1;
+  return groups.sort((a, b) => place(a) - place(b));
 }
 
 /** Whether a pin has settings of its own to open (a Survey Marker or an image has none). */

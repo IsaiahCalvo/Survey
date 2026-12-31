@@ -7,6 +7,8 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import MotionPresence from './MotionPresence.jsx';
 import { useDialogExit } from '../hooks/useMenuExit.js';
 import { useTooltip } from './Tooltip';
+import usePhoneLayout from '../hooks/usePhoneLayout.js';
+import MeasureDepthSheet from '../mobile/MeasureDepthSheet.jsx';
 import './MeasureScaleDialog.css';
 
 // Depth for Wall area (perimeter x depth) and Volume (area x depth), asked
@@ -17,6 +19,7 @@ const KIND_LABEL = { wallArea: 'Wall area', volume: 'Volume' };
 
 export default function MeasureDepthDialog({ kind, initialDepth = 1, scale = null, onApply, onCancel }) {
   const tip = useTooltip();
+  const phone = usePhoneLayout();
   const cardRef = useRef(null);
   // #2409: its caller unmounts it, so MotionPresence never plays the exit.
   const scrimRef = useRef(null);
@@ -25,12 +28,28 @@ export default function MeasureDepthDialog({ kind, initialDepth = 1, scale = nul
   const unitLabel = scale?.unit && MEASURE_UNITS[scale.unit] ? MEASURE_UNITS[scale.unit].label : 'in';
   const depth = readMeasureDepthText(value, scale, initialDepth);
   const hint = depth ? null : lengthHint(value, unitLabel);
-  useFocusTrap(cardRef, true, { onEscape: onCancel });
+  useFocusTrap(cardRef, !phone, { onEscape: onCancel });
   const submit = (e) => {
     e.preventDefault();
     if (depth) onApply(depth);
   };
   const title = KIND_LABEL[kind] || 'Depth';
+  if (phone) {
+    return (
+      <MeasureDepthSheet
+        kind={kind}
+        title={title}
+        value={value}
+        onType={setValue}
+        unit={unitLabel}
+        scale={scale}
+        hint={hint}
+        ready={Boolean(depth)}
+        onUse={() => onApply(depth)}
+        onClose={onCancel}
+      />
+    );
+  }
   return createPortal(
     <MotionPresence open>
       <div

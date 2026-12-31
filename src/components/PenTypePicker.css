@@ -1,5 +1,5 @@
-/* Nightly 'pen-types': three round pen tiles in a row. */
-.pen-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+/* Nightly 'pen-types': the two pen tiles, side by side. */
+.pen-types { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .pen-types__tile {
   display: flex;
   flex-direction: column;
@@ -16,9 +16,7 @@
 /* The suite states (#2320): the tiles sit on the menu card, so they hover to
    the menu rows' --hover and press to --pressed, which never matches it. The
    hover glides in and out on the state time; a press shows at once. A finger
-   press is marked data-press (glyphOnlyButtons.js installFingerPress). The
-   disc is a pen sample, not a colour the user picked, so the tile takes the
-   fill; the picked pen keeps its ring on the disc. */
+   press is marked data-press (glyphOnlyButtons.js installFingerPress). */
 .pen-types__tile {
   transition: background-color var(--motion-state, 150ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1));
 }
@@ -33,18 +31,7 @@
   outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
-.pen-types__disc {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: var(--surface-3);
-  color: #ff5a5f;
-  box-shadow: 0 0 0 2px transparent;
-}
-.pen-types__tile.is-current .pen-types__disc { box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(0, 0, 0, 0.35); }
+.pen-types__tile.is-current:not(:is(:active, [data-press])) { background-color: var(--surface-3); }
 .pen-types__name { font-weight: 600; }
 .pen-types__sub { opacity: 0.7; white-space: nowrap; font-size: 11px; }
 .annotation-dropdown__popover.pen-types-popover { padding: 10px; min-width: 300px; max-width: min(360px, calc(100vw - 24px)); }
@@ -63,16 +50,11 @@
   text-overflow: ellipsis;
 }
 
-/* The menu at Walkthru's size: 280px across with a 5px inset and a 1px edge
-   (the shared menu card), the tiles 6px in from that. 280 - 2 - 10 - 12 =
-   256 for the three tiles and their two 6px gaps, so a tile column is 81px
-   and its words get 77px (2px side inset). "Calligraphy" at 600 12px needs
-   about 64px and "Dynamic width" at 11px about 74-77px depending on the
-   font, so a sub-label that still does not fit wraps onto a second centred
-   line instead of being cut (Walkthru's own card cuts it: its tiles are laid
-   out 20px wider than the card shows). */
+/* The menu (a 5px inset and a 1px edge, the shared menu card), the tiles 6px
+   in from that: 236 - 2 - 10 - 12 = 212 for the two tiles and their 6px gap,
+   so a tile is 103px and holds "Variable width" at 11px on one line. */
 .annotation-dropdown__popover.pen-types-popover.pen-types-popover--suite {
-  width: 280px;
+  width: 236px;
   min-width: 0;
   max-width: calc(100vw - 24px);
   padding: var(--chrome-menu-pad, 5px);

@@ -76,12 +76,19 @@ html[data-theme='light'] .has-light-edge { box-shadow: inset 0 0 0 1px var(--bor
   .hero-swatch__check { animation: none; }
 }
 
-/* The custom (rainbow) disc has no single colour to ring, so it keeps its own
-   chosen mark; it shares only the hover growth. */
+/* The custom (rainbow) disc keeps its rainbow when chosen and fills its middle
+   (QuickStyleControls.css); it shares only the hover growth. */
 @media (hover: hover) {
-  .quick-style__dot--custom:hover .quick-style__rainbow { transform: scale(1.1); }
+  .quick-style__dot--custom:not(.is-current):hover .quick-style__rainbow { transform: scale(1.1); }
 }
-.quick-style__rainbow { transition: transform 100ms var(--ease-out); }
+.quick-style__rainbow {
+  transition:
+    transform var(--motion-state, 150ms) var(--ease-out),
+    --quick-style-hole var(--motion-state, 150ms) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-style__rainbow { transition: none; }
+}
 
 /* PRESS (owner 2026-10-02, test plan U2: "a colour dot ... shrinks a little on
    press"). A swatch grew under the pointer but did nothing under the finger or
@@ -98,7 +105,7 @@ html[data-theme='light'] .has-light-edge { box-shadow: inset 0 0 0 1px var(--bor
   .hero-swatch[data-selected='true']:not(:disabled):active .hero-swatch__fill {
     transform: scale(0.71);
   }
-  .quick-style__dot--custom:not(:disabled):active .quick-style__rainbow {
+  .quick-style__dot--custom:not(.is-current):not(:disabled):active .quick-style__rainbow {
     transform: scale(0.92);
     transition-duration: 80ms;
   }

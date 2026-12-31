@@ -15,18 +15,16 @@ test('an open viewer control drops the phone toast stack under the chrome', () =
   assert.doesNotMatch(phoneBlock, /:has\(\[aria-expanded="true"\]\) \.app-toast-host/);
   assert.ok(rule, 'the rule sits in the phone toast block');
   const z = Number(rule[1]);
-  // Under the rails' hosts (5600), the header (5900) and the View card (6100).
+  // Under the rails' hosts (5600), the header (5900).
   assert.ok(z < 5600, `toast z-index ${z} must be under the chrome's layers`);
   const header = readFileSync(new URL('../src/mobile/mobilePdfViewer.css', import.meta.url), 'utf8');
   assert.match(header, /\.mobile-pdf-header \{[^}]*z-index: 5900;/);
-  const view = readFileSync(new URL('../src/components/ViewStripMenu.css', import.meta.url), 'utf8');
-  assert.match(view, /z-index: 6100;/);
 });
 
 test('the zoom menu and the View card say they are open', () => {
   const chrome = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
   assert.match(chrome, /aria-label="Zoom and fit options"[\s\S]{0,80}aria-expanded=\{zoomOpen\}/);
-  assert.match(chrome, /aria-label="View"[\s\S]{0,80}aria-expanded=\{open\}/);
+  assert.match(chrome, /aria-label="View"[\s\S]{0,80}aria-expanded=\{viewOpen\}/);
 });
 
 test('the Pages sheet toggle is not a top bar menu, so the notice stays over its backdrop', () => {

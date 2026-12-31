@@ -5231,7 +5231,7 @@ const SurveySpacesRail = ({
                   </div>
                   <button
                     type="button"
-                    onClick={msLogin}
+                    onClick={() => msLogin().catch(() => showToast('Failed to reconnect to Microsoft.', 'error'))}
                     style={{
                       background: COLORS.modal.primaryButton,
                       border: `1px solid ${COLORS.modal.borderActive}`,

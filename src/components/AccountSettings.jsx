@@ -74,6 +74,7 @@ import { failureWords } from '../utils/failureWords.js';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 import { accountsUrl, usesAccountsPage } from '../utils/kalvoeAccounts.js';
 import BusyLabel from './BusyLabel';
+import { isElectronApp } from '../utils/layoutMode.js';
 
 // "1 week" reads "1w" on the button; its full words are its name.
 const SHORT_DURATION = { '4 hours': '4h', '1 day': '1d', '1 week': '1w', '1 month': '1mo', '2 months': '2mo', '6 months': '6mo' };
@@ -1680,7 +1681,8 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                         if (!(await askConfirm(unlinkConfirmWords(row)))) return;
                       } finally { setDeletionDialogOpen(false); }
                     }
-                    setIdentityBusy(true);
+                    // Microsoft's sign-in has its own tab, and may be left there: the rows stay live.
+                    setIdentityBusy(row.key !== 'microsoft' || row.action === 'unlink' || isElectronApp());
                     setIdentityError('');
                     try {
                       if (row.action === 'reconnect' || (row.key === 'microsoft' && row.action === 'link')) {

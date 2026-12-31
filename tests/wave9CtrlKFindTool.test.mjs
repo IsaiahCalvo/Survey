@@ -18,6 +18,9 @@ test('#1758: PinnedToolsDock binds Ctrl+K / Cmd+K to open Find a tool', () => {
 });
 
 test('#1758: Find a tool search input focuses on open and isolates typed keys from viewer shortcuts', () => {
-  assert.match(dockSource, /searchInputRef\.current\?\.focus\?\.\(\{ preventScroll: true \}\);/);
-  assert.match(dockSource, /if \(event\.key !== 'Escape'\) event\.stopPropagation\(\);/);
+  // The search field lives in the picker the dock opens (KAL-1064).
+  const pickerSource = fs.readFileSync(new URL('../src/components/PinPicker.jsx', import.meta.url), 'utf8');
+  assert.match(pickerSource, /if \(!phone\) input\.current\?\.focus\?\.\(\{ preventScroll: true \}\);/);
+  assert.match(pickerSource, /if \(event\.key !== 'Escape'\) event\.stopPropagation\(\);/);
+  assert.match(dockSource, /<PinPicker/);
 });

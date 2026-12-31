@@ -23,6 +23,10 @@ export const STAMP_BOX = Object.freeze({ width: 120, height: 60 });
 export const STAMP_FONT_SIZE = 11;
 export const STAMP_LINE_GAP = 18;
 
+function freezePreset([key, lines]) {
+  return Object.freeze({ key, lines: Object.freeze(lines), label: lines.join(' ') });
+}
+
 // In menu order; each entry is its lines.
 export const STAMP_PRESETS = Object.freeze([
   ['draft-issue', ['DRAFT ISSUE']],
@@ -37,7 +41,21 @@ export const STAMP_PRESETS = Object.freeze([
   ['not-for-construction', ['NOT FOR', 'CONSTRUCTION']],
   ['for-construction', ['FOR', 'CONSTRUCTION']],
   ['as-built', ['AS-BUILT']],
-].map(([key, lines]) => Object.freeze({ key, lines: Object.freeze(lines), label: lines.join(' ') })));
+].map(freezePreset));
+
+// What gets marked on a site walk; Walkthru's own words (KAL-1064), so a stamp
+// reads the same in both apps.
+export const SITE_STAMP_PRESETS = Object.freeze([
+  ['existing', ['EXISTING']],
+  ['new', ['NEW']],
+  ['remove', ['REMOVE']],
+  ['relocate', ['RELOCATE']],
+  ['replace', ['REPLACE']],
+  ['verify-on-site', ['VERIFY', 'ON SITE']],
+  ['by-others', ['BY OTHERS']],
+  ['not-in-scope', ['NOT IN SCOPE']],
+  ['future', ['FUTURE']],
+].map(freezePreset));
 
 // The text box's line step is fontSize x lineHeight x 1.13
 // (svgAnnotationRenderers buildPlainTextContentStyle), so 18 pt apart at 11 pt:
@@ -68,9 +86,9 @@ export function stampPresetObject(preset) {
   return json;
 }
 
-/** The twelve presets as library-like items: { id, name, kinds, payload, builtIn }. */
-export function stampPresetItems() {
-  return STAMP_PRESETS.map((preset) => {
+/** The presets as library-like items: { id, name, kinds, payload, builtIn }. */
+export function stampPresetItems(presets = STAMP_PRESETS) {
+  return presets.map((preset) => {
     const object = stampPresetObject(preset);
     return {
       id: `${STAMP_PRESET_ID_PREFIX}${preset.key}`,

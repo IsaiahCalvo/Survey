@@ -177,6 +177,7 @@ p{margin:0}
     }
     var c = copy[result] || ['Something went wrong', 'Close this tab and try again from Survey.', 'failed'];
     say(c[0], c[1], c[2]);
+    if (result === 'connected') setTimeout(function () { try { window.close(); } catch (e) { /* stays open */ } }, 1500);
     if (ms && result === 'personal' && retry) {
       $('retry').href = retry;
       $('retry').hidden = false;

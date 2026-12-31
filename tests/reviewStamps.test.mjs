@@ -68,6 +68,15 @@ test('signed in, the cards show your own name', () => {
   }
 });
 
+test('with no account the stamp carries the date alone, never the raw token', () => {
+  const [draft] = reviewStampItems();
+  const now = new Date(2026, 11, 31, 9, 0);
+  const plan = planLibraryPlacement(draft.payload, { tokens: { now } });
+  assert.equal(plan.clipboard.items[0].object.text.split('\n')[1], 'Dec 31, 2026');
+  const shown = reviewStampPreviewItem(draft, { signedIn: false, now });
+  assert.equal(shown.payload.items[0].object.text.split('\n')[1], 'Dec 31, 2026');
+});
+
 test('flag is rollout (KAL-853) with a migration row', () => {
   assert.equal(FEATURE_FLAGS['review-stamps'].stage, 'rollout');
   const migration = fs.readFileSync('supabase/migrations/20261110130000_review_stamps_flag.sql', 'utf8');

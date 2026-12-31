@@ -15,11 +15,14 @@ import { isFeatureOn } from '../featureFlags.js';
 
 export const PEN_TYPES = Object.freeze([
   Object.freeze({ id: 'basic', label: 'Basic', sub: 'Fixed width' }),
-  Object.freeze({ id: 'pro', label: 'Pro', sub: 'Variable width' }),
+  Object.freeze({ id: 'pro', label: 'Pressure', sub: 'Variable width' }),
   Object.freeze({ id: 'calligraphy', label: 'Calligraphy', sub: 'Dynamic width' }),
 ]);
+/* What the tools offer (KAL-1064). Calligraphy is no longer offered: a stroke
+   already drawn with it keeps its look, and a device that had it picked goes
+   back to Basic. */
+export const OFFERED_PEN_TYPES = Object.freeze(PEN_TYPES.filter((type) => type.id !== 'calligraphy'));
 export const PEN_TYPE_STORAGE_KEY = 'survey.penType';
-const isPenType = (id) => PEN_TYPES.some((type) => type.id === id);
 
 let current = null;
 const listeners = new Set();
@@ -27,15 +30,17 @@ const read = () => {
   if (current == null) {
     let stored = null;
     try { stored = typeof localStorage !== 'undefined' ? localStorage.getItem(PEN_TYPE_STORAGE_KEY) : null; } catch { stored = null; }
-    current = isPenType(stored) ? stored : 'basic';
+    current = OFFERED_PEN_TYPES.some((type) => type.id === stored) ? stored : 'basic';
   }
   return current;
 };
 
 export function getPenType() { return read(); }
 
-export function setPenType(id) {
-  if (!isPenType(id) || read() === id) return;
+export function setPenType(wanted) {
+  // A pin kept with Calligraphy draws Basic now.
+  const id = wanted === 'calligraphy' ? 'basic' : wanted;
+  if (!OFFERED_PEN_TYPES.some((type) => type.id === id) || read() === id) return;
   current = id;
   try { localStorage.setItem(PEN_TYPE_STORAGE_KEY, id); } catch { /* private mode */ }
   listeners.forEach((fn) => fn());

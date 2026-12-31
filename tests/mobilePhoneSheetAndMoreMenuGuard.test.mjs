@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const mobileChrome = read('../src/mobile/MobilePdfViewerChrome.jsx');
-const mobileCss = read('../src/mobile/mobilePdfViewer.css');
+const mobileCss = `${read('../src/mobile/mobilePdfViewer.css')}\n${read('../src/mobile/phoneDrawers.css')}`;
 const sidebar = read('../src/PDFSidebar.jsx');
 // The sheet's numbers and release rule live in sheetMotionMath.js (KAL-966),
 // which the hook imports; read both as one.
@@ -170,7 +170,9 @@ test('phone sheets have no close X and take a swipe from anywhere', () => {
   assert.doesNotMatch(sidebar + mobileChrome + survey, /dragHandlers|DragHandlers\.onTouch/);
   assert.match(sidebar, /\{\.\.\.\(mobileMode \? sheetProps : null\)\}/);
   assert.match(survey, /\{\.\.\.\(mobileMode \? surveySheetProps : null\)\}/);
-  assert.equal((mobileChrome.match(/\{\.\.\.(textSheetProps|usersSheetProps|sheetProps)\}/g) || []).length, 4);
+  // The color sheet is a file of its own since KAL-1076.
+  const colourSheet = read('../src/mobile/MobileColorPickerSurface.jsx');
+  assert.equal(((mobileChrome + colourSheet).match(/\{\.\.\.(textSheetProps|usersSheetProps|sheetProps)\}/g) || []).length, 4);
   // (2026-10-01: sheetProps also carries data-sheet-swap, the panel-to-panel
   // content fade, so this reads the two original keys and not the object end.)
   assert.match(sheetMotion, /sheetProps: \{\s*ref: sheetRef,\s*'data-mobile-sheet': 'true',/);

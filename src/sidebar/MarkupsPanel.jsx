@@ -61,6 +61,9 @@ export default function MarkupsPanel({
   onOpenMark = null,
   // Phone: the sheet steps down so the picked mark shows.
   onRequestSheetClose = undefined,
+  // The phone shows how many marks there are while Comments is the open list.
+  counting = false,
+  onCount = undefined,
 }) {
   // Nightly 'mark-subject': a mark's own subject shows in its row and the CSV.
   const subjectsOn = useMemo(() => isFeatureOn('mark-subject'), []);
@@ -105,9 +108,10 @@ export default function MarkupsPanel({
   const peopleById = useMemo(() => new Map(people.map((p) => [String(p.id), p])), [people]);
   // Only build while the panel is in view: a big set has thousands of marks.
   const rows = useMemo(
-    () => (isActive ? buildMarkupRows(annotationsByPage, { layerState, surveyView: { showSurveyPanel, selectedModuleId }, viewerId }) : []),
-    [isActive, annotationsByPage, layerState, showSurveyPanel, selectedModuleId, viewerId],
+    () => (isActive || counting ? buildMarkupRows(annotationsByPage, { layerState, surveyView: { showSurveyPanel, selectedModuleId }, viewerId }) : []),
+    [isActive, counting, annotationsByPage, layerState, showSurveyPanel, selectedModuleId, viewerId],
   );
+  useEffect(() => { if (isActive || counting) onCount?.(rows.length); }, [isActive, counting, onCount, rows.length]);
   // An empty list in Survey mode may only mean that the mode hides them.
   const hiddenBySurveyMode = useMemo(
     () => (isActive && showSurveyPanel && rows.length === 0 ? buildMarkupRows(annotationsByPage, { layerState, surveyView: { showSurveyPanel: false, selectedModuleId: null }, viewerId }).length : 0),

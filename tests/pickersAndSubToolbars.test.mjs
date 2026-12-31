@@ -49,7 +49,7 @@ test('#11 one arrow pill: heads in one list with a Both ends switch, "Filled" no
 test('#13 Set page scale has no native select and keeps its touch sizes', () => {
   const dialog = read('../src/components/MeasureScaleDialog.jsx');
   assert.doesNotMatch(dialog, /<select/);
-  assert.match(dialog, /useFocusTrap\(cardRef, true, \{ onEscape: onCancel \}\)/);
+  assert.match(dialog, /useFocusTrap\(cardRef, !phone, \{ onEscape: onCancel \}\)/);
   assert.match(read('../src/components/MeasureScaleDialog.css'), /min-height: 44px/);
 });
 

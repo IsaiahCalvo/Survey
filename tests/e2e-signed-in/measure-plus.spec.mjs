@@ -679,16 +679,24 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
         await expect(dialog).toBeVisible();
         await dialog.locator('[data-measure-scale-kind-option="custom"]').tap();
         await page.waitForTimeout(300);
-        for (const sel of ['[data-measure-custom-row]', '[data-measure-display]', '[data-measure-precision]']) {
-          const r = await dialog.locator(sel).boundingBox();
-          expect(r.x, sel).toBeGreaterThanOrEqual(0);
-          expect(r.x + r.width, sel).toBeLessThanOrEqual(390);
-        }
+        const expectOnScreen = async (part, what) => {
+          const r = await part.boundingBox();
+          expect(r.x, what).toBeGreaterThanOrEqual(0);
+          expect(r.x + r.width, what).toBeLessThanOrEqual(390);
+        };
+        // A scale of your own takes the drawer's place until Done.
+        await expectOnScreen(dialog.locator('[data-measure-custom-row]'), 'custom row');
         await dialog.locator('[data-measure-custom-paper]').fill('1');
         await dialog.locator('[data-measure-custom-real]').fill("8' 6\"");
-        await dialog.locator('[data-measure-precision] button').first().tap();
-        await page.getByRole('listbox', { name: 'Precision' }).getByRole('option', { name: '1/8', exact: true }).tap();
-        await expect(valueOf(dialog, 'data-measure-precision')).toHaveAttribute('data-value', '8');
+        await dialog.getByRole('button', { name: 'Done', exact: true }).tap();
+        await dialog.getByRole('tab', { name: 'Units' }).tap();
+        await page.waitForTimeout(300);
+        const precision = dialog.getByRole('radiogroup', { name: 'Precision' });
+        await expectOnScreen(dialog.locator('[data-measure-display]'), 'Units');
+        await expectOnScreen(precision, 'Precision');
+        const eighth = precision.getByRole('radio', { name: '1/8', exact: true });
+        await eighth.tap();
+        await expect(eighth).toHaveAttribute('aria-checked', 'true');
         await expect(dialog.locator('[data-measure-apply]')).toBeEnabled();
         await page.screenshot({ path: test.info().outputPath(`measure-plus-${layout.native ? 'app' : 'web'}.png`) });
         await dialog.locator('[data-measure-apply]').scrollIntoViewIfNeeded();

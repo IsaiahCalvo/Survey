@@ -91,14 +91,16 @@ export const isReviewStampItem = (item) => typeof item?.id === 'string' && item.
 
 /**
  * The item as its card pictures it: the second line filled with the viewer's
- * own name (or "Your name") and today's date, as it will land.
+ * own name (or "Your name") and today's date, as it will land. Nobody signed
+ * in (`signedIn` false) leaves the date alone.
  */
-export function reviewStampPreviewItem(item, { authorName = '', now = new Date() } = {}) {
+export function reviewStampPreviewItem(item, { authorName = '', signedIn = true, now = new Date() } = {}) {
   const payload = JSON.parse(JSON.stringify(item.payload));
   for (const entry of payload.items) {
     if (typeof entry.object?.text === 'string') {
-      entry.object.text = resolveLibraryTokens(entry.object.text, { authorName: authorName || 'Your name', now });
+      const text = signedIn ? entry.object.text : entry.object.text.replace('{{author.name}} · ', '');
+      entry.object.text = resolveLibraryTokens(text, { authorName: authorName || 'Your name', now });
     }
   }
-  return { ...item, id: `${item.id}:preview:${authorName}`, payload };
+  return { ...item, id: `${item.id}:preview:${signedIn ? authorName : 'date'}`, payload };
 }

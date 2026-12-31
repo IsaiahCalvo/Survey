@@ -137,8 +137,9 @@ test('Note: a sticky note mark that draws with the PDF note glyph and keeps its 
   assert.ok(isSurveyStickyNote(object));
   assert.ok(isStickyNoteGlyphObject(object), 'draws as the note glyph, like an imported /Text note');
   assert.equal(object.data.noteText, 'Check this door');
-  // An unknown colour falls back to yellow; words are capped.
-  const odd = stickyNoteItem({ text: 'x'.repeat(NOTE_TEXT_MAX + 50), color: '#123456' }).payload.items[0].object;
+  // Any colour of your own is kept (owner 2026-12-31); what is no colour is yellow; words are capped.
+  assert.equal(stickyNoteItem({ text: 'a', color: '#12ab56' }).payload.items[0].object.fill, '#12AB56');
+  const odd = stickyNoteItem({ text: 'x'.repeat(NOTE_TEXT_MAX + 50), color: 'nonsense' }).payload.items[0].object;
   assert.equal(odd.fill, NOTE_DEFAULT_COLOR);
   assert.equal(odd.data.noteText.length, NOTE_TEXT_MAX);
   // It lands centred on the click, through the library placement.

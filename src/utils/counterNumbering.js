@@ -130,7 +130,8 @@ export function buildCounterSeriesDeletionUpdates(annotationsByPage, seriesId) {
  * 'counter-list'): then each pin carries data.seriesOrder and that wins; a
  * count started since then has none and follows the ordered ones.
  *
- * Each entry: { seriesId, color, numberColor, label, count, firstCreatedAt, order }
+ * Each entry: { seriesId, color, numberColor, size, label, count, firstCreatedAt, order }
+ * `size` is the newest pin's, null when no pin gives one.
  */
 export function getCounterSeriesList(annotationsByPage) {
   if (!annotationsByPage || typeof annotationsByPage !== 'object') {
@@ -156,6 +157,8 @@ export function getCounterSeriesList(annotationsByPage) {
           name: String(obj.data.seriesName || '').trim(),
           order: null,
           count: 0,
+          size: null,
+          sizedAt: -1,
         });
       }
       const entry = groups.get(key);
@@ -167,6 +170,10 @@ export function getCounterSeriesList(annotationsByPage) {
       if (ts && ts < entry.firstCreatedAt) {
         entry.firstCreatedAt = ts;
         entry.start = Math.max(1, Math.floor(Number(obj.data.seriesStart) || 1));
+      }
+      if (Number(obj.radius) > 0 && ts >= entry.sizedAt) {
+        entry.size = Math.round(Number(obj.radius));
+        entry.sizedAt = ts;
       }
       // Fabric copies fill onto every pin, so any non-empty fill is valid.
       if (obj.fill) entry.color = obj.fill;
@@ -182,7 +189,7 @@ export function getCounterSeriesList(annotationsByPage) {
 
   // A count with no name of its own goes by its place, past any name in use.
   const labels = sorted.filter((entry) => entry.name).map((entry) => ({ label: entry.name }));
-  return sorted.map((entry, i) => {
+  return sorted.map(({ sizedAt: _sizedAt, ...entry }, i) => {
     const label = entry.name || nextCounterSeriesLabel(labels, i + 1);
     if (!entry.name) labels.push({ label });
     return { ...entry, label };
@@ -195,6 +202,15 @@ export function nextCounterSeriesLabel(list, from = list.length + 1) {
   let number = from;
   while (taken.has(`count ${number}`)) number += 1;
   return `Count ${number}`;
+}
+
+/** What a duplicated count is called: "Doors copy", then "Doors copy 2". */
+export function copiedCounterSeriesLabel(list, label) {
+  const taken = new Set(list.map((entry) => entry.label.toLowerCase()));
+  const base = `${label.replace(/ copy( \d+)?$/i, '')} copy`.slice(0, 76);
+  let name = base;
+  for (let n = 2; taken.has(name.toLowerCase()); n += 1) name = `${base} ${n}`;
+  return name;
 }
 
 /**

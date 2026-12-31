@@ -1,0 +1,68 @@
+/* The phone's Page scale drawer (MeasureScaleSheet.jsx). Scale and Units lie in
+   one place, so the drawer keeps its height from one tab to the other. */
+.scale-sheet .mobile-tool-sheet__header > .mobile-tool-sheet__seg { width: 160px; }
+.scale-sheet__tabs { flex: 1 0 auto; display: grid; }
+.scale-sheet__tabs > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--motion-state) var(--ease-out), visibility var(--motion-state);
+}
+.scale-sheet__tabs > div[data-on] { opacity: 1; visibility: visible; }
+.scale-sheet__tabs .sheet-say { animation: tool-sheet-in var(--motion-state) var(--ease-out); }
+.scale-sheet__gap { height: 8px; }
+.scale-sheet__pair { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 8px; }
+.scale-sheet__fields { display: grid; gap: 8px; }
+.scale-sheet__own { margin-top: 4px; }
+.scale-sheet__draw {
+  margin: 8px -8px 0;
+  height: 44px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
+  font: 400 14px/20px var(--sheet-font, var(--font-ui));
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.scale-sheet__draw:active { background: var(--pressed); transition: none; }
+.scale-sheet__draw:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.scale-sheet__draw > span { flex: 1 1 0; }
+.scale-sheet__saved { display: flex; flex-wrap: wrap; gap: 6px; max-height: 76px; overflow-y: auto; scrollbar-width: none; }
+.scale-sheet__saved::-webkit-scrollbar { display: none; }
+.scale-sheet__saved > div {
+  max-width: 100%;
+  height: 34px;
+  display: flex;
+  border-radius: 8px;
+  background: var(--tool-sheet-well, var(--surface-1));
+  color: var(--text-2);
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+.scale-sheet__saved > div[data-on] { background: var(--tool-sheet-on, var(--surface-3)); color: var(--text-1); }
+.scale-sheet__saved button {
+  min-width: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: 400 13px/34px var(--sheet-font, var(--font-ui));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.scale-sheet__saved button:first-child { padding-left: 12px; }
+.scale-sheet__saved button:last-child { flex: none; display: grid; place-items: center; color: var(--text-3); }
+.scale-sheet__saved button:active { background: var(--pressed); }
+.scale-sheet__saved button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }

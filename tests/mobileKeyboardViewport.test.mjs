@@ -501,6 +501,32 @@ test('a field in a form comes up with the button that sends it, when both fit (K
  */
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
 
+test("a drawer's button stands over its rows: the field stops above it (KAL-1064)", () => {
+  let position = 'sticky';
+  const foot = { offsetHeight: 56, contains: () => false };
+  const list = {
+    scrollTop: 0, scrollHeight: 2000, clientHeight: 400, parentElement: null,
+    querySelector: (selector) => (selector === '.sheet-actions' ? foot : null),
+    getBoundingClientRect: () => ({ top: 60, bottom: PHONE_H - KEYBOARD_H, height: 400 }),
+  };
+  const win = {
+    innerHeight: PHONE_H,
+    getComputedStyle: (el) => ({ overflowY: el === list ? 'auto' : 'visible', position: el === foot ? position : 'static' }),
+    document: { body: {}, documentElement: {}, querySelectorAll: () => [] },
+  };
+  const field = {
+    parentElement: list, closest: () => null, getAttribute: () => null, ownerDocument: win.document,
+    getBoundingClientRect: () => ({ top: 560 - list.scrollTop, bottom: 600 - list.scrollTop, height: 40 }),
+  };
+  revealAboveKeyboard(field, { win, inset: KEYBOARD_H });
+  assert.equal(list.scrollTop, 600 - (PHONE_H - KEYBOARD_H - 56 - 12));
+  // On a phone on its side the button scrolls with the rows: nothing to clear.
+  position = 'static';
+  list.scrollTop = 0;
+  revealAboveKeyboard(field, { win, inset: KEYBOARD_H });
+  assert.equal(list.scrollTop, 600 - (PHONE_H - KEYBOARD_H - 12));
+});
+
 test('turned while typing: the field is looked for again once its sheet has its new size (KAL-1018)', () => {
   const phone = createFakePhone();
   const { win } = phone;
