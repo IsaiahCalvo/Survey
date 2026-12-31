@@ -722,7 +722,7 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
   const label = shownLink
     ? (shownLive ? (excelLink ? 'Live in Excel' : 'Live in Sheets') : 'Sync stopped')
     : 'Live sync';
-  const icon = linkProvider ? GLYPH[linkProvider] : 'listChecks';
+  const icon = linkProvider ? GLYPH[linkProvider] : 'excel';
   const waiting = (link?.conflicts?.length || 0) + (link?.removedInSheet?.length || 0) + (link?.missingTabs?.length || 0) + (link?.brokenTabs?.length || 0) + (link?.heldErase ? 1 : 0);
   const sheetTitle = documentName ? `${documentName.replace(/\.pdf$/i, '')} survey` : 'Survey';
 
