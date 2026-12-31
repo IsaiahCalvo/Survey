@@ -2144,8 +2144,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           error: err.message || err.toString()
         };
       } finally {
-        held?.end();
         await pageCountPromise;
+        held?.end();
       }
     });
 
