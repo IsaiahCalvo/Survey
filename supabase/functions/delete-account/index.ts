@@ -6,6 +6,7 @@ import { parseBody, s } from '../_shared/inputSchema.js';
 import { plotR2Env } from '../_shared/plotJobFile.js';
 import { removePlotFiles } from '../_shared/plotAccountDeletion.js';
 import { r2ConfigFromEnv } from '../_shared/r2.js';
+import { needsSecondStep, SECOND_STEP_REFUSED_MESSAGE } from '../_shared/secondStep.js';
 
 type AdminClient = ReturnType<typeof createClient<any>>;
 
@@ -181,6 +182,7 @@ Deno.serve(async (req) => {
     const { data: { user }, error: userError } = await caller.auth.getUser();
     if (userError || !user) return json(401, { error: 'Unauthorized' });
     if (isAgentSession(authHeader)) return json(403, { error: AGENT_REFUSED_MESSAGE });
+    if (needsSecondStep(authHeader, user)) return json(403, { error: SECOND_STEP_REFUSED_MESSAGE });
 
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },

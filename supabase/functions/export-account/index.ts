@@ -5,6 +5,7 @@ import { groupWalkthruRows, isMissingTable } from '../_shared/accountExportRows.
 import { collectPlotFiles } from '../_shared/accountExportPlot.js';
 import { plotR2Env } from '../_shared/plotJobFile.js';
 import { presignGet, r2ConfigFromEnv } from '../_shared/r2.js';
+import { needsSecondStep, SECOND_STEP_REFUSED_MESSAGE } from '../_shared/secondStep.js';
 
 // "Download my data": everything the person owns, as rows plus short-lived
 // links to their stored files. The app zips it on the device, so no file
@@ -234,6 +235,7 @@ Deno.serve(async (req) => {
     if (userError || !user) return json(401, { error: 'Unauthorized' });
     // An agent could otherwise pull every file and markup in one call.
     if (isAgentSession(authHeader)) return json(403, { error: AGENT_REFUSED_MESSAGE });
+    if (needsSecondStep(authHeader, user)) return json(403, { error: SECOND_STEP_REFUSED_MESSAGE });
 
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },

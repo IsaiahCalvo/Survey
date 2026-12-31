@@ -22,6 +22,7 @@ import {
 } from '../_shared/commentMentions.js';
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
 import { itemCodeOf, itemKindWord, itemLink, prepareItemAssignEmail } from '../_shared/itemAssignEmail.js';
+import { needsSecondStep, SECOND_STEP_REFUSED_MESSAGE } from '../_shared/secondStep.js';
 
 const BREVO_API_KEY = Deno.env.get('BREVO_API_KEY')?.trim() || null;
 const EMAIL_SENDER = { name: 'Kal Voe — Survey', email: 'no-reply@surveytool.app' };
@@ -60,6 +61,7 @@ Deno.serve(async (req) => {
   if (userError || !user) return reply({ error: 'Unauthorized' }, 401);
   // A guest's comment sends no email (guests can mention, the team is not emailed by strangers).
   if (isGuestUser(user)) return reply({ error: GUEST_REFUSED_MESSAGE }, 403);
+  if (needsSecondStep(authHeader, user)) return reply({ error: SECOND_STEP_REFUSED_MESSAGE }, 403);
 
   const raw = await req.json().catch(() => ({}));
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });

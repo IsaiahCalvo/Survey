@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { isAgentSession, AGENT_REFUSED_MESSAGE } from '../_shared/agentSession.ts';
 import { dohAnswerHasToken, METADATA_XML_MAX, readMetadataInput, SAML_ATTRIBUTE_MAPPING, signOnErrorText, txtRecordName } from '../_shared/companySso.js';
 import { parseBody, s } from '../_shared/inputSchema.js';
+import { needsSecondStep, SECOND_STEP_REFUSED_MESSAGE } from '../_shared/secondStep.js';
 
 // Company sign-in setup for the Enterprise company workspace, done by the
 // company's own owner or admin with no help from us:
@@ -75,6 +76,7 @@ Deno.serve(async (req) => {
     const caller = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } });
     const { data: { user }, error: userError } = await caller.auth.getUser();
     if (userError || !user) return json(401, { error: 'Unauthorized' });
+    if (needsSecondStep(authHeader, user)) return json(403, { error: SECOND_STEP_REFUSED_MESSAGE });
     const { data: role } = await caller.rpc('my_org_role', { p_org: orgId });
     if (role !== 'owner' && role !== 'admin') return json(403, { error: 'Only an owner or admin can set up company sign-in.' });
 

@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { createSuiteTransferHandler } from '../_shared/suiteTransfer.js';
 import { parseBody, s } from '../_shared/inputSchema.js';
 import { headObject, presignGet, presignPut, putBucketCors, r2ConfigFromEnv } from '../_shared/r2.js';
+import { needsSecondStep } from '../_shared/secondStep.js';
 
 const env = (key: string) => Deno.env.get(key);
 const url = env('SUPABASE_URL') || '';
@@ -28,7 +29,7 @@ Deno.serve(createSuiteTransferHandler({
       auth, global: { headers: { Authorization: `Bearer ${token}` } },
     });
     const { data: { user }, error } = await caller.auth.getUser(token);
-    if (error || !user || user.is_anonymous) return null;
+    if (error || !user || user.is_anonymous || needsSecondStep(token, user)) return null;
     return {
       async rpc(name: string, args: Record<string, unknown>) {
         const { data, error } = await caller.rpc(name, args);

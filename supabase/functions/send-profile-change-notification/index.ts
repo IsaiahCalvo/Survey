@@ -13,6 +13,7 @@ import {
 } from '../_shared/emailLayout.ts'
 import { emailPlainText } from '../_shared/emailPlainText.js'
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
+import { needsSecondStep, SECOND_STEP_REFUSED_MESSAGE } from '../_shared/secondStep.js';
 
 // Transactional email via Brevo (consolidated to one email service 2026-07-05).
 const BREVO_API_KEY = Deno.env.get('BREVO_API_KEY')
@@ -72,6 +73,13 @@ Deno.serve(async (req) => {
 
     if (isGuestUser(user)) {
       return new Response(JSON.stringify({ error: GUEST_REFUSED_MESSAGE }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
+    if (needsSecondStep(authHeader, user)) {
+      return new Response(JSON.stringify({ error: SECOND_STEP_REFUSED_MESSAGE }), {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
