@@ -23,6 +23,7 @@ import { HATCH_ANGLES, hatchLines } from '../utils/hatchLines.js';
 import { getCounterRenderGeometry } from '../utils/counterGeometry.js';
 import { flattenPath } from '../utils/iconMorph.js';
 import { ERASER_RAIL, eraserRub } from './eraserSample.js';
+import { dashForLineStyle, growDash } from '../utils/lineStyleOptions.js';
 
 const W = 345;
 const H = 96;
@@ -44,22 +45,15 @@ export const SAMPLE_MEASURES = Object.freeze({ length: '10 ft', area: '100 sq ft
 /** A wide line in a small drawing: true up to 5pt, then slower. */
 const tame = (width) => (width <= 5 ? width : 5 + (width - 5) * 0.1);
 
-const dashFor = (style, width) => {
-  const u = Math.max(1.5, width);
-  return {
-    dashed: `${at(4 * u)} ${at(3 * u)}`,
-    dotted: `.1 ${at(2.6 * u)}`,
-    longDash: `${at(8 * u)} ${at(3 * u)}`,
-    dashDot: `${at(6 * u)} ${at(2.8 * u)} .1 ${at(2.8 * u)}`,
-  }[style];
-};
+/** The dashes the page draws on a line this wide (KAL-995). */
+const dashFor = (style, width) => growDash(dashForLineStyle(style), width)?.map(at).join(' ');
 
 const line = (color, width, style = 'solid', cap = 'round') => ({
   fill: 'none',
   stroke: color,
   strokeWidth: at(width),
   strokeLinejoin: 'round',
-  strokeLinecap: style === 'dashed' || style === 'longDash' ? 'butt' : cap,
+  strokeLinecap: dashForLineStyle(style) ? 'butt' : cap,
   strokeDasharray: dashFor(style, width),
 });
 

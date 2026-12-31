@@ -20,3 +20,8 @@ test('cloud preview path: one arc per bump, closed, nothing for fewer than 3 poi
 test('the shape preview switches to the cloud path for Line style Cloud', () => {
   assert.match(src, /if \(lineStyle === 'cloud'\) \{[\s\S]{0,160}<Outline cloud ring=\{ring\} d=\{cloudPreviewPath\(ring,/);
 });
+
+test('a dashed sample uses the dashes the page draws, with or without an arrowhead', () => {
+  assert.match(src, /growDash\(dashForLineStyle\(style\), width\)/);
+  assert.match(src, /strokeLinecap: dashForLineStyle\(style\) \? 'butt' : cap/);
+});
