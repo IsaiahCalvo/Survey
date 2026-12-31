@@ -18,11 +18,33 @@ final class KalvoeStoreTests: XCTestCase {
         session.clearTransactions()
         session.disableDialogs = true
         session.storefront = "USA"
+        // The last test's purchase can linger for a moment.
+        try await soon("a clean start") {
+            let info = try await self.ask("info", ["ids": [self.pro]])
+            let days = try await self.trialDays()
+            let kept = try await self.held()
+            return info["country"] as? String == "USA" && days == 7 && kept.isEmpty
+        }
         store.start()
     }
 
     override func tearDown() async throws {
         session.clearTransactions()
+    }
+
+    /// Apple's kit answers a moment behind what the test did to it. Asks until
+    /// the answer is right, and says so if it never is.
+    private func soon(_ what: String, _ right: () async throws -> Bool) async throws {
+        for _ in 0..<120 {
+            if try await right() { return }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        XCTFail("never: \(what)")
+    }
+
+    private func trialDays() async throws -> Int? {
+        let info = try await ask("info", ["ids": [pro]])
+        return (info["products"] as? [[String: Any]])?.first?["trialDays"] as? Int
     }
 
     private func ask(_ method: String, _ args: [String: Any] = [:]) async throws -> [String: Any] {
@@ -71,8 +93,7 @@ final class KalvoeStoreTests: XCTestCase {
 
     func testAnotherCountry() async throws {
         session.storefront = "GBR"
-        let info = try await ask("info", ["ids": ids])
-        XCTAssertEqual(info["country"] as? String, "GBR")
+        try await soon("the other country") { try await self.ask("info", ["ids": self.ids])["country"] as? String == "GBR" }
     }
 
     func testBuyingKeepsTheAccountAndTheFacts() async throws {
@@ -84,11 +105,8 @@ final class KalvoeStoreTests: XCTestCase {
 
         // Apple can answer a purchase before it knows whether it will renew. The
         // server takes one without it, and the next look brings it.
-        var before = try await held()
-        for _ in 0..<20 where before.first?["renewal"] == nil {
-            try await Task.sleep(nanoseconds: 250_000_000)
-            before = try await held()
-        }
+        try await soon("the renewal facts") { try await self.held().first?["renewal"] != nil }
+        let before = try await held()
         try show("trial", try XCTUnwrap(before.first))
 
         // Kept until our server has it, and still held after.
@@ -99,8 +117,7 @@ final class KalvoeStoreTests: XCTestCase {
         XCTAssertEqual(after.count, 1)
 
         // The free week is used up.
-        let info = try await ask("info", ["ids": [pro]])
-        XCTAssertEqual((info["products"] as? [[String: Any]])?.first?["trialDays"] as? Int, 0)
+        try await soon("no second free week") { try await self.trialDays() == 0 }
     }
 
     func testRenewalIsHeard() async throws {
@@ -111,6 +128,10 @@ final class KalvoeStoreTests: XCTestCase {
         store.onChange = { heard.fulfill() }
         try session.forceRenewalOfSubscription(productIdentifier: pro)
         await fulfillment(of: [heard], timeout: 30)
+        try await soon("the renewal") {
+            guard let now = try await self.held().first, now["renewal"] != nil else { return false }
+            return try self.facts(now["transaction"])["transactionReason"] as? String == "RENEWAL"
+        }
         let renewed = try await held()
         XCTAssertEqual(renewed.count, 1, "one subscription, not one for each renewal")
         XCTAssertEqual(renewed.first?["id"] as? String, bought["id"] as? String)
@@ -121,13 +142,11 @@ final class KalvoeStoreTests: XCTestCase {
         _ = try await buyPro()
         let transaction = try XCTUnwrap(session.allTransactions().first)
         try session.disableAutoRenewForTransaction(identifier: transaction.identifier)
-        // The kit takes a moment to say so, as it does with a refund.
-        var now = try await held()
-        for _ in 0..<40 {
-            if try facts(now.first?["renewal"])["autoRenewStatus"] as? Int == 0 { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
-            now = try await held()
+        try await soon("renewing off") {
+            guard let renewal = try await self.held().first?["renewal"] else { return false }
+            return try self.facts(renewal)["autoRenewStatus"] as? Int == 0
         }
+        let now = try await held()
         try show("cancelled", try XCTUnwrap(now.first))
         XCTAssertEqual(try facts(now.first?["renewal"])["autoRenewStatus"] as? Int, 0)
     }
@@ -137,11 +156,7 @@ final class KalvoeStoreTests: XCTestCase {
         _ = try await ask("finish", ["ids": [bought["id"] as? String ?? ""]])
         let transaction = try XCTUnwrap(session.allTransactions().first)
         try session.refundTransaction(identifier: transaction.identifier)
-        for _ in 0..<20 {
-            if try await held().isEmpty { return }
-            try await Task.sleep(nanoseconds: 500_000_000)
-        }
-        XCTFail("a refunded plan is still held")
+        try await soon("a refunded plan gone") { try await self.held().isEmpty }
     }
 
     func testRestoreFindsIt() async throws {
