@@ -12,6 +12,7 @@
 import { useMemo, useState } from 'react';
 import { isFeatureOn } from '../featureFlags.js';
 import MarkLibraryPanel from '../markLibrary/MarkLibraryPanel.jsx';
+import { markLibraryStore } from '../markLibrary/markLibraryStore.js';
 import { placeLibraryItem } from '../markLibrary/markLibraryPlacement.js';
 import { SITE_STAMP_PRESETS, STAMP_PRESETS, stampPresetItems } from '../markLibrary/drawboardStamps.js';
 import { reviewStampItems, reviewStampPreviewItem } from '../markLibrary/reviewStamps.js';
@@ -45,11 +46,12 @@ function StampGrid({ label, items, onPick }) {
 
 // In the plain stamps' own order, so the switch moves none of them.
 const placeOf = (item) => STAMP_PRESETS.findIndex((preset) => preset.label === item.name.toUpperCase());
+const signedIn = () => Boolean(markLibraryStore.getState().userId);
 const signedItems = () => reviewStampItems()
   .sort((a, b) => placeOf(a) - placeOf(b))
   .map((item) => ({
     ...item,
-    signature: reviewStampPreviewItem(item).payload.items[0].object.text.split('\n')[1],
+    signature: reviewStampPreviewItem(item, { signedIn: signedIn() }).payload.items[0].object.text.split('\n')[1],
   }));
 
 function StampSheetBody({ close }) {
@@ -83,7 +85,7 @@ function StampSheetBody({ close }) {
             <StampGrid key={String(signed)} label="Drawing stamps" items={drawing} onPick={pick} />
             {canSign && (
               <button type="button" role="switch" aria-checked={signed} className="page-grid-settings__switch stamp-sheet__signed" onClick={toggleSigned}>
-                <span>My name and the date</span>
+                <span>{signedIn() ? 'My name and the date' : 'The date'}</span>
                 <span className="page-grid-settings__knob" aria-hidden="true" />
               </button>
             )}
