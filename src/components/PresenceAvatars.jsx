@@ -120,16 +120,17 @@ export default function PresenceAvatars({
     return () => clearInterval(id);
   }, [enabled, hasPeers]);
 
-  // A tapped-open list closes on a press anywhere else, or on Escape.
+  // Escape closes the list, also the one that pointing at the faces opened.
   useEffect(() => {
-    if (!pinnedOpen) return undefined;
-    const stopWatching = watchLightPopover({ contains: (target) => Boolean(rootRef.current?.contains(target)), close: () => setPinnedOpen(false), escape: false });
+    if (!hoverOpen && !pinnedOpen) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') { setPinnedOpen(false); setHoverOpen(false); } };
     document.addEventListener('keydown', onKey);
-    return () => {
-      stopWatching();
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => document.removeEventListener('keydown', onKey);
+  }, [hoverOpen, pinnedOpen]);
+  // A tapped-open list closes on a press anywhere else.
+  useEffect(() => {
+    if (!pinnedOpen) return undefined;
+    return watchLightPopover({ contains: (target) => Boolean(rootRef.current?.contains(target)), close: () => setPinnedOpen(false), escape: false });
   }, [pinnedOpen]);
 
   // Over the save dot the people card steps aside, so the dot's own hint and
@@ -140,7 +141,11 @@ export default function PresenceAvatars({
   // show the people card: the browser says "entered" again once the menu's
   // cover is gone (Safari at once, Chrome with a real mouse).
   const pressedAt = useRef(null);
+  // A finger points at nothing. A tap says "entered" too and never "left", so
+  // the card stayed up after it.
+  const byFinger = useRef(false);
   const pointAtFaces = (e) => {
+    if (byFinger.current) return;
     const at = pressedAt.current; pressedAt.current = null;
     if (at && e && Math.abs(e.clientX - at.x) < 2 && Math.abs(e.clientY - at.y) < 2) return;
     setHoverOpen(!rootRef.current?.querySelector('#sync-status-details'));
@@ -211,6 +216,7 @@ export default function PresenceAvatars({
     <div
       ref={rootRef}
       style={{ position: 'relative', display: 'inline-flex' }}
+      onPointerEnter={(e) => { byFinger.current = e.pointerType === 'touch'; }}
       onMouseEnter={pointAtFaces}
       onMouseLeave={() => setHoverOpen(false)}
     >

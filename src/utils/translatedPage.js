@@ -64,7 +64,9 @@ export function keepTranslatedPageWhole(w = globalThis.window) {
     return null;
   };
 
+  const fonts = doc.getElementsByTagName('font');
   const watcher = new w.MutationObserver((records) => {
+    if (!fonts.length) return; // nobody translates: next to no cost
     const arrived = new Set();
     for (const record of records) for (const node of record.addedNodes) if (node.nodeName === 'FONT') arrived.add(node);
     for (const record of records) {

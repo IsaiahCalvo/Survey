@@ -150,6 +150,9 @@ export async function openWindow({ user = null, width = 1440, height = 900, them
   if (process.env.EVAL_TRANSLATED) await context.addInitScript(TRANSLATE);
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
+  // Right after the first sign-in the app may still be loading itself anew.
+  const own = page.goto.bind(page);
+  page.goto = (...args) => own(...args).catch(async (error) => { if (!/ERR_ABORTED|NS_BINDING_ABORTED/.test(error.message)) throw error; await wait(1500); return own(...args); });
   page.faults = [];
   // Safari's engine reports a request cut off by a reload as an access error.
   page.on('pageerror', (error) => (ENGINE !== 'chromium' && /due to access control checks|ResizeObserver loop/.test(error.message)) || page.faults.push(`page error: ${error.message.slice(0, 160)}`));
@@ -203,8 +206,7 @@ export async function homeReady(page) {
 }
 export async function openDoc(page, doc) {
   const go = () => page.goto(`/?docId=${doc.id}`, { waitUntil: 'domcontentloaded' });
-  // Right after the first sign-in the app may still be loading itself anew.
-  await go().catch(async (error) => { if (!/ERR_ABORTED|NS_BINDING_ABORTED/.test(error.message)) throw error; await wait(1500); await go(); });
+  await go();
   await drawn(page);
 }
 export async function drawn(page, ms = 900) {
