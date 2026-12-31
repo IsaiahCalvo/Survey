@@ -333,6 +333,11 @@ html:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar {
   }
 }
 
+/* A third of an iPad's screen: a bar wider than the window swipes sideways. */
+@media (max-width: 480px) {
+  .selection-quick-bar:not([data-phone='true']) { max-width: calc(100vw - 20px); overflow: auto hidden; scrollbar-width: none; }
+}
+
 /* Phone (owner 2026-10-28): Duplicate and Delete only, at finger size. */
 .selection-quick-bar[data-phone='true'] {
   height: 44px;

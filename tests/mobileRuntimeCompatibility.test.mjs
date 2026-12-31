@@ -844,6 +844,17 @@ test('mobile viewer sync presentation consumes the structured sync state', () =>
   );
 });
 
+test('Active users: the owner is named by id, and a guest who may only look is never called the owner', () => {
+  const presence = [
+    { user_id: 'guest', display_name: 'Guest', last_seen: '2026-07-10T11:00:00Z' },
+    { user_id: 'owner', display_name: 'Owner', last_seen: '2026-07-10T12:00:00Z' },
+    { user_id: 'other', display_name: 'Other', last_seen: '2026-07-10T10:00:00Z' },
+  ];
+  const roles = (options) => Object.fromEntries(normalizeMobilePresence({ presence, documentOwnerId: 'owner', ...options }).map(({ id, role }) => [id, role]));
+  assert.deepEqual(roles({ currentUserId: 'guest', viewOnly: true }), { guest: 'View only', owner: 'Document owner', other: null });
+  assert.deepEqual(roles({ currentUserId: 'owner' }), { guest: null, owner: 'Document owner', other: null });
+});
+
 test('mobile viewer presence uses Supabase row names, deduplicates, and pins the local user', () => {
   const users = normalizeMobilePresence({
     currentUserId: 'me',

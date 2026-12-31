@@ -18,6 +18,7 @@ import {
   computeSelectionQuickBarPosition,
   fitSelectionQuickBar,
   leastOverPanel,
+  overTheRails,
   isQuickBarWidth,
   planSelectionQuickBar,
   selectionCommandKey,
@@ -514,4 +515,16 @@ test('a bar too wide for the room beside a panel keeps to the free side, so it c
   // A panel on each side, or no room to choose from: the whole area.
   assert.equal(leastOverPanel(area, { ...area, left: 368, right: 552 }, 615), area);
   assert.equal(leastOverPanel(area, { ...area, left: 368 }, 900), area);
+});
+
+test('a third of an iPad: a bar wider than the page area lies over the rails, not away', () => {
+  const area = { left: 48, top: 180, right: 327, bottom: 1050 };
+  // Room enough: the page area stays as it is.
+  assert.equal(overTheRails(area, 279, 375), area);
+  const wide = overTheRails(area, 313, 375);
+  assert.deepEqual(wide, { ...area, left: 0, right: 375 });
+  const pick = { selectionRect: { left: 150, top: 420, right: 244, bottom: 480 }, barWidth: 293, barHeight: 48 };
+  assert.equal(computeSelectionQuickBarPosition({ ...pick, bounds: area }), null);
+  const spot = computeSelectionQuickBarPosition({ ...pick, bounds: wide });
+  assert.ok(spot.left >= 10 && spot.left + 293 <= 365);
 });

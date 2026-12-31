@@ -32,3 +32,24 @@ test('the viewer keeps tools read-only but shows no lasting error for view-only'
   const hook = readFileSync(new URL('../src/hooks/useAnnotationDoc.js', import.meta.url), 'utf8');
   assert.match(hook, /presentEditBlocked\(\{ editBlocked, syncStatus, docRole \}\)/);
 });
+
+test("a PDF's form fields are locked for someone who can't save what they type", () => {
+  const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+  assert.match(viewer, /<PdfjsFormLayer[\s\S]{0,2200}canFill=\{canRestoreFromHistory\}/);
+  const layer = readFileSync(new URL('../src/components/PdfjsFormLayer.jsx', import.meta.url), 'utf8');
+  assert.match(layer, /canFill \? widget : \{ \.\.\.widget, readOnly: true \}/);
+  assert.match(layer, /\[pdf, pageNumber, canFill\]/);
+});
+
+test('a mark picked by someone who may only look brings up no settings', () => {
+  const src = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+  assert.match(src, /const pickLocked = pickedMarks\.length > 0 && \(!canRestoreFromHistory \|\| pickedMarks\.every\(isUserLocked\)\);\s*if \(pickLocked\) selectionMappedTool = null;/);
+});
+
+test("an editor's Invite and Rename in an open document are dimmed with Home's reason, not dead", () => {
+  const shell = readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
+  assert.match(shell, /activeShareBlock \? \{ share: \{ offReason: activeShareBlock \} \} : \{\}/);
+  assert.match(shell, /renameReason=\{activeRenameBlock\}/);
+  const phone = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
+  assert.match(phone, /activateOrExplain\(renameReason, \(\) => window\.dispatchEvent\(new CustomEvent\(RENAME_OPEN_DOCUMENT_EVENT\)\)\)/);
+});

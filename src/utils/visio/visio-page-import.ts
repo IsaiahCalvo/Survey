@@ -1,5 +1,5 @@
 import {
-  PDFDocument, PDFName, PDFNumber, PDFOperator, PDFOperatorNames, PDFString, StandardFonts, closePath, concatTransformationMatrix, endPath, lineTo, moveTo,
+  PDFDocument, PDFName, PDFNumber, PDFOperator, PDFOperatorNames, PDFString, StandardFonts, clip, closePath, concatTransformationMatrix, endPath, fill, lineTo, moveTo,
   popGraphicsState, pushGraphicsState, rgb, setGraphicsState, setDashPattern, setFillingColor, setLineWidth, setStrokingColor, stroke, type PDFFont, type PDFPage,
 } from "pdf-lib";
 import { inches, visioGeometry, visioScale, type Ink, type Label } from "./visio-geometry.ts";
@@ -66,6 +66,17 @@ function drawLabel(page: PDFPage, label: Label, fonts: Fonts): void {
   const block = lines.length * step;
   const top = label.down === "top" ? tall / 2 : label.down === "bottom" ? block - tall / 2 : block / 2;
   const cos = Math.cos(label.angle), sin = Math.sin(label.angle);
+  if (label.behind) {
+    const wide = Math.max(...lines.map(widthOf)), middle = top - block / 2;
+    const across = label.across === "left" ? (wide - room) / 2 : label.across === "right" ? (room - wide) / 2 : 0;
+    const corner = (u: number, v: number) => [label.middle.x * 72 + (across + u) * cos - (middle + v) * sin, label.middle.y * 72 + (across + u) * sin + (middle + v) * cos] as const;
+    const corners = [corner(-wide / 2, -block / 2), corner(wide / 2, -block / 2), corner(wide / 2, block / 2), corner(-wide / 2, block / 2)];
+    if (corners.flat().every(Number.isFinite)) {
+      page.pushOperators(pushGraphicsState(), setFillingColor(color(label.behind)));
+      corners.forEach(([x, y], i) => page.pushOperators(i ? lineTo(x, y) : moveTo(x, y)));
+      page.pushOperators(closePath(), fill(), popGraphicsState());
+    }
+  }
   lines.forEach((line, i) => {
     const wide = widthOf(line);
     const u = label.across === "left" ? -room / 2 : label.across === "right" ? room / 2 - wide : -wide / 2;
@@ -73,6 +84,12 @@ function drawLabel(page: PDFPage, label: Label, fonts: Fonts): void {
     const x = label.middle.x * 72 + u * cos - v * sin, y = label.middle.y * 72 + u * sin + v * cos;
     if (!line.trim() || ![x, y, label.angle].every(Number.isFinite)) return;
     fonts.words.draw(page, line, { x, y, font, size, color: color(label.color), turn: label.angle });
+    if (!label.underline) return;
+    const [dx, dy] = [sin * size * 0.12, -cos * size * 0.12];
+    page.pushOperators(
+      pushGraphicsState(), setStrokingColor(color(label.color)), setLineWidth(size * 0.06),
+      moveTo(x + dx, y + dy), lineTo(x + dx + wide * cos, y + dy + wide * sin), stroke(), popGraphicsState(),
+    );
   });
 }
 
@@ -139,7 +156,7 @@ async function drawPart(pdf: PDFDocument, page: PDFPage, { ink, labels, pictures
     }
     page.pushOperators(endPath(), popGraphicsState());
   };
-  const drawPicture = async ({ at, width, height, basisX, basisY, bytes: kept, shape }: (typeof pictures)[number]) => {
+  const drawPicture = async ({ at, width, height, basisX, basisY, bytes: kept, shape, inside }: (typeof pictures)[number]) => {
     const bytes = await pdfPicture(kept);
     if (!bytes) {
       // As Word and Visio do: a box where the picture sits, so nobody takes the drawing for whole.
@@ -175,7 +192,10 @@ async function drawPart(pdf: PDFDocument, page: PDFPage, { ink, labels, pictures
     // JPEG embedding reads its dimensions without decoding pixels. Check before drawing it.
     if (image.width * image.height > 16_000_000) throw tooBig();
     page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...matrix));
-    page.drawImage(image, { x: 0, y: 0, width: w, height: h });
+    if (inside) {
+      page.pushOperators(moveTo(0, 0), lineTo(w, 0), lineTo(w, h), lineTo(0, h), closePath(), clip(), endPath());
+      page.drawImage(image, { x: inside.x * 72, y: inside.y * 72, width: inside.width * 72, height: inside.height * 72 });
+    } else page.drawImage(image, { x: 0, y: 0, width: w, height: h });
     page.pushOperators(popGraphicsState());
   };
   // In the drawing's own order: a shape over a picture stays over it.

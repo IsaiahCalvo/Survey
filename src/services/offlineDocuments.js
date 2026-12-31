@@ -45,7 +45,7 @@ export const OFFLINE_COPY_OPENED_EVENT = 'survey:offline-copy-opened';
 const ROW_FIELDS = [
   'id', 'name', 'file_path', 'file_size', 'page_count', 'project_id', 'user_id',
   'created_at', 'updated_at', 'last_opened_at', 'thumbnail_url', 'content_sha256',
-  'my_role', 'locked', 'sheet_number', 'sheet_revision',
+  'my_role', 'project_role', 'locked', 'sheet_number', 'sheet_revision',
 ];
 
 export const offlineDocKey = (actorId, documentId) => (

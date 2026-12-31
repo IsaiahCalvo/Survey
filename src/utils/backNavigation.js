@@ -20,7 +20,7 @@
  * entry is taken off again quietly, so back from home does not land on it.
  */
 import { useEffect, useRef } from 'react';
-import { closeTopLightPopover, hasLightPopoverForBack, onLightPopoversChanged } from '../components/dismissRules.js';
+import { closeTopLightPopover, hasLightPopoverForBack, nextOpenOrder, onLightPopoversChanged, topLightPopoverOrder } from '../components/dismissRules.js';
 import { openModalStack } from '../hooks/modalStack.js';
 import { isKeyboardEditable } from '../mobile/keyboardViewport.js';
 import { isPhoneLayout } from './layoutMode.js';
@@ -43,7 +43,7 @@ export function notifyBackLayersChanged() {
  */
 export function pushBackLayer(close, { page = false } = {}) {
   // How many dialogs were open under it: one opened since stands on top.
-  const entry = { close, page, dialogsUnder: openModalStack.length };
+  const entry = { close, page, dialogsUnder: openModalStack.length, order: nextOpenOrder() };
   layers.push(entry);
   notifyBackLayersChanged();
   return () => {
@@ -82,7 +82,8 @@ export function closeTopBackLayer(doc = typeof document !== 'undefined' ? docume
     // Back takes no focus from a field, so one that saves when you leave it
     // would lose its words with the card or page it stands on.
     if (isKeyboardEditable(doc?.activeElement)) doc.activeElement.blur();
-    if (layer.page && closeTopLightPopover()) return true;
+    // A menu opened from the sheet (a page's three dots) stands on top of it.
+    if ((layer.page || topLightPopoverOrder() > layer.order) && closeTopLightPopover()) return true;
     layer.close();
     return true;
   }

@@ -941,9 +941,13 @@ const SurveySpacesRail = ({
   // focus goes in, Tab stays in, and Escape slides the sheet away first (it is
   // the topmost thing, dismiss rule R5); the next Escape puts an armed Survey
   // Marker tool down. Focus comes back after.
+  // KAL-1018: Android's Back comes as that Escape. It takes one step back in
+  // the sheet, as its own "Done", "Cancel" and "< Categories" do, before it
+  // shuts it.
+  const surveySheetStepBackRef = useRef(null);
   const surveySheetFocusRef = useSheetFocus(
     mobileMode && !isSurveyPanelCollapsed,
-    requestSurveySheetClose,
+    () => { if (!surveySheetStepBackRef.current?.()) requestSurveySheetClose(); },
     surveySheetProps.ref,
   );
 
@@ -1270,6 +1274,28 @@ const SurveySpacesRail = ({
       requestAnimationFrame(() => templateTitleButtonRef.current?.focus({ preventScroll: true }));
     }
   }, []);
+
+  surveySheetStepBackRef.current = () => {
+    if (categorySelectModeActive) {
+      setCategorySelectModeActive(false);
+      setCategorySelectModeForCategory(null);
+      setSelectedCategories({});
+      return true;
+    }
+    if (Object.values(itemSelectModeActive || {}).some(Boolean)) {
+      setItemSelectModeActive({});
+      setSelectedItemsInCategory({});
+      return true;
+    }
+    if (isMobileTemplateSwitching) {
+      captureRailMorph();
+      closeTemplateSwitcher();
+      return true;
+    }
+    if (!mobileAccordionOpen) return false;
+    collapseMobileAccordion();
+    return true;
+  };
 
   // Owner 2026-10-02 (after bf3888e: "a MORPH, not a fade"): when the
   // panel's page changes - a template picked, another one picked from the
@@ -5125,8 +5151,11 @@ const SurveySpacesRail = ({
                       {waitingDevices}
                       <div className={mobileMode ? 'mobile-survey-picker-body' : 'survey-rail__body'}>
                         {features?.waitingOnly ? (
-                          <SurveyEmpty text={`A template gives each device its checklist. ${needsPro.message}`}
-                            action={needsPro.options.action} />
+                          // Someone who can only look has no template to pick, so no plan to buy.
+                          features.viewOnly
+                            ? <SurveyEmpty text="Their checklists show here once the owner picks a template." />
+                            : <SurveyEmpty text={`A template gives each device its checklist. ${needsPro.message}`}
+                              action={needsPro.options.action} />
                         ) : availableSurveyTemplates.length === 0 ? (
                           <div style={{
                             minHeight: '160px',

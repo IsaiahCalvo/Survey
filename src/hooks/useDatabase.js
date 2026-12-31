@@ -670,6 +670,8 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
 
     // A document shared to you on its own keeps that role over the project's
     // (it comes last, so it wins).
+    // Each says what this person may do in the project it is in, too: a copy of
+    // it can only go there if they may add to it.
     const byId = new Map();
     for (const doc of [
       ...sortLibraryRows(data || [], 'updated_at'),
@@ -679,7 +681,9 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
       if (doc.my_role === 'guest' && byId.has(doc.id)) continue;
       byId.set(doc.id, doc);
     }
-    return [...byId.values()];
+    return [...byId.values()].map((doc) => (roleByProject.has(doc.project_id)
+      ? { ...doc, project_role: roleByProject.get(doc.project_id) }
+      : doc));
   };
 
   // Loader owns this instance's loading/error/state. `coalesce:true` shares the

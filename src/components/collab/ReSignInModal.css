@@ -345,6 +345,8 @@
 @media (max-height: 480px) {
   .re-signin-modal {
     top: 8px;
-    max-height: min(calc(100% - 16px), calc(100dvh - 16px));
+    /* Room above the phone keyboard too: on its side the card reached under it,
+     * and Password and Sign in could not be scrolled out. */
+    max-height: calc(100dvh - var(--keyboard-inset, 0px) - 16px);
   }
 }

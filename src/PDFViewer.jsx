@@ -23757,7 +23757,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   waitingOnlyRef.current = waitingOnly;
   // What the side rails and the phone dock ask before they open Survey.
   const railFeatures = useMemo(() => (sharedWalkOpen || waitingOnly
-    ? { ...features, advancedSurvey: true, sharedWalkOpen: true, waitingOnly } : features), [features, sharedWalkOpen, waitingOnly]);
+    ? { ...features, advancedSurvey: true, sharedWalkOpen: true, waitingOnly, viewOnly } : features), [features, sharedWalkOpen, waitingOnly, viewOnly]);
+  const leftRailFeatures = useMemo(() => (viewOnly ? { ...features, viewOnly } : features), [features, viewOnly]);
   const surveyFollowedRef = useRef(null); // once a visit, so a closed dialog or panel stays closed
   useEffect(() => { if (!isActive) surveyFollowedRef.current = null; }, [isActive]);
   // Opened straight from an import, or from another document of the Project where Survey is on:
@@ -29720,7 +29721,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         : [selectedAnnot]).filter((mark) => mark && mark.data?.type !== 'callout'),
       ...(selectedCalloutIds?.size ? (callouts || []).filter((callout) => selectedCalloutIds.has(callout.id)) : []),
     ];
-    const pickLocked = pickedMarks.length > 0 && pickedMarks.every(isUserLocked);
+    // Nor does any pick of someone who may only look.
+    const pickLocked = pickedMarks.length > 0 && (!canRestoreFromHistory || pickedMarks.every(isUserLocked));
     if (pickLocked) selectionMappedTool = null;
     const contextTool = (pickBarTool === 'select' && selectionMappedTool)
       ? selectionMappedTool
@@ -40675,7 +40677,7 @@ ${pageBlocks}
     if (typeof onLeftRailApiChange !== 'function') return;
     const nextLeftRailApi = {
       ref: pdfSidebarRef,
-      features,
+      features: leftRailFeatures,
       canManageSpaces,
       pdfDoc,
       pdfDocumentKey: pdfSearchDocumentKey,
@@ -40754,6 +40756,7 @@ ${pageBlocks}
       currentUserId: user?.id || null,
       currentUserEmail: user?.email || null,
       currentUserDisplayName: user?.user_metadata?.full_name || null,
+      documentOwnerId,
       onToggleCollapse: handleLeftRailToggleCollapse,
       documentId: currentDocumentId,
       user,
@@ -40817,7 +40820,7 @@ ${pageBlocks}
     effectiveActiveLayerId,
     handleLayersChange,
     pdfSidebarRef,
-    features,
+    leftRailFeatures,
     canManageSpaces,
     pdfDoc,
     pdfSearchDocumentKey,
@@ -42572,6 +42575,7 @@ ${pageBlocks}
                                  over a field is not eaten by the control. */
                               interactive={activeTool === 'pan' || activeTool === 'select' || activeTool === 'text-select'}
                               persistedValues={pageFormFieldValues}
+                              canFill={canRestoreFromHistory}
                               onFieldChange={(payload) => handlePdfjsFormFieldChange(pageNumber, payload)}
                               onFieldBlur={(payload) => handlePdfjsFormFieldBlur(pageNumber, payload)}
                             />

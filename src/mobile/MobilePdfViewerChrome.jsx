@@ -79,6 +79,7 @@ import MobileColorPickerSurface from './MobileColorPickerSurface.jsx';
 import ViewSheet from './ViewSheet.jsx';
 import { OPEN_VIEWER_SHARE_EVENT } from '../utils/viewerShare.js';
 import { RENAME_OPEN_DOCUMENT_EVENT } from '../tabs/tabStrip.js';
+import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import { useMoreBelow } from '../hooks/useMoreBelow.js';
 import { driveIcon, drivePlace } from '../utils/driveLinks.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
@@ -1947,7 +1948,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
 
 const NO_ROWS = [];
 
-export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedInUser = null, onOpenPanel, onAuxPanelStateChange, auxCloseRequestKey = 0, versions = null, shareRows = NO_ROWS }) {
+export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedInUser = null, onOpenPanel, onAuxPanelStateChange, auxCloseRequestKey = 0, versions = null, shareRows = NO_ROWS, renameReason = null }) {
   const tip = useTooltip();
   const [openCategory, setOpenCategory] = useState(null);
   // Nightly 'suite-match' (owner 2026-11-29): Draw reads Pen, Highlighter,
@@ -2069,11 +2070,15 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
     currentUserEmail: leftRailApi?.currentUserEmail ?? signedInUser?.email ?? null,
     currentUserDisplayName: leftRailApi?.currentUserDisplayName
       ?? signedInUser?.user_metadata?.full_name ?? null,
+    documentOwnerId: leftRailApi?.documentOwnerId,
+    viewOnly: bottomToolbarApi?.viewOnly === true,
   })), [
     leftRailApi?.presence,
     leftRailApi?.currentUserId,
     leftRailApi?.currentUserEmail,
     leftRailApi?.currentUserDisplayName,
+    leftRailApi?.documentOwnerId,
+    bottomToolbarApi?.viewOnly,
     signedInUser,
   ]);
   const deviceOnline = useBrowserOnline();
@@ -2691,8 +2696,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               )}
               {/* Owner 2026-12-08: the drawing-preferences hand left the rail;
                   its choices live here (docs/GESTURE-CONTRACT.md). */}
-              <p className="mobile-pdf-tools__popover-heading">Annotate with</p>
+              {!bottomToolbarApi?.viewOnly && <p className="mobile-pdf-tools__popover-heading">Annotate with</p>}
               <div role="menu" aria-label="More document options">
+                {!bottomToolbarApi?.viewOnly && (
+                <>
                 <div role="group" aria-label="Drawing preferences">
                   {DRAW_MODE_OPTIONS.map((option) => (
                     <button
@@ -2728,6 +2735,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   </button>
                 </div>
                 <hr className="mobile-pdf-tools__popover-rule" />
+                </>
+                )}
                 {!exportsInShare && (
                 <>
                 <button
@@ -2813,9 +2822,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     role="menuitem"
                     data-mobile-rename-document="true"
                     disabled={!leftRailApi?.documentId}
+                    aria-disabled={renameReason ? true : undefined}
                     onClick={() => {
                       setMoreOpen(false);
-                      window.dispatchEvent(new CustomEvent(RENAME_OPEN_DOCUMENT_EVENT));
+                      activateOrExplain(renameReason, () => window.dispatchEvent(new CustomEvent(RENAME_OPEN_DOCUMENT_EVENT)));
                     }}
                   >
                     <Icon name="edit" size={16} color="currentColor" />
@@ -2928,7 +2938,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   </span>
                   <p>
                     <strong>{person.label}{person.isCurrent ? ' (you)' : ''}</strong>
-                    <span>{person.role || (person.isCurrent ? 'Document owner' : 'Collaborator')}</span>
+                    <span>{person.role || 'Collaborator'}</span>
                   </p>
                   <em data-presence-state={person.state || 'here'}>{person.status || person.stateLabel || 'Here now'}</em>
                 </div>

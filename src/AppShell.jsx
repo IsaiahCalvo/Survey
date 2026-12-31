@@ -96,7 +96,7 @@ import ActiveSpaceChip from './sidebar/ActiveSpaceChip';
 import SurveyModeChip from './components/SurveyModeChip';
 import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
-import { manageSelectionBlock } from './home/documentPermissions.js';
+import { manageSelectionBlock, shareBlockReason } from './home/documentPermissions.js';
 import { OPEN_SETTINGS_EVENT, setDocumentShown } from './home/openSettings.js';
 import { RenameModal } from './home/BulkModals';
 import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
@@ -3089,6 +3089,12 @@ export default function App({ devPreviewReturnTab = null }) {
       AccessManagementModalChunk.load().catch(() => {});
     }
   }, [pinnedToolsEnabled, viewerShareEnabled]);
+  // Home's own words for the open document, where its owner alone may do it:
+  // an editor's Invite could never send, and their Rename opened nothing.
+  const activeDocumentRow = activeShareDocId && user?.id && !user.is_anonymous
+    ? documents.find((d) => String(d?.id) === String(activeShareDocId)) || null : null;
+  const activeShareBlock = activeDocumentRow ? shareBlockReason(activeDocumentRow, user.id) : null;
+  const activeRenameBlock = activeDocumentRow ? manageSelectionBlock([activeDocumentRow], user.id, 'rename') : null;
   const openViewerShareRef = useRef(openViewerShare);
   openViewerShareRef.current = openViewerShare;
   useEffect(() => {
@@ -3240,6 +3246,7 @@ export default function App({ devPreviewReturnTab = null }) {
     }) : null,
   }, {
     ...(driveSync.link ? { driveSync: { label: `Sync to ${drivePlace(driveSync.link)}…`, icon: driveIcon(driveSync.link) } } : {}),
+    ...(activeShareBlock ? { share: { offReason: activeShareBlock } } : {}),
     ...(shareSurveyTemplate ? {} : { exportXlsx: { offReason: 'Add a survey item to export' } }),
   });
 
@@ -6704,6 +6711,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 onAuxPanelStateChange={setMobileAuxPanel}
                 auxCloseRequestKey={mobileAuxCloseRequestKey}
                 shareRows={shareRows}
+                renameReason={activeRenameBlock}
                 versions={documentVersions.shown
                   ? { label: `Versions (v${documentVersions.open.versionNumber} of ${documentVersions.versions.length})`, onOpen: documentVersions.showList }
                   : null}

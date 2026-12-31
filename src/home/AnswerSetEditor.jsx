@@ -18,6 +18,7 @@ import DialogCard from '../components/DialogCard.jsx';
 import ValueSelect from '../components/ValueSelect.jsx';
 import { hoverOnly, useTooltip } from '../components/Tooltip';
 import { flagRequiredInput } from '../components/requiredInput.js';
+import { parseTypedNumber } from '../utils/typedNumber.js';
 import {
   ANSWER_MEANS_MAX, EXCEL_LIST_MAX, ITEM_UNIT_MAX, SCORE_SCALES, excelAnswerListFormula, itemAnswerFields, MIN_ANSWERS, answerSetProblem, cleanAnswerSet,
   sameAnswerSet,
@@ -274,8 +275,9 @@ function SettingBox({ label, value, onCommit, width, size, placeholder, text = f
       onBlur={(e) => {
         const raw = e.currentTarget.value.trim();
         if (text) { if (raw !== shown) onCommit(raw); return; }
-        const n = raw === '' ? undefined : Number(raw.replace(/,/g, ''));
-        if (n !== undefined && !Number.isFinite(n)) { e.currentTarget.value = shown; return; }
+        // 2,5 is two and a half to half the world, never 25.
+        const n = raw === '' ? undefined : parseTypedNumber(raw);
+        if (n === null) { e.currentTarget.value = shown; return; }
         if (String(n ?? '') === shown) return;
         const reason = n === undefined ? null : refuse?.(n);
         if (reason) {

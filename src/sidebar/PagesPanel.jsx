@@ -47,6 +47,7 @@ import { availableActions, buildPageMenuItems, runPageMenuAction } from './pageM
 import { copyPagesAfter, duplicatePages, movePagesNextTo, movePagesToIndex } from '../utils/pageSelectionOperations.js';
 import { thumbnailBoxStyle } from './pageThumbnailBox.js';
 import { setReorderLive } from '../reorder/dragCursor.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 import { DRAG_GLIDE } from '../reorder/dragMotion.js';
 import { getPageViewBase, pageViewKey, pageViewUprightKey } from '../utils/pageViewDocument.js';
 import { thumbnailAnnotationsForWorker, thumbnailOperationsFilter } from '../utils/thumbnailWithoutMarks.js';
@@ -245,6 +246,7 @@ const PagesPanel = ({
   activeSpacePages,
   scale,
   mobileMode = false,
+  isActive = true,
 }) => {
   // KAL-65: sidebar controls use the app's instant shared tooltip, never a
   // native title= (the OS tooltip takes ~1.5s and is OS-styled, so mixing the
@@ -1517,6 +1519,8 @@ const PagesPanel = ({
     setMobileSelectMode(false);
     setSelection({ keys: [], anchor: null });
   }, []);
+  // Android's Back ends Select first, as on Home; the next one shuts the sheet.
+  useBackLayer(selectMode && isActive, leaveSelectMode);
 
   // ---- Drag to reorder (owner 2026-10-07: "I don't need a handle ... click
   // and drag on it", desktop and phone; @dnd-kit like the bookmark and tab
