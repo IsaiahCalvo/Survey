@@ -435,6 +435,12 @@ export function useToolDrawer() {
   };
 }
 
+/** The drawer's own card: which rows it holds (its height), and whether the
+    picker or the counts have its place. */
+export function toolDrawerClass(tool, drawer, { isEraser, sheetTab, sheetPreview, colorPickerConfig }) {
+  return `mobile-tool-sheet is-${isEraser ? 'eraser' : sheetTab} for-${sheetPreview.kind}${tool === 'callout' ? ' is-callout' : ''}${colorPickerConfig || drawer.countsOpen ? ' is-picking' : ''}`;
+}
+
 /** Everything the strip and the drawer show for `tool`, and what each change does. */
 export function toolSettings(api, tool, drawer) {
   const { colorPicker, setColorPicker, tab: textDefaultsTab, colorSection: textShapeColorSection, polylineCurve, toolHatch } = drawer;

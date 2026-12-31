@@ -73,7 +73,7 @@ import { OPEN_EXPORT_PDF_EVENT } from '../utils/exportPdfModes.js';
 import ShareSheet from './ShareSheet.jsx';
 import ToolDrawer, {
   TOOL_LABELS, toHexColor, strokeSample, MOBILE_FONT_FAMILY_OPTIONS, mobileFontSizeOptions,
-  MobileTextAlignmentCard, toolSettings, useToolDrawer,
+  MobileTextAlignmentCard, toolDrawerClass, toolSettings, useToolDrawer,
 } from './ToolDrawer.jsx';
 import SheetColorPicker from './SheetColorPicker.jsx';
 import ViewSheet from './ViewSheet.jsx';
@@ -1989,7 +1989,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
         <button
           type="button"
           className={`mobile-pdf-properties__more${textDefaultsOpen ? ' is-active' : ''}`}
-          aria-label={`More ${TOOL_LABELS[tool] || 'annotation'} settings`}
+          aria-label={`More ${sheetTitle || 'annotation'} settings`}
           aria-expanded={textDefaultsOpen}
           onClick={() => {
             if (textDefaultsOpen) requestTextSheetClose();
@@ -2041,7 +2041,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
           style={textSheetBackdropStyle}
         />
         <section
-          className={`mobile-pdf-text-defaults mobile-tool-sheet is-${isEraser ? 'eraser' : sheetTab} for-${sheetPreview.kind}${tool === 'callout' ? ' is-callout' : ''}${colorPickerConfig || countsOpen ? ' is-picking' : ''}`}
+          className={`mobile-pdf-text-defaults ${toolDrawerClass(tool, drawer, settings)}`}
           role="dialog"
           aria-modal="true"
           aria-label={`${sheetTitle} settings`}

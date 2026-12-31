@@ -88,7 +88,7 @@ html[data-theme='light'] .pinned-dock-menu.is-picker {
 /* The drawer. */
 .mobile-tool-sheet.is-pins { height: 380px; }
 .pin-picker.is-phone { height: 100%; }
-.pin-picker.is-phone .pin-picker__search { height: 36px; margin: 0; background: var(--tool-sheet-well); border-radius: 9px; }
+.pin-picker.is-phone .pin-picker__search { height: 36px; margin: 0; background: var(--tool-sheet-well); border-radius: 8px; }
 .pin-picker.is-phone .pin-picker__search input { font-size: 16px; }
 .pin-picker.is-phone .pin-picker__tabs { margin: 10px 0; }
 .pin-picker.is-phone .pin-picker__list { flex: 1; min-height: 0; overflow-y: auto; }

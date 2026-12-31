@@ -107,13 +107,13 @@
   box-sizing: border-box;
   gap: 2px;
   background: var(--tool-sheet-well);
-  border-radius: 9px;
+  border-radius: 8px;
 }
 .mobile-tool-sheet .line-endings .line-endings__side {
   min-width: 0;
   flex: 1 1 0;
   height: 24px;
-  border-radius: 7px;
+  border-radius: 6px;
   color: var(--text-3);
   font: 400 13px/16px var(--sheet-font);
 }

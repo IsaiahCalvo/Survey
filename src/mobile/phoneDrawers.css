@@ -365,7 +365,7 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
   justify-content: center;
   gap: 2px;
   background: var(--tool-sheet-well);
-  border-radius: 7px;
+  border-radius: 6px;
   cursor: text;
 }
 
@@ -421,7 +421,7 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
   grid-auto-columns: minmax(0, 1fr);
   gap: 2px;
   background: var(--tool-sheet-well);
-  border-radius: 9px;
+  border-radius: 8px;
   isolation: isolate;
 }
 
@@ -437,7 +437,7 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
   color: var(--text-3);
   background: transparent;
   border: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   font: 400 13px/1.2 var(--sheet-font);
   white-space: nowrap;
   transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
@@ -538,7 +538,7 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
   color: var(--text-1);
   background: var(--tool-sheet-well);
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   font: 500 13px/1 var(--sheet-font);
 }
 
@@ -587,7 +587,7 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
   color: var(--text-1);
   background: transparent;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   text-align: left;
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--motion-state) var(--ease-out);
@@ -651,7 +651,7 @@ button.mobile-sheet-counts__row:not(:disabled):active { background: var(--presse
   color: var(--text-1);
   background: var(--tool-sheet-well);
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   outline: none;
   font: 400 16px/1 var(--sheet-font);
 }
@@ -668,7 +668,7 @@ button.mobile-sheet-counts__row:not(:disabled):active { background: var(--presse
   color: var(--text-3);
   background: transparent;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
 }
 .mobile-sheet-counts__delete:active { color: var(--danger-text); background: var(--pressed); }
 

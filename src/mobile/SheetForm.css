@@ -34,7 +34,7 @@
 .sheet-button.is-danger:active:not(:disabled) { background: #b42318; }
 .sheet-button:disabled { background: var(--tool-sheet-well, var(--surface-1)); color: var(--text-disabled); cursor: not-allowed; }
 .sheet-button:focus-visible, .sheet-cells button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.sheet-button.is-slim { flex: none; height: 32px; border-radius: 9px; font: 500 13px/18px var(--sheet-font, var(--font-ui)); }
+.sheet-button.is-slim { flex: none; height: 32px; border-radius: 8px; font: 500 13px/18px var(--sheet-font, var(--font-ui)); }
 
 .sheet-input {
   min-width: 0;
@@ -81,7 +81,7 @@
   height: 34px;
   padding: 0 2px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--tool-sheet-well, var(--surface-1));
   color: var(--text-2);
   font: 400 13px/18px var(--sheet-font, var(--font-ui));
