@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 test('Checklist answers: hover uses the hover fill and the grey chip shows on the chosen row', () => {
   const css = readFileSync(new URL('../src/home/AnswerSetPicker.css', import.meta.url), 'utf8');
   assert.match(css, /\.answer-set-option:not\(\.is-current\):hover \{ background: var\(--hover\); \}/);
-  assert.match(css, /\.answer-set-option:is\(\.is-current, :active\) \.answer-chip:not\(\.is-good\)[^{]*\{ background: var\(--surface-2\); \}/);
+  // Its own fill and line, never the chosen row's grey (KAL-1079).
+  assert.match(css, /\.answer-chip \{[^}]*background: var\(--neutral-plate\);\s*box-shadow: inset 0 0 0 1px var\(--neutral-plate-line\);/);
 });
 
 test('History search glyph is the shared panel-head size', () => {

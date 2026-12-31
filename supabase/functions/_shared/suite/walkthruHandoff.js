@@ -45,6 +45,8 @@ export const FILED_AS_META = 'suite.filedAs';
 export const WALK_DEVICES_META = 'suite.walkDevices';
 /** { [walk id]: { [page number]: the walk's own id for that page } }: a job file says which page of the walk each page is (sourcePages.js, cameFromWalk). */
 export const WALK_PAGES_META = 'suite.walkPages';
+/** The version of the drawing the last send brought. When it isn't this one, the crew put a plan of their own on top. */
+export const PLAN_FROM_META = 'suite.planFrom';
 /** When the last send of each walk or job was made, by its id, so an older one opened later is asked about (olderSend.js). */
 export const SENT_AT_META = 'suite.sentAt';
 /** The Project the last send put this drawing in. In another one now, somebody moved it (movedDrawings.js). */
@@ -840,6 +842,21 @@ function saidBefore(marker, nodeId) {
 /** The marker's own names for the words a job file says Plot took. */
 const TAKEN_AS = { name: 'tag', location: 'location', wing: 'wing', description: 'description', note: 'notes', spot: 'spot' };
 
+/** The same words as plotReturn.js (toldNow) keeps them. */
+const TOLD_AS = { name: 'tag', location: 'location', wing: 'wing', description: 'description', note: 'notes', spot: 'spot' };
+
+/** What was told Plot of this marker since the job it has now came, or null. What went before another job counts no more. */
+function toldPlotOf(toldPlot, suiteId, marker) {
+  const { suiteWalkBaseline: base, suiteOrigin: origin } = marker;
+  const kept = toldPlot?.[copyKey(suiteId, clean(base?.from))] || toldPlot?.[suiteId];
+  if (!kept?.told || !origin) return null;
+  let of = [];
+  try { of = JSON.parse(kept.of); } catch { return null; }
+  const now = [clean(base?.name ?? origin.tag), clean(base?.location ?? origin.location), origin.pageId, { x: origin.x, y: origin.y }, takenSeenBy(marker)];
+  const then = [clean(of[0]), clean(of[1]), of[2], { x: of[3]?.x, y: of[3]?.y }, of[6] || {}];
+  return JSON.stringify(then) === JSON.stringify(now) ? kept.told : null;
+}
+
 /** The last of Plot's takings this marker knows of, by Plot's own names for the words. */
 export const takenSeenBy = (marker) => Object.fromEntries(
   Object.entries(TAKEN_AS).flatMap(([field, key]) => (clean(marker?.suiteWalkBaseline?.taken?.[field]) ? [[key, marker.suiteWalkBaseline.taken[field]]] : [])),
@@ -849,8 +866,11 @@ export const takenSeenBy = (marker) => Object.fromEntries(
  * What Plot took of this device from Survey, sent once with its own newer words (KAL-1055). A word or a spot still as
  * Plot took it was not changed here since, so Plot's newer one replaces it. Each taking counts the first time it
  * comes: the same word given here again later is a new change.
+ *
+ * `told` is what this drawing told Plot since its last job (toldPlotOf). A word told and no longer as Plot took it was
+ * changed here after, also when it is back as Plot first sent it: it stays, and the next send says so (`putBack`).
  */
-function takenByPlot(node, baseline) {
+function takenByPlot(node, baseline, told = null) {
   const taken = node?.taken || {};
   const seen = baseline?.taken || {};
   const nowSeen = { ...seen };
@@ -861,8 +881,11 @@ function takenByPlot(node, baseline) {
     if (seen[field] !== at) fresh[field] = taken[key];
     nowSeen[field] = at;
   }
+  const wasTold = (field) => Boolean(fresh[field] && told?.[TOLD_AS[field]]);
   return {
     word: (field, current) => Boolean(fresh[field]) && clean(fresh[field].said) === clean(current),
+    putBack: (field, current) => wasTold(field) && clean(fresh[field].said) !== clean(current),
+    spotTold: wasTold('spot'),
     spot: (marker, sizeOf) => {
       const now = fresh.spot && marker?.bounds ? middleOf(marker.bounds) : null;
       if (!now) return false;
@@ -900,9 +923,10 @@ function mergeFieldEditedText(priorMarker, fromWalk, taken = null) {
         ? clean(priorBaseline[field])
         : clean(field === 'name' ? origin.tag : origin.location);
       // Plot took a change made here once it sends the same word: from then on its next one counts.
-      const fieldEdited = clean(current) !== baseValue && clean(current) !== clean(incoming) && !taken?.word(field, current);
+      const putBack = clean(current) !== clean(incoming) && Boolean(taken?.putBack(field, current));
+      const fieldEdited = putBack || (clean(current) !== baseValue && clean(current) !== clean(incoming) && !taken?.word(field, current));
       merged[field] = fieldEdited ? current : incoming;
-      nextBaseline[field] = fieldEdited ? baseValue : clean(incoming);
+      nextBaseline[field] = fieldEdited && !putBack ? baseValue : clean(incoming);
     } else if (nonEmpty(current) && !taken?.word(field, current)) {
       // Legacy marker created before suiteWalkBaseline existed: never clobber a
       // non-empty Tag or place value already sitting on the marker.
@@ -949,7 +973,7 @@ function landingOf(landing) {
  * (`before`) follows the job. `brought` is what this one says. A device that waits for a Category
  * keeps its answers as they came, with their words: it has no checklist to say them.
  */
-function withAnswers(kept, node, category, waiting, before = null) {
+function withAnswers(kept, node, category, waiting, before = null, told = null) {
   const brought = {};
   const checklistResponses = { ...kept };
   const items = (category?.checklist || category?.items || []).filter((item) => item && typeof item === 'object');
@@ -964,7 +988,9 @@ function withAnswers(kept, node, category, waiting, before = null) {
     const label = !own && waiting ? clean(answer.label) : null;
     brought[id] = answer.selection;
     const given = checklistResponses[id]?.selection;
-    if (given == null || given === before?.[id]) checklistResponses[id] = { ...checklistResponses[id], selection: answer.selection };
+    // Cleared here since the last job, or told Plot and changed again here after: that is the newer one.
+    const newer = (given == null && before?.[id] != null) || (told?.[id] === answer.selection && given !== told[id]);
+    if (!newer && (given == null || given === before?.[id])) checklistResponses[id] = { ...checklistResponses[id], selection: answer.selection };
     if (label && !checklistResponses[id].label) checklistResponses[id] = { ...checklistResponses[id], label };
   }
   return { checklistResponses, left, brought };
@@ -983,6 +1009,8 @@ export function buildWalkMarkers(input) {
     fromWalkApp = false, plotDevices = null,
     // newToJob(suiteId): a Plot job sends this device to a file it was on before Plot had it.
     newToJob = null,
+    // What this drawing told Plot since its last job, by device (plotReturn.js `told.devices`).
+    toldPlot = null,
     // categoryRenames(): with it, a device that got another Category in the walk or job is told apart and followed or named.
     renames = null,
     // The walk or job that is sending.
@@ -1138,8 +1166,11 @@ export function buildWalkMarkers(input) {
       // any newly carried Walkthru audio clips (#1872, #1873).
       // It was here before Plot had it, and Plot sends it for the first time: from now on the spot is Plot's.
       const takenOver = Boolean(bounds && clean(node.origin_page_id) && newToJob?.(suiteId));
-      const taken = takenByPlot(node, prior.marker.suiteWalkBaseline);
-      const movedByJob = Boolean(bounds && clean(node.origin_page_id)
+      const told = toldPlotOf(toldPlot, suiteId, prior.marker);
+      const taken = takenByPlot(node, prior.marker.suiteWalkBaseline, told);
+      // Told Plot, taken there, and put back here since: it stays, and is told again.
+      const spotBack = Boolean(bounds && taken.spotTold && untouchedJobSpot(prior.marker) && !taken.spot(prior.marker, (number) => pageSize?.(number)));
+      const movedByJob = !spotBack && Boolean(bounds && clean(node.origin_page_id)
         && (untouchedJobSpot(prior.marker) || taken.spot(prior.marker, (number) => pageSize?.(number)) || (takenOver && (atWalkSpot(prior.marker, prior.marker.suiteWalkBaseline?.spot)
           // Found in the field, and Plot took it where it was.
           || atWalkSpot(prior.marker, { page: pageNumber, x: point[0], y: point[1] })))));
@@ -1164,6 +1195,8 @@ export function buildWalkMarkers(input) {
       const walkWords = fromWalkApp ? walkBaselineOf(fromWalk, incomingNoteText) : priorBaseline?.walk;
       // A walk's note that is not new says nothing over Plot's.
       const noteText = underPlot && priorBaseline?.note !== undefined && incomingNoteText === (priorBaseline.walk?.note ?? incomingNoteText) ? '' : again.noteText;
+      // The same for the note.
+      const noteBack = !underPlot && taken.putBack('note', noteTextOf(prior.marker.note)) && noteTextOf(prior.marker.note) === String(priorBaseline?.note ?? '');
       const baselineNote = !underPlot && taken.word('note', noteTextOf(prior.marker.note)) ? noteTextOf(prior.marker.note)
         : priorBaseline && typeof priorBaseline === 'object' && Object.prototype.hasOwnProperty.call(priorBaseline, 'note')
         ? String(priorBaseline.note ?? '')
@@ -1171,7 +1204,7 @@ export function buildWalkMarkers(input) {
       // A job file (Plot) sends every device's words each time, so a note it
       // no longer sends was cleared there: a marker still holding the note the
       // last send brought drops it (KAL-958). A note changed in Survey stays.
-      const clearedByJob = !underPlot && !noteText && Boolean(clean(node.origin_page_id))
+      const clearedByJob = !underPlot && !noteBack && !noteText && Boolean(clean(node.origin_page_id))
         && Boolean(baselineNote) && noteTextOf(prior.marker.note) === baselineNote;
       // Its own Category's checklist takes the answers, also when that isn't the one the job names.
       const settledIn = clean(prior.marker.categoryId) && !isWaitingMarker(prior.marker)
@@ -1184,10 +1217,10 @@ export function buildWalkMarkers(input) {
       // One that waits goes on waiting for the Category Plot named, also when the walk has another word for it.
       const waitsForPlot = underPlot && !target && isWaitingMarker(prior.marker);
       const given = !waitsForPlot && (isTarget || follow || isWaitingMarker(prior.marker)) ? category.id : priorBaseline?.category;
-      const answers = withAnswers(prior.marker.checklistResponses, node, (!follow && settledIn) || category, !settledIn && !target, priorBaseline?.answers);
+      const answers = withAnswers(prior.marker.checklistResponses, node, (!follow && settledIn) || category, !settledIn && !target, priorBaseline?.answers, told?.answers);
       answersLeft += answers.left;
-      const nextNote = (noteText || incomingAudioRefs.length)
-        ? mergeIncomingMarkerNote(prior.marker.note, noteText, incomingAudioRefs, baselineNote)
+      const nextNote = ((noteText && !noteBack) || incomingAudioRefs.length)
+        ? mergeIncomingMarkerNote(prior.marker.note, noteBack ? '' : noteText, incomingAudioRefs, baselineNote)
         : clearedByJob ? withoutNoteText(prior.marker.note) : prior.marker.note;
       // Without a stored description baseline (a marker from before #956), a
       // description already on the marker stays, as before.
@@ -1205,7 +1238,7 @@ export function buildWalkMarkers(input) {
         ...(nextNote !== undefined ? { note: nextNote } : {}),
         suiteWalkBaseline: {
           ...suiteWalkBaseline,
-          note: (underPlot ? '' : noteText) || (clearedByJob ? '' : baselineNote) || '',
+          note: (underPlot ? '' : noteText) || (clearedByJob || noteBack ? '' : baselineNote) || '',
           ...(walkWords ? { walk: walkWords } : {}),
           ...(!underPlot && nodeId ? { from: nodeId } : priorBaseline?.from ? { from: priorBaseline.from } : {}),
           ...(fromWalkApp ? saidBefore(prior.marker, nodeId) : priorBaseline?.said ? { said: priorBaseline.said } : {}),
@@ -1224,7 +1257,7 @@ export function buildWalkMarkers(input) {
         checklistResponses: answers.checklistResponses,
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
         bounds: keepSpot ? prior.marker.bounds : (bounds || prior.marker.bounds || null),
-        ...(underPlot ? {} : movedByJob || firstSpot || takenOver ? { suiteOrigin: originOf(node, page, bounds) }
+        ...(underPlot ? {} : movedByJob || firstSpot || takenOver || spotBack ? { suiteOrigin: originOf(node, page, bounds) }
           : settledSpot ? { suiteOrigin: originOf(node, page, prior.marker.bounds) } : renumberedOrigin(prior.marker, node, pageNumber)),
       };
       updated += 1;
