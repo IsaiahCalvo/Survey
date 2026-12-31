@@ -116,6 +116,8 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
     if (form && WORD_MARKS.has(form.shape)) return { ...mark, wordMark: form.shape };
     const ink = mark.id && mark.shape === 'pen' ? inks.get(jobMarkupKey(mark)) : null;
     if (ink) return { ...mark, shape: 'polygon', points: ink.points, rings: ink.rings, style: ink.style, ...(ink.color ? { color: ink.color } : {}) };
+    // A sticky note's words are the mark itself: without them it was a plain square there (KAL-1055).
+    if (form?.style?.sticky) return { ...mark, shape: form.shape, points: form.points, box: form.box, text: form.text, color: form.color, style: form.style };
     if (!form || form.shape !== mark.shape) return mark;
     return {
       ...mark, style: form.style,

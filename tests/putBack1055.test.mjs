@@ -8,6 +8,7 @@ import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
 import { buildPlotReturn } from '../src/suite/plotReturn.js';
 import { buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
 import { withMarkNote } from '../src/utils/markNote.js';
+import { stickyNoteItem } from '../src/utils/stickyNote.js';
 
 const PAGE = { width: 1224, height: 792, rotation: 0 };
 const template = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-cam', name: 'Camera', checklist: [] }] }] };
@@ -172,4 +173,13 @@ test('a red line changed in one way here and in another by its sender takes both
   assert.deepEqual([ink(), at()], ['rgba(0, 170, 68, 1)', moved]);
   bring({ color: '#0000ff' });
   assert.deepEqual([ink(), at()], ['rgba(0, 170, 68, 1)', 0]);
+});
+
+test("a crew's sticky note goes to Plot as a note, with its words, paper color and spot", async () => {
+  const { doc, back } = drawing();
+  const { object } = stickyNoteItem({ text: 'Door swings in', color: '#74C0FC', id: 'n1' }).payload.items[0];
+  doc.marks = { 1: { objects: [{ ...object, left: 612, top: 396 }] } };
+  const [note] = (await back()).annotations;
+  assert.deepEqual([note.id, note.shape, note.text, note.style.sticky.toLowerCase(), note.box.length], ['n1', 'text', 'Door swings in', '#74c0fc', 4]);
+  assert.deepEqual([note.box[0].x, note.box[0].y].map((at) => Math.round(at * 100)), [50, 50]);
 });
