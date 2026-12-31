@@ -38,6 +38,22 @@ export default [
     },
   },
   {
+    name: 'a view pressed while Home still loads is the view that opens', kind: 'works',
+    async run(t) {
+      const user = await fresh(t, 'home-early'); await t.makeDoc(user, { name: 'Early.pdf' }); const page = await t.openWindow({ user }); await page.goto(t.BASE); await t.homeReady(page); const checks = {};
+      const fold = page.locator('[data-home-nav]').filter({ visible: true }).first(); if (!await fold.count()) { await page.getByRole('button', { name: /Documents/ }).filter({ visible: true }).first().click(); await t.wait(500); }
+      await page.evaluate(() => localStorage.setItem('kalvoe.home.docsNavOpen', '1'));
+      for (const view of ['Shared by me', 'Shared with me']) {
+        let open; const held = new Promise((ok) => { open = ok; }); const hold = async (route) => { await held; await route.continue().catch(() => {}); };
+        await page.route(/rest\/v1\/(documents|rpc)/, hold); await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^survey\.(libraryList|home\.extras)/.test(k)) localStorage.removeItem(k); }); await page.reload({ waitUntil: 'commit' });
+        const button = page.locator('[data-home-nav]').getByRole('button', { name: new RegExp(view) }).filter({ visible: true }).first(); await button.waitFor({ timeout: 20000 }); const loading = page.locator('.hub-loading-region'); checks[`${view}: pressed while loading`] = await loading.count() > 0;
+        await button.click(); await t.wait(200); const picked = () => page.locator('[data-home-nav]').getByRole('button', { name: new RegExp(view) }).filter({ visible: true }).first().evaluate((e) => e.getAttribute('aria-current') || e.getAttribute('aria-pressed') || e.className); checks[`${view}: shows as picked`] = /true|page|active|is-on/.test(await picked());
+        open(); await page.unroute(/rest\/v1\/(documents|rpc)/, hold); await loading.waitFor({ state: 'detached', timeout: 20000 }); await t.wait(800); checks[`${view}: opens on it`] = /true|page|active|is-on/.test(await picked()) && !(await names(page)).includes('Early.pdf');
+      }
+      return t.share(checks);
+    },
+  },
+  {
     name: 'from the address to a list to use', kind: 'speed',
     async run(t) { const user = await t.makeUser('home-many'); await many(t, user); const page = await t.openWindow({ user }); await t.wait(1500); const times = []; for (let i = 0; i < 3; i += 1) { const s = Date.now(); await page.goto('/', { waitUntil: 'commit' }); await page.locator('.documents-ledger-row').first().waitFor({ timeout: 20000 }); times.push(Date.now() - s); await t.wait(500); } return t.fast(t.middle(times), 1200, 5000); },
   },
