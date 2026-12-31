@@ -3501,6 +3501,10 @@ html:not(:has(.mobile-pdf-sheet-backdrop)) .mobile-pdf-colorpicker-backdrop {
   animation: mobilePdfBackdropIn var(--motion-dialog) var(--ease-out);
 }
 
+/* A panel from the dock leaves the top bar lit. On a phone on its side the
+   bar's two ends are painted by #root, so the dim starts under the bar. */
+.mobile-pdf-work-area .mobile-pdf-sheet-backdrop { top: var(--app-chrome-top, 45px); }
+
 /* The Survey sheet's dim starts under the Survey strip (template, module,
    Exit), so those work on the first tap while the sheet is open. In CSS, not
    measured: the strip arrives after the sheet when a template has just been
