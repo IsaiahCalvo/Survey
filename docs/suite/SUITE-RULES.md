@@ -344,6 +344,15 @@ Rayon exactly over time.
   icon and words, in every action menu and popover list (Survey's
   `--menu-font`, `--menu-item-pad-x`, `--menu-item-gap`). Every other chrome word is
   13px too, Plot's as well (KAL-1001).
+- **Long menus** (KAL-1076): a thin line between kinds of job, on a phone too.
+  Each thing is said once: a project's menu has Manage team and Share, never
+  Add member or Get link beside them. A menu taller than the screen ends in the
+  middle of a row, so a finger sees there is more (`src/utils/menuCut.js`).
+- **Home lists** (KAL-1076): a file's name takes two lines before it is cut. A
+  page's count stands once, by its name, and My library's says how many
+  Categories. An empty page says so once, with its button. On a phone an open
+  project's name is in the header only, and one row over its files holds the
+  count, Open all (Survey), Manage team and the project's menu.
 - **Save status:** owner 2026-12-08: no separate sync chip or "Saved" word
   in any app, on a desk or a phone. The dot on your own picture is the save
   status, on its edge at 4:30, with a ring of the bar's own fill. A click
