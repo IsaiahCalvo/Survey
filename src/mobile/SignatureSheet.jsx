@@ -86,6 +86,16 @@ function AddSignature({ userName, onSave, onBack }) {
         )}
       </div>
       <SheetSection>
+        {/* Next to the lettering it sets: on a small phone the keyboard leaves room for these two. */}
+        {drawing ? (
+          <SheetRow key="title" label="Title">
+            <SheetInput aria-label="Title" placeholder="Signature" maxLength={60} value={title} data-signature-title="true" enterKeyHint="done" onChange={(event) => setTitle(event.target.value)} />
+          </SheetRow>
+        ) : (
+          <SheetRow key="name" label="Name">
+            <SheetInput aria-label="Name" placeholder="Your name" maxLength={60} value={text} data-signature-name="true" enterKeyHint="done" onChange={(event) => setText(event.target.value)} />
+          </SheetRow>
+        )}
         <SheetRow label="Color">
           <SheetPlainSwatches
             ariaLabel="Ink"
@@ -103,15 +113,6 @@ function AddSignature({ userName, onSave, onBack }) {
             <SheetSegmented ariaLabel="Lettering" value={fontId} options={FONTS} onChange={setFontId} />
           </div>
         </SheetRow>
-        {drawing ? (
-          <SheetRow key="title" label="Title">
-            <SheetInput aria-label="Title" placeholder="Signature" maxLength={60} value={title} data-signature-title="true" enterKeyHint="done" onChange={(event) => setTitle(event.target.value)} />
-          </SheetRow>
-        ) : (
-          <SheetRow key="name" label="Name">
-            <SheetInput aria-label="Name" placeholder="Your name" maxLength={60} value={text} data-signature-name="true" enterKeyHint="done" onChange={(event) => setText(event.target.value)} />
-          </SheetRow>
-        )}
       </SheetSection>
       <SheetActions>
         <SheetButton onClick={onBack}>Back</SheetButton>

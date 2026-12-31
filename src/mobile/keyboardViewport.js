@@ -781,6 +781,12 @@ function formButtonBottom(field, scroller) {
   return rect?.height > 0 ? rect.bottom : 0;
 }
 
+/** How much of a drawer's list its button covers: it stands over the rows (SheetForm.css). */
+function buttonOver(win, scroller, target) {
+  const foot = scroller.querySelector?.('.sheet-actions');
+  return foot && !foot.contains(target) && win.getComputedStyle(foot).position === 'sticky' ? foot.offsetHeight : 0;
+}
+
 function revealNow(field, win, doc, inset, animate, back) {
   const target = field.closest?.(`[${KEYBOARD_REVEAL_TARGET_ATTR}]`) || field;
   // A target too tall for the room left keeps the field and what is under it
@@ -817,7 +823,7 @@ function revealNow(field, win, doc, inset, animate, back) {
     if (isVerticalScroller(win, el)) {
       const box = el.getBoundingClientRect();
       const top = Math.max(box.top, 0) + 4;
-      const bottom = Math.min(box.bottom, visibleBottom) - margin;
+      const bottom = Math.min(box.bottom - buttonOver(win, el, target), visibleBottom) - margin;
       let rect = targetRect(bottom - top, el);
       if (rect.height > bottom - top && field.isContentEditable) {
         rect = caretRectIn(win, field) || rect;

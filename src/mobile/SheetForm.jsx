@@ -4,9 +4,10 @@
  * that finishes the job. The tool settings' own rows are in
  * MobileToolSheetControls.jsx.
  */
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import MotionPresence from '../components/MotionPresence.jsx';
+import { useMoreBelow } from '../hooks/useMoreBelow.js';
 import { PhoneSheetSlot } from './phoneSheetSlot.js';
 import '../components/PageGridSettings.css';
 import './SheetForm.css';
@@ -74,6 +75,12 @@ export function SheetCells({ ariaLabel, value, options, across = 4, onPick, ...r
   );
 }
 
+function Takeover({ children, ...closing }) {
+  const ref = useRef(null);
+  useMoreBelow(ref, true);
+  return <div ref={ref} className="mobile-tool-sheet__takeover" {...closing}>{children}</div>;
+}
+
 /** Choices of one setting, in the drawer's own place until Done (PhoneSheet). */
 export function SheetTakeover({ open, children }) {
   const slot = useContext(PhoneSheetSlot);
@@ -86,7 +93,7 @@ export function SheetTakeover({ open, children }) {
   if (!slot?.el) return null;
   return createPortal(
     <MotionPresence open={open} kind="state">
-      {open ? <div className="mobile-tool-sheet__takeover">{children}</div> : null}
+      {open ? <Takeover>{children}</Takeover> : null}
     </MotionPresence>,
     slot.el,
   );
