@@ -19,7 +19,10 @@ import useMenuExit from '../../hooks/useMenuExit.js';
 import MenuRows from '../MenuRows.jsx';
 import { showToast } from '../../utils/toast';
 import { isTypingTarget } from '../../utils/typingTarget.js';
+import { useBackLayer } from '../../utils/backNavigation.js';
+import { isPhoneLayout } from '../../utils/layoutMode.js';
 import { requestMarkCommentsFocus } from '../../services/markCommentsFocus.js';
+import { frameEdges } from '../../utils/keepOnScreen.js';
 import {
   addMarkComment,
   addPagePin,
@@ -156,7 +159,8 @@ function useBesideAnchor(anchor, width, open) {
         width,
         height: card?.offsetHeight || 160,
         leftEdge: Math.max(0, ...leftChrome.map((rect) => rect.right)),
-        rightEdge: Math.min(window.innerWidth, ...rightChrome.map((rect) => rect.left)),
+        // The camera's side is the frame's, not the card's.
+        rightEdge: Math.min(window.innerWidth + 8 - frameEdges(document.getElementById('root')).right, ...rightChrome.map((rect) => rect.left)),
         viewportHeight: roomBottom(),
       });
       if (last && last.left === next.left && last.top === next.top && last.width === next.width) return false;
@@ -516,6 +520,7 @@ function PinCard({ coarse, pin, replies, people, userId, canWrite, panelOn, docu
   const tip = useTooltip();
   const [pos, cardRef] = useBesideAnchor(pin.id, 360, true);
   const [menuOpen, setMenuOpen] = useState(null); // the side it opens to
+  useBackLayer(Boolean(menuOpen) && isPhoneLayout(), () => setMenuOpen(null));
   const menuRef = useRef(null);
   useOutsideClose(menuOpen, setMenuOpen, [menuRef]);
   const [editing, setEditing] = useState(false);
@@ -692,6 +697,11 @@ export default function PagePinsHost({
     document.addEventListener('pointerdown', onPointerDown, true);
     return () => document.removeEventListener('pointerdown', onPointerDown, true);
   }, [live]);
+
+  // On a phone Back closes the card, and the document stays. The words of a new
+  // comment are kept for the next one.
+  const cardOpen = usePagePins((s) => s.documentId === documentId && Boolean(s.openId || s.draft));
+  useBackLayer(live && cardOpen && isPhoneLayout(), () => setPagePinsState({ openId: null, draft: null }));
 
   // N arms the tool; while it is on, M cycles the type (capture, so M's
   // usual "put the tools down" never sees it). Esc closes a card.

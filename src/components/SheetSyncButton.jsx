@@ -669,7 +669,8 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
   const buttonRef = useRef(null);
   const panelRef = useRef(null);
   // The panel opens over the survey rail's foot and is never wider than the
-  // rail (owner 2026-11-03: "it should fit within the survey window").
+  // rail (owner 2026-11-03: "it should fit within the survey window"). On a
+  // phone on its side the foot shares its line: the sheet's width counts.
   const footOf = () => buttonRef.current?.closest('.survey-rail__foot, .mobile-survey-foot') || null;
   const getAnchor = useCallback(() => footOf() || buttonRef.current, []);
   const ready = Boolean(documentId && template);
@@ -697,7 +698,8 @@ function ScopedSheetSyncButton({ className, phone = false, documentId, template,
     if (!open) return undefined;
     setView('main');
     const foot = footOf();
-    if (foot) setWidth(Math.max(240, Math.min(320, Math.floor(foot.getBoundingClientRect().width) - 16)));
+    const room = foot?.closest('[data-mobile-sheet]') || foot;
+    if (room) setWidth(Math.max(240, Math.min(320, Math.floor(room.getBoundingClientRect().width) - 16)));
     const inside = (target) => buttonRef.current?.contains(target) || panelRef.current?.contains(target);
     const stopWatching = watchLightPopover({ contains: (target) => Boolean(inside(target)), close: () => setOpen(false), escape: false });
     const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); buttonRef.current?.focus(); } };

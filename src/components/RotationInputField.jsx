@@ -85,6 +85,7 @@ function RotationInputField({
   onCommit,           // (annotationIndex, newAngle) => void — parent saves
   onCancel,           // () => void — parent reverts/clears any pending state
   onHoverChange,      // (hovered: boolean) => void — drives 500ms grace timer
+  onDismiss,          // () => void — a press elsewhere ended the typing: shut the box
 }) {
   // UNCONTROLLED INPUT (Round 5 fix): we use defaultValue + read inputRef on
   // commit instead of a controlled `value={...}` prop. The controlled-input
@@ -529,6 +530,22 @@ function RotationInputField({
     commitTyped();
   }, [commitTyped]);
 
+  // A press anywhere else ends the typing BEFORE it can pick another mark. The
+  // pick changes on that same press, ahead of the browser's own blur, so the
+  // typed angle turned the mark just pressed and left this one as it was.
+  const boxRef = useRef(null);
+  useEffect(() => {
+    if (!isVisible) return undefined;
+    const onPress = (e) => {
+      if (!inputRef.current || document.activeElement !== inputRef.current) return;
+      if (boxRef.current?.contains(e.target)) return;
+      inputRef.current.blur();
+      onDismiss?.();
+    };
+    window.addEventListener('pointerdown', onPress, true);
+    return () => window.removeEventListener('pointerdown', onPress, true);
+  }, [isVisible, onDismiss]);
+
   const handlePointerEnter = useCallback(() => {
     onHoverChange?.(true);
   }, [onHoverChange]);
@@ -541,6 +558,7 @@ function RotationInputField({
 
   return createPortal(
     <div
+      ref={boxRef}
       data-rotation-input-field
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}

@@ -517,11 +517,12 @@ if (typeof window !== 'undefined') installAppKeys(window);
 import { installFinishTypingOnLeave } from './utils/finishTypingOnLeave.js';
 // A reload or a closed window keeps what is still being typed in a field.
 if (typeof window !== 'undefined') installFinishTypingOnLeave(window);
-import { installKeepOnScreen } from './utils/keepOnScreen.js';
+import { frameEdges, installKeepOnScreen } from './utils/keepOnScreen.js';
 import { installMenuExit } from './utils/menuExitWatcher.js';
 // Every floating menu and list stays inside the window, capped and scrolling
-// when the window is too small for it (KAL-793; see the module's note).
-if (typeof document !== 'undefined' && document.body) installKeepOnScreen();
+// when the window is too small for it (KAL-793; see the module's note), and on
+// a phone on its side clear of the camera.
+if (typeof document !== 'undefined' && document.body) installKeepOnScreen({ edge: () => frameEdges(document.getElementById('root')) });
 // #2365: every floating menu fades out on the menu exit time.
 if (typeof document !== 'undefined' && document.body) installMenuExit();
 

@@ -22,6 +22,7 @@
 import { useEffect, useRef } from 'react';
 import { closeTopLightPopover, hasLightPopoverForBack, onLightPopoversChanged } from '../components/dismissRules.js';
 import { openModalStack } from '../hooks/modalStack.js';
+import { isKeyboardEditable } from '../mobile/keyboardViewport.js';
 import { isPhoneLayout } from './layoutMode.js';
 
 const MARK = 'surveyViewerBack';
@@ -78,6 +79,9 @@ export function closeTopBackLayer(doc = typeof document !== 'undefined' ? docume
   const layer = layers.filter((entry) => pages || !entry.page).pop();
   const dialogOnTop = doc && openModalStack.length > (layer ? layer.dialogsUnder : 0);
   if (layer && !dialogOnTop) {
+    // Back takes no focus from a field, so one that saves when you leave it
+    // would lose its words with the card or page it stands on.
+    if (isKeyboardEditable(doc?.activeElement)) doc.activeElement.blur();
     if (layer.page && closeTopLightPopover()) return true;
     layer.close();
     return true;
