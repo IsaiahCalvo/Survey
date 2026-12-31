@@ -186,7 +186,16 @@ export async function walk(hand, { only, word = "Page" } = {}) {
 
   // The rest: what a tool opens, picking and changing marks, and the panels.
   const away = async () => { const pan = await find(exact("Pan")); if (pan) { await tap(pan.at); await wait(400); } };
-  const shut = async () => { for (let i = 0; i < 3; i += 1) { const x = await find("^(Close|Cancel|Done)$"); if (!x) return; await tap(x.at); await wait(500); } };
+  // A phone's drawer has no Close: a tap on the page above it shuts it.
+  const above = `(() => { const el = [...document.querySelectorAll(".mobile-tool-sheet:not([inert]), .phone-sheet:not([inert])")].map((one) => one.getBoundingClientRect()).findLast((box) => box.height > 80 && box.top < innerHeight - 40); return el ? [el.left + el.width / 2, el.top - 24] : null; })()`;
+  const shut = async () => {
+    for (let i = 0; i < 3; i += 1) { const x = await find("^(Close|Cancel|Done)$"); if (!x) break; await tap(x.at); await wait(500); }
+    const page = await run(above);
+    if (!page) return;
+    await tap(page);
+    await until(async () => !(await run(above)), "a tap on the page above the drawer did not shut it");
+    await wait(300);
+  };
   const says = (words, ms) => until(async () => new RegExp(words, "i").test(await ask("text()")), `the screen never said "${words}"`, ms);
 
   const clear = async () => {
@@ -368,7 +377,8 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await shot("tools-view");
     await press("^Dark pages$");
     await until(async () => (await find("^Dark pages$"))?.on === was, "it did not switch back");
-    await press("^View$");
+    // On a phone the card is a drawer that lies over its own button.
+    if (await find("^View$")) await press("^View$"); else await shut();
     await until(async () => !(await find("^Dark pages$")), "the card stayed");
   });
   await step("Stamp", async () => {
@@ -390,7 +400,7 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await shot("tools-sign");
     await press("^(Add|Save|Done|Use|Create|Save signature|Add signature)$", true);
     await wait(800);
-    if ((await count()) === had) { const own = await find("^(Signature|Use signature|My signature).*", true); if (own) await tap(own.at); await wait(600); }
+    if ((await count()) === had) { const own = await find("^(Place |Signature|Use signature|My signature).*", true); if (own) await tap(own.at); await wait(600); }
     if ((await count()) === had) await tap(free()(0.5, 0.5));
     await until(async () => (await count()) > had, "no signature on the page");
     await away();
@@ -407,8 +417,8 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     await until(caret, "the page number took no caret");
     await wait(400);
     await type("3");
-    await press("^Create$", true);
-    await until(async () => !(await find("^Create$")), "its window stayed open");
+    await press("^Create( link)?$", true);
+    await until(async () => !(await find("^Create( link)?$")), "its window stayed open");
     await wait(600);
     // A tap on a drawn link only picks it: its bar says where it goes.
     await press("^Go to page 3$");
