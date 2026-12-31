@@ -43,6 +43,7 @@ import { bytesToPgHex, pgHexToBytes } from '../pgBytea.js';
 import { parseBody, s } from '../inputSchema.js';
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../guestSession.js';
 // OneDrive files that save back ride this function's Microsoft sign-in.
+import { accessTokenFor, dropAccessTokens, tokenKeyFor } from './accessTokens.js';
 import { DRIVE_ACTIONS, DriveError, SITE_ID, driveAction } from '../driveFiles/service.js';
 
 export const SHEET_SYNC_FLAG = 'sheet-team-sync';
@@ -84,6 +85,9 @@ export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  // A browser asks leave before each POST here (0.1 to 0.2 s, measured
+  // 2026-12-31). The answer never changes, so it keeps it.
+  'Access-Control-Max-Age': '86400',
 };
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -283,6 +287,10 @@ export async function handleSheetSync(req, deps) {
       recent: s.boolean({ optional: true }),
       // driveBrowse: list Visio and Excel files too.
       office: s.boolean({ optional: true }),
+      // driveBrowse: .xlsm workbooks too, for an app that makes a PDF of them.
+      macros: s.boolean({ optional: true }),
+      // driveBrowse: what others shared with this person.
+      shared: s.boolean({ optional: true }),
       // driveCreate: what to do when the folder has a file of that name.
       taken: s.enum(['ask', 'replace', 'copy'], { optional: true }),
       markerId: s.string({ max: 200, optional: true }),
@@ -304,7 +312,7 @@ export async function handleSheetSync(req, deps) {
       itemId: s.string({ max: 200, optional: true }),
       eTag: s.string({ max: 300, optional: true }),
       // driveOpen: 'xlsx' opens an Excel workbook (Walkthru's live node list).
-      kind: s.enum(['pdf', 'xlsx', 'vsdx'], { optional: true }),
+      kind: s.enum(['pdf', 'xlsx', 'xlsm', 'vsdx'], { optional: true }),
       cTag: s.string({ max: 300, optional: true }),
       sha: s.string({ max: 128, optional: true }),
       // A late drivePushed confirm: when its push started (ISO time).
@@ -493,7 +501,7 @@ async function claimSignIn(ctx) {
     updated_at: new Date().toISOString(),
   });
   if (error) throw new SyncError(`Could not save the ${who} sign-in. Try again.`, 500, 'claim_store');
-  dropCachedTokens(provider, ctx.user.id);
+  dropAccessTokens(provider, ctx.user.id);
   await pending();
   // A link that broke because this sign-in stopped working works again.
   await ctx.service.from('sheet_sync_links').update({ status: 'active', last_error: null })
@@ -528,6 +536,7 @@ async function disconnectGoogle(ctx) {
       await revokeGoogleToken({ endpoints: googleConfig(ctx.env).endpoints, token: refresh, fetchImpl: ctx.fetchImpl });
     } catch { /* deleted below either way */ }
   }
+  dropAccessTokens('google', ctx.user.id);
   await ctx.service.from('sheet_sync_connections').delete().eq('user_id', ctx.user.id).eq('provider', 'google');
   await ctx.service.from('sheet_sync_links')
     .update({ status: 'broken', last_error: 'The person who linked this sheet disconnected Google.' })
@@ -643,7 +652,7 @@ async function disconnectMicrosoft(ctx) {
       });
     } catch { undoCode = null; /* signed out without an undo */ }
   }
-  dropCachedTokens('msgraph', ctx.user.id);
+  dropAccessTokens('msgraph', ctx.user.id);
   await ctx.service.from('sheet_sync_connections').delete().eq('user_id', ctx.user.id).eq('provider', 'msgraph');
   await ctx.service.from('sheet_sync_links')
     .update({ status: 'broken', last_error: 'The person who linked this workbook disconnected Microsoft.' })
@@ -748,11 +757,6 @@ async function layoutFor(ctx, documentId) {
   return layoutFrom(ctx.body, people);
 }
 
-const ACCESS_TOKENS = new Map();
-function dropCachedTokens(provider, userId) {
-  for (const key of ACCESS_TOKENS.keys()) if (key.startsWith(`${provider}:${userId}:`)) ACCESS_TOKENS.delete(key);
-}
-
 async function providerFor(ctx, connectionUserId, provider = 'google') {
   if (provider === 'msgraph') return msgraphProviderFor(ctx, connectionUserId);
   const g = googleConfig(ctx.env);
@@ -763,15 +767,8 @@ async function providerFor(ctx, connectionUserId, provider = 'google') {
   const refreshToken = await decryptToken(row.refresh_token_enc, tokenKey(ctx.env));
   // Kept by this server instance between requests (an access token lasts an
   // hour), so a round is not also a call to Google's token endpoint.
-  const cacheKey = `google:${connectionUserId}:${row.refresh_token_enc}`;
-  const getAccessToken = async () => {
-    const access = ACCESS_TOKENS.get(cacheKey);
-    if (access && access.expiresAt > Date.now() + 60_000) return access.accessToken;
-    const fresh = await refreshGoogleToken({ ...g, refreshToken, fetchImpl: ctx.fetchImpl });
-    if (ACCESS_TOKENS.size > 500) ACCESS_TOKENS.clear();
-    ACCESS_TOKENS.set(cacheKey, fresh);
-    return fresh.accessToken;
-  };
+  const cacheKey = tokenKeyFor('google', connectionUserId, row.refresh_token_enc);
+  const getAccessToken = async () => (await accessTokenFor(cacheKey, () => refreshGoogleToken({ ...g, refreshToken, fetchImpl: ctx.fetchImpl }))).accessToken;
   // The linker's account: Survey's own writes show as theirs in the file.
   return Object.assign(googleSheetsProvider({ endpoints: g.endpoints, getAccessToken, fetchImpl: ctx.fetchImpl }), { accountEmail: row.account_email || null });
 }
@@ -788,21 +785,17 @@ async function msgraphProviderFor(ctx, connectionUserId) {
   // Microsoft token call (about 0.4 s, measured 2026-11-10) and a database
   // write of the rotated refresh token. Keyed by account, so connecting a
   // different Microsoft account never reuses the old one's token.
-  const cacheKey = `msgraph:${connectionUserId}:${row.account_email || ''}`;
-  let access = ACCESS_TOKENS.get(cacheKey) || null;
-  const getAccessToken = async () => {
-    if (access && access.expiresAt > Date.now() + 60_000) return access.accessToken;
-    access = await refreshMsgraphToken(ms, refreshToken, { fetch: ctx.fetchImpl });
-    if (ACCESS_TOKENS.size > 500) ACCESS_TOKENS.clear();
-    ACCESS_TOKENS.set(cacheKey, { accessToken: access.accessToken, expiresAt: access.expiresAt });
+  const cacheKey = tokenKeyFor('msgraph', connectionUserId, row.account_email || '');
+  const getAccessToken = async () => (await accessTokenFor(cacheKey, async () => {
+    const access = await refreshMsgraphToken(ms, refreshToken, { fetch: ctx.fetchImpl });
     if (access.refreshToken && access.refreshToken !== refreshToken) {
       refreshToken = access.refreshToken;
       await ctx.service.from('sheet_sync_connections')
         .update({ refresh_token_enc: await encryptToken(refreshToken, tokenKey(ctx.env)), updated_at: new Date().toISOString() })
         .eq('user_id', connectionUserId).eq('provider', 'msgraph');
     }
-    return access.accessToken;
-  };
+    return access;
+  })).accessToken;
   return Object.assign(createMsGraphProvider({ getAccessToken, fetch: ctx.fetchImpl, baseUrl: ms.graphBase }), { accountEmail: row.account_email || null });
 }
 
@@ -1201,7 +1194,7 @@ async function runRoundFor(ctx, link, { provider = null, signing = null, force =
       : `Could not reach the ${what}. Trying again soon.`;
     const patch = { last_error: message };
     // Graph refused the token itself: get a fresh one next round, not the cached one.
-    if (status === 401 && !signInEnded(err)) dropCachedTokens(link.provider, link.connection_user_id);
+    if (status === 401 && !signInEnded(err)) dropAccessTokens(link.provider, link.connection_user_id);
     if (signInEnded(err)) await forgetDeadSignIn(ctx, link.connection_user_id, link.provider, message);
     if (signInEnded(err) || missingFile || refusedLong) patch.status = 'broken';
     if (status === 409 && err?.code === 'personal-onedrive') patch.status = 'paused';
@@ -1261,7 +1254,7 @@ export const signInEnded = (err) => Number(err?.status) === 401 && err?.code ===
 // never showed), and every sheet it served says why it stopped instead of
 // failing one by one.
 async function forgetDeadSignIn(ctx, userId, provider, message) {
-  dropCachedTokens(provider, userId);
+  dropAccessTokens(provider, userId);
   try {
     await ctx.service.from('sheet_sync_connections').delete().eq('user_id', userId).eq('provider', provider);
     await ctx.service.from('sheet_sync_links').update({ status: 'broken', last_error: message })

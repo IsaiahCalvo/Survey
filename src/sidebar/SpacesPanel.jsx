@@ -1507,7 +1507,9 @@ const SpacesPanel = ({
     </div>
   );
   const createSpace = () => { if (proLocked('regions')) return; handleCreateSpace(); };
-  const addControl = (
+  // With the plan but not the right to change this document there is nothing to
+  // buy: no button, as in Layers.
+  const addControl = (canManageSpaces || !features?.advancedSurvey) && (
     <SectionIconButton
       phone={mobileMode}
       action="add"

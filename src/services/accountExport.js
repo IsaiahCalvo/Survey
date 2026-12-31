@@ -3,6 +3,7 @@
 // and Walkthru files in Storage, Plot job files in R2); this zips both on the
 // device, so file bytes never pass through the function.
 import { deliverGeneratedFile } from '../utils/xfdfExport/deliverFile.js';
+import { localDay } from '../utils/localDay.js';
 
 export const ACCOUNT_EXPORT_ERROR_TEXT = {
   401: 'You were signed out. Sign in again, then download your data.',
@@ -232,7 +233,7 @@ export async function buildAccountExportZip(manifest, options = {}) {
 }
 
 export function accountExportFileName(now = new Date(), part = 0) {
-  const day = now.toISOString().slice(0, 10);
+  const day = localDay(now);
   return part ? `Survey data ${day} part ${part + 1}.zip` : `Survey data ${day}.zip`;
 }
 

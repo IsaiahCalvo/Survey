@@ -107,8 +107,8 @@ export async function fetchDrivePdf({ driveId, itemId, provider = 'msgraph' }, {
 // drive.file reaches only files the person picks with Survey, so Google Drive
 // files are chosen in Google's own Picker (an iframe from docs.google.com),
 // shown with a short-lived token of the server's Google sign-in. The Picker
-// needs a browser API key (VITE_GOOGLE_PICKER_API_KEY); without one the Google
-// Drive entry stays hidden.
+// needs a browser API key (VITE_GOOGLE_PICKER_API_KEY). Files picked or saved
+// with Survey before are also listed in the file window, with no key.
 
 export const googlePickerApiKey = () => {
   try { return String(import.meta.env?.VITE_GOOGLE_PICKER_API_KEY || ''); } catch { return ''; }
@@ -143,7 +143,7 @@ export const DRIVE_IMPORT_TYPES = [
  * Show Google's Picker for one file. Resolves { itemId, name }, or null when
  * the person closes it. `accessToken` and `appId` come from drivePickerToken.
  */
-export async function pickFromGoogleDrive({ accessToken, appId, developerKey = googlePickerApiKey() }) {
+export async function pickFromGoogleDrive({ accessToken, appId, onShown, developerKey = googlePickerApiKey() }) {
   await loadPickerScript();
   const { picker } = window.google;
   return new Promise((resolve) => {
@@ -164,40 +164,48 @@ export async function pickFromGoogleDrive({ accessToken, appId, developerKey = g
     if (developerKey) builder = builder.setDeveloperKey(developerKey);
     if (appId) builder = builder.setAppId(appId);
     builder.build().setVisible(true);
+    onShown?.();
   });
+}
+
+const refused = (answer, fallback) => Object.assign(new Error(answer?.error || fallback), { code: answer?.code || null },
+  ['not_connected', 'reconnect'].includes(answer?.code) ? { kind: 'connect', again: answer.code === 'reconnect' } : {});
+
+async function googleToken(call) {
+  const token = await call('drivePickerToken', { provider: 'google' });
+  if (!token || token.error || !token.accessToken) throw refused(token, 'Could not reach Google Drive.');
+  return token;
+}
+
+/**
+ * Google's own window for one file. Resolves { provider, driveId, itemId, name },
+ * or null when the person closes it. Throws with `kind: 'connect'` when the
+ * Google sign-in is missing or has ended.
+ */
+export async function pickInGoogleDrive({ call = driveCall, pick = pickFromGoogleDrive, onShown } = {}) {
+  const token = await googleToken(call);
+  const picked = await pick({ accessToken: token.accessToken, appId: token.appId || null, onShown });
+  return picked ? { provider: 'google', driveId: 'google', ...picked } : null;
 }
 
 const officeToPdf = async (file) => (await import('./officeDriveImport.js')).officeImportPdf(file);
 
 /**
- * Pick a file in Google Drive, connecting Google first when needed.
- * Resolves { itemId, name, provider: 'google' }, null (closed), or { error }.
- * An Excel workbook or a Visio drawing also carries `file`, its pages as a PDF:
- * it comes in as a copy, so nothing is ever saved back over the workbook.
+ * An Excel workbook or a Visio drawing in a drive, its pages as a PDF: it comes
+ * in as a copy, so nothing is ever saved back over the workbook.
  */
-export async function chooseGoogleDrivePdf({ call = driveCall, connect = connectForDrive, pick = pickFromGoogleDrive, fetchImpl = globalThis.fetch, toPdf = officeToPdf } = {}) {
-  let token = await call('drivePickerToken', { provider: 'google' });
-  if (token?.code === 'not_connected' || token?.code === 'reconnect') {
-    const connected = await connect('google');
-    if (connected?.cancelled) return null;
-    if (!connected?.ok) return { error: connected?.error || 'Google was not connected.' };
-    token = await call('drivePickerToken', { provider: 'google' });
+export async function fetchDriveCopy({ provider = 'msgraph', driveId, itemId, name }, { call = driveCall, fetchImpl = globalThis.fetch, toPdf = officeToPdf } = {}) {
+  if (provider === 'google') {
+    const { accessToken } = await googleToken(call);
+    return toPdf(await downloadDriveFile({
+      downloadUrl: `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(itemId)}?alt=media&supportsAllDrives=true`,
+      accessToken, name, provider,
+    }, fetchImpl));
   }
-  if (!token || token.error || !token.accessToken) return { error: token?.error || 'Could not reach Google Drive.' };
-  try {
-    const picked = await pick({ accessToken: token.accessToken, appId: token.appId || null });
-    if (!picked) return null;
-    if (/\.(xlsx|xlsm|vsdx)$/i.test(picked.name)) {
-      const file = await downloadDriveFile({
-        downloadUrl: `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(picked.itemId)}?alt=media&supportsAllDrives=true`,
-        accessToken: token.accessToken, name: picked.name, provider: 'google',
-      }, fetchImpl);
-      return { ...picked, provider: 'google', file: await toPdf(file) };
-    }
-    return { ...picked, provider: 'google' };
-  } catch (err) {
-    return { error: err?.message || 'Google’s picker did not open.' };
-  }
+  const kind = /\.vsdx$/i.test(name) ? 'vsdx' : 'xlsm'; // xlsm takes a plain workbook too
+  const opened = await call('driveOpen', { driveId, itemId, kind });
+  if (!opened || opened.error) throw refused(opened, 'Could not open that OneDrive file.');
+  return toPdf(await downloadDriveFile({ ...opened, provider }, fetchImpl));
 }
 
 export function announceDriveLinkChanged(documentId) {

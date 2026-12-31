@@ -33,6 +33,7 @@ import { msgraphAuthConfigFromEnv, refreshMsgraphToken } from '../sheetSync/msgr
 import { folderTarget, linkItemPath, placeToken } from '../sheetSync/providers/msgraph.js';
 import { fetchWithTimeout } from '../sheetSync/providers/contract.js';
 import { googleEndpoints, refreshGoogleToken } from '../sheetSync/providers/google.js';
+import { accessTokenFor, dropAccessToken, tokenKeyFor } from '../sheetSync/accessTokens.js';
 
 export const DRIVE_SYNC_FLAG = 'drive-sync-back';
 export const DRIVE_ACTIONS = Object.freeze([
@@ -41,12 +42,25 @@ export const DRIVE_ACTIONS = Object.freeze([
 ]);
 // A Google Drive file has no drive id to keep; its link row stores this.
 export const GOOGLE_DRIVE_ID = 'google';
+const GOOGLE_LIST_SIZE = 200;
+// What each app opens from Google Drive. Google names a Visio drawing more than one way.
+const GOOGLE_TYPES = Object.freeze([
+  { mime: 'application/pdf' },
+  { mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', office: true, kind: { kind: 'xlsx' } },
+  { mime: 'application/vnd.ms-excel.sheet.macroEnabled.12', office: true, macros: true, kind: { kind: 'xlsm' } },
+  { mime: 'application/vnd.ms-visio.drawing', office: true, kind: { kind: 'vsdx' } },
+  { mime: 'application/vnd.ms-visio.drawing.main+xml', office: true, kind: { kind: 'vsdx' } },
+  { mime: 'application/vnd.visio', office: true, kind: { kind: 'vsdx' } },
+]);
 export const DEFAULT_SYNC_MINUTES = 5;
 const REQUEST_TIMEOUT_MS = 20_000;
 // A folder is read 200 entries at a time, up to this many times.
 const BROWSE_PAGES = 10;
-// How many PDFs the picker's Recent list shows.
-const RECENT_SIZE = 8;
+// How many files the picker's Recent list shows.
+const RECENT_SIZE = 25;
+// Files shared with a person: read this many at a time, up to this many times.
+const SHARED_PAGE = 100;
+const SHARED_PAGES = 5;
 // Graph site IDs contain the SharePoint host and two GUIDs.
 const GUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 export const SITE_ID = new RegExp(
@@ -87,15 +101,29 @@ function whereFrom(webUrl) {
   }
 }
 
+/**
+ * One request with the sign-in's token. A 401 on a token kept from an earlier
+ * request may only mean that one is over (the password changed since): the
+ * request goes once more with a new one. `renew` answers null when the token
+ * was new already.
+ */
+async function sendSigned(send, getAccessToken, renew) {
+  const response = await send(await getAccessToken());
+  if (response.status !== 401 || !renew) return response;
+  const token = await renew();
+  if (!token) return response;
+  try { await response.body?.cancel?.(); } catch { /* nothing to drop */ }
+  return send(token);
+}
+
 /** A small Graph client for drive files. `getAccessToken` gives a fresh token. */
-export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThis.fetch, baseUrl }) {
+export function createDriveClient({ getAccessToken, renew = null, fetch: fetchImpl = globalThis.fetch, baseUrl }) {
   async function call(method, path, { headers = {}, body } = {}) {
-    const token = await getAccessToken();
-    const response = await fetchWithTimeout(fetchImpl, `${baseUrl}/${path}`, {
+    const response = await sendSigned((token) => fetchWithTimeout(fetchImpl, `${baseUrl}/${path}`, {
       method,
       headers: { Authorization: `Bearer ${token}`, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
-    }, REQUEST_TIMEOUT_MS);
+    }, REQUEST_TIMEOUT_MS), getAccessToken, renew);
     const text = await response.text();
     let parsed = null;
     try { parsed = text ? JSON.parse(text) : null; } catch { parsed = null; }
@@ -134,10 +162,12 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
         throw new DriveError('Choose a valid SharePoint site.', 400, 'bad_site_id');
       }
       const libraries = await collection('sites/' + encodeURIComponent(siteId) + '/drives?$expand=root');
+      const named = libraries.filter((library) => library?.id && library.name);
+      // Asked all at once: a site can have a dozen libraries.
+      const roots = await Promise.all(named.map((library) => library.root || call('GET', 'drives/' + encodeURIComponent(library.id) + '/root?$select=id')));
       const places = [];
-      for (const library of libraries) {
-        if (!library?.id || !library.name) continue;
-        const root = library.root || await call('GET', 'drives/' + encodeURIComponent(library.id) + '/root?$select=id');
+      for (const [index, library] of named.entries()) {
+        const root = roots[index];
         if (!root?.id) continue;
         const folder = placeToken(library.id, root.id);
         if (folderTarget(folder).driveId) places.push({ name: library.name, folder, kind: 'sites' });
@@ -145,7 +175,7 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
       return places;
     },
     // `office`: Excel workbooks too, for an app that opens them (Walkthru).
-    async browse(folder = '', { office = false } = {}) {
+    async browse(folder = '', { office = false, macros = false } = {}) {
       const target = folderTarget(folder);
       const sub = target.sub ? `${target.base}:/${target.sub.split('/').map(encodeURIComponent).join('/')}:` : target.base;
       let next = `${sub}/children?$select=${SELECT},remoteItem&$top=200`;
@@ -158,7 +188,7 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
           if (it?.folder) folders.push(String(it.name));
           else if (it?.remoteItem?.folder && it.remoteItem.id && it.remoteItem.parentReference?.driveId) {
             places.push({ name: String(it.name), folder: placeToken(it.remoteItem.parentReference.driveId, it.remoteItem.id) });
-          } else if (isPdfFile(it) || isVisioFile(it) || (office && isWorkbook(it))) {
+          } else if (isPdfFile(it) || isVisioFile(it) || (office && isWorkbook(it, macros))) {
             files.push({
               name: String(it.name),
               ...kindOf(it),
@@ -186,9 +216,10 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
     // `recent`: the newest PDFs first (Microsoft retired drive/recent in
     // November 2026, so Search sorted by last change stands in for it).
     // `office`: Visio drawings and Excel workbooks too.
-    async search(text, { recent = false, office = false } = {}) {
-      const wanted = office ? /\.(pdf|vsdx|xlsx)$/i : /\.pdf$/i;
-      const types = office ? '(filetype:pdf OR filetype:vsdx OR filetype:xlsx)' : 'filetype:pdf';
+    async search(text, { recent = false, office = false, macros = false } = {}) {
+      const endings = office ? ['pdf', 'vsdx', 'xlsx', ...(macros ? ['xlsm'] : [])] : ['pdf'];
+      const wanted = new RegExp(`\\.(${endings.join('|')})$`, 'i');
+      const types = office ? `(${endings.map((ending) => `filetype:${ending}`).join(' OR ')})` : 'filetype:pdf';
       const words = String(text || '').replace(/[():"*\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
       const files = [];
       const add = (it) => {
@@ -230,6 +261,56 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
         for (const it of res?.value || []) add(it);
       }
       return { files };
+    },
+    // What others shared with this person, newest first. Microsoft retired
+    // drive/sharedWithMe in November 2026; Search knows each file's people. An
+    // account with no search service (a home one) gets an empty list.
+    async shared({ office = false, macros = false } = {}) {
+      const { mail, userPrincipalName } = await call('GET', 'me?$select=mail,userPrincipalName');
+      const addresses = [...new Set([mail, userPrincipalName].filter((value) => /^[^\s"\\@]+@[^\s"\\@]+$/.test(value || '')))];
+      const wanted = (it) => isPdfFile(it) || (office && (isVisioFile(it) || isWorkbook(it, macros)));
+      const files = [];
+      const places = [];
+      if (!addresses.length) return { folders: [], places, files };
+      const seen = new Set();
+      let more = false;
+      for (let page = 0; page < SHARED_PAGES; page += 1) {
+        let res;
+        try {
+          res = await call('POST', 'search/query', { body: { requests: [{
+            entityTypes: ['driveItem'],
+            query: { queryString: addresses.map((address) => `SharedWithUsersOWSUser:"${address}"`).join(' OR ') },
+            from: page * SHARED_PAGE,
+            size: SHARED_PAGE,
+          }] } });
+        } catch (err) {
+          if (![400, 403, 404, 501].includes(Number(err?.status))) throw err;
+          break;
+        }
+        const boxes = res?.value?.[0]?.hitsContainers || [];
+        for (const it of boxes.flatMap((box) => box?.hits || []).map((hit) => hit?.resource)) {
+          const driveId = String(it?.parentReference?.driveId || '');
+          const id = `${driveId}/${it?.id}`;
+          if (!it?.id || !driveId || seen.has(id)) continue;
+          seen.add(id);
+          if (it.folder) places.push({ name: String(it.name), folder: placeToken(driveId, it.id), kind: 'shared' });
+          // Search leaves out `file` on some hits; the name says what it is.
+          else if (wanted({ ...it, file: it.file || {} })) {
+            files.push({
+              name: String(it.name), ...kindOf(it), driveId, itemId: String(it.id), size: Number(it.size) || 0,
+              modifiedAt: it.lastModifiedDateTime || null, where: whereFrom(it.webUrl),
+            });
+          }
+        }
+        more = boxes.some((box) => box?.moreResultsAvailable);
+        if (!more) break;
+      }
+      files.sort((a, b) => String(b.modifiedAt || '').localeCompare(String(a.modifiedAt || '')));
+      places.sort((a, b) => a.name.localeCompare(b.name));
+      return { folders: [], places, files, ...(more ? { more: true } : {}) };
+    },
+    async driveType() {
+      return (await call('GET', 'me/drive?$select=driveType'))?.driveType || null;
     },
     async resolveLink(url) {
       return call('GET', `${linkItemPath(url)}?$select=${SELECT}`);
@@ -294,16 +375,15 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
 // answers the app's browser with CORS).
 
 /** A Drive v3 client. Items come back in the Graph shape the actions use. */
-export function createGoogleDriveClient({ getAccessToken, fetch: fetchImpl = globalThis.fetch, baseUrl = 'https://www.googleapis.com' }) {
+export function createGoogleDriveClient({ getAccessToken, renew = null, fetch: fetchImpl = globalThis.fetch, baseUrl = 'https://www.googleapis.com' }) {
   const base = String(baseUrl).replace(/\/$/, '');
   const FIELDS = 'id,name,mimeType,size,headRevisionId,sha256Checksum,modifiedTime,webViewLink,trashed,capabilities(canEdit),lastModifyingUser(displayName)';
   async function call(method, url, { headers = {}, body } = {}) {
-    const token = await getAccessToken();
-    const response = await fetchWithTimeout(fetchImpl, url, {
+    const response = await sendSigned((token) => fetchWithTimeout(fetchImpl, url, {
       method,
       headers: { Authorization: `Bearer ${token}`, ...(body !== undefined ? { 'Content-Type': 'application/json; charset=UTF-8' } : {}), ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
-    }, REQUEST_TIMEOUT_MS);
+    }, REQUEST_TIMEOUT_MS), getAccessToken, renew);
     const text = await response.text();
     let parsed = null;
     try { parsed = text ? JSON.parse(text) : null; } catch { parsed = null; }
@@ -319,6 +399,25 @@ export function createGoogleDriveClient({ getAccessToken, fetch: fetchImpl = glo
     return { parsed, response };
   }
   const fileUrl = (fileId) => `${base}/drive/v3/files/${encodeURIComponent(fileId)}`;
+  // The files this sign-in lets the suite see (drive.file): the ones its apps
+  // made or the person picked. Newest first, or by name.
+  const list = async (text, { office = false, macros = false } = {}) => {
+    const words = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const types = GOOGLE_TYPES.filter((type) => !type.office || (type.macros ? macros : office)).map((type) => `mimeType = '${type.mime}'`);
+    const q = [`trashed = false and (${types.join(' or ')})`];
+    if (words) q.push(`name contains '${words.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`);
+    const { parsed } = await call('GET', `${base}/drive/v3/files?${new URLSearchParams({
+      q: q.join(' and '), fields: 'nextPageToken,files(id,name,mimeType,size,modifiedTime)', orderBy: 'modifiedTime desc',
+      includeItemsFromAllDrives: 'true', supportsAllDrives: 'true', pageSize: String(GOOGLE_LIST_SIZE),
+    })}`);
+    return {
+      files: (parsed?.files || []).map((f) => ({
+        name: String(f.name), ...(GOOGLE_TYPES.find((type) => type.mime === f.mimeType)?.kind || {}),
+        driveId: GOOGLE_DRIVE_ID, itemId: String(f.id), size: Number(f.size) || 0, modifiedAt: f.modifiedTime || null,
+      })),
+      ...(parsed?.nextPageToken ? { more: true } : {}),
+    };
+  };
   const file = async (fileId) => {
     const { parsed: f } = await call('GET', `${fileUrl(fileId)}?supportsAllDrives=true&fields=${encodeURIComponent(FIELDS)}`);
     // A file in the bin is gone, as Drawboard treats it.
@@ -344,6 +443,7 @@ export function createGoogleDriveClient({ getAccessToken, fetch: fetchImpl = glo
   return {
     provider: 'google',
     accessToken: () => getAccessToken(),
+    list,
     item: (_driveId, itemId) => file(itemId),
     async uploadSession(_driveId, itemId, { ifMatch = null, origin = null } = {}) {
       const it = await file(itemId);
@@ -379,6 +479,24 @@ async function signInOver(ctx, userId, provider, triedTokenEnc) {
   } catch { /* the person still hears the sign-in has ended */ }
 }
 
+// `getAccessToken` and `renew` for a client, over the tokens this server
+// instance keeps between requests: going from one folder to the next is one
+// call to the drive, not a sign-in and then the call.
+function tokensFor(key, refresh) {
+  let kept = false;
+  const getAccessToken = async () => {
+    const got = await accessTokenFor(key, refresh);
+    kept = got.kept;
+    return got.accessToken;
+  };
+  const renew = async () => {
+    if (!kept) return null;
+    dropAccessToken(key);
+    return getAccessToken();
+  };
+  return { getAccessToken, renew };
+}
+
 async function googleClientFor(ctx, userId) {
   const env = ctx.env || {};
   const clientId = env.GOOGLE_SHEETS_CLIENT_ID;
@@ -389,19 +507,16 @@ async function googleClientFor(ctx, userId) {
     .select('refresh_token_enc').eq('user_id', userId).eq('provider', 'google').maybeSingle();
   if (!row) throw new DriveError('Connect Google first.', 409, 'not_connected');
   const refreshToken = await decryptToken(row.refresh_token_enc, tokenKey(env));
-  let access = null;
-  const getAccessToken = async () => {
-    if (access && access.expiresAt > Date.now() + 60_000) return access.accessToken;
+  const tokens = tokensFor(tokenKeyFor('google', userId, row.refresh_token_enc), async () => {
     try {
-      access = await refreshGoogleToken({ endpoints, clientId, clientSecret, refreshToken, fetchImpl: ctx.fetchImpl });
+      return await refreshGoogleToken({ endpoints, clientId, clientSecret, refreshToken, fetchImpl: ctx.fetchImpl });
     } catch (err) {
       if (err?.code === 'reconnect') await signInOver(ctx, userId, 'google', row.refresh_token_enc);
       if (err?.code === 'reconnect' || Number(err?.status) === 401) throw new DriveError('The Google sign-in has ended. Connect Google again.', 401, 'reconnect');
       throw err;
     }
-    return access.accessToken;
-  };
-  return createGoogleDriveClient({ getAccessToken, fetch: ctx.fetchImpl, baseUrl: endpoints.drive });
+  });
+  return createGoogleDriveClient({ ...tokens, fetch: ctx.fetchImpl, baseUrl: endpoints.drive });
 }
 
 const providerOf = (value) => (value === 'google' ? 'google' : 'msgraph');
@@ -415,16 +530,17 @@ async function driveClientFor(ctx, userId, provider = 'msgraph') {
   const ms = msConfig(ctx.env);
   if (!ms) throw new DriveError('Microsoft 365 is not set up on this server yet.', 503, 'not_configured');
   const { data: row } = await ctx.service.from('sheet_sync_connections')
-    .select('refresh_token_enc').eq('user_id', userId).eq('provider', 'msgraph').maybeSingle();
+    .select('refresh_token_enc, account_email').eq('user_id', userId).eq('provider', 'msgraph').maybeSingle();
   if (!row) throw new DriveError('Connect Microsoft first.', 409, 'not_connected');
   let kept = row.refresh_token_enc;
   let refreshToken = await decryptToken(kept, tokenKey(ctx.env));
   // Finding SharePoint sites asks for one more permission. A no to that is
   // not the end of the sign-in.
   const siteSearch = ['driveSites', 'driveSiteLibraries'].includes(ctx.body.action);
-  let access = null;
-  const getAccessToken = async () => {
-    if (access && access.expiresAt > Date.now() + 60_000) return access.accessToken;
+  // By account, not by refresh token: Microsoft hands out a new one each time.
+  const key = tokenKeyFor('msgraph', userId, `${row.account_email || ''}${siteSearch ? ' sites' : ''}`);
+  const tokens = tokensFor(key, async () => {
+    let access;
     try {
       access = await refreshMsgraphToken(ms, refreshToken, {
         fetch: ctx.fetchImpl, siteSearch,
@@ -441,9 +557,9 @@ async function driveClientFor(ctx, userId, provider = 'msgraph') {
         .update({ refresh_token_enc: kept, updated_at: new Date().toISOString() })
         .eq('user_id', userId).eq('provider', 'msgraph');
     }
-    return access.accessToken;
-  };
-  return createDriveClient({ getAccessToken, fetch: ctx.fetchImpl, baseUrl: ms.graphBase });
+    return access;
+  });
+  return createDriveClient({ ...tokens, fetch: ctx.fetchImpl, baseUrl: ms.graphBase });
 }
 
 // Only a Survey document that saves back to its drive file (driveLink) is
@@ -539,20 +655,37 @@ async function discoverSites(ctx) {
       || /insufficient[ _-]?scope|invalid_scope|consent_required|Sites\.Read\.All/i.test(
         [err?.code, err?.graphCode, err?.message].join(' '),
       )) {
+      // A home account has no SharePoint, and connecting again would not give it one.
+      if (await driveTypeOf(ctx) === 'personal') throw new DriveError('SharePoint comes with a work or school Microsoft account.', 409, 'personal_account');
       throw new DriveError('Reconnect Microsoft to grant SharePoint site access.', 401, 'reconnect');
     }
     throw graphProblem(err, { where: 'browse' });
   }
 }
 
+/** 'personal' for a home Microsoft account, else null. Only asking: a no here never ends the sign-in. */
+async function driveTypeOf(ctx) {
+  try {
+    const client = await driveClientFor({ ...ctx, forgetSignIn: null, body: { action: 'driveBrowse' } }, ctx.user.id);
+    return await client.driveType();
+  } catch { return null; }
+}
+
 async function browse(ctx) {
-  if (providerOf(ctx.body.provider) === 'google') throw new DriveError('Pick Google Drive files with Google’s picker.', 400, 'use_picker');
+  const office = ctx.body.office === true;
+  const macros = office && ctx.body.macros === true;
+  if (providerOf(ctx.body.provider) === 'google') {
+    const google = await driveClientFor(ctx, ctx.user.id, 'google');
+    try { return { provider: 'google', ...(await google.list(ctx.body.search, { office, macros })) }; } catch (err) { throw graphProblem(err, { where: 'browse', provider: 'google' }); }
+  }
   const client = await driveClientFor(ctx, ctx.user.id);
   let folder = String(ctx.body.folder || '');
-  const office = ctx.body.office === true;
+  if (ctx.body.shared === true) {
+    try { return { shared: true, ...(await client.shared({ office, macros })) }; } catch (err) { throw graphProblem(err, { where: 'browse' }); }
+  }
   if (typeof ctx.body.search === 'string') {
     const recent = ctx.body.recent === true && !ctx.body.search.trim();
-    try { return { search: ctx.body.search.trim(), ...(recent ? { recent: true } : {}), ...(await client.search(ctx.body.search, { recent, office })) }; } catch (err) { throw graphProblem(err, { where: 'browse' }); }
+    try { return { search: ctx.body.search.trim(), ...(recent ? { recent: true } : {}), ...(await client.search(ctx.body.search, { recent, office, macros })) }; } catch (err) { throw graphProblem(err, { where: 'browse' }); }
   }
   try {
     let name;
@@ -565,13 +698,13 @@ async function browse(ctx) {
         throw err;
       }
       if (it?.file) {
-        if (!isVisioFile(it) && !isPdfFile(it) && !(office && isWorkbook(it))) throw new DriveError(office ? 'That link is to a file that is not a PDF, Visio or Excel file.' : 'That link is to a file that is not a PDF.', 400, 'not_pdf');
+        if (!isVisioFile(it) && !isPdfFile(it) && !(office && isWorkbook(it, macros))) throw new DriveError(office ? 'That link is to a file that is not a PDF, Visio or Excel file.' : 'That link is to a file that is not a PDF.', 400, 'not_pdf');
         return { file: { ...kindOf(it), name: String(it.name), driveId: String(it.parentReference?.driveId || ''), itemId: String(it.id), size: Number(it.size) || 0 } };
       }
       folder = placeToken(it.parentReference?.driveId, it.id);
       name = String(it.name || 'Folder');
     }
-    const listed = await client.browse(folder, { office });
+    const listed = await client.browse(folder, { office, macros });
     return { folder, ...(name ? { name } : {}), ...listed };
   } catch (err) {
     if (!(err instanceof DriveError) && noOwnDrive(err, folder)) {
@@ -636,9 +769,9 @@ async function open(ctx) {
   try { it = await client.item(driveId, itemId); } catch (err) { throw graphProblem(err, { where: 'open', provider }); }
   // kind 'xlsx': a workbook another suite app keeps in step with its own
   // list (Walkthru's node list), OneDrive only.
-  if (ctx.body.kind === 'xlsx') {
+  if (ctx.body.kind === 'xlsx' || ctx.body.kind === 'xlsm') {
     if (provider === 'google') throw new DriveError('Excel workbooks work with OneDrive only.', 400, 'msgraph_only');
-    if (!isWorkbook(it)) throw new DriveError('That OneDrive file is not an Excel workbook.', 400, 'not_xlsx');
+    if (!isWorkbook(it, ctx.body.kind === 'xlsm')) throw new DriveError('That OneDrive file is not an Excel workbook.', 400, 'not_xlsx');
   } else if (ctx.body.kind === 'vsdx') {
     if (provider === 'google') throw new DriveError('Visio files work with Microsoft only.', 400, 'msgraph_only');
     if (!isVisioFile(it)) throw new DriveError('That OneDrive file is not a Visio drawing.', 400, 'not_vsdx');
@@ -862,10 +995,11 @@ async function create(ctx) {
   return { provider: 'msgraph', uploadUrl: session.uploadUrl, expiresAt: session.expirationDateTime || null };
 }
 
-const isWorkbook = (it) => Boolean(it?.file) && !it?.folder && /\.xlsx$/i.test(String(it?.name || ''));
+/** `macros`: an .xlsm too, for an app that brings its pages in as a PDF. */
+const isWorkbook = (it, macros = false) => Boolean(it?.file) && !it?.folder && (macros ? /\.xls[xm]$/i : /\.xlsx$/i).test(String(it?.name || ''));
 const isVisioFile = (it) => Boolean(it?.file) && !it?.folder && /\.vsdx$/i.test(String(it?.name || ''));
 /** The kind the app must name to open it; a PDF needs none. */
-const kindOf = (it) => (/\.vsdx$/i.test(String(it?.name || '')) ? { kind: 'vsdx' } : /\.xlsx$/i.test(String(it?.name || '')) ? { kind: 'xlsx' } : {});
+const kindOf = (it) => (/\.vsdx$/i.test(String(it?.name || '')) ? { kind: 'vsdx' } : /\.xlsx$/i.test(String(it?.name || '')) ? { kind: 'xlsx' } : /\.xlsm$/i.test(String(it?.name || '')) ? { kind: 'xlsm' } : {});
 const isPdfFile = (it) => Boolean(it?.file) && !it?.folder && /\.pdf$/i.test(String(it?.name || ''));
 
 /**

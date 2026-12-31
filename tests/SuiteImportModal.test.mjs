@@ -3,6 +3,7 @@ import { after, before, test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { keptLists } from '../src/home/keptLists.js';
 import { createServer } from 'vite';
 
 let vite;
@@ -52,7 +53,7 @@ async function withModal(overrides, visit) {
     onTransfer: async (row) => { calls.push(row); },
     onLocal: async (file) => { calls.push(file); },
     onMicrosoft: () => calls.push('microsoft'),
-    onGoogle: async () => { calls.push('google'); },
+    onGoogle: () => calls.push('google'),
     ...overrides,
   };
   const root = createRoot(document.getElementById('root'));
@@ -160,32 +161,62 @@ test('closed while a paper is being made: it is made, and does not open', async 
   });
 });
 
-test('an app’s files load when its list opens, and shown rows keep their place (#2480)', async () => {
+const storage = () => { const all = new Map(); return { getItem: (key) => all.get(key) ?? null, setItem: (key, value) => all.set(key, value), removeItem: (key) => all.delete(key) }; };
+
+test('the files of each app load as the window opens; until then the list is as it was last time (KAL-1082)', async () => {
+  let clock = 1000;
+  const kept = keptLists(storage(), 'me', () => clock);
   const asked = [];
-  let more;
   let finish;
-  const loadAccount = (app, onRows) => {
+  const slow = (app) => {
     asked.push(app);
-    if (app === 'Walkthru') return Promise.resolve({ rows: [walk] });
-    more = onRows;
-    return new Promise((resolve) => { finish = resolve; });
+    return app === 'Walkthru' ? Promise.resolve({ rows: [walk] }) : new Promise((resolve) => { finish = resolve; });
   };
-  await withModal({ loadAccount }, async ({ click, dialog, files }) => {
-    assert.deepEqual(asked, []);
-    await click('Plot');
-    assert.match(dialog().textContent, /Loading Plot files…/);
-    await act(async () => more([transfer]));
-    assert.deepEqual(files(), ['Sent job']);
+  // The first time on this device: grey rows, then the list.
+  await withModal({ loadAccount: slow, kept }, async ({ click, dialog, files }) => {
+    assert.deepEqual(asked, ['Walkthru', 'Plot'], 'nobody has to open a list for it to load');
+    await click('Walkthru');
+    assert.deepEqual(files(), ['Walked floor']);
     assert.equal(document.activeElement.className, 'new-import__back');
     await act(async () => document.activeElement.click());
-    assert.equal(dialog().querySelector('.new-import__list'), null);
-    assert.equal(document.activeElement.textContent, 'Plot', 'focus goes back to the row');
-    await act(async () => finish({ rows: [live, transfer], error: false }));
+    assert.equal(document.activeElement.textContent, 'Walkthru', 'focus goes back to the row');
     await click('Plot');
-    assert.deepEqual(files(), ['Sent job', 'Live job']);
-    assert.doesNotMatch(dialog().textContent, /Loading/);
-    assert.deepEqual(asked, ['Plot']);
+    assert.equal(dialog().querySelector('.new-import__files [role=status]').getAttribute('aria-label'), 'Loading Plot files…');
+    assert.equal(dialog().querySelectorAll('.new-import__wait').length, 5);
+    await act(async () => finish({ rows: [transfer], error: false }));
+    assert.deepEqual(files(), ['Sent job']);
+    assert.equal(dialog().querySelector('.new-import__wait'), null);
   });
+  // The next time: there at once, and a new row goes under the ones on screen.
+  clock = Date.now() - 60_000;
+  kept.put('apps/Plot', { rows: [transfer] });
+  clock = Date.now();
+  await withModal({ loadAccount: slow, kept }, async ({ click, files }) => {
+    await click('Plot');
+    assert.deepEqual(files(), ['Sent job']);
+    await act(async () => finish({ rows: [live, transfer], error: false }));
+    assert.deepEqual(files(), ['Sent job', 'Live job']);
+  });
+  assert.deepEqual(kept.get('apps/Plot').rows, [live, transfer], 'kept in its own order');
+  // Read a moment ago: opening the window again asks nothing.
+  asked.length = 0;
+  await withModal({ loadAccount: slow, kept, work: { Plot: true } }, async ({ click, files }) => {
+    await click('Plot');
+    assert.deepEqual(files(), ['Live job', 'Sent job']);
+    assert.deepEqual(asked, []);
+  });
+});
+
+test('a list is asked for again once the account’s projects are here, and one Project keeps its own list', async () => {
+  const kept = keptLists(storage(), 'me');
+  await withModal({ kept, work: { Plot: true }, loadAccount: async () => null, project: { id: 'north', name: 'North' } }, async ({ click, dialog, files, render }) => {
+    await click('Plot');
+    assert.ok(dialog().querySelector('.new-import__wait'));
+    await render({ loadAccount: async () => ({ rows: [transfer] }) });
+    assert.deepEqual(files(), ['Sent job']);
+  });
+  assert.equal(kept.get('apps/Plot'), null);
+  assert.equal(kept.get('apps/Plot/north').rows.length, 1);
 });
 
 test('Android’s Back goes out of an app’s list first, then out of the window (KAL-1018)', async () => {
@@ -267,29 +298,10 @@ test('a cloud row says when it still needs connecting or signing in', async () =
   });
 });
 
-test('Google stays off without a Picker key and says so on its row', async () => {
-  await withModal({ onGoogle: null }, async ({ calls, button, click, dialog }) => {
-    assert.equal(button('Google Drive').disabled, true);
-    assert.match(button('Google Drive').textContent, /Not in this build/);
-    await click('Google Drive');
-    assert.ok(dialog());
-    assert.deepEqual(calls, []);
-  });
-});
-
-test('Google cancel and errors keep the window, and success closes it', async () => {
-  const answers = [() => false, () => { throw new Error('Google denied this request.'); }, () => true];
-  await withModal({ onGoogle: async () => answers.shift()() }, async ({ calls, click, dialog, alert, render }) => {
+test('Google Drive opens the file window, as OneDrive does, with a key for Google’s own window or without', async () => {
+  await withModal({}, async ({ calls, click }) => {
     await click('Connect Google Drive');
-    assert.deepEqual(calls, []);
-    await click('Connect Google Drive');
-    assert.equal(alert(), 'Google denied this request.');
-    await render({ suspended: true });
-    assert.equal(dialog(), null);
-    await render();
-    assert.equal(alert(), 'Google denied this request.');
-    await click('Connect Google Drive');
-    assert.deepEqual(calls, ['close']);
+    assert.deepEqual(calls, ['close', 'google']);
   });
 });
 

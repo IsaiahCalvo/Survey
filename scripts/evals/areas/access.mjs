@@ -11,6 +11,37 @@ export default [
     async run(t) { const { other, doc } = await shared(t, 'viewer', 'view'); const p = await t.openWindow({ user: other }); await t.openDoc(p, doc); await t.wait(1200); await t.draw(p, 'r', [0.2, 0.2, 0.4, 0.4]); await t.wait(2500); return t.share({ 'no mark': (await t.marks(p)).length === 0, 'nothing saved': (await t.saves(doc)) === 0, 'no page errors': !p.faults.length }); },
   },
   {
+    // Plot's view-only panels still offered changes (Dec 31); here Spaces told somebody with Pro to buy it.
+    name: 'a viewer is offered no change: words, keys, paste, drop, panels, menus', kind: 'works',
+    async run(t) {
+      const { owner, other, doc } = await shared(t, 'viewer', 'offer'); const checks = {};
+      const a = await t.openWindow({ user: owner }); await t.openDoc(a, doc); await t.draw(a, 'r', [0.1, 0.2, 0.3, 0.35]); await t.idle(a);
+      await t.draw(a, 't', [0.4, 0.2, 0.7, 0.3]); await a.keyboard.type('Owner words'); await t.idle(a); await t.settled(doc); await a.context().close();
+      const p = await t.openWindow({ user: other }); await t.openDoc(p, doc); await t.wait(1200); const before = JSON.stringify(await t.marks(p)); const saves = await t.saves(doc);
+      const press = async (x, y, how) => { const at = await t.at(p, x, y); await p.mouse[how === 'double' ? 'dblclick' : 'click'](at.x ?? at[0], at.y ?? at[1], how === 'right' ? { button: 'right' } : {}); await t.wait(400); };
+      const shows = (words) => p.evaluate((source) => { const re = new RegExp(source, 'i'); return [...document.querySelectorAll('button,[role=menuitem]')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.disabled && e.getAttribute('aria-disabled') !== 'true').map((e) => (e.getAttribute('aria-label') || e.innerText || '').trim()).filter((name) => re.test(name)); }, words);
+      await press(0.45, 0.23, 'double'); await t.wait(300); checks['a double-click opens no editor'] = !(await p.evaluate(() => document.activeElement?.matches('textarea,[contenteditable=true]'))); await p.keyboard.press('Escape');
+      await press(0.2, 0.2); for (const k of ['Delete', 'Control+a', 'Delete', 'Control+v', 'Control+d', 'Enter', 'Escape']) await t.key(p, k, 120);
+      await p.evaluate(async () => {
+        const c = document.createElement('canvas'); c.width = 60; c.height = 40; c.getContext('2d').fillRect(0, 0, 60, 40); const blob = await new Promise((ok) => { c.toBlob(ok); });
+        const data = () => { const d = new DataTransfer(); d.items.add(new File([blob], 'photo.png', { type: 'image/png' })); return d; };
+        document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data(), bubbles: true, cancelable: true }));
+        const page = document.querySelector('.survey-pdfjs-page-div'); const box = page.getBoundingClientRect(); const on = { bubbles: true, cancelable: true, clientX: box.x + 300, clientY: box.y + 300, dataTransfer: data() };
+        for (const type of ['dragenter', 'dragover', 'drop']) page.dispatchEvent(new DragEvent(type, on));
+      });
+      await t.wait(900); await p.keyboard.press('Escape'); await t.wait(300); // a dropped picture becomes a new document of their own, after a window that asks
+      await press(0.2, 0.27, 'right'); checks['right-click a mark'] = !(await shows('^(cut|delete|duplicate|edit|lock|group|arrange)')).length; await p.keyboard.press('Escape');
+      const offers = '^(new|add|create|rename|delete|insert|upgrade|edit|rotate|cut|paste|move)\\b(?! label)'; const own = /bookmark/i; // a bookmark they add is their own
+      for (const name of ['Pages', 'Bookmarks', 'Spaces', 'Layers', 'Library', 'Comments', 'Annotations']) {
+        const tab = t.button(p, new RegExp(`^${name}`)).first(); const shut = await shows(offers); await tab.click(); await t.wait(600);
+        const now = (await shows(offers)).filter((label) => !shut.includes(label) && !own.test(label)); checks[`${name} offers no change${now.length ? ` (${now.join(', ')})` : ''}`] = !now.length;
+        if (name === 'Pages') { await p.getByRole('button', { name: 'Page 1 actions' }).click(); await t.wait(400); const menu = (await shows(offers)).filter((label) => !shut.includes(label)); checks[`a page's menu${menu.length ? ` (${menu.join(', ')})` : ''}`] = !menu.length; await p.keyboard.press('Escape'); await t.wait(200); }
+        await tab.click(); await t.wait(350);
+      }
+      await t.wait(800); return t.share({ ...checks, 'marks as they were': JSON.stringify(await t.marks(p)) === before, 'nothing saved': (await t.saves(doc)) === saves, 'no page errors': !p.faults.length });
+    },
+  },
+  {
     name: 'an editor made viewer: told so, tools go, and come back', kind: 'works',
     async run(t) {
       const { other, doc } = await shared(t, 'editor', 'role'); const p = await t.openWindow({ user: other }); await t.openDoc(p, doc); await t.wait(1500); const checks = {}; await t.draw(p, 'r', [0.1, 0.1, 0.2, 0.2]); await t.idle(p); await t.settled(doc);
@@ -33,7 +64,7 @@ export default [
       await t.admin.auth.admin.signOut(dead, 'global').catch(() => {});
       await p.context().route(/rest\/v1|storage\/v1/, (r) => ((r.request().headers().authorization || '').includes(dead) ? r.fulfill({ status: 401, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"code":"PGRST303","message":"JWT expired"}' }) : r.fallback()));
       await t.draw(p, 'r', [0.3, 0.1, 0.4, 0.2]); await t.draw(p, 'r', [0.5, 0.1, 0.6, 0.2]); await t.idle(p); checks['told so'] = (await t.until(async () => /sign/i.test(await t.said(p)), 20000)) != null; checks['no window over the drawing'] = !await p.getByRole('dialog').filter({ visible: true }).count(); checks['marks still there'] = (await t.marks(p)).length === 3;
-      const link = p.getByText('Click here to sign in again').filter({ visible: true }).first(); if (await link.count()) await link.click(); await t.wait(900); const pw = p.getByLabel('Password').filter({ visible: true }).first(); checks['can sign in there'] = !!await pw.count();
+      const link = p.getByRole('button', { name: 'Sign in again', exact: true }).filter({ visible: true }).first(); if (await link.count()) await link.click(); await t.wait(900); const pw = p.getByLabel('Password', { exact: true }).filter({ visible: true }).first(); checks['can sign in there'] = !!await pw.count();
       if (await pw.count()) { const email = p.getByLabel('Email').filter({ visible: true }).first(); if (await email.count() && !await email.inputValue()) await email.fill(user.email); await pw.fill(user.password); await p.keyboard.press('Enter'); await t.wait(8000); }
       t.forgetSignIn(user); const other = await t.openWindow({ user }); await t.openDoc(other, doc); await t.wait(2000); checks['all three sent'] = (await t.marks(other)).length === 3; return t.share(checks);
     },
@@ -92,4 +123,31 @@ export default [
     },
   },
   { name: 'a password reset link opened on another device', kind: 'works', async run(t) { const user = await t.makeUser('reset'); const { data, error } = await t.admin.auth.admin.generateLink({ type: 'recovery', email: user.email, options: { redirectTo: `${t.BASE}/reset-password` } }); if (error) throw error; const page = await t.openWindow({}); await page.goto(data.properties.action_link); const ok = await t.until(() => page.evaluate(() => document.querySelector('[data-reset-password-phase]')?.dataset.resetPasswordPhase === 'ready'), 8000); return t.right(ok != null, ok == null ? 'it says the link is no longer valid' : ''); } },
+  {
+    name: 'a browser that keeps no site data: says so, signs in, draws, and the mark reaches the server', kind: 'works',
+    async run(t) {
+      if (/webkit|firefox/.test(t.ENGINE)) return t.right(true, 'Chrome only');
+      const user = await t.makeUser('keeps-nothing'); const doc = await t.makeDoc(user, { name: `No store ${Date.now() % 1e6}.pdf` }); const page = await t.keepsNothing(); const checks = {};
+      try {
+        await page.goto('/'); await t.button(page, 'Sign in').click(); await t.wait(600); checks['says what to change'] = /set to keep no site data/.test(await page.evaluate(() => document.body.innerText)); await t.picture(page, 'access-keeps-nothing');
+        await t.signIn(page, user); await t.homeReady(page); await page.locator('.documents-ledger-row', { hasText: doc.name }).first().dblclick(); await t.drawn(page); checks['says to stay online'] = (await t.until(async () => /Local saving is offline/.test(await t.said(page)), 6000)) != null;
+        await t.draw(page, 'r', [0.2, 0.3, 0.4, 0.5]); checks['the mark is drawn'] = (await t.until(async () => (await t.marks(page)).length === 1, 5000)) != null; checks['and saved'] = (await t.until(async () => (await t.saves(doc)) > 0, 12000)) != null; checks['no page errors'] = !page.faults.length;
+      } finally { await page.context().close(); }
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'signed out elsewhere with a document open: the card stands over all, one sign-in, and "Up to date" again', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('access-elsewhere'); t.forgetSignIn(user); const doc = await t.makeDoc(user, { name: `Elsewhere ${Date.now() % 1e6}.pdf` }); const p = await t.openWindow({ user }); await p.clock.install(); await t.openDoc(p, doc); await t.draw(p, 'r', [0.1, 0.1, 0.2, 0.2]); await t.idle(p); await t.settled(doc); const checks = {};
+      const key = await p.evaluate(() => JSON.parse(localStorage[Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x))]).access_token); await t.admin.auth.admin.signOut(key, 'global');
+      await p.clock.pauseAt(new Date(Date.now() + 5000)); await p.clock.fastForward(2 * 3600e3); await p.clock.resume();
+      checks['told so'] = (await t.until(async () => /Your sign-in expired/.test(await t.said(p)), 20000)) != null; await t.idle(p); await t.draw(p, 'r', [0.4, 0.4, 0.5, 0.5]); await p.getByRole('button', { name: 'Sign in again', exact: true }).filter({ visible: true }).first().click(); await t.wait(700);
+      const email = p.getByLabel('Email').filter({ visible: true }).first(); const pass = p.getByLabel('Password', { exact: true }).filter({ visible: true }).first(); checks['the email is there'] = (await email.inputValue()) === user.email;
+      checks['nothing lies over the card'] = await p.evaluate(() => { const card = document.querySelector('.re-signin-modal'); const r = card.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && [0.03, 0.5, 0.97].every((x) => [0.03, 0.5, 0.97].every((y) => card.contains(document.elementFromPoint(r.x + r.width * x, r.y + r.height * y)))); }); await t.picture(p, 'access-elsewhere');
+      await pass.fill(user.password); await p.keyboard.press('Enter'); checks['the card goes'] = (await t.until(async () => !(await pass.count()), 8000)) != null;
+      checks['up to date again'] = (await t.until(async () => /Up to date/.test(await p.evaluate(() => [...document.querySelectorAll('[data-presence-own-badge] *')].map((e) => e.getAttribute('aria-label')).join(' '))), 12000)) != null;
+      t.forgetSignIn(user); const other = await t.openWindow({ user }); await t.openDoc(other, doc); checks['another computer has both'] = (await t.until(async () => (await t.marks(other)).length === 2, 8000)) != null; checks['no page errors'] = !p.faults.length; return t.share(checks);
+    },
+  },
 ];

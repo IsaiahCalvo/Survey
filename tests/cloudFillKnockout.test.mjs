@@ -481,7 +481,7 @@ test('width readout: the Width control, shells and viewer handlers all carry the
   assert.match(control, /normalizeAnnotationSize\(rawValueText, min, max, decimals\)/);
   assert.match(control, /sanitizeAnnotationSizeDraft\(next, decimals\)/);
   assert.match(control, /inputMode: allowsDecimals \? 'decimal' : 'numeric'/);
-  assert.match(control, /event\.key === '\.' && !allowsDecimals/);
+  assert.match(control, /\['\.', ','\]\.includes\(event\.key\) && !allowsDecimals/);
   const shell = read('../src/AppShell.jsx');
   assert.match(shell, /decimals=\{bottomToolbarApi\.activeTool === 'eraser' \|\| bottomToolbarApi\.contextTool === 'counter'\s*\? 0\s*: ANNOTATION_WIDTH_DECIMALS\}/);
   const mobile = (read('../src/mobile/MobilePdfViewerChrome.jsx') + read('../src/mobile/ToolDrawer.jsx'));

@@ -22,6 +22,7 @@ import { supabase } from '../supabaseClient.js';
 import { withUpgradeHint } from '../utils/accountPlatform.js';
 import { decodePicture, isHeicBytes } from '../utils/heicPhoto.js';
 import { readStoredAuthUser } from '../utils/storedAuthUser.js';
+import { localDay } from '../utils/localDay.js';
 import { forgetSurveyMediaCopies, keepSurveyMediaCopy, keepsMediaCopies, readSurveyMediaCopy } from './surveyMediaCopies.js';
 
 export const SURVEY_MEDIA_BUCKET = 'survey-media';
@@ -666,7 +667,7 @@ export async function uploadSurveyMedia({ documentId, markerId, file, kind, dura
   if (!resolvedKind || !['photo', 'video', 'audio'].includes(resolvedKind)) {
     throw new SurveyMediaError(`"${file.name || 'This file'}" is not a photo, video or audio recording.`, 'unsupported-type');
   }
-  const name = file.name || `${resolvedKind}-${new Date().toISOString().slice(0, 10)}`;
+  const name = file.name || `${resolvedKind}-${localDay()}`;
 
   // Cheap checks first (before decoding a photo or touching the network).
   if (resolvedKind !== 'photo') {

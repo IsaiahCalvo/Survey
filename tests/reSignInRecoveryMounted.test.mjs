@@ -129,7 +129,7 @@ test('a late reset result cannot follow an account switch, closing, or a differe
   await act(async () => finish());
   assert.equal(document.querySelector('input[type=email]').value, 'c@example.invalid');
   assert.ok(!document.querySelector('[role=status]'));
-  await click('Sign in with a different account');
+  await click('Use Google, Microsoft or another account');
   assert.deepEqual(calls, [['exit']]);
 });
 

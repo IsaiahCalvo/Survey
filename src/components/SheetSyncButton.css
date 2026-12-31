@@ -227,10 +227,6 @@
 /* "Save in": the SharePoint/Teams folder link box under the folder list. */
 .sheet-sync-folders .sheet-sync-code input { display: block; width: 100%; font-family: inherit; letter-spacing: 0; }
 .sheet-sync-paste-error { margin: 6px 0 0; color: var(--danger-text); font-size: 12px; }
-/* Room for two lines before there are words, so a window keeps its height. */
-.sheet-sync-paste-error.is-steady, .drive-connect-words { min-height: 36px; line-height: 18px; }
-.drive-connect-words { box-sizing: border-box; min-height: 42px; padding-top: 6px; }
-.drive-connect-words > p { margin: 0; }
 
 .sheet-sync-skeleton {
   display: block;
@@ -251,6 +247,8 @@
 }
 /* In a window its words and buttons stand under the title, not further in. */
 [data-dialog-overlay] .sheet-sync-body { padding: 12px 0 0; }
+/* Google's own window is up: the one that opened it waits out of sight. */
+[data-dialog-overlay]:has(> [data-set-aside]) { visibility: hidden; }
 [data-dialog-overlay] .sheet-sync-link-file { margin-inline: 0; }
 .sheet-sync-body > :is(.sheet-sync-note, .sheet-sync-code, .sheet-sync-item):first-child { margin-top: 0; }
 .sheet-sync-service-block + .sheet-sync-service-block { padding-top: 12px; }

@@ -439,12 +439,19 @@ export function ClaimCodeBox({ provider, onClaim }) {
   const [code, setCode] = useState('');
   const [sending, setSending] = useState(false);
   const [open, setOpen] = useState(false);
+  const [problem, setProblem] = useState('');
   const ready = code.replace(/[^A-Za-z0-9]/g, '').length === 8;
   const send = async (e) => {
     e.preventDefault();
     if (!ready || sending) return;
     setSending(true);
-    try { if (await onClaim(provider, code)) setCode(''); } finally { setSending(false); }
+    setProblem('');
+    // Words back: the code did not work, and nothing else on screen says why.
+    try {
+      const done = await onClaim(provider, code);
+      if (typeof done === 'string') setProblem(done);
+      else if (done) setCode('');
+    } finally { setSending(false); }
   };
   if (!open) {
     return (
@@ -470,6 +477,7 @@ export function ClaimCodeBox({ provider, onClaim }) {
         />
         <ActionButton primary label="Finish" busy={sending} busyLabel="Checking…" disabled={!ready} onClick={send} />
       </div>
+      {problem && <p className="sheet-sync-paste-error" role="alert">{problem}</p>}
     </form>
   );
 }

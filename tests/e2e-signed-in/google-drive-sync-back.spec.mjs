@@ -15,7 +15,7 @@ import { createClient } from '@supabase/supabase-js';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
-import { chooseHomeAction, openHomeNew } from './homeNewImport.mjs';
+import { chooseHomeAction, fileRow, fileWindow, openHomeNew } from './homeNewImport.mjs';
 import { createGoogleDriveClient, driveAction, DriveError } from '../../supabase/functions/_shared/driveFiles/service.js';
 
 // New / Import's Google Drive button reads "Connect Google Drive" until connected.
@@ -54,14 +54,16 @@ function fakeGoogleDrive(fileName) {
       d.sessions.set(session, up[1]);
       return new Response('', { status: 200, headers: { Location: session } });
     }
-    const m = new RegExp(`^${GAPI}/drive/v3/files/([^?]+)\\?`).exec(url);
-    const f = m && d.files.get(m[1]);
-    if (!f) return json(404, { error: { code: 404, errors: [{ reason: 'notFound' }] } });
-    return json(200, {
-      id: m[1], name: f.name, mimeType: 'application/pdf', size: String(f.bytes.length), headRevisionId: `rev-${f.rev}`,
-      modifiedTime: new Date().toISOString(), webViewLink: `https://drive.example/file/${m[1]}/view`, trashed: f.trashed,
+    const about = (id, f) => ({
+      id, name: f.name, mimeType: 'application/pdf', size: String(f.bytes.length), headRevisionId: `rev-${f.rev}`,
+      modifiedTime: new Date().toISOString(), webViewLink: `https://drive.example/file/${id}/view`, trashed: f.trashed,
       capabilities: { canEdit: f.canEdit }, lastModifyingUser: { displayName: 'Pat Manager' },
     });
+    // The files the person opened with Survey before: what the file window lists.
+    if (url.startsWith(`${GAPI}/drive/v3/files?`)) return json(200, { files: [...d.files].map(([id, f]) => about(id, f)) });
+    const m = new RegExp(`^${GAPI}/drive/v3/files/([^?]+)\\?`).exec(url);
+    const f = m && d.files.get(m[1]);
+    return f ? json(200, about(m[1], f)) : json(404, { error: { code: 404, errors: [{ reason: 'notFound' }] } });
   };
   d.editInGoogleDrive = () => { const f = d.files.get(FILE_ID); f.rev += 1; f.bytes = Buffer.concat([f.bytes, Buffer.from('\n% edited in Google Drive\n')]); };
   d.putInBin = () => { d.files.get(FILE_ID).trashed = true; };
@@ -198,8 +200,9 @@ test('open from Google Drive, draw, Sync now writes the marked-up PDF back; a Go
     await serveDriveActions(context, drive);
     await signIn(page, E2E_ACCOUNTS.owner);
 
-    // Home: New / Import › Google Drive (#2280, #2419) › Google's Picker › the PDF.
+    // Home: New / Import › Google Drive › Browse Google Drive (KAL-1082) › Google's Picker › the PDF.
     await chooseHomeAction(page, GOOGLE_DRIVE);
+    await fileWindow(page).getByRole('button', { name: 'Browse Google Drive' }).first().click();
     await expect(page.getByText(`${name} opened from Google Drive`, { exact: false })).toBeVisible({ timeout: 60_000 });
     await expect(page.locator(PAGE).first()).toBeVisible({ timeout: 60_000 });
     const picker = await page.evaluate(() => window.__picker);
@@ -296,7 +299,9 @@ for (const layout of [
       try {
         await serveDriveActions(context, drive);
         await signIn(page, E2E_ACCOUNTS.owner);
+        // A file opened before is in the window's own list; no Google window needed.
         await chooseHomeAction(page, GOOGLE_DRIVE, { press: (target) => target.tap() });
+        await fileRow(page, name).tap();
         await expect(page.locator(`${PAGE} canvas`).first()).toBeVisible({ timeout: 60_000 });
         await page.waitForTimeout(1_500);
         await drawLine(page, 0);

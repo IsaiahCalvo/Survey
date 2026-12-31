@@ -53,7 +53,7 @@ export default function ApplyRedactionsModal({
       )}
     >
       <p style={{ margin: 0, color: C.ink }}>Your open PDF and its editable marks will stay unchanged.</p>
-      {progress && <p role="status" style={{ margin: '10px 0 0' }}>Applying redactions {progress.pageNumber} of {progress.pageCount}…</p>}
+      {progress && <p role="status" style={{ margin: '10px 0 0' }}>{`Applying redactions ${progress.pageNumber} of ${progress.pageCount}…`}</p>}
       {error && <p role="alert" style={{ margin: '10px 0 0', color: C.dangerText }}>{error}</p>}
     </DialogCard>
   );

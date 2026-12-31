@@ -257,7 +257,7 @@ export function SurveyMediaViewer({ items, index, onIndexChange, onClose, onRemo
       <div className="survey-media-viewer__bar">
         <span className="survey-media-viewer__title">
           {item.name || mediaKindLabel(item.kind)}
-          {items.length > 1 ? <span className="survey-media-viewer__count">{index + 1} of {items.length}</span> : null}
+          {items.length > 1 ? <span className="survey-media-viewer__count">{`${index + 1} of ${items.length}`}</span> : null}
         </span>
         {onRemove ? (
           <button type="button" className="survey-media-viewer__btn" aria-label={`Remove this ${mediaKindLabel(item.kind).toLowerCase()}`} onClick={() => onRemove(item)}>

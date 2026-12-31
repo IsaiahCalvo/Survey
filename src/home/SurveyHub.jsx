@@ -84,7 +84,6 @@ export default function SurveyHub({
   onImportPlot,
   onImportWalk,
   onSendDocument,
-  onAddFromDrive = null,
   onImportOffice = null,
   onAddFromWalkthru = null,
   onAddFromJobFile = null,
@@ -132,7 +131,6 @@ export default function SurveyHub({
     onImportPlot = null;
     onSendDocument = null;
     onDropFiles = null;
-    onAddFromDrive = null;
     onImportOffice = null;
     onCreateProject = null;
   }
@@ -446,7 +444,6 @@ export default function SurveyHub({
             onCreatedProjectOpened={onCreatedProjectOpened}
             onRenameProject={onRenameProject}
             onProjectsChanged={onProjectsChanged}
-            onAddFromDrive={onAddFromDrive}
             onImportOffice={onImportOffice}
             onAddFromWalkthru={onAddFromWalkthru}
             onAddFromJobFile={onAddFromJobFile}

@@ -70,6 +70,6 @@ test('Phone project screen keeps adding files and Send back to Plot in its Proje
   const menu = src.slice(start, src.indexOf('/>', start));
   assert.match(menu, /label: 'Add from Walkthru'/);
   assert.match(menu, /label: 'Add from a job file'/);
-  assert.match(menu, /label: 'Add from OneDrive'/);
+  assert.match(menu, /label: 'Import from OneDrive \/ SharePoint'/);
   assert.match(menu, /label: 'Send back to Plot'/);
 });

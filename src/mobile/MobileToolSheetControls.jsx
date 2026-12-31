@@ -401,7 +401,7 @@ export function SheetSizeField({ label, value, min, max, decimals = 0, unit = ''
         }}
         onKeyDown={(event) => {
           if (event.key === 'Enter') event.currentTarget.blur();
-          if ((event.key === '.' && !allowsDecimals) || event.key === ',' || event.key === '-' || event.key === '+' || event.key === 'e') {
+          if ((['.', ','].includes(event.key) && !allowsDecimals) || event.key === '-' || event.key === '+' || event.key === 'e') {
             event.preventDefault();
           }
         }}

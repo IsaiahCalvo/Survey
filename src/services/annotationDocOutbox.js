@@ -444,7 +444,17 @@ export async function createAnnotationOutbox({
     sharedMemoryAnnotationOutbox ??= createMemoryAnnotationOutbox();
     return sharedMemoryAnnotationOutbox;
   }
-  const db = await openDatabase(indexedDb, timeoutMs);
+  let db;
+  try {
+    db = await openDatabase(indexedDb, timeoutMs);
+  } catch (error) {
+    // A browser set to keep no site data. Work then goes from memory to the
+    // server, as where there is no IndexedDB at all. Before, no marks loaded
+    // and nobody could draw.
+    if (error?.name !== 'SecurityError' && !/denied permission/i.test(error?.message || '')) throw error;
+    sharedMemoryAnnotationOutbox ??= createMemoryAnnotationOutbox();
+    return sharedMemoryAnnotationOutbox;
+  }
   const activeTransactions = new Set();
   const inFlight = new Set();
   let closing = false;

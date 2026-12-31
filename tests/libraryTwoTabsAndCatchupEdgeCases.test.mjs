@@ -172,7 +172,16 @@ test('#1999: catch-up retry cancels on CLOSED and on a newer SUBSCRIBED join, an
   let onStatus;
   let failReads = false;
   let tailReads = 0;
+  // A channel the server shut stays shut (rowNotes.js): the next SUBSCRIBED comes
+  // on a new one, asked for at once when somebody signs in again.
+  let signedIn;
+  let joins = 0;
+  const signInAgain = async () => {
+    signedIn('SIGNED_IN', { access_token: `token-${joins}` });
+    await delay(5);
+  };
   const client = {
+    auth: { onAuthStateChange(cb) { signedIn = cb; } },
     from(table) {
       if (table === 'annotation_snapshots') {
         return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) };
@@ -192,7 +201,7 @@ test('#1999: catch-up retry cancels on CLOSED and on a newer SUBSCRIBED join, an
     },
     channel: () => ({
       on() { return this; },
-      subscribe(cb) { onStatus = cb; return this; },
+      subscribe(cb) { joins += 1; onStatus = cb; return this; },
     }),
     removeChannel: async () => {},
   };
@@ -212,6 +221,8 @@ test('#1999: catch-up retry cancels on CLOSED and on a newer SUBSCRIBED join, an
     log.push({ seq: 1, client_id: 'writer', data: __test.bytesToPgHex(Y.encodeStateAsUpdate(author)) });
 
     failReads = true;
+    await signInAgain();
+    assert.equal(joins, 2);
     await onStatus('SUBSCRIBED');
     assert.equal(handle.getSyncStatus().stage, 'error');
     const readsAfterFail = tailReads;
@@ -223,6 +234,8 @@ test('#1999: catch-up retry cancels on CLOSED and on a newer SUBSCRIBED join, an
     assert.equal(handle.getSyncStatus().stage, 'error');
 
     // Rejoin with failing read, let backoff schedule, then recover endpoint and wake immediately.
+    await signInAgain();
+    assert.equal(joins, 3);
     await onStatus('SUBSCRIBED');
     assert.equal(handle.getSyncStatus().stage, 'error');
     failReads = false;

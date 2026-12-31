@@ -1,4 +1,6 @@
 // Entry of accounts.kalvoe.com, the one Kal Voe sign-in page (KAL-1057).
+import '../leaveOutRefusedStores.js';
+import '../keepTranslatedPageWhole.js';
 import { createRoot } from 'react-dom/client';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { AuthProvider } from '../contexts/AuthContext';

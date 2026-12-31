@@ -23,6 +23,7 @@ export const BRAND_LOGOS_PATH = join(root, 'src/utils/brandLogos.js');
 /** Export name: the maker's file in brand/logos. */
 export const MAKERS = Object.freeze({
   logoOneDrive: 'onedrive.svg',
+  logoSharePoint: 'sharepoint.svg',
   logoGoogleDrive: 'google-drive.svg',
   logoGoogleSheets: 'google-sheets.svg',
   logoExcel: 'excel.svg',

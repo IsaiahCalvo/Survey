@@ -30,12 +30,21 @@ export const createSafeNavigatorLock = (
     return callback();
   }
 
-  if (acquireTimeout === 0) return lockIfFree(navigatorObject.locks, name, callback);
+  // A browser set to keep no site data refuses every lock. Then there is no
+  // other tab with a sign-in to wait for either: go on without one. Before,
+  // Sign in did nothing and said nothing.
+  let ran = false;
+  const once = (...args) => { ran = true; return callback(...args); };
+  const orWithout = (error) => {
+    if (!ran && error?.name === 'SecurityError') return callback();
+    throw error;
+  };
+  if (acquireTimeout === 0) return lockIfFree(navigatorObject.locks, name, once).catch(orWithout);
 
   const nextTimeout = acquireTimeout > AUTH_LOCK_ACQUIRE_TIMEOUT_MS
     ? AUTH_LOCK_ACQUIRE_TIMEOUT_MS
     : acquireTimeout;
-  return navigatorLockImpl(name, nextTimeout, callback);
+  return Promise.resolve(navigatorLockImpl(name, nextTimeout, once)).catch(orWithout);
 };
 
 // Open speed (2026-10-27): every supabase-js request reads the session under

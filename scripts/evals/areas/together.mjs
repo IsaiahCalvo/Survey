@@ -67,4 +67,15 @@ export default [
       return t.share(checks);
     },
   },
+  {
+    name: 'a laptop shut for a night with a document open: the marks of others come, and drawing goes on', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('lid'); const doc = await t.makeDoc(user, { name: `Lid ${Date.now() % 1e6}.pdf` }); const shut = await t.openWindow({ user }); const other = await t.openWindow({ user }); const checks = {}; const count = async (page) => (await t.marks(page)).length;
+      await shut.clock.install(); await t.openDoc(shut, doc); await t.openDoc(other, doc); await t.draw(shut, 'r', [0.1, 0.1, 0.2, 0.2]); checks['before: both see it'] = (await t.until(async () => await count(other) === 1, 8000)) != null;
+      await shut.context().setOffline(true); await shut.clock.pauseAt(new Date(Date.now() + 1000)); await t.draw(other, 'r', [0.3, 0.1, 0.4, 0.2]); await t.idle(other); await t.draw(other, 'r', [0.5, 0.4, 0.6, 0.5]); await t.wait(1200);
+      await shut.clock.fastForward(9 * 3600 * 1000); await shut.clock.resume(); await shut.context().setOffline(false); checks['the marks of the night are there'] = (await t.until(async () => await count(shut) === 3, 20000)) != null;
+      await t.idle(shut); await t.draw(shut, 'r', [0.1, 0.6, 0.2, 0.7]); checks['a new one reaches the other'] = (await t.until(async () => await count(other) === 4, 15000)) != null; checks['still signed in'] = !/Sign in/.test(await t.said(shut)); checks['no page errors'] = !shut.faults.length;
+      return t.share(checks);
+    },
+  },
 ];

@@ -942,9 +942,38 @@ screen on a phone:
   nothing. Its files open as a list in the same window, with the transfer link
   under them.
 - New project is on the Projects page, not here.
+- **An app's list shows at once** (KAL-1082), as it was last time, and is read
+  again behind it. It is read as the window opens, before the row is pressed.
+  All Projects are one question to the database (`plot_list_jobs`,
+  `suite_list_walks`, `suite_list_transfers`), never one for each Project.
 - Survey holds the source: `src/home/newImport.js` and `newImport.css`.
   Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
   (`src/vendor/survey-feel/home/`) carry them byte for byte.
+
+### The file window
+
+Owner, 2026-12-31 (KAL-1082): moving between places was "clunky", lists "load
+fresh every single time", and "I want this stuff to be instant". Opening a file
+from OneDrive, SharePoint or Google Drive is one window, 720px wide, the same in
+all three apps:
+
+- **Places** at the left, along the top on a phone: Recent, My OneDrive, Shared
+  with me, SharePoint, Google Drive. A press changes the list alone. The rest of
+  the window never blanks.
+- **One box** over the list. Words search. A pasted link opens what it points to.
+- **A list seen before shows at once** and is asked for again behind it. The
+  other places load ahead, and so does a folder the mouse rests on. A first
+  load shows grey rows.
+- What is kept on the device is names and places of files, for each account
+  apart, never a token or what a file holds. Signing out empties it.
+- A drive that isn't connected says so in its own place, with its button. The
+  other drive still works.
+- Google shows an app only the files it made or you picked, so that list ends
+  with Browse Google Drive, which opens Google's own window.
+- Survey holds the source: `src/home/fileBrowser.js`, `fileBrowser.css`,
+  `keptLists.js` and `driveSource.js` (Survey and Walkthru; Plot reads OneDrive
+  itself). Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
+  (`src/vendor/survey-feel/`) carry them byte for byte.
 
 ### The save windows
 

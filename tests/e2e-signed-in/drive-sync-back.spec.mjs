@@ -13,7 +13,7 @@ import { createClient } from '@supabase/supabase-js';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
-import { chooseHomeAction, linkOneDriveFromHome } from './homeNewImport.mjs';
+import { fileRow, fileWindow, openOneDriveFromHome } from './homeNewImport.mjs';
 import { createDriveClient, driveAction, DriveError } from '../../supabase/functions/_shared/driveFiles/service.js';
 
 const PAGE = '.survey-pdfjs-page-div[data-page-number="1"]';
@@ -168,11 +168,10 @@ test('open from OneDrive, draw, Sync now writes the marked-up PDF back; a OneDri
     await serveDriveActions(context, drive);
     await signIn(page, E2E_ACCOUNTS.owner);
 
-    // Home: New / Import › OneDrive / SharePoint › Link PDF from OneDrive (KAL-1067) › Plans › the PDF.
-    await linkOneDriveFromHome(page);
-    const picker = page.locator('[data-drive-picker="true"]');
-    await picker.locator('.sheet-sync-folder-list:not(.drive-picker-recent)').getByRole('listitem').filter({ hasText: 'Plans' }).click();
-    await picker.locator(`[data-drive-file="${name}"]`).click();
+    // Home: New / Import › OneDrive / SharePoint › My OneDrive (KAL-1082) › Plans › the PDF.
+    await openOneDriveFromHome(page, { place: 'mine' });
+    await fileRow(page, 'Plans').click();
+    await fileRow(page, name).click();
     await expect(page.getByText(`${name} opened from OneDrive`, { exact: false })).toBeVisible({ timeout: 60_000 });
     await expect(page.locator(PAGE).first()).toBeVisible({ timeout: 60_000 });
     const { data: docs } = await adminClient().from('documents').select('id').eq('name', name);
@@ -242,16 +241,13 @@ test('open from OneDrive, draw, Sync now writes the marked-up PDF back; a OneDri
   }
 });
 
-test('flag off: no OneDrive entry on Home', async ({ page, context }) => {
+test('flag off: a OneDrive file opens as a copy, and the window says so', async ({ page, context }) => {
   await context.addInitScript(() => { try { localStorage.setItem('survey.flag.drive-sync-back', '0'); } catch { /* */ } });
-  // Microsoft is connected, so only the flag can hide the entry.
   await serveDriveActions(context, fakeOneDrive(`E2E flag-off plan ${Date.now()}.pdf`));
   await signIn(page, E2E_ACCOUNTS.owner);
   await expect(page.getByRole('heading', { name: 'Documents' }).first()).toBeVisible({ timeout: 30_000 });
-  await chooseHomeAction(page, 'OneDrive / SharePoint');
-  const copies = page.getByRole('dialog', { name: 'Import from OneDrive / SharePoint' });
-  await expect(copies).toBeVisible();
-  await expect(copies.getByRole('button', { name: 'Link PDF from OneDrive' })).toHaveCount(0);
+  await openOneDriveFromHome(page);
+  await expect(fileWindow(page).getByText('Survey opens a copy. The original stays as it is.')).toBeVisible();
 });
 
 for (const layout of [
@@ -276,10 +272,9 @@ for (const layout of [
       try {
         await serveDriveActions(context, drive);
         await signIn(page, E2E_ACCOUNTS.owner);
-        await linkOneDriveFromHome(page, { press: (target) => target.tap() });
-        const picker = page.locator('[data-drive-picker="true"]');
-        await picker.locator('.sheet-sync-folder-list:not(.drive-picker-recent)').getByRole('listitem').filter({ hasText: 'Plans' }).tap();
-        await picker.locator(`[data-drive-file="${name}"]`).tap();
+        await openOneDriveFromHome(page, { place: 'mine', press: (target) => target.tap() });
+        await fileRow(page, 'Plans').tap();
+        await fileRow(page, name).tap();
         await expect(page.locator(`${PAGE} canvas`).first()).toBeVisible({ timeout: 60_000 });
         await page.waitForTimeout(1_500);
         await drawLine(page, 0);
