@@ -129,6 +129,17 @@ export default [
     },
   })),
   {
+    name: 'a company network that blocks live updates: saved, said so, and the other window’s marks come', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('nolive'); const doc = await t.makeDoc(user, { name: 'No live.pdf' }); const page = await t.openWindow({ user }); await page.context().routeWebSocket(/realtime/, (ws) => ws.close({ code: 1011 }));
+      await t.openDoc(page, doc); const checks = {}; const upToDate = (ms) => page.getByLabel(/^Up to date/).filter({ visible: true }).first().waitFor({ timeout: ms }).then(() => true, () => false);
+      checks['opened: Up to date within 6 s'] = await upToDate(6000); await t.draw(page, 'r', [0.1, 0.1, 0.3, 0.2]); await t.idle(page); await t.wait(1500); checks['a mark: Up to date within 5 s'] = await upToDate(3500); checks['the server has it'] = await t.settled(doc).then(() => true, () => false);
+      const other = await t.openWindow({ user }); await t.openDoc(other, doc); checks['the other window shows it'] = (await t.marks(other)).length === 1; await t.draw(other, 'o', [0.5, 0.1, 0.7, 0.2]); await t.idle(other);
+      const until = Date.now() + 25000; while (Date.now() < until && (await t.marks(page)).length < 2) await t.wait(500); checks['the other window’s mark comes in'] = (await t.marks(page)).length === 2; checks['and nothing says it is not saved'] = await upToDate(6000);
+      return t.share(checks);
+    },
+  },
+  {
     name: 'five quick undos and five quick redos on a slow server', kind: 'works',
     async run(t) {
       const { page, doc, user } = await start(t, 'quick', { cache: false }); await page.context().route(/rest\/v1\//, async (r) => { await t.wait(1500); await r.continue().catch(() => {}); });

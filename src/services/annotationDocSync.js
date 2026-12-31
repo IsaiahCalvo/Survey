@@ -517,6 +517,7 @@ export async function openAnnotationDoc({
   // Tests shorten these: { expireMs, sweepMs, editExpireMs }.
   livePreviewTimings = null,
   snapshotRetryDelayMs = 400,
+  liveJoinPatienceMs = LIVE_JOIN_PATIENCE_MS,
   repairRetryDelayMs = GAP_REPAIR_RETRY_MS,
   outboxStore = null,
   actorUserId,
@@ -607,6 +608,8 @@ export async function openAnnotationDoc({
     catchupChain: Promise.resolve(), // serializes catch-up reads across reconnects
     realtimePhase: useRealtime ? 'connecting' : 'ready',
     realtimeSubscribed: false,
+    withoutLiveTimer: null,
+    caughtUpWithoutLive: false,
     realtimeCatchupGeneration: 0,
     realtimeCatchupRetryTimer: null,
     realtimeCatchupRetryAttempt: 0,
@@ -755,6 +758,7 @@ export async function openAnnotationDoc({
     walUpdateMaxBytes: Math.max(1024, Number(walUpdateMaxBytes) || WAL_UPDATE_MAX_BYTES),
     walReadPageRows: Math.max(1, Math.floor(Number(walReadPageRows) || WAL_READ_PAGE_ROWS)),
     snapshotRetryDelayMs,
+    liveJoinPatienceMs,
     repairRetryDelayMs,
     localPersistenceFactory,
     legacyPersistenceFactory,
@@ -3401,7 +3405,7 @@ function currentSyncStatus(state) {
       ? (
         queueSize > 0
           ? 'pending'
-          : (state.realtimePhase === 'ready' ? 'idle' : 'hydrating')
+          : (state.realtimePhase === 'ready' || state.caughtUpWithoutLive ? 'idle' : 'hydrating')
       )
       : 'error',
     queueSize,
@@ -6198,8 +6202,27 @@ async function writeSnapshotOnce(state, {
   };
 }
 
+// Some company networks let the app through but not live updates. The channel
+// then never answers, and the document said "Saving..." for half a minute after
+// every change, with all of it saved (KAL-1053). After this long the log is read
+// once the ordinary way: what waits is then only what is really unsent.
+const LIVE_JOIN_PATIENCE_MS = 4_000;
+
+function catchUpWithoutLive(state) {
+  const waiting = () => !state.destroyed && !state.closePromise && !state.realtimeSubscribed
+    && state.realtimePhase === 'connecting' && state.syncHealthy;
+  if (!waiting()) return;
+  void catchUpTail(state, { countsAsReconnect: false }).then((caughtUp) => {
+    if (!caughtUp || !waiting()) return;
+    state.caughtUpWithoutLive = true;
+    notifySyncStatus(state);
+  });
+}
+
 function subscribeRealtime(state) {
   acquireLiveChannel(state);
+  state.withoutLiveTimer = setTimeout(() => catchUpWithoutLive(state), state.liveJoinPatienceMs);
+  state.withoutLiveTimer?.unref?.();
   state.stopRowNotes = listenToRowNotes(state.supabase, {
     scope: 'document',
     id: state.documentId,
@@ -6225,6 +6248,7 @@ function subscribeRealtime(state) {
         state.realtimeSubscribed = false;
         state.realtimeCatchupGeneration += 1;
         state.realtimePhase = 'connecting';
+        state.caughtUpWithoutLive = false;
         markSyncHealth(state, false, new Error(`realtime ${String(status).toLowerCase()}`));
       }
     },
@@ -6344,6 +6368,7 @@ function readNotedRows(state) {
 const REALTIME_CATCHUP_RETRY_BASE_MS = 250;
 
 function clearRealtimeCatchupRetry(state) {
+  clearTimeout(state.withoutLiveTimer);
   if (state.realtimeCatchupRetryTimer) clearTimeout(state.realtimeCatchupRetryTimer);
   state.realtimeCatchupRetryTimer = null;
   state.realtimeCatchupRetryAttempt = 0;
