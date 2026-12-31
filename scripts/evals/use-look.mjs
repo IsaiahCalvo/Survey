@@ -141,7 +141,7 @@ export const drawer = (page, where = SURVEY) => page.evaluate((w) => {
     if (R.left < -1 || R.top < -1 || R.right > innerWidth + 1 || R.bottom > innerHeight + 1) faults.push(`${title}: runs off the screen`);
     const items = [...root.querySelectorAll('button,[role=radio],[role=option],[role=menuitem],[role=menuitemradio]')].filter(on);
     const twice = {}; for (const e of items) { const n = name(e); if (n) twice[n] = (twice[n] || 0) + 1; }
-    const again = Object.entries(twice).filter(([k, n]) => n > 1 && !/^#/.test(k)) // a colour may stand in the quick row and in the grid
+    const again = Object.entries(twice).filter(([k, n]) => n > 1 && !/#[0-9a-f]{3,8}$/i.test(k)) // a colour may stand in the quick row and in the grid
       .map(([n]) => n);
     if (again.length) faults.push(`${title}: shown twice: ${again.join(', ')}`);
     // Rows of like tiles: the last full row ends where the drawer's content ends.
