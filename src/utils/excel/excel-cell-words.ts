@@ -1,5 +1,11 @@
 import type { Cell } from "exceljs";
 
+/**
+ * For ExcelJS, when only a workbook's words are read. It fails on tables written by other programs, and never
+ * ends on a drop-down list put on whole columns.
+ */
+export const WORDS_ONLY = { ignoreNodes: ["tableParts", "dataValidations", "conditionalFormatting"] };
+
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const KEPT = 0xe000;

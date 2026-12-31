@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import ExcelJS from 'exceljs';
+import JSZip from 'jszip';
 import { PDFDocument, decodePDFRawStream } from 'pdf-lib';
 import { excelCellWords } from '../src/utils/excel/excel-cell-words.ts';
 import { officeImportPdf } from '../src/services/officeDriveImport.js';
@@ -51,4 +52,32 @@ test('cells keep letters outside plain Latin', async () => {
   // A question mark is 3F in the standard fonts.
   assert.doesNotMatch(ink, /<(?:[0-9A-F]{2})*?3F(?:[0-9A-F]{2})*> Tj/);
   assert.ok(new Set([...ink.matchAll(/\/(\S+) [\d.]+ Tf/g)].map((found) => found[1])).size >= 3);
+});
+
+test('a sheet formatted down to its end opens, with the lines to fill in kept', async () => {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Cameras');
+  sheet.addRow(['Tag', 'Location']);
+  sheet.addRow(['C-1-01', 'Lobby']);
+  for (let row = 3; row <= 2000; row += 1) sheet.getCell(row, 1).border = { bottom: { style: 'thin' } };
+  sheet.getCell(1048576, 16384).border = { bottom: { style: 'thin' } };
+  const pdf = await PDFDocument.load(await (await officeImportPdf(await asFile(book))).arrayBuffer());
+  assert.equal(pdf.getPageCount(), 2);
+});
+
+test('tables from other programs and drop-down lists on whole columns do not stop a workbook', async () => {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Cameras');
+  sheet.addTable({ name: 'Cams', ref: 'A1', columns: [{ name: 'Tag' }, { name: 'Type' }], rows: [['C-1-01', 'Dome']] });
+  const zip = await JSZip.loadAsync(await book.xlsx.writeBuffer());
+  const change = async (name, from, to) => {
+    const text = await zip.file(name).async('string');
+    assert.ok(text.includes(from));
+    zip.file(name, text.replace(from, to));
+  };
+  // openpyxl writes the whole path, which is as right as Excel's short one.
+  await change('xl/worksheets/_rels/sheet1.xml.rels', '../tables/', '/xl/tables/');
+  await change('xl/worksheets/sheet1.xml', '</sheetData>', '</sheetData><dataValidations count="1"><dataValidation type="list" sqref="A2:XFD1048576"><formula1>"Dome,PTZ"</formula1></dataValidation></dataValidations>');
+  const pdf = await PDFDocument.load(await (await officeImportPdf(new File([await zip.generateAsync({ type: 'arraybuffer' })], 'sheet.xlsx'))).arrayBuffer());
+  assert.equal(pdf.getPageCount(), 1);
 });

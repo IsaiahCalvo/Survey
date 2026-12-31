@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import ExcelJS from 'exceljs';
+import JSZip from 'jszip';
 import { buildOwnKit, createOwnKitStore, followsChecklistColumn, guessOwnKitMatches, isRowIdHeader, ownKitCopyFor, ownKitId, readSheetHeaders, registerTemplateKits, templateOwnKitOf } from '../src/services/exportFormats/ownKits.js';
 import { getExportKit, validateExportKit } from '../src/services/exportFormats/registry.js';
 import { buildSheetLayout } from '../src/services/exportFormats/sheetLayout.js';
@@ -119,4 +120,13 @@ test('the columns after the checklist one that are just its next lines', () => {
   assert.equal(followsChecklistColumn('Notes', 'Definition check 1'), false);
   assert.equal(followsChecklistColumn('Lock works', 'Checks', ['Closer works', 'Lock works']), true);
   assert.equal(followsChecklistColumn('Remarks', 'Checks', ['Closer works']), false);
+});
+
+test('column names come out of a sheet with a table another program wrote', async () => {
+  const book = new ExcelJS.Workbook();
+  book.addWorksheet('Doors').addTable({ name: 'Doors', ref: 'A1', columns: [{ name: 'Door' }, { name: 'Type' }], rows: [['101', 'Single']] });
+  const zip = await JSZip.loadAsync(await book.xlsx.writeBuffer());
+  const rels = 'xl/worksheets/_rels/sheet1.xml.rels';
+  zip.file(rels, (await zip.file(rels).async('string')).replace('../tables/', '/xl/tables/'));
+  assert.deepEqual(await readSheetHeaders(await zip.generateAsync({ type: 'nodebuffer' })), ['Door', 'Type']);
 });

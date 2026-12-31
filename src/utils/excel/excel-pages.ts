@@ -12,6 +12,9 @@ const LINE = 10;
 const PAD = 3;
 /** A column narrower than this would break most words. */
 const NARROWEST = 30;
+/** Empty rows and columns shown after the last words: lines to fill in by hand, not a sheet formatted to its end. */
+const EMPTY_ROWS = 40;
+const EMPTY_COLUMNS = 5;
 
 type Placed = { cell: Cell; words: string[]; bold: boolean; size: number };
 
@@ -45,9 +48,23 @@ function acrossPages(widths: { column: number; width: number }[]) {
   return pages;
 }
 
-function shownColumns(sheet: Worksheet) {
+/** The last row and column to draw. A border or a fill put on whole columns makes Excel count every row it has. */
+function lastShown(sheet: Worksheet) {
+  let row = 0;
+  let column = 0;
+  sheet.eachRow((each, at) => each.eachCell((cell, across) => {
+    if (!excelCellWords(cell).trim()) return;
+    row = Math.max(row, at);
+    column = Math.max(column, across);
+  }));
+  const words = row;
+  for (let at = words + 1; at <= words + EMPTY_ROWS && at - row <= 5; at++) if (sheet.findRow(at)?.cellCount) row = at;
+  return { row, column: Math.min(sheet.columnCount, column + EMPTY_COLUMNS) };
+}
+
+function shownColumns(sheet: Worksheet, last: number) {
   const columns: { column: number; width: number }[] = [];
-  for (let column = 1; column <= sheet.columnCount; column++) {
+  for (let column = 1; column <= last; column++) {
     const { hidden, width } = sheet.getColumn(column);
     if (!hidden) columns.push({ column, width: Math.min(WIDTH, Math.max(NARROWEST, (width ?? 8.43) * 5.25 + 4)) });
   }
@@ -90,15 +107,16 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
 
   for (const sheet of workbook.worksheets) {
     if (sheet.state !== "visible" || !sheet.actualRowCount) continue;
-    const columns = shownColumns(sheet);
+    const end = lastShown(sheet);
+    const columns = shownColumns(sheet, end.column);
     const widthOf = new Map(columns.map(({ column, width }) => [column, width]));
     const rows: number[] = [];
-    for (let row = 1; row <= sheet.rowCount; row++) if (!sheet.getRow(row).hidden) rows.push(row);
+    for (let row = 1; row <= end.row; row++) if (!sheet.getRow(row).hidden) rows.push(row);
 
     /** The room a cell has: its own column, or all the columns it is merged over. */
     const roomOf = (cell: Cell) => {
       let room = widthOf.get(cell.fullAddress.col) ?? 0;
-      for (let column = cell.fullAddress.col + 1; column <= sheet.columnCount; column++) {
+      for (let column = cell.fullAddress.col + 1; column <= end.column; column++) {
         const next = sheet.getCell(cell.fullAddress.row, column);
         if (!next.isMerged || next.master !== cell) break;
         room += widthOf.get(column) ?? 0;
