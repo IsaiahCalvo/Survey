@@ -7,11 +7,14 @@
 // reached (KAL-1053). 429 is left alone: that is the "too many tries" page.
 export const FILTER_ANSWERED = 'Failed to fetch: a web page answered in the server’s place';
 
+/** The answer is a web page. A photo, a recording or a PDF never is. */
+export const sentAWebPage = (response) => /^\s*text\/html\b/i.test(response?.headers?.get?.('content-type') || '');
+
 const NEVER_A_PAGE = /\/(rest|auth|functions)\/v1\//;
 
 export function isFilterAnswer(response, url = '') {
   const status = Number(response?.status);
-  if (!/^\s*text\/html\b/i.test(response?.headers?.get?.('content-type') || '')) return false;
+  if (!sentAWebPage(response)) return false;
   if (status >= 200 && status < 300) return NEVER_A_PAGE.test(url);
   return status >= 400 && status < 500 && status !== 429;
 }

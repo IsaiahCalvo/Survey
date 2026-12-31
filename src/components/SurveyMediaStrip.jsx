@@ -10,6 +10,7 @@ import { formatMediaDuration } from './SurveyMediaCapture';
 import { useTooltip } from './Tooltip';
 import { WAITING_MEDIA_WORDS } from './useWaitingMedia.js';
 import { loadFailedWords } from '../utils/loadFailedWords.js';
+import { sentAWebPage } from '../utils/webFilterAnswer.js';
 import { onServerBack } from '../utils/serverReachable.js';
 
 const LONG_PRESS_MS = 500;
@@ -69,7 +70,7 @@ async function mediaArrives(url) {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
     response.body?.cancel().catch(() => {});
-    return response.ok;
+    return response.ok && !sentAWebPage(response);
   } catch {
     return false;
   }
