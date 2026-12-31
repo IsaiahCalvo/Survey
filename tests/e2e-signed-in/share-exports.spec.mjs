@@ -6,6 +6,7 @@ import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
 import { E2E_ACCOUNTS, E2E_SURVEY } from './accounts.mjs';
+import { writeKeptVersion } from './keptTemplateVersion.mjs';
 import { seedSheet } from './seedSheet.mjs';
 import { expect, signIn, test } from './helpers.mjs';
 
@@ -23,6 +24,9 @@ async function open(page, name, { phone = false } = {}) {
   if (await openFile.waitFor({ timeout: phone ? 3_000 : 20_000 }).then(() => true, () => false)) await openFile.click();
   await expect(page.locator('.survey-pdfjs-page-div[data-page-number="1"] canvas').filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
 }
+// A spec before this one can leave the drawing on an older template version, and
+// Excel then asks which one to use. Start as the seed does.
+test.beforeAll(() => writeKeptVersion({ had: false }));
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('survey.flag.viewer-share', '1')));
 
 const openShare = (page) => page.getByRole('button', { name: 'Share or export', exact: true }).filter({ visible: true }).click();

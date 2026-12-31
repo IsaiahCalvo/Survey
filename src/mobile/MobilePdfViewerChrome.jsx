@@ -3325,7 +3325,9 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
     const main = railMainEl;
     const wrap = groupToolsEl;
     if (!railGroupKey || !main || !wrap) return undefined;
-    const timer = setTimeout(() => {
+    let gone = false;
+    const reveal = () => {
+      if (gone) return;
       // Sideways phones scroll the whole rail, not just its main part:
       // move whichever box actually scrolls.
       let box = main;
@@ -3337,10 +3339,21 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
       // open group's chip must land below them, not under them.
       const pinned = main.querySelector('.mobile-pdf-tools__pinned');
       const topEdge = pinned ? Math.max(m.top, pinned.getBoundingClientRect().bottom) : m.top;
-      const delta = Math.min(w.bottom - m.bottom, w.top - 40 - topEdge);
+      // 8px more than the last tool needs, so it clears the column's fade.
+      const delta = Math.min(w.bottom + 8 - m.bottom, w.top - 40 - topEdge);
       if (delta > 1) box.scrollTo({ top: box.scrollTop + delta, behavior: 'smooth' });
+    };
+    // A slow phone is still opening the group at 230ms, and half a group
+    // measured too short: its last tools stayed cut off. Wait for the glide.
+    const timer = setTimeout(() => {
+      const gliding = wrap.getAnimations?.({ subtree: true }) || [];
+      if (!gliding.length) reveal();
+      else Promise.allSettled(gliding.map((glide) => glide.finished)).then(reveal);
     }, 230);
-    return () => clearTimeout(timer);
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
   }, [railGroupKey, railMainEl, groupToolsEl]);
   const surveyRailBudget = useMobileSurveyRailSlots({
     mainEl: railMainEl,
