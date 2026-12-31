@@ -1547,7 +1547,7 @@ export default function PrintPanel({
               </div>
               <div className="pp-bigprev-zoom">
                 <button onClick={() => setBigPreviewZoom((z) => Math.max(0.25, z - 0.25))} aria-label="Zoom out"><Icon name="minus" size={16} /></button>
-                <span>{Math.round(bigPreviewZoom * 100)}%</span>
+                <span>{`${Math.round(bigPreviewZoom * 100)}%`}</span>
                 <button onClick={() => setBigPreviewZoom((z) => Math.min(6, z + 0.25))} aria-label="Zoom in"><Icon name="plus" size={16} /></button>
                 <button onClick={() => setBigPreviewZoom(1)} style={{ width: 'auto', padding: '0 10px' }}>Fit</button>
                 {/* UX 2026-04-23: the close affordance is just an X icon to

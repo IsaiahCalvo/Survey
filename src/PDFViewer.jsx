@@ -42403,7 +42403,7 @@ ${pageBlocks}
                               {ocrStateByPage[pageNumber]?.status === 'running' ? (
                                 <>
                                   <span style={{ padding: '6px 9px', borderRadius: 5, background: 'var(--surface-1)', color: 'var(--text-2)', fontSize: 12 }}>
-                                    Recognizing… {Math.round((ocrStateByPage[pageNumber]?.progress || 0) * 100)}%
+                                    {`Recognizing… ${Math.round((ocrStateByPage[pageNumber]?.progress || 0) * 100)}%`}
                                   </span>
                                   <button type="button" onClick={() => cancelTextRecognition(pageNumber)}>Cancel</button>
                                 </>

@@ -327,7 +327,7 @@ export default function VersionCompareDialog({ older, newer, versions = [], onCl
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginRight: 'auto', flexWrap: 'wrap' }}>
           {iconButton('Previous page', 'chevronLeft', () => setPageNumber((n) => Math.max(1, n - 1)), pageNumber <= 1)}
           <span data-compare-page-label="true" style={{ fontSize: 12, color: C.muted, minWidth: 74, textAlign: 'center' }}>
-            Page {pageNumber} of {pageCount || '…'}
+            {`Page ${pageNumber} of ${pageCount || '…'}`}
           </span>
           {iconButton('Next page', 'chevronRight', () => setPageNumber((n) => Math.min(pageCount, n + 1)), pageNumber >= pageCount)}
           {iconButton('Zoom out', 'minus', () => zoomBy(1 / 1.25))}

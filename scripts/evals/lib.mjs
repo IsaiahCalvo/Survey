@@ -113,6 +113,22 @@ export async function layoutOf({ main, any, hover, width, height }) {
 export async function done() { await browser?.close(); browser = null; }
 
 const states = new Map();
+// EVAL_TRANSLATED=1: every page as Chrome's "Translate this page" leaves it.
+// Each text is taken out and put back inside two <font> tags, also what comes
+// later. The words stay the same here, so every eval runs on it as it is.
+const TRANSLATE = () => {
+  const SKIP = 'script,style,font,textarea,svg,[translate=no],.notranslate';
+  const wrap = (root) => {
+    if (root.nodeType === 1 && root.closest(SKIP)) return;
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const found = [];
+    while (walk.nextNode()) { const n = walk.currentNode; if (n.data.trim() && !n.parentElement?.closest(SKIP) && !n.parentElement?.isContentEditable) found.push(n); }
+    for (const n of found) { const out = document.createElement('font'); const inner = document.createElement('font'); inner.textContent = n.data; out.append(inner); n.replaceWith(out); }
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    wrap(document.body);
+    new MutationObserver((changes) => { for (const c of changes) for (const n of c.addedNodes) { if (n.nodeType === 3 && n.parentElement) wrap(n.parentElement); else if (n.nodeType === 1 && n.tagName !== 'FONT') wrap(n); } }).observe(document.body, { childList: true, subtree: true });
+  });
+};
 /** A window, signed in as `user` when given. page.faults holds page errors and server answers of 500 and up (not the edge functions, which the local stack may leave out). */
 const FIRST_FLAGS = JSON.stringify(Object.fromEntries(Object.entries(FEATURE_FLAGS).filter(([, f]) => f.stage === 'rollout').map(([k, f]) => [k, f.defaultOn === true])));
 export async function openWindow({ user = null, width = 1440, height = 900, theme = 'dark', cache = false, context: extra = {} } = {}) {
@@ -131,6 +147,7 @@ export async function openWindow({ user = null, width = 1440, height = 900, them
   // live app shows these from the first paint.
   await context.addInitScript(([k, v]) => { try { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); } catch { /* a page with no storage */ } }, [FLAG_CACHE_KEY, FIRST_FLAGS]);
   await context.addInitScript((t) => { try { localStorage.setItem('kalvoe.appearance', t); } catch { /* a page with no storage */ } }, theme);
+  if (process.env.EVAL_TRANSLATED) await context.addInitScript(TRANSLATE);
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.faults = [];

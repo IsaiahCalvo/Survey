@@ -4093,7 +4093,7 @@ export default function App({ devPreviewReturnTab = null }) {
                the app, in a column that also held a 13px one. */
             style={{ ...footerFieldBoxStyle, background: 'transparent', border: 'none', color: 'var(--text-2)', fontFamily: FONT_FAMILY, fontWeight: '500', cursor: 'pointer', textAlign: 'center' }}
           >
-            <FooterSlot widest={FOOTER_ZOOM_WIDEST}>{percentage}%</FooterSlot>
+            <FooterSlot widest={FOOTER_ZOOM_WIDEST}>{`${percentage}%`}</FooterSlot>
           </button>
         )}
       </RailLiveZoomText>
