@@ -130,3 +130,19 @@ test('only the drives that are connected are read ahead', async () => {
     assert.deepEqual(put.sort(), want);
   }
 });
+
+test('Back goes one folder up before it shuts the window', async () => {
+  const { closeTopBackLayer } = await vite.ssrLoadModule('/src/utils/backNavigation.js');
+  const back = async () => { await act(async () => closeTopBackLayer(document)); await settle(); };
+  const call = async (action, { folder } = {}) => (folder ? { folder, files: [pdf] } : { folders: ['Drawings'] });
+  let closed = 0;
+  await withWindow({ call, start: 'mine', onClose: () => { closed += 1; } }, async ({ press, button }) => {
+    await press('Drawings');
+    assert.ok(button('Plan.pdf'));
+    await back();
+    assert.ok(button('Drawings'));
+    assert.equal(closed, 0);
+    await back();
+    assert.equal(closed, 1);
+  });
+});
