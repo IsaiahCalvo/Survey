@@ -514,6 +514,9 @@ import { installAppKeys } from './utils/appKeys.js';
 // keyboard is moving focus (owner 2026-10-26, the stray "white border").
 if (typeof window !== 'undefined') installFocusRingSource(window);
 if (typeof window !== 'undefined') installAppKeys(window);
+import { installFinishTypingOnLeave } from './utils/finishTypingOnLeave.js';
+// A reload or a closed window keeps what is still being typed in a field.
+if (typeof window !== 'undefined') installFinishTypingOnLeave(window);
 import { installKeepOnScreen } from './utils/keepOnScreen.js';
 import { installMenuExit } from './utils/menuExitWatcher.js';
 // Every floating menu and list stays inside the window, capped and scrolling

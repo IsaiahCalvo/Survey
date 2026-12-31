@@ -26,6 +26,19 @@ export default [
     },
   },
   {
+    name: 'a reload while still typing keeps what the field holds: a marker’s name, an answer', kind: 'works',
+    async run(t) {
+      const { page } = await start(t, 'typing'); const checks = {}; await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-101');
+      const again = async () => { await page.reload(); await t.drawn(page, 1200); await mode(t, page); if (!(await listed(page)).length) await t.button(page, 'Show Survey Markers in Doors').click(); await t.until(async () => (await listed(page)).length > 0, 5000); };
+      const answer = () => page.getByLabel('Lock model answer').filter({ visible: true }).first();
+      await answer().click(); await page.keyboard.type('Mortice 5 lever'); await again();
+      const name = page.locator('input.survey-marker-name-inline').filter({ visible: true }).first(); if (!(await answer().isVisible().catch(() => false))) { const p = await t.at(page, 0.25, 0.26); await page.mouse.click(p.x, p.y); await t.wait(700); }
+      checks['an answer'] = (await answer().inputValue({ timeout: 3000 }).catch(() => 'not shown')) === 'Mortice 5 lever'; await t.picture(page, 'survey-typing');
+      await name.click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('D-202'); await again(); checks['a marker’s name'] = (await listed(page)).includes('D-202');
+      return t.share(checks);
+    },
+  },
+  {
     name: 'Export data: the workbook holds the names and the answers', kind: 'works',
     async run(t) {
       const { page } = await start(t, 'excel'); await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-201'); const lock = page.getByPlaceholder('Type').filter({ visible: true }).first(); await lock.fill('Mortice 5 lever'); await lock.press('Tab'); await t.wait(600);
