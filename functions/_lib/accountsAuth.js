@@ -7,7 +7,11 @@
 // Both only ask the sign-in server and pass on where it says to go next. It
 // checks the return address against its own list, as it does when asked
 // directly, so nothing here can send a person to a new place.
+//
+// A sign-in from one of our apps doesn't need the server on the way at all:
+// see ./appSignIn.js.
 
+import { finishAppSignIn, startAppSignIn } from './appSignIn.js';
 import { SIGN_IN_SERVER } from '../../src/utils/signInStart.js';
 
 const PARAMS = {
@@ -25,9 +29,11 @@ function goTo(location) {
   });
 }
 
-/** The answer for one of the two addresses, or null for any other path. */
+/** The answer for one of the addresses above, or null for any other. */
 export async function answerAccountsAuth(request, { fetchImpl = fetch, timeoutMs = TIMEOUT_MS } = {}) {
   const url = new URL(request.url);
+  const app = await startAppSignIn(request, url) || await finishAppSignIn(request, url, { fetchImpl, timeoutMs });
+  if (app) return app;
   if (!Object.hasOwn(PARAMS, url.pathname)) return null;
   // A mail scanner's HEAD must not use up a one-time link.
   if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
