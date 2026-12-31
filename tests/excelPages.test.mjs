@@ -91,12 +91,12 @@ test('an answer is read from a formula, a link and words with two looks', async 
   const book = new ExcelJS.Workbook();
   book.addWorksheet('Doors').addRow([
     { formula: 'B9', result: 'Y' }, { formula: 'A9', result: 0 }, { formula: '1/0', result: { error: '#DIV/0!' } },
-    { richText: [{ text: 'N' }, { font: { bold: true }, text: '/A' }] }, { text: 'See photo', hyperlink: 'https://example.com' }, 4,
+    { richText: [{ text: 'N' }, { font: { bold: true }, text: '/A' }] }, { text: 'See photo', hyperlink: 'https://example.com' }, 4, { formula: 'FALSE()', result: false },
   ]);
   const read = new ExcelJS.Workbook();
   await read.xlsx.load(await book.xlsx.writeBuffer());
-  const answers = [1, 2, 3, 4, 5, 6].map((at) => excelCellAnswer(excelCellHolds(read.worksheets[0].getCell(1, at))));
-  assert.deepEqual(answers, ['Y', '0', null, 'N/A', 'See photo', '4']);
+  const answers = [1, 2, 3, 4, 5, 6, 7].map((at) => excelCellAnswer(excelCellHolds(read.worksheets[0].getCell(1, at))));
+  assert.deepEqual(answers, ['Y', '0', null, 'N/A', 'See photo', '4', 'FALSE']);
 });
 
 test('a cell coloured from the theme or by number keeps its colour', async () => {

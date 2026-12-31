@@ -53,6 +53,7 @@ const cellAnswer = (item, answer) => {
 /** A cell read back from Excel as the text the app saves (10 -> "10", a date -> "2026-10-22"). */
 export function excelCellAnswer(value) {
   if (typeof value === 'number') return String(value);
+  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (value instanceof Date) return dateAnswerOf(value) ?? value;
   if (!value || typeof value !== 'object') return value;
   // Words with more than one look, a link, or a formula someone put in.
