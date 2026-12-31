@@ -113,6 +113,9 @@ test('AppShell mounts it on every touch device, never on a mouse-only desktop or
   // The right rail's zoom / page stack sits where an iPad keyboard lands: it
   // stands on the keyboard while its field is typed in.
   assert.match(APP_SHELL_SOURCE, /<div data-chrome-rail="true" data-keyboard-lift="" style=/);
+  // A template's Entities card stands wholly behind an iPad's keyboard: it
+  // rises onto it while an entity is renamed (KAL-1018).
+  assert.match(readFileSync(new URL('../src/home/TemplatesEditor.jsx', import.meta.url), 'utf8'), /<aside data-keyboard-lift="" /);
   // The tab strip's dialog layer is not a `#root > div` (the phone sizes
   // those to the full screen, which pushed the viewer off it).
   // The tab-strip dialog host stays out of the page flow (absolute, no width),
