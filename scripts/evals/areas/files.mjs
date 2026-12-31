@@ -78,12 +78,12 @@ export default [
     },
   },
   {
-    name: 'XFDF, review package, PowerPoint and job file open', kind: 'works',
+    name: 'XFDF, review package, PowerPoint and a saved copy open', kind: 'works',
     async run(t) {
       const { page, doc } = await start(t, 'others'); await t.draw(page, 'r', [0.1, 0.1, 0.25, 0.25]); await t.idle(page); await t.settled(doc); const checks = {};
       const zip = (b) => { const f = `/tmp/eval-${process.pid}.zip`; fs.writeFileSync(f, b); try { return execFileSync('unzip', ['-Z1', f]).toString().split('\n').filter(Boolean); } finally { fs.rmSync(f); } };
       const x = await menuFile(page, t, /XFDF/).catch((e) => ({ bytes: Buffer.from(e.message) })); checks.XFDF = /<square /.test(x.bytes.toString()); const get = async (label, item, test, act = null) => { try { const f = await menuFile(page, t, item, act); checks[label] = test(zip(f.bytes)); } catch { checks[label] = false; await page.keyboard.press('Escape'); } };
-      await get('review package', /review package/, (n) => ['manifest.json', 'annotations.xfdf', 'audit-log.json', 'thumbnails/page-001.png'].every((f) => n.includes(f))); await get('PowerPoint', /PowerPoint/, (n) => n.filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f)).length === 4, (d) => d.getByRole('button', { name: 'Export', exact: true }).click()); await get('job file', /job file/, (n) => n.includes('package.json') && n.some((f) => /^pages\/.*\.pdf$/.test(f))); return t.share(checks);
+      await get('review package', /review package/, (n) => ['manifest.json', 'annotations.xfdf', 'audit-log.json', 'thumbnails/page-001.png'].every((f) => n.includes(f))); await get('PowerPoint', /PowerPoint/, (n) => n.filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f)).length === 4, (d) => d.getByRole('button', { name: 'Export', exact: true }).click()); await get('a copy to open again', /^Save a copy/, (n) => n.includes('package.json') && n.some((f) => /^pages\/.*\.pdf$/.test(f))); return t.share(checks);
     },
   },
   {
