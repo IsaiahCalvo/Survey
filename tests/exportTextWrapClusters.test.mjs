@@ -289,6 +289,8 @@ const SAMPLES = {
 // One line moved on purpose on 2026-12-31: 'cjk|w60' has more lines than its
 // box holds, and the lines past the box used to be left out of the file. They
 // are drawn now, a little smaller (KAL-1053, the tests at the end).
+// 'greek' changed on purpose the same day: its letters come from Survey Sans, as
+// wide as the screen's own, in place of Noto Sans (tests/exportFontCuts).
 const FROZEN = [
   ['latinLong|w120|left', 'fbe4e5ce3298bf534afaa28e89f326e5', '354ac53c46dadf76085c74f5d035bf01'],
   ['latinLong|w120|center', '5d4faf36fd8b7ab973f6c93501770273', '288f436c4fa1ce2c62d7c003ecd62a3e'],
@@ -302,7 +304,7 @@ const FROZEN = [
   ['thai|w120|left', '36f1ac47812a734fc1fd62fc1838ed70', 'acc9008c9be6717738cf591a99bd70bf'],
   ['thai|w60|left', '276af44e6981831cf0ae2321f5c80000', 'be8468916c736b4d74ee2d64c26d7cfa'],
   ['hebrew|w90|left', 'd33add86d2a327b2f32dc176135d169c', 'c8daf61611913b730aeec8bf0140f521'],
-  ['greek|w160|right', 'c3eb9cbc7aecadc084a247aca08275b5', '44ed6d286f928bd42a00959025f7818a'],
+  ['greek|w160|right', 'fd8d577bfe7d1074176c6313e17d1ef6', 'ada7379d719b477611587e36cd0bd7aa'],
   ['multiline|w160|left', '4de86f6f4498bb49ffc1c6f8112cb082', 'e6592cd964e705a8cde532a7166f2b9e'],
 ];
 
