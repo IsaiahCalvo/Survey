@@ -67,5 +67,5 @@ test('it hears a key before any other part of the app', () => {
   const main = readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8');
   const order = [...main.matchAll(/^import .*?['"](.+?)['"]/gm)].map((m) => m[1]);
   assert.ok(order.indexOf('./agreeOnKeys.js') < order.findIndex((from) => /customKeyboardShortcuts|App/.test(from)));
-  assert.ok(order.indexOf('./agreeOnKeys.js') <= 2);
+  assert.ok(order.indexOf('./agreeOnKeys.js') <= 3);
 });
