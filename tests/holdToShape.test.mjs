@@ -23,6 +23,8 @@ test('the pen rests while it stays within 6 px of where it is, shake and all', (
   let shape = true;
   const watch = createHoldWatch(() => { rests += 1; return shape; });
   const draw = (from) => { for (let i = 0; i < 40; i += 1) { watch.move(from + i * 10, 0); t.mock.timers.tick(16); } };
+  // Time goes by in steps, as on a phone that is awake to see it.
+  const pass = (ms) => { for (let i = 0; i < ms; i += 5) t.mock.timers.tick(5); };
   draw(0);
   assert.equal(rests, 0, 'a moving pen never rests');
   // A 2 px shake after the stroke does not start the wait again.
@@ -35,19 +37,42 @@ test('the pen rests while it stays within 6 px of where it is, shake and all', (
   // A mouse that stops dead sends nothing more; a rest that made no shape waits for the next one.
   shape = false;
   draw(0);
-  t.mock.timers.tick(450);
+  pass(450);
   assert.equal(rests, 2);
   watch.move(391, 1);
-  t.mock.timers.tick(2000);
+  pass(2000);
   assert.equal(rests, 2);
   draw(400);
-  t.mock.timers.tick(450);
+  pass(450);
   assert.equal(rests, 3);
 
   draw(0);
   watch.stop();
-  t.mock.timers.tick(2000);
+  pass(2000);
   assert.equal(rests, 3, 'nothing after the pen lifts');
+});
+
+test('time in which a busy phone could not look at the pen is no rest', async () => {
+  let rests = 0;
+  const watch = createHoldWatch(() => { rests += 1; return true; });
+  const busy = (ms) => { for (const end = Date.now() + ms; Date.now() < end;); };
+  const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+  watch.move(0, 0);
+  watch.move(200, 0);
+  busy(700);
+  // The pen lifted long ago; the app hears of it only after its next look.
+  await wait(100);
+  assert.equal(rests, 0);
+  watch.stop();
+  await wait(500);
+  assert.equal(rests, 0);
+
+  watch.move(0, 0);
+  watch.move(200, 0);
+  busy(200);
+  await wait(700);
+  assert.equal(rests, 1, 'a pen that does rest still makes its shape');
+  watch.stop();
 });
 
 test('recognizes an arrow with a shaft and two wings, from either wing order', () => {
