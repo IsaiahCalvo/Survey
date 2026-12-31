@@ -2069,11 +2069,15 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
     currentUserEmail: leftRailApi?.currentUserEmail ?? signedInUser?.email ?? null,
     currentUserDisplayName: leftRailApi?.currentUserDisplayName
       ?? signedInUser?.user_metadata?.full_name ?? null,
+    documentOwnerId: leftRailApi?.documentOwnerId,
+    viewOnly: bottomToolbarApi?.viewOnly === true,
   })), [
     leftRailApi?.presence,
     leftRailApi?.currentUserId,
     leftRailApi?.currentUserEmail,
     leftRailApi?.currentUserDisplayName,
+    leftRailApi?.documentOwnerId,
+    bottomToolbarApi?.viewOnly,
     signedInUser,
   ]);
   const deviceOnline = useBrowserOnline();
@@ -2691,8 +2695,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               )}
               {/* Owner 2026-12-08: the drawing-preferences hand left the rail;
                   its choices live here (docs/GESTURE-CONTRACT.md). */}
-              <p className="mobile-pdf-tools__popover-heading">Annotate with</p>
+              {!bottomToolbarApi?.viewOnly && <p className="mobile-pdf-tools__popover-heading">Annotate with</p>}
               <div role="menu" aria-label="More document options">
+                {!bottomToolbarApi?.viewOnly && (
+                <>
                 <div role="group" aria-label="Drawing preferences">
                   {DRAW_MODE_OPTIONS.map((option) => (
                     <button
@@ -2728,6 +2734,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   </button>
                 </div>
                 <hr className="mobile-pdf-tools__popover-rule" />
+                </>
+                )}
                 {!exportsInShare && (
                 <>
                 <button
@@ -2928,7 +2936,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   </span>
                   <p>
                     <strong>{person.label}{person.isCurrent ? ' (you)' : ''}</strong>
-                    <span>{person.role || (person.isCurrent ? 'Document owner' : 'Collaborator')}</span>
+                    <span>{person.role || 'Collaborator'}</span>
                   </p>
                   <em data-presence-state={person.state || 'here'}>{person.status || person.stateLabel || 'Here now'}</em>
                 </div>

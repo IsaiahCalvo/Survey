@@ -129,3 +129,18 @@ test('with no plan for checklists, devices that wait still open, and the Pro wor
   const picker = rail.slice(rail.indexOf('{features?.waitingOnly ? (\n'));
   assert.ok(picker.indexOf('needsPro.message') < picker.indexOf('availableSurveyTemplates.length === 0'));
 });
+
+test('the list draws with a device open: the markers are kept by id, not in a row', async () => {
+  const [{ createServer }, React, { renderToStaticMarkup }] = await Promise.all([import('vite'), import('react'), import('react-dom/server')]);
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const { default: WaitingDevices } = await vite.ssrLoadModule('/src/survey/WaitingDevices.jsx');
+    const html = renderToStaticMarkup(React.createElement(WaitingDevices, {
+      markers: { a: waiting('a', 'Door'), b: waiting('b', 'Door') }, phone: true, openIds: { b: true },
+      noteInfo: () => ({ text: '', mediaCount: 0 }), onToggle() {}, onLocate() {}, renderDetail: (id) => `place of ${id}`,
+    }));
+    assert.match(html, /2 devices wait for a Category: Door/);
+    assert.match(html, /place of b/);
+    assert.doesNotMatch(html, /place of a/);
+  } finally { await vite.close(); }
+});

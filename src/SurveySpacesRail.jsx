@@ -5130,8 +5130,11 @@ const SurveySpacesRail = ({
                       {waitingDevices}
                       <div className={mobileMode ? 'mobile-survey-picker-body' : 'survey-rail__body'}>
                         {features?.waitingOnly ? (
-                          <SurveyEmpty text={`A template gives each device its checklist. ${needsPro.message}`}
-                            action={needsPro.options.action} />
+                          // Someone who can only look has no template to pick, so no plan to buy.
+                          features.viewOnly
+                            ? <SurveyEmpty text="Their checklists show here once the owner picks a template." />
+                            : <SurveyEmpty text={`A template gives each device its checklist. ${needsPro.message}`}
+                              action={needsPro.options.action} />
                         ) : availableSurveyTemplates.length === 0 ? (
                           <div style={{
                             minHeight: '160px',

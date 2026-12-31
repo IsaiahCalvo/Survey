@@ -23757,7 +23757,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   waitingOnlyRef.current = waitingOnly;
   // What the side rails and the phone dock ask before they open Survey.
   const railFeatures = useMemo(() => (sharedWalkOpen || waitingOnly
-    ? { ...features, advancedSurvey: true, sharedWalkOpen: true, waitingOnly } : features), [features, sharedWalkOpen, waitingOnly]);
+    ? { ...features, advancedSurvey: true, sharedWalkOpen: true, waitingOnly, viewOnly } : features), [features, sharedWalkOpen, waitingOnly, viewOnly]);
   const surveyFollowedRef = useRef(null); // once a visit, so a closed dialog or panel stays closed
   useEffect(() => { if (!isActive) surveyFollowedRef.current = null; }, [isActive]);
   // Opened straight from an import, or from another document of the Project where Survey is on:
@@ -40754,6 +40754,7 @@ ${pageBlocks}
       currentUserId: user?.id || null,
       currentUserEmail: user?.email || null,
       currentUserDisplayName: user?.user_metadata?.full_name || null,
+      documentOwnerId,
       onToggleCollapse: handleLeftRailToggleCollapse,
       documentId: currentDocumentId,
       user,

@@ -230,6 +230,11 @@ export function swallowRestOfPress(pointerEvent) {
 
 const openPopovers = [];
 
+// One count for everything that opens, popovers here and Back's own layers
+// (utils/backNavigation.js), so Back knows which of the two opened last.
+let openOrder = 0;
+export const nextOpenOrder = () => { openOrder += 1; return openOrder; };
+
 // Told when a popover opens or closes: Home's Back (utils/backNavigation.js).
 const popoverListeners = new Set();
 export function onLightPopoversChanged(listener) {
@@ -264,7 +269,7 @@ const tellPopoverListeners = () => popoverListeners.forEach((listener) => {
  *   guard is for open popovers.
  */
 export function registerLightPopover(entry) {
-  const record = { escape: true, ...entry };
+  const record = { escape: true, ...entry, order: nextOpenOrder() };
   openPopovers.push(record);
   tellPopoverListeners();
   return () => {
@@ -302,6 +307,9 @@ export const hasOpenLightPopover = () => openPopovers.length > 0;
 
 /** A menu or card Back would close: a field you type in is not one. */
 export const hasLightPopoverForBack = () => openPopovers.some((entry) => entry.kind !== 'typing');
+
+/** When the newest menu or card Back would close was opened; 0 with none open. */
+export const topLightPopoverOrder = () => openPopovers.filter((entry) => entry.kind !== 'typing').pop()?.order ?? 0;
 
 /** Close the newest open menu or card, as the browser's Back does before it
  *  leaves a document. A search field you type in is not one. True when it

@@ -26,6 +26,25 @@ test('back closes the newest layer first, and a removed layer is skipped', () =>
   assert.equal(closeTopBackLayer(null), false);
 });
 
+test('back closes a menu opened from a sheet before the sheet, and a sheet over a menu first', async () => {
+  const { registerLightPopover } = await import('../src/components/dismissRules.js');
+  resetBackNavigationForTests();
+  const closed = [];
+  const removeSheet = pushBackLayer(() => closed.push('sheet'));
+  let removeMenu = registerLightPopover({ close: () => { closed.push('menu'); removeMenu(); } });
+  assert.equal(closeTopBackLayer(null), true);
+  assert.deepEqual(closed, ['menu']);
+  assert.equal(closeTopBackLayer(null), true);
+  assert.deepEqual(closed, ['menu', 'sheet']);
+  removeSheet();
+  removeMenu = registerLightPopover({ close: () => closed.push('menu') });
+  pushBackLayer(() => closed.push('sheet'));
+  assert.equal(closeTopBackLayer(null), true);
+  assert.deepEqual(closed, ['menu', 'sheet', 'sheet']);
+  removeMenu();
+  resetBackNavigationForTests();
+});
+
 test('back ends the typing first, so a field that saves when you leave it keeps its words', () => {
   resetBackNavigationForTests();
   const order = [];
