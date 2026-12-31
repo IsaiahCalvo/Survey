@@ -1,9 +1,8 @@
 # Editor walk of the project menu in the real Android app, against the
 # throwaway local Supabase (docs/E2E-SIGNED-IN.md). Sign in as the seeded
 # editor (role=editor on "E2E Sample Project"), open that project's "More"
-# menu on the Projects tab and check #1071/#1093: Share and Delete are greyed
-# for a non-owner (Share is the one way in for a member or a link, KAL-1076).
-# They use aria-disabled (not the disabled
+# menu on the Projects tab and check #1071/#1093: Share and Delete
+# are greyed for a non-owner. They use aria-disabled (not the disabled
 # attribute), so they stay tappable; a tap shows the reason
 # "Only the project owner can do this" as a toast and never runs the action
 # (src/home/ProjectsFolderTree.jsx PopupMenu, src/utils/disabledReasonToast.js).
@@ -54,7 +53,13 @@ name: android-editor-project-menu
 - assertVisible:
     text: "Delete"
     enabled: false
+# Share adds a member and makes a link, so neither has a row of its own (KAL-1076).
+- assertNotVisible: "Add member"
+- assertNotVisible: "Get link"
 # Items the editor may use stay enabled.
+- assertVisible:
+    text: "Manage team"
+    enabled: true
 - assertVisible:
     text: "New / Import"
     enabled: true
