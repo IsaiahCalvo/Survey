@@ -4,7 +4,7 @@
  *
  * Default export UsageIndicator reads useSubscriptionLimits() and useAuth();
  * renders a tier badge plus MetricRow progress bars (gold→olive→red as
- * usage climbs), treating ≥999999 / ≥1TB limits as unlimited (∞). Free-tier
+ * usage climbs), treating ≥999999 / ≥1TB limits as unlimited ("no limit"). Free-tier
  * users at ≥75% on any metric see an upgrade-to-Pro nudge. Hidden when no user
  * or while loading.
  */
@@ -75,7 +75,7 @@ const MetricRow = ({ label, current, limit, unlimited, percentage, showBar = tru
         fontWeight: 600,
         color: percentage >= 90 ? 'var(--danger-text)' : 'var(--text-1)'
       }}>
-        {current} / {unlimited ? '∞' : limit}
+        {unlimited ? `${current} (no limit)` : `${current} of ${limit}`}
       </span>
     </div>
     {showBar && !unlimited && (

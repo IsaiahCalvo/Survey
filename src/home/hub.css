@@ -6317,6 +6317,8 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
 .projects-open-tabs > .projects-open-tools { min-height: 40px; padding: 0 14px; }
 .projects-file-grid { grid-template-columns: 24px 40px minmax(0, 1fr) 90px 90px 28px; }
 .projects-file-thumb { display: flex; align-items: center; justify-content: center; min-width: 0; }
+/* A name takes two lines before it is cut, as on Documents. */
+.projects-file-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; overflow-wrap: anywhere; line-height: 16px; }
 /* Rows part with a line, as on Documents (owner, Nov 16: dividers between
    list rows). Inset to the row's rounded fill; none under the last row. */
 .survey-hub .projects-file-rows > :not(:last-child) [data-document-id].projects-file-grid { position: relative; }
@@ -6349,7 +6351,7 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
   transition: none !important;
 }
 @container (max-width: 480px) {
-  .projects-file-grid { grid-template-columns: 24px 32px minmax(0, 1fr) 34px 64px 28px; }
+  .projects-file-grid { grid-template-columns: 24px 32px minmax(0, 1fr) 36px 52px 28px; column-gap: 8px !important; }
   .projects-file-editor-name { display: none; }
 }
 
@@ -6444,6 +6446,17 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
   overflow-y: auto;
 }
 /* Archive: its dates sit at the bottom, over the buttons. */
+/* A file's name takes two lines before it is cut, as in the list beside it. */
+.hub-preview-name {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 700;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 .documents-preview-body.is-column { display: flex; flex-direction: column; }
 .documents-preview-open-hint {
   flex: none;
