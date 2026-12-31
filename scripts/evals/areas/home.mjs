@@ -5,6 +5,20 @@ const fresh = async (t, key) => { const user = await t.makeUser(key); await t.ad
 const names = (page) => page.locator('.documents-ledger-row').evaluateAll((l) => l.map((e) => e.innerText.split('\n')[0]));
 export default [
   {
+    name: 'a project’s photo still on its way when the page goes is sent by the next open', kind: 'works',
+    async run(t) {
+      const user = await fresh(t, 'home-photo'); const name = `Tower ${Date.now() % 1e6}`; const project = await t.makeProject(user, name); const page = await t.openWindow({ user, width: 1440, height: 900 }); await page.goto(t.BASE); await t.homeReady(page); let slow = true; let held = 0; const checks = {};
+      const photos = async () => { await page.getByRole('button', { name: /^Projects/ }).filter({ visible: true }).first().click(); await page.getByText(name, { exact: true }).filter({ visible: true }).first().click(); await page.getByRole('tab', { name: /^Photos/ }).click(); await t.wait(800); };
+      await page.context().route(/storage\/v1\/(object|upload)/, async (r) => { if (slow && r.request().method() !== 'GET') { held += 1; await t.wait(15000); await r.abort().catch(() => {}); } else await r.continue().catch(() => {}); });
+      await photos(); const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 800; c.height = 600; const x = c.getContext('2d'); x.fillStyle = '#37c'; x.fillRect(0, 0, 800, 600); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+      await page.locator('[data-photo-input]').setInputFiles({ name: 'wall.png', mimeType: 'image/png', buffer: png }); await t.wait(1500); checks['the photo was on its way'] = held > 0;
+      slow = false; await page.reload(); await t.wait(1500); await photos();
+      const row = async () => (await t.admin.from('project_photos').select('id').eq('project_id', project)).data?.length === 1;
+      checks['it is on the server, once'] = (await t.until(row, 12000)) != null; checks['and in the project'] = (await t.until(() => page.locator('.photo-tile-open').count(), 5000)) != null; await t.picture(page, 'home-project-photo');
+      return t.share(checks);
+    },
+  },
+  {
     name: 'rename, duplicate, delete, undo: kept after a reload', kind: 'works',
     async run(t) {
       const user = await fresh(t, 'home'); await t.makeDoc(user, { name: 'First.pdf' }); await t.makeDoc(user, { name: 'Second.pdf' }); const page = await t.openWindow({ user }); const checks = {}; const has = (n) => page.getByText(n, { exact: true }).filter({ visible: true }).count().then((c) => c > 0);

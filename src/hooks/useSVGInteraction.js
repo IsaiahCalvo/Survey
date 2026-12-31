@@ -473,6 +473,7 @@ export function useSVGInteraction({
   // hoveredId (annotations) because callout ids are strings and live in
   // App.jsx state, so mixing the two would require namespaced keys.
   const [hoveredCalloutId, setHoveredCalloutId] = useState(null);
+  const calloutHoverByPointerRef = useRef(false);
   // Starts from the last value measured for pages this wide: pages mounting
   // during a pan then render their marks once, not once at 1 and again at the
   // measured value (perf: dense sheets, 2026-10-21).
@@ -2145,11 +2146,26 @@ export function useSVGInteraction({
     // A finger never hovers. The grips it entered go when the callout is let
     // go, so no leave came and the glow stayed (KAL-1065).
     if (e?.pointerType === 'touch') return;
+    calloutHoverByPointerRef.current = Boolean(e);
     setHoveredCalloutId(id);
   }, []);
   const handleCalloutPointerLeave = useCallback((id) => {
     setHoveredCalloutId((prev) => (prev === id ? null : prev));
   }, []);
+  // The same with a mouse (KAL-1053): Escape right after a grip was dragged
+  // takes the grip away from under the pointer, no leave comes, and the glow
+  // stayed on. The next move off the callout ends it. Pan's own hover comes
+  // with no pointer event and is ended by whoever set it.
+  useEffect(() => {
+    if (hoveredCalloutId == null || !calloutHoverByPointerRef.current) return undefined;
+    const onMove = (e) => {
+      const zone = e.target?.closest?.('[data-callout-hover-zone]')?.getAttribute('data-callout-hover-zone');
+      if (e.buttons || zone === String(hoveredCalloutId)) return;
+      handleCalloutPointerLeave(hoveredCalloutId);
+    };
+    window.addEventListener('pointermove', onMove, true);
+    return () => window.removeEventListener('pointermove', onMove, true);
+  }, [hoveredCalloutId, handleCalloutPointerLeave]);
 
   /**
    * Double-click: request edit mode (Phase 10/11 mounts Canvas for editing).

@@ -114,6 +114,16 @@ cases.push({
     const tab = (name) => page.evaluate((n) => { const e = [...document.querySelectorAll('[data-pdf-tab-id]')].find((x) => x.getAttribute('aria-label') === n); const r = e.getBoundingClientRect(); return { x: r.x + 60, y: r.y + r.height / 2, left: r.x, active: e.dataset.tabActive === 'true' }; }, name);
     const menu = () => page.locator('[role=menu]').filter({ visible: true }).count(); let at = 'Fingers.pdf'; let from = 'Other.pdf';
     for (const rest of [30, 120, 200, 300]) { const spot = await tab(at); await send('touchStart', [spot]); await t.wait(rest); await send('touchEnd', []); await t.wait(600); share[`a tap that rests ${rest} ms opens the tab`] = (await tab(at)).active && !await menu(); [at, from] = [from, at]; }
+    // The finger leaves in the very moment the tab lifts (160 ms): the drag library then tells nobody. The page's own timer hits it every time.
+    for (let i = 0; i < 3; i += 1) {
+      const lift = await tab(at);
+      await page.evaluate(({ x, y }) => new Promise((done) => {
+        const target = document.elementFromPoint(x, y); const touch = new Touch({ identifier: 1, target, clientX: x, clientY: y });
+        const send = (type, touches) => target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches, targetTouches: touches, changedTouches: [touch] }));
+        send('touchstart', [touch]); setTimeout(() => { send('touchend', []); done(); }, 160);
+      }), lift);
+      await t.wait(500); const said = 'a tap that ends as the tab lifts opens it'; const right = (await tab(at)).active; share[said] = share[said] !== false && right; if (right) [at, from] = [from, at];
+    }
     const spot = await tab(at); await send('touchStart', [spot]); await t.wait(650); await send('touchEnd', []); await t.wait(700); share['held for 650 ms, the menu is up and stays'] = await menu() > 0; await t.key(page, 'Escape', 400); share['Escape shuts it'] = !await menu();
     const a = await tab('Fingers.pdf'); const b = await tab('Other.pdf'); await send('touchStart', [a]); await t.wait(220); for (let i = 1; i <= 8; i += 1) { await send('touchMove', [{ x: a.x + (b.x - a.x) * i / 8, y: a.y }]); await t.wait(30); } await send('touchEnd', []); await t.wait(600);
     const c = await tab('Fingers.pdf'); const d = await tab('Other.pdf'); share['a drag swaps the two'] = (a.left < b.left) !== (c.left < d.left) && !await menu();
@@ -132,7 +142,7 @@ cases.push({
     await t.button(page, 'Pages').click(); await t.wait(900); const now = () => page.evaluate(() => document.querySelector('[data-page-card].is-active')?.dataset.pageNumber);
     for (const [ms, n] of [[60, 1], [340, 2], [340, 0]]) { await rest(await middle(page, '[data-page-card]', n), ms); share[`a page picture, ${ms} ms, goes to page ${n + 1} (${await now()})`] = await now() === String(n + 1) && !await menu(); }
     await rest(await middle(page, '[data-page-card]', 1), 700); share['a page picture held shows its menu'] = await menu() > 0;
-    await t.key(page, 'Escape', 300); await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click(); await t.homeReady(page); await t.button(page, /^Templates/).first().click(); await t.wait(1200); const on = () => page.evaluate(() => [...document.querySelectorAll('[data-module-tab-id]')].findIndex((e) => Number(getComputedStyle(e.querySelector('button')).fontWeight) >= 500));
+    await t.key(page, 'Escape', 300); await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click(); await t.homeReady(page); await t.button(page, /^Templates/).first().click(); await t.wait(1200); const on = () => page.evaluate(() => [...document.querySelectorAll('[data-module-tab-id]')].findIndex((e) => e.querySelector('button[aria-current]')));
     for (const [ms, n] of [[60, 1], [200, 2], [300, 0]]) { await rest(await middle(page, '[data-module-tab-id] button', n), ms); share[`a module tab, ${ms} ms, opens module ${n + 1} (${await on() + 1})`] = await on() === n && !await menu(); }
     await rest(await middle(page, '[data-module-tab-id] button', 1), 700); share['a module tab held shows its menu'] = await menu() > 0; return t.share(share);
   },

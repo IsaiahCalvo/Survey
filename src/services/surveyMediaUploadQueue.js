@@ -102,8 +102,12 @@ export function isWaitForSignalError(error, { online = typeof navigator === 'und
  * try stored the file but lost the answer). meta: small extra facts the
  * caller's upload needs back.
  */
-export async function queueSurveyMediaUpload({ documentId, markerId, file, kind, durationMs = null, mediaId = null, meta = null }) {
-  const item = {
+export async function queueSurveyMediaUpload(args) {
+  return storeItem(newItem(args));
+}
+
+function newItem({ documentId, markerId, file, kind, durationMs = null, mediaId = null, meta = null }) {
+  return {
     key: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
     documentId,
     markerId,
@@ -116,13 +120,83 @@ export async function queueSurveyMediaUpload({ documentId, markerId, file, kind,
     blob: file,
     createdAt: Date.now(),
   };
+}
+
+async function storeItem(item) {
   memory.set(item.key, item);
   // Once stored, the store has the say: another tab may send the file.
   item.stored = Boolean(await withStore('readwrite', (store) => store.put(item)));
+  // A private window in Safari stores no files, but it does store their bytes.
+  if (!item.stored && item.blob?.arrayBuffer) {
+    const bytes = await item.blob.arrayBuffer().catch(() => null);
+    if (bytes) item.stored = Boolean(await withStore('readwrite', (store) => store.put({ ...item, stored: true, blob: null, bytes })));
+  }
   if (!item.stored) askBeforeLeaving();
-  changed(documentId);
+  changed(item.documentId);
   const { blob: _blob, stored, ...rest } = item;
   return { ...rest, onDevice: stored };
+}
+
+// Files a page is sending right now (KAL-1053). Each is on the device too, so
+// a window closed in the middle does not lose it: the next open sends it. The
+// page holds a lock with the file's key, which the browser lets go of when the
+// page ends, however it ends. While it is held the file is nobody else's, and
+// it does not count as waiting.
+const sendingHere = new Set();
+const SENDING_LOCK = `${DB_NAME}:sending:`;
+const SENDING_NO_LOCKS_MS = 15 * 60 * 1000;
+
+function holdLock(key) {
+  const locks = globalThis.navigator?.locks;
+  if (!locks?.request) return Promise.resolve(() => {});
+  return new Promise((resolve) => {
+    locks.request(SENDING_LOCK + key, () => new Promise((letGo) => resolve(letGo))).catch(() => resolve(() => {}));
+  });
+}
+
+/** Takes away the files some page is sending right now. */
+async function notBeingSent(rows) {
+  if (!rows.some((row) => row.sending)) return rows;
+  let held = null;
+  try { held = (await globalThis.navigator?.locks?.query?.())?.held?.map((lock) => lock.name) || null; } catch { /* no locks here */ }
+  return rows.filter((row) => {
+    if (!row.sending) return true;
+    if (sendingHere.has(row.key)) return false;
+    return held ? !held.includes(SENDING_LOCK + row.key) : Date.now() - row.createdAt > SENDING_NO_LOCKS_MS;
+  });
+}
+
+/**
+ * Keeps a file on the device while this page sends it. Returns at once (a
+ * long video need not be stored before it starts to go):
+ *   mediaId   send it under this id, so a second try can't make a second file
+ *   sent()    it is on its marker: the copy goes
+ *   wait()    no signal: the copy stays and waits. -> as queueSurveyMediaUpload
+ */
+export function holdSurveyMediaWhileSending(args) {
+  const item = { ...newItem(args), sending: true };
+  sendingHere.add(item.key);
+  let letGo = () => {};
+  const held = (async () => {
+    letGo = await holdLock(item.key);
+    await storeItem(item);
+  })();
+  const end = async (work) => {
+    await held;
+    try { return await work(); } finally {
+      sendingHere.delete(item.key);
+      letGo();
+    }
+  };
+  return {
+    mediaId: item.mediaId,
+    sent: () => end(() => removeQueuedSurveyMedia(item)),
+    wait: async () => {
+      const kept = await end(() => { delete item.sending; return storeItem(item); });
+      changed(item.documentId);
+      return kept;
+    },
+  };
 }
 
 // The device had no room for a file (KAL-1052): it is only in this page until
@@ -150,6 +224,8 @@ export function waitingFileWords(what, onDevice = true, error = null) {
     : `No signal, and this device has no room left. ${what} is not saved on it. Keep Survey open until you're back online, or free up space.`;
 }
 
+const withFile = ({ bytes, ...row }) => (bytes ? { ...row, blob: new Blob([bytes], { type: row.type }) } : row);
+
 /** This document's queued files (optionally one marker's), oldest first. */
 export async function listQueuedSurveyMedia(documentId, markerId = null) {
   if (!documentId) return [];
@@ -157,8 +233,9 @@ export async function listQueuedSurveyMedia(documentId, markerId = null) {
   const byKey = new Map();
   for (const row of Array.isArray(stored) ? stored : []) byKey.set(row.key, row);
   for (const row of memory.values()) if (row.documentId === documentId && !byKey.has(row.key) && !(row.stored && Array.isArray(stored))) byKey.set(row.key, row);
-  return [...byKey.values()]
+  return (await notBeingSent([...byKey.values()]))
     .filter((row) => !markerId || row.markerId === markerId)
+    .map(withFile)
     .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 }
 
@@ -166,7 +243,7 @@ export async function listQueuedSurveyMedia(documentId, markerId = null) {
 export async function listQueuedDocuments() {
   const stored = await withStore('readonly', (store) => store.getAll());
   const out = new Map();
-  for (const row of [...(Array.isArray(stored) ? stored : []), ...[...memory.values()].filter((row) => !(row.stored && Array.isArray(stored)))]) {
+  for (const row of await notBeingSent([...(Array.isArray(stored) ? stored : []), ...[...memory.values()].filter((row) => !(row.stored && Array.isArray(stored)))])) {
     if (!out.has(row.documentId)) out.set(row.documentId, new Set());
     out.get(row.documentId).add(row.meta?.actorId ?? null);
   }
@@ -258,4 +335,5 @@ export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped,
 export function _resetSurveyMediaQueueForTests() {
   memory.clear();
   flushing.clear();
+  sendingHere.clear();
 }

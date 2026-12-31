@@ -6818,6 +6818,7 @@ const SVGAnnotationLayerBody = memo(({
           <g
             key={`callout-handles-${displayCallout.id || i}`}
             data-callout-handle-overlay="true"
+            data-callout-hover-zone={displayCallout.id}
             transform={groupMoveTransform}
             // A pen press here must never start a text selection: one left
             // behind by a drag turns the next grabber press into a native
@@ -6840,6 +6841,7 @@ const SVGAnnotationLayerBody = memo(({
         // eslint-disable-next-line react/jsx-key
         <g
           key={`callout-wrap-${displayCallout.id || i}`}
+          data-callout-hover-zone={displayCallout.id}
           data-stack-index={stackIndexById.get(String(displayCallout.id))}
           transform={groupMoveTransform}
           // UX 2026-09-15 (Drawboard parity — Pan is a selection mode): the

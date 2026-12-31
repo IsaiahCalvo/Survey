@@ -132,3 +132,18 @@ test('Dashboard sends through the new tab and never navigates Survey itself', ()
   assert.match(send, /sendToSuiteApp\(/);
   assert.doesNotMatch(send, /location\.(assign|replace|href\s*=)/);
 });
+
+// KAL-1053: Survey closed while the file was still going left "Sending to Plot…" there for good.
+test('web: when Survey goes first, the waiting tab says so; one that went on is left alone', async () => {
+  const browser = fakeBrowser();
+  const leave = [];
+  browser.addEventListener = (type, listener) => { if (type === 'pagehide') leave.push(listener); };
+  openSuiteTransferTab({ browser, appName: 'Plot' });
+  openSuiteTransferTab({ browser, appName: 'Plot' });
+  const [waiting, went] = browser.tabs;
+  waiting.location.href = 'about:blank';
+  went.location.href = plotUrl;
+  leave.forEach((listener) => listener());
+  assert.match(waiting.document.body.textContent, /^This stopped, because Survey was closed/);
+  assert.equal(went.document.body.textContent, 'Sending to Plot…');
+});

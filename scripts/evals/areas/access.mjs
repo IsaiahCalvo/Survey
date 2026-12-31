@@ -39,6 +39,24 @@ export default [
     },
   },
   {
+    name: 'a computer whose clock runs behind: a finished sign-in key is renewed, lists load, marks save', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('access-late'); t.forgetSignIn(user); const doc = await t.makeDoc(user, { name: `Late ${Date.now() % 1e6}.pdf` }); const p = await t.openWindow({ user }); const checks = {}; let asked = 0;
+      const old = await p.evaluate(() => { const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x)); return JSON.parse(localStorage[k]).access_token; });
+      await p.goto('about:blank'); p.on('request', (r) => { if (/auth\/v1\/token/.test(r.url()) && r.method() === 'POST') asked += 1; });
+      await p.context().route(/rest\/v1/, (r) => ((r.request().headers().authorization || '').includes(old) ? r.fulfill({ status: 401, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"code":"PGRST303","message":"JWT expired"}' }) : r.fallback()));
+      await p.clock.install({ time: new Date(Date.now() - 3 * 36e5) }); await p.goto('/'); await t.homeReady(p).catch(() => {}); checks['Home lists the document'] = (await t.until(async () => (await p.evaluate(() => document.body.innerText)).includes(doc.name.replace('.pdf', '')), 9000)) != null;
+      await t.openDoc(p, doc).catch(() => {}); await t.wait(1200); await t.draw(p, 'r', [0.2, 0.2, 0.4, 0.4]).catch(() => {}); await t.idle(p).catch(() => {}); checks['the mark is saved'] = (await t.until(async () => (await t.saves(doc)) > 0, 9000, 300)) != null; checks[`asked for a key ${asked} time(s)`] = asked >= 1 && asked <= 2; checks['no page errors'] = !p.faults.length; t.forgetSignIn(user); return t.share(checks);
+    },
+  },
+  {
+    name: 'a computer whose clock runs ahead asks for one sign-in key, not one for each request', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('access-early'); t.forgetSignIn(user); const doc = await t.makeDoc(user, { name: `Early ${Date.now() % 1e6}.pdf` }); const p = await t.openWindow({ user }); let asked = 0; await p.goto('about:blank'); p.on('request', (r) => { if (/auth\/v1\/token/.test(r.url()) && r.method() === 'POST') asked += 1; });
+      await p.clock.install({ time: new Date(Date.now() + 3 * 864e5) }); await p.goto('/'); await t.homeReady(p); await t.openDoc(p, doc); await t.wait(1200); await t.draw(p, 'r', [0.2, 0.2, 0.4, 0.4]); await t.idle(p); const saved = (await t.until(async () => (await t.saves(doc)) > 0, 9000, 300)) != null; t.forgetSignIn(user); return t.share({ 'the mark is saved': saved, [`asked ${asked} time(s)`]: asked >= 1 && asked <= 2 });
+    },
+  },
+  {
     name: 'a full device is said out loud, the mark stays on the page', kind: 'works',
     async run(t) {
       const user = await t.makeUser('access-full'); const doc = await t.makeDoc(user, { name: `Full ${Date.now() % 1e6}.pdf` }); const p = await t.openWindow({ user }); await t.openDoc(p, doc); await t.wait(1500);

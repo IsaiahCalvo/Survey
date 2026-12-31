@@ -7,7 +7,7 @@
    home-tags, home-shared-views, home-columns. */
 
 import { searchKey } from '../utils/searchText.js';
-import { dateWords } from '../utils/dateWords.js';
+import { dateWords, daysApart } from '../utils/dateWords.js';
 
 /** A file's size, the same words in Documents and in Archive (#2607). */
 export const formatSize = (bytes) => {
@@ -171,8 +171,8 @@ export function relativeTime(ms, now = Date.now()) {
   if (min < 60) return `${min} min${min === 1 ? '' : 's'} ago`;
   const hours = Math.floor(min / 60);
   if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
-  const days = Math.floor(hours / 24);
-  if (days === 1) return 'Yesterday';
+  const days = daysApart(t, now);
+  if (days <= 1) return 'Yesterday';
   if (days < 7) return `${days} days ago`;
   if (days < 30) {
     const weeks = Math.floor(days / 7);

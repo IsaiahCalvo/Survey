@@ -13,7 +13,7 @@
 .app-toast-host {
   position: fixed;
   bottom: var(--app-toast-bottom, 24px); /* design decision 3: clear of bottom document bar (#1788) */
-  left: 50%;
+  left: calc(50% + var(--app-toast-shift, 0px)); /* beside an open side panel (toastShift.js) */
   transform: translateX(-50%);
   z-index: 100000; /* UX: above floating chrome so an error is never hidden. */
   display: flex;

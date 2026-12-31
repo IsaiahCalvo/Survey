@@ -60,6 +60,7 @@ import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from '../utils/
 import { useListGlide } from '../utils/listGlide.js';
 import { loadFailedWords } from '../utils/loadFailedWords.js';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
+import { shortDate } from '../utils/dateWords.js';
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -71,7 +72,7 @@ function timeLabel(iso) {
   if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `${hours} h ago`;
-  return at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return shortDate(at);
 }
 
 /**

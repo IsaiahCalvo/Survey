@@ -10,12 +10,12 @@ const DB_NAME = 'survey-pending-uploads-v1';
 const STORE = 'files';
 const keyOf = (userId, documentId) => `${userId}\u0000${documentId}`;
 
-export function createPendingUploadFiles({ indexedDb = globalThis.indexedDB } = {}) {
+export function createPendingUploadFiles({ indexedDb = globalThis.indexedDB, name = DB_NAME } = {}) {
   let opening = null;
   const open = () => {
     opening ||= new Promise((resolve, reject) => {
       if (!indexedDb?.open) { reject(new Error('This device can’t keep files.')); return; }
-      const request = indexedDb.open(DB_NAME, 1);
+      const request = indexedDb.open(name, 1);
       request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'key' });
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {

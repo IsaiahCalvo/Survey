@@ -36,8 +36,9 @@ export const LOCAL_ONLY_STORES = [
   { db: 'survey-tools-handoff', stores: ['files'] },
 ];
 
-// Issues, Tasks and comments still waiting to go (projectItemsOutbox.js).
-const WAITING_ITEMS = /^survey\.projectItems\.outbox\./;
+// Issues, Tasks and comments still waiting to go (projectItemsOutbox.js), and
+// an edit a closed page left behind (leavingEdits.js).
+const WAITING_ITEMS = /^survey(?:\.projectItems\.outbox\.|:leaving-edit:)/;
 const hasWaitingItems = (storage) => {
   for (let i = 0; i < (storage?.length || 0); i += 1) {
     const key = storage.key(i) || '';

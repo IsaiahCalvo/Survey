@@ -609,6 +609,8 @@ function SortableModuleTab({
       ) : (
         <button
           type="button"
+          // The open module is said in words too, not by its colour alone.
+          aria-current={isOn ? 'true' : undefined}
           // KAL-65: the shared chip, joined with the tab's own pointerdown so
           // the touch/mouse sniff below keeps working.
           {...withOwnHandlers(tip(`${mod.name} · drag to reorder · double-click to rename`), {
@@ -739,8 +741,9 @@ function SortableModuleTabs({
       collisionDetection={closestCenter}
       modifiers={modifiers}
       autoScroll={CALM_STRIP_AUTO_SCROLL}
-      onDragStart={({ active }) => {
-        lifted();
+      onDragStart={(event) => {
+        const { active } = event;
+        lifted(event, handleDragEnd);
         dragClampBoundsRef.current = getModuleTabClampBounds(active.id);
         setActiveId(active.id);
       }}
