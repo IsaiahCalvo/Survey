@@ -783,3 +783,11 @@ test('Pan tool: a press the selection grab claimed drags only the mark, and any 
   // (A finger landing on a pinch already under way rejoins it.)
   assert.match(touchStart, /if \(touches\.length >= 2\) \{\s*event\.stopPropagation\(\);[\s\S]{0,160}?else startPinch\(touches\);/);
 });
+
+test('a press with any other tool ends a coast before it is handed on', async () => {
+  const source = await readContainerSource();
+  assert.match(source, /const onPressStopGlide = \(event\) => \{\s*if \(event\.pointerType !== 'touch' && panMomentumRef\.current\?\.isRunning\(\)\) cancelPanInertia\(\);\s*\};/);
+  const stop = source.indexOf("el.addEventListener('pointerdown', onPressStopGlide,");
+  assert.ok(stop > 0 && stop < source.indexOf("el.addEventListener('pointerdown', onPointerDown,"), 'heard before the pan decides whose press it is');
+  assert.match(source, /el\.removeEventListener\('pointerdown', onPressStopGlide, true\);/);
+});
