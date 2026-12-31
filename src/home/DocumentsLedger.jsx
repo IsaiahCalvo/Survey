@@ -8,6 +8,7 @@
    store yet (page count, revision, per-event activity) fall back gracefully
    without changing the layout.
 */
+import SortArrow from './SortArrow.jsx';
 import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { searchedFor } from '../components/ClearSearch.jsx';
 import useStaysForExit from '../hooks/useStaysForExit.js';
@@ -524,7 +525,7 @@ export default function DocumentsLedger({
     setSort(next);
     writeHomeSort(globalThis.localStorage, next);
   };
-  const arrow = (key) => (sortKey === key ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
+  const arrow = (key) => <SortArrow on={sortKey === key} dir={sortDir} />;
 
   const viewScope = { userId: user?.id || null, sharedByMeIds: homeExtras.sharedByMeIds };
   const viewCounts = useMemo(
@@ -1315,12 +1316,13 @@ export default function DocumentsLedger({
             <button
               key={key}
               type="button"
-              role="menuitem"
+              role="menuitemradio"
+              aria-checked={sortKey === key}
               className={sortKey === key ? 'active' : ''}
               onClick={() => { onHeaderClick(key); setMobileSortOpen(false); }}
             >
               <span>{label}</span>
-              <span>{sortKey === key ? (sortDir === 'asc' ? '↑' : '↓') : ''}</span>
+              <span>{arrow(key)}</span>
             </button>
           ))}
           {/* Phone: the list sizes share this menu (the header row has no

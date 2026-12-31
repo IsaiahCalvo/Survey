@@ -14,6 +14,7 @@
    every decision it makes lives in ./archiveScreenModel so it can be tested
    without a DOM.
 */
+import SortArrow from './SortArrow.jsx';
 import MenuGlide from '../components/MenuGlide.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { searchedFor } from '../components/ClearSearch.jsx';
@@ -211,7 +212,7 @@ export default function ArchiveScreen({
     setSortKey(next.sortKey);
     setSortDir(next.sortDir);
   };
-  const arrow = (key) => (sortKey === key ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
+  const arrow = (key) => <SortArrow on={sortKey === key} dir={sortDir} />;
   const headerCell = (key, label, extra = {}) => (
     <span
       className="hub-sort-head"
@@ -445,7 +446,7 @@ export default function ArchiveScreen({
           aria-checked={sortKey === key}
           onClick={() => { onHeaderClick(key); }}
         >
-          <span className="archive-sort-menu-mark">{sortKey === key ? (sortDir === 'asc' ? '↑' : '↓') : ''}</span>
+          <span className="archive-sort-menu-mark">{arrow(key)}</span>
           <span>{label}</span>
         </button>
       ))}

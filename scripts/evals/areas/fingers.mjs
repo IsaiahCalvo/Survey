@@ -132,7 +132,7 @@ cases.push({
     await t.button(page, 'Pages').click(); await t.wait(900); const now = () => page.evaluate(() => document.querySelector('[data-page-card].is-active')?.dataset.pageNumber);
     for (const [ms, n] of [[60, 1], [340, 2], [340, 0]]) { await rest(await middle(page, '[data-page-card]', n), ms); share[`a page picture, ${ms} ms, goes to page ${n + 1} (${await now()})`] = await now() === String(n + 1) && !await menu(); }
     await rest(await middle(page, '[data-page-card]', 1), 700); share['a page picture held shows its menu'] = await menu() > 0;
-    await t.key(page, 'Escape', 300); await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click(); await t.homeReady(page); await t.button(page, /^Templates/).first().click(); await t.wait(1200); const on = () => page.evaluate(() => [...document.querySelectorAll('[data-module-tab-id]')].findIndex((e) => Number(getComputedStyle(e.querySelector('button')).fontWeight) >= 500));
+    await t.key(page, 'Escape', 300); await page.getByText('Home', { exact: true }).filter({ visible: true }).first().click(); await t.homeReady(page); await t.button(page, /^Templates/).first().click(); await t.wait(1200); const on = () => page.evaluate(() => [...document.querySelectorAll('[data-module-tab-id]')].findIndex((e) => e.querySelector('button[aria-current]')));
     for (const [ms, n] of [[60, 1], [200, 2], [300, 0]]) { await rest(await middle(page, '[data-module-tab-id] button', n), ms); share[`a module tab, ${ms} ms, opens module ${n + 1} (${await on() + 1})`] = await on() === n && !await menu(); }
     await rest(await middle(page, '[data-module-tab-id] button', 1), 700); share['a module tab held shows its menu'] = await menu() > 0; return t.share(share);
   },

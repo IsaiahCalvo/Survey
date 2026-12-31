@@ -70,6 +70,19 @@ export const lookAt = (page) => page.evaluate(() => {
     if (e.hasAttribute('title')) say('native hint', e);
     if ((r.right > innerWidth + 1 || r.left < -1) && getComputedStyle(e).position !== 'fixed' && !e.closest('[style*="overflow"],[class*=scroll],[class*=strip],[class*=tabs]')) say('control off the screen', e, `${Math.round(r.left)}..${Math.round(r.right)}`);
   }
+  // One of a row that looks picked must say so, not by its colour alone (a red Delete and a coloured button are no pick).
+  const filled = (e) => { const v = parse(getComputedStyle(e).backgroundColor); return v[3] > 0.9 && Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) > 40; };
+  const rows = new Map(); const SAID = ['aria-selected', 'aria-pressed', 'aria-checked', 'aria-current', 'aria-expanded'];
+  for (const [e, r] of controls) {
+    if (!e.matches('button,a,[role=button],[role=tab]') || e.disabled || e.matches('[role=menuitem]') || e.closest('[role=menu],[aria-disabled=true]')) continue;
+    const only = e.parentElement.querySelectorAll('button,a,[role=button],[role=tab]').length === 1; const row = only ? e.parentElement.parentElement : e.parentElement; const box = only ? e.parentElement : e;
+    const face = [e, box].map((x) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.borderBottomColor].join(); }).join();
+    const key = `${only}${e.tagName}${Math.round(r.height)}`; const list = rows.get(row) || rows.set(row, new Map()).get(row); list.set(key, [...(list.get(key) || []), [e, face]]);
+  }
+  for (const list of rows.values()) for (const row of list.values()) {
+    if (row.length < 3 || row.some(([e]) => /, sorted (a|de)scending/.test(e.textContent)) || row.some(([e]) => SAID.some((k) => ![null, 'false'].includes(e.getAttribute(k)) || e.parentElement.hasAttribute(k)) || e.matches(':hover'))) continue;
+    const odd = row.filter(([, face]) => row.filter(([, other]) => other === face).length === 1); if (odd.length === 1 && !filled(odd[0][0]) && !/grab/.test(getComputedStyle(odd[0][0]).cursor) && new Set(row.map(([, face]) => face)).size === 2) say('picked, but only by colour', odd[0][0]);
+  }
   for (let i = 0; i < controls.length; i += 1) for (let j = i + 1; j < controls.length; j += 1) {
     const [a, p] = controls[i]; const [b, q] = controls[j]; if (a.contains(b) || b.contains(a) || a.closest('[data-sync-badge]') || b.closest('[data-sync-badge]')) continue; // the save dot sits on your picture
     const m = seenIn(a.parentElement); const n = seenIn(b.parentElement); // only what is really on screen
