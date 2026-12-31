@@ -8,7 +8,6 @@
  */
 import { validateExportKit } from '../../../supabase/functions/_shared/kitShape.js';
 import { registerExportKit } from './registry.js';
-import { WORDS_ONLY } from '../../utils/excel/excel-cell-words.ts';
 
 // What a column of their sheet can be filled with. The kit needs each once;
 // what they do not match is added after their columns with the usual header.
@@ -92,7 +91,7 @@ function cellText(value) {
 export async function readSheetHeaders(bytes) {
   const { default: ExcelJS } = await import('exceljs');
   const { loadWorkbook } = await import('../../utils/excel/loadWorkbook.js');
-  const book = await loadWorkbook(ExcelJS, bytes, WORDS_ONLY);
+  const book = await loadWorkbook(ExcelJS, bytes);
   const sheet = book.worksheets.find((ws) => ws.state !== 'hidden' && ws.state !== 'veryHidden' && ws.actualRowCount > 0);
   if (!sheet) return [];
   let fallback = [];

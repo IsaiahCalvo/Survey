@@ -1,5 +1,4 @@
 import ExcelJS from 'exceljs';
-import { WORDS_ONLY } from './excel/excel-cell-words.ts';
 import { excelPages } from './excel/excel-pages.ts';
 import { loadWorkbook } from './excel/loadWorkbook.js';
 import { ArchiveLimitError, safeUnzip } from './visio/safe-unzip.ts';
@@ -11,7 +10,7 @@ export async function workbookToPdf(data) {
   try {
     // Check compressed and expanded sizes before ExcelJS parses the package.
     safeUnzip(data);
-    workbook = await loadWorkbook(ExcelJS, data, WORDS_ONLY);
+    workbook = await loadWorkbook(ExcelJS, data);
   } catch (error) {
     if (error instanceof ArchiveLimitError) throw error;
     // Excel keeps a locked workbook, and the old .xls kind, in another wrapper.
