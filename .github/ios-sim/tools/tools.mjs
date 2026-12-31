@@ -27,8 +27,14 @@ export async function walk(hand, { only, word = "Page" } = {}) {
     }
   };
   const find = (name, last = false) => ask(`find(${JSON.stringify(name)}, ${last})`);
+  // The keys can take over a second to come. Until then the window stands still
+  // where it will not stay, and the keyboard's own tick comes up on that spot.
+  const keys = async () => {
+    for (const end = Date.now() + 4000; Date.now() < end && (await ask("typing()")) && !(await ask("keys()"));) await wait(200);
+  };
   /** A button that has come to rest: a strip scrolls to it, and a window with a field slides up with the keys. */
   const rested = async (name, last, why = `no button "${name}"`) => {
+    await keys();
     let was = await until(() => find(name, last), why);
     return until(async () => {
       await wait(250);
