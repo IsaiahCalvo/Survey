@@ -156,11 +156,11 @@
    `right` is its place at once (what the viewer's band re-fit measures), the
    transform is only the way there and back. */
 @media (min-width: 1280px) {
-  #root:has(#survey-rail-panel:not(.is-collapsed)) .props-panel-dock {
+  [data-viewer-scope]:has(#survey-rail-panel:not(.is-collapsed)) .props-panel-dock {
     right: 368px;
     animation: props-dock-aside var(--motion-panel) var(--ease-out);
   }
-  #root:has(#survey-rail-panel[data-rail-leaving]) .props-panel-dock {
+  [data-viewer-scope]:has(#survey-rail-panel[data-rail-leaving]) .props-panel-dock {
     animation: props-dock-home var(--motion-panel) var(--ease-out);
   }
 }

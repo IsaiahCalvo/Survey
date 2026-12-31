@@ -402,76 +402,11 @@
   color: var(--danger-text);
 }
 
-/* ---- the recorder line -------------------------------------------------- */
+/* ---- the recorder folds open under the note ------------------------------ */
 
-.survey-media-recorder {
-  min-height: 40px;
-  padding: 4px 4px 4px 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--panel-well);
-  border-radius: 8px;
-}
-
-.survey-media-recorder__dot {
-  width: 10px;
-  height: 10px;
-  flex: 0 0 10px;
-  background: var(--text-3);
-  border-radius: 50%;
-}
-
-.survey-media-recorder__dot.is-live {
-  background: var(--danger);
-  animation: surveyMediaRecPulse 1.2s ease-in-out infinite;
-}
-
-@keyframes surveyMediaRecPulse {
-  50% { opacity: 0.35; }
-}
-
-.survey-media-recorder__time {
-  color: var(--text-1);
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.survey-media-recorder__label {
-  flex: 1;
-  min-width: 0;
-  color: var(--text-3);
-  font-size: 12px;
-}
-
-.survey-media-recorder__cancel,
-.survey-media-recorder__stop {
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.survey-media-recorder__cancel {
-  color: var(--text-1);
-  background: transparent;
-}
-
-.survey-media-recorder__stop {
-  color: #fff;
-  background: var(--danger-fill);
-}
-
-.survey-media-recorder__stop:disabled {
-  /* The shared off look (states.css section 6) on the ink; a filled
-     button also gives up its red fill. No opacity (owner 2026-10-06). */
-  background: var(--disabled-fill);
-}
+/* Its 8px stands inside the fold, so the lines below never step. */
+.survey-marker-notes__recorder { margin-top: -8px; }
+.survey-marker-notes__recorder .survey-media-recorder { margin-top: 8px; }
 
 /* ---- Upload media menu: phone action sheet ------------------------------ */
 
@@ -556,7 +491,7 @@
   width: 200px;
   padding: 4px;
   display: grid;
-  background: var(--surface-3);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
@@ -739,8 +674,7 @@
 @media (prefers-reduced-motion: reduce) {
   .survey-media-sheet,
   .survey-media-sheet-backdrop,
-  .survey-media-viewer,
-  .survey-media-recorder__dot.is-live {
+  .survey-media-viewer {
     animation: none;
   }
 }

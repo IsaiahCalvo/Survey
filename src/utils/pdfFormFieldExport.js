@@ -52,6 +52,7 @@ import {
   setFontAndSize,
   showText,
 } from 'pdf-lib';
+import { splitPickedRows } from '../components/pdfjsFormLocalValueGuard.js';
 import { autoMultilineFontSize } from '../components/pdfjsFormTextSizing.js';
 import { keepTagInSight } from './pdfPagePresentation.js';
 import {
@@ -490,7 +491,7 @@ export const applyFormFieldValuesToPdfDoc = (pdfDoc, entries = [], { fallbacks =
       } else if (field instanceof PDFDropdown || field instanceof PDFOptionList) {
         const text = entry.value == null ? '' : String(entry.value);
         if (text === '') field.clear();
-        else field.select(text);
+        else field.select(field instanceof PDFOptionList ? splitPickedRows(text) : text);
       } else if (!writeRawFieldValue(pdfDoc, widgetDict, entry)) {
         recordFormSkip(diagnostics, 'unsupported-field-type');
         return;

@@ -18,7 +18,9 @@
   max-height: min(560px, calc(100vh - 24px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--surface-3);
+  /* The other menus' fill: in dark, --border on --surface-3 is the same grey,
+     so every line in the card was lost. */
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md, 8px);
   box-shadow: var(--shadow-popover);
@@ -48,12 +50,6 @@
   font-size: 12px;
   color: var(--text-3);
 }
-
-.sheet-sync-section {
-  padding: 12px 16px;
-  border-top: 1px solid var(--border);
-}
-.sheet-sync-section:last-child { padding-bottom: 16px; }
 
 /* One service: logo, name, who is signed in. */
 .sheet-sync-service {
@@ -193,7 +189,7 @@
   padding: 10px 12px;
   margin-top: 8px;
   border-radius: var(--radius-sm, 6px);
-  background: var(--surface-2);
+  background: var(--surface-1);
 }
 .sheet-sync-item__title { margin: 0 0 4px; font-size: 13px; color: var(--text-1); overflow-wrap: anywhere; }
 /* anywhere: a value with no spaces (a pasted link, a long code) wraps
@@ -237,9 +233,10 @@
 .drive-connect-words > p { margin: 0; }
 
 .sheet-sync-skeleton {
+  display: block;
   height: 12px;
   border-radius: 4px;
-  background: var(--surface-2);
+  background: var(--surface-3);
   margin: 4px 0;
 }
 .sheet-sync-skeleton.is-short { width: 60%; }
@@ -255,7 +252,7 @@
 /* In a window its words and buttons stand under the title, not further in. */
 [data-dialog-overlay] .sheet-sync-body { padding: 12px 0 0; }
 [data-dialog-overlay] .sheet-sync-link-file { margin-inline: 0; }
-.sheet-sync-body .sheet-sync-note:first-child { margin-top: 0; }
+.sheet-sync-body > :is(.sheet-sync-note, .sheet-sync-code, .sheet-sync-item):first-child { margin-top: 0; }
 .sheet-sync-service-block + .sheet-sync-service-block { padding-top: 12px; }
 
 .sheet-sync-file {
@@ -301,10 +298,22 @@
   .sheet-sync-icon-btn--quiet:hover { background: var(--hover); color: var(--text-1); }
 }
 .sheet-sync-icon-btn--quiet[aria-expanded='true'] { background: var(--hover); color: var(--text-1); }
+/* The keyboard is up (its code, a pasted link): no taller than the room over
+   it, or the title went off the top of a phone. The rest scrolls. */
+html[data-keyboard-open] .sheet-sync-panel {
+  max-height: min(560px, calc(100dvh - var(--keyboard-inset, 0px) - 24px));
+}
+
 /* A finger needs more than 28px: the "More" button on phones and tablets. */
 @media (pointer: coarse) {
   .sheet-sync-icon-btn--quiet { height: 40px; width: 40px; min-width: 40px; margin-right: -6px; }
-  .sheet-sync-code input { height: 40px; }
+  .sheet-sync-panel :is(.sheet-sync-btn, .sheet-sync-code input) { min-height: 44px; }
+  .sheet-sync-panel .sheet-sync-row > .sheet-sync-icon-btn { width: 44px; min-width: 44px; }
+  .sheet-sync-panel :is(.sheet-sync-folder, .sheet-sync-menu__item) { min-height: 44px; }
+  /* A word a finger presses: 44px to press, the same size to look at. No wider
+     than the word: past the card's edge it let the card scroll sideways. */
+  .sheet-sync-panel :is(.sheet-sync-link, .sheet-sync-crumb) { position: relative; }
+  .sheet-sync-panel :is(.sheet-sync-link, .sheet-sync-crumb)::after { content: ''; position: absolute; inset: -13px 0; }
 }
 
 .sheet-sync-menu {
@@ -314,7 +323,7 @@
   z-index: 1;
   min-width: 160px;
   padding: 4px;
-  background: var(--surface-3);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm, 6px);
   box-shadow: var(--shadow-popover);
@@ -368,6 +377,7 @@
   font-size: 12px;
   color: var(--text-2);
 }
+.sheet-sync-place > .sheet-sync-link { text-align: left; }
 .sheet-sync-place > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .sheet-sync-place + .sheet-sync-btn--block { margin-top: 10px; }
 

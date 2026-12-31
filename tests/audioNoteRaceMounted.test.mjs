@@ -16,7 +16,7 @@ async function components() {
     import {useState, useEffect, useLayoutEffect, useCallback, useRef} from '${import.meta.resolve('react')}';
     import {AUDIO_NOTE_BADGE_SVG, AUDIO_NOTE_BITRATE, AUDIO_NOTE_MAX_MS, AUDIO_NOTE_OPEN_EVENT, AUDIO_NOTE_PLAY_EVENT,
       audioNoteItem, audioNoteProblem, formatAudioDuration, setPlayingAudioNote} from '${new URL('../src/utils/audioNote.js', import.meta.url)}';
-    function DialogCard({open,children,footer}) { return open ? <div>{children}{footer}</div> : null; }
+    function DialogCard({open,children,footer,onClose}) { window.closeDialog = onClose; return open ? <div>{children}{footer}</div> : null; }
     const Icon = () => null;
     const usePhoneLayout = () => false, AudioNoteSheet = () => null;
     const showToast = message => window.warnings.push(message);
@@ -43,6 +43,8 @@ async function fixture(t) {
     state = 'inactive';
     constructor() { recorders.push(this); }
     start() { this.state = 'recording'; }
+    pause() { this.state = 'paused'; }
+    resume() { this.state = 'recording'; }
     stop() { this.state = 'inactive'; }
   };
   const decode = Promise.withResolvers();
@@ -194,7 +196,7 @@ test('while recording, New audio note has one Cancel', async (t) => {
   await f.render(AudioNoteDialog, { open: true, onSubmit() {}, onCancel() {} });
   await act(async () => document.querySelector('[data-audio-note-record]').click());
   const names = [...document.querySelectorAll('button')].map((button) => button.textContent);
-  assert.ok(names.includes('Stop'));
+  assert.ok(names.includes('Pause') && names.includes('End recording'));
   assert.equal(names.filter((name) => name === 'Cancel').length, 1);
 });
 
@@ -217,6 +219,46 @@ async function leftTake(t, { keepOnLeave, ms }) {
   assert.equal(open.stopped(), true);
   return clips;
 }
+
+// KAL-1081: Pause, as on a walk in Walkthru.
+test('a pause is in neither the clock nor the clip', async t => {
+  const { render, requests, recorders } = await fixture(t);
+  let mic;
+  const clips = [];
+  function Recorder() { mic = useAudioRecorder({ onRecorded: (file, durationMs) => clips.push(durationMs) }); return null; }
+  let now = 1_000_000;
+  t.mock.method(Date, 'now', () => now);
+  await render(Recorder);
+  await act(async () => { const pending = mic.start(); requests[0].resolve(stream()); await pending; });
+  recorders[0].ondataavailable({ data: new Blob(['said']) });
+  now += 4000;
+  await act(async () => mic.pause());
+  assert.equal(mic.state, 'paused');
+  assert.equal(recorders[0].state, 'paused');
+  assert.equal(mic.elapsedMs, 4000);
+  now += 60_000;
+  await act(async () => mic.resume());
+  assert.equal(mic.state, 'recording');
+  now += 3000;
+  await act(async () => mic.pause());
+  now += 9000;
+  await act(async () => { mic.stop(); recorders[0].onstop(); });
+  assert.equal(mic.state, 'idle');
+  assert.deepEqual(clips, [7000]);
+});
+
+test('closing New audio note while it is paused ends the take and keeps the window', async t => {
+  const { render, requests, recorders } = await fixture(t);
+  let cancelled = 0;
+  await render(AudioNoteDialog, { open: true, onSubmit() {}, onCancel() { cancelled += 1; } });
+  await act(async () => { document.querySelector('[data-audio-note-record]').click(); requests[0].resolve(stream()); });
+  const press = (name) => act(async () => [...document.querySelectorAll('button')].find((button) => button.textContent === name).click());
+  await press('Pause');
+  assert.ok([...document.querySelectorAll('button')].some((button) => button.textContent === 'Resume'));
+  await act(async () => window.closeDialog());
+  assert.equal(recorders[0].state, 'inactive');
+  assert.equal(cancelled, 0);
+});
 
 test('a recording left behind when its panel closes is kept', async t => {
   assert.deepEqual(await leftTake(t, { keepOnLeave: true, ms: 5000 }), [{ durationMs: 5000, how: { left: true } }]);

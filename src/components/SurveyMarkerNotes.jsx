@@ -34,6 +34,8 @@ import { SurveyAudioRecorderBar, SurveyMediaUploadTile, useAudioRecorder } from 
 import { useTooltip } from './Tooltip';
 import { revealInSheet } from '../mobile/useMobileSheetMotion.js';
 import { revealInOwnScroller } from '../utils/revealInOwnScroller.js';
+import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
+import Expander from './Expander.jsx';
 import './surveyMarkerNotes.css';
 
 const SAVED_TICK_MS = 1600;
@@ -417,16 +419,23 @@ export default function SurveyMarkerNotes({
   } : {};
   const hasMedia = items.length > 0 || pending.length > 0;
 
-  // The recorder's Stop button and a file just added open under the note, which
+  // The recorder's buttons and a file just added open under the note, which
   // can be the last line on screen: bring them into view.
   const notesRef = useRef(null);
   const recording = recorder.state !== 'idle';
   const adding = pending.length > 0;
   useEffect(() => {
-    if (!recording && !adding) return;
+    if (!recording && !adding) return undefined;
     const block = notesRef.current;
-    if (variant === 'desktop') revealInOwnScroller(block);
-    else revealInSheet(block);
+    const reveal = () => (variant === 'desktop' ? revealInOwnScroller(block) : revealInSheet(block));
+    reveal();
+    if (!recording) return undefined;
+    // The recorder folds open: the rail's list follows its foot down, and the
+    // phone's sheet makes room once it is whole.
+    const growing = variant === 'desktop' && typeof ResizeObserver === 'function' ? new ResizeObserver(reveal) : null;
+    growing?.observe(block);
+    const whole = setTimeout(() => { growing?.disconnect(); reveal(); }, prefersReducedMotion() ? 0 : MOTION_MS.collapse);
+    return () => { growing?.disconnect(); clearTimeout(whole); };
   }, [recording, adding, variant]);
 
   return (
@@ -453,7 +462,9 @@ export default function SurveyMarkerNotes({
           />
         ) : null}
       />
-      <SurveyAudioRecorderBar recorder={recorder} />
+      <Expander open={recording} className="survey-marker-notes__recorder">
+        <SurveyAudioRecorderBar recorder={recorder} />
+      </Expander>
       {/* Thumbnails only once there is media: no empty strip, no heading. */}
       {hasMedia ? (
         <SurveyMediaStrip

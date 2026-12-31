@@ -949,6 +949,13 @@ const ICON_RENDERERS = {
       </svg>
     ),
 
+    // Pause a recording. The sides stand as wide as Play's triangle.
+    pause: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <path d="M7 6.5A1 1 0 0 1 8 5.5H9.5A1 1 0 0 1 10.5 6.5V17.5A1 1 0 0 1 9.5 18.5H8A1 1 0 0 1 7 17.5ZM13.5 6.5A1 1 0 0 1 14.5 5.5H16A1 1 0 0 1 17 6.5V17.5A1 1 0 0 1 16 18.5H14.5A1 1 0 0 1 13.5 17.5Z" fill={color} />
+      </svg>
+    ),
+
     stop: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
         <rect x="7.5" y="7.5" width="9" height="9" rx="1" fill={color} stroke={color} strokeWidth={ICON_STROKE_WIDTH} strokeLinejoin="round" />

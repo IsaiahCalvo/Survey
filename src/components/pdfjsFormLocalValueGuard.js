@@ -22,7 +22,7 @@ export function forgetEchoedFormValues(localDirtyValues, shown) {
 export function pdfFormFieldFileValue(widget) {
   if (widget?.checkBox) return widget.fieldValue === widget.exportValue && widget.fieldValue !== 'Off';
   if (widget?.radioButton) return widget.fieldValue != null && widget.fieldValue === widget.buttonValue;
-  const value = Array.isArray(widget?.fieldValue) ? widget.fieldValue[0] : widget?.fieldValue;
+  const value = Array.isArray(widget?.fieldValue) ? joinPickedRows(widget.fieldValue) : widget?.fieldValue;
   return value == null ? '' : String(value);
 }
 
@@ -41,4 +41,33 @@ export function formValuesBackToFile(shown, saved, fileValues) {
     for (const [other, info] of fileValues) if (info.group === own.group && !saved.has(other)) back.add(other);
   }
   return [...back].map((id) => ({ fieldId: id, value: fileValues.get(id).value }));
+}
+
+/**
+ * A list box that takes more than one row keeps them as one saved answer, a row
+ * to a line. Only its first row used to be saved, so the others were gone the
+ * next time the document opened and in the exported PDF.
+ */
+export const joinPickedRows = (rows) => rows.filter((row) => row != null).join('\n');
+export const splitPickedRows = (value) => (value == null || value === '' ? [] : String(value).split('\n'));
+
+const takesManyRows = (control) => control?.tagName === 'SELECT' && control.multiple === true;
+
+/** What a text, drop-down or list field holds now, as it is saved. */
+export function formControlValue(control) {
+  return takesManyRows(control)
+    ? joinPickedRows(Array.from(control.selectedOptions, (option) => option.value))
+    : control.value;
+}
+
+/** Shows a saved answer in a text, drop-down or list field. */
+export function showFormControlValue(control, value) {
+  const want = value == null ? '' : String(value);
+  if (formControlValue(control) === want) return;
+  if (!takesManyRows(control)) {
+    control.value = want;
+    return;
+  }
+  const rows = new Set(splitPickedRows(want));
+  for (const option of control.options) option.selected = rows.has(option.value);
 }

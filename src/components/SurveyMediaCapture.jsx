@@ -9,6 +9,7 @@ import { watchLightPopover } from './dismissRules';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import { showToast } from '../utils/toast';
 import { useTooltip } from './Tooltip';
+import './SurveyAudioRecorderBar.css';
 
 const isIOS = () => {
   if (typeof navigator === 'undefined') return false;
@@ -49,9 +50,13 @@ const KEPT_TAKE_MS = 1000;
 // The device's main pointer is a finger.
 const isPhoneOrTablet = () => Boolean(window.matchMedia?.('(pointer: coarse), (hover: none)')?.matches);
 
+// How long a take has recorded, its pauses left out.
+const takenMs = ({ startedAt, pausedAt, pausedMs }) => (startedAt ? (pausedAt || Date.now()) - startedAt - pausedMs : 0);
+
 /**
  * The in-app recorder. `onRecorded(file, durationMs)` gets the finished clip;
- * cancel() discards it. The microphone is released on stop, cancel and unmount.
+ * cancel() discards it. pause() holds the take and resume() goes on with it:
+ * the time between is in neither the clip nor `elapsedMs`. The microphone is released on stop, cancel and unmount.
  * keepOnLeave: closing the panel ends the take and keeps it (one second or
  * more), as `onRecorded(file, durationMs, { left: true })`.
  */
@@ -59,7 +64,7 @@ const isPhoneOrTablet = () => Boolean(window.matchMedia?.('(pointer: coarse), (h
 // Survey agent's mic pulses with it).
 // bitsPerSecond: an optional bitrate (the Audio note tool keeps clips small).
 export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 0, keepOnLeave = false }) {
-  const [state, setState] = useState('idle'); // 'idle' | 'starting' | 'recording'
+  const [state, setState] = useState('idle'); // 'idle' | 'starting' | 'recording' | 'paused'
   const [elapsedMs, setElapsedMs] = useState(0);
   const sessionRef = useRef(null);
   const onRecordedRef = useRef(onRecorded);
@@ -90,7 +95,7 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
       showToast('This device cannot record audio here.', 'warn');
       return;
     }
-    const session = { cancelled: false, chunks: [], startedAt: 0, timer: 0, stream: null, recorder: null };
+    const session = { cancelled: false, chunks: [], startedAt: 0, pausedAt: 0, pausedMs: 0, timer: 0, stream: null, recorder: null };
     sessionRef.current = session;
     setState('starting');
     setElapsedMs(0);
@@ -130,7 +135,7 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
       session.finished = true;
       // A mic cut off by a call ends the recorder too, before its own event.
       if (session.stream?.getTracks?.().some((track) => track.readyState === 'ended')) session.interrupted = true;
-      const durationMs = Date.now() - session.startedAt;
+      const durationMs = takenMs(session);
       release(session);
       if (sessionRef.current !== session) return;
       sessionRef.current = null;
@@ -166,14 +171,34 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
     catch { recorder.onerror(); return; }
     session.streamShown = true;
     onStreamRef.current?.(session.stream);
-    session.timer = window.setInterval(() => setElapsedMs(Date.now() - session.startedAt), 250);
+    session.timer = window.setInterval(() => setElapsedMs(takenMs(session)), 250);
     setState('recording');
   }, [release, stop, bitsPerSecond]);
+
+  const pause = useCallback(() => {
+    const session = sessionRef.current;
+    if (session?.recorder?.state !== 'recording') return;
+    try { session.recorder.pause(); }
+    catch { return; }
+    session.pausedAt = Date.now();
+    setElapsedMs(takenMs(session));
+    setState('paused');
+  }, []);
+
+  const resume = useCallback(() => {
+    const session = sessionRef.current;
+    if (session?.recorder?.state !== 'paused') return;
+    try { session.recorder.resume(); }
+    catch { return; }
+    session.pausedMs += Date.now() - session.pausedAt;
+    session.pausedAt = 0;
+    setState('recording');
+  }, []);
 
   // A phone freezes or mutes a page put in the background: end the take there
   // rather than run a timer over silence. A computer keeps recording.
   useEffect(() => {
-    if (state !== 'recording' || !isPhoneOrTablet()) return undefined;
+    if ((state !== 'recording' && state !== 'paused') || !isPhoneOrTablet()) return undefined;
     const onHide = () => {
       if (document.visibilityState !== 'hidden' || !sessionRef.current) return;
       sessionRef.current.interrupted = true;
@@ -197,7 +222,7 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
   useEffect(() => () => {
     const session = sessionRef.current;
     if (!session) return;
-    if (keepOnLeaveRef.current && session.startedAt && Date.now() - session.startedAt >= KEPT_TAKE_MS) {
+    if (keepOnLeaveRef.current && takenMs(session) >= KEPT_TAKE_MS) {
       session.left = true;
       stop(); // its own `finish` hands the take over
       return;
@@ -208,27 +233,38 @@ export function useAudioRecorder({ onRecorded, onStream = null, bitsPerSecond = 
     release(session);
   }, [release, stop]);
 
-  return { state, elapsedMs, start, stop, cancel };
+  return { state, elapsedMs, start, pause, resume, stop, cancel };
 }
 
-/** The recorder's line: a red dot, the timer, Cancel and Stop. A window that
- * has its own Cancel (New audio note) takes `ownCancel={false}`: one Cancel. */
+/** The recorder: a red dot, the clock and Cancel, over Pause and End recording,
+ * the same two as a walk's recording in Walkthru. A window that has its own
+ * Cancel (New audio note) takes `ownCancel={false}`: one Cancel. A bar that
+ * folds shut keeps what it last showed until it is gone. */
 export function SurveyAudioRecorderBar({ recorder, ownCancel = true }) {
-  if (recorder.state === 'idle') return null;
+  const lastRef = useRef(null);
+  if (recorder.state !== 'idle') lastRef.current = { state: recorder.state, elapsedMs: recorder.elapsedMs };
+  const shown = lastRef.current;
+  if (!shown) return null;
+  const paused = shown.state === 'paused';
+  const starting = shown.state === 'starting';
   return (
-    <div className="survey-media-recorder" role="group" aria-label="Recording audio" data-testid="survey-media-recorder">
-      <span className={`survey-media-recorder__dot${recorder.state === 'recording' ? ' is-live' : ''}`} aria-hidden="true" />
-      <span className="survey-media-recorder__time" aria-live="off">{formatMediaDuration(recorder.elapsedMs)}</span>
-      <span className="survey-media-recorder__label">{recorder.state === 'recording' ? 'Recording' : 'Starting microphone'}</span>
-      {ownCancel && <button type="button" className="survey-media-recorder__cancel" onClick={recorder.cancel}>Cancel</button>}
-      <button
-        type="button"
-        className="survey-media-recorder__stop"
-        disabled={recorder.state !== 'recording'}
-        onClick={recorder.stop}
-      >
-        Stop
-      </button>
+    <div className="survey-media-recorder" role="group" aria-label="Recording audio" data-testid="survey-media-recorder" data-state={shown.state}>
+      <div className="survey-media-recorder__line">
+        <span className={`survey-media-recorder__dot${shown.state === 'recording' ? ' is-live' : ''}`} aria-hidden="true" />
+        <span className="survey-media-recorder__time" aria-live="off">{formatMediaDuration(shown.elapsedMs)}</span>
+        <span className="survey-media-recorder__label" role="status">{starting ? 'Starting microphone' : paused ? 'Paused' : 'Recording'}</span>
+        {ownCancel && <button type="button" className="hub-btn hub-btn--tertiary survey-media-recorder__cancel" onClick={recorder.cancel}>Cancel</button>}
+      </div>
+      <div className="survey-media-recorder__actions">
+        <button type="button" className="hub-btn survey-media-recorder__pause" disabled={starting} onClick={paused ? recorder.resume : recorder.pause}>
+          <Icon name={paused ? 'play' : 'pause'} size={18} color="currentColor" />
+          {paused ? 'Resume' : 'Pause'}
+        </button>
+        <button type="button" className="hub-btn hub-btn--primary is-danger survey-media-recorder__stop" disabled={starting} onClick={recorder.stop}>
+          <Icon name="stop" size={18} color="currentColor" />
+          End recording
+        </button>
+      </div>
     </div>
   );
 }

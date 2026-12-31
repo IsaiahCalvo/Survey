@@ -44,6 +44,13 @@ export function getPdfjsFormTextSizing(widget) {
   };
 }
 
+/** The size of a list box's rows (page units). Auto (size 0) is 12, as Acrobat's. */
+export function listBoxFontSize(widget) {
+  if (widget?.fieldType !== 'Ch' || widget?.combo === true) return null;
+  const size = Number(widget.defaultAppearanceData?.fontSize);
+  return Number.isFinite(size) && size > 0 ? size : AUTO_MULTILINE_MAX_FONT_SIZE;
+}
+
 /**
  * Shrink a multiline widget's font until its wrapped text stops overflowing its
  * own box.
