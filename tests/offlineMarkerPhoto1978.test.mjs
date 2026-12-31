@@ -193,7 +193,11 @@ test('the rail reports attachment from marker state while the marker ref is stal
 
 test('the marker notes keep an offline pick, and the rail uploads it when the signal returns', () => {
   const notes = readFileSync(new URL('../src/components/SurveyMarkerNotes.jsx', import.meta.url), 'utf8');
-  assert.match(notes, /if \(isWaitForSignalError\(error\)\) \{\s*\/\/[^\n]*\n[^\n]*\n\s*const \{ onDevice \} = await keepMarkerMedia\(\{ documentId, markerId, file, kind, durationMs \}\);/);
+  // Kept from the moment it is picked (tests/photoWhileSending1053.test.mjs runs it); the notes say that it waits.
+  assert.match(notes, /sendMarkerMedia\(\{\s*documentId,\s*markerId,\s*file,\s*kind,\s*durationMs,/);
+  assert.match(notes, /\.then\(\(\{ waiting: waits, onDevice, error \}\) => \{\s*finish\(\);\s*if \(waits\) \{/);
+  const sending = readFileSync(new URL('../src/services/waitingMarkerMedia.js', import.meta.url), 'utf8');
+  assert.match(sending, /const copy = holdSurveyMediaWhileSending\([\s\S]*?if \(!isWaitForSignalError\(error\)\) \{ void copy\.sent\(\); throw error; \}\s*const \{ onDevice \} = await copy\.wait\(\);/);
   assert.match(notes, /useWaitingMedia\(documentId, markerId\)/);
   const rail = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');
   assert.match(rail, /flushSurveyMediaUploads\(documentId, \{[\s\S]*?upload: sendWaitingMedia,/);

@@ -7,11 +7,12 @@
  * anywhere in the app, so work done offline does not wait for someone to open
  * that same document again (KAL-1037).
  */
+import { flushSync } from 'react-dom';
 import {
   buildNoteWithMedia, buildSurveyMediaPath, getSurveyMediaUserId, normalizeMediaMime, normalizeNoteMedia,
   preparePhotoForUpload, uploadSurveyMedia,
 } from './surveyMediaService.js';
-import { flushSurveyMediaUploads, listQueuedDocuments, listQueuedSurveyMedia, queueSurveyMediaUpload } from './surveyMediaUploadQueue.js';
+import { flushSurveyMediaUploads, holdSurveyMediaWhileSending, isWaitForSignalError, listQueuedDocuments, listQueuedSurveyMedia, queueSurveyMediaUpload } from './surveyMediaUploadQueue.js';
 import { deleteSurveyMediaOrQueue } from './surveyMediaDeleteQueue.js';
 import { lineMediaAnswer, lineMediaOf } from './lineMedia.js';
 import { heldOfflineCopy } from './offlineDocuments.js';
@@ -25,6 +26,33 @@ import { serverRow, unsentDocuments } from './offlineMarksSender.js';
 export async function keepMarkerMedia({ line = null, ...file }) {
   const actorId = await getSurveyMediaUserId();
   return queueSurveyMediaUpload({ ...file, meta: { actorId, ...(line ? { line } : {}) } });
+}
+
+/**
+ * Sends a file now, with a copy on this device until it is on its marker
+ * (KAL-1053): the app can close in the middle of a slow upload.
+ *   updateNote(patch)   changes the marker's note; patch(note) gives the new one
+ * -> { ref }, or { waiting: true, onDevice, error } when it waits for a signal.
+ * Throws when the file was refused.
+ */
+export async function sendMarkerMedia({ line = null, updateNote, onProgress, ...file }, { upload = uploadSurveyMedia } = {}) {
+  const actorId = await getSurveyMediaUserId();
+  const copy = holdSurveyMediaWhileSending({ ...file, meta: { actorId, ...(line ? { line } : {}) } });
+  let ref;
+  try {
+    ref = await upload({ ...file, onProgress, mediaId: copy.mediaId });
+  } catch (error) {
+    if (!isWaitForSignalError(error)) { void copy.sent(); throw error; }
+    const { onDevice } = await copy.wait();
+    return { waiting: true, onDevice, error };
+  }
+  const named = line ? { ...ref, lineId: line.id, ...(line.name ? { name: line.name } : {}) } : ref;
+  let placed = false;
+  flushSync(() => updateNote((note) => { placed = true; return noteWithRef(note, named); }));
+  // The document was closed, or the marker deleted, while it went: the queue
+  // puts it on the marker, as for any file that waited.
+  if (placed) void copy.sent(); else await copy.wait();
+  return { ref: named };
 }
 
 /** The patch that puts a sent file on its marker's note, once. */

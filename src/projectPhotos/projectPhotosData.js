@@ -20,7 +20,7 @@ import {
 import {
   PHOTO_COLUMNS, deviceOnline, flushWaitingProjectPhotos, listWaitingProjectPhotos, mergeWaitingPhotos,
   deleteWaitingProjectPhotos, isWaitingPhotoDeleted, onWaitingPhotoUploaded, pendingPhotoRow, photoQueueId,
-  queueProjectPhoto, sendProjectPhoto,
+  holdProjectPhotoWhileSending, sendProjectPhoto,
 } from './projectPhotosOffline.js';
 const SIGNED_SECONDS = 3600;
 const urlCache = new Map(); // path -> { url, until }
@@ -360,6 +360,9 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     if (!photoMimeAllowed(mime) || !width || !height) return prepared.noReader ? { error: prepared.noReader } : unreadable;
     if (blob.size > PHOTO_MAX_BYTES) return { error: `"${file?.name || 'This photo'}" is over 10 MB.` };
     const id = newId();
+    const copy = holdProjectPhotoWhileSending({
+      projectId, photoId: id, itemId: itemId || null, blob, mime, width, height, uploadedBy: await sessionUserId(client),
+    });
     const sent = deviceOnline()
       ? await sendProjectPhoto(client, { projectId, photoId: id, blob, mime, width, height })
       : { error: 'offline', noSignal: true };
@@ -367,16 +370,14 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
       // No signal: keep it on this device (same id, so a file the try did
       // store is found again), show it now, upload on reconnect.
       try {
-        const row = await queueProjectPhoto({
-          projectId, photoId: id, itemId: itemId || null, blob, mime, width, height, uploadedBy: await sessionUserId(client),
-        });
+        const row = await copy.wait();
         await refreshWaiting();
         return { photo: row, queued: true };
       } catch (e) {
         return { error: e?.message || sent.error };
       }
     }
-    if (sent.error) return { error: sent.error };
+    if (sent.error) { void copy.sent(); return { error: sent.error }; }
     const data = sent.row;
     const path = data.path;
     if (visit.active) {
@@ -390,8 +391,9 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     }
     if (itemId) {
       const linked = await link([id], itemId);
+      void copy.sent();
       if (linked.error) return { photo: data, error: 'The photo is in the project gallery. It was not attached to the item. ' + linked.error };
-    }
+    } else void copy.sent();
     return { photo: data };
   }, [client, live, projectId, refreshWaiting, signFor, visit, link]);
 

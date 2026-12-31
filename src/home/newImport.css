@@ -100,7 +100,7 @@
   .new-import__pick { height: 36px; }
   .new-import__pick > select { inset: -5px 0; height: 46px; }
   .new-import__back, .new-import__transfer > input, .new-import__button { height: 44px; }
-  .new-import__transfer > input { font-size: 16px; }
+  .new-import__transfer > input { font-size: var(--touch-field-size, 16px); }
   .new-import__row { min-height: 44px; }
   .new-import__bar > a { padding: 14px 0 14px 12px; }
 }

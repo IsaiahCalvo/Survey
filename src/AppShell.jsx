@@ -4384,6 +4384,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 aria-label="Paper"
                 aria-haspopup="dialog"
                 aria-expanded={open}
+                aria-pressed={on}
                 data-paper-overlay-toggle="true"
                 {...chromeTip(open ? undefined : 'Paper', tipSide)}
                 {...viewLook(labelled, on || open)}
@@ -4404,6 +4405,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 aria-label="Thin PDF lines"
                 aria-haspopup="dialog"
                 aria-expanded={open}
+                aria-pressed={on}
                 data-thin-lines-toggle="true"
                 {...chromeTip(open ? undefined : 'Thin PDF lines', tipSide)}
                 {...viewLook(labelled, on || open)}
@@ -4425,6 +4427,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 aria-label="Page grid"
                 aria-haspopup="dialog"
                 aria-expanded={open}
+                aria-pressed={on}
                 data-page-grid-toggle="true"
                 {...chromeTip(open ? undefined : 'Page grid', tipSide)}
                 {...viewLook(labelled, on || open)}
@@ -4463,6 +4466,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 aria-label="Snapping"
                 aria-haspopup="dialog"
                 aria-expanded={open}
+                aria-pressed={on}
                 data-snapping-toggle="true"
                 {...chromeTip(open ? undefined : 'Snapping', tipSide)}
                 {...viewLook(labelled, on || open)}

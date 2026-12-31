@@ -1,3 +1,6 @@
+kv-quick-hand.woff2 ("KV Quick Hand") is a changed version of Mrs Saint Delafield, made by
+scripts/build-signature-quick-hand.py and under the same licence:
+
 Copyright (c) 2011 Alejandro Paul (sudtipos@sudtipos.com), 
 with Reserved Font Name "Mrs Saint Delafield"
 

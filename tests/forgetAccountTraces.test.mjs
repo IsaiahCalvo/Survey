@@ -73,6 +73,11 @@ test('Delete account takes everything of theirs, and nothing of anyone else', as
   await put(indexedDb, 'anno-s1-actor-u1-g0', 'updates', [[1, 'a']]);
   await put(indexedDb, 'anno-d9-actor-u2-g0', 'updates', [[1, 'a']]);
   await put(indexedDb, 'survey-annotation-outbox-v2', 'pending', [['d1\u0000u1', 'a'], ['d9\u0000u2', 'b']]);
+  // Work that was still waiting to be sent, in the stores accounts share.
+  await put(indexedDb, 'survey-pending-uploads-v1', 'files', [['u1\u0000n1', { bytes: 1 }], ['u2\u0000n2', { bytes: 1 }]]);
+  await put(indexedDb, 'survey-jobs-coming-in-v1', 'files', [['u1\u0000file:j', { bytes: 1 }], ['u2\u0000file:j', { bytes: 1 }]]);
+  await put(indexedDb, 'survey-media-uploads', 'queued', [['k1', { documentId: 'd1' }], ['k9', { documentId: 'd9' }]]);
+  await put(indexedDb, 'survey-agent', 'waiting', [['a1', { docKey: 'Plan.pdf-10' }], ['a9', { docKey: 'Other.pdf-3' }]]);
   await forgetDeletedAccount('u1', files, { storage, sessionStore: memoryStorage(), thumbs: pictures(), indexedDb });
   assert.deepEqual([...storage.map.keys()].sort(), [
     'annotationsByPage_Plan.pdf-10', 'pdfData_Plan.pdf-101', 'survey.home.extras.u2', 'survey.offlineUnsentMarks.v1', 'survey:drive-dirty:s1', 'survey_document_history_events_v1',
@@ -83,6 +88,10 @@ test('Delete account takes everything of theirs, and nothing of anyone else', as
   assert.deepEqual(await keys(indexedDb, 'anno-s1-actor-u1-g0', 'updates'), []);
   assert.deepEqual(await keys(indexedDb, 'anno-d9-actor-u2-g0', 'updates'), [1]);
   assert.deepEqual(await keys(indexedDb, 'survey-annotation-outbox-v2', 'pending'), ['d9\u0000u2']);
+  assert.deepEqual(await keys(indexedDb, 'survey-pending-uploads-v1', 'files'), ['u2\u0000n2']);
+  assert.deepEqual(await keys(indexedDb, 'survey-jobs-coming-in-v1', 'files'), ['u2\u0000file:j']);
+  assert.deepEqual(await keys(indexedDb, 'survey-media-uploads', 'queued'), ['k9']);
+  assert.deepEqual(await keys(indexedDb, 'survey-agent', 'waiting'), ['a9']);
 });
 
 test('a session that ends in another tab clears here too; a sign-in clears nothing', async () => {

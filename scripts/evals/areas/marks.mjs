@@ -52,6 +52,43 @@ export default [
     },
   },
   {
+    name: 'a reload or a closed window keeps a half-drawn path, and words', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('marks-leave'); const page = await t.openWindow({ user }); const checks = {};
+      for (const how of ['a reload', 'a closed window', 'words in a closed window']) {
+        const doc = await t.makeDoc(user, { name: `Leave ${Date.now() % 1e6}.pdf` }); const w = how === 'a reload' ? page : await page.context().newPage(); await w.goto(`/?docId=${doc.id}`); await t.drawn(w, 1500); const before = (await t.marks(w)).length;
+        if (how.startsWith('words')) { await t.key(w, 't'); await t.drag(w, await t.at(w, 0.3, 0.3), await t.at(w, 0.6, 0.4)); await w.keyboard.type('Hello'); }
+        else { await t.key(w, 'k'); for (const [x, y] of [[0.3, 0.3], [0.5, 0.5], [0.7, 0.35]]) { const p = await t.at(w, x, y); await w.mouse.click(p.x, p.y); await t.wait(200); } }
+        if (how === 'a reload') await w.reload(); else { await w.close({ runBeforeUnload: true }); await t.wait(2000); await page.goto(`/?docId=${doc.id}`); }
+        await t.drawn(page, 1500); checks[how] = (await t.until(async () => (await t.marks(page)).length === before + 1, 6000)) != null;
+      }
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'a mark drawn a blink before its window closes is kept', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('marks-blink'); const page = await t.openWindow({ user }); await page.goto('/robots.txt'); const checks = {};
+      const each = (list, run) => Promise.all(list.map(run)); const open = async (doc) => { const w = await page.context().newPage(); await w.goto(`/?docId=${doc.id}`); await t.drawn(w, 1500); return w; };
+      const tries = []; for (const gap of [0, 20, 45, 90]) tries.push({ gap, doc: await t.makeDoc(user, { name: `Blink ${gap} ${Date.now() % 1e6}.pdf` }) });
+      await each(tries, async (one) => { one.w = await open(one.doc); });
+      for (const { gap, w } of tries) { await w.bringToFront(); await t.key(w, 'r'); await t.drag(w, await t.at(w, 0.3, 0.3), await t.at(w, 0.6, 0.4), { after: gap }); await w.close({ runBeforeUnload: true }); }
+      await t.wait(1500); await each(tries, async ({ gap, doc }) => { const w = await open(doc); checks[`closed ${gap} ms after`] = (await t.until(async () => (await t.marks(w)).length === 1, 5000)) != null; await w.close(); });
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'phone: Back keeps a half-drawn path, also when the app is shut after', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('marks-phone'); const doc = await t.makeDoc(user, { name: `Phone ${Date.now() % 1e6}.pdf` }); const page = await t.openWindow({ user, width: 390, height: 844, context: { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } });
+      const open = async () => { await page.goto(`/?docId=${doc.id}&nativeShell=expo`); await page.locator('.survey-pdfjs-page-div canvas').filter({ visible: true }).first().waitFor({ timeout: 25000 }); await t.wait(2000); }; const checks = {};
+      await open(); const before = (await t.marks(page)).length; await t.button(page, 'Shapes').tap(); await t.wait(500); await t.button(page, 'Polyline').tap(); await t.wait(500);
+      for (const [x, y] of [[0.3, 0.3], [0.5, 0.5], [0.7, 0.35]]) { const p = await t.at(page, x, y); await page.touchscreen.tap(p.x, p.y); await t.wait(450); }
+      const saved = await t.saves(doc); await t.button(page, 'Back to documents').tap(); checks['saved after Back'] = (await t.until(async () => (await t.saves(doc)) > saved, 6000)) != null;
+      await open(); checks['there after the app is opened again'] = (await t.until(async () => (await t.marks(page)).length === before + 1, 6000)) != null; return t.share(checks);
+    },
+  },
+  {
     name: 'closing the tab keeps a half-drawn path and words still being typed', kind: 'works',
     async run(t) {
       const { page, doc } = await setup(t, 'halfclose'); const checks = {}; const count = async () => (await t.marks(page)).length; const start = await count();

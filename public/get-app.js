@@ -40,7 +40,7 @@
         'survey-device-files-v1': ['meta'],
         'survey-agent': ['waiting']
       },
-      keys: /^survey\.(?:templatesDraft|offlineLibrary|projectItems\.outbox)\./
+      keys: /^survey(?:\.(?:templatesDraft|offlineLibrary|projectItems\.outbox)\.|:leaving-edit:)/
     },
     walkthru: {
       stores: {

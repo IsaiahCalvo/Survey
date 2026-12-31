@@ -212,7 +212,7 @@ export function PhoneSurveyModuleTabs({ modules, activeId, onSelect, onReorder }
         collisionDetection={closestCenter}
         modifiers={[restrictToHorizontalAxis]}
         autoScroll={CALM_STRIP_AUTO_SCROLL}
-        onDragStart={lifted}
+        onDragStart={(event) => lifted(event, handleDragEnd)}
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={ids} strategy={horizontalListSortingStrategy}>

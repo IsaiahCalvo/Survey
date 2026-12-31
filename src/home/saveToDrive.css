@@ -82,7 +82,7 @@
 @media (pointer: coarse) {
   .save-drive__type { height: 40px; }
   .save-drive__name-row, .save-drive__line { min-height: 48px; }
-  .save-drive .save-drive__name, .save-drive .save-drive__find { min-height: 44px; font-size: 16px; }
+  .save-drive .save-drive__name, .save-drive .save-drive__find { min-height: 44px; font-size: var(--touch-field-size, 16px); }
   .save-drive__change, .save-drive__row { min-height: 44px; }
   .save-drive__step { padding: 12px 0; }
   .save-drive__list { height: 184px; }

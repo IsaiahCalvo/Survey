@@ -53,4 +53,21 @@ for (const [width, height] of SIZES) for (const [panel, open] of Object.entries(
     return t.share(checks);
   } });
 }
+// Notices that stay up (locked, may only look, no connection) and Home's last message, which must not follow a document in over its tools.
+for (const [width, height] of [...SIZES, [390, 844]]) {
+  cases.push({ name: `a notice that stays covers no button: ${width} by ${height}`, kind: 'look', async run(t) {
+    const phone = width < 600; const user = await t.makeUser('clashnote'); const mate = await t.makeUser('clashmate'); const pdf = await t.plainPdf(3); const checks = {};
+    const look = async (page, when) => { const bad = await page.evaluate(COVERED); checks[bad.length ? `${when}: ${bad.slice(0, 5).join(', ')}${bad.length > 5 ? ` and ${bad.length - 5} more` : ''}` : when] = !bad.length; };
+    const make = async (name, set = {}) => { const doc = await t.makeDoc(user, { name, pdf }); if (Object.keys(set).length) { const { error } = await t.admin.from('documents').update(set).eq('id', doc.id); if (error) throw error; } return doc; };
+    const panels = async (page, when) => { await look(page, when); if (phone) return; for (const name of ['Pages', 'Survey']) { await t.button(page, new RegExp(`^${name}`)).first().click(); await t.wait(700); await look(page, `${when}, ${name} open`); } };
+    const open = { user, width, height, theme: width === 1180 ? 'light' : 'dark', ...(phone ? { context: { viewport: { width, height }, hasTouch: true, isMobile: true } } : {}) };
+    // The phone layout is the installed app's: a browser on a phone is sent to the store.
+    const go = async (page, doc) => { if (!phone) return t.openDoc(page, doc); const to = () => page.goto(`/?docId=${doc.id}&nativeShell=expo`, { waitUntil: 'domcontentloaded' }); await to().catch(to); await t.drawn(page); await t.wait(1200); return null; };
+    const locked = await make('Clash locked.pdf', { locked_at: new Date().toISOString(), locked_by: user.id }); const own = await t.openWindow(open); await go(own, locked); await own.getByText(/locked/i).filter({ visible: true }).first().waitFor({ timeout: 8000 }); await t.wait(500); await panels(own, 'locked');
+    const free = await make('Clash offline.pdf'); await go(own, free); await t.goOffline(own); await t.wait(1500); await panels(own, 'no connection');
+    const shared = await make('Clash shared.pdf'); await t.rows('share', t.admin.from('document_collaborators').insert({ document_id: shared.id, user_id: mate.id, role: 'viewer', email: mate.email, status: 'active', invited_by: user.id }));
+    const other = await t.openWindow({ ...open, user: mate }); await go(other, shared); await t.wait(1200); await panels(other, 'may only look');
+    return t.share(checks);
+  } });
+}
 export default cases;

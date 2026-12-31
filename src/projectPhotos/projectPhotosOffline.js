@@ -13,7 +13,7 @@
    No React and no Supabase import: the client is passed in, so
    tests/projectPhotosOffline.test.mjs drives this file with a fake server. */
 import {
-  flushSurveyMediaUploads, listQueuedSurveyMedia, queueSurveyMediaUpload, removeQueuedSurveyMedia,
+  flushSurveyMediaUploads, holdSurveyMediaWhileSending, listQueuedSurveyMedia, queueSurveyMediaUpload, removeQueuedSurveyMedia,
 } from '../services/surveyMediaUploadQueue.js';
 import { PROJECT_PHOTOS_BUCKET, photoPath } from './projectPhotos.js';
 
@@ -106,16 +106,27 @@ export async function linkProjectPhoto(client, { projectId, photoId, itemId }) {
 }
 
 /** Keeps a prepared photo on the device. Returns its waiting row. */
-export async function queueProjectPhoto({ projectId, photoId, itemId = null, blob, mime, width = null, height = null, uploadedBy = null }) {
-  const item = await queueSurveyMediaUpload({
-    documentId: photoQueueId(projectId),
-    markerId: itemId || null,
-    file: blob,
-    kind: PROJECT_PHOTO_KIND,
-    mediaId: photoId,
-    meta: { mime, width: width || null, height: height || null, uploadedBy: uploadedBy || null },
-  });
-  return pendingPhotoRow(projectId, { ...item, blob });
+export async function queueProjectPhoto(photo) {
+  return pendingPhotoRow(photo.projectId, { ...await queueSurveyMediaUpload(queueArgs(photo)), blob: photo.blob });
+}
+
+const queueArgs = ({ projectId, photoId, itemId = null, blob, mime, width = null, height = null, uploadedBy = null }) => ({
+  documentId: photoQueueId(projectId),
+  markerId: itemId || null,
+  file: blob,
+  kind: PROJECT_PHOTO_KIND,
+  mediaId: photoId,
+  meta: { mime, width: width || null, height: height || null, uploadedBy: uploadedBy || null },
+});
+
+/**
+ * Keeps a photo on the device while this page sends it, so closing the app in
+ * the middle does not lose it (KAL-1053). sent() lets go of the copy; wait()
+ * leaves it to wait for a signal and returns its waiting row.
+ */
+export function holdProjectPhotoWhileSending(photo) {
+  const copy = holdSurveyMediaWhileSending(queueArgs(photo));
+  return { sent: copy.sent, wait: async () => pendingPhotoRow(photo.projectId, { ...await copy.wait(), blob: photo.blob }) };
 }
 
 /** This project's photos waiting on the device, oldest first (with their blobs). */

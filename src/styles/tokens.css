@@ -415,6 +415,7 @@
   --font-size-lg: 14px;
   --font-size-xl: 16px;
   --font-size-2xl: 18px;
+  --touch-field-size: 16px; /* a field under a finger; 13 on a tablet, below */
 
   /* --- CORNERS (owner 2026-10-02) --------------------------------------- */
   /* Five radii. A control's corner is 6; a small chip or a menu item 4; a
@@ -493,6 +494,11 @@
   --sheet-icon: 16px;
   --sheet-icon-sm: 14px;
   --sheet-divider: 1px solid var(--border);
+}
+/* An iPhone zooms the page on a field under 16px; an iPad never does, and its
+   windows are the computer's, with 13px words beside the field (KAL-1018). */
+@media (min-device-width: 600px) and (min-device-height: 600px) {
+  :root { --touch-field-size: 13px; }
 }
 
 /* A button with no font of its own takes its parent's (the one interface

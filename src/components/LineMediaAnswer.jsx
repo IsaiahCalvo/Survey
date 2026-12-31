@@ -23,12 +23,12 @@ import { failureWords } from '../utils/failureWords.js';
 import { useTooltip } from './Tooltip';
 import useModalFocusTrap from '../home/useModalFocusTrap';
 import { SurveyMediaViewer, useSurveyMediaUrl } from './SurveyMediaStrip';
-import { buildNoteWithMedia, normalizeNoteMedia, uploadSurveyMedia } from '../services/surveyMediaService';
+import { buildNoteWithMedia, normalizeNoteMedia } from '../services/surveyMediaService';
 import { deleteSurveyMediaOrQueue } from '../services/surveyMediaDeleteQueue';
 import { itemKind } from '../services/answerSets.js';
 import { lineMediaAnswer, lineMediaOf } from '../services/lineMedia.js';
-import { isWaitForSignalError, listQueuedSurveyMedia, removeQueuedSurveyMedia, waitingFileWords } from '../services/surveyMediaUploadQueue.js';
-import { keepMarkerMedia } from '../services/waitingMarkerMedia.js';
+import { listQueuedSurveyMedia, removeQueuedSurveyMedia, waitingFileWords } from '../services/surveyMediaUploadQueue.js';
+import { sendMarkerMedia } from '../services/waitingMarkerMedia.js';
 import { useWaitingMedia, WAITING_MEDIA_WORDS, withWaiting } from './useWaitingMedia.js';
 import BusyLabel from './BusyLabel';
 
@@ -214,16 +214,16 @@ export default function LineMediaAnswer({ item, value, onCommit, phone = false, 
     if (!documentId) { showToast('Save this document to your account before adding photos.', 'warn'); return false; }
     setBusy(true);
     try {
-      const ref = await uploadSurveyMedia({ documentId, markerId, file, kind: 'photo' });
-      onUpdateNote((prev) => buildNoteWithMedia(prev, [...normalizeNoteMedia(prev), { ...ref, lineId: item.id, ...extra }]), { requireExisting: true, lineAnswer });
-      return true;
-    } catch (error) {
-      if (isWaitForSignalError(error)) {
-        const { onDevice } = await keepMarkerMedia({ documentId, markerId, file, kind: 'photo', line: { id: item.id, kind, ...extra } });
+      const { waiting: waits, onDevice, error } = await sendMarkerMedia({
+        documentId, markerId, file, kind: 'photo', line: { id: item.id, kind, ...extra },
+        updateNote: (patch) => onUpdateNote(patch, { requireExisting: true, lineAnswer }),
+      });
+      if (waits) {
         await answerWithWaiting();
         showToast(waitingFileWords(`The ${kind === 'signature' ? 'signature' : 'photo'}`, onDevice, error), onDevice ? 'info' : 'warn', onDevice ? {} : { duration: 12000 });
-        return true;
       }
+      return true;
+    } catch (error) {
       console.warn('[surveyMedia] line upload failed', error);
       showToast(failureWords(`Couldn’t upload the ${kind === 'signature' ? 'signature' : 'photo'}`, error), error?.code === 'not-set-up' || error?.code === 'too-large' ? 'warn' : 'error');
       return false;

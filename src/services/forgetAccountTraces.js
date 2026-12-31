@@ -24,7 +24,14 @@ const CONSOLE_LOG_KEY = '__consoleLogBuffer';
 const PER_FILE_PREFIXES = ['pdfData_', 'pdfSidebar_', 'toolPrefs_', 'regionOverlayStates_', 'cloudRenderAnnotationsByPage_'];
 const HISTORY_KEY = 'survey_document_history_events_v1';
 const UNSENT_MARKS_KEY = 'survey.offlineUnsentMarks.v1';
-const OUTBOX_DB = 'survey-annotation-outbox-v2';
+// Stores several accounts share, each holding work that waits to be sent.
+const SHARED_DBS = new Set([
+  'survey-annotation-outbox-v2', // marks
+  'survey-media-uploads', // photos, clips, recordings
+  'survey-pending-uploads-v1', // new PDFs
+  'survey-jobs-coming-in-v1', // jobs from Walkthru and Plot
+  'survey-agent', // messages to the agent
+]);
 
 const local = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 const session = () => { try { return globalThis.sessionStorage || null; } catch { return null; } };
@@ -90,10 +97,12 @@ const settled = (request) => new Promise((resolve) => {
 async function forgetAccountDatabases(userId, files, indexedDb = globalThis.indexedDB) {
   if (typeof indexedDb?.databases !== 'function') return;
   const ids = files.map((file) => file.id);
+  const marks = [userId, ...ids, ...files.map((file) => file.pdfId)];
+  const isTheirs = (text) => marks.some((mark) => text.includes(mark));
   const names = (await indexedDb.databases()).map((entry) => entry.name).filter(Boolean);
   await Promise.all(names.map(async (name) => {
     const whole = name.includes(userId) || ids.some((id) => name === id || name.startsWith(`anno-${id}`));
-    if (!whole && name !== OUTBOX_DB) return;
+    if (!whole && !SHARED_DBS.has(name)) return;
     const db = await settled(indexedDb.open(name));
     if (!db) return;
     try {
@@ -104,12 +113,12 @@ async function forgetAccountDatabases(userId, files, indexedDb = globalThis.inde
       for (const storeName of stores) {
         const store = tx.objectStore(storeName);
         if (whole) { store.clear(); continue; }
-        const cursor = store.openKeyCursor();
+        const cursor = store.openCursor();
         cursor.onsuccess = () => {
           const at = cursor.result;
           if (!at) return;
-          const key = String(at.primaryKey);
-          if (key.includes(userId) || ids.some((id) => key.includes(id))) store.delete(at.primaryKey);
+          const words = Object.values(at.value || {}).filter((value) => typeof value === 'string');
+          if ([String(at.primaryKey), ...words].some(isTheirs)) at.delete();
           at.continue();
         };
       }

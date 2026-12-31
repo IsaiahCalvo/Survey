@@ -954,7 +954,7 @@
    The hidden twin that sizes the name follows it, or a tablet cuts "C-1-03"
    to "C-1-..." with the line half empty. */
 html[data-mobile-viewport="locked"] .survey-rail .survey-rail__marker-main .survey-marker-name-fit::after {
-  font-size: max(16px, var(--sv-label-type));
+  font-size: max(var(--touch-field-size, 16px), var(--sv-label-type));
 }
 
 /* Glyph actions on a marker line: the column is the pad, only the glyph

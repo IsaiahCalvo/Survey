@@ -38,6 +38,7 @@ async function runArea(name) {
       await lib.done();
     }
     const score = tries.reduce((sum, t) => sum + t.score, 0) / tries.length;
+    if (!(score >= 0 && score <= 1)) throw new Error(`${one.name}: a score goes from 0 to 1, not ${score}`);
     const result = { area: name, name: one.name, kind: one.kind, score: +score.toFixed(3), notes: tries.map((t) => t.note), values: tries.map((t) => t.value).filter((v) => v != null), took: Date.now() - start };
     results.push(result);
     console.log(`${String(Math.round(score * 100)).padStart(4)}  ${one.kind.padEnd(5)}  ${name}: ${one.name}${score < 1 ? `  [${result.notes.join(' / ')}]` : result.values.length ? `  [${result.notes[0]}]` : ''}`);

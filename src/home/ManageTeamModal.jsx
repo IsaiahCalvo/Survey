@@ -17,6 +17,7 @@
      --ink-400 #3a4252  --ink-300 #5a6473  --ink-200 #8d96a6
      --bone-100 #f4f1ea --bone-200 #e8e2d4 --gold #d8a84e
 */
+import SortArrow from './SortArrow.jsx';
 import { withUpgradeHint } from '../utils/accountPlatform.js';
 import SeePlansLink from './SeePlansLink.jsx';
 import React from 'react';
@@ -149,7 +150,7 @@ const ActivityModal = ({ member, projectId, onClose }) => {
   useFocusTrap(cardRef, Boolean(member), { onEscape: onClose });
 
   if (!member) return null;
-  const arrow = (k) => sortKey === k ? (sortDir === "asc" ? " ↑" : " ↓") : "";
+  const arrow = (key) => <SortArrow on={sortKey === key} dir={sortDir} />;
   const click = (k) => {
     if (sortKey === k) setSortDir(d => d === "asc" ? "desc" : "asc");
     else { setSortKey(k); setSortDir(k === "file" ? "asc" : "desc"); }
@@ -685,7 +686,7 @@ function ManageTeamModalCard({
     if (sortKey === k) setSortDir(d => d === "asc" ? "desc" : "asc");
     else { setSortKey(k); setSortDir(k === "added" ? "desc" : "asc"); }
   };
-  const arrow = (k) => sortKey === k ? (sortDir === "asc" ? " ↑" : " ↓") : "";
+  const arrow = (key) => <SortArrow on={sortKey === key} dir={sortDir} />;
 
   /* ---- Real mutations (project_collaborators via RLS-gated helpers) ---- */
 

@@ -585,7 +585,7 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar[data-phone='
 
   .measure-edit__input {
     height: 40px;
-    font-size: 16px;
+    font-size: var(--touch-field-size, 16px);
   }
 
   .measure-edit__tick {

@@ -1,5 +1,6 @@
 import * as Y from 'yjs';
 import { commitNow, pageIsLeaving } from '../utils/leavingPage.js';
+import { dropLeavingEdit, guardEdit, leftEdits } from './leavingEdits.js';
 
 const DB_NAME = 'survey-annotation-outbox-v2';
 const DB_VERSION = 3;
@@ -494,6 +495,37 @@ export async function createAnnotationOutbox({
     },
   );
 
+  // What a closed page could not save here (leavingEdits.js). An edit this
+  // device already holds, sent or refused is left as it is, and so is one of
+  // a document that was deleted since.
+  const takeLeftEdits = async () => {
+    for (const left of leftEdits()) {
+      try {
+        const record = normalizePendingRecord(left);
+        await run(
+          [PENDING_STORE, ACCEPTED_STORE, QUARANTINE_STORE, CHECKPOINT_STORE, INCARNATION_STORE],
+          'readwrite',
+          async (stores, transaction) => {
+            const get = (name, key) => requestResult(stores[name].get(key), transaction, timeoutMs);
+            const [current, checkpoint, ...known] = await Promise.all([
+              get(INCARNATION_STORE, record.documentId),
+              get(CHECKPOINT_STORE, record.scopeKey),
+              ...[PENDING_STORE, ACCEPTED_STORE, QUARANTINE_STORE].map((name) => get(name, record.key)),
+            ]);
+            if (
+              (Number(record.incarnation) || 0) !== (Number(current?.incarnation) || 0)
+              || known.some(Boolean)
+              || checkpoint?.acceptedKeys?.includes(record.key)
+            ) return;
+            await requestResult(stores[PENDING_STORE].put(record), transaction, timeoutMs);
+          },
+        );
+        dropLeavingEdit(record.key);
+      } catch { /* kept for the next open */ }
+    }
+  };
+  await takeLeftEdits();
+
   return {
     // The checkpoint worker opens this same database to save a checkpoint
     // without a multi-MB IndexedDB read/write on the main thread (2026-10-06).
@@ -518,6 +550,7 @@ export async function createAnnotationOutbox({
     async put(record) {
       const normalized = normalizePendingRecord(record);
       let lateUndo = false;
+      const written = guardEdit(normalized);
       await run(
         [PENDING_STORE, INCARNATION_STORE],
         'readwrite',
@@ -545,8 +578,10 @@ export async function createAnnotationOutbox({
       ).catch(async (error) => {
         // Already saved for good as the page was leaving, and the page stayed.
         if (lateUndo) await this.delete(normalized.key).catch(() => {});
+        written(error?.code === 'ANNOTATION_DOCUMENT_DELETED');
         throw error;
       });
+      written();
     },
     async delete(key, expectedIncarnation = null) {
       await run(PENDING_STORE, 'readwrite', async (stores, transaction) => {
@@ -776,6 +811,7 @@ export async function createAnnotationOutbox({
     },
     async deleteScope(documentId, actorUserId, expectedIncarnation = 0) {
       const scopeKey = actorScopeKey(documentId, actorUserId);
+      for (const left of leftEdits()) if (left.scopeKey === scopeKey) dropLeavingEdit(left.key);
       await run(
         [
           PENDING_STORE,

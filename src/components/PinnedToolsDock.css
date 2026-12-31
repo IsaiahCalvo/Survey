@@ -576,7 +576,7 @@ html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
   font: var(--menu-font);
 }
 @media (pointer: coarse) {
-  .pinned-dock-presets input:not([hidden]) { font-size: 16px; }
+  .pinned-dock-presets input:not([hidden]) { font-size: var(--touch-field-size, 16px); }
   /* A pick, not a typing field: its words match the rows round it. */
   .pinned-dock-presets .value-select--field .chrome-pill { font-size: 13px; }
 }
