@@ -36,6 +36,8 @@ import './ExportPdfDialog.css';
 import { showToast } from '../utils/toast';
 import SaveToDriveWindow from './SaveToDriveWindow.jsx';
 import { failureWords } from '../utils/failureWords.js';
+import { markLibraryStore } from '../markLibrary/markLibraryStore.js';
+import { surveyExportBaseName } from '../services/excelSummarySheet.js';
 
 const TITLES = { pdf: 'Export PDF', pptx: 'Export PowerPoint' };
 const TITLE_ICONS = { pdf: 'filePdf', pptx: 'powerPoint' };
@@ -102,7 +104,7 @@ function MarkModePreview({ mode }) {
   );
 }
 
-export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = '', onClose, graphClient, ensureFreshToken, connectMicrosoft }) {
+export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = '', onClose, graphClient, ensureFreshToken, connectMicrosoft, excel = null }) {
   const cardRef = useRef(null);
   // #2407: AppShell unmounts this dialog on close, so its scrim plays the exit here.
   const overlayRef = useRef(null);
@@ -194,6 +196,13 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
 
   // The file as chosen, made here and not downloaded. Null when making it was canceled.
   const makeFile = async (type) => {
+    if (type === 'xlsx') {
+      if (!excel?.make) throw new Error('Add a survey item to export.');
+      const made = await excel.make();
+      // A template that changed asks which version first, in a window of its own.
+      if (!made) { onClose(); return null; }
+      return { bytes: made.bytes, extension: 'xlsx', contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+    }
     const slides = type === 'pptx';
     if (pages === 'custom' && !customCheck?.pages) throw new Error(customCheck?.error || 'Type the pages you want, such as 1-3, 5.');
     const result = await api.exportPdfWithOptions({
@@ -256,7 +265,7 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
   };
 
   const pickedPages = pages === 'current' ? [info?.currentPage].filter(Boolean) : pages === 'marked' ? marked : pages === 'custom' ? customCheck?.pages : null;
-  const choiceWords = [
+  const choiceWords = driveType === 'xlsx' ? (excel?.make ? 'All survey items' : 'No survey items yet') : [
     pages === 'custom' && !customCheck?.pages ? 'No pages picked' : pages === 'all' ? 'All pages' : `${pageCount} page${pageCount === 1 ? '' : 's'}`,
     modeLabel, filterBits.filter((bit) => bit !== 'comments CSV' && bit !== 'editing locked').join(', '),
   ].filter(Boolean).join(', ');
@@ -336,7 +345,7 @@ export default function ExportPdfDialog({ open, kind = 'pdf', api, fileName = ''
   if (remote) return (
     <SaveToDriveWindow
       drive={kind}
-      startName={() => exportFileName(fileName, marked.length ? mode : 'plain', pickedPages).replace(/\.pdf$/i, '')}
+      startName={(type) => type === 'xlsx' ? `${surveyExportBaseName({ projectName: markLibraryStore.getState().access?.projectName, documentName: fileName })}_export` : exportFileName(fileName, marked.length ? mode : 'plain', pickedPages).replace(/\.pdf$/i, '')}
       graphClient={graphClient}
       ensureFreshToken={ensureFreshToken}
       connectMicrosoft={connectMicrosoft}

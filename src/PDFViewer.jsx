@@ -17349,11 +17349,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   const readLinkedWorkbookVersionRef = useRef(async () => null);
   const openSurveyTemplate = selectedTemplate;
   const handleExportSurveyToExcel = useCallback(async (targetPath = null, options = {}) => {
-    const { silent = false, afterPull = false, pulledVersion = null, retried = false } = options;
+    // `deliver: false` hands the file back, for a drive (KAL-1076). It throws what went wrong; null means the person must pick a version first.
+    const { deliver = true, silent = !deliver, afterPull = false, pulledVersion = null, retried = false } = options;
     // Share exports with Survey off too: it names the Template, since none is open (KAL-1001).
     // `version` is the one just picked in "Survey template updated".
     const selectedTemplate = options.version || openSurveyTemplate || options.template || null;
     if (!features?.excelExport) {
+      if (!deliver) throw new Error('Excel export is part of the Pro plan.');
       if (!silent) showNeedsPro(withUpgradeHint('Excel export is part of the Pro plan.', 'Please upgrade to use this tool.'));
       return;
     }
@@ -17367,6 +17369,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       return;
     }
     if (!selectedTemplate) {
+      if (!deliver) throw new Error('Add a survey item to export.');
       if (!silent) showToast('Please select a survey template before exporting.', 'warn');
       return;
     }
@@ -17377,7 +17380,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     // not asked about again (KAL-1074).
     const keptVersion = !targetPath && (Boolean(options.version) || keepsTemplateVersion(
       readSurveyTemplateBinding(selectedTemplate.id), appTemplates.find((template) => template.id === selectedTemplate.id)));
-    if (!silent && !keptVersion && !requireCurrentSurveyTemplate(selectedTemplate)) {
+    if ((!silent || !deliver) && !keptVersion && !requireCurrentSurveyTemplate(selectedTemplate)) {
+      if (!deliver) { showToast('This template changed since you opened it. Pick which version to use, then save again.', 'info'); return null; }
       if (targetPath) showToast('This template changed since you opened it. Pick which version to use, then export again.', 'info');
       else setPendingTemplateVersion((pending) => (pending ? { ...pending, thenExport: true } : pending));
       return;
@@ -17405,6 +17409,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     // layout over it: wait until it is there (or it was taken off the account).
     if (selectedTemplate.exportKitId && !getExportKit(selectedTemplate.exportKitId)) {
       if (selectedTemplate.linkedExcelPath) setHasPendingExcelSyncChanges(true);
+      if (!deliver) throw new Error('This template\'s Excel layout is not loaded on this account. Check your connection and sign-in, then try again.');
       if (!silent) showToast('This template\'s Excel layout is not loaded on this account. Check your connection and sign-in, then try again.', 'warn');
       return;
     }
@@ -17413,7 +17418,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     // until the safe patch-writer ships. Record the survey as "not synced to Excel
     // yet" so we never silently pretend it reached Excel. Manual (non-silent)
     // export is allowed through.
-    if (isSilentWritebackBlocked(silent)) {
+    if (deliver && isSilentWritebackBlocked(silent)) {
       if (selectedTemplate?.linkedExcelPath) {
         setHasPendingExcelSyncChanges(true);
       }
@@ -17493,7 +17498,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         // the server won't re-register keeps the linked file's own link
         // (services/excelExportRegistration.js).
         const registration = await resolveExportRegistration({
-          isDesktop: Boolean(window.electronAPI),
+          isDesktop: Boolean(window.electronAPI) && deliver,
           isLinkedPush: Boolean(targetPath),
           canRegister: Boolean(supabaseDocId && supabaseTemplateId),
           register: () => registerWorkbook({
@@ -18066,6 +18071,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       // Write workbook to buffer
       // Excel's hidden name for each tab's filter buttons (ExcelJS leaves it out).
       const workbookBuffer = await addFilterNames((await import('jszip')).default, await workbook.xlsx.writeBuffer());
+      if (!deliver) return { bytes: new Uint8Array(workbookBuffer) };
 
       // The file changed after the pull read it (saved in Excel mid-push): pull again
       // once, then give up rather than overwrite it (Excel audit W5).

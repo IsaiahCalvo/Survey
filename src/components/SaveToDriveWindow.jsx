@@ -23,6 +23,7 @@ const FOLDER = 'Survey';
 const TYPES = [
   { id: 'pdf', label: 'PDF', ending: '.pdf' },
   { id: 'pptx', label: 'PowerPoint', ending: '.pptx' },
+  { id: 'xlsx', label: 'Excel', ending: '.xlsx' },
 ];
 const problem = (kind, message, more) => Object.assign(new Error(message), { kind, ...more });
 
@@ -177,7 +178,7 @@ export default function SaveToDriveWindow(props) {
       drive: where,
       company: google ? 'Google' : 'Microsoft',
       types: TYPES.map((type) => ({ ...type, get name() { return latest.current.startName(type.id); } })),
-      choices: { label: 'Pages', words: () => latest.current.choiceWords, mount: slot('choices') },
+      choices: { label: 'Pages', words: () => latest.current.choiceWords, mount: slot('choices'), fixed: (type) => type === 'xlsx' },
       onType: (type) => latest.current.onType(type),
       make: (type) => latest.current.make(type),
       saved: ({ name, url, place }) => {
