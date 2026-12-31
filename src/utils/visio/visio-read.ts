@@ -1,6 +1,9 @@
 import { safeUnzip } from "./safe-unzip.ts";
 import { decodeXmlText, type XmlNode } from "./svg-xml.ts";
+import { readVisioTheme, type VisioTheme } from "./visio-theme.ts";
 
+/** Where in its shape's words a node inside them stands. */
+export const WORD_AT = "word at";
 type Element = { name: string; attrs: Record<string, string>; children: Element[]; text: string };
 const invalid = () => new Error("Malformed Visio XML.");
 export const child = (node: XmlNode, name: string) => node.children.find((entry) => entry.name === name);
@@ -8,7 +11,8 @@ export const children = (node: XmlNode, name: string) => node.children.filter((e
 
 export function readVisioXml(bytes: Uint8Array): XmlNode {
   if (bytes.length > 16 * 1024 * 1024) throw new Error("A Visio XML part exceeds 16 MiB.");
-  const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  const wide = bytes[0] === 0xff && bytes[1] === 0xfe ? "utf-16le" : bytes[0] === 0xfe && bytes[1] === 0xff ? "utf-16be" : "utf-8";
+  const source = new TextDecoder(wide, { fatal: true }).decode(bytes);
   const root: Element = { name: "", attrs: {}, children: [], text: "" };
   const stack = [root];
   const tokens = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>|<\/[\w:.-]+\s*>|<[\w:.-]+(?:\s+[\w:.-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*\s*\/?>|[^<]+/gy;
@@ -33,6 +37,8 @@ export function readVisioXml(bytes: Uint8Array): XmlNode {
         attrs[key] = decodeXmlText(match[2] ?? match[3] ?? "");
       }
       const node = { name, attrs, children: [], text: "" };
+      // Where in a shape's words a new look (cp) or paragraph (pp) starts: the words themselves are kept as one piece.
+      if (label) attrs[WORD_AT] = String(label.text.length);
       current.children.push(node);
       if (!token.endsWith("/>")) {
         stack.push(node);
@@ -57,6 +63,10 @@ export type VisioPart = {
   settings?: XmlNode;
   /** The drawing's style sheets by id: what a shape takes its line, fill and text from when it says nothing itself. */
   styles?: ReadonlyMap<string, XmlNode>;
+  /** The drawing's own colours by number, over the 24 every drawing has. */
+  colors?: ReadonlyMap<number, string>;
+  /** The theme the page is set in, if it is in one. */
+  theme?: VisioTheme;
   /** The background page this page is drawn over (a Visio title block). */
   back?: VisioPart;
   image: (id: string) => Uint8Array | undefined;
@@ -74,6 +84,11 @@ function targetPath(owner: string, target: string): string {
   return path.join("/");
 }
 
+const colorsOf = (root: XmlNode) => new Map(children(child(root, "Colors") ?? root, "ColorEntry").flatMap((entry) => (
+  /^#[0-9a-f]{6}$/i.test(entry.attrs.RGB ?? "") ? [[Number(entry.attrs.IX), entry.attrs.RGB!.toLowerCase()] as const] : []
+)));
+const stylesOf = (root: XmlNode) => new Map(children(child(root, "StyleSheets") ?? root, "StyleSheet").map((sheet) => [sheet.attrs.ID ?? "", sheet]));
+
 const noImage = () => undefined;
 export function readVisio(bytes: Uint8Array, fileName: string) {
   const ext = fileName.toLowerCase().split(".").at(-1);
@@ -88,7 +103,7 @@ export function readVisio(bytes: Uint8Array, fileName: string) {
     return {
       masters: children(masters, "Master").map((entry): VisioPart => ({
         id: entry.attrs.ID ?? "", name: entry.attrs.Name ?? entry.attrs.NameU ?? "Master",
-        contents: entry, image: noImage,
+        contents: entry, styles: stylesOf(root), colors: colorsOf(root), image: noImage,
       })),
       pages: [] as VisioPart[],
     };
@@ -119,8 +134,22 @@ export function readVisio(bytes: Uint8Array, fileName: string) {
   const main = relationships("").find((rel) => rel.type === "document");
   if (!main) throw new Error("Missing Visio document relationship.");
   const drawing = xml(main.path, "VisioDocument");
-  const styles = new Map(children(child(drawing, "StyleSheets") ?? drawing, "StyleSheet").map((sheet) => [sheet.attrs.ID ?? "", sheet]));
+  const styles = stylesOf(drawing), colors = colorsOf(drawing);
   const indexes = relationships(main.path);
+  // A theme only colours the drawing, so one that can't be read leaves it black and white.
+  const themes = indexes.filter((rel) => rel.type === "theme").flatMap((rel) => {
+    try {
+      return [readVisioTheme(xml(rel.path, "theme"))];
+    } catch {
+      return [];
+    }
+  });
+  /** A page names its theme by number. None, or 0, is a page with no theme. */
+  const themeOf = (settings: XmlNode | undefined): VisioTheme | undefined => {
+    const numberOf = (name: string) => Number(settings?.children.find((entry) => entry.name === "Cell" && entry.attrs.N === name)?.attrs.V ?? 0);
+    const id = numberOf("ColorSchemeIndex") || numberOf("ThemeIndex");
+    return id > 0 ? themes.find((theme) => theme.ids.has(id)) ?? themes[0] : undefined;
+  };
   const readIndex = (kind: "Master" | "Page"): VisioPart[] => {
     const plural = `${kind}s`;
     const index = indexes.find((rel) => rel.type === plural.toLowerCase());
@@ -137,7 +166,7 @@ export function readVisio(bytes: Uint8Array, fileName: string) {
         name: entry.attrs.Name ?? entry.attrs.NameU ?? `${kind} ${i + 1}`,
         contents: xml(link.path, `${kind}Contents`),
         settings: child(entry, "PageSheet"),
-        styles,
+        styles, colors, theme: themeOf(child(entry, "PageSheet")),
         image: (imageId) => files.get(images.find((rel) => rel.id === imageId)?.path ?? ""),
       };
     });

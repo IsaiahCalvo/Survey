@@ -26,48 +26,80 @@ export function csvCells(line) {
       else if (ch === '"') quoted = false;
       else cur += ch;
     } else if (ch === '"') quoted = true;
-    else if (ch === ',' || ch === ';' || ch === '\t') { out.push(cur.trim()); cur = ''; }
+    else if (ch === ',' || ch === ';' || ch === '\t' || ch === '|') { out.push(cur.trim()); cur = ''; }
     else cur += ch;
   }
   out.push(cur.trim());
   return out;
 }
 
+const HEAD_WITHIN = 20;
+
+/** Outlook and Gmail copy a person as `Alex Smith <alex@example.com>`. */
+const addressIn = (text) => (/<([^<>]+)>\s*$/.exec(text || '')?.[1] ?? String(text || '')).trim();
+
+/** The lines that hold something, each with the line it starts on. A line break inside quotes (an address in Outlook's list) parts nothing. */
+function csvLines(text) {
+  const all = text.split(/\r\n|\r|\n/);
+  const out = [];
+  for (let i = 0; i < all.length; i += 1) {
+    const line = i + 1;
+    let whole = all[i];
+    // Quotes that never shut are plain marks: the line stands alone.
+    if (odd(whole)) {
+      let end = i + 1;
+      while (end < all.length && end - i < 20 && !odd(all[end])) end += 1;
+      if (end < all.length && end - i < 20) { whole = all.slice(i, end + 1).join('\n'); i = end; }
+    }
+    if (whole.trim()) out.push({ text: whole, line });
+  }
+  return out;
+}
+const odd = (text) => text.split('"').length % 2 === 0;
+
 /**
  * A CSV of people to invite -> { rows: [{ email, role }], problems: [string] }.
- * Columns are found by their header (Email, Role) in any order; with no
- * header the first column is the email and the second the role. A missing or
+ * Columns are found by their header (Email, Role) in any order; under a
+ * title too. With no header the first column is the email and the second the
+ * role. A missing or
  * unknown role takes `fallbackRole`. Repeats keep the first line. Where the
  * Commenter role is off (`commenterOn` false) a Commenter line becomes a
  * Viewer, never an Editor.
  */
 export function parseInviteCsv(text, { fallbackRole = 'Editor', commenterOn = false } = {}) {
-  const lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = csvLines(String(text || '').replace(/^﻿/, ''));
   // Excel's own first line, "sep=;", says how the cells are parted.
-  if (/^"?sep=.?"?$/i.test(lines[0] || '')) lines.shift();
+  if (/^"?sep=.?"?$/i.test(lines[0]?.text || '')) lines.shift();
   const problems = [];
   if (!lines.length) return { rows: [], problems: ['The file is empty.'] };
   let emailCol = 0;
   let roleCol = 1;
   let start = 0;
-  const head = csvCells(lines[0]).map((c) => c.toLowerCase().replace(/[-_\s]/g, ''));
-  if (head.some((c) => c.includes('email'))) {
-    emailCol = head.findIndex((c) => c.includes('email'));
+  // The headings may stand under a title. A line that holds an address is a person, not the headings.
+  for (let i = 0; i < Math.min(lines.length, HEAD_WITHIN); i += 1) {
+    const cells = csvCells(lines[i].text);
+    if (cells.some((c) => EMAIL_RE.test(addressIn(c)))) break;
+    const head = cells.map((c) => c.toLowerCase().replace(/[-_\s]/g, ''));
+    const at = head.findIndex((c) => c.includes('email'));
+    if (at < 0 || (head.length > 1 && head.filter(Boolean).length < 2)) continue;
+    emailCol = at;
     roleCol = head.findIndex((c) => c.includes('role') || c.includes('permission') || c.includes('access'));
-    start = 1;
+    start = i + 1;
+    break;
   }
   const seen = new Set();
   const rows = [];
   for (let i = start; i < lines.length; i += 1) {
-    const cells = csvCells(lines[i]);
-    const email = String(cells[emailCol] || '').toLowerCase();
-    if (!EMAIL_RE.test(email)) { problems.push(`Line ${i + 1}: "${cells[emailCol] || ''}" is not an email address.`); continue; }
+    const cells = csvCells(lines[i].text);
+    if (!cells.some(Boolean)) continue;
+    const email = addressIn(cells[emailCol]).toLowerCase();
+    if (!EMAIL_RE.test(email)) { problems.push(`Line ${lines[i].line}: "${cells[emailCol] || ''}" is not an email address.`); continue; }
     if (seen.has(email)) continue;
     seen.add(email);
     const roleText = roleCol >= 0 ? String(cells[roleCol] || '').toLowerCase().trim() : '';
     const known = ROLE_WORDS[roleText];
     const role = known === 'Commenter' && !commenterOn ? 'Viewer' : known || fallbackRole;
-    if (roleText && role !== known) problems.push(`Line ${i + 1}: role "${cells[roleCol]}" is not ${commenterOn ? 'Viewer, Commenter' : 'Viewer'} or Editor, so ${email} gets ${role}.`);
+    if (roleText && role !== known) problems.push(`Line ${lines[i].line}: role "${cells[roleCol]}" is not ${commenterOn ? 'Viewer, Commenter' : 'Viewer'} or Editor, so ${email} gets ${role}.`);
     rows.push({ email, role });
     if (rows.length >= INVITE_CSV_MAX) { problems.push(`Only the first ${INVITE_CSV_MAX} people are invited at once.`); break; }
   }
