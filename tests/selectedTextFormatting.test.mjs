@@ -554,7 +554,8 @@ test('text size is clamped to the editor range and the phone field saves once', 
   // the sheet's Size row beside a preset slider (MobileTextSizeRow), which hands
   // it the text's size - or the slider's value while a drag is in flight, so
   // the field reads what the thumb is on. The field itself is unchanged.
-  assert.match(mobile, /<MobileTextSizeRow\s+value=\{textDefaults\.fontSize \?\? 16\}\s+onCommit=/);
+  // KAL-1064: null is texts of different sizes (the field says Mixed).
+  assert.match(mobile, /<MobileTextSizeRow\s+value=\{textDefaults\.fontSize === undefined \? 16 : textDefaults\.fontSize\}\s+onCommit=/);
   assert.match(mobile, /<MobileFontSizeField value=\{shown\} onCommit=\{onCommit\} \/>/);
 });
 

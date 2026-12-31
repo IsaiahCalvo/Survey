@@ -4,7 +4,7 @@
    two lines and the same buttons' places, so nothing in the drawer moves. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '../Icons';
-import { getMicLevel, startStreamMeter } from '../agent/micLevel.js';
+import { getMicLevel, startStreamMeter } from '../utils/micLevel.js';
 import { AUDIO_BARS, clipBars } from '../utils/audioBars.js';
 import { AUDIO_NOTE_MAX_MS, formatAudioDuration } from '../utils/audioNote.js';
 import PhoneSheet from './PhoneSheet.jsx';

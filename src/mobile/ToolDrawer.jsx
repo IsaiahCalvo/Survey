@@ -6,6 +6,17 @@
  * Walkthru runs this file as it is (it hands over an `api` with the same names),
  * so a drawer is changed here once for both apps. The card it stands in, with
  * its slide, dim and Back, belongs to each app.
+ *
+ * `api.host` is for an app that keeps some of a tool's choices itself. When it is
+ * there it decides which of these rows show, and holds their values:
+ *   title                      the drawer's name
+ *   measure                    what a measuring tool measures (MEASURE_LABELS)
+ *   penType {value, onPick}    the Type row
+ *   hatch   {value, onPick}    the Hatch row
+ *   curve   {on, set}          the Curve button
+ *   endings {start, end, pick} the Endings rows
+ *   cloudOnly                  a tool that only draws clouds: Bump, no Style
+ *   maxWidth, minOpacity       the app's own limits (minOpacity is 0 to 1)
  */
 import { useEffect, useRef, useState } from 'react';
 import CloudBumpInput from '../components/CloudBumpInput.jsx';
@@ -283,7 +294,8 @@ function MobileFontSizeField({ value, onCommit }) {
   // The latest size and save callback, for the unmount save below.
   const latestRef = useRef({ value, onCommit });
   latestRef.current = { value, onCommit };
-  const shown = draft ?? String(value ?? 16);
+  // Picked boxes with different sizes (null) show none.
+  const shown = draft ?? String(value ?? '');
   const commit = () => {
     const pending = draftRef.current;
     if (pending === null) return;
@@ -301,6 +313,7 @@ function MobileFontSizeField({ value, onCommit }) {
     <input
       inputMode="numeric"
       aria-label="Font size"
+      placeholder={value === null ? 'Mixed' : undefined}
       value={shown}
       onChange={(event) => setDraft(event.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
       onBlur={commit}
@@ -373,7 +386,7 @@ function MobileTextSizeRow({ value, onCommit }) {
   const [sliding, setSliding] = useState(null);
   const shown = sliding ?? value;
   return (
-    <SheetRow label="Size">
+    <SheetRow label="Size" className="is-marked">
       <SheetScaleSlider
         ariaLabel="Text size"
         stops={SHEET_SIZE_STOPS.text}
@@ -396,7 +409,8 @@ function MobileTextSizeRow({ value, onCommit }) {
 // The drawer's preview; a line shows its own Start and End heads, a pen its type.
 function ToolSheetPreview({ api, tool, endsOn, preview }) {
   const ends = useLineEndingsControl(api, tool);
-  const penType = usePenType();
+  const ownPenType = usePenType();
+  const penType = api.host ? api.host.penType?.value || 'basic' : ownPenType;
   const headed = endsOn && ends && !preview.measure && (preview.kind === 'line' || preview.kind === 'polyline');
   return (
     <SheetPreview
@@ -425,6 +439,7 @@ export function useToolDrawer() {
 export function toolSettings(api, tool, drawer) {
   const { colorPicker, setColorPicker, tab: textDefaultsTab, colorSection: textShapeColorSection, polylineCurve, toolHatch } = drawer;
   const isEraser = tool === 'eraser';
+  const host = api.host || null;
   // w41: the picked mark(s) decide what can change - a partly erased or
   // imported pen stroke has no width to set, and a mixed pick offers only what
   // at least one picked mark has (PDFViewer selectionCapabilities).
@@ -436,13 +451,13 @@ export function toolSettings(api, tool, drawer) {
   const showArrowhead = (tool === 'arrow' || tool === 'callout') && typeof api.setArrowheadStyle === 'function';
   // A measuring tool draws with a line, polyline or polygon but is its own tool:
   // its own name, its own sample, and no heads, curve or hatch to set.
-  const measure = !api.selectionCount && ['line', 'polyline', 'polygon', 'rect'].includes(tool) ? (api.measureMode || null) : null;
-  const lineEndingsOn = ['arrow', 'line', 'polyline'].includes(tool) && !measure && isFeatureOn('line-endings') && (api.selectionCount || 0) <= 1;
+  const measure = host ? host.measure || null : !api.selectionCount && ['line', 'polyline', 'polygon', 'rect'].includes(tool) ? (api.measureMode || null) : null;
+  const lineEndingsOn = host ? Boolean(host.endings) : ['arrow', 'line', 'polyline'].includes(tool) && !measure && isFeatureOn('line-endings') && (api.selectionCount || 0) <= 1;
   const showStroke = !isEraser && (WIDTH_TOOLS.has(tool) || FILL_TOOLS.has(tool));
   const sizeLabel = isEraser || tool === 'counter' ? 'Size' : 'Width';
   const sizeValue = isEraser ? api.eraserSizeInputValue : api.strokeWidthInputValue;
   const sizeMin = tool === 'counter' ? COUNTER_SIZE_MIN : 1;
-  const sizeMax = isEraser || tool === 'tape' ? 100 : tool === 'counter' ? COUNTER_SIZE_MAX : 50;
+  const sizeMax = isEraser || tool === 'tape' ? 100 : tool === 'counter' ? COUNTER_SIZE_MAX : host?.maxWidth || 50;
   const handleSizeDraft = (value) => {
     const handler = isEraser ? api.handleEraserSizeInputChange : api.handleStrokeWidthInputChange;
     handler?.({ target: { value } });
@@ -477,7 +492,7 @@ export function toolSettings(api, tool, drawer) {
   // for EVERY annotation tool (demo AnnotationEditPanel), not just text/callout.
   // Non-text tools show only the shape-side cards; the eraser shows its own card.
   const isTextTool = tool === 'text' || tool === 'callout';
-  const sheetTitle = MEASURE_LABELS[measure]
+  const sheetTitle = host?.title || MEASURE_LABELS[measure]
     || (tool === 'rect' && !api.selectionCount && api.lineBorderStyle === 'cloud' ? 'Cloud' : TOOL_LABELS[tool])
     || 'Annotation';
   // Effective panel tab: text/callout keep the Text/Shape segmented control;
@@ -555,19 +570,24 @@ export function toolSettings(api, tool, drawer) {
     preview: lineStyleSample(option.value, 18),
     menuPreview: lineStyleSample(option.value, 24),
   }));
-  const curveOffered = polylineCurve.available && !measure && (tool === 'polyline' || api.selectedPolyline);
-  const polylineCurved = Boolean(curveOffered && (api.selectedPolyline ? api.selectedPolyline.curved : polylineCurve.on));
+  // 'pen-types': how the armed Pen or Highlighter's width behaves.
+  const penTypeOffered = host ? Boolean(host.penType)
+    : (tool === 'pen' || tool === 'highlighter') && api.activeTool === tool && isFeatureOn('pen-types');
+  const curveOffered = host ? Boolean(host.curve) : polylineCurve.available && !measure && (tool === 'polyline' || api.selectedPolyline);
+  const polylineCurved = Boolean(curveOffered && (host ? host.curve.on : api.selectedPolyline ? api.selectedPolyline.curved : polylineCurve.on));
   const setPolylineCurved = (curved) => {
+    if (host) { host.curve.set(curved); return; }
     polylineCurve.set(curved);
     if (api.selectedPolyline) window.dispatchEvent(new CustomEvent(POLYLINE_CURVE_SET_EVENT, { detail: { curved } }));
   };
   // The picked shape's own hatch, or the one the next shapes take.
-  const hatchOffered = isFeatureOn('hatch-fill') && (api.selectionCount
+  const hatchOffered = host ? Boolean(host.hatch) : isFeatureOn('hatch-fill') && (api.selectionCount
     ? Boolean(api.selectedHatch && api.setSelectedHatch)
     : ['rect', 'ellipse', 'polygon'].includes(tool));
-  const shownHatch = !hatchOffered ? 'none' : (api.selectionCount ? api.selectedHatch.pattern : toolHatch) || 'none';
+  const shownHatch = !hatchOffered ? 'none' : (host ? host.hatch.value : api.selectionCount ? api.selectedHatch.pattern : toolHatch) || 'none';
   const applyHatchChoice = (pattern) => {
-    if (api.selectionCount) api.setSelectedHatch(pattern);
+    if (host) host.hatch.onPick(pattern);
+    else if (api.selectionCount) api.setSelectedHatch(pattern);
     else setToolHatch(pattern);
   };
   const arrowheadValue = api.arrowheadStyle || 'solidTriangle';
@@ -725,7 +745,7 @@ export function toolSettings(api, tool, drawer) {
     updateTextDefaults, isTextTool, sheetTitle, sheetTab, hasFillSheet, shapeSection, shapeColor,
     applyShapeColor, shapeSectionLabel, channelWord, channelOpacity, channelOpacityHandler,
     widthMixed, textColor, lineStylePlaceholder, lineStyleValue, eraserModeOptions,
-    lineStyleOptions, curveOffered, polylineCurved, setPolylineCurved, hatchOffered, shownHatch,
+    lineStyleOptions, penTypeOffered, curveOffered, polylineCurved, setPolylineCurved, hatchOffered, shownHatch,
     applyHatchChoice, arrowheadValue, arrowheadOptions, arrowEndsValue, applyArrowEnds,
     isMultiColour, canResizeRotate, sheetPreview, colorPickerConfig,
   };
@@ -740,7 +760,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
     sizeMin, sizeMax, handleSizeDraft, handleSizeCommit, handleSizeFocus, textDefaults,
     updateTextDefaults, isTextTool, sheetTitle, sheetTab, hasFillSheet, shapeSection, shapeColor,
     applyShapeColor, shapeSectionLabel, channelWord, channelOpacity, channelOpacityHandler,
-    widthMixed, textColor, lineStyleValue, eraserModeOptions, lineStyleOptions, curveOffered,
+    widthMixed, textColor, lineStyleValue, eraserModeOptions, lineStyleOptions, penTypeOffered, curveOffered,
     polylineCurved, setPolylineCurved, hatchOffered, shownHatch, applyHatchChoice, arrowheadValue,
     arrowheadOptions, arrowEndsValue, applyArrowEnds, canResizeRotate, sheetPreview,
     colorPickerConfig,
@@ -785,7 +805,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
                 onChange={(mode) => api.setEraserMode?.(mode)}
               />
             </SheetRow>
-            <SheetRow label="Size">
+            <SheetRow label="Size" className="is-marked">
               <SheetScaleSlider
                 ariaLabel="Eraser size"
                 stops={SHEET_SIZE_STOPS.eraser}
@@ -867,13 +887,14 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
                 </div>
               </SheetRow>
               <MobileTextSizeRow
-                value={textDefaults.fontSize ?? 16}
+                value={textDefaults.fontSize === undefined ? 16 : textDefaults.fontSize}
                 onCommit={(fontSize) => updateTextDefaults({ fontSize })}
               />
             </SheetSection>
             <MobileTextAlignmentCard
-              textAlign={textDefaults.textAlign || 'left'}
-              verticalAlign={textDefaults.verticalAlign || 'top'}
+              // null: the picked boxes differ, so none is chosen.
+              textAlign={textDefaults.textAlign === null ? null : textDefaults.textAlign || 'left'}
+              verticalAlign={textDefaults.verticalAlign === null ? null : textDefaults.verticalAlign || 'top'}
               canMoveUpDown={textDefaults.canMoveUpDown !== false}
               onTextAlign={(textAlign) => updateTextDefaults({ textAlign })}
               onVerticalAlign={(verticalAlign) => updateTextDefaults({ verticalAlign })}
@@ -881,12 +902,12 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
           </div>
         ) : (
           <div className="mobile-tool-sheet__side" key="shape">
-            {/* 'pen-types': how the width behaves, Basic or Pressure, for the
+            {/* How the width behaves, Basic or Pressure, for the
                 armed Pen or Highlighter. */}
-            {(tool === 'pen' || tool === 'highlighter') && api.activeTool === tool && isFeatureOn('pen-types') && (
+            {penTypeOffered && (
               <SheetSection>
                 <SheetRow label="Type">
-                  <PenTypeSegments />
+                  <PenTypeSegments {...api.host?.penType} />
                 </SheetRow>
               </SheetSection>
             )}
@@ -925,6 +946,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
                 <SheetOpacitySlider
                   color={shapeColor}
                   value={channelOpacity}
+                  min={shapeSection === 'fill' ? 0 : api.host?.minOpacity || 0}
                   onChange={(percent, meta) => channelOpacityHandler(percent, meta)}
                 />
               )}
@@ -933,7 +955,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
             {(showWidth || showBorderStyle) && (
               <SheetSection>
                 {showWidth && (
-                  <SheetRow label={tool === 'counter' ? 'Size' : 'Width'}>
+                  <SheetRow label={tool === 'counter' ? 'Size' : 'Width'} className="is-marked">
                     {/* The width presets as a slider (no list that leaves
                         the sheet), and the TYPED value beside it - a width
                         the presets do not hold (a typed 40, a cloud's
@@ -957,7 +979,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
                       mixed={widthMixed}
                       value={api.strokeWidthInputValue}
                       min={tool === 'counter' ? COUNTER_SIZE_MIN : 1}
-                      max={tool === 'counter' ? COUNTER_SIZE_MAX : tool === 'tape' ? 100 : 50}
+                      max={sizeMax}
                       decimals={tool === 'counter' ? 0 : ANNOTATION_WIDTH_DECIMALS}
                       unit={tool === 'counter' ? '' : 'pt'}
                       onDraft={(value) => api.handleStrokeWidthInputChange?.({ target: { value } })}
@@ -966,7 +988,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
                     />
                   </SheetRow>
                 )}
-                {showBorderStyle && (
+                {showBorderStyle && !api.host?.cloudOnly && (
                   <SheetRow label="Style" className={curveOffered ? 'has-toggle' : ''}>
                     <SheetSegmented
                       ariaLabel="Stroke style"

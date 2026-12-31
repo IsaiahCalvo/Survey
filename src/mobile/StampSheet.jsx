@@ -34,7 +34,7 @@ function StampGrid({ label, items, onPick }) {
           onClick={() => onPick(item)}
         >
           <span style={item.color ? { color: item.color } : undefined}>
-            <b>{item.name}</b>
+            <b>{item.name.toUpperCase()}</b>
             {item.signature && <small>{item.signature}</small>}
           </span>
         </button>

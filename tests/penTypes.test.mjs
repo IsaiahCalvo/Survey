@@ -105,6 +105,7 @@ test('wired: the layer passes the pen type, width restyle keeps the factors, bot
   assert.match(layer, /penType === 'basic' && e\.pointerType === 'pen' \? 'pro'/);
   assert.match(read('src/utils/selectionRestyle.js'), /createVariableInk\(annotation\.paperCenterline, penWidths/);
   assert.match(read('src/AppShell.jsx'), /isFeatureOn\('pen-types'\) && \['pen', 'highlighter'\]\.includes\(bottomToolbarApi\.activeTool\) && toolbarSlot\('pen'/);
-  assert.match((read('src/mobile/MobilePdfViewerChrome.jsx') + read('src/mobile/ToolDrawer.jsx')), /isFeatureOn\('pen-types'\) && \(\s*<SheetSection>\s*<SheetRow label="Type">\s*<PenTypeSegments/);
+  assert.match((read('src/mobile/MobilePdfViewerChrome.jsx') + read('src/mobile/ToolDrawer.jsx')), /penTypeOffered && \(\s*<SheetSection>\s*<SheetRow label="Type">\s*<PenTypeSegments/);
+  assert.match(read('src/mobile/ToolDrawer.jsx'), /penTypeOffered = [^;]*isFeatureOn\('pen-types'\);/);
   assert.match(read('supabase/migrations/20261110150000_pen_types_flag.sql'), /'pen-types', 'off'/);
 });

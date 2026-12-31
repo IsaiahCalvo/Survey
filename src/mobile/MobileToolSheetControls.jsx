@@ -377,14 +377,16 @@ export function SheetSizeField({ label, value, min, max, decimals = 0, unit = ''
 }
 
 /** Basic or Pressure: plain words, no pictures (owner 2026-12-30). */
-export function PenTypeSegments() {
-  const current = usePenType();
+export function PenTypeSegments({ value, onPick = setPenType }) {
+  const own = usePenType();
+  // Picked pens that differ show none picked (null).
+  const current = value === undefined ? own : value;
   return (
     <SheetSegmented
       ariaLabel="Pen type"
       value={current}
       options={OFFERED_PEN_TYPES.map((type) => ({ value: type.id, label: type.label }))}
-      onChange={setPenType}
+      onChange={onPick}
     />
   );
 }

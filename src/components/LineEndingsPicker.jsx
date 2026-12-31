@@ -16,7 +16,7 @@ import {
   lineEndingBodyInset,
 } from '../utils/lineRenderHelpers.js';
 import { parsePickedLineEnds, setLineEndingDefault, useLineEndingDefaults } from '../utils/lineEndingDefaults.js';
-import { TRANSFORM_SELECTION_EVENT } from '../utils/selectionProperties.js';
+import { TRANSFORM_SELECTION_EVENT } from '../utils/transformSelectionEvent.js';
 import { useSlidingChoice } from '../mobile/useSlidingChoice.js';
 import MorphingSvg from './MorphingSvg.jsx';
 import AnnotationDropdown from './AnnotationDropdown.jsx';
@@ -29,6 +29,8 @@ import './LineEndingsPicker.css';
 export function useLineEndingsControl(api, tool) {
   const defaults = useLineEndingDefaults(tool);
   const picked = parsePickedLineEnds(api?.selectedLineEnds);
+  // An app that keeps the ends itself (Walkthru, mobile/ToolDrawer.jsx).
+  if (api?.host) return api.host.endings || null;
   if (picked) {
     return {
       start: picked.start,

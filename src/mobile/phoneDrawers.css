@@ -276,8 +276,8 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
   box-sizing: border-box;
 }
 
-.mobile-tool-sheet__row:has(> .has-marks) > strong,
-.mobile-tool-sheet__row:has(> .has-marks) > .mobile-tool-sheet__field {
+.mobile-tool-sheet__row.is-marked > strong,
+.mobile-tool-sheet__row.is-marked > .mobile-tool-sheet__field {
   transform: translateY(-6px);
 }
 

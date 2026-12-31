@@ -52,7 +52,7 @@ function ZoomRow({ api, percent }) {
   };
   const shown = held ?? percent;
   return (
-    <SheetRow label="Zoom">
+    <SheetRow label="Zoom" className="is-marked">
       <SheetScaleSlider ariaLabel="Zoom" stops={ZOOM_STOPS} value={shown} unit="%" onSlide={follow} onRelease={(value) => settle(value)} />
       <SheetSizeField
         label="Zoom percent"

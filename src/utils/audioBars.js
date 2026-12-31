@@ -1,6 +1,6 @@
 // The bars of an audio note on a phone (mobile/AudioNoteSheet.jsx): how loud
 // the clip is along its length, or how loud the microphone hears you now.
-import { levelFromRms } from '../agent/micLevel.js';
+import { levelFromRms } from './micLevel.js';
 
 export const AUDIO_BARS = 56;
 
