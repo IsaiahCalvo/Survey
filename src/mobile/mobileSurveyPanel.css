@@ -1579,7 +1579,7 @@ body:has(.mobile-survey-sheet:not(.is-collapsed)) .survey-pdfjs-viewer.survey-pd
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: auto auto minmax(0, 1fr);
   }
-  .mobile-survey-sheet:has(> .mobile-survey-card:not([hidden]) > .mobile-survey-list) > * {
+  .mobile-survey-sheet > * {
     grid-column: 1 / -1;
   }
   .mobile-survey-sheet:has(> .mobile-survey-card:not([hidden]) > .mobile-survey-list) > .mobile-survey-card {
