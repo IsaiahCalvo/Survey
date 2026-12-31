@@ -33,7 +33,7 @@
 :is(.mobile-pdf-text-defaults__scroll, .mobile-tool-sheet__takeover)[data-more-below='true'] .sheet-actions::before { opacity: 1; }
 .mobile-pdf-text-defaults__scroll:has(.sheet-actions) { mask-image: none; }
 /* A phone on its side has no room for both: the field wins. */
-@media (max-height: 480px) and (min-width: 560px) {
+@media (max-height: 499px) and (min-width: 560px) {
   .sheet-actions { position: static; }
 }
 .sheet-button {
