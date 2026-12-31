@@ -48,6 +48,8 @@ test('last opened words', () => {
   assert.equal(openedLabel('2026-11-10T09:00:00Z', now), 'Opened 3 hours ago');
   assert.equal(openedLabel('2026-11-09T09:00:00Z', now), 'Opened yesterday');
   assert.equal(openedLabel('2026-11-01T12:00:00Z', now), 'Opened 9 days ago');
+  // Days are counted on the calendar: the evening before last is two days ago, not yesterday.
+  assert.equal(openedLabel(new Date(2026, 10, 8, 22), new Date(2026, 10, 10, 8).getTime()), 'Opened 2 days ago');
 });
 
 test('invite message: plain text, 500 characters, app and server agree', () => {
