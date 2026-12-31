@@ -277,6 +277,36 @@ test('a phone raises a window that is no bottom sheet too; a sheet is left alone
   }
 });
 
+test("a window's results under its search get room for their last rows (the file window, KAL-1018)", () => {
+  const t = createFakeTablet({ height: 852 });
+  const styles = new Map();
+  const scrolls = (extra) => ({
+    tagName: 'DIV', children: [], contains: () => false, computed: { overflowY: 'auto', boxSizing: 'border-box' },
+    style: { setProperty: (name, value) => styles.set(name, value), removeProperty: (name) => styles.delete(name) },
+    setAttribute() {}, removeAttribute() {}, scrollTop: 0, isConnected: true, getClientRects: () => [1], getAnimations: () => [], ...extra,
+  });
+  const list = scrolls({ clientHeight: 359, scrollHeight: 1600, clientWidth: 300, scrollWidth: 300, getBoundingClientRect: () => ({ top: 319, bottom: 678, height: 359 }) });
+  // The places over it scroll sideways only: no list.
+  const strip = scrolls({ clientHeight: 52, scrollHeight: 52, clientWidth: 300, scrollWidth: 600, style: { setProperty: () => assert.fail('a strip gets no room') }, getBoundingClientRect: () => ({ top: 620, bottom: 672, height: 52 }) });
+  const dialog = {
+    style: { translate: '' }, children: [{ children: [strip, list], contains: () => false }],
+    getBoundingClientRect: () => ({ top: 105, bottom: 748, height: 643 }), closest: () => null, contains: () => true,
+  };
+  const field = fakeInput({
+    getBoundingClientRect: () => ({ top: 162, bottom: 206, height: 44 }),
+    closest: (selector) => (selector.includes('role="dialog"') ? dialog : null),
+    parentElement: null,
+  });
+  field.ownerDocument = t.win.document;
+  t.win.document.activeElement = field;
+  const controller = createKeyboardViewportController({ window: t.win, root: t.root, preventFocusPan: false });
+  t.keyboard(336);
+  assert.equal(styles.get('--keyboard-room'), '162px');
+  t.keyboard(0);
+  assert.equal(styles.has('--keyboard-room'), false, 'given back with the keyboard');
+  controller.dispose();
+});
+
 test("a chat's box under its list stands on the phone's keyboard, and the list shows its end over it (KAL-1018)", () => {
   // The Survey agent on a phone: the list ends where its box begins, at 600.
   const t = createFakeTablet({ height: 793 });
