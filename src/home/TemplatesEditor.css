@@ -274,6 +274,19 @@ html[data-look="suite"] .ed-scope .card-line { background: var(--surface-2); }
 @media (min-width: 768px) and (max-width: 1023px) {
   .survey-hub .ed-scope .templates-editor-grid { grid-template-columns: 220px minmax(0, 1fr) !important; }
 }
+/* Narrower than a tablet held upright (half of an iPad's screen, a narrow
+   window on a computer): the two side columns took all the room, and the open
+   template's own column was 0px wide. The three stand under each other, the
+   list on top, as an open project does on the Projects page. A short window
+   scrolls them, so the Modules always have room to work in. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) and (max-width: 767px), screen and (not (pointer: coarse)) and (not (hover: none)) and (not ((any-pointer: coarse) and ((max-device-aspect-ratio: 5/9) or (min-device-aspect-ratio: 9/5)))) and (max-width: 767px) {
+  .survey-hub .ed-scope .templates-editor-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(140px, 28%) minmax(440px, 1fr) minmax(240px, 30%);
+    overflow-y: auto;
+  }
+  .survey-hub .ed-scope .templates-editor-grid.has-no-templates { grid-template-rows: minmax(140px, 28%) minmax(0, 1fr); overflow-y: visible; }
+}
 /* On a touch tablet the pair is a 44px target, but drawn 28px: drawn 44px
    tall in the 22px subtitle row it stood over the "Templates" title and the
    count. The extra height is an invisible zone above and below. */

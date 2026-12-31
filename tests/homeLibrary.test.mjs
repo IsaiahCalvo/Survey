@@ -106,6 +106,10 @@ test('columns drop one at a time as the list narrows, the name keeps 160 px', ()
   assert.equal(wide.template.split(/ (?![^(]*\))/).length, 3 + wide.keys.length + 1);
   // Flags off for the extras: Survey's own four columns.
   assert.deepEqual(homeLedgerColumns({ width: 2000 }).keys, ['project', 'edited', 'size']);
+  // A third of an iPad's screen: the name takes what is left, so the row's menu
+  // button (the last 36px) is still on the list.
+  const third = homeLedgerColumns({ width: 254, opened: true, created: true, thumb: 30 });
+  assert.equal(third.template, '32px 54px minmax(132px, 2fr) 36px');
 });
 
 test('list size is remembered on this device', () => {
