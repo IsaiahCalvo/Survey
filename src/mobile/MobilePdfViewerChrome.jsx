@@ -83,6 +83,7 @@ import './mobilePdfViewer.css';
 import { useTooltip } from '../components/Tooltip';
 import { SECTION_DONE_ICON } from '../components/SectionIconButton.jsx';
 import { OPEN_EXPORT_PDF_EVENT } from '../utils/exportPdfModes.js';
+import ShareSheet from './ShareSheet.jsx';
 import ViewSheet from './ViewSheet.jsx';
 import { OPEN_VIEWER_SHARE_EVENT } from '../utils/viewerShare.js';
 import { RENAME_OPEN_DOCUMENT_EVENT } from '../tabs/tabStrip.js';
@@ -3214,13 +3215,11 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   const [surveyListKind, setSurveyListKind] = useState(null);
   // Owner 2026-12-08: the rail foot reads Share, More, History and your
   // picture. Share sits where the drawing-preferences hand was and opens
-  // beside it; More sits where the sync dot was. Each menu stands on its own
-  // button's bottom edge when there is room.
+  // the Share drawer (ShareSheet.jsx); More sits where the sync dot was. Its
+  // menu stands on the button's bottom edge when there is room.
   const [shareOpen, setShareOpen] = useState(false);
   const railMenuButton = useRef(null);
-  const shareMenuRef = useRef(null);
   const moreMenuRef = useRef(null);
-  useMenuFocus(shareMenuRef, shareOpen);
   useMenuFocus(moreMenuRef, moreOpen);
   useMoreBelow(shareMenuRef, shareOpen);
   useMoreBelow(moreMenuRef, moreOpen);
@@ -3229,7 +3228,6 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // Back (browser / Android) closes an open rail flyout first ('back-button').
   useBackLayer(Boolean(openCategory), () => setOpenCategory(null));
   useBackLayer(moreOpen, () => setMoreOpen(false));
-  useBackLayer(shareOpen, () => setShareOpen(false));
   // Phase F (motion & feel): the active-users sheet gets the shared bottom-sheet
   // motion — finger-follow drag off the handle + dy>82/vy>0.65 dismiss + spring-
   // back + 170ms slide-down exit before unmount (inv-demo §17).
@@ -3262,7 +3260,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // The entire rail can scroll in landscape. Keep the first action below
   // the header and tool strip, even if the trigger is near the top.
   useLayoutEffect(() => {
-    const menu = shareOpen ? shareMenuRef.current : moreOpen ? moreMenuRef.current : null;
+    const menu = moreOpen ? moreMenuRef.current : null;
     const button = railMenuButton.current;
     const rail = popoverRef.current?.parentElement;
     if (!menu || !button || !rail) return undefined;
@@ -3283,7 +3281,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
       rail.removeEventListener('scroll', place);
       window.removeEventListener('resize', place);
     };
-  }, [shareOpen, moreOpen]);
+  }, [moreOpen]);
   const openRailMenu = (event, which) => {
     railMenuButton.current = event.currentTarget;
     setPresenceOpen(false);
@@ -3330,10 +3328,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
       : sync.state === 'offline' ? 'not-saved' : 'here';
   const syncWord = sync.state === 'unavailable' ? '' : `${String(sync.label).replace(/(\.\.\.|…)$/, '')}. `;
   // The desktop Share menu's own rows (utils/shareMenuRows.js, built by
-  // AppShell); PDF tools stays in More on a phone.
-  const shareItems = shareRows
-    .filter((row) => row.id !== 'pdfTools')
-    .map((row) => ({ ...row, onSelect: () => { commitPanelTyping(); row.onSelect(); } }));
+  // AppShell).
+  const shareItems = shareRows.map((row) => ({ ...row, onSelect: () => { commitPanelTyping(); row.onSelect(); } }));
 
   const activeTool = bottomToolbarApi?.activeTool || 'pan';
   const activeGroup = phoneActiveGroup(activeTool, { fiveGroups: toolGroupsFiveOn, measureMode: bottomToolbarApi?.measureMode, map: railToolToGroup });
@@ -3588,11 +3584,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   return (
     <>
       <DismissBarrier
-        active={moreOpen || shareOpen}
+        active={moreOpen}
         insideRefs={popoverInsideRefs}
         onDismiss={() => {
           setMoreOpen(false);
-          setShareOpen(false);
         }}
       />
       <aside className="mobile-pdf-tools" aria-label="Document tools">
@@ -3864,7 +3859,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
             <RailButton
               icon="share"
               label="Share or export"
-              aria-haspopup="menu"
+              aria-haspopup="dialog"
               aria-expanded={shareOpen}
               data-mobile-header-export="true"
               data-viewer-share="true"
@@ -3909,30 +3904,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
             )}
           </div>
 
-          <MotionPresence open={shareOpen} kind="menu">
-          {shareOpen ? (
-            <div className="mobile-pdf-tools__popover is-share" role="menu" aria-label="Share or export" ref={shareMenuRef} onFocus={revealRailMenuItem}>
-              {shareItems.map((item, index) => [
-                item.separatorBefore && index > 0
-                  ? <hr key={`${item.label}-rule`} className="mobile-pdf-tools__popover-rule" />
-                  : null,
-                <button
-                  key={item.label}
-                  type="button"
-                  role="menuitem"
-                  aria-disabled={item.offReason ? true : undefined}
-                  onClick={() => {
-                    if (!item.offReason) setShareOpen(false);
-                    activateOrExplain(item.offReason, item.onSelect);
-                  }}
-                >
-                  <Icon name={item.icon} size={16} color="currentColor" />
-                  {item.label}
-                </button>,
-              ])}
-            </div>
-          ) : null}
-          </MotionPresence>
+          <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} rows={shareItems} />
 
           {/* Opens and closes on the menu motion (motion.css); MotionPresence
               keeps it for its exit (owner 2026-12-02). */}
@@ -4032,7 +4004,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                 </>
                 )}
                 {/* Merge, split, compress, OCR... on this document; AppShell
-                    listens and opens the Documents dialog (PdfToolsDialog). */}
+                    listens and opens the Documents dialog (PdfToolsDialog). In Share when Share holds the exports. */}
+                {!(exportsInShare && shareItems.some((row) => row.id === 'pdfTools')) && (
                 <button
                   type="button"
                   role="menuitem"
@@ -4044,6 +4017,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   <Icon name="document" size={16} color="currentColor" />
                   PDF tools…
                 </button>
+                )}
                 {/* Hide all marks (Nightly 'hide-marks'): the phone has no
                     right rail, so its eye lives here. The chip over the page
                     brings them back. */}

@@ -6,6 +6,9 @@
  * opens a card over the drawer: it takes the drawer's place and Done goes back
  * (owner 2026-12-30: "It shouldn't be a drawer on top of a drawer"). RailFlyout
  * finds that place through PhoneSheetSlot.
+ *
+ * `children` may be a function: it is handed the drawer's own close, which
+ * slides it away.
  */
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -48,7 +51,7 @@ export default function PhoneSheet({ open, onClose, title, label = title, classN
           {headerEnd}
         </header>
         <PhoneSheetSlot.Provider value={slot}>
-          <div className="mobile-pdf-text-defaults__scroll">{children}</div>
+          <div className="mobile-pdf-text-defaults__scroll">{typeof children === 'function' ? children(requestClose) : children}</div>
         </PhoneSheetSlot.Provider>
         <div ref={setSlotEl} className="mobile-tool-sheet__slot" />
       </section>

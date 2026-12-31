@@ -1522,8 +1522,7 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([dat
 .mobile-pdf-tools__popover.is-presence { bottom: calc(var(--mobile-viewer-dock-height) + 8px); }
 /* The rail measures the space above the tools and the button's position.
    On a short screen use the full gap between the tools strip and dock. */
-.mobile-pdf-tools__popover.is-more,
-.mobile-pdf-tools__popover.is-share {
+.mobile-pdf-tools__popover.is-more {
   box-sizing: border-box;
   bottom: max(var(--mobile-viewer-dock-height), var(--rail-menu-bottom, 0px));
   max-height: calc(100dvh - var(--rail-menu-top, var(--app-chrome-top, 34px)) - var(--mobile-viewer-dock-height));
