@@ -1918,217 +1918,223 @@ export default function SurveyAgentPanel({
           </div>
         )}
       </div>
-      {handsFreeText && (
-        <p className={`survey-agent__live is-${livePhase}`} role="status">
-          <span className="survey-agent__dot" aria-hidden="true" />
-          {handsFreeText}
-        </p>
-      )}
-      {camera && (
-        <SurveyAgentCamera
-          key={camera.itemId}
-          ref={cameraRef}
-          itemName={camera.name}
-          handsFree={handsFree}
-          onDone={closeCamera}
-        />
-      )}
-      {statusText && <p className="survey-agent__status" role="status">{statusText}</p>}
-      <form
-        className="survey-agent__composer"
-        onSubmit={(e) => { e.preventDefault(); unlockPlayback(); sendAndSpeak(draft); }}
-      >
-        <div className={`survey-agent__box${recording ? ' is-recording' : ''}`}>
-          {pendingFiles.length > 0 && (
-            <div className="survey-agent__pending">
-              {pendingFiles.map((f) => (
-                <span key={f.id} className="survey-agent__chip">
-                  <Icon name={f.kind === 'video' ? 'video' : f.kind === 'audio' ? 'mic' : 'image'} size={12} color="currentColor" />
-                  <span className="survey-agent__chip-name">{f.name}</span>
-                  <button type="button" aria-label={`Remove ${f.name}`} onClick={() => removePending(f.id)}>
-                    <Icon name="close" size={12} color="currentColor" />
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*,video/*,audio/*"
-            multiple
-            hidden
-            onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
+      {/* The outer box stays at the sheet's foot while the sheet changes height
+          (useMobileSheetMotion); the inner one stands on the keyboard. */}
+      <div className="survey-agent__base" data-sheet-foot="">
+      <div className="survey-agent__foot" data-keyboard-lift="">
+        {handsFreeText && (
+          <p className={`survey-agent__live is-${livePhase}`} role="status">
+            <span className="survey-agent__dot" aria-hidden="true" />
+            {handsFreeText}
+          </p>
+        )}
+        {camera && (
+          <SurveyAgentCamera
+            key={camera.itemId}
+            ref={cameraRef}
+            itemName={camera.name}
+            handsFree={handsFree}
+            onDone={closeCamera}
           />
-          {/* Owner 2026-10-26 (after ChatGPT's phone chat box): while the
-              mic records, the typing line turns into a live waveform. */}
-          {recording ? (
-            <div className="survey-agent__wave-row" role="status" aria-label={micHearing ? 'Hearing you' : 'Listening'}>
-              <MicWaveform />
-              {listening && draft ? <span className="survey-agent__wave-text">{draft.length > 60 ? `…${draft.slice(-60)}` : draft}</span> : null}
-            </div>
-          ) : (
-            <textarea
-              ref={inputRef}
-              className="survey-agent__input"
-              rows={1}
-              value={draft}
-              placeholder={handsFree ? 'Hands-free is on. Just talk.' : 'Ask, or say what you see'}
-              aria-label="Message the Survey agent"
-              disabled={!ready}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                // While a word is being composed (Chinese, Japanese, Korean typing), Enter picks the word.
-                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); unlockPlayback(); sendAndSpeak(draft); }
-              }}
+        )}
+        {statusText && <p className="survey-agent__status" role="status">{statusText}</p>}
+        <form
+          className="survey-agent__composer"
+          onSubmit={(e) => { e.preventDefault(); unlockPlayback(); sendAndSpeak(draft); }}
+        >
+          <div className={`survey-agent__box${recording ? ' is-recording' : ''}`}>
+            {pendingFiles.length > 0 && (
+              <div className="survey-agent__pending">
+                {pendingFiles.map((f) => (
+                  <span key={f.id} className="survey-agent__chip">
+                    <Icon name={f.kind === 'video' ? 'video' : f.kind === 'audio' ? 'mic' : 'image'} size={12} color="currentColor" />
+                    <span className="survey-agent__chip-name">{f.name}</span>
+                    <button type="button" aria-label={`Remove ${f.name}`} onClick={() => removePending(f.id)}>
+                      <Icon name="close" size={12} color="currentColor" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,video/*,audio/*"
+              multiple
+              hidden
+              onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
             />
-          )}
-          {/* One row of tools inside the box: attach and read-aloud on the
-              left; talk, then hands-free (or Send once there is something to
-              send) on the right. Recording swaps the left side for Cancel. */}
-          <div className="survey-agent__tools">
-            {recording && !handsFree ? (
-              <button
-                type="button"
-                className="survey-agent__icon"
-                aria-label="Cancel"
-                {...tip('Cancel', 'right')}
-                onClick={() => { if (listening) cancelBrowserSpeech(); else cancelTalk(); }}
-              >
-                <Icon name="close" size={18} color="currentColor" />
-              </button>
+            {/* Owner 2026-10-26 (after ChatGPT's phone chat box): while the
+                mic records, the typing line turns into a live waveform. */}
+            {recording ? (
+              <div className="survey-agent__wave-row" role="status" aria-label={micHearing ? 'Hearing you' : 'Listening'}>
+                <MicWaveform />
+                {listening && draft ? <span className="survey-agent__wave-text">{draft.length > 60 ? `…${draft.slice(-60)}` : draft}</span> : null}
+              </div>
             ) : (
-              <>
-                <button type="button" className="survey-agent__icon" aria-label="Add photos or files" {...tip('Add photos or files', 'right')} disabled={!ready} onClick={() => fileInputRef.current?.click()}>
-                  <Icon name="paperclip" size={18} color="currentColor" />
+              <textarea
+                ref={inputRef}
+                className="survey-agent__input"
+                rows={1}
+                value={draft}
+                placeholder={handsFree ? 'Hands-free is on. Just talk.' : 'Ask, or say what you see'}
+                aria-label="Message the Survey agent"
+                disabled={!ready}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  // While a word is being composed (Chinese, Japanese, Korean typing), Enter picks the word.
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); unlockPlayback(); sendAndSpeak(draft); }
+                }}
+              />
+            )}
+            {/* One row of tools inside the box: attach and read-aloud on the
+                left; talk, then hands-free (or Send once there is something to
+                send) on the right. Recording swaps the left side for Cancel. */}
+            <div className="survey-agent__tools">
+              {recording && !handsFree ? (
+                <button
+                  type="button"
+                  className="survey-agent__icon"
+                  aria-label="Cancel"
+                  {...tip('Cancel', 'right')}
+                  onClick={() => { if (listening) cancelBrowserSpeech(); else cancelTalk(); }}
+                >
+                  <Icon name="close" size={18} color="currentColor" />
                 </button>
-                {canSpeakReplies() && (
-                  <button
-                    type="button"
-                    className="survey-agent__icon"
-                    aria-pressed={speakReplies}
-                    aria-label={speakReplies ? 'Read replies aloud: on' : 'Read replies aloud: off'}
-                    {...tip(speakReplies ? 'Replies are read aloud. Tap to stop.' : 'Replies are not read aloud. Tap to hear them.', 'right')}
-                    onClick={toggleSpeak}
-                  >
-                    <SpeakerIcon muted={!speakReplies} />
+              ) : (
+                <>
+                  <button type="button" className="survey-agent__icon" aria-label="Add photos or files" {...tip('Add photos or files', 'right')} disabled={!ready} onClick={() => fileInputRef.current?.click()}>
+                    <Icon name="paperclip" size={18} color="currentColor" />
                   </button>
-                )}
-                {pocket && speakReplies && (
-                  <button
-                    type="button"
-                    className="survey-agent__icon"
-                    aria-pressed={voiceEngine === 'device'}
-                    aria-busy={voiceEngine === 'device' && deviceVoiceState.state === 'loading'}
-                    data-voice-engine={voiceEngine}
-                    data-voice-state={deviceVoiceState.state}
-                    aria-label={voiceEngine === 'device' ? 'Voice on this device' : 'Cloud voice'}
-                    {...tip(deviceVoiceTip(), 'above')}
-                    onClick={toggleVoiceEngine}
-                  >
-                    <VoiceEngineIcon device={voiceEngine === 'device'} />
-                  </button>
-                )}
-                {isFeatureOn(TEMPLATE_OFFERS_FLAG) && (
-                  <button
-                    type="button"
-                    className="survey-agent__icon"
-                    aria-label={noteStyle === 'bullets' ? 'Notes as bullets' : 'Notes as sentences'}
-                    data-note-style={noteStyle}
-                    {...tip(noteStyle === 'bullets' ? 'Notes are written as bullets. Tap for sentences.' : 'Notes are written as sentences. Tap for bullets.', 'right')}
-                    onClick={toggleNoteStyle}
-                  >
-                    <NoteStyleIcon bullets={noteStyle === 'bullets'} />
-                  </button>
-                )}
-              </>
-            )}
-            <span className="survey-agent__spacer" />
-            {liveAllowed && (
-              <button
-                type="button"
-                className={`survey-agent__icon survey-agent__live-button${liveState === 'on' ? ' is-on' : ''}`}
-                aria-pressed={liveState === 'on'}
-                aria-busy={liveState === 'connecting'}
-                data-live-state={liveState}
-                aria-label={liveState === 'off' ? 'Live talk' : 'End live talk'}
-                {...tip(liveState === 'off' ? 'Live talk: talk with the agent like a call' : 'End live talk', 'left')}
-                disabled={!ready && liveState === 'off'}
-                onClick={toggleLive}
-              >
-                <LiveTalkIcon />
-              </button>
-            )}
-            {canTalk && (
-              <button
-                type="button"
-                className={`survey-agent__icon survey-agent__mic${recording ? ' is-on' : ''}${micHearing ? ' is-hearing' : ''}${holdUi.cancelling ? ' is-cancel' : ''}`}
-                aria-label={recording ? 'Stop and send' : 'Talk'}
-                aria-pressed={recording}
-                disabled={!ready || handsFree || liveState !== 'off' || (thinking && !recording)}
-                {...withOwnHandlers(tip(recording ? 'Stop and send' : holdable ? 'Tap to talk (it sends when you stop), or hold' : 'Talk', 'left'), holdable ? {
-                  onPointerDown: (e) => {
-                    if (e.button !== 0) return;
-                    e.preventDefault();
-                    if (holdPointerRef.current !== null) return;
-                    holdPointerRef.current = e.pointerId;
-                    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* pointer already gone */ }
-                    unlockPlayback();
-                    holdRef.current.down(e.clientX, e.clientY, e.timeStamp);
-                  },
-                  onPointerMove: (e) => { if (ownPointer(e)) holdRef.current.move(e.clientX, e.clientY, e.timeStamp); },
-                  onPointerUp: (e) => {
-                    if (!ownPointer(e)) return;
-                    holdPointerRef.current = null;
-                    holdRef.current.up(e.timeStamp);
-                  },
-                  onPointerCancel: (e) => {
-                    if (!ownPointer(e)) return;
-                    holdPointerRef.current = null;
-                    holdRef.current.abort();
-                  },
-                } : undefined)}
-                onContextMenu={holdable ? (e) => e.preventDefault() : undefined}
-                // A pointer press is handled above; a keyboard press (detail 0)
-                // or the browser's own speech still toggles here.
-                onClick={(e) => { if (!holdable || e.detail === 0) toggleTalk(); }}
-              >
-                <span className="survey-agent__mic-ring" aria-hidden="true" />
-                {recording ? <ArrowUpIcon /> : <Icon name="mic" size={18} color="currentColor" />}
-              </button>
-            )}
-            {!(recording && !handsFree) && showSend && (
-              <button
-                type="submit"
-                className="survey-agent__send"
-                aria-label="Send"
-                {...tip('Send', 'left')}
-                disabled={!ready || transcribing || (!draft.trim() && !pendingFiles.length)}
-              >
-                <ArrowUpIcon />
-              </button>
-            )}
-            {!(recording && !handsFree) && showHandsFree && (
-              <button
-                type="button"
-                className={`survey-agent__send survey-agent__handsfree${handsFree ? ' is-on' : ''}`}
-                aria-pressed={handsFree}
-                aria-label={handsFree ? 'Stop hands-free' : 'Hands-free'}
-                {...tip(handsFree ? 'Stop hands-free' : 'Hands-free: just talk, hear the reply, talk again', 'left')}
-                disabled={(!ready && !handsFree) || liveState !== 'off'}
-                onClick={handsFree ? stopHandsFree : startHandsFree}
-              >
-                {handsFree ? <StopIcon /> : <WaveIcon />}
-              </button>
+                  {canSpeakReplies() && (
+                    <button
+                      type="button"
+                      className="survey-agent__icon"
+                      aria-pressed={speakReplies}
+                      aria-label={speakReplies ? 'Read replies aloud: on' : 'Read replies aloud: off'}
+                      {...tip(speakReplies ? 'Replies are read aloud. Tap to stop.' : 'Replies are not read aloud. Tap to hear them.', 'right')}
+                      onClick={toggleSpeak}
+                    >
+                      <SpeakerIcon muted={!speakReplies} />
+                    </button>
+                  )}
+                  {pocket && speakReplies && (
+                    <button
+                      type="button"
+                      className="survey-agent__icon"
+                      aria-pressed={voiceEngine === 'device'}
+                      aria-busy={voiceEngine === 'device' && deviceVoiceState.state === 'loading'}
+                      data-voice-engine={voiceEngine}
+                      data-voice-state={deviceVoiceState.state}
+                      aria-label={voiceEngine === 'device' ? 'Voice on this device' : 'Cloud voice'}
+                      {...tip(deviceVoiceTip(), 'above')}
+                      onClick={toggleVoiceEngine}
+                    >
+                      <VoiceEngineIcon device={voiceEngine === 'device'} />
+                    </button>
+                  )}
+                  {isFeatureOn(TEMPLATE_OFFERS_FLAG) && (
+                    <button
+                      type="button"
+                      className="survey-agent__icon"
+                      aria-label={noteStyle === 'bullets' ? 'Notes as bullets' : 'Notes as sentences'}
+                      data-note-style={noteStyle}
+                      {...tip(noteStyle === 'bullets' ? 'Notes are written as bullets. Tap for sentences.' : 'Notes are written as sentences. Tap for bullets.', 'right')}
+                      onClick={toggleNoteStyle}
+                    >
+                      <NoteStyleIcon bullets={noteStyle === 'bullets'} />
+                    </button>
+                  )}
+                </>
+              )}
+              <span className="survey-agent__spacer" />
+              {liveAllowed && (
+                <button
+                  type="button"
+                  className={`survey-agent__icon survey-agent__live-button${liveState === 'on' ? ' is-on' : ''}`}
+                  aria-pressed={liveState === 'on'}
+                  aria-busy={liveState === 'connecting'}
+                  data-live-state={liveState}
+                  aria-label={liveState === 'off' ? 'Live talk' : 'End live talk'}
+                  {...tip(liveState === 'off' ? 'Live talk: talk with the agent like a call' : 'End live talk', 'left')}
+                  disabled={!ready && liveState === 'off'}
+                  onClick={toggleLive}
+                >
+                  <LiveTalkIcon />
+                </button>
+              )}
+              {canTalk && (
+                <button
+                  type="button"
+                  className={`survey-agent__icon survey-agent__mic${recording ? ' is-on' : ''}${micHearing ? ' is-hearing' : ''}${holdUi.cancelling ? ' is-cancel' : ''}`}
+                  aria-label={recording ? 'Stop and send' : 'Talk'}
+                  aria-pressed={recording}
+                  disabled={!ready || handsFree || liveState !== 'off' || (thinking && !recording)}
+                  {...withOwnHandlers(tip(recording ? 'Stop and send' : holdable ? 'Tap to talk (it sends when you stop), or hold' : 'Talk', 'left'), holdable ? {
+                    onPointerDown: (e) => {
+                      if (e.button !== 0) return;
+                      e.preventDefault();
+                      if (holdPointerRef.current !== null) return;
+                      holdPointerRef.current = e.pointerId;
+                      try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* pointer already gone */ }
+                      unlockPlayback();
+                      holdRef.current.down(e.clientX, e.clientY, e.timeStamp);
+                    },
+                    onPointerMove: (e) => { if (ownPointer(e)) holdRef.current.move(e.clientX, e.clientY, e.timeStamp); },
+                    onPointerUp: (e) => {
+                      if (!ownPointer(e)) return;
+                      holdPointerRef.current = null;
+                      holdRef.current.up(e.timeStamp);
+                    },
+                    onPointerCancel: (e) => {
+                      if (!ownPointer(e)) return;
+                      holdPointerRef.current = null;
+                      holdRef.current.abort();
+                    },
+                  } : undefined)}
+                  onContextMenu={holdable ? (e) => e.preventDefault() : undefined}
+                  // A pointer press is handled above; a keyboard press (detail 0)
+                  // or the browser's own speech still toggles here.
+                  onClick={(e) => { if (!holdable || e.detail === 0) toggleTalk(); }}
+                >
+                  <span className="survey-agent__mic-ring" aria-hidden="true" />
+                  {recording ? <ArrowUpIcon /> : <Icon name="mic" size={18} color="currentColor" />}
+                </button>
+              )}
+              {!(recording && !handsFree) && showSend && (
+                <button
+                  type="submit"
+                  className="survey-agent__send"
+                  aria-label="Send"
+                  {...tip('Send', 'left')}
+                  disabled={!ready || transcribing || (!draft.trim() && !pendingFiles.length)}
+                >
+                  <ArrowUpIcon />
+                </button>
+              )}
+              {!(recording && !handsFree) && showHandsFree && (
+                <button
+                  type="button"
+                  className={`survey-agent__send survey-agent__handsfree${handsFree ? ' is-on' : ''}`}
+                  aria-pressed={handsFree}
+                  aria-label={handsFree ? 'Stop hands-free' : 'Hands-free'}
+                  {...tip(handsFree ? 'Stop hands-free' : 'Hands-free: just talk, hear the reply, talk again', 'left')}
+                  disabled={(!ready && !handsFree) || liveState !== 'off'}
+                  onClick={handsFree ? stopHandsFree : startHandsFree}
+                >
+                  {handsFree ? <StopIcon /> : <WaveIcon />}
+                </button>
+              )}
+            </div>
+            {holdUi.holding && (
+              <span className="survey-agent__hold-hint" role="status">
+                {holdUi.cancelling ? 'Let go to cancel' : 'Let go to send. Slide away to cancel.'}
+              </span>
             )}
           </div>
-          {holdUi.holding && (
-            <span className="survey-agent__hold-hint" role="status">
-              {holdUi.cancelling ? 'Let go to cancel' : 'Let go to send. Slide away to cancel.'}
-            </span>
-          )}
-        </div>
-      </form>
+        </form>
+      </div>
+      </div>
       {learnedOpen && surveyAgentBridge.current?.projectId ? (
         <AgentLearnedDialog
           store={agentMemory}

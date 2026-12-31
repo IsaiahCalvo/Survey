@@ -10,7 +10,7 @@ import { SENT_TO_PLOT_META, WALK_DEVICES_META, pageToPoint, stableId } from './w
 import { JOB_MARKUPS_META, PLOT_FIELD_MARK, PLOT_MARK_PIECE, jobMarkupKey } from './jobReturn.js';
 import { walkMarkToSurvey } from './walkMarkToSurvey.js';
 import { settleFacts } from './markFacts.js';
-import { MARK_PARTS, markPrint, partPrints, sameSpot, surveyMarkups } from './surveyMarkup.js';
+import { MARK_PARTS, markPrint, partPrints, printTold, sameSpot, surveyMarkups } from './surveyMarkup.js';
 import { getAnnotationWorldAABB } from '../utils/svgBoundingBox.js';
 import { colourKey } from '../utils/selectionProperties.js';
 import {
@@ -383,7 +383,9 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
   // Plot took this very look from the field, so what Plot says of the mark now is newer. Each take counts once: the
   // same look given again here later is a new change (KAL-1055).
   const tookThis = (mark, own, page, before) => Boolean(own && mark.taken?.said && mark.taken.at && mark.taken.at !== before)
-    && markPrint(own, page) === mark.taken.said;
+    && markPrint(own, page) === printTold(mark.taken.said).whole;
+  // The marks of this job that were told Plot as changed here, each with the print and the take it came with (plotReturn.js).
+  const toldMarks = handle.getMeta(SENT_TO_PLOT_META)?.[jobId]?.told?.marks;
   // A line of a cut pen that its sender took off with a change of the pen (`cut`) comes back under the id it had.
   const cutBack = (at, { mark, pageNumber, linkPage }) => {
     const { cut: _cut, ...entry } = imported[at];
@@ -437,8 +439,18 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
     if (!object) return;
     const print = markPrint(object, page);
     if (print === entry.print && !taken) return;
-    if (!taken && markPrint(own, page) !== entry.print) {
-      const mixed = mixedMark(mark, own, object, entry, page);
+    // Changed here once more since Plot took it: what was taken tells the new part from the ones that follow Plot.
+    const asTaken = news ? printTold(mark.taken.said).parts : null;
+    // Told Plot from here, taken there, and put back here since: that is the newer one too, though it looks as it came.
+    const putBack = Boolean(asTaken) && JSON.stringify(toldMarks?.[entry.id]) === JSON.stringify([entry.print, entry.taken || '']);
+    if (putBack && !taken && !mark.changedHere) {
+      // Plot has it just as it was told: nothing comes in, and what was changed here since is told next.
+      settle(at, { ...partsKept(own, object, page), print: printTold(mark.taken.said).whole, parts: asTaken });
+      return;
+    }
+    if (!taken && (putBack || markPrint(own, page) !== entry.print)) {
+      const held = mark.changedHere ? asTaken : null;
+      const mixed = mixedMark(mark, own, object, held ? { parts: held } : entry, page);
       const both = mixed && drawnOver(own, mixed, { page, pageNumber, linkPage, id: entry.id });
       if (both) {
         replace(pageNumber, own, both);
@@ -446,7 +458,7 @@ function importMarks({ handle, floor, pageSize, jobId, newId, ownMarks = null, t
       } else if (showsTheSame(own, object, partsOf(mark), page)) {
         // Someone changed it here and the sender took that: from here on it follows the sender again.
         settle(at, { print: markPrint(own, page), ...partsKept(own, object, page) });
-      } else if (entry.parts) settle(at, partsKept(object, object, page));
+      } else if (entry.parts) settle(at, { ...(putBack ? { print } : {}), ...partsKept(object, object, page) });
       return;
     }
     replace(pageNumber, own, object);

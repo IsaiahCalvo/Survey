@@ -524,7 +524,8 @@ export default function MarkLibraryPanel({ phone = false, savedOnly = false, hea
           ))}
         </div>
       )}
-      <div className={`mark-library__body${stampsTab ? ' mark-library__body--stamps' : ''}`}>
+      {/* Each library opens at its top, not where the other one was scrolled to. */}
+      <div key={library} className={`mark-library__body${stampsTab ? ' mark-library__body--stamps' : ''}`}>
         {visible.length === 0 ? (libraryLoading ? (
           <Skeleton label="Loading the library…" className={`mark-library__grid mark-library__grid--${layout}`}>
             {[0, 1, 2, 3].map((i) => <SkeletonBlock key={i} h={{ large: 134, small: 56 }[layout] || 52} style={{ borderRadius: 8 }} />)}

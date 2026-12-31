@@ -766,11 +766,11 @@ function caretRectIn(win, host) {
  * of jumping, and it is measured against where everything is going: gliding
  * sheets at their resting box, gliding scrollers at their target.
  */
-export function revealAboveKeyboard(field, { win = typeof window !== 'undefined' ? window : null, inset = 0, animate = false } = {}) {
+export function revealAboveKeyboard(field, { win = typeof window !== 'undefined' ? window : null, inset = 0, animate = false, back = false } = {}) {
   if (!win?.getComputedStyle || !field?.getBoundingClientRect) return false;
   const doc = field.ownerDocument || win.document;
-  if (animate) return withSheetsAtRest(doc, () => revealNow(field, win, doc, inset, true));
-  return revealNow(field, win, doc, inset, false);
+  if (animate) return withSheetsAtRest(doc, () => revealNow(field, win, doc, inset, true, back));
+  return revealNow(field, win, doc, inset, false, back);
 }
 
 /** The foot of the button that sends the form `field` is in; 0 with none on screen, or when `scroller` can't move it (it stands under the list, as in Add signature). */
@@ -781,7 +781,7 @@ function formButtonBottom(field, scroller) {
   return rect?.height > 0 ? rect.bottom : 0;
 }
 
-function revealNow(field, win, doc, inset, animate) {
+function revealNow(field, win, doc, inset, animate, back) {
   const target = field.closest?.(`[${KEYBOARD_REVEAL_TARGET_ATTR}]`) || field;
   // A target too tall for the room left keeps the field and what is under it
   // (its button) in sight; when even that is too tall, the field alone.
@@ -833,15 +833,19 @@ function revealNow(field, win, doc, inset, animate) {
       let delta = 0;
       if (rect.bottom > bottom) {
         delta = Math.max(0, Math.min(rect.bottom - bottom, rect.top - top));
+      } else if (back && rect.top < top) {
+        // The turned phone laid the page out again and took the field up
+        // behind the bars: it goes back to where a covered field would stand.
+        delta = Math.min(rect.bottom - bottom, rect.top - top);
       }
-      if (delta >= 1 && animate) {
+      if (Math.abs(delta) >= 1 && animate) {
         const from = scrollTargetOf(el);
-        const to = Math.min(from + delta, Math.max(0, el.scrollHeight - el.clientHeight));
-        if (to - from >= 1) {
+        const to = Math.max(0, Math.min(from + delta, Math.max(0, el.scrollHeight - el.clientHeight)));
+        if (Math.abs(to - from) >= 1) {
           moveScroller(win, el, to, { reveal: true });
           moved = true;
         }
-      } else if (delta >= 1) {
+      } else if (Math.abs(delta) >= 1) {
         const before = el.scrollTop;
         el.scrollTop = before + delta;
         if (el.scrollTop !== before) moved = true;
@@ -1190,7 +1194,9 @@ export function createKeyboardViewportController(options = {}) {
         el = el.parentElement;
       }
     }
-    if (!holder || holder.closest?.('[data-mobile-sheet]')) return null;
+    if (!holder) return null;
+    // Of a phone's sheet only a foot that asks for it moves (inSheetFoot).
+    if (holder.closest?.('[data-mobile-sheet]') && !holder.hasAttribute('data-keyboard-lift')) return null;
     // A comment's card keeps itself above the keyboard, beside its pin.
     if (field.closest?.('[data-pin-card], [data-pin-composer]')) return null;
     const height = holder.getBoundingClientRect().height;
@@ -1319,18 +1325,50 @@ export function createKeyboardViewportController(options = {}) {
   const inPhoneWindow = (field) => Boolean(field.closest?.('[role="dialog"], [role="alertdialog"]'))
     && !field.closest('[data-mobile-sheet]');
 
+  // A chat's box to type in stands at the foot of its panel, under the list and
+  // not in it, so no list can bring it up: the Survey agent's sat wholly under
+  // the keys (KAL-1018). The foot is lifted onto the keyboard, and the list over
+  // it gets that much more room. A list that shows its end keeps showing it.
+  const sheetFootOf = (field) => {
+    const foot = field.closest?.('[data-keyboard-lift]');
+    return foot?.closest('[data-mobile-sheet]') ? foot : null;
+  };
+  const applyFootRoom = (foot) => {
+    const keyboardTop = (Number(win.innerHeight) || 0) - inset;
+    const box = foot.getBoundingClientRect();
+    const covered = Math.ceil(box.bottom - liftOffsetOf(foot) + LIFT_TOP_GAP_PX - keyboardTop);
+    if (covered < 1) return;
+    const base = foot.closest('[data-sheet-foot]') || foot;
+    [...(base.parentElement?.children || [])].forEach((el) => {
+      if (el === base || !/auto|scroll|overlay/.test(win.getComputedStyle(el).overflowY)) return;
+      const room = rooms.get(el) || 0;
+      const atEnd = el.scrollTop > 0 && scrollTargetOf(el) + el.clientHeight >= el.scrollHeight - room - 2;
+      const need = Math.ceil(el.getBoundingClientRect().bottom - box.top + liftOffsetOf(foot)) + covered;
+      if (need > room) giveRoom(el, el.getBoundingClientRect(), need);
+      if (atEnd && !room) moveScroller(win, el, el.scrollHeight - el.clientHeight, { reveal: true });
+    });
+  };
+  const liftFoot = (field, foot) => withSheetsAtRest(win.document, () => {
+    applyFootRoom(foot);
+    liftHolders(field);
+  });
+
+  let turning = false; // see onWindowResize
+  let turned = false;
   const reveal = () => {
     revealFrame = 0;
-    if (disposed) return;
+    if (disposed || turning) return;
     const field = activeEditable();
     if (!field || !(inset > 0)) return;
+    const foot = desktop ? null : sheetFootOf(field);
+    if (foot) { liftFoot(field, foot); return; }
     applyRooms(inset);
     const raises = desktop || inPhoneWindow(field);
     if (raises && raiseToFoot(field)) return;
     // The lift does this much of the way by itself; its lists do the rest.
     const listInset = raises ? inset - wholeLiftLeft(field) : inset;
     if (raises) applyFieldRooms(field, listInset);
-    revealAboveKeyboard(field, { win, inset: listInset, animate: true });
+    revealAboveKeyboard(field, { win, inset: listInset, animate: true, back: turned });
     if (raises) liftHolders(field);
     else dropLifts();
   };
@@ -1346,6 +1384,68 @@ export function createKeyboardViewportController(options = {}) {
     if (!setTimer) return;
     const id = setTimer(() => { revealTimers.delete(id); reveal(); }, ms);
     revealTimers.add(id);
+  };
+
+  /*
+   * The phone is turned while you type. The keyboard has a new height, and
+   * what holds the field takes its new place some frames after the window
+   * does: a sheet its new height, the page its new size. A reveal in between
+   * leaves the field under the keys, or pushes it up behind the bars
+   * (KAL-1018). So nothing moves until the field stands still, and it is looked
+   * for again each time it comes to rest. The lists' room is measured afresh:
+   * it holds a list at the height it had.
+   */
+  const TURN_SETTLES_MS = 1500;
+  const STILL_FRAMES = 3;
+  let lastWidth = Number(win.innerWidth) || 0;
+  let turnFrame = 0;
+  const endTurn = () => {
+    if (turnFrame) win.cancelAnimationFrame?.(turnFrame);
+    turnFrame = 0;
+    turning = false;
+    turned = false;
+  };
+  const refit = () => {
+    const at = [...rooms.keys()].map((el) => [el, el.scrollTop]);
+    at.forEach(([el]) => dropRoom(el));
+    applyRooms(inset);
+    at.forEach(([el, top]) => { if (rooms.has(el)) el.scrollTop = top; });
+    reveal();
+  };
+  const watchTurn = () => {
+    const until = nowOf(win) + TURN_SETTLES_MS;
+    let last = '';
+    let shownFor = '';
+    let still = 0;
+    turning = true;
+    turned = true;
+    const look = () => {
+      turnFrame = 0;
+      const field = disposed ? null : activeEditable();
+      if (!field || !(inset > 0)) { endTurn(); return; }
+      const rect = field.getBoundingClientRect();
+      const place = [rect.top, rect.height, inset].map(Math.round).join();
+      still = place === last ? still + 1 : 0;
+      last = place;
+      const over = nowOf(win) >= until;
+      if ((still === STILL_FRAMES || over) && place !== shownFor) {
+        shownFor = place;
+        turning = false;
+        refit();
+      }
+      if (over) endTurn();
+      else turnFrame = raf(look);
+    };
+    turnFrame = raf(look);
+  };
+  const onWindowResize = () => {
+    const width = Number(win.innerWidth) || 0;
+    if (width !== lastWidth) {
+      lastWidth = width;
+      endTurn();
+      if (raf && inset > 0 && activeEditable()) watchTurn();
+    }
+    schedule();
   };
 
   // When focus left the last field (the hide's clock starts there, a frame
@@ -1566,7 +1666,7 @@ export function createKeyboardViewportController(options = {}) {
   const vv = win.visualViewport || null;
   vv?.addEventListener?.('resize', schedule);
   vv?.addEventListener?.('scroll', schedule);
-  win.addEventListener?.('resize', schedule);
+  win.addEventListener?.('resize', onWindowResize);
   win.addEventListener?.('orientationchange', schedule);
   win.addEventListener?.('scroll', schedule, true);
   win.addEventListener?.('focusin', onFocusIn);
@@ -1607,7 +1707,8 @@ export function createKeyboardViewportController(options = {}) {
     win.removeEventListener?.('pagehide', onAppHidden);
     vv?.removeEventListener?.('resize', schedule);
     vv?.removeEventListener?.('scroll', schedule);
-    win.removeEventListener?.('resize', schedule);
+    win.removeEventListener?.('resize', onWindowResize);
+    endTurn();
     win.removeEventListener?.('orientationchange', schedule);
     win.removeEventListener?.('scroll', schedule, true);
     win.removeEventListener?.('focusin', onFocusIn);

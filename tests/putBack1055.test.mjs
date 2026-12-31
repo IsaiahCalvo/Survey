@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
 import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
 import { buildPlotReturn } from '../src/suite/plotReturn.js';
-import { buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
+import { SENT_TO_PLOT_META, buildWalkMarkers } from '../src/suite/walkthruHandoff.js';
 import { withMarkNote } from '../src/utils/markNote.js';
 import { stickyNoteItem } from '../src/utils/stickyNote.js';
 
@@ -112,7 +112,7 @@ test('Plot hears which of its takings the job file here knew of', async () => {
 function marked(more = {}) {
   const { doc, back } = drawing();
   const meta = {};
-  const handle = { getByPage: () => doc.marks, applyByPage: (next) => { doc.marks = next; }, getMeta: (key) => meta[key], setMeta: (key, value) => { meta[key] = value; } };
+  const handle = { getByPage: () => doc.marks, applyByPage: (next) => { doc.marks = next; }, getMeta: (key) => (key === SENT_TO_PLOT_META ? doc.sentToPlot : meta[key]), setMeta: (key, value) => { meta[key] = value; } };
   const bring = (over) => {
     importJobMarkups({ handle, pageSize: () => PAGE, jobId: 'job-1', newId: () => 'new', floor: { markups: [{ pageNumber: 1, mark: { kind: 'markup', id: 'mark', pageId: 'B01', shape: 'line', color: '#ff0000', points: [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.3 }], style: { widthPt: 2 }, ...more, ...over } }] } });
     doc.importedMarkups = meta[JOB_MARKUPS_META];
@@ -221,4 +221,73 @@ test('an answer the crew changed again after telling Plot stays', () => {
   const cleared = give('N', { ...came, checklistResponses: { q: { selection: null } } });
   assert.equal(cleared.checklistResponses.q.selection, null);
   assert.equal(give('Y', came).checklistResponses.q.selection, 'Y');
+});
+
+test('a red line changed here again after Plot took it follows Plot in the parts left alone, and keeps the new one', async () => {
+  const { doc, bring, change, back } = marked();
+  const [was] = doc.marks[1].objects;
+  const over = (x) => [{ x, y: 0.1 }, { x: x + 0.2, y: 0.3 }];
+  change((object) => ({ ...object, stroke: '#00aa44' }));
+  const taken = { said: (await back()).print, at: 'one' };
+  change((object) => ({ ...object, stroke: '#aa00aa' }));
+  // Plot has it just as it was told, give or take a point: nothing moves here.
+  const [before] = doc.marks[1].objects;
+  bring({ color: '#00aa44', points: over(0.102), taken });
+  assert.deepEqual(doc.marks[1].objects[0], before);
+  assert.deepEqual((await back()).changedParts, ['look']);
+  // The designer moves it after that.
+  bring({ color: '#00aa44', points: over(0.2), taken, changedHere: true });
+  const [now] = doc.marks[1].objects;
+  assert.ok(now.left > was.left + 10);
+  assert.match(now.stroke, /^#aa00aa$|^rgba\(170, 0, 170, 1\)$/);
+});
+
+test('a color put back after Plot took another one stays when Plot sends the one it took', async () => {
+  const { doc, bring, change, back } = marked();
+  const [was] = doc.marks[1].objects;
+  change((object) => ({ ...object, stroke: '#00aa44' }));
+  const taken = { said: (await back()).print, at: 'one' };
+  change(() => was);
+  bring({ color: '#00aa44', points: [{ x: 0.2, y: 0.1 }, { x: 0.4, y: 0.3 }], taken, changedHere: true });
+  const [now] = doc.marks[1].objects;
+  assert.ok(now.left > was.left + 10);
+  assert.match(now.stroke, /^#ff0000$|^rgba\(255, 0, 0, 1\)$/);
+  assert.deepEqual((await back()).changedParts, ['look']);
+});
+
+test('a photo the crew takes off a device or gives to another one goes to Plot, and so does one put back', async () => {
+  const ref = (sourceId) => ({ id: `walkthru-photo-${sourceId}`, sourceId, source: 'walkthru', kind: 'photo', bucket: 'b', path: `${sourceId}.jpg` });
+  const own = { id: 'crew-1', kind: 'photo', bucket: 'b', path: 'crew-1.jpg' };
+  const came = send();
+  const with_ = (marker, media, listed) => ({
+    ...marker, note: { ...marker.note, media }, suiteWalkBaseline: { ...marker.suiteWalkBaseline, media: listed, mediaFrom: { 'job-1': listed } },
+  });
+  // Plot has p1, p2 and one that never came in here, on the first; nothing on the second.
+  const first = with_(came, [ref('p1'), ref('p2')], ['p1', 'p2']);
+  first.suiteWalkBaseline.mediaFrom['job-1'] = ['p1', 'p2', 'too-big'];
+  const second = { ...with_(came, [], []), id: 'n', suiteId: 'dev-2', name: 'C-2', suiteWalkBaseline: { ...came.suiteWalkBaseline, name: 'C-2', from: 'native-2', media: [], mediaFrom: { 'job-1': [] } }, suiteOrigin: { ...came.suiteOrigin, tag: 'C-2' } };
+  const { doc } = drawing(first);
+  doc.markers.n = second;
+  doc.sentAt = { 'job-1': 'one' };
+  const openDoc = async () => ({ getMeta: () => doc.sentToPlot, setMeta: (_key, value) => { doc.sentToPlot = structuredClone(value); } });
+  const items = async () => {
+    const blob = await buildPlotReturn({ known: { id: 'job-1', name: 'Job' }, documents: [doc], libraryOf: () => null, templates: [], openDoc, readMedia: async () => new Blob(['photo']) });
+    const pack = JSON.parse(await (await JSZip.loadAsync(await blob.arrayBuffer())).file('package.json').async('string'));
+    return Object.fromEntries(pack.items.map((item) => [item.tag || item.source.nativeId, { has: item.mediaIds, off: item.mediaOff }]));
+  };
+  assert.deepEqual(await items(), {});
+
+  doc.markers.m = { ...first, note: { ...first.note, media: [ref('p1'), own] } };
+  doc.markers.n = { ...second, note: { ...second.note, media: [ref('p2')] } };
+  const moved = Object.values(await items());
+  assert.deepEqual(moved, [{ has: ['crew-1'], off: ['p2'] }, { has: ['p2'], off: undefined }]);
+
+  // Before Plot sends again, the crew takes its own off and puts p2 back.
+  doc.markers.m = { ...first, note: { ...first.note, media: [ref('p1'), ref('p2')] } };
+  doc.markers.n = second;
+  assert.deepEqual(Object.values(await items()), [{ has: ['p2'], off: ['crew-1'] }, { has: [], off: ['p2'] }]);
+
+  // Plot's next job has it all as the crew does: no more to tell.
+  doc.sentAt = { 'job-1': 'two' };
+  assert.deepEqual(await items(), {});
 });
