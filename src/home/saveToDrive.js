@@ -123,6 +123,10 @@ export function mountSaveToDrive({ body, foot }, o) {
   let asked = 0;
 
   const here = () => way[way.length - 1];
+  // The app's own folder, which the first save makes.
+  const own = () => way.length === o.start.length && way.every((place, index) => place.title === o.start[index].title && place.id === o.start[index].id);
+  let shown = way; // the way to the folder the list shows
+  const listed = () => shown[shown.length - 1];
 
   // The fields.
   const types = el('div', { class: 'save-drive__types', role: 'radiogroup', 'aria-label': 'File type' });
@@ -181,7 +185,7 @@ export function mountSaveToDrive({ body, foot }, o) {
   const link = el('input', { type: 'url', class: `save-drive__find ${o.classes.field}`, 'aria-label': 'Shared folder link', placeholder: 'Paste the folder’s link', autocomplete: 'off', spellcheck: 'false',
     oninput: () => { linkGo.disabled = !link.value.trim(); } });
   const linkGo = el('button', { type: 'submit', class: o.classes.button, disabled: true }, 'Open');
-  const linkForm = el('form', { class: 'save-drive__link', onsubmit: (event) => { event.preventDefault(); void followLink(); } }, link, linkGo);
+  const linkForm = el('form', { class: 'save-drive__link', novalidate: true, onsubmit: (event) => { event.preventDefault(); void followLink(); } }, link, linkGo);
   const list = el('ul', { class: 'save-drive__list', 'aria-label': 'Folders', tabindex: -1 });
 
   const help = el('div', { class: 'save-drive__help' });
@@ -327,42 +331,45 @@ export function mountSaveToDrive({ body, foot }, o) {
   function search() {
     clearTimeout(later);
     // A long list on the server is asked again; a short one here is only narrowed.
-    if (here().search) later = setTimeout(() => void show(), 300);
+    if (listed().search) later = setTimeout(() => void show(), 300);
     else narrow();
   }
   undo.push(() => clearTimeout(later));
 
   function narrow() {
     const looked = find.value.trim();
-    let shown = 0;
+    let left = 0;
     for (const row of list.querySelectorAll('[data-place]')) {
-      row.hidden = Boolean(looked) && !here().search && !row.textContent.toLowerCase().includes(looked.toLowerCase());
-      if (!row.hidden) shown += 1;
+      row.hidden = Boolean(looked) && !listed().search && !row.textContent.toLowerCase().includes(looked.toLowerCase());
+      if (!row.hidden) left += 1;
     }
     list.querySelector('.save-drive__note')?.remove();
-    if (shown) return;
+    if (left) return;
     list.append(looked
-      ? note(`You searched for “${looked}”.`, el('button', { type: 'button', class: 'save-drive__change', onclick: () => { find.value = ''; if (here().search) void show(); else narrow(); find.focus(); } }, 'Clear search'))
-      : note(here().save ? 'No folders in here. The file can go here.' : 'Nothing here yet.'));
+      ? note(`You searched for “${looked}”.`, el('button', { type: 'button', class: 'save-drive__change', onclick: () => { find.value = ''; if (listed().search) void show(); else narrow(); find.focus(); } }, 'Clear search'))
+      : note(shown !== way ? `The ${here().title} folder is made when you save.` : here().save ? 'No folders in here. The file can go here.' : 'Nothing here yet.'));
   }
 
-  async function show() {
+  async function show(from = way) {
     const turn = ++asked;
-    const place = here();
+    shown = from;
+    const place = listed();
     list.setAttribute('aria-busy', 'true');
     list.replaceChildren(...[62, 44, 54, 38].map((width) => el('li', { class: 'save-drive__wait', 'aria-hidden': 'true' }, el('i', { style: `width:${width}%` }))));
     try {
       const places = await o.browse(place, { search: find.value.trim() });
       if (turn !== asked || signal.aborted) return;
       list.replaceChildren(...places.map((next) => el('li', { 'data-place': true },
-        el('button', { type: 'button', class: 'save-drive__row', onclick: () => enter([...way, next]) }, folderIcon(), el('span', {}, next.title)))));
+        el('button', { type: 'button', class: 'save-drive__row', onclick: () => enter([...from, next]) }, folderIcon(), el('span', {}, next.title)))));
       list.scrollTop = 0;
       narrow();
     } catch (error) {
       if (turn !== asked || signal.aborted) return;
-      // The app's own folder is made by the first save: until then there is only the top.
-      if (error?.kind === 'gone' && way.length > 1) {
-        enter(way.slice(0, -1));
+      if (error?.kind === 'gone' && from.length > 1) {
+        // The app's own folder is made by the first save: until then the list
+        // shows what stands beside it, and the file still goes to that folder.
+        if (from !== way || own()) await show(from.slice(0, -1));
+        else enter(way.slice(0, -1));
         return;
       }
       if (error?.kind === 'connect') { lost(); return; }
@@ -373,8 +380,15 @@ export function mountSaveToDrive({ body, foot }, o) {
   }
 
   async function followLink() {
-    const url = link.value.trim();
-    if (!url || busy) return;
+    const typed = link.value.trim();
+    if (!typed || busy) return;
+    // A link copied without its https:// still opens. Words that are no link never leave here.
+    const url = /^[\w-]+(\.[\w-]+)+\//.test(typed) ? `https://${typed}` : typed;
+    if (!/^https?:\/\/\S+$/i.test(url)) {
+      tell('That isn’t a link. Copy it from the folder’s Share menu.', true);
+      link.focus({ preventScroll: true });
+      return;
+    }
     const turn = ++asked;
     linkGo.disabled = true;
     tell('Opening the link…');
