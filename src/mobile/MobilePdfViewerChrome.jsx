@@ -79,6 +79,7 @@ import MobileColorPickerSurface from './MobileColorPickerSurface.jsx';
 import ViewSheet from './ViewSheet.jsx';
 import { OPEN_VIEWER_SHARE_EVENT } from '../utils/viewerShare.js';
 import { RENAME_OPEN_DOCUMENT_EVENT } from '../tabs/tabStrip.js';
+import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import { useMoreBelow } from '../hooks/useMoreBelow.js';
 import { driveIcon, drivePlace } from '../utils/driveLinks.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
@@ -1947,7 +1948,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
 
 const NO_ROWS = [];
 
-export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedInUser = null, onOpenPanel, onAuxPanelStateChange, auxCloseRequestKey = 0, versions = null, shareRows = NO_ROWS }) {
+export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedInUser = null, onOpenPanel, onAuxPanelStateChange, auxCloseRequestKey = 0, versions = null, shareRows = NO_ROWS, renameReason = null }) {
   const tip = useTooltip();
   const [openCategory, setOpenCategory] = useState(null);
   // Nightly 'suite-match' (owner 2026-11-29): Draw reads Pen, Highlighter,
@@ -2821,9 +2822,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     role="menuitem"
                     data-mobile-rename-document="true"
                     disabled={!leftRailApi?.documentId}
+                    aria-disabled={renameReason ? true : undefined}
                     onClick={() => {
                       setMoreOpen(false);
-                      window.dispatchEvent(new CustomEvent(RENAME_OPEN_DOCUMENT_EVENT));
+                      activateOrExplain(renameReason, () => window.dispatchEvent(new CustomEvent(RENAME_OPEN_DOCUMENT_EVENT)));
                     }}
                   >
                     <Icon name="edit" size={16} color="currentColor" />

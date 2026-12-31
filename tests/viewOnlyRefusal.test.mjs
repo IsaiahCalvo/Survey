@@ -45,3 +45,11 @@ test('a mark picked by someone who may only look brings up no settings', () => {
   const src = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   assert.match(src, /const pickLocked = pickedMarks\.length > 0 && \(!canRestoreFromHistory \|\| pickedMarks\.every\(isUserLocked\)\);\s*if \(pickLocked\) selectionMappedTool = null;/);
 });
+
+test("an editor's Invite and Rename in an open document are dimmed with Home's reason, not dead", () => {
+  const shell = readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
+  assert.match(shell, /activeShareBlock \? \{ share: \{ offReason: activeShareBlock \} \} : \{\}/);
+  assert.match(shell, /renameReason=\{activeRenameBlock\}/);
+  const phone = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
+  assert.match(phone, /activateOrExplain\(renameReason, \(\) => window\.dispatchEvent\(new CustomEvent\(RENAME_OPEN_DOCUMENT_EVENT\)\)\)/);
+});
