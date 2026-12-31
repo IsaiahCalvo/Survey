@@ -826,6 +826,54 @@ function afterOtherWalk(marker, fromWalk, noteText, nodeId, underPlot) {
   return { marker, words, noteText: noteText === (said.note || '') ? base.note || '' : mergedNote(said.note, base.note, noteText) };
 }
 
+/**
+ * What the walk last said of this device, when Plot had it from the walk later than this drawing did. The walk's next
+ * send straight to Survey then says it a second time, and must not go over what changed here since (KAL-1055).
+ */
+function walkSaidToPlot(node, base, walkCameAt) {
+  const said = node.walk_said;
+  if (!said || !base?.walk || base.said) return base?.walk;
+  const [there, here] = [Date.parse(said.at), Date.parse(walkCameAt?.[said.id] || '')];
+  return there > here ? { ...base.walk, location: said.location, note: said.note } : base.walk;
+}
+
+/** The same note, though one app keeps a blank line between its parts and another doesn't. */
+const sameNote = (a, b) => (a ?? '').replace(/\n\s*\n/g, '\n') === (b ?? '').replace(/\n\s*\n/g, '\n');
+
+/**
+ * The words a walk brought straight here over Plot's, with that walk's id and time. Plot hears them from the walk too,
+ * so they are no change of the crew's: `suiteWalkBaseline.walk.brought` says so in a send back (surveyJobExport.js).
+ */
+function broughtByWalk(before, after, walkSays, thisWalk, heard, plotSays) {
+  const out = {};
+  for (const key of ['location', 'note']) {
+    const old = before.brought?.[key];
+    if (walkSays && thisWalk?.id && after[key] && after[key] === walkSays[key] && (old || after[key] !== before[key])) out[key] = { said: after[key], ...thisWalk };
+    // Once Plot's own word stands here in its place, there is nothing of the walk's left to tell.
+    else if (old && !heard[key] && !(plotSays && sameNote(after[key], plotSays[key]))) out[key] = old;
+  }
+  return Object.keys(out).length ? { brought: out } : {};
+}
+
+const withoutBrought = ({ brought: _brought, ...words }) => words;
+
+/** Which of the words a walk brought straight here Plot has heard from that walk by now. */
+function heardByPlot(marker, node) {
+  const plot = node.walk_said;
+  const heard = (key) => {
+    const one = marker.suiteWalkBaseline?.walk?.brought?.[key];
+    return Boolean(one) && plot?.id === one.id && (sameNote(plot[key], one.said) || Date.parse(plot.at) >= Date.parse(one.at));
+  };
+  return { location: heard('location'), note: heard('note') };
+}
+
+/** The marker with those words as if Plot had sent them: what the crew or Plot changed is a change of them. */
+function afterPlotHeard(marker, heard) {
+  const base = marker.suiteWalkBaseline;
+  if (!heard.location && !heard.note) return marker;
+  return { ...marker, suiteWalkBaseline: { ...base, ...(heard.location ? { location: base.walk.brought.location.said } : {}), ...(heard.note ? { note: base.walk.brought.note.said } : {}) } };
+}
+
 /** The Node of the walk that last brought this device. Plot's own id for it stands in `from` once Plot has it. */
 const lastWalkOf = ({ suiteWalkBaseline: base }) => base?.walkFrom || (base?.walk ? base.from : null) || null;
 
@@ -888,6 +936,8 @@ function takenByPlot(node, baseline, told = null) {
   const wasTold = (field) => Boolean(fresh[field] && told?.[TOLD_AS[field]]);
   return {
     word: (field, current) => Boolean(fresh[field]) && clean(fresh[field].said) === clean(current),
+    // The note this drawing told, that Plot took: the crew's next one stands in for it.
+    toldNote: (current) => (fresh.note && told?.notes?.some((one) => clean(one) === clean(fresh.note.said)) && clean(current) ? clean(fresh.note.said) : null),
     putBack: (field, current) => wasTold(field) && clean(fresh[field].said) !== clean(current),
     spotTold: wasTold('spot'),
     spot: (marker, sizeOf) => {
@@ -1013,6 +1063,10 @@ export function buildWalkMarkers(input) {
     fromWalkApp = false, plotDevices = null,
     // newToJob(suiteId): a Plot job sends this device to a file it was on before Plot had it.
     newToJob = null,
+    // When each walk last came to this drawing by itself, by the walk's id (SENT_AT_META).
+    walkCameAt = null,
+    // The walk that comes now: `{ id, at }`.
+    thisWalk = null,
     // What this drawing told Plot since its last job, by device (plotReturn.js `told.devices`).
     toldPlot = null,
     // categoryRenames(): with it, a device that got another Category in the walk or job is told apart and followed or named.
@@ -1193,18 +1247,22 @@ export function buildWalkMarkers(input) {
       const fromJob = Boolean(clean(node.origin_page_id));
       const underPlot = fromWalkApp && Boolean(plotDevices?.[suiteId]);
       const nodeId = clean(node.id);
-      const again = fromWalkApp ? afterOtherWalk(prior.marker, fromWalk, incomingNoteText, nodeId, underPlot) : { marker: prior.marker, words: fromWalk, noteText: incomingNoteText };
+      const heard = heardByPlot(prior.marker, node);
+      const again = fromWalkApp ? afterOtherWalk(prior.marker, fromWalk, incomingNoteText, nodeId, underPlot) : { marker: afterPlotHeard(prior.marker, heard), words: fromWalk, noteText: incomingNoteText };
       const { merged, suiteWalkBaseline } = underPlot ? walkUnderPlot(again.marker, again.words) : mergeFieldEditedText(again.marker, again.words, taken);
       const priorBaseline = again.marker.suiteWalkBaseline;
-      const walkWords = fromWalkApp ? walkBaselineOf(fromWalk, incomingNoteText) : priorBaseline?.walk;
+      const walkWords = fromWalkApp ? walkBaselineOf(fromWalk, incomingNoteText) : walkSaidToPlot(node, priorBaseline, walkCameAt);
       // A walk's note that is not new says nothing over Plot's.
-      const noteText = underPlot && priorBaseline?.note !== undefined && incomingNoteText === (priorBaseline.walk?.note ?? incomingNoteText) ? '' : again.noteText;
+      const noteText = underPlot && priorBaseline?.note !== undefined && sameNote(incomingNoteText, priorBaseline.walk?.note ?? incomingNoteText) ? '' : again.noteText;
       // The same for the note.
       const noteBack = !underPlot && taken.putBack('note', noteTextOf(prior.marker.note)) && noteTextOf(prior.marker.note) === String(priorBaseline?.note ?? '');
       const baselineNote = !underPlot && taken.word('note', noteTextOf(prior.marker.note)) ? noteTextOf(prior.marker.note)
+        : !underPlot && !noteBack && taken.toldNote(noteTextOf(prior.marker.note)) ? taken.toldNote(noteTextOf(prior.marker.note))
         : priorBaseline && typeof priorBaseline === 'object' && Object.prototype.hasOwnProperty.call(priorBaseline, 'note')
         ? String(priorBaseline.note ?? '')
         : undefined;
+      // Under Plot, a note the walk itself brought here last gives way to its next one, as its Location does.
+      const heldNote = underPlot && priorBaseline?.walk && noteTextOf(prior.marker.note) === priorBaseline.walk.note ? priorBaseline.walk.note : baselineNote;
       // A job file (Plot) sends every device's words each time, so a note it
       // no longer sends was cleared there: a marker still holding the note the
       // last send brought drops it (KAL-958). A note changed in Survey stays.
@@ -1224,8 +1282,13 @@ export function buildWalkMarkers(input) {
       const answers = withAnswers(prior.marker.checklistResponses, node, (!follow && settledIn) || category, !settledIn && !target, priorBaseline?.answers, told?.answers);
       answersLeft += answers.left;
       const nextNote = ((noteText && !noteBack) || incomingAudioRefs.length)
-        ? mergeIncomingMarkerNote(prior.marker.note, noteBack ? '' : noteText, incomingAudioRefs, baselineNote)
+        ? mergeIncomingMarkerNote(prior.marker.note, noteBack ? '' : noteText, incomingAudioRefs, heldNote)
         : clearedByJob ? withoutNoteText(prior.marker.note) : prior.marker.note;
+      const brought = walkWords && (underPlot || !fromWalkApp) ? broughtByWalk(
+        { brought: priorBaseline?.walk?.brought, location: clean(prior.marker.location), note: noteTextOf(prior.marker.note) },
+        { location: clean(merged.location), note: nextNote === undefined ? '' : noteTextOf(nextNote) },
+        underPlot ? { location: clean(fromWalk.location), note: incomingNoteText } : null, thisWalk, heard,
+        underPlot ? null : { location: clean(fromWalk.location), note: incomingNoteText }) : {};
       // Without a stored description baseline (a marker from before #956), a
       // description already on the marker stays, as before.
       const keepDescription = prior.marker.description != null
@@ -1243,7 +1306,7 @@ export function buildWalkMarkers(input) {
         suiteWalkBaseline: {
           ...suiteWalkBaseline,
           note: (underPlot ? '' : noteText) || (clearedByJob || noteBack ? '' : baselineNote) || '',
-          ...(walkWords ? { walk: walkWords } : {}),
+          ...(walkWords ? { walk: { ...withoutBrought(walkWords), ...brought } } : {}),
           ...(!underPlot && nodeId ? { from: nodeId } : priorBaseline?.from ? { from: priorBaseline.from } : {}),
           ...(fromWalkApp ? saidBefore(prior.marker, nodeId) : priorBaseline?.said ? { said: priorBaseline.said } : {}),
           ...walkNodeOf(prior.marker, nodeId, { fromWalkApp, underPlot }),

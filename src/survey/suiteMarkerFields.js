@@ -153,6 +153,9 @@ export function suiteFieldsFromRowData(annotationData) {
         .filter((key) => key in said).map((key) => [key, typeof said[key] === 'string' ? said[key] : null])) : null);
     const last = wordsOf(walkBaseline.walk);
     if (last) picked.walk = last;
+    // The words it brought straight here over Plot's, with that walk's id and time (KAL-1055).
+    const brought = ['location', 'note'].map((key) => [key, walkBaseline.walk?.brought?.[key]]).filter(([, one]) => [one?.said, one?.id, one?.at].every(nonEmpty));
+    if (last && brought.length) picked.walk.brought = Object.fromEntries(brought.map(([key, { said, id, at }]) => [key, { said, id, at }]));
     // Which Node that was, and what the other walks with this device said: a walk and its duplicate (KAL-1055).
     if (nonEmpty(walkBaseline.walkFrom)) picked.walkFrom = walkBaseline.walkFrom;
     const others = Object.entries(walkBaseline.said && typeof walkBaseline.said === 'object' ? walkBaseline.said : {})

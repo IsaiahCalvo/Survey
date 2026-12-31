@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PDFDocument } from 'pdf-lib';
 import { importJobMarkups } from '../src/suite/jobMarkupImport.js';
-import { JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
+import { jobToWalk } from '../src/suite/jobPackage.js';
+import { buildReturnManifest, JOB_MARKUPS_META } from '../src/suite/jobReturn.js';
 import { openJobSheets } from '../src/suite/jobSheets.js';
 import { markPrint } from '../src/suite/surveyMarkup.js';
 import { deviceHomes, openWalkSheets } from '../src/suite/walkSheets.js';
@@ -210,4 +211,97 @@ test('a device Plot has on another sheet stays there when the walk comes again',
   const node = (id) => ({ suite_device_id: id, page_index: 0 });
   const parts = await place({ floor: {}, name: 'School - High School 1.pdf', blob: await pdf(1), nodes: ['a', 'b', 'c', 'new'].map(node), pageLocations: [{ page_index: 0, building: 'Main' }] });
   assert.deepEqual(parts.map((part) => [part.document.id, part.nodes.map((one) => one.suite_device_id), part.pageLocations.length]), [['p1', ['a', 'b', 'new'], 1], ['p2', ['c'], 0]]);
+});
+
+// One walk goes to Plot, and by itself to Survey too.
+const W = 'walk-1';
+const at = (n) => `2026-12-30T12:00:0${n}.000Z`;
+const passing = ({ from, title = 'C-1-01', location = null, note = '', said = null, taken = null, sent = null }, existing = {}, more = {}) => {
+  const { markers } = buildWalkMarkers({
+    nodes: [{ id: from === 'walk' ? 'cam' : 'dev-1', suite_device_id: 'cam', title, location, node_type_id: 'n1', ...(note ? { notes: [note] } : {}), x_pct: 0.5, y_pct: 0.5, page_index: 0,
+      ...(from === 'plot' ? { origin_page_id: 'B02' } : {}), ...(said ? { walk_said: { id: W, location: '', note: '', ...said } } : {}), ...(taken ? { taken } : {}) }],
+    nodeTypes: [{ id: 'n1', name: 'Camera' }], template: TEMPLATE, moduleId: 'm1', categoryFor: { n1: 'c1' },
+    pageSize: () => PAGE, existingMarkers: existing, newId: () => 'k1', now: 'now', fromWalkApp: from === 'walk', plotDevices: from === 'walk' && existing.k1?.suiteOrigin ? PLOT_HAS : null,
+    thisWalk: from === 'walk' ? { id: W, at: sent } : null, newToJob: () => !existing.k1?.suiteOrigin, ...more,
+  });
+  // As it is saved and read again.
+  return { k1: { ...markers.k1, ...suiteFieldsFromRowData(markers.k1) } };
+};
+const crewWrites = ({ k1 }, note) => ({ k1: { ...k1, note: { text: note } } });
+
+test('a walk\u2019s old word doesn\u2019t go over the crew\u2019s newer one, once Plot brought both here', () => {
+  const start = passing({ from: 'plot', location: 'Lobby' }, passing({ from: 'walk', location: 'Lobby', sent: at(1) }));
+  const byPlot = passing({ from: 'plot', location: 'Roof', note: 'High', said: { at: at(2), location: 'Roof', note: 'High' } }, start, { walkCameAt: { [W]: at(1) } });
+  // The crew changes both, and Plot takes them.
+  const back = passing({ from: 'plot', location: 'Yard', note: 'Low', said: { at: at(2), location: 'Roof', note: 'High' } }, byPlot, { walkCameAt: { [W]: at(1) } });
+  const { k1 } = passing({ from: 'walk', location: 'Roof', note: 'High', sent: at(3) }, back);
+  assert.deepEqual([k1.location, k1.note.text], ['Yard', 'Low']);
+  // A word the walk changes after that is news.
+  assert.equal(passing({ from: 'walk', location: 'Attic', note: 'High', sent: at(4) }, back).k1.location, 'Attic');
+});
+
+test('a note of two parts from the walk is the same note, with or without the blank line Plot leaves out', () => {
+  const start = passing({ from: 'plot', note: 'One\nTwo', said: { at: at(2), note: 'One\nTwo' } }, passing({ from: 'walk', note: 'One', sent: at(1) }), { walkCameAt: { [W]: at(1) } });
+  assert.equal(passing({ from: 'walk', note: 'One\n\nTwo', sent: at(3) }, start).k1.note.text, 'One\nTwo');
+});
+
+test('a word the walk brought straight here gives way to Plot\u2019s, once Plot has heard the walk', () => {
+  const start = passing({ from: 'plot' }, passing({ from: 'walk', sent: at(1) }));
+  const walked = passing({ from: 'walk', location: 'Roof', note: 'High', sent: at(2) }, start);
+  assert.deepEqual([walked.k1.location, walked.k1.note.text], ['Roof', 'High']);
+  assert.deepEqual(walked.k1.suiteWalkBaseline.walk.brought, { location: { said: 'Roof', id: W, at: at(2) }, note: { said: 'High', id: W, at: at(2) } });
+  // A job from before the walk came to Plot changes nothing here.
+  const early = passing({ from: 'plot', said: { at: at(1) } }, walked);
+  assert.deepEqual([early.k1.location, early.k1.note.text], ['Roof', 'High']);
+  const late = passing({ from: 'plot', location: 'Room 4', note: 'By the door', said: { at: at(2), location: 'Roof', note: 'High' } }, early);
+  assert.deepEqual([late.k1.location, late.k1.note.text], ['Room 4', 'By the door']);
+  assert.equal(late.k1.suiteWalkBaseline.walk.brought, undefined);
+  // What the crew wrote over the walk's note stands in for it.
+  assert.equal(passing({ from: 'plot', note: 'High', said: { at: at(2), note: 'High' } }, crewWrites(walked, 'Low')).k1.note.text, 'Low');
+});
+
+test('Plot\u2019s own word in place of the one the walk brought goes on following Plot', () => {
+  const walked = passing({ from: 'walk', location: 'Roof', sent: at(2) }, passing({ from: 'plot' }, passing({ from: 'walk', sent: at(1) })));
+  // Plot took it by way of Survey, and the designer changed it.
+  const designed = passing({ from: 'plot', location: 'Room 4', said: { at: at(1) }, taken: { location: { said: 'Roof', at: at(3) } } }, walked);
+  assert.deepEqual([designed.k1.location, designed.k1.suiteWalkBaseline.walk.brought], ['Room 4', undefined]);
+  // Then the walk itself comes to Plot, and the designer changes it once more.
+  const next = passing({ from: 'plot', location: 'Room 5', said: { at: at(4), location: 'Roof' }, taken: { location: { said: 'Roof', at: at(3) } } }, designed);
+  assert.equal(next.k1.location, 'Room 5');
+});
+
+test('the walk\u2019s next note takes the place of its last one', () => {
+  const start = passing({ from: 'plot' }, passing({ from: 'walk', sent: at(1) }));
+  const first = passing({ from: 'walk', note: 'High', sent: at(2) }, start);
+  assert.equal(passing({ from: 'walk', note: 'Higher', sent: at(3) }, first).k1.note.text, 'Higher');
+});
+
+test('the crew\u2019s next note stands in for the one Plot took from it', () => {
+  const start = passing({ from: 'plot' }, passing({ from: 'walk', sent: at(1) }));
+  const taken = { notes: { said: 'First', at: at(4) } };
+  const { suiteOrigin: spot } = start.k1;
+  const toldPlot = { cam: { of: JSON.stringify(['C-1-01', '', spot.pageId, { x: spot.x, y: spot.y }]), told: { notes: ['First'] } } };
+  const heard = (more) => passing({ from: 'plot', note: 'First', taken }, crewWrites(start, 'Second'), more).k1.note.text;
+  assert.equal(heard({ toldPlot }), 'Second');
+  // Another crew that never told it keeps both.
+  assert.match(heard({ toldPlot: null }), /First[^]*Second/);
+});
+
+test('a job file says what the walk last told Plot, and Survey says back which words the walk brought straight here', () => {
+  const manifest = {
+    format: 'kalvoe.job', version: 1, sourceApp: 'plot', exportedAt: at(3),
+    job: { suiteJobId: 'job-1', name: 'School', walkIds: ['walk-0', W], walkSentAt: ['', at(2)], source: { app: 'plot', nativeId: 'job-1' } },
+    pages: [{ pageId: 'B02', file: 'pages/B02.pdf', pageIndex: 0, widthPt: 612, heightPt: 792, title: 'B02 First Floor', source: { app: 'plot', nativeId: 's1' } }],
+    items: [['cam', { from: 1, location: 'Roof', note: 'High' }], ['cam-2', { from: 0, note: 'No time' }], ['cam-3', undefined]].map(([suiteId, walk], n) => ({
+      suiteId, tag: `C-${n}`, library: { categoryName: 'Camera' }, pageId: 'B02', position: { x: 0.5, y: 0.5 }, mediaIds: [], ...(walk ? { walk } : {}), source: { app: 'plot', nativeId: `d${n}` },
+    })),
+    annotations: [], media: [],
+  };
+  const [{ nodes }] = jobToWalk(manifest).floors;
+  assert.deepEqual(nodes.map((node) => node.walk_said), [{ id: W, at: at(2), location: 'Roof', note: 'High' }, undefined, undefined]);
+
+  const start = passing({ from: 'plot' }, passing({ from: 'walk', sent: at(1) }));
+  const back = (markers) => buildReturnManifest({ manifest, documents: [{ documentId: 'd', markers }] }).manifest.items.find((item) => item.suiteId === 'cam');
+  assert.deepEqual([back(start).walk, back(start).walkSaid], [undefined, undefined]);
+  assert.deepEqual(back(passing({ from: 'walk', location: 'Attic', sent: at(4) }, start)).walkSaid, { location: { said: 'Attic', id: W, at: at(4) } });
 });

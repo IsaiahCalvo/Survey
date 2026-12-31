@@ -1278,6 +1278,8 @@ async function sendDrawings({
                 fromWalkApp: walk.source !== 'Plot',
                 plotDevices: jobHere?.devices || null,
                 renames,
+                walkCameAt: handle.getMeta?.(SENT_AT_META) || null,
+                thisWalk: walk.source !== 'Plot' && walk.walk?.id ? { id: walk.walk.id, at: walk.sentAt || new Date().toISOString() } : null,
                 toldPlot: walk.source === 'Plot' ? handle.getMeta?.(SENT_TO_PLOT_META)?.[walk.walk?.id]?.told?.devices || null : null,
                 newToJob: (suiteId) => plotPages.length > 0 && (!jobHere || Boolean(jobHere.devices && !jobHere.devices[suiteId])),
               });
