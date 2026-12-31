@@ -30,6 +30,15 @@ test('the steps of the file\'s own marks are left out, the page and form fields 
   ), [0, 2, 5, 6, 7, 8]);
 });
 
+test('a watermark is part of the page, so it stays', async () => {
+  const watermark = { id: '7R', subtype: 'Watermark', hasAppearance: true };
+  assert.equal(await thumbnailOperationsFilter(page([watermark], [])), undefined);
+  assert.deepEqual(await kept([watermark, { id: '8R', subtype: 'Square', hasAppearance: true }], [
+    [OPS.beginAnnotation, ['7R']], [OPS.fill], [OPS.endAnnotation],
+    [OPS.beginAnnotation, ['8R']], [OPS.stroke], [OPS.endAnnotation],
+  ]), [0, 1, 2]);
+});
+
 test('a page with no marks is drawn as it is', async () => {
   assert.equal(await thumbnailOperationsFilter(page([{ id: '9R', subtype: 'Widget' }], [])), undefined);
 });

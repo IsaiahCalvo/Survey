@@ -3,6 +3,7 @@
 // HTML that htmlToBlocks (docx.js) reads: headings, paragraphs, bold and
 // italic, links, lists, tables and pictures. Text stays real text. Colors,
 // columns and page styling don't carry over.
+import { textOfBytes } from '../utils/textOfBytes.js';
 
 const SKIP = new Set([
   'script', 'style', 'noscript', 'template', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'svg', 'math',
@@ -153,14 +154,12 @@ const cellsOf = (tr) => [...tr.children].filter((c) => c.localName === 'td' || c
 
 // The page's own charset when it names one (old pages often say windows-1252).
 export function decodeHtml(bytes) {
-  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return new TextDecoder('utf-8').decode(bytes);
-  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
-  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes);
+  if (bytes[0] === 0xef || bytes[0] === 0xff || bytes[0] === 0xfe) return textOfBytes(bytes);
   const head = new TextDecoder('latin1').decode(bytes.subarray(0, 2048));
   const named = /<meta[^>]+charset\s*=\s*["']?([\w-]+)/i.exec(head)?.[1];
   try {
-    return new TextDecoder(named || 'utf-8').decode(bytes);
+    return named ? new TextDecoder(named).decode(bytes) : textOfBytes(bytes);
   } catch {
-    return new TextDecoder('utf-8').decode(bytes);
+    return textOfBytes(bytes);
   }
 }

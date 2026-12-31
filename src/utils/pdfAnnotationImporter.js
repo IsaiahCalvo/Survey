@@ -11,6 +11,7 @@
  * Part of the separate callout pipeline — see docs/ANNOTATION-CONTRACT.md.
  */
 import { makeInternalPenPathSpec } from './nativeShapeFactory.js';
+import { isDrawnWithThePage } from './pdfFormPaint.js';
 import { plainPdfBytes } from './plainPdf.js';
 import { createTextMarkupAnnotation } from './pdfTextMarkup.js';
 import { buildLinkMark, normalizeLink } from './linkTool.js';
@@ -890,7 +891,10 @@ function getShapeFillColor(annotation) {
 
 export function getPdfWidgetVisualStyle(annotation) {
   if (annotation?.subtype !== 'Widget' || annotation?.checkBox !== true) return null;
-  const borderWidth = getBorderWidth(annotation, 1, { allowExplicitZero: true });
+  // A box that names a border colour and no width has a border of 1 (the PDF's
+  // own default). pdf.js says 0 there, and the box showed no edge at all.
+  const saidWidth = getBorderWidth(annotation, 1, { allowExplicitZero: true });
+  const borderWidth = saidWidth === 0 && annotation.borderColor ? 1 : saidWidth;
   const fieldValue = String(annotation.fieldValue || 'Off');
   const exportValue = String(annotation.exportValue || 'Yes');
   return {
@@ -5984,7 +5988,7 @@ export function categorizeAnnotations(annotations) {
     if (isPdfAnnotationHiddenFromView(annotation)) return;
     if (SUPPORTED_SUBTYPES.includes(annotation.subtype)) {
       supported.push(annotation);
-    } else if (annotation.subtype && !SILENT_IGNORE_SUBTYPES.includes(annotation.subtype)) {
+    } else if (annotation.subtype && !SILENT_IGNORE_SUBTYPES.includes(annotation.subtype) && !isDrawnWithThePage(annotation)) {
       // Only report types that are truly unsupported (not common companion annotations)
       unsupported.push(annotation);
     }
@@ -6772,8 +6776,11 @@ export async function countUnsupportedAnnotations(pdfDoc) {
         try {
           const page = await pdfDoc.getPage(idx + 1);
           const annotations = await extractAnnotationsFromPage(page);
-          const { unsupported } = categorizeAnnotations(annotations);
+          const { supported, unsupported } = categorizeAnnotations(annotations);
           const localCounts = new Map();
+          // The app holds redaction marks itself and counts the live ones. The
+          // 0 only says there may be some, so the warning about them comes.
+          if (supported.some((ann) => ann?.subtype === 'Redact')) localCounts.set('Redact', 0);
           const seenIds = new Set();
           unsupported.forEach((ann) => {
             if (!ann.subtype) return;

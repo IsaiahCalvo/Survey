@@ -1,6 +1,7 @@
 import { LineCapStyle, PDFArray, PDFDict, PDFDocument, PDFName, degrees, rgb } from 'pdf-lib';
 import { normalizePresentationPdf } from './pdfPagePresentation.js';
 import { keepLayers, noteLayers } from '../../supabase/functions/_shared/suite/pdfOwnPictures.js';
+import { readPageLabels, writePageLabels } from './pdfPageLabels.js';
 import { shownPageSize } from '../../supabase/functions/_shared/suite/pdfShownBox.js';
 import { blankPageReferencePage } from './blankPageSize.js';
 import { drawPaperOnPdfPage, pagePaperMarks } from './blankPagePaper.js';
@@ -71,10 +72,13 @@ async function pageCopy(pdf, from, index) {
 async function applyOperation(pdf, operation) {
   const count = pdf.getPageCount();
   const type = operation?.type;
+  // The file's own page names, moved with their pages (pdfPageLabels.js).
+  const labels = readPageLabels(pdf);
 
   if (type === 'delete') {
     if (count <= 1) throw new Error('A PDF must keep at least one page.');
     pdf.removePage(pageNumber(operation.page, count, 'page') - 1);
+    labels?.splice(Number(operation.page) - 1, 1);
   } else if (type === 'insert') {
     // Sized like the page above it as shown (utils/blankPageSize.js).
     const afterPage = slotNumber(operation.afterPage, count, 'afterPage');
@@ -82,6 +86,7 @@ async function applyOperation(pdf, operation) {
     const { width, height } = operation.size || shownPageSize(reference);
     const page = pdf.insertPage(afterPage, [width, height]);
     drawPaper(page, operation.paper, { width, height });
+    labels?.splice(afterPage, 0, null);
   } else if (type === 'restore') {
     // Undo of a delete (utils/pageOperationHistory.js): the removed page goes
     // back as it was shown. `entry` is its page-view entry
@@ -94,6 +99,7 @@ async function applyOperation(pdf, operation) {
       const page = pdf.insertPage(afterPage, [entry.blank.width, entry.blank.height]);
       drawPaper(page, entry.blank.paper, entry.blank);
       page.setRotation(degrees(((extra % 360) + 360) % 360));
+      labels?.splice(afterPage, 0, null);
     } else {
       if (!operation.baseBytes) throw new Error('restore needs the document as first opened');
       const baseSource = await normalizePresentationPdf(operation.baseBytes);
@@ -102,6 +108,7 @@ async function applyOperation(pdf, operation) {
       copied.setRotation(degrees((((copied.getRotation().angle + extra) % 360) + 360) % 360));
       pdf.insertPage(afterPage, copied);
       if (entry.copy) takeMarksOffCopy(pdf, copied);
+      labels?.splice(afterPage, 0, readPageLabels(base)?.[Number(entry.src) - 1] || null);
     }
   } else if (type === 'duplicate' || type === 'copy') {
     const source = pageNumber(operation.page ?? operation.source, count, 'source');
@@ -109,6 +116,7 @@ async function applyOperation(pdf, operation) {
     const copied = await pageCopy(pdf, pdf, source - 1);
     pdf.insertPage(afterPage, copied);
     takeMarksOffCopy(pdf, copied);
+    labels?.splice(afterPage, 0, labels[source - 1]);
   } else if (type === 'copy-only') {
     // The page it was duplicated from is gone, so this one is the page itself.
     takeMarksOffCopy(pdf, pdf.getPage(pageNumber(operation.page, count, 'page') - 1));
@@ -116,6 +124,7 @@ async function applyOperation(pdf, operation) {
     const from = pageNumber(operation.from, count, 'from');
     const to = pageNumber(operation.to, count, 'to');
     reorderPages(pdf, from, to);
+    if (labels) labels.splice(to - 1, 0, ...labels.splice(from - 1, 1));
   } else if (type === 'rotate') {
     const page = pdf.getPage(pageNumber(operation.page, count, 'page') - 1);
     const delta = Number(operation.delta ?? 90);
@@ -124,6 +133,7 @@ async function applyOperation(pdf, operation) {
   } else {
     throw new Error(`Unsupported PDF page mutation: ${type}`);
   }
+  if (pdf.getPageCount() !== count || type === 'move' || type === 'reorder') writePageLabels(pdf, labels);
 }
 
 async function mutateOnce(inputBytes, operation) {

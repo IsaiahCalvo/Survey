@@ -366,6 +366,14 @@ test('synthetic unchecked checkbox uses only its MK background and border', asyn
   }
 });
 
+test('a tick box that names a border colour and no width shows a border of 1', () => {
+  const box = (more) => getPdfWidgetVisualStyle({
+    subtype: 'Widget', checkBox: true, borderStyle: { width: 0, rawWidth: 1 }, ...more,
+  });
+  assert.equal(box({ borderColor: [0, 0, 0] }).borderWidth, 1);
+  assert.equal(box({ borderColor: null }).borderWidth, 0);
+});
+
 test('synthetic NaN Rect is skipped, counted, and never saved as app markup', async () => {
   const { imported, destroy } = await importSyntheticPdf(async (source) => {
     const page = source.addPage([200, 200]);

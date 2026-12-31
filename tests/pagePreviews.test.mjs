@@ -125,7 +125,8 @@ test('viewer: pages show a preview the moment one arrives, and the in-line prefe
   assert.match(src, /\{ fromDevice: true \}/);
   const worker = read('../src/workers/pageThumbWorker.js');
   assert.match(worker, /CanvasFactory: OffscreenCanvasFactory/);
-  assert.match(worker, /annotationMode: message\.annotations\s*\? pdfjsLib\.AnnotationMode\.ENABLE\s*: pdfjsLib\.AnnotationMode\.DISABLE/, 'previews never bake marks in');
+  // Only what the page itself carries (a seal, a button, a watermark): pdfFormPaint1018.test.mjs holds which.
+  assert.match(worker, /message\.annotations \? \{ annotationMode: pdfjsLib\.AnnotationMode\.ENABLE \} : await pageRenderOptions\(page\)/, 'previews never bake the marks Survey draws');
   assert.doesNotMatch(src, /annotations: true/, 'the viewer never asks for them');
   const db = read('../src/hooks/useDatabase.js');
   assert.match(db, /bindPdfCacheToAuth\(supabase, pageThumbStore\(\)\)/);

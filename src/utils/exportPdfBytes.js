@@ -1,11 +1,13 @@
 // The byte work behind Export PDF choices (see exportPdfModes.js). Loaded on
 // demand at export time, since pdf-lib is large.
 import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
+import { sizeEveryPage } from './pageWithNoSize.js';
 import { clearCutPages, dropPointersToCutPages, dropUnreachableObjects, holdsDeletedPages } from './pdfCutPages.js';
 import { keepOwnPicturesEverywhere } from './pdfOwnPictures.js';
 import { applyFormFieldValuesToPdfDoc, collectFormFieldValues, fontsForAnswers } from './pdfFormFieldExport.js';
 import { PDF_APP_LAYER_STATE_KEY } from './pdfAppAnnotationMetadata.js';
 import { readPdfLibText } from './pdfLibValueReaders.js';
+import { readPageLabels, writePageLabels } from './pdfPageLabels.js';
 import { pdfTextString } from './pdfUnicodeText.js';
 import { keepTagInSight, normalizePresentationPdf, reflectPdfPagePresentations } from './pdfPagePresentation.js';
 
@@ -19,7 +21,8 @@ const toBytes = async (src) => {
 };
 
 // Kept by Plain: links still jump, and form fields are part of the drawing.
-const PLAIN_KEEPS = new Set(['/Link', '/Widget']);
+// So is what the PDF standard does not count as a markup: a watermark, a 3D view.
+const PLAIN_KEEPS = new Set(['/Link', '/Widget', '/Watermark', '/PrinterMark', '/TrapNet', '/3D', '/RichMedia', '/Screen', '/Movie']);
 
 /**
  * Plain: every markup the PDF carries (comments, ink, shapes, stamps...) is
@@ -27,15 +30,23 @@ const PLAIN_KEEPS = new Set(['/Link', '/Widget']);
  * SurveyAppLayerState), or reopening the file in Survey would bring them
  * back. Links and form fields stay. A mirrored page is exported mirrored,
  * like the other choices: a mirror Survey baked into the source is undone
- * first, then `pageTransformations` (or that baked mirror) is applied.
+ * first, then `pageTransformations` (or that baked mirror) is applied. With
+ * nothing to take off, write or mirror, the file goes out byte for byte: a
+ * file somebody signed digitally then still reads as signed.
  */
 export async function stripMarkupAnnotations(src, { pageTransformations = null, annotationsByPage = {} } = {}) {
-  const source = await normalizePresentationPdf(await toBytes(src));
+  const given = await toBytes(src);
+  const source = await normalizePresentationPdf(given);
   const doc = await PDFDocument.load(source.bytes, { ignoreEncryption: true, updateMetadata: false });
   // Form widgets stay editable. Write the current answers before mirroring.
   const answers = collectFormFieldValues(annotationsByPage);
   applyFormFieldValuesToPdfDoc(doc, answers, { fallbacks: await fontsForAnswers(doc, answers) });
   const { context } = doc;
+  const presentations = pageTransformations || source.presentations || {};
+  let asGiven = answers.length === 0 && !source.presentations
+    && !Object.values(presentations).some((page) => page?.mirrorH === true || page?.mirrorV === true)
+    && !doc.catalog.has(PDFName.of(PDF_APP_LAYER_STATE_KEY))
+    && !holdsDeletedPages(doc);
   for (const page of doc.getPages()) {
     const annots = page.node.lookupMaybe(PDFName.of('Annots'), PDFArray);
     if (!annots) continue;
@@ -45,11 +56,14 @@ export async function stripMarkupAnnotations(src, { pageTransformations = null, 
       const subtype = annot.get(PDFName.of('Subtype'));
       return PLAIN_KEEPS.has(subtype?.toString());
     });
+    if (keep.length === annots.size()) continue;
+    asGiven = false;
     if (keep.length) page.node.set(PDFName.of('Annots'), context.obj(keep));
     else page.node.delete(PDFName.of('Annots'));
   }
+  if (asGiven) return given;
   doc.catalog.delete(PDFName.of(PDF_APP_LAYER_STATE_KEY));
-  await reflectPdfPagePresentations(doc, pageTransformations || source.presentations || {});
+  await reflectPdfPagePresentations(doc, presentations);
   // Detaching annotations alone leaves their contents in the saved file.
   dropUnreachableObjects(doc);
   return doc.save({ updateFieldAppearances: false, ...keepTagInSight(doc) });
@@ -114,13 +128,15 @@ export async function withoutDeletedPages(src) {
  * written.
  */
 export async function keepOnlyPages(src, pages) {
-  const doc = await PDFDocument.load(await toBytes(src), { ignoreEncryption: true, updateMetadata: false });
+  const doc = sizeEveryPage(await PDFDocument.load(await toBytes(src), { ignoreEncryption: true, updateMetadata: false }));
   const keep = new Set(pages);
+  const labels = readPageLabels(doc)?.filter((_, i) => keep.has(i + 1));
   const cut = dropPointersToCutPages(doc, doc.getPages().filter((_, i) => keep.has(i + 1)));
   for (let i = doc.getPageCount() - 1; i >= 0; i -= 1) {
     if (!keep.has(i + 1)) doc.removePage(i);
   }
   clearCutPages(doc, cut);
+  writePageLabels(doc, labels);
   const readJson = (key) => {
     try { return JSON.parse(readPdfLibText(doc.catalog.lookup(PDFName.of(key))) || 'null'); } catch { return null; }
   };

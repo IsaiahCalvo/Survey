@@ -45,7 +45,9 @@
   var INK = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'fill-rule', 'fill-opacity', 'stroke-opacity', 'opacity'];
   var MOST_ITEMS = 400;
   var MOST_CHARS = 250000;
-  var LONGEST_SHOW = 10000;
+  // A slow line can take most of a minute to bring the app's code. An error, a
+  // sign-in or a press takes the drawing away long before this.
+  var LONGEST_SHOW = 60000;
   // A sign-in took the screen's place: the rails are not what comes next.
   var SIGN_IN = 'input[type="password"], input[type="email"]';
   // An error took the screen's place, or a part of it: nothing drawn stands over it.

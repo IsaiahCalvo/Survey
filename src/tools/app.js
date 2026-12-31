@@ -8,6 +8,7 @@ import { parsePageSet, parseRangeGroups, formatPageSet, everyN } from './ranges.
 import { makeZipBlob } from './zip.js';
 import { FREE_TOOL_RESULT_PARAM, noteFreeToolStep } from './funnel.js';
 import { sendToolPdf, SURVEY_ORIGIN, TOOL_ORIGIN } from './surveyHandoff.js';
+import { textOfBytes } from '../utils/textOfBytes.js';
 import {
   canvasCodec, openPdfjs, closePdfjs, renderPage, renderScan, prepareImage, gifToImages, saveFile, canvasToBytes, releaseCanvas, runQpdf,
 } from './browser.js';
@@ -313,7 +314,7 @@ const TOOLS = {
       { key: 'pageSize', label: 'Page size', type: SEG, def: 'letter', choices: [['letter', 'Letter'], ['a4', 'A4']] },
     ],
     async run([file], o) {
-      const text = new TextDecoder().decode(file.bytes);
+      const text = textOfBytes(file.bytes);
       return [pdfOut(`${base(file.name)}.pdf`, await textToPdf(text, { font: o.font, size: Number(o.size), pageSize: o.pageSize }))];
     },
   },
