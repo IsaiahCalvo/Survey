@@ -173,7 +173,7 @@ import OcrTextLayer from './components/OcrTextLayer';
 import SpaceRegionOverlay from './SpaceRegionOverlay';
 import PdfjsViewerContainer from './components/PdfjsViewerContainer';
 import SurveyTemplateVersionDialog from './components/SurveyTemplateVersionDialog';
-import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, templateFromStoredRow, templateRowMovedFrom, withExcelLinkFrom, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
+import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, keepsTemplateVersion, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, templateFromStoredRow, templateRowMovedFrom, withExcelLinkFrom, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
 import { planSurveyCategoryTransferRestore, surveyCategoryTransferCheckpoint, surveyCategoryTransferStepId } from './utils/surveyCategoryTransferHistory';
 import { planSurveyMarkerTransfer } from './utils/surveyMarkerTransfer.js';
 import { notifyTemplatesChanged } from './hooks/libraryChangeBus.js';
@@ -17308,7 +17308,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   const handleExportSurveyToExcel = useCallback(async (targetPath = null, options = {}) => {
     const { silent = false, afterPull = false, pulledVersion = null, retried = false } = options;
     // Share exports with Survey off too: it names the Template, since none is open (KAL-1001).
-    const selectedTemplate = openSurveyTemplate || options.template || null;
+    // `version` is the one just picked in "Survey template updated".
+    const selectedTemplate = options.version || openSurveyTemplate || options.template || null;
     if (!features?.excelExport) {
       if (!silent) showNeedsPro(withUpgradeHint('Excel export is part of the Pro plan.', 'Please upgrade to use this tool.'));
       return;
@@ -17329,8 +17330,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     // r5a #9 (2026-11-24): the template changed on the Templates page (say,
     // its Excel layout) since this document took it. Exporting now would use
     // the old layout without a word, so ask which version first.
-    if (!silent && !requireCurrentSurveyTemplate(selectedTemplate)) {
-      showToast('This template changed since you opened it. Pick which version to use, then export again.', 'info');
+    // A download goes on once they pick, and a version they chose to keep is
+    // not asked about again (KAL-1074).
+    const keptVersion = !targetPath && (Boolean(options.version) || keepsTemplateVersion(
+      readSurveyTemplateBinding(selectedTemplate.id), appTemplates.find((template) => template.id === selectedTemplate.id)));
+    if (!silent && !keptVersion && !requireCurrentSurveyTemplate(selectedTemplate)) {
+      if (targetPath) showToast('This template changed since you opened it. Pick which version to use, then export again.', 'info');
+      else setPendingTemplateVersion((pending) => (pending ? { ...pending, thenExport: true } : pending));
       return;
     }
     const localWorkbookIsOpen = async (path) => {
@@ -18218,7 +18224,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       }
       showToast('Unable to create the Excel file. Please try again.', 'error');
     }
-  }, [openSurveyTemplate, items, surveyMarkers, graphClient, liveSyncEnabled, excelSessionId, oneDriveFileId, liveSyncStatus, markExcelSyncCheckpoint, requireCurrentSurveyTemplate, pdfDisplayName, pdfFile]);
+  }, [openSurveyTemplate, items, surveyMarkers, graphClient, liveSyncEnabled, excelSessionId, oneDriveFileId, liveSyncStatus, markExcelSyncCheckpoint, requireCurrentSurveyTemplate, readSurveyTemplateBinding, appTemplates, pdfDisplayName, pdfFile]);
 
   const handleOpenExcel = useCallback(async () => {
     if (!selectedTemplate?.linkedExcelPath) {
@@ -45828,8 +45834,11 @@ ${pageBlocks}
           onChoose={(useLatest) => {
             const binding = acceptTemplateVersion(pendingTemplateVersion.binding, pendingTemplateVersion.latest, useLatest);
             storeSurveyTemplateBinding(pendingTemplateVersion.latest.id, binding);
-            enterSurveyTemplateVersion(withExcelLinkFrom(binding.snapshot, pendingTemplateVersion.latest));
+            const version = withExcelLinkFrom(binding.snapshot, pendingTemplateVersion.latest);
+            // Share's Excel row asks with Survey off too, and leaves it off.
+            if (selectedTemplate || !pendingTemplateVersion.thenExport) enterSurveyTemplateVersion(version);
             setPendingTemplateVersion(null);
+            if (pendingTemplateVersion.thenExport) handleExportSurveyToExcel(null, { version });
           }}
         />}
         {pendingSurveyMarker && selectedTemplate && (

@@ -21,12 +21,13 @@ const fakeClient = ({ tags = [], review = null, discipline = null, broken = fals
   };
 };
 
-test('a copy takes the labels, the review status and the discipline', async () => {
+test('a copy takes the labels, the review status, the mark count and the discipline', async () => {
   const client = fakeClient({ tags: ['Level 2', 'Electrical'], review: 'approved', discipline: 'Electrical' });
   await copyHomeDetails(client, 'me', 'a', 'b');
   const wrote = Object.fromEntries(client.wrote);
   assert.deepEqual(wrote.labels, ['b:Level 2', 'b:Electrical']);
   assert.deepEqual(wrote.set_document_review, { p_document_id: 'b', p_status: 'approved', p_owner_id: null });
+  assert.deepEqual(wrote.set_document_markup_count, { p_document_id: 'b', p_count: 4 });
   assert.deepEqual(wrote.set_document_discipline, { p_document_id: 'b', p_discipline: 'Electrical' });
 });
 

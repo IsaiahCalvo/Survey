@@ -1,7 +1,7 @@
 /* Shared password-requirements affordance used by every place a password is
  * set (reset page, account settings, sign-up). Shows a compact "Password does
  * not meet requirements" error with an info icon; hovering (or focusing) the
- * icon reveals a live checklist that turns each rule green as it is met — the
+ * icon reveals a live checklist that ticks each rule in green as it is met — the
  * way professional apps surface password rules without a wall of text.
  *
  * Rules come from authFlow.passwordRequirements so the tooltip and the submit
@@ -26,7 +26,7 @@ const SHORT_LABELS = {
 
 const DEFAULT_THEME = {
   ink: 'var(--text-1)', muted: 'var(--text-3)', card: 'var(--surface-1)', rule: 'var(--border)',
-  danger: 'var(--danger)', good: 'var(--accent)',
+  danger: 'var(--danger)', good: 'var(--success)',
 };
 
 export default function PasswordRequirements({
@@ -67,8 +67,8 @@ export default function PasswordRequirements({
     return (
       <div aria-live="polite" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 10 }}>
         {reqs.map((r) => (
-          <div key={r.id} style={{ display: 'flex', gap: 6, fontSize: 11.5, color: r.met ? t.good : (invalid ? t.danger : t.muted), lineHeight: 1.55 }}>
-            <span style={{ width: 12, height: 12, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginTop: 3 }}>{r.met ? <Icon name="check" size={12} /> : '○'}</span>
+          <div key={r.id} style={{ display: 'flex', gap: 6, fontSize: 11.5, color: r.met ? t.ink : (invalid ? t.danger : t.muted), lineHeight: 1.55 }}>
+            <span style={{ width: 12, height: 12, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginTop: 3, color: r.met ? t.good : undefined }}>{r.met ? <Icon name="check" size={12} /> : '○'}</span>
             <span>{SHORT_LABELS[r.id] || r.label}</span>
           </div>
         ))}
@@ -125,8 +125,8 @@ export default function PasswordRequirements({
         >
           <div style={{ fontSize: 11.5, fontWeight: 700, color: t.ink, marginBottom: 7 }}>Your password must:</div>
           {reqs.map((r) => (
-            <div key={r.id} style={{ display: 'flex', gap: 7, fontSize: 11.5, color: r.met ? t.good : t.muted, lineHeight: 1.55 }}>
-              <span style={{ width: 12, height: 12, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{r.met ? <Icon name="check" size={12} /> : '○'}</span>
+            <div key={r.id} style={{ display: 'flex', gap: 7, fontSize: 11.5, color: r.met ? t.ink : t.muted, lineHeight: 1.55 }}>
+              <span style={{ width: 12, height: 12, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: r.met ? t.good : undefined }}>{r.met ? <Icon name="check" size={12} /> : '○'}</span>
               <span>{r.label}</span>
             </div>
           ))}

@@ -186,7 +186,7 @@ export async function sameUnderTheForm(a, b, loadPdfLib) {
  * don't count, they travel beside it. Null when it is another drawing now.
  */
 export async function ownDocumentOf({ floor, blob, documents, projectId = null, readFile, loadPdfLib }) {
-  const [, id] = /^pages\/([0-9a-f-]{36})\.pdf$/.exec(floor?.id || '') || [];
+  const [, id] = /^pages\/((?:device-)?[0-9a-f-]{36})\.pdf$/.exec(floor?.id || '') || [];
   const own = id && documents.find((doc) => doc.id === id && !doc.archived && !doc.user_archived_at && !doc.superseded_by && (!projectId || doc.project_id === projectId));
   const stored = own?.file_path && await Promise.resolve(readFile(own.file_path)).catch(() => null);
   if (!stored) return null;
