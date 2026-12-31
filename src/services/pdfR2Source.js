@@ -7,6 +7,7 @@
 // first open while the copy is made, an error, a slow answer) returns null and
 // the caller reads from Supabase exactly as before.
 import { isFeatureOn } from '../featureFlags.js';
+import { fileNotWebPage } from './storageRetry.js';
 
 export const PDF_R2_FLAG = 'pdf-r2';
 // The function sits on the open path; past this, Supabase is faster.
@@ -70,7 +71,7 @@ export async function downloadPdfFromR2(client, filePath, { fetchImpl = fetch, s
     } else {
       parts.push(await response.arrayBuffer());
     }
-    return new Blob(parts, { type: 'application/pdf' });
+    return await fileNotWebPage(new Blob(parts, { type: 'application/pdf' }));
   } catch {
     controller.abort();
     return null;

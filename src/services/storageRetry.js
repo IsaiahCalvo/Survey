@@ -5,6 +5,8 @@
 // dropped connections, a couple of times. A 4xx (no access, missing file) is
 // an answer, not a hiccup, and is never retried.
 
+import { WEB_PAGE_CAME } from '../../supabase/functions/_shared/services/pdfCacheMetadata.js';
+
 const TRANSIENT_STATUSES = new Set([500, 502, 503, 504, 520, 522, 524, 544]);
 const NETWORK_MESSAGE = /failed to fetch|load failed|networkerror|network connection was lost|network request failed/i;
 
@@ -41,4 +43,13 @@ export async function retryStorageRead(read, { delaysMs = [400, 1500], sleep = w
     if (!more || !isTransientStorageError(result?.error)) return result;
     await sleep(delaysMs[attempt]);
   }
+}
+
+/** The bytes of a PDF read, unless a web filter sent a page of its own in the
+ * file's place (it answers 200): that page must never be kept as the file. */
+export async function fileNotWebPage(blob) {
+  if (typeof blob?.slice !== 'function') return blob;
+  const start = await blob.slice(0, 1024).text();
+  if (/^\s*<(!doctype|html|head|body|script|meta|\?xml)/i.test(start) && !start.includes('%PDF')) throw new Error(WEB_PAGE_CAME);
+  return blob;
 }

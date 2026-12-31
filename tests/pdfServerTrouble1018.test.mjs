@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CANT_REACH_SERVER, SERVER_TROUBLE, pdfServerTrouble } from '../src/utils/pdfServerTrouble.js';
+import { CANT_REACH_SERVER, FILE_BLOCKED, SERVER_TROUBLE, pdfServerTrouble } from '../src/utils/pdfServerTrouble.js';
+import { WEB_PAGE_CAME } from '../supabase/functions/_shared/services/pdfCacheMetadata.js';
 import { failureReason } from '../src/utils/failureWords.js';
 
 test('what went wrong with the fetch, in the shared words', () => {
@@ -17,6 +18,13 @@ test('what went wrong with the fetch, in the shared words', () => {
   assert.equal(pdfServerTrouble(undefined), '');
   assert.equal(failureReason(new Error('Failed to fetch'), { isOnline: true }), CANT_REACH_SERVER);
   assert.equal(failureReason({ status: 500 }), SERVER_TROUBLE);
+});
+
+test('a file a web filter kept back is not a damaged file (KAL-1053)', () => {
+  for (const message of ['Forbidden', 'HTTP 403 error', 'HTTP 407', 'Proxy Authentication Required', WEB_PAGE_CAME,
+    'Unexpected server response (403) while retrieving PDF "https://x".']) assert.equal(pdfServerTrouble(message), FILE_BLOCKED, message);
+  assert.equal(pdfServerTrouble('HTTP 503 error'), SERVER_TROUBLE);
+  assert.equal(pdfServerTrouble('Object not found'), '');
 });
 
 test('the card says offline only when the device is', () => {

@@ -21,6 +21,7 @@
  * every failure degrades to "not available offline", never to a broken open.
  */
 
+import { fileDidNotCome } from '../../supabase/functions/_shared/services/pdfCacheMetadata.js';
 import { readAuthStorageItem } from '../utils/kalvoeSharedAuthStorage.js';
 import { SERVER_UNREACHABLE } from '../utils/serverReachable.js';
 import { readStoredBytes, storableBytes, storeTimeFor } from '../utils/storedBytes.js';
@@ -622,7 +623,7 @@ export async function readPdfWithOfflineCopy({
       await store.unpin(actorId, kept.documentId).catch(() => {});
       throw error;
     }
-    if (!isNetworkFailure(error, { navigatorRef })) throw error;
+    if (!isNetworkFailure(error, { navigatorRef }) && !fileDidNotCome(error)) throw error;
     // Nothing answers at all: the same as no network (above).
     if (error?.code === SERVER_UNREACHABLE) return openCopy(error, { unverifiedOpen: true });
     return openCopy(error, { checkCurrent: true });

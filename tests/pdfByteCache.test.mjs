@@ -342,6 +342,9 @@ test('storage refusals are recognised; network errors are not', () => {
   assert.equal(isStorageRefusal({ originalError: { status: 404 } }), true);
   assert.equal(isStorageRefusal(new TypeError('Failed to fetch')), false);
   assert.equal(isStorageRefusal({ status: 500, message: 'Internal' }), false);
+  // A web filter's own page, not Storage's answer: the copy stays (KAL-1053).
+  assert.equal(isStorageRefusal({ status: 403, message: 'Forbidden' }), false);
+  assert.equal(isStorageRefusal({ status: 403, message: 'HTTP 403' }), false);
 });
 
 test('an upload seeds the cache, so the uploader\'s first reopen downloads nothing', async () => {
