@@ -178,7 +178,7 @@ for (const [i, layout] of LAYOUTS.entries()) {
         // 5. Sort by sheet number: A, E, S.
         if (layout.phone) {
           await press(layout, visible(page.locator('.documents-mobile-filter').first()));
-          await press(layout, visible(page.getByRole('menuitem', { name: /Sheet number/ })));
+          await press(layout, visible(page.getByRole('menuitemradio', { name: /Sheet number/ })));
         } else {
           await press(layout, visible(page.locator('[data-register-sort="sheet"]')));
         }
