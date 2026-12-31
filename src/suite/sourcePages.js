@@ -98,6 +98,19 @@ export function pageNamed(sent, name) {
   return index < 0 ? null : index + 1;
 }
 
+/**
+ * Where the page that a job file calls "<document id>:<page name>" is now: the drawing or its newer version, and the page.
+ * @param {Array<{id:string, earlierIds?:string[], sentPages?:object}>} files
+ */
+export function pageSentAs(nativeId, files) {
+  const at = String(nativeId || '').lastIndexOf(':');
+  if (at < 1) return null;
+  const docId = nativeId.slice(0, at);
+  const file = files.find(({ id, earlierIds }) => id === docId || earlierIds?.includes(docId));
+  const pageNumber = file && pageNamed(file.sentPages, nativeId.slice(at + 1));
+  return pageNumber ? { file, pageNumber } : null;
+}
+
 /** The file that went out: the stored PDF with its pages as they looked then. Other bytes stay as they are. */
 export async function asItWent(blob, { sha, pages }) {
   const { pagesAsShown } = await import('../home/projectExportRun.js');

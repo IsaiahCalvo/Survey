@@ -421,8 +421,8 @@ export function changedParts(object, entry, page) {
   return now ? PART_NAMES.filter((_, at) => now[at] !== entry.parts[at]) : undefined;
 }
 
-/** A print of each part, in the order of MARK_PARTS (KAL-1055). Blank for a mark that isn't one form in a job file. */
+/** A print of each part, in the order of MARK_PARTS (KAL-1055). A pen line can be several forms in a job file: then a part is that part of them all. */
 export function partPrints(object, page) {
   const forms = surveyMarkups([object], { pageId: '', page });
-  return forms.length === 1 ? MARK_PARTS.map((part) => inLetters([rounded(part(forms[0]))])) : null;
+  return forms.length ? MARK_PARTS.map((part) => inLetters(forms.map((form) => rounded(part(form))))) : null;
 }

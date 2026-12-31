@@ -15,7 +15,7 @@ import { dropLinksAway, keepLayers, keepOwnPictures, noteLayers } from '../../su
 import { plainPdfBytes } from '../utils/plainPdf.js';
 import { crewNamed, markInWalk, pdfPageDrawings, sameDrawing, sameUnderTheForm } from './jobSheets.js';
 import { pdfName } from './walkthruHandoffRun.js';
-import { asItWent, pageNamed } from './sourcePages.js';
+import { asItWent, pageSentAs } from './sourcePages.js';
 import { SENT_TO_NEW_JOB, copyKey } from './walkthruHandoff.js';
 import { categoryRenames } from './categoryChange.js';
 
@@ -97,12 +97,8 @@ const answered = (marker) => Object.keys(marker?.checklistResponses || {}).lengt
 /** Where the Plot sheet or the drawing here that a walk's plan was made from is in the Project: the walk says which one it is (KAL-1055). `whole` when the printed page itself was the plan. */
 function sheetCameFrom(from, files) {
   if (from?.app === 'survey') {
-    // surveyJobExport.js names a page `<document id>:<page name>` (sourcePages.js).
-    const at = from.nativeId.lastIndexOf(':');
-    const docId = from.nativeId.slice(0, at);
-    const file = files.find(({ id, earlierIds }) => id === docId || earlierIds?.includes(docId));
-    const pageNumber = file && pageNamed(file.sentPages, from.nativeId.slice(at + 1));
-    return pageNumber ? { file, pageNumber, score: 1, whole: true } : null;
+    const sheet = pageSentAs(from.nativeId, files);
+    return sheet && { ...sheet, score: 1, whole: true };
   }
   if (from?.app !== 'plot') return null;
   for (const file of files) {

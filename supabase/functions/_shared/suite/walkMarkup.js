@@ -208,6 +208,8 @@ function markupsOf(mark, { pageId, pageIdOf = () => undefined }) {
     color: plainColor(stroke.color) ?? stroke.color,
     author: mark.author,
     createdAt: mark.created_at,
+    // Each save of a mark counts one up, so past the first someone changed it in the walk.
+    changedHere: Number(mark.version) > 1 || undefined,
     subject: stroke.subject,
     note: stroke.note,
     groupId: stroke.groupId,

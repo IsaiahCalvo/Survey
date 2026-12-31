@@ -7,6 +7,7 @@
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { PLOT_JOB_META, SENT_TO_PLOT_META, WALK_DEVICES_META } from './walkthruHandoff.js';
 import { walkMarksOn } from './jobSheets.js';
+import { pageSentAs } from './sourcePages.js';
 import { LAYERS_META_KEY, addLayer, normalizeLayerState } from '../utils/layers.js';
 import { getAnnotationBBox } from '../utils/svgBoundingBox.js';
 import {
@@ -16,7 +17,7 @@ import { applyPageAffineToInkObject } from '../utils/inkGeometryTransform.js';
 import { annotationObjectToCallout, calloutToAnnotationObject } from '../utils/calloutAnnotationBridge.js';
 import { turnMarkerBounds, turnPageObject } from '../utils/pageTurnMarks.js';
 import { TEXT_PADDING } from '../utils/textEditCommit.js';
-import { markPrint } from './surveyMarkup.js';
+import { markPrint, partPrints } from './surveyMarkup.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
 import { WENT_ON_META, goneOn, withDevicesGone } from '../../supabase/functions/_shared/suite/wentOn.js';
 import { carryWentOn } from './wentOn.js';
@@ -196,12 +197,26 @@ function moveWithScale(object, step) {
 
 const idOf = (object) => object?.data?.id || object?.id;
 
+/** Each part nobody changed here is still as it came after the move. One someone changed stays told apart. */
+function withPartsMoved({ sentParts, ...entry }, was, now, step) {
+  if (!entry.parts) return entry;
+  const [before, after] = [partPrints(was, entry.page || step.from), partPrints(now, step.to)];
+  if (!before || !after) return { ...entry, ...(sentParts ? { sentParts } : {}) };
+  const same = (at) => before[at] === entry.parts[at];
+  // What the sender drew of a part that moved is only known where it was the same as here.
+  const theirs = sentParts?.map((print, at) => (same(at) && after[at] !== before[at] ? after[at] : print));
+  const parts = entry.parts.map((print, at) => (same(at) ? after[at] : print));
+  return { ...entry, parts, ...(theirs?.some((print, at) => print !== parts[at]) ? { sentParts: theirs } : {}) };
+}
+
 /** What came with a job keeps its print through the move: the plan moved, nobody changed the mark. */
 function printsAfter(entries, objects, moved, step) {
   const after = new Map(objects.map((object, at) => [idOf(object), [object, moved[at]]]));
   return entries.map((entry) => {
     const [was, now] = after.get(entry.id) || [];
-    return now && entry.print && markPrint(was, entry.page || step.from) === entry.print ? { ...entry, page: step.to, print: markPrint(now, step.to) } : entry;
+    if (!now || !entry.print) return entry;
+    if (markPrint(was, entry.page || step.from) === entry.print) return { ...withPartsMoved(entry, was, now, step), page: step.to, print: markPrint(now, step.to) };
+    return withPartsMoved(entry, was, now, step);
   });
 }
 
@@ -266,17 +281,23 @@ export function movePlan({ handle, plotPages, pageSize, jobId }) {
 
 /**
  * The page of a many-page walk file each sheet was made from. The walk's marks
- * tell, or most of the devices of each. One page goes to one sheet.
+ * tell, or most of the devices of each, or Plot names the page itself. One page goes to one sheet.
  * @returns {Map<object, {documentId:string, pageNumber:number}>}
  */
 export function walkPagesOf({ floors, files }) {
   const pages = new Map();
-  for (const file of (files || []).filter((one) => !one.plotJob)) {
-    const at = (pageNumber) => {
-      const key = `${file.id}:${pageNumber}`;
-      if (!pages.has(key)) pages.set(key, { documentId: file.id, pageNumber, marks: new Set(), devices: new Set() });
-      return pages.get(key);
-    };
+  const made = (files || []).filter((one) => !one.plotJob);
+  const pageOf = (file, pageNumber) => {
+    const key = `${file.id}:${pageNumber}`;
+    if (!pages.has(key)) pages.set(key, { documentId: file.id, pageNumber, marks: new Set(), devices: new Set() });
+    return pages.get(key);
+  };
+  const startedAs = new Map((floors || []).flatMap((floor) => {
+    const started = pageSentAs(floor?.startedAs, made);
+    return started ? [[floor, pageOf(started.file, started.pageNumber)]] : [];
+  }));
+  for (const file of made) {
+    const at = (pageNumber) => pageOf(file, pageNumber);
     for (const [id, pageNumber] of Object.entries(file.markPages || {})) at(pageNumber).marks.add(id);
     for (const marker of Object.values(file.markers || {})) {
       if (marker?.suiteId && marker.suiteWalkBaseline && !marker.deleted && !marker.deletedAt) at(marker.pageNumber ?? 1).devices.add(marker.suiteId);
@@ -288,7 +309,7 @@ export function walkPagesOf({ floors, files }) {
     const devices = new Set((floor?.nodes || []).map((node) => node.suite_device_id).filter(Boolean));
     for (const page of pages.values()) {
       const [sameMarks, same] = [[marks, page.marks], [devices, page.devices]].map(([a, b]) => [...a].filter((id) => b.has(id)).length);
-      if (sameMarks || (same * 2 > devices.size && same * 2 > page.devices.size)) pairs.push({ floor, page, sameMarks, same });
+      if (startedAs.get(floor) === page || sameMarks || (same * 2 > devices.size && same * 2 > page.devices.size)) pairs.push({ floor, page, sameMarks, same });
     }
   }
   pairs.sort((a, b) => b.sameMarks - a.sameMarks || b.same - a.same);
