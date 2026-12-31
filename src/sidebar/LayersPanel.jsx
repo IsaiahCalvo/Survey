@@ -29,6 +29,7 @@ import {
   setPdfOpacity,
 } from '../utils/layers.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { useListGlide } from '../utils/listGlide.js';
 import { LAYER_FOCUS_LEVELS, setLayerFocus, useLayerFocus } from '../utils/layerFocus.js';
 import '../components/PageGridSettings.css';
 
@@ -53,6 +54,9 @@ export default function LayersPanel({ layerState, activeLayerId, onLayersChange,
   // Flags load async: read at mount, never at module level.
   const [focusOn] = useState(() => isFeatureOn('layer-focus'));
   const focus = useLayerFocus();
+  // A layer that is added or deleted: what stands under it glides to its new place.
+  const panelRef = useRef(null);
+  useListGlide(panelRef, `${state.layers.map((layer) => layer.id).join()} ${focus.on}`);
 
   const current = useRef(null);
   current.current = { state, activeLayerId, readOnly };
@@ -110,7 +114,7 @@ export default function LayersPanel({ layerState, activeLayerId, onLayersChange,
   const addInHead = Boolean(headActionsHost) && !readOnly;
 
   return (
-    <div data-testid="layers-panel" className="layers-panel">
+    <div ref={panelRef} data-testid="layers-panel" className="layers-panel">
       {addInHead && createPortal(
         <SectionIconButton action="add" label="Add layer" data-layer-add="true" onClick={handleAdd} />,
         headActionsHost,
@@ -168,6 +172,7 @@ export default function LayersPanel({ layerState, activeLayerId, onLayersChange,
               <div
                 key={layer.id}
                 className={`layers-row${active ? ' is-active' : ''}${layer.visible ? '' : ' is-hidden'}${editing ? ' is-editing' : ''}`}
+                data-glide={`layer:${layer.id}`}
                 data-held-menu=""
                 onContextMenu={(e) => {
                   const point = listMenuPointFrom(e);
@@ -253,14 +258,14 @@ export default function LayersPanel({ layerState, activeLayerId, onLayersChange,
             />
           );
         })()}
-        <p className="layers-panel__note">New annotations go on the selected layer. Hidden layers are left out of exports.</p>
+        <p className="layers-panel__note" data-glide="note">New annotations go on the selected layer. Hidden layers are left out of exports.</p>
       </section>
 
       {/* Nightly 'layer-focus' (Drawboard Projects focus mode): fade the
           marks on every other layer, so the selected one stands out. Steps,
           not a slider (owner 2026-10-26: "I don't like the slider"). */}
       {focusOn && (
-        <section className="layers-panel__section" aria-labelledby="layers-focus-head" data-layer-focus-section="true">
+        <section className="layers-panel__section" aria-labelledby="layers-focus-head" data-layer-focus-section="true" data-glide="focus">
           <button
             type="button"
             role="switch"
