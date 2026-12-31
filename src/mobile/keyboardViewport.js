@@ -1348,6 +1348,47 @@ export function createKeyboardViewportController(options = {}) {
     revealTimers.add(id);
   };
 
+  /*
+   * The phone is turned while you type. The keyboard has a new height, and
+   * what holds the field takes its new size a moment after the window does. A
+   * reveal in between measures the old size and leaves the field under the
+   * keys (KAL-1018), so look again each time the holder changes size, and
+   * measure the lists' room afresh: it holds a list at the height it had.
+   */
+  const TURN_SETTLES_MS = 1500;
+  let lastWidth = Number(win.innerWidth) || 0;
+  let turnWatch = null;
+  let turnTimer = 0;
+  const endTurn = () => {
+    turnWatch?.disconnect();
+    turnWatch = null;
+    if (turnTimer) clearTimer(turnTimer);
+    turnTimer = 0;
+  };
+  const refit = () => {
+    if (disposed || !(inset > 0)) return;
+    const at = [...rooms.keys()].map((el) => [el, el.scrollTop]);
+    at.forEach(([el]) => dropRoom(el));
+    applyRooms(inset);
+    at.forEach(([el, top]) => { if (rooms.has(el)) el.scrollTop = top; });
+    scheduleReveal();
+  };
+  const onWindowResize = () => {
+    schedule();
+    const width = Number(win.innerWidth) || 0;
+    if (width === lastWidth) return;
+    lastWidth = width;
+    endTurn();
+    const field = activeEditable();
+    if (!field || !(inset > 0) || !setTimer) return;
+    const holder = field.closest?.('[data-mobile-sheet], [role="dialog"], [role="alertdialog"]');
+    if (holder && typeof win.ResizeObserver === 'function') {
+      turnWatch = new win.ResizeObserver(refit);
+      turnWatch.observe(holder);
+    }
+    turnTimer = setTimer(() => { endTurn(); refit(); }, TURN_SETTLES_MS);
+  };
+
   // When focus left the last field (the hide's clock starts there, a frame
   // before the controller is sure no other field took it).
   let hideStartAt = null;
@@ -1566,7 +1607,7 @@ export function createKeyboardViewportController(options = {}) {
   const vv = win.visualViewport || null;
   vv?.addEventListener?.('resize', schedule);
   vv?.addEventListener?.('scroll', schedule);
-  win.addEventListener?.('resize', schedule);
+  win.addEventListener?.('resize', onWindowResize);
   win.addEventListener?.('orientationchange', schedule);
   win.addEventListener?.('scroll', schedule, true);
   win.addEventListener?.('focusin', onFocusIn);
@@ -1607,7 +1648,8 @@ export function createKeyboardViewportController(options = {}) {
     win.removeEventListener?.('pagehide', onAppHidden);
     vv?.removeEventListener?.('resize', schedule);
     vv?.removeEventListener?.('scroll', schedule);
-    win.removeEventListener?.('resize', schedule);
+    win.removeEventListener?.('resize', onWindowResize);
+    endTurn();
     win.removeEventListener?.('orientationchange', schedule);
     win.removeEventListener?.('scroll', schedule, true);
     win.removeEventListener?.('focusin', onFocusIn);

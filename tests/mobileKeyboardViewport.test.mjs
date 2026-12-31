@@ -501,6 +501,63 @@ test('a field in a form comes up with the button that sends it, when both fit (K
  */
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
 
+test('turned while typing: the field is looked for again once its sheet has its new size (KAL-1018)', () => {
+  const phone = createFakePhone();
+  const { win } = phone;
+  const vars = new Map();
+  let foot = 700; // the list's foot: the sheet takes its new size late
+  const list = {
+    scrollTop: 0, scrollHeight: 900, parentElement: null, children: [],
+    get clientHeight() { return foot - 100; },
+    getBoundingClientRect: () => ({ top: 100, bottom: foot, height: foot - 100 }),
+    style: { setProperty: (k, v) => vars.set(k, v), removeProperty: (k) => vars.delete(k) },
+    setAttribute() {}, removeAttribute() {},
+  };
+  const sheet = {
+    children: [list], style: {},
+    hasAttribute: () => false, getClientRects: () => [1], contains: () => true,
+    getBoundingClientRect: () => ({ top: 60, bottom: foot, height: foot - 60 }),
+  };
+  const field = {
+    nodeType: 1, tagName: 'TEXTAREA', parentElement: list,
+    closest: (selector) => (selector.startsWith('[data-mobile-sheet]') ? sheet : null),
+    getAttribute: () => null,
+    getBoundingClientRect: () => ({ top: 400 - list.scrollTop, bottom: 440 - list.scrollTop, height: 40 }),
+  };
+  field.ownerDocument = win.document;
+  win.document.activeElement = field;
+  win.document.querySelectorAll = () => [sheet];
+  win.getComputedStyle = (el) => ({ overflowY: el === list ? 'auto' : 'visible', boxSizing: 'border-box' });
+  win.setTimeout = () => 1;
+  win.clearTimeout = () => {};
+  let watcher = null;
+  win.ResizeObserver = class {
+    constructor(fn) { this.fn = fn; }
+    observe(el) { this.el = el; watcher = this; }
+    disconnect() { watcher = null; }
+  };
+  let onResize = null;
+  win.addEventListener = (type, fn) => { if (type === 'resize') onResize = fn; };
+  const controller = createKeyboardViewportController({ window: win, root: phone.root });
+  phone.raiseKeyboard();
+  assert.equal(vars.get('--keyboard-room-hold'), '600px');
+
+  win.innerWidth = PHONE_H;
+  win.innerHeight = PHONE_W;
+  phone.visualViewport.height = 200;
+  onResize();
+  assert.equal(watcher?.el, sheet);
+  // Now the sheet is as low as the turned phone: the list is held at its new
+  // height, and the field stands under the list's head, over the keys.
+  foot = 330;
+  list.scrollTop = 0;
+  watcher.fn();
+  assert.equal(vars.get('--keyboard-room-hold'), '230px');
+  assert.equal(list.scrollTop, 440 - (200 - 12));
+  controller.dispose();
+  assert.equal(watcher, null);
+});
+
 test('isAppleTouchWebKit: iPhone, iPad and iPadOS desktop mode only', () => {
   assert.equal(isAppleTouchWebKit({ navigator: { userAgent: IPHONE_UA } }), true);
   assert.equal(isAppleTouchWebKit({ navigator: { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', maxTouchPoints: 5 } }), true);
