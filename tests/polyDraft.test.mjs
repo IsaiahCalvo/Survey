@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -374,4 +375,16 @@ test('touch: the larger magnet closes a polygon from a finger-sized miss', () =>
   const nearMiss = { x: 100 + 18, y: 100 + 12 }; // ~21.6px off the first vertex
   assert.equal(isPointNearPolyDraftFirstPoint(nearMiss, draft, mouseRadius), false);
   assert.equal(isPointNearPolyDraftFirstPoint(nearMiss, draft, touchRadius), true);
+});
+
+// One slip onto another tool lost every corner, with no Undo (KAL-1053).
+// The eval "a half-drawn path is kept when another tool is picked" does it in
+// the app; this holds the order that makes the old tool save the shape.
+test('another tool finishes the draft with the tool, measure and colours that drew it', () => {
+  const src = fs.readFileSync(new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url), 'utf8');
+  const finish = src.indexOf("if (polyDraftRef.current) finishPolyDraftRef.current?.('finish', { select: false });");
+  const drop = src.indexOf('polyDraftRef.current = null;', finish);
+  const renew = src.indexOf('finishPolyDraftRef.current = commitPolyDraft;');
+  assert.ok(finish > 0 && drop > finish && src.indexOf('}, [activeTool, measureMode]);', drop) > drop);
+  assert.ok(renew > drop, 'the new finish is stored after the old one was used');
 });

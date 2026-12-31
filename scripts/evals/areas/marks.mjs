@@ -13,6 +13,28 @@ const TOOLS = { rectangle: 'r', ellipse: 'o', line: 'l', arrow: 'a', counter: 'c
 
 export default [
   {
+    // One slip onto another tool used to lose every corner, with no Undo.
+    name: 'a half-drawn path is kept when another tool is picked', kind: 'works',
+    async run(t) {
+      const { page, doc } = await setup(t, 'half'); const checks = {}; const count = async () => (await t.marks(page)).length;
+      const arm = async (group, tool) => { if (!await t.button(page, tool).isVisible().catch(() => false)) { await t.button(page, group).first().click(); await t.wait(350); } await t.button(page, tool).first().click(); await t.wait(350); };
+      const TRIED = [['Shapes', 'Polyline', 3], ['Shapes', 'Polyline', 1], ['Shapes', 'Polygon', 3], ['Shapes', 'Polygon', 2], ['Measure', 'Polylength', 3], ['Measure', 'Perimeter', 3], ['Measure', 'Area', 3], ['Measure', 'Angle', 2]];
+      let row = 0;
+      for (const [group, tool, corners] of TRIED) for (const next of ['p', 'v', group === 'Measure' ? 'Area' : 'Rectangle']) {
+        if (next === tool) continue;
+        await arm(group, tool); const before = await count(); const y = 0.1 + (row % 8) * 0.1; const x = 0.12 + (Math.floor(row / 8) % 3) * 0.28; row += 1;
+        for (const [dx, dy] of [[0, 0], [0.09, 0.05], [0.17, 0.01]].slice(0, corners)) { const a = await t.at(page, x + dx, y + dy); await page.mouse.click(a.x, a.y); await t.wait(320); }
+        if (next.length === 1) await t.key(page, next, 450); else await arm(group, next);
+        const keeps = corners >= (tool === 'Polyline' ? 2 : 3); const after = await count(); const label = `${tool}, ${corners} corners, then ${next}`;
+        checks[`${label}: ${after - before} mark${after - before === 1 ? '' : 's'}`] = after - before === (keeps ? 1 : 0);
+        checks[`${label}: a press elsewhere starts afresh`] = !(await page.locator('[data-poly-draft-action]').count());
+        if (keeps && next === 'v') { await t.key(page, 'Control+z', 450); checks[`${label}: Undo takes it back`] = await count() === before; await t.key(page, 'Control+Shift+z', 450); checks[`${label}: Redo brings it`] = await count() === after; }
+      }
+      const had = await t.marks(page); await t.settled(doc); await page.reload(); await t.drawn(page, 1500); checks['the same after a reload'] = t.sameMarks(had, await t.marks(page));
+      await t.picture(page, 'marks-half'); return t.share(checks);
+    },
+  },
+  {
     name: 'every drag tool: drawn, kept after a reload, same paint', kind: 'works',
     async run(t) {
       const { page, doc } = await setup(t, 'tools');
