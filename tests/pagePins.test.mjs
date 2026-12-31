@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  placePinCard,
   DEFAULT_PIN_FILTER,
   PIN_SIZE,
   isPinCycleKey,
@@ -162,4 +163,18 @@ test('Esc in the words box reaches the card, so the card closes', () => {
 test('a viewer can read an issue status: a label, not a faint disabled button', () => {
   const host = readFileSync(new URL('../src/components/pins/PagePinsHost.jsx', import.meta.url), 'utf8');
   assert.match(host, /const Pill = disabled \? 'span' : 'button';/);
+});
+
+test('on a phone on its side the card narrows to stand beside its pin, never over it (KAL-1018)', () => {
+  const pin = { left: 437, top: 135, right: 463, bottom: 161 };
+  const side = placePinCard({ anchor: pin, width: 360, height: 156, leftEdge: 95, rightEdge: 793, viewportHeight: 320 });
+  assert.equal(side.left, 95 + 12);
+  assert.equal(side.left + side.width, pin.left - 8);
+  assert.equal(side.top, pin.top);
+  // Upright there is no such room: it hangs under the pin, as wide as it can.
+  const up = placePinCard({ anchor: { left: 200, top: 300, right: 226, bottom: 326 }, width: 360, height: 156, leftEdge: 36, rightEdge: 393, viewportHeight: 800 });
+  assert.equal(up.width, 333);
+  assert.equal(up.top, 334);
+  // With room for all of it, it keeps its width.
+  assert.equal(placePinCard({ anchor: { left: 300, top: 300, right: 326, bottom: 326 }, width: 360, height: 156, leftEdge: 48, rightEdge: 1200, viewportHeight: 800 }).width, 360);
 });
