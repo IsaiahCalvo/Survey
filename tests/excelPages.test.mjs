@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import JSZip from 'jszip';
 import test from 'node:test';
 import ExcelJS from 'exceljs';
 import { PDFDocument, decodePDFRawStream } from 'pdf-lib';
@@ -154,4 +155,21 @@ test('the colours of a sheet’s rules show: answers, words, numbers and two ite
   assert.deepEqual(fills('C1', 'C2', 'C3'), [null, 'FFFF0000', null]);
   assert.deepEqual(fills('D1', 'D2', 'D3'), ['FF00FF00', null, 'FF00FF00']);
   assert.deepEqual(['A1', 'A2', 'A3'].map((at) => look(read.worksheets[0].getCell(at))?.ink?.argb ?? null), ['FF9C0006', null, 'FF9C0006']);
+});
+
+test('tables from other programs and drop-down lists on whole columns do not stop a workbook', async () => {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Cameras');
+  sheet.addTable({ name: 'Cams', ref: 'A1', columns: [{ name: 'Tag' }, { name: 'Type' }], rows: [['C-1-01', 'Dome']] });
+  const zip = await JSZip.loadAsync(await book.xlsx.writeBuffer());
+  const change = async (name, from, to) => {
+    const text = await zip.file(name).async('string');
+    assert.ok(text.includes(from));
+    zip.file(name, text.replace(from, to));
+  };
+  // openpyxl writes the whole path, which is as right as Excel's short one.
+  await change('xl/worksheets/_rels/sheet1.xml.rels', '../tables/', '/xl/tables/');
+  await change('xl/worksheets/sheet1.xml', '</sheetData>', '</sheetData><dataValidations count="1"><dataValidation type="list" sqref="A2:XFD1048576"><formula1>"Dome,PTZ"</formula1></dataValidation></dataValidations>');
+  const pdf = await PDFDocument.load(await (await officeImportPdf(new File([await zip.generateAsync({ type: 'arraybuffer' })], 'sheet.xlsx'))).arrayBuffer());
+  assert.equal(pdf.getPageCount(), 1);
 });

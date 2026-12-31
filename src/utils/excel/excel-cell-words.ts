@@ -102,7 +102,7 @@ export function excelCellValue(cell: Cell): CellValue {
 
 /** What Excel shows in a cell. */
 export function excelCellWords(cell: Cell): string {
-  const shown = excelCellValue(cell);
+  const shown: unknown = excelCellValue(cell);
   // A merged box with nothing in it: ExcelJS stops at its `text`.
   if (shown === null || shown === undefined) return "";
   const format = cell.numFmt || "General";

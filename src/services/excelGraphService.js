@@ -544,13 +544,13 @@ export async function getTemplateIdFromExcel(graphClient, fileId) {
   try {
     // Import ExcelJS dynamically to avoid issues if not available
     const ExcelJS = (await import('exceljs')).default;
+    const { loadWorkbook } = await import('../utils/excel/loadWorkbook.js');
 
     // Download the file
     const fileBuffer = await downloadExcelFile(graphClient, fileId);
 
     // Load with ExcelJS
-    const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(fileBuffer);
+    const workbook = await loadWorkbook(ExcelJS, fileBuffer);
 
     // Find hidden metadata sheet
     const metaSheet = workbook.getWorksheet('_SurveyMetadata');

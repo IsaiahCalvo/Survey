@@ -3,8 +3,8 @@ import { safeUnzip } from '../visio/safe-unzip.ts';
 
 // Excel opens workbooks that ExcelJS stops at. Reports made by other programs
 // often name every tag with a prefix (<x:row>), leave out a cell's address, or
-// carry a document-details part ExcelJS doesn't know. This writes the same
-// workbook the way Excel does.
+// carry a document-details part ExcelJS doesn't know, or give a table's whole
+// path. This writes the same workbook the way Excel does.
 const tidyXml = (xml) => {
   const prefixes = [...(xml.match(/<(?![?!])[^>]*>/)?.[0] || '').matchAll(/\sxmlns:([\w.-]+)="([^"]*)"/g)]
     .filter(([, , space]) => /\/spreadsheetml\/2006\/main$|\/spreadsheetml\/main$|\/package\/2006\/(relationships|content-types)$/.test(space));
@@ -32,23 +32,26 @@ function tidied(data) {
   for (const [name, bytes] of Object.entries(safeUnzip(data))) {
     if (/^docProps\//.test(name)) continue;
     if (!/\.(xml|rels)$/.test(name)) { files[name] = bytes; continue; }
-    const xml = tidyXml(new TextDecoder().decode(bytes));
+    const xml = tidyXml(new TextDecoder().decode(bytes)).replaceAll('Target="/xl/tables/', 'Target="../tables/');
     files[name] = new TextEncoder().encode(/^xl\/worksheets\/[^/]+\.xml$/.test(name) ? addressCells(xml) : xml);
   }
   return zipSync(files, { level: 1 });
 }
 
-/** A new ExcelJS workbook read from a file's bytes. */
+// ExcelJS never ends on a drop-down list put on whole columns: it keeps one for every cell.
+const READ_ONLY = { ignoreNodes: ['dataValidations'] };
+
+/** A new ExcelJS workbook read from a file's bytes, to look at. Its drop-down lists are left out, so never save it. */
 export async function loadWorkbook(ExcelJS, data) {
   const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
   try {
     const book = new ExcelJS.Workbook();
-    await book.xlsx.load(bytes);
+    await book.xlsx.load(bytes, READ_ONLY);
     return book;
   } catch (error) {
     try {
       const book = new ExcelJS.Workbook();
-      await book.xlsx.load(tidied(bytes));
+      await book.xlsx.load(tidied(bytes), READ_ONLY);
       return book;
     } catch { throw error; }
   }
