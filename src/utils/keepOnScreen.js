@@ -104,8 +104,13 @@ export function fitElement(el, { edge = EDGE } = {}) {
     viewportHeight: Math.min(window.innerHeight, vv ? vv.height : Infinity),
     edge,
   });
-  const translate = next.dx || next.dy ? `${next.dx}px ${next.dy}px` : '';
-  if (translate !== prev.translate) el.style.translate = translate;
+  let { translate } = prev;
+  if (next.dx !== prev.dx || next.dy !== prev.dy) {
+    el.style.translate = next.dx || next.dy ? `${next.dx}px ${next.dy}px` : '';
+    // Kept as the browser writes it back: "38px 0px" reads "38px", and a slide
+    // that reads as somebody else's would never be taken off again.
+    translate = el.style.translate;
+  }
   if (next.maxHeight !== prev.maxHeight) {
     el.style.maxHeight = next.maxHeight == null ? '' : `${next.maxHeight}px`;
     if (next.maxHeight != null) el.style.overflowY = 'auto';
