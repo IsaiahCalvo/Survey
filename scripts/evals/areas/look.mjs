@@ -20,9 +20,10 @@ export const lookAt = (page) => page.evaluate(() => {
   const strip = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(x).overflowX) && x.scrollWidth > x.clientWidth + 1) return true; return false; };
   let checked = 0;
   // Words: contrast, cut off, broken values.
-  for (const e of document.querySelectorAll('body *')) {
+  for (const leaf of document.querySelectorAll('body *')) {
+    const e = leaf.closest(':not(font)'); // a translated page wraps its words in <font>
     if (inPage(e) || e.closest('svg,script,style,[aria-hidden="true"]')) continue;
-    const words = [...e.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+    const words = [...leaf.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
     if (!words.length) continue;
     const r = shown(e); if (!r) continue;
     const range = document.createRange(); range.selectNodeContents(words[0]); const w = range.getBoundingClientRect();

@@ -30,6 +30,7 @@ import { failureWords } from '../../utils/failureWords.js';
 import BusyLabel from '../BusyLabel';
 import useLoadAgainWhenBack from '../../hooks/useLoadAgainWhenBack.js';
 import { shortDate } from '../../utils/dateWords.js';
+import { localDay } from '../../utils/localDay.js';
 
 const ROLE_OPTIONS = [
   { value: 'member', label: 'Member' },
@@ -346,7 +347,7 @@ function Activity({ company, members, version, setError }) {
       const slug = companyFileSlug(company.name);
       await deliverGeneratedFile({
         data: `\ufeff${activityToCsv(all)}`,
-        fileName: `${slug}-activity-${new Date().toISOString().slice(0, 10)}.csv`,
+        fileName: `${slug}-activity-${localDay()}.csv`,
         mimeType: 'text/csv',
         title: 'Save activity log',
         filterName: 'CSV',

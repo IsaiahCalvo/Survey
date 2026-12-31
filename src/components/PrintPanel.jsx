@@ -6,6 +6,7 @@ import Icon from '../Icons';
 import { useTooltip, withOwnHandlers } from './Tooltip';
 import ValueSelect from './ValueSelect.jsx';
 import ButtonGroup from './ButtonGroup.jsx';
+import { parseTypedNumber } from '../utils/typedNumber.js';
 import './PrintPanel.css';
 
 const printPanelDebug = (...args) => {
@@ -167,8 +168,8 @@ function compactRange(set) {
 // resolved value back into the field, so the user always SEES the number
 // that will be used — no silent fallback.
 function parseCustomInches(raw, fallback) {
-  const n = parseFloat(String(raw ?? '').replace(/[^0-9.]/g, ''));
-  if (!Number.isFinite(n) || n <= 0) return fallback;
+  const n = parseTypedNumber(raw); // 8,5 is eight and a half too
+  if (n == null || n <= 0) return fallback;
   return Math.min(200, Math.max(1, Math.round(n * 100) / 100));
 }
 
@@ -1136,7 +1137,7 @@ export default function PrintPanel({
               className="pp-custom-dim"
               aria-label="Custom sheet width in inches"
               value={customW}
-              onChange={(e) => setCustomW(e.target.value.replace(/[^0-9.]/g, ''))}
+              onChange={(e) => setCustomW(e.target.value.replace(/[^0-9.,]/g, ''))}
               onBlur={() => setCustomW(String(parseCustomInches(customW, 8.5)))}
             />
             <span className="pp-match-label">× H</span>
@@ -1146,7 +1147,7 @@ export default function PrintPanel({
               className="pp-custom-dim"
               aria-label="Custom sheet height in inches"
               value={customH}
-              onChange={(e) => setCustomH(e.target.value.replace(/[^0-9.]/g, ''))}
+              onChange={(e) => setCustomH(e.target.value.replace(/[^0-9.,]/g, ''))}
               onBlur={() => setCustomH(String(parseCustomInches(customH, 11)))}
             />
             <span className="pp-match-label">in</span>
@@ -1547,7 +1548,7 @@ export default function PrintPanel({
               </div>
               <div className="pp-bigprev-zoom">
                 <button onClick={() => setBigPreviewZoom((z) => Math.max(0.25, z - 0.25))} aria-label="Zoom out"><Icon name="minus" size={16} /></button>
-                <span>{Math.round(bigPreviewZoom * 100)}%</span>
+                <span>{`${Math.round(bigPreviewZoom * 100)}%`}</span>
                 <button onClick={() => setBigPreviewZoom((z) => Math.min(6, z + 0.25))} aria-label="Zoom in"><Icon name="plus" size={16} /></button>
                 <button onClick={() => setBigPreviewZoom(1)} style={{ width: 'auto', padding: '0 10px' }}>Fit</button>
                 {/* UX 2026-04-23: the close affordance is just an X icon to

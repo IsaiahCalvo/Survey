@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FEATURE_FLAGS, FLAG_CACHE_KEY } from '../../src/featureFlags.js';
@@ -110,9 +111,36 @@ export async function layoutOf({ main, any, hover, width, height }) {
     return await page.evaluate(() => ([...document.querySelectorAll('.documents-desktop-card')].some((e) => e.checkVisibility()) ? 'computer' : 'phone'));
   } finally { await b.close(); }
 }
+/** A Chromium window with "Don't allow sites to save data" set, as some companies do. Close its context when done. */
+export async function keepsNothing({ width = 1280, height = 800 } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-keeps-nothing-'));
+  fs.mkdirSync(path.join(dir, 'Default'));
+  fs.writeFileSync(path.join(dir, 'Default/Preferences'), JSON.stringify({ profile: { default_content_setting_values: { cookies: 2 } } }));
+  const context = await playwright.chromium.launchPersistentContext(dir, { args: ['--no-sandbox', '--headless=new'], ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), baseURL: BASE, viewport: { width, height } });
+  await context.route((url) => !['data:', 'blob:'].includes(url.protocol) && !['127.0.0.1', 'localhost'].includes(url.hostname), (route) => route.abort('blockedbyclient'));
+  const page = context.pages()[0]; page.setDefaultTimeout(8000); page.faults = [];
+  page.on('pageerror', (error) => page.faults.push(`page error: ${error.message.slice(0, 160)}`));
+  return page;
+}
 export async function done() { await browser?.close(); browser = null; }
 
 const states = new Map();
+// EVAL_TRANSLATED=1: every page as Chrome's "Translate this page" leaves it.
+// Each text is taken out and put back inside two <font> tags, also what comes
+// later. The words stay the same here, so every eval runs on it as it is.
+const TRANSLATE = () => {
+  const SKIP = 'script,style,font,textarea,svg,[translate=no],.notranslate';
+  const wrap = (root) => {
+    if (root.nodeType === 1 && root.closest(SKIP)) return;
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const found = [];
+    while (walk.nextNode()) { const n = walk.currentNode; if (n.data.trim() && !n.parentElement?.closest(SKIP) && !n.parentElement?.isContentEditable) found.push(n); }
+    for (const n of found) { const out = document.createElement('font'); const inner = document.createElement('font'); inner.textContent = n.data; out.append(inner); n.replaceWith(out); }
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    wrap(document.body);
+    new MutationObserver((changes) => { for (const c of changes) for (const n of c.addedNodes) { if (n.nodeType === 3 && n.parentElement) wrap(n.parentElement); else if (n.nodeType === 1 && n.tagName !== 'FONT') wrap(n); } }).observe(document.body, { childList: true, subtree: true });
+  });
+};
 /** A window, signed in as `user` when given. page.faults holds page errors and server answers of 500 and up (not the edge functions, which the local stack may leave out). */
 const FIRST_FLAGS = JSON.stringify(Object.fromEntries(Object.entries(FEATURE_FLAGS).filter(([, f]) => f.stage === 'rollout').map(([k, f]) => [k, f.defaultOn === true])));
 export async function openWindow({ user = null, width = 1440, height = 900, theme = 'dark', cache = false, context: extra = {} } = {}) {
@@ -131,8 +159,12 @@ export async function openWindow({ user = null, width = 1440, height = 900, them
   // live app shows these from the first paint.
   await context.addInitScript(([k, v]) => { try { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); } catch { /* a page with no storage */ } }, [FLAG_CACHE_KEY, FIRST_FLAGS]);
   await context.addInitScript((t) => { try { localStorage.setItem('kalvoe.appearance', t); } catch { /* a page with no storage */ } }, theme);
+  if (process.env.EVAL_TRANSLATED) await context.addInitScript(TRANSLATE);
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
+  // Right after the first sign-in the app may still be loading itself anew.
+  const own = page.goto.bind(page);
+  page.goto = (...args) => own(...args).catch(async (error) => { if (!/ERR_ABORTED|NS_BINDING_ABORTED/.test(error.message)) throw error; await wait(1500); return own(...args); });
   page.faults = [];
   // Safari's engine reports a request cut off by a reload as an access error.
   page.on('pageerror', (error) => (ENGINE !== 'chromium' && /due to access control checks|ResizeObserver loop/.test(error.message)) || page.faults.push(`page error: ${error.message.slice(0, 160)}`));
@@ -186,8 +218,7 @@ export async function homeReady(page) {
 }
 export async function openDoc(page, doc) {
   const go = () => page.goto(`/?docId=${doc.id}`, { waitUntil: 'domcontentloaded' });
-  // Right after the first sign-in the app may still be loading itself anew.
-  await go().catch(async (error) => { if (!/ERR_ABORTED|NS_BINDING_ABORTED/.test(error.message)) throw error; await wait(1500); await go(); });
+  await go();
   await drawn(page);
 }
 export async function drawn(page, ms = 900) {

@@ -14,7 +14,36 @@ const OPEN = {
   Toolbars: (t, p) => t.button(p, 'Toolbars').click(), 'Keyboard shortcuts': (t, p) => t.button(p, 'Keyboard shortcuts').click(), View: (t, p) => t.button(p, 'View').click(),
   'Pin a tool': (t, p) => t.button(p, 'Pin a tool').click(), 'Account menu': (t, p) => t.button(p, 'Open account menu').click(), 'Page menu': (t, p) => p.mouse.click(720, 420, { button: 'right' }),
 };
+// A key of another keyboard: what it types, and its place on a US one.
+const CTRL = 2; const SHIFT = 8;
+const foreign = async (t, page) => {
+  const cdp = await page.context().newCDPSession(page);
+  return async (key, code, modifiers = 0) => {
+    const at = { key, code, modifiers, windowsVirtualKeyCode: /^[a-z]$/i.test(key) ? key.toUpperCase().charCodeAt(0) : 0 };
+    await cdp.send('Input.dispatchKeyEvent', { type: modifiers & CTRL ? 'rawKeyDown' : 'keyDown', ...at, ...(modifiers & CTRL ? {} : { text: key }) }); await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...at }); await t.wait(500);
+  };
+};
+const pageWidth = (page) => page.evaluate(() => Math.round(document.querySelector('.survey-pdfjs-page-canvas').getBoundingClientRect().width));
+const KEYBOARDS = {
+  German: { tools: [['r', 'KeyR'], ['l', 'KeyL']], undo: ['z', 'KeyY'], redo: ['y', 'KeyZ'], out: ['-', 'Slash'], into: ['+', 'BracketRight'], fit: ['0', 'Digit0'], help: ['/', 'Digit7', SHIFT] },
+  French: { tools: [['a', 'KeyQ'], ['r', 'KeyR']], undo: ['z', 'KeyW'], redo: ['y', 'KeyY'], out: ['-', 'Digit6'], into: ['=', 'Equal'], fit: ['à', 'Digit0'], help: ['/', 'Period', SHIFT] },
+  Russian: { tools: [['к', 'KeyR'], ['д', 'KeyL']], undo: ['я', 'KeyZ'], redo: ['н', 'KeyY'], out: ['-', 'Minus'], into: ['=', 'Equal'], fit: ['0', 'Digit0'], help: ['.', 'Slash'] },
+  Greek: { tools: [['ρ', 'KeyR'], ['λ', 'KeyL']], undo: ['ζ', 'KeyZ'], redo: ['υ', 'KeyY'], out: ['-', 'Minus'], into: ['=', 'Equal'], fit: ['0', 'Digit0'], help: ['/', 'Slash'] },
+};
 export default [
+  ...Object.entries(KEYBOARDS).map(([name, k]) => ({
+    name: `a ${name} keyboard: tools, undo, redo, zoom and the shortcuts list by their own keys`, kind: 'works',
+    async run(t) {
+      if (t.ENGINE !== 'chromium') return t.right(true, 'Chromium only');
+      const { page } = await start(t, name); const checks = {}; const press = await foreign(t, page); const many = async () => (await t.marks(page)).length; const help = () => page.locator('[data-keyboard-shortcuts-modal="true"]').filter({ visible: true }).count();
+      let n = 0; for (const tool of k.tools) { await press(...tool); await t.drag(page, await t.at(page, 0.1 + n * 0.3, 0.2), await t.at(page, 0.3 + n * 0.3, 0.35)); await t.wait(500); n += 1; checks[`tool key ${tool[0]}`] = await many() === n; if (await many() !== n) break; }
+      await press(...k.undo, CTRL); checks.undo = await many() === n - 1; await press(...k.redo, CTRL); checks.redo = await many() === n;
+      const w0 = await pageWidth(page); await press(...k.into, CTRL); await t.wait(500); const w1 = await pageWidth(page); checks['zoom in'] = w1 > w0 + 5; await press(...k.out, CTRL); await t.wait(500); checks['zoom out'] = await pageWidth(page) < w1 - 5; checks['no window opened'] = !await help(); await page.keyboard.press('Escape');
+      await press(...k.into, CTRL); await press(...k.into, CTRL); await t.wait(400); const big = await pageWidth(page); await press(...k.fit, CTRL); await t.wait(700); checks.fit = Math.abs(await pageWidth(page) - big) > 5;
+      await press(k.help[0], k.help[1], CTRL | (k.help[2] || 0)); checks['the shortcuts list'] = !!await help(); await page.keyboard.press('Escape'); checks['no page errors'] = !page.faults.length;
+      return t.share(checks);
+    },
+  })),
   {
     name: 'Back closes what is open and stays in the document', kind: 'works',
     async run(t) {
@@ -99,6 +128,22 @@ export default [
       await t.key(page, 'v'); const edge = await t.at(page, 0.5, 0.55); await page.mouse.click(edge.x, edge.y); await t.wait(500);
       const expand = t.button(page, 'Expand menu'); if (await expand.isVisible().catch(() => false)) await expand.click(); await t.wait(600); await clear('Properties');
       checks['at least 8 fields tried'] = Object.keys(checks).length >= 8;
+      return t.share(checks);
+    },
+  },
+  {
+    // Japanese: the letters stand underlined until Enter picks the word. That Enter, and Escape, are not the app's.
+    name: 'a Japanese word: the Enter and Escape that build it send, close and lose nothing', kind: 'works',
+    async run(t) {
+      if (t.ENGINE !== 'chromium') return t.right(true, 'Chromium only');
+      const { user, page, doc } = await start(t, 'japanese'); const checks = {}; let cdp = await page.context().newCDPSession(page); let at = page;
+      const underlined = async (text) => { await cdp.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length }); await t.wait(120); };
+      const inside = async (key) => { await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key, code: key, windowsVirtualKeyCode: 229 }); await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key, windowsVirtualKeyCode: key === 'Enter' ? 13 : 27 }); await t.wait(250); };
+      const field = () => at.evaluate(() => { const e = document.activeElement; return e?.matches('input,textarea,[contenteditable]') ? (e.value ?? e.textContent) : null; });
+      const build = async (name) => { await underlined('かいぎ'); await inside('Escape'); checks[`${name}: Escape`] = await field() !== null; await underlined('かいぎしつ'); await inside('Enter'); checks[`${name}: Enter`] = await field() !== null; await cdp.send('Input.insertText', { text: '会議室' }); await t.wait(200); checks[`${name}: the word`] = (await field() || '').includes('会議室'); };
+      await t.draw(page, 't', [0.2, 0.2, 0.5, 0.28]); await build('text box'); await page.keyboard.press('Escape'); await t.wait(500); checks['on the page once'] = (await page.evaluate(() => [...document.querySelectorAll('.survey-pdfjs-page-div')].map((e) => e.textContent).join(' '))).split('会議室').length === 2; await t.idle(page);
+      const c = await t.at(page, 0.7, 0.4); await page.keyboard.press('n'); await page.mouse.click(c.x, c.y); await t.wait(700); if (await field() === null) checks['comment: a box to type in'] = false; else { await build('comment'); checks['comment: not sent yet'] = !(await t.admin.from('mark_comments').select('id').eq('document_id', doc.id)).data?.length; } await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await t.wait(400);
+      at = await t.openWindow({ user }); await t.homeReady(at); cdp = await at.context().newCDPSession(at); await t.button(at, 'Projects').first().click(); await t.button(at, 'New project').first().click(); await t.wait(500); await at.getByLabel('Project name').filter({ visible: true }).first().focus(); await build('project name');
       return t.share(checks);
     },
   },

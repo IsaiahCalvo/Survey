@@ -674,6 +674,7 @@ export async function embedUnicodeFallbackFonts(pdfDoc, {
  * A run is either
  *   { text, font }                  — glyphs, drawn with `font`
  *   { text, font, emojiImage, … }   — one colour emoji, drawn as an image
+ *   { text: ' ', font, gapEm }      — a tab: a space that is `gapEm` wide
  */
 export function buildTextFontRuns(text, primaryFont, fallbacks = [], options = {}) {
   const source = String(text ?? '');
@@ -714,6 +715,12 @@ export function buildTextFontRuns(text, primaryFont, fallbacks = [], options = {
       // point, which still beats dropping it.
     }
     for (const character of unit) {
+      if (character === '\t') {
+        current = null;
+        runs.push({ text: character, font: primaryFont, gapEm: tabWidthEm(runs, primaryFont), ...(reorder ? { at: position } : {}) });
+        position += 1;
+        continue;
+      }
       const codePoint = character.codePointAt(0);
       let font = fontCoversCodePoint(primaryFont, codePoint) ? primaryFont : null;
       if (!font) {
@@ -732,8 +739,25 @@ export function buildTextFontRuns(text, primaryFont, fallbacks = [], options = {
       position += character.length;
     }
   }
-  return { runs: reorder ? inDrawnOrder(source, runs) : runs, dropped };
+  const drawn = reorder ? inDrawnOrder(source, runs) : runs;
+  for (const run of drawn) if (run.gapEm) run.text = ' ';
+  return { runs: drawn, dropped };
 }
+
+/**
+ * How far a tab goes after `runs`, as the screen sets it: to the next stop, one
+ * every eight spaces, and never less than half a space. Cells copied from Excel
+ * have a tab between them; no font has a sign for it, so it used to be left out
+ * and "Tag, Type, Room" read "TagTypeRoom" in the PDF.
+ */
+const tabWidthEm = (runs, font) => {
+  let space = 0;
+  try { space = font.widthOfTextAtSize(' ', 1); } catch { /* no space: use the guess */ }
+  space ||= 0.278;
+  const stop = space * 8;
+  const left = stop - (widthOfTextRunsAtSize(runs, 1) % stop);
+  return left < space / 2 ? left + stop : left;
+};
 
 // ---------------------------------------------------------------------------
 // Right to left, and marks that sit over their letter (from Plot's
@@ -862,6 +886,7 @@ export function drawTextRun(page, run, options) {
 export function widthOfTextRunsAtSize(runs, size) {
   let width = 0;
   for (const run of runs) {
+    if (run.gapEm) { width += run.gapEm * size; continue; }
     if (run.emojiImage) {
       width += (run.emojiAdvanceEm || EMOJI_ADVANCE_EM) * size;
       continue;

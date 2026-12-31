@@ -43,7 +43,7 @@ export default [
   {
     name: 'after a search, one press picks a file, opens a tab and presses a button', kind: 'works',
     async run(t) {
-      const user = await fresh(t, 'home-press'); for (const n of [1, 2, 3]) await t.makeDoc(user, { name: `Found ${n}.pdf` }); const page = await t.openWindow({ user }); await page.goto(t.BASE); await t.homeReady(page); const checks = {}; const go = async (tab) => { await t.button(page, tab).first().click(); await t.wait(600); };
+      const user = await fresh(t, 'home-press'); await t.makeProject(user, `Tower ${Date.now() % 1e6}`); /* with no project there is no search box there */ for (const n of [1, 2, 3]) await t.makeDoc(user, { name: `Found ${n}.pdf` }); const page = await t.openWindow({ user }); await page.goto(t.BASE); await t.homeReady(page); const checks = {}; const go = async (tab) => { await t.button(page, tab).first().click(); await t.wait(600); };
       const find = async (words) => { const box = page.getByPlaceholder(/^Search/).filter({ visible: true }).first(); await box.click(); await box.fill(''); await page.keyboard.type(words); await t.wait(500); }; const has = (locator) => locator.filter({ visible: true }).count().then((c) => c > 0);
       await go(/^Documents/); await find('found'); await row(page, 'Found 2.pdf').click(); await t.wait(400); checks['a file'] = await row(page, 'Found 2.pdf').evaluate((e) => e.classList.contains('is-selected'));
       await find('found'); await go(/^Projects/); checks['a tab'] = await has(page.getByPlaceholder('Search projects'));

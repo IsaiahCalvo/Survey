@@ -29,6 +29,36 @@ const READ_RETRY_MS = [1_000, 4_000];
 
 const registries = new WeakMap(); // client -> Map(topic -> entry)
 
+// Signed out elsewhere (a changed password), every ask is refused and the next
+// one waits up to ten minutes. A new sign-in ends that wait: without this the
+// document said "Saving" for as long, with all of it saved.
+function askAgainOnSignIn(client, byTopic) {
+  let token = null;
+  client.auth?.onAuthStateChange?.((event, session) => {
+    if (event === 'SIGNED_OUT') { token = null; return; }
+    const next = session?.access_token;
+    if (!next || next === token) return; // a tab that comes back says SIGNED_IN too
+    token = next;
+    // Not inside the call: Realtime reads the same sign-in, which is held here.
+    setTimeout(async () => {
+      // An ask still on its way went out as the old sign-in: refused, it waits the short time.
+      for (const entry of byTopic.values()) entry.refusals = 0;
+      const refused = [...byTopic].filter(([, entry]) => entry.retryTimer);
+      if (!refused.length) return;
+      try { await client.realtime?.setAuth?.(); } catch { /* the join says so */ }
+      for (const [topic, entry] of refused) {
+        if (!entry.retryTimer) continue;
+        clearTimeout(entry.retryTimer);
+        entry.retryTimer = null;
+        try { join(client, topic, entry, true); } catch (error) {
+          leave(client, entry);
+          console.warn('[rowNotes] could not join', error?.message);
+        }
+      }
+    }, 0);
+  });
+}
+
 export function rowNotesTopic(scope, id) {
   return `rows:${scope}:${id}`;
 }
@@ -93,7 +123,9 @@ function join(client, topic, entry, asked = false) {
       listener.told = true;
       return listener.onStatus?.(status, error);
     });
-    if (status === 'CHANNEL_ERROR' && isRefused(error)) {
+    // CLOSED here is the server's own: it shuts a topic when the sign-in behind
+    // it ends, and Realtime never opens that channel again.
+    if (status === 'CLOSED' || (status === 'CHANNEL_ERROR' && isRefused(error))) {
       // Realtime would ask again within seconds, each time at the database's cost.
       leave(client, entry);
       const wait = Math.min(REFUSED_RETRY_MAX_MS, REFUSED_RETRY_MS * (4 ** entry.refusals));
@@ -115,7 +147,11 @@ function join(client, topic, entry, asked = false) {
 export function listenToRowNotes(client, { scope, id, tables, onNote, onStatus } = {}) {
   if (!scope || !id || !tables?.length || typeof client?.channel !== 'function') return () => {};
   let byTopic = registries.get(client);
-  if (!byTopic) { byTopic = new Map(); registries.set(client, byTopic); }
+  if (!byTopic) {
+    byTopic = new Map();
+    registries.set(client, byTopic);
+    askAgainOnSignIn(client, byTopic);
+  }
   const topic = rowNotesTopic(scope, id);
   let entry = byTopic.get(topic);
   if (!entry) {

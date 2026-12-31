@@ -5,6 +5,7 @@
    20261110172000_project_items.sql. */
 
 import { daysApart } from '../utils/dateWords.js';
+import { localDay } from '../utils/localDay.js';
 import { searchKey } from '../utils/searchText.js';
 
 export const ITEM_KINDS = Object.freeze({
@@ -56,14 +57,7 @@ export function itemCode(kind, number) {
   return Number(number) > 0 ? `${prefix}-${Number(number)}` : `${prefix}-new`;
 }
 
-/* Today as YYYY-MM-DD in the device's own time zone (due dates are plain
-   dates, not moments). */
-export function localDay(now = new Date()) {
-  const d = now instanceof Date ? now : new Date(now);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
+export { localDay };
 
 function parseYmd(value) {
   if (typeof value !== 'string') return null;

@@ -18,7 +18,7 @@
 //   - ESC key is a NO-OP (modal is non-dismissible — must commit to re-sign-in)
 //   - Click outside is a NO-OP (no scrim layer anyway)
 //   - The only ways out are successful sign-in OR closing the document via
-//     "Sign in with a different account"
+//     "Use Google, Microsoft or another account"
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { resendCooldownRemainingMs } from '../authFlow.js';
@@ -35,7 +35,7 @@ import './ReSignInModal.css';
  * @param {object} props
  * @param {boolean} props.isOpen
  * @param {() => void} [props.onSignedIn]      Fires after successful re-sign-in
- * @param {() => void} [props.onCloseDocument] Fires when user picks "Sign in with a different account"
+ * @param {() => void} [props.onCloseDocument] Fires when user picks "Use Google, Microsoft or another account"
  * @param {string|null} [props.prefillEmail]   Pre-fills the email input (current auth.user.email if available)
  */
 export function ReSignInModal(props) {
@@ -252,7 +252,7 @@ function ReSignInForm({ isOpen, onSignedIn, onCloseDocument, prefillEmail }) {
       <p className="re-signin-modal__subtitle">
         {recovering
           ? 'Enter your account email to get a reset link. Your document will stay open.'
-          : "We'll bring you right back to where you left off — your edits are safe on this device."}
+          : "We'll bring you right back to where you left off. Your edits are safe on this device."}
       </p>
       {errorMessage && (
         // UX: role="alert" so screen readers announce the error immediately
@@ -333,7 +333,7 @@ function ReSignInForm({ isOpen, onSignedIn, onCloseDocument, prefillEmail }) {
           {/* UX: last-resort exit. Closes the document so the user can pick a
               different account from the dashboard. Closing here is fine — the
               document is unsaved-state-safe via Phase 27 IndexedDB persistence. */}
-          Sign in with a different account
+          Use Google, Microsoft or another account
         </button>
       </div>
     </div>
