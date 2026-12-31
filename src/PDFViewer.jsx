@@ -5772,6 +5772,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     // pin, and the bottom toolbar still shows the previous group's color.
     setFillColor(series.color);
     setStrokeColor(series.numberColor || '#ffffff');
+    // KAL-1064: each count keeps its own pin size too.
+    if (series.size) {
+      const size = Math.min(Math.max(series.size, COUNTER_SIZE_MIN), COUNTER_SIZE_MAX);
+      setStrokeWidth(size);
+      strokeWidthInputValueRef.current = String(size);
+      setStrokeWidthInputValue(String(size));
+      updateToolPreference('counter', { strokeWidth: size });
+    }
     setCounterCaretPopupOpen(false);
     setCounterCaretSubmenu(null);
     setCounterUITick((t) => t + 1);
