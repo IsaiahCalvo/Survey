@@ -23,7 +23,13 @@ export function sheetLayoutInput(template, { tracking = isFeatureOn('marker-trac
     answerFills: excelAnswerFills(answerSetFor(template)).map((f) => ({ value: String(f.value), argb: f.argb })),
     // Item tracking on: the sheet gets Status, Assigned to and Due columns.
     ...(tracking ? { tracking: true } : {}),
+    ...(hereTimeZone() ? { timeZone: hereTimeZone() } : {}),
   };
+}
+
+// The server's clock is UTC. The sheet's Changed Date goes by the people's day.
+function hereTimeZone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; }
 }
 
 export const sheetTemplateId = (template) => (template ? String(template.supabaseId || template.id || '') : '');
