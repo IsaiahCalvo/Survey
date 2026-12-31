@@ -73,7 +73,7 @@ test('the server side: owner-only rows, the anonymous phone only through the RPC
 
 test('wiring: the Phone tab only with the flag, the /sign route, the pad shared', () => {
   const card = read('../src/components/SignatureCard.jsx');
-  assert.match(card, /const \[phoneSignOn\] = useState\(\(\) => isFeatureOn\('phone-sign'\)\);/);
+  assert.match(card, /const \[phoneSignOn\] = useState\(\(\) => !phone && isFeatureOn\('phone-sign'\)\);/);
   assert.match(card, /phoneSignOn \? \[\['draw', 'Draw'\], \['type', 'Type'\], \['phone', 'Phone'\]\]/);
   assert.match(card, /<PhoneSignPanel onStrokes=\{\(next\) => \{ setStrokes\(next\); setTab\('draw'\); \}\} \/>/);
   const main = read('../src/main.jsx');

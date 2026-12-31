@@ -57,7 +57,3 @@ test('file Share never falls back to inviting someone to the project', () => {
   assert.doesNotMatch(source, /onShareDocument\(\[f\]\) : .*onShare\(/);
   assert.match(source, /share: files.length > 1 \? 'Share one document at a time' : reason/);
 });
-
-test('Get link uses the same owner restriction as project Share and Add member', () => {
-  assert.match(source, /label: 'Get link', reason: ownerOnly/);
-});

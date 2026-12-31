@@ -1,0 +1,56 @@
+/* The card under Bookmarks' + (KAL-1076). */
+.bookmark-add__fields {
+  display: flex;
+  gap: 8px;
+}
+.bookmark-add__field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.bookmark-add__field--page { flex: 0 0 56px; }
+.bookmark-add__field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  color: var(--text-1);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color var(--state-time, 0.15s) var(--state-ease, ease);
+}
+.bookmark-add__field input::placeholder { color: var(--text-3); }
+/* Focus lifts the border to a lighter grey, no gold ring on a field (owner). */
+.bookmark-add__field input:focus { border-color: var(--text-3); }
+.bookmark-add__foot {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px -8px -4px;
+}
+.bookmark-add__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color var(--state-time, 0.15s) var(--state-ease, ease);
+}
+.bookmark-add__btn:hover:not(:disabled) { background: var(--hover); }
+.bookmark-add__btn:active:not(:disabled) { background: var(--pressed); transition: none; }
+.bookmark-add__btn--create { color: var(--accent); font-weight: 600; }
+.bookmark-add__btn:disabled { color: var(--text-disabled); cursor: not-allowed; }

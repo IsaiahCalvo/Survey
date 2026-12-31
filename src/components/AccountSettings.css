@@ -971,6 +971,23 @@
   color: var(--text-3);
 }
 
+/* The phone app's card has no button under the list, and a developer's has no
+   list: nothing below, so no gap and no line. */
+.account-subscription-card[data-testid="native-plan-status"] > :last-child {
+  margin-bottom: 0;
+}
+.account-subscription-card[data-testid="native-plan-status"] > .account-subscription-header:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.account-subscription-card[data-testid="native-plan-status"] li {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.account-subscription-card[data-testid="native-plan-status"] li:last-child {
+  margin-bottom: 0;
+}
+
 .account-subscription-features {
   flex: 1;
   margin-bottom: 20px;

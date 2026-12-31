@@ -80,11 +80,11 @@ export function buildPageMenuItems({
   if (compact) {
     const more = joinGroups([
       [
-        has('insertBlank') && { key: 'insertAbove', label: 'Blank page above', icon: 'plus' },
-        has('insertBlank') && { key: 'insertBelow', label: 'Blank page below', icon: 'plus' },
-        !readOnly && available.insertSized === true && { key: 'insertSized', label: 'Blank page, pick size…', icon: 'plus' },
+        has('insertBlank') && { key: 'insertAbove', label: 'Blank page above', icon: 'pageAbove' },
+        has('insertBlank') && { key: 'insertBelow', label: 'Blank page below', icon: 'pageBelow' },
+        !readOnly && available.insertSized === true && { key: 'insertSized', label: 'Blank page, pick size…', icon: 'pageSize' },
         // Nightly 'page-templates': only when the host passes its handler.
-        !readOnly && available.insertTemplate === true && { key: 'insertTemplate', label: 'Template page below', icon: 'plus' },
+        !readOnly && available.insertTemplate === true && { key: 'insertTemplate', label: 'Template page below', icon: 'pageTemplate' },
       ],
       [
         has('mirror') && { key: 'mirrorH', label: 'Mirror horizontally', icon: 'flipHorizontal' },
@@ -135,10 +135,10 @@ export function buildPageMenuItems({
       has('duplicate') && { key: 'duplicate', label: 'Duplicate', icon: 'duplicate' },
     ],
     [
-      has('insertBlank') && { key: 'insertAbove', label: 'Blank page above', icon: 'plus' },
-      has('insertBlank') && { key: 'insertBelow', label: 'Blank page below', icon: 'plus' },
-      !readOnly && available.insertSized === true && { key: 'insertSized', label: 'Blank page, pick size…', icon: 'plus' },
-      !readOnly && available.insertTemplate === true && { key: 'insertTemplate', label: 'Template page below', icon: 'plus' },
+      has('insertBlank') && { key: 'insertAbove', label: 'Blank page above', icon: 'pageAbove' },
+      has('insertBlank') && { key: 'insertBelow', label: 'Blank page below', icon: 'pageBelow' },
+      !readOnly && available.insertSized === true && { key: 'insertSized', label: 'Blank page, pick size…', icon: 'pageSize' },
+      !readOnly && available.insertTemplate === true && { key: 'insertTemplate', label: 'Template page below', icon: 'pageTemplate' },
     ],
     [
       has('rotate') && { key: 'rotateLeft', label: 'Rotate left', icon: 'rotateCcw' },

@@ -66,7 +66,7 @@ test('the Markups list shows, opens, follows and saves the marks', async ({ page
 
     const groupBy = panel.getByRole('button', { name: 'Group by', exact: true });
     await groupBy.click();
-    await page.getByRole('listbox', { name: 'Group by' }).getByRole('option', { name: 'Page', exact: true }).click();
+    await page.getByRole('listbox', { name: 'Group by' }).getByRole('option', { name: 'Group by page', exact: true }).click();
     await expect(panel.getByRole('button', { name: /Page 1\s*2/ })).toBeVisible();
     await expect(panel.getByRole('button', { name: /Rectangles\s*2/ })).toHaveCount(0);
     await expect(rows).toHaveCount(2);
@@ -108,7 +108,7 @@ test('the Markups list shows, opens, follows and saves the marks', async ({ page
 });
 
 // Measurements in the list (joined in from the second Markups panel build,
-// 2026-11-10): the totals, "Measurements only" and the CSV's Quantity / Unit.
+// 2026-11-10): the totals, the Measurements chip and the CSV's Quantity / Unit.
 async function seedOnePage(admin, userId, name) {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -179,7 +179,7 @@ test('the Markups list totals measurements, shows only them, and saves their qua
     await expect(panel.locator('[data-markups-total="perimeter"]')).toContainText(/Perimeter\s*[\d.,]+ ft/);
     await page.screenshot({ path: test.info().outputPath('markups-measured.png') });
 
-    await panel.locator('[data-markups-measures-only]').click();
+    await panel.locator('[data-markup-kind-chip="measure"]').click();
     await expect(panel.locator('.markups-panel__summary')).toContainText('1 of 2 annotations');
     await expect(panel.locator('[data-markup-row]')).toHaveCount(1);
 

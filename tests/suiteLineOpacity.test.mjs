@@ -34,8 +34,8 @@ const line = (patch = {}) => buildLineCommitJSON({
 });
 const arrow = (patch = {}) => line({ tool: 'arrow', id: 'a1', arrowheadStyle: 'solidTriangle', ...patch });
 
-test('the armed Line and Arrow get one Opacity pill writing the stroke opacity', () => {
-  for (const tool of ['line', 'arrow']) {
+test('the armed Line, Arrow and Polyline get one Opacity pill writing the stroke opacity', () => {
+  for (const tool of ['line', 'arrow', 'polyline']) {
     const pills = suiteOpacityPills(api({ activeTool: tool, contextTool: tool, strokeOpacity: 63 }));
     assert.deepEqual(pills, [{ slot: 'opacity', kind: 'opacity', channel: 'stroke', value: 63, mixed: false, color: '#ff0000' }], tool);
   }
@@ -45,7 +45,7 @@ test('a Measure armed on the Line tool has no Opacity pill', () => {
   assert.deepEqual(suiteOpacityPills(api({ measureMode: 'length' })), []);
 });
 
-test('a picked line or arrow gets the pill; a picked polyline or measurement does not', () => {
+test('a picked line, arrow or polyline gets the pill; a picked measurement does not', () => {
   assert.equal(suiteOpacityPills(api({ activeTool: 'select', suiteLinePick: true, strokeOpacity: 50 }))[0].value, 50);
   assert.deepEqual(suiteOpacityPills(api({ activeTool: 'select', suiteLinePick: false })), []);
   // A group's mixed opacities read "Mixed".
@@ -57,22 +57,24 @@ test('a picked line or arrow gets the pill; a picked polyline or measurement doe
   assert.deepEqual(suiteOpacityPills(api({ activeTool: 'select', suiteLinePick: true, selectionCapabilities: { stroke: false } })), []);
 });
 
-test('isPlainLineMark: lines and arrows, not polylines, measurements or other marks', () => {
+test('isPlainLineMark: lines, arrows and polylines, not measurements or other marks', () => {
   assert.equal(isPlainLineMark(line()), true);
   assert.equal(isPlainLineMark(arrow()), true);
   assert.equal(isPlainLineMark({ type: 'group', objects: [{ type: 'line' }, { type: 'path' }] }), true, 'an older arrow group');
-  assert.equal(isPlainLineMark({ type: 'polyline', points: [] }), false);
+  assert.equal(isPlainLineMark({ type: 'polyline', points: [] }), true);
+  assert.equal(isPlainLineMark({ type: 'polyline', points: [], data: { measure: { kind: 'length' } } }), false);
   assert.equal(isPlainLineMark({ ...line(), data: { id: 'l1', measure: { kind: 'length' } } }), false);
   assert.equal(isPlainLineMark({ type: 'rect' }), false);
   assert.equal(isPlainLineMark(null), false);
 });
 
-test('suiteLinePick: null with nothing picked, else whether every pick is a line or arrow', () => {
+test('suiteLinePick: null with nothing picked, else whether every pick is a line, arrow or polyline', () => {
   assert.equal(suiteLinePick({ picking: false, marks: [line()] }), null);
   assert.equal(suiteLinePick({ picking: true, marks: null }), null);
   assert.equal(suiteLinePick({ picking: true, marks: [line()] }), true);
   assert.equal(suiteLinePick({ picking: true, marks: [line(), arrow()] }), true);
-  assert.equal(suiteLinePick({ picking: true, marks: [line(), { type: 'polyline' }] }), false);
+  assert.equal(suiteLinePick({ picking: true, marks: [line(), { type: 'polyline' }] }), true);
+  assert.equal(suiteLinePick({ picking: true, marks: [line(), { type: 'rect' }] }), false);
   assert.equal(suiteLinePick({ picking: true, marks: [line()], callouts: 1 }), false);
 });
 

@@ -33,6 +33,7 @@ test('every panel that says a load failed has a Try again button', () => {
 
 test('a guest link that only lost its connection can be tried again', () => {
   const gate = read('src/guest/GuestLinkGate.jsx');
-  assert.match(gate, /user && !LINK_IS_OVER\.test\(error\)/);
+  assert.match(gate, /const over = Boolean\(user && LINK_IS_OVER\.test\(error\)\);/);
+  assert.match(gate, /user && !over \? \(\s*<button[^>]*onClick=\{\(\) => setAttempt/);
   assert.match(gate, /\[client, token, user, authReady, attempt\]/);
 });

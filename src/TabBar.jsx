@@ -279,14 +279,31 @@ function TabItem({
           size={13}
           style={{ marginRight: compactHome ? 0 : '7px', flexShrink: 0 }}
         />
-      ) : (
-        // The unsaved dot sits in the same 12px slot the saved tab keeps
-        // empty, and fades: a bare 5px dot pulled the name 7px left and back
-        // on every save (KAL-863).
+      ) : null}
+
+      <span
+        style={{
+          flex: 1,
+          display: isHome && compactHome ? 'none' : undefined,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          fontWeight: isActive ? '500' : '400'
+        }}
+        // Home's word shows in full; a file's name can be cut short.
+        {...(isHome ? {} : tip(tab.name, 'below'))}
+      >
+        {tab.name}
+      </span>
+
+      {/* The unsaved dot sits beside the close button, in a slot the saved tab
+          keeps empty, and fades: the name never moves on a save (KAL-863) and
+          starts at the tab's edge, as Home's does (KAL-1076). */}
+      {!isHome && (
         <span
           style={{
             width: '12px',
-            marginRight: '7px',
+            marginLeft: '4px',
             flexShrink: 0,
             display: 'inline-flex',
             alignItems: 'center',
@@ -312,21 +329,6 @@ function TabItem({
           />
         </span>
       )}
-
-      <span
-        style={{
-          flex: 1,
-          display: isHome && compactHome ? 'none' : undefined,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          fontWeight: isActive ? '500' : '400'
-        }}
-        // Home's word shows in full; a file's name can be cut short.
-        {...(isHome ? {} : tip(tab.name, 'below'))}
-      >
-        {tab.name}
-      </span>
 
       {!isHome && hasPendingDualWrite && (
         <span

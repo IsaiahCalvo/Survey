@@ -1,7 +1,7 @@
-/* Empty-state copy for the template editor's category list. With no modules
-   there is no module to hold categories, so the hint points at adding one. */
-export function templateCategoryEmptyText(moduleCount) {
-  return moduleCount > 0
-    ? 'This module has no categories yet.'
-    : 'No modules yet. Add a module to start.';
+// What a template says before it has anything in it: once, with the button that
+// fixes it. A category lives in a module, so the module comes first.
+export function templateEmptyState(moduleCount) {
+  return moduleCount === 0
+    ? { line: 'No modules yet', description: 'A module is one part of a survey. It holds the Categories you check.', actionLabel: 'Add a module' }
+    : { line: 'No Categories yet', description: 'Add what you check in this module, such as Doors.', actionLabel: 'Add a category' };
 }

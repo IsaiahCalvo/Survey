@@ -138,7 +138,7 @@ import { OWN_KIT_PREFIX, ownKitCopyFor, templateOwnKitOf } from '../services/exp
 import { checkboxProps } from '../utils/keyActivate';
 import SharedTemplateBadge from '../components/SharedTemplateBadge.jsx';
 import { isSmartFillBetaEnabled } from '../survey/smartFillFlag.js';
-import { templateCategoryEmptyText } from './templateEmptyText.js';
+import { templateEmptyState } from './templateEmptyText.js';
 import { autoCompleteOn, findCompleteEntity } from '../utils/surveyAutoEntity.js';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import CategoryTypesRow from './CategoryTypesRow.jsx';
@@ -2894,7 +2894,8 @@ export default function TemplatesEditor({
       onNav={onNav}
       title="Templates"
       subtitle={subtitle}
-      actions={actions}
+      // No templates at all: no search over nothing, and the page's one button is the empty page's (as Archive).
+      actions={rich.length === 0 && !mobileTemplateOpen ? null : actions}
       userName={user?.name || user?.email?.split('@')[0] || 'You'}
       templatesLocked={templatesLocked}
       mobileSwipeSurfaceRef={mobileSwipeSurfaceRef}
@@ -2909,7 +2910,7 @@ export default function TemplatesEditor({
         ) : null}
         <div className="templates-editor-body" style={{ padding: '0 8px 8px 8px', height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {/* Three columns */}
-        <div className="templates-editor-grid" style={{ display: 'grid', gridTemplateColumns: '260px 1fr 268px', gap: 8, height: '100%' }}>
+        <div className={`templates-editor-grid${rich.length === 0 ? ' has-no-templates' : ''}`} style={{ display: 'grid', gridTemplateColumns: rich.length === 0 ? '260px 1fr' : '260px 1fr 268px', gap: 8, height: '100%' }}>
 
           {/* ---------- LEFT: Templates ---------- */}
           <aside style={{
@@ -3084,7 +3085,7 @@ export default function TemplatesEditor({
           </aside>
 
           {/* ---------- MIDDLE: Modules + expandable category checklists ---------- */}
-          <section style={{
+          <section className="templates-editor-main" style={{
             minWidth: 0, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column',
             background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 10,
           }}>
@@ -3121,7 +3122,6 @@ export default function TemplatesEditor({
               {/* minWidth/maxWidth: the two layout pickers must shrink with a
                   narrow middle column (portrait tablet) instead of overflowing it. */}
               <div className="micro" style={{ textAlign: 'right', flex: '0 1 auto', minWidth: 72, maxWidth: '50%' }}>
-                <div>{orderedMods.length} {orderedMods.length === 1 ? 'module' : 'modules'}</div>
                 {/* Excel layout (export kit). Only shown once there is a choice. */}
                 {/* Each pill says what it picks (owner 2026-11-09: a bare
                     "Full report" pill said nothing). */}
@@ -3200,7 +3200,7 @@ export default function TemplatesEditor({
                     <SectionIconButton action="add" label="Add module" onClick={addModule} />
                   </SectionIconActions>
                 </div>
-                <SortableModuleTabs
+                {orderedMods.length > 0 && <SortableModuleTabs
                   modules={orderedMods}
                   openMod={openMod}
                   modRename={modRename}
@@ -3211,11 +3211,12 @@ export default function TemplatesEditor({
                   onReorderModules={reorderMods}
                   onOpenMenu={(id, rect) => setModMenu({ id, rect })}
                   fit
-                />
+                />}
               </div>
 
-              {/* Categories header */}
-              <div className="hub-section-head" style={{ marginTop: 12, marginBottom: 8 }}>
+              {/* Categories header. A category lives in a module, so with no
+                  module yet its Add did nothing: it waits for the first one. */}
+              {orderedMods.length > 0 && <div className="hub-section-head" style={{ marginTop: 12, marginBottom: 8 }}>
                 <p className="micro hub-section-label" style={{ margin: 0 }}>Categories<span className="hub-section-count">{visibleCats.length}</span></p>
                 <div className="hub-section-actions">
                   <SectionIconButton
@@ -3245,12 +3246,12 @@ export default function TemplatesEditor({
                     <SectionIconButton action="add" label="Add category" onClick={addCategory} />
                   ) : null}
                 </div>
-              </div>
+              </div>}
 
               {/* Expandable category list */}
               <div ref={categoriesRef} className="slim-scroll" style={{ overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6, paddingRight: 4, flex: 1, minHeight: 0 }}>
                 {visibleCats.length === 0 && (
-                  <div className="meta" style={{ padding: '16px 4px', fontSize: 12 }}>{templateCategoryEmptyText(orderedMods.length)}</div>
+                  <EmptyState icon="template" {...templateEmptyState(orderedMods.length)} onAction={orderedMods.length ? addCategory : addModule} />
                 )}
                 <SortableRearrangeList
                   ids={visibleCats.map((c) => c.id)}
@@ -3520,7 +3521,7 @@ export default function TemplatesEditor({
           </section>
 
           {/* ---------- RIGHT: Entities rail ---------- */}
-          <aside style={{ minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          {rich.length > 0 && <aside style={{ minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <div className="card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
               {/* One header line (owner 2026-10-01): ENTITIES n ... [Select] [+ Entity].
                   In select mode the bulk actions fill the line and Done keeps
@@ -3762,7 +3763,7 @@ export default function TemplatesEditor({
               </div>
               {tpl && <AutoCompleteSwitch template={tpl} onAddComplete={addCompleteEntity} onToggle={() => mutateTpl(tpl.id, (t) => { const { autoComplete: _a, ...rest } = t; return autoCompleteOn(t) ? { ...rest, autoComplete: false } : rest; })} />}
             </div>
-          </aside>
+          </aside>}
 
         </div>
         <div className="templates-mobile-layout slim-scroll">
