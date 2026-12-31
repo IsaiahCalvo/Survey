@@ -22,6 +22,7 @@ import { useState } from 'react';
 import { useTooltip } from './Tooltip';
 import LineMediaAnswer from './LineMediaAnswer.jsx';
 import ValueSelect from './ValueSelect.jsx';
+import { plainNumberMarks } from '../utils/typedNumber.js';
 import {
   itemKind, manyOptionsOf, manyPicked, sameAnswer, scoreScaleOf, typedAnswer, typedAnswerIsIssue, TYPED_ANSWER_MAX,
 } from '../services/answerSets.js';
@@ -45,7 +46,8 @@ function TypedBox({ item, saved, onCommit, phone, number, width }) {
   const [draft, setDraft] = useState(null); // null = showing the saved value
   const commit = () => {
     if (draft === null) return;
-    const next = typedAnswer(item, draft);
+    // A phone's number keys may have a comma for the decimal mark: 2,5 was dropped without a word.
+    const next = typedAnswer(item, number ? plainNumberMarks(draft) : draft);
     setDraft(null);
     if (next !== null && next !== saved) onCommit(next);
   };
