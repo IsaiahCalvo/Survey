@@ -4,6 +4,7 @@
 // this is the page's side of it. While it waits, BrowserSignInWait.jsx says so
 // and offers Cancel.
 
+import { withHumanCheck } from './humanCheck.js';
 import { providerPage, signInOutside } from './nativeOAuthSession.js';
 import { kalvoeSignInStart } from './signInStart.js';
 
@@ -73,10 +74,10 @@ export async function signInWithCompanyOnDesktop({ supabase, createSignInClient,
     const finish = signInOutside({
       supabase,
       createSignInClient,
-      getPage: (client) => client.auth.signInWithSSO({
+      getPage: (client) => withHumanCheck((pass) => client.auth.signInWithSSO({
         domain,
-        options: { redirectTo: out.returnTo, skipBrowserRedirect: true, ...(captchaToken ? { captchaToken } : {}) },
-      }),
+        options: { redirectTo: out.returnTo, skipBrowserRedirect: true, ...(pass ? { captchaToken: pass } : {}) },
+      }), { action: 'sso', pass: captchaToken }),
       open: (url) => {
         resolve({ finish });
         return out.open(url);

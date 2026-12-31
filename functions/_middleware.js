@@ -1,7 +1,7 @@
 import { proxyMcp } from './mcp/[[path]].js';
 import { answerAccountsAuth } from './_lib/accountsAuth.js';
 import { answerAccountsDrive } from './_lib/accountsDrive.js';
-import { applySecurityHeaders } from './_lib/securityHeaders.js';
+import { applySecurityHeaders, HUMAN_CHECK_CSP } from './_lib/securityHeaders.js';
 
 const KAL_VOE_HOST = 'kalvoe.com';
 const KAL_VOE_PAGE = '/kal-voe/';
@@ -127,6 +127,15 @@ async function serveAccounts(url, request, env) {
   if (LEGAL_PAGES.has(pathname) || pathname.startsWith('/.well-known/')) return null;
   if (pathname.startsWith('/assets/') || pathname.startsWith(`${KAL_VOE_ROOT}/`) || hasExtension(pathname)) return null;
   const page = pathname.replace(/\/+$/, '') || '/';
+  if (page === '/check') {
+    const check = await fetchHtmlAsset(env, url.origin, '/human-check', '/human-check.html', request);
+    if (!check.ok) return null;
+    const answer = applySecurityHeaders(new Response(check.body, { status: 200, headers: check.headers }), ACCOUNTS_FILE);
+    answer.headers.set('Content-Security-Policy', HUMAN_CHECK_CSP);
+    answer.headers.delete('X-Frame-Options');
+    answer.headers.set('X-Robots-Tag', 'noindex');
+    return answer;
+  }
   if (!ACCOUNTS_PATHS.has(page)) {
     return applySecurityHeaders(Response.redirect(new URL('/', url.origin).toString(), 302), ACCOUNTS_FILE);
   }

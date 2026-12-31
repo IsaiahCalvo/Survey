@@ -25,6 +25,7 @@ import { watchKalvoeAccount } from '../utils/kalvoeSharedAuthStorage.js';
 import { ACCOUNTS_PAGES, isAccountsHost, returnAddress } from '../utils/kalvoeAccounts.js';
 import { readStoredAuthSession, readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { provenFactors, sessionNeedsSecondStep } from '../utils/secondStep.js';
+import { withHumanCheck } from '../utils/humanCheck.js';
 import { passkeyWay, signInWithPasskeyOutside } from '../services/passkeys.js';
 import { requestAccountDeletion, unlinkOAuthProvider } from '../utils/accountPlatform';
 import { readLastKnownTier, tierAfterFailedRead, writeLastKnownTier } from '../services/lastKnownTier.js';
@@ -823,15 +824,15 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Supabase is not configured');
     }
 
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await withHumanCheck((pass) => supabase.auth.signUp({
       email,
       password,
       options: {
         data: metadata,
         ...(isAccountsHost() ? { emailRedirectTo: accountsReturnAddress() } : {}),
-        ...(captchaToken ? { captchaToken } : {}),
+        ...(pass ? { captchaToken: pass } : {}),
       },
-    });
+    }), { action: 'signup', pass: captchaToken });
 
     if (error) throw error;
     return data;
@@ -843,11 +844,11 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Supabase is not configured');
     }
 
-    const { data, error } = await retryAuthServerHiccups(() => supabase.auth.signInWithPassword({
+    const { data, error } = await withHumanCheck((pass) => retryAuthServerHiccups(() => supabase.auth.signInWithPassword({
       email,
       password,
-      ...(captchaToken ? { options: { captchaToken } } : {}),
-    }), { canRetry: !captchaToken });
+      ...(pass ? { options: { captchaToken: pass } } : {}),
+    }), { canRetry: !pass }), { action: 'login', pass: captchaToken });
 
     if (error) {
       const bootstrapSession = await runDevAuthBootstrapIfCaptchaBlocked(error, email);
@@ -974,7 +975,10 @@ export const AuthProvider = ({ children }) => {
   const signInWithPasskey = async (captchaToken) => {
     if (!isSupabaseAvailable()) throw new Error('Supabase is not configured');
     if (passkeyWay() !== 'here') return signInWithPasskeyOutside({ supabase });
-    const { data, error } = await supabase.auth.signInWithPasskey(captchaToken ? { options: { captchaToken } } : undefined);
+    const { data, error } = await withHumanCheck(
+      (pass) => supabase.auth.signInWithPasskey(pass ? { options: { captchaToken: pass } } : undefined),
+      { action: 'passkey', pass: captchaToken },
+    );
     if (error) throw error;
     return data;
   };
@@ -984,9 +988,9 @@ export const AuthProvider = ({ children }) => {
   // signed in. Auth then ends every other sign-in, so this window takes the new one.
   const changePasswordWithCode = async (newPassword, { email, currentPassword, code, captchaToken }) => {
     const client = createPkceSignInClient();
-    const signedIn = await client.auth.signInWithPassword({
-      email, password: currentPassword, ...(captchaToken ? { options: { captchaToken } } : {}),
-    });
+    const signedIn = await withHumanCheck((pass) => client.auth.signInWithPassword({
+      email, password: currentPassword, ...(pass ? { options: { captchaToken: pass } } : {}),
+    }), { action: 'account', pass: captchaToken });
     if (signedIn.error) throw signedIn.error;
     await proveSecondStep(code, { client, user: signedIn.data.user });
     const asked = await client.rpc('begin_auth_change', { p_action: 'password' });
@@ -1013,13 +1017,13 @@ export const AuthProvider = ({ children }) => {
     // Without redirectTo Supabase sends everyone back to the Site URL
     // (surveytool.app), which drops Nightly, /mobile and desktop users on the
     // wrong app after their company login.
-    const { data, error } = await supabase.auth.signInWithSSO({
+    const { data, error } = await withHumanCheck((pass) => supabase.auth.signInWithSSO({
       domain,
       options: {
         redirectTo: authRedirectTarget(),
-        ...(captchaToken ? { captchaToken } : {}),
+        ...(pass ? { captchaToken: pass } : {}),
       },
-    });
+    }), { action: 'sso', pass: captchaToken });
 
     if (error) throw error;
     return data;
@@ -1114,11 +1118,14 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Supabase is not configured');
     }
 
-    const { data, error } = await supabase.auth.resend({
+    const { data, error } = await withHumanCheck((pass) => supabase.auth.resend({
       type: 'signup',
       email,
-      ...(isAccountsHost() ? { options: { emailRedirectTo: accountsReturnAddress() } } : {}),
-    });
+      options: {
+        ...(isAccountsHost() ? { emailRedirectTo: accountsReturnAddress() } : {}),
+        ...(pass ? { captchaToken: pass } : {}),
+      },
+    }), { action: 'resend' });
 
     if (error) throw error;
     return data;
@@ -1130,10 +1137,10 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Supabase is not configured');
     }
 
-    const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { data, error } = await withHumanCheck((pass) => supabase.auth.resetPasswordForEmail(email, {
       redirectTo: isAccountsHost() ? accountsReturnAddress('reset') : `${window.location.origin}/reset-password`,
-      ...(captchaToken ? { captchaToken } : {}),
-    });
+      ...(pass ? { captchaToken: pass } : {}),
+    }), { action: 'reset', pass: captchaToken });
 
     if (error) throw error;
     return data;

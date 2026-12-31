@@ -2,6 +2,7 @@
 // page, the app's own form (what the desktop and phone apps show), and the way
 // a desktop app gets a passkey sign-in back. Real browser, with a passkey
 // device made of software (Chrome's virtual authenticator).
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { askForPasskey } from '../../src/utils/passkeyHandOver.js';
 import { totp } from '../helpers/softPasskey.mjs';
@@ -182,4 +183,47 @@ test('a desktop app gets its passkey sign-in back from the browser', async ({ pa
   // No longer waiting, or opened by hand: it says where to start.
   await openAccounts(page, 'passkey');
   await expect(page.getByRole('heading', { name: 'Open this from the app' })).toBeVisible();
+});
+
+// Cloudflare's own test keys: one always passes, one always wants a press.
+const KEYS = { pass: '1x00000000000000000000BB', press: '3x00000000000000000000FF' };
+const file = (name) => fs.readFileSync(new URL(`../../public/${name}`, import.meta.url), 'utf8');
+
+async function serverWantsHuman(page, key) {
+  await page.route('https://accounts.kalvoe.com/check?*', (route) => route.fulfill({ contentType: 'text/html', body: file('human-check.html') }));
+  await page.route('https://accounts.kalvoe.com/human-check.css', (route) => route.fulfill({ contentType: 'text/css', body: file('human-check.css') }));
+  await page.route('https://accounts.kalvoe.com/human-check.js', (route) => route.fulfill({
+    contentType: 'text/javascript', body: file('human-check.js').replace(/0x4[\w-]+/, key).replace("var ours = /^(", 'var ours = /^(http:\\/\\/localhost:5199|'),
+  }));
+  const passes = [];
+  await page.route('**/auth/v1/token?grant_type=password', async (route) => {
+    const pass = route.request().postDataJSON()?.gotrue_meta_security?.captcha_token;
+    passes.push(pass || '');
+    if (pass) return route.continue();
+    return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 400, error_code: 'captcha_failed', msg: 'captcha protection: request disallowed (no captcha_token found)' }) });
+  });
+  return passes;
+}
+
+test('the bot check: out of sight when it passes, a small card when it wants a press', async ({ page }) => {
+  const person = await makeUser(adminClient(), 'human');
+  const passes = await serverWantsHuman(page, KEYS.pass);
+  await openAccounts(page, 'sign-in');
+  await fillIn(page, person);
+  await expect(page.getByRole('heading', { name: "You're signed in" })).toBeVisible({ timeout: 30_000 });
+  expect(passes[0]).toBe('');
+  expect(passes[1]).toBeTruthy();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByLabel('Email')).toBeVisible();
+
+  await page.unrouteAll();
+  await serverWantsHuman(page, KEYS.press);
+  await page.reload();
+  await fillIn(page, person);
+  const check = page.getByRole('dialog', { name: 'Quick check that you are a person' });
+  await expect(check.getByText('One quick check that you are a person.')).toBeInViewport({ timeout: 30_000 });
+  await page.waitForTimeout(1_500);
+  await shoot(page, '09-human-check');
+  await check.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('alert')).toContainText('did not finish');
 });
