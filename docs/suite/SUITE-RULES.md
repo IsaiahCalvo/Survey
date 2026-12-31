@@ -964,6 +964,8 @@ all three apps:
 - **A list seen before shows at once** and is asked for again behind it. The
   other places load ahead, and so does a folder the mouse rests on. A first
   load shows grey rows.
+- **Back** (Android's or the browser's) clears a search first, then goes one
+  folder up, then shuts the window.
 - What is kept on the device is names and places of files, for each account
   apart, never a token or what a file holds. Signing out empties it.
 - A drive that isn't connected says so in its own place, with its button. The

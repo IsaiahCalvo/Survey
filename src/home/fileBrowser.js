@@ -478,6 +478,14 @@ export function mountFileBrowser({ body, foot }, o) {
     void read();
     showPlace();
   }
+  /** The browser's or Android's Back: clears the search, else goes one folder up. False when only the window is left to shut. */
+  function stepBack() {
+    if (opening) return false;
+    if (box.value) type('');
+    else if (way.length > 1) go(way.slice(0, -1));
+    else return false;
+    return true;
+  }
   const showPlace = () => rail.querySelector('[data-on]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
 
   function press(row) {
@@ -579,6 +587,7 @@ export function mountFileBrowser({ body, foot }, o) {
   return {
     /** The sign-in finished somewhere else (a typed code, another tab). */
     connected: signedIn,
+    back: stepBack,
     destroy() {
       stop.abort();
       undoHelp?.();
