@@ -1373,14 +1373,30 @@ export function createKeyboardViewportController(options = {}) {
       const room = rooms.get(el) || 0;
       const atEnd = el.scrollTop > 0 && scrollTargetOf(el) + el.clientHeight >= el.scrollHeight - room - 2;
       const need = Math.ceil(el.getBoundingClientRect().bottom - box.top + liftOffsetOf(foot)) + covered;
-      if (need > room) giveRoom(el, el.getBoundingClientRect(), need);
-      if (atEnd && !room) moveScroller(win, el, el.scrollHeight - el.clientHeight, { reveal: true });
+      if (need !== room) giveRoom(el, el.getBoundingClientRect(), need);
+      // It fills what the foot leaves. Held at a height, it left the foot
+      // hanging over the keys once the foot got smaller.
+      el.style.setProperty(KEYBOARD_ROOM_HOLD_VAR, 'none');
+      if (atEnd && need > room) moveScroller(win, el, el.scrollHeight - el.clientHeight, { reveal: true });
     });
   };
-  const liftFoot = (field, foot) => withSheetsAtRest(win.document, () => {
-    applyFootRoom(foot);
-    liftHolders(field);
-  });
+  const liftFoot = (field, foot) => {
+    watchFoot(foot);
+    withSheetsAtRest(win.document, () => {
+      applyFootRoom(foot);
+      liftHolders(field);
+    });
+  };
+  // The foot changes size with no typing: a photo is added, a message is sent.
+  let footWatch = null;
+  let footWatched = null;
+  const watchFoot = (foot) => {
+    if (foot === footWatched || !win.ResizeObserver) return;
+    footWatch ||= new win.ResizeObserver(() => scheduleReveal());
+    footWatch.disconnect();
+    footWatched = foot;
+    if (foot) footWatch.observe(foot);
+  };
 
   let turning = false; // see onWindowResize
   let turned = false;
@@ -1714,6 +1730,7 @@ export function createKeyboardViewportController(options = {}) {
   const dispose = () => {
     if (disposed) return;
     disposed = true;
+    footWatch?.disconnect();
     caf(frame);
     caf(revealFrame);
     caf(focusOutFrame);

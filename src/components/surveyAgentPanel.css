@@ -264,7 +264,9 @@
 /* What stands under the messages. Its own fill: on a phone's keyboard it covers
    the end of the list (src/mobile/keyboardViewport.js). */
 .survey-agent__base { position: relative; flex: none; background: inherit; }
-.survey-agent__foot { background: inherit; }
+.survey-agent__foot { position: relative; background: inherit; }
+/* Lifted onto the phone's keyboard it stands 8px over it: no message shows there. */
+.survey-agent.is-phone .survey-agent__foot::after { content: ''; position: absolute; inset: 100% 0 auto; height: 8px; background: inherit; }
 /* Composer: one rounded box, typing on top, tools along the bottom. */
 .survey-agent__composer { padding: 8px 10px 10px; }
 .survey-agent__box {
@@ -366,6 +368,12 @@
 .survey-agent__chip > svg, .survey-agent__chip button { flex: none; }
 .survey-agent__chip-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .survey-agent__chip button { border: 0; background: transparent; color: var(--text-2); cursor: pointer; display: inline-flex; }
+/* A phone: a cross a finger can hit, and two rows and a half before the files
+   scroll, so many files never push the words you type off the screen. */
+.survey-agent.is-phone .survey-agent__pending { max-height: 100px; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-height: 700px) { .survey-agent.is-phone .survey-agent__pending { max-height: 62px; } }
+.survey-agent.is-phone .survey-agent__chip { padding-block: 0; padding-right: 0; font-size: 13px; }
+.survey-agent.is-phone .survey-agent__chip button { width: 32px; height: 32px; padding: 0; align-items: center; justify-content: center; }
 
 /* The mic: red while it records, and a ring that grows with the voice it
    hears (--survey-mic-level, 0 to 1, written by src/agent/micLevel.js). */
