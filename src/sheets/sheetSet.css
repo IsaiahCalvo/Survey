@@ -37,8 +37,8 @@
   max-width: calc(100% - var(--bar-left) - var(--bar-survey) - var(--bar-card) - 24px);
   transition: translate var(--motion-panel, 200ms) var(--ease-out, ease-out);
 }
-#root:has(.left-rail[data-viewer-occluder="side"]) .sheet-set-bar:not(.is-phone) { --bar-left: 320px; }
-#root:has(#survey-rail-panel:not(.is-collapsed)) .sheet-set-bar:not(.is-phone) { --bar-survey: 320px; }
+[data-viewer-scope]:has(.left-rail[data-viewer-occluder="side"]) .sheet-set-bar:not(.is-phone) { --bar-left: 320px; }
+[data-viewer-scope]:has(#survey-rail-panel:not(.is-collapsed)) .sheet-set-bar:not(.is-phone) { --bar-survey: 320px; }
 body:has(.props-panel:not(.props-panel--docked):not([data-motion-state="closing"])) .sheet-set-bar:not(.is-phone) { --bar-card: 280px; }
 body:has(.pinned-dock-shell.is-right:not(.is-phone)):has(.props-panel:not(.props-panel--docked):not([data-motion-state="closing"])) .sheet-set-bar:not(.is-phone) { --bar-card: 332px; }
 /* Both a left panel and the card in a small window: first the count gives way,

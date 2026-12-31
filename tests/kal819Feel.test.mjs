@@ -49,6 +49,6 @@ test('the Home search box shows the focus ring', () => {
 
 test('a reload draws the window frame before the app code has run', () => {
   const html = read('../index.html');
-  assert.match(html, /<div id="root"><div class="boot-frame" aria-hidden="true"><\/div><\/div>/);
+  assert.match(html, /<div id="root" data-viewer-scope><div class="boot-frame" aria-hidden="true"><\/div><\/div>/);
   assert.match(html, /html\[data-look="suite"\] \.boot-frame \{[\s\S]{0,120}height: 32px;/);
 });

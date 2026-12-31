@@ -42,7 +42,7 @@ test('the pinned Properties beside the open Survey panel counts with it, in eith
   // On its own away from the edge it is no side panel.
   assert.deepEqual(computeSideOverlayInsets(scroller, [dock]), { left: 0, right: 0 });
   // It was hidden under the Survey panel: in a wide window it stands beside it.
-  assert.match(read('../src/components/SelectionPropertiesPanel.css'), /#root:has\(#survey-rail-panel:not\(\.is-collapsed\)\) \.props-panel-dock \{\s*right: 368px;/);
+  assert.match(read('../src/components/SelectionPropertiesPanel.css'), /\[data-viewer-scope\]:has\(#survey-rail-panel:not\(\.is-collapsed\)\) \.props-panel-dock \{\s*right: 368px;/);
 });
 
 test('side panels: the open Survey and Pages panels are measured as side insets', () => {
