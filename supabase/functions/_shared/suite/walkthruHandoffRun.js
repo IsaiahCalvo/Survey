@@ -32,6 +32,7 @@ import {
   WALK_DEVICES_META,
   WALK_PAGES_META,
   PLAN_FROM_META,
+  SENT_TO_PLOT_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
   buildPageLocationsMeta,
   buildWalkMarkers,
@@ -1275,6 +1276,7 @@ async function sendDrawings({
                 fromWalkApp: walk.source !== 'Plot',
                 plotDevices: jobHere?.devices || null,
                 renames,
+                toldPlot: walk.source === 'Plot' ? handle.getMeta?.(SENT_TO_PLOT_META)?.[walk.walk?.id]?.told?.devices || null : null,
                 newToJob: (suiteId) => plotPages.length > 0 && (!jobHere || Boolean(jobHere.devices && !jobHere.devices[suiteId])),
               });
               if (attachMedia) await attachMedia({ documentId: doc.id, markers: out.markers });
