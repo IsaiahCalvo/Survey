@@ -2,6 +2,8 @@ import type { Cell, Workbook, Worksheet } from "exceljs";
 import { PDFDocument, type PDFFont, StandardFonts, rgb } from "pdf-lib";
 import { anyScriptWords } from "../anyScriptWords.ts";
 import { excelColours } from "./excel-colours.ts";
+import { ruleLooks } from "./excel-rules.ts";
+import { tableLooks } from "./excel-tables.ts";
 import { excelCellValue, excelCellWords } from "./excel-cell-words.ts";
 
 const LEFT = 26;
@@ -132,10 +134,13 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
       }
       return room;
     };
+    const tableLook = tableLooks(sheet);
+    const lookOf = (cell: Cell) => tableLook(cell.fullAddress.row, cell.fullAddress.col);
+    const ruled = ruleLooks(sheet);
     const place = (cell: Cell): Placed | null => {
       if (cell.isMerged && cell.master !== cell) return null;
       const text = plain(excelCellWords(cell));
-      const bold = cell.font?.bold === true;
+      const bold = [cell.font, lookOf(cell), ruled(cell)].some((look) => look?.bold);
       const room = roomOf(cell) - PAD * 2;
       return text && room > 0 ? { cell, bold, size: SIZE, words: broken(text, (line) => inAnyScript.widthOf(line, bold ? boldFont : font, SIZE), room) } : null;
     };
@@ -172,7 +177,7 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
               let high = height;
               for (let next = at + 1; next < across.length && hides(next, index); next++) wide += across[next]!.width;
               for (let next = index + 1; next < last && hides(at, next); next++) high += heights[next]!;
-              const fill = colourOf(fillOf(cell.master));
+              const fill = colourOf(ruled(cell.master)?.fill ?? fillOf(cell.master) ?? lookOf(cell.master)?.fill);
               page.drawRectangle({ x, y: y + height - high, width: wide, height: high, borderWidth: 0.35, borderColor: rgb(0.7, 0.7, 0.7), ...(fill ? { color: fill } : {}) });
             }
             x += width;
@@ -188,7 +193,9 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
               const value = excelCellValue(cell);
               // Excel puts numbers, dates and words read from the right (Hebrew, Arabic) at the right.
               const toRight = side === "right" || (!side && (typeof value === "number" || value instanceof Date || /^[\u0590-\u08ff\ufb1d-\ufefc]/.test(words[0]!)));
-              const ink = colourOf(cell.font?.color);
+              // Excel writes the plain black of its theme on every cell, so that is no choice of the person's.
+              const own = cell.font?.color?.theme === 1 ? undefined : cell.font?.color;
+              const ink = colourOf(ruled(cell)?.ink ?? own ?? lookOf(cell)?.ink ?? cell.font?.color);
               words.slice(0, Math.floor((height - 5) / LINE) || 1).forEach((line, at) => {
                 const spare = room - inAnyScript.widthOf(line, face, size) - PAD;
                 inAnyScript.draw(page, line, {

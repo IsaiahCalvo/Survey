@@ -114,3 +114,44 @@ test('a cell coloured from the theme or by number keeps its colour', async () =>
   assert.ok(near({ theme: 4, tint: -0.249977111117893 }, '366092'));
   assert.deepEqual([undefined, {}, { indexed: 64 }].map(hex), [null, null, null]);
 });
+
+test('a table keeps the look Excel gives it, its bands counted over the rows that show', async () => {
+  const { tableLooks } = await import('../src/utils/excel/excel-tables.ts');
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Doors');
+  sheet.addTable({ name: 'Doors', ref: 'B2', headerRow: true, totalsRow: true, style: { theme: 'TableStyleMedium2', showRowStripes: true },
+    columns: [{ name: 'Door', totalsRowLabel: 'Total' }, { name: 'Lock' }], rows: [['101', 'A'], ['102', 'B'], ['103', 'C'], ['104', 'D']] });
+  sheet.getRow(4).hidden = true;
+  const read = new ExcelJS.Workbook();
+  await read.xlsx.load(await book.xlsx.writeBuffer());
+  const look = tableLooks(read.worksheets[0]);
+  assert.deepEqual(look(2, 2), { fill: { theme: 4 }, ink: { theme: 0 }, bold: true });
+  assert.deepEqual([3, 5, 6].map((row) => look(row, 3).fill), [{ theme: 4, tint: 0.8 }, undefined, { theme: 4, tint: 0.8 }]);
+  assert.deepEqual(look(7, 2), { bold: true });
+  assert.deepEqual([look(1, 2), look(3, 1), look(8, 2)], [null, null, null]);
+});
+
+test('the colours of a sheet’s rules show: answers, words, numbers and two items with one name', async () => {
+  const { ruleLooks } = await import('../src/utils/excel/excel-rules.ts');
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Doors');
+  sheet.addRows([['101', 'y', 4, 'Pass, late'], ['102', 'N', 12, 'Open'], ['101', null, null, 'pass']]);
+  sheet.getCell('B4').value = { formula: 'IF(1,"Y")', result: 'Y' };
+  sheet.getCell('B5').value = { formula: '1/0', result: { error: '#DIV/0!' } };
+  const fill = (argb) => ({ fill: { type: 'pattern', pattern: 'solid', bgColor: { argb } } });
+  sheet.addConditionalFormatting({ ref: 'B1:B9', rules: [
+    { type: 'cellIs', operator: 'equal', formulae: ['"Y"'], priority: 1, style: fill('FFC6EFCE') },
+    { type: 'cellIs', operator: 'notEqual', formulae: ['"Y"'], priority: 2, style: fill('FFFFC7CE') },
+    { type: 'cellIs', operator: 'equal', formulae: ['$Z$1'], priority: 3, style: fill('FF000000') }] });
+  sheet.addConditionalFormatting({ ref: 'C1:C3', rules: [{ type: 'cellIs', operator: 'greaterThan', formulae: ['10'], priority: 4, style: fill('FFFF0000') }] });
+  sheet.addConditionalFormatting({ ref: 'D1:D3', rules: [{ type: 'containsText', operator: 'containsText', text: 'pass', priority: 5, style: fill('FF00FF00') }] });
+  sheet.addConditionalFormatting({ ref: 'A1:A3', rules: [{ type: 'expression', formulae: ['COUNTIF($A:$A, A1)>1'], priority: 6, style: { font: { color: { argb: 'FF9C0006' } } } }] });
+  const read = new ExcelJS.Workbook();
+  await read.xlsx.load(await book.xlsx.writeBuffer());
+  const look = ruleLooks(read.worksheets[0]);
+  const fills = (...cells) => cells.map((at) => look(read.worksheets[0].getCell(at))?.fill?.argb ?? null);
+  assert.deepEqual(fills('B1', 'B2', 'B4', 'B5'), ['FFC6EFCE', 'FFFFC7CE', 'FFC6EFCE', null]);
+  assert.deepEqual(fills('C1', 'C2', 'C3'), [null, 'FFFF0000', null]);
+  assert.deepEqual(fills('D1', 'D2', 'D3'), ['FF00FF00', null, 'FF00FF00']);
+  assert.deepEqual(['A1', 'A2', 'A3'].map((at) => look(read.worksheets[0].getCell(at))?.ink?.argb ?? null), ['FF9C0006', null, 'FF9C0006']);
+});
