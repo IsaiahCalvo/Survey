@@ -274,6 +274,59 @@ test('a phone raises a window that is no bottom sheet too; a sheet is left alone
   }
 });
 
+test("a chat's box under its list stands on the phone's keyboard, and the list shows its end over it (KAL-1018)", () => {
+  // The Survey agent on a phone: the list ends where its box begins, at 600.
+  const t = createFakeTablet({ height: 793 });
+  const sheet = {};
+  const vars = new Map();
+  const list = {
+    computed: { overflowY: 'auto', boxSizing: 'border-box' },
+    style: { setProperty: (k, v) => vars.set(k, v), removeProperty: (k) => vars.delete(k) },
+    clientHeight: 400,
+    get scrollHeight() { return 1000 + (parseFloat(vars.get('--keyboard-room')) || 0); },
+    scrollTop: 600,
+    children: [],
+    isConnected: true,
+    closest: () => null,
+    querySelector: () => null,
+    getClientRects: () => [{}],
+    getBoundingClientRect: () => ({ top: 200, bottom: 600, height: 400 }),
+    setAttribute() {}, removeAttribute() {},
+  };
+  const base = {};
+  base.parentElement = { children: [list, base] };
+  const foot = {
+    style: { translate: '' },
+    isConnected: true,
+    hasAttribute: (name) => name === 'data-keyboard-lift',
+    closest: (selector) => ({ '[data-mobile-sheet]': sheet, '[data-sheet-foot]': base })[selector] || null,
+    getBoundingClientRect: () => {
+      const up = parseFloat(foot.style.translate.split(' ')[1]) || 0;
+      return { top: 600 + up, bottom: 714 + up, height: 114 };
+    },
+  };
+  const field = fakeInput({
+    getBoundingClientRect: () => ({ top: 609, bottom: 649, height: 40 }),
+    closest: (selector) => (selector.includes('data-keyboard-lift') ? foot : null),
+    parentElement: foot,
+  });
+  field.ownerDocument = t.win.document;
+  t.win.document.activeElement = field;
+  const computed = t.win.getComputedStyle;
+  t.win.getComputedStyle = (el) => el.computed || (el === foot ? { translate: foot.style.translate } : computed(el));
+  const controller = createKeyboardViewportController({ window: t.win, root: t.root, preventFocusPan: false });
+  t.keyboard(336);
+  // 714 + 8 - (793 - 336) = 265, and as much more room under the last message.
+  assert.equal(foot.style.translate, '0 -265px');
+  assert.equal(vars.get('--keyboard-room'), '265px');
+  assert.equal(list.scrollTop, 865);
+  t.keyboard(0);
+  assert.equal(foot.style.translate, '');
+  assert.equal(vars.has('--keyboard-room'), false);
+  assert.equal(list.scrollTop, 600);
+  controller.dispose();
+});
+
 test('a window the lift alone can bring over the keyboard is only lifted: its list is not scrolled', () => {
   for (const at of [
     // Fits above the keyboard whole.

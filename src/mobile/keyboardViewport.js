@@ -1194,7 +1194,9 @@ export function createKeyboardViewportController(options = {}) {
         el = el.parentElement;
       }
     }
-    if (!holder || holder.closest?.('[data-mobile-sheet]')) return null;
+    if (!holder) return null;
+    // Of a phone's sheet only a foot that asks for it moves (inSheetFoot).
+    if (holder.closest?.('[data-mobile-sheet]') && !holder.hasAttribute('data-keyboard-lift')) return null;
     // A comment's card keeps itself above the keyboard, beside its pin.
     if (field.closest?.('[data-pin-card], [data-pin-composer]')) return null;
     const height = holder.getBoundingClientRect().height;
@@ -1323,6 +1325,34 @@ export function createKeyboardViewportController(options = {}) {
   const inPhoneWindow = (field) => Boolean(field.closest?.('[role="dialog"], [role="alertdialog"]'))
     && !field.closest('[data-mobile-sheet]');
 
+  // A chat's box to type in stands at the foot of its panel, under the list and
+  // not in it, so no list can bring it up: the Survey agent's sat wholly under
+  // the keys (KAL-1018). The foot is lifted onto the keyboard, and the list over
+  // it gets that much more room. A list that shows its end keeps showing it.
+  const sheetFootOf = (field) => {
+    const foot = field.closest?.('[data-keyboard-lift]');
+    return foot?.closest('[data-mobile-sheet]') ? foot : null;
+  };
+  const applyFootRoom = (foot) => {
+    const keyboardTop = (Number(win.innerHeight) || 0) - inset;
+    const box = foot.getBoundingClientRect();
+    const covered = Math.ceil(box.bottom - liftOffsetOf(foot) + LIFT_TOP_GAP_PX - keyboardTop);
+    if (covered < 1) return;
+    const base = foot.closest('[data-sheet-foot]') || foot;
+    [...(base.parentElement?.children || [])].forEach((el) => {
+      if (el === base || !/auto|scroll|overlay/.test(win.getComputedStyle(el).overflowY)) return;
+      const room = rooms.get(el) || 0;
+      const atEnd = el.scrollTop > 0 && scrollTargetOf(el) + el.clientHeight >= el.scrollHeight - room - 2;
+      const need = Math.ceil(el.getBoundingClientRect().bottom - box.top + liftOffsetOf(foot)) + covered;
+      if (need > room) giveRoom(el, el.getBoundingClientRect(), need);
+      if (atEnd && !room) moveScroller(win, el, el.scrollHeight - el.clientHeight, { reveal: true });
+    });
+  };
+  const liftFoot = (field, foot) => withSheetsAtRest(win.document, () => {
+    applyFootRoom(foot);
+    liftHolders(field);
+  });
+
   let turning = false; // see onWindowResize
   let turned = false;
   const reveal = () => {
@@ -1330,6 +1360,8 @@ export function createKeyboardViewportController(options = {}) {
     if (disposed || turning) return;
     const field = activeEditable();
     if (!field || !(inset > 0)) return;
+    const foot = desktop ? null : sheetFootOf(field);
+    if (foot) { liftFoot(field, foot); return; }
     applyRooms(inset);
     const raises = desktop || inPhoneWindow(field);
     if (raises && raiseToFoot(field)) return;

@@ -1219,9 +1219,12 @@ export function useMobileSheetMotion(onClose, options = {}) {
       const rect = el.getBoundingClientRect();
       const computed = view.getComputedStyle(el);
       const contentBottom = rect.bottom - (parseFloat(computed.paddingBottom) || 0) - (parseFloat(computed.borderBottomWidth) || 0);
-      const found = [];
+      // A foot that says so itself: the Survey agent's box, which lies over the
+      // sheet's own padding.
+      const found = [...el.querySelectorAll('[data-sheet-foot]')].filter((foot) => foot.getClientRects().length);
       const visit = (node, depth) => {
         for (const child of node.children) {
+          if (found.includes(child)) continue;
           const r = child.getBoundingClientRect();
           if (!r.height || r.bottom < contentBottom - 1.5 || r.top >= contentBottom) continue;
           const overflowY = view.getComputedStyle(child).overflowY;

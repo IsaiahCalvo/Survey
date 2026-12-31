@@ -3741,6 +3741,11 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   max-height: none !important;
 }
 
+/* Measured at rest, a foot is where it will stand, without the glide's counter. */
+:root [data-sheet-at-rest] [data-sheet-foot] {
+  translate: none !important;
+}
+
 /* A sheet gliding DOWN from above its resting foot (a settings sheet leaving
    the keyboard) paints its colour beneath itself, like the keyboard rule's
    second shadow, so the page never flashes between it and the keyboard. */
