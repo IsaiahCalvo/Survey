@@ -25,6 +25,30 @@ export function manageSelectionBlock(raws, userId, verb) {
   return `Only the owner can ${verb} ${list.length > 1 ? 'some of these' : 'this'}`;
 }
 
+// Send to Walkthru or Plot stays with the people who can edit (SUITE-RULES, The
+// Share menu): why it is off for someone who may only look or comment, or null.
+export function sendBlockReason(raw, userId) {
+  if (canManageDocument(raw, userId)) return null;
+  return looksOnly(raw?.my_role) ? 'View only. Ask the owner if you need to edit.' : null;
+}
+
+const looksOnly = (role) => role === 'viewer' || role === 'commenter';
+
+// The project a document is in, when this person may only look at it: a copy
+// can't go there, the database refuses it.
+export const cannotAddBeside = (raw) => looksOnly(raw?.project_role);
+
+// Copying a file out of a project is refused to its viewers, as on the
+// project's own page (projectFilePermissions.js): the copy would be theirs to
+// edit. A document shared on its own can be copied.
+export function copyBlock(raws, userId) {
+  const list = Array.isArray(raws) ? raws : [];
+  if (!list.some((raw) => cannotAddBeside(raw) && looksOnly(raw.my_role) && !canManageDocument(raw, userId))) return null;
+  return list.length > 1
+    ? 'Some of these are in a project you can only view, so you can’t copy them.'
+    : 'You can only view this project, so you can’t copy its documents.';
+}
+
 // Share on one document: why it is off, or null. A file kept only on this
 // device can't be shared at all, owner or not, so it says that instead of
 // "Only the owner can share this" (round 4 audit, r4d #5).
