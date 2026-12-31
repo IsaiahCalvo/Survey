@@ -143,6 +143,16 @@ export function leastOverPanel(area, clear, width) {
   return left ? { ...area, left: area.right - width } : { ...area, right: area.left + width };
 }
 
+/**
+ * The app in a third of an iPad's screen: the page area itself is narrower than
+ * the bar, and with no spot a picked mark had no bar at all. It lies over the
+ * rails then, up to the window's edges. `width` is the bar with its margins.
+ */
+export function overTheRails(area, width, windowWidth) {
+  if (!(windowWidth > 0) || width <= area.right - area.left) return area;
+  return { ...area, left: Math.min(area.left, 0), right: Math.max(area.right, windowWidth) };
+}
+
 /** Keep the whole bar inside the viewer and clear of the selection and its handles. */
 export function computeSelectionQuickBarPosition({
   selectionRect,
