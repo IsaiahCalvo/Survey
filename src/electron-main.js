@@ -11,7 +11,7 @@ const { createTrustedIpcMain } = require('./electron/trustedIpc.cjs');
 const { excelLockNamesBeside, isAppDataPath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed } = require('./electron/fsPathGuard.cjs');
 const { createDialogPathStore } = require('./electron/dialogPathStore.cjs');
 const { openingBounds, smallestWindow, readWindowState, writeWindowState } = require('./electron/windowState.cjs');
-const { watchSheetSyncConsent } = require('./electron/sheetSyncConsent.cjs');
+const { isFinishPage, watchSheetSyncConsent } = require('./electron/sheetSyncConsent.cjs');
 const { createBrowserSignIn } = require('./electron/browserSignIn.cjs');
 const {
   resolveTrustedSupabaseOrigin,
@@ -1367,6 +1367,8 @@ ipcMain.handle('shell:openExternal', async (event, url) => {
 // KAL-1078: a sign-in opens in the person's own browser and answers on this
 // computer (src/electron/browserSignIn.cjs).
 const browserSignIn = createBrowserSignIn({
+  appName: 'Survey',
+  isFinishPage,
   openExternal: (url) => shell.openExternal(url),
   onConsent: (finish) => {
     if (surveyMainWindow && !surveyMainWindow.isDestroyed()) surveyMainWindow.webContents.send('sheetSync:consent', finish);

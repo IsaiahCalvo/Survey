@@ -39,13 +39,15 @@ test('a thing on its way out stays until its motion has played, however long tha
 });
 
 test('a new motion waits at its first picture as soon as the page changes, and goes once it is drawn', () => {
-  const b = bench(); installFirstFrames(b.win, true);
+  const b = bench(); installFirstFrames(b.win, true, { ridden: true });
   const old = b.add(950); b.heard.click(); b.at(1040); const slide = b.add(1000); const page = b.add(null); b.change();
   assert.equal(slide.playState, 'paused', 'ahead of the frame'); assert.equal(slide.currentTime, 0); assert.equal(page.playState, 'paused');
   assert.equal(old.playState, 'running', 'one that ran before the press goes on');
   b.frame(1050); assert.equal(slide.playState, 'paused');
   b.frame(1066); assert.equal(slide.playState, 'running'); assert.equal(page.playState, 'running');
   assert.equal(slide.startTime, 1066, 'one start for both, known in that frame'); assert.equal(page.startTime, 1066);
+  const alone = bench(); installFirstFrames(alone.win, true); alone.heard.click(); const one = alone.add(1000); alone.change(); alone.frame(1016); alone.frame(1032);
+  assert.equal(one.playState, 'running'); assert.equal(one.startTime, null, 'no script rides it: play() picks the start');
 });
 
 test('it waits out slow frames, though not for ever, and a late one leaves with the rest', () => {

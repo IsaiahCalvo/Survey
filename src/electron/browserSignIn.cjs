@@ -10,7 +10,7 @@
 //   start()          opens the listener: { returnTo, back }
 //                      returnTo  http://127.0.0.1:<port>/<key>, for a sign-in
 //                      back      "<port>-<key>", for the OneDrive and Google
-//                                Drive page on Survey's site, which makes the
+//                                Drive page on the app's site, which makes the
 //                                same address from it (google-connected.html)
 //   open(url)        opens the page and waits: { url } with the answer in it,
 //                    or { cancelled: true }
@@ -19,12 +19,13 @@
 //   cancel()         ends the wait
 //
 // The answer is a one-time code, never a token, and is no use without the
-// secret the app kept (PKCE) or the Survey account that asked. The key keeps
+// secret the app kept (PKCE) or the account that asked. The key keeps
 // other pages in the browser from answering in the person's place.
+//
+// Survey holds the source. Walkthru and Plot carry it byte for byte in desktop/.
 
 const http = require('http');
 const crypto = require('crypto');
-const { isFinishPage } = require('./sheetSyncConsent.cjs');
 
 const HOST = '127.0.0.1';
 const WAIT_MS = 10 * 60 * 1000; // long enough to set up two-step sign-in
@@ -61,21 +62,21 @@ const TIDY = "try{history.replaceState(null,'','/')}catch(e){}";
 const READ_HASH = "if(location.hash.length>1){location.replace(location.pathname+'?'+location.hash.slice(1))}";
 
 /** What a sign-in or a drive page left in the address. */
-function readAnswer(params) {
+function readAnswer(params, isFinishPage = () => false) {
   if (params.has('result')) {
     const result = params.get('result');
     const code = params.get('code') || '';
     if (!RESULT.test(result) || (result === 'finish' && !CODE.test(code))) return null;
     return {
       consent: { provider: params.get('provider') === 'msgraph' ? 'msgraph' : 'google', result, code: result === 'finish' ? code : null },
-      // A refusal is explained on Survey's own page, so the browser goes back there.
+      // A refusal is explained on the app's own page, so the browser goes back there.
       next: isFinishPage(params.get('next') || '') ? params.get('next') : '',
     };
   }
   return params.get('code') || params.get('error') || params.get('error_description') ? {} : null;
 }
 
-function createBrowserSignIn({ openExternal, onConsent = () => {}, onAnswer = () => {}, waitMs = WAIT_MS } = {}) {
+function createBrowserSignIn({ appName, isFinishPage, openExternal, onConsent = () => {}, onAnswer = () => {}, waitMs = WAIT_MS } = {}) {
   let current = null;
 
   function end(wait, answer) {
@@ -92,12 +93,12 @@ function createBrowserSignIn({ openExternal, onConsent = () => {}, onAnswer = ()
     const url = new URL(request.url, wait.returnTo);
     // The Host check keeps a site that points its own name at this computer out.
     if (request.method !== 'GET' || request.headers.host !== `${HOST}:${wait.port}` || url.pathname !== `/${wait.key}`) {
-      send(404, page('Nothing here', 'Go back to Survey.'));
+      send(404, page('Nothing here', `Go back to ${appName}.`));
       return;
     }
-    const answer = readAnswer(url.searchParams);
+    const answer = readAnswer(url.searchParams, isFinishPage);
     if (!answer) {
-      send(200, page('Go back to Survey', 'If Survey is still waiting, press Cancel there and try again.', READ_HASH));
+      send(200, page(`Go back to ${appName}`, `If ${appName} is still waiting, press Cancel there and try again.`, READ_HASH));
       return;
     }
     if (answer.consent) {
@@ -106,10 +107,10 @@ function createBrowserSignIn({ openExternal, onConsent = () => {}, onAnswer = ()
         response.writeHead(302, { Location: next, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', Connection: 'close' });
         response.end();
       } else {
-        send(200, page('Go back to Survey', 'Survey is finishing the connection. You can close this tab.', TIDY));
+        send(200, page(`Go back to ${appName}`, `${appName} is finishing the connection. You can close this tab.`, TIDY));
       }
       onConsent(consent);
-      // A home account can pick another one on Survey's page, so that wait goes on.
+      // A home account can pick another one on that page, so that wait goes on.
       if (consent.result === 'personal') return;
       if (consent.result === 'finish' || consent.result === 'connected') onAnswer();
       end(wait, { url: url.href });
@@ -117,8 +118,8 @@ function createBrowserSignIn({ openExternal, onConsent = () => {}, onAnswer = ()
     }
     const refused = !url.searchParams.get('code');
     send(200, refused
-      ? page('You are not signed in', 'Go back to Survey to try again. You can close this tab.', TIDY)
-      : page('Go back to Survey', 'Survey is finishing your sign-in. You can close this tab.', TIDY));
+      ? page('You are not signed in', `Go back to ${appName} to try again. You can close this tab.`, TIDY)
+      : page(`Go back to ${appName}`, `${appName} is finishing your sign-in. You can close this tab.`, TIDY));
     onAnswer();
     end(wait, { url: url.href });
   }

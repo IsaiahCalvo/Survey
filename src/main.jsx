@@ -494,7 +494,7 @@ import { installHeldRowMenu } from './utils/heldRowMenu.js';
 if (typeof window !== 'undefined') installHeldRowMenu(window);
 import { installFirstFrames } from './utils/safariFirstFrames.js';
 // Safari: a motion a press starts is seen from its first picture on.
-if (typeof window !== 'undefined') installFirstFrames(window);
+if (typeof window !== 'undefined') installFirstFrames(window, undefined, { ridden: true });
 import AppContextMenuHost from './components/AppContextMenuHost.jsx';
 // Its own root, so the standalone pages (invite, reset password, flags ...)
 // get the text-field menu too, not only the app.

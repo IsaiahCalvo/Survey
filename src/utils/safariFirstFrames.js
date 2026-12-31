@@ -46,7 +46,14 @@ export function afterExit(done, ms) {
   return () => clearTimeout(timer);
 }
 
-export function installFirstFrames(win = window, on = isWebKit()) {
+/**
+ * `ridden`: a script draws something in step with a motion, by the motion's
+ * clock (Survey's page beside a side panel). Those clocks need one start, which
+ * only a set startTime gives. Without a rider, play(): a start given inside a
+ * frame reaches Safari's own thread a frame late, and a page that moves by
+ * transform is seen to jump back (Walkthru, by film, 200px).
+ */
+export function installFirstFrames(win = window, on = isWebKit(), { ridden = false } = {}) {
   const doc = win?.document;
   if (!on || typeof doc?.getAnimations !== 'function' || !doc.timeline) return () => {};
   let until = 0; let pressed = null; let seen = new WeakSet(); let held = null; let last = 0;
@@ -78,7 +85,10 @@ export function installFirstFrames(win = window, on = isWebKit()) {
       held.frames += 1;
       // The frames after the first are slow too while the page settles.
       if ((held.frames > 1 && now - last < LATE_MS) || held.frames >= MOST_FRAMES) {
-        for (const a of held.of) if (a.playState === 'paused') a.startTime = now;
+        for (const a of held.of) {
+          if (a.playState !== 'paused') continue;
+          if (ridden) a.startTime = now; else a.play();
+        }
         held = null;
       }
     }

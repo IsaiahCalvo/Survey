@@ -5,7 +5,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
-const { createBrowserSignIn, readAnswer } = createRequire(import.meta.url)('../src/electron/browserSignIn.cjs');
+const load = createRequire(import.meta.url);
+const { createBrowserSignIn, readAnswer } = load('../src/electron/browserSignIn.cjs');
+const { isFinishPage } = load('../src/electron/sheetSyncConsent.cjs');
 
 function get(address, { host, method = 'GET' } = {}) {
   const url = new URL(address);
@@ -26,6 +28,8 @@ function get(address, { host, method = 'GET' } = {}) {
 function setUp(options = {}) {
   const seen = { opened: [], consents: [], fronts: 0 };
   const signIn = createBrowserSignIn({
+    appName: 'Survey',
+    isFinishPage,
     openExternal: async (url) => { seen.opened.push(url); },
     onConsent: (finish) => seen.consents.push(finish),
     onAnswer: () => { seen.fronts += 1; },
@@ -106,7 +110,7 @@ test('a drive page hands over its code, and a refusal goes back to the page that
 });
 
 test('no answer sends the browser to a page that is not Survey’s', () => {
-  const read = (query) => readAnswer(new URLSearchParams(query));
+  const read = (query) => readAnswer(new URLSearchParams(query), isFinishPage);
   assert.equal(read('result=cancelled&next=https://evil.example/google-connected.html').next, '');
   assert.equal(read('result=finish&code=<script>'), null);
   assert.equal(read('result=%3Cb%3E'), null);
