@@ -375,8 +375,8 @@ cases.push({ name: 'the bar over a picked mark shows wherever the mark lies: cor
 // Dec 30: "Could not reach Google Drive." lay over the Google Drive row itself.
 cases.push({ name: 'New / Import: a message covers no row', kind: 'look', run: async (t) => {
   const user = await t.makeUser('look-said'); const page = await t.openWindow({ user, width: 1280, height: 800 });
-  await page.route('**/functions/v1/sheet-sync**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"google":{"connected":false},"microsoft":{"connected":false}}' }));
-  await t.button(page, 'New / Import').click(); await page.getByRole('button', { name: /Google Drive/ }).click();
+  await t.button(page, 'New / Import').click(); await page.locator('.new-import__row').first().waitFor();
+  await page.evaluate(() => { const two = new DataTransfer(); for (const name of ['One.pdf', 'Two.pdf']) two.items.add(new File(['%PDF-1.4'], name, { type: 'application/pdf' })); const on = document.querySelector('.new-import__row'); for (const kind of ['dragenter', 'dragover', 'drop']) on.dispatchEvent(new DragEvent(kind, { bubbles: true, cancelable: true, dataTransfer: two })); });
   await page.locator('.new-import__said [role="alert"]').waitFor(); await t.wait(400);
   const over = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.new-import__row')].filter((r) => r.checkVisibility()).map((r) => r.getBoundingClientRect().bottom)) - document.querySelector('.new-import__said p').getBoundingClientRect().top);
   return { score: over <= 1 ? 1 : 0, note: over <= 1 ? '' : `the message lies ${Math.round(over)} px over the last row` };
