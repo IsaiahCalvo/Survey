@@ -51,7 +51,8 @@ test('invite waits for session restore and opens the project with the signed-in 
     .replace("import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';", "const SUITE_ACCOUNT_NAME = 'Kal Voe account';")
     .replace("import FinishAccountCard from './FinishAccountCard';", 'const FinishAccountCard = () => null;')
     .replace("import { needsAccountFinish } from './finishAccount';", 'const needsAccountFinish = () => false;')
-    .replace("import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';", 'const useLoadAgainWhenBack = () => {};');
+    .replace("import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';", 'const useLoadAgainWhenBack = () => {};')
+    .replace("import './lonePage.css';", '');
   const browser = 'const window = { localStorage: globalThis.window.localStorage, location: { ...globalThis.window.location, assign: (url) => destinations.push(url) } };';
   const { code } = await transformWithOxc(source + '\n' + browser, 'InviteAcceptPage.jsx', { lang: 'jsx' });
   const js = code.replaceAll('"react/jsx-runtime"', reactUrl('react/jsx-runtime'));

@@ -696,6 +696,72 @@ const ICON_RENDERERS = {
       </svg>
     ),
 
+    // A page's menu (KAL-1076): each kind of new page has its own picture, where all four wore the plus. The page
+    // with the plus over or under it, the page's size, a lined page, a file added, a drawing's older versions.
+    pageAbove: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 12a1.5 1.5 0 011.5-1.5h11A1.5 1.5 0 0119 12v8a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 015 20z" />
+          <path d="M12 2v5.5" />
+          <path d="M9.25 4.75h5.5" />
+        </g>
+      </svg>
+    ),
+
+    pageBelow: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 4a1.5 1.5 0 011.5-1.5h11A1.5 1.5 0 0119 4v8a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 015 12z" />
+          <path d="M12 16.5V22" />
+          <path d="M9.25 19.25h5.5" />
+        </g>
+      </svg>
+    ),
+
+    pageSize: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+          <path d="M14 15H9v-5" />
+          <path d="M16 3h5v5" />
+          <path d="M21 3L9 15" />
+        </g>
+      </svg>
+    ),
+
+    pageTemplate: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4.5 4A1.5 1.5 0 016 2.5h12A1.5 1.5 0 0119.5 4v16a1.5 1.5 0 01-1.5 1.5H6A1.5 1.5 0 014.5 20z" />
+          <path d="M8.5 8h7" />
+          <path d="M8.5 12h7" />
+          <path d="M8.5 16h7" />
+        </g>
+      </svg>
+    ),
+
+    filePlus: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M14.5 2H6.5A1.5 1.5 0 005 3.5v17A1.5 1.5 0 006.5 22h11a1.5 1.5 0 001.5-1.5v-14z" />
+          <path d="M14.5 2v4.5H19" />
+          <path d="M12 11.5v6" />
+          <path d="M9 14.5h6" />
+        </g>
+      </svg>
+    ),
+
+    fileVersions: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 22h1.5a1.5 1.5 0 001.5-1.5v-14L14.5 2h-8A1.5 1.5 0 005 3.5V7" />
+          <path d="M14.5 2v4.5H19" />
+          <path d="M13 16a5 5 0 11-10 0 5 5 0 0110 0z" />
+          <path d="M8 13.5V16l1.75 1" />
+        </g>
+      </svg>
+    ),
+
     // Page view icons
     pages: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 19" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>

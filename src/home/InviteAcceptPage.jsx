@@ -33,6 +33,7 @@ import FinishAccountCard from './FinishAccountCard';
 import { needsAccountFinish } from './finishAccount';
 import { failureReason } from '../utils/failureWords.js';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
+import './lonePage.css';
 
 
 
@@ -342,7 +343,7 @@ export default function InviteAcceptPage() {
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4, flexWrap: 'wrap' }}>
             {phase === 'needs-auth' && (
               <>
-                <button onClick={signIn} style={btnGhost()}>Sign in to continue</button>
+                <button onClick={signIn} style={btnGhost()}>Sign in</button>
                 <button onClick={signUp} style={btnPrimary(accent)}>Create free account</button>
               </>
             )}
@@ -386,7 +387,7 @@ export default function InviteAcceptPage() {
 function btnPrimary(color) {
   return {
     background: color, color: 'var(--accent-text)', border: 0, borderRadius: 6,
-    padding: '6px 14px', height: 30, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+    padding: '6px 14px', height: 32, fontSize: 13, fontWeight: 600, cursor: 'pointer',
     fontFamily: 'inherit',
   };
 }
@@ -394,7 +395,7 @@ function btnPrimary(color) {
 function btnGhost() {
   return {
     background: 'transparent', color: C.ink, border: `1px solid ${C.ruleStrong}`,
-    borderRadius: 6, padding: '6px 12px', height: 30, fontSize: 12, fontWeight: 500,
+    borderRadius: 6, padding: '6px 12px', height: 32, fontSize: 13, fontWeight: 600,
     cursor: 'pointer', fontFamily: 'inherit',
   };
 }
