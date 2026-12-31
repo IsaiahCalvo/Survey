@@ -4,6 +4,7 @@
 // about the rest. What happened is said in one line.
 import { everyRow } from '../../supabase/functions/_shared/suite/everyRow.js';
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
+import { WENT_ON_META } from '../../supabase/functions/_shared/suite/wentOnMeta.js';
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
 import { ARRIVED_IN_META, FILED_AS_META, NO_PROJECT, PLAN_DRAWN_META, PLAN_FROM_META, PLOT_JOB_META, PLOT_WALK_PAGE_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, WALK_PAGES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
@@ -15,6 +16,7 @@ import { pageSentAs } from './sourcePages.js';
 import { markInWalk, pageTitle } from './jobSheets.js';
 import { loadSavedJobCategoryLinks } from './categoryLinks.js';
 import { checklistItems, sharedChecklist } from './typicalChecklists.js';
+import { walkPageId } from './walkthruHandoffRun.js';
 
 /**
  * The Project's current files with their markers, newest first, and the
@@ -146,22 +148,50 @@ export function lockedWords(rows, userId) {
   return `${which}, so nothing was added. ${next}, then send this again.`;
 }
 
+/** The sender's own ids for the pages of a floor. */
+function pageIdsOf(floor, jobId) {
+  if (floor.plotPages) return floor.plotPages.filter(({ nativeId }) => nativeId).map(({ nativeId }) => `${jobId} ${nativeId}`);
+  return Array.from({ length: floor.nativeIds?.length || floor.asset?.page_count || floor.page_count || 1 }, (_, index) => walkPageId(floor, index + 1)).filter(Boolean);
+}
+/** The same of a file here, but for a page that went on to a sheet of its own. A Plot sheet made from a walk's page has the walk's id for it too. */
+const pageIdsIn = (file) => new Set([
+  ...(file.plotJob?.pages || []).map((page) => `${file.plotJob.jobId} ${page?.nativeId}`),
+  ...(file.plotJob ? [String(file.walkPage || '').replace(/^walkthru:/, '')] : Object.values(file.walkPages || {}).flatMap((pages) => Object.entries(pages || {})).filter(([page]) => !file.wentPages?.[page]).map(([, id]) => id)),
+].filter(Boolean));
+
 /**
  * The pages of this walk or job with nothing on them, such as a Schedule, that `files` has no drawing of. Each is known
- * by its whole title ("G06 Cable and other Schedules" is not the page "Schedules") and the job that sent it (KAL-1055).
+ * by the sender's own id for it, or by its whole title ("G06 Cable and other Schedules" is not the page "Schedules") and
+ * the job that sent it (KAL-1055). By its title alone, one renamed since would come in beside the one in Archive.
  */
 function barePages(walk, files) {
   const isPage = (file, title) => [file.name, file.filedAs].some((name) => name && endsWith(name, title) && /(^| - )(\S*\d\S* )?$/.test(wholeName(name).slice(0, -title.length)));
-  const bare = new Set(floorsOf(walk).filter((floor) => !devicesOn(floor).length && !marksOn(floor).length && !pageSentAs(floor.startedAs, files)).map((floor) => pageTitle(wholeName(floor.name)))
-    .filter((title) => title && !files.some((file) => isPage(file, title))));
+  const idsHere = new Set(files.flatMap((file) => [...pageIdsIn(file)]));
+  const ids = new Map();
+  const bare = new Set();
+  for (const part of partsOf(walk)) {
+    for (const floor of part?.floors || []) {
+      const title = pageTitle(wholeName(floor.name));
+      if (!title || devicesOn(floor).length || marksOn(floor).length || pageSentAs(floor.startedAs, files)) continue;
+      const own = pageIdsOf(floor, part?.walk?.id);
+      if (own.some((id) => idsHere.has(id)) || files.some((file) => isPage(file, title))) continue;
+      bare.add(title);
+      ids.set(title, [...(ids.get(title) || []), ...own]);
+    }
+  }
   const jobIds = partsOf(walk).map((part) => part?.walk?.id).filter(Boolean);
-  return { bare, titleOf: (file) => (jobIds.some((id) => file.sentAt?.[id]) ? [...bare].find((title) => isPage(file, title)) || null : null) };
+  const titleOf = (file) => {
+    const has = pageIdsIn(file);
+    return [...bare].find((title) => ids.get(title).some((id) => has.has(id)))
+      || (jobIds.some((id) => file.sentAt?.[id]) ? [...bare].find((title) => isPage(file, title)) || null : null);
+  };
+  return { bare, titleOf };
 }
 
 /**
  * A drawing of this walk or job that its owner put in Archive comes back out when the walk or job is sent again, with
  * what the crew filled in on it: a second one would have each device twice once the first is taken out by hand
- * (KAL-1055). One whose devices are on another drawing here by now stays where it is. Only its owner sees it there.
+ * (KAL-1055). One whose devices are on another drawing here by now stays where it is, unless its page is on none. Only its owner sees it there.
  * One a newer send made is asked about first, unless the person said yes already (`olderSaid`): `older` names those, and
  * nothing is restored.
  * @returns {Promise<{here:object, names:Array<string>, older?:Array<object>}>}  the files with the ones that came back
@@ -184,13 +214,22 @@ export async function bringFromArchive({ supabase, projectId = null, userId, ope
   const isOurs = fromWalk(walk);
   const sent = new Set(floorsOf(walk).flatMap((floor) => [...devicesOn(floor), ...marksOn(floor)]));
   const started = startedIn(walk);
-  const holds = (file) => [...[...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
+  const holds = (file) => [...[...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksHere(file)]
     .filter((id) => sent.has(id)), ...started(file)];
   const linkedTemplates = new Map();
   const put = (await readFiles({ supabase, rows, openDoc, templates, linkedTemplates })).filter((file) => isOurs(file) || titleOf(file));
   const taken = new Set(here.files.filter(isOurs).flatMap(holds));
+  // One that is the very page of this send, on no drawing here, comes back even if one of its devices or marks is on
+  // another page by now: else that page would get a second drawing. A file that doesn't know its pages has no say in it.
+  const sentPages = new Set(partsOf(walk).flatMap((part) => (part?.floors || []).flatMap((floor) => pageIdsOf(floor, part?.walk?.id))));
+  const pagesHere = new Set(here.files.flatMap((file) => [...pageIdsIn(file)]));
+  const pageless = new Set(here.files.filter((file) => isOurs(file) && !pageIdsIn(file).size).flatMap(holds));
+  const isMissingPage = (file, ids) => {
+    const own = [...pageIdsIn(file)].filter((id) => sentPages.has(id));
+    return own.length > 0 && !own.some((id) => pagesHere.has(id)) && !ids.some((id) => pageless.has(id));
+  };
   const back = [];
-  const wanted = (file) => { const ids = holds(file); return ids.length ? !ids.some((id) => taken.has(id)) : Boolean(titleOf(file)); };
+  const wanted = (file) => { const ids = holds(file); return ids.length ? !ids.some((id) => taken.has(id)) || isMissingPage(file, ids) : Boolean(titleOf(file)); };
   const shut = put.filter((file) => file.locked_at && wanted(file));
   if (shut.length) throw new Error(lockedWords(shut, userId));
   const older = olderSaid ? [] : put.filter(wanted);
@@ -204,6 +243,7 @@ export async function bringFromArchive({ supabase, projectId = null, userId, ope
     back.push(file);
     bare.delete(title);
     ids.forEach((id) => taken.add(id));
+    pageIdsIn(file).forEach((id) => pagesHere.add(id));
   }
   if (!back.length) return none;
   const files = [...here.files, ...back].sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0));
@@ -266,7 +306,7 @@ export async function movedDrawings({ supabase, projectId = null, userId = null,
   if (!rows.length) return null;
   const sent = new Set(floorsOf(walk).flatMap((floor) => [...devicesOn(floor), ...marksOn(floor)]));
   const started = startedIn(walk);
-  const holds = (file) => [...[...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksIn(file)]
+  const holds = (file) => [...[...Object.values(file.markers).filter((marker) => marker && !marker.deleted && !marker.deletedAt).map((marker) => marker.suiteId), ...marksHere(file)]
     .filter((id) => sent.has(id)), ...started(file)];
   const taken = new Set(ours.flatMap(holds));
   const cameHere = ({ project_id: at, arrivedIn }) => {
@@ -348,6 +388,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         jobMarks: marksStillHere(handle),
         ownMarks: ownMarksOf(handle),
         markPages: Object.fromEntries((handle.getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.sourceId).map((entry) => [entry.sourceId, entry.pageNumber])),
+        wentPages: handle.getMeta(WENT_ON_META)?.pages || null,
         versions: templateVersions(handle, templates),
       };
     } finally {
@@ -434,10 +475,12 @@ const startedIn = (walk) => {
   return (file) => pages.filter((page) => pageSentAs(page, [file]));
 };
 const marksIn = (file) => Object.keys(file.markPages || {}).map(markInWalk);
+/** Those still on it: a page that went on to a sheet of its own keeps a list of its marks, not the marks. */
+const marksHere = (file) => Object.entries(file.markPages || {}).filter(([, page]) => !file.wentPages?.[page]).map(([id]) => markInWalk(id));
 
 /** The titles of the pages with a device or mark on them, none of which is in these files. */
 function titlesNotIn(files, walk) {
-  const here = new Set(files.flatMap((file) => [...Object.values(file.markers).map((marker) => marker?.suiteId), ...marksIn(file)]));
+  const here = new Set(files.flatMap((file) => [...Object.values(file.markers).map((marker) => marker?.suiteId), ...marksHere(file)]));
   const missing = floorsOf(walk).filter((floor) => {
     if (pageSentAs(floor.startedAs, files)) return false;
     const on = [...devicesOn(floor), ...marksOn(floor)];

@@ -664,15 +664,17 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   };
 }
 
+/** The walk's own id for a page of a floor's plan, by its number in the PDF that goes out. `pageIndexes`: see applyWalkFloorPageOrder. */
+export const walkPageId = (floor, page, pageIndexes) => (floor.nativeIds ? floor.nativeIds[page - 1] : `${floor.copied_from || floor.id}:${pageIndexes ? pageIndexes[page - 1] : page - 1}`);
+
 /**
  * The walk's own id for each page of a drawing here, by its page number here. It is the id Walkthru's job file
  * gives the page, so Plot knows a page it has from the same walk (KAL-1055).
  */
 function walkPagesOf(floor, part, pageIndexes) {
   const count = floor.nativeIds?.length || pageIndexes?.length || (isPicture(floor.asset) ? 1 : Number(floor.page_count ?? floor.asset?.page_count) || 0);
-  const idOf = (page) => (floor.nativeIds ? floor.nativeIds[page - 1] : `${floor.copied_from || floor.id}:${pageIndexes ? pageIndexes[page - 1] : page - 1}`);
   const pages = part.pages || Array.from({ length: count }, (_, index) => [index + 1, index + 1]);
-  const ids = pages.map(([from, to]) => [to, idOf(from)]).filter(([, id]) => id);
+  const ids = pages.map(([from, to]) => [to, walkPageId(floor, from, pageIndexes)]).filter(([, id]) => id);
   return ids.length ? Object.fromEntries(ids) : null;
 }
 
@@ -1047,6 +1049,8 @@ async function sendDrawings({
   homes = null,
   // The version this send put in a drawing's place, else the id itself.
   newestOf = (id) => id,
+  // renameDocument(document, name): a drawing the walk only has another name for now. True once it has it.
+  renameDocument = null,
   // The files its other drawings already are here, by the hash of their bytes (walkSheets.js bytesTaken).
   taken = null,
   // The Categories that only got a new name since it last came (categoryChange.js categoryRenames).
@@ -1197,7 +1201,7 @@ async function sendDrawings({
       name: pdfName(walk.walk?.name, floor, floors.length),
       blob: prepared.blob, nodes: prepared.nodes || [], pageLocations: prepared.pageLocations || [],
     };
-    const parts = place ? await place({ floor, ...whole }) : [whole];
+    const parts = place ? await place({ floor, ...whole, pageIndexes: ordered.pageIndexes }) : [whole];
     for (const part of parts) {
       const markups = part.markups || floor.markups;
       // The walk's own list too: a mark left to Plot's sheet is not put on it, and is still in the walk.
@@ -1222,6 +1226,9 @@ async function sendDrawings({
           console.warn('[suite] could not read tag outlines', outlineError);
         }
       }
+      // Nothing new is drawn, but the walk calls it something else. Where it can't be renamed, it keeps saying the name it came with, or it would look like a name the crew gave it.
+      const newName = part.same && part.document.filedAs && part.filedAs && part.filedAs !== part.document.filedAs ? part.filedAs : null;
+      const oldName = newName && !await renameDocument?.(part.document, newName);
       const doc = part.same ? part.document : await addPdfToProject(file, name, floor, part.document || null, saves.of);
       if (!doc?.id) throw new Error(`Could not add "${name}".`);
       if (sha) takenBytes.set(sha, doc.id);
@@ -1311,7 +1318,7 @@ async function sendDrawings({
               totals.marksChanged += brought?.changed || 0;
               totals.scales += brought?.scales || 0;
             }
-            const filedAs = part.filedAs || (plotPages.length || !part.document ? name : null);
+            const filedAs = oldName ? null : part.filedAs || (plotPages.length || !part.document ? name : null);
             if (filedAs && typeof handle.setMeta === 'function' && handle.getMeta?.(FILED_AS_META) !== filedAs) handle.setMeta(FILED_AS_META, filedAs);
             if (plotPages.length && typeof handle.setMeta === 'function') {
               const before = handle.getMeta?.(PLOT_JOB_META);
