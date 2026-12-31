@@ -1409,6 +1409,8 @@ export function createKeyboardViewportController(options = {}) {
     const at = [...rooms.keys()].map((el) => [el, el.scrollTop]);
     at.forEach(([el]) => dropRoom(el));
     applyRooms(inset);
+    const field = activeEditable();
+    if (desktop || inPhoneWindow(field)) applyFieldRooms(field, inset);
     at.forEach(([el, top]) => { if (rooms.has(el)) el.scrollTop = top; });
     reveal();
   };

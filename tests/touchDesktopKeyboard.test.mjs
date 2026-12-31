@@ -472,3 +472,61 @@ test('the desktop CSS: page scroll room and list room, only in the desktop layou
   // Nothing in it reads the inset itself: what moves is room, not chrome.
   assert.doesNotMatch(block, /--keyboard-inset/);
 });
+
+test('an iPad turned while typing: a short list keeps its room, and the field stays over the keys (KAL-1018)', () => {
+  const t = createFakeTablet({ height: 1180 });
+  const { win } = t;
+  win.innerWidth = 820;
+  const vars = new Map();
+  let bottom = 1140; // the panel's foot
+  let top = 0;
+  const room = () => parseFloat(vars.get('--keyboard-room')) || 0;
+  const list = {
+    computed: { overflowY: 'auto', boxSizing: 'border-box' },
+    style: { setProperty: (k, v) => vars.set(k, v), removeProperty: (k) => vars.delete(k) },
+    // Four rows: only the keyboard's room makes it a list that scrolls.
+    get clientHeight() { return bottom - 120; },
+    get scrollHeight() { return Math.max(this.clientHeight, 500 + room()); },
+    get scrollTop() { top = Math.min(top, this.scrollHeight - this.clientHeight); return top; },
+    set scrollTop(value) { top = Math.max(0, Math.min(Math.round(value), this.scrollHeight - this.clientHeight)); },
+    children: [], isConnected: true, parentElement: null,
+    closest: () => null, querySelector: () => null, getClientRects: () => [{}],
+    // A browser lays the list out here, and a list grown shorter goes up.
+    getBoundingClientRect: () => { void list.scrollTop; return { top: 120, bottom, height: bottom - 120 }; },
+    setAttribute() {}, removeAttribute() {},
+  };
+  const field = fakeInput({
+    parentElement: list,
+    getAttribute: () => null,
+    getBoundingClientRect: () => ({ top: 540 - list.scrollTop, bottom: 564 - list.scrollTop, height: 24 }),
+  });
+  field.ownerDocument = win.document;
+  win.document.activeElement = field;
+  let frames = [];
+  let now = 0;
+  win.performance = { now: () => now };
+  win.requestAnimationFrame = (fn) => { frames.push(fn); return frames.length; };
+  const run = (count) => { for (let i = 0; i < count; i += 1) { now += 16; const due = frames; frames = []; due.forEach((fn) => fn(now)); } };
+  const controller = createKeyboardViewportController({ window: win, root: t.root, desktop: true });
+  t.keyboard(318);
+  run(60);
+  assert.equal(list.scrollTop, 0, 'upright, the field is well over the keys');
+
+  win.innerWidth = 1180;
+  win.innerHeight = 820;
+  bottom = 780;
+  t.visualViewport.height = 820 - 318;
+  t.listeners.get('resize')();
+  // The keyboard says how tall it is now a moment after the window has turned.
+  run(5);
+  t.keyboard(1180 - 412);
+  let lowest = 0;
+  for (let i = 0; i < 120; i += 1) {
+    run(1);
+    assert.ok(list.scrollTop >= lowest, `the list jumped back from ${lowest} to ${list.scrollTop}`);
+    lowest = list.scrollTop;
+  }
+  assert.equal(room(), 780 - 412);
+  assert.ok(field.getBoundingClientRect().bottom <= 412, `the field ends at ${field.getBoundingClientRect().bottom}`);
+  controller.dispose();
+});
