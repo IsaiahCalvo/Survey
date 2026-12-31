@@ -67,7 +67,7 @@ export function SheetRow({ label, className = '', children }) {
 
 /** One colour circle - the HeroUI swatch (src/styles/swatches.css): chosen =
     its own colour as the ring, and a check. Never gold. */
-function SheetSwatch({ color, chosen, label, onPick, ...rest }) {
+function SheetSwatch({ color, chosen, label, onPick, glyph = null, ...rest }) {
   return (
     <button
       type="button"
@@ -82,9 +82,10 @@ function SheetSwatch({ color, chosen, label, onPick, ...rest }) {
     >
       <span
         className={`hero-swatch__fill${needsSwatchHairline(color) ? ' has-hairline' : ''}${whiteSwatchEdge(color)}`}
-        style={{ background: color }}
+        style={{ background: glyph ? 'var(--tool-sheet-well)' : color }}
       >
-        {chosen && (
+        {glyph}
+        {chosen && !glyph && (
           <span className="hero-swatch__check" style={{ color: swatchCheckInk(color) }} aria-hidden="true">
             <ChosenCheck size={12} />
           </span>
@@ -94,12 +95,14 @@ function SheetSwatch({ color, chosen, label, onPick, ...rest }) {
   );
 }
 
-/** A few set colours beside a row's label, and no custom one (a note's five). */
-export function SheetPlainSwatches({ colors, value, ariaLabel, onPick }) {
+/** A few set colours beside a row's label, and no custom one (a note's five).
+    `even` spreads them over the whole row. One that is no plain colour (none,
+    same as the line) has a `value` of its own and a `glyph` in the circle. */
+export function SheetPlainSwatches({ colors, value, ariaLabel, onPick, even = false }) {
   return (
-    <div className="mobile-tool-sheet__swatches is-few" role="group" aria-label={ariaLabel}>
-      {colors.map(({ color, label, props }) => (
-        <SheetSwatch key={color} color={color} chosen={color === value} label={label} onPick={() => onPick(color)} {...props} />
+    <div className={`mobile-tool-sheet__swatches${even ? '' : ' is-few'}`} role="group" aria-label={ariaLabel}>
+      {colors.map(({ color, value: own = color, label, glyph, props }) => (
+        <SheetSwatch key={own} color={color} chosen={own === value} label={label} glyph={glyph} onPick={() => onPick(own)} {...props} />
       ))}
     </div>
   );

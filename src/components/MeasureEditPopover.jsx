@@ -48,6 +48,8 @@ import {
 import { defaultMeasurePrecision, displayForScaleUnit } from '../utils/measure/measureFormat.js';
 import ValueSelect from './ValueSelect.jsx';
 import Icon from '../Icons';
+import usePhoneLayout from '../hooks/usePhoneLayout.js';
+import MeasureEditSheet from '../mobile/MeasureEditSheet.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import {
   DIMENSION_CAPTION_PLACES,
@@ -76,11 +78,19 @@ const SEGMENT_PLACE_TIPS = Object.freeze({
   above: 'Each side\u2019s length beside the side',
 });
 
+/** In a swatch's circle: the line's own colour, or none at all. */
+const LineGlyph = ({ color, slash = false }) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" focusable="false">
+    <path d={slash ? 'M3 13L13 3' : 'M2 8H14'} />
+  </svg>
+);
+
 // Add / Edit scale opens Set page scale in a short form. Loaded on first use,
 // so the card (and the selection bar that holds it) stays light.
 const MeasureScaleDialog = lateDialog(() => import('./MeasureScaleDialog.jsx'), 'Set scale').Component;
 
 export default function MeasureEditPopover({ measure, onPatch, onClose, side = 'below', tip, tipSide = 'below' }) {
+  const phone = usePhoneLayout();
   const mark = measure?.mark || null;
   const scale = measure?.scale || null;
   const kind = getMeasureKind(mark);
@@ -230,7 +240,8 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
 
   // The app's dismiss rules: a press outside closes it (keeping what was
   // typed), Escape closes it (dropping what was typed).
-  useEffect(() => watchLightPopover({
+  // The phone's drawer has its own ways out (PhoneSheet).
+  useEffect(() => (phone ? undefined : watchLightPopover({
     // The Scale drop-down's list is portalled to <body>: a pick there is inside,
     // and so is the Add / Edit scale dialog (and its drop-downs).
     contains: (target) => Boolean(target?.closest?.('[data-measure-edit-popover], [data-selection-quick-measure], .measure-edit__scale-menu, [data-measure-scale-dialog], .measure-scale__menu')),
@@ -240,7 +251,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
       else commitTyped();
       onClose?.();
     },
-  }), [commitTyped, onClose, scaleEditor]);
+  })), [commitTyped, onClose, phone, scaleEditor]);
 
   const fieldKeyDown = (event, commit, reset) => {
     if (event.key === 'Enter') {
@@ -326,6 +337,102 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
   }, [side, preview, usesDepth, isDim]);
 
   if (!mark || !kind) return null;
+  const scaleWindow = scaleEditor && (
+    <Suspense fallback={null}>
+      <MeasureScaleDialog
+        pageNumber={1}
+        markMode={scaleEditor.index >= 0 ? 'edit' : 'add'}
+        editIndex={scaleEditor.index}
+        currentScale={scaleEditor.scale}
+        onApply={(next) => {
+          setScaleEditor(null);
+          setCustomScales(loadCustomMeasureScales());
+          if (next) onPatch?.({ ownScale: { ...next }, pageScale: scale });
+        }}
+        onCalibrate={() => {}}
+        onCancel={() => setScaleEditor(null)}
+      />
+    </Suspense>
+  );
+  if (phone) {
+    return (
+      <>
+        <MeasureEditSheet
+          // Add scale is a drawer too: one at a time.
+          open={!scaleEditor}
+          preview={preview}
+          stroke={mark.stroke || '#ff0000'}
+          label={{
+            ref: labelRef,
+            value: labelDraft,
+            max: MEASURE_LABEL_MAX_CHARS,
+            type: setLabelDraft,
+            commit: commitLabel,
+            keyDown: (event) => fieldKeyDown(event, commitLabel, () => setLabelDraft(savedLabel)),
+          }}
+          depth={usesDepth ? {
+            ref: depthRef,
+            value: depthDraft,
+            unit,
+            type: setDepthDraft,
+            commit: commitDepth,
+            keyDown: (event) => fieldKeyDown(event, commitDepth, () => setDepthDraft(measureDepthText(savedDepth))),
+          } : null}
+          leader={isDim ? { ref: leaderRef, value: leaderDraft, type: setLeaderDraft, commit: commitLeader, keyDown: leaderKeyDown } : null}
+          lines={fields.map((field) => ({
+            id: field,
+            name: MEASURE_FIELD_NAMES[field],
+            on: shown.includes(field),
+            disabled: field === 'label' && !normalizeMeasureLabelText(labelDraft),
+            toggle: () => toggleField(field),
+          }))}
+          scale={scaleOptions ? {
+            value: scaleValue,
+            name: scaleOptions.find((option) => option.value === scaleValue)?.label,
+            options: scaleOptions,
+            pick: pickScale,
+            add: () => setScaleEditor({ scale: ownScale || scale || null, index: -1 }),
+            edit: ownCustom >= 0 ? () => setScaleEditor({ scale: customScales[ownCustom], index: ownCustom }) : null,
+          } : null}
+          segments={segmentPlace ? {
+            value: segmentPlace,
+            options: SEGMENT_CAPTION_PLACES.map((value) => ({ value, label: SEGMENT_PLACE_NAMES[value], ariaLabel: SEGMENT_PLACE_TIPS[value] })),
+            pick: (value) => onPatch?.({ segmentCaptions: value }),
+          } : null}
+          place={isDim ? {
+            value: captionPlace,
+            options: DIMENSION_CAPTION_PLACES.map((value) => ({ value, label: CAPTION_PLACE_NAMES[value] })),
+            pick: (value) => onPatch?.({ captionPlace: value }),
+          } : null}
+          size={{
+            px: size,
+            options: MEASURE_CAPTION_SIZES.map((option) => ({ value: option.px, label: option.name })),
+            pick: (px) => onPatch?.({ captionSize: px }),
+          }}
+          pt={isDim ? { ref: ptRef, saved: savedPt, value: ptDraft, type: setPtDraft, commit: commitPt, keyDown: ptKeyDown } : null}
+          look={isDim ? {
+            color: captionStyle.color,
+            bg: captionStyle.bg,
+            bgOpacity: captionStyle.bgOpacity,
+            bgOpacities: DIMENSION_CAPTION_BG_OPACITIES,
+            colors: [
+              { color: mark.stroke || '#ff0000', value: 'auto', label: 'Same as the line', glyph: <LineGlyph color={mark.stroke || '#ff0000'} /> },
+              ...DIMENSION_CAPTION_TEXT_COLORS.map((option) => ({ color: option.color, label: `${option.label} text` })),
+            ],
+            bgs: [
+              { color: '#8c8c8e', value: 'none', label: 'No background', glyph: <LineGlyph color="var(--text-3)" slash /> },
+              ...DIMENSION_CAPTION_BG_COLORS.map((option) => ({ color: option.color, label: `${option.label} background` })),
+            ],
+            pickColor: (value) => onPatch?.({ captionColor: value === 'auto' ? null : value }),
+            pickBg: (value) => onPatch?.({ captionBg: value === 'none' ? null : value }),
+            pickBgOpacity: (value) => onPatch?.({ captionBgOpacity: value }),
+          } : null}
+          onClose={() => { commitTyped(); onClose?.(); }}
+        />
+        {scaleWindow}
+      </>
+    );
+  }
   return (
     <div
       ref={cardRef}
@@ -452,23 +559,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
           </div>
         </div>
       )}
-      {scaleEditor && (
-        <Suspense fallback={null}>
-        <MeasureScaleDialog
-          pageNumber={1}
-          markMode={scaleEditor.index >= 0 ? 'edit' : 'add'}
-          editIndex={scaleEditor.index}
-          currentScale={scaleEditor.scale}
-          onApply={(next) => {
-            setScaleEditor(null);
-            setCustomScales(loadCustomMeasureScales());
-            if (next) onPatch?.({ ownScale: { ...next }, pageScale: scale });
-          }}
-          onCalibrate={() => {}}
-          onCancel={() => setScaleEditor(null)}
-        />
-        </Suspense>
-      )}
+      {scaleWindow}
       {segmentPlace && (
         <div className="measure-edit__sizes measure-edit__sizes--stack" role="group" aria-label="Segment captions">
           <span className="measure-edit__name" aria-hidden="true">Segment captions</span>
