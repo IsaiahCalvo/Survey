@@ -622,8 +622,11 @@ html[data-focus-ring='keyboard'] .auth-form-group input:focus-visible {
   .auth-forgot-link {
     display: inline-flex;
     align-items: center;
+    box-sizing: border-box;
     min-height: 44px;
-    padding: 0 4px;
+    /* The reach hangs above the row, clear of the field; the 8px sets the
+       words back on the label's line. */
+    padding: 8px 4px 0;
     margin: -14px -4px -6px;
   }
 
@@ -646,6 +649,8 @@ html[data-focus-ring='keyboard'] .auth-form-group input:focus-visible {
     align-items: center;
     min-height: 44px;
     vertical-align: middle;
+    /* The reach takes no room: the lines keep one even gap. */
+    margin-block: -13px;
   }
 
   .auth-footer {
