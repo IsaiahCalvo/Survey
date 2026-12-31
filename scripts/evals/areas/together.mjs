@@ -34,6 +34,18 @@ export default [
       await b.context().setOffline(false); const met = await same(t, a, b, 45000); return t.share({ 'same screens': met != null, 'four marks': (await t.marks(a)).length === 4 && (await t.marks(b)).length === 4 });
     },
   },
+  {
+    name: 'one person, one file in two tabs: online, with no signal, and one tab closed before the signal is back', kind: 'works',
+    async run(t) {
+      const me = await t.makeUser('together-tabs'); const doc = await t.makeDoc(me, { name: `Tabs ${Date.now() % 1e6}.pdf` }); const checks = {};
+      const a = await t.openWindow({ user: me }); await t.openDoc(a, doc); const b = await a.context().newPage(); await t.openDoc(b, doc); await t.wait(2500);
+      await t.draw(a, 'r', [0.1, 0.1, 0.2, 0.2]); checks['shows in the other tab'] = (await same(t, a, b)) != null; await t.idle(a);
+      await a.context().setOffline(true); await t.wait(600); await t.draw(a, 'o', [0.4, 0.1, 0.5, 0.2]); await t.draw(b, 'p', [0.6, 0.1, 0.7, 0.2]); await t.idle(a); await t.idle(b);
+      checks['with no signal both tabs keep their marks'] = (await t.marks(a)).length >= 2 && (await t.marks(b)).length >= 2; checks['and show each other their marks'] = (await same(t, a, b, 6000)) != null && (await t.marks(a)).length === 3;
+      await b.close({ runBeforeUnload: false }); await a.context().setOffline(false); const all = await t.until(async () => (await t.marks(a)).length === 3, 45000, 200); checks['the closed tab’s mark is not lost'] = all != null;
+      await t.idle(a); await t.settled(doc, 9000); const other = await t.openWindow({ user: me }); await t.openDoc(other, doc); await t.wait(1500); checks['all three on another computer'] = (await t.marks(other)).length === 3; return t.share(checks);
+    },
+  },
   // Both people do as they like, at once, on the same pages; one loses the signal for a while.
   ...(process.env.SEED ? process.env.SEED.split(',').map(Number) : [1, 2]).flatMap((seed) => [false, true].map((offline) => ({
     name: `both do anything in any order${offline ? ', one with no signal for a while' : ''}: all pages end the same (seed ${seed})`, kind: 'works',
