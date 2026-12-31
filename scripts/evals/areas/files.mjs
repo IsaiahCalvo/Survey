@@ -243,9 +243,9 @@ export default [
       const act = async (item) => { await t.button(page, 'Page 1').click({ button: 'right' }); await t.wait(250); await page.getByRole('menuitem', { name: item, exact: true }).filter({ visible: true }).first().click(); await t.wait(2200); };
       await act('Mirror horizontally'); const flipped = colours(await sheet(1).screenshot()); checks[`mirrored (${flipped.at.map((v) => v.toFixed(2))})`] = all(flipped) && near(flipped.at[0], 0.75, 0.01); await act('Mirror horizontally');
       await act('Rotate right'); const box = await sheet(1).boundingBox(); const seen = { x: box.x, y: box.y, width: box.width, height: 880 - box.y }; const turned = colours(await page.screenshot({ clip: seen })); turned.at[1] *= seen.height / box.height; // a picture of the whole sheet would make the window taller, and the sheet fit anew
-      checks[`turned (${turned.at.map((v) => v.toFixed(2))})`] = turned.parts.every((v) => near(v, 0.025 * box.height / seen.height, 0.004)) && near(turned.at[0], 0.575, 0.01) && near(turned.at[1], 0.25, 0.01); await t.button(page, 'Pages').click(); await t.wait(500);
+      checks[`turned (${turned.at.map((v) => v.toFixed(2))})`] = turned.parts.every((v) => near(v, 0.025 * box.height / seen.height, 0.004)) && near(turned.at[0], 0.575, 0.01) && near(turned.at[1], 0.25, 0.01); await t.button(page, 'Pages').click(); await t.wait(1500);
       const over = await t.at(page, 0.575, 0.25); await page.mouse.move(over.x, over.y); await page.keyboard.down('Control'); for (let i = 0; i < 20; i += 1) { await page.mouse.wheel(0, -120); await t.wait(40); } await page.keyboard.up('Control'); await t.wait(2500);
-      const close = colours(await page.screenshot({ clip: { x: over.x - 40, y: over.y - 40, width: 80, height: 80 } })); await t.picture(page, 'files-signed-close'); checks[`close up (${close.parts.map((v) => v.toFixed(2))})`] = close.parts[0] > 0.97;
+      const close = colours(await page.screenshot({ clip: { x: over.x - 40, y: over.y - 40, width: 80, height: 80 } })); await t.picture(page, `files-signed-close${close.parts[0] > 0.97 ? '' : '-wrong'}`); checks[`close up (${close.parts.map((v) => v.toFixed(2))})`] = close.parts[0] > 0.97;
       await t.settled(doc).catch(() => {}); return t.share(checks);
     },
   },
