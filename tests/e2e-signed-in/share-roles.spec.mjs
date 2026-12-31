@@ -1,6 +1,6 @@
 // Share and roles, signed in, on a desktop and a tablet viewport.
 //
-// Project menu: Share, Delete and Add member are enabled for the owner and
+// Project menu: Share and Delete are enabled for the owner and
 // greyed (aria-disabled, with the "Only the project owner can do this" reason)
 // for an editor or viewer of the shared project — canManageProject in
 // src/home/projectFilePermissions.js (PRs #1071, #1093). The server side of the
@@ -15,7 +15,7 @@ import { dragPage, tool } from '../../debug/scenarios/test-plan/tp-actions.mjs';
 import { E2E_ACCOUNTS, E2E_DOCUMENT, E2E_PROJECT } from './accounts.mjs';
 import { adminClient, expect, openSampleDocument, signIn, test } from './helpers.mjs';
 
-const OWNER_ONLY = ['Share', 'Delete', 'Add member'];
+const OWNER_ONLY = ['Share', 'Delete'];
 
 const VIEWPORTS = {
   desktop: { viewport: { width: 1280, height: 800 } },
@@ -39,7 +39,7 @@ async function openProjectMenu(page) {
   } else {
     await row.click({ button: 'right' });
   }
-  const menu = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Add member' }) });
+  const menu = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Manage team' }) });
   await expect(menu).toBeVisible();
   return menu;
 }
@@ -71,7 +71,7 @@ for (const [device, use] of Object.entries(VIEWPORTS)) {
 
     for (const key of ['owner', 'editor', 'viewer']) {
       const owner = key === 'owner';
-      test(`${key}: project Share/Delete/Add member are ${owner ? 'enabled' : 'disabled'}`, async ({ page }) => {
+      test(`${key}: project Share and Delete are ${owner ? 'enabled' : 'disabled'}`, async ({ page }) => {
         await signIn(page, E2E_ACCOUNTS[key]);
         await openProjects(page);
         const menu = await openProjectMenu(page);
@@ -86,7 +86,7 @@ for (const [device, use] of Object.entries(VIEWPORTS)) {
           }
         }
         // Read-only items stay available to everyone.
-        await expect(menu.getByRole('menuitem', { name: 'Get link' })).toBeVisible();
+        await expect(menu.getByRole('menuitem', { name: 'Manage team' })).toBeVisible();
         await page.keyboard.press('Escape');
       });
     }

@@ -114,11 +114,34 @@ test('another folder: walk in, step back, and a list of sites takes no file', as
   assert.equal(w.seen.saved[0].place, 'jobs');
 });
 
-test('the app’s own folder not made yet opens the one over it', async () => {
-  const w = open({ browse: async (place) => { if (place.id === 'survey') throw refuse('gone'); return []; } });
+test('the app’s own folder not made yet: the list shows what is beside it, and the file still goes there', async () => {
+  const w = open({ browse: async (place) => { if (place.id === 'survey') throw refuse('gone'); return place.id === null || place.id === 'top' || place.title === 'OneDrive' ? [{ title: 'Jobs', id: 'jobs', save: true }] : []; } });
   await tick();
-  await w.press(w.at('[data-line="place"] button'));
-  assert.equal(w.way(), 'OneDrive');
+  await w.press(w.at('[aria-label="Change folder"]'));
+  for (let i = 0; i < 4; i += 1) await tick();
+  assert.equal(w.way(), 'OneDrive › Survey', 'looking picks nothing');
+  assert.equal(w.at('.save-drive__row').textContent, 'Jobs');
+  await w.press(w.at('.save-drive__row'));
+  await tick();
+  assert.equal(w.way(), 'OneDrive › Jobs');
+});
+
+test('words that are no link are answered in the window, and never sent', async () => {
+  const asked = [];
+  const w = open({ openLink: async (url) => { asked.push(url); return { title: 'Shared', id: 'shared', save: true }; } });
+  await tick();
+  const field = w.at('[aria-label="Shared folder link"]');
+  const go = async (words) => {
+    field.value = words;
+    field.form.dispatchEvent(new w.dom.window.Event('submit', { bubbles: true, cancelable: true }));
+    for (let i = 0; i < 4; i += 1) await tick();
+  };
+  assert.equal(field.form.noValidate, true, 'the browser shows no bubble of its own');
+  await go('the plans folder');
+  assert.deepEqual(asked, []);
+  assert.equal(w.said(), 'That isn’t a link. Copy it from the folder’s Share menu.');
+  await go('1drv.ms/f/abc');
+  assert.deepEqual(asked, ['https://1drv.ms/f/abc']);
 });
 
 test('not connected: the one button connects, and what was typed stays', async () => {

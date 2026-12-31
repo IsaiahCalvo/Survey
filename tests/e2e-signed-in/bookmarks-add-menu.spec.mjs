@@ -8,7 +8,7 @@ test('the Add bookmark menu is full width and its fields take typing', async ({ 
   await openSampleDocument(page);
   await page.getByRole('button', { name: 'Bookmarks', exact: true }).filter({ visible: true }).first().click();
   await page.getByRole('button', { name: 'Add bookmark' }).filter({ visible: true }).first().click();
-  const name = page.getByPlaceholder('Bookmark name');
+  const name = page.getByRole('textbox', { name: 'Bookmark name' });
   await expect(name).toBeVisible();
   const menuWidth = await name.evaluate((el) => el.closest('[style*="absolute"]').getBoundingClientRect().width);
   expect(menuWidth).toBeGreaterThan(200);

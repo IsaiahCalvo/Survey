@@ -83,7 +83,7 @@ test.describe('desktop', () => {
       await expect(dialog).toBeVisible();
       await dialog.getByRole('tab', { name: 'Type' }).click();
       await page.locator('[data-signature-name]').fill('Pat Lee');
-      await page.locator('[data-signature-font="serif"]').click();
+      await page.locator('[data-signature-font="neat"]').click();
       await page.locator('[data-signature-title]').fill('Typed');
       await dialog.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(page.locator('[data-signature-id]')).toHaveCount(2);

@@ -93,6 +93,9 @@ import useMenuExit from '../hooks/useMenuExit.js';
 /* A whole-pixel line: at the page's 1.4 the row came to 61.58px, and the
    opaque name cell then rounded over the 1px line under some rows. */
 const rowNameStyle = { fontWeight: 600, fontSize: 13, lineHeight: '18px', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' };
+/* Two lines before a name is cut: with the preview open the column holds about
+   22 letters, and a drawing's name says its floor and trade at the end. */
+const rowNameTwoLines = { ...rowNameStyle, whiteSpace: 'normal', overflowWrap: 'anywhere', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2 };
 
 const ledgerHeader = {
   background: 'var(--ink-700)',
@@ -1364,7 +1367,8 @@ export default function DocumentsLedger({
   const searchLabel = tagsReady ? 'Search documents and labels' : 'Search documents';
   const actions = (
     <>
-      <div className="documents-mobile-search-actions hub-mobile-search-actions">
+      {/* A phone's empty page has its one New / Import button in the middle. */}
+      {(mapped.length > 0 || sharedViewPending) && <div className="documents-mobile-search-actions hub-mobile-search-actions">
         <Search label={searchLabel} placeholder="Search" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" width="100%" />
         {mobileSortControl}
         {(onSuiteImport || onUpload) && (
@@ -1372,7 +1376,7 @@ export default function DocumentsLedger({
             {uploadBusy ? uploadButtonBody : <><Icon name="plus" size={12} />{onSuiteImport ? 'New / Import' : 'New'}</>}
           </button>
         )}
-      </div>
+      </div>}
       <div className="documents-desktop-search">
         <Search label={searchLabel} placeholder="Search documents" value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button, [data-sheet-register-export]" />
       </div>
@@ -1946,7 +1950,7 @@ export default function DocumentsLedger({
                       {showReviewLine || showSheetLine ? (
                         <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                           <span style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-                            <span style={rowNameStyle}>{d.name}</span>
+                            <span style={density === 'compact' ? rowNameStyle : rowNameTwoLines}>{d.name}</span>
                             {rowBadges(d)}
                           </span>
                           {showSheetLine && <SheetLine info={infoById.get(d.id)} openItems={openItemsOf(d.id)} />}
@@ -1954,7 +1958,7 @@ export default function DocumentsLedger({
                         </div>
                       ) : (
                         <>
-                          <span style={rowNameStyle}>{d.name}</span>
+                          <span style={density === 'compact' ? rowNameStyle : rowNameTwoLines}>{d.name}</span>
                           {rowBadges(d)}
                         </>
                       )}
@@ -2068,7 +2072,7 @@ export default function DocumentsLedger({
                 <button onClick={() => setPreviewOpen(false)} aria-label="Close preview" {...tip('Close preview')} className="hub-icon-btn"><Icon name="close" size={13} /></button>
               </div>
               <div className="documents-preview-body slim-scroll">
-              <div style={{ fontSize: 15, fontWeight: 700, flex: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{previewDoc.name}</div>
+              <div className="hub-preview-name">{previewDoc.name}</div>
               <div className="meta" style={{ marginTop: 4, fontSize: 12, flex: 'none', overflowWrap: 'anywhere' }}>
                 {[previewDoc.project === 'Sandbox' ? null : previewDoc.project, previewDoc.size, previewDoc.pages != null ? countLabel(previewDoc.pages, 'page') : null, previewDoc.rev || null].filter(Boolean).join(' · ')}
               </div>
@@ -2153,8 +2157,9 @@ export default function DocumentsLedger({
                 icon="doc"
                 line="No documents yet"
                 description={onUpload ? "Upload a PDF to start marking it up." : "Nothing has been shared with you yet."}
-                actionIcon={onSuiteImport ? 'plus' : 'upload'}
-                actionLabel={onSuiteImport ? 'New / Import' : onUpload ? 'Upload PDF' : undefined}
+                actionIcon={uploadBusy ? null : onSuiteImport ? 'plus' : 'upload'}
+                actionLabel={!onSuiteImport && !onUpload ? undefined : uploadBusy ? uploadButtonBody : onSuiteImport ? 'New / Import' : 'Upload PDF'}
+                actionProps={{ 'data-home-new': 'phone', disabled: uploadBusy, 'aria-haspopup': onSuiteImport ? 'dialog' : undefined }}
                 onAction={() => onSuiteImport ? openNewImport() : onUpload?.()}
                 {...sampleAction}
               />
@@ -2320,16 +2325,18 @@ export default function DocumentsLedger({
             // sheet (team, review status and owner, dates, labels), which
             // nothing opened before (2318 tester pass).
             // The rest is the one row menu of all three apps, in its order
-            // (KAL-1001). PDF tools and Lock are Survey's own.
+            // (KAL-1001), with a line between the kinds of job (KAL-1076). PDF tools and Lock are Survey's own.
             ...(onOpenDocument ? [{ label: 'Open', onClick: () => onOpenDocument(doc.raw) }] : []),
             ...(isPhoneLayout() ? [{ label: 'Details', onClick: () => showDocumentDetails(doc) }] : []),
             { label: 'Rename', reason: manageSelectionBlock([doc.raw], user?.id, 'rename'), onClick: () => setRenameTarget(doc.raw) },
             ...(registerOn ? [{ label: 'Edit details…', onClick: () => { setDocMenu(null); setDetailsTarget(doc.id); } }] : []),
+            { separator: true, key: 'line-copies' },
             ...(onDuplicate ? [{ label: 'Duplicate', reason: duplicateSelection([doc.raw], user?.id).reason, onClick: () => duplicateDocument(doc.raw) }] : []),
             { label: 'Copy', onClick: () => setClipboardDoc(doc.raw) },
             { label: 'Paste', disabled: !clipboardDoc, onClick: () => clipboardDoc && onDuplicate && onDuplicate([clipboardDoc], projectNameById.has(doc.raw?.project_id) ? doc.raw.project_id : null) },
             ...(onPdfTools ? [{ label: 'PDF tools…', onClick: () => onPdfTools([doc.raw]) }] : []),
             ...(tagsReady ? [{ label: doc.tags.length ? 'Edit labels…' : 'Add label…', onClick: () => openTags([doc], docMenu.rect || (docMenu.point ? { left: docMenu.point.x, right: docMenu.point.x, top: docMenu.point.y, bottom: docMenu.point.y } : null)) }] : []),
+            { separator: true, key: 'line-send' },
             ...(homeDownloadOn && onOpenDocument && canDownloadDoc(doc.raw) ? [{
               label: 'Export PDF',
               onClick: () => { requestHomeDownload(doc.raw.id); onOpenDocument(doc.raw); },
@@ -2339,6 +2346,7 @@ export default function DocumentsLedger({
               { label: 'Send to Plot', onClick: () => onSendDocument(doc.raw, 'plot') },
             ] : []),
             { label: 'Invite people or copy link…', reason: manageSelectionBlock([doc.raw], user?.id, 'share'), onClick: () => onShare && onShare([doc.raw]) },
+            { separator: true, key: 'line-place' },
             ...(onMoveCopy ? [
               { label: 'Move to project…', reason: moveBlock([doc.raw]), onClick: () => startTransfer('move', [doc.raw]) },
               { label: 'Copy to project…', reason: cloudDocumentSelectionBlock([doc.raw], user?.id), onClick: () => startTransfer('copy', [doc.raw]) },

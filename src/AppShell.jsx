@@ -7309,7 +7309,7 @@ export default function App({ devPreviewReturnTab = null }) {
             authReady={!authLoading}
             onSignIn={() => { setGuestChoseSignIn(true); setShowAuthModal(true); }}
           />
-          <GuestBadge user={user} onLeave={() => { authSignOut?.(); }} />
+          {isNarrowShell ? null : <GuestBadge user={user} onLeave={() => { authSignOut?.(); }} />}
         </Suspense>
       ) : null}
       <AuthModal
@@ -7369,7 +7369,7 @@ export default function App({ devPreviewReturnTab = null }) {
       />}
       {/* Nightly 'stamp-tool': Drawboard's Stamp card (the Text group's Stamp button opens it). */}
       {viewerWasShown && <StampPickerCard enabled={Boolean(isViewerVisible && isFeatureOn('stamp-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} />}
-      {viewerWasShown && <SignatureCard enabled={Boolean(isViewerVisible && isFeatureOn('signature-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} userId={user?.id || null} />}
+      {viewerWasShown && <SignatureCard enabled={Boolean(isViewerVisible && isFeatureOn('signature-tool'))} phone={Boolean(isMobileViewer)} tip={chromeTip} userId={user?.id || null} userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ''} />}
       {/* Nightly 'insert-image': a picture pasted from the clipboard becomes an image mark. */}
       <InsertImagePasteHost enabled={Boolean(isViewerVisible && isFeatureOn('insert-image'))} />
 

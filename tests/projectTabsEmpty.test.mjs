@@ -42,6 +42,8 @@ test('Clear search works on the first press, while the search field is still in 
 
 test('the photo bar stands while the photos load, over grey tiles of the real size, with no "0 of 0"', () => {
   assert.match(photos, /const empty = !data\.loading && !data\.photos\.length;/);
-  assert.match(photos, /\{data\.loading \? '' : `\$\{shown\.length\} of /);
+  assert.match(photos, /\{data\.loading \? '' : filterIsEmpty\(filter\) \?/);
+  // "3 photos" when nothing is filtered, "2 of 3" when a filter leaves some out.
+  assert.match(photos, /: `\$\{shown\.length\} of \$\{data\.photos\.length - hidden\.size\}`/);
   assert.match(photos, /<Skeleton label="Loading photos…" className="photo-grid"[\s\S]{0,160}aspectRatio: '4 \/ 3'/);
 });

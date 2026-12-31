@@ -4,6 +4,7 @@ import {
   ALL_RESIZE_HANDLES,
   CORNER_RESIZE_HANDLES,
   getAdaptiveSelectionHandleSpec,
+  loneGrabberOutset,
   getHandleZoomScale,
   getSelectionHandleVisualMetrics,
 } from '../src/utils/selectionHandleVisibility.js';
@@ -108,4 +109,13 @@ test('getHandleZoomScale is linear and keeps the zoom-out cap', () => {
   assert.equal(getHandleZoomScale(2), 2);
   assert.equal(getHandleZoomScale(40), 3);
   assert.equal(getHandleZoomScale(NaN), 1);
+});
+
+test("a small mark's one grabber stands off its corner, and grows out from it with no jump (KAL-1076)", () => {
+  const at = (side) => loneGrabberOutset({ boxWidth: side, boxHeight: side, cornerR: 8, minGap: 4 });
+  assert.equal(at(20), 0);
+  assert.ok(Math.abs(at(17) - 3) < 1e-9);
+  // From here the dot's edge only touches the corner: the mark is all in view.
+  assert.ok(Math.abs(at(10) - 8 * Math.SQRT1_2) < 1e-9);
+  assert.equal(loneGrabberOutset({ boxWidth: NaN, boxHeight: 10, cornerR: 8 }), 0);
 });

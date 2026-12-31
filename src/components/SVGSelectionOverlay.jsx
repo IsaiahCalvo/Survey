@@ -18,6 +18,7 @@ import { resizeHandleCursor } from '../utils/handleCursors.js';
 import { getHandlePositions } from '../utils/svgBoundingBox';
 import {
   getAdaptiveSelectionHandleSpec,
+  loneGrabberOutset,
   getHandleZoomScale,
   getSelectionHandleVisualMetrics,
 } from '../utils/selectionHandleVisibility.js';
@@ -177,6 +178,13 @@ const SVGSelectionOverlay = memo(({
 
   // Corner handle IDs
   const cornerHandles = ['tl', 'tr', 'bl', 'br'];
+
+  // A small mark's one grabber is DRAWN off its corner, so it never hides the
+  // mark. Its pad and the resize math stay on the corner.
+  const loneOut = handleSpec.tier === 'single' && visibleResizeHandles.size === 1
+    ? loneGrabberOutset({ boxWidth: boxW, boxHeight: boxH, cornerR: handleMetrics.cornerR, minGap: handleMetrics.minGap })
+    : 0;
+  const loneGrabberPos = (id) => ({ x: handles[id].x + loneOut, y: handles[id].y + loneOut });
 
   // Where an edge grabber is DRAWN. Identical to the frame midpoint unless it
   // is a dot on a frame too thin to hold it, in which case it steps outward
@@ -411,7 +419,7 @@ const SVGSelectionOverlay = memo(({
 
           {/* Corner handles (tl, tr, bl, br) - circles */}
           {!horizontalResizeOnly && !hideResizeHandles && cornerHandles.filter((id) => visibleResizeHandles.has(id)).map((id) => {
-            const pos = handles[id];
+            const pos = loneGrabberPos(id);
             return (
               <circle
                 key={`corner-${id}`}

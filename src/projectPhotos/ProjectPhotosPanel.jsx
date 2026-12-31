@@ -218,6 +218,7 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const unsavedRef = useRef(false);
+  const swipeFrom = useRef(null);
   const [askConfirm, confirmDialog] = useConfirmDialog();
   const [broken, markBroken] = useBrokenPhoto(photo ? urls.get(shownPath(photo)) : undefined);
   useEffect(() => { setEditing(false); }, [photo?.id]);
@@ -260,6 +261,23 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
     if (res.error) showToast(`Survey could not change that. ${plainRequestError(res.error)}`, 'error');
   };
 
+  // A finger swipes to the next photo, as in any photo app. Two fingers, or a
+  // mostly up and down move, do nothing.
+  const swipe = {
+    onTouchStart: (e) => { swipeFrom.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; },
+    onTouchCancel: () => { swipeFrom.current = null; },
+    onTouchEnd: (e) => {
+      const from = swipeFrom.current;
+      const touch = e.changedTouches[0];
+      swipeFrom.current = null;
+      if (!from || !touch) return;
+      const dx = touch.clientX - from.x;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(touch.clientY - from.y) * 1.5) return;
+      const next = index + (dx < 0 ? 1 : -1);
+      if (next >= 0 && next < photos.length) setIndex(next);
+    },
+  };
+
   return (
     <DialogCard title={`Photo ${index + 1} of ${photos.length}`} onClose={close} busy={busy} onScrim={editing ? () => {} : onClose} width={Math.min(980, window.innerWidth - 24)} atRoot>
       {confirmDialog}
@@ -269,7 +287,7 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
             <PhotoMarkupEditor src={src} busy={busy} unsavedRef={unsavedRef} onSave={saveMarkup} onCancel={() => setEditing(false)} />
           ) : (
             <>
-              <div className="photo-viewer-stage">
+              <div className="photo-viewer-stage" {...swipe}>
                 {index > 0 && (
                   <button type="button" className="hub-icon-btn photo-viewer-nav is-prev" aria-label="Previous photo" onClick={() => setIndex(index - 1)} {...tip('Previous photo')}><Icon name="chevronLeft" size={16} /></button>
                 )}
@@ -462,8 +480,9 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
         >
           <Icon name="filter" size={12} />&nbsp;Filter
         </button>
-        <span className="photo-count">{data.loading ? '' : `${shown.length} of ${data.photos.length - hidden.size}`}</span>
-        <span style={{ flex: 1 }} />
+        {/* "3 of 3" says nothing: the "of" is for a filter that leaves some out. */}
+        <span className={`photo-count${filterIsEmpty(filter) ? ' is-all' : ''}`}>{data.loading ? '' : filterIsEmpty(filter) ? `${shown.length} photo${shown.length === 1 ? '' : 's'}` : `${shown.length} of ${data.photos.length - hidden.size}`}</span>
+        <span className="project-photos__gap" />
         {uploading > 0 && <span className="photo-count" data-photo-uploading>Adding {uploading}…</span>}
         {canEdit && (
           <button type="button" className="hub-btn hub-btn--primary" data-photo-add onClick={() => fileRef.current?.click()}><Icon name="plus" size={12} />Add photo</button>

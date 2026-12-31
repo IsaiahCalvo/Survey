@@ -61,12 +61,15 @@ test('ValueSelect dropdown clamps max-height and scrolls on desktop and phone (#
   assert.match(css, /\.annotation-dropdown__popover\.value-select__menu\s*\{[\s\S]*max-height:[\s\S]*overflow-y:\s*auto/);
 });
 
-test('Phone project screen exposes From Walkthru, From a job file, From OneDrive, and Send back to Plot (#1720)', () => {
+test('Phone project screen keeps adding files and Send back to Plot in its Project menu (#1720)', () => {
   const src = fs.readFileSync(path.join(repoRoot, 'src/home/ProjectsFolderTree.jsx'), 'utf8');
-  assert.match(src, /data-mobile-project-handoff=""/);
-  const block = src.slice(src.indexOf('data-mobile-project-handoff=""'), src.indexOf('projects-mobile-file-list'));
-  assert.match(block, /From Walkthru/);
-  assert.match(block, /From a job file/);
-  assert.match(block, /From OneDrive/);
-  assert.match(block, /Send back to Plot/);
+  // One row of tools: the menu that holds them opens from it (KAL-1076).
+  const row = src.slice(src.indexOf('data-mobile-project-menu=""'), src.indexOf('projects-mobile-file-list'));
+  assert.match(row, /setTeamMenu\(/);
+  const start = src.indexOf('anchorRect={teamMenu.rect}');
+  const menu = src.slice(start, src.indexOf('/>', start));
+  assert.match(menu, /label: 'Add from Walkthru'/);
+  assert.match(menu, /label: 'Add from a job file'/);
+  assert.match(menu, /label: 'Add from OneDrive'/);
+  assert.match(menu, /label: 'Send back to Plot'/);
 });

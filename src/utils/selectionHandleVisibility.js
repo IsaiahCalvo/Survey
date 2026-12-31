@@ -110,6 +110,18 @@ const edgeDotOutset = (spanToNeighbour, spanAcross, need) => {
   return Math.max(clearNeighbours, clearOpposite);
 };
 
+/**
+ * How far the lone grabber of a small mark stands off its corner, on each
+ * axis. On the corner itself a finger's dot hid the whole mark (KAL-1076: an
+ * audio note on a phone). It grows from 0 as the mark gets too small for four
+ * grabbers, so the dot never jumps while the mark is being resized.
+ */
+export function loneGrabberOutset({ boxWidth, boxHeight, cornerR, minGap = 0 }) {
+  const short = Math.min(boxWidth, boxHeight);
+  if (!Number.isFinite(short) || !(cornerR > 0)) return 0;
+  return Math.max(0, Math.min(cornerR * Math.SQRT1_2, cornerR * 2 + minGap - short));
+}
+
 export function getAdaptiveSelectionHandleSpec({
   bboxWidth,
   bboxHeight,

@@ -24,6 +24,7 @@ import {
   subscribeLibraryPlacement,
 } from './markLibraryPlacement.js';
 import { libraryThumbnail, thumbnailFrame } from './markLibraryThumbnail.js';
+import { markLibraryStore } from './markLibraryStore.js';
 import { reviewStampPreviewItem } from './reviewStamps.js';
 
 // Page units → screen pixels for a page element (its annotation layer's
@@ -97,7 +98,7 @@ export default function MarkLibraryPlacementLayer({ active = false, rootRef = nu
     let cancelled = false;
     setPicture(null);
     if (!item || !active) return undefined;
-    libraryThumbnail(item.builtIn ? reviewStampPreviewItem(item) : item, { px: 320 }).then((url) => { if (!cancelled) setPicture(url); });
+    libraryThumbnail(item.builtIn ? reviewStampPreviewItem(item, { authorName: markLibraryStore.getState().authorName }) : item, { px: 320 }).then((url) => { if (!cancelled) setPicture(url); });
     return () => { cancelled = true; };
   }, [item, active]);
 
