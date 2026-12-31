@@ -3,7 +3,7 @@ import { prefersReducedMotion } from '../utils/motion.js';
 
 /** The drawer's height and its dim: read while it is still in the page. */
 export function drawerRoom(sheet, backdrop) {
-  return { height: sheet?.offsetHeight || 0, shade: backdrop ? getComputedStyle(backdrop).opacity : 1 };
+  return { height: sheet?.offsetHeight || 0, shade: backdrop?.ownerDocument.defaultView?.getComputedStyle(backdrop).opacity || 1 };
 }
 
 /** Slides a copy of a drawer that was taken away without its own slide. */

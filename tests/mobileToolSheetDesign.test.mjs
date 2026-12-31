@@ -15,7 +15,7 @@ const overlay = read('../src/components/TextEditOverlay.jsx');
  */
 test('the sheet is titled with the tool and says nothing it does not mean', () => {
   assert.doesNotMatch(chrome, /<span>Focused on/, 'no "Focused on Shape" line under the title');
-  assert.match(chrome, /<header className="mobile-tool-sheet__header">\s*<strong>\{sheetTitle\}<\/strong>/);
+  assert.match(chrome, /<header ref={headerRef} className="mobile-tool-sheet__header">\s*<strong>\{sheetTitle\}<\/strong>/);
   // A pen has one colour: no "Border" word unless the tool has two colours.
   assert.match(chrome, /const channelWord = hasFillSheet \? shapeSectionLabel\(shapeSection\) : '';/);
   // No raw hex line, no lone big swatch.

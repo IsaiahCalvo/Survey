@@ -1,7 +1,7 @@
 /* The phone's Signature drawer (KAL-1064): the saved signatures, and Add
    signature, which takes the drawer's place until it is saved or left. The
    saving is SignatureCard's, the computer's card. */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Icon from '../Icons';
 import SignaturePad, { SIGNATURE_PAD_H, SIGNATURE_PAD_W } from '../signature/SignaturePad.jsx';
 import {
@@ -10,6 +10,7 @@ import {
   SIGNATURE_WIDTHS,
   drawnSignature,
   fontCss,
+  signatureFontReady,
   typedSignature,
 } from '../signature/signaturePicture.js';
 import PhoneSheet from './PhoneSheet.jsx';
@@ -25,20 +26,24 @@ const WIDTHS = SIGNATURE_WIDTHS.map((w) => ({
 }));
 const FONTS = SIGNATURE_FONTS.map((f) => ({ value: f.id, label: f.label }));
 
-function AddSignature({ onSave, onBack }) {
+function AddSignature({ userName, onSave, onBack }) {
   const [how, setHow] = useState('draw');
   const [inkId, setInkId] = useState('black');
   const [widthId, setWidthId] = useState('medium');
-  const [fontId, setFontId] = useState('script');
+  const [fontId, setFontId] = useState(SIGNATURE_FONTS[0].id);
   const [strokes, setStrokes] = useState([]);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(userName);
   const [title, setTitle] = useState('');
   const ink = SIGNATURE_INKS.find((i) => i.id === inkId).hex;
   const lineWidth = SIGNATURE_WIDTHS.find((w) => w.id === widthId).px;
   const drawing = how === 'draw';
   const ready = drawing ? strokes.some((s) => s.length) : Boolean(text.trim());
-  const save = () => {
-    if (!ready) return;
+  const saving = useRef(false);
+  const save = async () => {
+    if (!ready || saving.current) return;
+    saving.current = true;
+    if (!drawing) await signatureFontReady(fontId, text);
+    saving.current = false;
     const picture = drawing
       ? drawnSignature(strokes, { width: SIGNATURE_PAD_W, height: SIGNATURE_PAD_H, ink, lineWidth })
       : typedSignature(text, { fontId, ink });
@@ -92,7 +97,7 @@ function AddSignature({ onSave, onBack }) {
   );
 }
 
-export default function SignatureSheet({ open, items, onPick, onRemove, onAdd, onClose }) {
+export default function SignatureSheet({ open, items, onPick, onRemove, onAdd, onClose, userName = '' }) {
   const [adding, setAdding] = useState(false);
   if (!open && adding) setAdding(false);
   return (
@@ -128,7 +133,7 @@ export default function SignatureSheet({ open, items, onPick, onRemove, onAdd, o
         </SheetActions>
       </div>
       <SheetTakeover open={adding}>
-        <AddSignature onBack={() => setAdding(false)} onSave={(row) => { if (onAdd(row)) setAdding(false); }} />
+        <AddSignature userName={userName} onBack={() => setAdding(false)} onSave={(row) => { if (onAdd(row)) setAdding(false); }} />
       </SheetTakeover>
     </PhoneSheet>
   );

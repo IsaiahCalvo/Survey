@@ -524,7 +524,8 @@ test('nothing else in either row moved', () => {
     'ariaLabel="Line width"',
     'ariaLabel="Line style"',
     'aria-label="Text formatting"',
-    'More ${TOOL_LABELS[tool]',
+    // The sheet's own title since KAL-1064, so a cloud's button says Cloud.
+    "More ${sheetTitle || 'annotation'} settings",
   ], 'phone tail');
   const phoneSheet = phoneChrome.slice(phoneChrome.indexOf('BOARD 16'));
   orderOf(phoneSheet, [

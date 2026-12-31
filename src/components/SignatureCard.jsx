@@ -286,6 +286,7 @@ export default function SignatureCard({ enabled = false, phone = false, tip = nu
         onRemove={(row) => store.remove(row.id)}
         onAdd={(row) => store.add(row)}
         onClose={closeCard}
+        userName={userName}
       />
     );
   }

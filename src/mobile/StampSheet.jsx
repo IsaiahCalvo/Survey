@@ -51,7 +51,7 @@ const signedItems = () => reviewStampItems()
   .sort((a, b) => placeOf(a) - placeOf(b))
   .map((item) => ({
     ...item,
-    signature: reviewStampPreviewItem(item, { signedIn: signedIn() }).payload.items[0].object.text.split('\n')[1],
+    signature: reviewStampPreviewItem(item, { authorName: markLibraryStore.getState().authorName, signedIn: signedIn() }).payload.items[0].object.text.split('\n')[1],
   }));
 
 function StampSheetBody({ close }) {
