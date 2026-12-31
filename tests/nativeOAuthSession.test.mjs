@@ -15,6 +15,7 @@ import {
 import { isAllowedOAuthStartUrl } from '../mobile-expo/src/nativeShellProtocol.js';
 import { nativeReturnLocation, onRequest } from '../functions/auth/native-return.js';
 import { NATIVE_APP_RETURN } from '../src/accounts/appReturn.js';
+import { askForPasskey } from '../src/utils/passkeyHandOver.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
 import { SIGN_IN_SERVER } from '../src/utils/signInStart.js';
 
@@ -62,6 +63,7 @@ test('the page reads what the shell can do, and an older shell reads as nothing'
     googleIdToken: false,
     consentPages: false,
     kalvoeSignIn: false,
+    passkeys: false,
   });
   const blankReturn = nativeShellAuth(fakeWindow({ caps: { oauthSession: true, oauthRedirectTo: ' ' } }).win);
   assert.equal(blankReturn.oauthSession, false, 'no return address, no sheet');
@@ -305,4 +307,13 @@ test('the shell and the page are wired together', () => {
 test('Continue with Microsoft shows on a phone that has never opened Survey', () => {
   assert.equal(FEATURE_FLAGS['microsoft-sign-in'].stage, 'rollout');
   assert.equal(FEATURE_FLAGS['microsoft-sign-in'].defaultOn, true);
+});
+
+test('the shell opens the passkey page only for its own way back (KAL-1086)', () => {
+  const mine = 'https://survey.kalvoe.com/auth/native-return';
+  const { url } = askForPasskey({ app: 'survey', back: mine });
+  assert.equal(isAllowedOAuthStartUrl(url, mine), true);
+  assert.equal(isAllowedOAuthStartUrl(url, 'exp://other/--/auth-callback'), false);
+  assert.equal(isAllowedOAuthStartUrl(url.replace('accounts.kalvoe.com', 'accounts.evil.test'), mine), false);
+  assert.match(read('mobile-expo/App.tsx'), /passkeys: true,/);
 });

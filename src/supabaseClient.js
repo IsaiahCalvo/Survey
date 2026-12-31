@@ -149,11 +149,11 @@ export const createPkceSignInClient = () => (supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
         flowType: 'pkce',
-        experimental: { passkey: true },
         persistSession: false,
         autoRefreshToken: false,
         detectSessionInUrl: false,
         storageKey: 'survey-native-oauth',
+        experimental: { passkey: true },
       },
     })
   : null);

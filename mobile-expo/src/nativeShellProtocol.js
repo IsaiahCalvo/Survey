@@ -56,6 +56,11 @@ export function isAllowedOAuthStartUrl(rawUrl, redirectTo) {
     const localStack = url.protocol === 'http:' && (url.hostname === '127.0.0.1' || url.hostname === 'localhost');
     if (url.protocol !== 'https:' && !localStack) return false;
     if (!localStack && url.host !== 'accounts.kalvoe.com' && !url.hostname.endsWith('.supabase.co')) return false;
+    // A passkey (KAL-1086): the app's own question stands after the #
+    // (src/utils/passkeyHandOver.js in the web app).
+    if (url.origin === 'https://accounts.kalvoe.com' && url.pathname === '/passkey') {
+      return new URLSearchParams(url.hash.slice(1)).get('back') === redirectTo;
+    }
     if (url.pathname !== '/auth/v1/authorize') return false;
     return url.searchParams.get('redirect_to') === redirectTo;
   } catch {
