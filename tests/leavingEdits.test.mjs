@@ -70,6 +70,19 @@ test('a page that stays open after all leaves no copy, and an edit made at any o
   assert.deepEqual((await outbox.list('doc', 'me')).map((record) => record.key), ['calm', 'leaving']);
 });
 
+test('an edit still on its way to the database when the page leaves is kept too', async () => {
+  const outbox = await createAnnotationOutbox({ indexedDb });
+  const written = [];
+  const set = localStorage.setItem;
+  localStorage.setItem = function setItem(name, value) { written.push(name); return set.call(this, name, value); };
+  const put = outbox.put(edit('drawn'));
+  page.dispatchEvent(new Event('beforeunload'));
+  assert.deepEqual([written.length > 0, new Set(written), waiting()], [true, new Set([`${LEAVING_EDIT_PREFIX}drawn`]), [`${LEAVING_EDIT_PREFIX}drawn`]]);
+  await put;
+  delete localStorage.setItem;
+  assert.deepEqual(waiting(), []); // the page stayed, and the database has it
+});
+
 test('a copy that cannot be read is removed, and full or missing storage breaks nothing', () => {
   localStorage.setItem(`${LEAVING_EDIT_PREFIX}bad`, '{');
   assert.deepEqual(leftEdits(), []);

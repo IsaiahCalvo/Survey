@@ -4,10 +4,13 @@
  * Safari ends a closed page before the database (IndexedDB) has kept its last
  * write, also when the page ended the transaction by hand (leavingPage.js):
  * words and paths still open in a closed window were lost about half the time
- * (KAL-1053). localStorage is kept at once in every browser. So an edit put in
- * the outbox while the page is leaving is written there too, and the next
- * outbox that opens on this device takes it in (annotationDocOutbox.js).
+ * (KAL-1053). localStorage is kept at once in every browser. So an edit whose
+ * write to the outbox is not done when the page leaves, or starts after that,
+ * is written there too, and the next outbox that opens on this device takes it
+ * in (annotationDocOutbox.js).
  */
+import { pageIsLeaving } from '../utils/leavingPage.js';
+
 export const LEAVING_EDIT_PREFIX = 'survey:leaving-edit:';
 // localStorage holds about 5 MB in all, and a last edit is a few KB.
 const MAX_BYTES = 512 * 1024;
@@ -49,4 +52,22 @@ export function leftEdits(storage = local()) {
     }
   } catch { /* storage is off */ }
   return found;
+}
+
+const beingWritten = new Map();
+if (typeof globalThis.addEventListener === 'function') {
+  const keepAll = () => { for (const record of beingWritten.values()) keepLeavingEdit(record); };
+  globalThis.addEventListener('beforeunload', keepAll, true);
+  globalThis.addEventListener('pagehide', keepAll, true);
+}
+
+/** `record` is on its way to the outbox. Call the answer once it is there, or
+ *  with `false` when the write failed: a copy made meanwhile then stays. */
+export function guardEdit(record) {
+  beingWritten.set(record.key, record);
+  if (pageIsLeaving()) keepLeavingEdit(record);
+  return (saved = true) => {
+    beingWritten.delete(record.key);
+    if (saved) dropLeavingEdit(record.key);
+  };
 }

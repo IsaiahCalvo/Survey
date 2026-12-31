@@ -66,6 +66,18 @@ export default [
     },
   },
   {
+    name: 'a mark drawn a blink before its window closes is kept', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('marks-blink'); const page = await t.openWindow({ user }); await page.goto('/robots.txt'); const checks = {};
+      const each = (list, run) => Promise.all(list.map(run)); const open = async (doc) => { const w = await page.context().newPage(); await w.goto(`/?docId=${doc.id}`); await t.drawn(w, 1500); return w; };
+      const tries = []; for (const gap of [0, 20, 45, 90]) tries.push({ gap, doc: await t.makeDoc(user, { name: `Blink ${gap} ${Date.now() % 1e6}.pdf` }) });
+      await each(tries, async (one) => { one.w = await open(one.doc); });
+      for (const { gap, w } of tries) { await w.bringToFront(); await t.key(w, 'r'); await t.drag(w, await t.at(w, 0.3, 0.3), await t.at(w, 0.6, 0.4), { after: gap }); await w.close({ runBeforeUnload: true }); }
+      await t.wait(1500); await each(tries, async ({ gap, doc }) => { const w = await open(doc); checks[`closed ${gap} ms after`] = (await t.until(async () => (await t.marks(w)).length === 1, 5000)) != null; await w.close(); });
+      return t.share(checks);
+    },
+  },
+  {
     name: 'phone: Back keeps a half-drawn path, also when the app is shut after', kind: 'works',
     async run(t) {
       const user = await t.makeUser('marks-phone'); const doc = await t.makeDoc(user, { name: `Phone ${Date.now() % 1e6}.pdf` }); const page = await t.openWindow({ user, width: 390, height: 844, context: { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } });

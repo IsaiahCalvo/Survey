@@ -1,6 +1,6 @@
 import * as Y from 'yjs';
 import { commitNow, pageIsLeaving } from '../utils/leavingPage.js';
-import { dropLeavingEdit, keepLeavingEdit, leftEdits } from './leavingEdits.js';
+import { dropLeavingEdit, guardEdit, leftEdits } from './leavingEdits.js';
 
 const DB_NAME = 'survey-annotation-outbox-v2';
 const DB_VERSION = 3;
@@ -550,7 +550,7 @@ export async function createAnnotationOutbox({
     async put(record) {
       const normalized = normalizePendingRecord(record);
       let lateUndo = false;
-      const alsoLeft = pageIsLeaving() && keepLeavingEdit(normalized);
+      const written = guardEdit(normalized);
       await run(
         [PENDING_STORE, INCARNATION_STORE],
         'readwrite',
@@ -578,10 +578,10 @@ export async function createAnnotationOutbox({
       ).catch(async (error) => {
         // Already saved for good as the page was leaving, and the page stayed.
         if (lateUndo) await this.delete(normalized.key).catch(() => {});
-        if (alsoLeft && error?.code === 'ANNOTATION_DOCUMENT_DELETED') dropLeavingEdit(normalized.key);
+        written(error?.code === 'ANNOTATION_DOCUMENT_DELETED');
         throw error;
       });
-      if (alsoLeft) dropLeavingEdit(normalized.key);
+      written();
     },
     async delete(key, expectedIncarnation = null) {
       await run(PENDING_STORE, 'readwrite', async (stores, transaction) => {
