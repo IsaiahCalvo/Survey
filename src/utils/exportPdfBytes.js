@@ -1,6 +1,7 @@
 // The byte work behind Export PDF choices (see exportPdfModes.js). Loaded on
 // demand at export time, since pdf-lib is large.
 import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
+import { sizeEveryPage } from './pageWithNoSize.js';
 import { clearCutPages, dropPointersToCutPages, dropUnreachableObjects, holdsDeletedPages } from './pdfCutPages.js';
 import { keepOwnPicturesEverywhere } from './pdfOwnPictures.js';
 import { applyFormFieldValuesToPdfDoc, collectFormFieldValues, fontsForAnswers } from './pdfFormFieldExport.js';
@@ -127,7 +128,7 @@ export async function withoutDeletedPages(src) {
  * written.
  */
 export async function keepOnlyPages(src, pages) {
-  const doc = await PDFDocument.load(await toBytes(src), { ignoreEncryption: true, updateMetadata: false });
+  const doc = sizeEveryPage(await PDFDocument.load(await toBytes(src), { ignoreEncryption: true, updateMetadata: false }));
   const keep = new Set(pages);
   const labels = readPageLabels(doc)?.filter((_, i) => keep.has(i + 1));
   const cut = dropPointersToCutPages(doc, doc.getPages().filter((_, i) => keep.has(i + 1)));

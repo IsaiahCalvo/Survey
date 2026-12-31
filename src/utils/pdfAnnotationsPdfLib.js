@@ -192,6 +192,7 @@ import {
 } from './symbolLibrary.js';
 import { isNoSpaceCluster } from './textWrapMode.js';
 import { trueQuadratics } from './pdfTrueQuadratics.js';
+import { sizeEveryPage } from './pageWithNoSize.js';
 import { quadPageBox, quadTurn, quarterTurn, turnBox, turnPoint } from './textMarkupTurn.js';
 
 // ---------------------------------------------------------------------------
@@ -5180,7 +5181,7 @@ export async function withoutNativeCopies(bytes, { annotationsByPage = {}, delet
     ...(deletedPdfAnnotations || []).map((entry) => requestOf('deleted', entry.pageNumber, entry)),
   ].filter(({ pdfAnnotationId }) => pdfAnnotationId);
   if (!requests.length && !importMarker) return bytes;
-  const pdfDoc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const pdfDoc = sizeEveryPage(await PDFDocument.load(bytes, { updateMetadata: false }));
   const copies = dropSurveyCopies(pdfDoc, { annotationsByPage, surveyMarkers, importMarker });
   const found = { editedImportedNativeCopiesRemoved: 0, editedImportedNativeCopiesRemoveMisses: 0, deletedImportedNativeCopiesRemoved: 0, deletedImportedNativeCopiesRemoveMisses: 0 };
   applyNativePdfAnnotationRemovalPlan({ pdfDoc, requests, annotationsByPage, exportDiagnostics: found });
@@ -8508,7 +8509,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
   const documentId = options?.documentId || null;
   const screenAnnotationsByPage = options?.screenAnnotationsByPage || annotationsByPage || {};
   const source = await normalizePresentationPdf(await pdfFile.arrayBuffer());
-  const pdfDoc = await PDFDocument.load(source.bytes);
+  const pdfDoc = sizeEveryPage(await PDFDocument.load(source.bytes));
   dropSurveyCopies(pdfDoc, options?.documentMarks);
   // Rebuild the caller's payload defensively. Survey Markers stay in the same
   // all-visible print set as survey, space, and region shapes.
@@ -8868,7 +8869,7 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
 
     // Load PDF
     const source = await normalizePresentationPdf(await pdfFile.arrayBuffer());
-    const pdfDoc = await PDFDocument.load(source.bytes);
+    const pdfDoc = sizeEveryPage(await PDFDocument.load(source.bytes));
     dropSurveyCopies(pdfDoc, options?.documentMarks);
 
     let totalAnnotations = 0;

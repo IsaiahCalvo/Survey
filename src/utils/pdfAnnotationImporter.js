@@ -891,7 +891,10 @@ function getShapeFillColor(annotation) {
 
 export function getPdfWidgetVisualStyle(annotation) {
   if (annotation?.subtype !== 'Widget' || annotation?.checkBox !== true) return null;
-  const borderWidth = getBorderWidth(annotation, 1, { allowExplicitZero: true });
+  // A box that names a border colour and no width has a border of 1 (the PDF's
+  // own default). pdf.js says 0 there, and the box showed no edge at all.
+  const saidWidth = getBorderWidth(annotation, 1, { allowExplicitZero: true });
+  const borderWidth = saidWidth === 0 && annotation.borderColor ? 1 : saidWidth;
   const fieldValue = String(annotation.fieldValue || 'Off');
   const exportValue = String(annotation.exportValue || 'Yes');
   return {
