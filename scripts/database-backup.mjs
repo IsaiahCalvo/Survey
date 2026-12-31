@@ -34,6 +34,10 @@ export const PREFIX = 'survey/database/';
 export const LEDGER_PATH = '_database-backup';
 export const KEEP_NEWEST = 7;
 export const KEEP_WEEKS = 5;
+// Every CLI command on the linked project signs in as one shared user with a
+// new password, so a production deploy at the same moment locks the dump out
+// (2026-12-30). It is over within a minute or two: wait, then dump again.
+export const RETRY_WAITS_MS = [90_000, 180_000];
 const DUMPS = {
   'roles.sql': ['--role-only'],
   'schema.sql': [],
@@ -52,7 +56,15 @@ export function expiredDays(days, today = new Date()) {
 function run(cmd, args) {
   const result = spawnSync(cmd, args, { stdio: ['ignore', 'ignore', 'pipe'], encoding: 'utf8' });
   // Never the tool's own words: they can hold a row or the connection address.
-  if (result.status !== 0) throw new Error(`${path.basename(cmd)} ${args.slice(0, 2).join(' ')} exited ${result.status}`);
+  if (result.status !== 0) throw new Error(`${path.basename(cmd)} ${args.slice(0, 2).join(' ')} (${path.basename(args.at(-1))}) exited ${result.status}: ${failureKind(result.stderr)}`);
+}
+
+/** Why a tool failed, in fixed words that are safe in a public log. */
+export function failureKind(stderr = '') {
+  if (/password authentication failed|SQLSTATE 28P01/i.test(stderr)) return 'signed out by another job';
+  if (/toomanyrequests|error pulling|pull access|manifest unknown/i.test(stderr)) return 'could not fetch the dump tool';
+  if (/timeout|timed out|connection refused|could not connect|failed to connect|connection reset|server closed/i.test(stderr)) return 'could not reach the database';
+  return 'unknown reason';
 }
 
 /** Dumps the linked project into one packed file and returns its bytes. */
@@ -62,13 +74,27 @@ export function dumpLinkedDatabase() {
     for (const [file, flags] of Object.entries(DUMPS)) {
       run('supabase', ['db', 'dump', '--linked', ...flags, '-f', path.join(work, file)]);
       if (!fs.statSync(path.join(work, file)).size) throw new Error(`${file} came back empty`);
+      // Before data.sql, nearly all of the traffic, so a failure here costs little to run again.
+      if (file === 'schema.sql') appendPlatformRules(path.join(work, file), ask(['supabase'], ['--linked']));
     }
-    appendPlatformRules(path.join(work, 'schema.sql'), ask(['supabase'], ['--linked']));
     const packed = path.join(work, 'dump.tar.gz');
     run('tar', ['-czf', packed, '-C', work, ...Object.keys(DUMPS)]);
     return { bytes: fs.readFileSync(packed), rawSize: Object.keys(DUMPS).reduce((sum, file) => sum + fs.statSync(path.join(work, file)).size, 0) };
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
+  }
+}
+
+/** Runs the whole dump again after each wait, so its three files stay from one try. */
+async function dumpWithRetries(dump, waits, log) {
+  for (let tried = 0; ; tried += 1) {
+    try {
+      return dump();
+    } catch (err) {
+      if (tried >= waits.length) throw err;
+      log(`[database-backup] ${err.message}; trying again in ${waits[tried] / 1000} s`);
+      await new Promise((resolve) => { setTimeout(resolve, waits[tried]); });
+    }
   }
 }
 
@@ -91,11 +117,12 @@ const total = (copies) => Object.values(copies).reduce((sum, copy) => sum + copy
 
 export async function backupDatabase({
   supabaseUrl, serviceKey, r2, dump = dumpLinkedDatabase, today = new Date(), log = console.log, fetchImpl = fetch, prefix = PREFIX,
+  retryWaits = RETRY_WAITS_MS,
 }) {
   const api = supabaseApi({ supabaseUrl, serviceKey, fetchImpl });
   if (!await api.reserve(0, 1)) throw new Error("over Survey's R2 share; nothing copied");
   const manifest = await readManifest(r2, prefix, fetchImpl);
-  const { bytes, rawSize } = dump();
+  const { bytes, rawSize } = await dumpWithRetries(dump, retryWaits, log);
   const day = today.toISOString().slice(0, 10);
   const copies = { ...manifest.copies, [day]: { size: bytes.length, at: today.toISOString() } };
   if (!await api.reserve(2, 1, LEDGER_PATH, total(copies))) throw new Error("over Survey's R2 share; nothing copied");
