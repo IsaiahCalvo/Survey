@@ -5643,6 +5643,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   // in the new series. Bumps counterUITick to force a caret re-render so
   // the swatch reflects the new active color.
   const handleNewCounterSeries = useCallback(() => {
+    // A pin of another count left picked would take the new count's settings.
+    clearAnnotationSelectionForContextChange('counter-series-change');
+    toolSettingsBeforePickRef.current = null; // the count's own settings follow
     const existingColors = (counterSeriesList || []).map((s) => s.color);
     const nextColor = pickNextSeriesColor(existingColors);
     const nextId = `series-${Date.now()}`;
@@ -5659,7 +5662,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     setCounterCaretSubmenu(null);
     setCounterUITick((t) => t + 1);
     appDebug(`[CSeries new (popup)] handleNewCounterSeries — picked id=${nextId} color=${nextColor} existingColors=[${existingColors.join(', ')}] -> setStrokeColor(${nextColor})`);
-  }, [counterSeriesList]);
+  }, [clearAnnotationSelectionForContextChange, counterSeriesList]);
 
   // [COUNTER MULTI-LIST] Make an existing series active. Triggered by
   // clicking a row in the "Continue Count ▸" submenu. Pulls the series's
@@ -5763,6 +5766,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       appDebug(`[CSeries switch] handleSwitchCounterSeries — seriesId=${seriesId} NOT FOUND in counterSeriesList (count=${counterSeriesList?.length || 0})`);
       return;
     }
+    clearAnnotationSelectionForContextChange('counter-series-change');
+    toolSettingsBeforePickRef.current = null; // the count's own settings follow
     activeCounterSeriesIdRef.current = series.seriesId;
     activeCounterSeriesColorRef.current = series.color;
     activeCounterSeriesNumberColorRef.current = series.numberColor || '#ffffff';
@@ -5784,7 +5789,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     setCounterCaretSubmenu(null);
     setCounterUITick((t) => t + 1);
     appDebug(`[CSeries switch] handleSwitchCounterSeries — id=${series.seriesId} color=${series.color} label="${series.label}" count=${series.count} -> setStrokeColor(${series.color})`);
-  }, [counterSeriesList]);
+  }, [clearAnnotationSelectionForContextChange, counterSeriesList]);
 
   // UX (owner-approved 2026-07-17): per-subtype counts of native PDF
   // annotations the app genuinely does not display (e.g. { Stamp: 2 }).
