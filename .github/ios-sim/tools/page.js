@@ -34,6 +34,8 @@
     if (kind === "pointerdown") for (const key of Object.keys(finger)) delete finger[key];
     finger[kind.slice(7)] = [e.clientX, e.clientY].map(Math.round);
   }, { capture: true, passive: true });
+  let tallest = innerHeight;
+  addEventListener("resize", () => { tallest = Math.max(tallest, innerHeight); });
   window.toolsWalk = {
     finger: () => JSON.stringify(finger),
     /** Every control a finger can press now, by name. */
@@ -85,6 +87,8 @@
     text: () => document.body.innerText.replace(/\s+/g, " "),
     typing: () => { const el = document.activeElement; return el?.matches("input, textarea, [contenteditable]:not([contenteditable=false])") ? el.tagName + " " + name(el).slice(0, 40) : null; },
     size: () => [innerWidth, innerHeight, devicePixelRatio],
+    // The keyboard is up: it covers the page on an iPhone, and makes it shorter on Android.
+    keys: () => innerHeight - visualViewport.height > 100 || tallest - innerHeight > 100,
     listen: () => { window.toolsTap = null; addEventListener("pointerdown", (e) => { window.toolsTap = [e.clientX, e.clientY]; }, { capture: true, once: true }); },
   };
 })();

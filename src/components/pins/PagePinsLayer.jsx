@@ -236,7 +236,7 @@ export default function PagePinsLayer({ documentId, pageNumber, pageWidth, pageH
   if (!enabled) return null;
   const pagePins = pins
     .filter((p) => p.pageNumber === pageNumber && isPinShown(p, filter, { openId }))
-    .map((p) => (moving?.id === p.id ? { ...p, x: moving.x, y: moving.y } : p));
+    .map((p) => (moving?.id === p.id ? { ...p, x: moving.x, y: moving.y, turnBy: 0 } : p));
   const draftHere = draft && draft.pageNumber === pageNumber ? draft : null;
   if (!pagePins.length && !draftHere && !armed) return null;
 

@@ -50,7 +50,7 @@ function project() {
       if (!docs.has(id)) docs.set(id, { id, name, file_path: `${id}.pdf`, markers: {}, meta: {} });
       return { id };
     },
-    pageSizes: async () => (at) => (at === 1 ? PAGE : null), openDoc, newId: () => `id-${++n}`,
+    pageSizes: async () => (at) => (at === 1 ? PAGE : null), openDoc: more.openDoc || openDoc, newId: () => `id-${++n}`,
   });
   const client = {
     from: () => {
@@ -119,8 +119,13 @@ test('a device deleted in Survey stays out when the walk comes again', async () 
 test('a device somebody deletes while the job is on its way stays out too', async () => {
   const p = project();
   await p.bring(plotJob());
-  const linkTemplate = async (documentId) => { if (documentId === 'doc-1') delete p.docs.get('doc-2').markers[p.keyOf('doc-2', 'cam-4')]; };
-  assert.deepEqual((await p.bring(plotJob(), { linkTemplate })).deletedHere, ['C-1-04']);
+  // Before the send opens that drawing: two drawings save at the same time, so "when the other is done" is no fixed moment.
+  const openDoc = async (documentId) => {
+    const key = documentId === 'doc-2' && p.keyOf('doc-2', 'cam-4');
+    if (key) delete p.docs.get('doc-2').markers[key];
+    return p.openDoc(documentId);
+  };
+  assert.deepEqual((await p.bring(plotJob(), { openDoc })).deletedHere, ['C-1-04']);
   assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3']);
   assert.deepEqual((await p.sendBack()).removed.map(({ suiteId }) => suiteId), ['cam-4']);
 });
@@ -128,8 +133,13 @@ test('a device somebody deletes while the job is on its way stays out too', asyn
 test('one deleted on its old drawing while the job takes it to another stays out of that one too', async () => {
   const p = project();
   await p.bring(plotJob());
-  const linkTemplate = async (documentId) => { if (documentId === 'doc-1') delete p.docs.get('doc-2').markers[p.keyOf('doc-2', 'cam-4')]; };
-  assert.deepEqual((await p.bring(plotJob([1, 2, 3, 4].map((n) => item(n))), { linkTemplate })).deletedHere, ['C-1-04']);
+  // Before the send opens that drawing: two drawings save at the same time, so "when the other is done" is no fixed moment.
+  const openDoc = async (documentId) => {
+    const key = documentId === 'doc-2' && p.keyOf('doc-2', 'cam-4');
+    if (key) delete p.docs.get('doc-2').markers[key];
+    return p.openDoc(documentId);
+  };
+  assert.deepEqual((await p.bring(plotJob([1, 2, 3, 4].map((n) => item(n))), { openDoc })).deletedHere, ['C-1-04']);
   assert.deepEqual(p.ids(), ['cam-1', 'cam-2', 'cam-3']);
 });
 

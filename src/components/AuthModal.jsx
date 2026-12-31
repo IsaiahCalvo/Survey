@@ -13,7 +13,7 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import { hasCoarsePointer } from '../hooks/useCoarsePointer';
 import { resendCooldownRemainingMs, passwordMeetsRequirements, authErrorMessage, EMAIL_NOT_CONFIRMED_MESSAGE, authAnswerWithin, authNoAnswerMessage, isAuthNoAnswer, AUTH_ASIDE_MS, SIGN_IN_ANSWER_MS } from './authFlow';
 import PasswordRequirements from './PasswordRequirements';
-import Spinner from './Spinner';
+import BusyLabel from './BusyLabel.jsx';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import Icon from '../Icons';
 import MotionPresence from './MotionPresence.jsx';
@@ -399,11 +399,9 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
               onClick={handleResendConfirmation}
               disabled={loading || resendRemaining > 0}
             >
-              {loading
-                ? 'Please wait...'
-                : resendRemaining > 0
-                  ? `Resend available in ${resendRemaining}s`
-                  : 'Resend confirmation email'}
+              <BusyLabel busy={loading} doing="Sending the email…">
+                {resendRemaining > 0 ? `Resend available in ${resendRemaining}s` : 'Resend confirmation email'}
+              </BusyLabel>
             </button>
           </div>
         )}
@@ -579,16 +577,14 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
             />
           )}
 
-          {/* UX (KAL-73): auth round-trips routinely exceed 500ms, so the button
-              shows the shared loading treatment — a 14px ring left of the label
-              and the label in its present-participle form, so the user reads
-              which action is in flight rather than a generic "Please wait". */}
           <button type="submit" className="auth-submit-btn" disabled={loading || (mode === 'reset' && resendRemaining > 0)}>
-            {loading && <Spinner size={14} color="var(--accent-text)" trackColor="var(--accent-text-track)" style={{ marginRight: 8 }} />}
-            {loading
-              ? (mode === 'login' ? 'Signing in…' : mode === 'signup' ? 'Creating account…' : mode === 'sso' ? 'Continuing…' : 'Sending link…')
-              : mode === 'reset' && resendRemaining > 0 ? `Resend available in ${resendRemaining}s`
-              : (mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'sso' ? 'Continue with SSO' : 'Send reset link')}
+            <BusyLabel
+              busy={loading}
+              doing={mode === 'login' ? 'Signing in…' : mode === 'signup' ? 'Creating account…' : mode === 'sso' ? 'Continuing…' : 'Sending link…'}
+            >
+              {mode === 'reset' && resendRemaining > 0 ? `Resend available in ${resendRemaining}s`
+                : (mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'sso' ? 'Continue with SSO' : 'Send reset link')}
+            </BusyLabel>
           </button>
         </form>
         )}

@@ -53,3 +53,28 @@ export function nextTabStop(order, active, backwards, container) {
   }
   return backwards ? order[n - 1] : order[0];
 }
+
+/**
+ * Cloudflare's "I'm human" check is another site's page inside the dialog. No
+ * script here can put focus in it; only the browser's own Tab gets there. True
+ * when the step from `active` to `next` passes one (marked data-tab-inside), so
+ * the trap must leave this one key to the browser. Should the browser step out
+ * of the dialog instead (Safari skips buttons), focus goes to `next`.
+ */
+export function leaveStepToBrowser(container, active, next, backwards) {
+  if (!next || !container?.contains(active)) return false;
+  // eslint-disable-next-line no-bitwise
+  const before = (a, b) => Boolean(a.compareDocumentPosition(b) & 4); // DOCUMENT_POSITION_FOLLOWING
+  const passes = [...container.querySelectorAll('[data-tab-inside]')].some((box) => {
+    if (box.contains(active) || !box.getClientRects().length) return false;
+    const [from, to] = backwards ? [next, active] : [active, next];
+    // Between the two, or past the last one when the step wraps round.
+    if (before(from, to)) return before(from, box) && before(box, to);
+    return backwards ? before(box, active) : before(active, box);
+  });
+  if (!passes) return false;
+  setTimeout(() => {
+    if (!container.contains(document.activeElement)) next.focus({ preventScroll: true });
+  }, 0);
+  return true;
+}

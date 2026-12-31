@@ -67,3 +67,52 @@ test('a Plot job names the walks it was made from', () => {
   assert.deepEqual(job({ walkIds: [WALK, '', 7] }).walkIds, [WALK]);
   for (const walkIds of [undefined, [], 'x']) assert.equal('walkIds' in job({ walkIds }), false);
 });
+
+// Round 101: a mark drawn here, sent to Walkthru and changed by the walker there.
+const { markPrint, partPrints } = await import('../src/suite/surveyMarkup.js');
+const WENT = (object, more = {}) => ({ key: 'k', id: 'red-1', sourceId: 'red-1', jobId: 'project', pageNumber: 1, page: PAGE, print: markPrint(object, PAGE), parts: partPrints(object, PAGE), ...more });
+const spots = { own: [{ x: 10 / 612, y: 10 / 792 }, { x: 60 / 612, y: 60 / 792 }], moved: [{ x: 110 / 612, y: 10 / 792 }, { x: 160 / 612, y: 60 / 792 }] };
+async function walked(object, now = object, went = WENT(object)) {
+  const page = drawing([now]);
+  page.meta[JOB_MARKUPS_META] = [went];
+  const id = await stableId('kalvoe-mark', WALK, 'red-1');
+  const comes = (mark) => importReturnedMarkups({ handle: page.handle, pageSize: () => PAGE, jobId: WALK, newId: () => 'second', floor: { markups: [{ pageNumber: 1, mark: { id, pageId: 'f1', shape: 'rectangle', color: '#ff0000', points: spots.own, style: { width: 1 }, ...mark } }] } });
+  const looks = () => page.objects().map(({ id: one, stroke, left }) => [one, String(stroke).replace(/[^0-9a-f,]/g, ''), Math.round(left / 10)]);
+  return { comes, looks, page };
+}
+
+test('a mark drawn here that the walker changed takes the walk’s look, and follows it from there', async () => {
+  const { comes, looks } = await walked(red);
+  assert.equal((await comes({ color: '#0000ff', changedHere: true })).changed, 1);
+  const [[id, , left]] = looks();
+  assert.deepEqual([looks().length, id, left], [1, 'red-1', 1]);
+  assert.match(JSON.stringify(looks()), /0,0,255/);
+  assert.equal((await comes({ color: '#0000ff', changedHere: true })).changed, 0, 'the same walk again changes nothing');
+  assert.equal((await comes({ color: '#00ff00', changedHere: true })).changed, 1);
+  assert.match(JSON.stringify(looks()), /0,255,0/);
+});
+
+test('one the walker left alone stays the very mark it is, and a later change in the walk still comes in', async () => {
+  const { comes, looks, page } = await walked(red);
+  assert.equal((await comes({ color: '#fe0000' })).changed, 0);
+  assert.equal(page.objects()[0], red);
+  assert.equal((await comes({ color: '#0000ff', changedHere: true })).changed, 1);
+  assert.match(JSON.stringify(looks()), /0,0,255/);
+});
+
+test('what the crew changed since it went stays, beside what the walker changed', async () => {
+  const green = { ...red, stroke: '#008000' };
+  const both = await walked(red, green);
+  assert.equal((await both.comes({ color: '#0000ff', changedHere: true })).changed, 0, 'the same part on both sides: the crew’s stays');
+  assert.equal(both.page.objects()[0], green);
+  const apart = await walked(red, green);
+  assert.equal((await apart.comes({ points: spots.moved, changedHere: true })).changed, 1);
+  assert.match(JSON.stringify(apart.looks()), /0,128,0/);
+  assert.equal(apart.looks()[0][2], 11, 'moved by the walker');
+});
+
+test('a mark from before Survey kept how it went stays as it is here', async () => {
+  const { comes, page } = await walked(red, red, { key: 'k', id: 'red-1', sourceId: 'red-1', jobId: 'project', pageNumber: 1 });
+  assert.equal((await comes({ color: '#0000ff', changedHere: true })).changed, 0);
+  assert.equal(page.objects()[0], red);
+});

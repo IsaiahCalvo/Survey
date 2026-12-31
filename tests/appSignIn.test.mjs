@@ -130,6 +130,19 @@ test('saying no goes back to the app; any other trouble goes on the older way', 
   }
 });
 
+test('a sign-in to add to an account never goes on the older way', async () => {
+  const asked = await askForSignedAnswer(olderStart('google', WALKTHRU), { only: true });
+  assert.ok(isAllowedOAuthStartUrl(asked.url, WALKTHRU));
+  const out = await answerAccountsAuth(new Request(asked.url));
+  const to = new URL(out.headers.get('location'));
+  const back = (answer) => comeBack(out.headers.get('set-cookie'), { ...answer, state: to.searchParams.get('state') })
+    .then((response) => new URL(response.headers.get('location')).searchParams);
+  assert.equal((await back({ id_token: 't' })).get('id_token'), 't');
+  const lost = await back({ error: 'temporarily_unavailable' });
+  assert.equal(lost.get('error'), 'server_error');
+  assert.equal(lost.get('state'), asked.state);
+});
+
 test('an answer nobody here asked for signs nobody in', async () => {
   const { cookie } = await start('google', WALKTHRU);
   for (const [jar, answer] of [

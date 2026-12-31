@@ -426,16 +426,16 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
 
   const headActions = (
     <span className={`mark-library__head-actions${phone ? ' is-phone' : ''}`}>
-      {!stampsTab && (
+      {/* Stamps are read-only. The button stays, dimmed, as on an empty list:
+          gone, it let Library options slide sideways under the pointer. */}
       <SectionIconButton
         action="select"
         label={selectMode ? 'Done' : 'Select'}
         active={selectMode}
-        nothingToSelect={!items.length}
+        nothingToSelect={stampsTab || !items.length}
         phone={phone}
         onClick={() => setSelectMode((on) => !on)}
       />
-      )}
       {!selectMode && (
         <SectionIconButton icon="moreHorizontal" action="more" label="Library options" phone={phone} onClick={openPanelMenu} />
       )}

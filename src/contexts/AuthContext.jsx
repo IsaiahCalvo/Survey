@@ -33,7 +33,7 @@ import { loadAccountExportKits } from '../services/exportFormats/accountKits.js'
 import { isFeatureOn } from '../featureFlags.js';
 import { clearCompanySignInRequired, markCompanySignInRequired } from '../utils/companySignIn.js';
 import { createBackoffState } from '../utils/pollingBackoff.js';
-import { nativeShellAuth, signInThroughNativeSession } from '../utils/nativeOAuthSession.js';
+import { nativeShellAuth, signedAnswerToLink, signInThroughNativeSession } from '../utils/nativeOAuthSession.js';
 import { kalvoeSignInStart } from '../utils/signInStart.js';
 import { linkProviderOnDesktop, signInWithCompanyOnDesktop, signInWithProviderOnDesktop } from '../utils/desktopSignIn.js';
 import { comesBackToAccounts, providerSignInAddress } from '../accounts/providerSignIn.js';
@@ -1117,6 +1117,7 @@ export const AuthProvider = ({ children }) => {
   const linkedIdentityActions = useMemo(
     () => createLinkedIdentityActions(supabase?.auth, authRedirectTarget, {
       linkOutside: (page) => linkProviderOnDesktop({ supabase, createSignInClient: createPkceSignInClient, ...page }),
+      askSheet: (page) => signedAnswerToLink({ createSignInClient: createPkceSignInClient, ...page }),
     }), [],
   );
   const value = {

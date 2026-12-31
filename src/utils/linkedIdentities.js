@@ -1,10 +1,14 @@
-import { nativeShellAuth, openNativeOAuthSession } from './nativeOAuthSession.js';
+import { goToAccounts } from './kalvoeAccounts.js';
+import { nativeShellAuth, openNativeOAuthSession, signedAnswerToLink } from './nativeOAuthSession.js';
 
 export function createLinkedIdentityActions(auth, redirectTo, {
   shellAuth = nativeShellAuth,
   openSession = openNativeOAuthSession,
   // The desktop app's own browser (desktopSignIn.js): true once it has linked.
   linkOutside = async () => false,
+  // On an app's kalvoe.com address, accounts.kalvoe.com does it (KAL-1075).
+  linkOnAccountsPage = (provider) => goToAccounts('link', { provider }),
+  askSheet = async () => null,
 } = {}) {
   async function getLinkedIdentities() {
     const { data, error } = await auth.getUserIdentities();
@@ -17,11 +21,22 @@ export function createLinkedIdentityActions(auth, redirectTo, {
     const scopes = provider === 'azure' ? 'email' : 'openid email profile';
     const queryParams = { prompt: 'select_account' };
     if (await linkOutside({ provider, scopes, queryParams })) return null;
+    if (linkOnAccountsPage(provider)) return { provider };
     // The Expo phone app: Google refuses to sign anyone in inside its web
     // view, so the phone's sign-in sheet opens the page and brings back the
     // new session.
     const shell = shellAuth();
     const inSheet = Boolean(shell?.oauthSession && shell.consentPages);
+    if (inSheet) {
+      const answer = await askSheet({ provider, redirectTo: shell.oauthRedirectTo, scopes, queryParams });
+      if (answer?.cancelled) return null;
+      if (answer) {
+        const linked = await auth.linkIdentity({ provider, token: answer.token, nonce: answer.nonce });
+        if (!linked.error) return null;
+        if (linked.error.code === 'identity_already_exists') throw linked.error;
+        console.warn('[sign-in] The server refused the signed answer:', linked.error.code || linked.error.message);
+      }
+    }
     const { data, error } = await auth.linkIdentity({
       provider,
       options: {

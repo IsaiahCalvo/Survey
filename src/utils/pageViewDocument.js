@@ -374,6 +374,13 @@ export function pageViewRecords(doc) {
   }));
 }
 
+// How each page shown is turned, with its size as shown when that is known:
+// { rot, width, height } in view order (utils/pinTurns.js).
+export function pageViewTurns(doc) {
+  const sizes = getPageViewSizes(doc) || {};
+  return pageViewRecords(doc).map(({ rot }, index) => ({ rot, ...sizes[index + 1] }));
+}
+
 // A NEW view over `doc`'s base document that shows `records` (another
 // window's page list, or the list saved with the document). What is known
 // about each source page (its unturned size, media box and own rotation) is

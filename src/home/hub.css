@@ -1284,8 +1284,11 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   .survey-hub .header > .actions:empty {
     display: none;
   }
-  /* The computer's 15.5px is for its search box. Here it put the title 2px low. */
-  .survey-hub .header:has(> .actions:empty) { padding-top: var(--mobile-header-pad-y); }
+  /* The desktop's extra room over such a title is not wanted here: the title
+     and your picture sat 1.5px lower than on the other tabs. */
+  .survey-hub .header:has(> .actions:empty) {
+    padding-top: var(--mobile-header-pad-y);
+  }
 
   .survey-hub .header-title-block {
     display: contents;

@@ -327,7 +327,7 @@ export function HomeTiles({ docs, selectedIds, previewId, downloadDocument, meta
               type="button"
               aria-haspopup="menu"
               className="hub-icon-btn home-tile__more"
-              aria-label="More"
+              aria-label="More" aria-description={d.name}
               {...tip('More')}
               onClick={(event) => onMore(event, d)}
               onDoubleClick={(event) => event.stopPropagation()}

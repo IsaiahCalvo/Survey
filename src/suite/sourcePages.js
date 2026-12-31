@@ -21,7 +21,10 @@ import { SENT_PAGES_META } from '../utils/sentPages.js';
 import { SUITE_PAGE_LOCATIONS_META_KEY } from './waitingDevices.js';
 
 const PLOT_JOB_META = 'suite.plotJob';
-const FROM_OUTSIDE = ['suite.walkDevices', 'suite.jobMarkups'];
+const WALK_PAGES_META = 'suite.walkPages';
+const JOB_MARKUPS_META = 'suite.jobMarkups';
+const WALK_DEVICES_META = 'suite.walkDevices';
+const FROM_OUTSIDE = [WALK_DEVICES_META, JOB_MARKUPS_META, WALK_PAGES_META];
 
 const plain = (record) => !record.blank && !record.rot;
 const isAsStored = (pages) => pages.every((record, index) => plain(record) && record.src === index + 1);
@@ -96,6 +99,49 @@ export function pageNamed(sent, name) {
   if (!sent?.pages) return Number(name) >= 1 ? Number(name) : null;
   const index = sent.pages.findIndex((_record, at) => pageNameOf(sent, at + 1) === String(name));
   return index < 0 ? null : index + 1;
+}
+
+/**
+ * What the walk a drawing came from calls its pages and marks, for a job file: Plot may have the same walk, and then
+ * these are pages and marks it knows (KAL-1055). Null for a drawing no walk made.
+ * @param {(key: string) => any} getMeta
+ * @returns {{ jobId: string, pages: Map<number, string>, marks: Map<string, object>, tags: Map<string, string> } | null} by page as shown, the list's entry by mark id, and each device's Tag in the walk
+ */
+export function namesInWalk(getMeta) {
+  const byWalk = Object.entries(getMeta(WALK_PAGES_META) || {});
+  if (!byWalk.length || getMeta(PLOT_JOB_META)) return null;
+  const [jobId, ids] = byWalk[byWalk.length - 1];
+  const list = normalizePageRecords(getMeta(PAGE_RECORDS_META_KEY));
+  const places = list && placesOf(list.pages);
+  const pages = new Map(Object.entries(ids || {}).flatMap(([src, nativeId]) => {
+    const shown = places ? places.get(Number(src))?.shown : Number(src);
+    return shown && nativeId ? [[shown, String(nativeId)]] : [];
+  }));
+  const marks = new Map((getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.jobId === jobId && entry.id && entry.sourceId).map((entry) => [String(entry.id), entry]));
+  const tags = new Map(Object.entries(getMeta(WALK_DEVICES_META)?.[jobId] || {}).map(([suiteId, [tag]]) => [suiteId, tag || '']));
+  return pages.size ? { jobId, pages, marks, tags } : null;
+}
+
+/**
+ * Where the page that a job file calls "<document id>:<page name>" is now: the drawing or its newer version, and the page.
+ * "walkthru:<page>" is a walk's own page: the drawing that walk made here, if Plot hasn't taken it over.
+ * @param {Array<{id:string, earlierIds?:string[], sentPages?:object, walkPages?:object, plotJob?:object}>} files
+ */
+export function pageSentAs(nativeId, files) {
+  const [, ofWalk] = /^walkthru:(.+)$/.exec(String(nativeId || '')) || [];
+  if (ofWalk) {
+    for (const file of files) {
+      const page = !file.plotJob && Object.values(file.walkPages || {}).flatMap((ids) => Object.entries(ids || {})).find(([, id]) => id === ofWalk);
+      if (page) return { file, pageNumber: Number(page[0]) };
+    }
+    return null;
+  }
+  const at = String(nativeId || '').lastIndexOf(':');
+  if (at < 1) return null;
+  const docId = nativeId.slice(0, at);
+  const file = files.find(({ id, earlierIds }) => id === docId || earlierIds?.includes(docId));
+  const pageNumber = file && pageNamed(file.sentPages, nativeId.slice(at + 1));
+  return pageNumber ? { file, pageNumber } : null;
 }
 
 /** The file that went out: the stored PDF with its pages as they looked then. Other bytes stay as they are. */
@@ -235,6 +281,16 @@ function onSourcePages(handle, value, records, sizes, { pages: listed = records,
   };
 
   return Object.assign(Object.create(handle), {
+    /** A spot on a page as shown, as the other app has it: the same shape as a marker. Null on a page made here. */
+    spotToSource(marker) {
+      const src = sourceOf().get(marker.pageNumber);
+      return src == null ? null : markerToSource(marker, src, places.get(src));
+    },
+    /** The other way. Null when the page is off the drawing here. */
+    spotToShown(marker) {
+      const place = places.get(marker.pageNumber);
+      return place ? markerToShown(marker, marker.pageNumber, place) : null;
+    },
     getMeta(key) {
       // Read through here the pages are the ones the other app has.
       if (key === PAGE_RECORDS_META_KEY) return null;

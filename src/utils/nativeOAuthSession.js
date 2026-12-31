@@ -168,6 +168,27 @@ export async function signInThroughNativeSession({
   return done?.signedAnswerRefused ? signIn(true) : done;
 }
 
+// Google's or Microsoft's signed answer for an account that is already signed
+// in, to add that sign-in to it. Answers { token, nonce }, { cancelled }, or
+// null when this shell or the answer can't do it and the older way must.
+// Never a code: trading one would sign in as another person.
+export async function signedAnswerToLink({
+  createSignInClient, provider, redirectTo, scopes, queryParams, win = defaultWindow(), openSession = openNativeOAuthSession,
+}) {
+  if (!nativeShellAuth(win)?.kalvoeSignIn) return null;
+  const { data } = await createSignInClient().auth.signInWithOAuth(providerPage({ provider, redirectTo, scopes, queryParams }));
+  const start = data?.url ? kalvoeSignInStart(data.url) : '';
+  if (!start || start === data.url) return null;
+  const asked = await askForSignedAnswer(start, { only: true });
+  const opened = await openSession(asked.url, { win });
+  if (opened.cancelled) return { cancelled: true };
+  const back = new URL(opened.url).searchParams;
+  if (back.get('state') !== asked.state) return null;
+  if (back.get('error') === 'access_denied') return { cancelled: true };
+  const token = back.get('id_token');
+  return token ? { token, nonce: asked.nonce } : null;
+}
+
 export function providerPage({ provider, redirectTo, scopes, queryParams }) {
   return {
     provider,
