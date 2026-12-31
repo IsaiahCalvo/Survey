@@ -137,7 +137,8 @@ test('Nightly: the old left-rail refit that snapped the zoom stays off', () => {
 test('the band glide carries on over a slow frame instead of skipping ahead', () => {
   const src = read('../src/components/PdfjsViewerContainer.jsx');
   assert.match(src, /stallSafe: true,/);
-  assert.match(src, /if \(a\.stallSafe && Number\.isFinite\(a\.lastNow\) && now - a\.lastNow > ELASTIC_STALL_MS\)/);
+  // Not in Safari beside a slide: there the slide itself waits (safariFirstFrames.js).
+  assert.match(src, /if \(a\.stallSafe && !\(a\.slide && isWebKit\(\)\) && Number\.isFinite\(a\.lastNow\) && now - a\.lastNow > ELASTIC_STALL_MS\)/);
 });
 
 test('phone hub tabs: the new panel fades in instead of swapping in one frame', () => {

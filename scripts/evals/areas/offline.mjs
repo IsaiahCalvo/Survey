@@ -69,7 +69,7 @@ export default [
     name: 'windows opened for the first time offline work or say why', kind: 'works',
     async run(t) {
       const { page } = await start(t, 'late'); await t.wait(2500); await page.context().setOffline(true); await t.wait(400); const checks = {};
-      const open = { Layers: ['Layers'], Library: ['Library'], Comments: ['Comments'], History: ['History'], Spaces: ['Spaces'], Bookmarks: ['Bookmarks'], 'Keyboard shortcuts': ['Keyboard shortcuts'], 'Share window': ['Share or export', /^Share…/], 'Export window': ['Share or export', /^Export PDF/], Settings: ['Open account menu', /Settings/] };
+      const open = { Layers: ['Layers'], Library: ['Library'], Comments: ['Comments'], History: ['History'], Spaces: ['Spaces'], Bookmarks: ['Bookmarks'], 'Keyboard shortcuts': ['Keyboard shortcuts'], 'Share window': ['Share or export', /^Invite people/], 'Export window': ['Share or export', /^Export PDF/], Settings: ['Open account menu', /Settings/] };
       for (const [name, [first, item]] of Object.entries(open)) {
         await page.keyboard.press('Escape'); await t.wait(250); let ok = true;
         try { await t.button(page, first).click(); await t.wait(500); if (item) { await page.getByRole('menuitem', { name: item }).filter({ visible: true }).first().click(); await t.wait(900); } } catch { ok = false; }

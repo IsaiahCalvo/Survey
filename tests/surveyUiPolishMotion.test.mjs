@@ -29,7 +29,7 @@ test('Report retains an inert menu for the exit on Escape and format pick', asyn
   t.after(() => rm(dir, { recursive: true, force: true }));
   const presence = await compileJsx(dir, 'MotionPresence', (s) => s.replace(
     "'../utils/motion.js'", JSON.stringify(new URL('../src/utils/motion.js', import.meta.url).href),
-  ));
+  ).replace("'../utils/safariFirstFrames.js'", JSON.stringify(new URL('../src/utils/safariFirstFrames.js', import.meta.url).href)));
   const { default: SurveyReportMenu } = await import(await compileJsx(dir, 'SurveyReportMenu', (s) => s
     .replace("import Icon from '../Icons';", 'const Icon = () => null;')
     .replace("import Spinner from './Spinner';", 'const Spinner = () => null;')

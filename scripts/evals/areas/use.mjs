@@ -367,6 +367,7 @@ async function newCallouts(t) {
   return t.share(checks);
 }
 
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 export default [
   ...[0, 4].map((from) => Object.keys(FIELDS).slice(from, from + 4)).map((names) => ({ name: `computer: one press works while typing in ${names.join(', ')}`, kind: 'works', once: true, run: (t) => onePress(t, names) })),
   ...['document in Home', 'project in Home', 'template in Home', 'document’s tab', 'page in the Pages panel'].map((where) => ({ name: `computer: every row of the menu of a ${where} does something`, kind: 'works', once: true, run: (t) => otherMenus(t, where) })),
@@ -388,6 +389,33 @@ export default [
       const press = async () => { await page.locator('[data-selection-quick-comment]').first().click(); await t.wait(600); }; const words = () => page.evaluate(() => [document.activeElement.tagName, document.activeElement.value].join(' '));
       await press(); await page.keyboard.type('ab'); const first = await words(); await page.evaluate(() => document.activeElement.blur()); await press(); await page.keyboard.type('cd'); const again = await words();
       return t.share({ [`the box opens with the caret in it (${first})`]: first === 'TEXTAREA ab', [`pressed again it goes on (${again})`]: again === 'TEXTAREA abcd' });
+    },
+  },
+  {
+    // Settings said "Not linked" while OneDrive worked: it read only one of the two links.
+    name: 'Settings shows the OneDrive and Google Drive the account has, and Unlink lets each one go', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('drives'); const page = await t.openWindow({ user }); const checks = {}; const gone = [];
+      const kept = { microsoft: { connected: true, email: 'me@corp.test' }, google: { connected: true, email: 'me@gmail.test' } }; let down = false;
+      await page.route('**/functions/v1/sheet-sync', async (route) => {
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+        const ask = route.request().postDataJSON(); if (down) return route.abort();
+        if (ask.action === 'disconnect') { gone.push(ask.provider); kept[ask.provider === 'google' ? 'google' : 'microsoft'] = { connected: false, email: null }; return route.fulfill({ status: 200, headers: CORS, json: { ok: true } }); }
+        return route.fulfill({ status: 200, headers: CORS, json: { configured: true, ...kept } });
+      });
+      const settings = async () => { await t.button(page, 'Open account menu').first().click(); await t.wait(300); await page.getByRole('menuitem', { name: 'Settings' }).or(page.getByRole('button', { name: 'Settings', exact: true })).filter({ visible: true }).first().click(); await t.wait(900); await page.getByRole('dialog').getByText('Connected services', { exact: true }).filter({ visible: true }).first().click(); await t.wait(1500); };
+      const row = (key) => page.locator(`[data-linked-account=${key}]`); const words = async (key) => (await row(key).innerText()).replace(/\s+/g, ' ');
+      await t.homeReady(page); await settings();
+      checks[`Microsoft: ${await words('microsoft')}`] = /Linked as me@corp\.test · OneDrive Unlink$/.test(await words('microsoft'));
+      checks[`Google: ${await words('google')}`] = /Linked as me@gmail\.test · Google Drive Unlink$/.test(await words('google'));
+      for (const [key, name, provider] of [['microsoft', 'OneDrive', 'msgraph'], ['google', 'Google Drive', 'google']]) {
+        await row(key).getByRole('button', { name: 'Unlink' }).click(); await t.wait(400); const ask = page.getByRole('alertdialog').or(page.getByRole('dialog')).last(); checks[`${key}: it says what stops`] = (await ask.innerText()).includes(`open your ${name} files`); await ask.getByRole('button', { name: 'Unlink' }).last().click(); await t.wait(900);
+        checks[`${key}: the link is let go (${gone.join(', ')}; ${await words(key)})`] = gone.includes(provider) && /Not linked/.test(await words(key));
+      }
+      down = true; await page.keyboard.press('Escape'); await t.wait(500); await settings(); const lost = await words('google');
+      checks[`with no answer it does not say "Not linked" (${lost})`] = !/Not linked/.test(lost) && /Try again/.test(lost);
+      down = false; await row('google').getByRole('button', { name: 'Try again' }).click(); await t.wait(1200); checks['Try again reads it'] = /Not linked/.test(await words('google'));
+      return t.share(checks);
     },
   },
 ];

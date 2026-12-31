@@ -9,6 +9,7 @@ import Icon from '../Icons';
 import MenuGlide from './MenuGlide.jsx';
 import { useTooltip } from './Tooltip';
 import { exitMs } from '../utils/motion.js';
+import { afterExit } from '../utils/safariFirstFrames.js';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
@@ -34,8 +35,7 @@ export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, t
   else if (!open && presence === 'open') setPresence(exitMs('menu') > 0 ? 'closing' : 'closed');
   useEffect(() => {
     if (presence !== 'closing') return undefined;
-    const timer = setTimeout(() => setPresence('closed'), exitMs('menu'));
-    return () => clearTimeout(timer);
+    return afterExit(() => setPresence('closed'), exitMs('menu'));
   }, [presence]);
   const closing = !open && presence === 'closing';
   // #2349: opened from the keyboard, focus goes to the first row, the arrows

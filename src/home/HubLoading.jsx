@@ -5,11 +5,13 @@
    real controls' room with invisible spacers, so nothing moves when the list
    arrives. Shown only while a tab's list is empty on its first load, never
    over rows already on screen. */
+import { useState } from 'react';
 import { HubShell, Icon, SEARCH_SHORTCUT_LABEL } from './HubShell';
 import { DocumentsSkeleton, ProjectsSkeleton, TemplatesSkeleton } from '../components/Skeleton';
 import { isFeatureOn } from '../featureFlags.js';
 import { HomeNavSection } from './HomeLibraryBits.jsx';
 import { homeExtrasAvailable } from './homeLibraryData.js';
+import { peekDocumentsViewRequest, requestDocumentsView } from './documentsRail.js';
 import { homeColumnKeys, readHomeColumns, readListView } from './homeLibrary.js';
 
 const noop = () => {};
@@ -18,20 +20,22 @@ const PENDING_COUNTS = Object.freeze({ all: null, 'shared-by-me': null, 'shared-
 /* KAL-907 round 3: the side bar's Documents fold, as DocumentsLedger draws it
    (same flags, same remembered open state in HubShell), its counts grey until
    the list lands. Folded by default, so a new visitor's rail is the loaded
-   rail from the first frame; opened, its rows hold their places. */
-const loadingDocumentsNav = (user) => {
+   rail from the first frame; opened, its rows hold their places. A view
+   picked before the list lands shows as picked at once, and the list opens
+   on it (documentsRail.js). */
+const loadingDocumentsNav = (user, view, onView) => {
   const sharedViewsOn = isFeatureOn('home-shared-views');
   const tagsReady = isFeatureOn('home-tags') && homeExtrasAvailable(user?.id || null);
   if (!sharedViewsOn && !tagsReady) return null;
   return (
     <HomeNavSection
       views={sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : []}
-      view="all"
+      view={view}
       counts={PENDING_COUNTS}
       tags={tagsReady ? [] : null}
       tagsKnown={false}
       tag={null}
-      onView={noop}
+      onView={onView}
       onTag={noop}
     />
   );
@@ -163,7 +167,9 @@ export default function HubLoading({ tab, onNav, user, templatesLocked = false, 
   // holds no room for them.
   // Projects and Templates take the hub's Documents fold (HubShell, KAL-907
   // round 5), so the rail is the same on every page while they load.
-  const documentsNav = tab === 'documents' ? loadingDocumentsNav(user) : undefined;
+  const [view, setView] = useState(() => peekDocumentsViewRequest()?.view || 'all');
+  const pickView = (key) => { requestDocumentsView({ view: key }); setView(key); };
+  const documentsNav = tab === 'documents' ? loadingDocumentsNav(user, view, pickView) : undefined;
   // The loaded list's columns and list size, as DocumentsLedger reads them.
   const columnsOn = tab === 'documents' && isFeatureOn('home-columns');
   const tagsReady = tab === 'documents' && isFeatureOn('home-tags') && homeExtrasAvailable(user?.id || null);

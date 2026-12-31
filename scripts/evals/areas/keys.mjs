@@ -10,7 +10,7 @@ const inDocument = (page) => page.evaluate(() => { const c = document.querySelec
 const windows = (page) => page.evaluate(() => [...document.querySelectorAll('[role=dialog],[role=menu],[role=alertdialog],[role=listbox]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 5 && r.height > 5 && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0.05; }).length);
 const share = async (t, page, item) => { await t.button(page, 'Share or export').click(); await t.wait(350); if (item) { await page.getByRole('menuitem', { name: item }).filter({ visible: true }).first().click(); await t.wait(700); } };
 const OPEN = {
-  'Share menu': (t, p) => share(t, p), 'Share window': (t, p) => share(t, p, /^Share…/), 'Export window': (t, p) => share(t, p, /^Export PDF/),
+  'Share menu': (t, p) => share(t, p), 'Share window': (t, p) => share(t, p, /^Invite people/), 'Export window': (t, p) => share(t, p, /^Export PDF/),
   Toolbars: (t, p) => t.button(p, 'Toolbars').click(), 'Keyboard shortcuts': (t, p) => t.button(p, 'Keyboard shortcuts').click(), View: (t, p) => t.button(p, 'View').click(),
   'Pin a tool': (t, p) => t.button(p, 'Pin a tool').click(), 'Account menu': (t, p) => t.button(p, 'Open account menu').click(), 'Page menu': (t, p) => p.mouse.click(720, 420, { button: 'right' }),
 };

@@ -45,6 +45,23 @@ export function prefersReducedMotion(win = typeof window !== 'undefined' ? windo
   }
 }
 
+/** Safari's engine: its version stands at 605, Chrome's old one at 537. */
+export const isWebKit = () => typeof navigator !== 'undefined' && /AppleWebKit\/6\d\d/.test(navigator.userAgent || '');
+
+/**
+ * Holds an animation at its first picture until that picture is on screen.
+ * Safari's clock runs from the change itself, and the frame that puts a change
+ * in is the slowest one, so a 200 ms glide lost its first half there and read
+ * as a jump (KAL-1053). The second frame begins when the first is shown.
+ * Chrome waits by itself.
+ */
+export function fromFirstFrame(animation) {
+  if (typeof animation?.pause !== 'function' || !isWebKit()) return animation;
+  animation.pause();
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (animation.playState === 'paused') animation.play(); }));
+  return animation;
+}
+
 /**
  * Milliseconds to keep something on screen while it animates out: the token
  * value, or 0 under reduced motion (gone at once).

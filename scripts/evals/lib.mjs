@@ -223,13 +223,15 @@ export const marks = (page, n = 1) => page.evaluate((num) => {
       c.querySelectorAll('[data-hover-halo],[data-handle],[pointer-events="all"],[data-hit]').forEach((e) => e.remove());
       const r = g.getBBox();
       const paint = [...c.querySelectorAll('path,line,rect,ellipse,polygon,polyline,circle,text,image')]
-        .filter((e) => !(e.getAttribute('stroke') === 'transparent') && e.getAttribute('fill') !== 'transparent' && !/,\s*0(\.0\d*)?\)$/.test(e.getAttribute('stroke') || ''))
+        .filter((e) => !(e.getAttribute('fill') === 'none' && /^(|none|transparent)$/.test(e.style.stroke || e.closest('[stroke]')?.getAttribute('stroke') || '')) && !(e.getAttribute('stroke') === 'transparent') && e.getAttribute('fill') !== 'transparent' && !/,\s*0(\.0\d*)?\)$/.test(e.getAttribute('stroke') || ''))
         .map((e) => e.tagName + ['d', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'rx', 'ry', 'width', 'height', 'points', 'stroke', 'stroke-width', 'fill', 'opacity', 'font-size', 'transform']
           .map((a) => { const v = e.getAttribute(a); return v == null || /url\(/.test(v) ? '' : a + v.replace(/-?\d+\.\d+/g, (d) => (+d).toFixed(1)); }).join(';') + (e.tagName === 'text' ? e.textContent : '')).join('|');
       return { id: g.getAttribute('data-annotation-id') || `C${g.getAttribute('data-callout-id')}`, box: [r.x, r.y, r.width, r.height].map(Math.round).join(','), paint };
     });
 }, n);
-export const sameMarks = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** The same marks, painted alike. The box takes in the parts a press lands on, which keep their size on the screen: a few px apart at another zoom. */
+export const sameMarks = (a, b) => JSON.stringify(a) === JSON.stringify(b) || (a?.length === b?.length && !!a && a.every((m, i) => m.id === b[i].id && m.paint === b[i].paint
+  && m.box.split(',').every((v, k) => Math.abs(v - b[i].box.split(',')[k]) <= 3)));
 /** Waits until `ask` answers true; gives the ms it took, or null. */
 export async function until(ask, ms = 8000, every = 60) {
   const start = Date.now();
