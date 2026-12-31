@@ -21,7 +21,7 @@ import { createPortal } from 'react-dom';
 import { useBackLayer } from '../utils/backNavigation.js';
 import { PhoneSheetSlot } from './phoneSheetSlot.js';
 import { useMobileSheetMotion } from './useMobileSheetMotion';
-import { slideAway } from './slideAway.js';
+import { drawerRoom, slideAway } from './slideAway.js';
 import { useSheetFocus } from './useSheetFocus.js';
 
 const stay = () => {};
@@ -43,7 +43,10 @@ export default function PhoneSheet({ open, onClose, title, label = title, classN
     slid.current = false;
     const [sheet, backdrop] = [sheetEl.current, backdropEl.current];
     // Once React has taken it out of the page, and before the next paint.
-    return () => queueMicrotask(() => { if (!slid.current && !sheet?.isConnected) slideAway(sheet, backdrop); });
+    return () => {
+      const room = drawerRoom(sheet, backdrop);
+      queueMicrotask(() => { if (!slid.current && !sheet?.isConnected) slideAway(sheet, backdrop, room); });
+    };
   }, [open]);
   const setSheet = useCallback((el) => { if (el) sheetEl.current = el; focusRef(el); }, [focusRef]);
   const [slotEl, setSlotEl] = useState(null);

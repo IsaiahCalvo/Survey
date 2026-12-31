@@ -1,8 +1,13 @@
 import { SHEET_CLOSE_EASING, SHEET_CLOSE_MS } from './sheetMotionMath.js';
 import { prefersReducedMotion } from '../utils/motion.js';
 
+/** The drawer's height and its dim: read while it is still in the page. */
+export function drawerRoom(sheet, backdrop) {
+  return { height: sheet?.offsetHeight || 0, shade: backdrop ? getComputedStyle(backdrop).opacity : 1 };
+}
+
 /** Slides a copy of a drawer that was taken away without its own slide. */
-export function slideAway(sheet, backdrop) {
+export function slideAway(sheet, backdrop, { height, shade }) {
   if (!sheet || !document.body || prefersReducedMotion() || typeof sheet.animate !== 'function') return;
   const fields = 'input, textarea, select';
   const typed = [...sheet.querySelectorAll(fields)];
@@ -14,11 +19,11 @@ export function slideAway(sheet, backdrop) {
       if (name === 'id' || name === 'data-testid' || (el === copy && (name === 'role' || name.startsWith('data-')))) el.removeAttribute(name);
     }
   }
-  // It keeps the size and the dim it had, whatever rules those came from.
-  copy.style.height = `${sheet.offsetHeight}px`;
-  copy.style.maxHeight = 'none';
+  if (height) {
+    copy.style.height = `${height}px`;
+    copy.style.maxHeight = 'none';
+  }
   const dim = backdrop?.cloneNode(false);
-  const shade = backdrop ? getComputedStyle(backdrop).opacity : 1;
   const timing = { duration: SHEET_CLOSE_MS, easing: SHEET_CLOSE_EASING, fill: 'forwards' };
   for (const el of [dim, copy]) {
     if (!el) continue;
