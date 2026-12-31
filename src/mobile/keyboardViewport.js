@@ -773,9 +773,10 @@ export function revealAboveKeyboard(field, { win = typeof window !== 'undefined'
   return revealNow(field, win, doc, inset, false);
 }
 
-/** The foot of the button that sends the form `field` is in; 0 with none on screen. */
-function formButtonBottom(field) {
+/** The foot of the button that sends the form `field` is in; 0 with none on screen, or when `scroller` can't move it (it stands under the list, as in Add signature). */
+function formButtonBottom(field, scroller) {
   const button = field.form?.querySelector?.('button[type="submit"], button:not([type]), input[type="submit"]');
+  if (scroller?.contains?.(button) === false) return 0;
   const rect = button?.getBoundingClientRect?.();
   return rect?.height > 0 ? rect.bottom : 0;
 }
@@ -785,10 +786,10 @@ function revealNow(field, win, doc, inset, animate) {
   // A target too tall for the room left keeps the field and what is under it
   // (its button) in sight; when even that is too tall, the field alone.
   // In a plain form that is the button that sends it, when both fit.
-  const targetRect = (room) => {
+  const targetRect = (room, scroller) => {
     const rect = target.getBoundingClientRect();
     if (target === field) {
-      const foot = formButtonBottom(field);
+      const foot = formButtonBottom(field, scroller);
       return foot > rect.bottom && foot - rect.top <= room
         ? { top: rect.top, bottom: foot, height: foot - rect.top }
         : rect;
@@ -817,7 +818,7 @@ function revealNow(field, win, doc, inset, animate) {
       const box = el.getBoundingClientRect();
       const top = Math.max(box.top, 0) + 4;
       const bottom = Math.min(box.bottom, visibleBottom) - margin;
-      let rect = targetRect(bottom - top);
+      let rect = targetRect(bottom - top, el);
       if (rect.height > bottom - top && field.isContentEditable) {
         rect = caretRectIn(win, field) || rect;
       }

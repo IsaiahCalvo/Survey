@@ -356,6 +356,39 @@ test('a tall window with its buttons under its list rises onto the keyboard when
   assert.equal(open(237, 44), '', 'the name shows already and the foot can not come up: the title stays');
 });
 
+test('a Save button under the list is not scrolled for: the window rises instead (Add signature, Type, KAL-1018)', () => {
+  const t = createFakeTablet({ height: 667 });
+  const dialog = {
+    style: { translate: '' },
+    getBoundingClientRect: () => ({ top: 76, bottom: 590, height: 514 }),
+    closest: () => null,
+  };
+  const save = { getBoundingClientRect: () => ({ top: 550, bottom: 578, height: 28 }) };
+  const list = {
+    computed: { overflowY: 'auto' },
+    style: { setProperty() {}, removeProperty() {} },
+    clientHeight: 404, scrollHeight: 460, scrollTop: 0,
+    contains: (el) => el !== save,
+    getBoundingClientRect: () => ({ top: 133, bottom: 537, height: 404 }),
+    getClientRects: () => [{}], querySelector: () => null, setAttribute() {}, removeAttribute() {}, parentElement: dialog,
+  };
+  const field = fakeInput({
+    getBoundingClientRect: () => ({ top: 243, bottom: 275, height: 32 }),
+    closest: (selector) => (selector.includes('role="dialog"') ? dialog : null),
+    parentElement: list,
+  });
+  field.form = { querySelector: () => save };
+  field.ownerDocument = t.win.document;
+  t.win.document.activeElement = field;
+  const base = t.win.getComputedStyle;
+  t.win.getComputedStyle = (el) => el.computed || base(el);
+  const controller = createKeyboardViewportController({ window: t.win, root: t.root, preventFocusPan: false });
+  t.keyboard(260);
+  assert.equal(list.scrollTop, 0, 'the Draw and Type tabs stay where they are');
+  assert.equal(dialog.style.translate, '0 -191px', 'Save stands 8px over the keys');
+  controller.dispose();
+});
+
 test('a panel-sized holder never moves', () => {
   const t = createFakeTablet({ height: 1024 });
   const panel = {
