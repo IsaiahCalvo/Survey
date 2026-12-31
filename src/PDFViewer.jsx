@@ -26272,7 +26272,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     const onFinish = ({ detail }) => {
       if (detail?.tabIds?.includes(tabId) && finishOpenPolyDrafts(polyDraftOwner)) detail.finished = true;
     };
-    const onLeave = () => finishOpenPolyDrafts(polyDraftOwner);
+    // At once, as the words are: Safari shuts the page before a render that
+    // waits its turn, and the path was lost with it.
+    const onLeave = () => { flushSync(() => { finishOpenPolyDrafts(polyDraftOwner); }); };
     window.addEventListener(FINISH_DRAFTS_EVENT, onFinish);
     const onBehind = () => {
       if (document.visibilityState === 'hidden' && window.matchMedia?.('(pointer: coarse), (hover: none)')?.matches) onLeave();

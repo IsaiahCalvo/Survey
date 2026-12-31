@@ -52,12 +52,13 @@ export default [
     },
   },
   {
-    name: 'a reload or a closed window keeps a half-drawn path', kind: 'works',
+    name: 'a reload or a closed window keeps a half-drawn path, and words', kind: 'works',
     async run(t) {
       const user = await t.makeUser('marks-leave'); const page = await t.openWindow({ user }); const checks = {};
-      for (const how of ['a reload', 'a closed window']) {
+      for (const how of ['a reload', 'a closed window', 'words in a closed window']) {
         const doc = await t.makeDoc(user, { name: `Leave ${Date.now() % 1e6}.pdf` }); const w = how === 'a reload' ? page : await page.context().newPage(); await w.goto(`/?docId=${doc.id}`); await t.drawn(w, 1500); const before = (await t.marks(w)).length;
-        await t.key(w, 'k'); for (const [x, y] of [[0.3, 0.3], [0.5, 0.5], [0.7, 0.35]]) { const p = await t.at(w, x, y); await w.mouse.click(p.x, p.y); await t.wait(200); }
+        if (how.startsWith('words')) { await t.key(w, 't'); await t.drag(w, await t.at(w, 0.3, 0.3), await t.at(w, 0.6, 0.4)); await w.keyboard.type('Hello'); }
+        else { await t.key(w, 'k'); for (const [x, y] of [[0.3, 0.3], [0.5, 0.5], [0.7, 0.35]]) { const p = await t.at(w, x, y); await w.mouse.click(p.x, p.y); await t.wait(200); } }
         if (how === 'a reload') await w.reload(); else { await w.close({ runBeforeUnload: true }); await t.wait(2000); await page.goto(`/?docId=${doc.id}`); }
         await t.drawn(page, 1500); checks[how] = (await t.until(async () => (await t.marks(page)).length === before + 1, 6000)) != null;
       }
