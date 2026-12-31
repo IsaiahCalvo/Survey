@@ -103,6 +103,43 @@ test('signed out: a PDF opens, keeps its marks on this device, and saves to an a
   }
 });
 
+// The saved copy said it opens again in Survey, but asked for an account (KAL-1074).
+test('signed out: a saved copy opens again, here with nothing doubled and on another device with its mark', async ({ page, browser }) => {
+  test.setTimeout(240_000);
+  const name = `E2E saved copy ${Date.now()}.pdf`;
+  const start = async (at) => {
+    await at.goto('/', { waitUntil: 'domcontentloaded' });
+    await at.getByText('Continue without an account').click({ timeout: 60_000 });
+  };
+  await start(page);
+  await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
+  await expect(page.getByText(PAGE_TEXT).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(1_000);
+  await drawLine(page, 0);
+  await expect.poll(() => pageLines(page)).toHaveLength(1);
+  await page.getByRole('button', { name: 'Share or export', exact: true }).filter({ visible: true }).click();
+  const download = page.waitForEvent('download', { timeout: 60_000 });
+  await page.getByRole('menuitem', { name: 'Save a copy of this document', exact: true }).click();
+  const copy = await (await download).path();
+  const file = { name: name.replace(/pdf$/, 'kvjob'), mimeType: 'application/octet-stream', buffer: (await import('node:fs')).readFileSync(copy) };
+
+  await page.getByRole('button', { name: `Close ${name}` }).click();
+  await chooseFileFromHome(page, file);
+  await expect(page.getByText(`${name} is already in Survey.`)).toBeVisible({ timeout: 60_000 });
+  await expect.poll(() => pageLines(page), { timeout: 20_000 }).toHaveLength(1);
+
+  const other = await browser.newContext({ baseURL: new URL(page.url()).origin });
+  try {
+    const fresh = await other.newPage();
+    await start(fresh);
+    await chooseFileFromHome(fresh, file);
+    await expect(fresh.getByText(PAGE_TEXT).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
+    await expect.poll(() => pageLines(fresh), { timeout: 20_000 }).toHaveLength(1);
+  } finally {
+    await other.close();
+  }
+});
+
 test('Save to my account keeps the device copy when the marks don\'t reach the server, and a second try moves it', async ({ page, context }) => {
   test.setTimeout(240_000);
   const name = `E2E device marks refused ${Date.now()}.pdf`;

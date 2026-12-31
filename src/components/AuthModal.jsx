@@ -66,6 +66,8 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
   // are stored with the account (user_metadata.terms_accepted).
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const modalRef = useRef(null);
+  const noticeRef = useRef(null);
+  const [presses, setPresses] = useState(0);
 
   const { signIn, signUp, signInWithGoogle, signInWithMicrosoft, signInWithSSO, resetPassword, resendConfirmation } = useAuth();
   // Beta (Nightly). Hidden in the iPhone and Android apps like Google, so
@@ -115,6 +117,12 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
     setCaptchaBroken(false);
   }, []);
 
+  // On a small phone the button sits a screen below the message it brings, so
+  // each press of it shows the message again.
+  useEffect(() => {
+    if (error || message) noticeRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [error, message, presses]);
+
   useEffect(() => {
     if (!resendLastSentAt) return undefined;
     const update = () => {
@@ -155,6 +163,7 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loading || (mode === 'reset' && resendRemaining > 0)) return;
+    setPresses((n) => n + 1);
     setError('');
     setMessage('');
 
@@ -363,9 +372,9 @@ export const AuthForm = ({ isOpen, onClose, onDismiss, initialMode = 'login', re
           </p>
         </div>
 
-        {error && <div role="alert" className="auth-error">{error}</div>}
+        {error && <div ref={noticeRef} role="alert" className="auth-error">{error}</div>}
         {(message || (mode === 'login' && !error && reason)) && (
-          <div role="status" className="auth-message">{message || reason}</div>
+          <div ref={noticeRef} role="status" className="auth-message">{message || reason}</div>
         )}
 
         {mode === 'confirm' && (

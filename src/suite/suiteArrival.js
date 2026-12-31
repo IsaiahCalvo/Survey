@@ -626,7 +626,9 @@ export function arrivalWords(result, { template = null, isWalk = true } = {}) {
   }
   const failed = [...Array(result.photos?.failed || 0).fill('photo'), ...(result.mediaFailed || [])];
   if (failed.length) said.push(`${mediaWords(failed)} could not be added. Send the ${isWalk ? 'walk' : 'job'} again to try once more.`);
-  return { text: said.join(' '), tone: waiting || other.length || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || failed.length ? 'warn' : 'success' };
+  const needAccount = result.mediaNeedsAccount || [];
+  if (needAccount.length) said.push(`${mediaWords(needAccount)} ${needAccount.length === 1 ? 'needs' : 'need'} an account. Sign in and open the file again to add ${needAccount.length === 1 ? 'it' : 'them'}.`);
+  return { text: said.join(' '), tone: needAccount.length || waiting || other.length || gone.length || result.goneMarks || old.length || kept.length || skipped || result.answersLeft || result.templateNotLinked || failed.length ? 'warn' : 'success' };
 }
 
 /** The drawing to open after an import: the first with devices, else the first. */

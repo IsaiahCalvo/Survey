@@ -1,6 +1,6 @@
 // What Home shows beside a document's name goes with a copy of it: your labels,
-// the review status and the discipline (its marks go in cloneDocument.js).
-import { listDocumentReviews, setDocumentReview } from './documentReview.js';
+// the review status, the mark count and the discipline (its marks go in cloneDocument.js).
+import { listDocumentReviews, reportMarkupCount, setDocumentReview } from './documentReview.js';
 
 /**
  * Never throws: a copy without a label is still a whole copy. The review
@@ -24,8 +24,11 @@ export async function copyHomeDetails(client, userId, fromId, toId) {
       );
     }),
     ask('review status', async () => {
-      const status = (await listDocumentReviews(client, [fromId])).get(fromId)?.status;
+      const { status, markupCount } = (await listDocumentReviews(client, [fromId])).get(fromId) || {};
       if (status) await setDocumentReview(client, { documentId: toId, status });
+      // The copy has the same marks. Without its count the row stood a line
+      // shorter than its neighbours until somebody opened it.
+      if (Number.isFinite(markupCount)) await reportMarkupCount(client, toId, markupCount);
     }),
     ask('discipline', async () => {
       const { data, error } = await client.rpc('list_sheet_register', { p_document_ids: [fromId] });
