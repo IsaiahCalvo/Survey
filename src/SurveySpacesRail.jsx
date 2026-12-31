@@ -942,7 +942,8 @@ const SurveySpacesRail = ({
   // the topmost thing, dismiss rule R5); the next Escape puts an armed Survey
   // Marker tool down. Focus comes back after.
   // KAL-1018: Android's Back comes as that Escape. It takes one step back in
-  // the sheet, as its own "Cancel" and "< Categories" do, before it shuts it.
+  // the sheet, as its own "Done", "Cancel" and "< Categories" do, before it
+  // shuts it.
   const surveySheetStepBackRef = useRef(null);
   const surveySheetFocusRef = useSheetFocus(
     mobileMode && !isSurveyPanelCollapsed,
@@ -1275,6 +1276,17 @@ const SurveySpacesRail = ({
   }, []);
 
   surveySheetStepBackRef.current = () => {
+    if (categorySelectModeActive) {
+      setCategorySelectModeActive(false);
+      setCategorySelectModeForCategory(null);
+      setSelectedCategories({});
+      return true;
+    }
+    if (Object.values(itemSelectModeActive || {}).some(Boolean)) {
+      setItemSelectModeActive({});
+      setSelectedItemsInCategory({});
+      return true;
+    }
     if (isMobileTemplateSwitching) {
       captureRailMorph();
       closeTemplateSwitcher();
