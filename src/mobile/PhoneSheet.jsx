@@ -18,6 +18,7 @@
  */
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useMoreBelow } from '../hooks/useMoreBelow.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 import { PhoneSheetSlot } from './phoneSheetSlot.js';
 import { useMobileSheetMotion } from './useMobileSheetMotion';
@@ -36,8 +37,10 @@ export default function PhoneSheet({ open, onClose, title, label = title, classN
   const leave = typeof locked === 'function' ? locked : locked ? stay : requestClose;
   const sheetEl = useRef(null);
   const backdropEl = useRef(null);
+  const scrollEl = useRef(null);
   const focusRef = useSheetFocus(open, leave, sheetProps.ref);
   useBackLayer(open, leave);
+  useMoreBelow(scrollEl, open);
   useLayoutEffect(() => {
     if (!open) return undefined;
     slid.current = false;
@@ -80,7 +83,7 @@ export default function PhoneSheet({ open, onClose, title, label = title, classN
           {headerEnd}
         </header>
         <PhoneSheetSlot.Provider value={slot}>
-          <div className="mobile-pdf-text-defaults__scroll">{typeof children === 'function' ? children(requestClose) : children}</div>
+          <div ref={scrollEl} className="mobile-pdf-text-defaults__scroll">{typeof children === 'function' ? children(requestClose) : children}</div>
         </PhoneSheetSlot.Provider>
         <div ref={setSlotEl} className="mobile-tool-sheet__slot" />
       </section>

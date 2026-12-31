@@ -82,6 +82,18 @@ html[data-theme='light'] .mobile-tool-sheet {
 
 .mobile-pdf-text-defaults__scroll::-webkit-scrollbar { display: none; }
 
+/* More rows past the foot (a small phone): the last ones fade. */
+@property --more-below {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.mobile-pdf-text-defaults__scroll {
+  mask-image: linear-gradient(to top, transparent, black var(--more-below));
+  transition: --more-below var(--motion-state) var(--ease-out);
+}
+.mobile-pdf-text-defaults__scroll[data-more-below='true'] { --more-below: 40px; }
+
 /* What the tool will draw, on the drawer itself: no paper, no box. Spare height
    in a short drawer goes to it. */
 .mobile-tool-sheet__preview {
@@ -556,7 +568,7 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
    of a drawer"), which keeps its height: the rows stay laid out under it, not
    shown and not reachable, and Done brings them back. */
 .mobile-tool-sheet > :is(.mobile-tool-sheet__header, .mobile-pdf-text-defaults__scroll) {
-  transition: opacity var(--motion-state) var(--ease-out), visibility var(--motion-state);
+  transition: opacity var(--motion-state) var(--ease-out), visibility var(--motion-state), --more-below var(--motion-state) var(--ease-out);
 }
 
 .mobile-tool-sheet.is-picking > :is(.mobile-tool-sheet__header, .mobile-pdf-text-defaults__scroll) {

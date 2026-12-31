@@ -2072,7 +2072,6 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   const railMenuButton = useRef(null);
   const moreMenuRef = useRef(null);
   useMenuFocus(moreMenuRef, moreOpen);
-  useMoreBelow(shareMenuRef, shareOpen);
   useMoreBelow(moreMenuRef, moreOpen);
   const { drawMode } = usePencilMode();
   const [holdToShape, setHoldToShape] = useState(isHoldToShapeEnabled);

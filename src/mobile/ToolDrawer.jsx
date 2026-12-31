@@ -36,6 +36,7 @@ import { ARROWHEAD_MENU_ORDER, ARROWHEAD_SHORT_LABELS } from '../components/Call
 import MotionPresence from '../components/MotionPresence.jsx';
 import { useTooltip } from '../components/Tooltip';
 import SheetColorPicker from './SheetColorPicker.jsx';
+import { useMoreBelow } from '../hooks/useMoreBelow.js';
 import { usePolylineCurve } from '../hooks/usePolylineCurve.js';
 import { POLYLINE_CURVE_SET_EVENT } from '../utils/polySpline.js';
 import { textAlignRowIsLive } from '../utils/textAlignGrid.js';
@@ -793,6 +794,8 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [away]);
+  const scrollRef = useRef(null);
+  useMoreBelow(scrollRef, true);
   return (
     <>
       {/* Owner 2026-09-30: no close X - a tap outside or a swipe down
@@ -819,7 +822,7 @@ export default function ToolDrawer({ api, tool, drawer, settings, onClose }) {
           />
         )}
       </header>
-      <div className="mobile-pdf-text-defaults__scroll">
+      <div ref={scrollRef} className="mobile-pdf-text-defaults__scroll">
         <ToolSheetPreview api={api} tool={tool} endsOn={lineEndingsOn} preview={sheetPreview} />
         {isEraser ? (
           <SheetSection>
