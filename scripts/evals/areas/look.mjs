@@ -378,7 +378,7 @@ cases.push({ name: 'New / Import: a message covers no row', kind: 'look', run: a
   await t.button(page, 'New / Import').click(); await page.getByRole('button', { name: /Google Drive/ }).click();
   await page.locator('.new-import__said [role="alert"]').waitFor(); await t.wait(400);
   const over = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.new-import__row')].filter((r) => r.checkVisibility()).map((r) => r.getBoundingClientRect().bottom)) - document.querySelector('.new-import__said p').getBoundingClientRect().top);
-  return { score: over <= 1 ? 100 : 0, note: over <= 1 ? '' : `the message lies ${Math.round(over)} px over the last row` };
+  return { score: over <= 1 ? 1 : 0, note: over <= 1 ? '' : `the message lies ${Math.round(over)} px over the last row` };
 } });
 cases.push({ name: 'New / Import opens at its top in a short window', kind: 'look', run: async (t) => {
   const user = await t.makeUser('look-new'); await t.makeDoc(user, { name: 'One.pdf' }); const page = await t.openWindow({ user, width: 911, height: 420 }); await t.homeReady(page); await t.button(page, 'New / Import').click(); await t.wait(700);
