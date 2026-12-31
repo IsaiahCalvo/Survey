@@ -286,6 +286,9 @@ const SAMPLES = {
 // Captured by running this same grid against the code as it stood BEFORE the
 // grapheme-cluster wrap rewrite (commit 87bf3f47d). A change here means the
 // rewrite moved a line break for text that has no emoji in it.
+// One line moved on purpose on 2026-12-31: 'cjk|w60' has more lines than its
+// box holds, and the lines past the box used to be left out of the file. They
+// are drawn now, a little smaller (KAL-1053, the tests at the end).
 const FROZEN = [
   ['latinLong|w120|left', 'fbe4e5ce3298bf534afaa28e89f326e5', '354ac53c46dadf76085c74f5d035bf01'],
   ['latinLong|w120|center', '5d4faf36fd8b7ab973f6c93501770273', '288f436c4fa1ce2c62d7c003ecd62a3e'],
@@ -294,7 +297,7 @@ const FROZEN = [
   ['latinTrailingSpaces|w160|left', '0b904c3a0b0ecdc242e81421463c25c0', '3ea5eb6f008a4c1fefe5689347df198e'],
   ['latinHyphenish|w200|left', '3a8b966df3cc04d6b321b26f5733fab2', '21c8cadbc681fe1401d6cb503f0b2710'],
   ['cjk|w120|left', '9e655b56e3cdfe041d1ec3006eb1e685', 'af78900befb6d45e6a83a28a42469566'],
-  ['cjk|w60|left', '108d20594744d0703055f521328869e9', '64815e9bc4d049215fc3c751cb405fca'],
+  ['cjk|w60|left', '41de88f826857c844026c0ff8ead0939', 'fce4f91c427652126a1bdd1fc60535c0'],
   ['cjkMixed|w200|center', '9156b9a4abc45d4468c4086191efcdd4', '14b2bd0f149ef638a52262e076593253'],
   ['thai|w120|left', '36f1ac47812a734fc1fd62fc1838ed70', 'acc9008c9be6717738cf591a99bd70bf'],
   ['thai|w60|left', '276af44e6981831cf0ae2321f5c80000', 'be8468916c736b4d74ee2d64c26d7cfa'],
@@ -388,4 +391,29 @@ test('the grapheme splitter agrees with Intl.Segmenter on the emoji it exists fo
     assert.deepEqual(fallbackSegment(value), segmentGraphemes(value),
       `the fallback splitter broke ${JSON.stringify(value)} differently`);
   }
+});
+
+// ---------------------------------------------------------------------------
+// 5. A stand-in font wider than the screen's loses no words
+// ---------------------------------------------------------------------------
+
+// The app sizes a box to its words in the screen's font. Greek and Cyrillic are
+// exported in a wider one, wrapped once more, and the last word fell below the
+// box and was left out of the PDF (KAL-1053, 2026-12-31).
+for (const [name, text, width] of [
+  ['Cyrillic and Greek', 'Привет, мир Ελληνικά', 174],
+  ['Cyrillic', 'Проверить проводку', 172],
+]) {
+  test(`${name} in a box one line high is drawn to its last letter`, async () => {
+    const letters = (codes) => codes.join('').replace(/[<>]/g, '').length;
+    const drawn = async (overrides) => letters(shownGlyphs(await pageContentText(
+      (await exportFlattened([textbox(text, { splitByGrapheme: false, ...overrides })])).value,
+    )));
+    assert.equal(await drawn({ width, height: 33 }), await drawn({ width: 500, height: 33 }));
+  });
+}
+
+test('words in the box’s own font keep their size when the box is too low for them', async () => {
+  const { value } = await exportFlattened([textbox(SAMPLES.latinLong, { width: 120, height: 60, splitByGrapheme: false })]);
+  assert.match(await pageContentText(value), / 18 Tf/);
 });
