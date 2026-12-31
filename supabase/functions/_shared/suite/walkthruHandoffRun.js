@@ -1032,7 +1032,7 @@ async function sendDrawings({
   place = null,
   // Devices with no Category in the Template come in and wait for one.
   keepWaiting = false,
-  // attachMedia({documentId, markers}) puts a job file's voice notes on their markers.
+  // attachMedia({documentId, markers, wentToPlot}) puts a job file's photos, videos and voice notes on their markers.
   attachMedia = null,
   // Categories that are in no Template any more: their devices wait again.
   goneCategories = null,
@@ -1279,7 +1279,7 @@ async function sendDrawings({
                 toldPlot: walk.source === 'Plot' ? handle.getMeta?.(SENT_TO_PLOT_META)?.[walk.walk?.id]?.told?.devices || null : null,
                 newToJob: (suiteId) => plotPages.length > 0 && (!jobHere || Boolean(jobHere.devices && !jobHere.devices[suiteId])),
               });
-              if (attachMedia) await attachMedia({ documentId: doc.id, markers: out.markers });
+              if (attachMedia) await attachMedia({ documentId: doc.id, markers: out.markers, wentToPlot: walk.source === 'Plot' ? handle.getMeta?.(SENT_TO_PLOT_META)?.[walk.walk?.id]?.photos || null : null });
               const next = { ...existing, ...out.markers };
               for (const key of out.doubles) delete next[key];
               handle.applySurveyMarkers(next);

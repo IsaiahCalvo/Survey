@@ -39,7 +39,7 @@ export function withBroughtMedia(marker, refs, may = (key) => mayBringMedia(mark
   };
 }
 
-const keyOf = (item) => item?.sourceId || /^walkthru-audio-(.+)$/.exec(item?.id || '')?.[1] || null;
+export const mediaKeyOf = (item) => item?.sourceId || /^walkthru-audio-(.+)$/.exec(item?.id || '')?.[1] || null;
 
 /**
  * The marker with what the sender took off this device taken off here, and the sender's list kept for the next time.
@@ -53,17 +53,18 @@ export function withoutLeftMedia(marker, now, said, jobId) {
   const last = base.mediaFrom?.[jobId];
   const media = list(marker.note?.media);
   // A marker from before the lists were kept: only one that is on another device now is known to have left.
-  const before = last || (base.mediaFrom ? [] : media.map(keyOf).filter((key) => key && said.all.has(key)));
+  // One no send brought to this device was moved here by the crew.
+  const before = last || (base.mediaFrom ? [] : media.map(mediaKeyOf).filter((key) => key && said.all.has(key) && list(base.media).includes(key)));
   const left = before.filter((key) => !has.has(key));
   const gone = new Set(left.filter((key) => said.all.has(key) || (said.out && !said.out.has(key))));
   // One the crew gave to a checklist step is part of that answer.
-  const off = media.filter((item) => gone.has(keyOf(item)) && !item.lineId);
+  const off = media.filter((item) => gone.has(mediaKeyOf(item)) && !item.lineId);
   const saidNow = [...now, ...left.filter((key) => !gone.has(key))];
   if (!off.length && !saidNow.length && !last) return { marker, off };
-  const here = new Set(media.map(keyOf));
-  const brought = [...new Set([...list(base.media), ...off.map(keyOf), ...now.filter((key) => here.has(key))])];
+  const here = new Set(media.map(mediaKeyOf));
+  const brought = [...new Set([...list(base.media), ...off.map(mediaKeyOf), ...now.filter((key) => here.has(key))])];
   const mediaOff = Object.fromEntries(Object.entries(base.mediaOff || {}).filter(([key]) => !(has.has(key) && mayBringMedia(base, key, jobId))));
-  for (const item of off) mediaOff[keyOf(item)] = jobId;
+  for (const item of off) mediaOff[mediaKeyOf(item)] = jobId;
   const { mediaOff: _old, ...rest } = base;
   return {
     off,
@@ -124,7 +125,7 @@ export async function openDeviceMedia({
   for (const file of files) {
     for (const marker of Object.values(file.markers || {})) {
       for (const item of list(marker?.note?.media)) {
-        const key = keyOf(item);
+        const key = mediaKeyOf(item);
         // A file stored on another drawing's marker is that drawing's to open.
         if (key && item.bucket && wanted.has(key) && !refs.has(key)) refs.set(key, { ...item, sourceId: key });
       }
@@ -155,7 +156,8 @@ export async function openDeviceMedia({
   }
   const off = []; // what came off a device, for the words after
   const failed = []; // the kind of each one that did not come in
-  const attach = async ({ documentId, markers }) => {
+  // `wentToPlot`: the crew's photos that went to this Plot job, by device. One taken off since stays off, though the job has it.
+  const attach = async ({ documentId, markers, wentToPlot = null }) => {
     for (const [key, given] of Object.entries(markers)) {
       let marker = given;
       const from = marker?.suiteWalkBaseline?.from;
@@ -164,6 +166,13 @@ export async function openDeviceMedia({
       const own = (byDevice.get(marker?.suiteId) || []).filter(({ deviceIds }) => !deviceIds || unknown || deviceIds.includes(from));
       const listed = jobId && said?.devices.get(marker?.suiteId);
       const now = (listed || []).filter((item) => !item.from || unknown || item.from === from).map((item) => item.key);
+      const went = wentToPlot ? { ...wentToPlot[marker?.suiteId]?.on, ...wentToPlot[from]?.on } : {};
+      const here = new Set(list(marker?.note?.media).flatMap((item) => [item?.id, item?.sourceId]));
+      const tookOff = now.filter((id) => went[id] !== undefined && !here.has(id));
+      if (tookOff.length) {
+        marker = { ...marker, suiteWalkBaseline: { ...marker.suiteWalkBaseline, media: [...new Set([...list(marker.suiteWalkBaseline?.media), ...tookOff])] } };
+        markers[key] = marker;
+      }
       const before = marker?.suiteWalkBaseline;
       if (listed) {
         const left = withoutLeftMedia(marker, now, said, jobId);

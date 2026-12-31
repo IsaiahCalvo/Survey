@@ -10,6 +10,7 @@
 import { everyRow } from '../../supabase/functions/_shared/suite/everyRow.js';
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import JSZip from 'jszip';
+import { mediaKeyOf } from './deviceMedia.js';
 import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
 import {
   JOB_MARKUPS_META, buildReturnManifest, checklistLabelsFrom, checklistWords, collectJobMarkups, deviceKeys, jobMarkupKey, jobPagesOf, keptJobMarkups,
@@ -18,7 +19,7 @@ import {
 import { movedStaysWords } from './movedDrawings.js';
 import { ownPagesWords, stayedWords } from './sourcePages.js';
 import { factsKept, factsToTell } from './markFacts.js';
-import { changedParts, markPrint, surveyMarkups } from './surveyMarkup.js';
+import { changedParts, markPrint, printToTell, surveyMarkups } from './surveyMarkup.js';
 import {
   MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
 } from '../utils/measure/measureScale.js';
@@ -72,7 +73,7 @@ export function withMarkLooks(markups, documents, manifest, marksByDoc, matchedP
         // Plot may have taken what it looked like in between, so it hears that the crew put it back.
         if (asCame && same(toldMarks?.[id], cameAs(entry))) undone.add(back);
         else if (asCame) untouched.add(id);
-        if (print && !untouched.has(id)) prints.set(back, print);
+        if (print && !untouched.has(id)) prints.set(back, printToTell(object, size));
         const changed = print && !asCame && changedParts(object, entry, size);
         if (changed?.length) parts.set(back, changed);
       }
@@ -279,9 +280,10 @@ function sentItem(marker, id, names) {
 
 /**
  * The photos taken in the field, by device (deviceKeys): every one on it that
- * did not come from Plot or Walkthru, which have those already.
+ * did not come from Plot or Walkthru, which have those already. `also(marker, id)`: one of
+ * theirs that goes too, since the field moved it here or put it back.
  */
-function fieldPhotos(documents, { shared, keyOf, itemOf }, labelOf) {
+function fieldPhotos(documents, { shared, keyOf, itemOf }, labelOf, also = () => false) {
   const photos = new Map();
   for (const doc of documents) {
     const wordsOf = checklistWords(labelOf, doc.versions);
@@ -293,12 +295,53 @@ function fieldPhotos(documents, { shared, keyOf, itemOf }, labelOf) {
       const device = sent ? keyOf(sent) : suiteId;
       const own = photos.get(device) || new Map();
       for (const item of markerMedia(marker, { suiteId, markerId: marker.id || key, stepOf: wordsOf.step })) {
-        if (item.kind === 'photo' && !item.ref.sourceId && !item.ref.source && !own.has(item.mediaId)) own.set(item.mediaId, item);
+        if (item.kind === 'photo' && ((!item.ref.sourceId && !item.ref.source) || also(marker, item.mediaId)) && !own.has(item.mediaId)) own.set(item.mediaId, item);
       }
       if (own.size) photos.set(device, own);
     }
   }
   return photos;
+}
+
+/** A device's name in what went to Plot: Plot's own id for it, since copies share the other one. */
+const wentAs = (item) => (item.source?.app === 'plot' && item.source.nativeId) || item.suiteId;
+
+/**
+ * What the crew did to the photos, videos and voice notes Plot has (KAL-1055, round 113). For a marker: `off` is what
+ * it no longer has, `news` whether Plot may still have one of those, and `also(marker, id)` whether a photo that
+ * came from Plot or the walk goes back, because the crew gave it to this device or put it back.
+ * Plot has what its last job file listed and came in here, and the crew's own that went since (`photos` in SENT_TO_PLOT_META).
+ */
+function mediaNews(documents, jobId) {
+  const listedOn = (marker) => marker?.suiteWalkBaseline?.mediaFrom?.[jobId] || [];
+  const inJob = new Set(documents.flatMap((doc) => Object.values(doc.markers).flatMap(listedOn)));
+  const wentOf = new Map();
+  for (const doc of documents) {
+    const photos = doc.sentToPlot?.[jobId]?.photos || {};
+    for (const [key, marker] of Object.entries(doc.markers)) {
+      if (!marker) continue;
+      const [mine, shared] = [photos[words(marker.suiteWalkBaseline?.from)], photos[words(marker.suiteId) || words(marker.id) || key]];
+      wentOf.set(marker, { on: { ...shared?.on, ...mine?.on }, off: { ...shared?.off, ...mine?.off }, since: doc.sentAt?.[jobId] || '' });
+    }
+  }
+  const none = { on: {}, off: {}, since: '' };
+  return {
+    of(marker) {
+      const { on, since } = wentOf.get(marker) || none;
+      const media = Array.isArray(marker?.note?.media) ? marker.note.media : [];
+      const here = new Set([...media.flatMap((item) => [item?.id, mediaKeyOf(item)]), ...markerMedia(marker, {}).map((item) => item.mediaId)]);
+      // One that never came in here (too big, or not read) was not taken off here.
+      const came = new Set(marker?.suiteWalkBaseline?.media || []);
+      const had = listedOn(marker).filter((id) => came.has(id));
+      const off = [...new Set([...had, ...Object.keys(on)])].filter((id) => !here.has(id));
+      return { off, news: off.some((id) => had.includes(id) || on[id] === since) };
+    },
+    also(marker, id) {
+      const { off, since } = wentOf.get(marker) || none;
+      const listed = listedOn(marker).includes(id);
+      return off[id] !== undefined ? !listed || off[id] === since : !listed && inJob.has(id);
+    },
+  };
 }
 
 /** The job's drawings that somebody moved from this Project to another one: this send has nothing of them. */
@@ -344,9 +387,9 @@ function ownPlanWords(sheets) {
 }
 
 /** The manifest with the field's photos, and their files in the zip. */
-async function withFieldPhotos({ zip, manifest, documents, isSheet = () => true, labelOf, readMedia, onMediaLeftOut, used = 0, moved = '' }) {
+async function withFieldPhotos({ zip, manifest, documents, isSheet = () => true, labelOf, readMedia, onMediaLeftOut, used = 0, moved = '', also }) {
   const keys = deviceKeys(manifest.items);
-  const photos = fieldPhotos(documents, keys, labelOf);
+  const photos = fieldPhotos(documents, keys, labelOf, also);
   const sent = new Set((manifest.media || []).map((entry) => entry.mediaId));
   const media = manifest.items.flatMap((item) => [...(photos.get(keys.keyOf(item))?.values() || [])]).filter((item) => !sent.has(item.mediaId));
   const stays = [ownPlanWords(documents.filter(isSheet)), ownPagesWords(documents), fieldWorkElsewhere(documents.filter((doc) => !isSheet(doc))), moved].filter(Boolean).join(' ');
@@ -491,6 +534,7 @@ function plotReturnAndTold({ job, documents, libraryOf = () => null, templates =
   const listed = new Set(own.flatMap((doc) => Object.values(doc.plotJob?.devices || {}).flatMap((sent) => sent.slice(2))));
   const copies = new Map();
   const homes = new Map();
+  const markerOf = new Map();
   const backAs = new Map();
   for (const marker of own.flatMap((doc) => Object.values(doc.markers))) {
     const from = words(marker?.suiteWalkBaseline?.from);
@@ -512,6 +556,7 @@ function plotReturnAndTold({ job, documents, libraryOf = () => null, templates =
         goneNow.set(doc.documentId, { ...goneNow.get(doc.documentId), [goneId]: gone.at(goneId) });
       }
       homes.set(item, doc.documentId);
+      markerOf.set(item, marker);
     }
     // The marks Plot sent, so one the field deleted is named as deleted.
     for (const entry of doc.importedMarkups || []) {
@@ -528,26 +573,32 @@ function plotReturnAndTold({ job, documents, libraryOf = () => null, templates =
     removed, ...(now ? { now } : {}),
   });
   const keys = deviceKeys(manifest.items);
-  const photos = fieldPhotos(own, keys, checklistLabelsFrom(templates));
+  const news = mediaNews(own, job.id);
+  const photos = fieldPhotos(own, keys, checklistLabelsFrom(templates), news.also);
+  const madeHere = new Map(own.flatMap((doc) => Object.entries(doc.markers).filter(([, marker]) => marker && !marker.deleted).map(([key, marker]) => [words(marker.suiteId) || words(marker.id) || key, marker])));
   const sentOf = new Map(manifest.items.map((item) => [keys.keyOf(item), item]));
   const toldBefore = new Map(own.flatMap((doc) => Object.entries(doc.sentToPlot?.[job.id]?.told?.devices || {})));
   const told = new Map();
   const changed = back.items.map((item) => {
     const key = keys.keyOf(item);
     const sent = sentOf.get(key);
-    if (!sent) return item;
+    if (!sent) {
+      const { off } = news.of(madeHere.get(item.suiteId));
+      return off.length ? { ...item, mediaOff: off } : item;
+    }
+    const media = news.of(markerOf.get(sent));
     const of = deviceCameAs(sent);
     const before = toldBefore.get(key)?.of === of ? toldBefore.get(key).told : undefined;
-    const out = backAs.has(sent) ? broughtBack(item, sent, before) : changesOnly(item, sent, photos.has(key), before);
+    const out = backAs.has(sent) ? broughtBack(item, sent, before) : changesOnly(item, sent, photos.has(key) || media.news, before);
     const now = out && toldNow(out, before);
     if (now) told.set(homes.get(sent), { ...told.get(homes.get(sent)), [key]: { of, told: now } });
-    return out;
+    return out && media.off.length ? { ...out, mediaOff: media.off } : out;
   }).filter(Boolean);
   for (const { suiteId, nativeId, pageId } of removed.values()) {
     const doc = own.find((one) => one.plotJob?.pages?.some((page) => page.pageId === pageId)) || own[0];
     goneNow.set(doc.documentId, { ...goneNow.get(doc.documentId), [nativeId || suiteId]: doc.sentAt?.[job.id] || '' });
   }
-  return { manifest: { ...back, items: changed }, told, gone: goneNow };
+  return { manifest: { ...back, items: changed }, told, gone: goneNow, also: news.also };
 }
 
 /**
@@ -582,6 +633,7 @@ async function rememberSent({ manifest, told = new Map(), gone = new Map(), docu
   const jobId = manifest.job?.suiteJobId;
   if (!jobId || !openDoc) return;
   const made = new Map(manifest.items.filter((item) => item.source?.app === 'survey').map((item) => [item.suiteId, item]));
+  const media = new Map(manifest.items.filter((item) => item.mediaIds?.length || item.mediaOff?.length).map((item) => [wentAs(item), item]));
   const drawn = new Map(manifest.annotations.filter((mark) => mark?.id).map((mark) => [mark.id, mark.pageId]));
   const markOf = new Map(manifest.annotations.filter((mark) => mark?.id).map((mark) => [mark.id, mark]));
   const pages = new Map(manifest.pages.map((page) => [page.pageId, { width: page.widthPt, height: page.heightPt, rotation: page.rotation || 0 }]));
@@ -605,13 +657,22 @@ async function rememberSent({ manifest, told = new Map(), gone = new Map(), docu
     }));
     const toldHere = { ...(told.has(doc.documentId) ? { devices: told.get(doc.documentId) } : {}), ...(gone.has(doc.documentId) ? { gone: gone.get(doc.documentId) } : {}), ...(Object.keys(toldMarks).length ? { marks: toldMarks } : {}) };
     const tells = Object.keys(toldHere).length > 0;
+    // The photos that went, and the ones said to be off a device, each with the job file Survey had then.
+    const since = doc.sentAt?.[jobId] || '';
+    const at = (ids = []) => Object.fromEntries(ids.map((id) => [id, since]));
+    const ofDevice = Object.entries(doc.markers).flatMap(([key, marker]) => {
+      const item = marker && media.get(words(marker.suiteWalkBaseline?.from)) || (marker && media.get(words(marker.suiteId) || words(marker.id) || key));
+      return item ? [[wentAs(item), item]] : [];
+    });
+    const photosWith = (before = {}) => ({ ...before, ...Object.fromEntries(ofDevice.map(([key, item]) => [key, { on: { ...before[key]?.on, ...at(item.mediaIds) }, off: { ...before[key]?.off, ...at(item.mediaOff) } }])) });
     const add = ({ told: _before, ...before } = {}) => ({
       marks: [...new Set([...(before.marks || []), ...marks])],
       prints: { ...before.prints, ...printsWith(before) },
       devices: { ...before.devices, ...Object.fromEntries(found.map((item) => [item.suiteId, [item.tag || '', item.pageId]])) },
+      ...(ofDevice.length || before.photos ? { photos: photosWith(before.photos) } : {}),
       ...(tells ? { told: toldHere } : {}),
     });
-    if ((!marks.length && !found.length && !tells && !doc.sentToPlot?.[jobId]?.told) || same(add(doc.sentToPlot?.[jobId]), doc.sentToPlot?.[jobId])) return;
+    if ((!marks.length && !found.length && !tells && !ofDevice.length && !doc.sentToPlot?.[jobId]?.told) || same(add(doc.sentToPlot?.[jobId]), doc.sentToPlot?.[jobId])) return;
     try {
       const handle = await openDoc(doc.documentId);
       try {
@@ -636,17 +697,18 @@ export async function buildPlotReturn({
   const job = known || await findPlotJob({ client, projectId, documents });
   if (!job) return null;
   if (pageSizesOf) await nameOlderSheets(documents, job, pageSizesOf);
-  const { manifest, told, gone } = plotReturnAndTold({ job, documents, libraryOf, templates }) || {};
+  const { manifest, told, gone, also } = plotReturnAndTold({ job, documents, libraryOf, templates }) || {};
   if (!manifest) return null;
   const isSheet = (doc) => doc.plotJob?.jobId === job.id || arrived(doc);
   // The send goes on without these words when the other Projects can't be read.
   const moved = whole ? movedStaysWords(await movedAway({ client, projectId, job, own: documents.filter(isSheet), openDoc }).catch(() => [])) : '';
   const zip = new JSZip();
-  const file = await writeReturnJob(zip, await withFieldPhotos({
+  const sent = await withFieldPhotos({
     zip, manifest, documents, labelOf: checklistLabelsFrom(templates), readMedia, onMediaLeftOut,
-    isSheet, moved,
-  }));
-  await rememberSent({ manifest, told, gone, documents, openDoc });
+    isSheet, moved, also,
+  });
+  const file = await writeReturnJob(zip, sent);
+  await rememberSent({ manifest: sent, told, gone, documents, openDoc });
   return file;
 }
 

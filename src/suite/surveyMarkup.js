@@ -406,6 +406,16 @@ function inLetters(forms) {
   return forms.length ? (a >>> 0).toString(36) + (b >>> 0).toString(36) : '';
 }
 
+/** The print with one of each part after it. Plot gives it back once it took the mark (`taken.said`), so both sides know which part changed after that. */
+export const printToTell = (object, page) => `${markPrint(object, page)}~${(partPrints(object, page) || []).join('.')}`;
+
+/** Of such a print: the whole and its parts. One from before the parts were told has none. */
+export function printTold(said) {
+  const [whole, parts = ''] = String(said || '').split('~');
+  const each = parts.split('.');
+  return { whole, parts: each.length === MARK_PARTS.length ? each : null };
+}
+
 /** What of a mark is followed on its own: where it is, how it looks and its words. */
 export const MARK_PARTS = [
   ({ shape, points, bleed, box, boxes, rings, quads, rotationDeg, measure, style }) => ({ shape, points, bleed, box, boxes, rings, quads, rotationDeg, measure, style: { midpoint: style?.midpoint, ink: style?.ink } }),
