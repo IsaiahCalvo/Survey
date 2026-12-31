@@ -126,7 +126,7 @@
   .guest-links__password,
   .guest-links__url {
     height: 44px;
-    font-size: 16px;
+    font-size: var(--touch-field-size, 16px);
   }
 }
 
@@ -227,7 +227,7 @@
 @media (pointer: coarse) {
   .guest-join__field input {
     height: 44px;
-    font-size: 16px;
+    font-size: var(--touch-field-size, 16px);
   }
 
   .guest-join__actions .hub-btn {

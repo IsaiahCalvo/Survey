@@ -95,5 +95,5 @@ test('titles are text-width fields on both pages', () => {
   assert.doesNotMatch(projects, /projects-mobile-title-field/);
   assert.match(projects, /data-mobile-project-menu=""/);
   // The phone's 16px input floor applies to the hidden sizing twin too.
-  assert.match(hub, /html\[data-mobile-viewport="locked"\] \.hub-autowidth::after \{\s*font-size: max\(16px, 1em\);/);
+  assert.match(hub, /html\[data-mobile-viewport="locked"\] \.hub-autowidth::after \{\s*font-size: max\(var\(--touch-field-size, 16px\), 1em\);/);
 });

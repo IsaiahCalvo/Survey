@@ -330,7 +330,7 @@
 
   .re-signin-modal__input {
     min-width: 0;
-    font-size: 16px;
+    font-size: var(--touch-field-size, 16px);
   }
 
   .re-signin-modal__input,

@@ -81,7 +81,7 @@ test('Rename and the prompt use the shell and the one dialog field', () => {
   }
   const card = read('src/components/DialogCard.jsx');
   assert.match(card, /export const DIALOG_FIELD_STYLE = Object\.freeze\(\{[\s\S]*?height: 32,[\s\S]*?fontSize: 13,/);
-  assert.match(read('src/home/hub.css'), /\.dialog-prompt-input \{\s*font-size: 16px !important;\s*height: 44px !important;/);
+  assert.match(read('src/home/hub.css'), /\.dialog-prompt-input \{\s*font-size: var\(--touch-field-size, 16px\) !important;\s*height: 44px !important;/);
 });
 
 // Phone walk 2026-10-28: "Survey template updated" opened inside the viewer's
