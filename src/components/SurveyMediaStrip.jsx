@@ -5,12 +5,12 @@ import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
+import { sentAWebPage } from '../utils/webFilterAnswer.js';
 import { getSurveyMediaUrl } from '../services/surveyMediaService';
 import { formatMediaDuration } from './SurveyMediaCapture';
 import { useTooltip } from './Tooltip';
 import { WAITING_MEDIA_WORDS } from './useWaitingMedia.js';
 import { loadFailedWords } from '../utils/loadFailedWords.js';
-import { sentAWebPage } from '../utils/webFilterAnswer.js';
 import { onServerBack } from '../utils/serverReachable.js';
 
 const LONG_PRESS_MS = 500;
