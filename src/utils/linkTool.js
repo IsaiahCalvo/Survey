@@ -82,7 +82,7 @@ export function resolveLinkInput(kind, value, numPages) {
   if (kind === 'page') {
     const text = String(value ?? '').trim();
     const page = /^\d+$/.test(text) ? Number(text) : NaN;
-    if (!(page >= 1 && page <= numPages)) return { error: `Enter a page from 1 to ${numPages}.` };
+    if (!(page >= 1 && page <= numPages)) return { error: numPages > 1 ? `Enter a page from 1 to ${numPages}.` : 'This file has one page. Enter 1.' };
     return { link: { kind: 'page', page } };
   }
   const href = normalizeTextLinkUrl(value);

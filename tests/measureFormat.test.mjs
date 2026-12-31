@@ -670,7 +670,7 @@ test('the Measurement card adds and edits custom scales through the dialog in ma
   const card = read('src/components/MeasureEditPopover.jsx');
   assert.match(card, /data-measure-edit-scale-add="true"/);
   assert.match(card, /markMode=\{scaleEditor\.index >= 0 \? 'edit' : 'add'\}/);
-  assert.match(card, /\[data-measure-scale-dialog\], \.measure-scale__menu'\)\)/, 'a press in the dialog keeps the card open');
+  assert.match(card, /\[data-measure-scale-dialog\], \.measure-scale__menu, \$\{ANY_COLOR_PICKER\}`\)\)/, 'a press in the dialog or the color picker keeps the card open');
   const dialog = read('src/components/MeasureScaleDialog.jsx');
   assert.match(dialog, /if \(markMode === 'edit' && editIndex >= 0\) forgetCustomMeasureScale\(editIndex\);/);
   assert.match(dialog, /\{pageCount > 1 && !markMode && \(/);

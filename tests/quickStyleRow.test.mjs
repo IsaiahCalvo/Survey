@@ -46,7 +46,7 @@ const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const read = (relative) => readFile(path.join(repoRoot, relative), 'utf8');
 
 const appShell = await read('src/AppShell.jsx');
-const phoneChrome = await read('src/mobile/MobilePdfViewerChrome.jsx');
+const phoneChrome = (await read('src/mobile/MobilePdfViewerChrome.jsx') + await read('src/mobile/ToolDrawer.jsx'));
 const controlsSource = await read('src/components/QuickStyleControls.jsx');
 const controlsCss = await read('src/components/QuickStyleControls.css');
 
@@ -524,7 +524,8 @@ test('nothing else in either row moved', () => {
     'ariaLabel="Line width"',
     'ariaLabel="Line style"',
     'aria-label="Text formatting"',
-    'More ${TOOL_LABELS[tool]',
+    // The sheet's own title since KAL-1064, so a cloud's button says Cloud.
+    "More ${sheetTitle || 'annotation'} settings",
   ], 'phone tail');
   const phoneSheet = phoneChrome.slice(phoneChrome.indexOf('BOARD 16'));
   orderOf(phoneSheet, [

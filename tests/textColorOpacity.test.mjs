@@ -51,7 +51,7 @@ test('every text colour picker shows and writes opacity', () => {
   // picker's drag phase so a drag on a selected text box / callout lands as one
   // undo step. Still guarded: the picker writes the colour WITH its opacity.
   assert.match(shell, /setFontColor\?\.\(composeTextColor\(hex, nextAlpha\), meta\)/);
-  const mobile = read('src/mobile/MobilePdfViewerChrome.jsx');
+  const mobile = (read('src/mobile/MobilePdfViewerChrome.jsx') + read('src/mobile/ToolDrawer.jsx'));
   // Phone: the live Font color sheet and the Text settings colour sheet.
   const live = mobile.slice(mobile.indexOf("colorPicker === 'fontColorLive' && ("), mobile.indexOf("colorPicker === 'fontColorLive' && (") + 1200);
   assert.doesNotMatch(live, /showOpacity=\{false\}/);

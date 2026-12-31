@@ -58,6 +58,16 @@ name twice.
 **T8 A tab shows its full name.** Every document tab shows its whole file name
 on hover, cut short or not.
 
+**T9 An i in a circle is the one thing a press opens a hint on.** Owner
+2026-12-31: "just have that i in the circle be a tooltip, not an actual
+dropdown." A press shows a small bubble over the row above, with its point on
+the i. Nothing moves. The same i, the bubble, a row or Escape puts it away;
+another i swaps it. It has no buttons and no title, at most 60 letters, and
+each choice carries the same words for a screen reader. Use one only where a
+name is a trade word and its picture can't tell all of it. Today that is the
+Lasso's Window, Crossing and Fence (`src/mobile/LassoChoices.jsx`). Anywhere
+else, find a plainer name first.
+
 ## How to add one
 
 - In a React component: `const tip = useTooltip();` then `{...tip(text, side)}`.

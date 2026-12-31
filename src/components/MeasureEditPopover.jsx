@@ -17,6 +17,7 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { lateDialog } from '../utils/lateWindow.js';
 import { watchLightPopover } from './dismissRules.js';
+import AnyColorSwatch, { ANY_COLOR_PICKER } from './AnyColorSwatch.jsx';
 import {
   DEPTH_MEASURE_KINDS,
   MEASURE_CAPTION_SIZES,
@@ -48,6 +49,8 @@ import {
 import { defaultMeasurePrecision, displayForScaleUnit } from '../utils/measure/measureFormat.js';
 import ValueSelect from './ValueSelect.jsx';
 import Icon from '../Icons';
+import usePhoneLayout from '../hooks/usePhoneLayout.js';
+import MeasureEditSheet from '../mobile/MeasureEditSheet.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import {
   DIMENSION_CAPTION_PLACES,
@@ -76,11 +79,19 @@ const SEGMENT_PLACE_TIPS = Object.freeze({
   above: 'Each side\u2019s length beside the side',
 });
 
+/** In a swatch's circle: the line's own color, or none at all. */
+const LineGlyph = ({ color, slash = false }) => (
+  <span className={`measure-sheet__dash${slash ? ' is-slash' : ''}`} style={{ background: color }} aria-hidden="true" />
+);
+
 // Add / Edit scale opens Set page scale in a short form. Loaded on first use,
 // so the card (and the selection bar that holds it) stays light.
 const MeasureScaleDialog = lateDialog(() => import('./MeasureScaleDialog.jsx'), 'Set scale').Component;
 
+const isOwnColor = (set, hex) => Boolean(hex) && !set.some((option) => option.color.toUpperCase() === hex.toUpperCase());
+
 export default function MeasureEditPopover({ measure, onPatch, onClose, side = 'below', tip, tipSide = 'below' }) {
+  const phone = usePhoneLayout();
   const mark = measure?.mark || null;
   const scale = measure?.scale || null;
   const kind = getMeasureKind(mark);
@@ -230,17 +241,22 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
 
   // The app's dismiss rules: a press outside closes it (keeping what was
   // typed), Escape closes it (dropping what was typed).
-  useEffect(() => watchLightPopover({
+  // The phone's drawer has its own ways out (PhoneSheet).
+  // Held in a ref: a new color hands in new callbacks, and joining the rules
+  // again would put the card over its own open picker, so Escape shut the card.
+  const dismissRef = useRef({ commitTyped, onClose });
+  useLayoutEffect(() => { dismissRef.current = { commitTyped, onClose }; });
+  useEffect(() => (phone ? undefined : watchLightPopover({
     // The Scale drop-down's list is portalled to <body>: a pick there is inside,
     // and so is the Add / Edit scale dialog (and its drop-downs).
-    contains: (target) => Boolean(target?.closest?.('[data-measure-edit-popover], [data-selection-quick-measure], .measure-edit__scale-menu, [data-measure-scale-dialog], .measure-scale__menu')),
+    contains: (target) => Boolean(target?.closest?.(`[data-measure-edit-popover], [data-selection-quick-measure], .measure-edit__scale-menu, [data-measure-scale-dialog], .measure-scale__menu, ${ANY_COLOR_PICKER}`)),
     escape: !scaleEditor,
     close: (_event, reason) => {
       if (reason === 'escape') discardRef.current = true;
-      else commitTyped();
-      onClose?.();
+      else dismissRef.current.commitTyped();
+      dismissRef.current.onClose?.();
     },
-  }), [commitTyped, onClose, scaleEditor]);
+  })), [phone, scaleEditor]);
 
   const fieldKeyDown = (event, commit, reset) => {
     if (event.key === 'Enter') {
@@ -326,6 +342,103 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
   }, [side, preview, usesDepth, isDim]);
 
   if (!mark || !kind) return null;
+  const lineColor = mark.stroke || '#ff0000';
+  const scaleWindow = scaleEditor && (
+    <Suspense fallback={null}>
+      <MeasureScaleDialog
+        pageNumber={1}
+        markMode={scaleEditor.index >= 0 ? 'edit' : 'add'}
+        editIndex={scaleEditor.index}
+        currentScale={scaleEditor.scale}
+        onApply={(next) => {
+          setScaleEditor(null);
+          setCustomScales(loadCustomMeasureScales());
+          if (next) onPatch?.({ ownScale: { ...next }, pageScale: scale });
+        }}
+        onCalibrate={() => {}}
+        onCancel={() => setScaleEditor(null)}
+      />
+    </Suspense>
+  );
+  if (phone) {
+    return (
+      <>
+        <MeasureEditSheet
+          // Add scale is a drawer too: one at a time.
+          open={!scaleEditor}
+          preview={preview}
+          stroke={lineColor}
+          label={{
+            ref: labelRef,
+            value: labelDraft,
+            max: MEASURE_LABEL_MAX_CHARS,
+            type: setLabelDraft,
+            commit: commitLabel,
+            keyDown: (event) => fieldKeyDown(event, commitLabel, () => setLabelDraft(savedLabel)),
+          }}
+          depth={usesDepth ? {
+            ref: depthRef,
+            value: depthDraft,
+            unit,
+            type: setDepthDraft,
+            commit: commitDepth,
+            keyDown: (event) => fieldKeyDown(event, commitDepth, () => setDepthDraft(measureDepthText(savedDepth))),
+          } : null}
+          leader={isDim ? { ref: leaderRef, value: leaderDraft, type: setLeaderDraft, commit: commitLeader, keyDown: leaderKeyDown } : null}
+          lines={fields.map((field) => ({
+            id: field,
+            name: MEASURE_FIELD_NAMES[field],
+            on: shown.includes(field),
+            disabled: field === 'label' && !normalizeMeasureLabelText(labelDraft),
+            toggle: () => toggleField(field),
+          }))}
+          scale={scaleOptions ? {
+            value: scaleValue,
+            name: scaleOptions.find((option) => option.value === scaleValue)?.label,
+            options: scaleOptions,
+            pick: pickScale,
+            add: () => setScaleEditor({ scale: ownScale || scale || null, index: -1 }),
+            edit: ownCustom >= 0 ? () => setScaleEditor({ scale: customScales[ownCustom], index: ownCustom }) : null,
+          } : null}
+          segments={segmentPlace ? {
+            value: segmentPlace,
+            options: SEGMENT_CAPTION_PLACES.map((value) => ({ value, label: SEGMENT_PLACE_NAMES[value], ariaLabel: SEGMENT_PLACE_TIPS[value] })),
+            pick: (value) => onPatch?.({ segmentCaptions: value }),
+          } : null}
+          place={isDim ? {
+            value: captionPlace,
+            options: DIMENSION_CAPTION_PLACES.map((value) => ({ value, label: CAPTION_PLACE_NAMES[value] })),
+            pick: (value) => onPatch?.({ captionPlace: value }),
+          } : null}
+          size={{
+            px: size,
+            options: MEASURE_CAPTION_SIZES.map((option) => ({ value: option.px, label: option.name })),
+            pick: (px) => onPatch?.({ captionSize: px }),
+          }}
+          pt={isDim ? { ref: ptRef, saved: savedPt, value: ptDraft, type: setPtDraft, commit: commitPt, keyDown: ptKeyDown } : null}
+          look={isDim ? {
+            color: captionStyle.color,
+            bg: captionStyle.bg,
+            bgOpacity: captionStyle.bgOpacity,
+            bgOpacities: DIMENSION_CAPTION_BG_OPACITIES,
+            colors: [
+              { color: lineColor, value: 'auto', label: 'Same as the line', glyph: <LineGlyph color={lineColor} /> },
+              ...DIMENSION_CAPTION_TEXT_COLORS.map((option) => ({ color: option.color, label: `${option.label} text` })),
+            ],
+            bgs: [
+              { color: '#8c8c8e', value: 'none', label: 'No background', glyph: <LineGlyph color="var(--text-3)" slash /> },
+              ...DIMENSION_CAPTION_BG_COLORS.map((option) => ({ color: option.color, label: `${option.label} background` })),
+            ],
+            pickColor: (value) => onPatch?.({ captionColor: value === 'auto' ? null : value }),
+            pickBg: (value) => onPatch?.({ captionBg: value === 'none' ? null : value }),
+            pickBgOpacity: (value) => onPatch?.({ captionBgOpacity: value }),
+          } : null}
+          onClose={() => { commitTyped(); onClose?.(); }}
+        />
+        {scaleWindow}
+      </>
+    );
+  }
   return (
     <div
       ref={cardRef}
@@ -452,23 +565,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
           </div>
         </div>
       )}
-      {scaleEditor && (
-        <Suspense fallback={null}>
-        <MeasureScaleDialog
-          pageNumber={1}
-          markMode={scaleEditor.index >= 0 ? 'edit' : 'add'}
-          editIndex={scaleEditor.index}
-          currentScale={scaleEditor.scale}
-          onApply={(next) => {
-            setScaleEditor(null);
-            setCustomScales(loadCustomMeasureScales());
-            if (next) onPatch?.({ ownScale: { ...next }, pageScale: scale });
-          }}
-          onCalibrate={() => {}}
-          onCancel={() => setScaleEditor(null)}
-        />
-        </Suspense>
-      )}
+      {scaleWindow}
       {segmentPlace && (
         <div className="measure-edit__sizes measure-edit__sizes--stack" role="group" aria-label="Segment captions">
           <span className="measure-edit__name" aria-hidden="true">Segment captions</span>
@@ -557,6 +654,13 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
                   onClick={() => onPatch?.({ captionColor: option.color })}
                 />
               ))}
+              <AnyColorSwatch
+                size={20}
+                label="Any caption color"
+                color={captionStyle.color || mark?.stroke}
+                own={isOwnColor(DIMENSION_CAPTION_TEXT_COLORS, captionStyle.color)}
+                onColor={(hex) => onPatch?.({ captionColor: hex })}
+              />
             </span>
           </div>
           <div className="measure-edit__sizes measure-edit__sizes--stack" role="group" aria-label="Caption background">
@@ -584,6 +688,13 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
                   onClick={() => onPatch?.({ captionBg: option.color })}
                 />
               ))}
+              <AnyColorSwatch
+                size={20}
+                label="Any background color"
+                color={captionStyle.bg || '#FFFFFF'}
+                own={isOwnColor(DIMENSION_CAPTION_BG_COLORS, captionStyle.bg)}
+                onColor={(hex) => onPatch?.({ captionBg: hex })}
+              />
             </span>
           </div>
           {captionStyle.bg && (

@@ -56,12 +56,15 @@ test('pin search (desktop): typing narrows the picker and Enter pins the first m
     const picker = page.locator('[data-pinned-tools-picker]');
     const search = picker.locator('[data-pin-search]');
     await expect(search).toBeFocused();
-    await expect(picker.locator('[data-pin-kind]')).toHaveCount(13);
+    // One group at a time: Draw first, then the tab that is pressed.
+    await expect(picker.locator('[data-pin-kind]')).toHaveCount(3);
+    await picker.getByRole('tab', { name: 'Shapes' }).click();
+    await expect(picker.locator('[data-pin-kind]')).toHaveCount(8);
     await search.fill('circle');
     await expect(picker.locator('[data-pin-kind]')).toHaveCount(1);
     await expect(picker.locator('[data-pin-kind="ellipse"]')).toBeVisible();
     await search.fill('zzz');
-    await expect(picker.locator('[data-pin-search-empty]')).toHaveText('No tool matches “zzz”.');
+    await expect(picker.locator('[data-pin-search-empty]')).toContainText('You searched for “zzz”.');
     await search.fill('cloud');
     await page.screenshot({ path: test.info().outputPath('pin-search-desktop.png') });
     await search.press('Enter');
@@ -97,7 +100,15 @@ test('pinned tools (phone): search without a pop-up keyboard, and the dock steps
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(390);
     await picker.locator('[data-pin-search]').fill('square');
-    await picker.locator('[data-pin-kind="rect"]').click();
+    const rect = picker.locator('[data-pin-kind="rect"]');
+    await rect.click();
+    // The drawer stays for the next one, and a second tap takes it off.
+    await expect(rect).toHaveAttribute('aria-pressed', 'true');
+    await rect.click();
+    await expect(rect).toHaveAttribute('aria-pressed', 'false');
+    await rect.click();
+    await page.keyboard.press('Escape');
+    await expect(picker).toHaveCount(0);
     await expect(shell.locator('[data-pin-slot]')).toHaveCount(1, { timeout: 10_000 });
 
     // A sheet open: the dock steps aside; shut: it is back.

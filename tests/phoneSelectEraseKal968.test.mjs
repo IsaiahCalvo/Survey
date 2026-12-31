@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const chrome = read('../src/mobile/MobilePdfViewerChrome.jsx');
-const css = read('../src/mobile/mobilePdfViewer.css').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = read('../src/mobile/phoneDrawers.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const viewer = read('../src/PDFViewer.jsx');
 
 // KAL-968 (owner 2026-12-21: copy Drawboard's phone select): the lasso's touch

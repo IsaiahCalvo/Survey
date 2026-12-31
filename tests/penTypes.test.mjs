@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  PEN_TYPES,
+  OFFERED_PEN_TYPES, PEN_TYPES,
   activePenType,
   calligraphyFactor,
   penWidthFactors,
@@ -18,8 +18,11 @@ import { FEATURE_FLAGS } from '../src/featureFlags.js';
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const near = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol;
 
-test("three pens with Drawboard's names; Basic is the default and the flag is beta", () => {
-  assert.deepEqual(PEN_TYPES.map((t) => `${t.label}: ${t.sub}`), ['Basic: Fixed width', 'Pro: Variable width', 'Calligraphy: Dynamic width']);
+// KAL-1064 (owner 2026-12-30: "I don't know what Pro and Calligraphy are"): two
+// are offered, Basic and Pressure. Calligraphy stays for strokes already drawn.
+test('two pens are offered, Basic is the default and the flag is beta', () => {
+  assert.deepEqual(OFFERED_PEN_TYPES.map((t) => t.label), ['Basic', 'Pressure']);
+  assert.deepEqual(PEN_TYPES.map((t) => `${t.label}: ${t.sub}`), ['Basic: Fixed width', 'Pressure: Variable width', 'Calligraphy: Dynamic width']);
   assert.equal(activePenType(), 'basic');
   assert.equal(FEATURE_FLAGS['pen-types']?.stage, 'rollout');
 });
@@ -98,10 +101,11 @@ test('a Pro or Calligraphy pen commit stores its width factors; Basic and a mous
 
 test('wired: the layer passes the pen type, width restyle keeps the factors, both pickers sit behind the flag', () => {
   const layer = read('src/components/SVGAnnotationLayer.jsx');
-  assert.match(layer, /penType: variablePenRef\.current \|\| \(tool === .pen. \? activePenType\(\) : .basic.\),/);
+  assert.match(layer, /penType: variablePenRef\.current \|\| \(tool === .pen. \|\| tool === .highlighter. \? activePenType\(\) : .basic.\),/);
   assert.match(layer, /penType === 'basic' && e\.pointerType === 'pen' \? 'pro'/);
   assert.match(read('src/utils/selectionRestyle.js'), /createVariableInk\(annotation\.paperCenterline, penWidths/);
-  assert.match(read('src/AppShell.jsx'), /isFeatureOn\('pen-types'\) && bottomToolbarApi\.activeTool === 'pen' && toolbarSlot\('pen'/);
-  assert.match(read('src/mobile/MobilePdfViewerChrome.jsx'), /isFeatureOn\('pen-types'\) && \(\s*<SheetSection>\s*<PenTypeTiles/);
+  assert.match(read('src/AppShell.jsx'), /isFeatureOn\('pen-types'\) && \['pen', 'highlighter'\]\.includes\(bottomToolbarApi\.activeTool\) && toolbarSlot\('pen'/);
+  assert.match((read('src/mobile/MobilePdfViewerChrome.jsx') + read('src/mobile/ToolDrawer.jsx')), /penTypeOffered && \(\s*<SheetSection>\s*<SheetRow label="Type">\s*<PenTypeSegments/);
+  assert.match(read('src/mobile/ToolDrawer.jsx'), /penTypeOffered = [^;]*isFeatureOn\('pen-types'\);/);
   assert.match(read('supabase/migrations/20261110150000_pen_types_flag.sql'), /'pen-types', 'off'/);
 });

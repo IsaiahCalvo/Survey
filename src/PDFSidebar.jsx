@@ -9,7 +9,7 @@
  * Publishes its width for the storage notice (utils/chromeInsets.js); exposes an
  * `openSearchPanel` imperative handle. Rendered by App into the chrome host.
  */
-import React, { useContext, useState, useCallback, useImperativeHandle, useSyncExternalStore, lazy, Suspense } from 'react';
+import React, { useContext, useState, useCallback, useImperativeHandle, useMemo, useSyncExternalStore, lazy, Suspense } from 'react';
 import Icon from './Icons';
 import { afterExit } from './utils/safariFirstFrames.js';
 import { isFeatureOn } from './featureFlags.js';
@@ -40,6 +40,8 @@ import RevisionsPanel from './components/revisions/RevisionsPanel';
 import { DEVICE_ACTOR_ID, isDeviceDocumentId } from './services/deviceFiles.js';
 import AccountNeededNote from './sidebar/AccountNeededNote.jsx';
 import { useMobileSheetMotion } from './mobile/useMobileSheetMotion';
+import { SheetSegmented } from './mobile/SheetSegmented.jsx';
+import { slideTab, tabDirection } from './mobile/tabSlide';
 import { useSheetFocus } from './mobile/useSheetFocus';
 import { useTooltip } from './components/Tooltip';
 import { CHROME_GLYPH, RAIL_FOOT_BUTTON, RAIL_GLYPH } from './viewerShared';
@@ -161,6 +163,8 @@ const RAIL_FOOT_KEEPS_NO_HISTORY = 2;
 const PANEL_SLIDE_MS = 200;
 // The phone hub tab fade, on the panel time (SUITE-RULES Motion, --motion-panel).
 const HUB_TAB_FADE_MS = 200;
+// The phone's Annotations tab holds two lists: the marks, and the comments on them.
+const ANNOTATION_VIEWS = Object.freeze(['markups', 'comments']);
 const HUB_STANDALONE_TABS = new Set(['spaces', 'history']);
 
 const prefersReducedMotion = () => {
@@ -317,6 +321,8 @@ const PDFSidebar = React.forwardRef(({
     return () => window.clearTimeout(warm);
   }, []);
   // Flags load async: read them at mount, never at module level.
+  // The phone keeps saved marks in the Stamp drawer (its Saved tab, KAL-1064).
+  const [savedInStamp] = useState(() => mobileMode && isFeatureOn('stamp-tool'));
   const [toolbarSettingsOn] = useState(() => isFeatureOn('toolbar-settings'));
   const [pinnedToolsOn] = useState(() => isFeatureOn('pinned-tools'));
   // Nightly 'pinned-tools' (owner 2026-11-15): hidden, the pinned tools bar
@@ -472,6 +478,13 @@ const PDFSidebar = React.forwardRef(({
   // (sign-in resolves late) gets their own saved layout - the rail's open
   // state too, unless it has been used in the meantime.
   const userTouchedLayoutRef = React.useRef(false);
+  // The Annotations tab comes back to the list it was left on.
+  const lastAnnotationViewRef = React.useRef('markups');
+  React.useEffect(() => { if (ANNOTATION_VIEWS.includes(activeTab)) lastAnnotationViewRef.current = activeTab; }, [activeTab]);
+  const [annotationCounts, setAnnotationCounts] = useState({ markups: 0, comments: 0 });
+  const [countMarks, countComments] = useMemo(() => ANNOTATION_VIEWS.map((id) => (n) => {
+    setAnnotationCounts((prev) => (prev[id] === n ? prev : { ...prev, [id]: n }));
+  }), []);
   const loadedLayoutKeyRef = React.useRef(layoutUserKey);
   const persistLayoutKeyRef = React.useRef(layoutUserKey);
   React.useEffect(() => {
@@ -550,7 +563,7 @@ const PDFSidebar = React.forwardRef(({
   const openPanel = useCallback((panelId = 'pages', { focus = panelId === 'search', select = true } = {}) => {
     const validPanel = ['pages', 'search', 'bookmarks', 'spaces', 'history'].includes(panelId)
       || (panelId === 'layers' && layersEnabled)
-      || (panelId === 'library' && markLibraryEnabled)
+      || (panelId === 'library' && markLibraryEnabled && !savedInStamp)
       || (panelId === 'comments' && commentsOn)
       || (panelId === 'markups' && markupListEnabled)
       ? panelId
@@ -562,7 +575,7 @@ const PDFSidebar = React.forwardRef(({
       setSearchSelectOnFocus(Boolean(select));
       setSearchFocusRequestToken((prev) => prev + 1);
     }
-  }, [layersEnabled, markLibraryEnabled, commentsOn, markupListEnabled]);
+  }, [layersEnabled, markLibraryEnabled, savedInStamp, commentsOn, markupListEnabled]);
 
   const closePanel = useCallback(() => {
     userTouchedLayoutRef.current = true;
@@ -724,8 +737,30 @@ const PDFSidebar = React.forwardRef(({
     requestSheetClose,
     sheetProps.ref,
   );
-  // The phone hub's three tabs (Spaces has its own dock button).
-  const expandedNavigationTabs = tabs.filter((tab) => tab.id !== 'spaces');
+  // The phone hub's five named tabs (KAL-1064; Spaces has its own dock button).
+  // Comments is a second list inside Annotations, and saved marks sit under
+  // Saved in the Stamp drawer, so neither takes a tab here.
+  const annotationViews = ANNOTATION_VIEWS.filter((id) => (id === 'comments' ? commentsOn : markupListEnabled));
+  const annotationsTabOpen = ANNOTATION_VIEWS.includes(activeTab);
+  const expandedNavigationTabs = [
+    ...tabs.filter((tab) => tab.id !== 'spaces' && !ANNOTATION_VIEWS.includes(tab.id) && (tab.id !== 'library' || !savedInStamp)),
+    ...(annotationViews.length ? [{ id: 'annotations', label: 'Annotations', icon: 'annotations' }] : []),
+  ];
+  const hubTabIds = expandedNavigationTabs.map((tab) => tab.id);
+  const openHubTabId = annotationsTabOpen ? 'annotations' : activeTab;
+  // The list slides in from the pressed side (tabSlide.js), so it starts in
+  // the press, before the tab changes.
+  const openHubTab = (id) => {
+    if (id === openHubTabId) return;
+    slideTab(hubPanelBodyRef.current, tabDirection(hubTabIds, openHubTabId, id));
+    setActiveTab(id === 'annotations'
+      ? (annotationViews.includes(lastAnnotationViewRef.current) ? lastAnnotationViewRef.current : annotationViews[0])
+      : id);
+  };
+  const openAnnotationView = (id) => {
+    slideTab(hubPanelBodyRef.current, tabDirection(annotationViews, activeTab, id));
+    setActiveTab(id);
+  };
   // RULED CHANGE 2026-09-21 (pass 7 / DESIGN-SYSTEM.md "Standard is the starting
   // height for every current phone panel"): ONE height for every tab, and it is
   // the shared Standard token. This supersedes every per-tab number that used to
@@ -1220,7 +1255,9 @@ const PDFSidebar = React.forwardRef(({
               no tab row any more - the rail beside the panel is the tabs
               (owner 2026-10-07). */}
           {(!mobileMode || mobileStandalonePanel) ? null : (
-          <div className="mobile-pdf-hub-tabs" style={{
+          <div className="mobile-pdf-hub-tabs phone-tab-line" style={{
+            '--tab-count': expandedNavigationTabs.length,
+            '--tab-at': Math.max(0, hubTabIds.indexOf(openHubTabId)),
             display: 'flex',
             borderBottom: '1px solid var(--border)',
             background: 'var(--panel-bg)',
@@ -1231,17 +1268,16 @@ const PDFSidebar = React.forwardRef(({
             boxSizing: 'border-box'
           }}>
             {expandedNavigationTabs.map(tab => {
-              const isActive = activeTab === tab.id;
+              const isActive = tab.id === 'annotations' ? annotationsTabOpen : activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  type="button"
                   className={`mobile-pdf-hub-tab${isActive ? ' is-active' : ''}`}
                   {...tip(tab.label, 'below')}
-                  // The phone hides the word under the glyph (mobilePdfViewer.css),
-                  // so the button carries its own name for screen readers.
                   aria-label={tab.label}
                   aria-pressed={isActive}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => openHubTab(tab.id)}
                   style={{
                     flex: '1 1 0',
                     minWidth: 0,
@@ -1266,11 +1302,6 @@ const PDFSidebar = React.forwardRef(({
                     whiteSpace: 'nowrap'
                   }}
                 >
-                  {/* Owner 2026-10-01 (iPhone): "I would prefer them to be
-                      bigger. I don't want the actual row that they're in to
-                      grow." The phone's Pages / Search / Bookmarks tab glyphs
-                      draw at 22 (were 16) inside the same 34x32 tab, so the
-                      40px tab row keeps its height. */}
                   <Icon
                     name={tab.icon}
                     size={22}
@@ -1285,9 +1316,28 @@ const PDFSidebar = React.forwardRef(({
                 </button>
               );
             })}
-            {/* Owner 2026-09-30: the row holds only the three tabs; the sheet
+            {/* Owner 2026-09-30: the row holds only the tabs; the sheet
                 closes by a tap outside it or a swipe down. */}
           </div>
+          )}
+          {mobileMode && annotationsTabOpen && annotationViews.length > 1 && (
+            <div className="mobile-pdf-hub-views">
+              <SheetSegmented
+                kind="tab"
+                ariaLabel="Annotations"
+                value={activeTab}
+                options={annotationViews.map((id) => ({
+                  value: id,
+                  label: (
+                    <>
+                      {id === 'comments' ? 'Comments' : 'Marks'}
+                      {annotationCounts[id] > 0 && <span className="mobile-pdf-hub-views__count">{annotationCounts[id]}</span>}
+                    </>
+                  ),
+                }))}
+                onChange={openAnnotationView}
+              />
+            </div>
           )}
 
           {/* Panel Content */}
@@ -1374,6 +1424,7 @@ const PDFSidebar = React.forwardRef(({
                   onActiveLayerChange={onActiveLayerChange}
                   readOnly={!canEditLayers}
                   headActionsHost={mobileMode ? null : layersHeadHost}
+                  phone={mobileMode}
                 />
               </div>
             )}
@@ -1402,6 +1453,7 @@ const PDFSidebar = React.forwardRef(({
                   onNavigateToPage={onNavigateToPage}
                   focusRequest={commentsFocusRequest}
                   headActionsHost={mobileMode ? null : commentsHeadHost}
+                  onCount={mobileMode ? countComments : undefined}
                   onRequestSheetClose={mobileMode ? requestSheetClose : undefined}
                 />
               </div>
@@ -1420,6 +1472,8 @@ const PDFSidebar = React.forwardRef(({
                   documentName={pdfDisplayName}
                   isActive={activeTab === 'markups' && !isCollapsed}
                   onOpenMark={onOpenMarkup}
+                  counting={mobileMode && annotationsTabOpen && !isCollapsed}
+                  onCount={mobileMode ? countMarks : undefined}
                   onRequestSheetClose={mobileMode ? requestSheetClose : undefined}
                 />
               </div>

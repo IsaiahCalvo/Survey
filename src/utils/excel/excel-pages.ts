@@ -1,6 +1,9 @@
 import type { Cell, Workbook, Worksheet } from "exceljs";
-import { PDFDocument, type PDFFont, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { anyScriptWords } from "../anyScriptWords.ts";
+import { excelColours } from "./excel-colours.ts";
+import { ruleLooks } from "./excel-rules.ts";
+import { tableLooks } from "./excel-tables.ts";
 import { excelCellValue, excelCellWords } from "./excel-cell-words.ts";
 
 const LEFT = 26;
@@ -45,9 +48,33 @@ function acrossPages(widths: { column: number; width: number }[]) {
   return pages;
 }
 
-function shownColumns(sheet: Worksheet) {
+/**
+ * The last row and column to draw. Many workbooks say they go on to row
+ * 1,048,576, for a style somebody once gave a whole column: Survey stood still
+ * on every one of those rows. What has words counts, and colour or a border close to it.
+ */
+function reachOf(sheet: Worksheet) {
+  const reach = { row: 0, column: 0 };
+  sheet.eachRow((row) => row.eachCell((cell, column) => {
+    if (cell.master.value === null || cell.master.value === undefined) return;
+    reach.row = row.number;
+    reach.column = Math.max(reach.column, column);
+  }));
+  const near = { row: Math.min(sheet.rowCount, reach.row + 40), column: Math.min(sheet.columnCount, reach.column + 20) };
+  sheet.eachRow((row) => {
+    if (row.number > near.row) return;
+    row.eachCell({ includeEmpty: true }, (cell, column) => {
+      if (column > near.column || !(fillOf(cell.master) || Object.values(cell.master.border ?? {}).some(Boolean))) return;
+      reach.row = Math.max(reach.row, row.number);
+      reach.column = Math.max(reach.column, column);
+    });
+  });
+  return reach;
+}
+
+function shownColumns(sheet: Worksheet, last: number) {
   const columns: { column: number; width: number }[] = [];
-  for (let column = 1; column <= sheet.columnCount; column++) {
+  for (let column = 1; column <= last; column++) {
     const { hidden, width } = sheet.getColumn(column);
     if (!hidden) columns.push({ column, width: Math.min(WIDTH, Math.max(NARROWEST, (width ?? 8.43) * 5.25 + 4)) });
   }
@@ -57,15 +84,11 @@ function shownColumns(sheet: Worksheet) {
   return columns;
 }
 
-function fillOf(cell: Cell) {
+/** The solid colour behind a cell. Its `bgColor` is only the second colour of a pattern. */
+const fillOf = (cell: Cell) => {
   const fill = cell.fill;
-  const argb = fill?.type === "pattern" && fill.pattern === "solid" ? fill.fgColor?.argb : undefined;
-  return argb ? inkOf(argb) : null;
-}
-function inkOf(argb: string) {
-  const [red, green, blue] = [2, 4, 6].map((at) => parseInt(argb.slice(at, at + 2), 16) / 255);
-  return Number.isFinite(red! + green! + blue!) ? rgb(red!, green!, blue!) : null;
-}
+  return fill?.type === "pattern" && fill.pattern === "solid" ? fill.fgColor : undefined;
+};
 
 /**
  * A workbook's sheets as PDF pages to look at and mark, as Excel shows them.
@@ -73,6 +96,7 @@ function inkOf(argb: string) {
  */
 export async function excelPages(workbook: Workbook, maxPages: number): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
+  const colourOf = excelColours(workbook);
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const boldFont = await pdf.embedFont(StandardFonts.HelveticaBold);
   const plain = (text: string) => text.replace(/\s+/g, " ").trim();
@@ -83,32 +107,40 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
     sheet.eachRow((row) => row.eachCell((cell) => { texts.push(plain(excelCellWords(cell))); }));
   }
   const inAnyScript = await anyScriptWords(pdf, texts, font);
+  const tooLong = () => { throw new Error(`This workbook needs more than ${maxPages} pages. Choose a smaller workbook.`); };
   const addPage = () => {
-    if (pdf.getPageCount() >= maxPages) throw new Error(`This workbook needs more than ${maxPages} pages. Choose a smaller workbook.`);
+    if (pdf.getPageCount() >= maxPages) tooLong();
     return pdf.addPage([792, 612]);
   };
 
   for (const sheet of workbook.worksheets) {
-    if (sheet.state !== "visible" || !sheet.actualRowCount) continue;
-    const columns = shownColumns(sheet);
+    if (sheet.state !== "visible") continue;
+    const reach = reachOf(sheet);
+    if (!reach.row) continue;
+    const columns = shownColumns(sheet, reach.column);
     const widthOf = new Map(columns.map(({ column, width }) => [column, width]));
     const rows: number[] = [];
-    for (let row = 1; row <= sheet.rowCount; row++) if (!sheet.getRow(row).hidden) rows.push(row);
+    for (let row = 1; row <= reach.row; row++) if (!sheet.getRow(row).hidden) rows.push(row);
+    // Known before a line is measured, so a huge sheet says so at once.
+    if (Math.ceil(rows.length / Math.floor(HEIGHT / 15)) > maxPages) tooLong();
 
     /** The room a cell has: its own column, or all the columns it is merged over. */
     const roomOf = (cell: Cell) => {
       let room = widthOf.get(cell.fullAddress.col) ?? 0;
-      for (let column = cell.fullAddress.col + 1; column <= sheet.columnCount; column++) {
+      for (let column = cell.fullAddress.col + 1; column <= reach.column; column++) {
         const next = sheet.getCell(cell.fullAddress.row, column);
         if (!next.isMerged || next.master !== cell) break;
         room += widthOf.get(column) ?? 0;
       }
       return room;
     };
+    const tableLook = tableLooks(sheet);
+    const lookOf = (cell: Cell) => tableLook(cell.fullAddress.row, cell.fullAddress.col);
+    const ruled = ruleLooks(sheet);
     const place = (cell: Cell): Placed | null => {
       if (cell.isMerged && cell.master !== cell) return null;
       const text = plain(excelCellWords(cell));
-      const bold = cell.font?.bold === true;
+      const bold = [cell.font, lookOf(cell), ruled(cell)].some((look) => look?.bold);
       const room = roomOf(cell) - PAD * 2;
       return text && room > 0 ? { cell, bold, size: SIZE, words: broken(text, (line) => inAnyScript.widthOf(line, bold ? boldFont : font, SIZE), room) } : null;
     };
@@ -145,7 +177,7 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
               let high = height;
               for (let next = at + 1; next < across.length && hides(next, index); next++) wide += across[next]!.width;
               for (let next = index + 1; next < last && hides(at, next); next++) high += heights[next]!;
-              const fill = fillOf(cell.master);
+              const fill = colourOf(ruled(cell.master)?.fill ?? fillOf(cell.master) ?? lookOf(cell.master)?.fill);
               page.drawRectangle({ x, y: y + height - high, width: wide, height: high, borderWidth: 0.35, borderColor: rgb(0.7, 0.7, 0.7), ...(fill ? { color: fill } : {}) });
             }
             x += width;
@@ -161,13 +193,15 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
               const value = excelCellValue(cell);
               // Excel puts numbers, dates and words read from the right (Hebrew, Arabic) at the right.
               const toRight = side === "right" || (!side && (typeof value === "number" || value instanceof Date || /^[\u0590-\u08ff\ufb1d-\ufefc]/.test(words[0]!)));
-              const argb = cell.font?.color?.argb;
+              // Excel writes the plain black of its theme on every cell, so that is no choice of the person's.
+              const own = cell.font?.color?.theme === 1 ? undefined : cell.font?.color;
+              const ink = colourOf(ruled(cell)?.ink ?? own ?? lookOf(cell)?.ink ?? cell.font?.color);
               words.slice(0, Math.floor((height - 5) / LINE) || 1).forEach((line, at) => {
                 const spare = room - inAnyScript.widthOf(line, face, size) - PAD;
                 inAnyScript.draw(page, line, {
                   x: x + (toRight ? spare : side === "center" ? (spare + PAD) / 2 : PAD),
                   y: y + height - LINE * (at + 1) - 0.5,
-                  size, font: face, color: (argb && inkOf(argb)) || rgb(0, 0, 0),
+                  size, font: face, color: ink ?? rgb(0, 0, 0),
                 });
               });
             }

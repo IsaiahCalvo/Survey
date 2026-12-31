@@ -179,7 +179,7 @@ test('every surface draws the shapes kind, and the pickers are wired behind the 
   assert.match(read('src/components/SVGAnnotationLayer.jsx'), /lineEndingCreateOptions\(tool\)/);
   assert.match(read('src/components/SVGAnnotationLayer.jsx'), /detail\.op === 'ending'/);
   assert.match(read('src/AppShell.jsx'), /<LineEndingsMenu api=\{bottomToolbarApi\}/);
-  assert.match(read('src/mobile/MobilePdfViewerChrome.jsx'), /<LineEndingsPanel api=\{api\} tool=\{tool\}/);
+  assert.match((read('src/mobile/MobilePdfViewerChrome.jsx') + read('src/mobile/ToolDrawer.jsx')), /<LineEndingsPanel api=\{api\} tool=\{tool\}/);
   assert.match(read('src/components/SelectionPropertiesPanel.jsx'), /<LineEndingsPanel api=\{api\}/);
   assert.match(read('src/PDFViewer.jsx'), /selectedLineEnds: groupSummary\s*\? pickedGroupLineEndsKey\([^\n]*\n\s*: pickedLineEndsKey\(/);
   assert.match(read('supabase/migrations/20261110149000_line_endings_flag.sql'), /'line-endings', 'off'/);

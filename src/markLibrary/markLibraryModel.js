@@ -455,6 +455,8 @@ const REVIEW_STAMP_NAME_CHARS = 24;
  */
 export function fitReviewStampName(object) {
   if (!object?.data?.reviewStamp || typeof object.text !== 'string') return object;
+  // With no account there is no name to sign with: the date stands alone.
+  object.text = object.text.replace('{{author.name}} · ', '');
   const lines = object.text.split('\n');
   if (lines.length !== 2 || lines[1].length <= REVIEW_STAMP_LINE_CHARS) return object;
   const cut = lines[1].lastIndexOf(' · ');

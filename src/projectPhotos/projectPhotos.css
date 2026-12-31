@@ -160,6 +160,8 @@
 }
 .photo-markup-width { display: block; width: 18px; border-radius: 999px; background: currentColor; }
 .photo-markup-dot { display: block; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px var(--border-strong); }
+/* The rainbow disc beside the three colors: it opens the app's color picker. */
+.photo-markup-custom { --quick-style-hit-inset: -4px; display: inline-grid; place-items: center; min-width: 32px; height: 30px; }
 .photo-markup-stage {
   flex: 1; min-height: 260px; height: min(480px, calc(100dvh - 300px)); display: flex; align-items: center; justify-content: center;
   background: var(--surface-1); border-radius: 8px; overflow: hidden;
@@ -174,7 +176,12 @@
 @media (max-width: 640px), (pointer: coarse) {
   .photo-viewer .photo-viewer-nav, .photo-markup-tool, .photo-markup-swatch, .photo-markup-actions .hub-btn { min-width: 44px; min-height: 44px; }
   .photo-markup-tool { padding-inline: 6px; gap: 4px; }
+  .photo-markup-custom { --quick-style-hit-inset: -11px; min-width: 44px; height: 44px; }
   .photo-markup-group { max-width: 100%; }
+  /* Widths and colors share one line: they give way a little on a small phone,
+     so the rainbow disc never drops to a line of its own. */
+  .photo-markup-group:has(> .photo-markup-custom) { flex-wrap: nowrap; gap: 0; }
+  .photo-markup-group > :is([data-photo-width], [data-photo-colour], .photo-markup-custom) { flex: 0 1 auto; width: 44px; min-width: 0; padding-inline: 0; }
   .photo-markup-stage { min-height: 180px; }
 }
 @media (max-width: 359px) {

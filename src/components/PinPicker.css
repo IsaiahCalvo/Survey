@@ -1,0 +1,122 @@
+/* "Pin a tool" (PinPicker.jsx): the list in the dock's card and in the phone's
+   drawer. */
+.pin-picker { display: flex; flex-direction: column; min-width: 0; }
+.pin-picker__search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 2px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--chrome-radius, 6px);
+  background: var(--surface-1);
+  color: var(--text-3);
+}
+.pin-picker__search:focus-within { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+.pin-picker__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-1);
+  font: var(--menu-font);
+}
+.pin-picker__search input::placeholder { color: var(--text-3); }
+/* The app's thin quiet cross, as in Search text; never the browser's bold white one. */
+.pin-picker__search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  background: var(--text-3);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.pin-picker__tabs {
+  flex: none;
+  margin: 6px 2px;
+  transition: opacity var(--motion-state) var(--ease-out);
+}
+.pin-picker__tabs[data-dim] { opacity: 0.4; }
+.pin-picker__list { min-width: 0; animation: pin-picker-in var(--motion-state) var(--ease-out); }
+@keyframes pin-picker-in { from { opacity: 0; } }
+.pin-picker__heading { padding: 6px 8px 4px; font: 600 11px/14px var(--font-ui); color: var(--text-3); }
+.pin-picker__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+.pin-picker .pin-picker__tiles button {
+  min-width: 0;
+  min-height: 54px;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 14px;
+  white-space: normal;
+}
+.pin-picker__text { display: flex; flex-direction: column; min-width: 0; }
+.pin-picker__sub { color: var(--text-3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+.pin-picker__none { padding: 20px 8px; text-align: center; font: var(--menu-font); color: var(--text-3); }
+
+/* The card: the tabs take the drawers' own segments, at the card's size. */
+.pinned-dock-menu.is-picker {
+  --tool-sheet-well: var(--surface-1);
+  --tool-sheet-on: var(--surface-3);
+  --tool-sheet-control-h: 28px;
+}
+html[data-theme='light'] .pinned-dock-menu.is-picker {
+  --tool-sheet-well: var(--surface-3);
+  --tool-sheet-on: var(--panel-bg);
+}
+/* Each tab is as wide as its word needs, so none is cut. */
+.pinned-dock-menu.is-picker .mobile-tool-sheet__seg { grid-auto-columns: auto; }
+.pinned-dock-menu.is-picker .mobile-tool-sheet__seg > button { width: auto; min-height: 0; font-size: 12px; }
+/* Every group stands in the same room, so a tab never moves the card's edge. */
+.pinned-dock-menu.is-picker .pin-picker__list { min-height: 112px; }
+
+/* By finger on a tablet: a taller field. */
+@media (pointer: coarse) {
+  .pin-picker__search { height: 40px; }
+  .pin-picker__search input { font-size: var(--touch-field-size, 16px); }
+}
+
+/* The drawer. */
+.mobile-tool-sheet.is-pins { height: 364px; }
+.pin-picker.is-phone { height: 100%; }
+.pin-picker.is-phone .pin-picker__search { height: 36px; margin: 0; background: var(--tool-sheet-well); border-radius: 8px; }
+.pin-picker.is-phone .pin-picker__search input { font-size: 16px; }
+.pin-picker.is-phone .pin-picker__tabs { margin: 10px 0; }
+.pin-picker.is-phone .pin-picker__list { flex: 1; min-height: 0; overflow-y: auto; }
+.pin-picker.is-phone .pin-picker__tiles { gap: 6px; }
+.pin-picker.is-phone :is(.pin-picker__tiles, .pin-picker__rows) button {
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
+}
+.pin-picker.is-phone .pin-picker__tiles button { min-height: 62px; font: 400 12px/14px var(--font-ui); }
+.pin-picker.is-phone .pin-picker__rows button {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font: var(--menu-font);
+}
+.pin-picker.is-phone button[aria-pressed='true'] { color: var(--accent); background: var(--accent-soft); }
+.pin-picker.is-phone :is(.pin-picker__tiles, .pin-picker__rows) button:active { background: var(--pressed); transition: none; }
+.pin-picker.is-phone button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.pin-picker__foot { flex: none; margin: 8px 0 0; text-align: center; font: 400 12px/16px var(--font-ui); color: var(--text-3); }
+@media (prefers-reduced-motion: reduce) {
+  .pin-picker__list { animation: none; }
+  .pin-picker__tabs, .pin-picker.is-phone button { transition: none; }
+}

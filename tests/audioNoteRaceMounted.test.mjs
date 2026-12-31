@@ -18,6 +18,7 @@ async function components() {
       audioNoteItem, audioNoteProblem, formatAudioDuration, setPlayingAudioNote} from '${new URL('../src/utils/audioNote.js', import.meta.url)}';
     function DialogCard({open,children,footer,onClose}) { window.closeDialog = onClose; return open ? <div>{children}{footer}</div> : null; }
     const Icon = () => null;
+    const usePhoneLayout = () => false, AudioNoteSheet = () => null;
     const showToast = message => window.warnings.push(message);
     const placeLibraryItem = item => window.placed.push(item);
     const isIOS =${recorder}

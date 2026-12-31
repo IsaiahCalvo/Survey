@@ -1,4 +1,5 @@
 import { MS_STATE_TAG, NEW_ORIGIN } from './addressMove.js';
+import { isNativeApp } from './proLock.js';
 
 const currentLocation = () => (typeof window === 'undefined' ? null : window.location);
 
@@ -22,6 +23,15 @@ export const microsoftRedirectUriFor = (location = currentLocation()) => {
   const path = /^\/mobile(?:\/|$)/.test(location.pathname || '') ? '/mobile' : '/';
   return new URL(path, registeredOriginFor(location)).toString();
 };
+
+/**
+ * Whether a browser tab opened from here comes back to this same address, so it
+ * can hand its answer to this page. The desktop and phone apps and Teams have
+ * their own ways, and an address Microsoft doesn't know returns to another site.
+ */
+export const microsoftComesBackHere = (win = globalThis.window) => Boolean(win?.location)
+  && !win.electronAPI && !isNativeApp(win) && win.self === win.top
+  && registeredOriginFor(win.location) === win.location.origin;
 
 // If a sign-in started on survey.kalvoe.com ever had to return through
 // surveytool.app, the tag tells surveytool.app to send that return on to the

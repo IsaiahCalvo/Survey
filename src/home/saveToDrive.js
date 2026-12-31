@@ -81,8 +81,8 @@ let serial = 0;
  *   where a folder can be; none means the place is fixed. `hidden` leaves one out (SharePoint on a personal account)
  * @param {(place: object, ask: { search: string }) => Promise<object[]>} [o.browse] the places inside one
  * @param {(url: string) => Promise<object>} [o.openLink]
- * @param {{ label: string, words: () => string, mount: (host: HTMLElement) => (void | (() => void)) }} [o.choices]
- *   the app's own choices about the file (Survey: marks and pages), folded away
+ * @param {{ label: string, words: () => string, mount: (host: HTMLElement) => (void | (() => void)), fixed?: (type: string) => boolean }} [o.choices]
+ *   the app's own choices about the file (Survey: marks and pages), folded away. `fixed`: this file type gives no choice
  * @param {(type: string) => void} [o.onType] another file type was picked
  * @param {() => Promise<boolean>} o.connected
  * @param {(ask: { signal: AbortSignal }) => Promise<boolean | void>} o.connect called inside the press, so a tab
@@ -264,6 +264,7 @@ export function mountSaveToDrive({ body, foot }, o) {
     }
     // A sign-in under way still takes a code typed in the help under the fields.
     for (const node of root.children) node.inert = node !== help && (busy || Boolean(node.dataset.fold && node.dataset.fold !== open));
+    if (choiceOpen) choiceOpen.hidden = Boolean(o.choices.fixed?.(type.id));
     // No folder can be listed until the sign-in is there.
     if (placeOpen) placeOpen.hidden = connected === false;
     over.hidden = !taken || taken.replace === false;
@@ -287,6 +288,7 @@ export function mountSaveToDrive({ body, foot }, o) {
   function pickType(next) {
     if (busy || next === type) return;
     type = next;
+    if (open === 'choices' && o.choices.fixed?.(type.id)) open = null;
     o.onType?.(type.id);
     clear();
   }

@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createServer } from 'vite';
+import { readFileSync } from 'node:fs';
 
 test('PowerPoint uses flattened marks unless Plain is selected', async () => {
   const dom = new JSDOM('<div id="root"></div>', {
@@ -42,7 +43,7 @@ test('PowerPoint uses flattened marks unless Plain is selected', async () => {
         return { canceled: true };
       },
     };
-    const render = (kind) => act(async () => root.render(React.createElement(ExportPdfDialog, {
+    const render = (kind, more = {}) => act(async () => root.render(React.createElement(ExportPdfDialog, {
       key: kind,
       open: true,
       kind,
@@ -50,6 +51,7 @@ test('PowerPoint uses flattened marks unless Plain is selected', async () => {
       onClose() {},
       graphClient: {},
       connectMicrosoft() {},
+      ...more,
     })));
 
     async function click(element) {
@@ -89,9 +91,27 @@ test('PowerPoint uses flattened marks unless Plain is selected', async () => {
       { mode: 'flattened', deliver: false },
       { mode: 'plain', deliver: false },
     ]);
+
+    // KAL-1076: the survey's workbook saves from the same window. It holds the
+    // same thing every time, so its Pages row has nothing to change.
+    const words = () => document.querySelector('[data-line="choices"] .save-drive__words').textContent;
+    await click(button('Excel'));
+    assert.equal(words(), 'No survey items yet');
+    await click(save());
+    assert.match(document.querySelector('[data-save-to-drive]').textContent, /Add a survey item to export\./);
+    await render('google', { excel: { make: async () => null } });
+    await click(button('Excel'));
+    assert.equal(words(), 'All survey items');
+    assert.equal(document.querySelector('[aria-label="Change pages"]').hidden, true);
   } finally {
     await act(async () => root.unmount());
     await vite.close();
     window.close();
   }
+});
+
+test('the workbook made for a drive is handed back, not stopped as an automatic write (KAL-1076)', () => {
+  const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+  assert.match(viewer, /deliver && isSilentWritebackBlocked\(silent\)/);
+  assert.match(viewer, /if \(!deliver\) return \{ bytes: new Uint8Array\(workbookBuffer\) \};/);
 });

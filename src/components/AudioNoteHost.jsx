@@ -13,6 +13,8 @@ import Icon from '../Icons';
 import { SurveyAudioRecorderBar, useAudioRecorder } from './SurveyMediaCapture.jsx';
 import { placeLibraryItem } from '../markLibrary/markLibraryPlacement.js';
 import { showToast } from '../utils/toast';
+import usePhoneLayout from '../hooks/usePhoneLayout.js';
+import AudioNoteSheet from '../mobile/AudioNoteSheet.jsx';
 import {
   AUDIO_NOTE_BADGE_SVG,
   AUDIO_NOTE_BITRATE,
@@ -69,6 +71,8 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
   const fileRef = useRef(null);
   const readId = useRef(0);
   const [reading, setReading] = useState(false);
+  const phone = usePhoneLayout();
+  const [stream, setStream] = useState(null); // what the phone's bars listen to
   const take = useCallback(async (blob, durationMs, name) => {
     const id = ++readId.current;
     setClip(null);
@@ -92,6 +96,7 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
   const recorder = useAudioRecorder({
     bitsPerSecond: AUDIO_NOTE_BITRATE,
     onRecorded: (file, durationMs) => take(file, durationMs, 'Audio note'),
+    onStream: phone ? setStream : null,
   });
   const { state: recState, elapsedMs, stop: stopRec, cancel: cancelRec } = recorder;
   // Clips stop at the cap on their own.
@@ -106,6 +111,24 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
     cancelRec();
   }, [open, cancelRec]);
   const recording = recState !== 'idle';
+  const takeFile = (file) => take(file, 0, file.name.replace(/\.[^.]+$/, ''));
+  if (phone) {
+    return (
+      <AudioNoteSheet
+        open={open}
+        clip={clip}
+        recorder={recorder}
+        stream={stream}
+        reading={reading}
+        error={error}
+        onError={setError}
+        onRecord={() => { setError(''); recorder.start(); }}
+        onFile={takeFile}
+        onSubmit={() => clip && onSubmit?.(clip)}
+        onClose={onCancel}
+      />
+    );
+  }
   return (
     <DialogCard
       open={open}
@@ -155,7 +178,7 @@ export function AudioNoteDialog({ open, onSubmit, onCancel }) {
             onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = '';
-              if (file) take(file, 0, file.name.replace(/\.[^.]+$/, ''));
+              if (file) takeFile(file);
             }}
           />
         </div>

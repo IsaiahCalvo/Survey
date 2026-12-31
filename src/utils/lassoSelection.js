@@ -4,6 +4,8 @@ import { getAnnotationGroupId, getCalloutGroupId } from './annotationGroups.js';
 import { isBlockedFromAreaSelection } from './annotationSelectionEligibility.js';
 import { isMacLikePlatform, isMoveModifierEvent } from './moveModifier.js';
 
+export { LASSO_KINDS } from './lassoKinds.js';
+
 const EPSILON = 1e-7;
 export const LASSO_SAMPLE_GAP_PX = 4;
 export const LASSO_SIMPLIFY_PX = 1.5;
@@ -26,10 +28,6 @@ export function getLassoModeFromTrail(points, threshold = 5) {
     return endX >= startX ? 'window' : 'crossing';
   }
   return null;
-}
-
-export function cycleLassoMode(mode) {
-  return mode === 'window' ? 'crossing' : mode === 'crossing' ? 'fence' : 'window';
 }
 
 /**

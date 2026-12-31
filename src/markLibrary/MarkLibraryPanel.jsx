@@ -96,7 +96,10 @@ function useThumbnail(item, px) {
 function Thumb({ item, px }) {
   // A review stamp pictures its {{tokens}} filled in, as it will land.
   const authorName = useSyncExternalStore(markLibraryStore.subscribe, () => markLibraryStore.getState().authorName);
-  const shown = useMemo(() => (item?.builtIn ? reviewStampPreviewItem(item, { authorName }) : item), [item, authorName]);
+  const shown = useMemo(
+    () => (item?.builtIn ? reviewStampPreviewItem(item, { authorName, signedIn: Boolean(markLibraryStore.getState().userId) }) : item),
+    [item, authorName],
+  );
   const url = useThumbnail(shown, px);
   return (
     <span className="mark-library__thumb" aria-hidden="true">
@@ -198,7 +201,8 @@ function LibraryTile({
 
 // onPlaced: the phone slides its sheet down after a tap places an item, so
 // the item shows on the page instead of under the sheet.
-export default function MarkLibraryPanel({ phone = false, headActionsHost = null, onPlaced }) {
+// savedOnly: the phone's Stamp drawer has the built-in stamps on tabs of their own.
+export default function MarkLibraryPanel({ phone = false, savedOnly = false, headActionsHost = null, onPlaced }) {
   // KAL-853: the library is read while this panel is open, not on every document open.
   const state = useMarkLibrary(markLibraryStore, { active: true });
   const tip = useTooltip();
@@ -212,7 +216,7 @@ export default function MarkLibraryPanel({ phone = false, headActionsHost = null
   const [askPrompt, promptDialog] = usePromptDialog();
   const fileRef = useRef(null);
 
-  const [stampsOn] = useState(() => isFeatureOn('review-stamps'));
+  const [stampsOn] = useState(() => !savedOnly && isFeatureOn('review-stamps'));
   const stampItems = useMemo(() => (stampsOn ? reviewStampItems() : []), [stampsOn]);
   const hasProject = Boolean(state.projectId && state.access.canRead);
   const library = state.view.library === 'stamps' && stampsOn

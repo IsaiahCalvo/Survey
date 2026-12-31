@@ -4,7 +4,7 @@
 // First match wins, so the longer phrases come before the single words.
 const ICON_BY_LABEL = [
   [/^move\b/i, 'moveTo'],
-  [/^copy to\b/i, 'moveTo'],
+  [/^copy to\b/i, 'copyTo'],
   // A link, as Get link: Copy link and Copy text sat together on one icon.
   [/^copy link\b/i, 'hyperlink'],
   [/^duplicate\b/i, 'duplicate'],
