@@ -698,7 +698,6 @@
 /* The 2px bar sits ON the row's hairline (both are the row's bottom pixels). */
 .mobile-survey-sheet .mobile-survey-module-tabs > button.is-active {
   color: var(--text-1);
-  font-weight: 600;
   box-shadow: inset 0 -2px 0 var(--text-1);
 }
 

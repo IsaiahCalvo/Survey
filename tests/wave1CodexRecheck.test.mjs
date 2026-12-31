@@ -93,8 +93,9 @@ test('the opacity slider keeps the shared popover and menu font', () => {
   assert.match(css, /\.opacity-menu__value \{[^}]*font: var\(--menu-font\);/);
 });
 
-test('a press on the page closes an open annotation menu', () => {
+test('a press on the page, or on a picked mark\'s bar, closes an open annotation menu', () => {
   const src = read('src/components/AnnotationDropdown.jsx');
-  assert.match(src, /if \(!event\.target\?\.closest\?\.\('\[data-mobile-pdf-surface\]'\)\) return;\s*onOpenChange\?\.\(false\);/);
+  assert.match(src, /if \(hostRef\.current\?\.contains\(target\) \|\| contentRef\.current\?\.contains\(target\)\) return;/);
+  assert.match(src, /if \(!target\?\.closest\?\.\('\[data-mobile-pdf-surface\], \.selection-quick-bar, \[data-annotation-color-trigger\]'\)\) return;\s*onOpenChange\?\.\(false\);/);
   assert.match(src, /document\.addEventListener\('pointerdown', onPagePress, true\);/);
 });

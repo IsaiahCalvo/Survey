@@ -10,10 +10,20 @@
 //   unknown    whether OneDrive is linked could not be read; the button is Try again
 //   none       not linked; the button is Link
 // The Kal Voe account row is the account itself: it has no button.
+//
+// `drives` is what the server keeps for the account (sheet-sync `status`): the
+// OneDrive or Google Drive a person connected in New / Import, Save to
+// OneDrive…, a live sheet, or in Walkthru or Plot. Settings used to leave it
+// out and said "Not linked" while OneDrive worked (KAL-1053).
+//   { checking } still being read, { failed } could not be read, or
+//   { microsoft: { connected, email }, google: { connected, email } }
 
 const identityEmail = (identity) => identity?.identity_data?.email || '';
 
-export function linkedAccountRows({ user, identities = [], ms = {}, showGoogle = true }) {
+const CHECKING = { state: 'checking', status: 'Checking\u2026', action: null };
+const UNKNOWN = { state: 'unknown', status: 'We couldn\u2019t check this link. Check your connection.', action: 'retry' };
+
+export function linkedAccountRows({ user, identities = [], ms = {}, drives = {}, showGoogle = true }) {
   const rows = [];
   rows.push({
     key: 'kalvoe',
@@ -26,6 +36,7 @@ export function linkedAccountRows({ user, identities = [], ms = {}, showGoogle =
   const azure = identities.filter((identity) => identity.provider === 'azure');
   const msEmail = ms.account?.username || ms.account?.email || ms.account?.name || '';
   const onlySignIn = identities.length <= 1;
+  const oneDrive = Boolean(ms.isAuthenticated || drives.microsoft?.connected);
   if (ms.needsReconnect) {
     rows.push({
       key: 'microsoft',
@@ -34,51 +45,58 @@ export function linkedAccountRows({ user, identities = [], ms = {}, showGoogle =
       status: 'Sign-in ran out. Reconnect to keep OneDrive syncing.',
       action: 'reconnect',
     });
-  } else if (ms.isAuthenticated || (azure.length && !ms.linkUnknown && !ms.checking)) {
-    const uses = [azure.length ? 'sign-in' : null, ms.isAuthenticated ? 'OneDrive' : null].filter(Boolean).join(' and ');
+  } else if (oneDrive || (azure.length && !ms.linkUnknown && !ms.checking && !drives.checking && !drives.failed)) {
+    const uses = [azure.length ? 'sign-in' : null, oneDrive ? 'OneDrive' : null].filter(Boolean).join(' and ');
     rows.push({
       key: 'microsoft',
       label: 'Microsoft',
       state: 'linked',
-      status: `Linked as ${msEmail || identityEmail(azure[0]) || 'your Microsoft account'} · ${uses}`,
+      status: `Linked as ${msEmail || drives.microsoft?.email || identityEmail(azure[0]) || 'your Microsoft account'} · ${uses}`,
       action: 'unlink',
       // The only way this person signs in, and no OneDrive to let go of:
       // unlinking it would leave no way back in.
-      unlinkBlocked: !ms.isAuthenticated && azure.length > 0 && onlySignIn,
+      unlinkBlocked: !oneDrive && azure.length > 0 && onlySignIn,
       identities: azure,
-      usesOneDrive: Boolean(ms.isAuthenticated),
+      driveName: oneDrive ? 'OneDrive' : null,
       usedToSignIn: azure.length > 0 && !onlySignIn,
     });
-  } else if (ms.checking) {
-    rows.push({ key: 'microsoft', label: 'Microsoft', state: 'checking', status: 'Checking\u2026', action: null });
-  } else if (ms.linkUnknown) {
-    rows.push({ key: 'microsoft', label: 'Microsoft', state: 'unknown', status: 'We couldn\u2019t check this link. Check your connection.', action: 'retry' });
+  } else if (ms.checking || drives.checking) {
+    rows.push({ key: 'microsoft', label: 'Microsoft', ...CHECKING });
+  } else if (ms.linkUnknown || drives.failed) {
+    rows.push({ key: 'microsoft', label: 'Microsoft', ...UNKNOWN });
   } else {
     rows.push({ key: 'microsoft', label: 'Microsoft', state: 'none', status: 'Not linked', action: 'link' });
   }
 
   const google = identities.filter((identity) => identity.provider === 'google');
-  if (showGoogle || google.length) {
-    rows.push(google.length
-      ? {
-        key: 'google',
-        label: 'Google',
+  const googleDrive = Boolean(drives.google?.connected);
+  if (showGoogle || google.length || googleDrive) {
+    const row = { key: 'google', label: 'Google' };
+    if (googleDrive || (google.length && !drives.checking && !drives.failed)) {
+      const uses = [google.length ? 'sign-in' : null, googleDrive ? 'Google Drive' : null].filter(Boolean).join(' and ');
+      rows.push({
+        ...row,
         state: 'linked',
-        status: `Linked as ${identityEmail(google[0]) || 'your Google account'} · sign-in`,
+        status: `Linked as ${drives.google?.email || identityEmail(google[0]) || 'your Google account'} \u00b7 ${uses}`,
         action: 'unlink',
-        unlinkBlocked: onlySignIn,
+        unlinkBlocked: !googleDrive && onlySignIn,
         identities: google,
-      }
-      : { key: 'google', label: 'Google', state: 'none', status: 'Not linked', action: 'link' });
+        driveName: googleDrive ? 'Google Drive' : null,
+        usedToSignIn: google.length > 0 && !onlySignIn,
+      });
+    } else if (drives.checking) rows.push({ ...row, ...CHECKING });
+    else if (drives.failed) rows.push({ ...row, ...UNKNOWN });
+    else rows.push({ ...row, state: 'none', status: 'Not linked', action: 'link' });
   }
   return rows;
 }
 
 // Unlink asks first (#2564): one stray click used to drop the account at once.
 export function unlinkConfirmWords(row) {
-  const lost = row.key === 'microsoft'
-    ? [row.usesOneDrive ? 'open your OneDrive files' : null, row.usedToSignIn ? 'sign in with Microsoft' : null]
-    : [`sign in with ${row.label}`];
+  const lost = [
+    row.driveName ? `open your ${row.driveName} files` : null,
+    row.usedToSignIn ? `sign in with ${row.label}` : null,
+  ];
   return {
     title: `Unlink ${row.label}?`,
     message: `You won\u2019t be able to ${lost.filter(Boolean).join(' or ')} until you link it again.`,

@@ -116,9 +116,10 @@ html[data-theme="light"] .survey-hub {
 }
 .survey-hub .brand { font-weight: 700; font-size: 15px; letter-spacing: -0.04em; color: var(--bone-100); }
 .survey-hub .brand .brand-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); margin-right: 6px; vertical-align: middle; }
-/* minmax(0, 1fr): a plain grid column grows to fit its longest row, so one
-   long label pushed every highlight out past the bar's right padding. */
-.survey-hub .nav { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+/* A column of flex rows, not a grid: a grid row does not take in the fold's
+   -2px margin, so the gap under Documents was 4px and the others 2px. */
+.survey-hub .nav { margin-top: 18px; display: flex; flex-direction: column; gap: 2px; }
+.survey-hub .nav > * { flex: none; min-width: 0; }
 .survey-hub .nav button { background: transparent; border: 0; text-align: left; padding: 6px 8px; border-radius: 6px; color: var(--ink-200); cursor: pointer; font: inherit; display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .survey-hub .nav button.active { background: var(--ink-600); color: var(--bone-100); }
 .survey-hub .nav button:disabled { color: var(--text-disabled); cursor: not-allowed; }
@@ -151,7 +152,7 @@ html[data-theme="light"] .survey-hub {
    taller rows): the rows above scroll, so Archive and your picture at the foot
    stay in view (KAL-1048). The rail's side padding goes into the scroller so
    a row's focus ring is never cut. */
-.survey-hub .side > .nav:not(.nav-bottom) { min-height: 0; grid-auto-rows: max-content; overflow-y: auto; margin: 16px -10px -2px; padding: 2px 10px; }
+.survey-hub .side > .nav:not(.nav-bottom) { min-height: 0; overflow-y: auto; margin: 16px -10px -2px; padding: 2px 10px; }
 .survey-hub .side > :is(.brand, .nav-bottom, .who) { flex: none; }
 .survey-hub .nav-bottom { margin-top: auto; }
 .survey-hub .nav-bottom + .who { margin-top: 10px; }

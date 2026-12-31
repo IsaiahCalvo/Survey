@@ -103,7 +103,7 @@ import { DOCUMENT_NAME_MAX } from './home/documentNameRules.js';
 import { HubChromeContext } from './home/HubShell.jsx';
 import { expectDocumentOverHome, setHomeCovered } from './home/rowsInTurn.js';
 import { useConfirmDialog } from './components/dialogPrompts';
-import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, hasMarksOnlyInOpenTab, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, stripInSavedOrder, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, FINISH_DRAFTS_EVENT, LOCAL_FILE_BEHIND_EVENT, MARKS_ONLY_IN_TAB_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, hasMarksOnlyInOpenTab, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, stripInSavedOrder, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
 import { useVisitorDocument } from './tabs/useVisitorDocument.js';
 import {
@@ -2322,6 +2322,9 @@ export default function App({ devPreviewReturnTab = null }) {
   const requestCloseTabs = async (tabIds, action = 'close') => {
     const ids = (tabIds || []).filter((id) => id !== HOME_TAB_ID);
     if (!ids.length) return;
+    const drafts = { tabIds: ids, finished: false };
+    window.dispatchEvent(new CustomEvent(FINISH_DRAFTS_EVENT, { detail: drafts }));
+    if (drafts.finished) await new Promise((done) => { setTimeout(done, 50); });
     const confirm = closeConfirmFor({ tabs: tabsRef.current, closingIds: ids, action });
     if (confirm && !(await askTabConfirm(confirm))) return;
     // "Close without saving": the closing viewers drop their unsaved local

@@ -34,7 +34,9 @@ nothing else running on the machine.
 | `states` | every button shows its hover and its press, in both looks |
 | `motion` | panels, menus and tool rows: no flash, no jump, no slow frame |
 | `steady` | handles, buttons and readings keep one size in a zoom, the bar goes with its mark, a screen at rest costs nothing |
-| `snap` | every button pressed in Documents, Projects, Templates and an open file, filmed: nothing that stays may jump |
+| `pins` | the pinned bar by mouse and by finger: a pin copied, its own settings, order, Unpin, a reload; hold to shape with the Pen and the Highlighter |
+| `snap` | every button pressed in Documents, Projects, Templates and an open file, filmed: nothing that stays may jump. Judge it in Chromium: Safari and Firefox lose frames on a test machine, and a lost frame reads as a jump |
+| `menus` | any menu, then another, in a document and in Home: the first one goes and only the second stands open |
 | `fingers` | two fingers zoom and change nothing else, with every tool, wherever the first one lands, at tablet and phone size , and a held finger opens the menu a right click opens; every tool works with no keyboard (real touches, Chromium only) |
 | `home` | lists, search, sort, 300 files |
 | `viewer` | open, scroll, zoom, find, pages, a 36-sheet set |

@@ -101,7 +101,7 @@ const PARTS = {
   ],
   'the settings of every tool': [['p', 'Pen'], ['h', 'Highlighter'], ['t', 'Text box'], ['r', 'Rectangle'], ['a', 'Arrow'], ['e', 'Eraser'], ['q', 'Callout'], ['o', 'Circle'], ['c', 'Counter'], ['l', 'Line']].map(([key, name]) => [name, 'document', '#chrome-sub-toolbar-host', async (t, page) => { await t.key(page, key, 500); }]),
   'the windows over a document': [
-    ...[['Share', /^Share…/], ['Export PDF', /^Export PDF/]].map(([name, item]) => [name, 'document', WINDOW, async (t, page) => { await t.button(page, 'Share or export').click(); await t.wait(350); await page.getByRole('menuitem', { name: item }).filter({ visible: true }).first().click(); await t.wait(1500); }]),
+    ...[['Invite people', /^Invite people/], ['Export PDF', /^Export PDF/]].map(([name, item]) => [name, 'document', WINDOW, async (t, page) => { await t.button(page, 'Share or export').click(); await t.wait(350); await page.getByRole('menuitem', { name: item }).filter({ visible: true }).first().click(); await t.wait(1500); }]),
     ...['Toolbars', 'Keyboard shortcuts'].map((name) => [name, 'document', WINDOW, async (t, page) => { await t.button(page, name).click(); }]),
     ['a picked mark’s full panel', 'document', '.props-panel', async (t, page) => { await t.draw(page, 'r', [0.3, 0.3, 0.5, 0.5]); await t.key(page, 'v', 400); const at = await t.at(page, 0.3, 0.4); await page.mouse.click(at.x, at.y); await t.wait(500); const open = t.button(page, 'Expand menu'); if (await open.count()) await open.first().click(); }],
   ],

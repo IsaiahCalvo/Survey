@@ -349,16 +349,20 @@ export function stepBackPolyDraftForUndo(owner = null) {
 // waits for them before it reloads the PDF (utils/pageOpSync.js), so a
 // polygon being placed is not wiped.
 const openDrafts = new Map();
-export function markPolyDraftOpen(owner = null) {
-  openDrafts.set(owner, (openDrafts.get(owner) || 0) + 1);
-  let released = false;
+export function markPolyDraftOpen(owner = null, finish = null) {
+  const entry = { finish };
+  openDrafts.set(owner, [...(openDrafts.get(owner) || []), entry]);
   return () => {
-    if (released) return;
-    released = true;
-    const left = (openDrafts.get(owner) || 1) - 1;
-    if (left > 0) openDrafts.set(owner, left); else openDrafts.delete(owner);
+    const left = (openDrafts.get(owner) || []).filter((open) => open !== entry);
+    if (left.length) openDrafts.set(owner, left); else openDrafts.delete(owner);
   };
 }
 export function hasOpenPolyDraft(owner = null) {
   return openDrafts.has(owner);
+}
+/** Finish what this viewer has half drawn (its tab is closing). True when there was any. */
+export function finishOpenPolyDrafts(owner = null) {
+  const open = openDrafts.get(owner) || [];
+  open.forEach((entry) => entry.finish?.());
+  return open.length > 0;
 }

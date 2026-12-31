@@ -24,6 +24,7 @@
 
 import { cloneElement, isValidElement, useEffect, useRef, useState } from 'react';
 import { exitMs } from '../utils/motion.js';
+import { afterExit } from '../utils/safariFirstFrames.js';
 
 // `instant`: the close is not the person's own act (a tab switch swaps the
 // whole window in one frame), so it goes at once with no exit.
@@ -44,8 +45,7 @@ export default function MotionPresence({ open, kind = 'dialog', closingProps = n
       if (phase === 'closed') lastRef.current = null;
       return undefined;
     }
-    const timer = setTimeout(() => setPhase('closed'), exitMs(kind));
-    return () => clearTimeout(timer);
+    return afterExit(() => setPhase('closed'), exitMs(kind));
   }, [phase, kind]);
 
   if (open) return children ?? null;

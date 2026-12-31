@@ -147,3 +147,19 @@ test('chrome curves moved onto the tokens: no raw cubic-bezier left in the conve
     assert.doesNotMatch(code, /cubic-bezier\(/, `${file} still has a raw curve`);
   }
 });
+
+test('in Safari a glide waits for its first picture; Chrome does that itself', async () => {
+  const { fromFirstFrame } = await import('../src/utils/motion.js');
+  const kept = [Object.getOwnPropertyDescriptor(globalThis, 'navigator'), globalThis.requestAnimationFrame];
+  const frames = []; globalThis.requestAnimationFrame = (fn) => frames.push(fn);
+  const make = () => ({ playState: 'running', pause() { this.playState = 'paused'; }, play() { this.playState = 'running'; } });
+  const agent = (userAgent) => Object.defineProperty(globalThis, 'navigator', { value: { userAgent }, configurable: true });
+  try {
+    agent('Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36');
+    assert.equal(fromFirstFrame(make()).playState, 'running');
+    agent('Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15');
+    const glide = fromFirstFrame(make()); assert.equal(glide.playState, 'paused');
+    frames.shift()(); assert.equal(glide.playState, 'paused'); frames.shift()(); assert.equal(glide.playState, 'running');
+    const gone = fromFirstFrame(make()); gone.playState = 'idle'; frames.shift()(); frames.shift()(); assert.equal(gone.playState, 'idle');
+  } finally { Object.defineProperty(globalThis, 'navigator', kept[0]); globalThis.requestAnimationFrame = kept[1]; }
+});

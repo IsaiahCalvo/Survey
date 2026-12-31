@@ -127,7 +127,10 @@ test('S1: every Home page draws the Documents fold; only Documents (and its load
   assert.match(SHELL, /const borrowed = ownDocumentsNav === undefined;/);
   assert.match(SHELL, /const documentsNavActive = borrowed \? false : ownDocumentsNavActive;/);
   assert.match(HUB, /const documentsRail = useRailDocumentsNav\(\{ user, documents, loading: documentsUnknown, onNav: navigateToTab \}\);/);
-  assert.match(LOADING, /const documentsNav = tab === 'documents' \? loadingDocumentsNav\(user\) : undefined;/);
+  assert.match(LOADING, /const documentsNav = tab === 'documents' \? loadingDocumentsNav\(user, view, pickView\) : undefined;/);
+  // A view picked while the list loads shows as picked, and the list opens on it (KAL-1053).
+  assert.match(LOADING, /const pickView = \(key\) => \{ requestDocumentsView\(\{ view: key \}\); setView\(key\); \};/);
+  assert.match(LOADING, /view=\{view\}[\s\S]*onView=\{onView\}/);
   // Projects, Templates, Archive and Library pass no fold of their own.
   for (const path of ['../src/home/ProjectsFolderTree.jsx', '../src/home/TemplatesEditor.jsx', '../src/home/ArchiveScreen.jsx', '../src/library/LibraryScreen.jsx']) {
     assert.doesNotMatch(read(path), /documentsNav=/, `${path} must borrow the hub's fold`);
