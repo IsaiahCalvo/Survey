@@ -134,7 +134,9 @@ database on Sunday, Wednesday and Friday nights into the same private R2 bucket,
 weeks. It stands in for Supabase's daily backups on the free plan, where there
 are none and the Restore button above does not exist. It starts once the repo
 variable `BACKUP_WORKER_URL` is set (`docs/STORAGE-COSTS.md`, "The backup
-Worker"). To get one back, signed in to Cloudflare:
+Worker"). A production deploy at the same moment can lock the dump out, since
+every Supabase CLI command shares one sign-in; the job waits and tries twice
+more. To get one back, signed in to Cloudflare:
 
 ```bash
 mkdir restore && cd restore   # keep off the repo
