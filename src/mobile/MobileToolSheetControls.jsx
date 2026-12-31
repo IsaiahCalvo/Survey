@@ -111,9 +111,9 @@ export function SheetPlainSwatches({ colors, value, ariaLabel, onPick, even = fa
 /**
  * The colour row: the presets and, in the last cell, the custom colour. Eight
  * equal cells across the gutter, so the row always fits the sheet exactly.
- * When the colour in force is none of the presets, the custom cell SHOWS it
- * (filled, ringed, checked) - it replaces the old lone big circle that floated
- * at the top right. Tapping it opens the shared colour picker either way.
+ * The custom cell is always the rainbow ring with a plus, so the way into the
+ * colour picker never gets lost (owner 2026-12-31). When the colour in force is
+ * none of the presets, it fills the middle of the ring, under the plus.
  */
 export function SheetSwatchRow({ colors, value, ariaLabel, swatchLabel, customLabel, onPick, onCustom }) {
   const current = value ? normaliseQuickColour(value) : null;
@@ -135,27 +135,19 @@ export function SheetSwatchRow({ colors, value, ariaLabel, swatchLabel, customLa
         className={`hero-swatch mobile-tool-sheet__swatch mobile-tool-sheet__custom${customChosen ? ' is-custom' : ''}`}
         data-selected={customChosen ? 'true' : 'false'}
         aria-label={customLabel}
-        style={{ borderRadius: '50%', '--hero-swatch-ring': customChosen ? swatchRingColour(value) : undefined }}
+        aria-pressed={customChosen}
+        style={{ borderRadius: '50%', '--hero-swatch-ring': 'transparent' }}
         onClick={onCustom}
       >
-        {customChosen ? (
-          <span
-            className={`hero-swatch__fill${needsSwatchHairline(value) ? ' has-hairline' : ''}${whiteSwatchEdge(value)}`}
-            style={{ background: value }}
-          >
-            <span className="hero-swatch__check" style={{ color: swatchCheckInk(value) }} aria-hidden="true">
-              <ChosenCheck size={12} />
-            </span>
-          </span>
-        ) : (
-          <>
-            <span className="mobile-tool-sheet__rainbow" aria-hidden="true" />
-            {/* The app's own plus (src/Icons.jsx), not a redrawn one. */}
-            <span className="mobile-tool-sheet__plus" aria-hidden="true">
-              <Icon name="plus" size={14} color="currentColor" />
-            </span>
-          </>
-        )}
+        <span className="mobile-tool-sheet__rainbow" aria-hidden="true" />
+        {/* The app's own plus (src/Icons.jsx), not a redrawn one. */}
+        <span
+          className="mobile-tool-sheet__plus"
+          style={customChosen ? { background: value, color: swatchCheckInk(value) } : undefined}
+          aria-hidden="true"
+        >
+          <Icon name="plus" size={14} color="currentColor" />
+        </span>
       </button>
     </div>
   );

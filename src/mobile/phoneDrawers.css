@@ -22,9 +22,8 @@
   --tool-sheet-well: var(--surface-1);
   --tool-sheet-on: var(--surface-3);
   --tool-sheet-track: #3f3f43; /* line-strong, the suite's colour table */
-  /* 330 for the card and 8 round it: no drawer is shorter than the eraser's,
-     so moving from tool to tool hardly moves the top edge. */
-  min-height: 346px;
+  /* No drawer is shorter than the eraser's, so moving from tool to tool hardly moves the top edge. */
+  min-height: 330px;
   padding-bottom: 14px;
 }
 
@@ -36,13 +35,13 @@ html[data-theme='light'] .mobile-tool-sheet {
 
 /* The drawers with more in them keep one height each way: Bump comes with the
    Cloud style, and Shape and Text swap, without the top edge moving. */
-.mobile-tool-sheet:is(.for-stroke, .for-highlight) { min-height: 376px; }
+.mobile-tool-sheet:is(.for-stroke, .for-highlight) { min-height: 360px; }
 /* One row on its own (Text alignment, while typing). */
 .mobile-tool-sheet.is-short { min-height: 0; }
-.mobile-tool-sheet.for-shape { min-height: 457px; }
-.mobile-tool-sheet.for-measure:has([data-preview='area'], [data-preview='perimeter'], [data-preview='wall'], [data-preview='volume']) { min-height: 469px; }
-.mobile-tool-sheet.for-text { min-height: 484px; }
-.mobile-tool-sheet.for-callout { min-height: 510px; }
+.mobile-tool-sheet.for-shape { min-height: 441px; }
+.mobile-tool-sheet.for-measure:has([data-preview='area'], [data-preview='perimeter'], [data-preview='wall'], [data-preview='volume']) { min-height: 453px; }
+.mobile-tool-sheet.for-text { min-height: 468px; }
+.mobile-tool-sheet.for-callout { min-height: 494px; }
 
 .mobile-tool-sheet > .mobile-pdf-sheet__handle {
   display: flex;
@@ -247,16 +246,17 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
   inset: -8px -6px;
 }
 
-/* The custom colour at rest: a rainbow ring with a plus - "any colour", not a
-   colour. Holding a colour that is not in the row it shows that colour instead,
-   ringed and checked like a preset. */
+/* The custom colour: a rainbow ring with a plus - "any colour", not a colour.
+   Holding a colour that is not in the row, the middle fills with it and the ring
+   and the plus stay, so nobody loses track of the picker (owner 2026-12-31).
+   Out by the button's 2px border, to be as big as a preset. */
 .mobile-tool-sheet__rainbow {
   position: absolute;
-  inset: 0;
+  inset: -2px;
   border-radius: 50%;
   background: conic-gradient(from 210deg, #0ea5e9, #a855f7, #f33, #f97316, #fc0, #22c55e, #0ea5e9);
-  -webkit-mask: radial-gradient(circle, transparent 10px, #000 10.5px);
-  mask: radial-gradient(circle, transparent 10px, #000 10.5px);
+  -webkit-mask: radial-gradient(circle, transparent 10.75px, #000 11.25px);
+  mask: radial-gradient(circle, transparent 10.75px, #000 11.25px);
   pointer-events: none;
 }
 
@@ -264,6 +264,10 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
   position: relative;
   display: grid;
   place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  transition: background-color var(--motion-state, 150ms) var(--ease-out), color var(--motion-state, 150ms) var(--ease-out);
   line-height: 0;
   color: var(--text-2);
   pointer-events: none;
