@@ -5,8 +5,13 @@
  * Tests: tests/documentTeam.test.mjs.
  */
 
-const nameOf = (person) => person?.name || person?.user_metadata?.full_name
-  || (person?.email ? String(person.email).split('@')[0] : '');
+/* An account with no name typed in carries its email as its name: show the part
+ * before the @, as the picture's menu and Walkthru's Team do. */
+const nameOf = (person) => {
+  const named = person?.name === person?.email ? '' : person?.name;
+  return named || person?.user_metadata?.full_name
+    || (person?.email ? String(person.email).split('@')[0] : '');
+};
 
 export function documentTeamRows(doc, collaborators, currentUser, ownerProfile = null) {
   const rows = [];
