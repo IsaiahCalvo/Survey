@@ -741,8 +741,9 @@ function SortableModuleTabs({
       collisionDetection={closestCenter}
       modifiers={modifiers}
       autoScroll={CALM_STRIP_AUTO_SCROLL}
-      onDragStart={({ active }) => {
-        lifted();
+      onDragStart={(event) => {
+        const { active } = event;
+        lifted(event, handleDragEnd);
         dragClampBoundsRef.current = getModuleTabClampBounds(active.id);
         setActiveId(active.id);
       }}

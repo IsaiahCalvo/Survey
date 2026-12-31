@@ -1558,7 +1558,6 @@ const PagesPanel = ({
 
   const { lifted, meant } = useHeldTab(PAGE_DRAG_TOUCH_DELAY_MS);
   const handleDndStart = useCallback(({ active, activatorEvent }) => {
-    lifted();
     // A drop still on its way to the viewer goes first: this drag starts
     // from the real order.
     flushPendingDrop();
@@ -1575,7 +1574,7 @@ const PagesPanel = ({
     dragLiveRef.current = true;
     // Sheets and other gestures leave a live reorder alone (useMobileSheetMotion).
     setReorderLive(true);
-  }, [flushPendingDrop, lifted, mobileMode]);
+  }, [flushPendingDrop, mobileMode]);
 
   // Show `finalPages` now; run the page change once that frame is painted.
   const landDrop = useCallback((finalPages, run, nextSelection = null) => {
@@ -1814,7 +1813,7 @@ const PagesPanel = ({
         autoScroll={CALM_LIST_AUTO_SCROLL}
         measuring={PAGE_DRAG_MEASURING}
         accessibility={dragSpeech}
-        onDragStart={handleDndStart}
+        onDragStart={(event) => { lifted(event, handleDndEnd); handleDndStart(event); }}
         onDragEnd={handleDndEnd}
         onDragCancel={endDrag}
       >

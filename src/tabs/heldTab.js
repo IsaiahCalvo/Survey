@@ -19,10 +19,40 @@ export function heldTab({ activatorEvent, delta }, liftedFor, lift = TAB_LIFT_MS
   return lift + liftedFor < LONG_PRESS_MS ? 'open' : 'menu';
 }
 
-/** For a DndContext: `lifted` on its drag start, `meant(event)` on its end. */
+/**
+ * For a DndContext: `lifted(event, onEnd)` on its drag start, `meant(event)`
+ * first thing in its drag end, `onEnd`.
+ *
+ * A finger that leaves in the very moment of the lift: the drag library starts
+ * the drag and ends it before it has measured the tab, and then tells nobody.
+ * Its click is swallowed as well, so about one tap in twelve of 160 ms did
+ * nothing (KAL-1053, found in Walkthru). So the lift listens for the finger
+ * itself, and if no end came from the library, calls `onEnd` in its place.
+ */
 export function useHeldTab(lift = TAB_LIFT_MS) {
   const at = useRef(0);
-  const lifted = useCallback(() => { at.current = performance.now(); }, []);
-  const meant = useCallback((event) => heldTab(event, performance.now() - at.current, lift), [lift]);
+  const ended = useRef(true);
+  const lifted = useCallback((event, onEnd) => {
+    at.current = performance.now();
+    ended.current = false;
+    if (!onEnd || !event?.activatorEvent?.type?.startsWith('touch')) return;
+    const { active, activatorEvent } = event;
+    const box = activatorEvent.target?.closest?.('[aria-roledescription]')?.getBoundingClientRect?.() ?? null;
+    const done = ({ type }) => {
+      window.removeEventListener('touchend', done, true);
+      window.removeEventListener('touchcancel', done, true);
+      // After the library's own handler, which hears the same event.
+      if (type === 'touchend') setTimeout(() => {
+        if (ended.current) return;
+        onEnd({ activatorEvent, active: { ...active, rect: { current: { initial: box, translated: box } } }, over: null, collisions: null, delta: { x: 0, y: 0 } });
+      }, 0);
+    };
+    window.addEventListener('touchend', done, true);
+    window.addEventListener('touchcancel', done, true);
+  }, []);
+  const meant = useCallback((event) => {
+    ended.current = true;
+    return heldTab(event, performance.now() - at.current, lift);
+  }, [lift]);
   return { lifted, meant };
 }

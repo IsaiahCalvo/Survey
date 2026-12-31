@@ -826,8 +826,8 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
             modifiers={tabModifiers}
             autoScroll={CALM_STRIP_AUTO_SCROLL}
             // A tab picked up mid-glide follows the pointer at once.
-            onDragStart={() => {
-              lifted();
+            onDragStart={(event) => {
+              lifted(event, handleTabDragEnd);
               cancelTabFlip(scrollerRef.current);
             }}
             onDragEnd={handleTabDragEnd}
