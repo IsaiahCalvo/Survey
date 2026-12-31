@@ -528,7 +528,7 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar[data-phone='
 .measure-edit__swatches {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 6px 5px;
   padding: 3px;
 }
 

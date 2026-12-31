@@ -1,12 +1,16 @@
 /* The phone's Note drawer (KAL-1064). Its state is StickyNoteDialog's, the
    computer's card. */
+import { useState } from 'react';
 import { NOTE_COLORS, NOTE_TEXT_MAX } from '../utils/stickyNote.js';
 import PhoneSheet from './PhoneSheet.jsx';
 import { SheetPlainSwatches, SheetRow, SheetSection } from './MobileToolSheetControls.jsx';
-import { SheetActions, SheetButton } from './SheetForm.jsx';
+import { SheetActions, SheetButton, SheetTakeover } from './SheetForm.jsx';
+import SheetColorPicker from './SheetColorPicker.jsx';
 import { NoteSample } from './FormSamples.jsx';
 
 export default function StickyNoteSheet({ open, mode, title, readOnly, text, onType, color, onColor, onSubmit, onClose }) {
+  const [picking, setPicking] = useState(false);
+  if (!open && picking) setPicking(false);
   return (
     <PhoneSheet open={open} onClose={onClose} title="Note" label={title} data-sticky-note-dialog={mode}>
       <div className="sheet-form">
@@ -33,6 +37,7 @@ export default function StickyNoteSheet({ open, mode, title, readOnly, text, onT
                 value={color}
                 colors={NOTE_COLORS.map((c) => ({ color: c.hex, label: c.label, props: { 'data-sticky-note-colour': c.id } }))}
                 onPick={onColor}
+                onCustom={() => setPicking(true)}
               />
             </SheetRow>
           </SheetSection>
@@ -43,6 +48,13 @@ export default function StickyNoteSheet({ open, mode, title, readOnly, text, onT
           </SheetActions>
         )}
       </div>
+      <SheetTakeover open={picking}>
+        <SheetColorPicker
+          insideSelector=".mobile-tool-sheet"
+          config={{ title: 'Color', color, opacity: 1, showOpacity: false, firstPreset: 'none', onChange: (hex) => onColor(hex.toUpperCase()) }}
+          onDone={() => setPicking(false)}
+        />
+      </SheetTakeover>
     </PhoneSheet>
   );
 }

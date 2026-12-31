@@ -323,9 +323,14 @@ const CompactColorPicker = ({
     // device, shown under the presets. Presets are not recorded — they are
     // always on screen already.
     const [recentColors, setRecentColors] = useState(() => loadRecentColors());
+    // The colour this visit added. The next one tried takes its place, so the
+    // list keeps what you settled on and not every shade on the way there.
+    const visitAdded = useRef(null);
     const noteRecent = (hex) => {
         if (!hex || presets.some((p) => sameColour(p, hex))) return;
-        setRecentColors(rememberRecentColor(hex));
+        const isNew = !recentColors.some((c) => sameColour(c, hex));
+        setRecentColors(rememberRecentColor(hex, undefined, { instead: isNew ? visitAdded.current : null }));
+        if (isNew) visitAdded.current = hex;
     };
     const grid = useMemo(() => buildGrid(columns), [columns]);
     // The colour the picker opened on, when no cell shows it (a count's own
@@ -631,6 +636,8 @@ const CompactColorPicker = ({
         // is at. Taking it would pull the thumb backwards under the pointer.
         // The picker's own state is the truth until the drag is released.
         if (dragEmit.current.active) return;
+        // Another slot's colour came in (Border, then Fill): a visit of its own.
+        if (visitAdded.current && !sameColour(color, visitAdded.current)) visitAdded.current = null;
         setLocalHex(colorInUse);
         const hsv = hexToHsv(color);
         if (hsv) {

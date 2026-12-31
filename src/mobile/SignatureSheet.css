@@ -1,6 +1,6 @@
 /* The phone's Signature drawer (SignatureSheet.jsx). Its list and Add signature
    share one height: Add signature takes the list's place. */
-.signature-sheet .sheet-form { min-height: 314px; }
+.signature-sheet .sheet-form { min-height: 362px; }
 .signature-sheet__list {
   flex: 1 1 0;
   margin-top: 8px;
@@ -75,4 +75,3 @@ html[data-theme='light'] .signature-add__pad { box-shadow: inset 0 0 0 1px var(-
 }
 .signature-add__line[data-empty] { color: #6f6f75; }
 .signature-add__typed { max-width: 100%; padding: 0 16px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color var(--motion-state) var(--ease-out); }
-.signature-add__row { margin-top: 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }

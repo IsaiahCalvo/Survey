@@ -17,6 +17,7 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { lateDialog } from '../utils/lateWindow.js';
 import { watchLightPopover } from './dismissRules.js';
+import AnyColorSwatch, { ANY_COLOR_PICKER } from './AnyColorSwatch.jsx';
 import {
   DEPTH_MEASURE_KINDS,
   MEASURE_CAPTION_SIZES,
@@ -86,6 +87,8 @@ const LineGlyph = ({ color, slash = false }) => (
 // Add / Edit scale opens Set page scale in a short form. Loaded on first use,
 // so the card (and the selection bar that holds it) stays light.
 const MeasureScaleDialog = lateDialog(() => import('./MeasureScaleDialog.jsx'), 'Set scale').Component;
+
+const isOwnColor = (set, hex) => Boolean(hex) && !set.some((option) => option.color.toUpperCase() === hex.toUpperCase());
 
 export default function MeasureEditPopover({ measure, onPatch, onClose, side = 'below', tip, tipSide = 'below' }) {
   const phone = usePhoneLayout();
@@ -239,17 +242,21 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
   // The app's dismiss rules: a press outside closes it (keeping what was
   // typed), Escape closes it (dropping what was typed).
   // The phone's drawer has its own ways out (PhoneSheet).
+  // Held in a ref: a new color hands in new callbacks, and joining the rules
+  // again would put the card over its own open picker, so Escape shut the card.
+  const dismissRef = useRef({ commitTyped, onClose });
+  useLayoutEffect(() => { dismissRef.current = { commitTyped, onClose }; });
   useEffect(() => (phone ? undefined : watchLightPopover({
     // The Scale drop-down's list is portalled to <body>: a pick there is inside,
     // and so is the Add / Edit scale dialog (and its drop-downs).
-    contains: (target) => Boolean(target?.closest?.('[data-measure-edit-popover], [data-selection-quick-measure], .measure-edit__scale-menu, [data-measure-scale-dialog], .measure-scale__menu')),
+    contains: (target) => Boolean(target?.closest?.(`[data-measure-edit-popover], [data-selection-quick-measure], .measure-edit__scale-menu, [data-measure-scale-dialog], .measure-scale__menu, ${ANY_COLOR_PICKER}`)),
     escape: !scaleEditor,
     close: (_event, reason) => {
       if (reason === 'escape') discardRef.current = true;
-      else commitTyped();
-      onClose?.();
+      else dismissRef.current.commitTyped();
+      dismissRef.current.onClose?.();
     },
-  })), [commitTyped, onClose, phone, scaleEditor]);
+  })), [phone, scaleEditor]);
 
   const fieldKeyDown = (event, commit, reset) => {
     if (event.key === 'Enter') {
@@ -646,6 +653,13 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
                   onClick={() => onPatch?.({ captionColor: option.color })}
                 />
               ))}
+              <AnyColorSwatch
+                size={20}
+                label="Any caption color"
+                color={captionStyle.color || mark?.stroke}
+                own={isOwnColor(DIMENSION_CAPTION_TEXT_COLORS, captionStyle.color)}
+                onColor={(hex) => onPatch?.({ captionColor: hex })}
+              />
             </span>
           </div>
           <div className="measure-edit__sizes measure-edit__sizes--stack" role="group" aria-label="Caption background">
@@ -673,6 +687,13 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
                   onClick={() => onPatch?.({ captionBg: option.color })}
                 />
               ))}
+              <AnyColorSwatch
+                size={20}
+                label="Any background color"
+                color={captionStyle.bg || '#FFFFFF'}
+                own={isOwnColor(DIMENSION_CAPTION_BG_COLORS, captionStyle.bg)}
+                onColor={(hex) => onPatch?.({ captionBg: hex })}
+              />
             </span>
           </div>
           {captionStyle.bg && (

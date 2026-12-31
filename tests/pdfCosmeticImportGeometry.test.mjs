@@ -49,6 +49,7 @@ test('sticky note glyph has a rounded bubble, tail, and three text lines', () =>
   assert.equal(glyph.textLines.length, 3);
   assert.ok(glyph.textLines.every((line) => line.x2 > line.x1));
   assert.equal(stickyNoteOutlineColor('rgba(255, 217, 51, 0.92)'), 'rgba(122, 104, 24, 0.78)');
+  assert.equal(stickyNoteOutlineColor('#101050'), 'rgba(159, 159, 185, 0.78)', 'on a dark note the lines go lighter');
   assert.equal(isStickyNoteGlyphObject({ data: { type: 'note' }, pdfAnnotationType: 'Text' }), true);
   assert.equal(isStickyNoteGlyphObject({ data: { type: 'note', pdfNoteGlyph: 'note' } }), true);
   assert.equal(isStickyNoteGlyphObject({ type: 'rect', data: { type: 'note' } }), false);

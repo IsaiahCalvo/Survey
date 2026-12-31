@@ -7,35 +7,43 @@ import SignaturePad, { SIGNATURE_PAD_H, SIGNATURE_PAD_W } from '../signature/Sig
 import {
   SIGNATURE_FONTS,
   SIGNATURE_INKS,
-  SIGNATURE_WIDTHS,
+  SIGNATURE_SIZE,
+  SIGNATURE_WIDTH,
   drawnSignature,
   fontCss,
   signatureFontReady,
   typedSignature,
 } from '../signature/signaturePicture.js';
 import PhoneSheet from './PhoneSheet.jsx';
-import { SheetPlainSwatches, SheetRow, SheetSegmented } from './MobileToolSheetControls.jsx';
+import SheetColorPicker from './SheetColorPicker.jsx';
+import { SheetPlainSwatches, SheetRow, SheetScaleSlider, SheetSection, SheetSegmented, SheetSizeField } from './MobileToolSheetControls.jsx';
 import { SheetActions, SheetButton, SheetInput, SheetSay, SheetTakeover } from './SheetForm.jsx';
 import './SignatureSheet.css';
 
 const HOW = [{ value: 'draw', label: 'Draw' }, { value: 'type', label: 'Type' }];
-const WIDTHS = SIGNATURE_WIDTHS.map((w) => ({
-  value: w.id,
-  ariaLabel: w.label,
-  preview: <svg width="26" height="14" aria-hidden="true"><path d="M3 7H23" stroke="currentColor" strokeWidth={w.px + 0.5} strokeLinecap="round" /></svg>,
-}));
 const FONTS = SIGNATURE_FONTS.map((f) => ({ value: f.id, label: f.label }));
+
+/** The line's width, or the lettering's size: a slider and a field. */
+function SizeRow({ label, range, unit, value, onChange }) {
+  const { stops, decimals } = range;
+  return (
+    <SheetRow label={label} className="is-marked">
+      <SheetScaleSlider ariaLabel={label} stops={stops} decimals={decimals} value={value} unit={unit} onSlide={onChange} onRelease={onChange} />
+      <SheetSizeField label={`${label} (${unit})`} value={value} min={stops[0]} max={stops[stops.length - 1]} decimals={decimals} unit={unit} onCommit={(next) => onChange(Number(next))} />
+    </SheetRow>
+  );
+}
 
 function AddSignature({ userName, onSave, onBack }) {
   const [how, setHow] = useState('draw');
-  const [inkId, setInkId] = useState('black');
-  const [widthId, setWidthId] = useState('medium');
+  const [ink, setInk] = useState(SIGNATURE_INKS[0].hex);
+  const [picking, setPicking] = useState(false);
+  const [lineWidth, setLineWidth] = useState(SIGNATURE_WIDTH.start);
+  const [size, setSize] = useState(SIGNATURE_SIZE.start);
   const [fontId, setFontId] = useState(SIGNATURE_FONTS[0].id);
   const [strokes, setStrokes] = useState([]);
   const [text, setText] = useState(userName);
   const [title, setTitle] = useState('');
-  const ink = SIGNATURE_INKS.find((i) => i.id === inkId).hex;
-  const lineWidth = SIGNATURE_WIDTHS.find((w) => w.id === widthId).px;
   const drawing = how === 'draw';
   const ready = drawing ? strokes.some((s) => s.length) : Boolean(text.trim());
   const saving = useRef(false);
@@ -46,10 +54,19 @@ function AddSignature({ userName, onSave, onBack }) {
     saving.current = false;
     const picture = drawing
       ? drawnSignature(strokes, { width: SIGNATURE_PAD_W, height: SIGNATURE_PAD_H, ink, lineWidth })
-      : typedSignature(text, { fontId, ink });
+      : typedSignature(text, { fontId, ink, size });
     // A typed one is called by its own name.
     if (picture) onSave({ title: (drawing ? title.trim() : text.trim()) || 'Signature', ...picture });
   };
+  if (picking) {
+    return (
+      <SheetColorPicker
+        insideSelector=".mobile-tool-sheet"
+        config={{ title: 'Color', color: ink, opacity: 1, showOpacity: false, firstPreset: 'none', onChange: (hex) => setInk(hex) }}
+        onDone={() => setPicking(false)}
+      />
+    );
+  }
   return (
     <div className="sheet-form signature-add" data-signature-dialog="true">
       <header className="mobile-tool-sheet__header">
@@ -61,36 +78,43 @@ function AddSignature({ userName, onSave, onBack }) {
           <>
             <SignaturePad strokes={strokes} setStrokes={setStrokes} ink={ink} lineWidth={lineWidth} />
             <span className="signature-add__line" data-empty={strokes.length ? undefined : ''} aria-hidden="true">Sign here</span>
+            <button type="button" className="signature-add__clear" disabled={!strokes.length} onClick={() => setStrokes([])}>Clear</button>
           </>
         ) : (
-          <span className="signature-add__typed" style={{ font: fontCss(fontId, 42), color: ink }} aria-hidden="true">{text.trim() || 'Your name'}</span>
+          // As big as it will be on the page, until the drawer is too small for it.
+          <span className="signature-add__typed" style={{ font: fontCss(fontId, size), color: ink }} aria-hidden="true">{text.trim() || 'Your name'}</span>
         )}
       </div>
-      <div className="signature-add__row">
-        <SheetPlainSwatches
-          ariaLabel="Ink"
-          value={ink}
-          colors={SIGNATURE_INKS.map((i) => ({ color: i.hex, label: i.label, props: { 'data-signature-choice': i.id } }))}
-          onPick={(hex) => setInkId(SIGNATURE_INKS.find((i) => i.hex === hex).id)}
-        />
+      <SheetSection>
+        <SheetRow label="Color">
+          <SheetPlainSwatches
+            ariaLabel="Ink"
+            value={ink}
+            colors={SIGNATURE_INKS.map((i) => ({ color: i.hex, label: i.label, props: { 'data-signature-choice': i.id } }))}
+            onPick={setInk}
+            onCustom={() => setPicking(true)}
+          />
+        </SheetRow>
         {drawing
-          ? <SheetSegmented key="width" ariaLabel="Pen width" value={widthId} options={WIDTHS} onChange={setWidthId} />
-          : <SheetSegmented key="font" ariaLabel="Lettering" value={fontId} options={FONTS} onChange={setFontId} />}
-      </div>
-      <div className="sheet-slot" key={`${how}-slot`}>
+          ? <SizeRow key="width" label="Width" range={SIGNATURE_WIDTH} unit="pt" value={lineWidth} onChange={setLineWidth} />
+          : <SizeRow key="size" label="Size" range={SIGNATURE_SIZE} unit="pt" value={size} onChange={setSize} />}
+        <SheetRow label="Style">
+          <div className="sheet-dims" inert={drawing}>
+            <SheetSegmented ariaLabel="Lettering" value={fontId} options={FONTS} onChange={setFontId} />
+          </div>
+        </SheetRow>
         {drawing ? (
-          <SheetRow label="Title">
+          <SheetRow key="title" label="Title">
             <SheetInput aria-label="Title" placeholder="Signature" maxLength={60} value={title} data-signature-title="true" enterKeyHint="done" onChange={(event) => setTitle(event.target.value)} />
           </SheetRow>
         ) : (
-          <SheetRow label="Name">
+          <SheetRow key="name" label="Name">
             <SheetInput aria-label="Name" placeholder="Your name" maxLength={60} value={text} data-signature-name="true" enterKeyHint="done" onChange={(event) => setText(event.target.value)} />
           </SheetRow>
         )}
-      </div>
+      </SheetSection>
       <SheetActions>
         <SheetButton onClick={onBack}>Back</SheetButton>
-        {drawing && <SheetButton disabled={!strokes.length} onClick={() => setStrokes([])}>Clear</SheetButton>}
         <SheetButton kind="main" disabled={!ready} data-signature-save="" onClick={save}>Save</SheetButton>
       </SheetActions>
     </div>

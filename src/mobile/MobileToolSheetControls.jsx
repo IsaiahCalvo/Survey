@@ -15,11 +15,14 @@
  * The rows change nothing about WHAT is written - each one calls the same
  * handler the old card did (see MobileToolProperties).
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '../Icons';
 import { HATCH_PATTERNS } from '../utils/hatchFill.js';
 import { OFFERED_PEN_TYPES, setPenType, usePenType } from '../utils/penTypes.js';
 import { SheetSegmented } from './SheetSegmented.jsx';
+import useRecentColors from '../hooks/useRecentColors.js';
+import { useEdgeFade } from '../hooks/useEdgeFade.js';
+import { prefersReducedMotion } from '../utils/motion.js';
 import { ChosenCheck } from '../components/QuickStyleControls';
 import {
   needsSwatchHairline,
@@ -39,6 +42,7 @@ import {
 export { SheetSegmented };
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const sameSwatch = (a, b) => String(a ?? '').toLowerCase() === String(b ?? '').toLowerCase();
 
 /** A labelled group of rows. `aside` sits at the right of the label line. */
 export function SheetSection({ label, aside = null, className = '', children }) {
@@ -95,60 +99,96 @@ function SheetSwatch({ color, chosen, label, onPick, glyph = null, ...rest }) {
   );
 }
 
-/** A few set colours beside a row's label, and no custom one (a note's five).
+/** The way into the colour picker, the last cell of every colour row: a rainbow
+    ring with a plus, always, so it never gets lost. A colour in force that is
+    none of the row's own fills the middle, under the plus (owner 2026-12-31). */
+function CustomSwatch({ label, color = null, chosen = Boolean(color), onOpen }) {
+  return (
+    <button
+      type="button"
+      className={`hero-swatch mobile-tool-sheet__swatch mobile-tool-sheet__custom${color ? ' is-custom' : ''}`}
+      data-selected={chosen ? 'true' : 'false'}
+      aria-label={label}
+      aria-pressed={chosen}
+      style={{ borderRadius: '50%', '--hero-swatch-ring': 'transparent' }}
+      onClick={onOpen}
+    >
+      <span className="mobile-tool-sheet__rainbow" aria-hidden="true" />
+      {/* The app's own plus (src/Icons.jsx), not a redrawn one. */}
+      <span
+        className="mobile-tool-sheet__plus"
+        style={color ? { background: color, color: swatchCheckInk(color) } : undefined}
+        aria-hidden="true"
+      >
+        <Icon name="plus" size={14} color="currentColor" />
+      </span>
+    </button>
+  );
+}
+
+/** A few set colours beside a row's label (a note's five), and with `onCustom`
+    the way to any other at their right (owner 2026-12-31: "anywhere where the
+    user is allowed to select a color, they should have a color picker").
     `even` spreads them over the whole row. One that is no plain colour (none,
     same as the line) has a `value` of its own and a `glyph` in the circle. */
-export function SheetPlainSwatches({ colors, value, ariaLabel, onPick, even = false }) {
+export function SheetPlainSwatches({ colors, value, ariaLabel, onPick, customLabel = 'Any color', onCustom = null, even = false }) {
+  const own = colors.some((entry) => sameSwatch(entry.value ?? entry.color, value));
   return (
     <div className={`mobile-tool-sheet__swatches${even ? '' : ' is-few'}`} role="group" aria-label={ariaLabel}>
-      {colors.map(({ color, value: own = color, label, glyph, props }) => (
-        <SheetSwatch key={own} color={color} chosen={own === value} label={label} glyph={glyph} onPick={() => onPick(own)} {...props} />
+      {colors.map(({ color, value: key = color, label, glyph, props }) => (
+        <SheetSwatch key={key} color={color} chosen={sameSwatch(key, value)} label={label} glyph={glyph} onPick={() => onPick(key)} {...props} />
       ))}
+      {onCustom && <CustomSwatch label={customLabel} color={value && !own ? value : null} onOpen={onCustom} />}
     </div>
   );
 }
 
 /**
- * The colour row: the presets and, in the last cell, the custom colour. Eight
- * equal cells across the gutter, so the row always fits the sheet exactly.
- * The custom cell is always the rainbow ring with a plus, so the way into the
- * colour picker never gets lost (owner 2026-12-31). When the colour in force is
- * none of the presets, it fills the middle of the ring, under the plus.
+ * The colour row (owner 2026-12-31): the presets, always in the same places,
+ * then the colours you picked yourself, newest first, a swipe away; and at the
+ * right end, never moving, the custom colour. Your own colours are one list for
+ * every tool and every drawer (utils/recentColors.js). With none yet the row is
+ * eight presets and the custom colour, nine equal cells.
  */
 export function SheetSwatchRow({ colors, value, ariaLabel, swatchLabel, customLabel, onPick, onCustom }) {
   const current = value ? normaliseQuickColour(value) : null;
-  const presetChosen = colors.some((color) => normaliseQuickColour(color) === current);
-  const customChosen = Boolean(current) && !presetChosen;
+  const isPreset = (color) => colors.some((preset) => normaliseQuickColour(preset) === normaliseQuickColour(color));
+  const recents = useRecentColors().filter((color) => !isPreset(color));
+  const inStrip = [...colors, ...recents].some((color) => normaliseQuickColour(color) === current);
+  const stripRef = useRef(null);
+  const landed = useRef(false);
+  useEdgeFade(stripRef);
+  // The colour in force is always in sight.
+  useLayoutEffect(() => {
+    const strip = stripRef.current;
+    const cell = strip?.querySelector('[data-selected="true"]')?.parentElement;
+    const first = !landed.current;
+    landed.current = true;
+    if (!cell) return;
+    // Half a cell past it too, so its neighbour shows and the fade never dims it.
+    const half = cell.offsetWidth / 2;
+    const most = strip.scrollWidth - strip.clientWidth;
+    const from = Math.min(most, cell.offsetLeft + 3 * half - strip.clientWidth);
+    const upTo = Math.max(0, cell.offsetLeft - half);
+    const left = Math.min(upTo, Math.max(from, strip.scrollLeft));
+    if (Math.abs(left - strip.scrollLeft) < 1) return;
+    strip.scrollTo({ left, behavior: first || prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [current, recents.length]);
   return (
-    <div className="mobile-tool-sheet__swatches" role="group" aria-label={ariaLabel}>
-      {colors.map((color) => (
-        <SheetSwatch
-          key={color}
-          color={color}
-          chosen={normaliseQuickColour(color) === current}
-          label={swatchLabel(color)}
-          onPick={() => onPick(color)}
-        />
-      ))}
-      <button
-        type="button"
-        className={`hero-swatch mobile-tool-sheet__swatch mobile-tool-sheet__custom${customChosen ? ' is-custom' : ''}`}
-        data-selected={customChosen ? 'true' : 'false'}
-        aria-label={customLabel}
-        aria-pressed={customChosen}
-        style={{ borderRadius: '50%', '--hero-swatch-ring': 'transparent' }}
-        onClick={onCustom}
-      >
-        <span className="mobile-tool-sheet__rainbow" aria-hidden="true" />
-        {/* The app's own plus (src/Icons.jsx), not a redrawn one. */}
-        <span
-          className="mobile-tool-sheet__plus"
-          style={customChosen ? { background: value, color: swatchCheckInk(value) } : undefined}
-          aria-hidden="true"
-        >
-          <Icon name="plus" size={14} color="currentColor" />
-        </span>
-      </button>
+    <div className="mobile-tool-sheet__swatches is-strip" role="group" aria-label={ariaLabel}>
+      <div ref={stripRef} className="mobile-tool-sheet__strip" data-edge-fade="" data-more={recents.length ? '' : undefined}>
+        {[...colors, ...recents].map((color, at) => (
+          <span key={color} className={`mobile-tool-sheet__cell${at === colors.length ? ' is-first-own' : ''}`}>
+            <SheetSwatch
+              color={color}
+              chosen={normaliseQuickColour(color) === current}
+              label={at < colors.length ? swatchLabel(color) : `${swatchLabel(color)}, yours`}
+              onPick={() => onPick(color)}
+            />
+          </span>
+        ))}
+      </div>
+      <CustomSwatch label={customLabel} color={current && !isPreset(value) ? value : null} chosen={Boolean(current) && !inStrip} onOpen={onCustom} />
     </div>
   );
 }

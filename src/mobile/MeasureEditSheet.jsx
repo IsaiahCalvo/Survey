@@ -7,6 +7,7 @@ import Icon from '../Icons';
 import PhoneSheet from './PhoneSheet.jsx';
 import { SheetPlainSwatches, SheetRow, SheetSection, SheetSegmented } from './MobileToolSheetControls.jsx';
 import { SheetActions, SheetButton, SheetCells, SheetInput, SheetTakeover } from './SheetForm.jsx';
+import SheetColorPicker from './SheetColorPicker.jsx';
 import { CaptionSample } from './FormSamples.jsx';
 import './MeasureEditSheet.css';
 
@@ -64,6 +65,8 @@ function ScaleList({ scale, onDone }) {
 export default function MeasureEditSheet({ open, preview, stroke, label, depth, leader, lines, scale, segments, place, size, pt, look, onClose }) {
   const [listOpen, setListOpen] = useState(false);
   const [section, setSection] = useState('text');
+  const [picking, setPicking] = useState(false);
+  if (!open && picking) setPicking(false);
   const field = (input) => ({
     ref: input.ref,
     value: input.value,
@@ -139,9 +142,9 @@ export default function MeasureEditSheet({ open, preview, stroke, label, depth, 
           >
             <div className="measure-sheet__colors" key={section}>
               {onText ? (
-                <SheetPlainSwatches even ariaLabel="Caption color" value={look.color || 'auto'} colors={look.colors} onPick={look.pickColor} />
+                <SheetPlainSwatches even ariaLabel="Caption color" value={look.color || 'auto'} colors={look.colors} onPick={look.pickColor} customLabel="Any caption color" onCustom={() => setPicking(true)} />
               ) : (
-                <SheetPlainSwatches even ariaLabel="Caption background" value={look.bg || 'none'} colors={look.bgs} onPick={look.pickBg} />
+                <SheetPlainSwatches even ariaLabel="Caption background" value={look.bg || 'none'} colors={look.bgs} onPick={look.pickBg} customLabel="Any background color" onCustom={() => setPicking(true)} />
               )}
             </div>
             {/* See-through is the background's alone: with none, or on the
@@ -159,6 +162,22 @@ export default function MeasureEditSheet({ open, preview, stroke, label, depth, 
           </SheetSection>
         )}
       </div>
+      {look && (
+        <SheetTakeover open={picking}>
+          <SheetColorPicker
+            insideSelector=".mobile-tool-sheet"
+            config={{
+              title: onText ? 'Caption color' : 'Background',
+              color: (onText ? look.color : look.bg) || (onText ? stroke : '#FFFFFF'),
+              opacity: 1,
+              showOpacity: false,
+              firstPreset: 'none',
+              onChange: (hex) => (onText ? look.pickColor(hex) : look.pickBg(hex)),
+            }}
+            onDone={() => setPicking(false)}
+          />
+        </SheetTakeover>
+      )}
       {scale && <SheetTakeover open={listOpen}><ScaleList scale={scale} onDone={() => setListOpen(false)} /></SheetTakeover>}
     </PhoneSheet>
   );

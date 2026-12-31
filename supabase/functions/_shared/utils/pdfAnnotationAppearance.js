@@ -721,8 +721,11 @@ export function stickyNoteOutlineColor(value) {
     ? [hex.slice(0, 2), hex.slice(2, 4), hex.slice(4, 6)].map((part) => parseInt(part, 16))
     : rgbMatch?.slice(1, 4).map(Number);
   if (!channels?.every(Number.isFinite)) return 'rgba(65, 57, 12, 0.78)';
-  const darker = channels.map((channel) => Math.max(0, Math.min(255, Math.round(channel * 0.48))));
-  return `rgba(${darker[0]}, ${darker[1]}, ${darker[2]}, 0.78)`;
+  // On a dark note darker lines are lost, so there they go lighter.
+  const [r, g, b] = channels;
+  const isDark = r * 0.299 + g * 0.587 + b * 0.114 < 70;
+  const ink = channels.map((channel) => Math.max(0, Math.min(255, Math.round(isDark ? channel + (255 - channel) * 0.6 : channel * 0.48))));
+  return `rgba(${ink[0]}, ${ink[1]}, ${ink[2]}, 0.78)`;
 }
 
 export function isStickyNoteGlyphObject(obj) {

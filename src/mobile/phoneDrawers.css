@@ -233,6 +233,53 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
   place-items: center;
 }
 
+/* The colour row: a strip that slides, and the custom colour that stays. Its
+   last cell is as wide as with nine across; with colours of your own the eight
+   presets sit a little closer, so the next one shows and says there is more. */
+.mobile-tool-sheet__swatches.is-strip {
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 1fr);
+}
+
+.mobile-tool-sheet__strip {
+  align-self: stretch;
+  width: 100%;
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+
+.mobile-tool-sheet__strip::-webkit-scrollbar { display: none; }
+
+.mobile-tool-sheet__cell {
+  position: relative;
+  flex: 0 0 calc(100% / 8);
+  display: grid;
+  place-items: center;
+}
+
+.mobile-tool-sheet__strip[data-more] .mobile-tool-sheet__cell { flex-basis: calc(100% / 8.5); }
+
+.mobile-tool-sheet__cell.is-first-own::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 16px;
+  width: 1px;
+  background: var(--border);
+}
+
+.mobile-tool-sheet__strip[data-fade-start] { --from: 20px; }
+.mobile-tool-sheet__strip[data-fade-end] { --to: 20px; }
+.mobile-tool-sheet__strip:is([data-fade-start], [data-fade-end]) {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 var(--from, 0px), #000 calc(100% - var(--to, 0px)), transparent);
+  mask: linear-gradient(90deg, transparent, #000 var(--from, 0px), #000 calc(100% - var(--to, 0px)), transparent);
+}
+
 .mobile-tool-sheet__swatch {
   width: 28px;
   height: 28px;
@@ -638,14 +685,6 @@ html[data-theme='light'] .mobile-tool-sheet__preview { --sample-rub: #97979b; }
   font-variant-numeric: tabular-nums;
 }
 
-.mobile-sheet-counts__tick {
-  width: 18px;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-}
-
 @media (hover: hover) {
   button.mobile-sheet-counts__row:not(:disabled):hover { background: var(--hover); }
 }
@@ -676,11 +715,59 @@ button.mobile-sheet-counts__row:not(:disabled):active { background: var(--presse
 }
 .mobile-sheet-counts__row > input:focus { box-shadow: inset 0 0 0 2px var(--focus, var(--accent)); }
 
-.mobile-sheet-counts__delete {
-  width: 44px;
-  height: 44px;
-  margin-right: -10px;
+/* A count in the list: grip, pin and name, then what you can do with it. */
+.mobile-sheet-counts__row.is-count-row {
+  min-height: 48px;
+  gap: 0;
+  box-sizing: border-box;
+}
+.mobile-sheet-counts__row.is-current { background: var(--tool-sheet-well); }
+.mobile-sheet-counts__row > .mobile-sheet-counts__grip {
+  width: 28px !important;
+  height: 48px !important;
   flex: 0 0 auto;
+  color: var(--text-3) !important;
+}
+.mobile-sheet-counts__row.is-count-row > input { margin: 0 4px 0 8px; }
+
+.mobile-sheet-counts__pick {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-1);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+.mobile-sheet-counts__pick:active { background: var(--pressed); transition: none; }
+.mobile-sheet-counts__pick > span { min-width: 0; display: grid; }
+.mobile-sheet-counts__pick strong {
+  overflow: hidden;
+  font: 500 14px/18px var(--sheet-font);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mobile-sheet-counts__pick small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-3);
+  font: 400 12px/16px var(--sheet-font);
+  font-variant-numeric: tabular-nums;
+}
+.mobile-sheet-counts__pick small > svg { color: var(--accent); }
+
+.mobile-sheet-counts__acts { flex: 0 0 auto; display: flex; }
+.mobile-sheet-counts__acts > button {
+  width: 38px;
+  height: 44px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -688,8 +775,15 @@ button.mobile-sheet-counts__row:not(:disabled):active { background: var(--presse
   background: transparent;
   border: 0;
   border-radius: 8px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
 }
-.mobile-sheet-counts__delete:active { color: var(--danger-text); background: var(--pressed); }
+.mobile-sheet-counts__acts > button:active { color: var(--text-1); background: var(--pressed); transition: none; }
+.mobile-sheet-counts__acts > button.is-delete:active { color: var(--danger-text); }
+@media (hover: hover) {
+  .mobile-sheet-counts__pick:not(:active):hover,
+  .mobile-sheet-counts__acts > button:not(:active):hover { background: var(--hover); color: var(--text-1); }
+}
 
 .mobile-sheet-counts__new {
   height: 40px;
@@ -709,8 +803,6 @@ button.mobile-sheet-counts__row:not(:disabled):active { background: var(--presse
 
 .mobile-sheet-counts__error { margin: 0; color: var(--danger-text); font: 400 13px/18px var(--sheet-font); }
 
-.mobile-sheet-picker__header > button.is-quiet { color: var(--text-2); font-weight: 500; }
-
 .mobile-sheet-picker {
   min-height: 0;
   display: flex;
@@ -720,6 +812,8 @@ button.mobile-sheet-counts__row:not(:disabled):active { background: var(--presse
 
 /* On its own (the strip's colour button) it is a drawer of the same height. */
 :is(.mobile-pdf-colorpicker-surface, .mobile-tool-sheet) > .mobile-sheet-picker { flex: 1 1 auto; }
+/* On its own (the text strip's color, a highlight's), no tool drawer gives it a height, and the grid had none. */
+.mobile-pdf-colorpicker-surface { min-height: 360px; }
 
 .mobile-sheet-picker__header {
   min-height: 28px;
@@ -966,3 +1060,6 @@ html[data-theme='light'] .mobile-pdf-sheet {
 @media (prefers-reduced-motion: reduce) {
   .phone-tab-line::after { transition: none; }
 }
+/* Quiet, as the two beside it: the words and the red are in the question it asks. */
+.mobile-sheet-counts__row .app-trash-icon { color: inherit; }
+.mobile-sheet-counts__grip svg { width: 18px; height: 18px; }

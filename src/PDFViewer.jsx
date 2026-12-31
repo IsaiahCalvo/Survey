@@ -415,7 +415,7 @@ import {
 } from './services/excelSyncClient';
 import { enqueueWriteback } from './services/rowIdWritebackQueue';
 import { readPendingChangeset, writePendingChangeset, clearPendingChangeset } from './services/excelSyncPendingChangeset';
-import { buildCounterSeriesDeletionUpdates, buildCounterSeriesOrderUpdates, getCounterSeriesList, pickNextSeriesColor, renumberCounters, resolveCounterSeriesPaint } from './utils/counterNumbering';
+import { buildCounterSeriesDeletionUpdates, buildCounterSeriesOrderUpdates, copiedCounterSeriesLabel, getCounterSeriesList, pickNextSeriesColor, renumberCounters, resolveCounterSeriesPaint } from './utils/counterNumbering';
 import { COUNTER_SIZE_MAX, COUNTER_SIZE_MIN, ANNOTATION_WIDTH_DECIMALS, canSnapshotToolSettings, normalizeAnnotationSize, sanitizeAnnotationSizeDraft, widthInputText } from './utils/annotationSize';
 import { getHistoryDebugRows, getHistoryFingerprint, getYjsHistoryTarget, historyFingerprintsEqual, isLegacyAnnotationHistoryMeta, migrateHistorySpaces, normalizeCanvasJsonForHistory, normalizeHistoryReason, summarizeAnnotationPageTransitionForDebug, summarizeHistoryDelta, summarizeHistorySnapshot } from './utils/historyHelpers';
 import { pageOperationCheckpoint, pageOperationStepId } from './utils/pageOperationHistory.js';
@@ -4205,6 +4205,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   // The color ref mirrors the active series's fill so we don't have to
   // walk the doc on every drag-start.
   const activeCounterSeriesIdRef = useRef(null);
+  const pendingCounterSeriesRef = useRef(null); // { seriesId, name, start } of a duplicated count with no pin yet
   const activeCounterSeriesColorRef = useRef(null);
   const activeCounterSeriesNumberColorRef = useRef('#ffffff');
 
@@ -5790,6 +5791,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     setCounterUITick((t) => t + 1);
     appDebug(`[CSeries switch] handleSwitchCounterSeries — id=${series.seriesId} color=${series.color} label="${series.label}" count=${series.count} -> setStrokeColor(${series.color})`);
   }, [clearAnnotationSelectionForContextChange, counterSeriesList]);
+
+  // Duplicate a count (owner 2026-12-31): a new count that starts out as the
+  // other one looks, its colours, pin size and start number, with no pins, so
+  // nothing is counted twice. Its name waits here for its first pin.
+  const handleDuplicateCounterSeries = useCallback((seriesId) => {
+    const series = (counterSeriesList || []).find((s) => s.seriesId === seriesId);
+    if (!series) return;
+    handleSwitchCounterSeries(seriesId);
+    const nextId = `series-${Date.now()}`;
+    pendingCounterSeriesRef.current = {
+      seriesId: nextId,
+      name: copiedCounterSeriesLabel(counterSeriesList, series.label),
+      start: series.start || 1,
+    };
+    activeCounterSeriesIdRef.current = nextId;
+  }, [counterSeriesList, handleSwitchCounterSeries]);
 
   // UX (owner-approved 2026-07-17): per-subtype counts of native PDF
   // annotations the app genuinely does not display (e.g. { Stamp: 2 }).
@@ -30089,7 +30106,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       setTextMarkupOverlapMode: handleTextMarkupOverlapModeChange,
       counterSeriesList,
       activeCounterSeriesId: activeCounterSeriesIdRef.current,
+      newCounterSeriesName: pendingCounterSeriesRef.current?.seriesId === activeCounterSeriesIdRef.current
+        ? pendingCounterSeriesRef.current?.name || null
+        : null,
       onNewCounterSeries: handleNewCounterSeries,
+      onDuplicateCounterSeries: handleDuplicateCounterSeries,
       onSwitchCounterSeries: handleSwitchCounterSeries,
       onDeleteCounterSeries: handleDeleteCounterSeriesFromToolbar,
       onRenameCounterSeries: handleRenameCounterSeriesFromToolbar,
@@ -30275,6 +30296,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     counterSeriesList,
     counterUITick,
     handleNewCounterSeries,
+    handleDuplicateCounterSeries,
     handleSwitchCounterSeries,
     handleDeleteCounterSeriesFromToolbar,
     handleRenameCounterSeriesFromToolbar,
@@ -43487,6 +43509,9 @@ ${pageBlocks}
                                         if (allCounters[0].data.numberColor) {
                                           inheritedNumberColor = allCounters[0].data.numberColor;
                                         }
+                                      } else if (pendingCounterSeriesRef.current?.seriesId === seriesId) {
+                                        seriesStart = pendingCounterSeriesRef.current.start;
+                                        inheritedSeriesName = pendingCounterSeriesRef.current.name;
                                       }
                                     }
 

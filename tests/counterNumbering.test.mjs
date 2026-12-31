@@ -6,6 +6,7 @@ import {
   getCounterSeriesList,
   pickNextSeriesColor,
   COUNTER_SERIES_PALETTE,
+  copiedCounterSeriesLabel,
 } from '../src/utils/counterNumbering.js';
 
 function counter(seriesId, createdAt, extras = {}) {
@@ -111,4 +112,12 @@ test('a count gives the size of its newest pin', () => {
   const list = getCounterSeriesList({ 1: { objects: [pin('a', 14, 1), pin('a', 24, 3), pin('a', 8, 2), pin('b', undefined, 4)] } });
   assert.deepEqual(list.map(({ seriesId, size }) => [seriesId, size]), [['a', 24], ['b', null]]);
   assert.equal('sizedAt' in list[0], false);
+});
+
+test('a duplicated count is called "Doors copy", then "Doors copy 2"', () => {
+  const list = [{ label: 'Doors' }];
+  assert.equal(copiedCounterSeriesLabel(list, 'Doors'), 'Doors copy');
+  list.push({ label: 'doors copy' });
+  assert.equal(copiedCounterSeriesLabel(list, 'Doors'), 'Doors copy 2');
+  assert.equal(copiedCounterSeriesLabel(list, 'Doors copy'), 'Doors copy 2', 'a copy of a copy');
 });
