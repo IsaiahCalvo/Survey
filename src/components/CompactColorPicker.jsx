@@ -266,6 +266,10 @@ const CompactColorPicker = ({
     minOpacity = 0,
     dismissInsideSelector,
     denseLayout,
+    // KAL-1064: the phone drawer the picker takes over keeps its height, so the
+    // picker fills it: the compact sizes, no row labels, and the grid or the
+    // gradient taking up what is left.
+    fill = false,
     // UX 2026-09-23 (owner, Templates entity Border tab): the value follows
     // something else — the entity's border is matched to its fill. Every
     // control dims and stops answering EXCEPT the tabs and the Match fill
@@ -303,7 +307,7 @@ const CompactColorPicker = ({
      * Entities sheet); the phone's own board-17/18 sizes are untouched.
      */
     const isDesktop = !isPhone;
-    const dense = isPhone && denseLayout === true;
+    const dense = isPhone && (denseLayout === true || fill);
     const PANEL_GAP = isDesktop ? 8 : (dense ? 8 : 10);
     const THUMB_SIZE = isDesktop ? 12 : (dense ? 12 : 16);
     // The thumb's centre travels this far in from each round end. On the
@@ -319,9 +323,14 @@ const CompactColorPicker = ({
     // device, shown under the presets. Presets are not recorded — they are
     // always on screen already.
     const [recentColors, setRecentColors] = useState(() => loadRecentColors());
+    // The colour this visit added. The next one tried takes its place, so the
+    // list keeps what you settled on and not every shade on the way there.
+    const visitAdded = useRef(null);
     const noteRecent = (hex) => {
         if (!hex || presets.some((p) => sameColour(p, hex))) return;
-        setRecentColors(rememberRecentColor(hex));
+        const isNew = !recentColors.some((c) => sameColour(c, hex));
+        setRecentColors(rememberRecentColor(hex, undefined, { instead: isNew ? visitAdded.current : null }));
+        if (isNew) visitAdded.current = hex;
     };
     const grid = useMemo(() => buildGrid(columns), [columns]);
     // The colour the picker opened on, when no cell shows it (a count's own
@@ -341,6 +350,11 @@ const CompactColorPicker = ({
         if (!openingCustom || recentColors.some((c) => sameColour(c, openingCustom))) return recentColors;
         return [openingCustom, ...recentColors].slice(0, RECENT_COLORS_MAX);
     }, [openingCustom, recentColors]);
+    // Filling a drawer, the row is the one the picker opened with, so a pick
+    // never makes a row appear or jump; one colour alone joins the presets.
+    const [recentsAtOpen] = useState(shownRecents);
+    const recents = fill ? recentsAtOpen : shownRecents;
+    const loneRecent = fill && recents.length === 1;
     // RULED 2026-09-22 (owner): switching grid <-> spectrum must not change the
     // sheet's height or move the Opacity row and the bottom row. The spectrum
     // therefore takes EXACTLY the grid's box: its area is the grid's height
@@ -622,6 +636,8 @@ const CompactColorPicker = ({
         // is at. Taking it would pull the thumb backwards under the pointer.
         // The picker's own state is the truth until the drag is released.
         if (dragEmit.current.active) return;
+        // Another slot's colour came in (Border, then Fill): a visit of its own.
+        if (visitAdded.current && !sameColour(color, visitAdded.current)) visitAdded.current = null;
         setLocalHex(colorInUse);
         const hsv = hexToHsv(color);
         if (hsv) {
@@ -1021,16 +1037,17 @@ const CompactColorPicker = ({
                grid has twelve columns, so they cannot sit on it. */
             ? { display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: '4px', justifyItems: 'center', ...lockedStyle }
             : { display: 'flex', alignItems: 'center', justifyContent: 'space-between', ...lockedStyle }}>
-            {presets.map((preset) => renderSwatch(preset))}
+            {(loneRecent ? [...presets, recents[0]] : presets).map((preset) => renderSwatch(preset))}
         </div>
     );
 
     const gridView = (
-        <div style={{
+        <div data-picker-grid="true" style={{
             display: 'grid',
             gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
             gap: '4px',
             width: '100%',
+            ...(fill ? { gridAutoRows: 'minmax(0, 1fr)', flex: '1 1 0', minHeight: 0 } : null),
         }}>
             {grid.flatMap((row, rowIndex) => row.map((cell, columnIndex) => {
                 // 2026-05-25: Border tab on shapes swaps the first cell from
@@ -1067,7 +1084,7 @@ const CompactColorPicker = ({
                         className="hero-swatch"
                         data-selected={isSelected ? 'true' : 'false'}
                         style={{
-                            aspectRatio: '1',
+                            ...(fill ? { minHeight: 0, height: '100%' } : { aspectRatio: '1' }),
                             // Owner 2026-10-02: one cell radius, 6, on both.
                             borderRadius: '6px',
                             /* The Match fill cell stays live while locked: it is
@@ -1177,7 +1194,7 @@ const CompactColorPicker = ({
                 style={{
                     position: 'relative',
                     width: '100%',
-                    height: `${spectrumAreaHeight}px`,
+                    ...(fill ? { flex: '1 1 0', minHeight: 0 } : { height: `${spectrumAreaHeight}px` }),
                     /* ONE RADIUS SCALE (2026-09-22): the spectrum takes the
                        grid's box, so it takes a surface radius, 9. Was 10,
                        which is the PILL radius and means something else. */
@@ -1360,7 +1377,8 @@ const CompactColorPicker = ({
             flexDirection: 'column',
             gap: `${PANEL_GAP}px`,
             userSelect: 'none',
-            marginRight
+            marginRight,
+            ...(fill ? { flex: '1 1 0', minHeight: 0 } : null),
         }}
             onClick={(e) => e.stopPropagation()}
         >
@@ -1408,9 +1426,9 @@ const CompactColorPicker = ({
 
             {presetsRow}
 
-            {shownRecents.length > 0 && (
+            {recents.length > 0 && !loneRecent && (
                 <div data-recent-colors="true" style={{ display: 'grid', gap: isDesktop ? '3px' : '6px', ...lockedStyle }}>
-                    <div style={{ color: 'var(--text-3)', font: `${isDesktop ? 400 : 600} ${(dense || isDesktop) ? '10.5px' : '11px'}/1 ${FONT}` }}>Recent</div>
+                    {!fill && <div style={{ color: 'var(--text-3)', font: `${isDesktop ? 400 : 600} ${(dense || isDesktop) ? '10.5px' : '11px'}/1 ${FONT}` }}>Recent</div>}
                     <div style={isDesktop
                         ? { display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: '4px', justifyItems: 'center' }
                         /* Phone: one track per preset, spread edge to edge
@@ -1418,7 +1436,7 @@ const CompactColorPicker = ({
                            a preset disc (a packed 8px-gap row drifted left of
                            them, by ~70px at 390 wide). */
                         : { display: 'grid', gridTemplateColumns: `repeat(${presets.length}, max-content)`, justifyContent: 'space-between', alignItems: 'center' }}>
-                        {shownRecents.map((c) => renderSwatch(c))}
+                        {recents.map((c) => renderSwatch(c))}
                     </div>
                 </div>
             )}
@@ -1436,7 +1454,7 @@ const CompactColorPicker = ({
                 <div style={{ display: 'grid', gap: isDesktop ? '2px' : '6px', ...lockedStyle }}>
                     {/* Desktop: a regular-weight label; the 16px track box
                         below adds 5px of air above its thin painted band. */}
-                    <div style={{ color: 'var(--text-3)', font: `${isDesktop ? 400 : 600} ${(dense || isDesktop) ? '10.5px' : '11px'}/1 ${FONT}` }}>Opacity</div>
+                    {!fill && <div style={{ color: 'var(--text-3)', font: `${isDesktop ? 400 : 600} ${(dense || isDesktop) ? '10.5px' : '11px'}/1 ${FONT}` }}>Opacity</div>}
                     {opacityTrack(true)}
                 </div>
             )}
@@ -1541,7 +1559,7 @@ const CompactColorPicker = ({
                                 style={{
                                     width: '42px',
                                     flex: '0 0 42px',
-                                    ...(dense ? { width: '32px', flex: '0 0 32px' } : null),
+                                    ...(dense ? { width: fill ? '40px' : '32px', flex: fill ? '0 0 40px' : '0 0 32px' } : null),
                                     /* RULED 2026-09-23 (owner, desktop: at 100% the
                                        "100" sat against the divider). The box is
                                        29px, not 24: the divider moves 5px left and

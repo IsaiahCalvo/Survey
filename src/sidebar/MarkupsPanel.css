@@ -18,6 +18,8 @@
 }
 
 .markups-panel__search {
+  /* The narrowest panel (200px): the box gives way, or it pushed the CSV button off. */
+  min-width: 0;
   flex: 1;
   display: flex;
   align-items: center;

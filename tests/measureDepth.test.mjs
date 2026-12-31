@@ -112,5 +112,5 @@ test('the flag is beta and seeded, and the viewer wires the depth', () => {
   assert.match(viewer, /measureDepth=\{measureDepth\}/);
   assert.match(viewer, /DEPTH_MEASURE_KINDS\.includes\(measureMode\)/);
   const layer = readFileSync(new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url), 'utf8');
-  assert.match(layer, /stampMeasure\(builtJson, measureMode, effectiveMeasureScale, \{ depth: measureDepth \}\)/);
+  assert.match(layer, /stampMeasure\(hatched, measureMode, effectiveMeasureScale, \{ depth: measureDepth \}\)/);
 });

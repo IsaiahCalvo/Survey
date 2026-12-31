@@ -21,19 +21,20 @@ test('#1984: phone Share sits at the rail foot as its own button; More drops the
   assert.ok(more.indexOf('{!exportsInShare && (') < more.indexOf('Export annotated PDF'));
 });
 
-test('#1985: the phone page pill chevron opens the View card from the same body as the desktop', () => {
-  assert.match(chrome, /\{viewCard \? \(\s*<ViewStripMenu\s+phone/);
+test('#1985: the phone page pill chevron opens the View drawer with the desktop card\'s own switches', () => {
+  assert.match(chrome, /\{viewToggles && \(\s*<ViewSheet/);
   const shell = read('src/AppShell.jsx');
   assert.match(shell, /const buildRailFooterParts = \(api\) => \{/);
-  assert.match(shell, /viewCard=\{viewStripEnabled && bottomToolbarApi \? \(\) => buildRailFooterParts\(bottomToolbarApi\)\.viewCardBody\(\{ withSnapping: true \}\) : null\}/);
-  assert.match(shell, /\{labelled && !withSnapping \? null : snapContentEnabled \? \(/);
-  const menu = read('src/components/ViewStripMenu.jsx');
-  assert.match(menu, /\{phone && drawer \? createPortal\(drawer, document\.body\) : drawer\}/);
-  const css = read('src/components/ViewStripMenu.css');
-  assert.match(css, /\.view-drawer\[data-phone='true'\] \{\s*position: fixed;/);
-  assert.match(css, /\.view-drawer\[data-phone='true'\]\[data-phase='open'\] \{\s*animation: sv-menu-in var\(--motion-menu\) var\(--ease-out\);/);
-  // A card a view button opens stays on screen when there is no room left of the card.
-  assert.match(read('src/components/RailFlyout.jsx'), /if \(railRect\.left - gap - width < 8\) \{/);
+  assert.match(shell, /viewToggles=\{viewStripEnabled && bottomToolbarApi \? \(\) => buildRailFooterParts\(bottomToolbarApi\)\.viewButtons\('above', true, \{ onPhone: true \}\) : null\}/);
+  assert.match(shell, /\{labelled && !onPhone \? null : snapContentEnabled \? \(/);
+  // A switch with choices of its own takes the drawer's place: no card over a drawer.
+  const flyout = read('src/components/RailFlyout.jsx');
+  assert.match(flyout, /createPortal\(<SheetPlace slot=\{slot\} onDone=\{onDone\}/);
+  for (const file of ['PaperOverlayMenu', 'ThinLinesMenu', 'PageGridSettings', 'SnappingToggle']) {
+    assert.match(read(`src/components/${file}.jsx`), /onDone=\{\(\) => setOpen\(false\)\}/, file);
+  }
+  // On a computer it stays on screen when there is no room left of the card.
+  assert.match(flyout, /if \(railRect\.left - gap - width < 8\) \{/);
 });
 
 const GROUPS = {

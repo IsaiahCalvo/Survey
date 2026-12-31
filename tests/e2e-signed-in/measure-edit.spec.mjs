@@ -229,8 +229,9 @@ test.describe('phone', () => {
       expect(r.x + r.width, JSON.stringify(r)).toBeLessThanOrEqual(390);
       expect(r.y + r.height, JSON.stringify(r)).toBeLessThanOrEqual(844);
       // Every control can be reached (the card scrolls if it must).
-      await card.locator('[data-measure-edit-size="large"]').scrollIntoViewIfNeeded();
-      await expect(card.locator('[data-measure-edit-size="large"]')).toBeInViewport();
+      const large = card.getByRole('radiogroup', { name: 'Caption size' }).getByRole('radio', { name: 'Large' });
+      await large.scrollIntoViewIfNeeded();
+      await expect(large).toBeInViewport();
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/measure-edit-phone.png` });
       await card.locator('[data-measure-edit-label]').tap();
       await card.locator('[data-measure-edit-label]').fill('Wall A');

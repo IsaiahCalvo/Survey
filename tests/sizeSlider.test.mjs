@@ -54,11 +54,11 @@ test('the desktop size card has the slider between the typed number and the pick
   assert.match(control, /onRelease=\{\(next\) => onCommit\(String\(next\)\)\}/);
 });
 
-test('the phone sheet Width slides on the same scale; Counter size keeps its stops', () => {
-  const chrome = read('../src/mobile/MobilePdfViewerChrome.jsx');
-  assert.match(chrome, /continuous=\{tool === 'counter' \? null : \{ decimals: ANNOTATION_WIDTH_DECIMALS \}\}/);
+test('the phone sheet Width slides on the same scale; Counter size slides by whole points', () => {
+  const chrome = (read('../src/mobile/MobilePdfViewerChrome.jsx') + read('../src/mobile/ToolDrawer.jsx'));
+  assert.match(chrome, /decimals=\{tool === 'counter' \? 0 : ANNOTATION_WIDTH_DECIMALS\}/);
   const controls = read('../src/mobile/MobileToolSheetControls.jsx');
-  assert.match(controls, /sizeSliderValueAt\(t, lo, hi, continuous\.decimals \?\? 0\)/);
+  assert.match(controls, /sizeSliderValueAt\(t, lo, hi, decimals, stops\)/);
 });
 
 test('the width slider marks are Drawboard\'s 1 2 5 10 20 50 (KAL-965), at even gaps (KAL-1064)', () => {

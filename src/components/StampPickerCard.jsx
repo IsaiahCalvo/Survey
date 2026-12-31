@@ -10,9 +10,10 @@
 //     drops the stamp in the middle of the page in view and closes the card,
 //     so the stamp shows and a second tap can't stack one under the card
 //     (tester report Survey #2630).
+//   - On a phone it is a drawer: Drawing | Site | Saved (mobile/StampSheet.jsx).
 // Placement is the mark library's own (markLibraryPlacement.js): one save,
 // one Undo step, and the new stamp becomes the selection.
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
 import MotionPresence from './MotionPresence.jsx';
@@ -27,6 +28,7 @@ import {
   watchLibraryPressDrag,
 } from '../markLibrary/markLibraryPlacement.js';
 import {
+  SITE_STAMP_PRESETS,
   STAMP_BOX,
   STAMP_FONT_SIZE,
   STAMP_LINE_GAP,
@@ -34,10 +36,10 @@ import {
   stampPresetItems,
 } from '../markLibrary/drawboardStamps.js';
 import './SelectionPropertiesPanel.css';
-import { useCloseCardOnPressOutside } from '../hooks/useCloseCardOnPressOutside.js';
 import './StampPickerCard.css';
 import { setStampPickerOpen, useStampPickerOpen } from './insertCardStore.js';
 import { useBackLayer } from '../utils/backNavigation.js';
+import StampSheet from '../mobile/StampSheet.jsx';
 
 const useArmedId = () => useSyncExternalStore(
   subscribeLibraryPlacement,
@@ -71,7 +73,6 @@ function StampTile({ item }) {
 }
 
 const closeCard = () => setStampPickerOpen(false);
-const PRESS_OUTSIDE = { cardSelector: '[data-stamp-picker]', toggleLabel: 'Stamp' };
 
 // The copy that plays the exit is found by nothing.
 const LEAVING_PROPS = Object.freeze({ 'data-stamp-picker': undefined, 'data-mark-library-panel': undefined });
@@ -79,17 +80,21 @@ const LEAVING_PROPS = Object.freeze({ 'data-stamp-picker': undefined, 'data-mark
 export default function StampPickerCard({ enabled = false, phone = false, tip = null }) {
   const isOpen = useStampPickerOpen();
   const armedId = useArmedId();
-  const items = useMemo(() => stampPresetItems(), []);
+  const groups = useMemo(() => [
+    { name: 'Drawing', label: 'Preset stamps', items: stampPresetItems() },
+    { name: 'Site', label: 'Site stamps', items: stampPresetItems(SITE_STAMP_PRESETS) },
+  ], []);
   const [frame, setFrame] = useState(null);
   const pointerTypeRef = useRef('mouse');
   // A press that moved into a drag (dropped where it is let go) is not a pick.
   const dragPressRef = useRef(null);
-  const active = enabled && isOpen;
+  // The phone's is a drawer (StampSheet), with its own Back, focus and swipe.
+  const active = enabled && isOpen && !phone;
 
   useEffect(() => {
     if (!active) return undefined;
-    return watchRightCardFrame(phone, setFrame);
-  }, [active, phone]);
+    return watchRightCardFrame(false, setFrame);
+  }, [active]);
 
   // Esc lets go of a picked preset (the placement layer's own Esc) and then
   // closes the card.
@@ -104,7 +109,6 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
   }, [active, armedId]);
 
   useBackLayer(active, closeCard);
-  useCloseCardOnPressOutside(active && phone, closeCard, PRESS_OUTSIDE);
 
   useEffect(() => () => setStampPickerOpen(false), []);
   // The open flag lives outside React, so closing the last document left it
@@ -114,6 +118,7 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
   // It glides in and out as the Properties card does; Home or no document
   // takes it away at once.
   if (!enabled || typeof document === 'undefined') return null;
+  if (phone) return <StampSheet open={isOpen} onClose={closeCard} />;
   const shown = Boolean(active && frame);
   const presence = (card) => createPortal(
     <MotionPresence open={shown} kind="panel" closingProps={LEAVING_PROPS}>{card}</MotionPresence>,
@@ -122,7 +127,7 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
   if (!shown) return presence(null);
   const chip = typeof tip === 'function' ? tip : () => ({});
   const pick = (item) => {
-    if (pointerTypeRef.current === 'touch' || phone) {
+    if (pointerTypeRef.current === 'touch') {
       if (placeLibraryItem(item, { center: true })) setStampPickerOpen(false);
       return;
     }
@@ -150,35 +155,40 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
         </button>
       </header>
       <div className="props-panel__body">
-        <div className="stamp-card__grid" role="listbox" aria-label="Preset stamps">
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="option"
-              aria-selected={armedId === item.id}
-              aria-label={item.name}
-              className="stamp-card__tile"
-              data-stamp-preset={item.id.slice(item.id.indexOf(':') + 1)}
-              {...withOwnHandlers(
-                chip(item.name, 'below'),
-                {
-                  onPointerDown: (event) => {
-                    pointerTypeRef.current = event.pointerType || 'mouse';
-                    dragPressRef.current = phone ? null : watchLibraryPressDrag(event, item);
-                  },
-                },
-              )}
-              onClick={() => {
-                const dragged = dragPressRef.current?.dragging;
-                dragPressRef.current = null;
-                if (!dragged) pick(item);
-              }}
-            >
-              <StampTile item={item} />
-            </button>
-          ))}
-        </div>
+        {groups.map((group) => (
+          <Fragment key={group.name}>
+            <div className="stamp-card__group">{group.name}</div>
+            <div className="stamp-card__grid" role="listbox" aria-label={group.label}>
+              {group.items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="option"
+                  aria-selected={armedId === item.id}
+                  aria-label={item.name}
+                  className="stamp-card__tile"
+                  data-stamp-preset={item.id.slice(item.id.indexOf(':') + 1)}
+                  {...withOwnHandlers(
+                    chip(item.name, 'below'),
+                    {
+                      onPointerDown: (event) => {
+                        pointerTypeRef.current = event.pointerType || 'mouse';
+                        dragPressRef.current = watchLibraryPressDrag(event, item);
+                      },
+                    },
+                  )}
+                  onClick={() => {
+                    const dragged = dragPressRef.current?.dragging;
+                    dragPressRef.current = null;
+                    if (!dragged) pick(item);
+                  }}
+                >
+                  <StampTile item={item} />
+                </button>
+              ))}
+            </div>
+          </Fragment>
+        ))}
       </div>
     </section>,
   );

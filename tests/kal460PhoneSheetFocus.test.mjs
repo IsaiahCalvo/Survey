@@ -7,10 +7,12 @@ import { readFileSync } from 'node:fs';
 // the text being typed would end the edit.
 const src = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
 
+const surfaceSrc = readFileSync(new URL('../src/mobile/MobileColorPickerSurface.jsx', import.meta.url), 'utf8');
+
 test('colour picker sheet traps focus unless told not to', () => {
-  assert.match(src, /function MobileColorPickerSurface\(\{[^}]*trapFocus = true[^}]*\}\)/);
-  assert.match(src, /const sheetFocusRef = useSheetFocus\(trapFocus, requestClose, sheetProps\.ref\);/);
-  const surface = src.slice(src.indexOf('className="mobile-pdf-colorpicker-surface"'));
+  assert.match(surfaceSrc, /function MobileColorPickerSurface\(\{[^}]*trapFocus = true[^}]*\}\)/);
+  assert.match(surfaceSrc, /const sheetFocusRef = useSheetFocus\(trapFocus, requestClose, sheetProps\.ref\);/);
+  const surface = surfaceSrc.slice(surfaceSrc.indexOf('className="mobile-pdf-colorpicker-surface"'));
   assert.match(surface.slice(0, 400), /ref=\{sheetFocusRef\}/);
 });
 
@@ -21,7 +23,10 @@ test('the live font colour sheet leaves focus on the text being typed', () => {
 });
 
 test('tool settings sheet traps focus, but not during text editing', () => {
-  assert.match(src, /useSheetFocus\(\s*textDefaultsOpen && !api\?\.richTextEditor,\s*requestTextSheetClose,\s*textSheetProps\.ref,\s*\)/);
+  assert.match(src, /useSheetFocus\(\s*textDefaultsOpen && !api\?\.richTextEditor,[\s\S]{0,260}else requestTextSheetClose\(\);\s*\},\s*textSheetProps\.ref,\s*\)/);
+  // KAL-1064: the colour picker and the counts are pages of this drawer, so
+  // Escape there goes back to it first.
+  assert.match(src, /if \(colorPicker\) setColorPicker\(null\);\s*else if \(countsOpen\) setCountsOpen\(false\);/);
   const sheet = src.slice(src.indexOf('aria-label={`${sheetTitle} settings`}') - 200);
   assert.match(sheet.slice(0, 500), /role="dialog"[\s\S]*aria-modal="true"[\s\S]*ref=\{textSheetFocusRef\}/);
 });

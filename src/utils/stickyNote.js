@@ -19,6 +19,7 @@ export const NOTE_COLORS = Object.freeze([
   { id: 'blue', label: 'Blue', hex: '#74C0FC' },
   { id: 'pink', label: 'Pink', hex: '#F783AC' },
 ]);
+export const isOwnNoteColor = (hex) => !NOTE_COLORS.some((c) => c.hex === String(hex || '').toUpperCase());
 export const NOTE_DEFAULT_COLOR = NOTE_COLORS[0].hex;
 const NOTE_LOOK_KEY = 'survey.noteColor.v1';
 
@@ -28,9 +29,10 @@ const newId = () => (typeof crypto !== 'undefined' && typeof crypto.randomUUID =
 
 export const cleanNoteText = (text) => String(text ?? '').replace(/\r\n?/g, '\n').slice(0, NOTE_TEXT_MAX);
 
+/** Any plain colour (owner 2026-12-31: "so users can choose their own color"); else yellow. */
 export const noteColorOrDefault = (hex) => {
   const value = String(hex || '').toUpperCase();
-  return NOTE_COLORS.some((c) => c.hex === value) ? value : NOTE_DEFAULT_COLOR;
+  return /^#[0-9A-F]{6}$/.test(value) ? value : NOTE_DEFAULT_COLOR;
 };
 
 /** A note this tool made (imported PDF notes keep their own path). */

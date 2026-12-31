@@ -16,7 +16,7 @@ import { parseTypedNumber } from './typedNumber.js';
 import { DRAWN_CENTERED_STROKE_CONTRACT } from './shapeCommitGeometry.js';
 
 export const PROPERTIES_PANEL_EVENT = 'survey:properties-panel';
-export const TRANSFORM_SELECTION_EVENT = 'survey:transform-selection';
+export { TRANSFORM_SELECTION_EVENT } from './transformSelectionEvent.js';
 export const MIN_TYPED_SIZE = 1;
 
 /** Up to 2 decimals, no trailing zeros ("300.71", "72", "0.5"). */

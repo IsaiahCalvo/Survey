@@ -12,6 +12,7 @@ import { driveSource } from '../home/driveSource.js';
 import './PdfToolsDialog.css';
 import '../home/fileBrowser.css';
 import { connectForDrive, driveCall, pickInGoogleDrive } from '../services/driveFilesClient.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 import { failureWords } from '../utils/failureWords.js';
 import { iconChevronLeft, iconClock, iconClose, iconFolder, iconSearch, iconUsers } from '../utils/suiteIcons.js';
 import { logoExcel, logoGoogleDrive, logoOneDrive, logoPdf, logoSharePoint, logoVisio } from '../utils/brandLogos.js';
@@ -105,6 +106,9 @@ export default function FileBrowserWindow(props) {
     view.current = window_;
     return () => window_.destroy();
   }, [source, kept, start, note, connect]);
+
+  // Back clears a search, then goes one folder up, then shuts the window (Escape shuts it from any folder).
+  useBackLayer(true, () => { if (!busy && !view.current?.back()) onClose(); });
 
   const claim = async (provider, code) => {
     const done = await call('claim', { provider, code });

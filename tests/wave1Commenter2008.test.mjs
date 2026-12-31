@@ -48,7 +48,7 @@ test('a phone View flyout stops above the bottom dock', () => {
   assert.match(fly, /card\.style\.overflowY = card\.scrollHeight > room \? 'auto' : '';/);
 });
 
-test('the phone View card wraps its view buttons into rows of three', () => {
-  const css = read('src/components/ViewStripMenu.css');
-  assert.match(css, /\.view-drawer\[data-phone='true'\] \.view-drawer__toggles \{\s*grid-auto-flow: row;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);\s*\}/);
+test('the phone View drawer sets its switches in rows of three', () => {
+  const css = `${read('src/mobile/mobilePdfViewer.css')}\n${read('src/mobile/phoneDrawers.css')}`;
+  assert.match(css, /\.view-sheet__toggles \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
 });

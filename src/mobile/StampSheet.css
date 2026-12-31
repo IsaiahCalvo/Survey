@@ -1,0 +1,53 @@
+/* The phone's Stamp drawer (StampSheet.jsx). One height for its three tabs. */
+.stamp-sheet__body {
+  height: 316px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  animation: stamp-sheet-in var(--motion-state) var(--ease-out);
+}
+@keyframes stamp-sheet-in { from { opacity: 0; } }
+.stamp-sheet__grid {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 -4px;
+  animation: stamp-sheet-in var(--motion-state) var(--ease-out);
+}
+.stamp-sheet__grid button {
+  min-width: 0;
+  height: 44px;
+  padding: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.stamp-sheet__grid button:active { background: var(--pressed); transition: none; }
+.stamp-sheet__grid button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* The stamp's own ink, on the drawer itself: no paper behind it. */
+.stamp-sheet__grid span {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  color: #FF4F68;
+}
+.stamp-sheet__grid b { font: 600 11px/12px var(--font-ui); letter-spacing: 0.02em; }
+.stamp-sheet__grid small { font: 400 10px/12px var(--font-ui); }
+.stamp-sheet .stamp-sheet__signed { margin-top: auto; min-height: 40px; padding: 0; font: 400 14px/20px var(--font-ui); }
+/* The deep inks read on paper; on a dark drawer they need a little light. */
+html[data-theme="dark"] .stamp-sheet__grid span[style] { filter: brightness(1.45); }
+.stamp-sheet .mark-library { flex: 1 1 0; min-height: 0; padding: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .stamp-sheet__body, .stamp-sheet__grid { animation: none; }
+}
+/* A phone on its side: as tall as what it holds, over the two columns. */
+@media (min-width: 640px) and (max-height: 499px) {
+  .stamp-sheet__body { height: auto; }
+  .stamp-sheet .mark-library { flex: none; }
+}

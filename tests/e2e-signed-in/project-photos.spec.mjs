@@ -152,6 +152,20 @@ for (const layout of LAYOUTS) {
         for (let i = 1; i <= 10; i += 1) await page.mouse.move(box.x + box.width * (0.2 + i * 0.05), box.y + box.height * (0.3 + i * 0.03));
         await page.mouse.up();
         await shot(page, layout, '3-markup');
+        // Any other color (KAL-1076): the app's picker stands over the photo's
+        // window, and closing it leaves the photo open with its marks.
+        await press(layout, viewer.locator('[data-quick-colour-custom]'));
+        const picker = visible(page.locator('[data-own-color-picker], .mobile-pdf-colorpicker-surface'));
+        await press(layout, picker.getByRole('button', { name: /orange/i }).first());
+        await shot(page, layout, '3-picker');
+        if (layout.phone) await press(layout, picker.getByRole('button', { name: 'Done' }));
+        else await page.keyboard.press('Escape');
+        await expect(picker).toBeHidden();
+        await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.8);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.8, { steps: 8 });
+        await page.mouse.up();
+        await shot(page, layout, '3-orange');
         await press(layout, viewer.locator('[data-photo-save]'));
         await expect.poll(async () => (await admin.from('project_photos').select('marked_path').eq('id', photo.id).single()).data?.marked_path)
           .toBe(`${projectId}/${photo.id}-m1.png`);

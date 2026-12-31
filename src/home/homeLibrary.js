@@ -238,7 +238,10 @@ export function homeLedgerColumns({ width = 0, opened = false, created = false, 
     }
   }
   const visible = keys.filter((key) => shown.has(key));
-  const template = ['32px', `${thumb + 24}px`, `minmax(${NAME_MIN}px, 2fr)`, ...visible.map((key) => `${COLUMN_WIDTH[key]}px`), '36px'].join(' ');
+  // A list too narrow for even the name (a third of an iPad's screen) gives the
+  // name what is left, so each row's menu button stays on the list.
+  const nameMin = width > 0 ? Math.min(NAME_MIN, Math.max(60, Math.floor(width - 32 - (thumb + 24) - 36))) : NAME_MIN;
+  const template = ['32px', `${thumb + 24}px`, `minmax(${nameMin}px, 2fr)`, ...visible.map((key) => `${COLUMN_WIDTH[key]}px`), '36px'].join(' ');
   return { keys: visible, template };
 }
 

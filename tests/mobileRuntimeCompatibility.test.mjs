@@ -31,8 +31,9 @@ const UNSUPPORTED_NOTICE_SOURCE = readFileSync(new URL('../src/components/Unsupp
 // creation strokes now lives in SVGAnnotationLayer (the live creation surface).
 const SVG_ANNOTATION_LAYER_SOURCE = readFileSync(new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url), 'utf8');
 const PDF_VIEWER_SOURCE = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
-const MOBILE_VIEWER_CHROME_SOURCE = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
-const MOBILE_VIEWER_CSS_SOURCE = readFileSync(new URL('../src/mobile/mobilePdfViewer.css', import.meta.url), 'utf8');
+const MOBILE_VIEWER_CHROME_SOURCE = (readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8') + readFileSync(new URL('../src/mobile/ToolDrawer.jsx', import.meta.url), 'utf8'));
+const MOBILE_VIEWER_CSS_SOURCE = ['mobilePdfViewer', 'phoneDrawers']
+  .map((name) => readFileSync(new URL(`../src/mobile/${name}.css`, import.meta.url), 'utf8')).join('\n');
 const PAGES_PANEL_SOURCE = readFileSync(new URL('../src/sidebar/PagesPanel.jsx', import.meta.url), 'utf8');
 const SPACES_PANEL_SOURCE = readFileSync(new URL('../src/sidebar/SpacesPanel.jsx', import.meta.url), 'utf8');
 const SURVEY_RAIL_SOURCE = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');
@@ -732,11 +733,11 @@ test('mobile annotation settings retain the preserved app geometry and controls'
   /* RULED CHANGE 2026-10-02 (owner, Test 19: "it doesn't look like a designer
      built this"): the panel's cards are gone - the 150px colour card and the
      85px arrowhead card this pinned. The sheet is sections split by one
-     hairline, made of 44px rows, and the colour row is eight equal circles
-     across the gutter. Those are what is pinned now. */
-  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__row \{[\s\S]{0,80}min-height: var\(--sheet-row-h\)/);
-  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__section \+ \.mobile-tool-sheet__section \{\s*border-top: var\(--sheet-divider\)/);
-  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__swatches \{[\s\S]{0,120}justify-content: space-between/);
+     hairline, made of even rows, and the colour row is nine equal cells across
+     the gutter (KAL-1064, owner 2026-12-30: slim rows). Those are pinned now. */
+  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__row \{[\s\S]{0,80}min-height: var\(--tool-sheet-row-h\)/);
+  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__section \+ \.mobile-tool-sheet__section \{[^}]{0,40}border-top: var\(--sheet-divider\)/);
+  assert.match(MOBILE_VIEWER_CSS_SOURCE, /\.mobile-tool-sheet__swatches \{[\s\S]{0,160}grid-auto-columns: minmax\(0, 1fr\)/);
   assert.doesNotMatch(MOBILE_VIEWER_CSS_SOURCE, /mobile-pdf-text-card/);
 });
 

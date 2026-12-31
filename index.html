@@ -7,6 +7,8 @@
          the page runs. vite-ignore keeps the address whole: the build's
          relative ones don't reach pages like /invite/<token>. -->
     <script src="/phone-gate.js" data-app="survey" data-on="no" vite-ignore></script>
+    <!-- The tab a Microsoft sign-in came back to: it hands over its answer and shows nothing of the app (KAL-1076). -->
+    <script src="/sign-in-answer.js" vite-ignore></script>
     <script>
       // A browser set to block cookies throws on any use of localStorage or
       // sessionStorage, and the app then never drew (#2574). Swap in a store

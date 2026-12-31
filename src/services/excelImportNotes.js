@@ -121,6 +121,19 @@ export const unreadColumnNotes = ({ sheetName, headerRow = [], jsonData = [] }) 
 };
 
 /**
+ * Sheets whose Row ID column someone deleted. A cloud survey's import knows a row by it, so
+ * it reads nothing there; a survey on this computer matches rows by name and does not need it.
+ */
+export const lostRowIdNotes = (worksheets = []) => worksheets
+  .filter(({ headerRow = [], jsonData = [] }) => !headerRow.includes('Row ID')
+    && jsonData.slice(1).some((row) => row.some((value) => text(value))))
+  .map(({ sheetName }) => ({
+    key: `rowid|${sheetName}`,
+    text: `The “Row ID” column is gone from “${sheetName}”, so that sheet wasn’t read. Put the column back.`,
+    holdsPush: true,
+  }));
+
+/**
  * Rows with values but no Item name. A cloud survey's import keeps them as unnamed
  * items; a survey on this computer only matches rows by name and skips them.
  */

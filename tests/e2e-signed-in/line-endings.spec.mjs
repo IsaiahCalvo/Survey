@@ -166,13 +166,19 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
         const pickerBox = await picker.boundingBox();
         expect(pickerBox.x).toBeGreaterThanOrEqual(0);
         expect(pickerBox.x + pickerBox.width).toBeLessThanOrEqual(390);
-        // Two rows of five, from edge to edge of the picker.
+        // Two rows of five, from edge to edge of the picker's well.
+        const well = await picker.locator('.line-endings__grid').boundingBox();
+        expect(Math.abs(well.x - pickerBox.x)).toBeLessThan(1);
+        expect(Math.abs(well.width - pickerBox.width)).toBeLessThan(1);
         const tiles = await picker.locator('[data-line-ending]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map(({ left, right, top, height }) => ({ left, right, top, height })));
         expect(tiles).toHaveLength(10);
         expect(new Set(tiles.map((t) => Math.round(t.top))).size).toBe(2);
-        expect(Math.abs(tiles[0].left - pickerBox.x)).toBeLessThan(1);
-        expect(Math.abs(tiles[4].right - (pickerBox.x + pickerBox.width))).toBeLessThan(1);
-        expect(Math.min(...tiles.map((t) => t.height))).toBeGreaterThanOrEqual(44);
+        const leftGap = tiles[0].left - well.x;
+        expect(leftGap).toBeLessThanOrEqual(2);
+        expect(Math.abs(well.x + well.width - tiles[4].right - leftGap)).toBeLessThan(1);
+        // A drawer's rows are slim (owner, KAL-1064): 34 high, and 44 or more across.
+        expect(Math.min(...tiles.map((t) => t.height))).toBeGreaterThanOrEqual(34);
+        expect(Math.min(...tiles.map((t) => t.right - t.left))).toBeGreaterThanOrEqual(44);
         await picker.locator('[data-line-ending-side="start"]').tap();
         await picker.locator('.line-endings__grid [data-line-ending="horizontalLine"]').tap();
         await expect(picker.locator('.line-endings__grid [data-line-ending="horizontalLine"]')).toHaveAttribute('aria-pressed', 'true');

@@ -147,7 +147,8 @@ const CommentBox = forwardRef(function CommentBox({ people, placeholder, initial
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className={`comments-box${inline ? ' comments-box--inline' : ''}`}>
+    // Its buttons stay over the phone keyboard with it.
+    <div className={`comments-box${inline ? ' comments-box--inline' : ''}`} data-keyboard-reveal-target={inline ? undefined : ''}>
       <textarea
         ref={areaRef}
         value={text}
@@ -336,6 +337,7 @@ export default function CommentsPanel({
   focusRequest = null,
   // Desktop: the rail's title row, where the + for a page comment sits.
   headActionsHost = null,
+  onCount = null,
 }) {
   const tip = useTooltip();
   const [askConfirm, confirmDialog] = useConfirmDialog();
@@ -344,6 +346,7 @@ export default function CommentsPanel({
   const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const threads = useMemo(() => groupThreads(comments), [comments]);
   const lists = useMemo(() => splitResolvedThreads(threads), [threads]);
+  useEffect(() => { onCount?.(lists.open.length); }, [onCount, lists.open.length]);
   const [view, setView] = useState('open'); // 'open' | 'resolved'
   // The panel stays mounted across documents: each one opens on Open.
   useEffect(() => { setView('open'); }, [documentId]);

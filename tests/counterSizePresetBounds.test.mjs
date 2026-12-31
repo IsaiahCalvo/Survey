@@ -6,7 +6,7 @@ const read = (relativePath) => readFileSync(new URL(relativePath, import.meta.ur
 
 const appShellSource = read('../src/AppShell.jsx');
 const viewerSource = read('../src/PDFViewer.jsx');
-const mobileSource = read('../src/mobile/MobilePdfViewerChrome.jsx');
+const mobileSource = (read('../src/mobile/MobilePdfViewerChrome.jsx') + read('../src/mobile/ToolDrawer.jsx'));
 
 // Tape (Nightly 'tape-tool', 2026-11-10) is the one other tool past 50: its
 // Drawboard widths run to 100 pt. Every other tool stays at 50.
@@ -17,17 +17,12 @@ test('every counter size control accepts presets through 76 without widening oth
   );
   assert.match(
     mobileSource,
-    /const sizeMax = isEraser \|\| tool === 'tape' \? 100 : tool === 'counter' \? COUNTER_SIZE_MAX : 50;/,
+    /const sizeMax = isEraser \|\| tool === 'tape' \? 100 : tool === 'counter' \? COUNTER_SIZE_MAX : host\?\.maxWidth \|\| 50;/,
   );
-  // RULED 2026-09-23 (owner: restore the per-tool panels): the restored
-  // settings panel's typed Size/Width field spells the counter's bound out again,
-  // exactly as it did before the 2026-09-22 row-list rebuild, so the original
-  // assertion is back. The rebuild's replacement (min={sizeMin} max={sizeMax})
-  // pinned the deleted row sheet's Width row and is removed.
-  assert.match(
-    mobileSource,
-    /max=\{tool === 'counter' \? COUNTER_SIZE_MAX : tool === 'tape' \? 100 : 50\}/,
-  );
+  // KAL-1064: the typed Size/Width fields read that one bound instead of
+  // spelling it out again (host.maxWidth is only there when another app runs
+  // the drawer).
+  assert.equal(mobileSource.match(/max=\{sizeMax\}/g)?.length, 2);
   const counterAwareMaxes = viewerSource.match(
     /const maxWidth = isCounterSize \? COUNTER_SIZE_MAX : \(\(pickBarTool === 'tape' \|\| isTapeMark\(getSelectedShapeMeta\(\)\.annotation\)\) \? 100 : 50\);/g,
   ) || [];

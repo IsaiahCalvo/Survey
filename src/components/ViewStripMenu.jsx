@@ -1,13 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { watchLightPopover } from './dismissRules.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 import './RailFlyout.css';
 import './ViewStripMenu.css';
 
-// The desktop View card sits beside the zoom rail. On phones it drops
-// below the top bar. Both hold fit, layout and other page view controls.
-export default function ViewStripMenu({ renderButton, children, calm = false, phone = false }) {
+// The desktop View card sits beside the zoom rail: fit, layout and the other
+// page view controls. The phone's is a drawer (mobile/ViewSheet.jsx).
+export default function ViewStripMenu({ renderButton, children, calm = false }) {
   // Keep the card mounted through its exit fade.
   const [phase, setPhase] = useState('closed');
   const open = phase === 'open';
@@ -51,42 +50,9 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
     };
   }, [open]);
 
-  // On the phone the card hangs off <body>, far from its button in reading
-  // order: a screen reader stayed on the button and never came to the card.
-  useEffect(() => {
-    if (!open || !phone) return undefined;
-    const card = cardRef.current;
-    card?.focus({ preventScroll: true });
-    return () => {
-      const at = document.activeElement;
-      if (!at || at === document.body || card?.contains(at)) buttonRef.current?.focus({ preventScroll: true });
-    };
-  }, [open, phone]);
-
   useLayoutEffect(() => {
     if (phase === 'closed') return undefined;
     const card = cardRef.current;
-    if (phone) {
-      const bar = buttonRef.current?.closest('header') || buttonRef.current;
-      if (!card || !bar) return undefined;
-      // Owner 2026-12-08 ("when it expands, it's super wide"): the card is
-      // no longer the width of the screen. It hangs under the page pill that
-      // opened it, centred on it, and slides sideways only to stay on screen.
-      const pill = buttonRef.current?.closest('.mobile-pdf-header__page-pill') || buttonRef.current;
-      const placeUnder = () => {
-        card.style.top = `${Math.round(bar.getBoundingClientRect().bottom + 6)}px`;
-        const pillRect = pill?.getBoundingClientRect();
-        const width = card.offsetWidth;
-        if (!pillRect || !width) return;
-        const centre = pillRect.left + pillRect.width / 2;
-        const left = Math.min(Math.max(8, centre - width / 2), window.innerWidth - width - 8);
-        card.style.left = `${Math.round(left)}px`;
-        card.style.setProperty('--menu-origin', `${Math.round(centre - left)}px top`);
-      };
-      placeUnder();
-      window.addEventListener('resize', placeUnder);
-      return () => window.removeEventListener('resize', placeUnder);
-    }
     const host = card?.offsetParent;
     if (!card || !host) return undefined;
     const rail = host.closest('[data-chrome-rail="true"]') || host;
@@ -105,21 +71,19 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
       ro?.disconnect();
       window.removeEventListener('resize', place);
     };
-  }, [phase, phone]);
+  }, [phase]);
 
   const drawer = phase === 'closed' ? null : (
     <div
       ref={cardRef}
       role="dialog"
       aria-label="View"
-      tabIndex={phone ? -1 : undefined}
       aria-hidden={phase === 'closing' || undefined}
       inert={phase === 'closing'}
       data-chrome-rail="true"
       data-view-card="true"
       data-phase={phase}
       data-calm={calm ? 'true' : undefined}
-      data-phone={phone ? 'true' : undefined}
       className="view-drawer"
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget && phase === 'closing') setPhase('closed');
@@ -139,7 +103,7 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
         ref: buttonRef,
         onClick: () => (open ? close() : setPhase('open')),
       })}
-      {phone && drawer ? createPortal(drawer, document.body) : drawer}
+      {drawer}
     </div>
   );
 }

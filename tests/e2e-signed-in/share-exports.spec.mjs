@@ -156,8 +156,10 @@ test.describe('phone', () => {
     await open(page, E2E_SURVEY.documentName, { phone: true });
     await openShare(page);
     await expect(row(page, 'Export survey report…')).toBeVisible({ timeout: 30_000 });
-    // PDF tools sits in More on a phone.
-    expect((await page.getByRole('menuitem').filter({ visible: true }).allInnerTexts()).map((text) => text.trim())).toEqual(ROWS.filter((name) => name !== 'PDF tools…'));
+    // The drawer's tiles show short words; each button carries the row's whole name.
+    const names = await page.getByRole('menuitem').filter({ visible: true })
+      .evaluateAll((buttons) => buttons.map((button) => (button.getAttribute('aria-label') || button.textContent).trim()));
+    expect(names).toEqual(ROWS);
     const excel = await saved(page, () => row(page, 'Export Excel (.xlsx)').click());
     expect(excel.bytes.subarray(0, 2).toString()).toBe('PK');
     await choose(page, 'Sync Excel or Google Sheets…');

@@ -14,9 +14,10 @@ export const LINE_ENDINGS_STORAGE_KEY = 'survey.lineEndings';
 export const LINE_ENDING_DEFAULTS = Object.freeze({
   arrow: Object.freeze({ start: ARROWHEAD_STYLES.NONE, end: ARROWHEAD_STYLES.V_SHAPE }),
   line: Object.freeze({ start: ARROWHEAD_STYLES.NONE, end: ARROWHEAD_STYLES.NONE }),
+  polyline: Object.freeze({ start: ARROWHEAD_STYLES.NONE, end: ARROWHEAD_STYLES.NONE }),
 });
 
-const isEndingTool = (tool) => tool === 'arrow' || tool === 'line';
+const isEndingTool = (tool) => Object.hasOwn(LINE_ENDING_DEFAULTS, tool);
 const isGridHead = (style) => LINE_ENDING_GRID_ORDER.includes(style);
 
 function readStored() {
@@ -91,6 +92,14 @@ export function lineEndingCreateOptions(tool) {
     arrowheadStyle: ends.end,
     arrowStartStyle: ends.start,
   };
+}
+
+/** A polyline just drawn, with its tool's own Start and End. Others unchanged. */
+export function withLineEndingDefaults(json) {
+  if (json?.type !== 'polyline') return json;
+  const { endingSet, arrowheadStyle, arrowStartStyle } = lineEndingCreateOptions('polyline');
+  if (!endingSet || (arrowheadStyle === ARROWHEAD_STYLES.NONE && arrowStartStyle === ARROWHEAD_STYLES.NONE)) return json;
+  return { ...json, data: { ...json.data, arrowheadStyle, startArrowheadStyle: arrowStartStyle, lineEndingSet: endingSet } };
 }
 
 /**

@@ -109,6 +109,23 @@ test('folders open, the way back is one press, and keys walk the rows', async ()
   w.handle.destroy();
 });
 
+test('Back clears the search, then goes one folder up, and then leaves the window to shut', async () => {
+  const w = open();
+  await settle();
+  await w.press('[data-kind=folder]');
+  w.type('far');
+  assert.equal(w.handle.back(), true);
+  await settle();
+  assert.equal(w.at('.file-browser__find').value, '');
+  assert.deepEqual(w.rows(), ['Deep.pdf']);
+  assert.equal(w.handle.back(), true);
+  await settle();
+  assert.deepEqual(w.rows(), ['Plans', 'Level 1.pdf']);
+  assert.equal(w.handle.back(), false);
+  assert.equal(w.seen.closed, 0);
+  w.handle.destroy();
+});
+
 test('typing shows the names known already at once, then what the drive adds; Clear goes back to the place', async () => {
   const w = open();
   await settle();

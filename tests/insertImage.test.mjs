@@ -87,7 +87,7 @@ test('#1663: Find a tool matches Insert image when insert-image is on, and pins 
   assert.deepEqual(matchPinKinds('image', { includeImage: true }).map((k) => k.id), ['image']);
   assert.deepEqual(matchPinKinds('insert', { includeImage: true }).map((k) => k.id), ['image']);
   assert.deepEqual(matchPinKinds('photo', { includeImage: true }).map((k) => k.id), ['image']);
-  assert.equal(pinKind('image')?.group, 'Text');
+  assert.equal(pinKind('image')?.group, 'Insert');
   assert.equal(pinKind('image')?.action, 'insert-image');
   const pin = makePin('image', { strokeWidth: 4, strokeColor: '#ff0000' }, 'img-pin');
   assert.deepEqual(pin, { id: 'img-pin', kind: 'image', style: {} });
@@ -97,7 +97,7 @@ test('#1663: Find a tool matches Insert image when insert-image is on, and pins 
   const saved = sanitizePinnedToolsState({ pins: [{ id: 'img-pin', kind: 'image', style: {} }] });
   assert.deepEqual(saved.pins, [{ id: 'img-pin', kind: 'image', style: {} }]);
   assert.match(read('src/components/PinnedToolsDock.jsx'), /pickImageToInsert/);
-  assert.match(read('src/components/PinnedToolsDock.jsx'), /includeImage:\s*insertImage/);
+  assert.match(read('src/components/PinnedToolsDock.jsx'), /includeImage:\s*insertImageOn/);
 });
 
 test('#1663: openImageFilePicker skips read-only docs, removes stale inputs, cleans up on cancel, and keeps the input accessible', async () => {

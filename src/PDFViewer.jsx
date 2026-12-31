@@ -398,7 +398,8 @@ import {
 import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromMetaSheet, bindWorkbookLocation, workbookLinkDriveFields, exportCapabilityTier, workbookLocationFromDriveItem } from './services/workbookRegistration';
 import { EXPORT_REGISTRATION, resolveExportRegistration } from './services/excelExportRegistration';
 import { excelNameList, excelText, sheetNamer } from './services/excelSafeNames';
-import { changedPlaceNotes, importNotesMessage, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
+import { changedPlaceNotes, importNotesMessage, lostRowIdNotes, matchRenamedSheets, namelessRowNotes, oddAnswerNotes, pushHoldMessage, unmatchedSheetNote, unreadColumnNotes, takeHeaderRow } from './services/excelImportNotes';
+import { takeShownWords } from './services/excelShownWords';
 import { blankPlaceHeaders, matchSheetToCategory, placeColumnsFor, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
 import { belongsToAnotherSurvey, readWorkbookSurvey, workbookTemplateId, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
 import { PULL_BEFORE_PUSH, hasRowWaitingOnChoice, isVersionMismatch, pullAllowsPush, readWorkbookVersion, refusedImportHoldsPush, uploadIfMatch, workbookChangedSincePull } from './services/excelPushGate';
@@ -416,7 +417,7 @@ import {
 } from './services/excelSyncClient';
 import { enqueueWriteback } from './services/rowIdWritebackQueue';
 import { readPendingChangeset, writePendingChangeset, clearPendingChangeset } from './services/excelSyncPendingChangeset';
-import { buildCounterSeriesDeletionUpdates, buildCounterSeriesOrderUpdates, getCounterSeriesList, pickNextSeriesColor, renumberCounters, resolveCounterSeriesPaint } from './utils/counterNumbering';
+import { buildCounterSeriesDeletionUpdates, buildCounterSeriesOrderUpdates, copiedCounterSeriesLabel, getCounterSeriesList, pickNextSeriesColor, renumberCounters, resolveCounterSeriesPaint } from './utils/counterNumbering';
 import { COUNTER_SIZE_MAX, COUNTER_SIZE_MIN, ANNOTATION_WIDTH_DECIMALS, canSnapshotToolSettings, normalizeAnnotationSize, sanitizeAnnotationSizeDraft, widthInputText } from './utils/annotationSize';
 import { getHistoryDebugRows, getHistoryFingerprint, getYjsHistoryTarget, historyFingerprintsEqual, isLegacyAnnotationHistoryMeta, migrateHistorySpaces, normalizeCanvasJsonForHistory, normalizeHistoryReason, summarizeAnnotationPageTransitionForDebug, summarizeHistoryDelta, summarizeHistorySnapshot } from './utils/historyHelpers';
 import { pageOperationCheckpoint, pageOperationStepId } from './utils/pageOperationHistory.js';
@@ -546,7 +547,6 @@ import { dropStashedSelection, hasAnyPageSelection, isItemSelected, pageHasSelec
 import { isSelectionGrabPress, noteOverlayTapPick } from './hooks/useSelectionGrabHandoff.js';
 import { revealInOwnScroller } from './utils/revealInOwnScroller.js';
 import { FIVE_GROUP_INSERT_ARMED_TOOLS, FIVE_GROUP_SHAPE_IDS, fiveGroupRowForTool, resolveSurveyBarPush, resolveToolBarGroup, reviewRowFor, showsSurveyRow, TOOL_BAR_GROUPS, widestLoadoutTools } from './utils/toolbarRows.js';
-import { cycleLassoMode } from './utils/lassoSelection.js';
 import { pageCountChange, pageNumberAfterOperation, transformPageState } from './utils/pageAnnotationReindex.js';
 import { movePageKeyedMeta } from './utils/pageKeyedMeta.js';
 import { usePdfjsFormFieldPersistence } from './hooks/usePdfjsFormFieldPersistence.js';
@@ -715,7 +715,7 @@ import { useBriefHold } from './hooks/useBriefHold.js';
 import { setMarkerShapePdfDocument } from './survey/markerShapeProviders.js';
 import { FloatingTooltip, makeTooltipBinding } from './components/Tooltip';
 import { getExportKit, DEFAULT_EXPORT_KIT_ID } from './services/exportFormats/registry.js';
-import { buildSheetLayout, buildSheetRow, excelCellAnswer } from './services/exportFormats/sheetLayout.js';
+import { buildSheetLayout, buildSheetRow, excelCellAnswer, excelCellHolds } from './services/exportFormats/sheetLayout.js';
 import { APP_ONLY_KINDS, answerSetFor, excelAnswerFills, excelValidationFor, itemKind } from './services/answerSets.js';
 import { createTextMarkupAnnotation, getExcludedPdfTextMarkupIds, getSelectionPageRanges, normalizeTextLinkUrl, quadBounds, resolveTextMarkupEditPaint, restorePdfjsTextSelection, TEXT_MARKUP_DEFAULT_PAINT } from './utils/pdfTextMarkup.js';
 import { setActiveSmartFillTemplate } from './survey/smartFillTemplateShapes.js';
@@ -3441,9 +3441,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   const [selectionMode, setSelectionMode] = useState(loadSelectMode);
   const [lassoTouchOperation, setLassoTouchOperation] = useState('replace');
   const [lassoTouchMode, setLassoTouchMode] = useState('window');
-  const cycleLassoTouchMode = useCallback(() => {
-    setLassoTouchMode((current) => cycleLassoMode(current));
-  }, []);
   // Counts every tool request, so a late Escape-to-Pan can tell that a tool
   // was picked after the Escape and must not override it.
   const toolRequestSeqRef = useRef(0);
@@ -4210,6 +4207,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   // The color ref mirrors the active series's fill so we don't have to
   // walk the doc on every drag-start.
   const activeCounterSeriesIdRef = useRef(null);
+  const pendingCounterSeriesRef = useRef(null); // { seriesId, name, start } of a duplicated count with no pin yet
   const activeCounterSeriesColorRef = useRef(null);
   const activeCounterSeriesNumberColorRef = useRef('#ffffff');
 
@@ -5648,6 +5646,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   // in the new series. Bumps counterUITick to force a caret re-render so
   // the swatch reflects the new active color.
   const handleNewCounterSeries = useCallback(() => {
+    // A pin of another count left picked would take the new count's settings.
+    clearAnnotationSelectionForContextChange('counter-series-change');
+    toolSettingsBeforePickRef.current = null; // the count's own settings follow
     const existingColors = (counterSeriesList || []).map((s) => s.color);
     const nextColor = pickNextSeriesColor(existingColors);
     const nextId = `series-${Date.now()}`;
@@ -5664,7 +5665,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     setCounterCaretSubmenu(null);
     setCounterUITick((t) => t + 1);
     appDebug(`[CSeries new (popup)] handleNewCounterSeries — picked id=${nextId} color=${nextColor} existingColors=[${existingColors.join(', ')}] -> setStrokeColor(${nextColor})`);
-  }, [counterSeriesList]);
+  }, [clearAnnotationSelectionForContextChange, counterSeriesList]);
 
   // [COUNTER MULTI-LIST] Make an existing series active. Triggered by
   // clicking a row in the "Continue Count ▸" submenu. Pulls the series's
@@ -5768,6 +5769,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       appDebug(`[CSeries switch] handleSwitchCounterSeries — seriesId=${seriesId} NOT FOUND in counterSeriesList (count=${counterSeriesList?.length || 0})`);
       return;
     }
+    clearAnnotationSelectionForContextChange('counter-series-change');
+    toolSettingsBeforePickRef.current = null; // the count's own settings follow
     activeCounterSeriesIdRef.current = series.seriesId;
     activeCounterSeriesColorRef.current = series.color;
     activeCounterSeriesNumberColorRef.current = series.numberColor || '#ffffff';
@@ -5777,11 +5780,35 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     // pin, and the bottom toolbar still shows the previous group's color.
     setFillColor(series.color);
     setStrokeColor(series.numberColor || '#ffffff');
+    // KAL-1064: each count keeps its own pin size too.
+    if (series.size) {
+      const size = Math.min(Math.max(series.size, COUNTER_SIZE_MIN), COUNTER_SIZE_MAX);
+      setStrokeWidth(size);
+      strokeWidthInputValueRef.current = String(size);
+      setStrokeWidthInputValue(String(size));
+      updateToolPreference('counter', { strokeWidth: size });
+    }
     setCounterCaretPopupOpen(false);
     setCounterCaretSubmenu(null);
     setCounterUITick((t) => t + 1);
     appDebug(`[CSeries switch] handleSwitchCounterSeries — id=${series.seriesId} color=${series.color} label="${series.label}" count=${series.count} -> setStrokeColor(${series.color})`);
-  }, [counterSeriesList]);
+  }, [clearAnnotationSelectionForContextChange, counterSeriesList]);
+
+  // Duplicate a count (owner 2026-12-31): a new count that starts out as the
+  // other one looks, its colours, pin size and start number, with no pins, so
+  // nothing is counted twice. Its name waits here for its first pin.
+  const handleDuplicateCounterSeries = useCallback((seriesId) => {
+    const series = (counterSeriesList || []).find((s) => s.seriesId === seriesId);
+    if (!series) return;
+    handleSwitchCounterSeries(seriesId);
+    const nextId = `series-${Date.now()}`;
+    pendingCounterSeriesRef.current = {
+      seriesId: nextId,
+      name: copiedCounterSeriesLabel(counterSeriesList, series.label),
+      start: series.start || 1,
+    };
+    activeCounterSeriesIdRef.current = nextId;
+  }, [counterSeriesList, handleSwitchCounterSeries]);
 
   // UX (owner-approved 2026-07-17): per-subtype counts of native PDF
   // annotations the app genuinely does not display (e.g. { Stamp: 2 }).
@@ -9799,11 +9826,25 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       : prev));
   }, []);
 
+  // How strong the count in use is painted now. The tool's own strength can be
+  // the last shape's: a rectangle with no fill is 0, and a new colour for the
+  // count then painted its pins clear (KAL-1064).
+  const activeCounterPaint = (channel) => resolveCounterSeriesPaint(
+    counterSeriesList,
+    activeCounterSeriesIdRef.current,
+    activeCounterSeriesColorRef.current || '#ef4444',
+    activeCounterSeriesNumberColorRef.current || '#ffffff',
+  )[channel];
+  const activeCounterPaintOpacity = (channel) => getOpacityFromEntityColor(activeCounterPaint(channel));
+
   const handleStrokeColorChange = useCallback((color) => {
     const previousStrokeColor = strokeColorStateRef.current;
     strokeColorStateRef.current = color;
     setStrokeColor(color);
-    const nextNumberColor = composeColorForPatch(color, strokeOpacityStateRef.current);
+    const nextNumberColor = composeColorForPatch(
+      color,
+      pickBarTool === 'counter' ? activeCounterPaintOpacity('numberColor') : strokeOpacityStateRef.current,
+    );
     if (pickBarTool === 'counter') {
       activeCounterSeriesNumberColorRef.current = nextNumberColor;
       const activeSeriesId = activeCounterSeriesIdRef.current;
@@ -9883,7 +9924,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     const previousStrokeOpacity = strokeOpacityStateRef.current;
     strokeOpacityStateRef.current = opacity;
     setStrokeOpacity(opacity);
-    const nextNumberColor = composeColorForPatch(strokeColorStateRef.current, opacity);
+    const nextNumberColor = composeColorForPatch(pickBarTool === 'counter' ? getHexFromColor(activeCounterPaint('numberColor')) : strokeColorStateRef.current, opacity);
     if (pickBarTool === 'counter') {
       activeCounterSeriesNumberColorRef.current = nextNumberColor;
       const activeSeriesId = activeCounterSeriesIdRef.current;
@@ -9922,7 +9963,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     const previousFillColor = fillColorStateRef.current;
     fillColorStateRef.current = color;
     setFillColor(color);
-    const nextFillColor = composeColorForPatch(color, fillOpacityStateRef.current);
+    const nextFillColor = composeColorForPatch(
+      color,
+      pickBarTool === 'counter' ? activeCounterPaintOpacity('fill') : fillOpacityStateRef.current,
+    );
     if (pickBarTool === 'counter') {
       activeCounterSeriesColorRef.current = nextFillColor;
       const activeSeriesId = activeCounterSeriesIdRef.current;
@@ -9952,7 +9996,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     const previousFillOpacity = fillOpacityStateRef.current;
     fillOpacityStateRef.current = opacity;
     setFillOpacity(opacity);
-    const nextFillColor = composeColorForPatch(fillColorStateRef.current, opacity);
+    const nextFillColor = composeColorForPatch(pickBarTool === 'counter' ? getHexFromColor(activeCounterPaint('fill')) : fillColorStateRef.current, opacity);
     if (pickBarTool === 'counter') {
       activeCounterSeriesColorRef.current = nextFillColor;
       const activeSeriesId = activeCounterSeriesIdRef.current;
@@ -17307,11 +17351,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   const readLinkedWorkbookVersionRef = useRef(async () => null);
   const openSurveyTemplate = selectedTemplate;
   const handleExportSurveyToExcel = useCallback(async (targetPath = null, options = {}) => {
-    const { silent = false, afterPull = false, pulledVersion = null, retried = false } = options;
+    // `deliver: false` hands the file back, for a drive (KAL-1076). It throws what went wrong; null means the person must pick a version first.
+    const { deliver = true, silent = !deliver, afterPull = false, pulledVersion = null, retried = false } = options;
     // Share exports with Survey off too: it names the Template, since none is open (KAL-1001).
     // `version` is the one just picked in "Survey template updated".
     const selectedTemplate = options.version || openSurveyTemplate || options.template || null;
     if (!features?.excelExport) {
+      if (!deliver) throw new Error('Excel export is part of the Pro plan.');
       if (!silent) showNeedsPro(withUpgradeHint('Excel export is part of the Pro plan.', 'Please upgrade to use this tool.'));
       return;
     }
@@ -17325,6 +17371,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       return;
     }
     if (!selectedTemplate) {
+      if (!deliver) throw new Error('Add a survey item to export.');
       if (!silent) showToast('Please select a survey template before exporting.', 'warn');
       return;
     }
@@ -17335,7 +17382,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     // not asked about again (KAL-1074).
     const keptVersion = !targetPath && (Boolean(options.version) || keepsTemplateVersion(
       readSurveyTemplateBinding(selectedTemplate.id), appTemplates.find((template) => template.id === selectedTemplate.id)));
-    if (!silent && !keptVersion && !requireCurrentSurveyTemplate(selectedTemplate)) {
+    if ((!silent || !deliver) && !keptVersion && !requireCurrentSurveyTemplate(selectedTemplate)) {
+      if (!deliver) { showToast('This template changed since you opened it. Pick which version to use, then save again.', 'info'); return null; }
       if (targetPath) showToast('This template changed since you opened it. Pick which version to use, then export again.', 'info');
       else setPendingTemplateVersion((pending) => (pending ? { ...pending, thenExport: true } : pending));
       return;
@@ -17363,6 +17411,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     // layout over it: wait until it is there (or it was taken off the account).
     if (selectedTemplate.exportKitId && !getExportKit(selectedTemplate.exportKitId)) {
       if (selectedTemplate.linkedExcelPath) setHasPendingExcelSyncChanges(true);
+      if (!deliver) throw new Error('This template\'s Excel layout is not loaded on this account. Check your connection and sign-in, then try again.');
       if (!silent) showToast('This template\'s Excel layout is not loaded on this account. Check your connection and sign-in, then try again.', 'warn');
       return;
     }
@@ -17371,7 +17420,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     // until the safe patch-writer ships. Record the survey as "not synced to Excel
     // yet" so we never silently pretend it reached Excel. Manual (non-silent)
     // export is allowed through.
-    if (isSilentWritebackBlocked(silent)) {
+    if (deliver && isSilentWritebackBlocked(silent)) {
       if (selectedTemplate?.linkedExcelPath) {
         setHasPendingExcelSyncChanges(true);
       }
@@ -17451,7 +17500,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         // the server won't re-register keeps the linked file's own link
         // (services/excelExportRegistration.js).
         const registration = await resolveExportRegistration({
-          isDesktop: Boolean(window.electronAPI),
+          isDesktop: Boolean(window.electronAPI) && deliver,
           isLinkedPush: Boolean(targetPath),
           canRegister: Boolean(supabaseDocId && supabaseTemplateId),
           register: () => registerWorkbook({
@@ -18024,6 +18073,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       // Write workbook to buffer
       // Excel's hidden name for each tab's filter buttons (ExcelJS leaves it out).
       const workbookBuffer = await addFilterNames((await import('jszip')).default, await workbook.xlsx.writeBuffer());
+      if (!deliver) return { bytes: new Uint8Array(workbookBuffer) };
 
       // The file changed after the pull read it (saved in Excel mid-push): pull again
       // once, then give up rather than overwrite it (Excel audit W5).
@@ -19095,6 +19145,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     const templateId = workbookTemplateId(templateToUse, workbookId);
     if (!templateId) return false;
 
+    importMeta.notes?.push(...lostRowIdNotes(worksheetDataList));
     try {
       const currentMarkers = surveyMarkersRef.current || surveyMarkers || {};
       const ingestSeq = Date.now();
@@ -21264,7 +21315,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
             const rowData = [];
             row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
               // Number and date cells come back as text, like the app saves them.
-              rowData[colNumber - 1] = excelCellAnswer(cell.value);
+              rowData[colNumber - 1] = excelCellAnswer(excelCellHolds(cell));
             });
             // TRUE 1-based sheet row (eachRow skips empty rows, so the jsonData index
             // is "nth non-empty row", NOT the sheet row). Non-index expando on the row
@@ -21292,6 +21343,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           const { category: matchedCategory, moduleId: matchedModuleId, moduleName: matchedModuleName } = sheetMatch;
           // A checklist item renamed in the app keeps its column (hidden column list).
           renameMovedHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
+          takeShownWords({ worksheet, jsonData, headerRow, checklistItems: matchedCategory.checklist || [] });
           importMeta.notes.push(...unreadColumnNotes({ sheetName, headerRow, jsonData }), ...oddAnswerNotes({
             sheetName, headerRow, jsonData, checklistItems: matchedCategory.checklist || [],
             answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
@@ -21564,7 +21616,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
             const rowData = [];
             row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
               // Number and date cells come back as text, like the app saves them.
-              rowData[colNumber - 1] = excelCellAnswer(cell.value);
+              rowData[colNumber - 1] = excelCellAnswer(excelCellHolds(cell));
             });
             // TRUE 1-based sheet row (eachRow skips empty rows, so the jsonData index
             // is "nth non-empty row", NOT the sheet row). Non-index expando on the row
@@ -21592,6 +21644,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           const { category: matchedCategory, moduleId: matchedModuleId, moduleName: matchedModuleName } = sheetMatch;
           // A checklist item renamed in the app keeps its column (hidden column list).
           renameMovedHeaders(headerRow, { sheetName: sheetMatch.exportedSheetName || sheetName, checklistItems: matchedCategory.checklist || [], columnMap: importColumnMap });
+          takeShownWords({ worksheet, jsonData, headerRow, checklistItems: matchedCategory.checklist || [] });
           importMeta.notes.push(...unreadColumnNotes({ sheetName, headerRow, jsonData }), ...oddAnswerNotes({
             sheetName, headerRow, jsonData, checklistItems: matchedCategory.checklist || [],
             answerSet: answerSetFor(selectedTemplate), markers: surveyMarkersRef.current
@@ -29061,6 +29114,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     try { window.__APP_DEBUG === true && console.log(`[InteractionDiag] zoom-applied @ ${Math.round(performance.now())}ms dir=out from=${basisScale.toFixed(3)} to=${nextScale.toFixed(3)}`); } catch (_e) { /* swallow */ }
   }, [reconcilePdfjsScaleFromRenderedPage]);
 
+  // The phone's View drawer: its zoom slider and field (KAL-1064).
+  const setZoomPercent = useCallback((percent, options = {}) => {
+    const value = Number(percent);
+    if (!Number.isFinite(value) || value <= 0) return;
+    zoomControllerRef.current?.setScale(clampScale(value / 100), options.animate ? { animate: true } : undefined);
+  }, []);
+
   const resetZoom = useCallback(() => {
     const controller = zoomControllerRef.current;
     if (!controller) return;
@@ -29885,7 +29945,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       lassoTouchOperation,
       setLassoTouchOperation,
       lassoTouchMode,
-      cycleLassoTouchMode,
+      setLassoTouchMode,
       contextTool,
       quickColourTool,
       // w44: the tool whose group's tools the tool bar shows ('select' when
@@ -30077,7 +30137,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       setTextMarkupOverlapMode: handleTextMarkupOverlapModeChange,
       counterSeriesList,
       activeCounterSeriesId: activeCounterSeriesIdRef.current,
+      newCounterSeriesName: pendingCounterSeriesRef.current?.seriesId === activeCounterSeriesIdRef.current
+        ? pendingCounterSeriesRef.current?.name || null
+        : null,
       onNewCounterSeries: handleNewCounterSeries,
+      onDuplicateCounterSeries: handleDuplicateCounterSeries,
       onSwitchCounterSeries: handleSwitchCounterSeries,
       onDeleteCounterSeries: handleDeleteCounterSeriesFromToolbar,
       onRenameCounterSeries: handleRenameCounterSeriesFromToolbar,
@@ -30135,6 +30199,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       zoomOut,
       zoomIn,
       resetZoom,
+      setZoomPercent,
       handleZoomInputChange,
       handleZoomInputKeyDown,
       handleZoomInputBlur,
@@ -30198,7 +30263,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     selectionMode,
     lassoTouchOperation,
     lassoTouchMode,
-    cycleLassoTouchMode,
+    setLassoTouchMode,
     annotationsByPage,
     selectedToolbarAnnotation,
     selectedToolbarIndices,
@@ -30262,6 +30327,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     counterSeriesList,
     counterUITick,
     handleNewCounterSeries,
+    handleDuplicateCounterSeries,
     handleSwitchCounterSeries,
     handleDeleteCounterSeriesFromToolbar,
     handleRenameCounterSeriesFromToolbar,
@@ -30296,6 +30362,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     zoomOut,
     zoomIn,
     resetZoom,
+    setZoomPercent,
     handleZoomInputChange,
     handleZoomInputKeyDown,
     handleZoomInputBlur,
@@ -43473,6 +43540,9 @@ ${pageBlocks}
                                         if (allCounters[0].data.numberColor) {
                                           inheritedNumberColor = allCounters[0].data.numberColor;
                                         }
+                                      } else if (pendingCounterSeriesRef.current?.seriesId === seriesId) {
+                                        seriesStart = pendingCounterSeriesRef.current.start;
+                                        inheritedSeriesName = pendingCounterSeriesRef.current.name;
                                       }
                                     }
 

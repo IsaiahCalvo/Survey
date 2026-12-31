@@ -8,6 +8,7 @@
  */
 import { validateExportKit } from '../../../supabase/functions/_shared/kitShape.js';
 import { registerExportKit } from './registry.js';
+import { WORDS_ONLY } from '../../utils/excel/excel-cell-words.ts';
 
 // What a column of their sheet can be filled with. The kit needs each once;
 // what they do not match is added after their columns with the usual header.
@@ -68,7 +69,6 @@ export function guessOwnKitMatches(headers, lineNames = []) {
     return hit[0];
   });
 }
-import { WORDS_ONLY } from '../../utils/excel/excel-cell-words.ts';
 import { OWN_KIT_LIMITS, OWN_KIT_PREFIX, clean, templateOwnKitOf } from './ownKitCopy.js';
 
 export { OWN_KIT_LIMITS, OWN_KIT_PREFIX, ownKitCopyFor, templateOwnKitOf } from './ownKitCopy.js';
@@ -91,8 +91,8 @@ function cellText(value) {
  */
 export async function readSheetHeaders(bytes) {
   const { default: ExcelJS } = await import('exceljs');
-  const book = new ExcelJS.Workbook();
-  await book.xlsx.load(bytes, WORDS_ONLY);
+  const { loadWorkbook } = await import('../../utils/excel/loadWorkbook.js');
+  const book = await loadWorkbook(ExcelJS, bytes, WORDS_ONLY);
   const sheet = book.worksheets.find((ws) => ws.state !== 'hidden' && ws.state !== 'veryHidden' && ws.actualRowCount > 0);
   if (!sheet) return [];
   let fallback = [];

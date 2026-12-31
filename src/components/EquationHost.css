@@ -41,7 +41,10 @@
 .equation-dialog__swatch.is-on {
   box-shadow: 0 0 0 2px var(--surface-3), 0 0 0 3px var(--border-strong);
 }
+/* The rainbow disc is a 16px drawing: brought up to the size of its neighbours. */
+.equation-dialog__custom { zoom: 1.625; margin: -3px; }
 @media (pointer: coarse) {
+  .equation-dialog__custom { zoom: 2.25; }
   .equation-dialog__tex { font-size: var(--touch-field-size, 16px); }
   .equation-dialog__swatch { width: 36px; height: 36px; }
 }

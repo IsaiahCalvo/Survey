@@ -57,7 +57,7 @@ import {
   buildArrowheadRenderSpec,
   calloutLineDashArray,
 } from './lineRenderHelpers.js';
-import { growDash } from './lineStyleOptions.js';
+import { growDash, isDots } from './lineStyleOptions.js';
 import { calloutWrapsWords } from './textWrapMode.js';
 
 export function sanitizeFontFamily(raw) {
@@ -596,6 +596,7 @@ export function buildCalloutRenderSpec(callout, index, pageSize, calculateConnec
       // UX (2026-07-17): box border shares the leader's line style —
       // shapes' precedent (the Style picker dashes a rect's outline).
       ...(specLeaderDash ? { strokeDasharray: specLeaderDash.join(' ') } : {}),
+      ...(isDots(specLeaderDash) ? { strokeLinecap: 'round' } : {}),
       rx: 0,
       ry: 0,
       vectorEffect: 'non-scaling-stroke',

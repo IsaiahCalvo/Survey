@@ -1,10 +1,10 @@
 // Your own Excel layout (Nightly beta 'own-excel-layouts', plan 2026-10-27):
 // a sheet's columns matched by hand become an export kit on the account.
+import JSZip from 'jszip';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import ExcelJS from 'exceljs';
-import JSZip from 'jszip';
 import { buildOwnKit, createOwnKitStore, followsChecklistColumn, guessOwnKitMatches, isRowIdHeader, ownKitCopyFor, ownKitId, readSheetHeaders, registerTemplateKits, templateOwnKitOf } from '../src/services/exportFormats/ownKits.js';
 import { getExportKit, validateExportKit } from '../src/services/exportFormats/registry.js';
 import { buildSheetLayout } from '../src/services/exportFormats/sheetLayout.js';

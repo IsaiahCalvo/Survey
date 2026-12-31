@@ -1,0 +1,15 @@
+/* The phone's Measurement drawer (MeasureEditSheet.jsx). */
+.measure-sheet .sheet-input { height: 36px; }
+.measure-sheet__scale > strong { padding-left: 4px; text-align: left; }
+.measure-sheet__scale.measure-sheet__scale { min-height: 36px; }
+.measure-sheet__pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.measure-sheet__pair > strong { color: var(--text-1); font: 500 13px/16px var(--sheet-font, var(--font-ui)); }
+.measure-sheet__colors { animation: tool-sheet-in var(--motion-state) var(--ease-out); }
+.measure-sheet__scales { flex: 1 1 0; min-height: 0; padding-top: 12px; display: grid; align-content: start; gap: 6px; overflow-y: auto; scrollbar-width: none; }
+.measure-sheet__scales::-webkit-scrollbar { display: none; }
+/* "Background" whole, and a flat line needs less room over the rows. */
+.measure-sheet .mobile-tool-sheet__seg.is-compact { width: 188px; }
+.measure-sheet .mobile-tool-sheet__preview[data-preview='caption'] { height: 64px; }
+/* In a color's circle: the line it follows, or a slash for none. */
+.measure-sheet__dash { width: 13px; height: 2.5px; border-radius: 2px; }
+.measure-sheet__dash.is-slash { width: 16px; transform: rotate(-45deg); }

@@ -47,13 +47,13 @@ test('the calm card is compact with five equal columns (CSS)', () => {
 test('the bar wires the calm card to the flag; names stay tooltips (source)', () => {
   const shell = read('src/AppShell.jsx');
   assert.match(shell, /const \[viewCardCalm\] = useState\(\(\) => isFeatureOn\('suite-match'\)\);/);
-  assert.match(shell, /<span className="view-drawer__word">\{viewToggleWord\(word, viewCardCalm \|\| !withSnapping\)\}<\/span>/);
+  assert.match(shell, /<span className="view-drawer__word">\{viewToggleWord\(word, true\)\}<\/span>/);
   assert.match(shell, /<ViewStripMenu calm=\{viewCardCalm\} renderButton=/);
   // Each view button keeps its full name as the shared tooltip and aria-label.
   for (const name of ['Paper', 'Thin PDF lines', 'Page grid', 'Dark pages', 'Hide all marks']) {
     assert.match(shell, new RegExp(`aria-label="${name}"`));
   }
   const menu = read('src/components/ViewStripMenu.jsx');
-  assert.match(menu, /export default function ViewStripMenu\(\{ renderButton, children, calm = false, phone = false \}\)/);
+  assert.match(menu, /export default function ViewStripMenu\(\{ renderButton, children, calm = false \}\)/);
   assert.match(menu, /data-calm=\{calm \? 'true' : undefined\}/);
 });

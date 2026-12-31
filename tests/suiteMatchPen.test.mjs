@@ -96,27 +96,25 @@ const px = (rule, prop) => {
   return match ? Number(match[1]) : null;
 };
 
-test("the suite pen menu is Walkthru's size and every word fits its tile", () => {
+// KAL-1064 (owner 2026-12-30): two plain tiles, Basic and Pressure, no icons.
+test('the suite pen menu holds two tiles and every word fits its tile', () => {
   const card = suiteRule('.annotation-dropdown__popover.pen-types-popover.pen-types-popover--suite');
-  assert.equal(px(card, 'width'), 280);
+  assert.equal(px(card, 'width'), 236);
   assert.match(card, /padding: var\(--chrome-menu-pad, 5px\)/);
+  assert.match(PICKER_CSS, /\.pen-types \{ display: grid; grid-template-columns: repeat\(2, 1fr\)/);
+  assert.doesNotMatch(PICKER, /pen-types__disc/);
   const grid = suiteRule('.pen-types-popover--suite .pen-types');
   const tile = suiteRule('.pen-types-popover--suite .pen-types__tile');
   const name = suiteRule('.pen-types-popover--suite .pen-types__name');
   const sub = suiteRule('.pen-types-popover--suite .pen-types__sub');
   assert.equal(px(name, 'font-size'), 12);
   assert.equal(px(sub, 'font-size'), 11);
-  // 280 - 1px edge each side - 5px inset each side - 6px grid padding each side.
-  const gridWidth = 280 - 2 - 2 * 5 - 2 * px(grid, 'padding');
-  const column = (gridWidth - 2 * px(grid, 'gap')) / 3;
-  const tilePadX = Number(tile.match(/padding:\s*[0-9.]+px\s+([0-9.]+)px/)[1]);
-  const words = column - 2 * tilePadX;
-  // "Calligraphy" at 12px / 600: Geist 65.3px, Inter 65.9px.
-  assert.ok(words >= 66, `a tile gives its name ${words}px`);
-  // "Dynamic width" at 11px / 400: Geist 74.4px, Inter 77.1px. It may not fit
-  // one line in every font, so it wraps (centred) rather than being cut.
+  // The card less its 1px edges, its 5px insets and the grid's own padding.
+  const column = (px(card, 'width') - 2 - 2 * 5 - 2 * px(grid, 'padding') - px(grid, 'gap')) / 2;
+  const words = column - 2 * Number(tile.match(/padding:\s*[0-9.]+px\s+([0-9.]+)px/)[1]);
+  // "Variable width" at 11px / 400: Geist 72px, Inter 75px.
+  assert.ok(words >= 78, `a tile gives its words ${words}px`);
   assert.match(sub, /white-space:\s*normal/);
   assert.match(sub, /text-align:\s*center/);
   assert.match(tile, /min-width:\s*0/);
-  assert.ok(words >= 74, `a tile gives its sub-label ${words}px (one line in Geist)`);
 });
