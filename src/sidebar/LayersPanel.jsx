@@ -258,7 +258,7 @@ export default function LayersPanel({ layerState, activeLayerId, onLayersChange,
             />
           );
         })()}
-        <p className="layers-panel__note" data-glide="note">New annotations go on the selected layer. Hidden layers are left out of exports.</p>
+        <p className="layers-panel__note" data-glide="note">{readOnly ? '' : 'New annotations go on the selected layer. '}Hidden layers are left out of exports.</p>
       </section>
 
       {/* Nightly 'layer-focus' (Drawboard Projects focus mode): fade the

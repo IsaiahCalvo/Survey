@@ -1,4 +1,4 @@
-import { manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
+import { copyBlock, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
 
 // An invite targets one cloud document. Check before dropping device files
 // so Share never silently acts on only part of a mixed selection.
@@ -24,7 +24,7 @@ export function duplicateSelection(docs, userId) {
   const skipped = docs.length - files.length;
   return {
     files,
-    reason: files.length && userId ? null : cloudDocumentSelectionBlock(docs, userId),
+    reason: files.length && userId ? copyBlock(files, userId) : cloudDocumentSelectionBlock(docs, userId),
     notice: skipped === 0 ? null : skipped === 1
       ? 'Skipped 1 file stored only on this device.'
       : `Skipped ${skipped} files stored only on this device.`,

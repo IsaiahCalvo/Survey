@@ -1463,7 +1463,7 @@ const SpacesPanel = ({
 
   // The header's controls, drawn either in the panel's own header (phone)
   // or in the rail's title row (desktop, owner 2026-10-07 rail headers).
-  const exportControl = (
+  const exportControl = !(features?.viewOnly && !features?.excelExport) && (
     <div
       ref={spacesExportAnchorRef}
       className="spaces-panel__export-anchor"
@@ -1508,8 +1508,8 @@ const SpacesPanel = ({
   );
   const createSpace = () => { if (proLocked('regions')) return; handleCreateSpace(); };
   // With the plan but not the right to change this document there is nothing to
-  // buy: no button, as in Layers.
-  const addControl = (canManageSpaces || !features?.advancedSurvey) && (
+  // buy: no button, as in Layers. Nor has someone who may only look.
+  const addControl = (canManageSpaces || !(features?.advancedSurvey || features?.viewOnly)) && (
     <SectionIconButton
       phone={mobileMode}
       action="add"

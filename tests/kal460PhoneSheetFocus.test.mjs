@@ -30,3 +30,18 @@ test('tool settings sheet traps focus, but not during text editing', () => {
   const sheet = src.slice(src.indexOf('aria-label={`${sheetTitle} settings`}') - 200);
   assert.match(sheet.slice(0, 500), /role="dialog"[\s\S]*aria-modal="true"[\s\S]*ref=\{textSheetFocusRef\}/);
 });
+
+test('Back in the phone Survey panel steps back inside it before it shuts (KAL-1018)', () => {
+  const rail = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');
+  assert.match(rail, /if \(!surveySheetStepBackRef\.current\?\.\(\)\) requestSurveySheetClose\(\)/);
+  const step = rail.slice(rail.indexOf('surveySheetStepBackRef.current = () => {'));
+  assert.match(step.slice(0, 800), /categorySelectModeActive[\s\S]*itemSelectModeActive[\s\S]*isMobileTemplateSwitching[\s\S]*closeTemplateSwitcher\(\)[\s\S]*!mobileAccordionOpen\) return false;[\s\S]*collapseMobileAccordion\(\)/);
+});
+
+test('Back ends Select in a phone list before it shuts the sheet (KAL-1018)', () => {
+  const read = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+  assert.match(read('sidebar/PagesPanel.jsx'), /useBackLayer\(selectMode && isActive, leaveSelectMode\)/);
+  assert.match(read('PDFSidebar.jsx'), /isActive=\{activeTab === 'pages' && !isCollapsed\}/);
+  assert.match(read('markLibrary/MarkLibraryPanel.jsx'), /useBackLayer\(phone && isActive && selectMode,/);
+  assert.match(read('projectItems/ProjectItemsPanel.jsx'), /usePhoneBackLayer\(selecting,/);
+});

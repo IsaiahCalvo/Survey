@@ -4797,7 +4797,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Throws unless every file is stored, so the dialog keeps its Download and
   // Save buttons when a save fails.
   const savePdfToolResults = async (files) => {
-    const projectId = pdfTools?.docs[0]?.project_id || null;
+    const projectId = homeOfCopy(pdfTools?.docs[0]);
     const targetProjectId = isUploadableProjectId(projectId) ? projectId : null;
     // Offline, each cloud request sits in retries for about 30 s and the
     // dialog stays locked on "Saving…" for minutes; say so right away instead.
@@ -4885,9 +4885,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // A copy sits beside its original. A document shared on its own lives in a
   // project this person can't see, so their copy goes to no project instead:
-  // the database refused it there and nobody could copy a shared document.
+  // the database refused it there and nobody could copy a shared document. The
+  // same for a project they may look at but not add to.
   const homeOfCopy = (doc) => {
     const projectId = doc?.project_id ?? null;
+    if (doc?.project_role === 'viewer' || doc?.project_role === 'commenter') return null;
     const theirs = Boolean(user?.id && doc?.user_id && doc.user_id !== user.id);
     return theirs && !(projects || []).some((project) => project.id === projectId) ? null : projectId;
   };

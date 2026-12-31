@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canManageDocument, lockedBlock, manageSelectionBlock } from '../src/home/documentPermissions.js';
+import { canManageDocument, copyBlock, lockedBlock, manageSelectionBlock, sendBlockReason } from '../src/home/documentPermissions.js';
 
 const mine = { user_id: 'u1' };
 const sharedOwner = { user_id: 'u2', my_role: 'owner' };
@@ -20,6 +20,22 @@ test('a selection is blocked when any document is not manageable', () => {
   assert.equal(manageSelectionBlock([mine, sharedOwner], 'u1', 'delete'), null);
   assert.equal(manageSelectionBlock([mine, sharedViewer], 'u1', 'delete'), 'Only the owner can delete some of these');
   assert.equal(manageSelectionBlock([sharedEditor], 'u1', 'share'), 'Only the owner can share this');
+});
+
+test('only the people who can edit send a document to another app', () => {
+  for (const raw of [mine, sharedOwner, sharedEditor, { user_id: 'u2' }]) assert.equal(sendBlockReason(raw, 'u1'), null);
+  for (const raw of [sharedViewer, { user_id: 'u2', my_role: 'commenter' }]) {
+    assert.equal(sendBlockReason(raw, 'u1'), 'View only. Ask the owner if you need to edit.');
+  }
+});
+
+test('a project viewer cannot copy its documents out; a document shared on its own can be copied', () => {
+  const inProject = { ...sharedViewer, project_id: 'p', project_role: 'viewer' };
+  assert.equal(copyBlock([inProject], 'u1'), 'You can only view this project, so you can’t copy its documents.');
+  assert.match(copyBlock([mine, inProject], 'u1'), /^Some of these/);
+  for (const raw of [mine, sharedViewer, { ...sharedEditor, project_role: 'viewer' }, { ...mine, project_role: 'viewer' }]) {
+    assert.equal(copyBlock([raw], 'u1'), null);
+  }
 });
 
 test('desktop bulk pane shows the block reason on greyed Share / Delete', async () => {
@@ -65,4 +81,6 @@ test('only the owner moves a document, and a copy of one shared on its own goes 
   assert.equal(home({ user_id: 'u2', project_id: 'ours' }, me, [{ id: 'ours' }]), 'ours');
   assert.equal(home({ user_id: 'u1', project_id: 'mine' }, me, []), 'mine');
   assert.equal(home({ user_id: 'u1' }, me, []), null);
+  assert.equal(home({ user_id: 'u2', project_id: 'ours', project_role: 'viewer' }, me, [{ id: 'ours' }]), null);
+  assert.equal(home({ user_id: 'u2', project_id: 'ours', project_role: 'editor' }, me, [{ id: 'ours' }]), 'ours');
 });

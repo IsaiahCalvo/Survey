@@ -1357,6 +1357,7 @@ const PDFSidebar = React.forwardRef(({
               <PagesPanel
                 pdfDoc={pdfDoc}
                 annotationsByPage={pageMarksByPage || annotationsByPage}
+                isActive={activeTab === 'pages' && !isCollapsed}
                 numPages={numPages}
                 pageNum={pageNum}
                 onNavigateToPage={onNavigateToPage}
@@ -1433,7 +1434,7 @@ const PDFSidebar = React.forwardRef(({
               <div style={{ display: 'flex', flex: 1, flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
                 <SidebarPanelErrorBoundary label="Mark library">
                   <Suspense fallback={null}>
-                    <MarkLibraryPanel phone={mobileMode} headActionsHost={mobileMode ? null : libraryHeadHost} onPlaced={mobileMode ? () => closePanelSmoothly() : undefined} />
+                    <MarkLibraryPanel phone={mobileMode} isActive={!isCollapsed} headActionsHost={mobileMode ? null : libraryHeadHost} onPlaced={mobileMode ? () => closePanelSmoothly() : undefined} />
                   </Suspense>
                 </SidebarPanelErrorBoundary>
               </div>

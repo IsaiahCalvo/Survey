@@ -24,3 +24,9 @@ test('the card says offline only when the device is', () => {
   assert.match(viewer, /const pdfLoadFailedOffline = [^\n]*&& !deviceOnline;/);
   assert.match(viewer, /pdfServerTrouble\(pdfLoadError\.message\) \|\| UNREADABLE_PDF_ERROR/);
 });
+
+test('a sign-in that ran out is not called a damaged file', () => {
+  for (const said of ['Bucket not found', 'JWT expired', '"exp" claim timestamp check failed']) {
+    assert.equal(pdfServerTrouble(said), 'Your sign-in has ended. Sign in again, then try once more.', said);
+  }
+});

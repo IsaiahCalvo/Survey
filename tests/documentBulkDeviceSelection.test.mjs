@@ -37,11 +37,14 @@ test('Move, copy to project and drag never act on only the cloud subset', () => 
     }
   }
   assert.match(cloudDocumentSelectionBlock([local], null), /sign in and save/i);
-  assert.match(source, /move: moveBlock\(selectedRaw\), copy: cloudBlock, duplicate: duplicate.reason/);
+  assert.match(source, /move: moveBlock\(selectedRaw\), copy: copyOutBlock\(selectedRaw\), duplicate: duplicate.reason/);
   // Move also stops for a locked document (KAL-1001).
   assert.match(source, /const moveBlock = \(raws\) => cloudDocumentSelectionBlock\(raws, user\?\.id\) \|\| manageSelectionBlock\(raws, user\?\.id, 'move'\)/);
   assert.ok(source.includes("label: 'Move to project…', reason: moveBlock(selectedRaw)"));
-  for (const label of ['Copy to project…', 'Merge into one PDF', 'Add labels…']) {
+  // Copy also stops for a project they can only view: the copy can't go there.
+  assert.match(source, /const copyOutBlock = \(raws\) => cloudDocumentSelectionBlock\(raws, user\?\.id\) \|\| copyBlock\(raws, user\?\.id\)/);
+  assert.ok(source.includes("label: 'Copy to project…', reason: copyOutBlock(selectedRaw)"));
+  for (const label of ['Merge into one PDF', 'Add labels…']) {
     assert.ok(source.includes("label: '" + label + "', reason: cloudBlock"));
   }
   assert.match(source, /cloudDocumentSelectionBlock\(ids.length > 1 \? selectedRaw : \[d.raw\]/);
@@ -89,7 +92,7 @@ test('labels, register changes and merge explain unsupported targets while CSV k
 });
 
 test('Move and Copy keep one target list from opening through confirmation, including swipe', async () => {
-  assert.match(source, /activateOrExplain\(mode === 'move' \? moveBlock\(files\) : cloudDocumentSelectionBlock\(files, user\?\.id\), \(\) => setTransfer\(\{ mode, files \}\)\)/);
+  assert.match(source, /activateOrExplain\(mode === 'move' \? moveBlock\(files\) : copyOutBlock\(files\), \(\) => setTransfer\(\{ mode, files \}\)\)/);
   assert.match(source, /count=\{transferFiles.length\}/);
   assert.match(source, /const files = confirmedTransferFiles\(transferFiles, docOrder\);[\s\S]{0,200}if \(blocked\) throw new Error\(blocked\);\s*await onMoveCopy\?\.\(files, destId, mode, \{ tells: false \}\)/);
   for (const mode of ['move', 'copy']) {

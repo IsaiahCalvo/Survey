@@ -33,6 +33,7 @@ import ListItemContextMenu from '../components/ListItemContextMenu.jsx';
 import SwipeActionsRow, { buildSwipeActions } from '../components/SwipeActionsRow.jsx';
 import { usePromptDialog } from '../components/dialogPrompts.jsx';
 import { showToast } from '../utils/toast.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 import { libraryErrorMessage, markLibraryStore, useMarkLibrary } from './markLibraryStore.js';
 import {
   armLibraryItem,
@@ -202,7 +203,7 @@ function LibraryTile({
 // onPlaced: the phone slides its sheet down after a tap places an item, so
 // the item shows on the page instead of under the sheet.
 // savedOnly: the phone's Stamp drawer has the built-in stamps on tabs of their own.
-export default function MarkLibraryPanel({ phone = false, savedOnly = false, headActionsHost = null, onPlaced }) {
+export default function MarkLibraryPanel({ phone = false, isActive = true, savedOnly = false, headActionsHost = null, onPlaced }) {
   // KAL-853: the library is read while this panel is open, not on every document open.
   const state = useMarkLibrary(markLibraryStore, { active: true });
   const tip = useTooltip();
@@ -211,6 +212,8 @@ export default function MarkLibraryPanel({ phone = false, savedOnly = false, hea
   const [tag, setTag] = useState(null);
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState(() => new Set());
+  // Android's Back ends Select first, as on Home; the next one shuts the sheet.
+  useBackLayer(phone && isActive && selectMode, () => setSelectMode(false));
   const [menu, setMenu] = useState(null); // { point, items }
   const [showTokens, setShowTokens] = useState(false);
   const [askPrompt, promptDialog] = usePromptDialog();

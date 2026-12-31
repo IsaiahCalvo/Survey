@@ -35,8 +35,15 @@ export const normalizeMobilePresence = ({
   currentUserId = null,
   currentUserEmail = null,
   currentUserDisplayName = null,
+  documentOwnerId = null,
+  viewOnly = false,
   now = Date.now(),
 } = {}) => {
+  // What each person may do here: the owner by their id, you by your own access.
+  const roleOf = (id, isCurrent) => {
+    if (documentOwnerId && id === documentOwnerId) return 'Document owner';
+    return isCurrent && viewOnly ? 'View only' : null;
+  };
   const unique = new Map();
   for (const row of Array.isArray(presence) ? presence : []) {
     const id = row?.user_id || row?.userId || row?.id;
@@ -54,7 +61,7 @@ export const normalizeMobilePresence = ({
         lastSeen,
         isCurrent: id === currentUserId,
         initials: presenceInitials(label),
-        role: row?.role || row?.user_role || null,
+        role: row?.role || row?.user_role || roleOf(id, id === currentUserId),
         status: row?.status || row?.activity || null,
       });
     }
@@ -72,7 +79,7 @@ export const normalizeMobilePresence = ({
       lastSeen: '',
       isCurrent: true,
       initials: presenceInitials(label),
-      role: null,
+      role: roleOf(currentUserId, true),
       status: null,
     }];
   }

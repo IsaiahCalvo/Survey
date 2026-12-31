@@ -44,7 +44,7 @@ import {
   cloudDocumentSelectionBlock, duplicateSelection, confirmedTransferFiles, deleteDocumentSelection,
   documentDeleteBlock, documentMoreItems, documentRegisterItems, documentSelectionShareBlock,
 } from './documentSelectionShare.js';
-import { canManageDocument, lockedBlock, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
+import { canManageDocument, copyBlock, lockedBlock, manageSelectionBlock, sendBlockReason, shareBlockReason } from './documentPermissions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import { dateWords } from '../utils/dateWords.js';
 import MenuRows from '../components/MenuRows.jsx';
@@ -850,6 +850,7 @@ export default function DocumentsLedger({
   }, [docDrag]);
   // Moving is owner-only on the server too, so it is off like Rename and
   // Delete instead of failing after a project was picked.
+  const copyOutBlock = (raws) => cloudDocumentSelectionBlock(raws, user?.id) || copyBlock(raws, user?.id);
   const moveBlock = (raws) => cloudDocumentSelectionBlock(raws, user?.id) || manageSelectionBlock(raws, user?.id, 'move');
   const dropDocumentsOnProject = async (ids, project) => {
     setDocDrag(null);
@@ -940,7 +941,7 @@ export default function DocumentsLedger({
     ? documentSelectionShareBlock(selectedRaw, user?.id)
     : documentDeleteBlock(selectedRaw, user?.id);
   const startTransfer = (mode, files = selectedRaw) => {
-    activateOrExplain(mode === 'move' ? moveBlock(files) : cloudDocumentSelectionBlock(files, user?.id), () => setTransfer({ mode, files }));
+    activateOrExplain(mode === 'move' ? moveBlock(files) : copyOutBlock(files), () => setTransfer({ mode, files }));
   };
   const transferFiles = transfer?.files || [];
   const transferProjects = new Set(transferFiles.map((file) => file.project_id ?? null));
@@ -1160,7 +1161,7 @@ export default function DocumentsLedger({
                   onDuplicate={duplicateSelected}
                   onMove={() => startTransfer('move')}
                   onCopy={() => startTransfer('copy')}
-                  can={{ share: selectionBlock('share'), delete: selectionBlock('delete'), move: moveBlock(selectedRaw), copy: cloudBlock, duplicate: duplicate.reason }}
+                  can={{ share: selectionBlock('share'), delete: selectionBlock('delete'), move: moveBlock(selectedRaw), copy: copyOutBlock(selectedRaw), duplicate: duplicate.reason }}
                   onShare={() => onShare && onShare(selectedRaw)}
                   onDelete={deleteSelected}
                   deleteProps={localOnly ? { label: 'Delete from this device', tooltip: 'Delete from this device' } : undefined}
@@ -2320,7 +2321,7 @@ export default function DocumentsLedger({
             ...(canDownloadSelection ? [{ label: 'Export PDFs', reason: cloudBlock, onClick: () => downloadDocuments(selectedRaw) }] : []),
             { label: 'Invite people or copy link…', reason: selectionBlock('share'), onClick: () => onShare && onShare(selectedRaw) },
             { label: 'Move to project…', reason: moveBlock(selectedRaw), onClick: () => startTransfer('move') },
-            { label: 'Copy to project…', reason: cloudBlock, onClick: () => startTransfer('copy') },
+            { label: 'Copy to project…', reason: copyOutBlock(selectedRaw), onClick: () => startTransfer('copy') },
             { label: `Delete ${docMenu.ids.length} documents${localOnly ? ' from this device' : ''}`, danger: true, reason: selectionBlock('delete'), onClick: deleteSelected },
           ] : [
             // A phone has no preview panel: Details opens the phone's details
@@ -2334,7 +2335,7 @@ export default function DocumentsLedger({
             ...(registerOn ? [{ label: 'Edit details…', onClick: () => { setDocMenu(null); setDetailsTarget(doc.id); } }] : []),
             { separator: true, key: 'line-copies' },
             ...(onDuplicate ? [{ label: 'Duplicate', reason: duplicateSelection([doc.raw], user?.id).reason, onClick: () => duplicateDocument(doc.raw) }] : []),
-            { label: 'Copy', onClick: () => setClipboardDoc(doc.raw) },
+            { label: 'Copy', reason: copyBlock([doc.raw], user?.id), onClick: () => setClipboardDoc(doc.raw) },
             { label: 'Paste', disabled: !clipboardDoc, onClick: () => clipboardDoc && onDuplicate && onDuplicate([clipboardDoc], projectNameById.has(doc.raw?.project_id) ? doc.raw.project_id : null) },
             ...(onPdfTools ? [{ label: 'PDF tools…', onClick: () => onPdfTools([doc.raw]) }] : []),
             ...(tagsReady ? [{ label: doc.tags.length ? 'Edit labels…' : 'Add label…', onClick: () => openTags([doc], docMenu.rect || (docMenu.point ? { left: docMenu.point.x, right: docMenu.point.x, top: docMenu.point.y, bottom: docMenu.point.y } : null)) }] : []),
@@ -2344,14 +2345,14 @@ export default function DocumentsLedger({
               onClick: () => { requestHomeDownload(doc.raw.id); onOpenDocument(doc.raw); },
             }] : []),
             ...(onSendDocument && canDownloadDoc(doc.raw) ? [
-              { label: 'Send to Walkthru', onClick: () => onSendDocument(doc.raw, 'walkthru') },
-              { label: 'Send to Plot', onClick: () => onSendDocument(doc.raw, 'plot') },
+              { label: 'Send to Walkthru', reason: sendBlockReason(doc.raw, user?.id), onClick: () => onSendDocument(doc.raw, 'walkthru') },
+              { label: 'Send to Plot', reason: sendBlockReason(doc.raw, user?.id), onClick: () => onSendDocument(doc.raw, 'plot') },
             ] : []),
             { label: 'Invite people or copy link…', reason: manageSelectionBlock([doc.raw], user?.id, 'share'), onClick: () => onShare && onShare([doc.raw]) },
             { separator: true, key: 'line-place' },
             ...(onMoveCopy ? [
               { label: 'Move to project…', reason: moveBlock([doc.raw]), onClick: () => startTransfer('move', [doc.raw]) },
-              { label: 'Copy to project…', reason: cloudDocumentSelectionBlock([doc.raw], user?.id), onClick: () => startTransfer('copy', [doc.raw]) },
+              { label: 'Copy to project…', reason: copyOutBlock([doc.raw]), onClick: () => startTransfer('copy', [doc.raw]) },
             ] : []),
             {
               label: locked ? 'Unlock document' : 'Lock document',

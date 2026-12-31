@@ -473,6 +473,9 @@ export default function PdfjsFormLayer({
   pageNumber,
   scale = 1,
   interactive = true,
+  // False for someone who may only look, or on a locked document: what they
+  // typed would show here and never be saved. The fields show, locked.
+  canFill = true,
   persistedValues,
   onFieldChange,
   onFieldFocus,
@@ -529,7 +532,8 @@ export default function PdfjsFormLayer({
         if (cancelled || !ref.current) return;
         const all = await page.getAnnotations({ intent: 'display' });
         if (cancelled || !ref.current) return;
-        const widgets = all.filter((a) => a.subtype === 'Widget');
+        const widgets = all.filter((a) => a.subtype === 'Widget')
+          .map((widget) => (canFill ? widget : { ...widget, readOnly: true }));
         div.innerHTML = '';
         if (!widgets.length) return;
         const widgetMetaById = new Map();
@@ -760,7 +764,7 @@ export default function PdfjsFormLayer({
     // ResizeObserver above (it only updates --scale-factor from the measured page
     // host). Rebuilding here on every zoom step is what made typing unreliable
     // after zooming, and the prop doesn't even update on wheel/pinch zoom.
-  }, [pdf, pageNumber]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pdf, pageNumber, canFill]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Late-hydration + collaborator sync: when persisted values change after the
   // layer has rendered, push them into annotationStorage AND the live inputs in

@@ -1169,6 +1169,29 @@ export function createKeyboardViewportController(options = {}) {
       }
       el = el.parentElement;
     }
+    applyResultsRooms(field, keyboardTop);
+  };
+  // The list a window's search is over stands under the field, not round it
+  // (the file window). Its last rows need the same room, or no finger can bring
+  // them out from under the keys. Full or not: what a search finds fills it later.
+  const applyResultsRooms = (field, keyboardTop) => {
+    const dialog = field.closest?.('[role="dialog"], [role="alertdialog"]');
+    if (!dialog?.children || dialog.closest?.('[data-mobile-sheet]')) return;
+    const visit = (node, depth) => {
+      for (const el of node.children) {
+        if (el.contains?.(field) || !/auto|scroll|overlay/.test(win.getComputedStyle(el).overflowY)
+          || el.tagName === 'TEXTAREA') {
+          if (depth < 8) visit(el, depth + 1);
+          continue;
+        }
+        const strip = el.scrollWidth > el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+        if (strip || el.clientHeight <= 40) continue;
+        const box = el.getBoundingClientRect();
+        const need = Math.ceil(box.bottom - keyboardTop);
+        if (need > (rooms.get(el) || 0)) giveRoom(el, box, need);
+      }
+    };
+    visit(dialog, 0);
   };
 
   /*

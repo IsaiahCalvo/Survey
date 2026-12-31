@@ -30,6 +30,7 @@ import { useVisibleProjectSelection } from '../home/useVisibleProjectSelection';
 import { checkboxProps } from '../utils/keyActivate';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { isPhoneLayout } from '../utils/layoutMode.js';
+import { usePhoneBackLayer } from '../utils/backNavigation.js';
 import { nextDocumentSelection } from '../home/documentSelection.js';
 import { dismissToast, showToast } from '../utils/toast';
 import { afterUndoWindow } from '../utils/undoWindow.js';
@@ -634,6 +635,7 @@ export default function ProjectItemsPanel({
   useEffect(() => { onShownItemChange?.(openId); }, [openId, onShownItemChange]);
   const [selecting, setSelecting] = useState(false);
   const [picks, setSel] = useState(() => new Set());
+  usePhoneBackLayer(selecting, () => { setSelecting(false); setSel(new Set()); });
   const [menu, setMenu] = useState(null); // { rect, items }
   const [createDraft, setCreateDraft] = useState(null); // { title: string } | null (#1743)
   useLeaveWarning(Boolean(createDraft?.title.trim()));
