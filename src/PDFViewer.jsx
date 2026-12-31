@@ -26266,13 +26266,26 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     return () => window.removeEventListener(DISCARD_LOCAL_DRAFT_EVENT, onDiscard);
   }, [tabId, pdfId, pdfFile?.id]);
 
-  // This tab is closing: finish a path that is half drawn, so it is kept.
+  // This tab, or the whole window, is closing: finish a path that is half
+  // drawn, so it is kept. The same moments end typing (TextEditOverlay.jsx).
   useEffect(() => {
     const onFinish = ({ detail }) => {
       if (detail?.tabIds?.includes(tabId) && finishOpenPolyDrafts(polyDraftOwner)) detail.finished = true;
     };
+    const onLeave = () => finishOpenPolyDrafts(polyDraftOwner);
     window.addEventListener(FINISH_DRAFTS_EVENT, onFinish);
-    return () => window.removeEventListener(FINISH_DRAFTS_EVENT, onFinish);
+    const onBehind = () => {
+      if (document.visibilityState === 'hidden' && window.matchMedia?.('(pointer: coarse), (hover: none)')?.matches) onLeave();
+    };
+    window.addEventListener('beforeunload', onLeave, true);
+    window.addEventListener('pagehide', onLeave, true);
+    window.addEventListener('visibilitychange', onBehind, true);
+    return () => {
+      window.removeEventListener(FINISH_DRAFTS_EVENT, onFinish);
+      window.removeEventListener('beforeunload', onLeave, true);
+      window.removeEventListener('pagehide', onLeave, true);
+      window.removeEventListener('visibilitychange', onBehind, true);
+    };
   }, [tabId, polyDraftOwner]);
   // On a phone, Back to the list is how a document is closed, and the phone may
   // stop the app at any time after.
