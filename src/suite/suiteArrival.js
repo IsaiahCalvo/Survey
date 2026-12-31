@@ -6,7 +6,7 @@ import { everyRow } from '../../supabase/functions/_shared/suite/everyRow.js';
 import { fewAtOnce } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import { planArrival, loadProjectLinks, templateOfCategory, typeLabel } from './templateRule.js';
 import { extractWalkthruNoteText } from '../../supabase/functions/_shared/suite/walkthruNoteText.js';
-import { ARRIVED_IN_META, FILED_AS_META, NO_PROJECT, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, WALK_PAGES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
+import { ARRIVED_IN_META, FILED_AS_META, NO_PROJECT, PLAN_FROM_META, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, WALK_DEVICES_META, WALK_PAGES_META, isWaitingMarker, unseenCategoryIds, withWaitingFor } from './walkthruHandoff.js';
 import { askGoneCategories, knownCategoryIds, templateVersions } from './goneCategories.js';
 import { JOB_MARKUPS_META } from './jobReturn.js';
 import { SENT_PAGES_META } from '../utils/sentPages.js';
@@ -45,15 +45,17 @@ export async function readProjectFiles({ supabase, projectId, openDoc, templates
   const linkedTemplates = new Map();
   const read = (rows) => readFiles({ supabase, rows, openDoc, templates, linkedTemplates });
   // What a walk names as the drawing it was made from can have a newer version here by now.
-  const { data: before } = await everyRow(() => listed('id, superseded_by, created_at').not('superseded_by', 'is', null));
+  const { data: before } = await everyRow(() => listed('id, superseded_by, file_path, created_at').not('superseded_by', 'is', null));
   const withEarlier = (files) => {
     const next = new Map((before || []).map((row) => [row.id, row.superseded_by]));
+    const pathOf = new Map((before || []).map((row) => [row.id, row.file_path]));
     const byId = new Map(files.map((file) => [file.id, file]));
     for (const id of next.keys()) {
       const seen = new Set();
       let now = id;
       while (next.has(now) && !seen.has(now)) { seen.add(now); now = next.get(now); }
       if (byId.has(now)) (byId.get(now).earlierIds ||= []).push(id);
+      if (byId.has(now)) (byId.get(now).earlierPaths ||= {})[id] = pathOf.get(id);
     }
     return files;
   };
@@ -336,6 +338,7 @@ async function readFiles({ supabase, rows, openDoc, templates, linkedTemplates }
         walkDevices: handle.getMeta(WALK_DEVICES_META) || null,
         sentAt: handle.getMeta(SENT_AT_META) || null,
         arrivedIn: handle.getMeta(ARRIVED_IN_META) || null,
+        planFrom: handle.getMeta(PLAN_FROM_META) || null,
         sentToPlot: handle.getMeta(SENT_TO_PLOT_META) || null,
         sentPages: handle.getMeta(SENT_PAGES_META) || null,
         walkPages: handle.getMeta(WALK_PAGES_META) || null,

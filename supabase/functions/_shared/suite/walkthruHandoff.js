@@ -45,6 +45,8 @@ export const FILED_AS_META = 'suite.filedAs';
 export const WALK_DEVICES_META = 'suite.walkDevices';
 /** { [walk id]: { [page number]: the walk's own id for that page } }: a job file says which page of the walk each page is (sourcePages.js, cameFromWalk). */
 export const WALK_PAGES_META = 'suite.walkPages';
+/** The version of the drawing the last send brought. When it isn't this one, the crew put a plan of their own on top. */
+export const PLAN_FROM_META = 'suite.planFrom';
 /** When the last send of each walk or job was made, by its id, so an older one opened later is asked about (olderSend.js). */
 export const SENT_AT_META = 'suite.sentAt';
 /** The Project the last send put this drawing in. In another one now, somebody moved it (movedDrawings.js). */

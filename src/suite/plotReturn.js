@@ -23,7 +23,7 @@ import {
   MEASURE_SCALES_META_KEY, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects,
 } from '../utils/measure/measureScale.js';
 import { deletedJobDevices } from './walkSheets.js';
-import { ARRIVED_IN_META, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, copyKey, leftOutHere, takenSeenBy } from './walkthruHandoff.js';
+import { ARRIVED_IN_META, PLAN_FROM_META, PLOT_JOB_META, SENT_AT_META, SENT_TO_PLOT_META, copyKey, leftOutHere, takenSeenBy } from './walkthruHandoff.js';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 import { templateVersions } from './goneCategories.js';
 
@@ -160,6 +160,7 @@ export async function readReturnDocuments({ client, projectId, documentId = null
         measureScales: handle.getMeta(MEASURE_SCALES_META_KEY) || null,
         marks: handle.getByPage() || {},
         ownPages: handle.ownPages?.() || null,
+        ownPlan: Boolean(handle.getMeta(PLAN_FROM_META)) && handle.getMeta(PLAN_FROM_META) !== row.id,
         versions: templateVersions(handle, templates),
       };
     } finally {
@@ -335,13 +336,20 @@ function fieldWorkElsewhere(others) {
   return stayedWords(sum, 'Plot', sum.pages === 1 ? 'a drawing that isn’t in this Plot job' : 'drawings that aren’t in this Plot job');
 }
 
+/** The crew uploaded a version of their own of a Plot drawing. Plot keeps its Sheet, and is told (`ownPlan` on the page). */
+function ownPlanWords(sheets) {
+  const own = sheets.filter((doc) => doc.ownPlan);
+  if (!own.length) return '';
+  return own.length === 1 ? `The new plan on “${baseName(own[0].name)}” stays in Survey.` : `The new plans on ${own.length} drawings stay in Survey.`;
+}
+
 /** The manifest with the field's photos, and their files in the zip. */
 async function withFieldPhotos({ zip, manifest, documents, isSheet = () => true, labelOf, readMedia, onMediaLeftOut, used = 0, moved = '' }) {
   const keys = deviceKeys(manifest.items);
   const photos = fieldPhotos(documents, keys, labelOf);
   const sent = new Set((manifest.media || []).map((entry) => entry.mediaId));
   const media = manifest.items.flatMap((item) => [...(photos.get(keys.keyOf(item))?.values() || [])]).filter((item) => !sent.has(item.mediaId));
-  const stays = [ownPagesWords(documents), fieldWorkElsewhere(documents.filter((doc) => !isSheet(doc))), moved].filter(Boolean).join(' ');
+  const stays = [ownPlanWords(documents.filter(isSheet)), ownPagesWords(documents), fieldWorkElsewhere(documents.filter((doc) => !isSheet(doc))), moved].filter(Boolean).join(' ');
   if (!media.length) {
     if (stays) onMediaLeftOut(stays);
     return manifest;
@@ -468,6 +476,7 @@ function plotReturnAndTold({ job, documents, libraryOf = () => null, templates =
     pages.set(at.pageId, {
       pageId: at.pageId, title: baseName(doc?.name), widthPt: at.page.width, heightPt: at.page.height,
       source: { app: 'plot', ...(nativeId ? { nativeId } : {}) },
+      ...(doc?.ownPlan ? { ownPlan: true } : {}),
     });
   }
   if (!pages.size) return null;
