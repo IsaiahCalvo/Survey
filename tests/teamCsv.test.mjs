@@ -94,3 +94,15 @@ test('the words of a text file, however its letters were written', () => {
   assert.equal(textOfBytes(Buffer.from('Café, 日本', 'utf8')), 'Café, 日本');
   assert.equal(textOfBytes(Buffer.from('\ufeffCafé', 'utf8')), 'Café');
 });
+
+test('a title over the headings, blank lines, names beside addresses, and Outlook lists with line breaks', () => {
+  const read = (text) => parseInviteCsv(text);
+  assert.deepEqual(read('Hill School email list,,\r\n,,\r\nName,Email,Role\r\nAna,ana@x.io,Viewer\r\n'), { rows: [{ email: 'ana@x.io', role: 'Viewer' }], problems: [] });
+  assert.deepEqual(read('Email\r\nAna Lee <Ana@x.io>\r\n"Lee, Bo <bo@x.io>"\r\n,,\r\n').rows.map((row) => row.email), ['ana@x.io', 'bo@x.io']);
+  assert.deepEqual(read('Name,Business Address,E-mail Address\r\nAna,"1 Main St\r\nTown, NJ",ana@x.io\r\nBo,,bo@x.io\r\n'), { rows: [{ email: 'ana@x.io', role: 'Editor' }, { email: 'bo@x.io', role: 'Editor' }], problems: [] });
+  assert.deepEqual(read('Name\tEmail\n\tana@x.io\n').rows, [{ email: 'ana@x.io', role: 'Editor' }]);
+  assert.deepEqual(read('Email|Role\nana@x.io|Viewer\n').rows, [{ email: 'ana@x.io', role: 'Viewer' }]);
+  // The line it names is the line in the file, and a quote that never shuts spoils its own line only.
+  assert.match(read('Email,Role\n\n\nnobody,Editor\n').problems[0], /^Line 4: /);
+  assert.deepEqual(read('Name,Email\n5" pipe,ana@x.io\nBo,bo@x.io\n').rows.map((row) => row.email).at(-1), 'bo@x.io');
+});
