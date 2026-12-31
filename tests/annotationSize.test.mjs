@@ -24,6 +24,8 @@ test('annotation size drafts allow empty or up to three digits only', () => {
   assert.equal(sanitizeAnnotationSizeDraft('0'), '0');
   assert.equal(sanitizeAnnotationSizeDraft('100'), '100');
   assert.equal(sanitizeAnnotationSizeDraft('5.5'), null);
+  assert.equal(sanitizeAnnotationSizeDraft('2,5'), null);
+  assert.equal(sanitizeAnnotationSizeDraft('2,5', 2), '2.5', 'the way half the world types it');
   assert.equal(sanitizeAnnotationSizeDraft('-5'), null);
   assert.equal(sanitizeAnnotationSizeDraft('1e2'), null);
   assert.equal(sanitizeAnnotationSizeDraft('1000'), null);

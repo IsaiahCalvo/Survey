@@ -170,7 +170,7 @@ export default function AnnotationSizeControl({
     },
     onKeyDown: (event) => {
       if (event.key === 'Enter') event.currentTarget.blur();
-      if ((event.key === '.' && !allowsDecimals) || event.key === ',' || event.key === '-' || event.key === '+' || event.key === 'e') {
+      if ((['.', ','].includes(event.key) && !allowsDecimals) || event.key === '-' || event.key === '+' || event.key === 'e') {
         event.preventDefault();
       }
     },

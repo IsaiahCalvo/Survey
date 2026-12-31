@@ -31,6 +31,7 @@ import {
 } from '../utils/pageGrid';
 import './PageGridSettings.css';
 import { watchLightPopover } from './dismissRules.js';
+import { parseTypedNumber } from '../utils/typedNumber.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 
 export const usePageGridSettings = () => {
@@ -136,8 +137,8 @@ export function PageGridSettingsPanel({ on, toggle, phone = false, showSwitch = 
         if (value > 0 && Number.isFinite(value)) update({ customValue: value, customUnit: unit, density: 'custom' });
     };
     const commitDraft = () => {
-        const n = Number(draft);
-        if (n > 0 && Number.isFinite(n)) commitValue(n);
+        const n = parseTypedNumber(draft);
+        if (n > 0) commitValue(n);
         else setDraft(String(shownValue));
     };
     const pickPreset = (density) => {
@@ -194,7 +195,7 @@ export function PageGridSettingsPanel({ on, toggle, phone = false, showSwitch = 
                 inputMode="decimal"
                 aria-label="Grid spacing value"
                 value={draft}
-                onChange={(e) => setDraft(e.target.value.replace(/[^0-9.]/g, ''))}
+                onChange={(e) => setDraft(e.target.value.replace(/[^0-9.,]/g, ''))}
                 onBlur={commitDraft}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitDraft(); } }}
             />

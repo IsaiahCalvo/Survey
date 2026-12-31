@@ -36,8 +36,9 @@ export const widthInputText = (width) => (
  * value.
  */
 export const sanitizeAnnotationSizeDraft = (value, decimals = 0) => {
-  const raw = String(value ?? '');
   const places = decimalsOf(decimals);
+  // Half the world types 2,5, and a German phone's number keys have no dot.
+  const raw = places > 0 ? String(value ?? '').replace(',', '.') : String(value ?? '');
   const pattern = places > 0
     ? new RegExp(`^\\d{0,3}(\\.\\d{0,${places}})?$`)
     : /^\d{0,3}$/;
