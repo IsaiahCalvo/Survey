@@ -3069,7 +3069,7 @@ export default function TemplatesEditor({
                             setTplMenu((m) => (m && m.id === t.id ? null : { id: t.id, rect }));
                           }}
                           className="hub-icon-btn"
-                          aria-label="More" {...tip('More')}
+                          aria-label="More" aria-description={t.name} {...tip('More')}
                         ><Icon name="more" size={14} /></button>
                       )}
                     </div>
@@ -3357,7 +3357,7 @@ export default function TemplatesEditor({
                             aria-haspopup="menu"
                             type="button"
                             className="hub-icon-btn tpl-cat-more"
-                            aria-label="More" {...tip('More')}
+                            aria-label="More" aria-description={c.name} {...tip('More')}
                             onClick={(e) => {
                               e.stopPropagation();
                               const rect = e.currentTarget.getBoundingClientRect();
@@ -3660,7 +3660,7 @@ export default function TemplatesEditor({
                           ) : (
                             <button
                               aria-haspopup="menu"
-                              aria-label="More" {...tip('More')}
+                              aria-label="More" aria-description={r.name} {...tip('More')}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 const rect = e.currentTarget.getBoundingClientRect();
@@ -3845,7 +3845,7 @@ export default function TemplatesEditor({
                                     setTplMenu((m) => (m && m.id === t.id ? null : { id: t.id, rect }));
                                   }}
                                   className="hub-icon-btn"
-                                  aria-label="More" {...tip('More')}
+                                  aria-label="More" aria-description={t.name} {...tip('More')}
                                 ><Icon name="more" size={14} /></button>
                               )}
                             </div>
@@ -4108,7 +4108,7 @@ export default function TemplatesEditor({
                                       aria-haspopup="menu"
                                       type="button"
                                       className="templates-mobile-more"
-                                      aria-label="More" {...tip('More')}
+                                      aria-label="More" aria-description={c.name} {...tip('More')}
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         const rect = e.currentTarget.getBoundingClientRect();
@@ -4338,7 +4338,7 @@ export default function TemplatesEditor({
                                     aria-haspopup="menu"
                                     type="button"
                                     className="templates-mobile-more"
-                                    aria-label="More" {...tip('More')}
+                                    aria-label="More" aria-description={r.name} {...tip('More')}
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       const rect = e.currentTarget.getBoundingClientRect();
