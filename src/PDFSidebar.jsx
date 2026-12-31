@@ -41,6 +41,7 @@ import { DEVICE_ACTOR_ID, isDeviceDocumentId } from './services/deviceFiles.js';
 import AccountNeededNote from './sidebar/AccountNeededNote.jsx';
 import { useMobileSheetMotion } from './mobile/useMobileSheetMotion';
 import { SheetSegmented } from './mobile/SheetSegmented.jsx';
+import { slideTab, tabDirection } from './mobile/tabSlide';
 import { useSheetFocus } from './mobile/useSheetFocus';
 import { useTooltip } from './components/Tooltip';
 import { CHROME_GLYPH, RAIL_FOOT_BUTTON, RAIL_GLYPH } from './viewerShared';
@@ -745,9 +746,21 @@ const PDFSidebar = React.forwardRef(({
     ...tabs.filter((tab) => tab.id !== 'spaces' && !ANNOTATION_VIEWS.includes(tab.id) && (tab.id !== 'library' || !savedInStamp)),
     ...(annotationViews.length ? [{ id: 'annotations', label: 'Annotations', icon: 'annotations' }] : []),
   ];
-  const openHubTab = (id) => setActiveTab(id === 'annotations'
-    ? (annotationViews.includes(lastAnnotationViewRef.current) ? lastAnnotationViewRef.current : annotationViews[0])
-    : id);
+  const hubTabIds = expandedNavigationTabs.map((tab) => tab.id);
+  const openHubTabId = annotationsTabOpen ? 'annotations' : activeTab;
+  // The list slides in from the pressed side (tabSlide.js), so it starts in
+  // the press, before the tab changes.
+  const openHubTab = (id) => {
+    if (id === openHubTabId) return;
+    slideTab(hubPanelBodyRef.current, tabDirection(hubTabIds, openHubTabId, id));
+    setActiveTab(id === 'annotations'
+      ? (annotationViews.includes(lastAnnotationViewRef.current) ? lastAnnotationViewRef.current : annotationViews[0])
+      : id);
+  };
+  const openAnnotationView = (id) => {
+    slideTab(hubPanelBodyRef.current, tabDirection(annotationViews, activeTab, id));
+    setActiveTab(id);
+  };
   // RULED CHANGE 2026-09-21 (pass 7 / DESIGN-SYSTEM.md "Standard is the starting
   // height for every current phone panel"): ONE height for every tab, and it is
   // the shared Standard token. This supersedes every per-tab number that used to
@@ -1242,7 +1255,9 @@ const PDFSidebar = React.forwardRef(({
               no tab row any more - the rail beside the panel is the tabs
               (owner 2026-10-07). */}
           {(!mobileMode || mobileStandalonePanel) ? null : (
-          <div className="mobile-pdf-hub-tabs" style={{
+          <div className="mobile-pdf-hub-tabs phone-tab-line" style={{
+            '--tab-count': expandedNavigationTabs.length,
+            '--tab-at': Math.max(0, hubTabIds.indexOf(openHubTabId)),
             display: 'flex',
             borderBottom: '1px solid var(--border)',
             background: 'var(--panel-bg)',
@@ -1320,7 +1335,7 @@ const PDFSidebar = React.forwardRef(({
                     </>
                   ),
                 }))}
-                onChange={setActiveTab}
+                onChange={openAnnotationView}
               />
             </div>
           )}
