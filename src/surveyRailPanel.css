@@ -1188,16 +1188,17 @@ html[data-mobile-viewport="locked"] .survey-rail .survey-rail__marker-main .surv
 }
 
 /* The chosen answer (owner 2026-10-01): Y green, N red, N/A neutral grey,
-   each a near-white word on a small solid plate of its hue (7:1); the phone
-   sheet uses the same chips (mobileSurveyPanel.css). */
+   each Excel's own preset cell (2026-12-31, KAL-1079): bright fill, dark
+   word, a line inside the edge so nothing changes size. The phone sheet
+   uses the same chips (mobileSurveyPanel.css). */
 .survey-rail .survey-rail__answer.is-active {
   height: 18px;
   border-radius: 4px;
   font-weight: 600;
 }
-.survey-rail .survey-rail__answer.is-yes { color: var(--on-success-plate); background: var(--success-plate); }
-.survey-rail .survey-rail__answer.is-no { color: var(--on-danger-plate); background: var(--danger-plate); }
-.survey-rail .survey-rail__answer.is-na { color: var(--text-1); background: var(--border); }
+.survey-rail .survey-rail__answer.is-yes { color: var(--on-success-plate); background: var(--success-plate); box-shadow: inset 0 0 0 1px var(--success-plate-line); }
+.survey-rail .survey-rail__answer.is-no { color: var(--on-danger-plate); background: var(--danger-plate); box-shadow: inset 0 0 0 1px var(--danger-plate-line); }
+.survey-rail .survey-rail__answer.is-na { color: var(--on-neutral-plate); background: var(--neutral-plate); box-shadow: inset 0 0 0 1px var(--neutral-plate-line); }
 
 .survey-rail .survey-rail__archived {
   padding: 2px 8px 7px var(--sv-detail-indent);
@@ -1279,7 +1280,7 @@ html[data-mobile-viewport="locked"] .survey-rail .survey-rail__marker-main .surv
   background-color: var(--danger-plate) !important;
 }
 #chrome-right-host .survey-rail .survey-rail__answers > button.survey-rail__answer.is-active.is-na:not(:disabled):not([aria-disabled='true']) {
-  background-color: var(--border) !important;
+  background-color: var(--neutral-plate) !important;
 }
 
 /* The template menu sits inside the header, whose buttons opt out of the

@@ -4548,22 +4548,28 @@ const SurveySpacesRail = ({
                                                                   fontWeight: 600,
                                                                   borderRadius: '3px',
                                                                   /* Same chips as the chosen Y / N / N/A answer above
-                                                                     (owner 2026-10-01): Y green, N red, N/A neutral grey -
-                                                                     a near-white word on a solid plate of its hue. */
+                                                                     (KAL-1079): Excel's preset cells, line inside the edge. */
                                                                   background: selTone === 'good'
                                                                     ? 'var(--success-plate)'
                                                                     : selTone === 'bad'
                                                                       ? 'var(--danger-plate)'
                                                                       : selTone === 'neutral'
-                                                                        ? 'var(--border)'
+                                                                        ? 'var(--neutral-plate)'
                                                                         : 'var(--surface-3)',
                                                                   color: selTone === 'good'
                                                                     ? 'var(--on-success-plate)'
                                                                     : selTone === 'bad'
                                                                       ? 'var(--on-danger-plate)'
                                                                       : selTone === 'neutral'
-                                                                        ? 'var(--text-1)'
+                                                                        ? 'var(--on-neutral-plate)'
                                                                         : 'var(--text-3)',
+                                                                  boxShadow: selTone === 'good'
+                                                                    ? 'inset 0 0 0 1px var(--success-plate-line)'
+                                                                    : selTone === 'bad'
+                                                                      ? 'inset 0 0 0 1px var(--danger-plate-line)'
+                                                                      : selTone === 'neutral'
+                                                                        ? 'inset 0 0 0 1px var(--neutral-plate-line)'
+                                                                        : undefined,
                                                                   textAlign: 'center',
                                                                 }}
                                                               >

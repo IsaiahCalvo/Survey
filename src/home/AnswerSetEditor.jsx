@@ -32,13 +32,16 @@ const TONE_OPTIONS = [
   { value: 'bad', label: 'Red: issue' },
   { value: 'neutral', label: 'Gray: doesn\'t count' },
 ];
-const TONE_DOT = { good: 'var(--success-plate)', bad: 'var(--danger-plate)', neutral: 'var(--border-strong, var(--border))' };
-const toneDot = (tone) => (
-  <span
-    aria-hidden="true"
-    style={{ flex: 'none', width: 10, height: 10, borderRadius: '50%', background: TONE_DOT[tone] || TONE_DOT.neutral }}
-  />
-);
+const TONE_PLATE = { good: 'success-plate', bad: 'danger-plate', neutral: 'neutral-plate' };
+const toneDot = (tone) => {
+  const plate = TONE_PLATE[tone] || TONE_PLATE.neutral;
+  return (
+    <span
+      aria-hidden="true"
+      style={{ flex: 'none', width: 10, height: 10, borderRadius: '50%', background: `var(--${plate})`, boxShadow: `inset 0 0 0 1px var(--${plate}-line)` }}
+    />
+  );
+};
 
 const fieldStyle = {
   font: 'inherit', fontSize: 12, color: 'var(--ink)', background: 'transparent',

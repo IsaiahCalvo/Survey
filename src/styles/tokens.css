@@ -32,8 +32,8 @@
          --text-2. The phone header's page pill ("3 / 24") keeps white text.
      (b) Status DOTS keep green / yellow / red for synced / syncing / offline,
          because a person has to tell "working" from "broken" at a glance and
-         gold already means "selected". --success is the mockup's optional
-         muted green and appears on status dots and NOTHING else: never a
+         gold already means "selected". --success is Excel's green
+         (KAL-1079) and appears on status dots and NOTHING else: never a
          button, never a border, never text.
 
    NOT IN SCOPE, deliberately left alone:
@@ -67,8 +67,8 @@
         video's rule is literal: hover is a lighter version of the base, press
         is a darker one.
      3. TEXT-3 FAILED ON THE TOP LAYER (4.44 on surface-3). Lifted to 4.90.
-     4. --warning FAILED AS TEXT EVERYWHERE (4.17 and down). Lifted to 5.96 on
-        surface-1 while staying olive, nowhere near the gold.
+     4. --warning FAILED AS TEXT EVERYWHERE (4.17 and down). Lifted; since
+        2026-12-31 it is Excel's yellow (KAL-1079).
      5. --danger IS A FILL, NOT A LABEL: 4.05 on surface-2, 3.49 on surface-3.
         --danger-text is the label twin (4.82 at its worst) and --danger-fill
         the darkened fill that a white label may sit on (6.06).
@@ -120,7 +120,7 @@
 
    Contrast (WCAG 2.1) on surface-1, the commonest panel: text-1 13.02,
    text-2 9.30, text-3 6.45, accent 7.98, accent-light 10.40, danger-text 6.35,
-   warning 5.96. --text-disabled is 2.88 on purpose. Borders: --border 1.86
+   warning 14.6. --text-disabled is 2.88 on purpose. Borders: --border 1.86
    (decorative, under 3:1 on purpose) and --border-strong 3.44 (identifying;
    3.03 on a surface-2 card, which is the tightest surface it has to clear).
 
@@ -266,28 +266,29 @@
                                  of --accent-text. White on the plain --danger
                                  measures 3.79 and is not allowed. */
   --danger-press: #c84c49;    /* the pressed step of a --danger fill */
-  --warning: #989c4a;         /* quieter than danger, and far from the gold ·
-                                 5.96 on surface-1 where #7d803d was 4.17 */
+  /* Owner 2026-12-31 (KAL-1079): green, yellow and red are Excel's own. The
+     muted ones read as dark grey. A dot or a word on the dark app takes the
+     green and yellow of Excel's color scale; an answer chip takes Excel's
+     preset cell: bright fill, dark word, and a line in the word's colour. */
+  --warning: #ffeb84;         /* 11.58 on surface-3 */
   /* The warning's own tint, derived the same way --accent-soft and
-     --danger-soft are, rather than re-typing the olive's channels. */
-  --warning-soft: rgba(152, 156, 74, 0.14);
-  /* Status DOTS (owner amendment b). Never a button or border. */
-  --success: #548c71;
-  /* Owner 2026-10-01: a Survey checklist "Y" answer is GREEN. --success fails
-     as a word (4.45 on surface-1, 3.38 on surface-3), so the answer takes this
-     label twin, the green --danger-text is to --danger: 6.73 on surface-1,
-     5.11 on surface-3. Survey answers only. */
-  --success-text: #6fae8e;
-  /* The chosen Survey answer's chip (owner 2026-10-01: "make Y and N look as
-     polished as N/A"). N/A is a solid --border grey plate with --text-1 on it
-     (6.9:1); Y and N are the same kind of chip in their hue: an opaque plate
-     (--success 55% / --danger 52% over surface-1) with a near-white label of
-     the same hue, 7.0:1 each. Solid, so it reads the same on surface-1, -2
-     and -3. Survey answers only (phone sheet, desktop rail, archived badge). */
-  --success-plate: #39594d;
-  --on-success-plate: #eef5f1;
-  --danger-plate: #7c3b3d;
-  --on-danger-plate: #fbeceb;
+     --danger-soft are, rather than re-typing the yellow's channels. */
+  --warning-soft: rgba(255, 235, 132, 0.14);
+  --success: #63be7b;         /* a status dot. Never a button or border. */
+  --success-text: #63be7b;    /* the same green as a word · 6.09 on surface-3 */
+  /* The chosen Survey answer's chip: Excel's "Good", "Bad" and "Output"
+     cells, the same in dark and light because the chip brings its own
+     ground. Words 6.14 / 5.92 / 9.41. Survey answers only (phone sheet,
+     desktop rail, archived badge, the template's answer lists). */
+  --success-plate: #c6efce;
+  --on-success-plate: #006100;
+  --success-plate-line: #006100;
+  --danger-plate: #ffc7ce;
+  --on-danger-plate: #9c0006;
+  --danger-plate-line: #9c0006;
+  --neutral-plate: #f2f2f2;
+  --on-neutral-plate: #3f3f3f;
+  --neutral-plate-line: #7f7f7f;
   /* The destructive twin of --accent-soft, derived from --danger the same way
      (the base colour at 14-16% alpha) rather than invented: the hover wash on a
      small remove/delete control, which used to be a #3a1f1f dark-red literal.
@@ -660,14 +661,10 @@ html[data-look="suite"] {
   --on-danger: #ffffff;
   --danger-press: #b91c1c;
   --danger-soft: rgba(239, 68, 68, 0.16);
-  --danger-plate: #76292a;
-  --on-danger-plate: #fbeceb;
-  --warning: #d4a54a;
-  --warning-soft: rgba(212, 165, 74, 0.14);
-  --success: #8baa6e;
-  --success-text: #8baa6e;    /* 6.54 on a panel, 5.35 on --surface-3 */
-  --success-plate: #49573d;
-  --on-success-plate: #eef5f1;
+  --warning: #ffeb84;         /* 14.15 on a panel, 11.58 on --surface-3 */
+  --warning-soft: rgba(255, 235, 132, 0.14);
+  --success: #63be7b;
+  --success-text: #63be7b;    /* 7.44 on a panel, 6.09 on --surface-3 */
 
   --ink-ring: rgba(255, 255, 255, 0.22);
   --ink-ring-strong: rgba(255, 255, 255, 0.55);
@@ -753,14 +750,10 @@ html[data-theme="light"] {
   --on-danger: #ffffff;
   --danger-press: #b42318;
   --danger-soft: rgba(217, 45, 32, 0.10);
-  --danger-plate: #fbe4e2;
-  --on-danger-plate: #8a1c14; /* 7.66 */
-  --warning: #9a5b00;         /* 5.43 on a panel */
-  --warning-soft: rgba(154, 91, 0, 0.10);
-  --success: #1f7a4d;
-  --success-text: #1f7a4d;    /* 5.32 on a panel, 4.46 on --surface-3 */
-  --success-plate: #dcefe3;
-  --on-success-plate: #14532d; /* 7.59 */
+  --warning: #9c5700;         /* 5.56 on a panel, 4.66 on --surface-3 */
+  --warning-soft: rgba(156, 87, 0, 0.10);
+  --success: #107c41;
+  --success-text: #107c41;    /* 5.27 on a panel, 4.42 on --surface-3 */
   --status-info: #1b64c4;
 
   /* The ring that lifts a user colour off the chrome: dark on light. */

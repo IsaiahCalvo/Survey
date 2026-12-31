@@ -158,7 +158,7 @@ test('text and number items: saved answer, done, issue and Excel rule', async ()
     errorStyle: 'stop', errorTitle: 'Invalid selection', error: 'Please select Y, N, or N/A',
   });
   assert.deepEqual(excelAnswerFills(DEFAULT_ANSWER_SET), [
-    { value: 'Y', argb: 'FFCEEED0' }, { value: 'N', argb: 'FFF6C9CE' }, { value: 'N/A', argb: 'FFA6A6A6' },
+    { value: 'Y', argb: 'FFC6EFCE' }, { value: 'N', argb: 'FFFFC7CE' }, { value: 'N/A', argb: 'FFA6A6A6' },
   ]);
   const tpl = (items) => ({ modules: [{ categories: [{ checklist: items }] }] });
   assert.equal(templateHasTypedItems(tpl([pick])), false);
