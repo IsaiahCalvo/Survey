@@ -153,6 +153,10 @@ async function main() {
     return res.json();
   };
   const before = await read();
+  // The names alone, never a value: what the server has a setting for.
+  if (process.argv.includes('--names')) {
+    console.log('Names:', Object.keys(before).filter((k) => /mfa|passkey|webauthn|recovery|captcha|notif/i.test(k)).sort().join(' '));
+  }
   const emails = process.argv.includes('--emails');
   const patch = emails ? planEmailPatch(before) : planAuthPatch(before);
   const show = emails
