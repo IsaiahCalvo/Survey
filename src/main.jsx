@@ -2,6 +2,7 @@
 // First, before anything loads react-dom (KAL-954: Nightly's update-loop trace).
 import './leaveOutRefusedStores.js';
 import './keepTranslatedPageWhole.js';
+import './agreeOnKeys.js';
 import './utils/updateLoopTraceBoot';
 import './utils/randomUUIDPolyfill';
 import './utils/blobArrayBuffer';
