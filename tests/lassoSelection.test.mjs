@@ -47,9 +47,9 @@ test('lasso direction latches from the first stable horizontal move, and the men
   assert.equal(getLassoModeFromTrail([{ x: 50, y: 0 }, { x: 53, y: 10 }, { x: 60, y: 20 }]), 'window');
   assert.equal(getLassoModeFromTrail([{ x: 50, y: 0 }, { x: 52, y: 20 }]), null);
   assert.deepEqual(LASSO_KINDS.map((kind) => kind.id), ['window', 'crossing', 'fence']);
-  assert.deepEqual(LASSO_KINDS.map((kind) => kind.label), ['Fully inside', 'Touching', 'Crossed by a line']);
+  assert.deepEqual(LASSO_KINDS.map((kind) => kind.label), ['Window', 'Crossing', 'Fence']);
   assert.equal(new Set(LASSO_KINDS.map((kind) => kind.icon)).size, 3, 'each kind has its own icon');
-  assert.ok(LASSO_KINDS.every((kind) => kind.says.length > 20));
+  assert.ok(LASSO_KINDS.every((kind) => kind.says.length > 20 && kind.says.length <= 60));
 });
 
 test('touch lasso controls map to the same add, subtract, and catch state as keys', () => {

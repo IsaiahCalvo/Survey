@@ -40,6 +40,7 @@ html[data-theme='light'] .mobile-tool-sheet {
 /* One row on its own (Text alignment, while typing). */
 .mobile-tool-sheet.is-short { min-height: 0; }
 .mobile-tool-sheet.for-shape { min-height: 457px; }
+.mobile-tool-sheet.for-measure:has([data-preview='area'], [data-preview='perimeter']) { min-height: 469px; }
 .mobile-tool-sheet.for-text { min-height: 484px; }
 .mobile-tool-sheet.for-callout { min-height: 487px; }
 
@@ -871,7 +872,7 @@ html[data-theme='light'] .mobile-pdf-sheet {
   border-top: 1px solid var(--border);
 }
 
-.mobile-pdf-lasso-controls__kind { display: flex; align-items: center; }
+.mobile-pdf-lasso-controls__kind { position: relative; display: flex; align-items: center; }
 
 .mobile-pdf-lasso-controls__tick {
   display: flex;
@@ -882,7 +883,7 @@ html[data-theme='light'] .mobile-pdf-sheet {
 .mobile-pdf-lasso-controls__row[aria-checked='true'] > .mobile-pdf-lasso-controls__tick { opacity: 1; }
 
 .mobile-pdf-lasso-controls__info {
-  width: 40px;
+  width: 44px;
   height: 44px;
   flex: 0 0 auto;
   display: grid;
@@ -894,14 +895,47 @@ html[data-theme='light'] .mobile-pdf-sheet {
   border-radius: 8px;
   transition: background var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
 }
-.mobile-pdf-lasso-controls__info[aria-expanded='true'] { color: var(--accent); }
+.mobile-pdf-lasso-controls__info[aria-expanded='true'] { color: var(--text-1); }
 
-.mobile-pdf-lasso-controls p {
-  margin: 0;
-  padding: 0 12px 8px 40px;
-  color: var(--text-2);
+/* What an i says: a bubble over the row above, its point on the i. It stays in
+   the menu and moves nothing. */
+.mobile-pdf-lasso-controls__says {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 1px);
+  z-index: 1;
+  width: 236px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  color: var(--text-1);
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
   font: 400 13px/18px var(--font-ui);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--motion-menu-exit) var(--ease-in), visibility 0s var(--motion-menu-exit);
 }
+.mobile-pdf-lasso-controls__says::after {
+  content: '';
+  position: absolute;
+  right: 16px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  background: inherit;
+  border: solid var(--border-strong);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.mobile-pdf-lasso-controls__says[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--motion-menu) var(--ease-out);
+}
+.mobile-pdf-lasso-controls__spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .mobile-pdf-lasso-controls button:active { background: var(--pressed); transition: none; }
 .mobile-pdf-lasso-controls button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }

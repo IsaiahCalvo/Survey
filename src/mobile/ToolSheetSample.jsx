@@ -328,6 +328,10 @@ const onPaper = (hex, opacity) => {
   return `#${[0, 2, 4].map((i) => Math.round(255 + (parseInt(raw.slice(i, i + 2), 16) - 255) * opacity).toString(16).padStart(2, '0')).join('')}`;
 };
 
+/** Fades slowly at first and is gone at 0, so a see-through highlight still
+    shows on the drawer and an invisible one does not. */
+const seen = (opacity) => at(1 - (1 - opacity) ** 3);
+
 /** The dark drawer is near black and the light one white: which of the two an
     ink would vanish on. The styles draw the thin line in that mode only. */
 export function sampleRim(hex) {
@@ -358,9 +362,9 @@ export function SheetPreview({
   if (kind === 'stroke' || kind === 'highlight') {
     const wide = clamp(Number(width) || 1, 0.5, 50);
     const light = kind === 'highlight';
-    ink = light ? onPaper(stroke, strokeOpacity) : stroke;
+    ink = light ? onPaper(stroke, Math.max(0.5, strokeOpacity)) : stroke;
     const wave = (how) => wavePath({ width: wide, amp: light ? Math.max(8, Math.min(20, 28 - wide * 0.36)) : 24, x0: light ? 38 : 34, x1: light ? 307 : 311, pressed: how }).d;
-    body = <path data-m="ink" d={wave(pressed)} {...(pressed ? { fill: ink } : { 'data-d': wave('even'), ...line(ink, wide) })} opacity={light ? undefined : strokeOpacity} />;
+    body = <path data-m="ink" d={wave(pressed)} {...(pressed ? { fill: ink } : { 'data-d': wave('even'), ...line(ink, wide) })} opacity={light ? seen(strokeOpacity) : strokeOpacity} />;
   } else if (kind === 'eraser') {
     ink = null;
     body = <EraserSample width={width} mode={mode} />;

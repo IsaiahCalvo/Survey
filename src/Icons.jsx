@@ -1532,21 +1532,22 @@ const ICON_RENDERERS = {
     // grid units at 16px and 4 at the 12px phone strip — which sat it low and
     // made it read smaller. Its asset is now drawn centred on the grid instead,
     // so the placement scales with the glyph. Do not add a nudge back here.
-    // The three ways a lasso picks (KAL-1064): a mark inside the loop, a mark
-    // half in it, a mark a line goes through.
+    // The three ways a lasso picks (KAL-1064), drawn as CAD programs do: Window
+    // is a solid loop round a mark, Crossing a dashed loop over its edge, Fence
+    // an open dashed line through it.
     lassoInside: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
-        <ellipse cx="12" cy="12" rx="9.5" ry="8.5" stroke={color} strokeWidth="1.5" strokeDasharray="3 2.4" /><rect x="8.5" y="8.5" width="7" height="7" rx="0.78" fill={color} />
+        <path d="M2.75 13.2C2.75 8.6 5.6 6.9 9 5.2C12.6 3.4 15.6 2.3 18.4 4.2C21.6 6.4 21.9 11.4 20.2 15.2C18.4 19.2 14.2 21.25 9.8 21.25C5.4 21.25 2.75 17.6 2.75 13.2Z" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><rect x="8.75" y="9.25" width="7" height="7" rx="1.25" fill={color} />
       </svg>
     ),
     lassoTouching: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
-        <ellipse cx="9.5" cy="12" rx="7.5" ry="8" stroke={color} strokeWidth="1.5" strokeDasharray="3 2.4" /><rect x="13.5" y="8.5" width="7.5" height="7" rx="0.78" fill={color} />
+        <path d="M15.35 17.92C14.91 18.46 14.43 18.93 13.9 19.34M11.3 20.74C10.68 20.95 10.04 21.09 9.38 21.18M6.47 20.96C5.84 20.75 5.28 20.41 4.79 19.97M3.08 17.53C2.83 16.95 2.64 16.33 2.5 15.67M2.26 12.73C2.29 12 2.38 11.35 2.52 10.76M3.8 8.11C4.21 7.59 4.69 7.14 5.22 6.72M7.68 5.09C8.28 4.74 8.86 4.41 9.43 4.14M12.2 3.23C12.88 3.16 13.54 3.23 14.18 3.48M16.41 5.32C16.78 5.86 17.07 6.48 17.29 7.15" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><rect x="14.5" y="9" width="7" height="7" rx="1.25" fill={color} />
       </svg>
     ),
     lassoLine: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>
-        <path d="M3 19C7 19 6 12 11 12S17 5 21 5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeDasharray="3 2.4" /><rect x="8" y="9" width="7" height="6.5" rx="0.72" fill={color} />
+        <path d="M2.5 19C3.44 19.51 4.24 19.81 4.92 19.94M7.67 19.26C8.25 18.73 8.71 17.98 9.15 17.11M14.88 6.83C15.31 5.99 15.76 5.25 16.33 4.74M19.15 4.07C19.82 4.21 20.59 4.51 21.5 5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><rect x="8.75" y="8.75" width="6.5" height="6.5" rx="1.25" fill={color} />
       </svg>
     ),
     lassoSelect: (size, color, style, className) => renderMaskIcon(lassoSelectUrl, size, color, style, className),
