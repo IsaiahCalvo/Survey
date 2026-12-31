@@ -167,6 +167,26 @@ jobs:
           path: ios-native-out
           retention-days: 7
 
+  # The iPhone app's purchases, against Apple's own App Store testing kit
+  # (KAL-1087): the only way to try them with no Apple developer account.
+  store:
+    name: Plans bought with Apple (StoreKit test)
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: bash ios/StoreCheck/check.sh "$GITHUB_WORKSPACE/store-check-out"
+      - uses: actions/upload-artifact@v7
+        continue-on-error: true
+        if: always()
+        with:
+          name: store-check
+          path: store-check-out/store-check.log
+          retention-days: 7
+
   android:
     name: Build and launch Android app (Pixel emulator)
     runs-on: ubuntu-latest

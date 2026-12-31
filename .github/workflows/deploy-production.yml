@@ -185,6 +185,8 @@ jobs:
           agent-auth
           agent-sign-in-link
           agent-identity
+          apple-notices
+          apple-plan
           archive-purge-sweep
           company-sso
           create-checkout-session

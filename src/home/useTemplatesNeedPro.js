@@ -16,7 +16,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { PAID_TIERS, PRO_LOCK_FLAG } from '../utils/proLock.js';
 import { showToast } from '../utils/toast.js';
 import { TEMPLATES_PRO_NOTE } from './templatePersistence.js';
-import { isPurchaseUiHidden } from '../utils/accountPlatform.js';
+import { isPlansPageHidden } from '../utils/accountPlatform.js';
 import { OPEN_SETTINGS_EVENT } from './openSettings.js';
 
 /** True on a signed-in account whose plan is known and is not paid. */
@@ -34,7 +34,7 @@ export function useTemplatesPlanLocked() {
 const seePlans = () => window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } }));
 
 /** The See plans action, or null where paid plans may not be shown. */
-export const seePlansAction = () => (isPurchaseUiHidden() ? null : { label: 'See plans', onClick: seePlans });
+export const seePlansAction = () => (isPlansPageHidden() ? null : { label: 'See plans', onClick: seePlans });
 
 /** The note as a toast, before an action or when a save was turned down. */
 export function showTemplatesProNote() {

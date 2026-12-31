@@ -8,6 +8,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         window?.overrideUserInterfaceStyle = SurveyAppearancePlugin.savedStyle
+        KalvoeStore.shared.start()
         return true
     }
 
@@ -77,9 +78,38 @@ class SurveyAppearancePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
+/// The App Store for the page (src/mobile/phoneStore.js). KalvoeStore.swift
+/// does the work, the same file as in Walkthru.
+@objc(KalvoeStorePlugin)
+class KalvoeStorePlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "KalvoeStorePlugin"
+    let jsName = "KalvoeStore"
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "run", returnType: CAPPluginReturnPromise)]
+
+    override func load() {
+        Task { @MainActor [weak self] in
+            // Kept until the page listens, so a purchase that arrives first isn't lost.
+            KalvoeStore.shared.onChange = { self?.notifyListeners("change", data: [:], retainUntilConsumed: true) }
+        }
+    }
+
+    @objc func run(_ call: CAPPluginCall) {
+        let method = call.getString("method") ?? ""
+        let args = call.options["args"] as? [String: Any] ?? [:]
+        Task { @MainActor in
+            do {
+                call.resolve(try await KalvoeStore.shared.call(method, args))
+            } catch {
+                call.reject(error.localizedDescription)
+            }
+        }
+    }
+}
+
 class SurveyViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(SurveyAppearancePlugin())
+        bridge?.registerPluginInstance(KalvoeStorePlugin())
     }
 
     /// The clock is dark on a light app and light on a dark one.

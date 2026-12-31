@@ -214,6 +214,7 @@ import { isGroupButtonLit } from './utils/toolSetupStep.js';
 import { viewToggleWord } from './utils/viewCardLayout.js';
 import { pendingInviteRedirect } from './utils/pendingInvite.js';
 import { useProLock } from './hooks/useProLock.js';
+import usePhoneStore from './hooks/usePhoneStore.js';
 import { ASK_SIGN_IN_EVENT, isNativeApp } from './utils/proLock.js';
 import { formatPageTotal } from './utils/pageTotalLabel.js';
 import { requestTemplateEditor } from './home/templateEditorRequest';
@@ -1603,6 +1604,7 @@ export default function App({ devPreviewReturnTab = null }) {
   const [guestChoseSignIn, setGuestChoseSignIn] = useState(false);
   const guestJoinPending = Boolean(guestLinksEnabled && guestLinkToken && !user && !guestChoseSignIn);
   const proLocked = useProLock();
+  usePhoneStore();
   const { showAuthModal, setShowAuthModal, handleDismiss, signInReason } = useOptionalAuth({ documentOpen: activeTabId !== HOME_TAB_ID });
   const docAccountChrome = useMemo(() => ({
     user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
