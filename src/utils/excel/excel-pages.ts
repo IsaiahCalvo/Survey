@@ -1,6 +1,7 @@
 import type { Cell, Workbook, Worksheet } from "exceljs";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { anyScriptWords } from "../anyScriptWords.ts";
+import { type WordsSample, anyScriptWords } from "../anyScriptWords.ts";
+import { linePieces } from "../linePieces.js";
 import { excelColours } from "./excel-colours.ts";
 import { ruleLooks } from "./excel-rules.ts";
 import { tableLooks } from "./excel-tables.ts";
@@ -23,17 +24,16 @@ function broken(text: string, widthOf: (words: string) => number, width: number)
   const fits = (words: string) => widthOf(words) <= width;
   const lines: string[] = [];
   let line = "";
-  for (const word of text.split(" ")) {
-    const next = line ? `${line} ${word}` : word;
-    if (fits(next)) { line = next; continue; }
-    if (line) lines.push(line);
+  for (const piece of linePieces(text)) {
+    if (fits((line + piece).trimEnd())) { line += piece; continue; }
+    if (line) lines.push(line.trimEnd());
     line = "";
-    for (const letter of word) {
-      if (line && !fits(line + letter)) { lines.push(line); line = ""; }
+    for (const letter of piece) {
+      if (line && letter !== " " && !fits(line + letter)) { lines.push(line); line = ""; }
       line += letter;
     }
   }
-  return line ? [...lines, line] : lines;
+  return line ? [...lines, line.trimEnd()] : lines;
 }
 
 /** Runs of columns that fit across one page. */
@@ -100,11 +100,17 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const boldFont = await pdf.embedFont(StandardFonts.HelveticaBold);
   const plain = (text: string) => text.replace(/\s+/g, " ").trim();
-  const texts: string[] = [];
-  for (const sheet of workbook.worksheets) {
-    if (sheet.state !== "visible") continue;
+  const texts: WordsSample[] = [];
+  const looks = new Map(workbook.worksheets.filter((sheet) => sheet.state === "visible").map((sheet) => {
+    const tableLook = tableLooks(sheet), ruled = ruleLooks(sheet);
+    const lookOf = (cell: Cell) => tableLook(cell.fullAddress.row, cell.fullAddress.col);
+    return [sheet, { lookOf, ruled, isBold: (cell: Cell) => [cell.font, lookOf(cell), ruled(cell)].some((look) => look?.bold) }];
+  }));
+  for (const [sheet, { isBold }] of looks) {
     texts.push(sheet.name);
-    sheet.eachRow((row) => row.eachCell((cell) => { texts.push(plain(excelCellWords(cell))); }));
+    sheet.eachRow((row) => row.eachCell((cell) => {
+      texts.push({ text: plain(excelCellWords(cell)), cut: isBold(cell) ? "Bold" : "Regular" });
+    }));
   }
   const inAnyScript = await anyScriptWords(pdf, texts, font);
   const tooLong = () => { throw new Error(`This workbook needs more than ${maxPages} pages. Choose a smaller workbook.`); };
@@ -113,8 +119,7 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
     return pdf.addPage([792, 612]);
   };
 
-  for (const sheet of workbook.worksheets) {
-    if (sheet.state !== "visible") continue;
+  for (const [sheet, { lookOf, ruled, isBold }] of looks) {
     const reach = reachOf(sheet);
     if (!reach.row) continue;
     const columns = shownColumns(sheet, reach.column);
@@ -134,13 +139,10 @@ export async function excelPages(workbook: Workbook, maxPages: number): Promise<
       }
       return room;
     };
-    const tableLook = tableLooks(sheet);
-    const lookOf = (cell: Cell) => tableLook(cell.fullAddress.row, cell.fullAddress.col);
-    const ruled = ruleLooks(sheet);
     const place = (cell: Cell): Placed | null => {
       if (cell.isMerged && cell.master !== cell) return null;
       const text = plain(excelCellWords(cell));
-      const bold = [cell.font, lookOf(cell), ruled(cell)].some((look) => look?.bold);
+      const bold = isBold(cell);
       const room = roomOf(cell) - PAD * 2;
       return text && room > 0 ? { cell, bold, size: SIZE, words: broken(text, (line) => inAnyScript.widthOf(line, bold ? boldFont : font, SIZE), room) } : null;
     };

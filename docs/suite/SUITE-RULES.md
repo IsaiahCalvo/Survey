@@ -1012,8 +1012,11 @@ records sound: **Pause** (Resume while paused), then a red **End recording**.
 - The clock stops during a pause, and the pause is left out of the file.
 - On a phone's walk (Walkthru) Record is at the right of the bottom bar, and
   notes, media and the summary at the left. The first press starts. A press
-  while it records slides up a small card at the bottom right with the two
-  buttons. A tap outside or Back shuts the card and leaves the take running.
+  while it records unfolds two buttons over it, one after the other: Pause out
+  of the bar, then a red End from behind Pause, 225ms in all. They are stacked
+  and no wider than the Record pill, so End shows its short word (its name for
+  a screen reader stays "End recording"). A tap outside or Back folds them away
+  and leaves the take running.
 - On a computer the two buttons stand in the open, one press away.
 - Closing the window, the panel or the walk never throws a take away. Only a
   button that says Cancel does.
@@ -1058,6 +1061,8 @@ same round. Survey's icon wins unless another app's is clearly better.
 | --- | --- | --- | --- | --- |
 | Annotations | A list led by a circle, a square and a triangle | `annotations` in `src/Icons.jsx` | `markups` in `floor-rail-icons.tsx` | `annotations` in `src/shell/icons.ts` |
 | Summary | Three lines and a spark | none | `actions` in `global-workspace-rail.tsx` | none |
+| Notes, media, sound and summary of a walk: the button that opens them | Lucide `gallery-vertical-end`: a stack | none | `workspace` in `global-workspace-rail.tsx` | none |
+| Notes of a walk | Lucide `notebook-text` | none | `notes` in `global-workspace-rail.tsx` | none |
 | Pinned tools | Lucide `pin` | Built | `PinIcon` in `pinned-tools-toggle.tsx` | none |
 | Settings of a pinned tool | A box with a drawer at its foot and an arrow up | `openDrawer` in `src/Icons.jsx` | Survey's own | none |
 | Line, Arrow, Polyline, Polygon, Rectangle, Circle, Cloud | Survey's own tool glyphs | Survey's own | `public/survey-icons/tools/` | `src/shell/icons.ts` |
