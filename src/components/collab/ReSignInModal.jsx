@@ -26,6 +26,7 @@ import { useAuth } from '../../contexts/AuthContext.jsx';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import TurnstileWidget, { TURNSTILE_ENABLED } from '../TurnstileWidget';
 import { openAccountsWindow, usesAccountsPage } from '../../utils/kalvoeAccounts.js';
+import BusyLabel from '../BusyLabel.jsx';
 import './ReSignInModal.css';
 
 /**
@@ -304,9 +305,11 @@ function ReSignInForm({ isOpen, onSignedIn, onCloseDocument, prefillEmail }) {
           className="re-signin-modal__cta"
           disabled={!canSubmit}
         >
-          {recovering
-            ? (submitting ? 'Sending…' : remaining ? `Resend available in ${remaining}s` : 'Send reset link')
-            : (submitting ? 'Signing in…' : 'Sign in')}
+          <BusyLabel busy={submitting} doing={recovering ? 'Sending…' : 'Signing in…'}>
+            {recovering
+              ? (remaining ? `Resend available in ${remaining}s` : 'Send reset link')
+              : 'Sign in'}
+          </BusyLabel>
         </button>
       </form>
       <div className="re-signin-modal__secondary">

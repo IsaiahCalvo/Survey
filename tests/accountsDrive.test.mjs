@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { sheetSyncPublicBase } from '../supabase/functions/_shared/sheetSync/publicBase.js';
 import { answerAccountsDrive } from '../functions/_lib/accountsDrive.js';
 
 const at = (path, init) => new Request(`https://accounts.kalvoe.com${path}`, init);
@@ -41,4 +42,12 @@ test('nothing else is passed on', async () => {
   assert.equal(await answerAccountsDrive(at('/drive/oauth/callback/x'), { fetchImpl }), null);
   assert.equal(await answerAccountsDrive(at('/sign-in'), { fetchImpl }), null);
   assert.equal((await answerAccountsDrive(at('/drive/oauth/callback?code=a', { method: 'HEAD' }), { fetchImpl })).status, 405);
+});
+
+test('the live server comes back through accounts.kalvoe.com; a local stack and a set address keep their own', () => {
+  const live = { SUPABASE_URL: 'https://cvamwtpsuvxvjdnotbeg.supabase.co' };
+  assert.equal(sheetSyncPublicBase(live), 'https://accounts.kalvoe.com/drive');
+  assert.equal(sheetSyncPublicBase({ SUPABASE_URL: `${live.SUPABASE_URL}/` }), 'https://accounts.kalvoe.com/drive');
+  assert.equal(sheetSyncPublicBase({ SUPABASE_URL: 'http://kong:8000' }), 'http://kong:8000/functions/v1/sheet-sync');
+  assert.equal(sheetSyncPublicBase({ ...live, SHEET_SYNC_PUBLIC_URL: 'http://127.0.0.1:55321/functions/v1/sheet-sync/' }), 'http://127.0.0.1:55321/functions/v1/sheet-sync');
 });

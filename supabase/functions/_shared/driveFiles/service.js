@@ -28,6 +28,7 @@
 // sign-in of the person who linked the file, so a field tech with no
 // Microsoft account still saves back. Unlink: the linker or the owner.
 import { decryptToken, encryptToken } from '../sheetSync/tokenCrypto.js';
+import { sheetSyncPublicBase } from '../sheetSync/publicBase.js';
 import { msgraphAuthConfigFromEnv, refreshMsgraphToken } from '../sheetSync/msgraphAuth.js';
 import { folderTarget, linkItemPath, placeToken } from '../sheetSync/providers/msgraph.js';
 import { fetchWithTimeout } from '../sheetSync/providers/contract.js';
@@ -72,7 +73,7 @@ const note = (event, fields = {}) => {
 
 const tokenKey = (env) => env.SHEET_SYNC_TOKEN_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
 const msConfig = (env) => {
-  const base = (env.SHEET_SYNC_PUBLIC_URL || `${String(env.SUPABASE_URL || '').replace(/\/$/, '')}/functions/v1/sheet-sync`).replace(/\/$/, '');
+  const base = sheetSyncPublicBase(env);
   return msgraphAuthConfigFromEnv((name) => env[name], { redirectUri: `${base}/oauth/msgraph/callback` });
 };
 

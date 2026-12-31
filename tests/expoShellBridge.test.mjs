@@ -10,6 +10,7 @@ import { SHELL_FILE_RESULT_EVENT, shareThroughExpoShell } from '../src/mobile/ex
 import { installNativeDownloadShim } from '../src/mobile/nativeDownloadShim.js';
 import { CONSENT_RETURN_EVENT, installNativeDeepLinks } from '../src/mobile/nativeDeepLinks.js';
 import { createLinkedIdentityActions } from '../src/utils/linkedIdentities.js';
+import { nativeShellAuth, signedAnswerToLink } from '../src/utils/nativeOAuthSession.js';
 
 globalThis.FileReader ??= class {
   readAsDataURL(blob) {
@@ -152,6 +153,48 @@ test('linking Google in the phone app uses the sign-in sheet and keeps the new s
   await createLinkedIdentityActions(auth, () => 'https://web').linkGoogleAccount();
   assert.equal(seen.options.redirectTo, 'https://web');
   assert.equal('skipBrowserRedirect' in seen.options, false);
+});
+
+test('linking in the phone app adds the signed answer to the account; a code is never traded', async () => {
+  const START = 'https://cvamwtpsuvxvjdnotbeg.supabase.co/auth/v1/authorize?provider=google&redirect_to=exp%3A%2F%2Fback';
+  const win = { __surveyNativeShell: { oauthSession: true, oauthRedirectTo: 'exp://back', consentPages: true, kalvoeSignIn: true }, ReactNativeWebView: { postMessage() {} } };
+  const run = async (answer, error = null) => {
+    const seen = { linked: [], older: 0 };
+    const auth = {
+      linkIdentity: async (given) => {
+        if (given.token) { seen.linked.push(given); return { error }; }
+        seen.older += 1;
+        return { data: { url: 'https://accounts.google.com/o' }, error: null };
+      },
+    };
+    await createLinkedIdentityActions(auth, () => 'https://web', {
+      shellAuth: () => nativeShellAuth(win),
+      openSession: async () => ({ cancelled: true }),
+      askSheet: (page) => signedAnswerToLink({
+        ...page,
+        win,
+        createSignInClient: () => ({ auth: { signInWithOAuth: async () => ({ data: { url: START } }) } }),
+        openSession: async (url) => {
+          seen.asked = new URL(url);
+          return answer(seen.asked.searchParams.get('app_state'));
+        },
+      }),
+    }).linkGoogleAccount();
+    return seen;
+  };
+  const good = await run((state) => ({ url: `exp://back?id_token=t&state=${state}` }));
+  assert.equal(good.asked.origin, 'https://accounts.kalvoe.com');
+  assert.equal(good.asked.searchParams.get('app_only'), '1');
+  assert.equal(good.linked[0].token, 't');
+  assert.equal(good.older, 0);
+  for (const closed of [() => ({ cancelled: true }), (state) => ({ url: `exp://back?error=access_denied&state=${state}` })]) {
+    assert.deepEqual((({ linked, older }) => ({ linked, older }))(await run(closed)), { linked: [], older: 0 });
+  }
+  for (const other of [
+    (state) => ({ url: `exp://back?code=c&state=${state}` }), () => ({ url: 'exp://back?id_token=t&state=other' }),
+    (state) => ({ url: `exp://back?error=server_error&state=${state}` }),
+  ]) assert.deepEqual((({ linked, older }) => ({ linked, older }))(await run(other)), { linked: [], older: 1 });
+  await assert.rejects(run((state) => ({ url: `exp://back?id_token=t&state=${state}` }), Object.assign(new Error('taken'), { code: 'identity_already_exists' })), /taken/);
 });
 
 test('the shell tells the page it saves files and opens consent pages', () => {

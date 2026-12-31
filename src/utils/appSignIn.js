@@ -7,12 +7,13 @@
 
 import { hex, secret, sha256 } from './signInSecrets.js';
 
-/** `start` is a sign-in address on accounts.kalvoe.com. An answer with a code, the older way, can still come back. */
-export async function askForSignedAnswer(start) {
+/** `start` is a sign-in address on accounts.kalvoe.com. An answer with a code, the older way, can still come back, unless `only` is set. */
+export async function askForSignedAnswer(start, { only = false } = {}) {
   const nonce = secret();
   const state = secret();
   const url = new URL(start);
   url.searchParams.set('app_state', state);
   url.searchParams.set('app_nonce', hex(await sha256(nonce)));
+  if (only) url.searchParams.set('app_only', '1');
   return { url: url.toString(), state, nonce };
 }

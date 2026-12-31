@@ -2,25 +2,19 @@
 // It finishes the sign-in and opens the page they started from.
 import { useEffect, useRef } from 'react';
 import { supabase } from '../supabaseClient';
-import { kalvoeSignInStart } from '../utils/signInStart.js';
 import { Waiting } from './AccountsApp.jsx';
-import { finishProviderSignIn } from './providerSignIn.js';
+import { olderWayAddress } from './olderWay.js';
+import { finishProviderSignIn, linkProblemAddress } from './providerSignIn.js';
 
 async function finish() {
   const next = await finishProviderSignIn({
     location: window.location, storage: window.sessionStorage, auth: supabase.auth,
   });
   if (next.goTo) return next.goTo;
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: next.retry,
-    options: {
-      redirectTo: next.back,
-      skipBrowserRedirect: true,
-      ...(next.retry === 'azure' ? { scopes: 'email' } : {}),
-    },
+  return olderWayAddress(next).catch((error) => {
+    if (next.link) return linkProblemAddress(next.retry, next.back, 'failed');
+    throw error;
   });
-  if (error || !data?.url) throw error || new Error('No sign-in address');
-  return kalvoeSignInStart(data.url);
 }
 
 export default function ProviderReturn() {
@@ -31,5 +25,5 @@ export default function ProviderReturn() {
     started.current = true;
     finish().catch(() => '/sign-in?error=server_error').then((address) => window.location.replace(address));
   }, []);
-  return <Waiting words="Signing you in…" />;
+  return <Waiting words="Checking your sign-in…" />;
 }
