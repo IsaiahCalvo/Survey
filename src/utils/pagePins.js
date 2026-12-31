@@ -13,6 +13,8 @@
  * Survey goes past Drawboard in one place: a pin can be dragged.
  */
 
+import { pinSpot } from './pinTurns.js';
+
 export const PIN_TOOL_ID = 'pin';
 export const PIN_SIZE = 26;
 
@@ -114,6 +116,7 @@ export function pinFromComment(comment) {
     pageNumber: comment.pageNumber,
     x: Number(pin.x) || 0,
     y: Number(pin.y) || 0,
+    turnBy: pin.turnBy || 0,
     authorId: comment.authorId,
     body: comment.body,
     createdAt: comment.createdAt,
@@ -195,8 +198,9 @@ export function pagePointFromClient(rect, clientX, clientY, pageWidth, pageHeigh
 export function pinPlacement(pin, pageWidth, pageHeight) {
   const w = Number(pageWidth) || 1;
   const h = Number(pageHeight) || 1;
+  const spot = pinSpot(pin, w, h);
   return {
-    left: `${(Math.min(w, Math.max(0, pin.x)) / w) * 100}%`,
-    top: `${(Math.min(h, Math.max(0, pin.y)) / h) * 100}%`,
+    left: `${(Math.min(w, Math.max(0, spot.x)) / w) * 100}%`,
+    top: `${(Math.min(h, Math.max(0, spot.y)) / h) * 100}%`,
   };
 }

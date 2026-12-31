@@ -13,19 +13,19 @@ async function plan(walls) {
   return pdf.save();
 }
 
-async function jobFile({ id, name, pages, devices, photo }) {
+async function jobFile({ id, name, pages, devices, photo, app = 'plot' }) {
   const zip = new JSZip();
   zip.file('package.json', JSON.stringify({
-    format: 'kalvoe.job', version: 1, sourceApp: 'plot', exportedAt: new Date().toISOString(),
-    job: { suiteJobId: id, name, source: { app: 'plot', nativeId: id } },
-    pages: pages.map(({ pageId, title }) => ({ pageId, file: `pages/${pageId}.pdf`, pageIndex: 0, widthPt: 1224, heightPt: 792, floor: pageId.slice(-1), title, source: { app: 'plot', nativeId: `${id}:${pageId}` } })),
-    items: devices.map((device) => ({ suiteId: device.id, tag: device.tag, library: { categoryName: 'Door' }, pageId: device.pageId, position: { x: device.x, y: device.y }, floor: device.pageId.slice(-1), mediaIds: device.photo ? [photo] : [], source: { app: 'plot', nativeId: device.id, version: 1 } })),
+    format: 'kalvoe.job', version: 1, sourceApp: app, exportedAt: new Date().toISOString(),
+    job: { suiteJobId: id, name, source: { app, nativeId: id } },
+    pages: pages.map(({ pageId, title, walk }) => ({ pageId, file: `pages/${pageId}.pdf`, pageIndex: 0, widthPt: 1224, heightPt: 792, floor: pageId.slice(-1), title, ...(walk ? { plan: { walk } } : {}), source: { app, nativeId: `${id}:${pageId}` } })),
+    items: devices.map((device) => ({ suiteId: device.id, tag: device.tag, library: { categoryName: 'Door' }, pageId: device.pageId, position: { x: device.x, y: device.y }, floor: device.pageId.slice(-1), mediaIds: device.photo ? [photo] : [], source: { app, nativeId: device.id, version: 1 } })),
     annotations: [],
-    media: devices.filter((device) => device.photo).map((device) => ({ mediaId: photo, kind: 'photo', file: `media/${photo}.jpg`, capturedAt: '2026-12-01T10:04:00.000Z', suiteId: device.id, source: { app: 'plot', nativeId: photo } })),
+    media: devices.filter((device) => device.photo).map((device) => ({ mediaId: photo, kind: 'photo', file: `media/${photo}.jpg`, capturedAt: '2026-12-01T10:04:00.000Z', suiteId: device.id, source: { app, nativeId: photo } })),
   }));
   zip.file('library.json', JSON.stringify([{ entryId: 'plot-category:Door', kind: 'category', name: 'Door', scope: 'mine' }]));
   for (const page of pages) zip.file(`pages/${page.pageId}.pdf`, page.bytes);
-  zip.file(`media/${photo}.jpg`, JPG);
+  if (photo) zip.file(`media/${photo}.jpg`, JPG);
   return { name: `${name}.kvjob`, mimeType: 'application/zip', buffer: await zip.generateAsync({ type: 'nodebuffer' }) };
 }
 
@@ -104,6 +104,42 @@ test('one job, sent again by another person in the Project', async ({ browser })
     await expect(older).toBeVisible({ timeout: 60_000 });
     await older.click();
     await expect(devicesShown(owner)).toHaveCount(3, { timeout: 30_000 });
+  } finally {
+    await admin.from('documents').delete().like('name', `${name}%`);
+  }
+});
+
+// The walk's plan sits half as big inside Plot's title block. Where a comment was on the plan, it still is.
+test('page comments follow the plan from the walk’s drawing to the Plot sheet', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const admin = adminClient();
+  const name = `Clinic ${randomUUID().slice(0, 6)}`;
+  const [walkId, jobId] = [randomUUID(), randomUUID()];
+  const devices = [{ id: randomUUID(), tag: 'D-1-01', pageId: 'P01', x: 0.3, y: 0.4 }, { id: randomUUID(), tag: 'D-1-02', pageId: 'P01', x: 0.6, y: 0.4 }];
+  const box = { x: 0.1, y: 0.25, width: 0.5, height: 0.5 };
+  const placed = devices.map((device) => ({ ...device, x: box.x + device.x * box.width, y: box.y + device.y * box.height }));
+  const rows = async () => (await admin.from('documents').select('id, name, user_id, superseded_by').like('name', `${name}%`)).data;
+  const comments = async (documentId) => (await admin.from('mark_comments').select('body, page_number, pin_x, pin_y, thread_id').eq('document_id', documentId).order('body')).data;
+  try {
+    const page = await (await browser.newContext()).newPage();
+    await page.addInitScript(() => { localStorage.setItem('survey.flag.document-versions', '1'); localStorage.setItem('survey.flag.mark-comments', '1'); });
+    await signIn(page, E2E_ACCOUNTS.owner);
+    await addJob(page, await jobFile({ app: 'walkthru', id: walkId, name, devices, pages: [{ pageId: 'P01', title: 'First Floor', bytes: await plan([[100, 100, 800, 500]]) }] }), '2 devices added with the E2E Doors template.');
+    const [walked] = await rows();
+    const thread = { document_id: walked.id, page_number: 1, author_id: walked.user_id };
+    const { data: [start], error } = await admin.from('mark_comments').insert({ ...thread, body: 'Door sticks', pin_kind: 'comment', pin_x: 400, pin_y: 200 }).select('id');
+    expect(error).toBeNull();
+    expect((await admin.from('mark_comments').insert({ ...thread, body: 'Seen it', thread_id: start.id })).error).toBeNull();
+
+    const sheet = { pageId: 'P01', title: 'First Floor', walk: { page: 'walkthru:first', box, widthPt: 1224, heightPt: 792 }, bytes: await plan([[222, 248, 400, 250]]) };
+    await addJob(page, await jobFile({ id: jobId, name, pages: [sheet], devices: placed }), '1 drawing updated');
+    const now = await rows();
+    const [current] = now.filter((row) => !row.superseded_by);
+    expect(now.map((row) => row.superseded_by)).toContain(current.id);
+    await expect.poll(async () => (await comments(current.id)).length, { timeout: 30_000 }).toBe(2);
+    const [door, reply] = await comments(current.id);
+    expect([door.body, door.page_number, Math.round(door.pin_x * 10) / 10, Math.round(door.pin_y * 10) / 10]).toEqual(['Door sticks', 1, 322.4, 298]);
+    expect([reply.body, Boolean(reply.thread_id)]).toEqual(['Seen it', true]);
   } finally {
     await admin.from('documents').delete().like('name', `${name}%`);
   }

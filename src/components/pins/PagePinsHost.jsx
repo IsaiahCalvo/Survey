@@ -738,7 +738,7 @@ export default function PagePinsHost({
       const { id, pageNumber, x, y } = event.detail || {};
       const before = getPagePinsState().comments.find((c) => c.id === id);
       if (!before?.pin) { setPagePinsState({ moving: null }); return; }
-      applyLocal({ ...before, pageNumber, pin: { ...before.pin, x, y } });
+      applyLocal({ ...before, pageNumber, pin: { ...before.pin, x, y, turn: null, turnBy: 0 } });
       setPagePinsState({ moving: null });
       try {
         applyLocal(await updatePagePin(supabase, { commentId: id, pageNumber, x, y }));

@@ -533,7 +533,7 @@ import { usePageOperations } from './hooks/usePageOperations.js';
 import { applySheetMoveSaves, applySheetMovesToPageState, planSheetFixes, readSheetNotes, sheetKeys, sheetNote, writeSheetNotes } from './utils/pageRecordsMarkSheets.js';
 import { IDLE_REMOTE_PDF_STATE, PAGE_OP_BLOCKED_MESSAGE, PAGE_OP_SYNC_FLAG, clearedPdfVersion, isPageOpBlocked, newPdfVersionToken, framePageChanges, noteFramePageChanges, operationRewritesPdf, pendingPdfVersion, reframeMarks, reframeSurveyMarkers, remotePdfLoaded, remotePdfVersionStep, savedPdfVersion, splitFramePageChanges, notedMarksOnPages, marksInDeletedSlices, stampableOperation } from './utils/pageOpSync.js';
 import { usePageViewDocument } from './hooks/usePageViewDocument.js';
-import { getPageViewBase, pageViewRecords } from './utils/pageViewDocument.js';
+import { getPageViewBase, pageViewRecords, pageViewTurns } from './utils/pageViewDocument.js';
 import { identifyPageRecords, PAGE_RECORDS_FLAG, PAGE_RECORDS_META_KEY, isIdentityPageRecords, newPageRecordsRev, normalizePageRecords, pageRecordsBaseSha, pageRecordsFitBase, pageRecordsToOperations, pageRecordsValue, resolveIncomingPageRecords } from './utils/pageRecords.js';
 import { SUITE_PAGE_LOCATIONS_META_KEY } from './suite/waitingDevices.js';
 import { mutatePdfPagesOffThread } from './utils/pdfPageMutationOffThread.js';
@@ -24009,8 +24009,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   useLayoutEffect(() => {
     if (!commentDocumentId || !pdfDoc) return;
     const sha = pageRecordsBase() ? pageRecordsRef.current.loadedSha.get(getPageViewBase(pdfDoc)) : null;
+    const keys = commentSheetKeys(pageViewRecords(pdfDoc), sha);
     setCommentSheets(commentDocumentId, {
-      keys: commentSheetKeys(pageViewRecords(pdfDoc), sha),
+      keys,
+      turns: keys && pageViewTurns(pdfDoc),
       // Not before the saved page list shows: an old comment would be tied to
       // the sheet that had its number in the file, for good.
       settled: pagesSettled && pageListReadFor === getPageViewBase(pdfDoc),

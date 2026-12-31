@@ -30,6 +30,7 @@ import {
   NO_PROJECT,
   SENT_AT_META,
   WALK_DEVICES_META,
+  WALK_PAGES_META,
   SUITE_PAGE_LOCATIONS_META_KEY,
   buildPageLocationsMeta,
   buildWalkMarkers,
@@ -522,11 +523,13 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   const walkNodes = (id, columns, only = (query) => query) => inParts(() => only(db.from('nodes').select(columns).eq('walkthrough_id', id)));
   // A device named after another node may be a copy of one that is gone.
   const named = Boolean(walks[0].copied_from) || nodes.some((node) => node.suite_device_id && node.suite_device_id !== node.id);
-  const [firstNodes, goneHere, everyFirst] = await Promise.all([
+  const [firstFloors, firstNodes, goneHere, everyFirst] = await Promise.all([
+    walks[0].copied_from ? optionalRows(() => db.from('floors').select('id, copied_from').eq('walkthrough_id', walkthroughId).not('copied_from', 'is', null)) : [],
     walks[0].copied_from ? optionalRows(() => walkNodes(walkthroughId, 'id, copied_from', (query) => query.not('copied_from', 'is', null))) : [],
     named ? optionalRows(() => walkNodes(walkthroughId, 'id, suite_device_id, created_at, deleted_at', (query) => query.not('deleted_at', 'is', null))) : [],
     named && walks[0].copied_from ? optionalRows(() => walkNodes(walks[0].copied_from, 'id, suite_device_id, created_at, deleted_at')) : [],
   ]);
+  for (const { id, copied_from: from } of firstFloors) Object.assign(floors.find((floor) => floor.id === id) || {}, { copied_from: from });
   const firstOf = new Map(firstNodes.map((n) => [n.id, n.copied_from]));
   const copied = new Set(firstOf.values());
   const goneNames = nameNodeCopies({
@@ -657,6 +660,18 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   };
 }
 
+/**
+ * The walk's own id for each page of a drawing here, by its page number here. It is the id Walkthru's job file
+ * gives the page, so Plot knows a page it has from the same walk (KAL-1055).
+ */
+function walkPagesOf(floor, part, pageIndexes) {
+  const count = floor.nativeIds?.length || pageIndexes?.length || (isPicture(floor.asset) ? 1 : Number(floor.page_count ?? floor.asset?.page_count) || 0);
+  const idOf = (page) => (floor.nativeIds ? floor.nativeIds[page - 1] : `${floor.copied_from || floor.id}:${pageIndexes ? pageIndexes[page - 1] : page - 1}`);
+  const pages = part.pages || Array.from({ length: count }, (_, index) => [index + 1, index + 1]);
+  const ids = pages.map(([from, to]) => [to, idOf(from)]).filter(([, id]) => id);
+  return ids.length ? Object.fromEntries(ids) : null;
+}
+
 /** The file name a walk's (or job's) drawing takes in the Project. */
 export function pdfName(walkName, floor, floorCount) {
   const base = String(walkName || 'Walkthru walk').trim();
@@ -703,7 +718,8 @@ async function savedTurns({ blob, floorId, assetId, pageOrder, plainPdf = async 
  * PDF before Survey imports it, remapping each node's `page_index` and
  * `pageLocations` to its 0-based index in the assembled PDF (#1755, #1875,
  * #1906, #1907). Hidden pages' locations are dropped so they cannot collide
- * with shifted visible pages. Returns `{ blob, nodes, pageLocations }`
+ * with shifted visible pages. Returns `{ blob, nodes, pageLocations }`, and
+ * `pageIndexes`, the walk's index of each page, when the pages changed;
  * unchanged when the floor's page order matches the original PDF.
  */
 export async function applyWalkFloorPageOrder({
@@ -869,7 +885,7 @@ export async function applyWalkFloorPageOrder({
       ...(Object.prototype.hasOwnProperty.call(loc, 'pageIndex') ? { pageIndex: mapped } : {}),
     });
   }
-  return { blob: outBlob, nodes: remappedNodes, pageLocations: remappedPageLocations };
+  return { blob: outBlob, nodes: remappedNodes, pageLocations: remappedPageLocations, pageIndexes: [...pageIndexMap].sort((a, b) => a[1] - b[1]).map(([index]) => index) };
 }
 
 /**
@@ -1190,6 +1206,7 @@ async function sendDrawings({
       const hasNodes = floorNodes.length > 0;
       const hasMarkups = Boolean(importMarkups && markups?.length);
       const plotPages = walk.walk?.id && Array.isArray(floor.plotPages) ? floor.plotPages : [];
+      const ofWalk = (!walk.source || walk.source === 'Walkthru') && walk.walk?.id && !plotPages.length && !part.document?.plotJob && floor.cameFrom?.app !== 'survey' ? walkPagesOf(floor, part, ordered.pageIndexes) : null;
       const pageSize = hasNodes || hasMarkups || plotPages.length ? await pageSizes(floorBlob) : null;
       let outlineFor = null;
       if (hasNodes && outlines) {
@@ -1213,7 +1230,7 @@ async function sendDrawings({
       totals.documents.push(landed);
       // Goes on while the next drawing is uploaded. Nothing in it counts on the drawings before it.
       const fill = async () => {
-        if (hasNodes || hasPageLocations || maySayPlace || hasMarkups || plotPages.length || homes?.size) {
+        if (hasNodes || hasPageLocations || maySayPlace || hasMarkups || plotPages.length || homes?.size || ofWalk) {
           const handle = await openNow(doc.id);
           let offThePage = null;
           try {
@@ -1302,6 +1319,10 @@ async function sendDrawings({
               const before = handle.getMeta?.(WALK_DEVICES_META);
               const { devices } = jobDevices({ before: before?.[walk.walk.id], nodes: floorNodes, markers: handle.getSurveyMarkers?.(), jobIds, jobNodes });
               if (devices) handle.setMeta(WALK_DEVICES_META, { ...before, [walk.walk.id]: devices });
+            }
+            if (ofWalk && typeof handle.setMeta === 'function') {
+              const { [walk.walk.id]: before, ...others } = handle.getMeta?.(WALK_PAGES_META) || {};
+              if (JSON.stringify(before) !== JSON.stringify(ofWalk)) handle.setMeta(WALK_PAGES_META, { ...others, [walk.walk.id]: ofWalk });
             }
             // A walk read straight from Walkthru is as it is now.
             if (walk.walk?.id && typeof handle.setMeta === 'function') handle.setMeta(SENT_AT_META, { ...handle.getMeta?.(SENT_AT_META), [walk.walk.id]: walk.sentAt || new Date().toISOString() });

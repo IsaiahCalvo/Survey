@@ -59,6 +59,13 @@ test('a page with no device on it is known by its title and the job that sent it
   assert.equal(longer.moved.drawings.length, 1, 'a page whose title ends the same is another page');
 });
 
+test('a drawing made here with nothing on it is known by the page Plot says it started as', async () => {
+  const job = { source: 'Plot', walk: { id: 'j', name: 'Harbor' }, floors: [{ ...floor('B02 Lobby'), startedAs: 'd2:1' }] };
+  const one = { files: [], device: null, name: 'Lobby.pdf' };
+  assert.deepEqual((await look({ ...one, job })).moved?.drawings.map(({ id }) => id), ['d2']);
+  assert.equal((await look({ ...one, job: { ...job, floors: [floor('B02 Lobby')] } })).moved, null);
+});
+
 test('with every drawing here nothing else is opened', async () => {
   assert.deepEqual(await look({ files: [file('First', 'a'), file('Second', 'b')] }), { moved: null, opened: 0 });
   assert.deepEqual(await look({ files: [file('First', 'a')], name: 'Tower.pdf' }), { moved: null, opened: 0 });

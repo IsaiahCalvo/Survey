@@ -21,6 +21,7 @@ import { plainPdfBytes } from '../utils/plainPdf.js';
 import { everyRow } from '../../supabase/functions/_shared/suite/everyRow.js';
 import { freeFileName } from './projectFileName.js';
 import { PLOT_FIELD_MARK, PLOT_MARK_PIECE } from './jobReturn.js';
+import { pageSentAs } from './sourcePages.js';
 
 const pdfBase = (name) => String(name || '').trim().replace(/\.pdf$/i, '');
 const SHEET_NUMBER = /^[A-Z]{1,3}\d{1,3}(?:\.\d+)?(?=\s|$)/i;
@@ -218,9 +219,10 @@ export const walkMarksOn = (floor) => new Set((floor?.markups || []).map(({ mark
  * The file each sheet came from, for a sheet no name finds: "High School 1" in
  * the walk is "B02 High School 1 — Basement" in the Plot job made from it. Its
  * devices tell: most of the devices of each must be on the other, all on one
- * page. Then its marks do. Another Plot job's file is never taken.
+ * page. Then its marks do, then the page of a drawing made here that it started
+ * as. Another Plot job's file is never taken.
  *
- * A page with neither goes by its name: the pairs found say what the walk's
+ * A page with none of these goes by its name: the pairs found say what the walk's
  * files start with, and the sheet has the title its page had there.
  */
 async function filesOfTheWalk({ sheets, files, readMarks, jobId, titleOf }) {
@@ -250,6 +252,7 @@ async function filesOfTheWalk({ sheets, files, readMarks, jobId, titleOf }) {
   }).filter(({ most }) => most));
   // Plot sends back only the marks it can draw, so one of the walk's own is enough.
   take(pairBy(walkMarksOn, ({ markPages }) => new Set(Object.keys(markPages || {}))));
+  take(sheets.map(({ floor }) => ({ floor, file: pageSentAs(floor?.startedAs, left().map((one) => ({ ...one, id: one.file.id })))?.file.file })).filter(({ file }) => file));
 
   const starts = new Set([...out].flatMap(([floor, file]) => {
     const [title, name] = [titleOf(floor), pdfBase(file.name).toLowerCase()];
@@ -382,10 +385,12 @@ export async function openJobSheets({ supabase, projectId, jobId = null, jobName
     // A file that can't be read is treated as changed: the new sheet goes in
     // as its next version and nothing on the old one is lost.
     const inTheJob = called.get(document.id);
+    // A drawing that went out from here and first comes back: the name it had then says if the crew renamed it since.
+    const went = ofTheWalk.get(floor) === document ? (await readMarks(document.id)).sentPages?.name : null;
     const old = (inTheJob?.renamed ? inTheJob.name : document.name) === name ? await readFile(document.file_path).catch(() => null) : null;
     return {
       document, same: Boolean(old) && await sameDrawing(await bytesOf(old), await bytesOf(blob), loadPdfLib),
-      ...(inTheJob?.renamed ? { keepName: document.name } : {}),
+      ...(inTheJob?.renamed || crewNamed({ name: document.name, filedAs: went }) ? { keepName: document.name } : {}),
     };
   };
 }

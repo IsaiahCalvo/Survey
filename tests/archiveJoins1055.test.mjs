@@ -111,6 +111,12 @@ test('a page with nothing on it comes back by its whole title and the job that s
   assert.equal((await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk: job, here: live })).here, live, 'one is here already');
 });
 
+test('a drawing made here with nothing on it comes back from Archive by the page Plot says it started as', async () => {
+  const job = { source: 'Plot', walk: { id: 'j1', name: 'Harbor' }, floors: [{ name: 'B02 Lobby', nodes: [], startedAs: 'old:1' }] };
+  const s = store({ old: { archivedAt: at, name: 'Lobby.pdf' }, other: { archivedAt: at, name: 'Yard.pdf' } });
+  assert.deepEqual((await bringFromArchive({ ...s, projectId: 'p', userId: 'me', walk: job, here: files() })).names, ['Lobby.pdf']);
+});
+
 test('an older send of what is in Archive is asked about before anything is restored', async () => {
   const s = store({ old: { archivedAt: at, devices: ['cam-1', 'cam-2'], sentBy: 'w1' } });
   const from = { ...s, projectId: 'p', userId: 'me', here: files([]) };

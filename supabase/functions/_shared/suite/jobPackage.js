@@ -45,6 +45,17 @@ function walkPageBox(walk) {
   return { box: { x, y, width, height }, widthPt, heightPt, ...(turn ? { turn } : {}), ...([0, 90, 180, 270].includes(walk.rotate) ? { rotate: walk.rotate } : {}) };
 }
 
+/**
+ * The drawing here that a Plot sheet's plan started as, "<document id>:<page>" as surveyJobExport.js named it: sent to
+ * Plot itself, or through a walk. A walk's own page is "walkthru:<page>": the same walk may have made a drawing here.
+ * Null for another sheet.
+ */
+function pageStartedHere(walk) {
+  const page = clean(walk?.page) || '';
+  const [, own] = /^survey:(.+)$/.exec(page) || [];
+  return clean(walk?.fromSurvey) || own || (/^walkthru:./.test(page) ? page : null);
+}
+
 function parseJson(text, what) {
   try {
     return JSON.parse(text);
@@ -224,6 +235,8 @@ export function jobToWalk(manifest, library = []) {
     for (const page of pages) {
       const nativeId = clean(page.source?.nativeId);
       const onSheet = walkPageBox(page.plan?.walk);
+      const startedAs = pageStartedHere(page.plan?.walk);
+      if (startedAs) floorFor(page).startedAs ??= startedAs;
       (floorFor(page).plotPages ??= []).push({
         pageNumber: pageInFile.get(page) + 1,
         pageId: clean(page.pageId),
