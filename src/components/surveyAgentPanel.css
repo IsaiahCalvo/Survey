@@ -197,7 +197,7 @@
 }
 .survey-agent__changes ul { margin: 0; padding: 0; list-style: none; flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .survey-agent__changes li { display: flex; gap: 6px; align-items: flex-start; color: var(--text-2); }
-.survey-agent__changes li > svg { flex: none; margin-top: 3px; color: var(--success-text, #6fae8e); }
+.survey-agent__changes li > svg { flex: none; margin-top: 3px; color: var(--success-text, #63be7b); }
 .survey-agent__changes.is-undone li { text-decoration: line-through; color: var(--text-3); }
 .survey-agent__changes.is-undone li > svg { color: var(--text-3); }
 .survey-agent__undo {
