@@ -4825,7 +4825,7 @@ export default function App({ devPreviewReturnTab = null }) {
                   "Favorites toolbar" button beside its own top-right tools.
                   First in the cluster, so it carries data-toolbar-export:
                   the tool bar's plan keeps clear of the cluster's left edge. */}
-              {pinnedToolsEnabled && (
+              {pinnedToolsEnabled && !textViewOnly && (
                 <button
                   type="button"
                   data-toolbar-export="true"
@@ -6959,7 +6959,8 @@ export default function App({ devPreviewReturnTab = null }) {
                 </div>
               );
             })}
-            {pinnedToolsEnabled && isViewerVisible && (
+            {/* Someone who can only look has no use for a bar of tools (KAL-1076). */}
+            {pinnedToolsEnabled && isViewerVisible && !textViewOnly && (
               <PinnedToolsDock api={bottomToolbarApi} tip={chromeTip} phone={isMobileViewer} />
             )}
             {spotlightEnabled && isViewerVisible && <SpotlightOverlay phone={isMobileViewer} />}

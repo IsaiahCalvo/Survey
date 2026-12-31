@@ -40,7 +40,7 @@ test('viewer can open the shared document but cannot edit it', async ({ page }) 
   await signIn(page, E2E_ACCOUNTS.viewer);
   await openSampleDocument(page);
   await expect(viewOnlyBanner(page).first()).toBeVisible();
-  await expect(page.getByText("You have view-only access to this document.", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("You can look through everything, but you can't change it.", { exact: false }).first()).toBeVisible();
 
   // The server enforces it too: with the session the UI sign-in produced, a
   // write to the document matches no row (RLS) and changes nothing.
