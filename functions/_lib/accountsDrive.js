@@ -2,8 +2,8 @@
 // Drive comes back here from Microsoft's or Google's page, so a person never
 // sees the server's own address. The server (supabase/functions/sheet-sync)
 // does the work; this only passes the visit on and sends the person where it
-// says to go next. The server uses this address once its SHEET_SYNC_PUBLIC_URL
-// is https://accounts.kalvoe.com/drive.
+// says to go next. The live server uses this address
+// (supabase/functions/_shared/sheetSync/publicBase.js).
 
 import { SIGN_IN_SERVER } from '../../src/utils/signInStart.js';
 
