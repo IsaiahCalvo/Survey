@@ -12,6 +12,7 @@
 import MenuGlide from './components/MenuGlide.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MOTION_MS } from './utils/motion.js';
+import { afterExit } from './utils/safariFirstFrames.js';
 import MotionPresence from './components/MotionPresence.jsx';
 import { revealInOwnScroller } from './utils/revealInOwnScroller.js';
 import { createPortal, flushSync } from 'react-dom';
@@ -753,16 +754,16 @@ const SurveySpacesRail = ({
     // tester note: cut at 75%; Codex recheck4 at 390 wide: cancelled at
     // 183 ms of 200). The timer stays only as a backstop, for a slide that
     // never started or never ends.
-    let timer = 0;
+    let callOff = () => {};
     let live = true;
     const end = () => { if (live) setRailPanelLeaving(false); };
     const frame = window.requestAnimationFrame(() => {
       const slide = railPanelElRef.current?.getAnimations?.()
         .find((animation) => animation.animationName === 'surveyRailCollapse');
       slide?.finished?.then(end, () => {});
-      timer = window.setTimeout(end, RAIL_PANEL_SLIDE_MS + (slide ? RAIL_PANEL_SLIDE_BACKSTOP_MS : 2 * (1000 / 60)));
+      callOff = afterExit(end, RAIL_PANEL_SLIDE_MS + (slide ? RAIL_PANEL_SLIDE_BACKSTOP_MS : 2 * (1000 / 60)));
     });
-    return () => { live = false; window.cancelAnimationFrame(frame); window.clearTimeout(timer); };
+    return () => { live = false; window.cancelAnimationFrame(frame); callOff(); };
   }, [isSurveyPanelCollapsed, mobileMode]);
   const desktopSurveyPanelShown = !isSurveyPanelCollapsed || railPanelLeaving;
   // Round 5 #15: an answer on the open Survey Marker changed on another

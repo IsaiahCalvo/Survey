@@ -162,7 +162,7 @@ test('clicks and keys still publish at once with no drag phase', async () => {
     assert.equal(changes.length, 1);
     assert.equal(changes[0][1], 0.99);
     assert.equal(changes[0][2], undefined);
-    await act(async () => document.querySelector('button[aria-label="#0000FF"]').click());
+    await act(async () => document.querySelector('button[aria-label="Blue, #0000FF"]').click());
     assert.equal(changes.length, 2);
     assert.equal(changes[1][0], '#0000FF');
     assert.equal(changes[1][2], undefined);

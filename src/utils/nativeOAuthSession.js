@@ -94,39 +94,12 @@ export function openNativeOAuthSession(url, { win = defaultWindow(), timeoutMs =
   });
 }
 
-// Signs in with Google or Microsoft through the shell's sign-in sheet.
-// `createSignInClient` makes a throwaway Supabase client in PKCE mode: it holds
-// the PKCE secret in memory for this one sign-in, and the finished session is
-// handed to the app's own client with setSession.
-export async function signInThroughNativeSession({
-  supabase,
-  createSignInClient,
-  provider,
-  redirectTo,
-  scopes,
-  queryParams,
-  win = defaultWindow(),
-  olderWay = false,
-}) {
-  const client = createSignInClient();
-  if (!client) throw new Error('Supabase is not configured');
-  const { data, error } = await client.auth.signInWithOAuth({
-    provider,
-    options: {
-      redirectTo,
-      skipBrowserRedirect: true,
-      ...(scopes ? { scopes } : {}),
-      ...(queryParams ? { queryParams } : {}),
-    },
-  });
-  if (error) throw error;
-  if (!data?.url) throw new Error('Could not open the sign-in page. Try again.');
-
-  const start = nativeShellAuth(win)?.kalvoeSignIn ? kalvoeSignInStart(data.url) : data.url;
-  // Kal Voe's own address only: a local stack answers with a code.
-  const asked = olderWay || start === data.url ? null : await askForSignedAnswer(start);
-  const opened = await openNativeOAuthSession(asked?.url || start, { win });
+// The answer a sign-in page came back with, as the app's own session.
+// `opened.asked` is there when the page was asked for a signed answer.
+async function finishSignIn({ supabase, client, provider, opened }) {
+  const { asked } = opened;
   if (opened.cancelled) return { cancelled: true };
+  if (opened.timedOut) throw new Error('Sign-in timed out. Try again.');
 
   const answer = parseOAuthReturn(opened.url);
   if (!answer || (answer.idToken && (!asked || answer.state !== asked.state))) {
@@ -139,9 +112,7 @@ export async function signInThroughNativeSession({
     : await client.auth.exchangeCodeForSession(answer.code);
   if (exchanged.error && answer.idToken) {
     console.warn('[sign-in] The server refused the signed answer:', exchanged.error.code || exchanged.error.message);
-    return signInThroughNativeSession({
-      supabase, createSignInClient, provider, redirectTo, scopes, queryParams, win, olderWay: true,
-    });
+    return { signedAnswerRefused: true };
   }
   if (exchanged.error) throw exchanged.error;
   const tokens = exchanged.data?.session;
@@ -154,4 +125,57 @@ export async function signInThroughNativeSession({
   });
   if (setError) throw setError;
   return signedIn;
+}
+
+// Signs in on a page outside the app and trades its one-time code for a
+// session. `createSignInClient` makes a throwaway Supabase client in PKCE mode:
+// it holds the PKCE secret in memory for this one sign-in, and the finished
+// session is handed to the app's own client with setSession.
+// `getPage(client)` asks the server for the page; `open(url)` shows it and
+// resolves { url } with the answer, or { cancelled }.
+export async function signInOutside({ supabase, createSignInClient, provider, getPage, open }) {
+  const client = createSignInClient();
+  if (!client) throw new Error('Supabase is not configured');
+  const { data, error } = await getPage(client);
+  if (error) throw error;
+  if (!data?.url) throw new Error('Could not open the sign-in page. Try again.');
+  return finishSignIn({ supabase, client, provider, opened: await open(data.url) });
+}
+
+// Google or Microsoft through the phone shell's sign-in sheet.
+export async function signInThroughNativeSession({
+  supabase,
+  createSignInClient,
+  provider,
+  redirectTo,
+  scopes,
+  queryParams,
+  win = defaultWindow(),
+}) {
+  const signIn = (olderWay) => signInOutside({
+    supabase,
+    createSignInClient,
+    provider,
+    getPage: (client) => client.auth.signInWithOAuth(providerPage({ provider, redirectTo, scopes, queryParams })),
+    open: async (url) => {
+      const start = nativeShellAuth(win)?.kalvoeSignIn ? kalvoeSignInStart(url) : url;
+      // Kal Voe's own address only: a local stack answers with a code.
+      const asked = olderWay || start === url ? null : await askForSignedAnswer(start);
+      return { ...await openNativeOAuthSession(asked?.url || start, { win }), asked };
+    },
+  });
+  const done = await signIn(false);
+  return done?.signedAnswerRefused ? signIn(true) : done;
+}
+
+export function providerPage({ provider, redirectTo, scopes, queryParams }) {
+  return {
+    provider,
+    options: {
+      redirectTo,
+      skipBrowserRedirect: true,
+      ...(scopes ? { scopes } : {}),
+      ...(queryParams ? { queryParams } : {}),
+    },
+  };
 }

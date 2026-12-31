@@ -1,13 +1,22 @@
 import { nativeShellAuth, openNativeOAuthSession } from './nativeOAuthSession.js';
 
-export function createLinkedIdentityActions(auth, redirectTo, { shellAuth = nativeShellAuth, openSession = openNativeOAuthSession } = {}) {
+export function createLinkedIdentityActions(auth, redirectTo, {
+  shellAuth = nativeShellAuth,
+  openSession = openNativeOAuthSession,
+  // The desktop app's own browser (desktopSignIn.js): true once it has linked.
+  linkOutside = async () => false,
+} = {}) {
   async function getLinkedIdentities() {
     const { data, error } = await auth.getUserIdentities();
     if (error) throw error;
     return data?.identities || [];
   }
 
+  // Null once it is linked; the page's address when this page is leaving for it.
   async function link(provider) {
+    const scopes = provider === 'azure' ? 'email' : 'openid email profile';
+    const queryParams = { prompt: 'select_account' };
+    if (await linkOutside({ provider, scopes, queryParams })) return null;
     // The Expo phone app: Google refuses to sign anyone in inside its web
     // view, so the phone's sign-in sheet opens the page and brings back the
     // new session.
@@ -18,13 +27,14 @@ export function createLinkedIdentityActions(auth, redirectTo, { shellAuth = nati
       options: {
         redirectTo: inSheet ? shell.oauthRedirectTo : redirectTo(),
         ...(inSheet ? { skipBrowserRedirect: true } : {}),
-        scopes: provider === 'azure' ? 'email' : 'openid email profile',
-        queryParams: { prompt: 'select_account' },
+        scopes,
+        queryParams,
       },
     });
     if (error) throw error;
-    if (inSheet) await finishInSheet(data?.url);
-    return data;
+    if (!inSheet) return data;
+    await finishInSheet(data?.url);
+    return null;
   }
 
   async function finishInSheet(url) {

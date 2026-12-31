@@ -33,7 +33,7 @@ test.describe('desktop', () => {
       await expect(shape).toHaveCount(1);
       const before = await shape.evaluate((el) => `${el.getAttribute('stroke')}|${el.getAttribute('fill')}`);
       // Pick another colour in the open picker: the preview follows.
-      const swatch = page.locator('[data-annotation-color-picker] button[data-ink-swatch][aria-pressed="false"][aria-label^="#"]').filter({ visible: true });
+      const swatch = page.locator('[data-annotation-color-picker] button[data-ink-swatch][aria-pressed="false"][aria-label*=", #"]').filter({ visible: true });
       await expect(swatch.first()).toBeVisible({ timeout: 15_000 });
       await swatch.nth(2).click();
       await expect.poll(() => shape.evaluate((el) => `${el.getAttribute('stroke')}|${el.getAttribute('fill')}`)).not.toBe(before);

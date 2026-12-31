@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
+import { isElectronApp } from '../utils/layoutMode.js';
 import DialogCard from './DialogCard.jsx';
 import Icon from '../Icons';
 import { browseOfficeDrive, resolveOfficeDriveLink } from '../services/officeDriveImport.js';
@@ -84,7 +85,7 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
         // This list reads the drive from the browser itself, so it needs its own
         // Microsoft sign-in, even when the account's OneDrive link is on.
         <div className="sheet-sync-body">
-          <p>Sign in to Microsoft once in this browser to see your files here.</p>
+          <p style={{ margin: '0 0 10px' }}>Sign in to Microsoft once {isElectronApp() ? 'on this computer' : 'in this browser'} to see your files here.</p>
           <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={() => run(connect)}>Sign in to Microsoft</button>
         </div>
       ) : (
@@ -141,7 +142,7 @@ export default function OfficeDriveImportDialog({ graph, connect, onClose, onImp
           <button type="button" className="sheet-sync-link dialog-touch-pad" disabled={busy} onClick={() => { onClose(); onLinkFile(); }}>Link PDF from OneDrive</button>
         </p>
       )}
-      <p className="sheet-sync-paste-error is-steady" style={{ margin: '6px 12px 0' }} role="alert">{error}</p>
+      <p className="sheet-sync-paste-error is-steady" role="alert">{error}</p>
     </DialogCard>
   );
 }

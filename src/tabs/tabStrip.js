@@ -119,6 +119,13 @@ export function closeConfirmFor({ tabs, closingIds, action }) {
 export const DISCARD_LOCAL_DRAFT_EVENT = 'survey:discard-local-draft';
 
 /**
+ * Sent with { tabIds, finished: false } before tabs close: a viewer with a path
+ * half drawn finishes it, so it is saved with the rest, and says so in
+ * `finished` (AppShell then waits for that save before it closes the tab).
+ */
+export const FINISH_DRAFTS_EVENT = 'survey:finish-drafts';
+
+/**
  * #2351: closing tabs or quitting the desktop app with unsaved local files,
  * the person chose Save. AppShell sends this with the tabs to save and an
  * empty `waits` list; each of those tabs' viewers pushes a promise that

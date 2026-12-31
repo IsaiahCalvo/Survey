@@ -451,7 +451,8 @@ test('segment captions: one per Polylength segment, upright, on the line; the to
   };
   const caps = polylengthSegmentCaptions(obj, scale);
   assert.equal(caps.length, 3);
-  assert.deepEqual(caps.map((c) => c.text), [formatMeasureLength(100, scale), formatMeasureLength(50, scale), formatMeasureLength(60, scale)]);
+  // Only the total says "(no scale)": on every side it hid the line (KAL-1053).
+  assert.deepEqual(caps.map((c) => c.text), [100, 50, 60].map((v) => formatMeasureLength(v, scale).replace(' (no scale)', '')));
   for (const c of caps) assert.ok(c.angle >= -90 && c.angle < 90, `angle ${c.angle} reads upright`);
   assert.equal(caps[0].angle, 0);
   assert.equal(caps[1].angle, -90, 'a downward segment reads bottom to top');
@@ -460,11 +461,18 @@ test('segment captions: one per Polylength segment, upright, on the line; the to
   assert.deepEqual(polylengthSegmentCaptions({ ...obj, data: { measure: { kind: 'perimeter' } } }, scale), [], 'a Perimeter has none by default');
   assert.deepEqual(polylengthSegmentCaptions({ ...obj, data: {} }, scale), []);
 
-  const place = polylengthTotalPlace(obj, scale);
-  assert.deepEqual([place.x, place.y], [70, 50], 'the last segment middle');
-  const box = layoutMeasureLabel({ ...buildMeasureLabel(obj, scale), ...place }, 1);
+  // No room between the first side and the last: past the end, on nothing.
+  const tight = polylengthTotalPlace(obj, scale);
+  assert.deepEqual([tight.x, tight.y, tight.above.angle], [40, 50, -90]);
+  const beside = layoutMeasureLabel({ ...buildMeasureLabel(obj, scale), ...tight }, 1);
+  assert.ok(beside.cx + beside.width / 2 < 40 && Math.abs(beside.cy - 50) < 1e-6, 'left of the end');
+
+  const open = { ...obj, points: [{ x: 100, y: 0 }, { x: 40, y: 0 }] };
+  const place = polylengthTotalPlace(open, scale);
+  assert.deepEqual([place.x, place.y], [70, 0], 'the last segment middle');
+  const box = layoutMeasureLabel({ ...buildMeasureLabel(open, scale), ...place }, 1);
   assert.equal(box.cx, 70);
-  assert.ok(box.cy < 50 - box.height / 2 - 4.5, 'level pill sits above the last segment and its caption');
+  assert.ok(box.cy < 0 - box.height / 2 - 4.5, 'level pill sits above the last segment and its caption');
   assert.equal(box.angle, 0);
   assert.equal(polylengthTotalPlace({ ...obj, data: {} }, scale), null);
 });
@@ -509,7 +517,7 @@ test('segment caption places: Off / Inline / Upright / Above, per mark, Perimete
   const shown = applyMeasureEdit(perim, { segmentCaptions: 'inline' });
   assert.equal(shown.data.measure.segments, 'inline');
   assert.deepEqual(measureSegmentCaptions(shown, scale).map((c) => c.text),
-    [100, 50, 100, 50].map((v) => formatMeasureLength(v, scale)), 'four sides, the closing one too');
+    [100, 50, 100, 50].map((v) => formatMeasureLength(v, scale).replace(' (no scale)', '')), 'four sides, the closing one too');
   assert.equal(polylengthTotalPlace(shown, scale), null, 'a Perimeter keeps its total in the middle');
   const area = { ...perim, data: { measure: { kind: 'area' } } };
   assert.equal(applyMeasureEdit(area, { segmentCaptions: 'inline' }), area);

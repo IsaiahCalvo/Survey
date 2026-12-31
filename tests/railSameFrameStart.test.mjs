@@ -101,8 +101,8 @@ test('the sync dot growing into the pill never starts left of the window', () =>
 
 test('the closing panel leaves 200 ms after the frame that first draws its slide', () => {
   const sidebar = read('../src/PDFSidebar.jsx');
-  assert.match(sidebar, /const frame = window\.requestAnimationFrame\(\(\) => \{\s*timer = window\.setTimeout\(\(\) => setPanelLeaving\(false\), PANEL_SLIDE_MS\);\s*\}\);/);
-  assert.match(sidebar, /return \(\) => \{ window\.cancelAnimationFrame\(frame\); window\.clearTimeout\(timer\); \};/);
+  assert.match(sidebar, /const frame = window\.requestAnimationFrame\(\(\) => \{\s*callOff = afterExit\(\(\) => setPanelLeaving\(false\), PANEL_SLIDE_MS\);\s*\}\);/);
+  assert.match(sidebar, /return \(\) => \{ window\.cancelAnimationFrame\(frame\); callOff\(\); \};/);
 });
 
 test('a side room change moves a running re-fit ease pivot with the pages (no 79 px kick at 390 wide)', () => {

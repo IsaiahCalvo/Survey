@@ -139,12 +139,19 @@ const ENV = {
   MS_GRAPH_CLIENT_SECRET: 'ms-secret',
 };
 
-async function landing(path, client) {
+async function landing(path, client, more = {}) {
   const secret = path.includes('msgraph') ? ENV.MS_GRAPH_CLIENT_SECRET : ENV.GOOGLE_SHEETS_CLIENT_SECRET;
-  const state = await signState(secret, { u: 'user-1', o: 'https://surveytool.app', c: client, e: Date.now() + 60_000, n: 'n' });
+  const state = await signState(secret, { u: 'user-1', o: 'https://surveytool.app', c: client, ...more, e: Date.now() + 60_000, n: 'n' });
   const res = await handleSheetSync(new Request(`https://x.supabase.co/functions/v1/sheet-sync${path}?state=${encodeURIComponent(state)}&error=access_denied`), { env: ENV });
   return res.headers.get('location');
 }
+
+test('a desktop app that waits on this computer gets its way back on the last page (KAL-1078)', async () => {
+  const b = `51234-${'a1'.repeat(12)}`;
+  assert.equal(await landing('/oauth/callback', 'desktop', { b }), `https://surveytool.app/google-connected.html?result=cancelled&app=desktop&back=${b}`);
+  const src = readFileSync(new URL('../supabase/functions/_shared/sheetSync/service.js', import.meta.url), 'utf8');
+  assert.match(src, /const backTo = \(body\) => \(body\.client === 'desktop' && \/\^\\d\{4,5\}-\[a-f0-9\]\{24\}\$\/\.test\(body\.back/, 'only a port and a key, never an address');
+});
 
 test('the last page learns which app pressed Connect (phone and desktop only)', async () => {
   assert.equal(await landing('/oauth/callback', 'phone'), 'https://surveytool.app/google-connected.html?result=cancelled&app=phone');

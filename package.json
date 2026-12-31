@@ -158,6 +158,7 @@
       "src/electron/msalCacheStore.cjs",
       "src/electron/oauthWindowPolicy.cjs",
       "src/electron/sheetSyncConsent.cjs",
+      "src/electron/browserSignIn.cjs",
       "src/electron/trustedIpc.cjs",
       "src/electron/windowState.cjs",
       "src/preload.js",

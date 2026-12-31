@@ -295,6 +295,9 @@ export async function handleSheetSync(req, deps) {
       provider: s.enum(['google', 'msgraph'], { optional: true }),
       code: s.string({ max: 32, optional: true }),
       client: s.enum(['web', 'desktop', 'phone'], { optional: true }),
+      // Desktop: "<port>-<key>", where the app waits on that computer
+      // (src/electron/browserSignIn.cjs).
+      back: s.string({ max: 40, optional: true }),
       // OneDrive files that save back (driveFiles/service.js).
       driveId: s.string({ max: 200, optional: true }),
       itemId: s.string({ max: 200, optional: true }),
@@ -370,7 +373,8 @@ const tokenKey = (env) => env.SHEET_SYNC_TOKEN_KEY || env.SUPABASE_SERVICE_ROLE_
 // Which app pressed Connect, carried through the sign-in so the last page
 // knows how to hand the person back: the phone app gets an "Open Survey"
 // button (its own link scheme), the desktop app reads the page itself.
-const appParam = (state) => (state?.c === 'phone' || state?.c === 'desktop' ? `&app=${state.c}` : '');
+const appParam = (state) => (state?.c === 'phone' || state?.c === 'desktop' ? `&app=${state.c}${state.b ? `&back=${state.b}` : ''}` : '');
+const backTo = (body) => (body.client === 'desktop' && /^\d{4,5}-[a-f0-9]{24}$/.test(body.back || '') ? { b: body.back } : {});
 
 const appOrigins = (env) => (env.SHEET_SYNC_APP_ORIGINS ? env.SHEET_SYNC_APP_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean) : DEFAULT_APP_ORIGINS);
 
@@ -381,7 +385,7 @@ async function connectGoogle(ctx) {
   // Desktop and phone apps have no web origin to come back to; they land on
   // the website's "connected" page and poll status.
   const origin = appOrigins(ctx.env).includes(ctx.body.appOrigin) ? ctx.body.appOrigin : appOrigins(ctx.env)[0];
-  const state = await signState(g.clientSecret, { u: ctx.user.id, o: origin, c: ctx.body.client, e: Date.now() + STATE_TTL_MS, n: crypto.randomUUID() });
+  const state = await signState(g.clientSecret, { u: ctx.user.id, o: origin, c: ctx.body.client, ...backTo(ctx.body), e: Date.now() + STATE_TTL_MS, n: crypto.randomUUID() });
   return { url: googleAuthUrl({ endpoints: g.endpoints, clientId: g.clientId, redirectUri: g.redirectUri, state, loginHint: ctx.user.email }) };
 }
 
@@ -545,7 +549,7 @@ async function connectMicrosoft(ctx) {
   if (!ms) throw new SyncError('Microsoft 365 is not set up on this server yet.', 503, 'not_configured');
   await requireBeta(ctx);
   const origin = appOrigins(ctx.env).includes(ctx.body.appOrigin) ? ctx.body.appOrigin : appOrigins(ctx.env)[0];
-  const state = await signState(ms.clientSecret, { u: ctx.user.id, o: origin, c: ctx.body.client, e: Date.now() + STATE_TTL_MS, n: crypto.randomUUID() });
+  const state = await signState(ms.clientSecret, { u: ctx.user.id, o: origin, c: ctx.body.client, ...backTo(ctx.body), e: Date.now() + STATE_TTL_MS, n: crypto.randomUUID() });
   // No login_hint: a Survey email is often not the person's Microsoft sign-in
   // (a tester, a subcontractor, a company not on Microsoft 365), and hinting
   // it left Microsoft's page stuck on that address with no way to change it

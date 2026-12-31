@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -374,4 +375,30 @@ test('touch: the larger magnet closes a polygon from a finger-sized miss', () =>
   const nearMiss = { x: 100 + 18, y: 100 + 12 }; // ~21.6px off the first vertex
   assert.equal(isPointNearPolyDraftFirstPoint(nearMiss, draft, mouseRadius), false);
   assert.equal(isPointNearPolyDraftFirstPoint(nearMiss, draft, touchRadius), true);
+});
+
+// One slip onto another tool lost every corner, with no Undo (KAL-1053).
+// The eval "a half-drawn path is kept when another tool is picked" does it in
+// the app; this holds the order that makes the old tool save the shape.
+test('another tool finishes the draft with the tool, measure and colours that drew it', () => {
+  const src = fs.readFileSync(new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url), 'utf8');
+  const finish = src.indexOf("if (polyDraftRef.current) finishPolyDraftRef.current?.('finish', { select: false });");
+  const drop = src.indexOf('polyDraftRef.current = null;', finish);
+  const renew = src.indexOf('finishPolyDraftRef.current = commitPolyDraft;');
+  assert.ok(finish > 0 && drop > finish && src.indexOf('}, [activeTool, measureMode]);', drop) > drop);
+  assert.ok(renew > drop, 'the new finish is stored after the old one was used');
+});
+
+test('a closing tab finishes what its own viewer has half drawn, and nothing in another tab (KAL-1053)', async () => {
+  const { finishOpenPolyDrafts, hasOpenPolyDraft, markPolyDraftOpen } = await import('../src/utils/polyDraft.js');
+  const mine = {}; const other = {}; const done = [];
+  const release = [markPolyDraftOpen(mine, () => done.push('page 1')), markPolyDraftOpen(mine, () => done.push('page 2')), markPolyDraftOpen(other, () => done.push('other'))];
+  assert.equal(finishOpenPolyDrafts(mine), true);
+  assert.deepEqual(done, ['page 1', 'page 2']);
+  release[0](); release[0](); assert.equal(hasOpenPolyDraft(mine), true, 'page 2 is still open');
+  release[1](); assert.equal(hasOpenPolyDraft(mine), false);
+  assert.equal(finishOpenPolyDrafts(mine), false);
+  release[2]();
+  const shell = fs.readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8');
+  assert.match(shell, /CustomEvent\(FINISH_DRAFTS_EVENT[\s\S]{0,200}const confirm = closeConfirmFor/, 'before the ask, so a local file asks about the finished mark');
 });

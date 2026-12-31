@@ -3,7 +3,7 @@
 // moves the button from under the pointer (KAL-1053). The card stands alone in
 // a fixed cover, so its height is cheap to animate: nothing else is laid out.
 import { useLayoutEffect } from 'react';
-import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
+import { MOTION_MS, fromFirstFrame, prefersReducedMotion } from '../utils/motion.js';
 
 const EASE_OUT = 'cubic-bezier(0.33, 1, 0.68, 1)';
 
@@ -27,7 +27,7 @@ export function useDialogGrow(cardRef, open) {
       // No scroll bar flashes in the part that is still on its way.
       const parts = [...card.children].filter((part) => /auto|scroll/.test(getComputedStyle(part).overflowY)).map((part) => [part, part.style.overflowY]);
       parts.forEach(([part]) => { part.style.overflowY = 'hidden'; });
-      glide = card.animate([{ height: `${before.height}px` }, { height: `${now.height}px` }], { duration: MOTION_MS.panel, easing: EASE_OUT });
+      glide = fromFirstFrame(card.animate([{ height: `${before.height}px` }, { height: `${now.height}px` }], { duration: MOTION_MS.panel, easing: EASE_OUT }));
       const end = () => {
         glide = null;
         parts.forEach(([part, own]) => { part.style.overflowY = own; });

@@ -46,7 +46,7 @@ export default [
       if (offline) await b.context().setOffline(false);
       for (const p of [a, b]) { await t.idle(p); await t.key(p, 'Control+0', 500); } // A thin edge is drawn by the zoom: the same zoom on both.
       const look = async (p) => { const out = []; for (const n of [1, 2, 3]) out.push(await t.marks(p, n)); return out; };
-      const how = (m, o) => { const k = m.findIndex((v, i) => JSON.stringify(v) !== JSON.stringify(o[i])); const u = JSON.stringify(m[k]); const w = JSON.stringify(o[k]); let i = 0; while (u[i] === w[i]) i += 1; return `, number ${k} differs: ${u.slice(Math.max(0, i - 60), i + 60)} / ${w.slice(Math.max(0, i - 60), i + 60)}`; };
+      const how = (m, o) => { const k = m.findIndex((v, i) => !t.sameMarks([v], [o[i]])); const only = (v) => (m[k].paint === o[k]?.paint ? JSON.stringify(v) : `${v?.paint}`); const u = only(m[k]); const w = only(o[k]); let i = 0; while (u[i] === w[i]) i += 1; return `, number ${k} differs: ${u.slice(Math.max(0, i - 60), i + 60)} / ${w.slice(Math.max(0, i - 60), i + 60)}`; };
       const alike = (x, y) => x.map((m, n) => (!m || !y[n] || t.sameMarks(m, y[n]) ? null : `page ${n + 1}: ${m.length} and ${y[n].length} marks${m.length === y[n].length ? how(m, y[n]) : ''}`)).filter(Boolean);
       const seen = async () => alike(await look(a), await look(b)); let apart = await seen(); await t.until(async () => !(apart = await seen()).length, offline ? 45000 : 15000, 300);
       const steps2 = () => `; Ann: ${one.did.join(', ')}; Ben: ${two.did.join(', ')}`;

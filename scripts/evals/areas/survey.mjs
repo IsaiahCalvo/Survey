@@ -33,6 +33,36 @@ export default [
     },
   },
   {
+    name: 'every row of the Share menu, with survey items on the plan: it opens a window or saves a file', kind: 'works',
+    async run(t) {
+      const { page } = await start(t, 'share'); await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-301'); await t.idle(page); const checks = {}; let files = 0; page.on('download', () => { files += 1; }); await page.evaluate(() => { window.printed = 0; window.print = () => { window.printed += 1; }; });
+      const open = async () => { await t.button(page, 'Share or export').click(); await t.wait(300); }; await open(); const rows = await page.getByRole('menuitem').filter({ visible: true }).evaluateAll((els) => els.map((e) => ({ name: e.innerText.trim(), off: e.disabled || e.getAttribute('aria-disabled') === 'true' })));
+      const names = rows.map((x) => x.name).join('|'); for (const [what, re] of [['invite', /^Invite/], ['Walkthru', /Send to Walkthru/], ['Plot', /Send to Plot/], ['PDF', /Export PDF…/], ['PowerPoint', /PowerPoint/], ['Excel', /Export Excel/], ['the survey report', /survey report…/], ['OneDrive', /Save to OneDrive…/], ['Google Drive', /Save to Google Drive…/], ['the live sheet', /Sync Excel/], ['a copy', /Save a copy/]]) checks[`has ${what}`] = re.test(names); checks['no row is off'] = rows.every((x) => !x.off); await t.key(page, 'Escape', 250);
+      for (const { name } of rows.filter((x) => !x.off)) {
+        const got = files; await open(); await page.getByRole('menuitem', { name, exact: true }).filter({ visible: true }).first().click();
+        const done = await t.until(() => page.evaluate(() => window.printed > 0 || [...document.querySelectorAll('[role=dialog],[aria-modal=true]')].some((e) => e.checkVisibility() && e.getBoundingClientRect().width > 200)).then((seen) => seen || files > got), 9000).then(() => true, () => false);
+        checks[name] = done; await t.wait(500); const raw = await page.evaluate(() => (document.body.innerText.match(/\b(undefined|NaN|\[object)\b/) || [])[0]); if (raw) checks[`${name}: shows "${raw}"`] = false; if (process.env.EVAL_PICTURES) await t.picture(page, `share-${name.replace(/\W+/g, ' ').trim()}`);
+        await page.evaluate(() => { window.printed = 0; }); for (let i = 0; i < 2; i += 1) await t.key(page, 'Escape', 250);
+      }
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'Export survey report from the Share menu: all four files count the item', kind: 'works',
+    async run(t) {
+      const { page } = await start(t, 'report'); await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-501'); await t.idle(page); const checks = {}; const names = async () => page.locator('.survey-report-dialog__row').allInnerTexts();
+      const open = async () => { await t.button(page, 'Share or export').click(); await t.wait(300); await page.getByRole('menuitem', { name: /survey report/ }).filter({ visible: true }).first().click(); await page.locator('.survey-report-dialog__row').first().waitFor(); };
+      await open(); const kinds = (await names()).map((x) => x.trim()); checks[`four kinds: ${kinds.join(', ')}`] = kinds.length === 4; await t.key(page, 'Escape', 300);
+      for (const kind of kinds) {
+        await open(); const next = page.waitForEvent('download', { timeout: 40000 }); next.catch(() => {}); await page.locator('.survey-report-dialog__row', { hasText: kind }).first().click(); const file = await next; const f = `/tmp/eval-${process.pid}-${file.suggestedFilename().split('.').pop()}`; await file.saveAs(f);
+        const ext = f.split('-').pop(); const text = ext === 'csv' ? fs.readFileSync(f, 'utf8') : ext === 'pdf' ? execFileSync('pdftotext', [f, '-']).toString() : execFileSync('unzip', ['-p', f], { maxBuffer: 1e8 }).toString('latin1'); fs.rmSync(f);
+        // The slides and their PDF count the items by category; the tables name each one.
+        checks[`${file.suggestedFilename()}: the item is counted`] = /\.(pptx|pdf)$/.test(file.suggestedFilename()) ? /1 item\b/.test(text) && /Doors/.test(text) : /D-501/.test(text); await t.until(() => page.locator('.survey-report-dialog__row').count().then((n) => n === 0), 6000); await t.wait(300);
+      }
+      return t.share(checks);
+    },
+  },
+  {
     name: 'a right click on a marker opens its own menu, in Pan and in Rectangle Select', kind: 'works',
     async run(t) { const { page } = await start(t, 'menu'); await place(t, page, [0.6, 0.3, 0.75, 0.45], 'D-401'); const checks = {}; for (const tool of ['Pan', 'Rectangle Select']) for (const [spot, x, want] of [['its middle', 0.675, 'Survey Marker actions'], ['its edge', 0.6, 'Survey Marker actions'], ['the page beside it', 0.4, 'Page 1 actions']]) { await page.keyboard.press('Escape'); await t.key(page, 'Escape', 250); await t.button(page, tool).click(); await t.wait(200); const q = await t.at(page, x, 0.375); await page.mouse.click(q.x, q.y, { button: 'right' }); await t.wait(350); const got = await page.getByRole('menu').filter({ visible: true }).first().getAttribute('aria-label', { timeout: 1500 }).catch(() => 'nothing'); checks[`${tool}, ${spot}: ${got}`] = got === want; } return t.share(checks); },
   },

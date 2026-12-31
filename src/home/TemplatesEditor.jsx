@@ -585,7 +585,7 @@ function SortableModuleTab({
       }}
     >
       {isRenaming ? (
-        <span className="hub-autowidth module-tab-name" data-value={mod.name} style={{ fontSize: 12, fontWeight: isOn ? 500 : 400 }}>
+        <span className="hub-autowidth module-tab-name" data-value={mod.name} style={{ fontSize: 12, fontWeight: 500 }}>
           <input
             size={1}
             className="inline-edit hub-rename"
@@ -633,7 +633,7 @@ function SortableModuleTab({
             fontFamily: 'inherit',
             color: activeInk,
             fontSize: 12,
-            fontWeight: isOn ? 500 : 400,
+            fontWeight: 500,
             cursor: isDragging ? 'grabbing' : 'grab',
             flex: '0 1 auto',
             minWidth: 0,
@@ -794,7 +794,7 @@ function SortableModuleTabs({
             <div ref={measureRef} aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, display: 'flex', width: 'max-content', visibility: 'hidden', pointerEvents: 'none' }}>
               {modules.map((mod, mi) => (
                 <div key={mod.id} data-measure-tab={mod.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 12px', height: 32, maxWidth: 220, boxSizing: 'border-box', flex: '0 0 auto' }}>
-                  <span style={{ fontSize: 12, fontWeight: openMod === mi ? 500 : 400, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{mod.name}</span>
+                  <span style={{ fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{mod.name}</span>
                   {showCounts ? <span style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums', flex: 'none' }}>{(mod.categories || []).length}</span> : null}
                 </div>
               ))}

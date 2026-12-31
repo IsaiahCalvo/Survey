@@ -14,6 +14,7 @@
 
 import { useLayoutEffect } from 'react';
 import { exitMs } from '../utils/motion.js';
+import { afterExit } from '../utils/safariFirstFrames.js';
 
 export function playMenuExit(node, parent, before = null) {
   return playExit(node, parent, before, 'menu');
@@ -53,11 +54,11 @@ export function playExit(node, parent, before = null, kind = 'menu') {
   const ended = (event) => { if (event.target === node) drop(); };
   node.addEventListener('animationend', ended);
   // A busy page can start the exit late; the backstop counts from its start.
-  let backstop = setTimeout(drop, ms + 50);
+  let callOff = afterExit(drop, ms + 50);
   node.addEventListener('animationstart', (event) => {
     if (event.target !== node) return;
-    clearTimeout(backstop);
-    backstop = setTimeout(drop, ms + 50);
+    callOff();
+    callOff = afterExit(drop, ms + 50);
   });
   return node;
 }
