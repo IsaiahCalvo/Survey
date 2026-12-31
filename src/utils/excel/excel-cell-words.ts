@@ -1,4 +1,4 @@
-import type { Cell } from "exceljs";
+import type { Cell, CellValue } from "exceljs";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -93,7 +93,7 @@ function numberWords(value: number, format: string): string {
 const plain = (value: number) => String(Number(value.toPrecision(11)));
 
 /** A cell's value, or what its formula came to. */
-export function excelCellValue(cell: Cell) {
+export function excelCellValue(cell: Cell): CellValue {
   // ExcelJS leaves a formula's answer out of `value` when it is 0 or FALSE.
   const own = cell.isMerged ? cell.master : cell;
   const value = own.result ?? cell.value;

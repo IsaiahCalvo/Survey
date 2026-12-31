@@ -29,7 +29,7 @@ const order = (value: Plain | null, beside: Plain) => {
   const kind = (each: Plain) => ["number", "string", "boolean"].indexOf(typeof each);
   return kind(own) - kind(beside) || (own < beside ? -1 : own > beside ? 1 : 0);
 };
-const HOLDS: Record<string, (value: Plain | null, first: Plain, second?: Plain) => boolean> = {
+const HOLDS: Partial<Record<string, (value: Plain | null, first: Plain, second?: Plain) => boolean>> = {
   equal: (value, first) => order(value, first) === 0,
   notEqual: (value, first) => order(value, first) !== 0,
   greaterThan: (value, first) => order(value, first) > 0,
