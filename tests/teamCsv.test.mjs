@@ -7,6 +7,7 @@ import {
   csvCells, parseInviteCsv, csvRoleSummary, teamCsv, teamCsvFileName, INVITE_CSV_EXAMPLE, INVITE_CSV_MAX,
 } from '../src/teamPlus/teamCsv.js';
 import { FEATURE_FLAGS } from '../src/featureFlags.js';
+import { textOfBytes } from '../src/utils/textOfBytes.js';
 
 test('cells split on commas, semicolons and tabs, and keep quoted commas', () => {
   assert.deepEqual(csvCells('a@b.co, Editor'), ['a@b.co', 'Editor']);
@@ -79,4 +80,17 @@ test('flag is a stable (rollout) flag; its row was seeded off', () => {
   assert.equal(FEATURE_FLAGS['team-plus']?.stage, 'rollout');
   const sql = readFileSync(new URL('../supabase/migrations/20261114140000_team_plus_flag.sql', import.meta.url), 'utf8');
   assert.match(sql, /'team-plus',\s*'off'/);
+});
+
+test('a list saved by Excel in Europe: "sep=;" on top, semicolons, its letters', () => {
+  const lines = 'sep=;\r\nRole;E-mail;Name\r\nViewer;ana@example.com;José Muñoz\r\n';
+  assert.deepEqual(parseInviteCsv(lines), { rows: [{ email: 'ana@example.com', role: 'Viewer' }], problems: [] });
+  const utf16 = Uint8Array.from([0xff, 0xfe, ...Buffer.from(lines, 'utf16le')]);
+  assert.deepEqual(parseInviteCsv(textOfBytes(utf16)).rows, [{ email: 'ana@example.com', role: 'Viewer' }]);
+});
+
+test('the words of a text file, however its letters were written', () => {
+  assert.equal(textOfBytes(Uint8Array.from([0x43, 0x61, 0x66, 0xe9, 0x20, 0x80])), 'Café €');
+  assert.equal(textOfBytes(Buffer.from('Café, 日本', 'utf8')), 'Café, 日本');
+  assert.equal(textOfBytes(Buffer.from('\ufeffCafé', 'utf8')), 'Café');
 });

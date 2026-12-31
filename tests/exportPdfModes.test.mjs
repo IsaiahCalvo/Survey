@@ -54,6 +54,18 @@ test('plain takes off markups but keeps links and form fields', async () => {
   assert.equal(out.getPageCount(), 3);
 });
 
+test('plain hands on a file with nothing to take off byte for byte, so a digital signature stays good', async () => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([200, 200]);
+  const seal = doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: 'Widget', FT: 'Sig', Rect: [10, 10, 50, 50] }));
+  page.node.set(PDFName.of('Annots'), doc.context.obj([seal]));
+  // Words at the end that a file written anew would not have.
+  const signed = Buffer.concat([await doc.save(), Buffer.from('% signed\n')]);
+  assert.deepEqual(await stripMarkupAnnotations(signed), signed);
+  assert.deepEqual(await stripMarkupAnnotations(signed, { pageTransformations: { 1: { rotation: 0, mirrorH: false } } }), signed);
+  assert.notDeepEqual(await stripMarkupAnnotations(signed, { pageTransformations: { 1: { mirrorH: true } } }), signed);
+});
+
 test('keepOnlyPages keeps the chosen pages in order', async () => {
   const src = await PDFDocument.create();
   [100, 200, 300].forEach((w) => src.addPage([w, 100]));

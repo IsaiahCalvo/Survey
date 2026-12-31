@@ -17,6 +17,7 @@
 //   { type: 'opened', file, numPages } | { type: 'open-failed', file, message }
 //   { type: 'thumb', id, bitmap, blob } | { type: 'thumb-failed', id, message }
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { pageRenderOptions } from '../utils/pdfFormPaint.js';
 import { wrapUniformStroke } from '../utils/uniformStroke.js';
 
 // pdf.js's own factories create DOM canvases and SVG filters, which a worker
@@ -130,9 +131,7 @@ self.onmessage = async ({ data }) => {
         viewport,
         // The viewer draws the file's marks itself; a page list that shows
         // the file as it is asks for them.
-        annotationMode: message.annotations
-          ? pdfjsLib.AnnotationMode.ENABLE
-          : pdfjsLib.AnnotationMode.DISABLE,
+        ...(message.annotations ? { annotationMode: pdfjsLib.AnnotationMode.ENABLE } : await pageRenderOptions(page)),
       }).promise;
       page.cleanup?.();
       const blob = message.encode ? await encode(canvas) : null;

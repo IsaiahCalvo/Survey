@@ -43,6 +43,8 @@ export function csvCells(line) {
  */
 export function parseInviteCsv(text, { fallbackRole = 'Editor', commenterOn = false } = {}) {
   const lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  // Excel's own first line, "sep=;", says how the cells are parted.
+  if (/^"?sep=.?"?$/i.test(lines[0] || '')) lines.shift();
   const problems = [];
   if (!lines.length) return { rows: [], problems: ['The file is empty.'] };
   let emailCol = 0;

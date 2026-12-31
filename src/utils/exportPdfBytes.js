@@ -19,7 +19,8 @@ const toBytes = async (src) => {
 };
 
 // Kept by Plain: links still jump, and form fields are part of the drawing.
-const PLAIN_KEEPS = new Set(['/Link', '/Widget']);
+// So is what the PDF standard does not count as a markup: a watermark, a 3D view.
+const PLAIN_KEEPS = new Set(['/Link', '/Widget', '/Watermark', '/PrinterMark', '/TrapNet', '/3D', '/RichMedia', '/Screen', '/Movie']);
 
 /**
  * Plain: every markup the PDF carries (comments, ink, shapes, stamps...) is
@@ -27,15 +28,23 @@ const PLAIN_KEEPS = new Set(['/Link', '/Widget']);
  * SurveyAppLayerState), or reopening the file in Survey would bring them
  * back. Links and form fields stay. A mirrored page is exported mirrored,
  * like the other choices: a mirror Survey baked into the source is undone
- * first, then `pageTransformations` (or that baked mirror) is applied.
+ * first, then `pageTransformations` (or that baked mirror) is applied. With
+ * nothing to take off, write or mirror, the file goes out byte for byte: a
+ * file somebody signed digitally then still reads as signed.
  */
 export async function stripMarkupAnnotations(src, { pageTransformations = null, annotationsByPage = {} } = {}) {
-  const source = await normalizePresentationPdf(await toBytes(src));
+  const given = await toBytes(src);
+  const source = await normalizePresentationPdf(given);
   const doc = await PDFDocument.load(source.bytes, { ignoreEncryption: true, updateMetadata: false });
   // Form widgets stay editable. Write the current answers before mirroring.
   const answers = collectFormFieldValues(annotationsByPage);
   applyFormFieldValuesToPdfDoc(doc, answers, { fallbacks: await fontsForAnswers(doc, answers) });
   const { context } = doc;
+  const presentations = pageTransformations || source.presentations || {};
+  let asGiven = answers.length === 0 && !source.presentations
+    && !Object.values(presentations).some((page) => page?.mirrorH === true || page?.mirrorV === true)
+    && !doc.catalog.has(PDFName.of(PDF_APP_LAYER_STATE_KEY))
+    && !holdsDeletedPages(doc);
   for (const page of doc.getPages()) {
     const annots = page.node.lookupMaybe(PDFName.of('Annots'), PDFArray);
     if (!annots) continue;
@@ -45,11 +54,14 @@ export async function stripMarkupAnnotations(src, { pageTransformations = null, 
       const subtype = annot.get(PDFName.of('Subtype'));
       return PLAIN_KEEPS.has(subtype?.toString());
     });
+    if (keep.length === annots.size()) continue;
+    asGiven = false;
     if (keep.length) page.node.set(PDFName.of('Annots'), context.obj(keep));
     else page.node.delete(PDFName.of('Annots'));
   }
+  if (asGiven) return given;
   doc.catalog.delete(PDFName.of(PDF_APP_LAYER_STATE_KEY));
-  await reflectPdfPagePresentations(doc, pageTransformations || source.presentations || {});
+  await reflectPdfPagePresentations(doc, presentations);
   // Detaching annotations alone leaves their contents in the saved file.
   dropUnreachableObjects(doc);
   return doc.save({ updateFieldAppearances: false, ...keepTagInSight(doc) });

@@ -68,6 +68,7 @@ import {
   sendAccessRemovedEmail,
 } from '../services/shareEmailService';
 import { failureWords } from '../utils/failureWords.js';
+import { textOfBytes } from '../utils/textOfBytes.js';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 /* Hub palette — literal hex, see header note. */
@@ -319,7 +320,7 @@ const InviteModal = ({ project, onClose, currentUser, canInvite, onChanged }) =>
     if (!file) return;
     setError(""); setSuccess("");
     let text = '';
-    try { text = await file.text(); } catch { setError('That file could not be read.'); return; }
+    try { text = textOfBytes(await file.arrayBuffer()); } catch { setError('That file could not be read.'); return; }
     const parsed = parseInviteCsv(text, { fallbackRole: emailRole, commenterOn: isFeatureOn(COMMENTER_ROLE_FLAG) });
     if (!parsed.rows.length) { setCsv(null); setError(parsed.problems[0] || 'No email addresses in that file.'); return; }
     setCsv({ name: file.name, ...parsed });

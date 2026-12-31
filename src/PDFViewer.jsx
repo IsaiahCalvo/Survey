@@ -23,6 +23,7 @@ import { createTemplateCloudIdTracker } from './utils/cloudTemplateId.js';
 import { readOriginalPdfBytes } from './services/embeddedImportBytes.js';
 import { addFilterNames } from './services/xlsxFilterNames.js';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { pageRenderOptions } from './utils/pdfFormPaint.js';
 import { pdfjsAssetOptions } from './utils/pdfjsAssets.js';
 import { loadPdfjs } from './utils/pdfWorkerConfig';
 import { deepClone } from './utils/deepClone.js';
@@ -40231,7 +40232,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
           viewport,
           // Disable wipes out every annotation (sticky notes, free text,
           // surveyMarkers) so "Markups off" produces a clean page.
-          annotationMode: withAnnotations ? 1 /* ENABLE */ : 0 /* DISABLE */,
+          ...(withAnnotations ? { annotationMode: 1 /* ENABLE */ } : await pageRenderOptions(page)),
         };
         await page.render(renderParams).promise;
         // UX 2026-04-24: mirror AFTER pdfjs finishes rendering. Applying

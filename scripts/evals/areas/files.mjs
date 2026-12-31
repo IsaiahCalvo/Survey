@@ -220,4 +220,33 @@ export default [
       return t.share({ 'an answer comes': Boolean(answered), [`only the answer is left: ${left.join(' + ')}`]: left.length === 1 && /to export yet/.test(left[0]) });
     },
   },
+  {
+    name: 'a signed PDF: the seal, a button and a watermark show on the page, close up, in the page list, turned and mirrored; Plain leaves the file as it is', kind: 'works',
+    async run(t) {
+      const { PDFName, PDFString } = await import('pdf-lib'); const d = await t.PDFDocument.create(); const checks = {};
+      for (let n = 0; n < 2; n += 1) {
+        const g = d.addPage([600, 400]); g.drawText(`Sheet ${n + 1}`, { x: 40, y: 340, size: 20 }); const { context } = d;
+        const drawn = (rgb) => { const s = context.stream(`${rgb} rg 0 0 100 60 re f`, { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 100, 60] }); return context.obj({ N: context.register(s) }); };
+        const mark = (Rect, rgb, more) => context.register(context.obj({ Type: 'Annot', Rect, F: 4, AP: drawn(rgb), ...more }));
+        const list = [mark([100, 200, 200, 260], '1 0 0', { Subtype: 'Widget', FT: 'Sig', T: PDFString.of(`Seal ${n}`) }), mark([300, 200, 400, 260], '0 0 1', { Subtype: 'Widget', FT: 'Btn', Ff: 65536, T: PDFString.of(`Go ${n}`) }), mark([100, 80, 200, 140], '0 0.6 0', { Subtype: 'Watermark' })];
+        g.node.set(PDFName.of('Annots'), context.obj(list)); if (!n) d.catalog.set(PDFName.of('AcroForm'), context.obj({ Fields: list.slice(0, 2), SigFlags: 3 })); else d.catalog.lookup(PDFName.of('AcroForm')).lookup(PDFName.of('Fields')).push(list[0]);
+      }
+      const given = Buffer.from(await d.save({ useObjectStreams: false })); const { page, doc } = await start(t, 'signed', given); await t.wait(600);
+      /** Parts of a picture that are the seal's red, the button's blue and the watermark's green, and the middle of the red. */
+      const colours = (png) => { const p = t.PNG.sync.read(png); const n = [0, 0, 0]; let x = 0; let y = 0; for (let i = 0; i < p.data.length; i += 4) { const [r, g, b] = p.data.subarray(i, i + 3); if (r > 200 && g < 60 && b < 60) { n[0] += 1; x += (i / 4) % p.width; y += Math.floor(i / 4 / p.width); } else if (b > 200 && r < 60 && g < 60) n[1] += 1; else if (g > 120 && r < 60 && b < 60) n[2] += 1; } return { parts: n.map((c) => c / (p.width * p.height)), at: [x / n[0] / p.width, y / n[0] / p.height] }; };
+      const sheet = (n) => page.locator(`.survey-pdfjs-page-div[data-page-number="${n}"]`).filter({ visible: true }).first();
+      const near = (a, b, by) => Math.abs(a - b) < by; const all = (c) => c.parts.every((v) => near(v, 0.025, 0.004));
+      const flat = colours(await sheet(1).screenshot()); checks[`on the page (${flat.parts.map((v) => v.toFixed(3))})`] = all(flat) && near(flat.at[0], 0.25, 0.01) && near(flat.at[1], 0.425, 0.01);
+      const file = await exportPdf(page, t, 'Plain'); checks['Plain is the same file, byte for byte'] = file.bytes.subarray(0, given.length).equals(given) && /^\s*%eval \S+\s*$/.test(file.bytes.subarray(given.length).toString()); // the bench adds one line, so no two files are the same
+      checks['no words about marks that are not shown'] = !/not displayed|aren.t displayed/i.test(await t.said(page));
+      await t.button(page, 'Pages').click(); await t.wait(1500); const small = colours(await t.button(page, 'Page 1').screenshot()); checks[`in the page list (${small.parts.map((v) => v.toFixed(3))})`] = small.parts.every((v) => v > 0.008);
+      const act = async (item) => { await t.button(page, 'Page 1').click({ button: 'right' }); await t.wait(250); await page.getByRole('menuitem', { name: item, exact: true }).filter({ visible: true }).first().click(); await t.wait(2200); };
+      await act('Mirror horizontally'); const flipped = colours(await sheet(1).screenshot()); checks[`mirrored (${flipped.at.map((v) => v.toFixed(2))})`] = all(flipped) && near(flipped.at[0], 0.75, 0.01); await act('Mirror horizontally');
+      await act('Rotate right'); const box = await sheet(1).boundingBox(); const seen = { x: box.x, y: box.y, width: box.width, height: 880 - box.y }; const turned = colours(await page.screenshot({ clip: seen })); turned.at[1] *= seen.height / box.height; // a picture of the whole sheet would make the window taller, and the sheet fit anew
+      checks[`turned (${turned.at.map((v) => v.toFixed(2))})`] = turned.parts.every((v) => near(v, 0.025 * box.height / seen.height, 0.004)) && near(turned.at[0], 0.575, 0.01) && near(turned.at[1], 0.25, 0.01); await t.button(page, 'Pages').click(); await t.wait(500);
+      const over = await t.at(page, 0.575, 0.25); await page.mouse.move(over.x, over.y); await page.keyboard.down('Control'); for (let i = 0; i < 20; i += 1) { await page.mouse.wheel(0, -120); await t.wait(40); } await page.keyboard.up('Control'); await t.wait(2500);
+      const close = colours(await page.screenshot({ clip: { x: over.x - 40, y: over.y - 40, width: 80, height: 80 } })); await t.picture(page, 'files-signed-close'); checks[`close up (${close.parts.map((v) => v.toFixed(2))})`] = close.parts[0] > 0.97;
+      await t.settled(doc).catch(() => {}); return t.share(checks);
+    },
+  },
 ];
