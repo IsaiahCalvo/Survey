@@ -290,6 +290,10 @@ export default [
       const cards = () => page.evaluate(() => [...document.querySelectorAll('.pages-panel-card')].filter((e) => e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }));
       const first = (await cards())[0]; await cut(first.x, first.y, 0, 30);
       checks['a page is let go'] = await page.evaluate(() => !document.querySelector('[data-drag-cursor],[data-drag-lifted],body.drag-rearrange-dragging'));
+      const cursor = async (x, y) => { await send('mouseMoved', x - 3, y); await send('mouseMoved', x, y); await t.wait(150); return page.evaluate(([a, b]) => getComputedStyle(document.elementFromPoint(a, b)).cursor, [x, y]); };
+      const over = await cursor(first.x, first.y); checks[`no closed hand over the pages (${over})`] = over !== 'grabbing';
+      await t.key(page, 'm'); await cut(760, 420, 40, 30); const hand = await cursor(900, 500); checks[`Pan's open hand after (${hand})`] = !/grabbing/.test(hand); await t.key(page, 'v');
+      await cut(860, 560, 60, 40); checks['no pick box left'] = await page.evaluate(() => ![...document.querySelectorAll('[data-marquee-selection-preview]')].some((e) => e.checkVisibility()));
       await t.button(page, 'Pages').click(); await t.wait(500);
       await t.openDoc(page, await t.makeDoc(user, { name: 'Cut two.pdf' })); await t.wait(600);
       const tab = await page.locator('.tab-bar').getByText('Cut two').first().boundingBox();
