@@ -506,6 +506,7 @@ test('turned while typing: the field is looked for again once its sheet has its 
   const { win } = phone;
   const vars = new Map();
   let foot = 700; // the list's foot: the sheet takes its new size late
+  let shift = 0;
   const list = {
     scrollTop: 0, scrollHeight: 900, parentElement: null, children: [],
     get clientHeight() { return foot - 100; },
@@ -522,40 +523,44 @@ test('turned while typing: the field is looked for again once its sheet has its 
     nodeType: 1, tagName: 'TEXTAREA', parentElement: list,
     closest: (selector) => (selector.startsWith('[data-mobile-sheet]') ? sheet : null),
     getAttribute: () => null,
-    getBoundingClientRect: () => ({ top: 400 - list.scrollTop, bottom: 440 - list.scrollTop, height: 40 }),
+    getBoundingClientRect: () => ({ top: 400 + shift - list.scrollTop, bottom: 440 + shift - list.scrollTop, height: 40 }),
   };
   field.ownerDocument = win.document;
   win.document.activeElement = field;
   win.document.querySelectorAll = () => [sheet];
   win.getComputedStyle = (el) => ({ overflowY: el === list ? 'auto' : 'visible', boxSizing: 'border-box' });
-  win.setTimeout = () => 1;
-  win.clearTimeout = () => {};
-  let watcher = null;
-  win.ResizeObserver = class {
-    constructor(fn) { this.fn = fn; }
-    observe(el) { this.el = el; watcher = this; }
-    disconnect() { watcher = null; }
-  };
+  let frames = [];
+  let now = 0;
+  win.performance = { now: () => now };
+  win.requestAnimationFrame = (fn) => { frames.push(fn); return frames.length; };
+  win.cancelAnimationFrame = () => {};
+  const run = (count) => { for (let i = 0; i < count; i += 1) { now += 16; const due = frames; frames = []; due.forEach((fn) => fn(now)); } };
   let onResize = null;
   win.addEventListener = (type, fn) => { if (type === 'resize') onResize = fn; };
   const controller = createKeyboardViewportController({ window: win, root: phone.root });
   phone.raiseKeyboard();
+  run(60);
   assert.equal(vars.get('--keyboard-room-hold'), '600px');
 
   win.innerWidth = PHONE_H;
   win.innerHeight = PHONE_W;
   phone.visualViewport.height = 200;
+  const settle = (place) => { foot = place; list.scrollTop = 0; shift = 0; };
   onResize();
-  assert.equal(watcher?.el, sheet);
-  // Now the sheet is as low as the turned phone: the list is held at its new
-  // height, and the field stands under the list's head, over the keys.
-  foot = 330;
-  list.scrollTop = 0;
-  watcher.fn();
+  // The sheet still slides to its new size: nothing is scrolled yet.
+  for (let i = 0; i < 5; i += 1) { shift += 10; run(1); }
+  assert.equal(list.scrollTop, 0);
+  // Now it is as low as the turned phone: the list is held at its new height,
+  // and the field stands under the list's head, over the keys.
+  settle(330);
+  run(60);
   assert.equal(vars.get('--keyboard-room-hold'), '230px');
   assert.equal(list.scrollTop, 440 - (200 - 12));
+  // Laid out again, the field went up behind the list's head: it comes back.
+  shift = -300;
+  run(60);
+  assert.equal(list.scrollTop, 0);
   controller.dispose();
-  assert.equal(watcher, null);
 });
 
 test('isAppleTouchWebKit: iPhone, iPad and iPadOS desktop mode only', () => {
