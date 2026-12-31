@@ -174,6 +174,7 @@ import {
   subscribeViewerSideOccluders,
 } from '../utils/viewerSideOverlay.js';
 import { NO_BAND_RETURN, bandReturnStep } from '../utils/bandReturn.js';
+import { isTurn, scrollToSpot, spotInMiddle } from '../utils/turnedView.js';
 import { applyUniformLineWeight, isIgnoreLineWeightOn, uniformLineWeightKeySuffix, useIgnoreLineWeight } from '../utils/pdfLineWeight';
 import { useScreenDensity } from '../hooks/useScreenDensity.js';
 import { packPageSizes, unpackPageSizes } from '../utils/pageSizeRuns.js';
@@ -2858,6 +2859,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // a header's height low. Put the scroll back once the view has its old size.
   const frontScrollRef = useRef(null);
   const restoreFrontScrollRef = useRef(false);
+  // A phone turned while zoomed in (utils/turnedView.js): the last scroll in the
+  // view's old size, and the spot to put back once the new one is laid out.
+  const steadyScrollRef = useRef(null);
+  const turnedSpotRef = useRef(null);
+  const holdTurnedViewRef = useRef(null);
   const restoreFrontScroll = useCallback(() => {
     const el = scrollerRef.current;
     if (!restoreFrontScrollRef.current || !el || isInTabBehind(el)) return;
@@ -2880,6 +2886,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // A hidden tab has no viewport; keep its last measured page window.
       if (isInTabBehind(el)) return;
       restoreFrontScroll();
+      holdTurnedViewRef.current?.();
       if (el.clientWidth > 0) setContainerW(el.clientWidth);
       // containerH drives padTop (vertical centering). Guard against a 0 height
       // during mount/teardown so padTop doesn't transiently center against nothing.
@@ -3527,7 +3534,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     let raf = 0;
     const onScroll = () => {
       lastScrollAtRef.current = performance.now();
-      if (!isInTabBehind(el)) frontScrollRef.current = { top: el.scrollTop, left: el.scrollLeft };
+      if (!isInTabBehind(el)) {
+        frontScrollRef.current = { top: el.scrollTop, left: el.scrollLeft };
+        // Not the browser's own cut when the view changes size.
+        if (el.clientWidth === containerWRef.current) steadyScrollRef.current = { ...frontScrollRef.current };
+      }
       markMoving();
       if (raf) return;
       raf = requestAnimationFrame(() => {
@@ -3686,6 +3697,60 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     for (let i = dims.length - 1; i >= 0; i -= 1) if (!dims[i].hidden) return pickInRow(i, cX, sc, cY);
     return 0;
   };
+
+  holdTurnedViewRef.current = () => {
+    const el = scrollerRef.current;
+    const from = steadyScrollRef.current;
+    const dims = dimsPtRef.current;
+    const sc = scaleRef.current;
+    if (!el || !from || !dims.length || !isMobileSurface || !isTurn(containerWRef.current, el.clientWidth)) return;
+    // A fit is fitted again, and a zoom on its way has its own spot to hold.
+    if (pendingAnchorRef.current || Math.abs((lastFitRef.current?.scale ?? 0) - sc) < 1e-4) return;
+    const kept = turnedSpotRef.current;
+    // Turned back with nothing moved since: the same spot, not the one the
+    // shorter view was cut to.
+    if (kept && kept.scale === sc && kept.landed
+      // A page that fits across is centred by the viewer, not moved by you.
+      && (dims[kept.index].w * sc <= containerWRef.current || Math.abs(kept.landed.left - from.left) < 2)
+      && Math.abs(kept.landed.top - from.top) < 2) {
+      kept.landed = null;
+      return;
+    }
+    const viewWidth = containerWRef.current;
+    const viewHeight = containerHRef.current;
+    const inset = Math.min(topInsetRef.current, viewHeight);
+    const middleX = from.left + viewWidth / 2;
+    const index = pageUnderContentY(from.top + inset + (viewHeight - inset) / 2, sc, middleX);
+    const page = { left: leftAt(index, sc), top: topAt(index, sc), width: dims[index].w * sc, height: dims[index].h * sc };
+    turnedSpotRef.current = {
+      index, scale: sc, landed: null,
+      spot: spotInMiddle({ scrollLeft: from.left, scrollTop: from.top, viewWidth, viewHeight, inset, page }),
+    };
+  };
+  useLayoutEffect(() => {
+    const kept = turnedSpotRef.current;
+    const el = scrollerRef.current;
+    const dims = dimsPtRef.current;
+    if (!kept || kept.landed || !el) return;
+    if (kept.scale !== scaleRef.current || !dims[kept.index]) { turnedSpotRef.current = null; return; }
+    const sc = kept.scale;
+    const to = scrollToSpot(kept.spot, {
+      viewWidth: el.clientWidth,
+      viewHeight: el.clientHeight,
+      inset: Math.min(topInsetRef.current, el.clientHeight),
+      page: { left: leftAt(kept.index, sc), top: topAt(kept.index, sc), width: dims[kept.index].w * sc, height: dims[kept.index].h * sc },
+      maxLeft: getHorizontalScrollMax(sc),
+      maxTop: el.scrollHeight - el.clientHeight,
+    });
+    el.scrollLeft = to.left;
+    el.scrollTop = to.top;
+    kept.landed = { left: el.scrollLeft, top: el.scrollTop };
+    steadyScrollRef.current = { ...kept.landed };
+    // Where it comes to rest: the room for the bars may still change by a little.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (kept.landed && turnedSpotRef.current === kept) kept.landed = { left: el.scrollLeft, top: el.scrollTop };
+    }));
+  }, [containerW, containerH]);
 
   const resolveGesturePreview = useCallback((gesture, requestedScale) => {
     const el = scrollerRef.current;
