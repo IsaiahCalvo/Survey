@@ -311,35 +311,42 @@ const wentAs = (item) => (item.source?.app === 'plot' && item.source.nativeId) |
  * it no longer has, `news` whether Plot may still have one of those, and `also(marker, id)` whether a photo that
  * came from Plot or the walk goes back, because the crew gave it to this device or put it back.
  * Plot has what its last job file listed and came in here, and the crew's own that went since (`photos` in SENT_TO_PLOT_META).
+ * It may have what a walk brought straight here since that job too: the walk goes to Plot by itself.
  */
 function mediaNews(documents, jobId) {
-  const listedOn = (marker) => marker?.suiteWalkBaseline?.mediaFrom?.[jobId] || [];
-  const inJob = new Set(documents.flatMap((doc) => Object.values(doc.markers).flatMap(listedOn)));
+  const jobs = new Set([jobId, ...documents.map((doc) => doc.plotJob?.jobId)]);
+  const listsOn = (marker) => Object.entries(marker?.suiteWalkBaseline?.mediaFrom || {}).filter(([id]) => id === jobId || !jobs.has(id));
+  const listedOn = (marker) => listsOn(marker).flatMap(([, ids]) => ids);
+  const known = new Set(documents.flatMap((doc) => Object.values(doc.markers).flatMap(listedOn)));
   const wentOf = new Map();
   for (const doc of documents) {
     const photos = doc.sentToPlot?.[jobId]?.photos || {};
     for (const [key, marker] of Object.entries(doc.markers)) {
       if (!marker) continue;
       const [mine, shared] = [photos[words(marker.suiteWalkBaseline?.from)], photos[words(marker.suiteId) || words(marker.id) || key]];
-      wentOf.set(marker, { on: { ...shared?.on, ...mine?.on }, off: { ...shared?.off, ...mine?.off }, since: doc.sentAt?.[jobId] || '' });
+      wentOf.set(marker, { on: { ...shared?.on, ...mine?.on }, off: { ...shared?.off, ...mine?.off }, since: doc.sentAt?.[jobId] || '', times: doc.sentAt || {} });
     }
   }
-  const none = { on: {}, off: {}, since: '' };
+  const none = { on: {}, off: {}, since: '', times: {} };
   return {
     of(marker) {
-      const { on, since } = wentOf.get(marker) || none;
+      const { on, since, times } = wentOf.get(marker) || none;
       const media = Array.isArray(marker?.note?.media) ? marker.note.media : [];
       const here = new Set([...media.flatMap((item) => [item?.id, mediaKeyOf(item)]), ...markerMedia(marker, {}).map((item) => item.mediaId)]);
       // One that never came in here (too big, or not read) was not taken off here.
       const came = new Set(marker?.suiteWalkBaseline?.media || []);
       const had = listedOn(marker).filter((id) => came.has(id));
-      const off = [...new Set([...had, ...Object.keys(on)])].filter((id) => !here.has(id));
-      return { off, news: off.some((id) => had.includes(id) || on[id] === since) };
+      const mayHave = new Set(listsOn(marker).filter(([id]) => id === jobId || times[id] > since).flatMap(([, ids]) => ids));
+      // One the walk moved or deleted since is no change of the crew's: Plot hears that from the walk.
+      const walked = marker?.suiteWalkBaseline?.mediaOff || {};
+      const off = [...new Set([...had, ...Object.keys(on)])].filter((id) => !here.has(id) && !(walked[id] && !jobs.has(walked[id])));
+      return { off, news: off.some((id) => (had.includes(id) && mayHave.has(id)) || on[id] === since) };
     },
     also(marker, id) {
       const { off, since } = wentOf.get(marker) || none;
-      const listed = listedOn(marker).includes(id);
-      return off[id] !== undefined ? !listed || off[id] === since : !listed && inJob.has(id);
+      // One the crew took off and told of is off in Plot too until its own job says otherwise, whatever the walk still has here.
+      if (off[id] !== undefined) return off[id] === since || !marker.suiteWalkBaseline?.mediaFrom?.[jobId]?.includes(id);
+      return !listedOn(marker).includes(id) && known.has(id);
     },
   };
 }
@@ -598,7 +605,42 @@ function plotReturnAndTold({ job, documents, libraryOf = () => null, templates =
     const doc = own.find((one) => one.plotJob?.pages?.some((page) => page.pageId === pageId)) || own[0];
     goneNow.set(doc.documentId, { ...goneNow.get(doc.documentId), [nativeId || suiteId]: doc.sentAt?.[job.id] || '' });
   }
-  return { manifest: { ...back, items: changed }, told, gone: goneNow, also: news.also };
+  const walkMedia = mediaOfWalks(own, job);
+  return { manifest: { ...back, items: changed, ...(walkMedia.length ? { walkMedia } : {}) }, told, gone: goneNow, also: news.also };
+}
+
+/**
+ * The photos, videos and voice notes each walk brought straight here, by device (KAL-1055). Plot then knows
+ * a photo it gets from here as the walk's, so one the walker moves or deletes next moves in Plot too. `off` are the ones
+ * the crew took off, so that walk doesn't put them on again there.
+ */
+function mediaOfWalks(documents, job) {
+  const jobs = new Set([job.id, ...documents.map((doc) => doc.plotJob?.jobId)]);
+  return [...new Set(documents.flatMap((doc) => Object.keys(doc.sentAt || {})))].filter((id) => !jobs.has(id)).flatMap((id) => {
+    const devices = {};
+    const here = new Map();
+    let sentAt = '';
+    for (const doc of documents) {
+      const at = doc.sentAt?.[id];
+      if (!at) continue;
+      for (const [key, marker] of Object.entries(doc.markers)) {
+        const { mediaFrom, media } = marker?.suiteWalkBaseline || {};
+        if (marker?.deleted || !mediaFrom?.[id]) continue;
+        if (at > sentAt) sentAt = at;
+        const suiteId = words(marker.suiteId) || words(marker.id) || key;
+        const has = new Set((marker.note?.media || []).map(mediaKeyOf));
+        here.set(suiteId, new Set([...(here.get(suiteId) || []), ...has]));
+        const one = (devices[suiteId] ||= { ids: [], off: [] });
+        one.ids.push(...mediaFrom[id].filter((photo) => !one.ids.includes(photo)));
+        one.off.push(...mediaFrom[id].filter((photo) => (media || []).includes(photo)));
+      }
+    }
+    if (!sentAt) return [];
+    return [{ id, sentAt, devices: Object.fromEntries(Object.entries(devices).map(([suiteId, { ids, off }]) => {
+      const gone = [...new Set(off)].filter((photo) => !here.get(suiteId).has(photo));
+      return [suiteId, { ids, ...(gone.length ? { off: gone } : {}) }];
+    })) }];
+  });
 }
 
 /**
