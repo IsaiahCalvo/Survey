@@ -1,5 +1,6 @@
 import { proxyMcp } from './mcp/[[path]].js';
 import { answerAccountsAuth } from './_lib/accountsAuth.js';
+import { answerAccountsDrive } from './_lib/accountsDrive.js';
 import { applySecurityHeaders } from './_lib/securityHeaders.js';
 
 const KAL_VOE_HOST = 'kalvoe.com';
@@ -195,7 +196,7 @@ export async function onRequest(context) {
   }
 
   if (url.hostname === ACCOUNTS_HOST) {
-    const signIn = await answerAccountsAuth(request);
+    const signIn = await answerAccountsAuth(request) || await answerAccountsDrive(request);
     if (signIn) return applySecurityHeaders(signIn, ACCOUNTS_FILE);
   }
 

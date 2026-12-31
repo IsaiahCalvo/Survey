@@ -280,6 +280,10 @@ export async function handleSheetSync(req, deps) {
       search: s.string({ max: 200, optional: true }),
       siteId: s.string({ max: 330, pattern: SITE_ID, optional: true }),
       recent: s.boolean({ optional: true }),
+      // driveBrowse: list Visio and Excel files too.
+      office: s.boolean({ optional: true }),
+      // driveCreate: what to do when the folder has a file of that name.
+      taken: s.enum(['ask', 'replace', 'copy'], { optional: true }),
       markerId: s.string({ max: 200, optional: true }),
       choice: s.enum(['app', 'sheet', 'putBack', 'putBackAll', 'putBackTab', 'blanksApp', 'blanksSheet'], { optional: true }),
       // The conflict card's fields as the user saw them (#2013): the choice
