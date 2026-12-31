@@ -1565,3 +1565,44 @@ body:has(.mobile-survey-sheet:not(.is-collapsed)) .survey-pdfjs-viewer.survey-pd
   height: var(--mobile-panel-standard, 50vh);
   pointer-events: none;
 }
+
+/* ---------- A PHONE ON ITS SIDE ------------------------------------------ */
+
+/* The sheet is about 230px tall there. Its title, module tabs and foot took
+   180 of them, one under the other, and the Categories got a 54px slot: a row
+   and a bit, under the filters. The width is there, so the three share one
+   line and the list keeps the rest. (!important: the sheet's display is an
+   inline style shared with desktop.) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mobile-survey-sheet:has(> .mobile-survey-card:not([hidden]) > .mobile-survey-list) {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .mobile-survey-sheet > * {
+    grid-column: 1 / -1;
+  }
+  .mobile-survey-sheet:has(> .mobile-survey-card:not([hidden]) > .mobile-survey-list) > .mobile-survey-card {
+    display: contents;
+  }
+  .mobile-survey-sheet:has(> .mobile-survey-card:not([hidden]) > .mobile-survey-list) > .mobile-survey-head {
+    grid-area: 2 / 1;
+    max-width: 260px;
+    min-height: 40px;
+    box-shadow: inset 0 -1px 0 var(--border);
+  }
+  .mobile-survey-sheet > .mobile-survey-card:not([hidden]) > .mobile-survey-module-tabs {
+    grid-area: 2 / 2;
+    align-self: end;
+  }
+  .mobile-survey-sheet > .mobile-survey-card:not([hidden]) > .mobile-survey-list {
+    grid-area: 3 / 1 / auto / -1;
+  }
+  .mobile-survey-sheet:has(> .mobile-survey-card:not([hidden]) > .mobile-survey-list) > .mobile-survey-foot {
+    grid-area: 2 / 3;
+    min-height: 40px;
+    margin: 0;
+    border-top: 0;
+    box-shadow: inset 0 -1px 0 var(--border);
+  }
+}

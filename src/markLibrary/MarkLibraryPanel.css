@@ -385,3 +385,23 @@ html[data-look="suite"] .mark-library__tabs { background: var(--surface-2); }
 .mobile-pdf-sheet .mark-library:has(.mark-library__tokens) .mark-library__body { min-height: 144px; }
 .mobile-pdf-sheet .mark-library :is(.mark-library__head, .mark-library__search) { flex: none; }
 .mobile-pdf-sheet .mark-library__hint:has(.mark-library__tokens) { min-height: 0; overflow-y: auto; }
+
+/* A phone on its side: the switch and the search share one line. One under
+   the other, the search stood below the keyboard's edge with no list to
+   scroll it up, and the tiles were left one row (KAL-1018). */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mobile-pdf-sheet .mark-library {
+    display: grid;
+    grid-template: auto auto auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .mobile-pdf-sheet .mark-library > * { grid-column: 1 / -1; margin-top: 8px; }
+  .mobile-pdf-sheet .mark-library > .mark-library__head { grid-row: 1; margin-top: 0; }
+  .mobile-pdf-sheet .mark-library:has(> .mark-library__search) > .mark-library__head { grid-column: 1; }
+  .mobile-pdf-sheet .mark-library > .mark-library__search { grid-area: 1 / 2; margin-top: 0; }
+  .mobile-pdf-sheet .mark-library > .mark-library__select-row { grid-area: 2 / 1; }
+  .mobile-pdf-sheet .mark-library > .mark-library__footer { grid-area: 2 / 2; align-items: center; }
+  .mobile-pdf-sheet .mark-library > .mark-library__tags { grid-row: 3; }
+  .mobile-pdf-sheet .mark-library > .mark-library__body { grid-row: 4; }
+  .mobile-pdf-sheet .mark-library > .mark-library__hint { grid-row: 5; }
+}

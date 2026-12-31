@@ -119,6 +119,9 @@
   gap: 8px;
   padding: 4px 2px;
 }
+/* A phone's panel changes height as the keyboard comes: words that stand at the
+   top stay where they are. */
+.survey-agent.is-phone :is(.survey-agent__empty, .survey-agent__consent) { margin: 0 0 auto; }
 .survey-agent__hello { margin: 4px 0 0; font-size: 18px; font-weight: 600; color: var(--text-1); }
 .survey-agent__hint, .survey-agent__status {
   margin: 0;
@@ -258,6 +261,10 @@
 }
 .survey-agent__camera-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
+/* What stands under the messages. Its own fill: on a phone's keyboard it covers
+   the end of the list (src/mobile/keyboardViewport.js). */
+.survey-agent__base { position: relative; flex: none; background: inherit; }
+.survey-agent__foot { background: inherit; }
 /* Composer: one rounded box, typing on top, tools along the bottom. */
 .survey-agent__composer { padding: 8px 10px 10px; }
 .survey-agent__box {
@@ -493,6 +500,16 @@
 /* Phone: below the sheet's grab handle, so a swipe down still closes it. */
 /* One pixel in on the other sides: the sheet draws its edge line there. */
 .survey-agent.is-inline.is-phone { inset: 35px 1px 1px; border-radius: 0 0 23px 23px; }
+/* A phone on its side is low: the box's tools stand beside the words, so the
+   messages and, over the keyboard, the box itself have room (KAL-1018). */
+@media (orientation: landscape) and (max-height: 500px) {
+  .survey-agent.is-inline.is-phone { inset: 14px 1px 1px; }
+  .survey-agent.is-phone .survey-agent__head { padding-block: 2px; }
+  .survey-agent.is-phone .survey-agent__box { flex-flow: row wrap; align-items: center; }
+  .survey-agent.is-phone .survey-agent__pending { flex: 1 0 100%; }
+  .survey-agent.is-phone :is(.survey-agent__input, .survey-agent__wave-row) { flex: 1; padding-block: 8px; }
+  .survey-agent.is-phone .survey-agent__tools { padding-block: 2px; }
+}
 
 /* The Survey panel's mic: gold while hands-free is on, hovered or not.
    The rail's hover and press resets are (1 id, 7 classes) and !important,

@@ -4671,6 +4671,8 @@ const SVGAnnotationLayerBody = memo(({
     isRotatingRef.current = isRotating || isSurveyMarkerRotating;
   }, [isRotating, isSurveyMarkerRotating]);
 
+  const dismissRotationInput = useCallback(() => setRotInputVisibleDbg(false, 'press elsewhere'), [setRotInputVisibleDbg]);
+
   const handleRotationInputHoverChange = useCallback((hovered) => {
     if (typeof window !== 'undefined' && window.__SVG_ROTATION_INPUT_DEBUG === true) {
       console.debug(`[SVGAnnotationLayer] pill onHoverChange(${hovered}) visibleRef=${rotInputVisibleRef.current} rotatingRef=${isRotatingRef.current}`);
@@ -11369,6 +11371,7 @@ const SVGAnnotationLayerBody = memo(({
       onCommit={handleRotationInputCommit}
       onCancel={handleRotationInputCancel}
       onHoverChange={handleRotationInputHoverChange}
+      onDismiss={dismissRotationInput}
     />
     {polyVertexMenu && typeof document !== 'undefined' && createPortal((() => {
       const menuObj = annotations?.objects?.[polyVertexMenu.annotationIndex];
