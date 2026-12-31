@@ -40,7 +40,8 @@ html[data-theme='light'] .mobile-tool-sheet {
 .mobile-tool-sheet.is-short { min-height: 0; }
 .mobile-tool-sheet.for-shape { min-height: 441px; }
 .mobile-tool-sheet.for-measure:has([data-preview='area'], [data-preview='perimeter'], [data-preview='wall'], [data-preview='volume']) { min-height: 453px; }
-.mobile-tool-sheet.for-text { min-height: 472px; }
+/* Its sample grows with the screen on the Text side, by a quarter of the width. */
+.mobile-tool-sheet.for-text { min-height: max(472px, calc(372px + min(25vw, 120px))); }
 .mobile-tool-sheet.for-callout { min-height: 494px; }
 
 .mobile-tool-sheet > .mobile-pdf-sheet__handle {
