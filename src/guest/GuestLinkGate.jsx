@@ -144,7 +144,7 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
   return (
     <div className="guest-join" data-testid="guest-join">
       <form className="guest-join__card" role="dialog" aria-modal="true" aria-labelledby="guest-join-title" onSubmit={join}>
-        <h2 id="guest-join-title" className="guest-join__title">{over ? "This link doesn't work any more" : "You're invited as a guest"}</h2>
+        <h2 id="guest-join-title" className="guest-join__title">{over ? "This link no longer works" : "You're invited as a guest"}</h2>
         {user ? null : (
           <>
             <p className="guest-join__text">Someone shared a document with you. You don't need an account: type your name and you're in.</p>
