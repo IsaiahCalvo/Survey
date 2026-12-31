@@ -81,7 +81,7 @@ export const lookAt = (page) => page.evaluate(() => {
   }
   for (const list of rows.values()) for (const row of list.values()) {
     if (row.length < 3 || row.some(([e]) => /, sorted (a|de)scending/.test(e.textContent)) || row.some(([e]) => SAID.some((k) => ![null, 'false'].includes(e.getAttribute(k)) || e.parentElement.hasAttribute(k)) || e.matches(':hover'))) continue;
-    const odd = row.filter(([, face]) => row.filter(([, other]) => other === face).length === 1); if (odd.length === 1 && !filled(odd[0][0]) && !/grab/.test(getComputedStyle(odd[0][0]).cursor) && new Set(row.map(([, face]) => face)).size === 2) say('picked, but only by colour', odd[0][0]);
+    const odd = row.filter(([, face]) => row.filter(([, other]) => other === face).length === 1); const wordy = ([e]) => Boolean(e.innerText.trim()); if (odd.length === 1 && row.some((k) => k !== odd[0] && wordy(k) === wordy(odd[0])) && !filled(odd[0][0]) && !/grab/.test(getComputedStyle(odd[0][0]).cursor) && new Set(row.map(([, face]) => face)).size === 2) say('picked, but only by colour', odd[0][0]);
   }
   for (let i = 0; i < controls.length; i += 1) for (let j = i + 1; j < controls.length; j += 1) {
     const [a, p] = controls[i]; const [b, q] = controls[j]; if (a.contains(b) || b.contains(a) || a.closest('[data-sync-badge]') || b.closest('[data-sync-badge]')) continue; // the save dot sits on your picture
