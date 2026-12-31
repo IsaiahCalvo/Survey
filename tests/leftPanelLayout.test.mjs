@@ -85,6 +85,10 @@ test('a small window narrows the panel so the document and the survey bar keep r
   // Never below the floor, however little room.
   assert.equal(LEFT_PANEL_MIN_WIDTH, 200);
   assert.equal(leftPanelWidth(500, { rightCover: 368 }), 200);
+  // In a third of an iPad's screen the panel fills the room between the rails.
+  assert.equal(leftPanelWidth(375, { rightCover: 48 }), 279);
+  assert.equal(leftPanelWidth(320, { rightCover: 48 }), 224);
+  assert.equal(leftPanelWidth(375, { rightCover: 368 }), 200);
 });
 
 test('side room store: merges, whole px, notifies only on a change', () => {
