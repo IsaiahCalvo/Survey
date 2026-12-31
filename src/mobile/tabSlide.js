@@ -44,14 +44,16 @@ function stillOf(box) {
   return { still, scrolls };
 }
 
-export function slideTab(box, direction) {
-  if (!box?.animate || !direction || prefersReducedMotion()) return;
-  const frame = box.parentElement;
-  if (!frame) return;
-  // A second press before the first has settled: the older picture goes.
-  frame.querySelectorAll(':scope > [data-tab-still]').forEach((node) => node.remove());
+/**
+ * Takes the picture now; the function it gives back plays the slide. For a tab
+ * that swaps one box for another (Plot's left panels): hold the old box, swap,
+ * then play with the new content. `dress` changes the picture first.
+ */
+export function holdTab(box, dress) {
+  const frame = box?.parentElement;
+  if (!box?.animate || !frame || prefersReducedMotion()) return () => {};
   const { still, scrolls } = stillOf(box);
-  if (getComputedStyle(frame).position === 'static') frame.style.position = 'relative';
+  dress?.(still);
   Object.assign(still.style, {
     position: 'absolute',
     left: `${box.offsetLeft}px`,
@@ -62,22 +64,33 @@ export function slideTab(box, direction) {
     pointerEvents: 'none',
     zIndex: '1',
   });
-  frame.insertBefore(still, box);
-  scrolls.forEach(([node, copy]) => {
-    copy.scrollTop = node.scrollTop;
-    copy.scrollLeft = node.scrollLeft;
-  });
-  const away = still.animate(
-    [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-24 * direction}px)` }],
-    { duration: AWAY_MS, easing: EASE_IN, fill: 'forwards' },
-  );
-  away.finished.catch(() => {}).then(() => still.remove());
-  box.animate(
-    [
-      { opacity: 0, transform: `translateX(${32 * direction}px)` },
-      { opacity: 0, transform: `translateX(${24 * direction}px)`, offset: 0.2 },
-      { opacity: 1, transform: 'none' },
-    ],
-    { duration: IN_MS, easing: EASE_OUT },
-  );
+  const spots = scrolls.map(([node, copy]) => [copy, node.scrollTop, node.scrollLeft]);
+  return (direction, next = [box], before = box) => {
+    if (!direction || !frame.isConnected) return;
+    // A second press before the first has settled: the older picture goes.
+    frame.querySelectorAll(':scope > [data-tab-still]').forEach((node) => node.remove());
+    if (getComputedStyle(frame).position === 'static') frame.style.position = 'relative';
+    frame.insertBefore(still, before);
+    spots.forEach(([copy, top, left]) => {
+      copy.scrollTop = top;
+      copy.scrollLeft = left;
+    });
+    const away = still.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-24 * direction}px)` }],
+      { duration: AWAY_MS, easing: EASE_IN, fill: 'forwards' },
+    );
+    away.finished.catch(() => {}).then(() => still.remove());
+    next.forEach((node) => node.animate(
+      [
+        { opacity: 0, transform: `translateX(${32 * direction}px)` },
+        { opacity: 0, transform: `translateX(${24 * direction}px)`, offset: 0.2 },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: IN_MS, easing: EASE_OUT },
+    ));
+  };
+}
+
+export function slideTab(box, direction) {
+  if (direction) holdTab(box)(direction);
 }
