@@ -17,6 +17,7 @@ import { withRateLimitRetry } from './utils/rateLimitRetry.js';
 import { serverWatch } from './utils/serverReachable.js';
 import { readStoredSession, withSignedInGuard } from './utils/signedInRequestGuard.js';
 import { withDeviceClock, withRenewedSignIn } from './utils/signInClock.js';
+import { withoutFilterAnswers } from './utils/webFilterAnswer.js';
 import { withQuickOfflineAuth } from './utils/quickOfflineAuth.js';
 import { computeRealtimeReconnectDelayMs } from './utils/realtimePolicy.js';
 import { isPageLeaving, withLeavingKeepalive } from './utils/undoWindow.js';
@@ -105,7 +106,7 @@ export const supabase = supabaseUrl && supabaseAnonKey
         reconnectAfterMs: (tries) => computeRealtimeReconnectDelayMs(tries),
       },
       global: {
-        fetch: withSignedInGuard(withRenewedSignIn(withDeviceClock(withRateLimitRetry(serverWatch.wrap(withLeavingKeepalive(checkpointBodyFetch)))), {
+        fetch: withSignedInGuard(withRenewedSignIn(withDeviceClock(withRateLimitRetry(serverWatch.wrap(withoutFilterAnswers(withLeavingKeepalive(checkpointBodyFetch))))), {
           publicKey: supabaseAnonKey,
           renew: newerSignInKey,
         }), {

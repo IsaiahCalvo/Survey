@@ -12,7 +12,7 @@ const REFUSED = /permission denied|row-level security|insufficient privilege|not
 const BUSY = /rate limit|too many requests/i;
 // A company's web filter answers with a page of its own, or with only the
 // status's name. Our server always says why (KAL-1053).
-const FILTERED = /^HTTP 4(?!29)\d\d( error)?$|^(Forbidden|Bad Request|Proxy Authentication Required|Unavailable For Legal Reasons)$|unexpected token '?<|^\s*<(!doctype|html|head|body)/i;
+const FILTERED = /^HTTP 4(?!29)\d\d( error)?$|^(Forbidden|Bad Request|Proxy Authentication Required|Unavailable For Legal Reasons)$|unexpected token '?<|web page answered in the server|^\s*<(!doctype|html|head|body)/i;
 
 // Words only a server, a parser or a program writes. Our own sentences pass.
 const RAW = [
@@ -60,12 +60,12 @@ export function failureReason(err, { isOnline = online() } = {}) {
   const text = textOf(err);
   const status = statusOf(err);
   const code = String(err?.code ?? '');
+  if (FILTERED.test(text) && status < 500 && !OURS.test(text)) return 'Your network may be blocking this. Try again, or use another connection.';
   if (NETWORK.test(text)) {
     return isOnline
       ? 'We can’t reach the server. Check your connection and try again.'
       : 'You’re offline. Connect and try again.';
   }
-  if (FILTERED.test(text) && status < 500 && !OURS.test(text)) return 'Your network may be blocking this. Try again, or use another connection.';
   // A sentence of ours knows more than a status number does.
   if (isOwnSentence(text)) return /[.!?]$/.test(text) ? text : `${text}.`;
   if (status === 401 || code === 'PGRST301' || code === 'PGRST303' || SIGN_IN.test(text)) {

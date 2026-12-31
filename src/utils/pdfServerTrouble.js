@@ -15,6 +15,7 @@ const OURS = /server response \(5\d\d\)|\bHTTP 5\d\d\b|internal server error|bad
 
 export function pdfServerTrouble(message) {
   const text = String(message ?? '');
+  if (/web page answered in the server/.test(text)) return FILE_BLOCKED;
   if (UNREACHED.test(text)) return CANT_REACH_SERVER;
   if (OURS.test(text)) return SERVER_TROUBLE;
   return fileDidNotCome({ message: text }) || /server response \(4\d\d\)/i.test(text) ? FILE_BLOCKED : '';
