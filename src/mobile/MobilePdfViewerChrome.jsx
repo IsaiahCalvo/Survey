@@ -1,12 +1,11 @@
 import { OPEN_TOOL_SETTINGS_EVENT } from '../pinnedTools/toolSettingsEvent.js';
 import { CounterSeriesPicker } from '../components/CounterSeriesMenu.jsx';
-import Expander from '../components/Expander.jsx';
-import { LASSO_KINDS } from '../utils/lassoSelection.js';
+import LassoChoices from './LassoChoices.jsx';
 import { EQUATION_OPEN_EVENT } from '../utils/equation.js';
 import { AUDIO_NOTE_OPEN_EVENT } from '../utils/audioNote.js';
 import { useBackLayer } from '../utils/backNavigation.js';
 import { slideScreens } from './screenSlide.js';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
 import { createPortal } from 'react-dom';
@@ -653,9 +652,8 @@ function MobileStripSegmented({ ariaLabel, value, options, onChange, width, larg
  * The lasso's touch choices behind the Select strip's "...", as every other
  * tool strip keeps its extras (owner 2026-12-21, KAL-962: copy Drawboard's
  * phone select). Touch has no Shift, Alt or Space, so these give a finger the
- * same choices before it draws: add to the pick or take from it, and the three
- * ways a lasso picks, each with its own picture and an i that says what it does. They used to float over the foot of the page, on top of
- * the pinned bar and the picked-mark bar.
+ * same choices before it draws (LassoChoices.jsx). They used to float over the
+ * foot of the page, on top of the pinned bar and the picked-mark bar.
  */
 function MobileLassoMore({ api }) {
   const [open, setOpen] = useState(false);
@@ -667,9 +665,7 @@ function MobileLassoMore({ api }) {
       close: () => setOpen(false),
     });
   }, [open]);
-  const [told, setTold] = useState(null);
   const operation = api?.lassoTouchOperation;
-  const mode = api?.lassoTouchMode || 'window';
   return (
     <span className="mobile-pdf-lasso-more" ref={wrapRef}>
       <MobileStripDivider />
@@ -688,51 +684,12 @@ function MobileLassoMore({ api }) {
       </button>
       <MotionPresence open={open} kind="menu">
         {open ? (
-          <div className="mobile-pdf-lasso-controls" role="group" aria-label="Lasso options" data-mobile-lasso-controls="true">
-            {[['add', 'plus', 'Add to what is picked'], ['subtract', 'minus', 'Take from what is picked']].map(([id, icon, label]) => (
-              <button
-                key={id}
-                type="button"
-                className="mobile-pdf-lasso-controls__row"
-                aria-pressed={operation === id}
-                onClick={() => api?.setLassoTouchOperation?.(operation === id ? 'replace' : id)}
-              >
-                <Icon name={icon} size={20} color="currentColor" />
-                <span>{label}</span>
-              </button>
-            ))}
-            <div role="radiogroup" aria-label="What the lasso picks" className="mobile-pdf-lasso-controls__kinds">
-              {LASSO_KINDS.map((kind) => (
-                <Fragment key={kind.id}>
-                  <div className="mobile-pdf-lasso-controls__kind">
-                    <button
-                      type="button"
-                      role="radio"
-                      className="mobile-pdf-lasso-controls__row"
-                      aria-checked={mode === kind.id}
-                      onClick={() => api?.setLassoTouchMode?.(kind.id)}
-                    >
-                      <Icon name={kind.icon} size={20} color="currentColor" />
-                      <span>{kind.label}</span>
-                      <span className="mobile-pdf-lasso-controls__tick" aria-hidden="true">
-                        <Icon name="check" size={16} color="currentColor" />
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      className="mobile-pdf-lasso-controls__info"
-                      aria-label={`What ${kind.label} does`}
-                      aria-expanded={told === kind.id}
-                      onClick={() => setTold((was) => (was === kind.id ? null : kind.id))}
-                    >
-                      <Icon name="infoCircle" size={18} color="currentColor" />
-                    </button>
-                  </div>
-                  <Expander open={told === kind.id}><p>{kind.says}</p></Expander>
-                </Fragment>
-              ))}
-            </div>
-          </div>
+          <LassoChoices
+            operation={operation}
+            mode={api?.lassoTouchMode || 'window'}
+            onOperation={(next) => api?.setLassoTouchOperation?.(next)}
+            onMode={(next) => api?.setLassoTouchMode?.(next)}
+          />
         ) : null}
       </MotionPresence>
     </span>
