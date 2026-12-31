@@ -102,9 +102,12 @@ jobs:
           version: 2.111.0
 
       # Chromium installs while the stack pulls its images, instead of before.
+      # The install has hung for the whole 35 minutes (PR 2985): it takes under
+      # two, so it is stopped after five and tried once more.
       - name: Start local Supabase, seed test accounts, install Chromium
         run: |
-          npx playwright install --with-deps chromium > "$RUNNER_TEMP/chromium-install.log" 2>&1 &
+          install() { timeout -k 10 300 npx playwright install --with-deps chromium; }
+          { install || install; } > "$RUNNER_TEMP/chromium-install.log" 2>&1 &
           chromium=$!
           npm run e2e:stack:up
           wait "$chromium" || { cat "$RUNNER_TEMP/chromium-install.log"; exit 1; }
