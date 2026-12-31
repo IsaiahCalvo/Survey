@@ -21,6 +21,16 @@ export const WATCHED = [
   'saml_enabled',
   // Whether sign-ins (guest ones too) must carry a Turnstile token.
   'security_captcha_enabled', 'security_captcha_provider',
+  // Passkeys and the second sign-in step (KAL-1086). None of these is secret.
+  'passkey_enabled', 'webauthn_rp_id', 'webauthn_rp_display_name', 'webauthn_rp_origins',
+  'mfa_max_enrolled_factors', 'mfa_phone_enroll_enabled', 'mfa_web_authn_enroll_enabled',
+  'hook_custom_access_token_enabled', 'hook_custom_access_token_uri',
+  'external_phone_enabled', 'rate_limit_sms_sent', 'refresh_token_rotation_enabled',
+  // Emails that tell a person their sign-in changed.
+  'mailer_notifications_password_changed_enabled', 'mailer_notifications_email_changed_enabled',
+  'mailer_notifications_phone_changed_enabled', 'mailer_notifications_identity_linked_enabled',
+  'mailer_notifications_identity_unlinked_enabled', 'mailer_notifications_mfa_factor_enrolled_enabled',
+  'mailer_notifications_mfa_factor_unenrolled_enabled',
   // Where a sign-in may send people back to (no secrets in it).
   'uri_allow_list',
 ];
