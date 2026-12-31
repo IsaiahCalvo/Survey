@@ -4560,7 +4560,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
   // re-renders only fire when the (pageNumber, annotationIndex) pair
   // changes, which matches our needs.
   const [pendingSvgHover, setPendingSvgHover] = useState(null);
-  const clearAnnotationSelectionForContextChange = useCallback((reason = 'annotation-context-change') => {
+  const clearAnnotationSelectionForContextChange = useCallback((reason = 'annotation-context-change', { keepMenu = false } = {}) => {
     dropStashedSelection(); // also a far page's kept pick (Drawboard rule 12)
     setAnnotationSelectionClearToken((token) => token + 1);
     setSelectedCalloutId(null);
@@ -4571,7 +4571,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     setEditingAnnotation(null);
     setLiveCalloutEditBounds(null);
     setLiveTextEditBounds(null);
-    closeAnnotationContextMenu();
+    if (!keepMenu) closeAnnotationContextMenu();
     setPendingSvgHover(null);
     setPendingSvgSelection({
       pageNumber: null,
@@ -4660,8 +4660,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
       if (panQuickClickSuppressedRef.current && !openEditTargetRef.current) {
         panQuickClickSuppressedRef.current = false;
       }
-      downAt = { x: e.clientX, y: e.clientY, t: Date.now() };
+      downAt = { x: e.clientX, y: e.clientY, t: Date.now(), held: false };
     };
+    // A finger held on the bare page opened its menu (L1): the lift drops the
+    // pick but leaves that menu up.
+    const onHeld = () => { if (downAt) downAt.held = true; };
     const onUp = (e) => {
       const start = downAt;
       downAt = null;
@@ -4686,7 +4689,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         if (ownerPage == null) return;
         const hit = resolveAnnotationAt(e);
         if (hit?.kind === 'page' && hit.pageNumber != null && hit.pageNumber !== ownerPage) {
-          clearAnnotationSelectionForContextChange('select-other-page-empty-click');
+          clearAnnotationSelectionForContextChange('select-other-page-empty-click', { keepMenu: start.held });
         }
         return;
       }
@@ -4767,7 +4770,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
         return;
       }
       if (hit.kind === 'page') {
-        if (!e.shiftKey && hasAnyPageSelection()) clearAnnotationSelectionForContextChange('pan-empty-click');
+        if (!e.shiftKey && hasAnyPageSelection()) clearAnnotationSelectionForContextChange('pan-empty-click', { keepMenu: start.held });
         return;
       }
       if (hit.kind !== 'annotation') return;
@@ -4793,9 +4796,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     };
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointerup', onUp, true);
+    window.addEventListener('survey-long-press', onHeld);
     return () => {
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
+      window.removeEventListener('survey-long-press', onHeld);
     };
   }, [activeTool, clearAnnotationSelectionForContextChange, isActive, resolveCalloutPageNumber]);
 

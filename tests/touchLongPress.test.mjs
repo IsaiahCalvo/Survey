@@ -193,3 +193,12 @@ test('a quick tap on a busy app is no hold, and a finger still down is', (t) => 
   t.mock.timers.tick(LONG_PRESS_MS);
   assert.equal(held, 2, 'an app that keeps up waits no longer than before');
 });
+
+test('the lift after a hold on the bare page drops the pick and leaves the menu up', () => {
+  const viewer = read('src/PDFViewer.jsx');
+  assert.match(viewer, /addEventListener\('survey-long-press', onHeld\)/);
+  for (const reason of ['pan-empty-click', 'select-other-page-empty-click']) {
+    assert.ok(viewer.includes(`clearAnnotationSelectionForContextChange('${reason}', { keepMenu: start.held })`), reason);
+  }
+  assert.match(viewer, /if \(!keepMenu\) closeAnnotationContextMenu\(\);/);
+});
