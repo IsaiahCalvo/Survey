@@ -35,11 +35,16 @@ export async function chooseHomeAction(page, name, options) {
   return sheet;
 }
 
-// "Link PDF from OneDrive" sits in the OneDrive / SharePoint window (KAL-1067).
-export async function linkOneDriveFromHome(page, options) {
+// The file window (KAL-1082). Its rows and places say their names in data-*.
+export const fileWindow = (page) => page.locator('[data-file-browser="true"]:not([inert] *):not([aria-hidden="true"] *)');
+export const fileRow = (page, name) => fileWindow(page).locator(`[data-row="${name}"]`);
+
+// New / Import, then OneDrive / SharePoint: the window opens on Recent.
+export async function openOneDriveFromHome(page, { place = null, ...options } = {}) {
   await chooseHomeAction(page, 'OneDrive / SharePoint', options);
-  const link = page.getByRole('dialog', { name: 'Import from OneDrive / SharePoint' }).getByRole('button', { name: 'Link PDF from OneDrive' });
-  await (options?.press ? options.press(link) : link.click());
+  if (!place) return;
+  const button = fileWindow(page).locator(`[data-place="${place}"]`);
+  await (options?.press ? options.press(button) : button.click());
 }
 
 export async function chooseFileFromHome(page, files, options) {

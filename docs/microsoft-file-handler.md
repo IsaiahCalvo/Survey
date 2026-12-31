@@ -11,7 +11,7 @@ app (Entra app registration, client `0da81a9e-…`).
   `https://graph.microsoft.com/v1.0/drives/{drive-id}/items/{item-id}`) and
   sends the browser on to `/?open-onedrive={drive-id}&item={item-id}`.
 - The home screen opens that file the way "Open from OneDrive" does: linked,
-  so marks save back. With no Microsoft connection yet, the OneDrive picker
+  so marks save back. With no Microsoft connection yet, the file window
   opens on its Connect step.
 - Behind the Nightly flag `onedrive-file-handler`.
 

@@ -29,7 +29,8 @@ const APP_ICONS = { Walkthru: 'walkthruApp', Plot: 'plotApp' };
 const deviceStorage = () => { try { return window.localStorage; } catch { return null; } };
 const startSize = () => (isFeatureOn('default-units') && readUnits() === 'metric' ? 'a4' : 'letter');
 
-// Rows already on screen keep their place while more come in; new ones go below.
+const LIST_FRESH = 30 * 1000; // read this lately: opening the window again asks nothing
+// Rows already on screen keep their place when the new answer comes; new ones go below.
 function inPlace(shown = [], next = []) {
   const byId = new Map(next.map((row) => [row.id, row]));
   const kept = shown.filter((row) => byId.has(row.id)).map((row) => byId.get(row.id));
@@ -83,9 +84,18 @@ function FileRow({ app, row, busy, importing, onImport }) {
   );
 }
 
+/** Grey rows of the real size, for an account whose files this device never listed. */
+function WaitingRows({ words }) {
+  return (
+    <div role="status" aria-label={words}>
+      {[62, 44, 70, 52, 38].map((width) => <div key={width} className="new-import__wait" aria-hidden="true"><i style={{ width: `${width}%` }} /></div>)}
+    </div>
+  );
+}
+
 export default function SuiteImportModal({
   project, storageOnly = false, signedIn, onSignIn, onCreate, onMorePapers, existingNames = [], work = null,
-  loadAccount, loadDrives, progress = '', onWalk, onPlot, onTransfer, onLocal, accept, onMicrosoft, onGoogle, onClose, suspended = false,
+  loadAccount, loadDrives, kept = null, progress = '', onWalk, onPlot, onTransfer, onLocal, accept, onMicrosoft, onGoogle, onClose, suspended = false,
 }) {
   const id = useId();
   const tip = useTooltip();
@@ -93,6 +103,7 @@ export default function SuiteImportModal({
   const [paper, setPaper] = useState(() => lastPaper(deviceStorage(), BLANK_PAGE_SIZES.map((size) => size.id), startSize()));
   const [app, setApp] = useState(null); // whose files the window lists
   const [lists, setLists] = useState({}); // { Walkthru, Plot }: { rows, error, done }
+  const listKey = (name) => `apps/${name}${project ? `/${project.id}` : ''}`;
   const asked = useRef({});
   const [drives, setDrives] = useState(null);
   const [doing, setDoing] = useState(null); // the paper, row or file being worked on
@@ -122,19 +133,32 @@ export default function SuiteImportModal({
     return () => { active = false; };
   }, [signedIn, loadDrives]);
 
-  // An app's files load when its list first opens.
+  // The files of the apps this account uses load as the window opens, so a list
+  // is there before it is asked for. Until then it is as it was last time.
+  const appNames = apps.join();
   useEffect(() => {
-    if (!app || asked.current[app] === loadAccount) return;
-    asked.current[app] = loadAccount;
-    const show = (rows, rest) => {
-      if (asked.current[app] !== loadAccount) return;
-      setLists((all) => ({ ...all, [app]: { rows: inPlace(all[app]?.rows, rows), ...rest } }));
-    };
-    loadAccount(app, (rows) => show(rows)).then(
-      ({ rows, error: failed }) => show(rows, { error: failed, done: true }),
-      () => show([], { error: true, done: true }),
-    );
-  }, [loadAccount, app, attempt]);
+    for (const name of appNames ? appNames.split(',') : []) {
+      if (asked.current[name] === loadAccount) continue;
+      const old = kept?.get(listKey(name));
+      const fresh = !asked.current[name] && old?.rows.length && Date.now() - old.at < LIST_FRESH;
+      asked.current[name] = loadAccount;
+      if (fresh) continue;
+      const show = (next) => {
+        if (asked.current[name] === loadAccount) setLists((all) => ({ ...all, [name]: next(all[name]?.rows || old?.rows) }));
+      };
+      loadAccount(name).then((answer) => {
+        if (!answer) return; // not ready: the next loadAccount asks
+        const { rows, error: failed = false } = answer;
+        if (failed) {
+          show((before = []) => ({ rows: [...rows, ...before.filter((row) => !rows.some(({ id: same }) => same === row.id))], error: true, done: true }));
+          return;
+        }
+        show((before) => ({ rows: inPlace(before, rows), done: true }));
+        kept?.put(listKey(name), { rows });
+      }, () => show((before) => ({ rows: before, error: true, done: true })));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadAccount, appNames, attempt]);
 
   useEffect(() => {
     if (app) back.current?.focus({ preventScroll: true });
@@ -142,7 +166,7 @@ export default function SuiteImportModal({
   }, [app]);
 
   function loadAgain() {
-    asked.current[app] = null;
+    asked.current[app] = 'again';
     setLists((all) => ({ ...all, [app]: { rows: all[app]?.rows } }));
     setAttempt((n) => n + 1);
   }
@@ -230,7 +254,8 @@ export default function SuiteImportModal({
     },
   };
 
-  const list = lists[app] || {};
+  const before = app ? kept?.get(listKey(app)) : null;
+  const list = lists[app] || (before?.rows.length ? { rows: before.rows, done: true } : {});
   const rows = list.rows || [];
   const microsoftLinked = drives ? Boolean(drives.microsoft?.connected) : null;
   const googleLinked = drives ? Boolean(drives.google?.connected) : null;
@@ -328,13 +353,12 @@ export default function SuiteImportModal({
             </>}
             <Row
               icon="oneDrive" words="OneDrive / SharePoint" side={driveWord({ signedIn, connected: microsoftLinked })} disabled={busy}
-              onClick={() => leaveFor(signedIn ? () => onMicrosoft({ linked: microsoftLinked === true }) : onSignIn)}
+              onClick={() => leaveFor(signedIn ? onMicrosoft : onSignIn)}
             />
             <Row
               icon="googleDrive" words="Google Drive"
-              disabled={busy || (signedIn && !onGoogle)}
-              side={doing === 'google' ? <Spinner size={14} color="currentColor" /> : signedIn && !onGoogle ? 'Not in this build' : driveWord({ signedIn, connected: googleLinked })}
-              onClick={() => (signedIn ? run('google', onGoogle) : leaveFor(onSignIn))}
+              side={driveWord({ signedIn, connected: googleLinked })} disabled={busy}
+              onClick={() => leaveFor(signedIn ? onGoogle : onSignIn)}
             />
             {apps.map((name) => {
               const row = (
@@ -357,7 +381,7 @@ export default function SuiteImportModal({
               <a href={app === 'Plot' ? plotAppUrl(releaseChannel()) : walkthruAppUrl(releaseChannel())} target="_blank" rel="noreferrer">Open {app}</a>
             </div>
             <div className="new-import__files">
-              {!list.done && !rows.length && <p role="status">Loading {app} files…</p>}
+              {!list.done && !rows.length && <WaitingRows words={`Loading ${app} files…`} />}
               {list.error && (
                 <div className="new-import__failed" role="status">
                   <span>{rows.length ? `Some ${app} files could not be loaded.` : `Your ${app} files could not be loaded.`}</span>
@@ -374,7 +398,6 @@ export default function SuiteImportModal({
                   ))}
                 </ul>
               )}
-              {!list.done && rows.length > 0 && <p className="new-import__note" role="status">Loading more {app} files…</p>}
             </div>
             <form className="new-import__transfer" noValidate onSubmit={(event) => {
               event.preventDefault();

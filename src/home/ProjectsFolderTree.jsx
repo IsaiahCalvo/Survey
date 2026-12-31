@@ -264,7 +264,6 @@ export default function ProjectsFolderTree({
   onShare,
   onShareDocument,
   onProjectsChanged,
-  onAddFromDrive = null,
   onImportOffice = null,
   onAddFromWalkthru = null,
   onAddFromJobFile = null,
@@ -1632,9 +1631,6 @@ export default function ProjectsFolderTree({
                   {projectRoleFor(open) !== 'viewer' ? (
                     <button className={onSuiteImport ? "btn primary" : "btn"} aria-haspopup={onSuiteImport ? "dialog" : undefined} onClick={() => addFiles(open)}><Icon name={onSuiteImport ? 'plus' : 'upload'} size={12} />{onSuiteImport ? 'New / Import' : 'Add files'}</button>
                   ) : null}
-                  {!onSuiteImport && onAddFromDrive && projectRoleFor(open) !== 'viewer' ? (
-                    <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={14} />Link PDF from OneDrive</button>
-                  ) : null}
                   {!onSuiteImport && onImportOffice && projectRoleFor(open) !== 'viewer' ? (
                     <button type="button" className="btn" onClick={() => onImportOffice(open)}><Icon name="oneDrive" size={14} />From OneDrive / SharePoint</button>
                   ) : null}
@@ -2688,10 +2684,6 @@ export default function ProjectsFolderTree({
               // New / Import holds every way to add files; an open project has its button on the page.
               ...(onSuiteImport ? (mobileDrillProject?.id === proj.id ? [] : [{ icon: 'plus', label: 'New / Import', reason: viewerBlocked, onClick: () => { setOpenId(proj.id); addFiles(proj); } }]) : [
               { icon: 'upload', label: 'Upload files', reason: viewerBlocked, onClick: () => { setOpenId(proj.id); addFiles(proj); } },
-              // Nightly drive-sync-back: a OneDrive / SharePoint PDF into this
-              // project, linked so marks save back (Drawboard Projects'
-              // New drawing > OneDrive).
-              ...(onAddFromDrive ? [{ icon: 'oneDrive', label: 'Add from OneDrive', reason: viewerBlocked, onClick: () => onAddFromDrive(proj) }] : []),
               ...(onImportOffice ? [{ icon: 'oneDrive', label: 'Import from OneDrive / SharePoint', reason: viewerBlocked, onClick: () => onImportOffice(proj) }] : []),
               ...(onAddFromWalkthru ? [{ label: 'Add from Walkthru', reason: viewerBlocked, onClick: () => onAddFromWalkthru(proj) }] : []),
               ...(onAddFromJobFile ? [{ icon: 'upload', label: 'Add from a job file', reason: viewerBlocked, onClick: () => onAddFromJobFile(proj) }] : []),

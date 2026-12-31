@@ -20,8 +20,6 @@ test('every panel that says a load failed has a Try again button', () => {
     'src/components/ConnectedAgentsPanel.jsx',
     'src/components/AgentLearnedDialog.jsx',
     'src/components/VersionCompareDialog.jsx',
-    'src/components/OfficeDriveImportDialog.jsx',
-    'src/components/DriveFilePicker.jsx',
     'src/components/SheetSyncButton.jsx',
     'src/components/company/CompanyPanel.jsx',
     'src/components/company/CompanySignOn.jsx',

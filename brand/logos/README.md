@@ -8,6 +8,7 @@ address below, then run `node scripts/build-brand-logos.mjs`. That writes
 | File | From |
 | --- | --- |
 | `onedrive.svg` | `https://res.cdn.office.net/files/fabric-cdn-prod_20261110.001/assets/brand-icons/product/svg/onedrive_48x1.svg` |
+| `sharepoint.svg` | the same folder, `sharepoint_48x1.svg` (fetched 2026-12-31, KAL-1082) |
 | `excel.svg`, `powerpoint.svg`, `visio.svg` | `https://res.cdn.office.net/files/fabric-cdn-prod_20261110.001/assets/item-types/16/` (`xlsx.svg`, `pptx.svg`, `vsdx.svg`) |
 | `microsoft.svg` | `ms-symbollockup_mssymbol_19.svg` on learn.microsoft.com (sign-in branding) |
 | `google-drive.svg` | `https://www.gstatic.com/images/branding/productlogos/drive_2026/v2/web/192px.svg` |

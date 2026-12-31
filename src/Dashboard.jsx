@@ -40,8 +40,8 @@ import BodyPortal from './components/BodyPortal';
 // Picking a PDF needs these; with them here it also works with no internet.
 warmLater(() => import('./home/uploadCheck.js'), () => import('./home/uploadReview.js'), () => import('./home/readUploadTitleBlock.js'), loadPdfjs);
 const PdfToolsDialog = lateDialog(() => import('./components/PdfToolsDialog'), 'PDF tools').Component;
-const DriveFilePicker = lateDialog(() => import('./components/DriveFilePicker.jsx'), 'your files').Component;
-const DriveConnectDialog = lateDialog(() => import('./components/DriveFilePicker.jsx'), 'Google Drive', (m) => m.DriveConnectDialog).Component;
+const loadFileBrowser = () => import('./components/FileBrowserWindow.jsx');
+const FileBrowserWindow = lateDialog(loadFileBrowser, 'your files').Component;
 const WalkthruHandoffDialog = lateDialog(() => import('./home/WalkthruHandoffDialog.jsx'), 'this').Component;
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
@@ -68,9 +68,8 @@ import { readLibraryRows } from './home/homeLibrary.js';
 import { sameTemplateContent } from './services/templateMerge.js';
 import { ownerDisplayName, parkForeignLocalExcelPath, sharedFromRow, splitTemplatesForSave, stripSharedFields } from './services/sharedTemplates.js';
 import { useAuth } from './contexts/AuthContext';
-import { useMSGraph } from './contexts/MSGraphContext';
-import OfficeDriveImportDialog from './components/OfficeDriveImportDialog.jsx';
-import { OFFICE_IMPORT_ACCEPT, officeImportKind, officeImportPdf, openOfficeDriveFile } from './services/officeDriveImport.js';
+import { fileListsFor } from './services/fileLists.js';
+import { OFFICE_IMPORT_ACCEPT, officeImportKind, officeImportPdf } from './services/officeDriveImport.js';
 import { useDocuments, useProjects, useStorage, useTemplates } from './hooks/useDatabase';
 import { beginLocalRename, confirmLocalRename, failLocalRename } from './hooks/documentNameBus.js';
 import { useSubscriptionLimits } from './hooks/useSubscriptionLimits';
@@ -96,7 +95,7 @@ import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
 import { showTemplatesProNote } from './home/useTemplatesNeedPro.js';
 import { addingWords, drawingCount } from './home/addingWords.js';
 import { openWithSurvey, rememberLastSurveyTemplate } from './utils/surveyLastTemplate.js';
-import { announceDriveLinkChanged, chooseGoogleDrivePdf, driveCall, fetchDrivePdf, googlePickerApiKey } from './services/driveFilesClient.js';
+import { announceDriveLinkChanged, driveCall, fetchDriveCopy, fetchDrivePdf, googlePickerApiKey } from './services/driveFilesClient.js';
 import { findLinkedDocument } from './services/driveLinkedDocument.js';
 import { drivePlace } from './utils/driveLinks.js';
 import { archiveItems, restoreArchiveItems } from './services/archiveService';
@@ -190,7 +189,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   } = useUndoToast();
   // Auth state and user dropdown menu
   const { user, isAuthenticated, signOut, signInWithGoogle, features, tierUserId, refreshSubscriptionTier, loading: authLoading } = useAuth();
-  const { graphClient, ensureFreshToken, isAuthenticated: isMSAuthenticated, login: msLogin, logout: msLogout, account: msAccount, needsReconnect: msNeedsReconnect } = useMSGraph();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showAccountSettings, setShowAccountSettings] = useState(false);
   const userDropdownRef = useRef(null);
@@ -2607,15 +2605,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // drive-sync-back (Nightly): open a PDF from OneDrive or Google Drive. It
   // becomes a normal Survey document (marks live in Survey, like Drawboard),
   // linked to the drive file so the viewer saves the marked-up PDF back to it.
-  const [drivePickerOpen, setDrivePickerOpen] = useState(false);
-  const [officeImportOpen, setOfficeImportOpen] = useState(false);
-  // The project a OneDrive / SharePoint pick goes into (null: open on its own).
-  const [driveTargetProject, setDriveTargetProject] = useState(null);
-  const [driveConnectAsk, setDriveConnectAsk] = useState(null); // { resolve } while "Connect Google" is up
+  const [fileWindow, setFileWindow] = useState(null); // { start, project } while OneDrive and Google Drive files are listed
   // Kal Voe suite (KAL-594, Nightly flag 'suite'): the Project a Walkthru walk
   // is being added to. Read once, like every flag.
   const [suiteImport, setSuiteImport] = useState(null);
-  const [suiteGoogleOpen, setSuiteGoogleOpen] = useState(false);
   const [suitePapers, setSuitePapers] = useState(null); // New from template: { start, names, create }
   const [suiteSend, setSuiteSend] = useState(null);
   const [walkthruTargetProject, setWalkthruTargetProject] = useState(null);
@@ -3670,19 +3663,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     return next.categoryId;
   };
   const canImportOffice = Boolean(user?.id && !user.is_anonymous);
-  const canOpenFromDrive = Boolean(user) && isFeatureOn('drive-sync-back');
-  const chooseLinkedPdf = (project = null) => {
-    setDriveTargetProject(project);
-    setDrivePickerOpen(true);
-  };
-  const chooseOfficeImport = (project = null) => {
-    setDriveTargetProject(project);
-    setOfficeImportOpen(true);
-  };
-  const importOfficeFile = async (item) => {
-    // A sign-in that ended or a lost connection is told by the calls below.
-    await ensureFreshToken?.();
-    await addDriveCopy(await openOfficeDriveFile(graphClient, item), driveTargetProject);
+  // The one window over OneDrive, SharePoint and Google Drive (KAL-1082).
+  const browseFiles = (start, project = null) => setFileWindow({ start, project });
+  const chooseFromDrive = (project = null) => browseFiles('recent', project);
+  // A picked file: a PDF opens as a document, an Excel workbook or a Visio
+  // drawing comes in as a copy of its pages. A problem is said in the window.
+  const openDriveFile = async (picked, project) => {
+    if (officeImportKind(picked.name) !== 'pdf') {
+      await addDriveCopy(await fetchDriveCopy(picked), project);
+      return;
+    }
+    let failure = null;
+    const opened = await openFromDrive(picked, {
+      project: isUploadableProjectId(project?.id) ? project : null,
+      onNotConnected: ({ error, code }) => { throw Object.assign(new Error(error), { kind: 'connect', again: code === 'reconnect' }); },
+      onError: (message) => { failure = message; },
+    });
+    if (!opened) throw new Error(failure || `Survey could not open ${picked.name}.`);
   };
   const addDriveCopy = async (file, project) => {
     const projectId = project?.id;
@@ -3773,44 +3770,22 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     openFromDrive({ driveId, itemId }, {
       onNotConnected: () => {
         showToast('Connect your Microsoft account, then open the file again.', 'warn');
-        setDriveTargetProject(null);
-        setDrivePickerOpen(true);
+        browseFiles('recent');
       },
     }).catch(() => showToast('That OneDrive file could not be opened.', 'warn'));
     // Once per page: the address is cleared above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
-  // No Google sign-in yet: ask in a dialog the person can see (a Connect
-  // button, and a box for the code from a sign-in finished elsewhere).
-  const askGoogleConnect = () => new Promise((resolve) => setDriveConnectAsk({ resolve }));
-  const answerGoogleConnect = (answer) => {
-    driveConnectAsk?.resolve(answer);
-    setDriveConnectAsk(null);
-  };
-  const openFromGoogleDrive = async (project = null) => {
-    setSuiteGoogleOpen(true);
-    try {
-      const picked = await chooseGoogleDrivePdf({ connect: askGoogleConnect });
-      if (!picked) return false;
-      if (picked.error) throw new Error(picked.error);
-      if (picked.file) { await addDriveCopy(picked.file, project); return true; }
-      let failure;
-      const opened = await openFromDrive(picked, { project, onError: (message) => { failure = message; } });
-      if (!opened) throw new Error(failure || 'Survey could not import this Google Drive file.');
-      return true;
-    } finally {
-      setSuiteGoogleOpen(false);
-    }
-  };
-
+  // New / Import is open: which drives are connected, and their first lists
+  // read ahead, so the file window opens on them (KAL-1082).
   const loadSuiteDrives = useCallback(async () => {
     const status = await driveCall('status');
     if (status?.error) return null;
-    return {
-      ...status,
-      microsoft: { connected: Boolean(status?.microsoft?.connected || (isMSAuthenticated && !msNeedsReconnect)) },
-    };
-  }, [isMSAuthenticated, msNeedsReconnect]);
+    loadFileBrowser().then(({ warmFileLists }) => warmFileLists(fileListsFor(user?.id), {
+      microsoft: Boolean(status?.microsoft?.connected), google: Boolean(status?.google?.connected),
+    })).catch(() => {});
+    return status;
+  }, [user?.id]);
 
   const suiteProjectId = suiteImport?.project?.id;
   // Walkthru and Plot stand in New / Import only when this account has work
@@ -3825,18 +3800,18 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const newPaperFor = (project) => (file, { open = true } = {}) => handleDroppedFiles([file], project
     ? { projectId: project.id, projectName: project.name, newDocument: true }
     : { projectId: null, open, newDocument: true });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const plotInboxes = useMemo(() => new Map(), [user?.id]);
-  // One app's files, when its tab in New / Import shows (#2480).
-  const loadSuiteAccount = useCallback(async (app, onRows) => {
+  // One app's files, read when New / Import opens (KAL-1082). Null while this
+  // device still waits for the account's projects: it is asked again then.
+  const loadSuiteAccount = useCallback(async (app) => {
+    if (projectsInitialLoading) return null;
     if (app !== 'Plot') {
       const [walks, { nameWalkProjects }] = await Promise.all([listWalkthruWalks(supabase), import('./suite/projectWalks.js')]);
       return { rows: await nameWalkProjects(supabase, walks, supabaseProjects) };
     }
     const shared = (supabaseProjects || []).filter((project) => isUploadableProjectId(project.id)
       && (!suiteProjectId || project.id === suiteProjectId));
-    return listPlotImports(supabase, shared, suiteProjectId, { onRows, inboxes: plotInboxes });
-  }, [supabaseProjects, suiteProjectId, plotInboxes]);
+    return listPlotImports(supabase, shared, suiteProjectId);
+  }, [supabaseProjects, suiteProjectId, projectsInitialLoading]);
 
   const importSuiteWalk = async (row, project = suiteImport?.project) => Boolean(await arrive(await readWalkthruWalk(supabase, row.id), project));
 
@@ -5266,34 +5241,24 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onTransfer={importSuiteLink}
           onLocal={importSuiteLocal}
           accept={`${OFFICE_IMPORT_ACCEPT},.kvjob${photoUploadOn ? `,${PHOTO_ACCEPT}` : ''}`}
-          onMicrosoft={() => chooseOfficeImport(suiteImport.project)}
-          onGoogle={canImportOffice && googlePickerApiKey() ? () => openFromGoogleDrive(suiteImport.project) : null}
-          suspended={Boolean(uploadCheck || duplicateModal || suiteGoogleOpen || arrivalAsk)}
+          kept={canImportOffice ? fileListsFor(user.id) : null}
+          onMicrosoft={() => browseFiles('recent', suiteImport.project)}
+          onGoogle={() => browseFiles('google', suiteImport.project)}
+          suspended={Boolean(uploadCheck || duplicateModal || arrivalAsk)}
           onClose={() => setSuiteImport(null)}
         />
       )}
-      {driveConnectAsk && (
-        <DriveConnectDialog
-          provider="google"
-          onDone={answerGoogleConnect}
-          onClose={() => answerGoogleConnect({ ok: false, cancelled: true })}
-        />
-      )}
-      {officeImportOpen && (
-        <OfficeDriveImportDialog
-          graph={graphClient}
-          connect={msLogin}
-          projectName={driveTargetProject?.name}
-          onImport={importOfficeFile}
-          onLinkFile={canOpenFromDrive ? () => chooseLinkedPdf(driveTargetProject) : null}
-          onClose={() => { setOfficeImportOpen(false); setDriveTargetProject(null); }}
-        />
-      )}
-      {drivePickerOpen && (
-        <DriveFilePicker
-          onPick={(picked) => openFromDrive(picked, { project: driveTargetProject })}
-          onClose={() => { setDrivePickerOpen(false); setDriveTargetProject(null); }}
-          intoName={driveTargetProject?.name || null}
+      {fileWindow && (
+        <FileBrowserWindow
+          start={fileWindow.start}
+          intoName={fileWindow.project?.name || null}
+          kept={fileListsFor(user?.id)}
+          googlePicker={Boolean(googlePickerApiKey())}
+          note={isFeatureOn('drive-sync-back')
+            ? 'Marks you make on a PDF save back to it.'
+            : 'Survey opens a copy. The original stays as it is.'}
+          onPick={(picked) => openDriveFile(picked, fileWindow.project)}
+          onClose={() => setFileWindow(null)}
         />
       )}
       {walkthruTargetProject && (
@@ -5397,8 +5362,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         onImportPlot={canImportOffice ? importSuitePlot : null}
         onImportWalk={canImportOffice ? importSuiteWalk : null}
         onSendDocument={canImportOffice ? sendDocumentTransfer : null}
-        onAddFromDrive={canOpenFromDrive ? chooseLinkedPdf : null}
-        onImportOffice={canImportOffice ? chooseOfficeImport : null}
+        onImportOffice={canImportOffice ? chooseFromDrive : null}
         onAddFromWalkthru={suiteOn && user ? (project) => setWalkthruTargetProject(project || null) : null}
         onAddFromJobFile={suiteOn && user ? (project) => setJobTargetProject(project || null) : null}
         onSendBackToPlot={user && !user.is_anonymous ? sendBackToPlot : null}

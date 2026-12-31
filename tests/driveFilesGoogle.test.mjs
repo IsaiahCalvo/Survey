@@ -139,7 +139,33 @@ test('the Picker gets a token of the Google sign-in and the project number as ap
   assert.equal(out.appId, '123456789012');
   assert.deepEqual(asked, ['google']);
   await rejects(call('editor-1', { action: 'drivePickerToken', provider: 'google' }), 'not_connected');
-  await rejects(call('owner-1', { action: 'driveBrowse', provider: 'google' }), 'use_picker');
+});
+
+test('browse lists the Google files the suite may see, newest first, and finds one by name (KAL-1082)', async () => {
+  const { call } = setup();
+  const asked = [];
+  const db = fakeDb({ flags: BETA });
+  const run = (body, fetch) => driveAction({
+    user: { id: 'owner-1' }, body: { action: 'driveBrowse', provider: 'google', ...body }, service: db.service, userDb: db.userDbFor('owner-1'), env: ENV,
+    driveClientFor: async () => createGoogleDriveClient({ getAccessToken: async () => 'gtok-1', fetch: fetch || (async (url) => {
+      asked.push(new URL(url).searchParams);
+      return Response.json({ files: [
+        { id: 'A', name: 'Level 2.pdf', mimeType: 'application/pdf', size: '12', modifiedTime: '2026-12-30T00:00:00Z' },
+        { id: 'B', name: 'Tags.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', modifiedTime: '2026-12-01T00:00:00Z' },
+      ] });
+    }), baseUrl: BASE }),
+  });
+  const got = await run({ office: true });
+  assert.deepEqual(got.files, [
+    { name: 'Level 2.pdf', driveId: 'google', itemId: 'A', size: 12, modifiedAt: '2026-12-30T00:00:00Z' },
+    { name: 'Tags.xlsx', kind: 'xlsx', driveId: 'google', itemId: 'B', size: 0, modifiedAt: '2026-12-01T00:00:00Z' },
+  ]);
+  assert.equal(asked[0].get('orderBy'), 'modifiedTime desc');
+  assert.match(asked[0].get('q'), /^trashed = false and .*spreadsheetml/);
+  await run({ search: "Pat's \\ plan" });
+  assert.equal(asked[1].get('q'), "trashed = false and (mimeType = 'application/pdf') and name contains 'Pat\\'s \\\\ plan'");
+  await rejects(run({}, async () => Response.json({ error: { errors: [{ reason: 'userRateLimitExceeded' }] } }, { status: 403 })), 'busy');
+  await rejects(call('editor-1', { action: 'driveBrowse', provider: 'google' }), 'not_connected');
 });
 
 test('googleProjectNumber reads the client id, or an explicit number', () => {
@@ -274,46 +300,39 @@ test('uploadToDrive sends Google the whole file in one request, and Graph pieces
   await assert.rejects(uploadToDrive('https://upload.session/m', big, stray.fetchImpl), { status: 308, message: 'OneDrive did not take the file. Try again in a moment.' });
 });
 
-test('picking from Google Drive with no Google sign-in asks to connect first; closing that ask is not an error', async () => {
-  const choose = await loadUploadToDrive('chooseGoogleDrivePdf');
-  const tokens = (answers) => async () => answers.shift();
+test('Google’s own window: a missing sign-in is for the file window to ask for, and closing it is not an error', async () => {
+  const pickIn = await loadUploadToDrive('pickInGoogleDrive');
   const picked = { itemId: 'g1', name: 'Plan.pdf' };
-  // Connected in the ask: the token is fetched again and Google's window opens.
-  assert.deepEqual(await choose({
-    call: tokens([{ error: 'Connect Google first.', code: 'not_connected' }, { accessToken: 't' }]),
-    connect: async (provider) => { assert.equal(provider, 'google'); return { ok: true }; },
-    pick: async ({ accessToken }) => { assert.equal(accessToken, 't'); return picked; },
-  }), { ...picked, provider: 'google' });
-  // Closed the ask: nothing happens, and nothing is reported as a failure.
-  assert.equal(await choose({
-    call: tokens([{ error: 'Connect Google first.', code: 'not_connected' }]),
-    connect: async () => ({ ok: false, cancelled: true }),
-    pick: async () => { throw new Error('Google\'s window must not open'); },
-  }), null);
-  // Refused: the reason reaches the person.
-  assert.deepEqual(await choose({
-    call: tokens([{ error: 'Your Google sign-in has ended.', code: 'reconnect' }]),
-    connect: async () => ({ ok: false, error: 'Google was not connected: you stopped before saying yes.' }),
-    pick: async () => null,
-  }), { error: 'Google was not connected: you stopped before saying yes.' });
+  assert.deepEqual(await pickIn({
+    call: async (action, body) => { assert.deepEqual([action, body], ['drivePickerToken', { provider: 'google' }]); return { accessToken: 't', appId: '7' }; },
+    pick: async ({ accessToken, appId }) => { assert.deepEqual([accessToken, appId], ['t', '7']); return picked; },
+  }), { provider: 'google', driveId: 'google', ...picked });
+  assert.equal(await pickIn({ call: async () => ({ accessToken: 't' }), pick: async () => null }), null);
+  const never = async () => assert.fail('Google’s window must not open');
+  await assert.rejects(pickIn({ call: async () => ({ error: 'Connect Google first.', code: 'not_connected' }), pick: never }), { kind: 'connect', again: false, message: 'Connect Google first.' });
+  await assert.rejects(pickIn({ call: async () => ({ error: 'Your Google sign-in has ended.', code: 'reconnect' }), pick: never }), { kind: 'connect', again: true });
+  await assert.rejects(pickIn({ call: async () => ({ error: 'Google is busy.' }), pick: never }), (error) => error.kind === undefined && error.message === 'Google is busy.');
 });
 
-// Import from OneDrive / SharePoint lists PDFs, Excel workbooks and Visio
-// drawings; Google's window listed PDFs only.
-test('Google Drive lists the same file kinds as OneDrive, and a workbook comes in as a copy', async () => {
+// The file window lists PDFs, Excel workbooks and Visio drawings, in either drive.
+test('a workbook or a drawing comes in as a copy, from Google Drive and from OneDrive', async () => {
   const kinds = await loadUploadToDrive('DRIVE_IMPORT_TYPES');
   for (const kind of ['application/pdf', 'spreadsheetml.sheet', 'ms-excel.sheet.macroEnabled', 'ms-visio.drawing']) assert.ok(kinds.includes(kind), kind);
-  const choose = await loadUploadToDrive('chooseGoogleDrivePdf');
+  const copy = await loadUploadToDrive('fetchDriveCopy');
+  const fetched = [];
   const asked = [];
-  const run = (name) => choose({
-    call: async () => ({ accessToken: 't' }),
-    pick: async () => ({ itemId: 'g1', name }),
-    fetchImpl: async (url, init) => { asked.push([url, init.headers.Authorization]); return new Response('sheet'); },
+  const tools = (answer) => ({
+    call: async (action, body) => { asked.push([action, body]); return answer; },
+    fetchImpl: async (url, init) => { fetched.push([url, init?.headers?.Authorization]); return new Response('sheet'); },
     toPdf: async (file) => `pdf of ${file.name}`,
   });
-  assert.equal((await run('Doors.xlsx')).file, 'pdf of Doors.xlsx');
-  assert.deepEqual(asked, [['https://www.googleapis.com/drive/v3/files/g1?alt=media&supportsAllDrives=true', 'Bearer t']]);
-  // A PDF still opens the linked way.
-  assert.equal((await run('Plan.pdf')).file, undefined);
-  assert.equal(asked.length, 1);
+  assert.equal(await copy({ provider: 'google', driveId: 'google', itemId: 'g1', name: 'Doors.xlsx' }, tools({ accessToken: 't' })), 'pdf of Doors.xlsx');
+  assert.equal(await copy({ provider: 'msgraph', driveId: 'd', itemId: 'v', name: 'Rack.VSDX' }, tools({ downloadUrl: 'https://drive.example/v', name: 'Rack.VSDX' })), 'pdf of Rack.VSDX');
+  assert.equal(await copy({ provider: 'msgraph', driveId: 'd', itemId: 'x', name: 'Doors.xlsm' }, tools({ downloadUrl: 'https://drive.example/x', name: 'Doors.xlsm' })), 'pdf of Doors.xlsm');
+  assert.deepEqual(fetched, [
+    ['https://www.googleapis.com/drive/v3/files/g1?alt=media&supportsAllDrives=true', 'Bearer t'],
+    ['https://drive.example/v', undefined], ['https://drive.example/x', undefined],
+  ]);
+  assert.deepEqual(asked.slice(1).map(([action, body]) => [action, body.kind]), [['driveOpen', 'vsdx'], ['driveOpen', 'xlsm']]);
+  await assert.rejects(copy({ driveId: 'd', itemId: 'x', name: 'Doors.xlsx' }, tools({ error: 'Connect Microsoft first.', code: 'not_connected' })), { kind: 'connect' });
 });

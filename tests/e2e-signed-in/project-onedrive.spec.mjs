@@ -13,6 +13,7 @@ import { createClient } from '@supabase/supabase-js';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
 import { adminClient, expect, test } from './helpers.mjs';
+import { fileRow, fileWindow } from './homeNewImport.mjs';
 import { createDriveClient, driveAction, DriveError } from '../../supabase/functions/_shared/driveFiles/service.js';
 
 const FIXTURE = fs.readFileSync('debug/fixtures/clickable-link-test.pdf');
@@ -44,7 +45,7 @@ function fakeOneDrive(fileName, { noDrive = false } = {}) {
     }
     if (method === 'POST' && path === 'search/query') {
       // Graph's search answer shape (seen live 11-14), PDFs whose name has every word.
-      const words = String(JSON.parse(init.body).requests[0].query.queryString).replace(/filetype:pdf/i, '').toLowerCase().split(/\s+/).filter(Boolean);
+      const words = String(JSON.parse(init.body).requests[0].query.queryString).replace(/[()]|filetype:\w+|\bOR\b/g, '').toLowerCase().split(/\s+/).filter(Boolean);
       const hits = [...items].filter(([, it]) => words.every((w) => it.name.toLowerCase().includes(w))).map(([id, it]) => ({ hitId: id, resource: { '@odata.type': '#microsoft.graph.driveItem', ...item(id, it) } }));
       return json(200, { value: [{ searchTerms: words, hitsContainers: [{ hits, total: hits.length, moreResultsAvailable: false }] }] });
     }
@@ -142,24 +143,21 @@ for (const layout of LAYOUTS) {
         }).toPass({ timeout: 45_000 });
 
         // The project's one way in is New / Import (KAL-1076). Its OneDrive row
-        // makes a copy, and offers the link that saves marks back to the file.
+        // opens the file window (KAL-1082).
         await press(layout, row.getByRole('button', { name: 'More' }));
         await press(layout, visible(page.getByRole('menuitem', { name: 'New / Import' })));
         await press(layout, visible(page.getByRole('dialog').getByRole('button', { name: /^OneDrive/ })));
-        await press(layout, visible(page.getByRole('button', { name: 'Link PDF from OneDrive' })));
-        const picker = page.locator('[data-drive-picker="true"]');
-        await expect(visible(page.getByText(`Add to ${projectName} from OneDrive`))).toBeVisible();
-        // Recent (KAL-702): the newest PDFs, with where each lives. The phone
-        // picks from it; the desktop walks the folders.
-        const recent = picker.getByRole('list', { name: 'Recent' });
-        await expect(recent.locator(`[data-drive-file="${fileName}"]`)).toContainText('Plans', { timeout: 30_000 });
-        if (layout.phone) {
-          await press(layout, recent.locator(`[data-drive-file="${fileName}"]`));
-        } else {
-          await press(layout, picker.locator('.sheet-sync-folder-list:not(.drive-picker-recent)').getByRole('listitem').filter({ hasText: 'Plans' }));
-          await expect(recent).toHaveCount(0);
-          await press(layout, picker.locator(`[data-drive-file="${fileName}"]`));
+        const picker = fileWindow(page);
+        await expect(picker.getByText(`Add a file to ${projectName}`)).toBeVisible();
+        // It opens on Recent: the newest files, with where each lives. The
+        // phone picks from it; the desktop walks the folders.
+        await expect(fileRow(page, fileName)).toContainText('Plans', { timeout: 30_000 });
+        if (!layout.phone) {
+          await press(layout, picker.locator('[data-place="mine"]'));
+          await press(layout, fileRow(page, 'Plans'));
+          await expect(picker.locator('[aria-current="location"]')).toHaveText('Plans');
         }
+        await press(layout, fileRow(page, fileName));
         await expect(visible(page.getByText(`${fileName} added to ${projectName} from OneDrive`, { exact: false }))).toBeVisible({ timeout: 60_000 });
 
         const { data: docs } = await admin.from('documents').select('id, project_id').eq('name', fileName);
@@ -180,7 +178,7 @@ for (const layout of LAYOUTS) {
       }
     });
 
-    test('an account with no OneDrive is told so, sees what was shared with it, and search finds the PDF', async ({ page, context }) => {
+    test('an account with no OneDrive is told so, sees its recent files, and search finds the PDF', async ({ page, context }) => {
       test.setTimeout(180_000);
       const admin = adminClient();
       const { data: users } = await admin.auth.admin.listUsers({ perPage: 1000 });
@@ -203,23 +201,21 @@ for (const layout of LAYOUTS) {
           await expect(row).toBeVisible({ timeout: 3_000 });
         }).toPass({ timeout: 45_000 });
         // The project's one way in is New / Import (KAL-1076). Its OneDrive row
-        // makes a copy, and offers the link that saves marks back to the file.
+        // opens the file window (KAL-1082).
         await press(layout, row.getByRole('button', { name: 'More' }));
         await press(layout, visible(page.getByRole('menuitem', { name: 'New / Import' })));
         await press(layout, visible(page.getByRole('dialog').getByRole('button', { name: /^OneDrive/ })));
-        await press(layout, visible(page.getByRole('button', { name: 'Link PDF from OneDrive' })));
-        const picker = page.locator('[data-drive-picker="true"]');
+        const picker = fileWindow(page);
+        await expect(fileRow(page, fileName)).toContainText('Plans', { timeout: 30_000 });
+        await press(layout, picker.locator('[data-place="mine"]'));
         await expect(picker.getByText('Your Microsoft account has no OneDrive.', { exact: false })).toBeVisible({ timeout: 30_000 });
         await expect(picker.getByText('You do not have access', { exact: false })).toHaveCount(0);
-        const shared = picker.getByRole('list', { name: 'Shared with you' });
-        await expect(shared.locator(`[data-drive-file="${fileName}"]`)).toContainText('Plans');
 
-        const search = picker.getByRole('searchbox', { name: 'Find a PDF' });
+        const search = picker.getByRole('textbox', { name: 'Search files or paste a link' });
         await search.fill('nothing like this');
-        await expect(picker.getByText('No PDFs match “nothing like this”.')).toBeVisible();
+        await expect(picker.getByText('You searched for “nothing like this”.')).toBeVisible();
         await search.fill(`shared plan ${slug.toLowerCase()}`);
-        const results = picker.getByRole('list', { name: 'Search results' });
-        await press(layout, results.locator(`[data-drive-file="${fileName}"]`));
+        await press(layout, fileRow(page, fileName));
         await expect(visible(page.getByText(`${fileName} added to ${projectName} from OneDrive`, { exact: false }))).toBeVisible({ timeout: 60_000 });
         const { data: docs } = await admin.from('documents').select('id').eq('name', fileName);
         const { data: link } = await admin.from('document_drive_links').select('drive_id, item_id, etag, ctag').eq('document_id', docs[0].id).maybeSingle();
