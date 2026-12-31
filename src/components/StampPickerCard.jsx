@@ -81,7 +81,7 @@ export default function StampPickerCard({ enabled = false, phone = false, tip = 
   const isOpen = useStampPickerOpen();
   const armedId = useArmedId();
   const groups = useMemo(() => [
-    { name: 'Preset', label: 'Preset stamps', items: stampPresetItems() },
+    { name: 'Drawing', label: 'Preset stamps', items: stampPresetItems() },
     { name: 'Site', label: 'Site stamps', items: stampPresetItems(SITE_STAMP_PRESETS) },
   ], []);
   const [frame, setFrame] = useState(null);

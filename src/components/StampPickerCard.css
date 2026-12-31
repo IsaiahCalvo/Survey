@@ -3,6 +3,8 @@
 .stamp-card { max-height: calc(100vh - 140px); }
 /* A one-line title sits level with its Close button. */
 .stamp-card .props-panel__header { align-items: center; }
+/* A group's heading, 8px over its own stamps. */
+.stamp-card__group { padding: 10px 12px 0; font-weight: 600; }
 .stamp-card__grid {
   display: grid;
   /* Two across, so each tile draws the stamp near its real size: three
@@ -10,14 +12,13 @@
      the drawing inside a width of its own, which pushed the second column of
      tiles off the card. */
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 12px;
+  gap: 4px;
+  padding: 4px 8px;
 }
 .stamp-card__tile {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 2 / 1;
   min-width: 0;
   min-height: 0;
   padding: 4px;
@@ -36,5 +37,5 @@
 .stamp-card__stamp {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
