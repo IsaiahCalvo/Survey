@@ -60,3 +60,26 @@ test('a Plot sheet that did not change leaves the crew\u2019s version on top too
   const changed = await place(floor, await pdf('new'));
   assert.deepEqual([changed.document.id, changed.same, changed.document.keepPlan], ['v2', false, undefined]);
 });
+
+test('a Sheet that only got another number leaves the crew\u2019s version on top, under the new name', async () => {
+  const floor = { name: 'Plan', nodes: [node('a', 0)], markups: [], drawn: '9.abc' };
+  const was = 'School - B02 Plan.pdf';
+  const name = 'School - B03 Plan.pdf';
+  const answer = async (more, sent) => {
+    const page = { ...floor, ...sent };
+    const here = file({ name: was, filedAs: was, plotJob: { jobId: 'job-1' }, file_path: 'crewOne', earlierPaths: { v1: 'one' }, markers: { a: marker('a') }, planDrawn: '9.abc', ...more });
+    const place = await openJobSheets({ supabase: null, projectId: null, jobId: 'job-1', jobName: 'School', files: [here], sure: true, readMarks: async () => here, readFile, sheets: [{ name, floor: page }] });
+    const { document, same, rename } = await place(page, await pdf('new number'));
+    return [document.id, document.name, same, Boolean(document.keepPlan), Boolean(rename)];
+  };
+  assert.deepEqual(await answer(), ['v2', name, true, true, true]);
+  // The crew named it: their name stays.
+  assert.deepEqual(await answer({ name: 'Roof.pdf' }), ['v2', 'Roof.pdf', true, true, false]);
+  // Something drawn on the plan changed, or nobody knows: the Sheet goes on top.
+  assert.deepEqual(await answer({}, { drawn: '9.abd' }), ['v2', was, false, false, false]);
+  assert.deepEqual(await answer({ planDrawn: null }), ['v2', was, false, false, false]);
+  assert.deepEqual(await answer({}, { drawn: undefined }), ['v2', was, false, false, false]);
+  // No plan of the crew's own on top.
+  assert.deepEqual(await answer({ planFrom: 'v2' }), ['v2', was, false, false, false]);
+  assert.deepEqual(await answer({ file_path: 'one' }), ['v2', was, false, false, false]);
+});

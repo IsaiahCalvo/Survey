@@ -283,6 +283,9 @@ export function buildReturnManifest({ manifest, documents: projectDocuments = []
         const had = marker.suiteWalkBaseline;
         delete item.was;
         delete item.taken;
+        delete item.walk;
+        // The words the walk brought here by itself, over Plot's. Plot hears them from the walk too.
+        if (had?.walk?.brought) item.walkSaid = had.walk.brought;
         if (had?.answers && typeof had.note === 'string') {
           const now = Object.fromEntries((evidenceNow.checklistAnswers || []).map(({ id, selection }) => [id, selection]));
           const changed = (evidenceNow.notes || '') !== had.note.trim() || clean(evidenceNow.description) !== clean(had.description)

@@ -2969,9 +2969,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           floor, blob: sentFile, documents: allDocuments || [], projectId: project?.id, readFile: downloadFromStorage,
         }) : null;
         if (own) return own;
-        const { document: replaced, same, keepName } = findSheet ? await findSheet(floor, sentFile) : { document: known };
+        const { document: replaced, same, keepName, rename } = findSheet ? await findSheet(floor, sentFile) : { document: known };
         if (replaced) { stillIn.add(replaced.id); await saved?.(replaced.id); }
         if (same) saveKind(replaced.id, floor);
+        if (rename) await updateSupabaseDocument(replaced.id, { name: replaced.name, updated_at: new Date().toISOString() });
         if (same) alreadyHere.push(replaced.name);
         if (same) return replaced;
         const { withFreeProjectName } = await import('./suite/projectFileName.js');
