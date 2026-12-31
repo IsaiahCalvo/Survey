@@ -6337,6 +6337,12 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
 /* The tabs and, on Files, the files' own tools: one line, or two when narrow. */
 .projects-open-tabs { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--border); }
 .projects-open-tabs > .project-items-tabs { flex: 1 0 auto; border-bottom: 0; }
+/* In a third of an iPad's screen the last tabs hung off the pane: the row
+   swipes sideways instead. */
+@container (max-width: 380px) {
+  .projects-open-tabs > .project-items-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .projects-open-tabs > .project-items-tabs > * { flex: none; }
+}
 .projects-open-tabs > .projects-open-tools { min-height: 40px; padding: 0 14px; }
 .projects-file-grid { grid-template-columns: 24px 40px minmax(0, 1fr) 90px 90px 28px; }
 .projects-file-thumb { display: flex; align-items: center; justify-content: center; min-width: 0; }
@@ -6376,6 +6382,11 @@ html[data-mobile-viewport="locked"] .survey-hub .templates-mobile-option select 
 @container (max-width: 480px) {
   .projects-file-grid { grid-template-columns: 24px 32px minmax(0, 1fr) 36px 52px 28px; column-gap: 8px !important; }
   .projects-file-editor-name { display: none; }
+}
+/* A third of an iPad's screen: the picture, the name and the menu. */
+@container (max-width: 330px) {
+  .projects-file-grid { grid-template-columns: 24px 32px minmax(0, 1fr) 28px; }
+  .projects-file-grid > :is(:nth-child(4), :nth-child(5)) { display: none !important; }
 }
 
 /* Documents list with the preview open. On a tablet the list pane is only
