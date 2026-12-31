@@ -52,6 +52,17 @@ export default [
     },
   },
   {
+    name: 'phone: Back keeps a half-drawn path, also when the app is shut after', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('marks-phone'); const doc = await t.makeDoc(user, { name: `Phone ${Date.now() % 1e6}.pdf` }); const page = await t.openWindow({ user, width: 390, height: 844, context: { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } });
+      const open = async () => { await page.goto(`/?docId=${doc.id}&nativeShell=expo`); await page.locator('.survey-pdfjs-page-div canvas').filter({ visible: true }).first().waitFor({ timeout: 25000 }); await t.wait(2000); }; const checks = {};
+      await open(); const before = (await t.marks(page)).length; await t.button(page, 'Shapes').tap(); await t.wait(500); await t.button(page, 'Polyline').tap(); await t.wait(500);
+      for (const [x, y] of [[0.3, 0.3], [0.5, 0.5], [0.7, 0.35]]) { const p = await t.at(page, x, y); await page.touchscreen.tap(p.x, p.y); await t.wait(450); }
+      const saved = await t.saves(doc); await t.button(page, 'Back to documents').tap(); checks['saved after Back'] = (await t.until(async () => (await t.saves(doc)) > saved, 6000)) != null;
+      await open(); checks['there after the app is opened again'] = (await t.until(async () => (await t.marks(page)).length === before + 1, 6000)) != null; return t.share(checks);
+    },
+  },
+  {
     name: 'closing the tab keeps a half-drawn path and words still being typed', kind: 'works',
     async run(t) {
       const { page, doc } = await setup(t, 'halfclose'); const checks = {}; const count = async () => (await t.marks(page)).length; const start = await count();

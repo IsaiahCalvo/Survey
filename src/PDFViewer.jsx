@@ -26274,6 +26274,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, startAt = null, documentName =
     window.addEventListener(FINISH_DRAFTS_EVENT, onFinish);
     return () => window.removeEventListener(FINISH_DRAFTS_EVENT, onFinish);
   }, [tabId, polyDraftOwner]);
+  // On a phone, Back to the list is how a document is closed, and the phone may
+  // stop the app at any time after.
+  useEffect(() => {
+    if (mobileMode && isActive === false) finishOpenPolyDrafts(polyDraftOwner);
+  }, [mobileMode, isActive, polyDraftOwner]);
 
   // Cloud docs still need an instant first paint on refresh. This cache is
   // display-only: Y.Doc/Supabase remains authoritative and replaces it after
