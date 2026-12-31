@@ -21,7 +21,10 @@ import { SENT_PAGES_META } from '../utils/sentPages.js';
 import { SUITE_PAGE_LOCATIONS_META_KEY } from './waitingDevices.js';
 
 const PLOT_JOB_META = 'suite.plotJob';
-const FROM_OUTSIDE = ['suite.walkDevices', 'suite.jobMarkups'];
+const WALK_PAGES_META = 'suite.walkPages';
+const JOB_MARKUPS_META = 'suite.jobMarkups';
+const WALK_DEVICES_META = 'suite.walkDevices';
+const FROM_OUTSIDE = [WALK_DEVICES_META, JOB_MARKUPS_META, WALK_PAGES_META];
 
 const plain = (record) => !record.blank && !record.rot;
 const isAsStored = (pages) => pages.every((record, index) => plain(record) && record.src === index + 1);
@@ -96,6 +99,27 @@ export function pageNamed(sent, name) {
   if (!sent?.pages) return Number(name) >= 1 ? Number(name) : null;
   const index = sent.pages.findIndex((_record, at) => pageNameOf(sent, at + 1) === String(name));
   return index < 0 ? null : index + 1;
+}
+
+/**
+ * What the walk a drawing came from calls its pages and marks, for a job file: Plot may have the same walk, and then
+ * these are pages and marks it knows (KAL-1055). Null for a drawing no walk made.
+ * @param {(key: string) => any} getMeta
+ * @returns {{ jobId: string, pages: Map<number, string>, marks: Map<string, object>, tags: Map<string, string> } | null} by page as shown, the list's entry by mark id, and each device's Tag in the walk
+ */
+export function namesInWalk(getMeta) {
+  const byWalk = Object.entries(getMeta(WALK_PAGES_META) || {});
+  if (!byWalk.length || getMeta(PLOT_JOB_META)) return null;
+  const [jobId, ids] = byWalk[byWalk.length - 1];
+  const list = normalizePageRecords(getMeta(PAGE_RECORDS_META_KEY));
+  const places = list && placesOf(list.pages);
+  const pages = new Map(Object.entries(ids || {}).flatMap(([src, nativeId]) => {
+    const shown = places ? places.get(Number(src))?.shown : Number(src);
+    return shown && nativeId ? [[shown, String(nativeId)]] : [];
+  }));
+  const marks = new Map((getMeta(JOB_MARKUPS_META) || []).filter((entry) => entry.jobId === jobId && entry.id && entry.sourceId).map((entry) => [String(entry.id), entry]));
+  const tags = new Map(Object.entries(getMeta(WALK_DEVICES_META)?.[jobId] || {}).map(([suiteId, [tag]]) => [suiteId, tag || '']));
+  return pages.size ? { jobId, pages, marks, tags } : null;
 }
 
 /**

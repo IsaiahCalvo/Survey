@@ -3259,7 +3259,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // this document" saves. readDocument answers for one document (its PDF, marks, survey
   // items and page places); the default reads the stored copy.
   const packJobFile = async ({ project, documents: rows, readDocument = null, onPacked, appName = 'the job file', quiet = false }) => {
-    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }, { ownPagesWords, pagesAreFromOutside, sentPagesValue }] = await Promise.all([
+    const [{ exportSurveyJob }, { checklistLabelsFrom }, { readSurveyMedia }, { openAnnotationDoc }, { readPdfPageSizes }, { SUITE_PAGE_LOCATIONS_META_KEY }, { shownForExport }, { markersWithWaitingMedia }, { templateVersions }, { ownPagesWords, namesInWalk, pagesAreFromOutside, sentPagesValue }] = await Promise.all([
       import('./suite/surveyJobExport.js'),
       import('./suite/jobReturn.js'),
       import('./services/surveyMediaService.js'),
@@ -3299,6 +3299,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           sentPages: own || !row.content_sha256 ? undefined : sentPagesValue(handle.getMeta(PAGE_RECORDS_META_KEY), row.content_sha256),
           markers: handle.getSurveyMarkers(), pageLocations: handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY),
           measureScales: handle.getMeta(MEASURE_SCALES_META_KEY), layers: handle.getMeta(LAYERS_META_KEY), versions: templateVersions(handle, templates),
+          inWalk: namesInWalk((key) => handle.getMeta(key)),
           native: {
             annotationsByPage: handle.getByPage(), surveyMarkers: handle.getSurveyMarkers(),
             importMarker: handle.getMeta(EMBEDDED_IMPORT_MARKER_KEY) || null, deletedPdfAnnotations: handle.getDeletedPdfAnnotations(),

@@ -44,13 +44,14 @@ export function walkFromJobFile(walk, manifest, download, loadPdfLib = () => imp
     let drawing = drawings.get(drawingId);
     if (!drawing) {
       // Not the walk's own id for it: these pages already are in the walk's order.
-      drawing = { ...floor, id: `${PAGE_FILE}${drawingId}`, name: floor.name.replace(/, page \d+$/, ''), files: [], pageNames: [], pageIds: [], nodes: [], markups: [], pageLocations: [] };
+      drawing = { ...floor, id: `${PAGE_FILE}${drawingId}`, name: floor.name.replace(/, page \d+$/, ''), files: [], pageNames: [], pageIds: [], nativeIds: [], nodes: [], markups: [], pageLocations: [] };
       drawings.set(drawingId, drawing);
       floors.push(drawing);
     }
     const index = drawing.files.length;
     drawing.files.push(floor.id);
     drawing.pageIds.push(pageOf.get(floor.id)?.pageId);
+    drawing.nativeIds.push(native);
     // A walk named after its only drawing says that name once: "Plan, page 2", not "Plan - Plan, page 2".
     const sameName = walk.floors.length > 1 && floor.name !== drawing.name && drawing.name === String(walk.walk?.name || '').trim();
     drawing.pageNames.push(sameName ? `${floor.name}.pdf` : pdfName(walk.walk?.name, floor, walk.floors.length));

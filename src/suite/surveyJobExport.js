@@ -2,8 +2,9 @@ import { readAhead } from '../../supabase/functions/_shared/suite/fewAtOnce.js';
 import JSZip from 'jszip';
 import { JOB_FORMAT, JOB_VERSION } from './jobPackage.js';
 import { MEDIA_ROOM, markerMedia, packMedia } from './jobMedia.js';
-import { checklistWords, fieldEvidence, pointToPage } from './jobReturn.js';
-import { surveyMarkups } from './surveyMarkup.js';
+import { checklistWords, fieldEvidence, PLOT_MARK_PIECE, pointToPage } from './jobReturn.js';
+import { changedParts, markPrint, surveyMarkups } from './surveyMarkup.js';
+import { factsToTell } from './markFacts.js';
 import { takeRedactions } from './walkMarkup.js';
 import { MEASURE_UNITS, metaScaleForPage, normalizeMeasureScaleMeta, pageScaleFromObjects } from '../utils/measure/measureScale.js';
 import { DEFAULT_LAYER_ID, normalizeLayerState } from '../utils/layers.js';
@@ -42,7 +43,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
   // Page 2 before page 10, whatever order the list came in.
   const inOrder = [...documents].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true }));
   for await (const [doc, read] of readAhead(inOrder, readDocument)) {
-    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions, sentPages } = read;
+    const { pdf, markers, annotationsByPage, pageLocations, measureScales, layers, native, versions, sentPages, inWalk } = read;
     went.sentPages.set(doc.id, sentPages);
     const wordsOf = checklistWords(checklistLabelOf, versions);
     bytes += pdf.size;
@@ -55,6 +56,26 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
     const marks = [];
     const entries = Object.entries(markers || {});
     const pageIdOf = (n) => `${doc.id}:${pageNameOf(sentPages, n)}`;
+    const cameFrom = (nativeId) => (nativeId ? { cameFrom: { app: 'walkthru', jobId: inWalk.jobId, nativeId } } : {});
+    // Which of the walk's marks it is, and what the crew changed of it: the rest Plot has already.
+    const ofTheWalk = ({ id }, objects, page) => {
+      const whole = String(id || '').replace(PLOT_MARK_PIECE, '');
+      const entry = inWalk?.marks.get(whole);
+      const object = entry && objects?.find((one) => String(one?.data?.id || one?.id || '') === whole);
+      if (!object) return {};
+      const size = entry.page || page;
+      const { changedFacts } = factsToTell(object, entry);
+      const parts = entry.print && markPrint(object, size) === entry.print ? [] : changedParts(object, entry, size);
+      return {
+        ...cameFrom(entry.sourceId + id.slice(whole.length)),
+        ...(parts && !parts.length && changedFacts && !changedFacts.length ? { untouched: true } : { changedParts: parts, changedFacts }),
+      };
+    };
+    // A device the walk gave no Tag goes by its Category here. That name is not news to Plot, which gave it one of its own.
+    const walkTag = (marker, suiteId) => {
+      const tag = inWalk?.tags.get(suiteId);
+      return tag !== undefined && tag !== (marker.name || '') && marker.suiteWalkBaseline?.name === marker.name ? { walkTag: tag } : {};
+    };
     const pageNumbers = new Map();
     for (let index = 1; sizes(index); index += 1) {
       const page = sizes(index);
@@ -68,7 +89,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
         widthPt: page.width, heightPt: page.height, rotation: page.rotation || 0,
         ...placeOfPage(pageLocations, entries, index),
         ...(scale ? { scale, inPerRealIn: scale.ptPerUnit / 72 / MEASURE_UNITS[scale.unit].inches } : {}),
-        source: source(pageId),
+        source: source(pageId), ...cameFrom(inWalk?.pages.get(index)),
       });
       for (const [key, marker] of entries) {
         const bounds = marker?.bounds;
@@ -83,7 +104,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
         for (const record of own) if (!media.has(record.mediaId)) media.set(record.mediaId, record);
         went.markers.set(marker.id || key, marker);
         items.push({
-          suiteId, tag: marker.name || '', pageId,
+          suiteId, tag: marker.name || '', pageId, ...walkTag(marker, suiteId),
           position: { x: clamp(position.x), y: clamp(position.y) },
           library: {
             categoryName: incomingName(marker) || 'Survey marker', ...categoryOf(marker),
@@ -97,7 +118,7 @@ export async function exportSurveyJob({ project, documents, readDocument, pageSi
       }
       marks.push(...surveyMarkups(annotationsByPage?.[index], {
         pageId, page, scale, pageAt: sizes, pageIdOf: (n) => (sizes(n) ? pageIdOf(n) : undefined), layerName: (id) => layerNames.get(id),
-      }));
+      }).map((mark) => ({ ...mark, ...ofTheWalk(mark, objects, page) })));
     }
     // What a redaction hides leaves neither in the page nor as a mark over it.
     const { kept, boxes } = takeRedactions(marks);
