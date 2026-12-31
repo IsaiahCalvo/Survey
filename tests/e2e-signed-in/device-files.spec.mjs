@@ -387,9 +387,12 @@ test('two tabs on one device file never wipe each other (Drawboard loses one tab
   await drawLine(a, 0);
   await expect.poll(() => pageLines(a)).toHaveLength(1);
   await b.bringToFront();
+  // The tabs follow each other (KAL-1053): B has A's line before it draws.
+  await expect.poll(() => pageLines(b)).toHaveLength(1);
   await b.waitForTimeout(800);
   await drawLine(b, 1);
-  await expect.poll(() => pageLines(b)).toHaveLength(1);
+  await expect.poll(() => pageLines(b)).toHaveLength(2);
+  await expect.poll(() => pageLines(a)).toHaveLength(2);
   await a.waitForTimeout(1_000);
   await a.close();
   await b.close();
