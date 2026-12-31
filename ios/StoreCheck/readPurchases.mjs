@@ -24,8 +24,8 @@ for (const [name, { status, cancelAt }] of Object.entries(want)) {
   assert.equal(record?.plan, 'survey', name);
   assert.equal(record.status, status, name);
   assert.equal(record.userId, '0a000000-0000-4000-8000-00000000000b', name);
-  assert.equal(record.cancelKnown, true, name);
+  assert.ok(record.renewalSignedAt, name);
   assert.equal(record.cancelAt !== null, cancelAt, name);
-  assert.ok(record.periodEnd && record.signedAt, name);
+  assert.ok(record.periodEnd && record.purchasedAt && record.signedAt, name);
 }
 console.log('The server reads all of them right.');

@@ -70,7 +70,7 @@ test('Apple plans in PostgreSQL', { skip: !enabled }, async (t) => {
     const day = 24 * 60 * 60 * 1000;
     const base = {
       originalTransactionId: id, bundleId: 'com.kalvoe.survey', productId: 'com.kalvoe.survey.pro.monthly', inAppOwnershipType: 'PURCHASED',
-      environment: 'Production', appAccountToken: ann, expiresDate: now + 30 * day, signedDate: now,
+      environment: 'Production', appAccountToken: ann, purchaseDate: now, expiresDate: now + 30 * day, signedDate: now,
     };
     let clock = now;
     const send = async (transaction = {}, renewal = null, caller = null) => {
@@ -94,7 +94,7 @@ test('Apple plans in PostgreSQL', { skip: !enabled }, async (t) => {
       assert.equal(plan(), `pro|active|apple:${id}`);
       assert.equal(sql(`select source, email, stripe_customer_id is null, cancel_at is not null from public.suite_entitlements where user_id = '${ann}'`), 'apple|ann@x.com|t|t');
       assert.equal(sql(`select metadata ? 'cancel_at' from public.user_subscriptions where user_id = '${ann}'`), 't');
-      sql(`update public.suite_entitlements set apple_signed_at = now() - interval '1 day' where user_id = '${ann}'`);
+      sql(`update public.suite_entitlements set apple_purchased_at = now() - interval '1 day', apple_signed_at = now() - interval '1 day', apple_renewal_signed_at = now() - interval '1 day' where user_id = '${ann}'`);
     });
 
     await t.test('renewing, cancelling and trials show in Settings', async () => {
@@ -105,13 +105,46 @@ test('Apple plans in PostgreSQL', { skip: !enabled }, async (t) => {
       // The app sends the purchase with no renewal state: the end date stays.
       await send({}, null, ann);
       assert.equal(sql(`select metadata ? 'cancel_at' from public.user_subscriptions where user_id = '${ann}'`), 't');
-      await send({ expiresDate: now + 60 * day }, {});
+      await send({ purchaseDate: now + day, expiresDate: now + 60 * day }, {});
       assert.equal(sql(`select metadata ? 'cancel_at' from public.user_subscriptions where user_id = '${ann}'`), 'f');
     });
 
     await t.test('an old notice that lands late changes nothing', async () => {
       await send({ expiresDate: now - day, signedDate: now - 5 * day }, null);
       assert.equal(plan(), `pro|active|apple:${id}`);
+    });
+
+    await t.test('an earlier month never touches a later one, however new Apple’s signature', async () => {
+      const january = { purchaseDate: now - 40 * day, expiresDate: now - 10 * day };
+      // Apple asks about, or gives back, January while February runs.
+      await send(january, {});
+      await send({ ...january, revocationDate: now }, {});
+      assert.equal(plan(), `pro|active|apple:${id}`);
+      // A kept purchase of a bigger plan, sent beside today's renewal state.
+      await send({ ...january, productId: 'com.kalvoe.survey.suite.yearly', expiresDate: now + 300 * day }, {}, ann);
+      assert.equal(sql(`select plan from public.suite_entitlements where stripe_subscription_id = 'apple:${id}'`), 'survey');
+    });
+
+    await t.test('a refund holds against the same purchase signed before it', async () => {
+      const month = { purchaseDate: now + 2 * day };
+      await send(month, {});
+      await send({ ...month, revocationDate: now }, {});
+      assert.equal(plan(), 'free|canceled|-');
+      await send({ ...month, signedDate: now - 1000 }, {}, ann);
+      assert.equal(plan(), 'free|canceled|-');
+      base.purchaseDate = now + 3 * day;
+      await send({}, {});
+      assert.equal(plan(), `pro|active|apple:${id}`);
+    });
+
+    await t.test('newer word on renewing counts beside a purchase signed earlier', async () => {
+      const cancels = () => sql(`select cancel_at = current_period_end from public.suite_entitlements where stripe_subscription_id = 'apple:${id}'`);
+      await send({ signedDate: now - 1000 }, { autoRenewStatus: 0 });
+      assert.equal(cancels(), 't');
+      await send({}, { signedDate: now - 1000 });
+      assert.equal(cancels(), 't');
+      await send({ signedDate: now - 1000 }, {});
+      assert.equal(cancels(), '');
     });
 
     await t.test('someone else on the same iPhone gets nothing', async () => {
@@ -173,6 +206,36 @@ test('Apple plans in PostgreSQL', { skip: !enabled }, async (t) => {
       sql(`update public.user_subscriptions set tier = 'free', status = 'canceled', stripe_subscription_id = null where user_id = '${ann}'`);
     });
 
+    await t.test('a plan on our site that stopped unpaid makes way for the one Apple bills', async () => {
+      sql(`update public.user_subscriptions set tier = 'free', status = 'canceled', stripe_subscription_id = 'sub_unpaid' where user_id = '${ann}'`);
+      assert.equal(await send({}, {}), 'recorded');
+      assert.equal(plan(), `pro|active|apple:${id}`);
+      await send({ expiresDate: now - 1 }, {});
+    });
+
+    await t.test('one Apple account, two people: the plan is with whoever bought last, and stays there', async () => {
+      const cat = '20000000-0000-4000-8000-000000000003';
+      sql(`insert into auth.users values ('${cat}', 'cat@x.com', now(), false); insert into public.user_subscriptions (user_id) values ('${cat}')`);
+      const shared = { originalTransactionId: '88', appAccountToken: cat };
+      await send(shared, { originalTransactionId: '88' });
+      assert.equal(plan(cat), 'pro|active|apple:88');
+      await send({ ...shared, appAccountToken: ann, purchaseDate: base.purchaseDate + day }, { originalTransactionId: '88' }, ann);
+      assert.equal(plan(), 'pro|active|apple:88');
+      assert.equal(plan(cat), 'free|canceled|-');
+      // Cat's own old purchase, sent again by Cat and by Apple.
+      assert.equal(await send(shared, { originalTransactionId: '88' }, cat), 'other_account');
+      assert.equal(await send(shared, { originalTransactionId: '88' }), 'recorded');
+      assert.equal(plan(cat), 'free|canceled|-');
+      assert.equal(sql("select email from public.suite_entitlements where stripe_subscription_id = 'apple:88'"), 'ann@new.com');
+      // Ann deletes the account; the plan goes to the one they make next.
+      sql(`delete from public.suite_entitlements where stripe_subscription_id = 'apple:88'; update public.user_subscriptions set tier = 'free', status = 'canceled', stripe_subscription_id = null where user_id = '${ann}'`);
+      const gone = { ...shared, appAccountToken: '20000000-0000-4000-8000-0000000000ff' };
+      assert.equal(await send(gone, { originalTransactionId: '88' }), 'no_account');
+      assert.equal(await send(gone, { originalTransactionId: '88' }, cat), 'recorded');
+      assert.equal(plan(cat), 'pro|active|apple:88');
+      assert.equal(await send(gone, { originalTransactionId: '88' }, ann), 'other_account');
+    });
+
     await t.test('an unconfirmed email waits, and gets it once confirmed', async () => {
       sql(`update auth.users set email_confirmed_at = null where id = '${ann}'`);
       assert.equal(await send({}, {}), 'unconfirmed');
@@ -189,12 +252,9 @@ test('Apple plans in PostgreSQL', { skip: !enabled }, async (t) => {
       assert.equal(plan(), 'free|canceled|-');
     });
 
-    await t.test('people see their own plan and can write none of it', async () => {
-      await send({}, { autoRenewStatus: 0 });
-      assert.equal(sql(`set role authenticated; set test.uid = '${ann}'; select plan, source, status, cancel_at is not null from public.my_kalvoe_plan()`), 'survey|apple|active|t');
-      assert.equal(sql(`set role authenticated; set test.uid = '${ben}'; select plan, source from public.my_kalvoe_plan()`), 'walkthru|apple');
+    await t.test('nobody signed in can write a plan', async () => {
       for (const role of ['anon', 'authenticated']) {
-        for (const fn of ['record_apple_plan(text,uuid,uuid,text,text,text,timestamptz,boolean,timestamptz,timestamptz,text)', 'end_apple_plan_for_survey(text)', 'end_lapsed_apple_plans()']) {
+        for (const fn of ['record_apple_plan(text,uuid,uuid,text,text,text,timestamptz,timestamptz,timestamptz,timestamptz,timestamptz,text)', 'end_apple_plan_for_survey(text)', 'end_lapsed_apple_plans()']) {
           assert.equal(sql(`select has_function_privilege('${role}', 'public.${fn}', 'execute')`), 'f', `${role} ${fn}`);
         }
       }

@@ -68,7 +68,7 @@ describe('what a purchase is worth', () => {
   const day = 24 * 60 * 60 * 1000;
   const purchase = {
     originalTransactionId: '2000000000000001', bundleId: 'com.kalvoe.survey', productId: 'com.kalvoe.survey.pro.monthly',
-    inAppOwnershipType: 'PURCHASED', expiresDate: now + 20 * day, signedDate: now, environment: 'Production',
+    inAppOwnershipType: 'PURCHASED', purchaseDate: now - day, expiresDate: now + 20 * day, signedDate: now, environment: 'Production',
     appAccountToken: '20000000-0000-4000-8000-00000000000A',
   };
   const renewal = { originalTransactionId: purchase.originalTransactionId, autoRenewStatus: 1, signedDate: now + 5 };
@@ -83,7 +83,7 @@ describe('what a purchase is worth', () => {
 
   it('is on while it is paid for, on trial or in the grace days', () => {
     const paid = state({});
-    assert.deepEqual([paid.status, paid.cancelKnown, paid.cancelAt, paid.userId], ['active', false, null, '20000000-0000-4000-8000-00000000000a']);
+    assert.deepEqual([paid.status, paid.renewalSignedAt, paid.cancelAt, paid.userId], ['active', null, null, '20000000-0000-4000-8000-00000000000a']);
     assert.equal(state({ offerDiscountType: 'FREE_TRIAL' }).status, 'trialing');
     const grace = state({ expiresDate: now - day }, { gracePeriodExpiresDate: now + 5 * day });
     assert.deepEqual([grace.status, grace.periodEnd], ['past_due', new Date(now + 5 * day).toISOString()]);
@@ -96,12 +96,13 @@ describe('what a purchase is worth', () => {
     assert.equal(state({ expiresDate: undefined }).status, 'canceled');
   });
 
-  it('says when a cancelled plan ends, and takes the newer signing date', () => {
+  it('says when a cancelled plan ends, and keeps each fact’s own date', () => {
     const cancelled = state({}, { autoRenewStatus: 0 });
-    assert.deepEqual([cancelled.status, cancelled.cancelAt, cancelled.signedAt], ['active', cancelled.periodEnd, new Date(now + 5).toISOString()]);
+    assert.deepEqual([cancelled.status, cancelled.cancelAt, cancelled.purchasedAt, cancelled.signedAt, cancelled.renewalSignedAt],
+      ['active', cancelled.periodEnd, new Date(now - day).toISOString(), new Date(now).toISOString(), new Date(now + 5).toISOString()]);
     assert.equal(state({}, { autoRenewStatus: 1 }).cancelAt, null);
     // Another purchase's renewal state says nothing about this one.
-    assert.equal(state({}, { autoRenewStatus: 0, originalTransactionId: '9' }).cancelKnown, false);
+    assert.equal(state({}, { autoRenewStatus: 0, originalTransactionId: '9' }).renewalSignedAt, null);
   });
 
   it('gives nothing for what is not ours', () => {
@@ -112,6 +113,7 @@ describe('what a purchase is worth', () => {
     assert.equal(state({ bundleId: 'com.kalvoe.walkthrough' }), null);
     assert.equal(state({ inAppOwnershipType: 'FAMILY_SHARED' }), null);
     assert.equal(state({ environment: 'Xcode' }), null);
+    assert.equal(state({ purchaseDate: undefined }), null);
     assert.equal(state({ originalTransactionId: "1'; drop table x" }), null);
     assert.equal(state({ appAccountToken: 'me' }).userId, null);
     assert.equal(applePlanRecord(null), null);

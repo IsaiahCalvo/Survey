@@ -34,6 +34,7 @@ export function applePlanRecord(transaction, renewal = null, now = Date.now()) {
   if (!/^\d{1,32}$/.test(id)) return null;
   if (transaction.inAppOwnershipType && transaction.inAppOwnershipType !== 'PURCHASED') return null;
   if (!['Production', 'Sandbox'].includes(transaction.environment)) return null;
+  if (!(Number(transaction.purchaseDate) > 0)) return null;
   // A renewal state about some other purchase says nothing about this one.
   const state = renewal && String(renewal.originalTransactionId ?? '') === id ? renewal : null;
 
@@ -53,9 +54,12 @@ export function applePlanRecord(transaction, renewal = null, now = Date.now()) {
     plan: product.plan,
     status,
     periodEnd: iso(end),
-    cancelKnown: state !== null,
     cancelAt: state && Number(state.autoRenewStatus) === 0 && status !== 'canceled' ? iso(end) : null,
-    signedAt: iso(Math.max(Number(transaction.signedDate) || 0, Number(state?.signedDate) || 0)),
+    // Which period this is about, and when Apple signed each fact: the database
+    // keeps the latest of each by its own date, since a sender picks the pair.
+    purchasedAt: iso(Number(transaction.purchaseDate)),
+    signedAt: iso(Number(transaction.signedDate)),
+    renewalSignedAt: state ? iso(Number(state.signedDate)) : null,
     environment: transaction.environment,
     /** The Kal Voe account it was bought for, put there by the app at purchase. */
     userId: UUID.test(token) ? token : null,

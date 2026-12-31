@@ -95,12 +95,12 @@ describe('the words under the buttons', () => {
 });
 
 /** A phone and a server that write down what they are asked. */
-function pretend({ store: answers = {}, outcomes = ['recorded'] } = {}) {
+function pretend({ store: answers = {}, outcomes = ['recorded'], held = null } = {}) {
   const asked = [];
   return {
     asked,
     store: { call: async (method, args) => { asked.push([method, args]); const a = answers[method]; if (a instanceof Error) throw a; return a ?? {}; }, onChange: () => () => {} },
-    api: { invoke: async (name, body) => { asked.push([name, body]); if (outcomes instanceof Error) throw outcomes; return name === 'suite-checkout' ? { url: 'https://checkout.stripe.com/x' } : { outcomes }; }, portal: async () => 'https://billing.stripe.com/x' },
+    api: { invoke: async (name, body) => { asked.push([name, body]); if (body.action === 'offer') return { held }; if (outcomes instanceof Error) throw outcomes; return name === 'suite-checkout' ? { url: 'https://checkout.stripe.com/x' } : { outcomes }; }, portal: async () => 'https://billing.stripe.com/x' },
   };
 }
 const purchase = { id: '77', transaction: 'signed', renewal: 'signedToo' };
@@ -112,6 +112,7 @@ describe('buying', () => {
     const p = pretend({ store: { buy: { state: 'bought', purchase } } });
     assert.deepEqual(await buy(p), { done: true });
     assert.deepEqual(p.asked, [
+      ['apple-plan', { action: 'offer', app: 'survey' }],
       ['buy', { id: 'com.kalvoe.survey.pro.monthly', account: 'a1' }],
       ['apple-plan', { action: 'record', purchases: [{ transaction: 'signed', renewal: 'signedToo' }] }],
       ['finish', { ids: ['77'] }],
@@ -120,7 +121,17 @@ describe('buying', () => {
   it('says nothing when the person closes Apple’s sheet', async () => {
     const p = pretend({ store: { buy: { state: 'cancelled' } } });
     assert.deepEqual(await buy(p), { cancelled: true });
-    assert.equal(p.asked.length, 1);
+    assert.equal(p.asked.length, 2);
+  });
+  it('asks Apple for nothing when they have just paid on our site', async () => {
+    for (const plan of ['survey', 'suite']) {
+      const p = pretend({ held: { plan, source: 'stripe' } });
+      assert.deepEqual(await buy(p), { done: true });
+      assert.ok(!p.asked.some(([name]) => name === 'buy'));
+    }
+    const other = pretend({ store: { buy: { state: 'bought', purchase } }, held: { plan: 'walkthru', source: 'stripe' } });
+    assert.deepEqual(await buy(other), { done: true });
+    assert.ok(other.asked.some(([name]) => name === 'buy'));
   });
   it('waits for a parent’s yes', async () => assert.deepEqual(await buy(pretend({ store: { buy: { state: 'pending' } } })), { words: plans.BUY_WORDS.pending }));
   it('keeps the purchase with Apple when our server can’t be reached', async () => {

@@ -26,6 +26,9 @@ const CYCLE_OPTIONS = [
   { value: 'yearly', label: <>Annual<em className="phone-plans__save">Save 17%</em></> },
 ];
 
+const LOOKS = 5;
+const LOOK_AGAIN_MS = 2000;
+
 export default function PhonePlans({ app, store, api, features, onChanged, covered = false, current = null }) {
   const [loaded, setLoaded] = useState(null); // { accountId, email, view }
   const [failed, setFailed] = useState('');
@@ -62,18 +65,28 @@ export default function PhonePlans({ app, store, api, features, onChanged, cover
 
   // Back from our site or from Apple's own sheet: look again, with the page as it is.
   useEffect(() => {
+    let left = false;
+    let looking = false;
     const look = async () => {
-      if (document.visibilityState === 'hidden' || !inBrowser.current) return;
-      const next = await load({ quiet: true });
-      if (next?.view.mode !== 'held') return;
-      inBrowser.current = false;
-      setSaid(null);
-      changed.current?.();
+      if (looking || document.visibilityState === 'hidden' || !inBrowser.current) return;
+      looking = true;
+      // Word of a payment on our site can take a few seconds to reach our server.
+      for (let i = 0; i < LOOKS && !left; i += 1) {
+        if (i) await new Promise((resolve) => { setTimeout(resolve, LOOK_AGAIN_MS); });
+        const next = left ? null : await load({ quiet: true });
+        if (next?.view.mode !== 'held') continue;
+        inBrowser.current = false;
+        setSaid(null);
+        changed.current?.();
+        break;
+      }
+      looking = false;
     };
     document.addEventListener('visibilitychange', look);
     window.addEventListener('focus', look);
     const stop = store.onChange?.(() => { inBrowser.current = true; void look(); });
     return () => {
+      left = true;
       document.removeEventListener('visibilitychange', look);
       window.removeEventListener('focus', look);
       stop?.();

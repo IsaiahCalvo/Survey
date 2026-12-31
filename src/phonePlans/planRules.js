@@ -83,7 +83,7 @@ export function phonePlansView({ app, country, products, offer, covered = false 
   const inUs = country === US_STOREFRONT;
   const held = offer?.held ?? null;
   const base = { app, inUs, products, held, siteButton: false, siteTrial: false };
-  if (held && [app, 'suite'].includes(held.plan)) return { ...base, mode: 'held' };
+  if (covers(held, app)) return { ...base, mode: 'held' };
   // Paid for in a way our server's list doesn't hold: never offer it twice.
   if (!products || covered) return { ...base, mode: 'none' };
   if (!offer?.confirmed) return { ...base, mode: 'confirm' };
@@ -130,7 +130,7 @@ export function heldWords(held, { formatDate = (date) => new Date(date).toLocale
 export async function loadPhonePlans({ app, store, api, covered = false }) {
   const [info, offer] = await Promise.all([
     store.call('info', { ids: productIds(app) }),
-    api.invoke('apple-plan', { action: 'offer' }),
+    api.invoke('apple-plan', { action: 'offer', app }),
   ]);
   return {
     accountId: offer.accountId,
@@ -174,8 +174,12 @@ export const BUY_WORDS = {
 
 const outcomeOf = (outcomes) => (outcomes.includes('recorded') ? 'recorded' : outcomes[0] ?? 'refused');
 
+const covers = (held, app) => Boolean(held) && [app, 'suite'].includes(held.plan);
+
 /** Apple's own purchase sheet, then our server. -> { done } | { cancelled } | { words } */
 export async function buyWithApple({ app, choice, cycle, accountId, store, api }) {
+  // They may have just paid on our site, in the browser or on a computer.
+  if (covers((await api.invoke('apple-plan', { action: 'offer', app }))?.held, app)) return { done: true };
   const answer = await store.call('buy', { id: productId(app, choice, cycle), account: accountId });
   if (answer?.state === 'cancelled') return { cancelled: true };
   if (answer?.state === 'pending') return { words: BUY_WORDS.pending };

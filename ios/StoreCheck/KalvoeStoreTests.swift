@@ -121,7 +121,13 @@ final class KalvoeStoreTests: XCTestCase {
         _ = try await buyPro()
         let transaction = try XCTUnwrap(session.allTransactions().first)
         try session.disableAutoRenewForTransaction(identifier: transaction.identifier)
-        let now = try await held()
+        // The kit takes a moment to say so, as it does with a refund.
+        var now = try await held()
+        for _ in 0..<40 {
+            if try facts(now.first?["renewal"])["autoRenewStatus"] as? Int == 0 { break }
+            try await Task.sleep(nanoseconds: 250_000_000)
+            now = try await held()
+        }
         try show("cancelled", try XCTUnwrap(now.first))
         XCTAssertEqual(try facts(now.first?["renewal"])["autoRenewStatus"] as? Int, 0)
     }

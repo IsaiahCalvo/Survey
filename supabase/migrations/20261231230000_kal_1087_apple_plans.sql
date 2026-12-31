@@ -14,7 +14,10 @@ alter table public.suite_entitlements
   add column if not exists source text not null default 'stripe',
   add column if not exists user_id uuid references auth.users (id) on delete cascade,
   add column if not exists apple_environment text,
-  add column if not exists apple_signed_at timestamptz;
+  -- Which period is on record, and when Apple signed each of the two facts about it.
+  add column if not exists apple_purchased_at timestamptz,
+  add column if not exists apple_signed_at timestamptz,
+  add column if not exists apple_renewal_signed_at timestamptz;
 
 alter table public.suite_entitlements drop constraint if exists suite_entitlements_source_shape;
 alter table public.suite_entitlements add constraint suite_entitlements_source_shape check (
@@ -56,9 +59,12 @@ grant execute on function public.end_apple_plan_for_survey(text) to service_role
 
 -- Record what Apple signed about one purchase, and turn the plan on or off.
 -- Only the edge functions call it, after checking Apple's signature.
---   p_user         the account in Apple's signed purchase; null when it has none
---   p_caller       the signed-in person who sent it; null for Apple's own notices
---   p_cancel_known false when only the purchase was sent, not its renewal state
+--   p_user              the account in Apple's signed purchase; null when it has none
+--   p_caller            the signed-in person who sent it; null for Apple's own notices
+--   p_purchased_at      when the period it is about was paid for. Every renewal and
+--                       change of plan is a later one; an earlier period never
+--                       changes a later one, however new Apple's signature on it
+--   p_renewal_signed_at null when only the purchase was sent, not its renewal state
 -- Answers: 'recorded', 'other_account' (someone else's purchase), 'no_account',
 -- or 'unconfirmed' (the account's email isn't confirmed yet).
 create or replace function public.record_apple_plan(
@@ -69,9 +75,10 @@ create or replace function public.record_apple_plan(
   p_product_id text,
   p_status text,
   p_period_end timestamptz,
-  p_cancel_known boolean,
   p_cancel_at timestamptz,
+  p_purchased_at timestamptz,
   p_signed_at timestamptz,
+  p_renewal_signed_at timestamptz,
   p_environment text
 )
 returns text
@@ -86,17 +93,27 @@ declare
   v_email text;
   v_confirmed boolean;
   v_live boolean;
+  v_newer boolean;
+  v_cancel_known boolean;
 begin
-  if p_original_transaction_id !~ '^[0-9]{1,32}$' or p_signed_at is null then
+  if p_original_transaction_id !~ '^[0-9]{1,32}$' or p_purchased_at is null or p_signed_at is null then
     raise exception 'record_apple_plan: bad purchase';
   end if;
   -- One at a time for one purchase: Apple's notice and the app often land together.
   perform pg_advisory_xact_lock(hashtextextended(v_id, 0));
   select * into v_row from public.suite_entitlements where stripe_subscription_id = v_id;
 
+  v_newer := v_row.stripe_subscription_id is null or p_purchased_at > v_row.apple_purchased_at
+    or (p_purchased_at = v_row.apple_purchased_at and p_signed_at >= v_row.apple_signed_at);
+  v_cancel_known := p_renewal_signed_at is not null
+    and (v_row.apple_renewal_signed_at is null or p_renewal_signed_at >= v_row.apple_renewal_signed_at);
+
   -- Apple's signed account wins, then the account already on record, then (a
-  -- purchase made outside the app, with no account in it) whoever sent it.
-  v_user := coalesce(p_user, v_row.user_id, p_caller);
+  -- purchase made outside the app, with no account in it, or for an account that
+  -- was deleted since) whoever sent it. An old purchase can't move the plan.
+  v_user := coalesce(
+    case when v_newer then (select u.id from auth.users u where u.id = p_user) end,
+    v_row.user_id, p_caller);
   if v_user is null then return 'no_account'; end if;
   if p_caller is not null and p_caller <> v_user then return 'other_account'; end if;
 
@@ -108,19 +125,27 @@ begin
   if v_row.stripe_subscription_id is null then
     insert into public.suite_entitlements
       (stripe_subscription_id, stripe_customer_id, stripe_price_id, email, plan, status, current_period_end,
-       cancel_at, source, user_id, apple_environment, apple_signed_at)
+       cancel_at, source, user_id, apple_environment, apple_purchased_at, apple_signed_at, apple_renewal_signed_at)
     values
       (v_id, null, p_product_id, v_email, p_plan, p_status, p_period_end,
-       case when p_cancel_known then p_cancel_at end, 'apple', v_user, p_environment, p_signed_at);
-  elsif p_signed_at >= v_row.apple_signed_at then
+       p_cancel_at, 'apple', v_user, p_environment, p_purchased_at, p_signed_at, p_renewal_signed_at);
+  elsif v_newer then
     update public.suite_entitlements
        set stripe_price_id = p_product_id, email = v_email, plan = p_plan, status = p_status,
            current_period_end = p_period_end,
            cancel_at = case
-             when p_cancel_known then p_cancel_at
+             when v_cancel_known then p_cancel_at
              when p_status = 'canceled' or p_period_end is distinct from v_row.current_period_end then null
              else v_row.cancel_at end,
-           user_id = v_user, apple_environment = p_environment, apple_signed_at = p_signed_at, updated_at = now()
+           user_id = v_user, apple_environment = p_environment, apple_purchased_at = p_purchased_at, apple_signed_at = p_signed_at,
+           apple_renewal_signed_at = case when v_cancel_known then p_renewal_signed_at else v_row.apple_renewal_signed_at end,
+           updated_at = now()
+     where stripe_subscription_id = v_id;
+  elsif p_purchased_at = v_row.apple_purchased_at and v_cancel_known then
+    -- The same period, signed earlier, with newer word on whether it renews.
+    update public.suite_entitlements
+       set email = v_email, apple_renewal_signed_at = p_renewal_signed_at, updated_at = now(),
+           cancel_at = case when p_cancel_at is not null and v_row.status <> 'canceled' then v_row.current_period_end end
      where stripe_subscription_id = v_id;
   elsif v_row.email is distinct from v_email then
     -- Older than what is on record: only the address may be newer.
@@ -135,6 +160,11 @@ begin
     perform public.end_apple_plan_for_survey(v_id);
   end if;
   if v_live and v_confirmed then
+    -- A plan on our site that stopped for want of payment leaves its name behind
+    -- (stripe-webhook). It must not keep out the one they pay for now.
+    update public.user_subscriptions us set stripe_subscription_id = null, stripe_price_id = null
+     where us.user_id = v_user and us.tier = 'free' and us.status = 'canceled'
+       and us.stripe_subscription_id is not null and us.stripe_subscription_id <> v_id;
     perform public.apply_suite_plan(v_user);
     -- What Settings says over the plans: when a trial turns into a charge, or
     -- the day a cancelled plan ends.
@@ -148,9 +178,9 @@ begin
   return case when v_confirmed then 'recorded' else 'unconfirmed' end;
 end;
 $$;
-revoke all on function public.record_apple_plan(text, uuid, uuid, text, text, text, timestamptz, boolean, timestamptz, timestamptz, text)
+revoke all on function public.record_apple_plan(text, uuid, uuid, text, text, text, timestamptz, timestamptz, timestamptz, timestamptz, timestamptz, text)
   from public, anon, authenticated;
-grant execute on function public.record_apple_plan(text, uuid, uuid, text, text, text, timestamptz, boolean, timestamptz, timestamptz, text)
+grant execute on function public.record_apple_plan(text, uuid, uuid, text, text, text, timestamptz, timestamptz, timestamptz, timestamptz, timestamptz, text)
   to service_role;
 
 -- Apple tells us when a plan runs out. If that notice never lands (Apple tries
@@ -215,23 +245,3 @@ create trigger on_auth_user_apple_plan_email
   after update of email on auth.users
   for each row when (new.email is distinct from old.email and coalesce(new.email, '') <> '')
   execute function public.auth_user_apple_plan_email();
-
--- Who bills the caller's plan, so the iPhone app opens the right place to
--- change it: null with no plan, else 'apple' or 'stripe', with the plan's name.
-create or replace function public.my_kalvoe_plan()
-returns table (plan text, source text, status text, current_period_end timestamptz, cancel_at timestamptz)
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select e.plan, e.source, e.status, e.current_period_end, e.cancel_at
-    from public.suite_entitlements e
-    join auth.users u on lower(u.email::text) = e.email
-   where u.id = auth.uid()
-     and u.email_confirmed_at is not null
-     and e.status in ('active', 'trialing', 'past_due')
-   order by (e.plan = 'suite') desc, e.current_period_end desc nulls last;
-$$;
-revoke all on function public.my_kalvoe_plan() from public, anon;
-grant execute on function public.my_kalvoe_plan() to authenticated;

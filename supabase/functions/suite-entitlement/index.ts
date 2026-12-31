@@ -81,8 +81,9 @@ Deno.serve(async (req) => {
 
         if (action === 'portal') {
             // A plan bought in an iPhone app has no billing page here: Apple bills it (KAL-1087).
-            if (live[0]?.source === 'apple') return json({ error: APPLE_PLAN_MESSAGE, code: 'apple_plan' }, 409);
-            const customer = (live[0] ?? rows?.find((r) => r.stripe_customer_id))?.stripe_customer_id;
+            const ours = live.find((r) => r.stripe_customer_id);
+            if (!ours && live.length) return json({ error: APPLE_PLAN_MESSAGE, code: 'apple_plan' }, 409);
+            const customer = (ours ?? rows?.find((r) => r.stripe_customer_id))?.stripe_customer_id;
             if (!customer) return json({ error: 'No plan for this email.' }, 404);
             const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') as string, {
                 apiVersion: '2026-02-25.clover',

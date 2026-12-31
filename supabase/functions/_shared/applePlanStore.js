@@ -25,9 +25,10 @@ export async function recordApplePurchase(db, { transaction, renewal = null, cal
     p_product_id: record.productId,
     p_status: record.status,
     p_period_end: record.periodEnd,
-    p_cancel_known: record.cancelKnown,
     p_cancel_at: record.cancelAt,
+    p_purchased_at: record.purchasedAt,
     p_signed_at: record.signedAt,
+    p_renewal_signed_at: record.renewalSignedAt,
     p_environment: record.environment,
   });
   if (error) throw new Error(`record_apple_plan: ${error.message}`);

@@ -52,10 +52,11 @@ Deno.serve(async (req) => {
 
         const parsed = parseBody({
             action: s.enum(['offer', 'record']),
+            app: s.enum(['survey', 'walkthru'], { optional: true }),
             purchases: s.array(s.record({ maxBytes: 50_000 }), { max: MAX_PURCHASES, optional: true }),
         }, await req.json().catch(() => null));
         if (!parsed.ok) return json({ error: parsed.error }, 400);
-        const { action, purchases = [] } = parsed.value as { action: 'offer' | 'record', purchases?: unknown[] };
+        const { action, app, purchases = [] } = parsed.value as { action: 'offer' | 'record', app?: string, purchases?: unknown[] };
 
         if (action === 'offer') {
             const email = user.email?.trim().toLowerCase();
@@ -67,7 +68,8 @@ Deno.serve(async (req) => {
                 : { data: [], error: null };
             if (error) throw error;
             const live = (rows ?? []).filter((row) => ACTIVE_STATUSES.includes(row.status));
-            const held = live.find((row) => row.plan === 'suite') ?? live[0] ?? null;
+            // The one that opens this app, before another app's.
+            const held = live.find((row) => row.plan === 'suite') ?? live.find((row) => row.plan === app) ?? live[0] ?? null;
             return json({
                 accountId: user.id,
                 // A plan goes by the email, so checkout on our site gets the account's own.

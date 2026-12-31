@@ -105,7 +105,9 @@ final class KalvoeStore {
         var newest: [UInt64: VerificationResult<Transaction>] = [:]
         func keep(_ signed: VerificationResult<Transaction>) {
             let transaction = signed.unsafePayloadValue
-            if let held = newest[transaction.originalID], held.unsafePayloadValue.signedDate >= transaction.signedDate { return }
+            // By the period it paid for: Apple can sign an old renewal last.
+            if let held = newest[transaction.originalID]?.unsafePayloadValue,
+               (held.purchaseDate, held.signedDate) >= (transaction.purchaseDate, transaction.signedDate) { return }
             newest[transaction.originalID] = signed
         }
         for await signed in Transaction.unfinished { keep(signed) }
