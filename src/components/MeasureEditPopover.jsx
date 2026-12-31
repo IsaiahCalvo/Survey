@@ -342,6 +342,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
   }, [side, preview, usesDepth, isDim]);
 
   if (!mark || !kind) return null;
+  const lineColor = mark.stroke || '#ff0000';
   const scaleWindow = scaleEditor && (
     <Suspense fallback={null}>
       <MeasureScaleDialog
@@ -366,7 +367,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
           // Add scale is a drawer too: one at a time.
           open={!scaleEditor}
           preview={preview}
-          stroke={mark.stroke || '#ff0000'}
+          stroke={lineColor}
           label={{
             ref: labelRef,
             value: labelDraft,
@@ -421,7 +422,7 @@ export default function MeasureEditPopover({ measure, onPatch, onClose, side = '
             bgOpacity: captionStyle.bgOpacity,
             bgOpacities: DIMENSION_CAPTION_BG_OPACITIES,
             colors: [
-              { color: mark.stroke || '#ff0000', value: 'auto', label: 'Same as the line', glyph: <LineGlyph color={mark.stroke || '#ff0000'} /> },
+              { color: lineColor, value: 'auto', label: 'Same as the line', glyph: <LineGlyph color={lineColor} /> },
               ...DIMENSION_CAPTION_TEXT_COLORS.map((option) => ({ color: option.color, label: `${option.label} text` })),
             ],
             bgs: [
