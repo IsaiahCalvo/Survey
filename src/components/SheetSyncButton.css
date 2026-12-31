@@ -298,15 +298,22 @@
   .sheet-sync-icon-btn--quiet:hover { background: var(--hover); color: var(--text-1); }
 }
 .sheet-sync-icon-btn--quiet[aria-expanded='true'] { background: var(--hover); color: var(--text-1); }
+/* The keyboard is up (its code, a pasted link): no taller than the room over
+   it, or the title went off the top of a phone. The rest scrolls. */
+html[data-keyboard-open] .sheet-sync-panel {
+  max-height: min(560px, calc(100dvh - var(--keyboard-inset, 0px) - 24px));
+}
+
 /* A finger needs more than 28px: the "More" button on phones and tablets. */
 @media (pointer: coarse) {
   .sheet-sync-icon-btn--quiet { height: 40px; width: 40px; min-width: 40px; margin-right: -6px; }
   .sheet-sync-panel :is(.sheet-sync-btn, .sheet-sync-code input) { min-height: 44px; }
   .sheet-sync-panel .sheet-sync-row > .sheet-sync-icon-btn { width: 44px; min-width: 44px; }
   .sheet-sync-panel :is(.sheet-sync-folder, .sheet-sync-menu__item) { min-height: 44px; }
-  /* A word a finger presses: 44px to press, the same size to look at. */
+  /* A word a finger presses: 44px to press, the same size to look at. No wider
+     than the word: past the card's edge it let the card scroll sideways. */
   .sheet-sync-panel :is(.sheet-sync-link, .sheet-sync-crumb) { position: relative; }
-  .sheet-sync-panel :is(.sheet-sync-link, .sheet-sync-crumb)::after { content: ''; position: absolute; inset: -13px -8px; }
+  .sheet-sync-panel :is(.sheet-sync-link, .sheet-sync-crumb)::after { content: ''; position: absolute; inset: -13px 0; }
 }
 
 .sheet-sync-menu {
