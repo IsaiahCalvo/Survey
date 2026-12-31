@@ -697,10 +697,15 @@ A tool's settings on a phone open in one drawer:
 - **Nothing jumps.** A new ending, line style, hatch or bump glides into the next
   one (Survey `src/utils/sampleMorph.js`). Tabs slide: the line under them and
   what they show (`src/mobile/tabSlide.js`).
-- **The color row:** the presets, then the custom color. The custom color's button
-  always keeps its rainbow ring and its plus; a custom color fills its middle. The
-  color picker takes over the drawer and Done goes back. Never a drawer on a
-  drawer.
+- **The color row:** the presets, always the same and in the same places, then the
+  last colors you picked yourself, on a sideways swipe. Every tool shares them.
+  The custom color's button stays at the row's end. It always keeps its rainbow
+  ring and its plus; a custom color fills its middle. The color picker takes over
+  the drawer and Done goes back. Never a drawer on a drawer.
+- **A color picker wherever a color is chosen** (his words: "anywhere where the
+  user is allowed to select a color"): the rainbow button at the right end of the
+  row, on a computer too. Survey `src/components/AnyColorSwatch.jsx`, Walkthru
+  the same file, Plot `dotRowHtml` in `src/shell/note-dialog.ts`.
 - **The rows:** slim fields, a slider of one even height, a chosen segment on a
   raised grey, never the accent. Ten line endings, once each, in two even rows.
   Curve sits in Style. Bump sits between Style and Hatch when the style is Cloud.
@@ -708,7 +713,10 @@ A tool's settings on a phone open in one drawer:
 - **Lasso** kinds are Window, Crossing and Fence, with an i that says what each
   one does.
 - **Counts:** each keeps its own color, size and number. The list of counts takes
-  over the drawer.
+  over the drawer. A row has a grip to move it, its name, then rename, duplicate
+  and delete. There is no Edit button.
+- **A signature** takes any color, and has a slider and a field for its width
+  (drawn) or its size (typed).
 - The title is the tool's name alone, with no close X.
 - **Where:** Survey holds the source (`src/mobile/ToolDrawer.jsx`,
   `phoneDrawers.css`, `MobileToolSheetControls.jsx`); Walkthru carries them byte
