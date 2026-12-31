@@ -18,7 +18,6 @@
  * keys also reach the page, marked 229, and Enter then sent a half-typed
  * comment or closed a name. They are the input's own, so the app never sees them.
  */
-import { TYPING_SELECTOR } from '../components/dismissRules.js';
 
 const SIGN_PLACES = {
   '-': 'Minus', _: 'Minus', '=': 'Equal', '+': 'Equal', '[': 'BracketLeft', ']': 'BracketRight',
@@ -62,14 +61,14 @@ export function agreedKey({ key, code, shiftKey = false, altKey = false } = {}, 
 const BUILDS_A_WORD = /^(Enter|Escape|Tab|Backspace|Delete|Home|End|Page(Up|Down)|Arrow(Up|Down|Left|Right)| )$/;
 export const isWordBuildingKey = (event) => event?.keyCode === 229 && BUILDS_A_WORD.test(event.key);
 
-export function installKeyboardLetters(win = window) {
+export function installKeyboardLetters(typingSelector, win = window) {
   const agree = (event) => {
     if (isWordBuildingKey(event)) { event.stopImmediatePropagation(); return; }
     if (event.isComposing) return;
     const mod = event.ctrlKey || event.metaKey;
     const at = event.target;
     // AltGr counts as Ctrl and Alt in some browsers: it is how "@" is typed.
-    const typing = Boolean(at?.closest?.(TYPING_SELECTOR)) && (!mod || event.altKey);
+    const typing = Boolean(at?.closest?.(typingSelector)) && (!mod || event.altKey);
     const inList = !mod && Boolean(at?.closest?.('select, [role="menu"], [role="listbox"], [role="combobox"]'));
     const change = agreedKey(event, { typing, inList });
     for (const [name, value] of Object.entries(change || {})) {
