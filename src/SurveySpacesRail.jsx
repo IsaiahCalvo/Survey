@@ -1276,6 +1276,10 @@ const SurveySpacesRail = ({
   }, []);
 
   surveySheetStepBackRef.current = () => {
+    if (surveyAgentView === 'chat') {
+      if (!surveyAgentStepBackRef.current?.()) hideSurveyAgentChat();
+      return true;
+    }
     if (categorySelectModeActive) {
       setCategorySelectModeActive(false);
       setCategorySelectModeForCategory(null);
@@ -1848,6 +1852,7 @@ const SurveySpacesRail = ({
   // agent stays mounted once used, so it keeps listening and keeps its chat.
   const [surveyAgentMounted, setSurveyAgentMounted] = useState(false);
   const [surveyAgentView, setSurveyAgentView] = useState('hidden');
+  const surveyAgentStepBackRef = useRef(null);
   const [surveyAgentAsk, setSurveyAgentAsk] = useState(0);
   const [surveyAgentActivity, setSurveyAgentActivity] = useState({ handsFree: false, phase: 'idle' });
   // Gold from the tap itself, while the agent gets ready (it is already
@@ -1873,7 +1878,8 @@ const SurveySpacesRail = ({
     setSurveyAgentStarting(false);
   }, [agentHasHost]);
   const [surveyRailEl, setSurveyRailEl] = useState(null);
-  const showSurveyAgentChat = useCallback(() => { setSurveyAgentMounted(true); setSurveyAgentView('chat'); setSurveyAgentStarting(false); }, []);
+  // The camera can be asked for by voice with the panel shut: showing the chat opens it.
+  const showSurveyAgentChat = useCallback(() => { setSurveyAgentMounted(true); setSurveyAgentView('chat'); setSurveyAgentStarting(false); setIsSurveyPanelCollapsed(false); }, []);
   const hideSurveyAgentChat = useCallback(() => setSurveyAgentView('hidden'), []);
   // The panel's element, so the chat can be drawn inside it.
   const surveyRailRef = useCallback((el) => {
@@ -5374,6 +5380,8 @@ const SurveySpacesRail = ({
                 mobileMode={mobileMode}
                 host={surveyRailEl}
                 view={surveyAgentView}
+                inSight={surveyAgentView === 'chat' && !isSurveyPanelCollapsed}
+                stepBackRef={surveyAgentStepBackRef}
                 handsFreeAsk={surveyAgentAsk}
                 onShowChat={showSurveyAgentChat}
                 onClose={hideSurveyAgentChat}

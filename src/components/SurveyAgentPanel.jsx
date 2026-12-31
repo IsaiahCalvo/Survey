@@ -262,6 +262,8 @@ export default function SurveyAgentPanel({
   onClose,
   mobileMode = false,
   view = 'chat',
+  inSight = view === 'chat',
+  stepBackRef = null,
   host = null,
   handsFreeAsk = 0,
   onShowChat = () => {},
@@ -352,6 +354,10 @@ export default function SurveyAgentPanel({
     setCamera(null);
     resolve?.(file);
   }, []);
+  // Back shuts the camera before the chat. The camera never stays on behind a
+  // chat or a panel that was put away.
+  if (stepBackRef) stepBackRef.current = () => { if (!camera) return false; cameraRef.current?.cancel(); return true; };
+  useEffect(() => { if (!inSight) cameraRef.current?.cancel(); }, [inSight]);
   const [phase, setPhase] = useState('listening');
   const [hearing, setHearing] = useState(false);
   const hearingRef = useRef(false);

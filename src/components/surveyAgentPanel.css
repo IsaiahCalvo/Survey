@@ -254,7 +254,7 @@
 .survey-agent__camera-note { margin: 0; font-size: 12px; color: var(--text-3); }
 .survey-agent__camera-view {
   width: 100%;
-  max-height: 240px;
+  max-height: min(240px, 28dvh);
   object-fit: cover;
   border-radius: 10px;
   background: #000;
@@ -314,6 +314,9 @@
 }
 .survey-agent__send:hover:not(:disabled) { background: var(--accent-light); }
 .survey-agent.is-phone .survey-agent__send { width: 44px; height: 44px; }
+/* "Take photo" and "Open camera" are words, not an icon in a disc. */
+.survey-agent .survey-agent__camera-actions .survey-agent__send { width: auto; margin: 0; padding: 0 14px; border-radius: var(--radius-pill, 999px); font-size: inherit; font-weight: 600; }
+.survey-agent .survey-agent__camera-actions .survey-agent__undo { font-size: inherit; padding: 0 14px; }
 .survey-agent__send:disabled { background: var(--surface-3, rgba(255, 255, 255, 0.08)); color: var(--text-3); cursor: default; }
 
 /* Recording: the typing line becomes a live waveform (owner 2026-10-26,
@@ -518,6 +521,14 @@
   .survey-agent.is-phone .survey-agent__pending { flex: 1 0 100%; }
   .survey-agent.is-phone :is(.survey-agent__input, .survey-agent__wave-row) { flex: 1; padding-block: 8px; }
   .survey-agent.is-phone .survey-agent__tools { padding-block: 2px; }
+  /* The camera's words and buttons stand beside its picture, or they fall off the screen. */
+  .survey-agent.is-phone .survey-agent__list { padding-block: 8px; }
+  .survey-agent.is-phone .survey-agent__camera { display: grid; grid-template: auto auto 1fr / 1fr auto; gap: 2px 12px; padding-block: 4px 0; }
+  .survey-agent.is-phone .survey-agent__camera > * { grid-column: 2; max-width: 280px; }
+  .survey-agent.is-phone .survey-agent__camera-view { grid-area: 1 / 1 / 4 / 2; height: 80px; max-width: none; }
+  .survey-agent.is-phone .survey-agent__camera:not(:has(.survey-agent__camera-view)) > p { grid-column: 1; max-width: none; }
+  .survey-agent.is-phone .survey-agent__camera-actions { align-self: end; }
+  .survey-agent.is-phone .survey-agent__camera:not(:has(.survey-agent__camera-view)) .survey-agent__camera-actions { grid-row: 1 / 4; }
 }
 
 /* The Survey panel's mic: gold while hands-free is on, hovered or not.
