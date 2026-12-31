@@ -22,8 +22,11 @@
   left: 10px;
   transition: transform var(--motion-panel, 200ms) var(--ease-out, ease-out);
 }
-/* The same for a dock docked left and an open left panel (PDFSidebar). */
-#root:has(.left-rail[data-viewer-occluder="side"]) .pinned-dock-shell.is-left:not(.is-phone) {
+/* The same for a dock docked left and an open left panel (PDFSidebar).
+   These rules ask the viewer's own box ([data-viewer-scope]), never #root or
+   the body: in Walkthru Home stands behind an open walk, and the browser
+   searched all of it at each change (0.01 s with 1,000 files). */
+[data-viewer-scope]:has(.left-rail[data-viewer-occluder="side"]) .pinned-dock-shell.is-left:not(.is-phone) {
   transform: translateX(320px);
 }
 .pinned-dock-shell.is-right {
@@ -34,19 +37,19 @@
    right edge, and hid a dock docked right in Survey mode, where the survey
    pins live (owner 2026-11-23). The dock moves clear of it, in the panel's
    own time. */
-#root:has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-right:not(.is-phone) {
+[data-viewer-scope]:has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-right:not(.is-phone) {
   transform: translateX(-320px);
 }
 /* The same for the pinned Properties (260px), alone and beside the Survey
    panel (SelectionPropertiesPanel.css: side by side from 1280px). */
-#root:has(.props-panel-dock[data-properties-dock]) .pinned-dock-shell.is-right:not(.is-phone) {
+[data-viewer-scope]:has(.props-panel-dock[data-properties-dock]) .pinned-dock-shell.is-right:not(.is-phone) {
   transform: translateX(-260px);
 }
-#root:has(.props-panel-dock[data-properties-dock]):has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-right:not(.is-phone) {
+[data-viewer-scope]:has(.props-panel-dock[data-properties-dock]):has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-right:not(.is-phone) {
   transform: translateX(-320px);
 }
 @media (min-width: 1280px) {
-  #root:has(.props-panel-dock[data-properties-dock]):has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-right:not(.is-phone) {
+  [data-viewer-scope]:has(.props-panel-dock[data-properties-dock]):has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-right:not(.is-phone) {
     transform: translateX(-580px);
   }
 }
@@ -62,17 +65,17 @@
   transition: transform var(--motion-panel, 200ms) var(--ease-out, ease-out);
 }
 /* Along the bottom it centres on the page beside the panel (KAL-971). */
-#root:has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-bottom:not(.is-phone) {
+[data-viewer-scope]:has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-bottom:not(.is-phone) {
   left: 172px;
   right: 172px;
   transform: translateX(-160px);
 }
-#root:has(.left-rail[data-viewer-occluder="side"]) .pinned-dock-shell.is-bottom:not(.is-phone) {
+[data-viewer-scope]:has(.left-rail[data-viewer-occluder="side"]) .pinned-dock-shell.is-bottom:not(.is-phone) {
   left: 172px;
   right: 172px;
   transform: translateX(160px);
 }
-#root:has(.left-rail[data-viewer-occluder="side"]):has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-bottom:not(.is-phone) {
+[data-viewer-scope]:has(.left-rail[data-viewer-occluder="side"]):has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-bottom:not(.is-phone) {
   left: 332px;
   right: 332px;
   transform: none;

@@ -158,7 +158,8 @@ export function ReviewChips({ filter, onChange, counts, phone = false }) {
 export function ReviewLine({ review }) {
   const status = reviewStatus(review?.status);
   const ownerName = review?.ownerName || null;
-  const marks = markupCountLabel(review?.markupCount);
+  // No marks is no news: "0 marks" only made an opened file's row taller.
+  const marks = review?.markupCount > 0 ? markupCountLabel(review.markupCount) : '';
   if (!status && !ownerName && !marks) return null;
   return (
     <span className="doc-review-line" data-doc-review-line="">

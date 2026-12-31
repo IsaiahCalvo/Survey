@@ -2,6 +2,7 @@
 import { sendOfflineLibrary } from './offlineLibrarySender.js';
 import { isAnythingWaiting, OFFLINE_LIBRARY_EVENT } from './offlineLibrary.js';
 import { pendingUploadFiles } from './pendingUploadFiles.js';
+import { takeOverCutUploads } from './uploadsCutShort.js';
 import { offlineDocuments } from './offlineDocuments.js';
 import { isDesktopApp } from './keepOpenedDocuments.js';
 import { sendUnsentMarks, unsentDocuments, UNSENT_CHECK_MS } from './offlineMarksSender.js';
@@ -46,6 +47,7 @@ export function startOfflineSending({ client, userId, tier, fileStamp, onNote })
 
   let stopped = false;
   const run = async () => {
+    await takeOverCutUploads(userId).catch(() => {});
     if (isAnythingWaiting(userId)) {
       const { notes, sent } = await sendOfflineLibrary(env);
       if (stopped) return;

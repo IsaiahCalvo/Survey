@@ -18,7 +18,7 @@ export const isOwnInk = (hex) => !SIGNATURE_INKS.some((ink) => ink.hex.toLowerCa
 // them out: one hand is drawn smaller in its font than the others.
 export const SIGNATURE_FONTS = Object.freeze([
   { id: 'flowing', label: 'Flowing', family: "Allura, 'Snell Roundhand', cursive", grow: 1.1 },
-  { id: 'quick', label: 'Quick', family: "'Mrs Saint Delafield', 'Segoe Script', cursive", grow: 1.25 },
+  { id: 'quick', label: 'Quick', family: "'KV Quick Hand', 'Segoe Script', cursive", grow: 1.25 },
   { id: 'neat', label: 'Neat', family: "Caveat, 'Bradley Hand', cursive", grow: 1 },
 ]);
 const PAD = 6;

@@ -16,6 +16,7 @@ import {
 import { withRateLimitRetry } from './utils/rateLimitRetry.js';
 import { serverWatch } from './utils/serverReachable.js';
 import { readStoredSession, withSignedInGuard } from './utils/signedInRequestGuard.js';
+import { withDeviceClock, withRenewedSignIn } from './utils/signInClock.js';
 import { withQuickOfflineAuth } from './utils/quickOfflineAuth.js';
 import { computeRealtimeReconnectDelayMs } from './utils/realtimePolicy.js';
 import { isPageLeaving, withLeavingKeepalive } from './utils/undoWindow.js';
@@ -67,6 +68,14 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.warn('Supabase credentials not found. Running in offline mode.');
 }
 
+/** A sign-in key newer than `used`: another tab's, or a fresh one. */
+async function newerSignInKey(used) {
+  if (isPageLeaving()) return null;
+  const { data } = await supabase.auth.getSession();
+  if (data?.session && data.session.access_token !== used) return data.session.access_token;
+  return (await supabase.auth.refreshSession()).data?.session?.access_token || null;
+}
+
 // 2026-10-06: `global.fetch` is the plain fetch, except that a multi-MB
 // annotation checkpoint's request body is assembled from bytes the checkpoint
 // worker prepared instead of from one huge string on the main thread (same
@@ -77,6 +86,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // 2026-11-27: `realtime.reconnectAfterMs` uses jittered exponential backoff so
 // an outage or DB restart does not trigger lockstep 10s reconnect storms across
 // every open browser tab.
+// A wrong clock on the device never ends a sign-in (utils/signInClock.js).
 // VITE_SUPABASE_FUNCTIONS_URL (test stacks only) sends functions.invoke to
 // functions served on their own port; see utils/functionsUrlOverride.js.
 export const supabase = supabaseUrl && supabaseAnonKey
@@ -95,7 +105,10 @@ export const supabase = supabaseUrl && supabaseAnonKey
         reconnectAfterMs: (tries) => computeRealtimeReconnectDelayMs(tries),
       },
       global: {
-        fetch: withSignedInGuard(withRateLimitRetry(serverWatch.wrap(withLeavingKeepalive(checkpointBodyFetch))), {
+        fetch: withSignedInGuard(withRenewedSignIn(withDeviceClock(withRateLimitRetry(serverWatch.wrap(withLeavingKeepalive(checkpointBodyFetch)))), {
+          publicKey: supabaseAnonKey,
+          renew: newerSignInKey,
+        }), {
           publicKey: supabaseAnonKey,
           readItem: () => (SUPABASE_AUTH_STORAGE_KEY ? readAuthStorageItem(SUPABASE_AUTH_STORAGE_KEY) : null),
           onHeldBack: () => { if (serverWatch.isGone()) void serverWatch.ask(); },

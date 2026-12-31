@@ -6485,7 +6485,9 @@ const layoutFlattenedText = (obj, fonts) => {
   // every multi-code-point emoji warned, because a cluster PREFIX is what a
   // probe measures. Only the runs that are actually DRAWN report now, and they
   // are built exactly once, per kept line, at the bottom of this function.
-  const measure = (value) => widthOfTextRunsAtSize(splitRuns(value).runs, fontSize);
+  // The size the letters are drawn at: the box's own, but for the squeeze below.
+  let drawnSize = fontSize;
+  const measure = (value) => widthOfTextRunsAtSize(splitRuns(value).runs, drawnSize);
   const runsOfDrawnLine = (value) => {
     const { runs, dropped } = splitRuns(value);
     dropped.forEach((codePoint) => droppedCodePoints.add(codePoint));
@@ -6571,16 +6573,32 @@ const layoutFlattenedText = (obj, fonts) => {
     return line;
   };
 
-  const lines = [];
-  String(obj?.text || '').split(/\r?\n/).forEach((paragraph) => {
-    if (!paragraph) { lines.push(''); return; }
-    const clusters = segmentGraphemes(paragraph);
-    const tail = wrapsByWord
-      ? wrapParagraphByWord(lines, clusters)
-      : appendByCluster(lines, '', clusters);
-    lines.push(tail);
-  });
+  const wrapAll = () => {
+    const wrapped = [];
+    String(obj?.text || '').split(/\r?\n/).forEach((paragraph) => {
+      if (!paragraph) { wrapped.push(''); return; }
+      const clusters = segmentGraphemes(paragraph);
+      const tail = wrapsByWord
+        ? wrapParagraphByWord(wrapped, clusters)
+        : appendByCluster(wrapped, '', clusters);
+      wrapped.push(tail);
+    });
+    return wrapped;
+  };
   const maxLines = Math.max(1, Math.floor((height - paddingY * 2 + fontSize * 0.35) / lineHeight));
+  let lines = wrapAll();
+  // The box was made to fit its words in the screen's font. A stand-in font
+  // (Greek, Cyrillic...) can be wider, wrap once more, and the last words then
+  // fell below the box and were left out. So those are drawn a little smaller,
+  // by no more than they need. Words in the box's own font never change.
+  if (lines.length > maxLines && splitRuns(String(obj?.text || '')).runs.some((run) => run.font !== font || run.emojiImage)) {
+    for (let share = 0.98; share > 0.74; share -= 0.02) {
+      drawnSize = fontSize * share;
+      const smaller = wrapAll();
+      if (smaller.length <= maxLines) { lines = smaller; break; }
+    }
+    if (lines.length > maxLines) drawnSize = fontSize;
+  }
   const visibleLines = lines.slice(0, maxLines);
   const blockHeight = visibleLines.length * lineHeight;
   // Top, middle and bottom as the screen places them (plainTextRowStyle and
@@ -6601,7 +6619,7 @@ const layoutFlattenedText = (obj, fonts) => {
     width,
     height,
     font,
-    fontSize,
+    fontSize: drawnSize,
     padding,
     innerWidth,
     lineHeight,
@@ -6615,7 +6633,7 @@ const layoutFlattenedText = (obj, fonts) => {
     lines: visibleLines.map((text, index) => {
       const runs = runsOfDrawnLine(text);
       let lineWidth = innerWidth;
-      try { lineWidth = widthOfTextRunsAtSize(runs, fontSize); } catch { /* use inner width */ }
+      try { lineWidth = widthOfTextRunsAtSize(runs, drawnSize); } catch { /* use inner width */ }
       const textX = obj?.textAlign === 'center'
         ? left + padding + (innerWidth - lineWidth) / 2
         : obj?.textAlign === 'right' ? left + padding + innerWidth - lineWidth : left + padding;

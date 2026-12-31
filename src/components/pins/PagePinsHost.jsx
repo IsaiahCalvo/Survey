@@ -65,6 +65,7 @@ import { MOTION_MS, prefersReducedMotion } from '../../utils/motion.js';
 import { lookWhileMoving } from '../../utils/lookWhileMoving.js';
 import { dropKeptWords, keepWords, keptWordsKey, readKeptWords } from '../../utils/keptWords.js';
 import { closeUnlessPinch } from '../../utils/endTypingAfterPress.js';
+import { shortDate } from '../../utils/dateWords.js';
 
 const GUTTER = 12;
 const CARD_LAYER = ':is([data-pin-card], [data-pin-composer]) :is([role="menu"], [role="listbox"])';
@@ -133,7 +134,7 @@ function timeLabel(iso) {
   if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `${hours} h ago`;
-  return at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return shortDate(at);
 }
 
 const EASE_OUT = 'cubic-bezier(0.33, 1, 0.68, 1)';

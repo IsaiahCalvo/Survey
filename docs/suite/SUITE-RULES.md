@@ -959,6 +959,24 @@ one small window, 420px wide, the same in all three apps:
   Walkthru (`apps/web/src/vendor/survey-home/`) and Plot
   (`src/vendor/survey-feel/`) carry them byte for byte.
 
+### Recording sound
+
+Owner, 2026-12-31 (KAL-1080, KAL-1081). One set of controls wherever an app
+records sound: **Pause** (Resume while paused), then a red **End recording**.
+"End" stops and keeps the take. The words are never "Stop" or "Stop & save".
+
+- The clock stops during a pause, and the pause is left out of the file.
+- On a phone's walk (Walkthru) Record is at the right of the bottom bar, and
+  notes, media and the summary at the left. The first press starts. A press
+  while it records slides up a small card at the bottom right with the two
+  buttons. A tap outside or Back shuts the card and leaves the take running.
+- On a computer the two buttons stand in the open, one press away.
+- Closing the window, the panel or the walk never throws a take away. Only a
+  button that says Cancel does.
+- Survey: `SurveyAudioRecorderBar` in `src/components/SurveyMediaCapture.jsx`.
+  Walkthru: `recording-dock-control.tsx`, `recording-toggle-view.tsx`, and
+  Survey's own file for New audio note. Plot records no sound.
+
 ### Dialogs
 
 The cover behind a dialog is plain dark with no blur. The card has one line

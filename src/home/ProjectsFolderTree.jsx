@@ -83,6 +83,7 @@ import { SheetViewGlyph } from '../sheets/SheetSetBar.jsx';
 import useMenuExit from '../hooks/useMenuExit.js';
 import { failureWords } from '../utils/failureWords.js';
 import { requestHomeDownload } from '../utils/homeDownload.js';
+import { relativeTime } from './homeLibrary.js';
 // Nightly 'project-photos': the Photos tab loads only when opened.
 const ProjectPhotosPanelLazy = latePanel(() => import('../projectPhotos/ProjectPhotosPanel.jsx'), 'Photos');
 // Nightly project-access: settings card + cover picture, loaded on demand.
@@ -122,15 +123,8 @@ const PinIcon = ({ size = 12, color = 'currentColor' }) => (
 );
 
 const editedMs = (d) => Date.parse(d?.updated_at || d?.created_at || 0) || 0;
-const shortWhen = (d) => {
-  const ms = editedMs(d);
-  if (!ms) return '—';
-  const days = Math.floor((Date.now() - ms) / 86400000);
-  if (days <= 0) return 'Today';
-  if (days === 1) return '1d ago';
-  if (days < 30) return days + 'd ago';
-  return new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-};
+// The same words as the Documents list: "3 hours ago", "Yesterday", "2 weeks ago".
+const shortWhen = (d) => relativeTime(editedMs(d)) || '—';
 
 /* Two-letter initials from a display name — "Isaiah Calvo" -> "IC". Avatar
    glyphs render this so the circle shows real initials, never a raw user id.

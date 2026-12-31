@@ -48,7 +48,7 @@ async function setup(t) {
     const getProjectCollaborators = async () => ({data: api.people}), listProjectInvites = async () => ({data:[]});
     const removeProjectCollaborator = api.write, updateProjectCollaboratorRole = api.write;
     const sendPermissionChangedEmail = async () => {}, sendAccessRemovedEmail = async () => {};
-    const MotionPresence = ({children}) => children, Icon = () => null, DismissBarrier = Icon, searchBoxPasses = () => '';
+    const SortArrow = () => null, MotionPresence = ({children}) => children, Icon = () => null, DismissBarrier = Icon, searchBoxPasses = () => '';
     const useDialogGrow = () => {}, useFocusTrap = (_ref, open, opts) => { if (open && opts?.avoidTextFields) api.escape = opts.onEscape; }, isFeatureOn = () => false, useWalkthruPlan = () => false, visibleOpenInvites = () => api.invites || [];
     const buildInviteUrl = (inv) => inv.id;
     const useTooltip = () => () => ({}), roleNamesHighToLow = () => ['Owner', 'Editor', 'Viewer'];

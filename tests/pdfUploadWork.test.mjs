@@ -92,6 +92,8 @@ test('real dashboard batch keeps failed uploads in their slot until parser clean
   let activeParsers = 0;
   let peakParsers = 0;
   let destroys = 0;
+  let copiesLetGo = 0;
+  const heldCopies = new Set();
   const entries = Array.from({ length: 8 }, (_, index) => ({
     file: new File([String(index)], `${index}.pdf`), name: `${index}.pdf`,
   }));
@@ -117,6 +119,8 @@ test('real dashboard batch keeps failed uploads in their slot until parser clean
     newProject: { id: 'project-1' },
     // #812: each file is stored at its row's own object, <user>/<row id>.pdf.
     user: { id: 'owner' },
+    // KAL-1053: each file's copy on this device goes when its turn is over.
+    holdUpload: ({ id }) => { heldCopies.add(id); return { end: () => { heldCopies.delete(id); copiesLetGo += 1; } }; },
     ownDocumentObjectPath: (userId, documentId) => `${userId}/${documentId}.pdf`,
     deleteFromStorage: async () => {},
     createSupabaseDocument: async data => ({ id: data.name, ...data }),
@@ -130,6 +134,7 @@ test('real dashboard batch keeps failed uploads in their slot until parser clean
   assert.equal(peakParsers, 3);
   assert.equal(activeParsers, 0);
   assert.equal(destroys, entries.length);
+  assert.deepEqual([heldCopies.size, copiesLetGo], [0, entries.length]);
   assert.deepEqual(results.map(result => result.file), entries.map(entry => entry.file.name));
   assert.deepEqual(results[1], { success: false, file: '1.pdf', error: 'connection lost' });
   assert.equal(results.filter(result => result.success).length, 7);

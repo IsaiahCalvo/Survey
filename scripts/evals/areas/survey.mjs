@@ -26,6 +26,62 @@ export default [
     },
   },
   {
+    name: 'a reload while still typing keeps what the field holds: a marker’s name, an answer', kind: 'works',
+    async run(t) {
+      const { page } = await start(t, 'typing'); const checks = {}; await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-101');
+      const again = async () => { await page.reload(); await t.drawn(page, 1200); await mode(t, page); if (!(await listed(page)).length) await t.button(page, 'Show Survey Markers in Doors').click(); await t.until(async () => (await listed(page)).length > 0, 5000); };
+      const answer = () => page.getByLabel('Lock model answer').filter({ visible: true }).first();
+      await answer().click(); await page.keyboard.type('Mortice 5 lever'); await again();
+      const name = page.locator('input.survey-marker-name-inline').filter({ visible: true }).first(); if (!(await answer().isVisible().catch(() => false))) { const p = await t.at(page, 0.25, 0.26); await page.mouse.click(p.x, p.y); await t.wait(700); }
+      checks['an answer'] = (await answer().inputValue({ timeout: 3000 }).catch(() => 'not shown')) === 'Mortice 5 lever'; await t.picture(page, 'survey-typing');
+      await name.click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('D-202'); await again(); checks['a marker’s name'] = (await listed(page)).includes('D-202');
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'an answer still being typed is kept, wherever the next press goes', kind: 'works',
+    async run(t) {
+      const { page } = await start(t, 'exits'); const checks = {}; await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-101'); await t.key(page, 'v');
+      const answer = () => page.getByLabel('Lock model answer').filter({ visible: true }).first(); const spot = async (x, y) => { const p = await t.at(page, x, y); await page.mouse.click(p.x, p.y); };
+      const back = async () => { // The panel may be shut, or its list folded.
+        const rail = page.locator('button').filter({ visible: true }); for (let i = 0; i < 3 && !(await answer().isVisible().catch(() => false)); i += 1) {
+          if (!(await t.button(page, 'Close Survey').isVisible().catch(() => false))) { const all = await rail.evaluateAll((e) => e.map((b, k) => [k, b.getAttribute('aria-label') || b.textContent, b.getBoundingClientRect().x]).filter((b) => /^Survey/.test(b[1]) && b[2] > innerWidth - 60)); if (all[0]) await rail.nth(all[0][0]).click(); }
+          await t.wait(700); const show = t.button(page, 'Show Survey Markers in Doors'); if (await show.isVisible().catch(() => false)) await show.click(); await t.wait(400);
+          if (!(await answer().isVisible().catch(() => false))) { await spot(0.25, 0.26); await t.wait(500); }
+        }
+      };
+      const exits = {
+        'the page': () => spot(0.7, 0.7), 'Close Survey': () => t.button(page, 'Close Survey').click(), 'another panel': () => t.button(page, 'Layers').click(), 'the Home tab and back': async () => { await page.mouse.click(60, 16); await t.wait(1000); await page.mouse.click(230, 16); await t.wait(1000); },
+        'a tool in the bar': () => t.button(page, /^Rectangle/).click(), 'Zoom in': () => t.button(page, 'Zoom in').click(), 'the marker itself': () => spot(0.25, 0.26), 'Enter': () => page.keyboard.press('Enter'), 'Tab': () => page.keyboard.press('Tab'),
+      };
+      let n = 0;
+      for (const [how, go] of Object.entries(exits)) {
+        await back(); if (how === 'a tool in the bar') await t.key(page, 'v'); n += 1; const word = `Lock ${n}`; await answer().click({ timeout: 4000 }); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type(word);
+        await go().catch((e) => { checks[`${how}: could not press (${String(e.message).split('\n')[0].slice(0, 60)})`] = false; }); await t.wait(700); await back();
+        checks[how] = (await answer().inputValue({ timeout: 3000 }).catch(() => 'not shown')) === word;
+      }
+      return t.share(checks);
+    },
+  },
+  {
+    name: 'photos still on their way when the page goes are sent by the next open', kind: 'works',
+    async run(t) {
+      const user = await t.makeUser('survey'); await t.admin.from('templates').delete().eq('user_id', user.id);
+      const part = { id: 'm1', name: 'Doors walk', categories: [{ id: 'c1', name: 'Doors', checklist: [{ id: 'i1', text: 'Door photo', kind: 'photo' }] }] };
+      await t.rows('template', t.admin.from('templates').insert({ user_id: user.id, name: 'Eval doors', config: { id: 't1', name: 'Eval doors', spaces: [part], modules: [part] } }));
+      const doc = await t.makeDoc(user, { name: `Photo ${Date.now() % 1e6}.pdf` }); const page = await t.openWindow({ user }); await t.openDoc(page, doc); await mode(t, page); await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-101'); const checks = {}; let slow = true; let held = 0;
+      await page.context().route(/storage\/v1\/(object|upload)/, async (r) => { if (slow && r.request().method() !== 'GET') { held += 1; await t.wait(20000); await r.abort().catch(() => {}); } else await r.continue().catch(() => {}); });
+      const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 800; c.height = 600; const x = c.getContext('2d'); x.fillStyle = '#c33'; x.fillRect(0, 0, 800, 600); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+      for (const input of [page.locator('[data-testid="line-photo-input-i1"]').first(), page.locator('input[type=file][accept*=image]').last()]) await input.setInputFiles({ name: 'door.png', mimeType: 'image/png', buffer: png }); await t.wait(1500); checks['no word of waiting while it is sent'] = !(await page.getByText(/^Waiting|No signal/).filter({ visible: true }).count());
+      checks['both photos were on their way'] = held > 1; slow = false; await page.reload(); await t.drawn(page, 1200); await mode(t, page);
+      const show = t.button(page, 'Show Survey Markers in Doors'); if (await show.isVisible().catch(() => false)) await show.click(); await t.until(async () => (await listed(page)).length > 0, 5000);
+      const shown = () => page.evaluate(() => [...document.querySelectorAll('[aria-label*="Door photo photo 1"]')].some((i) => i.getBoundingClientRect().width > 10));
+      if (!(await shown())) { const p = await t.at(page, 0.25, 0.26); await page.mouse.click(p.x, p.y); await t.wait(500); } checks['one is on its line'] = (await t.until(shown, 12000)) != null; checks['one is on the note'] = (await t.until(() => page.locator('.survey-media-thumb.is-photo').filter({ visible: true }).count(), 5000)) != null; await t.picture(page, 'survey-photo-kept');
+      const { data } = await t.admin.storage.from('survey-media').list(doc.id, { limit: 5 }); const files = await Promise.all((data || []).map((d) => t.admin.storage.from('survey-media').list(`${doc.id}/${d.name}`))); checks['each is on the server once'] = files.flatMap((f) => f.data || []).length === 2;
+      return t.share(checks);
+    },
+  },
+  {
     name: 'Export data: the workbook holds the names and the answers', kind: 'works',
     async run(t) {
       const { page } = await start(t, 'excel'); await place(t, page, [0.2, 0.2, 0.3, 0.32], 'D-201'); const lock = page.getByPlaceholder('Type').filter({ visible: true }).first(); await lock.fill('Mortice 5 lever'); await lock.press('Tab'); await t.wait(600);

@@ -10,19 +10,10 @@
 // send window.open to the system browser, so they open the address once it
 // is known (the same split as SheetSyncButton's sign-in tab).
 
+import { openWaitingTab } from '../utils/waitingTab.js';
+
 export function openSuiteTransferTab({ browser, kind = 'web', appName = '' } = {}) {
-  let tab = null;
-  if (kind === 'web') {
-    try { tab = browser.open('', '_blank'); } catch { tab = null; }
-    if (tab) {
-      try {
-        tab.opener = null;
-        tab.document.title = `${appName} | Survey`;
-        tab.document.body.style.cssText = 'margin:0;background:#0d0f14;color:#b7bec9;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh';
-        tab.document.body.textContent = `Sending to ${appName}…`;
-      } catch { /* a blank tab still works */ }
-    }
-  }
+  const tab = kind === 'web' ? openWaitingTab(appName, `Sending to ${appName}…`, browser) : null;
   return {
     // Opens the other app at url. False means nothing opened (the browser
     // blocked the tab, or the user closed it): offer the link instead.

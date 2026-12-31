@@ -114,6 +114,7 @@ import { canReachServer } from './utils/serverReachable.js';
 import { joinSameFiles, KEPT_HERE, keepNewWork, NO_ROOM_ON_DEVICE } from './home/addOffline.js';
 import { readWaiting, settleEntry } from './services/offlineLibrary.js';
 import { pendingUploadFiles } from './services/pendingUploadFiles.js';
+import { holdUploadWhileSending } from './services/uploadsCutShort.js';
 import { ToolError } from './tools/errors.js';
 import { LOCAL_FILE_REOPEN_EVENT, linkPickedFile } from './services/localFileLink.js';
 import { FONT_FAMILY, hexToRgba, hasNameConflict } from './viewerShared.js';
@@ -1192,6 +1193,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
         let resolvedDoc;
         const newDocId = crypto.randomUUID();
+        const held = holdUpload({ id: newDocId, file, sha: contentSha, pageCount, projectId });
         try {
           // Own object per row, named by the row id: a page edit on this
           // document must never rewrite another document's bytes.
@@ -1208,10 +1210,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           console.error('Could not create/resolve document before open:', createErr);
           if (isNetworkFailure(createErr) && !duplicateGate.archiveDocId) await keepHere(newDocId);
           else await reportDocumentCreateFailure(createErr, null, projectId);
+          held.end();
           perfUpload.end(file.name);
           return;
         }
         if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet, duplicateGate.archiveDocId);
+        else held.end();
 
         // Decision 6: identical bytes deduped to a doc with a different name ->
         // offer to keep the new name as an alias, then open the EXISTING
@@ -1306,6 +1310,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
             console.error('Error uploading file in background:', err);
             setDashboardError(`${failureWords('Couldn’t save the document to the cloud', err, { alwaysSay: true })} Your file is still on this device.`);
           } finally {
+            held.end();
             setActiveUploads((count) => count - 1);
           }
         })();
@@ -1331,6 +1336,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   // Stores an upload's bytes. `keepTrying`: a tab has the file open, so its
   // bytes are here to send again when the signal is back (#2425).
+  // The bytes stay on this device until they are stored: a page closed in the
+  // middle left an empty document behind (services/uploadsCutShort.js).
+  const holdUpload = ({ file, name = file.name, ...rest }) => holdUploadWhileSending({ userId: user.id, name, bytes: file, ...rest });
   const storeUploadedBytes = async (store, { keepTrying, file, row, sha, pageCount }) => {
     if (!keepTrying) {
       await store();
@@ -1472,6 +1480,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
     let resolvedDoc;
     const newDocId = crypto.randomUUID();
+    const held = holdUpload({ id: newDocId, file, sha: contentSha, pageCount, projectId });
     try {
       // Own object per row (see the Electron picker upload above).
       resolvedDoc = await createSupabaseDocument({
@@ -1485,11 +1494,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       });
     } catch (createErr) {
       console.error('Could not create/resolve document before open:', createErr);
-      if (isNetworkFailure(createErr) && !duplicateGate.archiveDocId) return keepHere(newDocId);
-      await reportDocumentCreateFailure(createErr, onError, projectId);
-      return 'failed';
+      try {
+        if (isNetworkFailure(createErr) && !duplicateGate.archiveDocId) return await keepHere(newDocId);
+        await reportDocumentCreateFailure(createErr, onError, projectId);
+        return 'failed';
+      } finally { held.end(); }
     }
     if (resolvedDoc?.id === newDocId) saveSheetReading(newDocId, duplicateGate.sheet, duplicateGate.archiveDocId);
+    else held.end();
     // Whether this upload made the row (false when same bytes came back as an
     // existing document), so a caller's rollback never deletes someone's file.
     file.createdNew = resolvedDoc?.id === newDocId;
@@ -1607,6 +1619,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         report(`${failureWords('Couldn’t save the document to the cloud', err, { alwaysSay: true })} Your file is still on this device.`);
         return false;
       } finally {
+        held.end();
         setActiveUploads((count) => count - 1);
       }
     })();
@@ -2042,11 +2055,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       let pageCountPromise;
       let contentSha = null;
       const newDocId = crypto.randomUUID();
+      let held = null;
       try {
         // Fingerprint for dedup (decision 6). The bytes go to the row's own
         // object, {user}/{row id}.pdf, never one shared with another document.
         contentSha = await computeContentSha256(new Uint8Array(await file.arrayBuffer()));
 
+        held = holdUpload({ id: newDocId, file, name, sha: contentSha, pageCount: knownPageCount ?? null, projectId: newProject.id });
         // Start upload and page count in parallel
         const uploadPromise = uploadToStorage(file, newProject.id, undefined, contentSha, { objectPath: ownDocumentObjectPath(user.id, newDocId) });
         pageCountPromise = Number.isInteger(knownPageCount)
@@ -2130,6 +2145,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         };
       } finally {
         await pageCountPromise;
+        held?.end();
       }
     });
 
@@ -2862,7 +2878,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     };
     // A whole Project in one file (KAL-1001): each document comes in as its own job.
     const parts = splitJob(manifest);
-    return { ...walkOf(manifest), ...(parts.length > 1 ? { parts: parts.map(walkOf) } : {}) };
+    return { ...walkOf(manifest), file: file instanceof Blob ? file : new Blob([file]), ...(parts.length > 1 ? { parts: parts.map(walkOf) } : {}) };
   };
   const sendJobFile = async ({ walk, ...pick }) => {
     if (!walk.parts) return sendOneJob({ walk, ...pick });
@@ -3064,6 +3080,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (!await askMoved({ ...pick, project: pick.project || walkthruTargetProject || jobTargetProject })) return null;
     }
     setActiveUploads((count) => count + 1);
+    // A page closed on the way: the next open adds the rest (suite/jobsCutShort.js).
+    const { holdJobWhileAdding } = await import('./suite/jobsCutShort.js');
+    const coming = holdJobWhileAdding({ userId: user?.id, projectId: (pick.project || walkthruTargetProject || jobTargetProject)?.id || null, walk: pick.walk });
     try {
       const [{ bringFromArchive, keepLate, readLateFiles, refuseLocked }, { SEND_WAITS, inSendTurn }] = await Promise.all([import('./suite/suiteArrival.js'), import('./suite/sendTurn.js')]);
       const { id: projectId } = pick.project || walkthruTargetProject || jobTargetProject || {};
@@ -3085,6 +3104,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (!done?.older) return done;
       return await olderIsFine(pick.walk, done.older) ? await inTurn() : null;
     } finally {
+      await coming.end();
       setActiveUploads((count) => Math.max(0, count - 1));
     }
   };
@@ -3603,6 +3623,35 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // Wait for the signed-in project and template lists before consuming the link.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, projectsInitialLoading, templatesInitialLoading, supabaseProjects, transferRetry]);
+
+  // A job or walk whose page was closed while it was being added: the rest goes in now.
+  const cutJobsFor = useRef(null);
+  useEffect(() => {
+    if (!supabase || !user?.id || user.is_anonymous || projectsInitialLoading || templatesInitialLoading || cutJobsFor.current === user.id) return;
+    if (readSuiteTransferLink(window.location.href)) return; // the link adds its own job first
+    cutJobsFor.current = user.id;
+    void (async () => {
+      const { takeCutJob } = await import('./suite/jobsCutShort.js');
+      const cut = await takeCutJob(user.id);
+      if (!cut) return;
+      const words = `“${cut.name || 'A job'}” was not all added, because Survey was closed.`;
+      const project = supabaseProjects?.find((row) => row.id === cut.projectId) || null;
+      try {
+        if (!cut.again || (cut.projectId && !project)) {
+          showToast(`${words} Add it again to get the rest.`, 'info', { duration: 10000 });
+          return;
+        }
+        const walk = cut.walkId ? await readWalkthruWalk(supabase, cut.walkId) : await openJobFile(cut.file);
+        const [{ olderSend }, { here }] = await Promise.all([import('./suite/olderSend.js'), readArrival(walk, project)]);
+        if (olderSend({ walk, files: here.files })) return; // a newer one came in since
+        const adding = showToast(`${words} Adding the rest…`, 'info', { duration: 0 });
+        try { await arrive({ ...walk, cutTries: cut.tries }, project); } finally { dismissToast(adding); }
+      } catch (error) {
+        showToast(failureWords(`${words} The rest could not be added.`, error), 'error');
+      } finally { await cut.done(); }
+    })().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, projectsInitialLoading, templatesInitialLoading, supabaseProjects]);
 
   // KAL-596 / suite spec: "Add Intercom to this Module" in the hand-off. A new
   // empty Category with exactly the Walkthru name, saved like any template

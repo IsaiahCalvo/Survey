@@ -70,6 +70,19 @@ export const lookAt = (page) => page.evaluate(() => {
     if (e.hasAttribute('title')) say('native hint', e);
     if ((r.right > innerWidth + 1 || r.left < -1) && getComputedStyle(e).position !== 'fixed' && !e.closest('[style*="overflow"],[class*=scroll],[class*=strip],[class*=tabs]')) say('control off the screen', e, `${Math.round(r.left)}..${Math.round(r.right)}`);
   }
+  // One of a row that looks picked must say so, not by its colour alone (a red Delete and a coloured button are no pick).
+  const filled = (e) => { const v = parse(getComputedStyle(e).backgroundColor); return v[3] > 0.9 && Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) > 40; };
+  const rows = new Map(); const SAID = ['aria-selected', 'aria-pressed', 'aria-checked', 'aria-current', 'aria-expanded'];
+  for (const [e, r] of controls) {
+    if (!e.matches('button,a,[role=button],[role=tab]') || e.disabled || e.matches('[role=menuitem]') || e.closest('[role=menu],[aria-disabled=true]')) continue;
+    const only = e.parentElement.querySelectorAll('button,a,[role=button],[role=tab]').length === 1; const row = only ? e.parentElement.parentElement : e.parentElement; const box = only ? e.parentElement : e;
+    const face = [e, box].map((x) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.borderBottomColor].join(); }).join();
+    const key = `${only}${e.tagName}${Math.round(r.height)}`; const list = rows.get(row) || rows.set(row, new Map()).get(row); list.set(key, [...(list.get(key) || []), [e, face]]);
+  }
+  for (const list of rows.values()) for (const row of list.values()) {
+    if (row.length < 3 || row.some(([e]) => /, sorted (a|de)scending/.test(e.textContent)) || row.some(([e]) => SAID.some((k) => ![null, 'false'].includes(e.getAttribute(k)) || e.parentElement.hasAttribute(k)) || e.matches(':hover'))) continue;
+    const odd = row.filter(([, face]) => row.filter(([, other]) => other === face).length === 1); const wordy = ([e]) => Boolean(e.innerText.trim()); if (odd.length === 1 && row.some((k) => k !== odd[0] && wordy(k) === wordy(odd[0])) && !filled(odd[0][0]) && !/grab/.test(getComputedStyle(odd[0][0]).cursor) && new Set(row.map(([, face]) => face)).size === 2) say('picked, but only by colour', odd[0][0]);
+  }
   for (let i = 0; i < controls.length; i += 1) for (let j = i + 1; j < controls.length; j += 1) {
     const [a, p] = controls[i]; const [b, q] = controls[j]; if (a.contains(b) || b.contains(a) || a.closest('[data-sync-badge]') || b.closest('[data-sync-badge]')) continue; // the save dot sits on your picture
     const m = seenIn(a.parentElement); const n = seenIn(b.parentElement); // only what is really on screen
@@ -365,7 +378,7 @@ cases.push({ name: 'New / Import: a message covers no row', kind: 'look', run: a
   await t.button(page, 'New / Import').click(); await page.getByRole('button', { name: /Google Drive/ }).click();
   await page.locator('.new-import__said [role="alert"]').waitFor(); await t.wait(400);
   const over = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.new-import__row')].filter((r) => r.checkVisibility()).map((r) => r.getBoundingClientRect().bottom)) - document.querySelector('.new-import__said p').getBoundingClientRect().top);
-  return { score: over <= 1 ? 100 : 0, note: over <= 1 ? '' : `the message lies ${Math.round(over)} px over the last row` };
+  return { score: over <= 1 ? 1 : 0, note: over <= 1 ? '' : `the message lies ${Math.round(over)} px over the last row` };
 } });
 cases.push({ name: 'New / Import opens at its top in a short window', kind: 'look', run: async (t) => {
   const user = await t.makeUser('look-new'); await t.makeDoc(user, { name: 'One.pdf' }); const page = await t.openWindow({ user, width: 911, height: 420 }); await t.homeReady(page); await t.button(page, 'New / Import').click(); await t.wait(700);
@@ -391,6 +404,24 @@ cases.push({ name: 'the menu over picked words stays in the window, off the word
   return t.share(checks);
 } });
 // A notice over the foot of the page, with each side panel open, in a small window (KAL-1053: "No scale set" ran under the Pages panel).
+cases.push({ name: 'a typed signature writes every European letter in its own hand', kind: 'look', async run(t) {
+  const user = await t.makeUser('look-hands'); const doc = await t.makeDoc(user, { name: 'Hands.pdf' }); const page = await t.openWindow({ user }); await t.openDoc(page, doc);
+  await t.button(page, 'Insert').click(); await t.wait(300); await t.button(page, 'Signature').click(); await t.wait(400); await page.locator('.signature-card__add').click(); await t.wait(300); await page.getByRole('tab', { name: 'Type' }).click(); await t.wait(300);
+  const letters = 'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝŸŒŠŽŁĆŃŚŹŻČŇŘĚĎŤŐŰŮĄĘĞİŞĀĒĪŪàáâãäåæçèéêëìíîïñòóôõöøùúûüýÿœšžłćńśźżčňřěďťőűůąęğışāēīū';
+  await page.getByRole('dialog').getByRole('textbox').first().fill(letters.slice(0, 40)); await t.wait(400);
+  const checks = await page.evaluate(async (all) => {
+    const ctx = document.createElement('canvas').getContext('2d'); const out = {}; const hands = [...document.querySelectorAll('[role=dialog] *')].filter((e) => !e.children.length && /^ÀÁ/.test(e.textContent)).map((e) => getComputedStyle(e).fontFamily.split(',')[0]);
+    for (const hand of new Set(hands)) {
+      await document.fonts.load(`40px ${hand}`, all); const wide = (letter, other) => { ctx.font = `40px ${hand}, ${other}`; return ctx.measureText(letter).width; };
+      // A letter the hand lacks takes the width of whichever stand-in follows it.
+      const lacks = [...all].filter((letter) => wide(letter, 'monospace') !== wide(letter, 'serif')); out[`${hand}${lacks.length ? ` lacks ${lacks.join('')}` : ''}`] = !lacks.length;
+      const ink = (letter) => { ctx.font = `400px ${hand}`; const m = ctx.measureText(letter); return m.actualBoundingBoxAscent; };
+      const squashed = ['úu', 'ùu', 'áa', 'ée', 'óo'].filter(([accented, plain]) => ink(accented) < ink(plain) * 1.34); out[`${hand}: an accent stands over its letter${squashed.length ? `, not on ${squashed.join(' ')}` : ''}`] = !squashed.length;
+    } return out;
+  }, letters);
+  checks['three hands to pick from'] = Object.keys(checks).length === 6; await page.close(); return t.share(checks);
+} });
+
 cases.push({ name: 'a notice over the page stands beside an open panel, never under it', kind: 'look', async run(t) {
   const checks = {}; const user = await t.makeUser('look-notice'); const doc = await t.makeDoc(user, { name: `Notice ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) });
   for (const [width, height] of [[920, 760], [1280, 800]]) {

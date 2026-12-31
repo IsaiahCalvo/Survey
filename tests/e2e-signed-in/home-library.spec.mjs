@@ -164,7 +164,7 @@ for (const layout of LAYOUTS) {
         if (layout.phone) {
           // Sort by Last opened: the opened one comes first and says so.
           await press(layout, visible(page.locator('.documents-mobile-filter').first()));
-          await press(layout, visible(page.getByRole('menuitem', { name: /Last opened/ })));
+          await press(layout, visible(page.getByRole('menuitemradio', { name: /Last opened/ })));
           await expect(visible(page.locator('.mobile-doc-card', { hasText: names.shared }).locator('.mobile-card-meta'))).toContainText('Opened just now');
           await shot(page, layout, '3-last-opened');
         } else {
