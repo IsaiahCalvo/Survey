@@ -14,15 +14,13 @@ const { createBrowserSignIn } = createRequire(import.meta.url)('../../src/electr
 // A passkey belongs to a name, never to 127.0.0.1.
 const SITE = 'http://localhost:5199';
 
-// One built page serves every address of accounts.kalvoe.com
-// (functions/_middleware.js); here it does the same under /accounts/.
-async function openAccounts(page, path) {
-  await page.route(/\/accounts\/(security|sign-in|password|passkey)(\?|$)/, async (route) => {
-    const answer = await route.fetch({ url: `${SITE}/accounts/` });
-    await route.fulfill({ response: answer });
-  });
-  await page.goto(`${SITE}/accounts/${path}`);
-}
+// scripts/e2e-preview.config.mjs serves the accounts page at each of these.
+const openAccounts = (page, path) => page.goto(`${SITE}/accounts/${path}`);
+
+// What the page said when a test failed, in the log.
+test.afterEach(async ({ page }, info) => {
+  if (info.status !== info.expectedStatus) console.log(await page.locator('body').innerText({ timeout: 2_000 }).catch(() => 'no page'));
+});
 
 async function addPasskeyDevice(page) {
   const chrome = await page.context().newCDPSession(page);
@@ -33,7 +31,11 @@ async function addPasskeyDevice(page) {
   } });
 }
 
-const shoot = (page, name) => page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true });
+const shoot = async (page, name) => {
+  await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true });
+  const small = await page.screenshot({ type: 'jpeg', quality: 45 });
+  console.log(`PICTURE ${name} ${small.toString('base64')}`);
+};
 
 async function fillIn(page, person) {
   await page.getByLabel('Email').fill(person.email);
