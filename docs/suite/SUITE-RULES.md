@@ -137,6 +137,13 @@ Owner, 2026-12-31 (KAL-1086).
   check run, out of sight unless Cloudflare wants a press, and the call goes
   again with the pass. Any new sign-in, sign-up, reset or guest call does the
   same, or it breaks the day the check is turned on.
+- **The bot check stays off until the owner says so** (owner 2026-12-31: secure,
+  but "I still want it to be agent native"). People point their own AI agents at
+  the apps. An agent comes in by the person's own Allow (Survey `public/auth.md`:
+  read only or make changes, Remove ends it at once), which never meets the
+  check or the second step. Keep it so. With the check on, an agent that types a
+  password or opens an account is stopped, and so is a Survey desktop app older
+  than 0.1.64.
 - Survey holds the source of all three files (`src/utils/`). Walkthru and Plot
   carry them byte for byte.
 - An agent never adds a passkey or a second step to a real person's account.
