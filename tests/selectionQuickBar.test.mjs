@@ -146,6 +146,22 @@ test('placement: a docked bar stays docked over a pick that fills the view', () 
   assert.equal(computeSelectionQuickBarPosition({ selectionRect: { left: -4000, top: -4000, right: 6000, bottom: 6000 }, dock, bounds: VIEWER, ...BAR }), dock);
 });
 
+test('placement: a low window with no room over or under the mark still has the bar, off the mark and its grabber', () => {
+  const low = { left: 48, top: 102, right: 616, bottom: 320 };
+  const selectionRect = { left: 260, top: 155, right: 341, bottom: 215 };
+  const grabber = { left: 292, top: 235, right: 308, bottom: 251 };
+  const degrees = { left: 270, top: 256, right: 330, bottom: 284 };
+  const spot = computeSelectionQuickBarPosition({ selectionRect, keepOut: [grabber, degrees], bounds: low, barWidth: 430, barHeight: 36 });
+  const bar = { left: spot.left, top: spot.top, right: spot.left + 430, bottom: spot.top + 36 };
+  assert.equal(spot.top, low.top + QUICK_BAR_MARGIN);
+  for (const r of [selectionRect, grabber, degrees]) assert.ok(!hits(bar, r));
+  // A tall, thin mark: the bar covers one end of it, never its grabber.
+  const tall = { left: 300, top: 104, right: 330, bottom: 318 };
+  const turn = { left: 307, top: 296, right: 323, bottom: 312 };
+  const over = computeSelectionQuickBarPosition({ selectionRect: tall, keepOut: [turn], bounds: low, barWidth: 430, barHeight: 36 });
+  assert.equal(over.top, low.top + QUICK_BAR_MARGIN);
+});
+
 test('placement: hides if the bar itself cannot fit', () => {
   assert.equal(computeSelectionQuickBarPosition({ selectionRect: VIEWER, bounds: VIEWER, barWidth: 2000, barHeight: 36 }), null);
 });

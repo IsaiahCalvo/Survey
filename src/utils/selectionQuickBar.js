@@ -241,11 +241,26 @@ export function computeSelectionQuickBarPosition({
     top: Math.max(minTop, Math.ceil(sel.top + inset)),
     bottom: Math.min(box.bottom - margin, sel.bottom - inset) - height,
   };
-  if (inner.right < inner.left || inner.bottom < inner.top) return null;
-  const inside = [inner.top, Math.floor(inner.bottom)].map((y, i) => ({
+  const holds = inner.right >= inner.left && inner.bottom >= inner.top;
+  const inside = holds ? [inner.top, Math.floor(inner.bottom)].map((y, i) => ({
     left: Math.round(Math.max(inner.left, Math.min(inner.right, centre - width / 2))), top: y, side: i ? 'above' : 'below',
-  })).filter(offGrabbers);
-  return inside.find((spot) => !hit(spot)) || inside[0] || null;
+  })).filter(offGrabbers) : [];
+  return inside.find((spot) => !hit(spot)) || inside[0] || edgeSpot();
+
+  // A low window (a small laptop, everything enlarged): too little room over
+  // and under a mark the bar can't lie inside either. It takes the edge of the
+  // view where it covers the least of the mark and its grabbers.
+  function edgeSpot() {
+    const covers = (spot, r) => Math.max(0, Math.min(spot.left + width, r.right) - Math.max(spot.left, r.left))
+      * Math.max(0, Math.min(spot.top + height, r.bottom) - Math.max(spot.top, r.top));
+    // A grabber hidden is worse than the same area of the mark.
+    const cost = (spot) => covers(spot, sel) + 4 * (keepOut || []).reduce((sum, r) => sum + (r ? covers(spot, r) : 0), 0);
+    return [left, minLeft, Math.floor(maxLeft)].flatMap((x) => [
+      { left: x, top: minTop, side: 'above' },
+      { left: x, top: Math.floor(maxTop), side: 'below' },
+    ]).map((spot) => ({ spot, cost: cost(spot) }))
+      .sort((p, q) => p.cost - q.cost || Math.abs(p.spot.left - left) - Math.abs(q.spot.left - left))[0].spot;
+  }
 }
 
 /** The selection frame: the union of the page layers' selection overlays. */
