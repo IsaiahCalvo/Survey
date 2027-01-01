@@ -60,6 +60,9 @@ export const RETIRED_REDIRECTS = [
   'https://walkthrough-ashen.vercel.app/**',
 ];
 
+export const SECURITY_EMAILS = ['password_changed', 'email_changed', 'phone_changed', 'identity_linked',
+  'identity_unlinked', 'mfa_factor_enrolled', 'mfa_factor_unenrolled'];
+
 const LOWER_UPPER_DIGITS = 'abcdefghijklmnopqrstuvwxyz:ABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789';
 // Supabase's password rule options, weakest first. A stronger rule is kept.
 const CHARACTER_RULES = [
@@ -85,7 +88,20 @@ export function planAuthPatch(current) {
     // Guest links (Nightly, flag 'guest-links') sign guests in anonymously;
     // Isaiah approved turning this on 2026-10-28. Turnstile still guards it.
     external_anonymous_users_enabled: true,
-    // Not here: password_hibp_enabled and saml_enabled. Both need a paid plan,
+    // Passkeys (KAL-1086). They are tied to kalvoe.com for good: a new
+    // webauthn_rp_id stops every passkey that exists. They are made and used on
+    // the one sign-in page only.
+    passkey_enabled: true,
+    webauthn_rp_id: 'kalvoe.com',
+    webauthn_rp_display_name: 'Kal Voe',
+    webauthn_rp_origins: 'https://accounts.kalvoe.com',
+    // An email each time a person's way of signing in changes (KAL-1086).
+    // Without the password one nobody hears of a changed password:
+    // send-profile-change-notification leaves it to the server.
+    ...Object.fromEntries(SECURITY_EMAILS.map((what) => [`mailer_notifications_${what}_enabled`, true])),
+    // Not here: security_captcha_enabled. The toggle-captcha workflow turns it
+    // on, and only once every desktop and phone app in use can answer it.
+    // password_hibp_enabled and saml_enabled: both need a paid plan,
     // and since 2026-12-23 the project is on Free, where asking for either
     // refuses the whole change. On a paid plan again, put both back (approved
     // 2026-10-21 and 2026-11-01); each company is then added with

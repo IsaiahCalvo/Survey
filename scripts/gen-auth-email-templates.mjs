@@ -27,6 +27,8 @@ const SUITE_BRAND = { name: SUITE_NAME, logoUrl: null, link: null };
 const ONE_ACCOUNT = `It signs you in to ${SUITE_APPS_LINE}.`;
 
 const IGNORE = (what) => `If you didn&#8217;t ${what}, you can safely ignore this email.`;
+// The server calls Microsoft "azure".
+const PROVIDER = '{{ if eq .Provider "azure" }}Microsoft{{ else if eq .Provider "google" }}Google{{ else if eq .Provider "email" }}a password{{ else }}{{ .Provider }}{{ end }}';
 const NOT_YOU =
   `<p style="${MUTED}" class="em-mut"><strong>If this wasn&#8217;t you:</strong> reset your password immediately from the sign-in screen &#8212; someone may have access to your account.</p>`;
 
@@ -124,7 +126,7 @@ export const TEMPLATES = {
       preheader: `If this wasn't you, secure your account now.`,
       footerReason: `You're receiving this because the sign-in methods on your ${ACCOUNT} changed.`,
       bodyHtml:
-        `<p style="${P}">A new <strong>{{ .Provider }}</strong> identity was linked to your ${ACCOUNT} (<strong>{{ .Email }}</strong>). If you made this change, no action is needed.</p>` +
+        `<p style="${P}">You can now sign in to your ${ACCOUNT} (<strong>{{ .Email }}</strong>) with <strong>${PROVIDER}</strong>. If you made this change, no action is needed.</p>` +
         NOT_YOU,
     }),
   },
@@ -137,33 +139,33 @@ export const TEMPLATES = {
       preheader: `If this wasn't you, secure your account now.`,
       footerReason: `You're receiving this because the sign-in methods on your ${ACCOUNT} changed.`,
       bodyHtml:
-        `<p style="${P}">A <strong>{{ .Provider }}</strong> identity was unlinked from your ${ACCOUNT} (<strong>{{ .Email }}</strong>). If you made this change, no action is needed.</p>` +
+        `<p style="${P}">You can no longer sign in to your ${ACCOUNT} (<strong>{{ .Email }}</strong>) with <strong>${PROVIDER}</strong>. If you made this change, no action is needed.</p>` +
         NOT_YOU,
     }),
   },
   mfa_factor_enrolled_notification: {
-    subject: `Two-factor authentication was added to your ${ACCOUNT}`,
+    subject: `Two-step sign-in was turned on for your ${ACCOUNT}`,
     html: renderEmailLayout({
       brand: SUITE_BRAND,
-      heading: 'Two-factor authentication added',
+      heading: 'Two-step sign-in is on',
       headingColor: EMAIL_DANGER,
       preheader: `If this wasn't you, secure your account now.`,
       footerReason: `You're receiving this because the security settings on your ${ACCOUNT} changed.`,
       bodyHtml:
-        `<p style="${P}">A new two-factor method (<strong>{{ .FactorType }}</strong>) was added to your ${ACCOUNT} (<strong>{{ .Email }}</strong>). If you made this change, no action is needed.</p>` +
+        `<p style="${P}">Signing in to your ${ACCOUNT} (<strong>{{ .Email }}</strong>) now also asks for a code from an authenticator app. If you made this change, no action is needed.</p>` +
         NOT_YOU,
     }),
   },
   mfa_factor_unenrolled_notification: {
-    subject: `Two-factor authentication was removed from your ${ACCOUNT}`,
+    subject: `Two-step sign-in was turned off for your ${ACCOUNT}`,
     html: renderEmailLayout({
       brand: SUITE_BRAND,
-      heading: 'Two-factor authentication removed',
+      heading: 'Two-step sign-in is off',
       headingColor: EMAIL_DANGER,
       preheader: `If this wasn't you, secure your account now.`,
       footerReason: `You're receiving this because the security settings on your ${ACCOUNT} changed.`,
       bodyHtml:
-        `<p style="${P}">A two-factor method (<strong>{{ .FactorType }}</strong>) was removed from your ${ACCOUNT} (<strong>{{ .Email }}</strong>). If you made this change, no action is needed.</p>` +
+        `<p style="${P}">Signing in to your ${ACCOUNT} (<strong>{{ .Email }}</strong>) no longer asks for a code from an authenticator app. If you made this change, no action is needed.</p>` +
         NOT_YOU,
     }),
   },
@@ -229,8 +231,7 @@ if (previewIdx !== -1) {
     '{{ .Email }}': 'isaiah@rivertoncivil.com',
     '{{ .NewEmail }}': 'i.calvo@rivertoncivil.com',
     '{{ .OldEmail }}': 'old@rivertoncivil.com',
-    '{{ .Provider }}': 'Microsoft',
-    '{{ .FactorType }}': 'TOTP',
+    [PROVIDER]: 'Microsoft',
     '{{ .Phone }}': '+1 555 010 7788',
     '{{ .OldPhone }}': '+1 555 010 1122',
     '{{ .Token }}': '84921066',
