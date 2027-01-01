@@ -113,7 +113,7 @@ test('add a passkey, turn on two-step sign-in, and sign in every way', async ({ 
   await code.getByRole('button', { name: 'Lost your phone?' }).click();
   await shoot(page, '08-app-lost-phone');
   await code.getByLabel('Recovery code').fill(recovery);
-  await code.getByRole('button', { name: 'Continue' }).click();
+  await code.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(code).toBeHidden();
   await expect(page.getByRole('button', { name: 'Open account menu' })).toBeVisible();
 
@@ -197,6 +197,9 @@ async function serverWantsHuman(page, key) {
   await page.route('https://accounts.kalvoe.com/human-check.js', (route) => route.fulfill({
     contentType: 'text/javascript', body: file('human-check.js').replace(/0x4[\w-]+/, key).replace("var ours = /^(", 'var ours = /^(http:\\/\\/localhost:5199|'),
   }));
+  page.on('console', (message) => console.log(`[page] ${message.type()} ${message.text()}`));
+  page.on('requestfailed', (request) => console.log(`[page] lost ${request.url().slice(0, 120)} ${request.failure()?.errorText}`));
+  page.on('response', (answer) => { if (/accounts\.kalvoe|challenges/.test(answer.url())) console.log(`[page] ${answer.status()} ${answer.url().slice(0, 120)}`); });
   const passes = [];
   await page.route('**/auth/v1/token?grant_type=password', async (route) => {
     const pass = route.request().postDataJSON()?.gotrue_meta_security?.captcha_token;

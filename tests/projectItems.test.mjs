@@ -108,7 +108,7 @@ test('activity lines use Drawboard words', () => {
   assert.equal(describeEvent({ action: 'status', from_value: 'draft', to_value: 'open' }), "changed the status from 'Draft' to 'Open'");
   assert.equal(describeEvent({ action: 'description' }), 'edited the description');
   assert.equal(describeEvent({ action: 'assignee', to_value: OTHER }, { memberName: name }), 'assigned it to Sam');
-  assert.equal(describeEvent({ action: 'due', from_value: null, to_value: '2026-11-20' }), "set the due date to 'Nov 20'");
+  assert.equal(describeEvent({ action: 'due', from_value: null, to_value: `${new Date().getFullYear()}-11-20` }), "set the due date to 'Nov 20'");
   assert.equal(describeEvent({ action: 'created' }, { kind: 'task' }), 'created the task');
   assert.equal(describeEvent({ action: 'links', from_value: '0', to_value: '1' }), 'linked a document');
   assert.equal(describeEvent({ action: 'archived' }), 'archived the issue');
