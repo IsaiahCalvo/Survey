@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { needsSecondStep, tokenClaims } from '../../src/utils/secondStep.js';
 import { softPasskey, totp } from '../helpers/softPasskey.mjs';
 import { addDocument, makeUser, must } from './accountFixtures.mjs';
-import { REDIRECT, registerAgent } from './agentAuth.mjs';
+import { REDIRECT, registerAgent, tokenRequest } from './agentAuth.mjs';
 import { adminClient, apiClientFor, expect, functionUrl, test } from './helpers.mjs';
 
 const passkeyOf = () => softPasskey({ rpId: 'localhost', origin: 'http://localhost:5199' });
@@ -79,7 +79,18 @@ test('two-step sign-in: a password alone opens nothing, the code, a passkey or t
   const yes = await authApi(`oauth/authorizations/${first}/consent`, {
     method: 'POST', body: JSON.stringify({ action: 'approve' }), headers: { Authorization: `Bearer ${(await sessionOf(home)).access_token}` },
   });
-  expect((await yes.json()).redirect_url).toContain('code=');
+  const { redirect_url: backToAgent } = await yes.json();
+  expect(backToAgent).toContain('code=');
+  // Two-step sign-in does not stop it: it holds a key of its own, with the
+  // person's rights, and renews it without the code.
+  const key1 = await tokenRequest({
+    grant_type: 'authorization_code', code: new URL(backToAgent).searchParams.get('code'), redirect_uri: REDIRECT, client_id: agent, code_verifier: 'v'.repeat(64),
+  });
+  const key2 = await tokenRequest({ grant_type: 'refresh_token', refresh_token: key1.refresh_token, client_id: agent });
+  const read = await fetch(`${process.env.E2E_SUPABASE_URL}/rest/v1/documents?select=id`, {
+    headers: { apikey: process.env.E2E_SUPABASE_ANON_KEY, Authorization: `Bearer ${key2.access_token}` },
+  });
+  expect(await read.json()).toEqual([{ id: doc.id }]);
 
   // Password only.
   const thief = await apiClientFor(person);

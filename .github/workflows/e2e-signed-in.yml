@@ -109,6 +109,8 @@ jobs:
       # two, so it is stopped after five and tried once more.
       - name: Start local Supabase, seed test accounts, install Chromium
         run: |
+          # The stopped one leaves its apt-get running (Survey PR 3015): the second waits for it.
+          echo 'DPkg::Lock::Timeout "240";' | sudo tee /etc/apt/apt.conf.d/99-wait-for-lock > /dev/null
           install() { timeout -k 10 300 npx playwright install --with-deps chromium; }
           { install || install; } > "$RUNNER_TEMP/chromium-install.log" 2>&1 &
           chromium=$!
