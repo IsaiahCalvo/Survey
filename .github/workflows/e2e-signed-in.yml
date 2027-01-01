@@ -30,6 +30,11 @@ on:
       specs:
         description: 'Run only these spec files, on one machine, e.g. "sign-in-security.spec.mjs back-button.spec.mjs"'
         default: ''
+      browser:
+        description: "The browser for named spec files: chromium, or webkit (Safari's engine)"
+        type: choice
+        options: [chromium, webkit]
+        default: chromium
       perf:
         description: 'Run the big-drawing-set profilers (scripts/perf) instead of the suite'
         type: boolean
@@ -111,7 +116,7 @@ jobs:
         run: |
           # The stopped one leaves its apt-get running (Survey PR 3015): the second waits for it.
           echo 'DPkg::Lock::Timeout "240";' | sudo tee /etc/apt/apt.conf.d/99-wait-for-lock > /dev/null
-          install() { timeout -k 10 300 npx playwright install --with-deps chromium; }
+          install() { timeout -k 10 300 npx playwright install --with-deps "$E2E_BROWSER"; }
           { install || install; } > "$RUNNER_TEMP/chromium-install.log" 2>&1 &
           chromium=$!
           npm run e2e:stack:up
@@ -121,6 +126,7 @@ jobs:
           # tries public.ecr.aws first, which keeps refusing with "Data limit
           # exceeded" and costs ~15 s per machine before it falls back.
           SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+          E2E_BROWSER: ${{ inputs.specs && inputs.browser || 'chromium' }}
 
       - name: Run signed-in E2E suite (shard ${{ matrix.shard }})
         if: ${{ !inputs.perf }}
@@ -132,6 +138,7 @@ jobs:
         env:
           CI: '1'
           ONLY: ${{ inputs.specs }}
+          E2E_BROWSER: ${{ inputs.specs && inputs.browser || 'chromium' }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ strategy.job-total }}
           # A production build loads in ~half the time of the dev server's

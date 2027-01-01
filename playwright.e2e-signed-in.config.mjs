@@ -107,7 +107,9 @@ export default defineConfig({
     viewport: { width: 1400, height: 900 },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    launchOptions: localChromium ? { executablePath: localChromium } : {},
+    // E2E_BROWSER=webkit: Safari's engine, by hand (e2e-signed-in.yml, "browser").
+    browserName: process.env.E2E_BROWSER || 'chromium',
+    launchOptions: localChromium && !process.env.E2E_BROWSER ? { executablePath: localChromium } : {},
   },
   webServer: serveBuild
     ? [server(buildCommand, E2E_BASE_URL), ...(needsDevServer ? [server(devCommand(devPort), devURL)] : [])]
