@@ -106,7 +106,7 @@ export function adminClient() {
  */
 export async function apiClientFor(account) {
   const client = createClient(process.env.E2E_SUPABASE_URL, process.env.E2E_SUPABASE_ANON_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
+    auth: { persistSession: false, autoRefreshToken: false, experimental: { passkey: true } },
   });
   if (!account) return client;
   const { error } = await client.auth.signInWithPassword({ email: account.email, password: account.password });

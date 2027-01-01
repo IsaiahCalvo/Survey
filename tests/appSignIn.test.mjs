@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { appReturn } from '../functions/_lib/appSignIn.js';
+import { appReturn } from '../src/accounts/appReturn.js';
 import { onRequest } from '../functions/_middleware.js';
 import { answerAccountsAuth } from '../functions/_lib/accountsAuth.js';
 import { isAllowedOAuthStartUrl } from '../mobile-expo/src/nativeShellProtocol.js';

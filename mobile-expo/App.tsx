@@ -269,6 +269,7 @@ function SurveyApp() {
         oauthRedirectTo: ${JSON.stringify(OAUTH_REDIRECT_TO)},
         googleIdToken: ${IS_EXPO_GO ? 'false' : 'true'},
         kalvoeSignIn: true,
+        passkeys: true,
         consentPages: true,
         files: true,
       };

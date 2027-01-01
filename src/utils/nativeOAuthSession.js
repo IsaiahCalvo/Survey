@@ -19,6 +19,7 @@
 //   kalvoeSignIn    true when the shell opens a sign-in that starts on
 //                   accounts.kalvoe.com (KAL-1059): the phone's own question
 //                   ("Wants to Use ... to Sign In") names that address
+//   passkeys        true when the shell opens accounts.kalvoe.com/passkey (KAL-1086)
 //   files           see src/mobile/expoShellFiles.js
 // An older shell sets none of this and keeps its old behaviour.
 
@@ -42,6 +43,7 @@ export function nativeShellAuth(win = defaultWindow()) {
     googleIdToken: caps.googleIdToken === true,
     consentPages: caps.consentPages === true,
     kalvoeSignIn: caps.kalvoeSignIn === true,
+    passkeys: caps.passkeys === true && Boolean(redirectTo),
   };
 }
 

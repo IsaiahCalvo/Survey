@@ -1,4 +1,5 @@
 import Stripe from 'npm:stripe@20.4.1';
+import { needsSecondStep, SECOND_STEP_REFUSED_MESSAGE } from '../_shared/secondStep.js';
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { resolveBillingReturnUrl } from '../_shared/billingReturn.ts';
 import { isAgentSession, AGENT_REFUSED_MESSAGE } from '../_shared/agentSession.ts';
@@ -70,6 +71,13 @@ Deno.serve(async (req) => {
         if (isAgentSession(authHeader)) {
             return new Response(
                 JSON.stringify({ error: AGENT_REFUSED_MESSAGE }),
+                { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            );
+        }
+
+        if (needsSecondStep(authHeader, user)) {
+            return new Response(
+                JSON.stringify({ error: SECOND_STEP_REFUSED_MESSAGE }),
                 { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
             );
         }

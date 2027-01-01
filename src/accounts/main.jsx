@@ -12,6 +12,7 @@ import '../styles/states.css';
 import './accounts.css';
 import AccountsApp from './AccountsApp.jsx';
 import ProviderReturn from './ProviderReturn.jsx';
+import PasskeyPage from './PasskeyPage.jsx';
 import { readAccountsRequest } from './accountsRequest.js';
 import { isProviderReturn } from './providerSignIn.js';
 
@@ -22,12 +23,14 @@ const request = readAccountsRequest(window.location);
 // sign-in: the form opens on that, with the reason.
 if (request.company) markCompanySignInRequired(request.company);
 
+function Page() {
+  if (isProviderReturn(window.location)) return <ProviderReturn />;
+  if (request.page === 'passkey') return <PasskeyPage />;
+  return <AuthProvider><AccountsApp request={request} /></AuthProvider>;
+}
+
 createRoot(document.getElementById('root')).render(
   <ErrorBoundary>
-    {isProviderReturn(window.location) ? <ProviderReturn /> : (
-      <AuthProvider>
-        <AccountsApp request={request} />
-      </AuthProvider>
-    )}
+    <Page />
   </ErrorBoundary>,
 );

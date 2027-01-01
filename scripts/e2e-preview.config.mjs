@@ -19,6 +19,12 @@ function nestedAssetsLikeVercel(outDir) {
     configurePreviewServer(server) {
       server.middlewares.use((req, _res, next) => {
         const [pathname, query = ''] = String(req.url || '').split('?');
+        // One built page is every address of accounts.kalvoe.com (functions/_middleware.js).
+        if (/^\/accounts\/[a-z-]+$/.test(pathname)) {
+          req.url = `/accounts/${query ? `?${query}` : ''}`;
+          next();
+          return;
+        }
         const match = /^\/.+?\/(assets\/[^/].*|boot-page\.js|rail-paint\.js|favicon\.svg|favicon\.ico|apple-touch-icon\.png)$/.exec(pathname);
         // Like Vercel, a real file at the asked path wins over the rewrite.
         if (match && !fs.existsSync(path.join(outDir, pathname))) {

@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planAuthPatch, pick, RETIRED_REDIRECTS, WALKTHRU_REDIRECTS } from '../scripts/supabase-auth-settings.mjs';
+import { planAuthPatch, pick, RETIRED_REDIRECTS, SECURITY_EMAILS, WALKTHRU_REDIRECTS } from '../scripts/supabase-auth-settings.mjs';
+
+const KAL_1086 = {
+  passkey_enabled: true, webauthn_rp_id: 'kalvoe.com', webauthn_rp_display_name: 'Kal Voe',
+  webauthn_rp_origins: 'https://accounts.kalvoe.com',
+  ...Object.fromEntries(SECURITY_EMAILS.map((what) => [`mailer_notifications_${what}_enabled`, true])),
+};
 
 test('plans every approved setting from a loose config', () => {
   const patch = planAuthPatch({
@@ -18,7 +24,7 @@ test('plans every approved setting from a loose config', () => {
     mailer_autoconfirm: false, mfa_totp_enroll_enabled: true, mfa_totp_verify_enabled: true,
     security_manual_linking_enabled: true,
     security_update_password_require_current_password: true,
-    external_anonymous_users_enabled: true,
+    external_anonymous_users_enabled: true, ...KAL_1086,
     rate_limit_otp: 30, db_max_pool_size_unit: 'percent', db_max_pool_size: 17,
   });
 });
@@ -33,7 +39,7 @@ test('changes nothing once applied, and never loosens a tighter rate limit', () 
     rate_limit_otp: 10, rate_limit_verify: 30, rate_limit_email_sent: 4,
     db_max_pool_size: 20, db_max_pool_size_unit: 'percent',
     external_anonymous_users_enabled: true, rate_limit_anonymous_users: 30,
-    saml_enabled: true, uri_allow_list: WALKTHRU_REDIRECTS.join(','),
+    saml_enabled: true, ...KAL_1086, uri_allow_list: WALKTHRU_REDIRECTS.join(','),
   };
   assert.deepEqual(planAuthPatch(done), {});
 });
@@ -70,6 +76,10 @@ test('the one sign-in page may be come back to, and a retired address may not', 
 test('never asks the Free plan for what only a paid plan has', () => {
   const patch = planAuthPatch({ saml_enabled: false, password_hibp_enabled: false });
   assert.ok(!('saml_enabled' in patch) && !('password_hibp_enabled' in patch));
+});
+
+test('the bot check is never turned on as a side effect', () => {
+  assert.ok(!Object.keys(planAuthPatch({})).some((key) => key.includes('captcha')));
 });
 
 // Account emails carry the suite's name, not Survey's (KAL-664).

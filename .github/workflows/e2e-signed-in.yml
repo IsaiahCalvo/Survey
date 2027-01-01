@@ -27,6 +27,9 @@ on:
         type: choice
         options: [build, dev]
         default: build
+      specs:
+        description: 'Run only these spec files, on one machine, e.g. "sign-in-security.spec.mjs back-button.spec.mjs"'
+        default: ''
       perf:
         description: 'Run the big-drawing-set profilers (scripts/perf) instead of the suite'
         type: boolean
@@ -78,7 +81,7 @@ jobs:
       # Let every shard finish so one run shows all failures, not just the first.
       fail-fast: false
       matrix:
-        shard: ${{ inputs.perf && fromJSON('[1]') || fromJSON('[1, 2, 3, 4, 5, 6, 7, 8]') }}
+        shard: ${{ (inputs.perf || inputs.specs) && fromJSON('[1]') || fromJSON('[1, 2, 3, 4, 5, 6, 7, 8]') }}
     steps:
       # The local Supabase listens on ports 54420 to 54480, which lie in the range
       # Linux hands to outgoing connections. An install that still held one of them
@@ -106,6 +109,8 @@ jobs:
       # two, so it is stopped after five and tried once more.
       - name: Start local Supabase, seed test accounts, install Chromium
         run: |
+          # The stopped one leaves its apt-get running (Survey PR 3015): the second waits for it.
+          echo 'DPkg::Lock::Timeout "240";' | sudo tee /etc/apt/apt.conf.d/99-wait-for-lock > /dev/null
           install() { timeout -k 10 300 npx playwright install --with-deps chromium; }
           { install || install; } > "$RUNNER_TEMP/chromium-install.log" 2>&1 &
           chromium=$!
@@ -120,12 +125,13 @@ jobs:
       - name: Run signed-in E2E suite (shard ${{ matrix.shard }})
         if: ${{ !inputs.perf }}
         run: |
-          specs="$(node scripts/e2e-signed-in-shard.mjs "$SHARD" "$SHARDS")"
+          specs="${ONLY:-$(node scripts/e2e-signed-in-shard.mjs "$SHARD" "$SHARDS")}"
           echo "$specs" | tr ' ' '\n'
           # Word splitting is wanted: one argument per spec path.
           npm run test:e2e:signed-in -- $specs
         env:
           CI: '1'
+          ONLY: ${{ inputs.specs }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ strategy.job-total }}
           # A production build loads in ~half the time of the dev server's
@@ -147,7 +153,7 @@ jobs:
       # slowdown (budgets in tests/e2e-speed/budget.mjs, times on the summary).
       # Shard 1 only; the split gives that shard less of the suite to make room.
       - name: Speed budget (production build)
-        if: ${{ !inputs.perf && matrix.shard == 1 && (success() || failure()) }}
+        if: ${{ !inputs.perf && !inputs.specs && matrix.shard == 1 && (success() || failure()) }}
         run: npm run test:e2e:speed
         env:
           CI: '1'

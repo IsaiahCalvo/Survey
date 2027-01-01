@@ -13,13 +13,15 @@ import { SUITE_APPS } from '../utils/kalvoeAccounts.js';
 import { SUITE_ACCOUNT_NAME, SUITE_APPS_LINE, SUITE_NAME } from '../suite/suiteName.js';
 import { cameFromOtherEmailLink, expiredEmailLinkIn, isAuthServerHiccup } from '../components/authFlow.js';
 import ChangePasswordCard from './ChangePasswordCard.jsx';
+import SecurityCard from './SecurityCard.jsx';
 import { mayGoBackByItself, signInFailureIn } from './accountsRequest.js';
 import { olderWayAddress } from './olderWay.js';
+import { askToChangeSignIns } from '../utils/linkedIdentities.js';
 import { linkProblemAddress, providerSignInAddress } from './providerSignIn.js';
 
 const TITLES = {
   create: 'Create account', forgot: 'Reset password', reset: 'Reset password', password: 'Change password',
-  link: 'Link an account',
+  link: 'Link an account', security: 'Sign-in and security',
 };
 const FORM_MODE = { create: 'signup', forgot: 'reset' };
 
@@ -32,7 +34,7 @@ export function Brand() {
   );
 }
 
-function Card({ title, children }) {
+export function Card({ title, children }) {
   return (
     <div className="accounts-stage">
       <main className="accounts-card" aria-labelledby="accounts-title">
@@ -88,7 +90,7 @@ function AccountHome({ user, returnTo, app, onSignOut }) {
         ))}
       </ul>
       <div className="accounts-foot">
-        <a href={`/password${window.location.search}`}>Change password</a>
+        <a href={`/security${window.location.search}`}>Sign-in and security</a>
         <button type="button" disabled={leaving} onClick={() => { setLeaving(true); onSignOut(); }}>
           <BusyLabel busy={leaving} doing="Signing out…">Sign out</BusyLabel>
         </button>
@@ -113,6 +115,7 @@ const PROVIDER_NAMES = { google: 'Google', azure: 'Microsoft' };
 // /auth/callback (ProviderReturn.jsx).
 async function goLink(provider, returnTo, userId) {
   let address;
+  await askToChangeSignIns(supabase);
   try {
     address = await providerSignInAddress(provider, returnTo, {
       origin: window.location.origin, storage: window.sessionStorage, link: userId,
@@ -159,14 +162,16 @@ export default function AccountsApp({ request }) {
     deadLink: expiredEmailLinkIn(window.location.hash) || expiredEmailLinkIn(window.location.search),
   }));
   const isReset = page === 'reset' || atStart.deadLink || cameFromOtherEmailLink(window.location.search);
-  const goesBack = signedIn && (popup || Boolean(returnTo)) && !isReset && page !== 'password';
+  // A page of its own to work on, not a way through to an app.
+  const staysHere = page === 'password' || page === 'security';
+  const goesBack = signedIn && (popup || Boolean(returnTo)) && !isReset && !staysHere;
   const [stuck, setStuck] = useState(false);
   const [popupDone, setPopupDone] = useState(false);
   const asked = useRef(false);
 
   useEffect(() => {
-    document.title = `${signedIn && page !== 'password' && !link ? 'Your account' : TITLES[isReset ? 'reset' : page] || 'Sign in'} · ${SUITE_NAME}`;
-  }, [signedIn, page, isReset, link]);
+    document.title = `${signedIn && !staysHere && !link ? 'Your account' : TITLES[isReset ? 'reset' : page] || 'Sign in'} · ${SUITE_NAME}`;
+  }, [signedIn, page, staysHere, isReset, link]);
 
   // Ask the server first: a sign-in ended somewhere else still sits in the
   // cookie, and the app would send the person straight back here.
@@ -213,6 +218,7 @@ export default function AccountsApp({ request }) {
       </Card>
     );
   }
+  if (page === 'security') return <SecurityCard Card={Card} backLabel={backLabel} onLeave={leave} />;
   if (popupDone) return <PopupDone />;
   if (goesBack && link?.problem) return <LinkProblem link={link} returnTo={returnTo} app={app} user={user} />;
   if (goesBack && !stuck) return <Waiting words={popup || !app ? 'Checking your sign-in…' : `Opening ${link ? PROVIDER_NAMES[link.provider] : app.name}…`} />;

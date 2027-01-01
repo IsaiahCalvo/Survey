@@ -6,6 +6,8 @@
  * (recovery-session phase resolution + new-password validation).
  */
 
+import { isAskingHuman } from '../utils/humanCheck.js';
+
 // How long the resend-confirmation button stays disabled after each send.
 export const RESEND_COOLDOWN_MS = 30_000;
 
@@ -161,7 +163,11 @@ export async function authAnswerWithin(work, ms = AUTH_ANSWER_MS) {
     return await Promise.race([
       Promise.resolve(work),
       new Promise((_, reject) => {
-        timer = setTimeout(() => reject(Object.assign(new Error('Auth request timed out'), { name: 'AuthTimeoutError' })), ms);
+        const late = () => {
+          if (isAskingHuman()) { timer = setTimeout(late, ms); return; }
+          reject(Object.assign(new Error('Auth request timed out'), { name: 'AuthTimeoutError' }));
+        };
+        timer = setTimeout(late, ms);
       }),
     ]);
   } finally {
@@ -176,12 +182,15 @@ export const WRONG_PASSWORD_MESSAGE = "That email and password don't match. Try 
 export const ACCOUNT_EXISTS_MESSAGE = 'There is already an account for this email. Sign in instead, or use Forgot password.';
 export const EMAIL_NOT_CONFIRMED_MESSAGE = 'Confirm your email first: open the link we sent you, then sign in.';
 
+export const HUMAN_CHECK_MESSAGE = 'The check that you are a person did not finish. Try again.';
+
 export function authErrorMessage(error, fallback = 'An error occurred') {
   if (isAuthServerHiccup(error)) return AUTH_SERVER_HICCUP_MESSAGE;
   const text = String(error?.message || '');
   const code = String(error?.code || '');
   if (code === 'invalid_credentials' || /^invalid login credentials$/i.test(text)) return WRONG_PASSWORD_MESSAGE;
   if (code === 'user_already_exists' || /^user already registered$/i.test(text)) return ACCOUNT_EXISTS_MESSAGE;
+  if (code === 'captcha_failed') return HUMAN_CHECK_MESSAGE;
   if (code === 'email_not_confirmed' || /^email not confirmed$/i.test(text)) return EMAIL_NOT_CONFIRMED_MESSAGE;
   return text || fallback;
 }
@@ -200,4 +209,15 @@ export async function retryAuthServerHiccups(attempt, { canRetry = true, delaysM
     if (i >= 1 && result.error.status === 0) return result;
     await sleep(delaysMs[i]);
   }
+}
+
+// Two-step sign-in (KAL-1086, SecondStepForm.jsx).
+export function secondStepErrorMessage(error) {
+  if (isAuthNoAnswer(error)) return AUTH_SERVER_HICCUP_MESSAGE;
+  const code = String(error?.code || '');
+  if (code === 'mfa_verification_failed') return "That code isn't right. Enter the newest one your app shows.";
+  if (code === 'recovery_code_wrong') return "That recovery code isn't right. Check it and try again.";
+  if (code === 'recovery_code_wait') return 'Too many wrong codes. Try again in an hour.';
+  if (code === 'over_request_rate_limit' || error?.status === 429) return 'Too many tries. Wait a few minutes, then try again.';
+  return 'Something went wrong on our side. Please try again.';
 }

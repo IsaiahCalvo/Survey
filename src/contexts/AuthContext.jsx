@@ -11,7 +11,7 @@
  * Also pushes developer-mode state to the Electron main process.
  */
 import { noteSignOutAsked } from '../utils/signOutAsked.js';
-import { createLinkedIdentityActions } from '../utils/linkedIdentities.js';
+import { askToChangeSignIns, createLinkedIdentityActions } from '../utils/linkedIdentities.js';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   supabase,
@@ -24,6 +24,9 @@ import {
 import { watchKalvoeAccount } from '../utils/kalvoeSharedAuthStorage.js';
 import { ACCOUNTS_PAGES, isAccountsHost, returnAddress } from '../utils/kalvoeAccounts.js';
 import { readStoredAuthSession, readStoredAuthUser } from '../utils/storedAuthUser.js';
+import { provenFactors, sessionNeedsSecondStep } from '../utils/secondStep.js';
+import { withHumanCheck } from '../utils/humanCheck.js';
+import { passkeyWay, signInWithPasskeyOutside } from '../services/passkeys.js';
 import { requestAccountDeletion, unlinkOAuthProvider } from '../utils/accountPlatform';
 import { readLastKnownTier, tierAfterFailedRead, writeLastKnownTier } from '../services/lastKnownTier.js';
 import { retryAuthServerHiccups } from '../components/authFlow.js';
@@ -250,6 +253,9 @@ export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
   const [restoringStoredSession, setRestoringStoredSession] = useState(false);
   const [loading, setLoading] = useState(true);
+  // A sign-in that still waits for the code from the authenticator app (KAL-1086):
+  // nobody is signed in until it is in. The sign-in form asks for it.
+  const [secondStep, setSecondStep] = useState(null);
   const [subscriptionTier, setSubscriptionTier] = useState('free');
   const [loadingTier, setLoadingTier] = useState(true);
   // Whose plan `subscriptionTier` is. After a sign-in the tier still reads the
@@ -303,6 +309,15 @@ export const AuthProvider = ({ children }) => {
     }
     // else: pure token refresh — keep the stable `user` reference so an
     // already-open document does not re-resolve / re-download.
+  };
+
+  const takeSession = (next) => {
+    const waits = sessionNeedsSecondStep(next);
+    setSecondStep(waits ? next : null);
+    const whole = waits ? null : next;
+    setSession(whole);
+    setUserIfIdentityChanged(whole?.user ?? null);
+    return whole;
   };
 
   const getDevAutoLoginCredentials = () => {
@@ -530,8 +545,7 @@ export const AuthProvider = ({ children }) => {
       session = await runDevAutoLoginIfNeeded(session);
 
       setRestoringStoredSession(false);
-      setSession(session);
-      setUserIfIdentityChanged(session?.user ?? null);
+      session = takeSession(session);
       setLoading(false);
 
       // Fetch subscription tier
@@ -681,8 +695,7 @@ export const AuthProvider = ({ children }) => {
       // session object with an identical user, and churning `user` would
       // re-resolve / re-download an already-open document for no reason.
       setRestoringStoredSession(false);
-      setSession(session);
-      setUserIfIdentityChanged(session?.user ?? null);
+      session = takeSession(session);
       setLoading(false);
 
       // Fetch subscription tier when user changes
@@ -717,7 +730,7 @@ export const AuthProvider = ({ children }) => {
       // Reopen from the new cookie through normal boot. This drops the old
       // account's in-memory documents and tabs without clearing the shared cookie.
       window.location.reload();
-    });
+    }, (stored) => !sessionNeedsSecondStep(stored));
   }, [loading, restoringStoredSession, accountWatch]);
 
   // 2026-04-26 — Tell the Electron main process whether to enable
@@ -811,15 +824,15 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Supabase is not configured');
     }
 
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await withHumanCheck((pass) => supabase.auth.signUp({
       email,
       password,
       options: {
         data: metadata,
         ...(isAccountsHost() ? { emailRedirectTo: accountsReturnAddress() } : {}),
-        ...(captchaToken ? { captchaToken } : {}),
+        ...(pass ? { captchaToken: pass } : {}),
       },
-    });
+    }), { action: 'signup', pass: captchaToken });
 
     if (error) throw error;
     return data;
@@ -831,11 +844,11 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Supabase is not configured');
     }
 
-    const { data, error } = await retryAuthServerHiccups(() => supabase.auth.signInWithPassword({
+    const { data, error } = await withHumanCheck((pass) => retryAuthServerHiccups(() => supabase.auth.signInWithPassword({
       email,
       password,
-      ...(captchaToken ? { options: { captchaToken } } : {}),
-    }), { canRetry: !captchaToken });
+      ...(pass ? { options: { captchaToken: pass } } : {}),
+    }), { canRetry: !pass }), { action: 'login', pass: captchaToken });
 
     if (error) {
       const bootstrapSession = await runDevAuthBootstrapIfCaptchaBlocked(error, email);
@@ -929,6 +942,67 @@ export const AuthProvider = ({ children }) => {
     });
   };
 
+  // The code from the authenticator app, to finish a sign-in, or to prove it is
+  // still them before the ways in change. An account can have more than one app.
+  const proveSecondStep = async (code, { client = supabase, user: whose = secondStep?.user || session?.user } = {}) => {
+    let failure = null;
+    for (const factor of provenFactors(whose)) {
+      const { data, error } = await client.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+      if (!error) return data;
+      failure = error;
+      if (error.code !== 'mfa_verification_failed') break;
+    }
+    throw failure || new Error('This account has no authenticator app.');
+  };
+
+  // The one code for a lost phone. It turns the second step off.
+  const enterRecoveryCode = async (code) => {
+    const { data, error } = await supabase.rpc('use_recovery_code', { p_code: code });
+    if (error) throw error;
+    if (data !== 'ok') throw Object.assign(new Error(data), { code: data === 'wait' ? 'recovery_code_wait' : 'recovery_code_wrong' });
+    const renewed = await supabase.auth.refreshSession();
+    if (renewed.error) throw renewed.error;
+    supabase.functions.invoke('send-profile-change-notification', { body: { changedFields: ['second_step'] } }).catch(() => {});
+  };
+
+  // Back to an empty form: the half sign-in is dropped on this device only.
+  const leaveSecondStep = async () => {
+    noteSignOutAsked();
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+    setSecondStep(null);
+  };
+
+  const signInWithPasskey = async (captchaToken) => {
+    if (!isSupabaseAvailable()) throw new Error('Supabase is not configured');
+    if (passkeyWay() !== 'here') return signInWithPasskeyOutside({ supabase });
+    const { data, error } = await withHumanCheck(
+      (pass) => supabase.auth.signInWithPasskey(pass ? { options: { captchaToken: pass } } : undefined),
+      { action: 'passkey', pass: captchaToken },
+    );
+    if (error) throw error;
+    return data;
+  };
+
+  // With a second step on, a new password needs the current one and the code,
+  // on a sign-in of its own: signing in again here would leave this window half
+  // signed in. Auth then ends every other sign-in, so this window takes the new one.
+  const changePasswordWithCode = async (newPassword, { email, currentPassword, code, captchaToken }) => {
+    const client = createPkceSignInClient();
+    const signedIn = await withHumanCheck((pass) => client.auth.signInWithPassword({
+      email, password: currentPassword, ...(pass ? { options: { captchaToken: pass } } : {}),
+    }), { action: 'account', pass: captchaToken });
+    if (signedIn.error) throw signedIn.error;
+    await proveSecondStep(code, { client, user: signedIn.data.user });
+    const asked = await client.rpc('begin_auth_change', { p_action: 'password' });
+    if (asked.error) throw asked.error;
+    const changed = await client.auth.updateUser({ password: newPassword, current_password: currentPassword });
+    if (changed.error) throw changed.error;
+    const { data } = await client.auth.getSession();
+    const { access_token, refresh_token } = data.session;
+    const taken = await supabase.auth.setSession({ access_token, refresh_token });
+    if (taken.error) throw taken.error;
+  };
+
   // Sign in with SSO
   const signInWithSSO = async (domain, captchaToken) => {
     if (!isSupabaseAvailable()) {
@@ -943,13 +1017,13 @@ export const AuthProvider = ({ children }) => {
     // Without redirectTo Supabase sends everyone back to the Site URL
     // (surveytool.app), which drops Nightly, /mobile and desktop users on the
     // wrong app after their company login.
-    const { data, error } = await supabase.auth.signInWithSSO({
+    const { data, error } = await withHumanCheck((pass) => supabase.auth.signInWithSSO({
       domain,
       options: {
         redirectTo: authRedirectTarget(),
-        ...(captchaToken ? { captchaToken } : {}),
+        ...(pass ? { captchaToken: pass } : {}),
       },
-    });
+    }), { action: 'sso', pass: captchaToken });
 
     if (error) throw error;
     return data;
@@ -1004,6 +1078,7 @@ export const AuthProvider = ({ children }) => {
   // that would leave the user with no way back into the account.
   const unlinkProvider = async (provider) => {
     if (!isSupabaseAvailable()) throw new Error('Supabase is not configured');
+    await askToChangeSignIns(supabase);
     const nextUser = await unlinkOAuthProvider({
       auth: supabase.auth,
       user: userRef.current,
@@ -1044,11 +1119,14 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Supabase is not configured');
     }
 
-    const { data, error } = await supabase.auth.resend({
+    const { data, error } = await withHumanCheck((pass) => supabase.auth.resend({
       type: 'signup',
       email,
-      ...(isAccountsHost() ? { options: { emailRedirectTo: accountsReturnAddress() } } : {}),
-    });
+      options: {
+        ...(isAccountsHost() ? { emailRedirectTo: accountsReturnAddress() } : {}),
+        ...(pass ? { captchaToken: pass } : {}),
+      },
+    }), { action: 'resend' });
 
     if (error) throw error;
     return data;
@@ -1060,10 +1138,10 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Supabase is not configured');
     }
 
-    const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { data, error } = await withHumanCheck((pass) => supabase.auth.resetPasswordForEmail(email, {
       redirectTo: isAccountsHost() ? accountsReturnAddress('reset') : `${window.location.origin}/reset-password`,
-      ...(captchaToken ? { captchaToken } : {}),
-    });
+      ...(pass ? { captchaToken: pass } : {}),
+    }), { action: 'reset', pass: captchaToken });
 
     if (error) throw error;
     return data;
@@ -1117,6 +1195,7 @@ export const AuthProvider = ({ children }) => {
   const linkedIdentityActions = useMemo(
     () => createLinkedIdentityActions(supabase?.auth, authRedirectTarget, {
       linkOutside: (page) => linkProviderOnDesktop({ supabase, createSignInClient: createPkceSignInClient, ...page }),
+      askToChange: () => askToChangeSignIns(supabase),
       askSheet: (page) => signedAnswerToLink({ createSignInClient: createPkceSignInClient, ...page }),
     }), [],
   );
@@ -1125,6 +1204,12 @@ export const AuthProvider = ({ children }) => {
     user,
     session,
     restoringStoredSession,
+    secondStep,
+    proveSecondStep,
+    enterRecoveryCode,
+    leaveSecondStep,
+    signInWithPasskey,
+    changePasswordWithCode,
     // db-sync #8: first paint gates on auth readiness ONLY, never the
     // subscription-tier SELECT. `subscriptionTier` initializes to the safe
     // 'free' default (above) and the tier SELECT resolves asynchronously,

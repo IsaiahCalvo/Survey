@@ -40,4 +40,4 @@ jobs:
         with:
           node-version: '24'
       - name: Read or apply
-        run: node scripts/supabase-auth-settings.mjs ${{ startsWith(inputs.mode, 'emails-') && '--emails' || '' }} ${{ endsWith(inputs.mode, 'apply') && '--apply' || '' }}
+        run: node scripts/supabase-auth-settings.mjs --names ${{ startsWith(inputs.mode, 'emails-') && '--emails' || '' }} ${{ endsWith(inputs.mode, 'apply') && '--apply' || '' }}

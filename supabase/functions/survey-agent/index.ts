@@ -85,6 +85,7 @@ import {
   surveyAgentLiveCostMicros,
   surveyAgentLiveSessionBody,
 } from '../_shared/surveyAgentLive.js';
+import { needsSecondStep, SECOND_STEP_REFUSED_MESSAGE } from '../_shared/secondStep.js';
 
 const corsHeaders = {
   // INTENTIONAL: web, Electron (file://) and Capacitor all call this with a
@@ -369,6 +370,7 @@ Deno.serve(async (req) => {
   const user = userData?.user;
   if (userError || !user) return json(401, { error: 'sign_in_required' });
   if (isGuestUser(user)) return json(403, { error: 'guest_not_allowed', message: GUEST_REFUSED_MESSAGE });
+  if (needsSecondStep(token, user)) return json(403, { error: 'second_step_needed', message: SECOND_STEP_REFUSED_MESSAGE });
 
   const email = (user.email || '').toLowerCase();
   let allowed = Boolean(email) && testers().has(email);

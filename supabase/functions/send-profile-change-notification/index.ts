@@ -13,6 +13,7 @@ import {
 } from '../_shared/emailLayout.ts'
 import { emailPlainText } from '../_shared/emailPlainText.js'
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
+import { needsSecondStep, SECOND_STEP_REFUSED_MESSAGE } from '../_shared/secondStep.js';
 
 // Transactional email via Brevo (consolidated to one email service 2026-07-05).
 const BREVO_API_KEY = Deno.env.get('BREVO_API_KEY')
@@ -77,6 +78,13 @@ Deno.serve(async (req) => {
       })
     }
 
+    if (needsSecondStep(authHeader, user)) {
+      return new Response(JSON.stringify({ error: SECOND_STEP_REFUSED_MESSAGE }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
     if (await agentOverLimit(authHeader, 'send-profile-change-notification', supabaseClient)) {
       return new Response(JSON.stringify({ error: AGENT_RATE_LIMITED_MESSAGE }), {
         status: 429,
@@ -85,12 +93,20 @@ Deno.serve(async (req) => {
     }
 
     // Get request body
-    // Only the fields AccountSettings can change; anything else would put
+    // Only what a person can change on their account; anything else would put
     // caller-chosen text into the email subject.
     const parsed = parseBody({
-      changedFields: s.array(s.enum(['name', 'password']), { max: 2 }),
+      changedFields: s.array(s.enum(['name', 'password', 'passkey', 'second_step']), { max: 2 }),
     }, await req.json().catch(() => ({})))
-    const changedFields = parsed.ok ? [...new Set(parsed.value.changedFields as string[])] : []
+    const asked = parsed.ok ? [...new Set(parsed.value.changedFields as string[])] : []
+    // The sign-in server sends the password one itself, however it was changed
+    // (mailer_notifications_password_changed_enabled, KAL-1086).
+    const changedFields = asked.filter((field) => field !== 'password')
+    if (asked.length > 0 && changedFields.length === 0) {
+      return new Response(JSON.stringify({ success: true }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
 
     if (changedFields.length === 0) {
       return new Response(JSON.stringify({ error: 'No changed fields provided' }), {
@@ -122,27 +138,29 @@ Deno.serve(async (req) => {
     // Create field list for email
     const fieldList = changedFields.map((field: string) => {
       if (field === 'name') return 'name'
-      if (field === 'password') return 'password'
+      if (field === 'passkey') return 'list of passkeys'
+      if (field === 'second_step') return 'two-step sign-in'
       return field
     }).join(' and ')
 
     // Email HTML content — rendered through the shared branded frame
     // (supabase/functions/_shared/emailLayout.ts, docs/design/email-style-guide.md).
     const emailHtml = renderEmailLayout({
+      brand: { name: 'Kal Voe', logoUrl: null, link: null },
       heading: 'Your account was updated',
       headingColor: EMAIL_DANGER,
       preheader: `Your ${fieldList} was changed. If this wasn't you, act now.`,
-      footerReason: `You're receiving this because your Survey account details changed.`,
+      footerReason: `You're receiving this because your Kal Voe account changed.`,
       bodyHtml:
         `<p style="${P}">Hello ${escapeHtml(userName)},</p>` +
-        `<p style="${P}">The <strong>${escapeHtml(fieldList)}</strong> on your Survey account was just changed. If you made this change, no action is needed.</p>` +
+        `<p style="${P}">The <strong>${escapeHtml(fieldList)}</strong> on your Kal Voe account was just changed. If you made this change, no action is needed.</p>` +
         `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="em-tile em-lead" ` +
         `style="margin:20px 0 0;background-color:${EMAIL_TILE};border:1px solid ${EMAIL_FRAME};border-left:4px solid ${EMAIL_CORAL};border-radius:8px;">` +
         `<tr><td style="padding:14px 16px;font-family:-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:1.5;">` +
         `<span class="em-ink" style="color:${EMAIL_INK};"><strong>If this wasn't you:</strong> reset your password immediately and contact us at ` +
         `<strong>support@kalvoe.com</strong> &#8212; someone may have access to your account.</span>` +
         `</td></tr></table>` +
-        `<p style="${FINE}" class="em-mut">This is an automated security notification from Survey.</p>`,
+        `<p style="${FINE}" class="em-mut">This is an automated security notification from Kal Voe.</p>`,
     })
 
     // Send email via Brevo transactional API (one email service across the app)
@@ -154,7 +172,7 @@ Deno.serve(async (req) => {
         'accept': 'application/json',
       },
       body: JSON.stringify({
-        sender: { name: 'Kal Voe — Survey', email: 'no-reply@surveytool.app' },
+        sender: { name: 'Kal Voe', email: 'no-reply@surveytool.app' },
         to: [{ email: userEmail }],
         subject: `Security alert: your ${fieldList} was changed`,
         htmlContent: emailHtml,

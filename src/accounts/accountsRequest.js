@@ -10,7 +10,8 @@ const REASON_WORDS = {
   reset: 'That reset link has expired. Ask for a new one.',
 };
 
-const PAGE_AT = new Map(Object.entries(ACCOUNTS_PAGES).map(([page, path]) => [path, page]));
+// 'passkey' is for our own apps alone (utils/passkeyHandOver.js), so no link goes there.
+const PAGE_AT = new Map([['/passkey', 'passkey'], ...Object.entries(ACCOUNTS_PAGES).map(([page, path]) => [path, page])]);
 
 export function readAccountsRequest(location) {
   const params = new URLSearchParams(location.search || '');

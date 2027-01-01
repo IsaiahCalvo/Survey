@@ -9,9 +9,11 @@
 //    hours as the clock was behind: no lists, no documents, nothing saved.
 // So the time a key runs out is kept by the device's own clock, and a key the
 // server calls finished is renewed once and the request sent again.
-const GRANT_URL = /\/auth\/v1\/(token|verify|signup)\b/;
+const GRANT_URL = /\/auth\/v1\/(token|verify|signup|factors\/[^/]+\/verify|passkeys\/authentication\/verify)\b/;
 const DATA_URL = /\/(rest|storage)\/v1\//;
-const FINISHED = /PGRST303|jwt expired|"exp\\*" claim/i;
+// Two-step sign-in turned on elsewhere ends this sign-in at once, though its key
+// still has time on it (KAL-1086): asking for a new one says so.
+const FINISHED = /PGRST303|jwt expired|"exp\\*" claim|second_step_needed/i;
 /** A clock this close is right. Its answers pass as they came. */
 const CLOSE_ENOUGH_S = 30;
 /** After a renewal that failed, this long passes before the next one. */

@@ -143,7 +143,7 @@ async function visit(href, method = 'GET') {
 }
 
 test('accounts.kalvoe.com serves its page on its own paths and never the Survey app', async () => {
-  for (const path of ['/', '/sign-in', '/sign-in/', '/create-account', '/forgot-password', '/reset-password', '/password', '/link', '/auth/callback']) {
+  for (const path of ['/', '/sign-in', '/sign-in/', '/create-account', '/forgot-password', '/reset-password', '/password', '/link', '/security', '/passkey', '/auth/callback']) {
     const { response, body } = await visit(`https://accounts.kalvoe.com${path}?return_to=x`);
     assert.equal(response.status, 200, path);
     assert.equal(body, 'ACCOUNTS', path);

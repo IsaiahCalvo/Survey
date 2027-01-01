@@ -844,3 +844,11 @@ html[data-focus-ring='keyboard'] .auth-form-group input:focus-visible {
   line-height: 16px;
   box-shadow: var(--shadow-dialog);
 }
+
+/* Two-step sign-in (SecondStepForm.jsx). */
+.auth-second-step-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}

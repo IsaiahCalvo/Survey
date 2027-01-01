@@ -4,6 +4,7 @@
 // and opens the shared document. Someone already signed in just opens it.
 // While a guest, a small badge says so and offers to leave.
 import { useEffect, useRef, useState } from 'react';
+import { withHumanCheck } from '../utils/humanCheck.js';
 import TurnstileWidget, { TURNSTILE_ENABLED } from '../components/TurnstileWidget';
 import { GUEST_NAME_MAX, GUEST_LINK_PARAM, GUEST_PASSWORD_MAX, cleanGuestName, redeemGuestLink } from '../services/guestLinks.js';
 import './guestLinks.css';
@@ -90,9 +91,9 @@ export default function GuestLinkGate({ client, token, user, authReady, onSignIn
     setError('');
     try {
       redeemed.current = true;
-      const { error: signInError } = await client.auth.signInAnonymously({
-        options: { data: { full_name: clean, guest: true }, ...(captchaToken ? { captchaToken } : {}) },
-      });
+      const { error: signInError } = await withHumanCheck((pass) => client.auth.signInAnonymously({
+        options: { data: { full_name: clean, guest: true }, ...(pass ? { captchaToken: pass } : {}) },
+      }), { action: 'guest', pass: captchaToken });
       if (signInError) throw new Error(signInError.message);
       const row = await redeemGuestLink(client, { token, name: clean });
       if (row?.status === 'ok') { openDocument(row.documentId); return; }

@@ -40,6 +40,7 @@ import {
   listWorkspaceTemplates, publicTemplate, updateWorkspaceTemplate,
 } from '../_shared/workspaceAgentData.js';
 import { DEVICE_ACCESS_TOKEN, exchangeSurveyDeviceToken } from '../_shared/surveyDeviceToken.ts';
+import { needsSecondStep } from '../_shared/secondStep.js';
 
 const CONNECTOR_WRITES_FLAG = 'survey-connector-writes';
 // When the person has this on, the app stores each marker as one Y.Map entry
@@ -1153,7 +1154,7 @@ Deno.serve(async (req) => {
   } else {
     db = dbFor(token);
     const { data: userData, error: userError } = await db.auth.getUser(token);
-    if (userError || !userData?.user || isGuestUser(userData.user) || !hasMcpJwtAudience(token, publicUrl)) return unauthorized(publicUrl);
+    if (userError || !userData?.user || isGuestUser(userData.user) || needsSecondStep(token, userData.user) || !hasMcpJwtAudience(token, publicUrl)) return unauthorized(publicUrl);
     actor = { userId: userData.user.id, clientId: agentClientId(`Bearer ${token}`) || '' };
   }
 

@@ -33,6 +33,7 @@ const ERROR_TEXT = {
   unsupported_image: 'The agent cannot read that kind of photo. Use a JPEG or PNG.',
   bad_image: 'That photo could not be read. Try another one.',
   too_large: 'That message is too large. Send less at once.',
+  second_step_needed: 'Sign in again and enter the code from your authenticator app.',
   guest_not_allowed: 'Guests cannot use the Survey agent. Sign in with a Survey account.',
 };
 

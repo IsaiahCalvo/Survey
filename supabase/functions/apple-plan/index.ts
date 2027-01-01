@@ -7,6 +7,7 @@
 //             about them is believed, only Apple's signature.
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { AGENT_REFUSED_MESSAGE, isAgentSession } from '../_shared/agentSession.ts';
+import { needsSecondStep, SECOND_STEP_REFUSED_MESSAGE } from '../_shared/secondStep.js';
 import { AppleSignatureError } from '../_shared/appleSigned.js';
 import { parseBody, s } from '../_shared/inputSchema.js';
 import { recordApplePurchase } from '../_shared/applePlanStore.js';
@@ -46,6 +47,7 @@ Deno.serve(async (req) => {
         if (userError || !user) return json({ error: 'Sign in first.' }, 401);
         if (isGuestUser(user)) return json({ error: GUEST_REFUSED_MESSAGE }, 403);
         if (isAgentSession(authHeader)) return json({ error: AGENT_REFUSED_MESSAGE }, 403);
+        if (needsSecondStep(authHeader, user)) return json({ error: SECOND_STEP_REFUSED_MESSAGE }, 403);
 
         const retry = await edgeRateLimit(db, 'apple-plan', user.id, 60);
         if (retry) return rateLimitResponse(corsHeaders, retry);

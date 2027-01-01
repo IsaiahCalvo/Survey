@@ -64,7 +64,7 @@ test('the sign-in form and AuthContext use them', () => {
   const auth = readFileSync(new URL('../src/contexts/AuthContext.jsx', import.meta.url), 'utf8');
   assert.match(modal, /const msg = isAuthNoAnswer\(err\) \? authNoAnswerMessage\(mode\) : authErrorMessage\(err\);/);
   assert.match(auth, /retryAuthServerHiccups\(\(\) => supabase\.auth\.signInWithPassword\(/);
-  assert.match(auth, /\{ canRetry: !captchaToken \}/);
+  assert.match(auth, /\{ canRetry: !pass \}/);
 });
 
 // KAL-1001 (E38): "Signing in…" stayed up with nothing answering.

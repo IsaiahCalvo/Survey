@@ -46,6 +46,7 @@ import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../guestSession.js';
 // OneDrive files that save back ride this function's Microsoft sign-in.
 import { accessTokenFor, dropAccessTokens, tokenKeyFor } from './accessTokens.js';
 import { DRIVE_ACTIONS, DriveError, SITE_ID, driveAction } from '../driveFiles/service.js';
+import { needsSecondStep, SECOND_STEP_REFUSED_MESSAGE } from '../secondStep.js';
 
 export const SHEET_SYNC_FLAG = 'sheet-team-sync';
 const MARKER_FIELDS_FLAG = 'survey-marker-fields';
@@ -263,6 +264,7 @@ export async function handleSheetSync(req, deps) {
     const { data: who, error: whoErr } = await authClient.auth.getUser(token);
     if (whoErr || !who?.user) return json({ error: 'unauthorized' }, 401);
     if (isGuestUser(who.user)) return json({ error: GUEST_REFUSED_MESSAGE }, 403);
+    if (needsSecondStep(token, who.user)) return json({ error: SECOND_STEP_REFUSED_MESSAGE }, 403);
 
     let raw;
     try { raw = await req.json(); } catch { return json({ error: 'invalid_json' }, 400); }
