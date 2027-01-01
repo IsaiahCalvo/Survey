@@ -100,15 +100,59 @@ stores show a contact email to everyone; use a company address there.
 
 ## 4. Policy answers
 
-**Payments.** The store apps sell nothing and link to no checkout. Settings,
+**Payments, Android.** The app sells nothing and links to no checkout. Settings,
 plan-limit messages and the Pro lock prompt hide every price, Upgrade button and
 billing link when `isPurchaseUiHidden()` is true (`src/utils/accountPlatform.js`,
 guarded by `tests/nativeStorePurchaseUi.test.mjs`). People buy on the web and
 sign in to the app. Play: "Does the app offer in-app purchases?" No.
-Apple is stricter: guideline 3.1.3(b) lets an app unlock a plan bought on the
-web only if it is also sold in the app, and 3.1.3(c) covers plans sold to
-companies. Settle this (Apple in-app purchase for Pro, or Enterprise-only
-selling) before the iOS submission.
+
+**Payments, iPhone** (KAL-1087, owner 2026-12-31). Settings > Subscription sells
+Pro and the Suite at the price of our own site, two ways: on our website and with
+Apple. Our button shows in the United States only, where guideline 3.1.1(a) allows
+it. Apple's shows everywhere: 3.1.3(b) lets an app open for a plan bought on the
+web only if the app sells the plan too. The rules it must keep:
+
+- The two buttons are the same size, font and colour, one each, ours first. A
+  court (9th Circuit, Dec 11, 2025) lets Apple refuse a button of ours that is
+  bigger, bolder, more often or in a better place than its own. Two tests hold this.
+- Outside the United States nothing says a plan can be bought elsewhere.
+- Until the App Store has all four products, the page shows the plan by name.
+- `APPLE_SITE_BUTTON=off` (a secret on the Supabase project) takes our button away
+  in every app at once, should Apple's fee or the ruling change. Supreme Court
+  hearing: Jan 11, 2027.
+
+What to set up in App Store Connect, for each app (Survey here; Walkthru the same
+under `com.kalvoe.walkthrough`):
+
+1. Sign the Paid Apps agreement and join the Small Business Program (15%).
+2. One subscription group, "Kal Voe plans". In it, the Suite at level 1 and Pro at
+   level 2, so moving to the Suite counts as an upgrade:
+
+   | Product id | Name | Price (US) |
+   | --- | --- | --- |
+   | `com.kalvoe.survey.pro.monthly` | Survey Pro, monthly | $12 |
+   | `com.kalvoe.survey.pro.yearly` | Survey Pro, yearly | $120 |
+   | `com.kalvoe.survey.suite.monthly` | Kal Voe Suite, monthly | $24 |
+   | `com.kalvoe.survey.suite.yearly` | Kal Voe Suite, yearly | $240 |
+
+   Apple lists whole dollars as well as .99 prices; pick the whole ones. Give each
+   a free trial of one week for new subscribers.
+3. App Information > App Store Server Notifications: version 2, both the
+   production and the sandbox address
+   `https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/apple-notices`. Press
+   Request a test notification and look for "TEST" in the function's log.
+4. Send the first products in with the app's first version. Apple reviews them
+   together, and buys one in its sandbox: those count on the live server too
+   (`APPLE_SANDBOX_PLANS=off` stops them once the app is out).
+5. Still unproven until then: a purchase signed by the real App Store. The server
+   checks Apple's signature against its root certificate
+   (`supabase/functions/_shared/appleSigned.js`); buy each product once in
+   TestFlight and see Pro turn on.
+
+How it works: the phone buys (`ios/App/App/KalvoeStore.swift`), the page sends what
+Apple signed to `apple-plan`, and Apple tells `apple-notices` of each renewal, end
+and refund. Both record it in `suite_entitlements` with source `apple`, beside the
+plans bought on our site.
 
 **Sign-in.** Email and password, plus SSO. Google sign-in is hidden in both store
 apps (`isGoogleSignInHidden`): on iOS it would need Sign in with Apple, and on
@@ -189,4 +233,4 @@ but ship one at least monthly so the bundled web code stays close to the site.
 - A company email address for the store pages and the site.
 - Play's app signing SHA-256 into `assetlinks.json` once the app exists.
 - Google sign-in and SSO on Android (Custom Tab + app-link return).
-- Apple's payments question (section 4).
+- Apple's products and notices (section 4, once the developer account exists).

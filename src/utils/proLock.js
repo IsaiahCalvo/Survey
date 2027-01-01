@@ -6,12 +6,12 @@
 // these features gets a short prompt instead. Call sites check at the button,
 // menu or mode switch the user clicks (see hooks/useProLock.js).
 //
-// The native apps (Capacitor / Expo shells) never show an Upgrade button, a
-// price or a checkout link: app store rules. They only say the feature is not
-// on this plan.
+// A native app (Capacitor / Expo shells) with no plans page never shows an
+// Upgrade button, a price or a checkout link: app store rules. It only says the
+// feature is not on this plan. The iPhone app has one (KAL-1087).
 
 import { isFeatureOn } from '../featureFlags.js';
-import { isNativeShellLocation } from './accountPlatform.js';
+import { isNativeShellLocation, isPlansPageHidden } from './accountPlatform.js';
 import { showToast } from './toast.js';
 
 export const PRO_LOCK_FLAG = 'pro-lock';
@@ -50,8 +50,8 @@ export function isProLocked(feature, tier, { flagOn = isFeatureOn(PRO_LOCK_FLAG)
   return !PAID_TIERS.includes(tier);
 }
 
-/** What the prompt says. Native: no Upgrade button and no price. */
-export function proLockPrompt(feature, { native = isNativeApp() } = {}) {
+/** What the prompt says. Native with no plans page: no Upgrade button and no price. */
+export function proLockPrompt(feature, { native = isNativeApp() && isPlansPageHidden() } = {}) {
   const def = PRO_LOCK_FEATURES[feature] || { label: 'This feature', plural: false };
   const { label } = def;
   const verb = def.plural ? 'are' : 'is';
@@ -108,8 +108,8 @@ export function blockForVisitor(feature, { onSignIn = askSignIn } = {}) {
 
 /**
  * The one-line check for a call site: when the feature is locked, show the
- * prompt and return true (the caller stops). onUpgrade starts checkout; it is
- * never offered in the native apps.
+ * prompt and return true (the caller stops). onUpgrade starts checkout, or
+ * opens the iPhone app's plans page.
  */
 export function blockIfProLocked(feature, tier, { flagOn, native, onUpgrade } = {}) {
   const locked = flagOn === undefined ? isProLocked(feature, tier) : isProLocked(feature, tier, { flagOn });

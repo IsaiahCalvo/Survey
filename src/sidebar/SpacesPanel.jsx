@@ -12,7 +12,7 @@
  * SpacesExportPanel is the "Export <space>" menu (desktop) / sheet (phone).
  * Spaces reorder via dnd-kit SortableRearrangeList with optimistic ordering.
  */
-import { isPurchaseUiHidden } from '../utils/accountPlatform.js';
+import { isPlansPageHidden } from '../utils/accountPlatform.js';
 import React, { useState, useCallback, useRef } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import Icon from '../Icons';
@@ -1410,7 +1410,7 @@ const SpacesPanel = ({
   const firstSpaceWithPages = orderedSpaces.find((space) => (space.assignedPages?.length || 0) > 0);
   const spacesExportTargetId = selectedSpaceId || activeSpaceId || expandedSpaceId || firstSpaceWithPages?.id || orderedSpaces[0]?.id || null;
   const spacesExportTarget = orderedSpaces.find((space) => space.id === spacesExportTargetId) || null;
-  const createSpaceLabel = canManageSpaces ? 'Create space' : (isPurchaseUiHidden() ? 'Creating spaces is part of the Pro plan' : 'Upgrade to Pro to create spaces');
+  const createSpaceLabel = canManageSpaces ? 'Create space' : (isPlansPageHidden() ? 'Creating spaces is part of the Pro plan' : 'Upgrade to Pro to create spaces');
   const exportSpaceLabel = spacesExportTarget ? `Export ${spacesExportTarget.name || 'space'}` : 'Create a space to export';
   const activeSpace = activeSpaceId ? orderedSpaces.find((space) => space.id === activeSpaceId) || null : null;
 

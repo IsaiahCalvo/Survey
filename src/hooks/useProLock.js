@@ -4,13 +4,16 @@
 import { useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../supabaseClient';
-import { buildBillingReturnUrl, openDeferredExternalDestination } from '../utils/accountPlatform';
+import { buildBillingReturnUrl, isPurchaseUiHidden, openDeferredExternalDestination } from '../utils/accountPlatform';
 import { blockForVisitor, blockIfProLocked, PRO_LOCK_FLAG } from '../utils/proLock.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { seePlansAction } from '../utils/surveyNeedsPro.js';
 import { showToast } from '../utils/toast.js';
 
 // Same checkout as the Pro card's button in Settings (StripeCheckout).
 export function startProCheckout() {
+  // The iPhone app has its own plans page, never this checkout (KAL-1087).
+  if (isPurchaseUiHidden()) { seePlansAction()?.onClick(); return; }
   // Claim the tab inside the click; one opened after the await is blocked.
   const tab = openDeferredExternalDestination();
   supabase.functions.invoke('create-checkout-session', {

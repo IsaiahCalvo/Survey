@@ -367,6 +367,16 @@ verify_jwt = false
 [functions.suite-entitlement]
 verify_jwt = false
 
+# Plans in the iPhone apps (KAL-1087). Browser-invoked and self-authenticating:
+# it must answer the CORS preflight before it checks the caller's Bearer token.
+[functions.apple-plan]
+verify_jwt = false
+
+# Apple's own notices about those plans. Apple sends no JWT: the body counts
+# only when it carries Apple's signature.
+[functions.apple-notices]
+verify_jwt = false
+
 # Agent sign-in. Agents carry no Supabase JWT; the function checks its own
 # device codes and agent tokens.
 [functions.agent-auth]

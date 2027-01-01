@@ -10,7 +10,7 @@
  */
 import { useSubscriptionLimits } from '../hooks/useSubscriptionLimits';
 import { useAuth } from '../contexts/AuthContext';
-import { isPurchaseUiHidden } from '../utils/accountPlatform';
+import { isPlansPageHidden } from '../utils/accountPlatform';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
 
 // Module scope so these keep stable component identity across UsageIndicator
@@ -192,7 +192,7 @@ const UsageIndicator = () => {
         Storage counts your documents, and survey photos and audio. Project photos and Walkthru files don’t count.
       </p>
 
-      {!isPurchaseUiHidden() && tier === 'free' && (storagePercentage >= 75 || projectsPercentage >= 75 || documentsPercentage >= 75) && (
+      {!isPlansPageHidden() && tier === 'free' && (storagePercentage >= 75 || projectsPercentage >= 75 || documentsPercentage >= 75) && (
         <div style={{
           marginTop: '12px',
           padding: '10px',

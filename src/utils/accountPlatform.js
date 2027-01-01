@@ -214,8 +214,9 @@ export const resolveSubscriptionQuery = async (query, timeoutMs = 10_000) => {
 };
 
 // Store review (App Store 3.1.1, Play payments policy): the Capacitor iOS and
-// Android apps must not sell or point to outside purchase flows, so checkout,
-// billing-portal and plan-picker UI renders only on web and Electron.
+// Android apps must not sell or point to outside purchase flows, so the web's
+// checkout, billing-portal and plan-picker UI renders only on web and Electron.
+// The iPhone app has a plans page of its own (isPlansPageHidden, below).
 // Returns 'ios' | 'android' | null.
 export const getNativeAppPlatform = (windowObject = (typeof window === 'undefined' ? null : window)) => {
   const cap = windowObject?.Capacitor;
@@ -230,10 +231,19 @@ export const isPurchaseUiHidden = (windowObject = (typeof window === 'undefined'
   getNativeAppPlatform(windowObject) !== null || isNativeShellLocation(windowObject?.location || null)
 );
 
-// A plan-limit message with its "upgrade" nudge. The native apps drop the
-// nudge: store rules forbid pointing people at purchases made outside the app.
+// The iPhone app sells plans in Settings > Subscription (KAL-1087), from the
+// moment the App Store has answered with them (src/mobile/phoneStore.js).
+let phonePlansOpen = false;
+export const setPhonePlansOpen = (open) => { phonePlansOpen = open === true; };
+
+/** Is there nowhere here to see the plans? "See plans" and "Upgrade" go by this. */
+export const isPlansPageHidden = (windowObject) => isPurchaseUiHidden(windowObject) && !phonePlansOpen;
+
+// A plan-limit message with its "upgrade" nudge. A phone app with no plans page
+// drops the nudge: store rules forbid pointing people at purchases made outside
+// the app.
 export const withUpgradeHint = (message, hint, windowObject) => (
-  isPurchaseUiHidden(windowObject) ? message : `${message} ${hint}`
+  isPlansPageHidden(windowObject) ? message : `${message} ${hint}`
 );
 
 // Both store apps hide Google sign-in. iOS: App Store 4.8 would require Sign

@@ -6,7 +6,7 @@
 // itself: the device already asked for a face, a finger or its PIN.
 //
 // The database holds the same rule: public.second_step_done()
-// (supabase/migrations/20261231120000_kal_1086_second_step_and_passkeys.sql).
+// (supabase/migrations, kal_1086_second_step_and_passkeys).
 //
 // One copy for the suite, byte for byte: supabase/functions/_shared/, Walkthru
 // and Plot carry it too. It must import nothing.

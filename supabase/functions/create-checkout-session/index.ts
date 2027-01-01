@@ -8,6 +8,7 @@ import { deleteStripeCustomer } from '../_shared/accountDeletion.ts';
 import { ensurePersistedStripeCustomer } from '../_shared/stripeCustomerPersistence.ts';
 import { isAgentSession, AGENT_REFUSED_MESSAGE } from '../_shared/agentSession.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
+import { APPLE_PLAN_MESSAGE } from '../_shared/applePlans.js';
 import { LOOKUP_KEYS } from '../_shared/suitePlans.js';
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
 
@@ -226,6 +227,11 @@ Deno.serve(async (req) => {
 
         const email = user.email?.trim().toLowerCase();
         const stored = await suiteCheckoutHistory(supabase, email);
+        if (!company && stored.liveApple) {
+            return new Response(JSON.stringify({ error: APPLE_PLAN_MESSAGE, code: 'apple_plan', portalUrl: null }), {
+                status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+        }
         const history = await stripeCheckoutHistory(stripe, email, customerId);
         const personalLive = subscription?.stripe_subscription_id
             && ['active', 'trialing', 'past_due'].includes(subscription.status);

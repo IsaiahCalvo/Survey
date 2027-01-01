@@ -14,6 +14,8 @@ import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
 import { useMSGraph } from '../contexts/MSGraphContext';
 import { getSupabaseSession, supabase } from '../supabaseClient';
 import StripeCheckout from './StripeCheckout';
+import PhonePlans from '../phonePlans/PhonePlans.jsx';
+import { hasPhoneStore, surveyPlansApi, phoneStore } from '../mobile/phoneStore.js';
 import BrowserSignInWait from './BrowserSignInWait.jsx';
 import { driveCall } from '../services/driveFilesClient.js';
 import { useProLock } from '../hooks/useProLock.js';
@@ -108,6 +110,12 @@ const PLAN_FEATURES = {
     'Admin console: coming soon',
     'Custom integrations',
   ],
+};
+
+// The iPhone app's plans page has less room, and names what sets each apart.
+const PHONE_PLAN_FEATURES = {
+  pro: ['Unlimited projects and documents', '10 GB storage', 'Survey tools, templates and Spaces', 'Excel and CSV export', 'Share and edit together live'],
+  suite: ['Survey Pro, Walkthru Pro and Plot', 'One plan for all three apps'],
 };
 
 /** A developer account has no list. The stores turn down words like "coming
@@ -329,6 +337,11 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   const [companySeat, setCompanySeat] = useState(null);
   const viaCompany = Boolean(companySeat?.paid)
     && subscription?.tier !== 'enterprise' && subscription?.tier !== 'developer';
+  // Apple bills this plan, so our billing page knows nothing of it (KAL-1087).
+  const billedByApple = String(subscription?.stripe_subscription_id ?? '').startsWith('apple:');
+  // The iPhone app's own plans page, for whoever may buy or change a plan there.
+  const [phonePlansApi] = useState(() => (hasPhoneStore() ? surveyPlansApi(supabase) : null));
+  const phonePlans = Boolean(phonePlansApi && user && !viaCompany && !['enterprise', 'developer'].includes(subscription?.tier));
   const [loadingSubscription, setLoadingSubscription] = useState(true);
   const [subscriptionError, setSubscriptionError] = useState('');
   const [billingPeriod, setBillingPeriod] = useState('monthly');
@@ -373,15 +386,32 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
     }
   }, [user, isEditing]);
 
-  // Fetch subscription data
-  const fetchSubscription = async () => {
+  // The plan by name, for the phone apps.
+  const nativePlanStatus = (
+    <div className="account-subscription-card" data-testid="native-plan-status" style={{ borderColor: 'var(--border-strong)' }}>
+      <div className="account-subscription-header">
+        <div className="account-plan-name">
+          {viaCompany
+            ? 'Enterprise plan'
+            : subscription?.tier
+              ? `${subscription.tier.charAt(0).toUpperCase()}${subscription.tier.slice(1)} plan`
+              : 'Free plan'}
+        </div>
+        <div style={{ color: 'var(--text-3)', fontSize: '13px' }}>{viaCompany ? `Through ${companySeat.name}` : 'Current plan'}</div>
+      </div>
+      <PlanFeatures tier={viaCompany ? 'enterprise' : subscription?.tier || 'free'} phoneApp />
+    </div>
+  );
+
+  // Fetch subscription data. `quiet` keeps the page as it is meanwhile.
+  const fetchSubscription = async ({ quiet = false } = {}) => {
     if (!user) {
       setLoadingSubscription(false);
       return;
     }
 
     const requestId = ++subscriptionRequestRef.current;
-    setLoadingSubscription(true);
+    if (!quiet) setLoadingSubscription(true);
     setSubscriptionError('');
     try {
       const request = supabase
@@ -442,7 +472,8 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   useEffect(() => {
     const handleFocus = () => {
       if (isOpen && user) {
-        fetchSubscription();
+        // The phone's plans page looks again by itself and must stay on screen.
+        fetchSubscription({ quiet: hasPhoneStore() });
       }
     };
 
@@ -681,7 +712,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
       }
       if (!(await askConfirm({
         title: 'Delete account?',
-        message: "This can't be undone. Your account and its data will be removed and you will be signed out.",
+        message: `This can't be undone. Your account and its data will be removed and you will be signed out.${billedByApple ? ' Apple keeps charging for your plan until you cancel it on your iPhone, in Settings, your name, Subscriptions.' : ''}`,
         confirmLabel: 'Delete account',
         danger: true,
       }))) return;
@@ -1207,7 +1238,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                 ) : subscriptionError ? (
                   <div role="alert" style={{ textAlign: 'center', padding: '20px', color: 'var(--text-3)', fontSize: '13px' }}>
                     <div>{subscriptionError}</div>
-                    <button type="button" className="account-btn-secondary" onClick={fetchSubscription} style={{ marginTop: 10 }}>
+                    <button type="button" className="account-btn-secondary" onClick={() => fetchSubscription()} style={{ marginTop: 10 }}>
                       Try again
                     </button>
                   </div>
@@ -1231,7 +1262,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                       </div>
                     )}
                     {(() => {
-                      if (!subscription || viaCompany) return null;
+                      if (!subscription || viaCompany || phonePlans) return null;
                       const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
                       const proName = holdsSuite ? 'Kal Voe Suite' : 'Pro';
                       let text = null;
@@ -1247,7 +1278,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                       } else if (subscription.status === 'trialing' && subscription.trial_ends_at) {
                         text = `${proName} trial. You won't be charged if you cancel before ${fmt(subscription.trial_ends_at)}.`;
                       } else if (subscription.status === 'past_due') {
-                        text = isPurchaseUiHidden()
+                        text = isPurchaseUiHidden() || billedByApple
                           ? 'Your last payment failed.'
                           : 'Your last payment failed. Update your card in Manage Billing & Payments.';
                       } else if (subscription.status === 'active' && subscription.metadata?.cancel_at) {
@@ -1263,12 +1294,13 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                       return (
                         <div style={{ color: 'var(--text-3)', fontSize: '12px', marginBottom: '14px' }}>
                           {text}
+                          {billedByApple && ' Billed by Apple: change or cancel it on your iPhone, in Settings, your name, Subscriptions.'}
                         </div>
                       );
                     })()}
 
                     {/* Manage Billing Button (for users with active subscriptions) */}
-                    {!isPurchaseUiHidden() && subscription && subscription.tier !== 'free' && subscription.stripe_customer_id && (
+                    {!isPurchaseUiHidden() && subscription && subscription.tier !== 'free' && subscription.stripe_customer_id && !billedByApple && (
                       <div style={{ textAlign: 'center', marginBottom: '16px' }}>
                         <button
                           onClick={async () => {
@@ -1333,22 +1365,21 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                       </div>
                     )}
 
-                    {/* Native iOS/Android apps show plan status only — no plan
-                        picker, prices or purchase buttons (store review). */}
+                    {/* The phone apps never show the web's plan picker, prices or
+                        checkout (store review). The iPhone app has its own plans
+                        page (KAL-1087); elsewhere the plan stands by name. */}
                     {isPurchaseUiHidden() ? (
-                      <div className="account-subscription-card" data-testid="native-plan-status" style={{ borderColor: 'var(--border-strong)' }}>
-                        <div className="account-subscription-header">
-                          <div className="account-plan-name">
-                            {viaCompany
-                              ? 'Enterprise plan'
-                              : subscription?.tier
-                                ? `${subscription.tier.charAt(0).toUpperCase()}${subscription.tier.slice(1)} plan`
-                                : 'Free plan'}
-                          </div>
-                          <div style={{ color: 'var(--text-3)', fontSize: '13px' }}>{viaCompany ? `Through ${companySeat.name}` : 'Current plan'}</div>
-                        </div>
-                        <PlanFeatures tier={viaCompany ? 'enterprise' : subscription?.tier || 'free'} phoneApp />
-                      </div>
+                      phonePlans ? (
+                        <PhonePlans
+                          app="survey"
+                          store={phoneStore}
+                          api={phonePlansApi}
+                          covered={subscription?.tier === 'pro'}
+                          features={PHONE_PLAN_FEATURES}
+                          current={nativePlanStatus}
+                          onChanged={() => { void fetchSubscription({ quiet: true }); void refreshSubscriptionTier(); }}
+                        />
+                      ) : nativePlanStatus
                     ) : (
                     <div className="account-subscription-grid">
                       {/* Free Plan */}

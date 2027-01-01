@@ -1,0 +1,67 @@
+/* The plans in the iPhone apps (KAL-1087). Only names every app has: the shared
+   greys, the app's own accent, the shared motion. */
+.phone-plans { display: flex; flex-direction: column; gap: 16px; font-family: var(--font-ui); color: var(--text-2); font-size: 13px; line-height: 18px; }
+.phone-plans > * { margin: 0; }
+
+.phone-plans__cycle { display: flex; justify-content: center; }
+.phone-plans__cycle .button-group > button { flex-direction: row; min-height: 44px; gap: 6px; padding: 0 16px; }
+.phone-plans__save { margin-left: 6px; padding: 2px 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-style: normal; font-weight: 600; }
+
+.phone-plans__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.phone-plans__card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; box-sizing: border-box; width: 100%; margin: 0; padding: 16px;
+  background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); border-radius: 10px;
+  font: inherit; text-align: left; cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out), border-color var(--motion-state) var(--ease-out), box-shadow var(--motion-state) var(--ease-out);
+}
+/* The picked plan wears a firmer line, drawn outside so nothing inside moves. */
+.phone-plans__card[data-on] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); cursor: default; }
+.phone-plans__card:active:not(:disabled) { background: var(--pressed); }
+.phone-plans__name { color: var(--text-1); font-size: 14px; font-weight: 600; }
+.phone-plans__price { color: var(--text-3); }
+.phone-plans__price b { margin-right: 2px; color: var(--text-1); font-size: 24px; font-weight: 700; line-height: 32px; letter-spacing: -0.02em; }
+.phone-plans__features { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.phone-plans__features > span { display: flex; gap: 8px; }
+.phone-plans__features > span::before { content: "•"; color: var(--accent); }
+
+/* Both ways to pay wear this one rule. Never add one for either alone. */
+.phone-plans__pay { display: flex; flex-direction: column; gap: 8px; }
+.phone-plans__buy {
+  box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: 0 16px;
+  background: var(--accent); color: var(--accent-text); border: 0; border-radius: 6px;
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+.phone-plans__buy:active:not(:disabled) { background: var(--accent-press); transition: none; }
+
+.phone-plans__terms { color: var(--text-3); font-size: 12px; line-height: 17px; }
+.phone-plans__said { color: var(--text-1); }
+.phone-plans__said.is-bad { color: var(--danger-text); }
+.phone-plans__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: -8px; }
+.phone-plans__quiet {
+  align-self: flex-start; min-height: 44px; margin: 0; padding: 0;
+  background: transparent; color: var(--text-2); border: 0; border-radius: 6px;
+  font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong); cursor: pointer;
+}
+/* The busy label is a box of its own, where an underline stops. */
+.phone-plans__quiet span { text-decoration: inherit; text-underline-offset: inherit; }
+.phone-plans__quiet.is-framed { align-self: stretch; padding: 0 16px; border: 1px solid var(--border-strong); color: var(--text-1); text-decoration: none; }
+.phone-plans__quiet:active:not(:disabled) { color: var(--text-1); }
+.phone-plans__quiet.is-framed:active:not(:disabled) { background: var(--pressed); }
+
+.phone-plans button:disabled { cursor: default; }
+.phone-plans button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+@media (hover: hover) {
+  .phone-plans__card:not([data-on]):not(:disabled):hover { background: var(--hover); }
+  .phone-plans__buy:not(:disabled):not(:active):hover { background: var(--accent-light); }
+  .phone-plans__quiet:not(:disabled):hover { color: var(--text-1); }
+  .phone-plans__quiet.is-framed:not(:disabled):not(:active):hover { background: var(--hover); }
+}
+
+/* Grey shapes of the real ones' size while the store answers. */
+.phone-plans__bone { min-height: 188px; border-radius: 10px; background: var(--surface-3); opacity: 0.6; }
+.phone-plans__bone--cycle { align-self: center; width: 232px; min-height: 46px; border-radius: 6px; }
+.phone-plans__bone--button { min-height: 44px; border-radius: 6px; }
+.phone-plans__bone--button + .phone-plans__bone--button { margin-top: -8px; }
+.phone-plans__heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
