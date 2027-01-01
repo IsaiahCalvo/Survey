@@ -113,6 +113,34 @@ and it works everywhere", as Google, Microsoft and Adobe do it.
   has no address bar and goes direct.
 - Never build a second sign-in form, account table or account list.
 
+### Passkeys, two-step sign-in and the bot check
+
+Owner, 2026-12-31 (KAL-1086).
+
+- **Sign-in and security** (`accounts.kalvoe.com/security`) is the one place to
+  add or remove a passkey and to turn two-step sign-in on or off. Each app's
+  Settings has one row for it, "Passkeys and two-step sign-in", with Manage.
+- **Two-step sign-in:** after the password (or Google, or Microsoft) the person
+  enters a code from an authenticator app. Until then the sign-in is nobody's:
+  the database, files, live updates and server functions refuse it, and every
+  app reads it as signed out. The rule is one file, `secondStep.js`. Every new
+  server route that reads a token asks it too. One recovery code, shown once,
+  gets in after a lost phone and turns the second step off.
+- **A passkey** is a whole sign-in by itself. It belongs to kalvoe.com, so only
+  the accounts page asks for one. The desktop and phone apps open
+  `accounts.kalvoe.com/passkey` in the person's browser and get the sign-in
+  back locked (`passkeyHandOver.js`). Never change the server's
+  `webauthn_rp_id`: it ends every passkey there is.
+- **The bot check** is Cloudflare's, on one page, `accounts.kalvoe.com/check`.
+  A call to the sign-in server goes through `withHumanCheck()`
+  (`humanCheck.js`): only when the server answers `captcha_failed` does the
+  check run, out of sight unless Cloudflare wants a press, and the call goes
+  again with the pass. Any new sign-in, sign-up, reset or guest call does the
+  same, or it breaks the day the check is turned on.
+- Survey holds the source of all three files (`src/utils/`). Walkthru and Plot
+  carry them byte for byte.
+- An agent never adds a passkey or a second step to a real person's account.
+
 ## Standing rules
 
 - Each app can be bought and used alone. Every app works offline and syncs
@@ -1069,6 +1097,7 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Share (with Export) | Lucide `share-2`: three dots joined by two lines | Built | Built | `share` in `src/shell/icons.ts` |
 | Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button is `panelRight` |
 | Toolbars | A window with its bar at the top | `ToolbarsGlyph` in `src/components/ToolbarsMenu.jsx` | Survey's own | `toolbars` in `src/shell/icons.ts` |
+| Passkey | Lucide `key-round`: a key | `passkey` in `src/Icons.jsx` | Survey's own | `passkey` in `src/shell/suite-icons.ts` |
 | Text alignment | Nine dots, with the spot in force in the accent (none when the picked marks differ) | `TextAlignGlyph` in `src/components/TextAlignGrid.jsx` | Survey's own | `src/shell/text-align-card.ts` |
 | Arrange: what sits over what on the page | Two overlapping boxes, one brought to the front (Lucide `bring-to-front`). Never the Layers stack, which means Layers and Move to layer | `arrange` in `src/Icons.jsx`, on the mark menu | Survey's own | `bringFront` in `src/shell/menu-icons.ts` |
 | Pages | An open book | `pages` in `src/Icons.jsx` | Survey's own | `pages` in `src/shell/icons.ts` |
