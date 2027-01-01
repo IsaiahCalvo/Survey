@@ -501,7 +501,15 @@ jobs:
         run: |
           set -o pipefail
           m() { maestro --device "$UDID" test --format junit --output "$OUT/report.xml" --test-output-dir "$OUT" .github/native-flows/ios-signed-in.yaml 2>&1 | tee "$OUT/maestro-run.log"; }
-          m || { grep -q 'driver not ready in time' "$OUT/maestro-run.log" && m; }
+          m && exit 0
+          grep -q 'driver not ready in time' "$OUT/maestro-run.log" && m && exit 0
+          # Say in the log what was on the screen: its words, and a small picture as text.
+          maestro --device "$UDID" hierarchy 2>/dev/null | sed -n '/^{/,$p' | jq -r '.. | .attributes? // empty | select((.text // "") + (.accessibilityText // "") != "") | "\(.bounds) \(.text // "") \(.accessibilityText // "")"' 2>/dev/null | sort -u | head -80 || true
+          xcrun simctl io "$UDID" screenshot "$OUT/end.png" > /dev/null 2>&1 || true
+          sips -Z 620 -s format jpeg -s formatOptions 35 "$OUT/end.png" --out "$OUT/end.jpg" > /dev/null 2>&1 || true
+          echo "== picture end.jpg in base64"; base64 -i "$OUT/end.jpg" | tr -d '\n' | fold -w 8000; echo
+          docker ps -a --format '{{.Names}} {{.Status}}' || true
+          exit 1
       - name: Relaunch with the API stopped (offline)
         run: |
           docker ps -q | xargs docker pause
