@@ -12,6 +12,8 @@
  * Tests: tests/accessRows.test.mjs.
  */
 
+import { dateWords, daysApart } from '../utils/dateWords.js';
+
 const norm = (v) => String(v || '').trim().toLowerCase();
 
 /** Invites that are still open: not accepted, not revoked, not expired. */
@@ -142,10 +144,10 @@ export function openedLabel(iso, now = Date.now()) {
   if (mins < 60) return `Opened ${mins} min${mins === 1 ? '' : 's'} ago`;
   const hours = Math.floor(mins / 60);
   if (hours < 24) return `Opened ${hours} hour${hours === 1 ? '' : 's'} ago`;
-  const days = Math.floor(hours / 24);
-  if (days === 1) return 'Opened yesterday';
+  const days = daysApart(ms, now);
+  if (days <= 1) return 'Opened yesterday';
   if (days < 30) return `Opened ${days} days ago`;
-  return `Opened ${new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  return `Opened ${dateWords(new Date(ms), undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
 }
 
 /** The personal message on an email invite: plain text, at most 500
