@@ -8,6 +8,7 @@ import { useContext, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import MotionPresence from '../components/MotionPresence.jsx';
 import { useMoreBelow } from '../hooks/useMoreBelow.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 import { PhoneSheetSlot } from './phoneSheetSlot.js';
 import '../components/PageGridSettings.css';
 import './SheetForm.css';
@@ -81,8 +82,10 @@ function Takeover({ children, ...closing }) {
   return <div ref={ref} className="mobile-tool-sheet__takeover" {...closing}>{children}</div>;
 }
 
-/** Choices of one setting, in the drawer's own place until Done (PhoneSheet). */
-export function SheetTakeover({ open, children }) {
+/** Choices of one setting, in the drawer's own place until Done (PhoneSheet).
+    Android's Back is that Done (`onBack`), never the whole drawer. */
+export function SheetTakeover({ open, onBack, children }) {
+  useBackLayer(open, onBack);
   const slot = useContext(PhoneSheetSlot);
   const take = slot?.take;
   useEffect(() => {

@@ -75,7 +75,7 @@ export default function HyperlinkSheet({
           <SheetButton kind="main" disabled={!ready} data-hyperlink-submit="" onClick={onSubmit}>{action}</SheetButton>
         </SheetActions>
       </div>
-      <SheetTakeover open={picking}>
+      <SheetTakeover open={picking} onBack={() => setPicking(false)}>
         <SheetColorPicker
           insideSelector=".mobile-tool-sheet"
           config={{ title: 'Color', color, opacity: 1, showOpacity: false, firstPreset: 'none', onChange: (hex) => onColor(hex) }}

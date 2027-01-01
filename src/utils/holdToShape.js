@@ -5,6 +5,10 @@ import { readShape } from './shapeReader.js';
 export const SMART_INK_HOLD_MS = 450;
 /** How far (screen px) the pen may drift while resting. */
 export const SMART_INK_STILL_PX = 6;
+/** The rest is looked at this often, so a busy phone shows. */
+const LOOK_MS = 75;
+/** A look that comes this late means the app was too busy to see the pen. */
+const LATE_MS = 50;
 
 /**
  * Watches one pen stroke for a rest. Call `move` with each screen point and
@@ -14,19 +18,30 @@ export const SMART_INK_STILL_PX = 6;
  *
  * The pen rests while it stays within SMART_INK_STILL_PX of where it is now,
  * so a hand's shake does not start the wait again.
+ *
+ * Time in which the app was too busy to look does not count as rest: the pen
+ * may have moved on or lifted, with that news still waiting its turn. A quick
+ * line on a slow phone turned into a Line shape that way.
  */
 export function createHoldWatch(onRest) {
   let trail = []; // where the pen has been, newest last, as far back as a rest looks
   let timer = 0;
+  let due = 0; // when the next look should come
   let spent = null; // the rest that made no shape
   const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < SMART_INK_STILL_PX;
+  const look = (wait) => {
+    due = Date.now() + Math.min(wait, LOOK_MS);
+    timer = setTimeout(check, Math.min(wait, LOOK_MS));
+  };
   const check = () => {
     timer = 0;
+    const late = Date.now() - due;
+    if (late > LATE_MS) for (const at of trail) at.t += late;
     const last = trail[trail.length - 1];
     let since = last.t;
     for (let i = trail.length - 1; i >= 0 && near(trail[i], last); i -= 1) since = trail[i].t;
     const left = SMART_INK_HOLD_MS - (Date.now() - since);
-    if (left > 0) timer = setTimeout(check, left);
+    if (left > 0) look(left);
     else if (!onRest()) { spent = last; trail = []; }
   };
   return {
@@ -38,7 +53,7 @@ export function createHoldWatch(onRest) {
       let old = 0;
       while (old < trail.length - 1 && trail[old + 1].t <= at.t - SMART_INK_HOLD_MS) old += 1;
       if (old) trail.splice(0, old);
-      if (!timer) timer = setTimeout(check, SMART_INK_HOLD_MS);
+      if (!timer) look(SMART_INK_HOLD_MS);
     },
     stop() {
       clearTimeout(timer);

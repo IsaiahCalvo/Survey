@@ -87,6 +87,7 @@ export default function MeasureScaleSheet({
 }) {
   const [tab, setTab] = useState('scale');
   const [making, setMaking] = useState(false);
+  const doneMaking = () => { setMaking(false); if (!scale) custom.turnOff(); };
   const title = markMode === 'edit' ? 'Edit scale' : markMode ? 'Add scale' : 'Page scale';
   const own = Boolean(markMode); // the scale typed here is the drawer's whole job
   // A recent scale that is already a cell below, or one of your own, is not told twice.
@@ -212,11 +213,11 @@ export default function MeasureScaleSheet({
           <SheetButton kind="main" type="submit" data-measure-apply="true" disabled={!scale}>{markMode === 'edit' ? 'Save' : markMode ? 'Add' : 'Apply'}</SheetButton>
         </SheetActions>
       </form>
-      <SheetTakeover open={making}>
+      <SheetTakeover open={making} onBack={doneMaking}>
         <div className="mobile-sheet-picker">
           <header className="mobile-sheet-picker__header">
             <strong>Custom scale</strong>
-            <button type="button" onClick={() => { setMaking(false); if (!scale) custom.turnOff(); }}>Done</button>
+            <button type="button" onClick={doneMaking}>Done</button>
           </header>
           <div className="sheet-form scale-sheet__own" data-measure-custom-row="true">
             <CustomScale custom={custom} />

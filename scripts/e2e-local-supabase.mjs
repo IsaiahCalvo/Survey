@@ -39,6 +39,7 @@ import {
 } from '../tests/e2e-signed-in/accounts.mjs';
 import { E2E_R2, E2E_R2_SERVER_ENDPOINT, startE2eMinio, stopE2eMinio } from './e2e-minio.mjs';
 import { AI_NOTICE_VERSION, termsAcceptance } from '../src/legal/legalVersions.js';
+import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STACK_DIR = path.resolve(ROOT, process.env.E2E_STACK_DIR || '.e2e/supabase-stack');
@@ -405,6 +406,16 @@ export async function seed({ url, anonKey, serviceKey }) {
     tester_emails: [E2E_ACCOUNTS.owner.email],
     description: 'Seeded by scripts/e2e-local-supabase.mjs',
   }, { onConflict: 'key' }));
+  // A new database has every flag off, so a phone walk saw an app nobody has:
+  // the old blue look, no Library tab. The walks on a phone turn on what is on
+  // for everyone (KAL-1018).
+  if (process.env.E2E_FLAGS_AS_LIVE === '1') {
+    const released = Object.entries(FEATURE_FLAGS).filter(([, flag]) => flag.stage === 'rollout' && flag.defaultOn);
+    await must('released flags', admin.from('feature_flags').upsert(
+      released.map(([key]) => ({ key, mode: 'on' })), { onConflict: 'key' },
+    ));
+    log(`released flags on: ${released.length}`);
+  }
 
   await seedSurvey({ admin, url, anonKey, ownerId, pdfBytes });
 

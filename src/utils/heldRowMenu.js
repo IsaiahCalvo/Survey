@@ -15,7 +15,7 @@
  * tests/heldRowMenu.test.mjs fails a list row that has a right-click menu and
  * neither this mark, a button for the menu, nor a hold of its own.
  */
-import { createLongPressTracker } from './touchLongPress.js';
+import { createLongPressTracker, startHold } from './touchLongPress.js';
 import { textEntryFieldOf } from './listContextMenu.js';
 import { HELD_ROW_EVENT } from './nativeContextMenuGuard.js';
 import { swallowRestOfPress } from '../components/dismissRules.js';
@@ -42,8 +42,7 @@ export function installHeldRowMenu(win = typeof window !== 'undefined' ? window 
   let opened = false;
 
   const tracker = createLongPressTracker({
-    setTimer: (fn, ms) => win.setTimeout(fn, ms),
-    clearTimer: (id) => win.clearTimeout(id),
+    setTimer: (fn, ms) => startHold(fn, ms, win),
     slopPx: 7,
     onFire: ({ x, y }) => {
       const held = press;

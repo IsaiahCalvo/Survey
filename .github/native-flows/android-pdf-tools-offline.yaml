@@ -3,7 +3,10 @@
 appId: com.kalvoe.survey
 name: android-pdf-tools-offline
 ---
-- tapOn: ".*E2E Sample Drawing.*"
+# The row's name, not its three dots: Android reads the file's name out on them too.
+- tapOn:
+    text: ".*E2E Sample Drawing.*"
+    rightOf: "More"
 - tapOn:
     text: "Open file"
     optional: true

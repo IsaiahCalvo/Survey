@@ -32,13 +32,16 @@ export function heldTab({ activatorEvent, delta }, liftedFor, lift = TAB_LIFT_MS
 export function useHeldTab(lift = TAB_LIFT_MS) {
   const at = useRef(0);
   const ended = useRef(true);
+  const left = useRef(0);
   const lifted = useCallback((event, onEnd) => {
     at.current = performance.now();
     ended.current = false;
+    left.current = 0;
     if (!onEnd || !event?.activatorEvent?.type?.startsWith('touch')) return;
     const { active, activatorEvent } = event;
     const box = activatorEvent.target?.closest?.('[aria-roledescription]')?.getBoundingClientRect?.() ?? null;
-    const done = ({ type }) => {
+    const done = ({ type, timeStamp }) => {
+      left.current = timeStamp;
       window.removeEventListener('touchend', done, true);
       window.removeEventListener('touchcancel', done, true);
       // After the library's own handler, which hears the same event.
@@ -52,7 +55,11 @@ export function useHeldTab(lift = TAB_LIFT_MS) {
   }, []);
   const meant = useCallback((event) => {
     ended.current = true;
-    return heldTab(event, performance.now() - at.current, lift);
+    // When the finger really left: a busy app hears of it late, and a tap
+    // would pass for a hold.
+    const start = event.activatorEvent?.timeStamp;
+    const liftedFor = left.current > start && start > 0 ? left.current - start - lift : performance.now() - at.current;
+    return heldTab(event, liftedFor, lift);
   }, [lift]);
   return { lifted, meant };
 }

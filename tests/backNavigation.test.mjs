@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import {
   backLayerCount, closeTopBackLayer, nativeBackAction, pushBackLayer, resetBackNavigationForTests,
 } from '../src/utils/backNavigation.js';
@@ -315,4 +315,15 @@ test('a document opened from a project: Back leaves the document, not the projec
   await settle();
   assert.deepEqual(closed, ['document']);
   resetBackNavigationForTests();
+});
+
+test('a page inside a phone drawer goes back one step, not out of the drawer', () => {
+  const read = (file) => readFileSync(new URL(`../src/mobile/${file}`, import.meta.url), 'utf8');
+  for (const file of readdirSync(new URL('../src/mobile/', import.meta.url)).filter((f) => f.endsWith('.jsx'))) {
+    const uses = read(file).match(/<SheetTakeover\b[^\n]*/g) || [];
+    for (const use of uses) assert.match(use, /<SheetTakeover open=\{\w+\} onBack=\{/, `${file}: ${use}`);
+  }
+  assert.match(read('SheetForm.jsx'), /useBackLayer\(open, onBack\)/);
+  // The tool settings hold the color picker and the counts themselves.
+  assert.match(read('ToolDrawer.jsx'), /useBackLayer\(away, \(\) => \{ setColorPicker\(null\); setCountsOpen\(false\); \}\)/);
 });

@@ -14,6 +14,7 @@ import {
   signatureFontReady,
   typedSignature,
 } from '../signature/signaturePicture.js';
+import { useBackLayer } from '../utils/backNavigation.js';
 import PhoneSheet from './PhoneSheet.jsx';
 import SheetColorPicker from './SheetColorPicker.jsx';
 import { SheetPlainSwatches, SheetRow, SheetScaleSlider, SheetSection, SheetSegmented, SheetSizeField } from './MobileToolSheetControls.jsx';
@@ -45,6 +46,7 @@ function AddSignature({ userName, onSave, onBack }) {
   const [text, setText] = useState(userName);
   const [title, setTitle] = useState('');
   const drawing = how === 'draw';
+  useBackLayer(picking, () => setPicking(false));
   const ready = drawing ? strokes.some((s) => s.length) : Boolean(text.trim());
   const saving = useRef(false);
   const save = async () => {
@@ -157,7 +159,7 @@ export default function SignatureSheet({ open, items, onPick, onRemove, onAdd, o
           </SheetButton>
         </SheetActions>
       </div>
-      <SheetTakeover open={adding}>
+      <SheetTakeover open={adding} onBack={() => setAdding(false)}>
         <AddSignature userName={userName} onBack={() => setAdding(false)} onSave={(row) => { if (onAdd(row)) setAdding(false); }} />
       </SheetTakeover>
     </PhoneSheet>

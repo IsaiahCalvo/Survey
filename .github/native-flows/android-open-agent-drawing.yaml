@@ -11,7 +11,10 @@ name: android-open-agent-drawing
 - extendedWaitUntil:
     visible: ".*E2E Survey Agent Drawing.*"
     timeout: 60000
-- tapOn: ".*E2E Survey Agent Drawing.*"
+# The row's name, not its three dots: Android reads the file's name out on them too.
+- tapOn:
+    text: ".*E2E Survey Agent Drawing.*"
+    rightOf: "More"
 - tapOn:
     text: "Open file"
     optional: true

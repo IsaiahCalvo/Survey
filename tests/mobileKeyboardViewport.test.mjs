@@ -589,6 +589,59 @@ test('turned while typing: the field is looked for again once its sheet has its 
   controller.dispose();
 });
 
+test('a chat box that gets smaller when a message is sent keeps standing on the keys (KAL-1018)', () => {
+  const phone = createFakePhone();
+  const { win } = phone;
+  const vars = new Map();
+  const bottom = PHONE_H - 62;
+  let footH = 300; // six photos and two lines
+  const foot = {
+    style: {}, isConnected: true, parentElement: null,
+    hasAttribute: () => true,
+    closest: (selector) => (selector === '[data-mobile-sheet]' ? sheet : base),
+    getBoundingClientRect: () => ({ top: bottom - footH + shift(), bottom: bottom + shift(), height: footH }),
+  };
+  const shift = () => parseFloat(String(foot.style.translate || '0 0').split(' ')[1]) || 0;
+  const list = {
+    scrollTop: 0, scrollHeight: 900, children: [],
+    get clientHeight() { return bottom - footH - 100; },
+    getBoundingClientRect: () => ({ top: 100, bottom: bottom - footH, height: bottom - footH - 100 }),
+    style: { setProperty: (k, v) => vars.set(k, v), removeProperty: (k) => vars.delete(k) },
+    setAttribute() {}, removeAttribute() {},
+  };
+  const base = { children: [foot] };
+  base.parentElement = { children: [list, base] };
+  const sheet = { style: {}, children: [], hasAttribute: () => false, getClientRects: () => [1] };
+  const field = {
+    nodeType: 1, tagName: 'TEXTAREA', parentElement: foot,
+    closest: (selector) => (selector.startsWith('[data-keyboard-lift]') ? foot : null),
+    getAttribute: () => null,
+    getBoundingClientRect: () => ({ top: bottom - 90 + shift(), bottom: bottom - 50 + shift(), height: 40 }),
+  };
+  field.ownerDocument = win.document;
+  win.document.activeElement = field;
+  win.document.querySelectorAll = () => [];
+  win.getComputedStyle = (el) => ({ overflowY: el === list ? 'auto' : 'visible', translate: el === foot ? foot.style.translate : '' });
+  let resized = null;
+  win.ResizeObserver = class {
+    constructor(fn) { resized = fn; }
+    observe(el) { assert.equal(el, foot); }
+    disconnect() {}
+  };
+  const controller = createKeyboardViewportController({ window: win, root: phone.root });
+  phone.raiseKeyboard();
+  const lifted = `0 -${KEYBOARD_H - 62 + 8}px`;
+  assert.equal(foot.style.translate, lifted);
+  assert.equal(vars.get('--keyboard-room-hold'), 'none', 'the list may grow into what the box leaves');
+  const room = vars.get('--keyboard-room');
+
+  footH = 100; // sent: no input event says so
+  resized();
+  assert.equal(foot.style.translate, lifted);
+  assert.equal(vars.get('--keyboard-room'), room);
+  controller.dispose();
+});
+
 test('isAppleTouchWebKit: iPhone, iPad and iPadOS desktop mode only', () => {
   assert.equal(isAppleTouchWebKit({ navigator: { userAgent: IPHONE_UA } }), true);
   assert.equal(isAppleTouchWebKit({ navigator: { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', maxTouchPoints: 5 } }), true);

@@ -48,7 +48,7 @@ export default function StickyNoteSheet({ open, mode, title, readOnly, text, onT
           </SheetActions>
         )}
       </div>
-      <SheetTakeover open={picking}>
+      <SheetTakeover open={picking} onBack={() => setPicking(false)}>
         <SheetColorPicker
           insideSelector=".mobile-tool-sheet"
           config={{ title: 'Color', color, opacity: 1, showOpacity: false, firstPreset: 'none', onChange: (hex) => onColor(hex.toUpperCase()) }}

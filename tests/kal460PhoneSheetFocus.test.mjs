@@ -35,7 +35,11 @@ test('Back in the phone Survey panel steps back inside it before it shuts (KAL-1
   const rail = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');
   assert.match(rail, /if \(!surveySheetStepBackRef\.current\?\.\(\)\) requestSurveySheetClose\(\)/);
   const step = rail.slice(rail.indexOf('surveySheetStepBackRef.current = () => {'));
-  assert.match(step.slice(0, 800), /categorySelectModeActive[\s\S]*itemSelectModeActive[\s\S]*isMobileTemplateSwitching[\s\S]*closeTemplateSwitcher\(\)[\s\S]*!mobileAccordionOpen\) return false;[\s\S]*collapseMobileAccordion\(\)/);
+  // The agent: its camera first, then its chat.
+  assert.match(step.slice(0, 200), /surveyAgentView === 'chat'\) \{\s*if \(!surveyAgentStepBackRef\.current\?\.\(\)\) hideSurveyAgentChat\(\);\s*return true;/);
+  const agent = readFileSync(new URL('../src/components/SurveyAgentPanel.jsx', import.meta.url), 'utf8');
+  assert.match(agent, /if \(!inSight\) cameraRef\.current\?\.cancel\(\)/);
+  assert.match(step.slice(0, 1000), /categorySelectModeActive[\s\S]*itemSelectModeActive[\s\S]*isMobileTemplateSwitching[\s\S]*closeTemplateSwitcher\(\)[\s\S]*!mobileAccordionOpen\) return false;[\s\S]*collapseMobileAccordion\(\)/);
 });
 
 test('Back ends Select in a phone list before it shuts the sheet (KAL-1018)', () => {
@@ -44,4 +48,7 @@ test('Back ends Select in a phone list before it shuts the sheet (KAL-1018)', ()
   assert.match(read('PDFSidebar.jsx'), /isActive=\{activeTab === 'pages' && !isCollapsed\}/);
   assert.match(read('markLibrary/MarkLibraryPanel.jsx'), /useBackLayer\(phone && isActive && selectMode,/);
   assert.match(read('projectItems/ProjectItemsPanel.jsx'), /usePhoneBackLayer\(selecting,/);
+  // Bookmarks: the open line first, its words kept, then Edit.
+  assert.match(read('sidebar/BookmarksPanel.jsx'), /useBackLayer\(mobileMode && isActive && isEditMode, [\s\S]{0,80}useBackLayer\(mobileMode && isActive && Boolean\(showCreateMenu/);
+  assert.match(read('PDFSidebar.jsx'), /isActive=\{activeTab === 'bookmarks' && !isCollapsed\}/);
 });

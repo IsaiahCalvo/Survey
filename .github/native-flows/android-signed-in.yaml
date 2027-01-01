@@ -55,7 +55,10 @@ name: android-signed-in
 - extendedWaitUntil:
     visible: ".*E2E Sample Drawing.*"
     timeout: 30000
-- tapOn: ".*E2E Sample Drawing.*"
+# The row's name, not its three dots: Android reads the file's name out on them too.
+- tapOn:
+    text: ".*E2E Sample Drawing.*"
+    rightOf: "More"
 # On a phone, tapping the row opens the document straight away.
 - tapOn:
     text: "Open file"
@@ -152,7 +155,9 @@ name: android-signed-in
 - extendedWaitUntil:
     visible: ".*E2E Sample Drawing.*"
     timeout: 60000
-- tapOn: ".*E2E Sample Drawing.*"
+- tapOn:
+    text: ".*E2E Sample Drawing.*"
+    rightOf: "More"
 - tapOn:
     text: "Open file"
     optional: true
