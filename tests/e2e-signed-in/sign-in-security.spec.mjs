@@ -200,6 +200,7 @@ async function serverWantsHuman(page, key) {
   page.on('console', (message) => console.log(`[page] ${message.type()} ${message.text()}`));
   page.on('requestfailed', (request) => console.log(`[page] lost ${request.url().slice(0, 120)} ${request.failure()?.errorText}`));
   page.on('response', (answer) => { if (/accounts\.kalvoe|challenges/.test(answer.url())) console.log(`[page] ${answer.status()} ${answer.url().slice(0, 120)}`); });
+  await page.route(/^https:\/\/([\w-]+\.)*challenges\.cloudflare\.com\//, (route) => route.continue());
   const passes = [];
   await page.route('**/auth/v1/token?grant_type=password', async (route) => {
     const pass = route.request().postDataJSON()?.gotrue_meta_security?.captcha_token;
