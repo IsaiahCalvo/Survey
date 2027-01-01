@@ -14,6 +14,7 @@ import { createSurveyAgentToolbox } from '../src/agent/surveyAgentTools.js';
 import { runSurveyAgentTurn } from '../src/agent/surveyAgentClient.js';
 import { evalProblems, memoryBridge } from './surveyAgentEvalShared.mjs';
 import { isRejectedToolCall, restAfterRefusal } from '../supabase/functions/_shared/surveyAgentModels.js';
+import { chatBodyFor, refusesTemperature } from '../supabase/functions/_shared/aiCredit.js';
 import {
   SURVEY_AGENT_DEFAULT_PROVIDER,
   SURVEY_AGENT_LIMITS,
@@ -41,10 +42,20 @@ const fixturePath = process.env.SURVEY_AGENT_EVAL_FIXTURE
 const fixture = JSON.parse(await readFile(fixturePath, 'utf8'));
 // Dollars per million tokens (in, out), for the cost column. Groq list
 // prices, October 2026; a model not listed shows tokens only.
+// OpenAI list prices checked 2026-12-01 (reasoning tokens bill as output).
 const PRICES = {
   'openai/gpt-oss-120b': [0.15, 0.60],
   'openai/gpt-oss-20b': [0.075, 0.30],
+  'gpt-4.1-mini': [0.40, 1.60],
+  'gpt-6-luna': [0.10, 0.50],
+  'gpt-5.6-luna': [0.20, 1.20],
+  'gpt-5.4-mini': [0.75, 4.50],
+  'gpt-6.1-terra': [1.00, 5.00],
 };
+const onOpenAi = /api\.openai\.com/.test(baseUrl);
+// OpenAI's thinking models only call tools on Chat Completions with
+// reasoning effort none; SURVEY_AGENT_REASONING tries others.
+const reasoningFor = (m) => (onOpenAi && /^(gpt-5|gpt-6|o\d)/.test(m) ? (process.env.SURVEY_AGENT_REASONING || 'none') : null);
 let model = models[0];
 const usage = { in: 0, out: 0 };
 // Time spent waiting out the provider's per-minute cap (Groq's free tier
@@ -72,24 +83,27 @@ async function call(payload) {
   if (functionUrl) return callFunction(payload);
   const clean = sanitizeAgentMessages(payload.messages);
   if (clean.error) throw new Error(`invalid conversation: ${clean.error}`);
-  const body = JSON.stringify({
+  const request = {
     model,
     messages: [{ role: 'system', content: SURVEY_AGENT_SYSTEM_PROMPT }, ...clean.messages],
     tools: buildSurveyAgentTools(payload.answer_values),
     tool_choice: 'auto',
     temperature: 0.2,
     max_tokens: SURVEY_AGENT_LIMITS.maxOutputTokens,
-  });
+  };
+  const effort = reasoningFor(model);
+  if (effort) request.reasoning_effort = effort;
   let res;
   let askedAgain = false;
   for (;;) {
     res = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body,
+      body: JSON.stringify(onOpenAi ? chatBodyFor('openai', request) : request),
     });
     if (res.ok) break;
     const text = await res.text();
+    if ('temperature' in request && refusesTemperature(res.status, text)) { delete request.temperature; continue; }
     // Same as the survey-agent function: a tool call that did not fit its
     // schema is asked for once more.
     if (!askedAgain && isRejectedToolCall(res.status, text)) { askedAgain = true; continue; }
