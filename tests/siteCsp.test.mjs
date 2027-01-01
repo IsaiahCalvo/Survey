@@ -38,7 +38,8 @@ const SITE_PAGES = [
     const rel = path.relative(root, file).split(path.sep).join('/').replace(/^public\//, '');
     return { file, url: `/${rel.replace(/(^|\/)index\.html$/, '$1').replace(/\/$/, '')}` };
   })
-  .filter(({ url }) => url !== '/' && !/^\/google[0-9a-f]+\.html$/.test(url));
+  // The bot check has a policy of its own on the accounts page (functions/_middleware.js).
+  .filter(({ url }) => url !== '/' && url !== '/human-check.html' && !/^\/google[0-9a-f]+\.html$/.test(url));
 
 test('there are two full policies: the app one and the site one', () => {
   assert.ok(appRule, 'app policy');
