@@ -31,11 +31,7 @@ async function addPasskeyDevice(page) {
   } });
 }
 
-const shoot = async (page, name) => {
-  await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true });
-  const small = await page.screenshot({ type: 'jpeg', quality: 45 });
-  console.log(`PICTURE ${name} ${small.toString('base64')}`);
-};
+const shoot = (page, name) => page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true });
 
 async function fillIn(page, person) {
   await page.getByLabel('Email').fill(person.email);
@@ -187,20 +183,18 @@ test('a desktop app gets its passkey sign-in back from the browser', async ({ pa
   await expect(page.getByRole('heading', { name: 'Open this from the app' })).toBeVisible();
 });
 
-// Cloudflare's own test keys: one always passes, one always wants a press.
-const KEYS = { pass: '1x00000000000000000000BB', press: '3x00000000000000000000FF' };
 const file = (name) => fs.readFileSync(new URL(`../../public/${name}`, import.meta.url), 'utf8');
 
-async function serverWantsHuman(page, key) {
-  await page.route('https://accounts.kalvoe.com/check?*', (route) => route.fulfill({ contentType: 'text/html', body: file('human-check.html') }));
-  await page.route('https://accounts.kalvoe.com/human-check.css', (route) => route.fulfill({ contentType: 'text/css', body: file('human-check.css') }));
-  await page.route('https://accounts.kalvoe.com/human-check.js', (route) => route.fulfill({
-    contentType: 'text/javascript', body: file('human-check.js').replace(/0x4[\w-]+/, key).replace("var ours = /^(", 'var ours = /^(http:\\/\\/localhost:5199|'),
-  }));
-  page.on('console', (message) => console.log(`[page] ${message.type()} ${message.text()}`));
-  page.on('requestfailed', (request) => console.log(`[page] lost ${request.url().slice(0, 120)} ${request.failure()?.errorText}`));
-  page.on('response', (answer) => { if (/accounts\.kalvoe|challenges/.test(answer.url())) console.log(`[page] ${answer.status()} ${answer.url().slice(0, 120)}`); });
-  await page.route(/^https:\/\/([\w-]+\.)*challenges\.cloudflare\.com\//, (route) => route.continue());
+// Our check page with a stand-in for Cloudflare's script, since the suite never
+// calls out. Against Cloudflare's own test keys it passed on 2027-01-01.
+async function serverWantsHuman(page, wants) {
+  const serve = (address, contentType, body) => page.route(address, (route) => route.fulfill({ contentType, body }));
+  await serve('https://accounts.kalvoe.com/check?*', 'text/html', file('human-check.html'));
+  await serve('https://accounts.kalvoe.com/human-check.css', 'text/css', file('human-check.css'));
+  await serve('https://accounts.kalvoe.com/human-check.js', 'text/javascript',
+    file('human-check.js').replace('var ours = /^(', 'var ours = /^(http:\\/\\/localhost:5199|'));
+  await serve('https://challenges.cloudflare.com/turnstile/v0/api.js?*', 'text/javascript',
+    `window.turnstile = { render: (_, options) => setTimeout(() => ${wants === 'press' ? "options['before-interactive-callback']()" : "options.callback('a-pass')"}) };`);
   const passes = [];
   await page.route('**/auth/v1/token?grant_type=password', async (route) => {
     const pass = route.request().postDataJSON()?.gotrue_meta_security?.captcha_token;
@@ -213,22 +207,21 @@ async function serverWantsHuman(page, key) {
 
 test('the bot check: out of sight when it passes, a small card when it wants a press', async ({ page }) => {
   const person = await makeUser(adminClient(), 'human');
-  const passes = await serverWantsHuman(page, KEYS.pass);
+  const passes = await serverWantsHuman(page, 'nothing');
   await openAccounts(page, 'sign-in');
   await fillIn(page, person);
   await expect(page.getByRole('heading', { name: "You're signed in" })).toBeVisible({ timeout: 30_000 });
   expect(passes[0]).toBe('');
-  expect(passes[1]).toBeTruthy();
+  expect(passes[1]).toBe('a-pass');
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByLabel('Email')).toBeVisible();
 
   await page.unrouteAll();
-  await serverWantsHuman(page, KEYS.press);
+  await serverWantsHuman(page, 'press');
   await page.reload();
   await fillIn(page, person);
   const check = page.getByRole('dialog', { name: 'Quick check that you are a person' });
   await expect(check.getByText('One quick check that you are a person.')).toBeInViewport({ timeout: 30_000 });
-  await page.waitForTimeout(1_500);
   await shoot(page, '09-human-check');
   await check.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('alert')).toContainText('did not finish');
