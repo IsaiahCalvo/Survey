@@ -13,6 +13,7 @@ import { isPasskeyCancel, passkeysAreOn, passkeyWay } from '../src/services/pass
 import { secondStepErrorMessage } from '../src/components/authFlow.js';
 import { withRenewedSignIn } from '../src/utils/signInClock.js';
 import { thisDevice } from '../src/accounts/thisDevice.js';
+import { createLinkedIdentityActions } from '../src/utils/linkedIdentities.js';
 
 const token = (claims) => `h.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.s`;
 const app = { id: 'f1', status: 'verified' };
@@ -141,4 +142,20 @@ test('a passkey is named after the device it was made on', () => {
   assert.equal(thisDevice({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', maxTouchPoints: 5 }), 'iPad');
   assert.equal(thisDevice({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' }), 'Mac');
   assert.equal(thisDevice({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }), 'Windows');
+});
+
+test('linking or unlinking Google or Microsoft asks the server first', async () => {
+  const steps = [];
+  const google = { provider: 'google', identity_id: 'g', user_id: 'u1' };
+  const auth = {
+    getUserIdentities: async () => ({ data: { identities: [{ provider: 'email', identity_id: 'e', user_id: 'u1' }, google] }, error: null }),
+    unlinkIdentity: async () => { steps.push('unlink'); return { error: null }; },
+    linkIdentity: async () => { steps.push('link'); return { data: { url: null }, error: null }; },
+  };
+  const actions = createLinkedIdentityActions(auth, () => 'https://survey.kalvoe.com/', { askToChange: async () => { steps.push('ask'); }, linkOnAccountsPage: () => false });
+  await actions.unlinkIdentityAccount(google);
+  assert.deepEqual(steps, ['ask', 'unlink']);
+  steps.length = 0;
+  await actions.linkGoogleAccount().catch(() => {});
+  assert.equal(steps[0], 'ask');
 });

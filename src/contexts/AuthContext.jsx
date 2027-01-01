@@ -11,7 +11,7 @@
  * Also pushes developer-mode state to the Electron main process.
  */
 import { noteSignOutAsked } from '../utils/signOutAsked.js';
-import { createLinkedIdentityActions } from '../utils/linkedIdentities.js';
+import { askToChangeSignIns, createLinkedIdentityActions } from '../utils/linkedIdentities.js';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   supabase,
@@ -1078,6 +1078,7 @@ export const AuthProvider = ({ children }) => {
   // that would leave the user with no way back into the account.
   const unlinkProvider = async (provider) => {
     if (!isSupabaseAvailable()) throw new Error('Supabase is not configured');
+    await askToChangeSignIns(supabase);
     const nextUser = await unlinkOAuthProvider({
       auth: supabase.auth,
       user: userRef.current,
@@ -1194,6 +1195,7 @@ export const AuthProvider = ({ children }) => {
   const linkedIdentityActions = useMemo(
     () => createLinkedIdentityActions(supabase?.auth, authRedirectTarget, {
       linkOutside: (page) => linkProviderOnDesktop({ supabase, createSignInClient: createPkceSignInClient, ...page }),
+      askToChange: () => askToChangeSignIns(supabase),
       askSheet: (page) => signedAnswerToLink({ createSignInClient: createPkceSignInClient, ...page }),
     }), [],
   );

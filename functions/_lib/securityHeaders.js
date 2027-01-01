@@ -30,7 +30,7 @@ export const TEAMS_CSP =
 // (src/utils/humanCheck.js). `file:` is the desktop apps. The rule asks about every page
 // round it, so Teams is on the list too.
 export const HUMAN_CHECK_CSP =
-  "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; frame-src https://challenges.cloudflare.com; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://*.kalvoe.com https://surveytool.app https://*.surveytool.app file: https://teams.microsoft.com https://*.teams.microsoft.com https://*.skype.com https://*.cloud.microsoft https://*.microsoft365.com https://*.office.com https://outlook.office.com https://outlook.office365.com";
+  "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; frame-src https://challenges.cloudflare.com; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://*.kalvoe.com https://surveytool.app https://*.surveytool.app file: capacitor://localhost https://localhost https://teams.microsoft.com https://*.teams.microsoft.com https://*.skype.com https://*.cloud.microsoft https://*.microsoft365.com https://*.office.com https://outlook.office.com https://outlook.office365.com";
 
 export function isMarketingPath(pathname) {
   return MARKETING_PREFIX_RE.test(pathname) || MARKETING_HTML_RE.test(pathname);

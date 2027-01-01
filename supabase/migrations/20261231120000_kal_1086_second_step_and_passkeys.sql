@@ -113,7 +113,23 @@ end $$;
 
 alter table public.auth_change_intents drop constraint if exists auth_change_intents_action_check;
 alter table public.auth_change_intents add constraint auth_change_intents_action_check
-  check (action in ('password', 'email', 'consent', 'passkey', 'second_step'));
+  check (action in ('password', 'email', 'consent', 'passkey', 'second_step', 'identity'));
+
+-- A computer left open must not gain another way in. The app asks the person to
+-- sign in again, then does it.
+create or replace function public.signed_in_lately()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select exists (
+    select 1 from jsonb_array_elements(coalesce(auth.jwt() -> 'amr', '[]'::jsonb)) way
+     where to_timestamp((way ->> 'timestamp')::bigint) > now() - interval '1 hour'
+  );
+$$;
+
+revoke all on function public.signed_in_lately() from public, anon, authenticated;
 
 create or replace function public.begin_auth_change(p_action text, p_user_id uuid default null, p_target text default '')
 returns void
@@ -124,7 +140,7 @@ as $$
 declare
   v_user uuid := auth.uid();
 begin
-  if p_action not in ('password', 'email', 'consent', 'passkey', 'second_step') then
+  if p_action not in ('password', 'email', 'consent', 'passkey', 'second_step', 'identity') then
     raise exception 'unknown account change' using errcode = '22023';
   end if;
   if (p_action = 'consent') <> (coalesce(p_target, '') <> '') then
@@ -136,12 +152,7 @@ begin
     raise exception 'not signed in' using errcode = '42501';
   elsif public.is_agent_session() then
     raise exception 'agents cannot change the account' using errcode = '42501';
-  elsif p_action in ('passkey', 'second_step') and not exists (
-    -- A computer left open must not gain another way in. The app asks the
-    -- person to sign in again, then does it.
-    select 1 from jsonb_array_elements(coalesce(auth.jwt() -> 'amr', '[]'::jsonb)) way
-     where to_timestamp((way ->> 'timestamp')::bigint) > now() - interval '1 hour'
-  ) then
+  elsif p_action in ('passkey', 'second_step') and not public.signed_in_lately() then
     raise exception 'sign_in_again' using errcode = '42501',
       hint = 'Adding or removing a way to sign in needs a sign-in from the last hour.';
   end if;
@@ -155,7 +166,8 @@ revoke all on function public.begin_auth_change(text, uuid, text) from public, a
 grant execute on function public.begin_auth_change(text, uuid, text) to authenticated, service_role;
 
 -- Same as 20261022020200, but a passkey may take longer: the device's own window
--- is open in between, and Auth itself waits five minutes for it.
+-- is open in between, and Auth itself waits five minutes for it. Linking Google
+-- or Microsoft goes over their own pages.
 create or replace function public.take_auth_change_intent(p_user_id uuid, p_action text, p_target text default '')
 returns boolean
 language sql
@@ -165,7 +177,10 @@ as $$
   with used as (
     delete from public.auth_change_intents
      where user_id = p_user_id and action = p_action and target = p_target
-       and created_at > now() - case p_action when 'passkey' then interval '6 minutes' else interval '2 minutes' end
+       and created_at > now() - case p_action
+         when 'passkey' then interval '6 minutes'
+         when 'identity' then interval '15 minutes'
+         else interval '2 minutes' end
     returning 1
   )
   select exists (select 1 from used);
@@ -174,6 +189,8 @@ $$;
 revoke all on function public.take_auth_change_intent(uuid, text, text) from public, anon, authenticated;
 
 -- One function for both tables: 'passkey' or 'second_step' is the argument.
+-- Support that takes off a lost authenticator app calls
+-- begin_auth_change('second_step', <user id>) as the service role first.
 create or replace function public.guard_sign_in_way()
 returns trigger
 language plpgsql
@@ -219,6 +236,73 @@ begin
 end;
 $$;
 
+-- Auth itself lets a password alone do two more things, both of which outlive a
+-- new password. With two-step sign-in on, they need the finished sign-in too.
+
+-- Google or Microsoft added to the account, or taken off it. Auth adds one by
+-- itself when its own check says the email is the account's: that one passes.
+create or replace function public.guard_linked_sign_in()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_row auth.identities := case when tg_op = 'DELETE' then old else new end;
+begin
+  if v_row.provider not in ('email', 'phone')
+     and exists (select 1 from auth.users u where u.id = v_row.user_id)
+     and exists (select 1 from auth.mfa_factors f where f.user_id = v_row.user_id and f.status = 'verified')
+     and not (tg_op = 'INSERT' and exists (
+       select 1 from auth.users u
+        where u.id = v_row.user_id
+          and lower(u.email) = lower(v_row.identity_data ->> 'email')
+          and v_row.identity_data ->> 'email_verified' = 'true'))
+     and not public.take_auth_change_intent(v_row.user_id, 'identity') then
+    raise exception 'account_change_needs_the_person' using errcode = '42501';
+  end if;
+  return v_row;
+end;
+$$;
+
+revoke all on function public.guard_linked_sign_in() from public, anon, authenticated;
+
+-- An AI agent let in before gets in again with no question, so the page asks
+-- for that one request first (src/home/AgentLinkPage.jsx).
+create or replace function public.guard_agent_sign_in()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if exists (select 1 from auth.mfa_factors f where f.user_id = new.user_id and f.status = 'verified')
+     and not public.take_auth_change_intent(new.user_id, 'consent', new.authorization_id) then
+    raise exception 'account_change_needs_the_person' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.guard_agent_sign_in() from public, anon, authenticated;
+
+do $$
+begin
+  if not exists (select 1 from pg_trigger where tgname = 'guard_linked_sign_in' and tgrelid = 'auth.identities'::regclass) then
+    create trigger guard_linked_sign_in
+      before insert or delete on auth.identities
+      for each row execute function public.guard_linked_sign_in();
+  end if;
+  if to_regclass('auth.oauth_authorizations') is not null
+     and not exists (select 1 from pg_trigger where tgname = 'guard_agent_sign_in' and tgrelid = to_regclass('auth.oauth_authorizations')) then
+    create trigger guard_agent_sign_in
+      before update on auth.oauth_authorizations
+      for each row when (new.status::text = 'approved' and old.status::text <> 'approved')
+      execute function public.guard_agent_sign_in();
+  end if;
+end;
+$$;
+
 -- 3. The recovery code, for a lost phone --------------------------------------
 -- One per person, shown once, kept as a hash. It turns the second step off, so
 -- the password (or Google, or Microsoft) alone signs in again.
@@ -249,6 +333,9 @@ declare
 begin
   if auth.uid() is null or public.is_agent_session() or coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
     raise exception 'second_step_needed' using errcode = '42501';
+  end if;
+  if not public.signed_in_lately() then
+    raise exception 'sign_in_again' using errcode = '42501';
   end if;
   for i in 0..19 loop
     v_code := v_code || substr(c_letters, 1 + (get_byte(v_bytes, i) % 32), 1);
@@ -283,13 +370,15 @@ begin
   if public.second_step_done() then return 'ok'; end if;
   select * into v_row from public.auth_recovery_codes where user_id = v_user for update;
   if not found then return 'wrong'; end if;
-  if v_row.tries_since < now() - interval '1 hour' then
-    v_row.tries := 0;
-    v_row.tries_since := now();
-  end if;
-  if v_row.tries >= 5 then return 'wait'; end if;
+  -- The right code always works: wrong tries by somebody else must not keep the
+  -- person out. It is 100 random bits, so nobody guesses it.
   if v_row.code_hash <> sha256(convert_to(
        upper(regexp_replace(coalesce(p_code, ''), '[^0-9A-Za-z]', '', 'g')), 'UTF8')) then
+    if v_row.tries_since < now() - interval '1 hour' then
+      v_row.tries := 0;
+      v_row.tries_since := now();
+    end if;
+    if v_row.tries >= 5 then return 'wait'; end if;
     update public.auth_recovery_codes
        set tries = v_row.tries + 1, tries_since = v_row.tries_since where user_id = v_user;
     return 'wrong';

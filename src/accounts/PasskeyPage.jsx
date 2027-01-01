@@ -8,6 +8,7 @@ import Icon from '../Icons';
 import { createPkceSignInClient } from '../supabaseClient';
 import { SUITE_ACCOUNT_NAME } from '../suite/suiteName.js';
 import { SUITE_APPS } from '../utils/kalvoeAccounts.js';
+import { withHumanCheck } from '../utils/humanCheck.js';
 import { readPasskeyAsk } from '../utils/passkeyHandOver.js';
 import { isPasskeyCancel, passkeyErrorMessage, passkeyWay } from '../services/passkeys.js';
 import { appReturn, desktopReturn } from './appReturn.js';
@@ -31,7 +32,9 @@ export default function PasskeyPage() {
     setBusy(true);
     try {
       const client = createPkceSignInClient();
-      const { data, error: refused } = await client.auth.signInWithPasskey();
+      const { data, error: refused } = await withHumanCheck(
+        (pass) => client.auth.signInWithPasskey(pass ? { options: { captchaToken: pass } } : {}), { action: 'passkey' },
+      );
       if (refused) throw refused;
       const address = ask.finished(data.session.refresh_token);
       setDone(address);

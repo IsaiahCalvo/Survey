@@ -36,6 +36,7 @@ export function isPasskeyCancel(error) {
 }
 
 export function passkeyErrorMessage(error) {
+  if (error?.code === 'human_check_failed') return error.message;
   if (error?.code === 'webauthn_credential_not_found' || /credential not found|passkey not found/i.test(error?.message || '')) {
     return 'That passkey is not on a Kal Voe account any more. Sign in another way, or make an account first.';
   }

@@ -1,6 +1,14 @@
 import { goToAccounts } from './kalvoeAccounts.js';
 import { nativeShellAuth, openNativeOAuthSession, signedAnswerToLink } from './nativeOAuthSession.js';
 
+/**
+ * With two-step sign-in on, the server adds or takes off Google or Microsoft
+ * only after the finished sign-in says so (KAL-1086). It decides, not this page.
+ */
+export async function askToChangeSignIns(supabase) {
+  try { await supabase.rpc('begin_auth_change', { p_action: 'identity' }); } catch { /* the change itself says what is wrong */ }
+}
+
 export function createLinkedIdentityActions(auth, redirectTo, {
   shellAuth = nativeShellAuth,
   openSession = openNativeOAuthSession,
@@ -9,6 +17,7 @@ export function createLinkedIdentityActions(auth, redirectTo, {
   // On an app's kalvoe.com address, accounts.kalvoe.com does it (KAL-1075).
   linkOnAccountsPage = (provider) => goToAccounts('link', { provider }),
   askSheet = async () => null,
+  askToChange = async () => {},
 } = {}) {
   async function getLinkedIdentities() {
     const { data, error } = await auth.getUserIdentities();
@@ -18,6 +27,7 @@ export function createLinkedIdentityActions(auth, redirectTo, {
 
   // Null once it is linked; the page's address when this page is leaving for it.
   async function link(provider) {
+    await askToChange();
     const scopes = provider === 'azure' ? 'email' : 'openid email profile';
     const queryParams = { prompt: 'select_account' };
     if (await linkOutside({ provider, scopes, queryParams })) return null;
@@ -79,6 +89,7 @@ export function createLinkedIdentityActions(auth, redirectTo, {
       const current = identities.find((item) => item.identity_id === identity?.identity_id);
       if (!current) throw new Error('This sign-in method is no longer linked.');
       if (identities.length <= 1) throw new Error('Link another sign-in method before unlinking this one.');
+      await askToChange();
       const { error } = await auth.unlinkIdentity(current);
       if (error) throw error;
       return getLinkedIdentities();

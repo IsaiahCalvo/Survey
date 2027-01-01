@@ -16,7 +16,7 @@
   var phone = window.parent === window && window.ReactNativeWebView;
 
   // Who holds the frame. The desktop apps show pages from a file.
-  var ours = /^(https:\/\/([a-z0-9-]+\.)*kalvoe\.com|https:\/\/([a-z0-9-]+\.)*surveytool\.app|file:\/\/|null)$/;
+  var ours = /^(https:\/\/([a-z0-9-]+\.)*kalvoe\.com|https:\/\/([a-z0-9-]+\.)*surveytool\.app|file:\/\/|null|capacitor:\/\/localhost|https:\/\/localhost)$/;
   var holder = '';
   try { holder = (location.ancestorOrigins && location.ancestorOrigins[0]) || new URL(document.referrer).origin; } catch (e) {}
   if (!phone && (window.parent === window || !(ours.test(holder) || (local && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(holder))))) return;

@@ -16,6 +16,7 @@ import ChangePasswordCard from './ChangePasswordCard.jsx';
 import SecurityCard from './SecurityCard.jsx';
 import { mayGoBackByItself, signInFailureIn } from './accountsRequest.js';
 import { olderWayAddress } from './olderWay.js';
+import { askToChangeSignIns } from '../utils/linkedIdentities.js';
 import { linkProblemAddress, providerSignInAddress } from './providerSignIn.js';
 
 const TITLES = {
@@ -114,6 +115,7 @@ const PROVIDER_NAMES = { google: 'Google', azure: 'Microsoft' };
 // /auth/callback (ProviderReturn.jsx).
 async function goLink(provider, returnTo, userId) {
   let address;
+  await askToChangeSignIns(supabase);
   try {
     address = await providerSignInAddress(provider, returnTo, {
       origin: window.location.origin, storage: window.sessionStorage, link: userId,

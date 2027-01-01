@@ -88,6 +88,9 @@ export function identityNote(id) {
 const ghost = { ...btn, background: 'transparent', color: C.dangerText, border: `1px solid ${C.ruleStrong}`, padding: '4px 10px', fontSize: 12, fontWeight: 400, minHeight: 32 };
 const undoBtn = { ...btn, background: 'transparent', color: C.ink, border: `1px solid ${C.ruleStrong}`, padding: '4px 10px', fontSize: 12, fontWeight: 400, minHeight: 32 };
 
+const letThisOneIn = (authorizationId) => supabase
+  .rpc('begin_auth_change', { p_action: 'consent', p_target: authorizationId }).then(() => {}, () => {});
+
 function Consent({ authorizationId }) {
   const [details, setDetails] = useState(null);
   const [message, setMessage] = useState('');
@@ -97,6 +100,9 @@ function Consent({ authorizationId }) {
   useEffect(() => {
     let live = true;
     (async () => {
+      // An agent let in before gets in again right here. With two-step sign-in on
+      // the server wants the finished sign-in to say so (KAL-1086).
+      await letThisOneIn(authorizationId);
       const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(authorizationId);
       if (!live) return;
       if (error || !data) { setMessage('This request is old or not valid. Start again from your agent.'); return; }
@@ -118,6 +124,7 @@ function Consent({ authorizationId }) {
     if (allow) {
       const { error: askError } = await supabase.rpc('begin_auth_change', { p_action: 'consent', p_target: String(details?.client?.id || '') });
       if (askError) { setBusy(false); setMessage('Could not finish. Start again from your agent.'); return; }
+      await letThisOneIn(authorizationId);
       const { error: accessError } = await supabase.rpc('set_agent_access', { p_client_id: details?.client?.id, p_write: canWrite });
       if (accessError) { setBusy(false); setMessage('Could not finish. Start again from your agent.'); return; }
     }

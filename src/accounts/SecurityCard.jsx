@@ -171,7 +171,10 @@ export default function SecurityCard({ Card, backLabel, onLeave }) {
     await read();
   });
 
-  const askNewCode = () => change('recovery', 'second_step', newRecoveryCode);
+  const askNewCode = () => change('recovery', 'second_step', async () => {
+    await newRecoveryCode();
+    tell('second_step');
+  });
 
   if (view.kind === 'again') {
     return (
@@ -250,7 +253,7 @@ export default function SecurityCard({ Card, backLabel, onLeave }) {
           <p className="accounts-note">
             {ways.apps.length
               ? 'After your password, we ask for a code from your authenticator app.'
-              : 'Ask for a code from an app on your phone after your password. Your other devices sign out once, and ask for it too.'}
+              : 'Ask for a code from an app on your phone after your password. Your other devices sign out, and ask for it too.'}
           </p>
           {ways.apps.length > 0 && (
             <ul className="accounts-ways">

@@ -1,9 +1,11 @@
 // KAL-1086: the server side of passkeys and two-step sign-in, probed with real
 // sessions on the local stack. A password alone must open nothing once the
 // second step is on, whoever holds the token and whichever door it knocks on.
+import crypto from 'node:crypto';
 import { needsSecondStep, tokenClaims } from '../../src/utils/secondStep.js';
 import { softPasskey, totp } from '../helpers/softPasskey.mjs';
 import { addDocument, makeUser, must } from './accountFixtures.mjs';
+import { REDIRECT, registerAgent } from './agentAuth.mjs';
 import { adminClient, apiClientFor, expect, functionUrl, test } from './helpers.mjs';
 
 const passkeyOf = () => softPasskey({ rpId: 'localhost', origin: 'http://localhost:5199' });
@@ -31,6 +33,24 @@ async function turnOn(client) {
   return factor;
 }
 
+// An outside agent asks to be let in, and the person's page looks at the ask:
+// one that was let in before gets its code right there.
+const authApi = (path, options = {}) => fetch(`${process.env.E2E_SUPABASE_URL}/auth/v1/${path}`, {
+  ...options, headers: { apikey: process.env.E2E_SUPABASE_ANON_KEY, 'content-type': 'application/json', ...options.headers },
+});
+async function agentAsks(clientId) {
+  const answer = await authApi(`oauth/authorize?${new URLSearchParams({
+    response_type: 'code', client_id: clientId, redirect_uri: REDIRECT, state: 's', scope: 'email',
+    code_challenge: crypto.createHash('sha256').update('v'.repeat(64)).digest('base64url'), code_challenge_method: 'S256',
+  })}`, { redirect: 'manual' });
+  return new URL(answer.headers.get('location')).searchParams.get('authorization_id');
+}
+async function look(client, id) {
+  const headers = { Authorization: `Bearer ${(await sessionOf(client)).access_token}` };
+  return (await authApi(`oauth/authorizations/${id}`, { headers })).json();
+}
+const letIn = (client, target) => client.rpc('begin_auth_change', { p_action: 'consent', p_target: target });
+
 test('two-step sign-in: a password alone opens nothing, the code, a passkey or the recovery code finish it', async () => {
   test.setTimeout(120_000);
   const admin = adminClient();
@@ -50,8 +70,22 @@ test('two-step sign-in: a password alone opens nothing, the code, a passkey or t
   expect(code).toMatch(/^[2-9A-HJ-NP-Z]{5}(-[2-9A-HJ-NP-Z]{5}){3}$/);
   expect((await must('own files', home.from('documents').select('id'))).length).toBe(1);
 
+  // An agent the person lets in.
+  const agent = await registerAgent(`Second step ${Date.now()}`);
+  const first = await agentAsks(agent);
+  await look(home, first);
+  await must('this agent', letIn(home, agent));
+  await must('this ask', letIn(home, first));
+  const yes = await authApi(`oauth/authorizations/${first}/consent`, {
+    method: 'POST', body: JSON.stringify({ action: 'approve' }), headers: { Authorization: `Bearer ${(await sessionOf(home)).access_token}` },
+  });
+  expect((await yes.json()).redirect_url).toContain('code=');
+
   // Password only.
   const thief = await apiClientFor(person);
+  const again = await agentAsks(agent);
+  expect(JSON.stringify(await look(thief, again))).not.toContain('code=');
+  expect((await letIn(thief, again)).error?.message).toBe('second_step_needed');
   expect(await halfIn(thief)).toBe(true);
   expect((await thief.from('documents').select('id')).error?.message).toBe('second_step_needed');
   expect((await thief.rpc('make_recovery_code')).error?.message).toBe('second_step_needed');
@@ -82,6 +116,11 @@ test('two-step sign-in: a password alone opens nothing, the code, a passkey or t
   await must('code', thief.auth.mfa.challengeAndVerify({ factorId: factor.id, code: totp(factor.totp.secret, Date.now() + 30_000) }));
   expect((await must('files after the code', thief.from('documents').select('id'))).length).toBe(1);
 
+  // The same agent comes back to the person, who is fully signed in.
+  const third = await agentAsks(agent);
+  await must('this ask', letIn(home, third));
+  expect((await look(home, third)).redirect_url).toContain('code=');
+
   // A passkey is a whole sign-in, and stays one when the token is renewed.
   const quick = await signInWithPasskey(key);
   expect((await sessionOf(quick)).user.factors?.length).toBe(1);
@@ -91,13 +130,12 @@ test('two-step sign-in: a password alone opens nothing, the code, a passkey or t
   expect(tokenClaims((await sessionOf(quick)).access_token).amr.some((way) => way.method === 'passkey')).toBe(true);
   expect(await halfIn(quick)).toBe(false);
 
-  // A lost phone: five wrong tries, then a wait; the right one turns it off,
-  // both apps at once.
+  // A lost phone: five wrong tries, then a wait, but the right code
+  // always works. It turns both apps off at once.
   await turnOn(home);
   const lost = await apiClientFor(person);
   for (let i = 0; i < 5; i += 1) expect(await must('wrong', lost.rpc('use_recovery_code', { p_code: 'AAAAA' }))).toBe('wrong');
-  expect(await must('wait', lost.rpc('use_recovery_code', { p_code: code }))).toBe('wait');
-  await must('an hour later', admin.from('auth_recovery_codes').update({ tries_since: new Date(Date.now() - 3_700_000).toISOString() }).eq('user_id', person.id));
+  expect(await must('wait', lost.rpc('use_recovery_code', { p_code: 'AAAAA' }))).toBe('wait');
   expect(await must('right', lost.rpc('use_recovery_code', { p_code: code.toLowerCase().replace(/-/g, ' ') }))).toBe('ok');
   await must('renew', lost.auth.refreshSession());
   expect(await halfIn(lost)).toBe(false);
