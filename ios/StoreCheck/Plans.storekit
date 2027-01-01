@@ -1,0 +1,124 @@
+{
+  "identifier": "4B1C10A7",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21000001",
+      "localizations": [],
+      "name": "Kal Voe plans",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "24.00",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6500000001",
+          "introductoryOffer": {
+            "internalID": "6600000001",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Kal Voe Suite, monthly",
+              "displayName": "Kal Voe Suite, monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.kalvoe.survey.suite.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Kal Voe Suite, monthly",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "240.00",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6500000002",
+          "introductoryOffer": {
+            "internalID": "6600000002",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Kal Voe Suite, yearly",
+              "displayName": "Kal Voe Suite, yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.kalvoe.survey.suite.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Kal Voe Suite, yearly",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "12.00",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6500000003",
+          "introductoryOffer": {
+            "internalID": "6600000003",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Survey Pro, monthly",
+              "displayName": "Survey Pro, monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.kalvoe.survey.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Survey Pro, monthly",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "120.00",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6500000004",
+          "introductoryOffer": {
+            "internalID": "6600000004",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Survey Pro, yearly",
+              "displayName": "Survey Pro, yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.kalvoe.survey.pro.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Survey Pro, yearly",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

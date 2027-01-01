@@ -7,6 +7,7 @@ import { callerIp, edgeRateLimit, rateLimitResponse, sha256Hex } from '../_share
 import { stripeCheckoutHistory, suiteCheckoutHistory } from '../_shared/stripeCheckoutHistory.js';
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import Stripe from 'npm:stripe@20.4.1';
+import { APPLE_PLAN_MESSAGE } from '../_shared/applePlans.js';
 import { parseBody, s } from '../_shared/inputSchema.js';
 import {
     LOOKUP_KEYS, PENDING_PLANS, PLAN_NAMES, SELLABLE_PLANS, cleanEmail, suiteReturnUrl,
@@ -64,6 +65,7 @@ Deno.serve(async (req) => {
         });
 
         const stored = await suiteCheckoutHistory(db, email);
+        if (stored.liveApple) return json({ error: APPLE_PLAN_MESSAGE, code: 'apple_plan', portalUrl: null }, 409);
         const history = await stripeCheckoutHistory(stripe, email, stored.liveCustomerId);
         if (stored.liveCustomerId || history.liveCustomerId) {
             // The public checkout only knows an email. A portal URL grants account access.

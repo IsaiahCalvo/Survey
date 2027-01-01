@@ -3,7 +3,7 @@
 // keep, and a second toast stacked on this one). The toast keeps one id so a
 // second press replaces it, and offers See plans (Settings > Subscription)
 // where store rules allow it.
-import { withUpgradeHint, isPurchaseUiHidden } from './accountPlatform.js';
+import { withUpgradeHint, isPlansPageHidden } from './accountPlatform.js';
 import { OPEN_SETTINGS_EVENT } from '../home/openSettings.js';
 import { showToast } from './toast.js';
 
@@ -12,7 +12,7 @@ export const SURVEY_NEEDS_PRO_TOAST_ID = 'survey-needs-pro';
 /** The See plans button for words that tell a Free user to upgrade, or null
  * where store rules don't allow it. */
 export function seePlansAction(win = typeof window === 'undefined' ? null : window) {
-  if (isPurchaseUiHidden(win)) return null;
+  if (isPlansPageHidden(win)) return null;
   return {
     label: 'See plans',
     onClick: () => win?.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } })),

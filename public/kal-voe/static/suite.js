@@ -160,6 +160,15 @@
     render();
   }
 
+  /* ---------- Back from checkout ----------
+     Stripe sends someone who left without paying to the same page, marked. */
+  const thanks = $('#thanks-title');
+  if (thanks && new URLSearchParams(location.search).get('billing') === 'cancelled') {
+    thanks.textContent = 'You weren’t charged';
+    $('#thanks-words').textContent = 'You left checkout before paying. To try again, go back to the app, or pick a plan on our pricing page.';
+    document.title = 'You weren’t charged | Kal Voe';
+  }
+
   /* ---------- Demo timelines ----------
      Inside a .demo: elements with class "a" turn on (class "on") at data-at
      seconds and off again at data-off. A .cursor moves through data-moves

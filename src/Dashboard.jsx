@@ -88,7 +88,7 @@ import { perfUpload } from './utils/performanceLogger';
 import { dismissToast, showToast } from './utils/toast';
 import { isNativeApp } from './utils/proLock.js';
 import { isElectronApp } from './utils/layoutMode.js';
-import { isPurchaseUiHidden } from './utils/accountPlatform';
+import { isPlansPageHidden } from './utils/accountPlatform';
 import { announcePlan, takeCheckoutReturn } from './utils/checkoutReturn.js';
 import { documentCreateFailure, jobRoomText } from './utils/documentCreateFailure.js';
 import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
@@ -316,7 +316,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   }, [user?.id, user?.is_anonymous]);
 
   // The plans link on a plan-limit toast (none where store rules hide purchases).
-  const seePlansAction = () => (isPurchaseUiHidden() ? {} : {
+  const seePlansAction = () => (isPlansPageHidden() ? {} : {
     action: {
       label: 'See plans',
       onClick: () => {
@@ -1868,7 +1868,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       // pass, KAL-652). No plans link where store rules hide purchases.
       showToast(projectCheck.reason, 'info', {
         duration: 10000,
-        ...(isPurchaseUiHidden() ? {} : {
+        ...(isPlansPageHidden() ? {} : {
           action: { label: 'See plans', onClick: () => window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } })) },
         }),
       });
@@ -5286,7 +5286,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onMakeTemplate={makeTemplateFromJob}
           canSaveTemplates={planEditsTemplates(subscriptionTier)}
           checkRoom={roomForJob}
-          onSeePlans={isPurchaseUiHidden() ? null : () => { setWalkthruTargetProject(null); seePlansAction().action.onClick(); }}
+          onSeePlans={isPlansPageHidden() ? null : () => { setWalkthruTargetProject(null); seePlansAction().action.onClick(); }}
           onClose={() => setWalkthruTargetProject(null)}
         />
       )}
@@ -5303,7 +5303,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onMakeTemplate={makeTemplateFromJob}
           canSaveTemplates={planEditsTemplates(subscriptionTier)}
           checkRoom={roomForJob}
-          onSeePlans={isPurchaseUiHidden() ? null : () => { setJobTargetProject(null); seePlansAction().action.onClick(); }}
+          onSeePlans={isPlansPageHidden() ? null : () => { setJobTargetProject(null); seePlansAction().action.onClick(); }}
           onClose={() => setJobTargetProject(null)}
         />
       )}
@@ -5320,7 +5320,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           onMakeTemplate={makeTemplateFromJob}
           canSaveTemplates={planEditsTemplates(subscriptionTier)}
           checkRoom={roomForJob}
-          onSeePlans={isPurchaseUiHidden() ? null : () => { arrivalWantsPlan.current = true; closeArrivalAsk(null); seePlansAction().action.onClick(); }}
+          onSeePlans={isPlansPageHidden() ? null : () => { arrivalWantsPlan.current = true; closeArrivalAsk(null); seePlansAction().action.onClick(); }}
           onClose={() => closeArrivalAsk(null)}
         />
       )}

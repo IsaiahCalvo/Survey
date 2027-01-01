@@ -9,6 +9,7 @@
 import Stripe from 'npm:stripe@20.4.1';
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { exchangeSurveyDeviceToken } from '../_shared/surveyDeviceToken.ts';
+import { APPLE_PLAN_MESSAGE } from '../_shared/applePlans.js';
 import { parseBody, s } from '../_shared/inputSchema.js';
 import { ACTIVE_STATUSES, cleanEmail, sameSecret, suiteReturnUrl } from '../_shared/suitePlans.js';
 
@@ -71,7 +72,7 @@ Deno.serve(async (req) => {
 
         const { data: rows, error } = await supabase
             .from('suite_entitlements')
-            .select('plan, status, current_period_end, cancel_at, stripe_customer_id')
+            .select('plan, status, current_period_end, cancel_at, stripe_customer_id, source')
             .eq('email', email)
             .order('current_period_end', { ascending: false, nullsFirst: false });
         if (error) throw error;
@@ -79,7 +80,10 @@ Deno.serve(async (req) => {
         const live = (rows ?? []).filter((r) => ACTIVE_STATUSES.includes(r.status));
 
         if (action === 'portal') {
-            const customer = (live[0] ?? rows?.[0])?.stripe_customer_id;
+            // A plan bought in an iPhone app has no billing page here: Apple bills it (KAL-1087).
+            const ours = live.find((r) => r.stripe_customer_id);
+            if (!ours && live.length) return json({ error: APPLE_PLAN_MESSAGE, code: 'apple_plan' }, 409);
+            const customer = (ours ?? rows?.find((r) => r.stripe_customer_id))?.stripe_customer_id;
             if (!customer) return json({ error: 'No plan for this email.' }, 404);
             const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') as string, {
                 apiVersion: '2026-02-25.clover',
@@ -105,6 +109,7 @@ Deno.serve(async (req) => {
                 status: r.status,
                 currentPeriodEnd: r.current_period_end,
                 cancelAt: r.cancel_at,
+                source: r.source,
             })),
         });
     } catch (error) {

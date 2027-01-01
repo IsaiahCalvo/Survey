@@ -19,13 +19,16 @@ test('purchase UI is hidden only inside the phone apps', () => {
   assert.equal(isPurchaseUiHidden({ location: { search: '?mobileNav=tabs' } }), false);
 });
 
-test('every checkout / billing-portal / upgrade entry point is gated', () => {
+test('every checkout / billing-portal / upgrade entry point of the web is gated', () => {
   assert.match(read('src/components/StripeCheckout.jsx'), /if \(isPurchaseUiHidden\(\)\) return null;/);
   const settings = read('src/components/AccountSettings.jsx');
-  assert.match(settings, /!isPurchaseUiHidden\(\) && subscription && subscription\.tier !== 'free' && subscription\.stripe_customer_id/);
+  assert.match(settings, /!isPurchaseUiHidden\(\) && subscription && subscription\.tier !== 'free' && subscription\.stripe_customer_id && !billedByApple/);
   assert.match(settings, /!isPurchaseUiHidden\(\) && subscription\?\.tier === 'free'/);
-  assert.match(settings, /isPurchaseUiHidden\(\) \? \(\s*<div className="account-subscription-card" data-testid="native-plan-status"/);
-  assert.match(read('src/components/UsageIndicator.jsx'), /!isPurchaseUiHidden\(\) && tier === 'free'/);
+  // A phone app shows the iPhone's own plans page (KAL-1087) or the plan by name.
+  assert.match(settings, /isPurchaseUiHidden\(\) \? \(\s*phonePlans \? \(\s*<PhonePlans[\s\S]*?\/>\s*\) : nativePlanStatus\s*\) : \(/);
+  assert.match(settings, /useState\(\(\) => \(hasPhoneStore\(\) \? surveyPlansApi\(supabase\) : null\)\)/);
+  assert.match(read('src/hooks/useProLock.js'), /if \(isPurchaseUiHidden\(\)\) \{ seePlansAction\(\)\?\.onClick\(\); return; \}/);
+  assert.match(read('src/components/UsageIndicator.jsx'), /!isPlansPageHidden\(\) && tier === 'free'/);
   const invokers = ['create-checkout-session', 'create-portal-session'];
   for (const name of invokers) {
     const hits = [read('src/components/StripeCheckout.jsx'), settings].join('\n').split(name).length - 1;
