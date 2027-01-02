@@ -6,7 +6,7 @@
 // Walkthru and Plot carry it byte for byte. It imports nothing.
 
 // Words that say nothing by themselves.
-const FILLER = new Set('a an the my me i im is it its to for of on in at and or do does did can could how what where when which who with from this that these your you we our us be am are was want need would like please get got make set setting settings find go show app thing things some someone something too so much way just there have has why every time thing damn stupid keep keeps being been about into onto as if but not no any all else more will would should must s t im ive cant dont doesnt isnt wont whats hows lets let see look put use using here where wheres his her their them they he she one ones really very please new'.split(' '));
+const FILLER = new Set('a an the my me i im is it its to for of on in at and or do does did can could how what where when which who with from this that these your you we our us be am are was want need would like please get got make set setting settings find go show app thing things some someone something too so much way just there have has why every time thing damn stupid keep keeps being been about into onto as if but not no any all else more will would should must s t im ive cant dont doesnt isnt wont whats hows lets let see look put use using here where wheres his her their them they he she one ones really very please new wrong'.split(' '));
 
 // Words that mean the same here. The first word stands for the rest.
 const FAMILIES = [
@@ -163,13 +163,13 @@ const MOST = 8;
 const MOST_ELSEWHERE = 3;
 
 /**
- * What fits `text`, best first: { results, elsewhere, typos }, each an entry
+ * What fits `text`, best first: { results, elsewhere, away, typos }, each an entry
  * with `by` (the other name that found it). At most 8, and 3 from outside
  * Settings. A word is read as a typo only when no setting has it.
  */
 export function searchSettings(text, entries) {
   const whole = plain(text);
-  if (!whole) return { results: [], elsewhere: [], typos: false };
+  if (!whole) return { results: [], elsewhere: [], away: false, typos: false };
   const typed = telling(words(whole));
   const list = ready(entries);
   // A word few settings have says more than a common one. A word none has is
@@ -179,22 +179,25 @@ export function searchSettings(text, entries) {
   for (const word of typed) {
     const many = list.filter(({ names }) => names.some((name) => name.words.some((one) => fit(word, one, false)))).length;
     if (!many) lost.add(word);
-    weight.set(word, (WAY.has(word) ? 0.3 : 1) * (many ? 1 / Math.sqrt(1 + many) : 0.35));
+    weight.set(word, (WAY.has(word) || WAY.has(stem(word)) ? 0.3 : 1) * (many ? 1 / Math.sqrt(1 + many) : 0.35));
   }
   const found = list
     .map((one) => ({ one, ...place(one, whole, typed, lost, (word) => (typed.length > 1 ? weight.get(word) : 1)) }))
     .filter(({ score }) => score >= 42)
     .sort((a, b) => b.score - a.score || a.one.at - b.one.at);
-  // Far behind the best is noise, unless it has the very name.
-  const top = found[0]?.score || 0;
-  const kept = found.filter(({ score }) => score >= top * 0.72 || score >= 84);
-  const inside = kept.filter(({ one }) => one.entry.kind !== 'elsewhere');
+  // Far behind the best of its kind is noise, unless it has the very name.
+  const inSettings = ({ one }) => one.entry.kind !== 'elsewhere';
+  const top = found.find(inSettings)?.score || 0;
+  const topOutside = found.find((each) => !inSettings(each))?.score || 0;
+  const inside = found.filter((each) => inSettings(each) && (each.score >= top * 0.72 || each.score >= 84));
   // Something outside Settings shows beside real results only when it fits as well.
-  const outside = kept.filter(({ one, score }) => one.entry.kind === 'elsewhere' && (!inside.length || score >= top * 0.9));
+  const outside = found.filter((each) => !inSettings(each) && each.score >= topOutside * 0.72 && each.score >= top * 0.9);
   const give = ({ one, by }) => ({ ...one.entry, by });
   return {
     results: inside.slice(0, MOST).map(give),
     elsewhere: outside.slice(0, MOST_ELSEWHERE).map(give),
+    /** What was asked for is outside Settings: say that first. */
+    away: outside.length > 0 && topOutside > top * 1.08,
     typos: lost.size > 0,
   };
 }

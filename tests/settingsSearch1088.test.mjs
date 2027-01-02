@@ -10,7 +10,7 @@ import { markMatches, nearSettings, plain, searchSettings, slips } from '../src/
 const queries = JSON.parse(readFileSync(new URL('./fixtures/settings-search-queries.json', import.meta.url), 'utf8'));
 const APPS = ['survey', 'walkthru', 'plot'];
 const entries = Object.fromEntries(APPS.map((app) => [app, settingsEntries(app, { signedIn: true })]));
-const found = (text, app = 'survey') => { const { results, elsewhere } = searchSettings(text, entries[app]); return [...results, ...elsewhere].map((one) => one.id); };
+const found = (text, app = 'survey') => { const { results, elsewhere, away } = searchSettings(text, entries[app]); return (away ? [...elsewhere, ...results] : [...results, ...elsewhere]).map((one) => one.id); };
 
 test('his own words bring up what he named, in all three apps', () => {
   for (const app of APPS) {

@@ -64,6 +64,7 @@ export function mountSettings(root, o) {
   let { sections, entries } = o;
   let shown = o.shown;
   let found = { results: [], elsewhere: [] };
+  let offered = []; // what the arrows and Enter go through
   let at = -1;
   let looking = false; // the results show; off once one is picked
   let landing = null;
@@ -121,7 +122,7 @@ export function mountSettings(root, o) {
         const state = word(o.state, one.id);
         const index = sections.indexOf(one);
         return el('button', {
-          type: 'button', class: 'kvset-item', 'data-section': one.id, 'aria-current': one.id === shown ? 'page' : null, tabindex: isPhone() || one.id === shown ? '0' : '-1',
+          type: 'button', class: 'kvset-item', 'data-section': one.id, 'aria-current': one.id === shown && !(looking && !isPhone()) ? 'page' : null, tabindex: isPhone() || one.id === shown ? '0' : '-1',
           'data-dim': looking && !hits.has(one.id), 'data-col-first': index % COLUMN === 0, 'data-col-last': index % COLUMN === COLUMN - 1 || index === sections.length - 1,
           onclick: () => { wipe(); show(one.id); },
         }, o.icon(one.icon, 16), el('span', { class: 'kvset-item__name' }, one.label), state.text ? el('span', { class: `kvset-item__state${state.bad ? ' is-bad' : ''}` }, state.text) : null, mark(o.icon('chevronRight', 14)));
@@ -152,7 +153,7 @@ export function mountSettings(root, o) {
     landing = null;
     if (setting) landing = land(setting);
     else if (isPhone()) title.focus({ preventScroll: true });
-    if (isPhone()) say(label(id));
+    say(isPhone() ? label(id) : '');
   }
 
   /** Waits for the row, brings it to the middle, lights it once. Its control is never pressed. */
@@ -161,7 +162,9 @@ export function mountSettings(root, o) {
     let over = false;
     let row = null;
     const middle = (behavior) => row?.isConnected && row.scrollIntoView({ block: 'center', behavior });
-    const stop = () => { over = true; watch.disconnect(); timers.forEach(clearTimeout); scroll.removeEventListener('wheel', stop); scroll.removeEventListener('touchstart', stop); row?.classList.remove('is-found'); };
+    // Anything the person does ends it: it must never take the keyboard from them.
+    const DOES = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const stop = () => { over = true; watch.disconnect(); timers.forEach(clearTimeout); DOES.forEach((name) => root.removeEventListener(name, stop, true)); row?.classList.remove('is-found'); };
     const look = () => {
       if (over || row) return;
       const found1 = page.querySelector(`[data-setting="${setting}"]`);
@@ -179,21 +182,28 @@ export function mountSettings(root, o) {
     };
     const watch = new MutationObserver(look);
     watch.observe(page, { childList: true, subtree: true });
-    scroll.addEventListener('wheel', stop, { passive: true });
-    scroll.addEventListener('touchstart', stop, { passive: true });
+    DOES.forEach((name) => root.addEventListener(name, stop, { passive: true, capture: true }));
     look();
-    timers.push(setTimeout(() => { if (!row) { stop(); title.focus({ preventScroll: true }); } }, LATE));
+    timers.push(setTimeout(() => {
+      if (row) return;
+      stop();
+      if ([document.body, input].includes(document.activeElement)) title.focus({ preventScroll: true });
+    }, LATE));
     return stop;
   }
 
   function say(text) {
     clearTimeout(saidTimer);
+    said.textContent = '';
+    if (!text) return;
     saidTimer = setTimeout(() => { said.textContent = text; }, 500);
   }
 
   const marked = (text) => markMatches(text, input.value).map(([piece, hit]) => (hit ? el('b', {}, piece) : piece));
 
+  let picked = '';
   function pick(one) {
+    picked = one.id;
     if (one.locked) { o.signIn?.(); return; }
     // A computer shows the page in the results' place and keeps the words, so
     // the next result is one press on the box away.
@@ -208,29 +218,27 @@ export function mountSettings(root, o) {
     clear.hidden = !text;
     hint.hidden = Boolean(text);
     input.setAttribute('aria-expanded', String(Boolean(text)));
-    if (!text) { found = { results: [], elsewhere: [] }; results.hidden = true; list.hidden = false; page.hidden = false; input.removeAttribute('aria-activedescendant'); drawList(); heading(); return; }
+    if (!text) { say(''); offered = []; found = { results: [], elsewhere: [] }; results.hidden = true; list.hidden = false; page.hidden = false; input.removeAttribute('aria-activedescendant'); drawList(); heading(); return; }
     found = searchSettings(text, entries);
     const phone = isPhone();
-    at = found.results.length && !phone ? 0 : -1;
     const row = (one, index) => {
       const value = one.kind === 'setting' && !one.locked ? word(o.value, one.id).text : '';
       const where = one.locked ? 'Sign in to use this' : one.kind === 'section' ? 'Everything in this section' : label(one.section);
       return el('button', { type: 'button', class: 'kvset-found', id: `${ids}-r${index}`, role: phone ? null : 'option', tabindex: phone ? '0' : '-1', 'aria-selected': phone ? null : String(index === at), 'data-found': one.id, onclick: () => pick(one) },
         o.icon(iconOf(one), 16), el('span', { class: 'kvset-found__words' }, el('span', { class: 'kvset-found__name' }, ...marked(one.label)), el('span', { class: 'kvset-found__where' }, where)), value ? el('span', { class: 'kvset-found__value' }, value) : null);
     };
-    const parts = [];
-    if (found.results.length) parts.push(el('div', { class: 'kvset-card', role: phone ? null : 'listbox', 'aria-label': 'Settings found' }, ...found.results.map(row)));
-    else {
-      const near = nearSettings(text, entries);
-      parts.push(el('div', { class: 'kvset-card' },
-        el('div', { class: 'kvset-none' }, `You searched for “${text}”. ${found.elsewhere.length ? 'It isn’t in Settings.' : 'We found no setting for it.'}`,
-          el('button', { type: 'button', class: 'kvset-btn', onclick: () => { wipe(); input.focus(); } }, 'Clear search'))));
-      if (near.length && !found.elsewhere.length) parts.push(el('div', { class: 'kvset-part' }, el('h3', { class: 'kvset-heading' }, 'Maybe one of these'), el('div', { class: 'kvset-card' }, ...near.map((one, i) => row(one, `n${i}`)))));
-    }
-    if (found.elsewhere.length) {
-      parts.push(el('div', { class: 'kvset-part' }, el('h3', { class: 'kvset-heading' }, 'Somewhere else'),
-        el('div', { class: 'kvset-card' }, ...found.elsewhere.map((one) => el('div', { class: 'kvset-found', 'data-found': one.id }, el('span', { class: 'kvset-found__words' }, el('span', { class: 'kvset-found__name' }, ...marked(one.label)), el('span', { class: 'kvset-found__where' }, one.where)))))));
-    }
+    const card = (ones, name) => el('div', { class: 'kvset-card', role: phone ? null : 'listbox', 'aria-label': name }, ...ones.map(row));
+    const near = found.results.length || found.elsewhere.length ? [] : nearSettings(text, entries);
+    offered = found.results.length ? found.results : near;
+    at = offered.length && !phone ? 0 : -1;
+    const inside = found.results.length ? card(found.results, 'Settings found') : null;
+    const away = found.elsewhere.length ? el('div', { class: 'kvset-part' }, el('h3', { class: 'kvset-heading' }, 'Not in Settings'),
+      el('div', { class: 'kvset-card' }, ...found.elsewhere.map((one) => el('div', { class: 'kvset-found', 'data-found': one.id }, el('span', { class: 'kvset-found__words' }, el('span', { class: 'kvset-found__name' }, ...marked(one.label)), el('span', { class: 'kvset-found__where' }, one.where)))))) : null;
+    const none = inside || away ? null : el('div', { class: 'kvset-card' },
+      el('div', { class: 'kvset-none' }, `You searched for \u201c${text.length > 60 ? `${text.slice(0, 60)}\u2026` : text}\u201d. We found no setting for it.`,
+        el('button', { type: 'button', class: 'kvset-btn', onclick: () => { wipe(); input.focus(); } }, 'Clear search')));
+    const maybe = near.length ? el('div', { class: 'kvset-part' }, el('h3', { class: 'kvset-heading' }, 'Maybe one of these'), card(near, 'Maybe one of these')) : null;
+    const parts = (found.away ? [away, inside] : [inside, away, none, maybe]).filter(Boolean);
     results.replaceChildren(...parts);
     results.hidden = false;
     if (phone) { side.append(results); list.hidden = true; page.hidden = false; results.scrollTop = 0; } else { scroll.append(results); list.hidden = false; page.hidden = true; scroll.scrollTop = 0; }
@@ -238,7 +246,9 @@ export function mountSettings(root, o) {
     drawList();
     heading();
     const first = found.results[0];
-    say(first ? `${found.results.length} ${found.results.length === 1 ? 'result' : 'results'}. First: ${first.label}.` : 'No setting found.');
+    const outside = found.elsewhere[0];
+    say(first && !found.away ? `${found.results.length} ${found.results.length === 1 ? 'result' : 'results'}. First: ${first.label}.`
+      : outside ? `Not in Settings. ${outside.label}: ${outside.where}` : near.length ? `No setting found. Maybe ${near[0].label}.` : 'No setting found.');
   }
   const iconOf = (one) => settingsSectionIcon(one.section) || 'search';
 
@@ -251,6 +261,7 @@ export function mountSettings(root, o) {
 
   function wipe() {
     if (!input.value && results.hidden) return;
+    landing?.();
     input.value = '';
     drawResults();
   }
@@ -262,15 +273,17 @@ export function mountSettings(root, o) {
       return false;
     }
     landing?.();
+    if (!input.value) drawList(); // a word beside a section may have changed
     view('list');
-    const row = input.value ? results.querySelector(`[data-found]`) : list.querySelector(`[data-section="${shown}"]`);
+    const row = input.value ? results.querySelector(`[data-found="${picked}"]`) || results.querySelector('[data-found]') : list.querySelector(`[data-section="${shown}"]`);
     row?.focus({ preventScroll: true });
     return true;
   }
 
   /** Escape: clears the search first. False when the window should close. */
   function escape() {
-    if (input.value) { wipe(); input.focus(); return true; }
+    if (input.value.trim()) { wipe(); input.focus(); return true; }
+    input.value = '';
     return false;
   }
 
@@ -283,9 +296,10 @@ export function mountSettings(root, o) {
       event.preventDefault();
       if (isPhone()) { if (event.key === 'ArrowDown') results.querySelector('button')?.focus(); } else choose(at + (event.key === 'ArrowDown' ? 1 : -1));
     } else if (event.key === 'Enter') {
+      if (event.isComposing) return;
       event.preventDefault();
       if (input.value.trim() && !looking) { drawResults(); return; }
-      const one = found.results[Math.max(0, at)];
+      const one = offered[Math.max(0, at)];
       if (isPhone()) input.blur();
       if (one) pick(one);
     }
@@ -304,25 +318,27 @@ export function mountSettings(root, o) {
       input.focus();
     }
   });
+  // Ctrl+F, and "/" outside a field: the words there are picked, so typing starts afresh.
   const onKey = (event) => {
-    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
-      if (document.activeElement === input || !root.isConnected || root.closest('[inert]')) return; // pressed twice: the browser's own
-      event.preventDefault();
-      event.stopPropagation();
-      view('list');
-      if (input.value.trim()) drawResults();
-      input.focus();
-      input.select();
-    } else if (event.key === '/' && root.contains(document.activeElement) && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
-      event.preventDefault();
-      view('list');
-      input.focus();
-    }
+    const key = event.key.toLowerCase();
+    const find = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && key === 'f';
+    const slash = key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && root.contains(document.activeElement) && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (!find && !slash) return;
+    const held = document.activeElement?.closest?.('[role="dialog"], [role="alertdialog"]');
+    // Pressed twice: the browser's own. A question over Settings keeps the keyboard.
+    if (document.activeElement === input || !root.isConnected || root.closest('[inert]') || (held && !held.contains(root))) return;
+    event.preventDefault();
+    event.stopPropagation();
+    landing?.();
+    view('list');
+    if (input.value.trim()) drawResults();
+    input.focus();
+    input.select();
   };
   document.addEventListener('keydown', onKey, true);
   scroll.addEventListener('scroll', () => root.toggleAttribute('data-scrolled', scroll.scrollTop > 0), { passive: true });
   results.addEventListener('touchmove', () => { if (document.activeElement === input) input.blur(); }, { passive: true });
-  const onSize = () => { view(root.dataset.view); if (looking) drawResults(); else { drawList(); heading(); } };
+  const onSize = () => { view(looking ? 'list' : root.dataset.view); if (looking) drawResults(); else { drawList(); heading(); } };
   phoneQuery?.addEventListener?.('change', onSize);
   // The phone keyboard covers the foot of the results: leave room under them.
   const keys = globalThis.visualViewport;
@@ -342,8 +358,7 @@ export function mountSettings(root, o) {
       if (next.sections) sections = next.sections;
       if (next.entries) entries = next.entries;
       if (!sections.some((one) => one.id === shown)) { shown = sections[0].id; o.onSection(shown); }
-      drawList();
-      heading();
+      if (looking) drawResults(); else { drawList(); heading(); }
     },
     /** The words beside the sections may have changed. */
     refresh: () => { if (!looking) drawList(); },
