@@ -52,6 +52,7 @@ const mockAuthValue = {
     { provider: 'azure', identity_id: 'preview-azure', identity_data: { email: 'isaiah@kalvoe.com' } },
   ],
   linkGoogleAccount: asyncNoop,
+  linkMicrosoftAccount: asyncNoop,
   unlinkIdentityAccount: async () => [],
   isAuthenticated: false,
   isSupabaseAvailable: false,

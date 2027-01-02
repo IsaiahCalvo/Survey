@@ -21,6 +21,7 @@ import { seekableSound } from '../utils/seekableSound.js';
 import { supabase } from '../supabaseClient.js';
 import { withUpgradeHint } from '../utils/accountPlatform.js';
 import { decodePicture, isHeicBytes } from '../utils/heicPhoto.js';
+import { photoMaxEdge } from '../utils/mediaQuality.js';
 import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { localDay } from '../utils/localDay.js';
 import { forgetSurveyMediaCopies, keepSurveyMediaCopy, keepsMediaCopies, readSurveyMediaCopy } from './surveyMediaCopies.js';
@@ -536,7 +537,7 @@ export async function preparePhotoForUpload(file, namedMime) {
   }
   const { width, height } = imageSize(image);
   const longest = Math.max(width, height);
-  const maxEdge = SURVEY_MEDIA_LIMITS.photoMaxEdge;
+  const maxEdge = photoMaxEdge(); // Settings > Photos and audio
   const bytes = await readBytes(file);
   const mime = pictureTypeOf(bytes) || namedMime;
   // Small photos skip re-encoding only when they carry no EXIF/XMP/IPTC, so a

@@ -1609,7 +1609,7 @@ export default function App({ devPreviewReturnTab = null }) {
   const docAccountChrome = useMemo(() => ({
     user: user?.id && !user.is_anonymous ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
     onSettings: () => { setDocSettingsTab(null); setDocSettingsOpen(true); },
-    onConnectedStorage: () => dashboardRef.current?.openConnectedStorage(),
+    onConnectedServices: () => { setDocSettingsTab('connected-services'); setDocSettingsOpen(true); },
     onSignOut: () => { setDocSettingsOpen(false); return authSignOut && authSignOut(); },
     // No account (KAL-1001): the Guest face and its menu stand here too, as on
     // Home. Not while the saved sign-in is still being read, and not for a

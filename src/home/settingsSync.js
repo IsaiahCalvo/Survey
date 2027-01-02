@@ -1,4 +1,4 @@
-// Settings > Sync, for all three apps (KAL-1088): the words and choices for
+// Settings > Sync and storage, and the files that save back, for all three apps (KAL-1088): the words and choices for
 // how work gets online, which files save back to OneDrive and Google Drive,
 // and what this device keeps. Survey holds the one copy; Walkthru and Plot
 // carry it byte for byte. It must import nothing.
@@ -39,13 +39,9 @@ export function syncWords({ online, waiting, sending = false, thing = 'document'
 }
 
 export const KEPT_HERE = Object.freeze({
-  title: 'Kept on this device',
   hint: 'These open with no internet. Removing one frees space here and keeps it online.',
-  waiting: 'Has changes that are not online yet.',
+  waiting: 'Has changes that are not online yet',
 });
 export const SAVE_BACK = Object.freeze({
-  title: 'Save back to OneDrive and Google Drive',
-  hint: 'Your marks save into these files as you work. Pick how often, or turn it off.',
-  failed: 'We could not load your linked files.',
   notSaved: 'Could not change that file.',
 });

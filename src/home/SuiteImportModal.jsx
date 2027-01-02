@@ -94,7 +94,7 @@ function WaitingRows({ words }) {
 }
 
 export default function SuiteImportModal({
-  project, storageOnly = false, signedIn, onSignIn, onCreate, onMorePapers, existingNames = [], work = null,
+  project, signedIn, onSignIn, onCreate, onMorePapers, existingNames = [], work = null,
   loadAccount, loadDrives, kept = null, progress = '', onWalk, onPlot, onTransfer, onLocal, accept, onMicrosoft, onGoogle, onClose, suspended = false,
 }) {
   const id = useId();
@@ -122,7 +122,7 @@ export default function SuiteImportModal({
   const making = QUICK_PAPERS.some((item) => item.id === doing);
   const box = blankPageBox(paper.sizeId, paper.orientation);
   const landscape = paper.orientation === 'landscape';
-  const apps = signedIn && !storageOnly ? APPS.filter((name) => work?.[name]) : [];
+  const apps = signedIn ? APPS.filter((name) => work?.[name]) : [];
   // Rows here from the start stand still; ones that come later glide in.
   const [first] = useState(() => new Set(apps));
 
@@ -242,7 +242,7 @@ export default function SuiteImportModal({
     if (type === 'dragover') event.dataTransfer.dropEffect = running.current ? 'none' : 'copy';
     if (!running.current) setDragDepth((depth) => nextDragDepth(depth, type));
   }
-  const drop = storageOnly ? {} : {
+  const drop = {
     onDragEnter: (event) => trackDrag(event, 'dragenter'),
     onDragOver: (event) => trackDrag(event, 'dragover'),
     onDragLeave: (event) => trackDrag(event, 'dragleave'),
@@ -264,17 +264,17 @@ export default function SuiteImportModal({
   return (
     <DialogCard
       open={!suspended}
-      title={storageOnly ? 'Connected Storage' : 'New / Import'}
+      title="New / Import"
       message={project ? `Add to ${project.name}` : undefined}
       width={400}
       atRoot
       busy={busy && !making}
       onClose={close}
-      cardProps={storageOnly ? undefined : { 'data-home-new-sheet': 'true', ...drop }}
+      cardProps={{ 'data-home-new-sheet': 'true', ...drop }}
     >
       <div className="new-import" data-page={app ? 'list' : 'main'} data-busy={busy}>
         <div className="new-import__main">
-          {!storageOnly && onCreate && (
+          {onCreate && (
             <section aria-labelledby={`${id}-new`}>
               <div className="new-import__head">
                 <h3 id={`${id}-new`}>New document</h3>
@@ -333,24 +333,22 @@ export default function SuiteImportModal({
           )}
           <section className="new-import__from" aria-labelledby={`${id}-from`}>
             <h3 id={`${id}-from`}>Import</h3>
-            {!storageOnly && <>
-              <input ref={input} type="file" hidden accept={accept} disabled={busy} onChange={(event) => {
-                const files = Array.from(event.target.files || []);
-                event.target.value = '';
-                pickFile(files);
-              }} />
-              <Row
-                icon="upload"
-                words={dragDepth > 0 ? 'Drop it here' : 'Choose a file'}
-                small={<small id={`${id}-formats`}>{formats}</small>}
-                aria-label="Choose a file" // also while it reads "Drop it here"
-                aria-describedby={`${id}-formats`}
-                data-dragging={dragDepth > 0}
-                disabled={busy}
-                side={doing === 'file' ? <Spinner size={14} color="currentColor" /> : null}
-                onClick={() => input.current?.click()}
-              />
-            </>}
+            <input ref={input} type="file" hidden accept={accept} disabled={busy} onChange={(event) => {
+              const files = Array.from(event.target.files || []);
+              event.target.value = '';
+              pickFile(files);
+            }} />
+            <Row
+              icon="upload"
+              words={dragDepth > 0 ? 'Drop it here' : 'Choose a file'}
+              small={<small id={`${id}-formats`}>{formats}</small>}
+              aria-label="Choose a file" // also while it reads "Drop it here"
+              aria-describedby={`${id}-formats`}
+              data-dragging={dragDepth > 0}
+              disabled={busy}
+              side={doing === 'file' ? <Spinner size={14} color="currentColor" /> : null}
+              onClick={() => input.current?.click()}
+            />
             <Row
               icon="oneDrive" words="OneDrive / SharePoint" side={driveWord({ signedIn, connected: microsoftLinked })} disabled={busy}
               onClick={() => leaveFor(signedIn ? onMicrosoft : onSignIn)}

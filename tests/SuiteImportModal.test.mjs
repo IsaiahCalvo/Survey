@@ -231,16 +231,6 @@ test('Android’s Back goes out of an app’s list first, then out of the window
   });
 });
 
-test('Connected Storage holds the two clouds and asks for nothing else', async () => {
-  await withModal({ storageOnly: true, loadAccount: async () => assert.fail('no list loads') }, async ({ calls, click, dialog, rows }) => {
-    assert.equal(dialog().getAttribute('aria-label'), 'Connected Storage');
-    assert.deepEqual(rows(), ['OneDrive / SharePoint', 'Connect Google Drive']);
-    assert.equal(dialog().querySelector('input[type=file], .new-import__paper'), null);
-    await click('OneDrive / SharePoint');
-    assert.deepEqual(calls, ['close', 'microsoft']);
-  });
-});
-
 test('a press on a walk imports it and closes', async () => {
   await withModal({}, async ({ calls, click }) => {
     await click('Walkthru');

@@ -1,5 +1,5 @@
 /**
- * CompanySignOn.jsx — Settings -> Company -> Company sign-in (owners and
+ * CompanySignOn.jsx — Settings > Company > Company sign-in (owners and
  * admins). The company does the whole setup itself, like a WorkOS admin
  * portal: add its email domain, add one DNS line to prove it owns it, give
  * its IT person Survey's two sign-on details, then paste back their sign-on
@@ -13,6 +13,7 @@ import {
   listCompanyDomains, removeCompanyDomain, setCompanyRequireSso, signOnLinks,
 } from '../../services/companyService.js';
 import { txtRecordName, txtRecordValue } from '../../../supabase/functions/_shared/companySso.js';
+import { Part } from '../settingsRows.jsx';
 import { failureWords } from '../../utils/failureWords.js';
 import useLoadAgainWhenBack from '../../hooks/useLoadAgainWhenBack.js';
 
@@ -21,7 +22,7 @@ function CopyRow({ label, value, onCopied }) {
     <div className="company-copy-row">
       <div className="company-copy-label">{label}</div>
       <code className="company-copy-value">{value}</code>
-      <button type="button" className="account-btn-secondary" aria-label={`Copy ${label}`}
+      <button type="button" className="kvset-btn" aria-label={`Copy ${label}`}
         onClick={async () => { const r = await copyTextToClipboard(value, { surface: 'company_sign_on' }); onCopied(r.ok ? `${label} copied.` : 'Could not copy. Select the text instead.'); }}>
         Copy
       </button>
@@ -54,12 +55,9 @@ export default function CompanySignOn({ company, reload, setError, setMessage })
   };
 
   return (
-    <section className="account-section">
-      <div className="company-head">
-        <h3>Company sign-in</h3>
-        {company.sso_connected && <span className="company-tag is-good">Connected</span>}
-      </div>
-      <p className="account-section-description">
+    <Part title="Company sign-in" action={company.sso_connected && <span className="kvset-state is-ok">Connected</span>}>
+      <div className="kvset-form">
+      <p className="kvset-line" style={{ margin: 0 }}>
         Let your people sign in to Survey with their work account (Microsoft, Okta, Google Workspace or any SAML login).
         Three steps, all done here.
       </p>
@@ -70,16 +68,16 @@ export default function CompanySignOn({ company, reload, setError, setMessage })
         if (!newDomain.trim()) return;
         act(async () => { await addCompanyDomain(company.id, newDomain); setNewDomain(''); await load(); });
       }}>
-        <div className="account-form-group company-grow">
+        <div className="kvset-field company-grow">
           <label htmlFor="company-domain">Email domain</label>
-          <input id="company-domain" value={newDomain} placeholder="acme.com" onChange={(e) => setNewDomain(e.target.value)} disabled={busy} />
+          <input id="company-domain" className="kvset-input" value={newDomain} placeholder="acme.com" onChange={(e) => setNewDomain(e.target.value)} disabled={busy} />
         </div>
-        <button type="submit" className="account-btn-secondary" disabled={busy || !newDomain.trim()}>Add domain</button>
+        <button type="submit" className="kvset-btn" disabled={busy || !newDomain.trim()}>Add domain</button>
       </form>
       {unread ? (
         <div className="company-note list-load-error" role="alert">
           {unread}
-          <button type="button" className="account-btn-secondary" onClick={load}>Try again</button>
+          <button type="button" className="kvset-btn" onClick={load}>Try again</button>
         </div>
       ) : null}
       {domains.length > 0 && (
@@ -106,14 +104,14 @@ export default function CompanySignOn({ company, reload, setError, setMessage })
               </div>
               <div className="company-row-actions">
                 {!d.verified_at && (
-                  <button type="button" className="account-btn-primary" disabled={busy}
+                  <button type="button" className="kvset-btn is-accent" disabled={busy}
                     onClick={() => act(async () => {
                       const res = await checkCompanyDomain(company.id, d.id);
                       setChecked((prev) => ({ ...prev, [d.id]: res?.verified ? 'ok' : 'missing' }));
                       if (res?.verified) { setMessage(`${d.domain} is proved.`); await load(); }
                     })}>Check</button>
                 )}
-                <button type="button" className="account-btn-secondary" disabled={busy}
+                <button type="button" className="kvset-btn" disabled={busy}
                   onClick={() => act(async () => { await removeCompanyDomain(d.id); await load(); })}>Remove</button>
               </div>
             </li>
@@ -125,7 +123,7 @@ export default function CompanySignOn({ company, reload, setError, setMessage })
       <div className="company-copy-box">
         <CopyRow label="Entity ID" value={links.entityId} onCopied={setMessage} />
         <CopyRow label="ACS URL" value={links.acsUrl} onCopied={setMessage} />
-        <button type="button" className="account-btn-secondary" onClick={async () => {
+        <button type="button" className="kvset-btn" onClick={async () => {
           const r = await copyTextToClipboard(itSetupText({ companyName: company.name, links, domains: proved.map((d) => d.domain) }), { surface: 'company_sign_on' });
           setMessage(r.ok ? 'Setup steps copied. Paste them into an email to your IT person.' : 'Could not copy.');
         }}>Copy all setup steps</button>
@@ -145,30 +143,30 @@ export default function CompanySignOn({ company, reload, setError, setMessage })
           });
         }}>
           {pasteXml ? (
-            <div className="account-form-group">
+            <div className="kvset-field">
               <label htmlFor="company-metadata-xml">Sign-on XML (metadata file)</label>
               <textarea id="company-metadata-xml" className="company-textarea" rows={5} value={metadataXml}
                 placeholder="<EntityDescriptor ...>" onChange={(e) => setMetadataXml(e.target.value)} disabled={busy} />
             </div>
           ) : (
-            <div className="account-form-group">
+            <div className="kvset-field">
               <label htmlFor="company-metadata-url">Sign-on link (metadata URL)</label>
-              <input id="company-metadata-url" value={metadataUrl} placeholder="https://login.microsoftonline.com/.../federationmetadata.xml"
+              <input id="company-metadata-url" className="kvset-input" value={metadataUrl} placeholder="https://login.microsoftonline.com/.../federationmetadata.xml"
                 onChange={(e) => setMetadataUrl(e.target.value)} disabled={busy} />
             </div>
           )}
           <div className="company-row-actions">
-            <button type="button" className="account-text-link company-link" onClick={() => setPasteXml((v) => !v)}>
+            <button type="button" className="kvset-link" onClick={() => setPasteXml((v) => !v)}>
               {pasteXml ? 'Paste a link instead' : 'Paste the XML instead'}
             </button>
             <span className="company-grow" />
             {company.sso_connected && (
-              <button type="button" className="account-btn-danger" disabled={busy}
+              <button type="button" className="kvset-btn is-danger" disabled={busy}
                 onClick={() => act(async () => { await disconnectCompanySignIn(company.id); setMessage('Company sign-in disconnected.'); await reload(); })}>
                 Disconnect
               </button>
             )}
-            <button type="submit" className="account-btn-primary"
+            <button type="submit" className="kvset-btn is-accent"
               disabled={busy || !(pasteXml ? metadataXml.trim() : metadataUrl.trim())}>
               {company.sso_connected ? 'Update' : 'Connect'}
             </button>
@@ -199,6 +197,7 @@ export default function CompanySignOn({ company, reload, setError, setMessage })
           </p>
         </>
       )}
-    </section>
+      </div>
+    </Part>
   );
 }

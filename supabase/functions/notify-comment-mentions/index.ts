@@ -11,15 +11,18 @@ import {
   emailButton,
   EMAIL_P_STYLE as P,
   EMAIL_FINE_STYLE as FINE,
+  EMAIL_MUTED,
 } from '../_shared/emailLayout.ts';
 import { emailPlainText } from '../_shared/emailPlainText.js';
 import {
   commentExcerpt,
   commentLink,
+  emailSettingsLink,
   isUuid,
   mentionEmailRefusal,
   mentionRecipients,
 } from '../_shared/commentMentions.js';
+import { wantsEmail } from '../_shared/emailChoices.js';
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
 import { itemCodeOf, itemKindWord, itemLink, prepareItemAssignEmail } from '../_shared/itemAssignEmail.js';
 import { needsSecondStep, SECOND_STEP_REFUSED_MESSAGE } from '../_shared/secondStep.js';
@@ -38,6 +41,11 @@ const corsHeaders = {
 const escapeHtml = (v: unknown) => String(v ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+// The last line of both emails: how to stop them.
+const turnOffLine = (origin?: string) =>
+  `<br>You can turn these emails off in <a href="${escapeHtml(emailSettingsLink(origin))}" target="_blank" class="em-mut" ` +
+  `style="color:${EMAIL_MUTED};text-decoration:underline;">Settings, Notifications</a>.`;
 
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -107,7 +115,7 @@ Deno.serve(async (req) => {
       `<p style="${P}border-left:3px solid #d4d4d4;padding-left:12px;">${escapeHtml(commentExcerpt(comment.body))}</p>` +
       emailButton('Open the comment', escapeHtml(link)) +
       `<p style="${FINE}">You get this because someone on the document mentioned you.</p>`,
-    footerReason: 'You were mentioned in a comment in Survey.',
+    footerReason: `You were mentioned in a comment in Survey.${turnOffLine(origin)}`,
   });
   const subject = `${authorName} mentioned you in ${docName}`.slice(0, 180);
 
@@ -116,6 +124,9 @@ Deno.serve(async (req) => {
     const { data: person } = await admin.auth.admin.getUserById(recipientId);
     const email = person?.user?.email;
     if (!email) continue;
+    // Turned off in their Settings. The caller only ever gets the count sent,
+    // the same as for an address that is missing or over the hourly limit.
+    if (!wantsEmail(person.user, 'mentions')) continue;
     const { data: allowed, error: claimError } = await caller.rpc('claim_email_send', {
       p_template: 'comment-mention',
       p_recipient: email,
@@ -158,7 +169,8 @@ async function sendItemAssignEmail({ raw, user, caller, admin }: { raw: unknown;
   });
   if (claimError || allowed !== 'allowed') {
     console.warn('[notify-comment-mentions] assign email not sent:', claimError?.message || allowed);
-    return reply({ sent: 0, reason: 'limit' });
+    // The same answer as for someone who turned these emails off.
+    return reply({ sent: 0, reason: 'not-emailed' });
   }
   const who = user.user_metadata?.full_name || user.user_metadata?.name || user.email || 'Someone';
   const word = itemKindWord(item.kind);
@@ -175,7 +187,7 @@ async function sendItemAssignEmail({ raw, user, caller, admin }: { raw: unknown;
       due +
       emailButton(`Open the ${word}`, escapeHtml(itemLink(origin, item))) +
       `<p style="${FINE}">You get this because someone on the project assigned this ${word} to you.</p>`,
-    footerReason: `You were assigned ${aWord} in Survey.`,
+    footerReason: `You were assigned ${aWord} in Survey.${turnOffLine(origin)}`,
   });
   const subject = `${who} assigned you ${code}: ${title}`.slice(0, 180);
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {

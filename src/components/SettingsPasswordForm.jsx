@@ -102,10 +102,10 @@ export default function SettingsPasswordForm({ onDone, onCancel, onError, onMess
   };
 
   return (
-    <form className="account-password-form" onSubmit={save} aria-label="Change password">
+    <form className="kvset-form" onSubmit={save} aria-label="Change password">
       {/* Password managers match the new password to this account by it. */}
       <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
-      <div className="account-form-group">
+      <div className="kvset-field">
         <label htmlFor="currentPassword">Current password</label>
         <input
           id="currentPassword"
@@ -113,10 +113,11 @@ export default function SettingsPasswordForm({ onDone, onCancel, onError, onMess
           value={currentPassword}
           onChange={(e) => setCurrentPassword(e.target.value)}
           disabled={loading}
+          className="kvset-input"
           autoComplete="current-password"
         />
       </div>
-      <div className="account-form-group">
+      <div className="kvset-field">
         <label htmlFor="newPassword">New password</label>
         <input
           id="newPassword"
@@ -124,13 +125,14 @@ export default function SettingsPasswordForm({ onDone, onCancel, onError, onMess
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
           disabled={loading}
+          className="kvset-input"
           autoComplete="new-password"
         />
         <div style={{ marginTop: 6 }}>
           <PasswordRequirements password={newPassword} email={email} firstName={firstName} lastName={lastName} />
         </div>
       </div>
-      <div className="account-form-group">
+      <div className="kvset-field">
         <label htmlFor="confirmPassword">Confirm new password</label>
         <input
           id="confirmPassword"
@@ -138,20 +140,21 @@ export default function SettingsPasswordForm({ onDone, onCancel, onError, onMess
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           disabled={loading}
+          className="kvset-input"
           autoComplete="new-password"
         />
       </div>
-      <button type="button" onClick={handleSendResetLink} disabled={loading} className="account-text-link account-text-button">
+      <button type="button" onClick={handleSendResetLink} disabled={loading} className="kvset-link" style={{ alignSelf: 'flex-start', fontSize: 12 }}>
         Forgot your current password? Email me a reset link
       </button>
       {TURNSTILE_ENABLED && (
         <TurnstileWidget key={captchaNonce} onToken={setCaptchaToken} onError={() => setCaptchaBroken(true)} action="account" />
       )}
-      <div className="account-btn-group">
-        <button type="submit" className="account-btn-primary" disabled={loading || !typed}>
+      <div className="kvset-buttons">
+        <button type="submit" className="kvset-btn is-accent" disabled={loading || !typed}>
           <BusyLabel busy={loading} doing="Saving…">Change password</BusyLabel>
         </button>
-        <button type="button" onClick={onCancel} className="account-btn-secondary" disabled={loading}>Cancel</button>
+        <button type="button" onClick={onCancel} className="kvset-btn" disabled={loading}>Cancel</button>
       </div>
     </form>
   );
