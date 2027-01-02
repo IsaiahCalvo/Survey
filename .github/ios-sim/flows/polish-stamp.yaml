@@ -18,7 +18,15 @@ name: polish-stamp
       - waitForAnimationToEnd:
           timeout: 3000
       - tapOn: "Continue without an account"
-- tapOn: "Try a sample drawing|.*Sample floor plan.*"
+# Survey opens the last drawing again by itself. Its name stands in the title
+# bar too, over the page picker, so the name is pressed on Home only.
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      notVisible: "Back to documents"
+    commands:
+      - tapOn: "Try a sample drawing|.*Sample floor plan.*"
 - extendedWaitUntil:
     visible: "Insert"
     timeout: 90000
