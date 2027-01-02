@@ -87,3 +87,10 @@
   .settings-rail__item > svg { width: 20px; height: 20px; }
   .settings-rail__item > span { max-width: 100%; white-space: normal; text-wrap: balance; }
 }
+
+/* The smallest phones (568 tall) with Walkthru's ten sections: a smaller icon,
+   so two lines of words stay inside the row. */
+@media (max-width: 640px) and (min-height: 521px) and (max-height: 620px) {
+  .settings-rail__item { gap: 3px; }
+  .settings-rail__item > svg { width: 16px; height: 16px; }
+}

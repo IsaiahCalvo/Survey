@@ -45,7 +45,7 @@ export default function ConnectedAgentsPanel() {
 
   return (
     <section className="account-section" aria-labelledby="connected-agents-heading">
-      <h3 id="connected-agents-heading">Connected AI Agents</h3>
+      <h3 id="connected-agents-heading">Connected AI agents</h3>
       {error && <p role="alert" className="account-error">{error}</p>}
       {!agents && error ? <button type="button" className="account-btn-secondary" onClick={() => setReadAgain((n) => n + 1)}>Try again</button> : null}
       {!agents && !error && <p role="status" className="account-panel-note">Loading connected agents…</p>}

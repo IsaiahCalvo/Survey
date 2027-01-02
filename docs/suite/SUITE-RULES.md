@@ -119,7 +119,8 @@ Owner, 2026-12-31 (KAL-1086).
 
 - **Sign-in and security** (`accounts.kalvoe.com/security`) is the one place to
   add or remove a passkey and to turn two-step sign-in on or off. Each app's
-  Settings has one row for it, "Passkeys and two-step sign-in", with Manage.
+  Settings has a section of the same name (KAL-1088) that shows what is on and
+  opens that page to change it.
 - **Two-step sign-in:** after the password (or Google, or Microsoft) the person
   enters a code from an authenticator app. Until then the sign-in is nobody's:
   the database, files, live updates and server functions refuse it, and every
@@ -1066,17 +1067,37 @@ round it, never a line and a ring.
 
 ### Settings
 
-Settings has the same sections, in the same order, in every app: General
-first (Profile, Appearance, then the account itself), the app's own tool
-settings next, then Connected services, Subscription, Company, Crash reports
-and Privacy. A section an app does not need is left out, not left empty. The
-words for Your data and Delete account, and the seven More help rows, are the
-same in all three. With no account the same menu and Settings open from the
-Guest face, with what this device keeps.
+Owner, 2027-01-01 (KAL-1088): "I should be able to see all settings tabs at
+once without scrolling". Every section stands down the left, at every size, in
+all three apps. The list never scrolls and never turns into a strip on top.
+
+- **A computer, a tablet, a phone on its side:** a 200px column, an icon and its
+  words on each row.
+- **An upright phone:** an 84px rail, the icon over its words. The rows share
+  the height, so ten sections fit a 568px screen.
+- **The sections, in this order.** An app leaves out what it has no use for and
+  never moves one: General (Profile, Appearance, Your data, Sign out, Delete
+  account), Sign-in and security, Annotations, Nodes, Capture & Audio, Connected
+  services, Sync, Subscription, Company, Privacy (with Crash reports in it).
+- **Sign-in and security:** change or set the password, passkeys, two-step
+  sign-in, Google and Microsoft, Sign out everywhere else, and Survey's
+  connected AI agents. Passkeys and two-step sign-in show their state here and
+  change on `accounts.kalvoe.com/security`.
+- **Sync:** the save status in words with Sync now, each file that saves back to
+  a drive (how often, or Off), and what this device keeps for no internet.
+  There is no switch that stops all syncing: work on one device alone is lost
+  with it.
+- With no account the same Settings opens from the Guest face, with General,
+  Annotations, Connected services and Privacy.
+- Survey holds the source: `src/home/settingsSections.js` (names, order, icons),
+  `settingsRail.css` (the look), `settingsSecurity.js` and `settingsSync.js`
+  (the words and the rules). Walkthru (`apps/web/src/vendor/survey-home/`) and
+  Plot (`src/vendor/survey-feel/`) carry them byte for byte. A new section goes
+  in `settingsSections.js` first.
 
 | Survey | Walkthru | Plot |
 | --- | --- | --- |
-| General, Annotations, Connected services, Subscription, Company, Crash reports, Privacy | General, Annotations, Nodes, Capture & Audio, Connected services, Subscription, Company, Crash reports, Privacy | General, Annotations, Connected services, Company, Crash reports, Privacy. Opens from your picture or the File menu's Settings…. No Subscription: Plot has no plans. |
+| No Nodes, no Capture & Audio | All ten | No Nodes, Capture & Audio or Subscription: Plot has no plans. It opens from your picture or the File menu's Settings… too. |
 
 Settings opens as a dialog over Home in every app, 900px wide with one
 fixed height, so it never jumps between sections (KAL-917). Connected
@@ -1084,7 +1105,9 @@ services lists the Kal Voe account, Microsoft and Google, one row each,
 each with one state and one button: a company's sign-in and its file link
 (OneDrive, Google Drive) are one row, never a "Link" and an "Unlink" for
 the same company at once. Unlink is held back, with the reason in words,
-when that account is the only way to sign in.
+when that account is the only way to sign in. The Kal Voe row wears the Kal Voe
+logo, never an app's dot. A drive link the server holds is the one that counts:
+a browser sign-in that ran out never shows as "Sign-in ran out" over it.
 
 ## One icon for one thing
 
@@ -1104,6 +1127,8 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Share (with Export) | Lucide `share-2`: three dots joined by two lines | Built | Built | `share` in `src/shell/icons.ts` |
 | Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button is `panelRight` |
 | Toolbars | A window with its bar at the top | `ToolbarsGlyph` in `src/components/ToolbarsMenu.jsx` | Survey's own | `toolbars` in `src/shell/icons.ts` |
+| Sign-in and security, Sync, Subscription (KAL-1088) | A shield with a tick, two arrows in a round, a card | `shieldCheck`, `sync`, `creditCard` in `src/Icons.jsx` | Survey's own | Survey's own |
+| Kal Voe account | The Kal Voe logo, in the theme's ink | `logoKalVoe` in `src/utils/brandLogos.js` | Survey's own | Survey's own |
 | Passkey | Lucide `key-round`: a key | `passkey` in `src/Icons.jsx` | Survey's own | `passkey` in `src/shell/suite-icons.ts` |
 | Text alignment | Nine dots, with the spot in force in the accent (none when the picked marks differ) | `TextAlignGlyph` in `src/components/TextAlignGrid.jsx` | Survey's own | `src/shell/text-align-card.ts` |
 | Arrange: what sits over what on the page | Two overlapping boxes, one brought to the front (Lucide `bring-to-front`). Never the Layers stack, which means Layers and Move to layer | `arrange` in `src/Icons.jsx`, on the mark menu | Survey's own | `bringFront` in `src/shell/menu-icons.ts` |

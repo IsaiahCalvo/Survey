@@ -1177,6 +1177,15 @@
   .account-profile-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .account-connected-account { flex-direction: column; align-items: stretch; }
   .account-connected-account-actions button { width: 100%; }
+  /* A linked file's name takes the line; how often it saves goes under it. */
+  .account-file-row[data-save-back] { flex-wrap: wrap; row-gap: 8px; }
+  .account-file-row[data-save-back] > .account-file-words { flex: 1 1 calc(100% - 32px); }
+  .account-file-row[data-save-back] > .account-file-action { margin-left: 32px; }
+}
+/* The smallest phones leave 208px: every pick of a row shows in full. */
+@media (max-width: 359px) {
+  .account-pref-row [role="radiogroup"] { width: 100%; }
+  .account-pref-row [role="radio"] { flex: 1 1 auto; padding-inline: 4px; }
 }
 
 /* Sign-in and security, Sync (KAL-1088). */
