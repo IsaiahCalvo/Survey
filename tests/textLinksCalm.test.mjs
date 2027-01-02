@@ -37,10 +37,10 @@ test('sign-in links use the link token, not gold', () => {
 });
 
 test('Settings reset link is the calm link, not an inline gold colour', () => {
-  const jsx = read('src/components/AccountSettings.jsx');
+  const jsx = read('src/components/SettingsPasswordForm.jsx');
   const at = jsx.indexOf('Forgot your current password? Email me a reset link');
   const button = jsx.slice(jsx.lastIndexOf('<button', at), at);
-  assert.match(button, /className="account-text-link"/);
+  assert.match(button, /className="account-text-link account-text-button"/);
   assert.doesNotMatch(button, /--accent/);
   assert.match(rule(read('src/components/AccountSettings.css'), '.account-text-link'), /color:\s*var\(--link\);/);
 });

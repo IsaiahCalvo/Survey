@@ -59,6 +59,9 @@ function announce(detail) {
   try { globalThis.dispatchEvent?.(new CustomEvent(OFFLINE_LIBRARY_EVENT, { detail })); } catch { /* no DOM */ }
 }
 
+/** Settings > Sync: send what waits now (offlineLibraryStart.js does the work). */
+export const sendWaitingNow = (userId) => announce({ userId, queued: true });
+
 /* Reads, changes and writes in one go. False when this device has no room. */
 function change(userId, edit, { queued = true } = {}) {
   if (!userId) return false;

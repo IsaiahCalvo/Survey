@@ -1,6 +1,5 @@
 // #2358: on a phone, every control on Projects' header and in Settings takes
-// a 44px press, and the Settings tabs fade at the edge instead of reading as
-// a word cut short. Compact 28px header controls keep their look and get a
+// a 44px press, the Settings sections down the left too. Compact 28px header controls keep their look and get a
 // transparent 44px pad (hub.css); the Settings buttons are 44 tall.
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { expect, signIn, test } from './helpers.mjs';
@@ -21,7 +20,7 @@ const hitArea = (page, locator) => locator.evaluate((el) => {
   return { w: left + right + 1, h: up + down + 1 };
 });
 
-test('phone Projects header and Settings: 44px presses, tabs fade at the edge', async ({ page }) => {
+test('phone Projects header and Settings: 44px presses', async ({ page }) => {
   test.setTimeout(120_000);
   await page.addInitScript(() => localStorage.setItem('survey.flag.one-look', '1'));
   await signIn(page, E2E_ACCOUNTS.owner);
@@ -55,11 +54,8 @@ test('phone Projects header and Settings: 44px presses, tabs fade at the edge', 
     // Polled: the dialog grows in from 0.98, which scales what it measures.
     await expect.poll(async () => Math.round((await button.boundingBox()).height), { message: name }).toBeGreaterThanOrEqual(44);
   }
-  // The tab row scrolls sideways; at rest its right edge fades over 64px.
-  const tabs = await page.locator('.account-settings-sidebar').filter({ visible: true }).first().evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return { scrolls: el.scrollWidth > el.clientWidth, mask: cs.maskImage || cs.webkitMaskImage };
-  });
-  expect(tabs.scrolls).toBe(true);
-  expect(tabs.mask).toContain('calc(100% - 64px)');  // the scroll-linked fade (Chromium)
+  // The sections never scroll (KAL-1088; settings-sections.spec.mjs).
+  for (const tab of await page.locator('.settings-rail__item').filter({ visible: true }).all()) {
+    expect(Math.round((await tab.boundingBox()).height), await tab.innerText()).toBeGreaterThanOrEqual(44);
+  }
 });

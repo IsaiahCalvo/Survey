@@ -168,3 +168,12 @@ export async function expectDrawnPage(page) {
     return false;
   })), { timeout: 60_000 }).toBe(true);
 }
+
+/** Settings, from the account menu, at any size. */
+export async function openSettings(page) {
+  await page.getByRole('button', { name: 'Open account menu' }).filter({ visible: true }).first().click();
+  await page.getByRole('menuitem', { name: 'Settings' }).filter({ visible: true }).first().click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  await expect(settings).toBeVisible();
+  return settings;
+}

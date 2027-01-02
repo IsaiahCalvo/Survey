@@ -61,8 +61,8 @@ test('Unlink asks first and says what stops working (#2564)', async () => {
   assert.equal(words([azure], { isAuthenticated: true }, 'microsoft'), 'You won’t be able to open your OneDrive files until you link it again.');
   assert.equal(words([google, azure], {}, 'google'), 'You won’t be able to sign in with Google until you link it again.');
   // The question comes before anything is let go.
-  assert.ok(settings.indexOf('askConfirm(unlinkConfirmWords(row))') < settings.indexOf('await msLogout()'));
-  assert.ok(settings.includes('askConfirm(unlinkConfirmWords(row))'));
+  assert.ok(settings.indexOf('askInDialog(unlinkConfirmWords(row))') < settings.indexOf('await msLogout()'));
+  assert.ok(settings.includes('askInDialog(unlinkConfirmWords(row))'));
 });
 
 // KAL-1053: a OneDrive or Google Drive connected in New / Import, in Save to

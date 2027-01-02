@@ -36,9 +36,10 @@ test('with no account Settings opens on what this device keeps, never on account
   assert.match(SURVEY_HUB, /const openSettings = \(\) => \{\s*setSettingsOpen\(true\);/);
   assert.match(SURVEY_HUB, /onSignIn=\{onSignIn\}/);
   assert.match(ACCOUNT_SETTINGS, /const guest = !user;/);
-  assert.match(ACCOUNT_SETTINGS, /\{!guest && <button\s+onClick=\{\(\) => setActiveTab\('subscription'\)\}/);
-  assert.match(ACCOUNT_SETTINGS, /\{companyOn && !guest && \(/);
-  assert.match(ACCOUNT_SETTINGS, /\{!guest && <ConnectedAgentsPanel/);
+  // Which sections a guest has: tests/settingsSections1088.test.mjs.
+  assert.match(ACCOUNT_SETTINGS, /settingsSections\('survey', \{ signedIn: !guest, company: companyOn \}\)/);
+  assert.match(ACCOUNT_SETTINGS, /activeTab === 'security' && !guest/);
+  assert.match(ACCOUNT_SETTINGS, /activeTab === 'sync' && !guest/);
   // Your data, Sign out and Delete account.
   assert.match(ACCOUNT_SETTINGS, /\{!guest && <section className="account-section" aria-labelledby="account-actions-heading">/);
 });

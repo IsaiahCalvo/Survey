@@ -13,7 +13,7 @@ test('See plans opens Settings on Subscription', () => {
   assert.match(hub, /window\.addEventListener\(OPEN_SETTINGS_EVENT, onOpen\)/);
   assert.match(hub, /setSettingsTab\(event\?\.detail\?\.tab \|\| null\)/);
   const settings = read('../src/components/AccountSettings.jsx');
-  assert.match(settings, /initialTab === 'subscription' \? 'subscription' : 'general'/);
+  assert.match(settings, /setActiveTab\(settingsSectionAsked\(initialTab, settingsSections\('survey'/);
 });
 
 test('the error card uses the shared alert edge, not a one-off red', () => {

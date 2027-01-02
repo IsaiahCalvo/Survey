@@ -181,6 +181,7 @@
   "select-all-delete.spec.mjs": 16.2,
   "selection-bar-clearance.spec.mjs": 28.4,
   "selection-count.spec.mjs": 14.4,
+  "settings-sections.spec.mjs": 75,
   "share-extras.spec.mjs": 24.3,
   "share-menu-keyboard.spec.mjs": 3.2,
   "share-roles.spec.mjs": 44.5,

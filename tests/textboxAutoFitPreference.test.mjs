@@ -240,8 +240,7 @@ test('wiring: both resize commits clear the mark; the editor reads the switch', 
 
 test('wiring: Settings has an Annotations tab with the switch (desktop and phone share it)', () => {
   const settings = src('src/components/AccountSettings.jsx');
-  assert.match(settings, /setActiveTab\('annotations'\)/);
-  assert.match(settings, />\s*Annotations\s*</);
+  assert.match(settings, /activeTab === 'annotations' && \(/);
   assert.match(settings, /role="switch"\s*aria-checked=\{textboxAutoFit\}/);
   assert.match(settings, /writeTextboxAutoFit\(!textboxAutoFit\)/);
 });

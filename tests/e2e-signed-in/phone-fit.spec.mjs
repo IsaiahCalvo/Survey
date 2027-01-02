@@ -120,7 +120,7 @@ for (const phone of PHONES) {
       await visibleButton(page, 'Back to documents').tap();
       await page.getByRole('button', { name: 'Open account menu' }).filter({ visible: true }).first().tap();
       await page.getByRole('menuitem', { name: 'Settings' }).filter({ visible: true }).first().tap();
-      for (const section of ['General', 'Annotations', 'Connected services', 'Subscription', 'Crash reports']) {
+      for (const section of ['General', 'Sign-in and security', 'Annotations', 'Connected services', 'Sync', 'Subscription', 'Privacy']) {
         await page.getByRole('tab', { name: section }).tap();
         expect(await spills(page), `Settings, ${section}`).toEqual([]);
       }

@@ -24,6 +24,8 @@ const ALLOWED = {
   // branches (the browser's wheel); desktop uses ValueSelect.
   'src/home/AnswerSetEditor.jsx': 4,
   'src/components/TypedAnswerInput.jsx': 2,
+  // Settings > Sync: the phone branch (the browser's wheel).
+  'src/components/SettingsSync.jsx': 1,
   // Phone panel (the browser's wheel).
   'src/components/PageGridSettings.jsx': 1,
   // Item status / assignee pickers (nightly 'marker-tracking'): the phone

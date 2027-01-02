@@ -4,7 +4,10 @@
 // ("Unlink"), so it read as linked and not linked at the same time.
 //
 // States, in the order they win:
-//   reconnect  the OneDrive sign-in ran out; the one thing to do is Reconnect
+//   reconnect  the OneDrive sign-in ran out; the one thing to do is Reconnect.
+//              Only when the server has no OneDrive sign-in for this account:
+//              a browser's own Microsoft sign-in ends after a day, and syncing
+//              goes on without it (KAL-1088)
 //   linked     linked for sign-in, OneDrive or both; the button is Unlink
 //   checking   still being read; no button yet
 //   unknown    whether OneDrive is linked could not be read; the button is Try again
@@ -37,7 +40,11 @@ export function linkedAccountRows({ user, identities = [], ms = {}, drives = {},
   const msEmail = ms.account?.username || ms.account?.email || ms.account?.name || '';
   const onlySignIn = identities.length <= 1;
   const oneDrive = Boolean(ms.isAuthenticated || drives.microsoft?.connected);
-  if (ms.needsReconnect) {
+  if (ms.needsReconnect && drives.checking) {
+    rows.push({ key: 'microsoft', label: 'Microsoft', ...CHECKING });
+  } else if (ms.needsReconnect && drives.failed) {
+    rows.push({ key: 'microsoft', label: 'Microsoft', ...UNKNOWN });
+  } else if (ms.needsReconnect && !drives.microsoft?.connected) {
     rows.push({
       key: 'microsoft',
       label: 'Microsoft',
