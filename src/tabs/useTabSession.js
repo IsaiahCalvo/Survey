@@ -16,6 +16,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { createTabSessionController } from './tabStrip.js';
+import { startsOnHome } from '../utils/startScreen.js';
 
 const browserStorage = () => {
   try {
@@ -41,7 +42,8 @@ export function useTabSession({ userId, documents, documentsUserId, tabs, active
       documents,
       documentsUserId,
       tabs: tabsRef.current,
-      onRestore: (plan) => onRestoreRef.current?.(plan),
+      // Settings > When the app opens, Home: the tabs come back, none in front.
+      onRestore: (plan) => onRestoreRef.current?.(startsOnHome() ? { ...plan, activeDocumentId: null } : plan),
     });
   }, [enabled, userId, documents, documentsUserId]);
 

@@ -120,22 +120,18 @@ test('no hover handler paints its resting colour on enter (per branch, any inden
   );
 });
 
-test('a gold control hovers to --accent-light, never back to --accent', () => {
-  // tokens.css: "A gold control's own states are --accent-light (hover) and
-  // --accent-press (pressed)." --accent-light exists for exactly this and is
-  // unused by .account-btn-purple, whose :hover repaints the base --accent.
-  const css = readFileSync(path.join(repoRoot, 'src/components/AccountSettings.css'), 'utf8');
-  const base = /\.account-btn-purple\s*\{[^}]*background:\s*([^;]+);/.exec(css);
-  const hover = /\.account-btn-purple:hover\s*\{[^}]*background:\s*([^;]+);/.exec(css);
-  assert.notEqual(base, null, 'missing .account-btn-purple');
-  assert.notEqual(hover, null, 'missing .account-btn-purple:hover');
-  assert.notEqual(
-    hover[1].trim(),
-    base[1].trim(),
-    `.account-btn-purple:hover repaints its own resting fill (${base[1].trim()}), so the `
-    + 'primary gold button in account settings has no hover. On main it lifted '
-    + '#d8a84e -> #e3b863; --accent-light (#edc26d) is the token for this.',
-  );
+test('Settings\' gold button hovers and presses to its own steps, never back to its resting gold', () => {
+  // home/settingsWindow.css: one accent ladder for each app, from suite-tokens.css.
+  const css = readFileSync(path.join(repoRoot, 'src/home/settingsWindow.css'), 'utf8');
+  const fill = (selector) => css.match(new RegExp(`${selector.replace(/[.:]/g, '\\$&')} \\{[^}]*background: ([^;]+);`))?.[1];
+  assert.equal(fill('.kvset-btn.is-accent'), 'var(--ks-accent)');
+  assert.equal(fill('.kvset-btn.is-accent:hover'), 'var(--ks-accent-hover)');
+  assert.equal(fill('.kvset-btn.is-accent:active'), 'var(--ks-accent-pressed)');
+  // states.css paints every other button grey with !important: not this one.
+  const states = readFileSync(path.join(repoRoot, 'src/styles/states.css'), 'utf8');
+  const greys = states.split('\n').filter((line) => /^(?::where\(button, |\s*\.survey-hub button:not)/.test(line) && !/focus-visible/.test(line));
+  assert.ok(greys.length >= 5);
+  for (const line of greys) assert.match(line, /:not\(:where\(\[class\*='kvset-'\], \.kvset-seg \*\)\)/);
 });
 
 test('--success is a status dot and nothing else', () => {

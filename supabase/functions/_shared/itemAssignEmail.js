@@ -9,6 +9,7 @@
 // person who made that change may ask, within a few minutes, and each
 // assignment is emailed once (project_item_assign_emails).
 import { isUuid, mentionLinkOrigin } from './commentMentions.js';
+import { wantsEmail } from './emailChoices.js';
 
 export const ITEM_ASSIGN_WINDOW_MS = 15 * 60 * 1000;
 
@@ -50,6 +51,9 @@ export function itemLink(origin, item) {
 /**
  * Check the request and claim the assignment, so two calls never both send.
  * Returns { refusal } or { item, email, projectName, assignedAt }.
+ * 'not-emailed' is one answer for no address and for emails turned off in
+ * Settings, Notifications (the function gives it for the hourly limit too), so
+ * the caller never learns which.
  * `admin` is a service-role client.
  */
 export async function prepareItemAssignEmail({ admin, callerId, itemId, nowMs = Date.now() }) {
@@ -67,13 +71,14 @@ export async function prepareItemAssignEmail({ admin, callerId, itemId, nowMs = 
   const refusal = assignEmailRefusal({ item, event, callerId, nowMs });
   if (refusal) return { refusal };
 
+  const { data: person } = await admin.auth.admin.getUserById(item.assignee_id);
+  const email = person?.user?.email || null;
+  if (!email || !wantsEmail(person.user, 'assigned')) return { refusal: 'not-emailed' };
+
   const { error: claimError } = await admin.from('project_item_assign_emails')
     .insert({ item_id: item.id, assignee_id: item.assignee_id, assigned_at: event.created_at });
   if (claimError) return { refusal: claimError.code === '23505' ? 'already-sent' : 'claim-failed' };
 
-  const { data: person } = await admin.auth.admin.getUserById(item.assignee_id);
-  const email = person?.user?.email || null;
-  if (!email) return { refusal: 'no-email' };
   const { data: project } = await admin.from('projects').select('name').eq('id', item.project_id).maybeSingle();
   return { item, email, projectName: project?.name || 'a project', assignedAt: event.created_at };
 }

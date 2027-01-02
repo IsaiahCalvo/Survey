@@ -6,7 +6,7 @@
 // production does until it is switched on), Connect says so in plain words.
 import { readFileSync } from 'node:fs';
 import { E2E_ACCOUNTS } from './accounts.mjs';
-import { adminClient, apiClientFor, expect, functionUrl, profileChip, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, functionUrl, openSettingsSection, profileChip, signIn, test } from './helpers.mjs';
 
 const METADATA = readFileSync(new URL('./fixtures/company-idp-metadata.xml', import.meta.url), 'utf8');
 const DOMAIN = 'e2e-company-sign-in.test';
@@ -41,9 +41,7 @@ test('prove a domain and connect company sign-in from Settings', async ({ page }
   }
   await page.addInitScript(() => localStorage.setItem('survey.flag.company-admin', '1'));
   await signIn(page, owner);
-  await profileChip(page, owner).click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
-  await page.getByRole('tab', { name: 'Company' }).click();
+  await openSettingsSection(page, 'Company');
   await page.getByLabel('Company name').fill('Sign-in Co');
   await page.getByRole('button', { name: 'Create' }).click();
   await expect(page.getByRole('heading', { name: 'Company sign-in' })).toBeVisible();
@@ -71,9 +69,8 @@ test('prove a domain and connect company sign-in from Settings', async ({ page }
   await admin.from('organization_domains').update({ verified_at: new Date().toISOString() }).eq('domain', DOMAIN);
 
   await page.reload();
-  await profileChip(page, owner).click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
-  await page.getByRole('tab', { name: 'Company' }).click();
+  await expect(profileChip(page, owner)).toBeVisible();
+  await openSettingsSection(page, 'Company');
   await expect(domains.getByText('Proved')).toBeVisible();
   await expect(page.getByText(/\/auth\/v1\/sso\/saml\/acs$/)).toBeVisible();
 

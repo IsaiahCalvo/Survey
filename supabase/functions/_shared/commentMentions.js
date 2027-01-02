@@ -51,6 +51,13 @@ export function mentionLinkOrigin(requested) {
   return MENTION_LINK_ORIGINS.includes(requested) ? requested : MENTION_LINK_ORIGINS[0];
 }
 
+/** The link that opens Settings on Notifications (SurveyHub ?settings=). */
+export function emailSettingsLink(origin) {
+  const url = new URL(mentionLinkOrigin(origin));
+  url.searchParams.set('settings', 'notifications');
+  return url.toString();
+}
+
 /** The link that opens the document at the comment (AppShell ?docId=&comment=). */
 export function commentLink(origin, documentId, commentId) {
   const url = new URL(mentionLinkOrigin(origin));

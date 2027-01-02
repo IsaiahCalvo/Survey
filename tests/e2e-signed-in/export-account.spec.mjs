@@ -8,7 +8,7 @@ import {
 } from './accountFixtures.mjs';
 import { E2E_ACCOUNTS, E2E_DOCUMENT, E2E_PROJECT } from './accounts.mjs';
 import { agentSignIn } from './agentAuth.mjs';
-import { adminClient, expect, functionUrl, profileChip, signIn, test } from './helpers.mjs';
+import { adminClient, expect, functionUrl, openSettingsSection, signIn, test } from './helpers.mjs';
 
 const KEY = () => process.env.E2E_SUPABASE_ANON_KEY;
 const exportAccount = (token) => fetch(functionUrl('export-account'), {
@@ -71,7 +71,7 @@ test('the export holds the person\'s rows and files, and nobody else\'s', async 
   await admin.storage.from('survey-media').remove([ownMedia, friendMedia]);
 });
 
-test('Download my data in Account settings saves one ZIP', async ({ page }) => {
+test('Download my data in Settings saves one ZIP', async ({ page }) => {
   test.setTimeout(120_000);
   // Where the stack's edge runtime is off, send the app's call to the hand-served function.
   if (process.env.E2E_FUNCTIONS_URL) {
@@ -79,11 +79,10 @@ test('Download my data in Account settings saves one ZIP', async ({ page }) => {
   }
   const account = E2E_ACCOUNTS.owner;
   await signIn(page, account);
-  await profileChip(page, account).click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  const settings = await openSettingsSection(page, 'Privacy and data');
 
   const downloaded = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download my data' }).click();
+  await settings.locator('[data-setting="download-data"]').getByRole('button').click();
   const file = await downloaded;
   expect(file.suggestedFilename()).toMatch(/^Survey data \d{4}-\d{2}-\d{2}\.zip$/);
   await expect(page.getByText('Your data was saved as a ZIP file.')).toBeVisible();

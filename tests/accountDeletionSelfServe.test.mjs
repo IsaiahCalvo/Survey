@@ -24,10 +24,14 @@ test('typed confirmation must be DELETE', () => {
 
 test('AccountSettings wires the self-serve button to deleteAccount behind two confirms', () => {
   const src = read('src/components/AccountSettings.jsx');
-  assert.doesNotMatch(src, /isn't self-serve yet/);
-  assert.match(src, /onClick=\{handleDeleteAccount\}/);
-  assert.match(src, /askPrompt\([\s\S]*isAccountDeletionConfirmed\(typed\)[\s\S]*askConfirm\([\s\S]*await deleteAccount\(\)/);
-  assert.match(src, /\{accountDeletePrompt\}\{accountConfirmDialog\}/);
+  assert.match(src, /<Row id="delete-account"[^]*?<Button kind="danger" aria-label="Delete account"[^]*?onClick=\{remove\}>Delete</);
+  const remove = src.slice(src.indexOf('const remove = async'), src.indexOf('const deleting = '));
+  assert.match(remove, /await askTyped\([^]*isAccountDeletionConfirmed\(typed\)[^]*await ask\([^]*await deleteAccount\(\)/);
+  // A "no" at either question ends it there.
+  assert.match(remove, /if \(typed === null\) return;/);
+  assert.match(remove, /if \(!\(await ask\(\{[^]*?\}\)\)\) return;/);
+  assert.match(src, /askTyped: \(words\) => withQuestion\(askPrompt, words\)/);
+  assert.match(src, /\{promptDialog\}\{confirmDialog\}/);
   // deleteAccount signs out locally and resets to the signed-out app.
   const auth = read('src/contexts/AuthContext.jsx');
   assert.match(auth, /const deleteAccount = async[\s\S]*signOut\(\{ scope: 'local' \}\)[\s\S]*setUser\(null\)/);

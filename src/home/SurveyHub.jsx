@@ -14,6 +14,7 @@
      onCreateProject()     — start the new-project flow
      onCreateTemplate()    — start the new-template flow
 */
+import { isSettingsSection } from './settingsSections.js';
 import { useState, useEffect, useRef, lazy, Suspense, startTransition } from 'react';
 import { lateDialog, latePanel } from '../utils/lateWindow.js';
 // KAL-963: on a phone, an opened document slides in over the list.
@@ -155,14 +156,15 @@ export default function SurveyHub({
   const [settingsTab, setSettingsTab] = useState(null);
   const [teamsConfig] = useState(() => isTeamsConfig());
 
-  // A company invite email links to ?settings=company, and Plot's See plans to
-  // ?settings=subscription: open Settings on that page once signed in, then
-  // drop the query so a reload stays put.
+  // Any page of Settings has an address, ?settings=<section>: a company invite
+  // email opens company, Plot's See plans opens subscription (now plan), and the
+  // foot of an email opens notifications. Once signed in, then the query goes so
+  // a reload stays put.
   useEffect(() => {
     if (!user || typeof window === 'undefined') return;
     const url = new URL(window.location.href);
     const want = url.searchParams.get('settings');
-    if (want !== 'company' && want !== 'subscription') return;
+    if (!want || !isSettingsSection(want)) return;
     url.searchParams.delete('settings');
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
     setSettingsTab(want);
@@ -349,7 +351,7 @@ export default function SurveyHub({
     if (onSettings) onSettings();
   };
 
-  const openConnectedStorage = onSuiteImport ? () => onSuiteImport({ storageOnly: true }) : null;
+  const openConnectedServices = () => { setSettingsTab('connected-services'); setSettingsOpen(true); };
 
   const HubGuestNotice = ({ tabName }) => (
     <HubShell
@@ -392,7 +394,7 @@ export default function SurveyHub({
   );
 
   return (
-    <HubChromeContext.Provider value={{ user, onSettings: openSettings, onConnectedStorage: openConnectedStorage, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu, documentsRail }}>
+    <HubChromeContext.Provider value={{ user, onSettings: openSettings, onConnectedServices: openConnectedServices, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu, documentsRail }}>
       {tab === 'documents' && (
         documentsInitialLoading ? (
           <HubLoading {...common} tab="documents" primaryAction={documentsPrimaryAction} />

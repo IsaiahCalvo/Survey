@@ -298,7 +298,7 @@ const isExpoNativeShell = () => {
    `people` are the menu's rows for who else is here; `sideways` says the rail
    is a thin column, so the menu opens to its right instead of above it. */
 export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = false, tab, onNav, face = null, people = null, sideways = false }) => {
-  const { user, onSettings, onConnectedStorage, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu } = useContext(HubChromeContext);
+  const { user, onSettings, onConnectedServices, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu } = useContext(HubChromeContext);
   const inDocument = typeof face === 'function';
   // Nightly 'help-menu': "Help & support" in this menu.
   const helpOn = useMemo(() => isFeatureOn('help-menu'), []);
@@ -447,9 +447,9 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
               <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onSettings && onSettings(); }}>
                 <Icon name="settings" size={14} color="var(--ink-200)" />Settings / Account
               </button>
-              {onConnectedStorage && (
-                <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onConnectedStorage(); }}>
-                  <Icon name="cloud" size={14} color="var(--ink-200)" />Connected Storage
+              {onConnectedServices && (
+                <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onConnectedServices(); }}>
+                  <Icon name="plug" size={14} color="var(--ink-200)" />Connected services
                 </button>
               )}
               {offersDesktopApp() && (

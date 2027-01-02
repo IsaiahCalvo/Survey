@@ -393,7 +393,7 @@ export default [
   },
   {
     // Settings said "Not linked" while OneDrive worked: it read only one of the two links.
-    name: 'Settings shows the OneDrive and Google Drive the account has, and Unlink lets each one go', kind: 'works',
+    name: 'Settings shows the OneDrive and Google Drive the account has, and Disconnect lets each one go', kind: 'works',
     async run(t) {
       const user = await t.makeUser('drives'); const page = await t.openWindow({ user }); const checks = {}; const gone = [];
       const kept = { microsoft: { connected: true, email: 'me@corp.test' }, google: { connected: true, email: 'me@gmail.test' } }; let down = false;
@@ -404,17 +404,17 @@ export default [
         return route.fulfill({ status: 200, headers: CORS, json: { configured: true, ...kept } });
       });
       const settings = async () => { await t.button(page, 'Open account menu').first().click(); await t.wait(300); await page.getByRole('menuitem', { name: 'Settings' }).or(page.getByRole('button', { name: 'Settings', exact: true })).filter({ visible: true }).first().click(); await t.wait(900); await page.getByRole('dialog').getByText('Connected services', { exact: true }).filter({ visible: true }).first().click(); await t.wait(1500); };
-      const row = (key) => page.locator(`[data-linked-account=${key}]`); const words = async (key) => (await row(key).innerText()).replace(/\s+/g, ' ');
+      const row = (key) => page.locator(`[data-setting=${key}]`); const words = async (key) => (await row(key).innerText()).replace(/\s+/g, ' ');
       await t.homeReady(page); await settings();
-      checks[`Microsoft: ${await words('microsoft')}`] = /Linked as me@corp\.test · OneDrive Unlink$/.test(await words('microsoft'));
-      checks[`Google: ${await words('google')}`] = /Linked as me@gmail\.test · Google Drive Unlink$/.test(await words('google'));
-      for (const [key, name, provider] of [['microsoft', 'OneDrive', 'msgraph'], ['google', 'Google Drive', 'google']]) {
-        await row(key).getByRole('button', { name: 'Unlink' }).click(); await t.wait(400); const ask = page.getByRole('alertdialog').or(page.getByRole('dialog')).last(); checks[`${key}: it says what stops`] = (await ask.innerText()).includes(`open your ${name} files`); await ask.getByRole('button', { name: 'Unlink' }).last().click(); await t.wait(900);
-        checks[`${key}: the link is let go (${gone.join(', ')}; ${await words(key)})`] = gone.includes(provider) && /Not linked/.test(await words(key));
+      checks[`OneDrive: ${await words('onedrive')}`] = /me@corp\.test Disconnect$/.test(await words('onedrive'));
+      checks[`Google Drive: ${await words('google-drive')}`] = /me@gmail\.test Disconnect$/.test(await words('google-drive'));
+      for (const [key, name, provider] of [['onedrive', 'OneDrive', 'msgraph'], ['google-drive', 'Google Drive', 'google']]) {
+        await row(key).getByRole('button', { name: 'Disconnect' }).click(); await t.wait(400); const ask = page.getByRole('alertdialog').or(page.getByRole('dialog')).last(); checks[`${key}: it says what stops`] = (await ask.innerText()).includes(`open your ${name} files`); await ask.getByRole('button', { name: 'Disconnect' }).last().click(); await t.wait(900);
+        checks[`${key}: the link is let go (${gone.join(', ')}; ${await words(key)})`] = gone.includes(provider) && /Not connected/.test(await words(key));
       }
-      down = true; await page.keyboard.press('Escape'); await t.wait(500); await settings(); const lost = await words('google');
-      checks[`with no answer it does not say "Not linked" (${lost})`] = !/Not linked/.test(lost) && /Try again/.test(lost);
-      down = false; await row('google').getByRole('button', { name: 'Try again' }).click(); await t.wait(1200); checks['Try again reads it'] = /Not linked/.test(await words('google'));
+      down = true; await page.keyboard.press('Escape'); await t.wait(500); await settings(); const lost = await words('google-drive');
+      checks[`with no answer it does not say "Not connected" (${lost})`] = !/Not connected/.test(lost) && /Try again/.test(lost);
+      down = false; await row('google-drive').getByRole('button', { name: 'Try again' }).click(); await t.wait(1200); checks['Try again reads it'] = /Not connected/.test(await words('google-drive'));
       return t.share(checks);
     },
   },

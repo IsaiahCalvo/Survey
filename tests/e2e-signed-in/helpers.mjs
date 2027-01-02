@@ -168,3 +168,31 @@ export async function expectDrawnPage(page) {
     return false;
   })), { timeout: 60_000 }).toBe(true);
 }
+
+/** Settings, from the account menu, at any size. */
+export async function openSettings(page) {
+  await page.getByRole('button', { name: 'Open account menu' }).filter({ visible: true }).first().click();
+  await page.getByRole('menuitem', { name: 'Settings' }).filter({ visible: true }).first().click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  await expect(settings).toBeVisible();
+  return settings;
+}
+
+/** A section's row in Settings. On a phone it also says what the section is set to. */
+export function settingsSectionRow(settings, name) {
+  return settings.getByRole('navigation', { name: 'Settings sections' }).getByRole('button', { name: new RegExp(`^${name}`) });
+}
+
+/**
+ * Settings on one of its sections, by the name on its row, at any size. Opens
+ * Settings when it is shut; on a phone, goes back to the list of sections first.
+ */
+export async function openSettingsSection(page, name) {
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  if (!(await settings.isVisible())) await openSettings(page);
+  const back = settings.locator('.kvset[data-view="page"] .kvset-head__back');
+  if (await back.isVisible()) await back.click();
+  await settingsSectionRow(settings, name).click();
+  await expect(settings.getByRole('heading', { name, exact: true, level: 2 })).toBeVisible();
+  return settings;
+}

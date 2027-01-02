@@ -119,7 +119,8 @@ Owner, 2026-12-31 (KAL-1086).
 
 - **Sign-in and security** (`accounts.kalvoe.com/security`) is the one place to
   add or remove a passkey and to turn two-step sign-in on or off. Each app's
-  Settings has one row for it, "Passkeys and two-step sign-in", with Manage.
+  Settings has a section of the same name (KAL-1088) that shows what is on and
+  opens that page to change it.
 - **Two-step sign-in:** after the password (or Google, or Microsoft) the person
   enters a code from an authenticator app. Until then the sign-in is nobody's:
   the database, files, live updates and server functions refuse it, and every
@@ -666,8 +667,8 @@ first, in all three repos.
 | Toolbars: show or hide the tool bar, make it compact, Workspaces | Left rail, at the foot, over Keyboard shortcuts (owner 2026-12-24, KAL-999) | Built (`ToolbarsMenu.jsx`) | Built: Survey's own card | Built (`src/shell/rail-foot.ts`) |
 | Keyboard shortcuts | Left rail, at the foot, under Toolbars | Built | Built | Built |
 | A document's left rail (KAL-1070) | One button for one job. Never a Home button: the Home tab does that. | Built | Built | Built. Panels that are two sides of one job share a button, with a tab for each in the panel: Blocks and Typicals, Closets and Links, Keynotes and Annotations. |
-| Home: the rail | Left: Documents, Projects, Templates; Archive and your picture at the foot. Your picture opens Survey's account menu: picture, name and email on top, then one row per place with its icon (Settings / Account, Connected Storage, Sign out). | Built | Built (KAL-917) | Built (KAL-917). Plot's Blocks and Typicals are tabs on its Templates page, beside Job templates. |
-| Get the desktop app (KAL-993) | The account menu, after Connected Storage, in a computer's browser only. It opens `/desktop-app.html`. | Built | Built | Built |
+| Home: the rail | Left: Documents, Projects, Templates; Archive and your picture at the foot. Your picture opens Survey's account menu: picture, name and email on top, then one row per place with its icon (Settings / Account, Connected services, Sign out). | Built | Built (KAL-917) | Built (KAL-917). Plot's Blocks and Typicals are tabs on its Templates page, beside Job templates. |
+| Get the desktop app (KAL-993) | The account menu, after Connected services, in a computer's browser only. It opens `/desktop-app.html`. | Built | Built | Built |
 | Home: make one | A "New" button at the top of each list card (New project, New template) | Built | New project (KAL-917) | New project, New template (KAL-917). A Block or Typical is still made inside a job. |
 | App switch (Survey / Walkthru / Plot tabs) | None, in any app (owner 2026-12-08, KAL-917). An app's own links to another app stay where the work goes there (Send to Survey). | None | None | None |
 | Properties panel: opens on a pick, Collapse menu, Pin to side panel | Floats on the right of the viewer; a pick opens it, Collapse menu shuts it until Expand menu, the pin docks it | Built | Node side panel | Docked beside a strip of icons at the right edge, as Survey's and Walkthru's right rails (KAL-908, `src/shell/props-fold.ts`). The strip's Properties button opens and shuts it, and is the only Collapse button (owner 2026-12-24: never two); the selection bar's Expand menu opens it; a pick never does. Shut, only the strip shows and the plan takes the room. |
@@ -1066,25 +1067,55 @@ round it, never a line and a ring.
 
 ### Settings
 
-Settings has the same sections, in the same order, in every app: General
-first (Profile, Appearance, then the account itself), the app's own tool
-settings next, then Connected services, Subscription, Company, Crash reports
-and Privacy. A section an app does not need is left out, not left empty. The
-words for Your data and Delete account, and the seven More help rows, are the
-same in all three. With no account the same menu and Settings open from the
-Guest face, with what this device keeps.
+Owner, 2027-01-01 and 02 (KAL-1088): "I should be able to see all settings tabs
+at once without scrolling", nobody should "click around aimlessly", and search
+should take plain words. One window, the same in all three apps.
 
-| Survey | Walkthru | Plot |
-| --- | --- | --- |
-| General, Annotations, Connected services, Subscription, Company, Crash reports, Privacy | General, Annotations, Nodes, Capture & Audio, Connected services, Subscription, Company, Crash reports, Privacy | General, Annotations, Connected services, Company, Crash reports, Privacy. Opens from your picture or the File menu's Settings…. No Subscription: Plot has no plans. |
-
-Settings opens as a dialog over Home in every app, 900px wide with one
-fixed height, so it never jumps between sections (KAL-917). Connected
-services lists the Kal Voe account, Microsoft and Google, one row each,
-each with one state and one button: a company's sign-in and its file link
-(OneDrive, Google Drive) are one row, never a "Link" and an "Unlink" for
-the same company at once. Unlink is held back, with the reason in words,
-when that account is the only way to sign in.
+- **Twelve sections, in this order,** in four groups set apart by a gap. An app
+  leaves out what it has no use for and never moves one.
+  1. Account, Sign-in and security, Notifications, Plan and billing
+  2. General, Annotations (Nodes in it: a Node is a kind of annotation), Photos
+     and audio (not Plot)
+  3. Connected services, Sync and storage, Company (always there when signed in)
+  4. Privacy and data, Help and about (crash reports in it)
+- **With no account:** Account (with Sign in), General, Annotations, Connected
+  services, Privacy and data, Help and about.
+- **Signing in and files are two things.** "Sign in with Google" and "Sign in with
+  Microsoft" are in Sign-in and security, with Add and Remove. OneDrive and
+  SharePoint, and Google Drive, are in Connected services, with Connect and
+  Disconnect. A search for "link" finds both.
+- **Sign-in and security** also holds the password, passkeys, two-step sign-in
+  and Sign out everywhere else. Passkeys and two-step sign-in show their state
+  here and change on `accounts.kalvoe.com/security`.
+- **Connected services** also holds the files that save back to a drive (how
+  often, or Off), live Excel and Google lists, and AI agents with access. Its icon
+  is a plug.
+- **Sync and storage:** the save status in words, and what this device keeps for
+  no internet. There is no switch that stops all syncing: work on one device
+  alone is lost with it.
+- **Account choices** (which emails to get) are kept with the account, in
+  `user_metadata`. Everything else is this device's own.
+- **A computer and a tablet:** a dialog over Home or the open document, 960 by 680,
+  with one fixed height: a 232px column, search on top, then the page's title, one
+  plain line and cards of rows. **An upright phone:** the sections fill the screen
+  and a press slides the page in. **A phone on its side:** three columns. Every
+  section is in view with no scrolling at every size.
+- **A row** has a name, then what it is set to or one plain line, then one
+  control. Never a setting with no row, and never a row the search can't find:
+  each row carries `data-setting` with its id from the list.
+- **Search** reads names, other words for them and typing slips, and lands on the
+  setting itself. It runs on the device. Every setting has its other words in the
+  list; a new one brings its own. Things people look for that stand outside Settings
+  (Dark pages, Share) are in the list too, with where they are.
+- A Kal Voe account wears the Kal Voe logo, never an app's dot. A drive link the
+  server holds is the one that counts: a browser sign-in that ran out never shows
+  over it. The last way to sign in can't be removed, and the row says why.
+- **Survey holds the source** in `src/home/`: `settingsSections.js` (sections,
+  settings, their words), `settingsSearch.js`, `settingsWindow.js` and `.css` (the
+  window and every row's look), `settingsSecurity.js`, `settingsConnected.js` and
+  `settingsSync.js` (the words and the rules). Walkthru
+  (`apps/web/src/vendor/survey-home/`) and Plot (`src/vendor/survey-feel/`) carry
+  them byte for byte. A new setting goes in `settingsSections.js` first.
 
 ## One icon for one thing
 
@@ -1104,6 +1135,8 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Share (with Export) | Lucide `share-2`: three dots joined by two lines | Built | Built | `share` in `src/shell/icons.ts` |
 | Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button is `panelRight` |
 | Toolbars | A window with its bar at the top | `ToolbarsGlyph` in `src/components/ToolbarsMenu.jsx` | Survey's own | `toolbars` in `src/shell/icons.ts` |
+| The sections of Settings (KAL-1088) | Account a person, Sign-in and security a shield with a tick, Notifications a bell, Plan and billing a card, Photos and audio a camera, Connected services a plug, Sync and storage two arrows in a round, Company a building, Help and about a question mark | `account`, `shieldCheck`, `bell`, `creditCard`, `camera`, `plug`, `sync`, `company`, `help` in `src/Icons.jsx` | Survey's own | Survey's own |
+| Kal Voe account | The Kal Voe logo, in the theme's ink | `logoKalVoe` in `src/utils/brandLogos.js` | Survey's own | Survey's own |
 | Passkey | Lucide `key-round`: a key | `passkey` in `src/Icons.jsx` | Survey's own | `passkey` in `src/shell/suite-icons.ts` |
 | Text alignment | Nine dots, with the spot in force in the accent (none when the picked marks differ) | `TextAlignGlyph` in `src/components/TextAlignGrid.jsx` | Survey's own | `src/shell/text-align-card.ts` |
 | Arrange: what sits over what on the page | Two overlapping boxes, one brought to the front (Lucide `bring-to-front`). Never the Layers stack, which means Layers and Move to layer | `arrange` in `src/Icons.jsx`, on the mark menu | Survey's own | `bringFront` in `src/shell/menu-icons.ts` |
@@ -1141,7 +1174,7 @@ same thing for Walkthru, in all three apps", and one icon for each kind of file.
 | Company, My library, Company library | same | same | The account a team shares, and its shared list of Categories. |
 | Template | Template | Template, Module | A reusable set of Categories. Module is Survey only. |
 | Category, Category Type | same | same | A kind of thing (Camera), and an optional kind under it (PTZ). Walkthru's old "Node type" is Category. |
-| Node | Block | Survey Marker | Anything dropped on the plan. Never "Pin" in Walkthru. |
+| Node | Block | Survey Marker | Anything dropped on the plan. Never "Pin" in Walkthru. Settings lists a Node under Annotations. |
 | Default node | Block with no Category | none | Stays in its own app. Doesn't travel. |
 | Tag | Tag | Tag | The device's name, such as C-1-01. |
 | Annotation | Annotation | Annotation | Drawn marks that aren't devices. |

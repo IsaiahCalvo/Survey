@@ -167,6 +167,6 @@ test('the zip holds the Plot rows, the Plot job files and says what is where', a
   assert.match(await zip.file('errors.txt').async('string'), new RegExp(`plot-files/jobs/${JOB_B}/r1\\.plt: no download link`));
 });
 
-test('Survey\'s Your data row mentions Plot jobs', () => {
-  assert.match(read('src/components/AccountSettings.jsx'), /One ZIP file with your Survey documents, Plot jobs and Walkthru walks, with their marks, photos and audio, and your account details\./);
+test('Survey\'s Download my data row names what all three apps put in', () => {
+  assert.match(read('src/components/SettingsPages.jsx'), /Documents, jobs and walks from all three apps, with their marks, photos and audio, in one ZIP file\./);
 });

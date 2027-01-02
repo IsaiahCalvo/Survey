@@ -5,11 +5,11 @@
 //     password sign-in);
 //   - the shared storage pool is one limit for the whole paid company;
 //   - invites send an email and the email's link opens Settings, Company;
-//   - Settings, Subscription says "Enterprise through <company>";
+//   - Settings, Plan and billing says Enterprise, through the company;
 //   - "Continue with Microsoft" on the sign-in form (beta 'microsoft-sign-in');
 //   - the outside AI connector's export_survey tool (summary and CSV).
 import { E2E_ACCOUNTS, E2E_SURVEY } from './accounts.mjs';
-import { adminClient, apiClientFor, expect, functionUrl, profileChip, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, functionUrl, openSettingsSection, settingsSectionRow, signIn, test } from './helpers.mjs';
 
 const flagsOn = (page, ...keys) => page.addInitScript((names) => {
   for (const name of names) localStorage.setItem(`survey.flag.${name}`, '1');
@@ -30,12 +30,6 @@ async function clearCompanies(admin) {
 test.beforeEach(async () => { await clearCompanies(adminClient()); });
 test.afterEach(async () => { await clearCompanies(adminClient()); });
 
-async function openSettings(page, account, tab) {
-  await profileChip(page, account).click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
-  await page.getByRole('tab', { name: tab }).click();
-}
-
 test('require company sign-in: password sessions at the domain are signed out and steered to SSO', async ({ page }) => {
   test.setTimeout(150_000);
   const owner = E2E_ACCOUNTS.owner;
@@ -51,7 +45,7 @@ test('require company sign-in: password sessions at the domain are signed out an
 
   await flagsOn(page, 'company-admin');
   await signIn(page, owner);
-  await openSettings(page, owner, 'Company');
+  await openSettingsSection(page, 'Company');
   const box = page.getByRole('checkbox', { name: /must use company sign-in/ });
   await expect(box).toBeVisible();
   // From a password session at the same domain it refuses, so the admin can
@@ -123,7 +117,7 @@ test('a paid company shares one storage pool', async () => {
   }
 });
 
-test('invites are emailed, the email opens Settings, Company, and Subscription names the company', async ({ page }) => {
+test('invites are emailed, the email opens Settings, Company, and Plan and billing names the company', async ({ page }) => {
   test.setTimeout(150_000);
   const owner = E2E_ACCOUNTS.owner;
   const editor = E2E_ACCOUNTS.editor;
@@ -142,7 +136,7 @@ test('invites are emailed, the email opens Settings, Company, and Subscription n
   });
   await flagsOn(page, 'company-admin');
   await signIn(page, owner);
-  await openSettings(page, owner, 'Company');
+  await openSettingsSection(page, 'Company');
   await page.getByLabel('Invite by email').fill(`${editor.email}, newhire@acme-e2e.com`);
   await page.getByRole('button', { name: 'Invite', exact: true }).click();
   await expect(page.getByText(`Invited ${editor.email}, newhire@acme-e2e.com. We emailed them`)).toBeVisible();
@@ -150,7 +144,7 @@ test('invites are emailed, the email opens Settings, Company, and Subscription n
   expect(sends[0]).toMatchObject({ appOrigin: new URL(page.url()).origin });
   expect(sends[0].companyInviteId).toMatch(/^[0-9a-f-]{36}$/);
   // Email again from the list.
-  await page.getByRole('button', { name: 'Email again' }).first().click();
+  await page.getByRole('button', { name: /^Email .+ again$/ }).first().click();
   await expect(page.getByText(/^Emailed .+ again\.$/)).toBeVisible();
 
   // The invitee follows the email's link: Settings opens on Company.
@@ -159,18 +153,22 @@ test('invites are emailed, the email opens Settings, Company, and Subscription n
   await flagsOn(page, 'company-admin');
   await signIn(page, editor);
   await page.goto('/?settings=company', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('tab', { name: 'Company' })).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
+  await expect(settingsSectionRow(page, 'Company')).toHaveAttribute('aria-current', 'page', { timeout: 60_000 });
   await expect(page.getByText('Mail Co').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Join', exact: true }).click();
+  await page.getByRole('button', { name: 'Join Mail Co', exact: true }).click();
   await expect(page.getByText('You joined Mail Co.')).toBeVisible();
   expect(new URL(page.url()).searchParams.get('settings')).toBeNull();
 
-  // Subscription: Enterprise through the company, own plan left alone.
-  await page.getByRole('tab', { name: 'Subscription' }).click();
-  await expect(page.getByTestId('company-plan-line')).toHaveText(/^Enterprise through Mail Co\. Your company pays for your seat\./);
+  // Plan and billing: Enterprise through the company, own plan left alone.
+  const settings = await openSettingsSection(page, 'Plan and billing');
+  const plan = settings.locator('[data-setting="plan-current"]');
+  await expect(plan).toContainText('Enterprise');
+  await expect(plan).toContainText('Through Mail Co, which pays for your seat.');
   // A mark, not a button, since it can't be pressed (KAL-652 batch 6).
-  await expect(page.locator('.account-plan-mark', { hasText: 'Through Mail Co' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Included with your company' })).toBeVisible();
+  const card = settings.locator('[data-plan-card="enterprise"]');
+  await expect(card).toContainText('Your plan');
+  await expect(card.getByRole('button')).toHaveCount(0);
+  await expect(card.getByRole('link')).toHaveCount(0);
 });
 
 test('Continue with Microsoft starts Supabase\'s Microsoft (azure) sign-in', async ({ page }) => {

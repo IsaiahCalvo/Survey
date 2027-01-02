@@ -124,7 +124,7 @@ test('other save prompts in the app skip unchanged values', () => {
   assert.match(read('src/home/BulkModals.jsx'), /disabled=\{!trimmed \|\| unchanged \|\| saving\}/);
   assert.match(read('src/sidebar/SpacesPanel.jsx'), /if \(labelToSave !== editingRegionStartRef\.current\.trim\(\)\) \{/);
   assert.match(read('src/sidebar/BookmarksPanel.jsx'), /if \(!unchanged\) onBookmarkUpdate\?\.\(item\.id, result\.updates\);/);
-  assert.match(read('src/components/AccountSettings.jsx'), /disabled=\{loading \|\| !hasProfileChanges\}/);
+  assert.match(read('src/components/AccountSettings.jsx'), /disabled=\{Boolean\(busy\) \|\| !differs\}/);
 });
 
 test('one rename look: straight dotted line, no box, no radius, no gold', () => {

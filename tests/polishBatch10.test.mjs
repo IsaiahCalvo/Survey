@@ -32,13 +32,18 @@ test('every mark menu row carries an icon (Edit subject, Dock / Float bar)', () 
   assert.match(src, /editSubject: 'edit', dockSelectionBar: 'alignBottom', floatSelectionBar: 'alignBottom' \};/);
 });
 
-test('Settings: chosen joined-choice options press, switches hover and press, the close glyph presses', () => {
-  assert.match(read('src/styles/states.css'), /:is\(\[aria-selected='true'\], \[aria-pressed='true'\], \[aria-checked='true'\],/);
-  const css = read('src/components/AccountSettings.css');
-  assert.match(css, /\.account-settings-close:active > svg \{ transform: scale\(0\.88\); transition: none; \}/);
-  assert.match(css, /\.account-switch:not\(:disabled\):hover \.account-switch-track \{ box-shadow: inset 0 0 0 1px var\(--text-3\); \}/);
-  assert.match(css, /\.account-switch:not\(:disabled\):active \.account-switch-track \{ background: var\(--pressed-2, var\(--pressed\)\); transition: none; \}/);
-  assert.match(css, /\.account-switch\[aria-checked='true'\]:not\(:disabled\):active \.account-switch-track \{ background: var\(--accent-press\); \}/);
+test('Settings: a section, a choice, a switch and the close glyph each hover and press', () => {
+  const css = read('src/home/settingsWindow.css');
+  assert.match(css, /\.kvset-item:active \{ background: var\(--kv-pressed-2\); transition: none; \}/);
+  assert.match(css, /\.kvset-seg button:active \{ background: var\(--kv-pressed-2\); transition: none; \}/);
+  assert.match(css, /\.kvset-icon-btn:active \{ background: var\(--kv-ground-pressed\);[^}]*transition: none; \}/);
+  assert.match(css, /\.kvset-switch:not\(:disabled\):hover::before \{ box-shadow: inset 0 0 0 1px var\(--kv-text-3\); \}/);
+  assert.match(css, /\.kvset-switch:not\(:disabled\):active::before \{ background: var\(--kv-pressed-2\); transition: none; \}/);
+  assert.match(css, /\.kvset-switch\[aria-checked='true'\]:not\(:disabled\):active::before \{ background: var\(--ks-accent-pressed\); \}/);
+  // A finger shows the same steps at once (glyphOnlyButtons.js marks it).
+  const states = read('src/styles/states.css');
+  assert.match(states, /\.kvset :is\(\.kvset-btn, \.kvset-item, \.kvset-seg button, button\.kvset-found\):not\(:disabled\)\[data-press\] \{ background: var\(--kv-pressed-2\);/);
+  assert.match(states, /\.kvset \.kvset-btn\.is-accent:not\(:disabled\)\[data-press\] \{ background: var\(--ks-accent-pressed\); \}/);
 });
 
 test('card switch rows (Toolbars, Snapping, grid, layers) hover and press on the track, not the row', () => {

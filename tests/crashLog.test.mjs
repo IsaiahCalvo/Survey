@@ -123,8 +123,7 @@ test('the app installs the crash log first thing and the error screen records in
   assert.match(main, /installCrashLog\(\{/);
   const boundary = fs.readFileSync(new URL('../src/components/ErrorBoundary.jsx', import.meta.url), 'utf8');
   assert.match(boundary, /recordReactCrash\(error, errorInfo\?\.componentStack\)/);
-  const settings = fs.readFileSync(new URL('../src/components/AccountSettings.jsx', import.meta.url), 'utf8');
-  assert.match(settings, /Crash reports/);
+  const settings = fs.readFileSync(new URL('../src/components/SettingsPages.jsx', import.meta.url), 'utf8');
   assert.match(settings, /<CrashReportsPanel \/>/);
 });
 

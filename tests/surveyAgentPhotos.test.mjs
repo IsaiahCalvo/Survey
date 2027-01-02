@@ -131,8 +131,8 @@ test('wiring: flag, edge function, migration, panel, rail, staff page, Settings'
   const flags = readFileSync(new URL('../src/home/FeatureFlagsPage.jsx', import.meta.url), 'utf8');
   assert.match(flags, /staff_survey_agent_usage/);
   assert.match(flags, /staff_survey_agent_feedback/);
-  const settings = readFileSync(new URL('../src/components/AccountSettings.jsx', import.meta.url), 'utf8');
-  assert.match(settings, /data-agent-allowance/);
+  const settings = readFileSync(new URL('../src/components/SettingsPlan.jsx', import.meta.url), 'utf8');
+  assert.match(settings, /action: 'status'[^]*data-agent-allowance/);
 });
 
 test('what is left on one floor, or of one kind', async () => {

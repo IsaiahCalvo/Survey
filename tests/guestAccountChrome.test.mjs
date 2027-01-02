@@ -35,12 +35,16 @@ test('the shared Dashboard-to-Hub path opens authentication for guests', () => {
 test('with no account Settings opens on what this device keeps, never on account parts', () => {
   assert.match(SURVEY_HUB, /const openSettings = \(\) => \{\s*setSettingsOpen\(true\);/);
   assert.match(SURVEY_HUB, /onSignIn=\{onSignIn\}/);
-  assert.match(ACCOUNT_SETTINGS, /const guest = !user;/);
-  assert.match(ACCOUNT_SETTINGS, /\{!guest && <button\s+onClick=\{\(\) => setActiveTab\('subscription'\)\}/);
-  assert.match(ACCOUNT_SETTINGS, /\{companyOn && !guest && \(/);
-  assert.match(ACCOUNT_SETTINGS, /\{!guest && <ConnectedAgentsPanel/);
-  // Your data, Sign out and Delete account.
-  assert.match(ACCOUNT_SETTINGS, /\{!guest && <section className="account-section" aria-labelledby="account-actions-heading">/);
+  // Which sections a guest has: tests/settingsSections1088.test.mjs.
+  assert.match(ACCOUNT_SETTINGS, /const signedIn = Boolean\(user\);\s*const sections = useMemo\(\(\) => settingsSections\('survey', \{ signedIn \}\)/);
+  // Account is the Sign in card alone: no name, Sign out or Delete account.
+  const page = ACCOUNT_SETTINGS.slice(ACCOUNT_SETTINGS.indexOf('function AccountPage'));
+  assert.ok(page.indexOf('if (!user) {') < page.indexOf('<Row id="sign-out"'));
+  assert.match(page, /if \(!user\) \{\s*return \(\s*<Part>\s*<Row name="Not signed in"[^]*?onClick=\{signIn\}>Sign in<\/Button><\/Row>\s*<\/Part>\s*\);/);
+  // Connected services too, and Privacy leaves out what the account keeps.
+  assert.match(read('../src/components/SettingsConnected.jsx'), /if \(!user\) \{\s*return \([^]*?Sign in<\/Button>/);
+  const pages = read('../src/components/SettingsPages.jsx');
+  for (const kept of [/\{user && <ChoiceRow id="start"/, /\{user && isFeatureOn\('guest-links'\) && <GuestLinks/, /\{user && <SwitchRow id="improve"/, /\{user && \(\s*<Part title="Your data">/]) assert.match(pages, kept);
 });
 
 test('one press outside the account menu closes it and still does its own job (R1, KAL-1065)', () => {
@@ -73,7 +77,7 @@ test('an open document shows the Guest face and its menu too, not a bare dot', (
   const shell = read('../src/AppShell.jsx');
   const rail = read('../src/PDFSidebar.jsx');
   assert.match(shell, /guest: !user && !authLoading/);
-  assert.match(shell, /onConnectedStorage: \(\) => dashboardRef\.current\?\.openConnectedStorage\(\)/);
+  assert.match(shell, /onConnectedServices: \(\) => \{ setDocSettingsTab\('connected-services'\); setDocSettingsOpen\(true\); \}/);
   assert.match(shell, /docSettingsOpen && !authLoading && !user\?\.is_anonymous/);
   assert.match(rail, /accountChrome\.user \|\| \(accountChrome\.guest \? GUEST_FACE : null\)/);
 });

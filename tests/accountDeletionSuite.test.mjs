@@ -182,7 +182,6 @@ test('Download my data fetches stored files from the Supabase URL, not the funct
   const fallback = await requestAccountExport(client);
   assert.equal(fallback.files[0].url, 'http://127.0.0.1:8000/storage/v1/object/sign/documents/u/a.pdf?token=t');
 
-  const settings = read('src/components/AccountSettings.jsx');
-  assert.match(settings, /functionsClient: supabase\.functions,\s*storageBase: import\.meta\.env\.VITE_SUPABASE_URL,/);
-  assert.match(settings, /the Walkthru walks you own/);
+  assert.match(read('src/components/SettingsPages.jsx'), /functionsClient: supabase\.functions,\s*storageBase: import\.meta\.env\.VITE_SUPABASE_URL,/);
+  assert.match(read('src/components/AccountSettings.jsx'), /the Walkthru walks you own/);
 });

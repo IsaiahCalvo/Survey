@@ -8,7 +8,7 @@
 //   a 48px row: Redact sat off screen on every phone, and the row hid the top
 //   of the Pan chip under it.
 import { E2E_ACCOUNTS } from './accounts.mjs';
-import { expect, signIn, test } from './helpers.mjs';
+import { expect, openSettingsSection, signIn, test } from './helpers.mjs';
 
 const PHONES = [
   { name: '320px Android', viewport: { width: 320, height: 640 } },
@@ -120,8 +120,10 @@ for (const phone of PHONES) {
       await visibleButton(page, 'Back to documents').tap();
       await page.getByRole('button', { name: 'Open account menu' }).filter({ visible: true }).first().tap();
       await page.getByRole('menuitem', { name: 'Settings' }).filter({ visible: true }).first().tap();
-      for (const section of ['General', 'Annotations', 'Connected services', 'Subscription', 'Crash reports']) {
-        await page.getByRole('tab', { name: section }).tap();
+      expect(await spills(page), 'Settings, the list').toEqual([]);
+      for (const section of ['Account', 'Sign-in and security', 'Notifications', 'Plan and billing', 'General', 'Annotations', 'Photos and audio', 'Connected services', 'Sync and storage', 'Company', 'Privacy and data', 'Help and about']) {
+        await openSettingsSection(page, section);
+        await page.waitForTimeout(500); // the page slides in from the right
         expect(await spills(page), `Settings, ${section}`).toEqual([]);
       }
     });

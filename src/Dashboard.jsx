@@ -3801,7 +3801,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Walkthru and Plot stand in New / Import only when this account has work
   // there (KAL-1067).
   const otherAppWork = useOtherAppWork({
-    client: supabase, userId: canImportOffice ? user.id : null, open: Boolean(suiteImport) && !suiteImport.storageOnly,
+    client: supabase, userId: canImportOffice ? user.id : null, open: Boolean(suiteImport),
   });
   // A paper made in New / Import: opened from Documents, added to the list
   // from a Project. Its names steer clear of the ones already there.
@@ -4212,8 +4212,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     uploadDroppedFiles: handleDroppedFiles,
     sendDocumentTransfer,
     downloadJobFile,
-    // The account menu of an open document: the same window, over it.
-    openConnectedStorage: () => setSuiteImport({ storageOnly: true }),
     // The tab strip's "Rename document" (AppShell) renames through the same
     // path as the home's Rename. Resolves true when it saved.
     renameDocument: hubRenameDocument,
@@ -5236,7 +5234,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       {suiteImport && (
         <SuiteImportModal
           project={suiteImport.project}
-          storageOnly={suiteImport.storageOnly}
           existingNames={newPaperNames}
           onCreate={isFeatureOn('new-document') ? newPaperFor(suiteImport.project) : null}
           onMorePapers={isFeatureOn('home-templates')

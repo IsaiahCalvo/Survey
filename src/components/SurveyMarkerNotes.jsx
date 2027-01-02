@@ -6,6 +6,7 @@
 // references in `note.media`. Every write goes through `onUpdateNote`, a
 // functional patch of the marker's `note`, so sync, localStorage and the
 // Excel row see the same marker change the old dialogs made.
+import { audioBits } from '../utils/mediaQuality.js';
 import { endTypingAfterPress } from '../utils/endTypingAfterPress.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -352,6 +353,7 @@ export default function SurveyMarkerNotes({
   };
   const recorder = useAudioRecorder({
     keepOnLeave: canEdit,
+    bitsPerSecond: audioBits(),
     onRecorded: (file, durationMs, { left } = {}) => (left ? keepLeftTake(file, durationMs) : uploadFiles([file], { durationMs })),
   });
 

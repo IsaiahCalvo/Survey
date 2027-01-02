@@ -91,9 +91,8 @@ describe('suite wiring', () => {
   });
 
   it('shows the new Survey Pro price in the app', () => {
-    const settings = read('src/components/AccountSettings.jsx');
-    assert.match(settings, /\$12<\/span>/);
-    assert.match(settings, /\$120<\/span>/);
+    const settings = read('src/components/SettingsPlan.jsx');
+    assert.match(settings, /price=\{yearly \? '\$120' : '\$12'\} per=\{yearly \? 'a year' : 'a month'\} note=\{yearly \? 'Instead of \$144' : ''\}/);
     assert.doesNotMatch(settings, /\$9\.99/);
   });
 });

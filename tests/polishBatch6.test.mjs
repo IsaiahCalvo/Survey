@@ -2,17 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const jsx = readFileSync(new URL('../src/components/AccountSettings.jsx', import.meta.url), 'utf8');
-const css = readFileSync(new URL('../src/components/AccountSettings.css', import.meta.url), 'utf8');
+const jsx = readFileSync(new URL('../src/components/SettingsPlan.jsx', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/home/settingsWindow.css', import.meta.url), 'utf8');
 
-test('"Current plan" is a mark, not a disabled button the shared rule fades', () => {
-  assert.doesNotMatch(jsx, /<button className="account-btn-outline-(green|blue|gold)" disabled>/);
-  assert.match(jsx, /className="account-btn-outline-green account-plan-mark"/);
-  assert.match(css, /\.account-plan-mark \{[^}]*user-select: none/);
+test('"Your plan" is a mark, not a disabled button the shared rule fades', () => {
+  assert.doesNotMatch(jsx, /<button[^>]* disabled>/);
+  assert.match(jsx, /current \? <span className="kvset-plan__mine"><Icon name="check" size=\{14\} \/>Your plan<\/span>/);
 });
 
-test('the Manage plans section draws no rule under the plan cards', () => {
-  assert.match(jsx, /subscriptionViewTab === 'manage' \? 'block' : 'none', borderBottom: 'none'/);
+test('the plans draw no rule under their cards', () => {
+  assert.doesNotMatch(css.match(/\n\.kvset-plans \{([^}]*)\}/)[1], /border/);
 });
 
 test('the print notice wears the toast look, not gold on black', () => {

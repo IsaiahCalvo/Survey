@@ -1,9 +1,9 @@
 // #2358: on a phone, every control on Projects' header and in Settings takes
-// a 44px press, and the Settings tabs fade at the edge instead of reading as
-// a word cut short. Compact 28px header controls keep their look and get a
-// transparent 44px pad (hub.css); the Settings buttons are 44 tall.
+// a 44px press, each section on its list too. Compact 28px header controls keep
+// their look and get a
+// transparent 44px pad (hub.css); the Settings buttons have a pad too.
 import { E2E_ACCOUNTS } from './accounts.mjs';
-import { expect, signIn, test } from './helpers.mjs';
+import { expect, openSettingsSection, signIn, test } from './helpers.mjs';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -21,7 +21,7 @@ const hitArea = (page, locator) => locator.evaluate((el) => {
   return { w: left + right + 1, h: up + down + 1 };
 });
 
-test('phone Projects header and Settings: 44px presses, tabs fade at the edge', async ({ page }) => {
+test('phone Projects header and Settings: 44px presses', async ({ page }) => {
   test.setTimeout(120_000);
   await page.addInitScript(() => localStorage.setItem('survey.flag.one-look', '1'));
   await signIn(page, E2E_ACCOUNTS.owner);
@@ -44,22 +44,24 @@ test('phone Projects header and Settings: 44px presses, tabs fade at the edge', 
 
   await header.account.tap();
   await page.getByRole('menuitem', { name: 'Settings' }).filter({ visible: true }).first().tap();
-  const close = page.locator('.account-settings-close').filter({ visible: true }).first();
-  await expect(close).toBeVisible({ timeout: 15_000 });
-  const closeArea = await hitArea(page, close);
-  expect(closeArea.w).toBeGreaterThanOrEqual(44);
-  expect(closeArea.h).toBeGreaterThanOrEqual(44);
-  for (const name of ['Edit profile', 'Download my data', 'Sign out', 'Delete account']) {
-    const button = page.locator('.account-settings-modal button.account-btn-sm').filter({ hasText: name }).filter({ visible: true }).first();
-    await expect(button).toBeVisible();
-    // Polled: the dialog grows in from 0.98, which scales what it measures.
-    await expect.poll(async () => Math.round((await button.boundingBox()).height), { message: name }).toBeGreaterThanOrEqual(44);
+  // Settings opens on its list: the sections (settings-sections.spec.mjs holds
+  // that they all fit), the X, then a page with its own way back and its X.
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const pressable = async (loc, name) => {
+    await expect(loc, name).toBeInViewport({ timeout: 15_000 });
+    // Polled: the dialog grows in from 0.98 and a page slides in.
+    await expect.poll(async () => { const { w, h } = await hitArea(page, loc); return Math.min(w, h); }, { message: name }).toBeGreaterThanOrEqual(44);
+  };
+  await pressable(settings.locator('.kvset-top').getByRole('button', { name: 'Close' }), 'Close on the list');
+  for (const row of await settings.locator('.kvset-item').all()) await pressable(row, await row.innerText());
+  await openSettingsSection(page, 'Account');
+  await pressable(settings.getByRole('button', { name: 'Back to all settings' }), 'Back');
+  await pressable(settings.locator('.kvset-head__close'), 'Close on a page');
+  for (const name of ['Change your name', 'Sign out of Survey', 'Delete account']) {
+    await pressable(settings.getByRole('button', { name, exact: true }), name);
   }
-  // The tab row scrolls sideways; at rest its right edge fades over 64px.
-  const tabs = await page.locator('.account-settings-sidebar').filter({ visible: true }).first().evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return { scrolls: el.scrollWidth > el.clientWidth, mask: cs.maskImage || cs.webkitMaskImage };
-  });
-  expect(tabs.scrolls).toBe(true);
-  expect(tabs.mask).toContain('calc(100% - 64px)');  // the scroll-linked fade (Chromium)
+  await openSettingsSection(page, 'Privacy and data');
+  const download = settings.locator('[data-setting="download-data"]').getByRole('button');
+  await download.scrollIntoViewIfNeeded();
+  await pressable(download, 'Download my data');
 });

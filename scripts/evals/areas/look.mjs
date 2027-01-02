@@ -181,7 +181,7 @@ const HOME = {
   'Account menu': (t, p) => press(t, p, 'Open account menu'),
   'Row menu': async (t, p) => { await p.locator('.documents-ledger-row').first().click({ button: 'right', position: { x: 160, y: 12 } }); await t.wait(500); },
 };
-for (const section of ['General', 'Annotations', 'Connected services', 'Subscription', 'Company', 'Crash reports', 'Privacy']) {
+for (const section of ['Account', 'Sign-in and security', 'Notifications', 'Plan and billing', 'General', 'Annotations', 'Photos and audio', 'Connected services', 'Sync and storage', 'Company', 'Privacy and data', 'Help and about']) {
   HOME[`Settings, ${section}`] = async (t, p) => { await press(t, p, 'Open account menu'); await p.getByRole('menuitem', { name: /Settings/ }).click(); await t.wait(800); await p.locator('[role=dialog]').getByText(section, { exact: true }).first().click(); await t.wait(900); };
 }
 // Every tool pinned, with a panel open: the pinned bar at its longest and the page at its narrowest.
@@ -345,7 +345,7 @@ const cutOrCovered = (page) => page.evaluate(() => {
 for (const [part, opens, opener = null] of [
   ['the rails and the page', ['Share or export', 'Toolbars', 'Keyboard shortcuts', 'History', 'Open account menu', 'Pin a tool', 'Pinned tools menu', 'View', 'corner']],
   ['Share or export', ['Invite people', 'Send to Walkthru', 'Send to Plot', 'Export PDF…', 'Export PowerPoint', 'Save to OneDrive…', 'Save to Google Drive…'], 'Share or export'],
-  ['the account menu', ['Settings', 'Connected Storage', 'Help & support'], 'Open account menu'],
+  ['the account menu', ['Settings', 'Connected services', 'Help & support'], 'Open account menu'],
 ]) cases.push({ name: `every menu and window fits a short window: ${part}`, kind: 'look', run: async (t) => {
   const user = await t.makeUser('look-short'); const doc = await t.makeDoc(user, { name: `Short ${Date.now() % 1e6}.pdf`, pdf: await t.plainPdf(3) }); const page = await t.openWindow({ user, width: 911, height: 512 }); await t.openDoc(page, doc); await t.drawn(page); const checks = {};
   for (const name of opens) {

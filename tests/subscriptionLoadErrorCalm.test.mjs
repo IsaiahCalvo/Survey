@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SUBSCRIPTION_LOAD_FAILED_TEXT } from '../src/utils/accountPlatform.js';
 
-// Polish round 6: with no backend reachable, Settings > Subscription printed
+// Polish round 6: with no backend reachable, Settings > Plan and billing printed
 // the raw JS error ("Cannot read properties of null (reading 'from')"). It now
 // shows one plain line plus Retry; the technical reason goes to the console.
-const jsx = readFileSync(new URL('../src/components/AccountSettings.jsx', import.meta.url), 'utf8');
+const jsx = readFileSync(new URL('../src/components/SettingsPlan.jsx', import.meta.url), 'utf8');
 
 test('the failure line is plain words, no technical detail', () => {
   assert.match(SUBSCRIPTION_LOAD_FAILED_TEXT, /^Your plan couldn't be loaded right now\./);

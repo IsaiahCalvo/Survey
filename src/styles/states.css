@@ -89,8 +89,10 @@ input:is([type='checkbox'], [type='radio']) {
    2026-10-01, module and document tabs). A [data-keyboard-control] element
    (a row, sort header or select box made keyboard-operable by KAL-66, see
    src/utils/keyboardActivation.js) is left out too: it already paints its own
-   hover and selected look, and gaining a role must not change how it looks. */
-:where(button, [role='button'], [role='tab'], [role='option']):active:not(:disabled):not([aria-disabled='true']):not([data-quick-colour-preset]):not([data-quick-colour-custom]):not([data-quick-paint-swatch]):not([data-ink-swatch]):not([data-color-picker-hue]):not([data-color-picker-opacity]):not([data-color-picker-spectrum]):not([data-text-markup-link]):not([data-drag-rearrange-handle]):not([data-keyboard-control]):not([aria-roledescription='sortable']):not([aria-roledescription='sortable'] *):not([title='Edit color']):not([aria-label='Edit color']):not([aria-label='More']):not(.hub-icon-btn):not(.hub-btn--icon):not(.hero-swatch):not(:has(> svg:only-child)):not([data-glyph-only]):not(.section-icon-btn):not(.mobile-pdf-header__icon):not(.mobile-pdf-tools__button):not(.mobile-pdf-tools__sync):not(.hub-title-switch):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(.mobile-pdf-hub-tab):not(.mobile-pdf-header__page-chevron):not(.chrome-history):not(.chrome-control):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-btn--tertiary):not(.tertiary):not(.ghost):not(.btn-ink):not(.auth-submit-btn):not(.account-btn-primary):not(.account-btn-danger):not(.account-btn-purple):not(.re-signin-modal__cta):not(.space-add-pages-icon-button):not(.mobile-survey-notes-save):not(.chrome-pill):not(.doc-review-chip):not(.mobile-styled-select__trigger):not([data-app-tab]):not(.home-tag-chip.is-on) {
+   hover and selected look, and gaining a role must not change how it looks.
+   Settings (`.kvset`, KAL-1088) paints its own steps, the same in all three
+   apps (home/settingsWindow.css); these greys would wipe its accent button. */
+:where(button, [role='button'], [role='tab'], [role='option']):active:not(:disabled):not([aria-disabled='true']):not([data-quick-colour-preset]):not([data-quick-colour-custom]):not([data-quick-paint-swatch]):not([data-ink-swatch]):not([data-color-picker-hue]):not([data-color-picker-opacity]):not([data-color-picker-spectrum]):not([data-text-markup-link]):not(:where([class*='kvset-'], .kvset-seg *)):not([data-drag-rearrange-handle]):not([data-keyboard-control]):not([aria-roledescription='sortable']):not([aria-roledescription='sortable'] *):not([title='Edit color']):not([aria-label='Edit color']):not([aria-label='More']):not(.hub-icon-btn):not(.hub-btn--icon):not(.hero-swatch):not(:has(> svg:only-child)):not([data-glyph-only]):not(.section-icon-btn):not(.mobile-pdf-header__icon):not(.mobile-pdf-tools__button):not(.mobile-pdf-tools__sync):not(.hub-title-switch):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(.mobile-pdf-hub-tab):not(.mobile-pdf-header__page-chevron):not(.chrome-history):not(.chrome-control):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-btn--tertiary):not(.tertiary):not(.ghost):not(.btn-ink):not(.auth-submit-btn):not(.re-signin-modal__cta):not(.space-add-pages-icon-button):not(.mobile-survey-notes-save):not(.chrome-pill):not(.doc-review-chip):not(.mobile-styled-select__trigger):not([data-app-tab]):not(.home-tag-chip.is-on) {
   background-color: var(--pressed) !important;
 }
 
@@ -105,7 +107,7 @@ input:is([type='checkbox'], [type='radio']) {
    the same grey as --pressed, so its press showed nothing. It takes the next
    step, --pressed-2 (suite colour table). Same exclusions as above; the old
    look has no --pressed-2 and keeps --pressed. */
-:where(button, [role='button'], [role='tab'], [role='option']):is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false']), .is-selected, .is-active, .active):active:not(:disabled):not([aria-disabled='true']):not([data-quick-colour-preset]):not([data-quick-colour-custom]):not([data-quick-paint-swatch]):not([data-ink-swatch]):not([data-color-picker-hue]):not([data-color-picker-opacity]):not([data-color-picker-spectrum]):not([data-text-markup-link]):not([data-drag-rearrange-handle]):not([data-keyboard-control]):not([aria-roledescription='sortable']):not([aria-roledescription='sortable'] *):not([title='Edit color']):not([aria-label='Edit color']):not([aria-label='More']):not(.hub-icon-btn):not(.hub-btn--icon):not(.hero-swatch):not(:has(> svg:only-child)):not([data-glyph-only]):not(.section-icon-btn):not(.mobile-pdf-header__icon):not(.mobile-pdf-tools__button):not(.mobile-pdf-tools__sync):not(.hub-title-switch):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(.mobile-pdf-hub-tab):not(.mobile-pdf-header__page-chevron):not(.chrome-history):not(.chrome-control):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-btn--tertiary):not(.tertiary):not(.ghost):not(.btn-ink):not(.auth-submit-btn):not(.account-btn-primary):not(.account-btn-danger):not(.account-btn-purple):not(.re-signin-modal__cta):not(.space-add-pages-icon-button):not(.mobile-survey-notes-save):not(.chrome-pill):not(.doc-review-chip):not(.mobile-styled-select__trigger):not([data-app-tab]):not(.home-tag-chip.is-on) {
+:where(button, [role='button'], [role='tab'], [role='option']):is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false']), .is-selected, .is-active, .active):active:not(:disabled):not([aria-disabled='true']):not([data-quick-colour-preset]):not([data-quick-colour-custom]):not([data-quick-paint-swatch]):not([data-ink-swatch]):not([data-color-picker-hue]):not([data-color-picker-opacity]):not([data-color-picker-spectrum]):not([data-text-markup-link]):not(:where([class*='kvset-'], .kvset-seg *)):not([data-drag-rearrange-handle]):not([data-keyboard-control]):not([aria-roledescription='sortable']):not([aria-roledescription='sortable'] *):not([title='Edit color']):not([aria-label='Edit color']):not([aria-label='More']):not(.hub-icon-btn):not(.hub-btn--icon):not(.hero-swatch):not(:has(> svg:only-child)):not([data-glyph-only]):not(.section-icon-btn):not(.mobile-pdf-header__icon):not(.mobile-pdf-tools__button):not(.mobile-pdf-tools__sync):not(.hub-title-switch):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(.mobile-pdf-hub-tab):not(.mobile-pdf-header__page-chevron):not(.chrome-history):not(.chrome-control):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-btn--tertiary):not(.tertiary):not(.ghost):not(.btn-ink):not(.auth-submit-btn):not(.re-signin-modal__cta):not(.space-add-pages-icon-button):not(.mobile-survey-notes-save):not(.chrome-pill):not(.doc-review-chip):not(.mobile-styled-select__trigger):not([data-app-tab]):not(.home-tag-chip.is-on) {
   background-color: var(--pressed-2, var(--pressed)) !important;
 }
 /* A GOLD-FILLED control is excluded above by class. Its press is the darker
@@ -115,7 +117,7 @@ input:is([type='checkbox'], [type='radio']) {
    Add a new gold class to that list when you create one. (The chosen home
    filter chip left this list in #2333: it wears the one selected fill now,
    so it takes the neutral selected press like every chosen control.) */
-:where(.primary, .btn-primary, .hub-btn--primary, .btn-ink, .auth-submit-btn, .account-btn-primary, .account-btn-purple, .re-signin-modal__cta, .space-add-pages-icon-button, .mobile-survey-notes-save):active:not(:disabled):not([aria-disabled='true']) {
+:where(.primary, .btn-primary, .hub-btn--primary, .btn-ink, .auth-submit-btn, .re-signin-modal__cta, .space-add-pages-icon-button, .mobile-survey-notes-save):active:not(:disabled):not([aria-disabled='true']) {
   background-color: var(--accent-press) !important;
   border-color: var(--accent-press);
 }
@@ -128,11 +130,10 @@ input:is([type='checkbox'], [type='radio']) {
    #f5f5f5 on #f4f4f6 in light, too close to see, and its press is the ground
    itself in dark. White parts inside take the panel's back. The button bar at
    the foot of a window lies on the ground too (`data-on-ground`). */
-:is(.survey-hub .side, .survey-hub .main.paper > .header, .account-settings-sidebar, .account-settings-content,
+:is(.survey-hub .side, .survey-hub .main.paper > .header,
   [data-on-ground], .xpdf-pages, .measure-scale__foot, .measure-scale__chip, .tab-strip-overflow, .pdft-foot, .confirm-delete-modal__actions, .templates-module-edit-actions, .pp-topbar, .pp-rail, .older-version-bar, .cleanup-residue-review__card, .guest-join__card) {
   --hover: var(--hover-ground); --pressed: var(--pressed-ground); --pressed-2: var(--pressed-ground);
 }
-.account-settings-content .button-group { --hover: var(--hover-panel); --pressed: var(--pressed-panel); }
 
 @media (hover: hover) and (pointer: fine) {
   /* The home hub. Some of its row "More", close and mini buttons hard-code
@@ -151,7 +152,7 @@ input:is([type='checkbox'], [type='radio']) {
      fault the gold ladder below exists to prevent. A setting pill
      (`.chrome-pill`) paints its own one-step hover (styles.css), and so
      does a document review chip (documentReview.css). */
-  .survey-hub button:not(:disabled):not([aria-disabled='true']):not([aria-pressed='true']):not(.hub-title-switch):not(.chrome-pill):not(.doc-review-chip):not(:where([data-project-export] [aria-checked='true'])):not([title='Edit color']):not([aria-label='Edit color']):not(.hero-swatch):not([aria-label='More']):not([aria-selected='true']):not([aria-current]):not(.active):not(.is-active):not(.is-selected):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-icon-btn):not(.hub-btn--icon):not([data-glyph-only]):not(.section-icon-btn):not(:has(> svg:only-child)):hover:not(:active),
+  .survey-hub button:not(:disabled):not([aria-disabled='true']):not([aria-pressed='true']):not(.hub-title-switch):not(.chrome-pill):not(:where([class*='kvset-'], .kvset-seg *)):not(.doc-review-chip):not(:where([data-project-export] [aria-checked='true'])):not([title='Edit color']):not([aria-label='Edit color']):not(.hero-swatch):not([aria-label='More']):not([aria-selected='true']):not([aria-current]):not(.active):not(.is-active):not(.is-selected):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-icon-btn):not(.hub-btn--icon):not([data-glyph-only]):not(.section-icon-btn):not(:has(> svg:only-child)):hover:not(:active),
   .survey-hub [role='button']:not([data-keyboard-control]):not([aria-disabled='true']):not([aria-pressed='true']):not([aria-selected='true']):not([aria-current]):not(.active):not(.is-active):not(.is-selected):not([data-drag-rearrange-handle]):not([data-glyph-only]):hover:not(:active) {
     background-color: var(--hover) !important;
   }
@@ -762,18 +763,18 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
    off has no fill to step, so its outline brightens instead. The selectors
    name each track the app draws; a new switch adds its track here. */
 @media (hover: hover) and (pointer: fine) {
-  [role='switch'][aria-checked='true']:not(:disabled):not([aria-disabled='true']):hover :is(.page-grid-settings__knob, .account-switch-track, .template-auto-complete__track, .sheet-set-view__auto-track, .pp-tog-sw),
+  [role='switch'][aria-checked='true']:not(:disabled):not([aria-disabled='true']):hover :is(.page-grid-settings__knob, .template-auto-complete__track, .sheet-set-view__auto-track, .pp-tog-sw),
   .photo-switch[aria-checked='true']:not(:disabled):hover,
   .spaces-switch[aria-checked='true']:not([aria-disabled='true']):hover::before {
     background: var(--accent-light);
   }
-  [role='switch'][aria-checked='false']:not(:disabled):not([aria-disabled='true']):hover :is(.page-grid-settings__knob, .account-switch-track, .template-auto-complete__track, .sheet-set-view__auto-track),
+  [role='switch'][aria-checked='false']:not(:disabled):not([aria-disabled='true']):hover :is(.page-grid-settings__knob, .template-auto-complete__track, .sheet-set-view__auto-track),
   .photo-switch[aria-checked='false']:not(:disabled):hover,
   .spaces-switch[aria-checked='false']:not([aria-disabled='true']):hover::before {
     box-shadow: inset 0 0 0 1px var(--text-3);
   }
 }
-[role='switch'][aria-checked='true']:not(:disabled):not([aria-disabled='true']):active :is(.page-grid-settings__knob, .account-switch-track, .template-auto-complete__track, .sheet-set-view__auto-track, .pp-tog-sw),
+[role='switch'][aria-checked='true']:not(:disabled):not([aria-disabled='true']):active :is(.page-grid-settings__knob, .template-auto-complete__track, .sheet-set-view__auto-track, .pp-tog-sw),
 .spaces-switch[aria-checked='true']:not([aria-disabled='true']):active::before {
   background: var(--accent-press);
 }
@@ -791,7 +792,7 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
 }
 .photo-switch.photo-switch:active > span { transform: none; }
 .photo-switch.photo-switch.is-on:active > span { transform: translateX(12px); }
-[role='switch'][aria-checked='false']:not(:disabled):not([aria-disabled='true']):active :is(.page-grid-settings__knob, .account-switch-track, .template-auto-complete__track, .sheet-set-view__auto-track),
+[role='switch'][aria-checked='false']:not(:disabled):not([aria-disabled='true']):active :is(.page-grid-settings__knob, .template-auto-complete__track, .sheet-set-view__auto-track),
 .spaces-switch[aria-checked='false']:not([aria-disabled='true']):active::before {
   background: var(--pressed);
 }
@@ -816,9 +817,6 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
 .spaces-list__empty,
 .mark-library__empty,
 .markups-panel__summary.is-empty,
-.account-settings-header,
-.account-section > :is(h2, h3),
-.account-form-group > label,
 .dialog-heading,
 :is([role='dialog'], [role='alertdialog']) :is(h1, h2, h3, label, legend, .xpdf-label, .pdft-h, .guest-links__title) {
   -webkit-user-select: none;
@@ -852,19 +850,25 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
    data-press on pointerdown and clears it on pointerup or pointercancel;
    these rules repeat the press rules above for that mark, with the same
    exclusions. A mouse never sets it. */
-:where(button, [role='button'], [role='tab'], [role='option'])[data-press]:not(:disabled):not([aria-disabled='true']):not([data-quick-colour-preset]):not([data-quick-colour-custom]):not([data-quick-paint-swatch]):not([data-ink-swatch]):not([data-color-picker-hue]):not([data-color-picker-opacity]):not([data-color-picker-spectrum]):not([data-text-markup-link]):not([data-drag-rearrange-handle]):not([data-keyboard-control]):not([aria-roledescription='sortable']):not([aria-roledescription='sortable'] *):not([title='Edit color']):not([aria-label='Edit color']):not([aria-label='More']):not(.hub-icon-btn):not(.hub-btn--icon):not(.hero-swatch):not(:has(> svg:only-child)):not([data-glyph-only]):not(.section-icon-btn):not(.mobile-pdf-header__icon):not(.mobile-pdf-tools__button):not(.mobile-pdf-tools__sync):not(.hub-title-switch):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(.mobile-pdf-hub-tab):not(.mobile-pdf-header__page-chevron):not(.chrome-history):not(.chrome-control):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-btn--tertiary):not(.tertiary):not(.ghost):not(.btn-ink):not(.auth-submit-btn):not(.account-btn-primary):not(.account-btn-danger):not(.account-btn-purple):not(.re-signin-modal__cta):not(.space-add-pages-icon-button):not(.mobile-survey-notes-save):not(.chrome-pill):not(.doc-review-chip):not(.mobile-styled-select__trigger):not([data-app-tab]):not(.home-tag-chip.is-on) {
+:where(button, [role='button'], [role='tab'], [role='option'])[data-press]:not(:disabled):not([aria-disabled='true']):not([data-quick-colour-preset]):not([data-quick-colour-custom]):not([data-quick-paint-swatch]):not([data-ink-swatch]):not([data-color-picker-hue]):not([data-color-picker-opacity]):not([data-color-picker-spectrum]):not([data-text-markup-link]):not(:where([class*='kvset-'], .kvset-seg *)):not([data-drag-rearrange-handle]):not([data-keyboard-control]):not([aria-roledescription='sortable']):not([aria-roledescription='sortable'] *):not([title='Edit color']):not([aria-label='Edit color']):not([aria-label='More']):not(.hub-icon-btn):not(.hub-btn--icon):not(.hero-swatch):not(:has(> svg:only-child)):not([data-glyph-only]):not(.section-icon-btn):not(.mobile-pdf-header__icon):not(.mobile-pdf-tools__button):not(.mobile-pdf-tools__sync):not(.hub-title-switch):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(.mobile-pdf-hub-tab):not(.mobile-pdf-header__page-chevron):not(.chrome-history):not(.chrome-control):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-btn--tertiary):not(.tertiary):not(.ghost):not(.btn-ink):not(.auth-submit-btn):not(.re-signin-modal__cta):not(.space-add-pages-icon-button):not(.mobile-survey-notes-save):not(.chrome-pill):not(.doc-review-chip):not(.mobile-styled-select__trigger):not([data-app-tab]):not(.home-tag-chip.is-on) {
   transition-duration: 0s;
   background-color: var(--pressed) !important;
 }
-:where(button, [role='button'], [role='tab'], [role='option']):is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false']), .is-selected, .is-active, .active)[data-press]:not(:disabled):not([aria-disabled='true']):not([data-quick-colour-preset]):not([data-quick-colour-custom]):not([data-quick-paint-swatch]):not([data-ink-swatch]):not([data-color-picker-hue]):not([data-color-picker-opacity]):not([data-color-picker-spectrum]):not([data-text-markup-link]):not([data-drag-rearrange-handle]):not([data-keyboard-control]):not([aria-roledescription='sortable']):not([aria-roledescription='sortable'] *):not([title='Edit color']):not([aria-label='Edit color']):not([aria-label='More']):not(.hub-icon-btn):not(.hub-btn--icon):not(.hero-swatch):not(:has(> svg:only-child)):not([data-glyph-only]):not(.section-icon-btn):not(.mobile-pdf-header__icon):not(.mobile-pdf-tools__button):not(.mobile-pdf-tools__sync):not(.hub-title-switch):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(.mobile-pdf-hub-tab):not(.mobile-pdf-header__page-chevron):not(.chrome-history):not(.chrome-control):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-btn--tertiary):not(.tertiary):not(.ghost):not(.btn-ink):not(.auth-submit-btn):not(.account-btn-primary):not(.account-btn-danger):not(.account-btn-purple):not(.re-signin-modal__cta):not(.space-add-pages-icon-button):not(.mobile-survey-notes-save):not(.chrome-pill):not(.doc-review-chip):not(.mobile-styled-select__trigger):not([data-app-tab]):not(.home-tag-chip.is-on) {
+:where(button, [role='button'], [role='tab'], [role='option']):is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false']), .is-selected, .is-active, .active)[data-press]:not(:disabled):not([aria-disabled='true']):not([data-quick-colour-preset]):not([data-quick-colour-custom]):not([data-quick-paint-swatch]):not([data-ink-swatch]):not([data-color-picker-hue]):not([data-color-picker-opacity]):not([data-color-picker-spectrum]):not([data-text-markup-link]):not(:where([class*='kvset-'], .kvset-seg *)):not([data-drag-rearrange-handle]):not([data-keyboard-control]):not([aria-roledescription='sortable']):not([aria-roledescription='sortable'] *):not([title='Edit color']):not([aria-label='Edit color']):not([aria-label='More']):not(.hub-icon-btn):not(.hub-btn--icon):not(.hero-swatch):not(:has(> svg:only-child)):not([data-glyph-only]):not(.section-icon-btn):not(.mobile-pdf-header__icon):not(.mobile-pdf-tools__button):not(.mobile-pdf-tools__sync):not(.hub-title-switch):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(.mobile-pdf-hub-tab):not(.mobile-pdf-header__page-chevron):not(.chrome-history):not(.chrome-control):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-btn--tertiary):not(.tertiary):not(.ghost):not(.btn-ink):not(.auth-submit-btn):not(.re-signin-modal__cta):not(.space-add-pages-icon-button):not(.mobile-survey-notes-save):not(.chrome-pill):not(.doc-review-chip):not(.mobile-styled-select__trigger):not([data-app-tab]):not(.home-tag-chip.is-on) {
   transition-duration: 0s;
   background-color: var(--pressed-2, var(--pressed)) !important;
 }
-:where(.primary, .btn-primary, .hub-btn--primary, .btn-ink, .auth-submit-btn, .account-btn-primary, .account-btn-purple, .re-signin-modal__cta, .space-add-pages-icon-button, .mobile-survey-notes-save)[data-press]:not(:disabled):not([aria-disabled='true']) {
+:where(.primary, .btn-primary, .hub-btn--primary, .btn-ink, .auth-submit-btn, .re-signin-modal__cta, .space-add-pages-icon-button, .mobile-survey-notes-save)[data-press]:not(:disabled):not([aria-disabled='true']) {
   background-color: var(--accent-press) !important;
   border-color: var(--accent-press);
   transition-duration: 0s;
 }
+/* Settings' own pressed steps (home/settingsWindow.css), for a finger. */
+.kvset :is(.kvset-btn, .kvset-item, .kvset-seg button, button.kvset-found):not(:disabled)[data-press] { background: var(--kv-pressed-2); transition: none; }
+.kvset .kvset-btn.is-accent:not(:disabled)[data-press] { background: var(--ks-accent-pressed); }
+.kvset .kvset-icon-btn[data-press] { background: var(--kv-ground-pressed); transition: none; }
+.kvset .kvset-switch:not(:disabled)[data-press]::before { background: var(--kv-pressed-2); transition: none; }
+.kvset .kvset-switch[aria-checked='true']:not(:disabled)[data-press]::before { background: var(--ks-accent-pressed); }
 .btn-primary:not(:disabled)[data-press],
 .btn.primary:not(:disabled)[data-press],
 .hub-btn.hub-btn--primary:not(.is-danger):not(:disabled)[data-press] {

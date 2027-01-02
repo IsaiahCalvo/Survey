@@ -81,7 +81,7 @@ test('suite look: on follows the saved Appearance choice', () => {
 });
 
 test('suite look: Settings has the Appearance setting and tokens.css a light set', () => {
-  const settings = read('../src/components/AccountSettings.jsx');
+  const settings = read('../src/components/SettingsPages.jsx');
   assert.ok(settings.includes("label: 'Match system'"), 'Light / Dark / Match system picker');
   assert.ok(/\nhtml\[data-theme="light"\] \{/.test(read('../src/styles/tokens.css')), 'tokens.css has a light block');
   assert.ok(/html\[data-theme="light"\] body \{ background: #f4f4f6/.test(read('../index.html')), 'index.html paints the light ground');

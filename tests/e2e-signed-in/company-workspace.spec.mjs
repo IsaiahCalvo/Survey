@@ -4,15 +4,14 @@
 // wrote shows every step. Also: the log is closed to plain members and to
 // people outside the company, and direct table writes are refused.
 import { E2E_ACCOUNTS, E2E_DOCUMENT, E2E_PROJECT } from './accounts.mjs';
-import { adminClient, apiClientFor, expect, profileChip, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, openSettingsSection, profileChip, signIn, test } from './helpers.mjs';
 
 const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost']);
 const flagOn = (page) => page.addInitScript(() => localStorage.setItem('survey.flag.company-admin', '1'));
 
-async function openCompanyTab(page, account) {
-  await profileChip(page, account).click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
-  await page.getByRole('tab', { name: 'Company' }).click();
+async function openCompany(page, account) {
+  await expect(profileChip(page, account)).toBeVisible();
+  return openSettingsSection(page, 'Company');
 }
 
 async function clearCompanies(admin) {
@@ -28,14 +27,14 @@ async function clearCompanies(admin) {
 test.beforeEach(async () => { await clearCompanies(adminClient()); });
 test.afterEach(async () => { await clearCompanies(adminClient()); });
 
-test('flag off: no Company tab', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('survey.flag.company-admin', '0'));
+test('with no company yet, Company offers to start one and shows nobody else’s', async ({ page }) => {
   const account = E2E_ACCOUNTS.owner;
   await signIn(page, account);
-  await profileChip(page, account).click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
-  await expect(page.getByRole('tab', { name: 'Subscription' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Company' })).toHaveCount(0);
+  const settings = await openCompany(page, account);
+  await expect(settings.getByRole('heading', { name: 'Start a company' })).toBeVisible();
+  await expect(settings.getByRole('button', { name: 'Create' })).toBeDisabled();
+  await expect(settings.getByRole('heading', { name: 'People' })).toHaveCount(0);
+  await expect(settings.getByRole('heading', { name: 'Activity' })).toHaveCount(0);
 });
 
 test('create a company, invite, join, change role, and read the log', async ({ page, browser }) => {
@@ -44,18 +43,18 @@ test('create a company, invite, join, change role, and read the log', async ({ p
   const editor = E2E_ACCOUNTS.editor;
   await flagOn(page);
   await signIn(page, owner);
-  await openCompanyTab(page, owner);
+  await openCompany(page, owner);
 
   await page.getByLabel('Company name').fill('Acme Builders');
   await page.getByRole('button', { name: 'Create' }).click();
-  await expect(page.getByRole('heading', { name: 'Acme Builders' })).toBeVisible();
-  await expect(page.getByText('1 of 3', { exact: true })).toBeVisible();
+  await expect(page.locator('.kvset-name').getByText('Acme Builders', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 of 3 seats', { exact: true })).toBeVisible();
   await expect(page.getByText('Not paid yet')).toBeVisible();
 
   await page.getByLabel('Invite by email').fill(editor.email);
   await page.getByRole('button', { name: 'Invite', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: `Invited ${editor.email}` })).toBeVisible();
-  await expect(page.getByText('2 of 3', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 of 3 seats, 1 invited', { exact: true })).toBeVisible();
 
   // The invited person joins from their own Settings.
   const other = await browser.newContext();
@@ -63,13 +62,13 @@ test('create a company, invite, join, change role, and read the log', async ({ p
   const page2 = await other.newPage();
   await flagOn(page2);
   await signIn(page2, editor);
-  await openCompanyTab(page2, editor);
+  await openCompany(page2, editor);
   await expect(page2.getByText(`${owner.email} invited you as member`)).toBeVisible();
-  await page2.getByRole('button', { name: 'Join' }).click();
-  await expect(page2.getByRole('heading', { name: 'Acme Builders' })).toBeVisible();
+  await page2.getByRole('button', { name: 'Join Acme Builders' }).click();
+  await expect(page2.locator('.kvset-name').getByText('Acme Builders', { exact: true })).toBeVisible();
   // A member sees the people list but not the activity log or invite box.
   await expect(page2.getByRole('heading', { name: 'People' })).toBeVisible();
-  await expect(page2.getByRole('heading', { name: 'Activity log' })).toHaveCount(0);
+  await expect(page2.getByRole('heading', { name: 'Activity' })).toHaveCount(0);
   await expect(page2.getByLabel('Invite by email')).toHaveCount(0);
   const memberClient = await apiClientFor(editor);
   const peek = await memberClient.from('organization_activity').select('id');
@@ -78,7 +77,7 @@ test('create a company, invite, join, change role, and read the log', async ({ p
 
   // Owner makes them admin.
   await page.reload();
-  await openCompanyTab(page, owner);
+  await openCompany(page, owner);
   await expect(page.getByText(editor.label, { exact: false }).first()).toBeVisible();
   await page.getByRole('button', { name: `Role for ${editor.email}` }).click();
   await page.getByRole('option', { name: 'Admin' }).click();

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const hub = read('src/home/hub.css');
-const settings = read('src/components/AccountSettings.css');
+const settings = read('src/home/settingsWindow.css');
 
 test('a phone search field shows its hint at 12px, so "Search documents..." fits', () => {
   assert.match(hub, /\.survey-hub \.hub-search input::placeholder \{\s*font-size: 12px;\s*\}/);
@@ -24,15 +24,16 @@ test('the Archive sort button has a 44px touch band on the phone', () => {
   assert.match(hub, /\.archive-mobile-search-row > \.archive-filter-button::after \{\s*content: '';\s*position: absolute;\s*inset: -5px 0 -13px;/);
 });
 
-test('a connected service row wraps its words beside the button and keeps its icon tile', () => {
-  assert.match(settings, /\.account-connected-account-info \{[^}]*flex: 1 1 auto;[^}]*min-width: 0;/);
-  assert.match(settings, /\.account-connected-account-details \{\s*min-width: 0;/);
-  assert.match(settings, /\.account-connected-account-actions \{\s*flex: none;/);
-  assert.match(settings, /\.account-connected-account-icon \{\s*flex: none;/);
+test('a connected service row wraps its words beside the button and keeps its logo', () => {
+  assert.match(settings, /\.kvset-words \{ flex: 1 1 auto; min-width: 0; \}/);
+  assert.match(settings, /\.kvset-name \{[^}]*overflow-wrap: anywhere;/);
+  assert.match(settings, /\.kvset-line \{[^}]*overflow-wrap: anywhere;/);
+  assert.match(settings, /\.kvset-control \{ flex: 0 0 auto;/);
+  assert.match(settings, /\.kvset-logo \{ flex: none;/);
 });
 
-test('the Privacy policy link in Settings is the calm --link, not the browser colour', () => {
-  assert.match(settings, /\.account-pref-description a \{\s*color: var\(--link\);/);
+test('the Privacy policy link in Settings is the calm grey, not the browser colour or the accent', () => {
+  assert.match(settings, /\.kvset-line a, \.kvset-link \{[^}]*color: var\(--kv-text-2\);/);
 });
 
 // Round 2: the phone Pages sheet.

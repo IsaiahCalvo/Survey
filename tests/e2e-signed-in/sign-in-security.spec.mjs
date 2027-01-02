@@ -213,7 +213,11 @@ test('the bot check: out of sight when it passes, a small card when it wants a p
   await expect(page.getByRole('heading', { name: "You're signed in" })).toBeVisible({ timeout: 30_000 });
   expect(passes[0]).toBe('');
   expect(passes[1]).toBe('a-pass');
+  // Signing out shows the form, then loads the page again by itself. A reload
+  // here before that one is done is thrown away.
+  const loadedAgain = page.waitForEvent('load');
   await page.getByRole('button', { name: 'Sign out' }).click();
+  await loadedAgain;
   await expect(page.getByLabel('Email')).toBeVisible();
 
   await page.unrouteAll();

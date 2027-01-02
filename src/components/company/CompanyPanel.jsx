@@ -1,5 +1,5 @@
 /**
- * CompanyPanel.jsx — Settings -> Company (Enterprise, beta flag 'company-admin').
+ * CompanyPanel.jsx — Settings > Company.
  *
  * The company workspace: one list of a company's people with roles (owner,
  * admin, member), invites by email, seats, the shared storage pool and the
@@ -12,8 +12,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { useConfirmDialog } from '../dialogPrompts';
-import ValueSelect from '../ValueSelect.jsx';
+import { settingLabel } from '../../home/settingsSections.js';
 import { deliverGeneratedFile } from '../../utils/xfdfExport/deliverFile.js';
 import {
   SEAT_PRICE_USD,
@@ -27,7 +26,7 @@ import { buildBillingReturnUrl, isPurchaseUiHidden, openDeferredExternalDestinat
 import CompanySignOn from './CompanySignOn.jsx';
 import './CompanyPanel.css';
 import { failureWords } from '../../utils/failureWords.js';
-import BusyLabel from '../BusyLabel';
+import { Button, Empty, Failed, Note, Part, Pick, Row, Waiting, useSettings } from '../settingsRows.jsx';
 import useLoadAgainWhenBack from '../../hooks/useLoadAgainWhenBack.js';
 import { shortDate } from '../../utils/dateWords.js';
 import { localDay } from '../../utils/localDay.js';
@@ -52,29 +51,16 @@ function parseEmails(raw) {
   return [...new Set((raw || '').split(/[\s,;]+/).map((s) => s.trim().toLowerCase()).filter(Boolean))];
 }
 
-const coarsePointer = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse), (hover: none)').matches;
-
-// The app's drop-down on a desktop; phones keep the browser's own list.
-function Picker({ label, value, options, onChange, disabled, width = '120px' }) {
-  if (coarsePointer()) {
-    return (
-      <select className="company-native-select" aria-label={label} value={value} disabled={disabled}
-        onChange={(e) => { if (e.target.value !== value) onChange(e.target.value); }}>
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
-    );
-  }
-  return <ValueSelect look="field" size="sm" width={width} label={label} value={value} options={options} onChange={onChange} disabled={disabled} />;
-}
-
-function Meter({ used, limit }) {
+function Meter({ used, limit, label }) {
   const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
   return (
-    <div className="company-meter" role="meter" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={used}>
-      <div className="company-meter-fill" style={{ width: `${Math.max(pct, used > 0 ? 1 : 0)}%` }} />
+    <div className="kvset-meter" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={used}>
+      <span style={{ width: `${Math.max(pct, used > 0 ? 1 : 0)}%` }} />
     </div>
   );
 }
+
+const Face = ({ children }) => <span className="company-avatar">{children}</span>;
 
 /* ---------- No company yet: invites waiting + create ---------- */
 function NoCompany({ onChanged, setError, setMessage }) {
@@ -94,56 +80,37 @@ function NoCompany({ onChanged, setError, setMessage }) {
   };
 
   return (
-    <>
-      <section className="account-section">
-        <h3>Company</h3>
-        <p className="account-section-description">
-          A company workspace keeps all your people in one list, with roles, seats on one bill,
-          one shared storage pool and a log of who did what. It is part of the Enterprise plan.
-          You can be in one company at a time.
-        </p>
-        {invites && invites.length > 0 && (
-          <ul className="company-list" aria-label="Company invites for you">
-            {invites.map((inv) => (
-              <li key={inv.id} className="company-row">
-                <div className="company-row-main">
-                  <div className="company-row-title">{inv.organization_name}</div>
-                  <div className="company-row-sub">
-                    {inv.invited_by_email ? `${inv.invited_by_email} invited you` : 'You are invited'} as {roleLabel(inv.role).toLowerCase()}
-                  </div>
-                </div>
-                <div className="company-row-actions">
-                  <button type="button" className="account-btn-secondary" disabled={busy}
-                    onClick={() => run(async () => {
-                      await declineCompanyInvite(inv.id);
-                      // The list is only read on open, so the row goes here (#2610).
-                      setInvites((rows) => rows.filter((row) => row.id !== inv.id));
-                    }, 'Invite declined.')}>Decline</button>
-                  <button type="button" className="account-btn-primary" disabled={busy}
-                    onClick={() => run(() => acceptCompanyInvite(inv.id), `You joined ${inv.organization_name}.`)}>Join</button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <section className="account-section">
-        <h3>Start a company workspace</h3>
-        <form className="company-inline-form" onSubmit={(e) => { e.preventDefault(); if (name.trim()) run(() => createCompany(name.trim()), 'Company workspace created.'); }}>
-          <div className="account-form-group company-grow">
-            <label htmlFor="company-new-name">Company name</label>
-            <input id="company-new-name" value={name} maxLength={120} placeholder="Acme Builders" onChange={(e) => setName(e.target.value)} disabled={busy} />
-          </div>
-          <button type="submit" className="account-btn-primary" disabled={busy || !name.trim()}>Create</button>
+    <div className="kvset-page" data-setting="company-start">
+      {invites && invites.length > 0 && (
+        <Part title="You are invited">
+          {invites.map((inv) => (
+            <Row wide key={inv.id} name={inv.organization_name} line={`${inv.invited_by_email ? `${inv.invited_by_email} invited you` : 'You are invited'} as ${roleLabel(inv.role).toLowerCase()}.`}>
+              <Button disabled={busy} aria-label={`Decline ${inv.organization_name}`} onClick={() => run(async () => {
+                await declineCompanyInvite(inv.id);
+                // The list is only read on open, so the row goes here (#2610).
+                setInvites((rows) => rows.filter((row) => row.id !== inv.id));
+              }, 'Invite declined.')}>Decline</Button>
+              <Button kind="accent" disabled={busy} aria-label={`Join ${inv.organization_name}`} onClick={() => run(() => acceptCompanyInvite(inv.id), `You joined ${inv.organization_name}.`)}>Join</Button>
+            </Row>
+          ))}
+        </Part>
+      )}
+      <Part title="Start a company">
+        <form className="kvset-form" onSubmit={(e) => { e.preventDefault(); if (name.trim()) run(() => createCompany(name.trim()), 'Your company is ready. Invite your people below.'); }}>
+          <p className="kvset-line" style={{ margin: 0 }}>One list of your people for Survey, Walkthru and Plot, with roles, shared storage and a log of who did what. To join a company instead, ask its admin to invite you by email.</p>
+          <label className="kvset-field">Company name
+            <input className="kvset-input" value={name} maxLength={120} placeholder="Acme Builders" onChange={(e) => setName(e.target.value)} disabled={busy} />
+          </label>
+          <div className="kvset-buttons"><Button type="submit" kind="accent" disabled={busy || !name.trim()}>Create</Button></div>
         </form>
-      </section>
-    </>
+      </Part>
+    </div>
   );
 }
 
 /* ---------- People ---------- */
 function People({ company, members, invites, isAdmin, isOwner, me, user, reload, setError, setMessage }) {
-  const [askConfirm, confirmDialog] = useConfirmDialog();
+  const { ask: askConfirm } = useSettings();
   const [emails, setEmails] = useState('');
   const [inviteRole, setInviteRole] = useState('member');
   const [busy, setBusy] = useState(false);
@@ -185,117 +152,86 @@ function People({ company, members, invites, isAdmin, isOwner, me, user, reload,
   const canEditRole = (m) => isAdmin && m.user_id !== me && (isOwner || m.role !== 'owner');
   const canRemove = (m) => m.user_id !== me && (isOwner || (isAdmin && m.role !== 'owner'));
 
+  const emailAgain = async (inv) => {
+    setBusy(true); setError(''); setMessage('');
+    const how = await emailCompanyInvite(inv.id, {
+      inviterName: user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || '',
+      appOrigin: window.location.origin,
+    });
+    setBusy(false);
+    if (how === 'sent') setMessage(`Emailed ${inv.email} again.`);
+    else if (how === 'needs-plan') setError('Invite emails need Pro or a paid company plan.');
+    else if (how === 'recent') setError(`We emailed ${inv.email} a few minutes ago. You can email them again 10 minutes after the last one.`);
+    else setError(`Could not email ${inv.email} right now. Try again in a minute.`);
+  };
+  const changeRole = (m) => (role) => act(async () => {
+    if (role === 'owner' && !(await askConfirm({
+      title: 'Make an owner?',
+      message: `${m.email} will be able to change anyone's role, remove anyone and delete the company.`,
+      confirmLabel: 'Make owner',
+    }))) return;
+    await setCompanyRole(company.id, m.user_id, role);
+  });
   return (
-    <section className="account-section">
-      <h3>People</h3>
-      <p className="account-section-description">
-        {company.member_count} {company.member_count === 1 ? 'person' : 'people'}
-        {invites.length > 0 ? `, ${invites.length} invited` : ''}. Seats left: {seatsLeft} of {company.seat_limit}.
-      </p>
-
+    <Part title={settingLabel('company-people')} data-setting="company-people" action={<span className="kvset-state">{`${company.member_count} of ${company.seat_limit} seats`}{invites.length > 0 ? `, ${invites.length} invited` : ''}</span>}>
       {isAdmin && (
-        <form className="company-inline-form" onSubmit={sendInvites}>
-          <div className="account-form-group company-grow">
-            <label htmlFor="company-invite-emails">Invite by email</label>
-            <input id="company-invite-emails" value={emails} placeholder="name@company.com, another@company.com"
+        <form className="kvset-form" onSubmit={sendInvites}>
+          <label className="kvset-field">Invite by email
+            <input id="company-invite-emails" className="kvset-input" value={emails} placeholder="name@company.com, another@company.com"
               onChange={(e) => setEmails(e.target.value)} disabled={busy || seatsLeft === 0} />
+          </label>
+          <div className="kvset-buttons">
+            <Pick label="Role for new people" value={inviteRole} options={INVITE_ROLE_OPTIONS} onChange={setInviteRole} disabled={busy} width={110} />
+            <Button type="submit" kind="accent" disabled={busy || seatsLeft === 0 || parseEmails(emails).length === 0}>Invite</Button>
           </div>
-          <Picker label="Role for new people" value={inviteRole} options={INVITE_ROLE_OPTIONS} onChange={setInviteRole} disabled={busy} width="110px" />
-          <button type="submit" className="account-btn-primary" disabled={busy || seatsLeft === 0 || parseEmails(emails).length === 0}>Invite</button>
+          {seatsLeft === 0 && <p className="kvset-line" style={{ margin: 0 }}>All seats are taken. Remove someone, or an owner adds seats above.</p>}
         </form>
       )}
-      {isAdmin && seatsLeft === 0 && (
-        <p className="company-note">All seats are taken. Remove someone, or an owner adds seats above.</p>
-      )}
-
-      <ul className="company-list" aria-label="People in the company">
-        {members.map((m) => (
-          <li key={m.user_id} className="company-row">
-            <span className="company-avatar" aria-hidden="true">{(m.full_name || m.email || '?').slice(0, 1).toUpperCase()}</span>
-            <div className="company-row-main">
-              <div className="company-row-title">
-                {m.full_name || m.email}{m.user_id === me ? <span className="company-tag">You</span> : null}
-              </div>
-              <div className="company-row-sub">
-                {m.full_name ? `${m.email} · ` : ''}{m.last_sign_in_at ? `Last signed in ${day(m.last_sign_in_at)}` : 'Never signed in'} · {formatBytesShort(m.storage_bytes)}
-              </div>
-              {removing === m.user_id && (
-                <div className="company-remove-box">
-                  <p>Take {m.full_name || m.email} out of {company.name}? They keep their own account and projects.</p>
-                  <label className="company-check">
-                    <input type="checkbox" checked={Boolean(handoff)} onChange={(e) => setHandoff(e.target.checked ? me : null)} />
-                    Give an admin edit access to the projects they made while in the company
-                  </label>
-                  {handoff && admins.length > 1 && (
-                    <Picker label="Who gets their projects" value={handoff}
-                      options={admins.filter((a) => a.user_id !== m.user_id).map((a) => ({ value: a.user_id, label: a.full_name || a.email }))}
-                      onChange={setHandoff} disabled={busy} width="220px" />
-                  )}
-                  <div className="company-row-actions">
-                    <button type="button" className="account-btn-secondary" disabled={busy} onClick={() => setRemoving(null)}>Cancel</button>
-                    <button type="button" className="account-btn-danger" disabled={busy}
-                      onClick={() => act(async () => {
-                        const handed = await removeFromCompany(company.id, m.user_id, handoff || null);
-                        setRemoving(null);
-                        setMessage(`Removed ${m.email}.${handed ? ` ${handed} project${handed === 1 ? '' : 's'} handed over.` : ''}`);
-                      })}>Remove</button>
-                  </div>
-                </div>
-              )}
-            </div>
-            <div className="company-row-actions">
-              {canEditRole(m) ? (
-                <Picker label={`Role for ${m.email}`} value={m.role}
-                  options={isOwner ? ROLE_OPTIONS : INVITE_ROLE_OPTIONS}
-                  onChange={(role) => act(async () => {
-                    if (role === 'owner' && !(await askConfirm({
-                      title: 'Make an owner?',
-                      message: `${m.email} will be able to change anyone's role, remove anyone and delete the company.`,
-                      confirmLabel: 'Make owner',
-                    }))) return;
-                    await setCompanyRole(company.id, m.user_id, role);
-                  })} disabled={busy} width="110px" />
-              ) : (
-                <span className="company-role">{roleLabel(m.role)}</span>
-              )}
-              {canRemove(m) && removing !== m.user_id && (
-                <button type="button" className="account-btn-secondary" disabled={busy}
-                  onClick={() => { setHandoff(me); setRemoving(m.user_id); }}>Remove</button>
-              )}
-            </div>
-          </li>
-        ))}
-        {invites.map((inv) => (
-          <li key={inv.id} className="company-row is-pending">
-            <span className="company-avatar" aria-hidden="true">@</span>
-            <div className="company-row-main">
-              <div className="company-row-title">{inv.email}<span className="company-tag">Invited</span></div>
-              <div className="company-row-sub">{roleLabel(inv.role)} · sent {day(inv.created_at)} · ends {day(inv.expires_at)}</div>
-            </div>
-            {isAdmin && (
-              <div className="company-row-actions">
-                <button type="button" className="account-btn-secondary" disabled={busy}
-                  onClick={async () => {
-                    setBusy(true); setError(''); setMessage('');
-                    const how = await emailCompanyInvite(inv.id, {
-                      inviterName: user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || '',
-                      appOrigin: window.location.origin,
-                    });
-                    setBusy(false);
-                    if (how === 'sent') setMessage(`Emailed ${inv.email} again.`);
-                    else if (how === 'needs-plan') setError('Invite emails need Pro or a paid company plan.');
-                    else if (how === 'recent') setError(`We emailed ${inv.email} a few minutes ago. You can email them again 10 minutes after the last one.`);
-                    else setError(`Could not email ${inv.email} right now. Try again in a minute.`);
-                  }}>Email again</button>
-                <button type="button" className="account-btn-secondary" disabled={busy}
-                  onClick={() => act(() => cancelCompanyInvite(inv.id), `Invite for ${inv.email} canceled.`)}>Cancel invite</button>
-              </div>
+      {members.map((m) => [
+        <Row wide
+          key={m.user_id} service logo={<Face>{(m.full_name || m.email || '?').slice(0, 1).toUpperCase()}</Face>}
+          name={`${m.full_name || m.email}${m.user_id === me ? ' (you)' : ''}`}
+          line={`${m.full_name ? `${m.email} · ` : ''}${m.last_sign_in_at ? `Last signed in ${day(m.last_sign_in_at)}` : 'Never signed in'} · ${formatBytesShort(m.storage_bytes)}`}
+        >
+          {canEditRole(m) ? <Pick label={`Role for ${m.email}`} value={m.role} options={isOwner ? ROLE_OPTIONS : INVITE_ROLE_OPTIONS} onChange={changeRole(m)} disabled={busy} width={100} />
+            : <span className="kvset-state">{roleLabel(m.role)}</span>}
+          {canRemove(m) && removing !== m.user_id && <Button disabled={busy} aria-label={`Remove ${m.email}`} onClick={() => { setHandoff(me); setRemoving(m.user_id); }}>Remove</Button>}
+        </Row>,
+        removing === m.user_id && (
+          <div key="remove" className="kvset-form">
+            <p className="kvset-line" style={{ margin: 0 }}>Take {m.full_name || m.email} out of {company.name}? They keep their own account and projects.</p>
+            <label className="company-check">
+              <input type="checkbox" checked={Boolean(handoff)} onChange={(e) => setHandoff(e.target.checked ? me : null)} />
+              Give an admin edit access to the projects they made while in the company
+            </label>
+            {handoff && admins.length > 1 && (
+              <Pick label="Who gets their projects" value={handoff}
+                options={admins.filter((a) => a.user_id !== m.user_id).map((a) => ({ value: a.user_id, label: a.full_name || a.email }))}
+                onChange={setHandoff} disabled={busy} width={220} />
             )}
-          </li>
-        ))}
-      </ul>
-      {confirmDialog}
-    </section>
+            <div className="kvset-buttons">
+              <Button kind="danger" disabled={busy}
+                onClick={() => act(async () => {
+                  const handed = await removeFromCompany(company.id, m.user_id, handoff || null);
+                  setRemoving(null);
+                  setMessage(`Removed ${m.email}.${handed ? ` ${handed} project${handed === 1 ? '' : 's'} handed over.` : ''}`);
+                })}>Remove</Button>
+              <Button disabled={busy} onClick={() => setRemoving(null)}>Cancel</Button>
+            </div>
+          </div>
+        ),
+      ])}
+      {invites.map((inv) => (
+        <Row wide key={inv.id} service logo={<Face>@</Face>} name={inv.email} line={`Invited as ${roleLabel(inv.role).toLowerCase()} · sent ${day(inv.created_at)} · ends ${day(inv.expires_at)}`}>
+          {isAdmin && (
+            <>
+              <Button disabled={busy} aria-label={`Email ${inv.email} again`} onClick={() => emailAgain(inv)}>Email again</Button>
+              <Button disabled={busy} aria-label={`Cancel the invite for ${inv.email}`} onClick={() => act(() => cancelCompanyInvite(inv.id), `Invite for ${inv.email} canceled.`)}>Cancel</Button>
+            </>
+          )}
+        </Row>
+      ))}
+    </Part>
   );
 }
 
@@ -361,35 +297,26 @@ function Activity({ company, members, version, setError }) {
     ...members.map((m) => ({ value: m.user_id, label: m.full_name || m.email }))], [members]);
 
   return (
-    <section className="account-section">
-      <h3>Activity log</h3>
-      <p className="account-section-description">
-        Who made, shared, renamed, moved, marked up or deleted what, across every project your people own.
-        Survey writes it on the server, so it cannot be skipped or edited. Only owners and admins see it.
-      </p>
-      <div className="company-filters">
+    <Part title={settingLabel('company-activity')} data-setting="company-activity">
+      <div className="kvset-form">
+        <p className="kvset-line" style={{ margin: 0 }}>Who made, shared, moved, marked up or deleted what. Only owners and admins see it, and nobody can edit it.</p>
         <div className="company-chips" role="group" aria-label="What to show" ref={chipsRef}>
           {ACTIVITY_KINDS.map((k) => (
             <button key={k.id} type="button" className={`company-chip${kind === k.id ? ' is-on' : ''}`} aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>
           ))}
         </div>
-        <Picker label="Person" value={actor} options={actorOptions} onChange={setActor} width="180px" />
-        <button type="button" className="account-btn-secondary" onClick={download} disabled={rows.length === 0}>Download CSV</button>
-        <span className="company-note" role="status" aria-live="polite">{note}</span>
+        <div className="kvset-buttons">
+          <Pick label="Person" value={actor} options={actorOptions} onChange={setActor} width={180} />
+          <Button onClick={download} disabled={rows.length === 0}>Download CSV</Button>
+          <span className="kvset-state" role="status" aria-live="polite">{note}</span>
+        </div>
       </div>
       {rows.length === 0 ? (
-        loading ? <p className="company-note">Loading…</p>
-          : failed ? (
-            <div className="company-log-none">
-              <span className="company-note">The activity log didn't load.</span>
-              <button type="button" className="account-btn-secondary" onClick={() => { setError(''); load(null); chipsRef.current?.querySelector('[aria-pressed="true"]')?.focus(); }}>Try again</button>
-            </div>
-          ) : kind !== 'all' || actor ? (
-            <div className="company-log-none">
-              <span className="company-note">Nothing matches what you picked.</span>
-              <button type="button" className="account-btn-secondary" onClick={() => { setKind('all'); setActor(''); chipsRef.current?.querySelector('button')?.focus(); }}>Show everything</button>
-            </div>
-          ) : <p className="company-note">Nothing here yet.</p>
+        loading ? <Waiting rows={3} />
+          : failed ? <Failed onRetry={() => { setError(''); load(null); chipsRef.current?.querySelector('[aria-pressed="true"]')?.focus(); }}>The activity log didn't load.</Failed>
+            : kind !== 'all' || actor ? (
+              <Row name="Nothing matches what you picked."><Button onClick={() => { setKind('all'); setActor(''); chipsRef.current?.querySelector('button')?.focus(); }}>Show all</Button></Row>
+            ) : <Empty>Nothing here yet.</Empty>
       ) : (
         <ul className="company-log" aria-label="Activity">
           {rows.map((r) => (
@@ -400,12 +327,8 @@ function Activity({ company, members, version, setError }) {
           ))}
         </ul>
       )}
-      {more && (
-        <button type="button" className="account-btn-secondary company-more" disabled={loading} onClick={() => load(rows[rows.length - 1]?.id)}>
-          <BusyLabel busy={loading} doing="Loading…">Show older</BusyLabel>
-        </button>
-      )}
-    </section>
+      {more && <div className="kvset-form"><div className="kvset-buttons"><Button busy={loading} doing="Loading…" disabled={loading} onClick={() => load(rows[rows.length - 1]?.id)}>Show older</Button></div></div>}
+    </Part>
   );
 }
 
@@ -431,33 +354,26 @@ function Billing({ company, paid, isOwner, setError }) {
 
   if (paid || company.billing_status === 'past_due') {
     return isOwner ? (
-      <div className="company-row-actions company-billing">
-        <span className="company-note">Change seats or the card from billing. Only the owner who paid can open it.</span>
-        <button type="button" className="account-btn-secondary" disabled={opening}
-          onClick={() => open(() => companyBillingUrl(buildBillingReturnUrl()))}>Manage billing</button>
-      </div>
+      <Row name="Seats and card" line="Only the owner who paid can open it.">
+        <Button disabled={opening} aria-label="Manage the company's billing" onClick={() => open(() => companyBillingUrl(buildBillingReturnUrl()))}>Manage</Button>
+      </Row>
     ) : null;
   }
-  if (!isOwner) {
-    return <p className="company-note">Until an owner pays for the company plan, everyone keeps the plan on their own account.</p>;
-  }
+  if (!isOwner) return <Row name="Plan" line="Until an owner pays for the company plan, everyone keeps their own plan." />;
   return (
-    <form className="company-inline-form company-billing" onSubmit={(e) => {
+    <form className="kvset-form" onSubmit={(e) => {
       e.preventDefault();
       if (valid) open(() => companyCheckoutUrl(company.id, count, buildBillingReturnUrl()));
     }}>
-      <div className="account-form-group">
-        <label htmlFor="company-seats">Seats</label>
+      <label className="kvset-field">Seats
         <input id="company-seats" type="number" inputMode="numeric" min={least} max={1000} step={1} value={seats}
-          className="company-seats-input" onChange={(e) => setSeats(e.target.value)} disabled={opening} />
-      </div>
-      <button type="submit" className="account-btn-primary" disabled={opening || !valid}>
-        {valid ? `Pay for ${count} seats` : 'Pay for seats'}
-      </button>
-      <span className="company-note company-grow">
+          className="kvset-input company-seats-input" onChange={(e) => setSeats(e.target.value)} disabled={opening} />
+      </label>
+      <p className="kvset-line" style={{ margin: 0 }}>
         {valid ? `${seatsCost(count)}, $${SEAT_PRICE_USD} per person. ` : `At least ${least} seats. `}
-        Everyone in a seat gets Enterprise. Until then, people keep their own plan.
-      </span>
+        Everyone in a seat gets Survey Enterprise. Until then, people keep their own plan.
+      </p>
+      <div className="kvset-buttons"><Button type="submit" kind="accent" disabled={opening || !valid}>{valid ? `Pay for ${count} seats` : 'Pay for seats'}</Button></div>
     </form>
   );
 }
@@ -473,7 +389,7 @@ export default function CompanyPanel() {
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
-  const [askConfirm, confirmDialog] = useConfirmDialog();
+  const { ask: askConfirm } = useSettings();
   const [version, setVersion] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -510,28 +426,13 @@ export default function CompanyPanel() {
     if (error || message) bannerRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [error, message]);
 
-  const banner = (
-    <div ref={bannerRef}>
-      {error && <div className="account-error" role="alert">{error}</div>}
-      {message && <div className="account-message" role="status">{message}</div>}
-    </div>
-  );
+  const banner = (error || message) && <div ref={bannerRef}><Note bad={Boolean(error)}>{error || message}</Note></div>;
 
   // A failed read is not "no company": never offer to start one over it.
-  if (company === undefined && loadFailed) {
-    return (
-      <section className="account-section">
-        <h3>Company</h3>
-        {banner}
-        <button type="button" className="account-btn-secondary" onClick={loadAgain}>Try again</button>
-      </section>
-    );
+  if (company === undefined) {
+    return loadFailed ? <Part><Failed onRetry={loadAgain}>{error || 'Could not load your company.'}</Failed></Part> : <Part><Waiting rows={3} label="Loading your company…" /></Part>;
   }
-  if (company === undefined) return <section className="account-section"><h3>Company</h3><p className="company-note">Loading…</p></section>;
-
-  if (!company) {
-    return <>{banner}<NoCompany onChanged={reload} setError={setError} setMessage={setMessage} /></>;
-  }
+  if (!company) return <>{banner}<NoCompany onChanged={reload} setError={setError} setMessage={setMessage} /></>;
 
   const isOwner = company.my_role === 'owner';
   const isAdmin = isOwner || company.my_role === 'admin';
@@ -543,44 +444,40 @@ export default function CompanyPanel() {
     try { await fn(); if (done) setMessage(done); await reload(); } catch (err) { setError(failureWords('That change was not saved', err)); } finally { setBusy(false); }
   };
 
+  const leave = async () => {
+    if (!(await askConfirm({ title: `Leave ${company.name}?`, message: 'You go back to the plan on your own account. An admin can invite you again.', confirmLabel: 'Leave company', danger: true }))) return;
+    act(() => leaveCompany(company.id), `You left ${company.name}.`);
+  };
+  const remove = async () => {
+    if (!(await askConfirm({ title: `Delete ${company.name}?`, message: 'The people list, invites and activity log are deleted. Everyone keeps their own account and projects.', confirmLabel: 'Delete company', danger: true }))) return;
+    act(() => deleteCompany(company.id), 'Company deleted.');
+  };
   return (
     <>
       {banner}
-      <section className="account-section">
+      <Part>
         {renaming ? (
-          <form className="company-inline-form" onSubmit={(e) => { e.preventDefault(); act(async () => { await renameCompany(company.id, name); setRenaming(false); }, 'Company renamed.'); }}>
-            <div className="account-form-group company-grow">
-              <label htmlFor="company-rename">Company name</label>
-              <input id="company-rename" value={name} maxLength={120} autoFocus onChange={(e) => setName(e.target.value)} disabled={busy} />
+          <form className="kvset-form" onSubmit={(e) => { e.preventDefault(); act(async () => { await renameCompany(company.id, name); setRenaming(false); }, 'Company renamed.'); }}>
+            <label className="kvset-field">Company name
+              <input id="company-rename" className="kvset-input" value={name} maxLength={120} autoFocus onChange={(e) => setName(e.target.value)} disabled={busy} />
+            </label>
+            <div className="kvset-buttons">
+              <Button type="submit" kind="accent" disabled={busy || !name.trim()}>Save</Button>
+              <Button onClick={() => setRenaming(false)} disabled={busy}>Cancel</Button>
             </div>
-            <button type="button" className="account-btn-secondary" onClick={() => setRenaming(false)} disabled={busy}>Cancel</button>
-            <button type="submit" className="account-btn-primary" disabled={busy || !name.trim()}>Save</button>
           </form>
         ) : (
-          <div className="company-head">
-            <h3>{company.name}</h3>
-            <span className="company-tag">{roleLabel(company.my_role)}</span>
-            {isAdmin && <button type="button" className="account-text-link company-link" onClick={() => { setName(company.name); setRenaming(true); }}>Rename</button>}
-          </div>
+          <Row name={company.name} line={`You are ${{ owner: 'an owner', admin: 'an admin' }[company.my_role] || 'a member'}.`}>
+            {isAdmin && <Button onClick={() => { setName(company.name); setRenaming(true); }}>Rename</Button>}
+          </Row>
         )}
-        <div className="company-stats">
-          <div className="company-stat">
-            <div className="company-stat-label">Seats</div>
-            <div className="company-stat-value">{company.seats_used} of {company.seat_limit}</div>
-            <Meter used={company.seats_used} limit={company.seat_limit} />
-          </div>
-          <div className="company-stat">
-            <div className="company-stat-label">Shared storage</div>
-            <div className="company-stat-value">{formatBytesShort(company.storage_used_bytes)} of {formatBytesShort(company.storage_limit_bytes)}</div>
-            <Meter used={company.storage_used_bytes} limit={company.storage_limit_bytes} />
-          </div>
-          <div className="company-stat">
-            <div className="company-stat-label">Company plan</div>
-            <div className="company-stat-value">{paid ? 'Enterprise' : company.billing_status === 'past_due' ? 'Payment due' : 'Not paid yet'}</div>
-          </div>
+        <div className="kvset-row">
+          <div className="kvset-words"><div className="kvset-name">Shared storage</div><Meter label="Shared storage" used={company.storage_used_bytes} limit={company.storage_limit_bytes} /></div>
+          <div className="kvset-control"><span className="kvset-state">{formatBytesShort(company.storage_used_bytes)} of {formatBytesShort(company.storage_limit_bytes)}</span></div>
         </div>
+        <Row name="Company plan" state={paid ? 'Enterprise' : company.billing_status === 'past_due' ? 'Payment due' : 'Not paid yet'} stateTone={company.billing_status === 'past_due' ? 'bad' : ''} />
         <Billing key={`${company.id}:${company.seat_limit}:${company.seats_used}`} company={company} paid={paid} isOwner={isOwner} setError={setError} />
-      </section>
+      </Part>
 
       <People company={company} members={members} invites={invites} isAdmin={isAdmin} isOwner={isOwner} me={me} user={user}
         reload={reload} setError={setError} setMessage={setMessage} />
@@ -589,30 +486,16 @@ export default function CompanyPanel() {
 
       {isAdmin && <Activity company={company} members={members} version={version} setError={setError} />}
 
-      <section className="account-section account-danger-zone">
-        <h3>Leave or delete</h3>
-        <p className="account-danger-zone-description">
-          Projects and documents belong to the people who made them, so they stay when someone leaves or the company is deleted.
-        </p>
-        <div className="company-row-actions">
-          {!(isOwner && ownerCount <= 1) && (
-            <button type="button" className="account-btn-danger" disabled={busy}
-              onClick={async () => {
-                if (!(await askConfirm({ title: `Leave ${company.name}?`, message: 'You go back to the plan on your own account. An admin can invite you again.', confirmLabel: 'Leave company', danger: true }))) return;
-                act(() => leaveCompany(company.id), `You left ${company.name}.`);
-              }}>Leave company</button>
-          )}
-          {isOwner && (
-            <button type="button" className="account-btn-danger" disabled={busy || paid}
-              onClick={async () => {
-                if (!(await askConfirm({ title: `Delete ${company.name}?`, message: 'The people list, invites and activity log are deleted. Everyone keeps their own account and projects.', confirmLabel: 'Delete company', danger: true }))) return;
-                act(() => deleteCompany(company.id), 'Company deleted.');
-              }}>Delete company</button>
-          )}
-        </div>
-        {isOwner && paid && <p className="company-note company-held">Cancel the company plan before you delete the company.</p>}
-      </section>
-      {confirmDialog}
+      <Part danger data-setting="company-leave">
+        {!(isOwner && ownerCount <= 1) && (
+          <Row name="Leave this company" line="Your projects and documents stay yours."><Button kind="danger" disabled={busy} aria-label="Leave company" onClick={leave}>Leave</Button></Row>
+        )}
+        {isOwner && (
+          <Row name="Delete this company" line={paid ? 'Cancel the company plan first.' : 'Everyone keeps their own account, projects and documents.'}>
+            <Button kind="danger" disabled={busy || paid} aria-label="Delete company" onClick={remove}>Delete</Button>
+          </Row>
+        )}
+      </Part>
     </>
   );
 }

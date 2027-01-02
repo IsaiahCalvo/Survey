@@ -31,6 +31,7 @@ const MAIN_SOURCE = readFileSync(new URL('../src/main.jsx', import.meta.url), 'u
 const VITE_CONFIG_SOURCE = readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8');
 const AUTH_CONTEXT_SOURCE = readFileSync(new URL('../src/contexts/AuthContext.jsx', import.meta.url), 'utf8');
 const AUTH_MODAL_SOURCE = readFileSync(new URL('../src/components/AuthModal.jsx', import.meta.url), 'utf8');
+const PASSWORD_FORM_SOURCE = readFileSync(new URL('../src/components/SettingsPasswordForm.jsx', import.meta.url), 'utf8');
 const ACCOUNT_SETTINGS_SOURCE = readFileSync(new URL('../src/components/AccountSettings.jsx', import.meta.url), 'utf8');
 const RESET_PAGE_SOURCE = readFileSync(new URL('../src/components/ResetPasswordPage.jsx', import.meta.url), 'utf8');
 
@@ -266,10 +267,10 @@ test('AuthModal labels credentials for iPhone and Android password autofill', ()
 
 test('AccountSettings verifies the current password server-side before updating', () => {
   // signIn now forwards a Turnstile token as its third arg (re-auth is captcha-gated).
-  assert.match(ACCOUNT_SETTINGS_SOURCE, /await signIn\(user\.email, currentPassword, captchaToken\)/);
-  assert.match(ACCOUNT_SETTINGS_SOURCE, /Current password is incorrect/);
-  const verifyIndex = ACCOUNT_SETTINGS_SOURCE.indexOf('signIn(user.email, currentPassword');
-  const updateIndex = ACCOUNT_SETTINGS_SOURCE.indexOf('updatePassword(newPassword, { currentPassword })');
+  assert.match(PASSWORD_FORM_SOURCE, /await signIn\(user\.email, currentPassword, captchaToken\)/);
+  assert.match(PASSWORD_FORM_SOURCE, /Current password is incorrect/);
+  const verifyIndex = PASSWORD_FORM_SOURCE.indexOf('signIn(user.email, currentPassword');
+  const updateIndex = PASSWORD_FORM_SOURCE.indexOf('updatePassword(newPassword, { currentPassword })');
   assert.ok(verifyIndex > -1 && updateIndex > -1 && verifyIndex < updateIndex,
     'current-password verification must run before updatePassword');
 });

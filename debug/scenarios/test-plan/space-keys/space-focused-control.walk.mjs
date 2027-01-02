@@ -178,31 +178,35 @@ await step('settings', async () => {
     await page.waitForTimeout(1200);
   }
   const dialog = page.locator('[role="dialog"][aria-modal="true"]').filter({ visible: true }).first();
-  const tab = dialog.getByRole('tab', { name: 'Connected services' });
-  await tab.focus();
+  // Settings' sections are buttons; a phone goes back to their list between two.
+  const section = (name) => dialog.locator('.kvset-item').filter({ hasText: name });
+  const shown = async (name) => (await section(name).getAttribute('aria-current')) === 'page';
+  const toList = async () => { const back = dialog.locator('.kvset[data-view="page"] .kvset-head__back'); if (await back.isVisible()) { await back.click(); await page.waitForTimeout(500); } };
+  await section('Connected services').focus();
   await page.keyboard.press('Space');
   await page.waitForTimeout(500);
-  out.tabSelectedBySpace = await tab.getAttribute('aria-selected');
-  await shot('5-settings-tab-by-space');
-  // Mouse-click a tab, then Space on the next one reached with Tab.
-  await dialog.getByRole('tab', { name: 'Subscription' }).click();
+  out.sectionOpenedBySpace = await shown('Connected services');
+  await shot('5-settings-section-by-space');
+  // Mouse-click a section, then Space: it stays.
+  await toList();
+  await section('Plan and billing').click();
   await page.waitForTimeout(300);
   await page.keyboard.press('Space');
   await page.waitForTimeout(300);
-  out.clickedTabStillSelectedAfterSpace = await dialog.getByRole('tab', { name: 'Subscription' }).getAttribute('aria-selected');
-  const general = dialog.getByRole('tab', { name: 'General' });
-  await general.focus();
+  out.clickedSectionStillShownAfterSpace = await shown('Plan and billing');
+  await toList();
+  await section('Account').focus();
   await page.keyboard.press('Enter');
   await page.waitForTimeout(400);
-  out.tabSelectedByEnter = await general.getAttribute('aria-selected');
-  const edit = dialog.getByRole('button', { name: 'Edit profile' });
+  out.sectionOpenedByEnter = await shown('Account');
+  const edit = dialog.getByRole('button', { name: 'Change your name' });
   await edit.focus();
   await page.keyboard.press('Space');
   await page.waitForTimeout(600);
-  out.editProfileBySpace = await dialog.evaluate((d) => [...d.querySelectorAll('input')].some((i) => !i.disabled && !i.readOnly && i.getBoundingClientRect().width > 0));
-  await shot('6-edit-profile-by-space');
+  out.editNameBySpace = await dialog.evaluate((d) => [...d.querySelectorAll('.kvset-page input')].some((i) => !i.disabled && !i.readOnly && i.getBoundingClientRect().width > 0));
+  await shot('6-edit-name-by-space');
   // A text field still types a space (never taken for panning).
-  const first = dialog.locator('input:not([disabled]):not([readonly])').first();
+  const first = dialog.locator('.kvset-page input:not([disabled]):not([readonly])').first();
   if (await first.count()) {
     await first.focus();
     await page.keyboard.press('End');
@@ -211,7 +215,7 @@ await step('settings', async () => {
   }
   const cancel = dialog.getByRole('button', { name: /^Cancel$/ });
   if (await cancel.count()) { await cancel.focus(); await page.keyboard.press('Space'); await page.waitForTimeout(400); }
-  const close = dialog.getByRole('button', { name: 'Close' }).first();
+  const close = dialog.locator('.kvset-head__close');
   await close.focus();
   await page.keyboard.press('Space');
   await page.waitForTimeout(800);

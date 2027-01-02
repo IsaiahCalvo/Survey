@@ -20,7 +20,7 @@ import calloutIconUrl from './assets/icons/callout-arrow-outline.svg';
 import textBoxIconUrl from './assets/icons/text-box-selection.svg';
 import shapesIconUrl from './assets/icons/shapes.svg';
 import {
-  logoSurvey, logoWalkthru, logoPlot, logoPdf, logoCsv, logoOneDrive, logoGoogleDrive,
+  logoKalVoe, logoSurvey, logoWalkthru, logoPlot, logoPdf, logoCsv, logoOneDrive, logoGoogleDrive,
   logoGoogleSheets, logoExcel, logoPowerPoint, logoMicrosoft, logoGoogle,
 } from './utils/brandLogos.js';
 
@@ -177,6 +177,7 @@ const ICON_RENDERERS = {
     // Logos (KAL-1072): the suite's own apps, other makers, and one icon for each
     // kind of file. All from utils/brandLogos.js, which Walkthru and Plot copy.
     ...Object.fromEntries(Object.entries({
+      kalvoe: logoKalVoe,
       surveyApp: logoSurvey,
       walkthruApp: logoWalkthru,
       plotApp: logoPlot,
@@ -1723,6 +1724,37 @@ const ICON_RENDERERS = {
         <circle cx="16.5" cy="7.5" r="0.75" fill={color} />
       </svg>
     ),
+    // Settings > Sign-in and security (KAL-1088): Lucide `shield-check`.
+    shieldCheck: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z', 'm9 12 2 2 4-4',
+    ]),
+    // Settings' sections (KAL-1088), our own plain shapes: one person, a bell,
+    // a plug for Connected services (never a chain link: that is a web
+    // address), an office building, a question mark.
+    account: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z', 'M4.5 20.5a7.5 7.5 0 0 1 15 0',
+    ]),
+    bell: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M6 10a6 6 0 0 1 12 0c0 4 1.2 5.6 2.5 7h-17C4.8 15.6 6 14 6 10Z', 'M9.75 20.5h4.5',
+    ]),
+    plug: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M8.5 2.5V7M15.5 2.5V7', 'M5.5 7h13v3.5a6.5 6.5 0 0 1-13 0Z', 'M12 17v4.5',
+    ]),
+    company: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M5 21V4.5A1.5 1.5 0 0 1 6.5 3h7A1.5 1.5 0 0 1 15 4.5V21', 'M15 10h3.5a1.5 1.5 0 0 1 1.5 1.5V21M3 21h18', 'M8.75 7.5h2.5M8.75 11.5h2.5M8.75 15.5h2.5',
+    ]),
+    help: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', 'M9.4 9.4a2.65 2.65 0 0 1 5.15.9c0 1.75-2.55 2.2-2.55 3.7', 'M12 16.9v.1',
+    ]),
+    // Settings > Sync (KAL-1088): Lucide `refresh-cw`. Two arrows, so it never
+    // reads as Retry's one.
+    sync: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8', 'M21 3v5h-5', 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16', 'M8 16H3v5',
+    ]),
+    // Settings > Subscription (KAL-1088): Lucide `credit-card`.
+    creditCard: (size, color, style, className) => strokeGlyph(size, color, style, className, [
+      'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z', 'M2 10h20',
+    ]),
     // Keep-proportions lock turned off (KAL-675): the shackle swung open.
     lockOpen: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>

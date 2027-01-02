@@ -164,7 +164,7 @@ test('S2: the chip\'s name and meta are one line each, cut with an ellipsis', ()
   }
 });
 
-/* ---- Account menu card (interaction S4) and Connected Storage (S3 / S10, decision 4) ---- */
+/* ---- Account menu card (interaction S4) and Connected services (S3 / S10, decision 4) ---- */
 
 test('account menu: the shared menu card (surface-2, 1px border, radius 8, popover shadow), 14 px glyphs', () => {
   const menu = SHELL.slice(SHELL.indexOf('className="profile-menu-popup"'));
@@ -176,13 +176,13 @@ test('account menu: the shared menu card (surface-2, 1px border, radius 8, popov
   assert.match(actions, /<Icon name="settings" size=\{14\}/);
 });
 
-test('Connected Storage: one neutral 1.5-stroke cloud, no brand mark', () => {
-  assert.match(SHELL, /<Icon name="cloud" size=\{14\} color="var\(--ink-200\)" \/>Connected Storage/);
+test('Connected services: the plug Settings shows it by, 1.5 stroke, no brand mark', () => {
+  assert.match(SHELL, /<Icon name="plug" size=\{14\} color="var\(--ink-200\)" \/>Connected services/);
   assert.doesNotMatch(SHELL, /name="oneDrive"/);
-  const cloud = ICONS.slice(ICONS.indexOf('    cloud: (size, color'), ICONS.indexOf('    ),', ICONS.indexOf('    cloud: (size, color')));
-  assert.match(cloud, /viewBox="0 0 24 24"/);
-  assert.match(cloud, /strokeWidth="1\.5"/);
-  assert.doesNotMatch(cloud, /<img/);
+  const plug = ICONS.slice(ICONS.indexOf('    plug: (size, color'), ICONS.indexOf('    ),', ICONS.indexOf('    plug: (size, color')));
+  assert.match(plug, /viewBox="0 0 24 24"/);
+  assert.match(plug, /strokeWidth="1\.5"/);
+  assert.doesNotMatch(plug, /<img/);
 });
 
 /* ---- S3: tab strip font ---- */
