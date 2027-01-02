@@ -20,7 +20,7 @@ import calloutIconUrl from './assets/icons/callout-arrow-outline.svg';
 import textBoxIconUrl from './assets/icons/text-box-selection.svg';
 import shapesIconUrl from './assets/icons/shapes.svg';
 import {
-  logoKalVoe, logoSurvey, logoWalkthru, logoPlot, logoPdf, logoCsv, logoOneDrive, logoGoogleDrive,
+  logoSurvey, logoWalkthru, logoPlot, logoPdf, logoCsv, logoOneDrive, logoGoogleDrive,
   logoGoogleSheets, logoExcel, logoPowerPoint, logoMicrosoft, logoGoogle,
 } from './utils/brandLogos.js';
 
@@ -177,7 +177,6 @@ const ICON_RENDERERS = {
     // Logos (KAL-1072): the suite's own apps, other makers, and one icon for each
     // kind of file. All from utils/brandLogos.js, which Walkthru and Plot copy.
     ...Object.fromEntries(Object.entries({
-      kalvoe: logoKalVoe,
       surveyApp: logoSurvey,
       walkthruApp: logoWalkthru,
       plotApp: logoPlot,
@@ -1724,19 +1723,6 @@ const ICON_RENDERERS = {
         <circle cx="16.5" cy="7.5" r="0.75" fill={color} />
       </svg>
     ),
-    // Settings > Sign-in and security (KAL-1088): Lucide `shield-check`.
-    shieldCheck: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z', 'm9 12 2 2 4-4',
-    ]),
-    // Settings > Sync (KAL-1088): Lucide `refresh-cw`. Two arrows, so it never
-    // reads as Retry's one.
-    sync: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8', 'M21 3v5h-5', 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16', 'M8 16H3v5',
-    ]),
-    // Settings > Subscription (KAL-1088): Lucide `credit-card`.
-    creditCard: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z', 'M2 10h20',
-    ]),
     // Keep-proportions lock turned off (KAL-675): the shackle swung open.
     lockOpen: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style} className={className}>

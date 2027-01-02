@@ -1,34 +1,30 @@
 /**
- * AccountSettings.jsx — Settings, over Home or an open document.
+ * AccountSettings.jsx — modal for profile, connected services, and subscription management.
  *
- * Named export `AccountSettings` ({ isOpen, onClose }). The sections, their
- * order and icons are the suite's (home/settingsSections.js) and stand down the
- * left at every size (home/settingsRail.css, KAL-1088). General (name, your
- * data, delete), Annotations, Connected services, Subscription and Privacy are
- * here; Sign-in and security, Sync, Company and Crash reports are their own
- * files. Subscription reads `user_subscriptions` and launches StripeCheckout /
- * the billing portal, with <UsageIndicator/> on its Usage tab.
+ * Named export `AccountSettings` ({ isOpen, onClose }); a tabbed modal driven
+ * by useAuth + useMSGraph. General tab edits name/password and deletes account;
+ * Connected Services links Microsoft/Google; Subscription shows Free/Pro/
+ * Enterprise plans, reads `user_subscriptions` from Supabase, and launches
+ * StripeCheckout / the billing portal. Embeds <UsageIndicator/> on the Usage tab.
  */
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { lastInputWasKeyboard } from '../utils/keyboardModality.js';
 import { useMSGraph } from '../contexts/MSGraphContext';
-import { supabase } from '../supabaseClient';
+import { getSupabaseSession, supabase } from '../supabaseClient';
 import StripeCheckout from './StripeCheckout';
 import PhonePlans from '../phonePlans/PhonePlans.jsx';
 import { hasPhoneStore, surveyPlansApi, phoneStore } from '../mobile/phoneStore.js';
 import BrowserSignInWait from './BrowserSignInWait.jsx';
-import { connectForDrive, driveCall } from '../services/driveFilesClient.js';
+import { driveCall } from '../services/driveFilesClient.js';
 import { useProLock } from '../hooks/useProLock.js';
 import UsageIndicator from './UsageIndicator';
-import '../home/settingsRail.css';
 import './AccountSettings.css';
-import { authErrorMessage } from './authFlow';
-import { sendProfileChangeNote } from '../services/profileChangeNote.js';
-import { settingsSectionAsked, settingsSectionByKey, settingsSections } from '../home/settingsSections.js';
-import SettingsSecurity from './SettingsSecurity.jsx';
-import SettingsSync from './SettingsSync.jsx';
+import PasswordRequirements from './PasswordRequirements';
+import { provenFactors } from '../utils/secondStep.js';
+import { AUTH_SERVER_HICCUP_MESSAGE, authErrorMessage, passwordMeetsRequirements } from './authFlow';
+import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import Icon from '../Icons';
 import { useConfirmDialog, usePromptDialog } from './dialogPrompts';
 import {
@@ -36,10 +32,12 @@ import {
   deleteAccountButtonState,
   isAccountDeletionConfirmed,
 } from './accountDeletionConfirm';
+import ConnectedAgentsPanel from './ConnectedAgentsPanel.jsx';
 import CrashReportsPanel from './CrashReportsPanel';
 import CompanyPanel from './company/CompanyPanel.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import { makeSurveyAgentCaller } from '../agent/surveyAgentClient.js';
+import { scrollTabIntoStrip } from './settingsTabStrip.js';
 import usePhoneLayout from '../hooks/usePhoneLayout.js';
 import { COMPANY_FLAG, getMyCompany } from '../services/companyService.js';
 import { downloadMyData } from '../services/accountExport';
@@ -77,6 +75,7 @@ import { GUEST_LINK_DURATIONS, guestLinkDefaultDuration } from '../services/gues
 import { linkedAccountRows, unlinkConfirmWords } from './linkedAccountsModel.js';
 import { failureWords } from '../utils/failureWords.js';
 import useLoadAgainWhenBack from '../hooks/useLoadAgainWhenBack.js';
+import { accountsUrl, usesAccountsPage } from '../utils/kalvoeAccounts.js';
 import BusyLabel from './BusyLabel';
 import { isElectronApp } from '../utils/layoutMode.js';
 
@@ -144,12 +143,16 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   const tip = useTooltip();
   const {
     user,
+    session,
     updateProfile,
+    updatePassword,
+    signIn,
     signOut,
     getLinkedIdentities,
     linkGoogleAccount,
     unlinkIdentityAccount,
     deleteAccount,
+    resetPassword,
     refreshSubscriptionTier,
   } = useAuth();
   const { isAuthenticated: isMSAuthenticated, login: msLogin, logout: msLogout, account: msAccount, needsReconnect: msNeedsReconnect, linkUnknown: msLinkUnknown, isLoading: msLoading, recheckLink: recheckMsLink } = useMSGraph();
@@ -223,6 +226,19 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   const [companyOn] = useState(() => isFeatureOn(COMPANY_FLAG));
   const [subscriptionViewTab, setSubscriptionViewTab] = useState('manage'); // 'manage' or 'usage'
   const dialogRef = useRef(null);
+  // #1943: on a phone the tab strip scrolls sideways, so the chosen tab
+  // (Subscription or Company when Settings opens on it, or Privacy once picked) may sit past
+  // the edge. Bring it into view; on desktop nothing scrolls, so this is a no-op.
+  const tabStripRef = useRef(null);
+  const tabStripShownRef = useRef(null);
+  useEffect(() => {
+    const strip = tabStripRef.current;
+    const glide = tabStripShownRef.current !== null && tabStripShownRef.current !== activeTab;
+    tabStripShownRef.current = activeTab;
+    const chosen = strip?.querySelector('[aria-selected="true"]');
+    if (!chosen || strip.scrollWidth <= strip.clientWidth) return;
+    scrollTabIntoStrip(strip, chosen, undefined, { glide });
+  }, [activeTab]);
   const [deletionDialogOpen, setDeletionDialogOpen] = useState(false);
   // KAL-397 — Annotations tab. This device's setting (localStorage), read on
   // open and kept in step with other windows; an open document reads it at
@@ -300,6 +316,17 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  // Cloudflare Turnstile — shared by the password-change re-auth and the
+  // "email me a reset link" button (both hit captcha-protected endpoints).
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaNonce, setCaptchaNonce] = useState(0);
+  const [captchaBroken, setCaptchaBroken] = useState(false);
+  const [onAccountsPage] = useState(() => usesAccountsPage());
+  const twoStep = provenFactors(session?.user).length > 0;
+  const resetCaptcha = () => { setCaptchaToken(''); setCaptchaNonce((n) => n + 1); };
 
   // Subscription state
   const [subscription, setSubscription] = useState(null);
@@ -336,9 +363,14 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
       // The one exception: a link that names a page (a company invite email
       // opens Company, a plan-limit toast opens Subscription).
       // The plan-limit toast's See plans opens Subscription.
-      setActiveTab(settingsSectionAsked(initialTab, settingsSections('survey', { signedIn: true, company: isFeatureOn(COMPANY_FLAG) })));
+      setActiveTab(initialTab === 'company' && isFeatureOn(COMPANY_FLAG)
+        ? 'company'
+        : initialTab === 'subscription' ? 'subscription' : 'general');
       setSubscriptionViewTab('manage');
       setIsEditing(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
       setError('');
       setMessage('');
     }
@@ -479,11 +511,6 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
 
   const [askConfirm, accountConfirmDialog] = useConfirmDialog();
   const [askPrompt, accountDeletePrompt] = usePromptDialog();
-  // A question over Settings owns the keyboard while it is up.
-  const askInDialog = async (words) => {
-    setDeletionDialogOpen(true);
-    try { return await askConfirm(words); } finally { setDeletionDialogOpen(false); }
-  };
   if (!isOpen) return null;
   // KAL-1001: no account, so only what this device keeps, and Sign in.
   const guest = !user;
@@ -495,39 +522,159 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
   const savedName = profileNameParts(user?.user_metadata);
   const nameDiffers = (firstName || '').trim() !== savedName.first
     || (lastName || '').trim() !== savedName.last;
-
-  const sections = settingsSections('survey', { signedIn: !guest, company: companyOn });
-  const moveByKey = (event) => {
-    const next = settingsSectionByKey(event.key, activeTab, sections);
-    if (!next) return;
-    event.preventDefault();
-    setActiveTab(next);
-    event.currentTarget.querySelector(`[data-settings-section="${next}"]`)?.focus();
-  };
+  const hasProfileChanges = nameDiffers || !!(newPassword || confirmPassword || currentPassword);
 
   const handleSaveChanges = async (e) => {
     e.preventDefault();
-    if (loading || !nameDiffers) return;
+    if (loading || !hasProfileChanges) return;
     // Validation can produce the same error twice. React batches equal
     // messages, so bring the note back into view on each attempt.
     if (error && contentRef.current) contentRef.current.scrollTop = 0;
     setError('');
     setMessage('');
-    const first = firstName.trim();
-    const last = lastName.trim();
-    if (!first || !last) {
-      setError('Enter a first and last name.');
-      return;
-    }
     setLoading(true);
+
+    const changedFields = [];
+
     try {
-      await updateProfile({ first_name: first, last_name: last, full_name: `${first} ${last}` });
-      // The words claim a mail only when the server took the request.
-      const notificationSent = await sendProfileChangeNote(['name']);
-      setMessage(`Your name has been updated.${notificationSent ? ' A confirmation email has been sent.' : ''}`);
+      // Check if name changed
+      const nameChanged = nameDiffers;
+      const first = firstName.trim();
+      const last = lastName.trim();
+      if (nameChanged && (!first || !last)) {
+        setError('Enter a first and last name.');
+        return;
+      }
+
+      // Check if password fields are filled
+      const passwordChanging = newPassword || confirmPassword || currentPassword;
+
+      // Validate password change if attempting
+      if (passwordChanging) {
+        if (!currentPassword) {
+          setError('Please enter your current password to change your password');
+          setLoading(false);
+          return;
+        }
+
+        if (!newPassword) {
+          setError('Please enter a new password');
+          setLoading(false);
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          setError('New passwords do not match');
+          setLoading(false);
+          return;
+        }
+
+        if (!passwordMeetsRequirements(newPassword, { email, firstName, lastName })) {
+          setError('Password does not meet requirements');
+          setLoading(false);
+          return;
+        }
+
+        if (newPassword === currentPassword) {
+          setError('Your new password must be different from your current password');
+          setLoading(false);
+          return;
+        }
+
+        // Bot check gates the re-auth (a captcha-protected endpoint).
+        if (TURNSTILE_ENABLED && !captchaToken && !captchaBroken) {
+          setError('Please complete the "I\'m human" check below, then save again.');
+          setLoading(false);
+          return;
+        }
+
+        // Verify the current password server-side before changing anything —
+        // a live session alone must not authorize a password change (e.g. an
+        // unattended machine). A correct password just refreshes the session.
+        try {
+          await signIn(user.email, currentPassword, captchaToken);
+          resetCaptcha(); // reauthentication spent the token, even if the update fails
+        } catch (reauthErr) {
+          resetCaptcha(); // single-use token is now spent
+          const rmsg = (reauthErr?.message || '').toLowerCase();
+          setError(/captcha|verification|human/.test(rmsg)
+            ? 'Verification failed — please redo the "I\'m human" check and save again.'
+            : reauthErr?.code === 'invalid_credentials' || /invalid login credentials|incorrect password/.test(rmsg)
+              ? 'Current password is incorrect'
+              : /failed to fetch|network|offline/.test(rmsg)
+                ? AUTH_SERVER_HICCUP_MESSAGE
+                : authErrorMessage(reauthErr, 'Could not verify your current password. Try again.'));
+          setLoading(false);
+          return;
+        }
+      }
+
+      // Update name if changed
+      if (nameChanged) {
+        await updateProfile({
+          first_name: first,
+          last_name: last,
+          full_name: `${first} ${last}`
+        });
+        changedFields.push('name');
+      }
+
+      // Update password if changing
+      if (passwordChanging) {
+        await updatePassword(newPassword, { currentPassword });
+        changedFields.push('password');
+      }
+
+      if (changedFields.length === 0) {
+        setError('No changes detected');
+        setLoading(false);
+        return;
+      }
+
+      // Send email notification about changed fields. The success copy below
+      // only claims delivery when the function actually accepted the request.
+      let notificationSent = false;
+      try {
+        const session = await getSupabaseSession('AccountSettings.profileNotification');
+
+        if (session) {
+          const response = await fetch(
+            `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-profile-change-notification`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${session.access_token}`,
+              },
+              body: JSON.stringify({ changedFields }),
+            }
+          );
+
+          if (!response.ok) {
+            console.error('Failed to send notification email');
+          } else {
+            notificationSent = true;
+          }
+        }
+      } catch (emailError) {
+        console.error('Error sending notification email:', emailError);
+        // Don't fail the whole operation if email fails
+      }
+
+      const changedText = `${changedFields.join(' and ')} ${changedFields.length > 1 ? 'have' : 'has'} been updated`;
+      setMessage(notificationSent
+        ? `Your ${changedText}. A confirmation email has been sent.`
+        : `Your ${changedText}.`);
+
+      // Reset form
       setIsEditing(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      resetCaptcha();
     } catch (err) {
-      setError(authErrorMessage(err, 'Failed to update profile'));
+      const problem = authErrorMessage(err, 'Failed to update profile');
+      setError(changedFields.includes('name') ? `Your name was saved. Your password was not changed. ${problem}` : problem);
     } finally {
       setLoading(false);
     }
@@ -538,9 +685,13 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
     const name = profileNameParts(user?.user_metadata);
     setFirstName(name.first);
     setLastName(name.last);
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
     setIsEditing(false);
     setError('');
     setMessage('');
+    resetCaptcha();
   };
 
   const handleDeleteAccount = async () => {
@@ -609,6 +760,30 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
     }
   };
 
+  const handleSendResetLink = async () => {
+    setError('');
+    setMessage('');
+    if (!email) { setError('No email on file to send a reset link to.'); return; }
+    if (TURNSTILE_ENABLED && !captchaToken && !captchaBroken) {
+      setError('Please complete the "I\'m human" check below, then request the link.');
+      return;
+    }
+    setLoading(true);
+    try {
+      await resetPassword(email, captchaToken);
+      setMessage(`A password reset link has been sent to ${email}. Check your inbox and follow the link to set a new password.`);
+      resetCaptcha();
+    } catch (err) {
+      resetCaptcha(); // single-use token is now spent
+      const rmsg = (err?.message || '').toLowerCase();
+      setError(/captcha|verification|human/.test(rmsg)
+        ? 'Verification failed — please redo the "I\'m human" check and try again.'
+        : (err?.message || 'Could not send a reset link. Please try again.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="account-settings-overlay" onClick={onClose}>
       <span style={{ display: 'contents' }} onClick={(event) => event.stopPropagation()}>{accountDeletePrompt}{accountConfirmDialog}</span>
@@ -630,27 +805,78 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
         </div>
 
         <div className="account-settings-body">
-          {/* Every section, always in view: nothing here scrolls (KAL-1088). */}
-          <div className="settings-rail account-settings-sidebar" role="tablist" aria-orientation="vertical" aria-label="Settings sections" onKeyDown={moveByKey}>
-            {sections.map((one) => (
+          {/* Sidebar */}
+          <div className="account-settings-sidebar" ref={tabStripRef} role="tablist" aria-label="Settings sections">
+            <button
+              onClick={() => setActiveTab('general')}
+              className={`account-sidebar-btn ${activeTab === 'general' ? 'active' : ''}`}
+              role="tab"
+              aria-selected={activeTab === 'general'}
+            >
+              General
+            </button>
+            <button
+              onClick={() => setActiveTab('annotations')}
+              className={`account-sidebar-btn ${activeTab === 'annotations' ? 'active' : ''}`}
+              role="tab"
+              aria-selected={activeTab === 'annotations'}
+            >
+              Annotations
+            </button>
+            <button
+              onClick={() => setActiveTab('connected-services')}
+              className={`account-sidebar-btn ${activeTab === 'connected-services' ? 'active' : ''}`}
+              role="tab"
+              aria-selected={activeTab === 'connected-services'}
+            >
+              Connected services
+            </button>
+            {!guest && <button
+              onClick={() => setActiveTab('subscription')}
+              className={`account-sidebar-btn ${activeTab === 'subscription' ? 'active' : ''}`}
+              role="tab"
+              aria-selected={activeTab === 'subscription'}
+            >
+              {/* UX (KAL-68): "Subscription", not "Manage subscription". The longer
+                  label ran to ~175px inside the 200px sidebar, so at a 1.25x OS
+                  scale or a narrow window it wrapped or overflowed. One word — the
+                  tab still opens the same Manage subscription content, which keeps
+                  its own longer label on the sub-tab inside. */}
+              Subscription
+            </button>}
+            {/* Enterprise company workspace (beta, Nightly only). */}
+            {companyOn && !guest && (
               <button
-                key={one.id}
-                type="button"
-                className="settings-rail__item"
+                onClick={() => setActiveTab('company')}
+                className={`account-sidebar-btn ${activeTab === 'company' ? 'active' : ''}`}
                 role="tab"
-                aria-selected={activeTab === one.id}
-                tabIndex={activeTab === one.id ? 0 : -1}
-                data-settings-section={one.id}
-                onClick={() => setActiveTab(one.id)}
+                aria-selected={activeTab === 'company'}
               >
-                <Icon name={one.icon} size={16} />
-                <span>{one.label}</span>
+                Company
               </button>
-            ))}
+            )}
+            {/* Crash hunt 2026-10-07: this device's crash notes, to copy to us. */}
+            <button
+              onClick={() => setActiveTab('crash-reports')}
+              className={`account-sidebar-btn ${activeTab === 'crash-reports' ? 'active' : ''}`}
+              role="tab"
+              aria-selected={activeTab === 'crash-reports'}
+            >
+              Crash reports
+            </button>
+            {/* Learning opt-in and usage statistics. */}
+            <button
+              onClick={() => setActiveTab('privacy')}
+              className={`account-sidebar-btn ${activeTab === 'privacy' ? 'active' : ''}`}
+              role="tab"
+              aria-selected={activeTab === 'privacy'}
+            >
+              Privacy
+            </button>
           </div>
 
           {/* Content */}
-          <div className="account-settings-content" ref={contentRef} role="tabpanel" aria-label={sections.find((one) => one.id === activeTab)?.label}>
+          <div className="account-settings-content" ref={contentRef}>
             {/* The notes fold open and shut (Expander, --motion-collapse)
                 rather than pushing the section down in one frame; the last
                 words stay while one folds shut. */}
@@ -759,12 +985,97 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                         </div>
                       </div>
 
+                      <hr className="account-divider" />
+
+                      {/* With two-step sign-in on, that page also asks for the code. */}
+                      {onAccountsPage || twoStep ? (
+                      <div className="account-subsection">
+                        <div className="account-subsection-header">
+                          <div className="account-subsection-title">Password</div>
+                          <p className="account-subsection-description">
+                            One password for Survey, Walkthru and Plot.
+                          </p>
+                        </div>
+                        <a className="account-text-link" style={{ fontSize: '12px', fontWeight: 600, textDecoration: 'underline' }} href={accountsUrl('password')} {...(onAccountsPage ? {} : { target: '_blank', rel: 'noreferrer' })}>
+                          Change password
+                        </a>
+                      </div>
+                      ) : (
+                      <div className="account-subsection">
+                        <div className="account-subsection-header">
+                          <div className="account-subsection-title">Change password (optional)</div>
+                          <p className="account-subsection-description">
+                            Leave blank if you don't want to change your password
+                          </p>
+                        </div>
+
+                        <div className="account-form-group">
+                          <label htmlFor="currentPassword">Current password</label>
+                          <input
+                            id="currentPassword"
+                            type="password"
+                            value={currentPassword}
+                            onChange={(e) => setCurrentPassword(e.target.value)}
+                            placeholder="Required to change password"
+                            disabled={loading}
+                            autoComplete="current-password"
+                          />
+                        </div>
+
+                        <div className="account-form-group">
+                          <label htmlFor="newPassword">New password</label>
+                          <input
+                            id="newPassword"
+                            type="password"
+                            value={newPassword}
+                            onChange={(e) => setNewPassword(e.target.value)}
+                            disabled={loading}
+                            autoComplete="new-password"
+                          />
+                          <div style={{ marginTop: 6 }}>
+                            <PasswordRequirements password={newPassword} email={email} firstName={firstName} lastName={lastName} />
+                          </div>
+                        </div>
+
+                        <div className="account-form-group">
+                          <label htmlFor="confirmPassword">Confirm new password</label>
+                          <input
+                            id="confirmPassword"
+                            type="password"
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            disabled={loading}
+                            autoComplete="new-password"
+                          />
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={handleSendResetLink}
+                          disabled={loading}
+                          className="account-text-link"
+                          style={{ display: 'inline-block', background: 'none', border: 'none', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: '2px 0', textDecoration: 'underline' }}
+                        >
+                          Forgot your current password? Email me a reset link
+                        </button>
+
+                        {TURNSTILE_ENABLED && (
+                          <TurnstileWidget
+                            key={captchaNonce}
+                            onToken={setCaptchaToken}
+                            onError={() => setCaptchaBroken(true)}
+                            action="account"
+                          />
+                        )}
+                      </div>
+                      )}
+
                       <div className="account-btn-group">
                         {/* UX (KAL-73): saving the profile is a network round-trip
                             over 500ms, so it takes the shared button loading
                             treatment — 14px ring left of a present-participle
                             label, disabled until the save resolves. */}
-                        <button type="submit" className="account-btn-primary" disabled={loading || !nameDiffers}>
+                        <button type="submit" className="account-btn-primary" disabled={loading || !hasProfileChanges}>
                           <BusyLabel busy={loading} doing="Saving…">Save changes</BusyLabel>
                         </button>
                         <button
@@ -823,11 +1134,25 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                   </div>
                 </section>
                 )}
+                {!guest && <ConnectedAgentsPanel key={user.id} />}
                 {/* Account actions: one row each, words on the left and the
                     button on the right, as the Annotations tab lays out its
                     settings. Delete sits last, away from the everyday ones. */}
                 {!guest && <section className="account-section" aria-labelledby="account-actions-heading">
                   <h3 id="account-actions-heading">Account</h3>
+                  <div className="account-pref-row account-action-row" data-pref-row="sign-in-security">
+                    <div className="account-pref-copy">
+                      <div className="account-pref-title">Passkeys and two-step sign-in</div>
+                      <p className="account-pref-description">Sign in with your face or finger, and ask for a code after your password.</p>
+                    </div>
+                    <a
+                      className="account-btn-secondary account-btn-sm"
+                      href={accountsUrl('security')}
+                      {...(onAccountsPage ? {} : { target: '_blank', rel: 'noreferrer' })}
+                    >
+                      Manage
+                    </a>
+                  </div>
                   <div className="account-pref-row account-action-row account-data-export">
                     <div className="account-pref-copy">
                       <div className="account-pref-title">Your data</div>
@@ -882,11 +1207,6 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                 )}
               </>
             )}
-
-            {activeTab === 'security' && !guest && (
-              <SettingsSecurity askConfirm={askInDialog} onCompanies={() => setActiveTab('connected-services')} onError={setError} onMessage={setMessage} />
-            )}
-            {activeTab === 'sync' && !guest && <SettingsSync userId={user.id} />}
 
             {activeTab === 'subscription' && (
               <>
@@ -1210,6 +1530,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
               </>
             )}
 
+            {activeTab === 'crash-reports' && <CrashReportsPanel />}
             {companyOn && activeTab === 'company' && <CompanyPanel />}
 
             {/* Off by default: none of a person's work is used to improve
@@ -1219,7 +1540,6 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                 person doesn't own and anything synced from Google or Microsoft
                 (privacy policy, "Helping improve Survey"). */}
             {activeTab === 'privacy' && (
-              <>
               <section className="account-section" aria-labelledby="account-privacy-heading">
                 {!guest && <>
                 <h3 id="account-privacy-heading">Helping improve Survey</h3>
@@ -1279,9 +1599,6 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                   </button>
                 </div>
               </section>
-              {/* Crash hunt 2026-10-07: this device's crash notes, to copy to us. */}
-              <CrashReportsPanel />
-              </>
             )}
 
             {/* KAL-397 — Settings -> Annotations (Acrobat's name for it). */}
@@ -1382,7 +1699,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                 {guest && (
                   <div className="account-connected-account" data-linked-account="kalvoe" data-state="none">
                     <div className="account-connected-account-info">
-                      <div className="account-connected-account-icon"><Icon name="kalvoe" size={26} /></div>
+                      <div className="account-connected-account-icon"><span className="account-connected-account-mark" aria-hidden="true" /></div>
                       <div className="account-connected-account-details">
                         <div className="account-connected-account-name">Kal Voe account</div>
                         <div className="account-connected-account-status">Not signed in</div>
@@ -1406,23 +1723,19 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                   const busy = loading || identityBusy;
                   const run = async () => {
                     if (row.action === 'retry') { if (msLinkUnknown) recheckMsLink(); if (drives.failed) setDriveRetry((n) => n + 1); return; }
-                    if (row.action === 'unlink' && !(await askInDialog(unlinkConfirmWords(row)))) return;
+                    if (row.action === 'unlink') {
+                      setDeletionDialogOpen(true); // the confirm owns the keyboard, as Delete account's does
+                      try {
+                        if (!(await askConfirm(unlinkConfirmWords(row)))) return;
+                      } finally { setDeletionDialogOpen(false); }
+                    }
                     // Microsoft's sign-in has its own tab, and may be left there: the rows stay live.
                     setIdentityBusy(row.key !== 'microsoft' || row.action === 'unlink' || isElectronApp());
                     setIdentityError('');
                     try {
                       if (row.action === 'reconnect' || (row.key === 'microsoft' && row.action === 'link')) {
                         if (proLocked('onedrive')) return;
-                        if (isElectronApp()) {
-                          if (await msLogin() === false) setIdentityError('Microsoft sign-in did not finish. Try again.');
-                        } else {
-                          // The server keeps this one. A browser's own Microsoft
-                          // sign-in ends after a day, so "Sign-in ran out" came
-                          // back every morning (KAL-1088).
-                          const linked = await connectForDrive('msgraph');
-                          if (linked?.ok) setDriveRetry((n) => n + 1);
-                          else if (linked?.error) setIdentityError(linked.error);
-                        }
+                        if (await msLogin() === false) setIdentityError('Microsoft sign-in did not finish. Try again.');
                       } else if (row.action === 'link') {
                         // A web page leaves for Google; the desktop and phone apps stay here.
                         if (!(await linkGoogleAccount())) setIdentities(await getLinkedIdentities());
@@ -1433,7 +1746,7 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                           if (off?.error) throw new Error(off.error);
                           setDrives((now) => ({ ...now, [row.key]: { connected: false } }));
                         }
-                        if (row.key === 'microsoft' && (isMSAuthenticated || msNeedsReconnect)) await msLogout();
+                        if (row.key === 'microsoft' && isMSAuthenticated) await msLogout();
                         let rows = identities;
                         for (const identity of row.identities || []) {
                           if (rows.length <= 1) break;
@@ -1451,7 +1764,9 @@ const AccountSettingsForm = ({ isOpen, onClose, onSignIn = null, initialTab = nu
                     <div className="account-connected-account" key={row.key} data-linked-account={row.key} data-state={row.state}>
                       <div className="account-connected-account-info">
                         <div className="account-connected-account-icon">
-                          <Icon name={row.key} size={{ kalvoe: 26, google: 20 }[row.key] || 24} />
+                          {row.key === 'kalvoe'
+                            ? <span className="account-connected-account-mark" aria-hidden="true" />
+                            : <Icon name={row.key} size={row.key === 'google' ? 20 : 24} />}
                         </div>
                         <div className="account-connected-account-details">
                           <div className="account-connected-account-name">{row.label}</div>
