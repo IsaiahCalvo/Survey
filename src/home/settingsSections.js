@@ -120,10 +120,10 @@ const SETTINGS = [
   { id: 'transcription', section: 'media', label: 'Transcription', account: true, apps: ['walkthru'], words: ['voice to text', 'turn recording into text', 'speech', 'transcripción', 'transcript', 'transcribe', 'speech to text', 'transcribe offline', 'dictation', 'minutes left', 'cloud transcription', 'transcription minutes'] },
 
   // Connected services
-  { id: 'onedrive', section: 'connected-services', label: 'OneDrive and SharePoint', account: true, words: ['unlink microsoft', 'disconnect onedrive', 'microsoft', 'onedrive', 'one drive', 'sharepoint', 'share point', 'connect our company sharepoint site', 'microsoft files', 'office 365', 'link microsoft', 'link', 'teams files'] },
+  { id: 'onedrive', section: 'connected-services', label: 'OneDrive and SharePoint', account: PHONE, words: ['unlink microsoft', 'disconnect onedrive', 'microsoft', 'onedrive', 'one drive', 'sharepoint', 'share point', 'connect our company sharepoint site', 'microsoft files', 'office 365', 'link microsoft', 'link', 'teams files'] },
   { id: 'google-drive', section: 'connected-services', label: 'Google Drive', account: true, words: ['disconnect google drive', 'unlink google', 'google', 'gdrive', 'google files', 'link google', 'link', 'g drive'] },
   { id: 'save-back', section: 'connected-services', label: 'Files that save back', account: true, apps: PHONE, words: ['stop overwriting', 'overwrite', 'overwriting the file', 'changes to my file', 'save back', 'save to onedrive', 'save to google drive', 'stop saving to onedrive', 'stop saving back', 'stop syncing', 'auto save to drive', 'save back every hour', 'how often', 'save back to google drive every hour', 'file sync'] },
-  { id: 'sheets', section: 'connected-services', label: 'Live Excel and Google Sheets', account: true, words: ['excel', 'google sheets', 'spreadsheet', 'spreadsheets', 'workbook', 'workbooks', 'stop updating the spreadsheet', 'live list', 'sheet sync'] },
+  { id: 'sheets', section: 'connected-services', label: 'Live Excel and Google Sheets', labels: { walkthru: 'Live Excel workbooks', plot: 'Live Excel workbooks' }, account: PHONE, words: ['excel', 'google sheets', 'spreadsheet', 'spreadsheets', 'workbook', 'workbooks', 'stop updating the spreadsheet', 'live list', 'sheet sync'] },
   { id: 'agents', section: 'connected-services', label: 'AI agents with access', account: true, words: ['ai agents', 'agents', 'agent', 'chatgpt', 'claude', 'codex', 'mcp', 'revoke agent', 'apps with access', 'what apps can get into my account', 'third party apps', 'api', 'bot', 'permissions'] },
 
   // Sync and storage
@@ -170,28 +170,33 @@ const MOVED = {
   connected: 'connected-services', subscription: 'plan', nodes: 'annotations', capture: 'media', 'crash-reports': 'help',
 };
 
-const has = (app, { signedIn, phone }) => (one) => (!one.apps || one.apps.includes(app)) && (!one.account || signedIn) && (!one.desk || !phone);
+/** `account` is true, or the apps where the setting needs one. */
+const needsAccount = (one, app) => (Array.isArray(one.account) ? one.account.includes(app) : Boolean(one.account));
+const has = (app, { signedIn, phone }) => (one) => (!one.apps || one.apps.includes(app)) && (!needsAccount(one, app) || signedIn) && (!one.desk || !phone);
 
 /** The sections `app` shows, in order, each { id, group, label, icon, line }. */
 export function settingsSections(app, { signedIn = false } = {}) {
   return SECTIONS.filter(has(app, { signedIn })).map(({ id, group, label, icon, line = '' }) => ({ id, group, label, icon, line }));
 }
 
-/** One setting's name, as its row and the search both show it. */
-export function settingLabel(id) {
+/** One setting's name in `app`, as its row and the search both show it. */
+export function settingLabel(id, app = 'survey') {
   const found = SETTINGS.find((one) => one.id === id);
   if (!found) throw new Error(`No setting is called ${id}.`);
-  return found.label;
+  return found.labels?.[app] || found.label;
 }
+
+/** The icon of any section, shown here or not. */
+export const settingsSectionIcon = (id) => SECTIONS.find((one) => one.id === id)?.icon;
 
 /** Everything the search looks through for `app`: { kind, id, section, label, words, ... }. */
 export function settingsEntries(app, { signedIn = false, phone = false } = {}) {
   const here = has(app, { signedIn, phone });
   // Somebody with no account who asks for "password" is told to sign in.
-  const locked = (one) => one.account && !signedIn && has(app, { signedIn: true, phone })(one);
+  const locked = (one) => needsAccount(one, app) && !signedIn && has(app, { signedIn: true, phone })(one);
   return [
     ...SECTIONS.filter((one) => here(one) || locked(one)).map((one) => ({ kind: 'section', id: one.id, section: one.id, label: one.label, words: one.words, locked: locked(one) })),
-    ...SETTINGS.filter((one) => here(one) || locked(one)).map((one) => ({ kind: 'setting', id: one.id, section: one.section, label: one.label, words: one.words, locked: locked(one) })),
+    ...SETTINGS.filter((one) => here(one) || locked(one)).map((one) => ({ kind: 'setting', id: one.id, section: one.section, label: one.labels?.[app] || one.label, words: one.words, locked: locked(one) })),
     ...ELSEWHERE.filter(here).map((one) => ({ kind: 'elsewhere', id: one.id, section: '', label: one.label, words: one.words, where: one.where })),
   ];
 }

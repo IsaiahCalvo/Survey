@@ -37,8 +37,9 @@ export function driveRows({ drives = {}, ms = {} }) {
 }
 
 // Disconnect asks first (#2564): one stray click used to drop it at once.
-export const disconnectWords = ({ name }) => ({
+// `savesBack`: false in Plot, whose jobs save back to no file.
+export const disconnectWords = ({ name }, { savesBack = true } = {}) => ({
   title: `Disconnect ${name}?`,
-  message: `You won\u2019t be able to open your ${name} files, and files that save back there stop, until you connect it again. Nothing in ${name} is deleted.`,
+  message: `You won\u2019t be able to open your ${name} files${savesBack ? ', and files that save back there stop,' : ''} until you connect it again. Nothing in ${name} is deleted.`,
   confirmLabel: 'Disconnect',
 });

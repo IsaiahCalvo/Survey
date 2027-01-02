@@ -105,7 +105,7 @@ function SaveBackRow({ link, onChanged }) {
     announceDriveLinkChanged(link.document_id); // the document may be open behind this window
   };
   return (
-    <Row
+    <Row wide
       name={name} service logo={<Icon name={driveIcon(link)} size={20} />} bad={Boolean(problem)} data-save-back={choice}
       line={problem || saveBackLine({ place, off: choice === 'off', error: link.last_error, savedAt: link.last_pushed_at }, (at) => syncedAgo(at))}
     >

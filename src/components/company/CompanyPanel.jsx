@@ -84,7 +84,7 @@ function NoCompany({ onChanged, setError, setMessage }) {
       {invites && invites.length > 0 && (
         <Part title="You are invited">
           {invites.map((inv) => (
-            <Row key={inv.id} name={inv.organization_name} line={`${inv.invited_by_email ? `${inv.invited_by_email} invited you` : 'You are invited'} as ${roleLabel(inv.role).toLowerCase()}.`}>
+            <Row wide key={inv.id} name={inv.organization_name} line={`${inv.invited_by_email ? `${inv.invited_by_email} invited you` : 'You are invited'} as ${roleLabel(inv.role).toLowerCase()}.`}>
               <Button disabled={busy} aria-label={`Decline ${inv.organization_name}`} onClick={() => run(async () => {
                 await declineCompanyInvite(inv.id);
                 // The list is only read on open, so the row goes here (#2610).
@@ -188,7 +188,7 @@ function People({ company, members, invites, isAdmin, isOwner, me, user, reload,
         </form>
       )}
       {members.map((m) => [
-        <Row
+        <Row wide
           key={m.user_id} service logo={<Face>{(m.full_name || m.email || '?').slice(0, 1).toUpperCase()}</Face>}
           name={`${m.full_name || m.email}${m.user_id === me ? ' (you)' : ''}`}
           line={`${m.full_name ? `${m.email} · ` : ''}${m.last_sign_in_at ? `Last signed in ${day(m.last_sign_in_at)}` : 'Never signed in'} · ${formatBytesShort(m.storage_bytes)}`}
@@ -222,7 +222,7 @@ function People({ company, members, invites, isAdmin, isOwner, me, user, reload,
         ),
       ])}
       {invites.map((inv) => (
-        <Row key={inv.id} service logo={<Face>@</Face>} name={inv.email} line={`Invited as ${roleLabel(inv.role).toLowerCase()} · sent ${day(inv.created_at)} · ends ${day(inv.expires_at)}`}>
+        <Row wide key={inv.id} service logo={<Face>@</Face>} name={inv.email} line={`Invited as ${roleLabel(inv.role).toLowerCase()} · sent ${day(inv.created_at)} · ends ${day(inv.expires_at)}`}>
           {isAdmin && (
             <>
               <Button disabled={busy} aria-label={`Email ${inv.email} again`} onClick={() => emailAgain(inv)}>Email again</Button>

@@ -10,7 +10,7 @@
  * one copy; Walkthru and Plot carry it byte for byte. Its neighbours here are
  * the list (settingsSections.js) and the rules (settingsSearch.js).
  */
-import { settingsSectionByKey } from './settingsSections.js';
+import { settingsSectionByKey, settingsSectionIcon } from './settingsSections.js';
 import { markMatches, nearSettings, searchSettings } from './settingsSearch.js';
 
 const PHONE = '(max-width: 640px), (max-height: 500px)';
@@ -240,7 +240,7 @@ export function mountSettings(root, o) {
     const first = found.results[0];
     say(first ? `${found.results.length} ${found.results.length === 1 ? 'result' : 'results'}. First: ${first.label}.` : 'No setting found.');
   }
-  const iconOf = (one) => sections.find((each) => each.id === one.section)?.icon || o.sectionIcon?.(one.section) || 'search';
+  const iconOf = (one) => settingsSectionIcon(one.section) || 'search';
 
   function choose(next) {
     const rows = [...results.querySelectorAll('[role="option"]')];

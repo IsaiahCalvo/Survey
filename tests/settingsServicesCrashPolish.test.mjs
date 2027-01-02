@@ -48,7 +48,7 @@ test('a drive the server keeps shows as connected, over a browser sign-in that r
 
 test('a login shows who it is, and the only way in can never be taken away', () => {
   assert.deepEqual([login([email, azure]).line, login([email, azure]).action, login([email, azure]).why], ['me@corp.com', 'remove', '']);
-  assert.deepEqual([login([email]).line, login([email]).action], ['Off', 'add']);
+  assert.deepEqual([login([email]).line, login([email]).action], ['Not added', 'add']);
   assert.match(login([azure]).why, /only way you sign in/);
   assert.equal(login([google, azure]).why, '');
   // Not read yet: no state and no button.

@@ -55,11 +55,6 @@
   [aria-checked='true'] > :is(.switch-track, .page-grid-settings__knob)::after,
   .photo-switch[aria-checked='true'] > span { background: HighlightText !important; }
 
-  .kvset-switch::before { background: Canvas !important; box-shadow: none !important; outline: 1px solid CanvasText; }
-  .kvset-switch::after { background: CanvasText !important; }
-  .kvset-switch[aria-checked='true']::before { background: Highlight !important; }
-  .kvset-switch[aria-checked='true']::after { background: HighlightText !important; }
-
   /* How full, how far. */
   :is([role='progressbar'], [role='meter']) { outline: 1px solid CanvasText; }
   :is([role='progressbar'], [role='meter']) > * { background: Highlight !important; }

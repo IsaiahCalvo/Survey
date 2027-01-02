@@ -40,7 +40,7 @@ test('every setting has a name of its own in a section its app shows', () => {
   for (const app of ['survey', 'walkthru', 'plot']) {
     const shown = new Set(ids(app, all));
     const settings = settingsEntries(app, all).filter((one) => one.kind === 'setting');
-    for (const one of settings) { assert.ok(shown.has(one.section), `${app} ${one.id}`); assert.equal(settingLabel(one.id), one.label); }
+    for (const one of settings) { assert.ok(shown.has(one.section), `${app} ${one.id}`); assert.equal(settingLabel(one.id, app), one.label); }
     assert.equal(new Set(settings.map((one) => one.id)).size, settings.length);
     assert.equal(new Set(settings.map((one) => one.label)).size, settings.length);
     for (const id of shown) assert.ok(settings.some((one) => one.section === id), `${app} ${id} is not empty`);

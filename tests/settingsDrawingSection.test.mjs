@@ -7,8 +7,8 @@ import { readFileSync } from 'node:fs';
 const jsx = readFileSync(new URL('../src/components/SettingsPages.jsx', import.meta.url), 'utf8');
 const page = jsx.slice(jsx.indexOf('export function AnnotationsPage'), jsx.indexOf('export function MediaPage'));
 
-test('the Annotations page is Snapping, Pen and touch, and Text', () => {
-  assert.deepEqual([...page.matchAll(/<Part title="([^"]+)"/g)].map((m) => m[1]), ['Snapping', 'Pen and touch', 'Text']);
+test('the Annotations page is Drawing, Pen and touch, and Text', () => {
+  assert.deepEqual([...page.matchAll(/<Part title="([^"]+)"/g)].map((m) => m[1]), ['Drawing', 'Pen and touch', 'Text']);
 });
 
 test('the Snapping hint is whole sentences, and names no keys on a phone', () => {
