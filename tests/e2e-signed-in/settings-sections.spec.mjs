@@ -101,6 +101,9 @@ test('Sign out everywhere else ends another browser and keeps this one', async (
 test('Sync lists the files that save back', async ({ page }) => {
   const admin = adminClient();
   const { data: owner } = await admin.from('documents').select('user_id').eq('id', E2E_DOCUMENT.id).single();
+  // The OneDrive specs leave this switch off on the shared test server.
+  const flag = (await admin.from('feature_flags').select('mode').eq('key', 'drive-sync-back').maybeSingle()).data;
+  await admin.from('feature_flags').update({ mode: 'on' }).eq('key', 'drive-sync-back');
   try {
     const made = await admin.from('document_drive_links').upsert({
       document_id: E2E_DOCUMENT.id, provider: 'msgraph', drive_id: 'e2e', item_id: 'e2e', name: 'E2E Plan.pdf', linked_by: owner.user_id, sync_minutes: 15,
@@ -114,5 +117,6 @@ test('Sync lists the files that save back', async ({ page }) => {
     await expect(settings.getByRole('button', { name: 'Save E2E Plan.pdf back to OneDrive' })).toContainText('Every 15 min');
   } finally {
     await admin.from('document_drive_links').delete().eq('document_id', E2E_DOCUMENT.id);
+    if (flag) await admin.from('feature_flags').update({ mode: flag.mode }).eq('key', 'drive-sync-back');
   }
 });
