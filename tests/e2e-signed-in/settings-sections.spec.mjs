@@ -27,7 +27,7 @@ const railNow = (settings) => settings.getByRole('tablist', { name: 'Settings se
         name: words.textContent,
         inView: row.top >= box.top - 0.5 && row.bottom <= Math.min(box.bottom, window.innerHeight) + 0.5 && row.left >= 0 && row.right <= box.right + 0.5,
         cut: words.scrollWidth > words.clientWidth + 1 || said.bottom > row.bottom + 0.5 || said.top < row.top - 0.5,
-        tall: Math.round(row.height),
+        tall: tab.offsetHeight, // not the box: the window grows in from 0.98
       };
     }),
   };
