@@ -25,7 +25,7 @@ for (const [name, use] of Object.entries(SIZES)) {
         const admin = adminClient();
         const { data: owner } = await admin.from('documents').select('user_id').eq('id', E2E_DOCUMENT.id).single();
         await admin.from('document_drive_links').upsert({ document_id: E2E_DOCUMENT.id, provider: 'msgraph', drive_id: 'e2e', item_id: 'e2e', name: 'Tower 5 Security Drawings.pdf', linked_by: owner.user_id, sync_minutes: 15, last_pushed_at: new Date(Date.now() - 120_000).toISOString() });
-        await page.addInitScript((mode) => localStorage.setItem('kalvoe.appearance', mode), theme);
+        await page.addInitScript((mode) => { localStorage.setItem('kalvoe.appearance', mode); localStorage.setItem('survey.flag.one-look', '1'); }, theme);
         await signIn(page, E2E_ACCOUNTS.owner);
         const settings = await openSettings(page);
         const wanted = ['phone', 'web'].includes(name) && theme === 'dark' ? null : ['General', 'Sign-in and security', 'Connected services', 'Sync'];
