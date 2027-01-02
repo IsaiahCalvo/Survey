@@ -76,7 +76,7 @@ test('deleteAccount signs out only after the function reports success', () => {
   const body = auth.slice(auth.indexOf('const deleteAccount = async'), auth.indexOf('const resendConfirmation'));
   assert.ok(body.indexOf('await requestAccountDeletion(') < body.indexOf("signOut({ scope: 'local' })"));
   const settings = read('src/components/AccountSettings.jsx');
-  assert.match(settings, /await deleteAccount\(\);\s*onClose\(\);\s*\} catch \(err\) \{\s*setError\(failureWords\('Failed to delete account', err\)\)/);
+  assert.match(settings, /await deleteAccount\(\); close\(\); \} catch \(error\) \{ fail\(failureWords\('Failed to delete account', error\)\)/);
 });
 
 test('Google disconnect unlinks only Google and refuses the final provider before any request', async () => {
@@ -300,8 +300,8 @@ test('native shell deep links and Android bridge messages are strict and platfor
 test('owned UI and Edge code route through the tested account and billing seams', () => {
   assert.match(read('src/contexts/AuthContext.jsx'), /requestAccountDeletion\(supabase\.functions\)/);
   assert.match(read('src/contexts/AuthContext.jsx'), /unlinkOAuthProvider\(\{/);
-  assert.match(read('src/components/AccountSettings.jsx'), /resolveSubscriptionQuery\(/);
-  assert.match(read('src/components/AccountSettings.jsx'), /create-portal-session[\s\S]*buildBillingReturnUrl\(\)/);
+  assert.match(read('src/components/SettingsPlan.jsx'), /resolveSubscriptionQuery\(/);
+  assert.match(read('src/components/SettingsPlan.jsx'), /create-portal-session[\s\S]*buildBillingReturnUrl\(\)/);
   assert.match(read('src/components/StripeCheckout.jsx'), /create-checkout-session[\s\S]*buildBillingReturnUrl\(\)/);
   assert.match(read('supabase/functions/create-checkout-session/index.ts'), /withBillingResult\(billingReturnUrl, 'cancelled'\)/);
   assert.match(read('supabase/functions/create-checkout-session/index.ts'), /ensurePersistedStripeCustomer\(\{/);

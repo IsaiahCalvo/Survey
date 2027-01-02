@@ -24,8 +24,9 @@ const ALLOWED = {
   // branches (the browser's wheel); desktop uses ValueSelect.
   'src/home/AnswerSetEditor.jsx': 4,
   'src/components/TypedAnswerInput.jsx': 2,
-  // Settings > Sync: the phone branch (the browser's wheel).
-  'src/components/SettingsSync.jsx': 1,
+  // Every pick list in Settings: the phone branch (the browser's wheel);
+  // desktop uses ValueSelect.
+  'src/components/settingsRows.jsx': 1,
   // Phone panel (the browser's wheel).
   'src/components/PageGridSettings.jsx': 1,
   // Item status / assignee pickers (nightly 'marker-tracking'): the phone
@@ -45,9 +46,6 @@ const ALLOWED = {
   'src/components/UploadReviewModal.jsx': 1,
   // Admin-only page.
   'src/home/KitsAdminPage.jsx': 1,
-  // Company roles picker (beta 'company-admin'): the coarse-pointer branch
-  // keeps the browser's wheel; desktop uses ValueSelect.
-  'src/components/company/CompanyPanel.jsx': 1,
   // New / Import page size: the phone branch keeps the browser's wheel;
   // desktop uses ValueSelect.
   'src/home/SuiteImportModal.jsx': 1,
@@ -108,8 +106,10 @@ test('a phone pick list wears the app\'s own arrow, not the browser\'s', () => {
   assert.ok(dressed.includes('phone-pick'));
   // The old edit modal and the admin page are not phone screens; the grid's
   // unit is a bare word by design (PageGridSettings.css). New / Import's list
-  // is clear, over a box that draws the same arrow (newImport.css).
-  const left = new Set(['src/PageAnnotationLayer.jsx', 'src/home/KitsAdminPage.jsx', 'src/components/PageGridSettings.jsx', 'src/home/SuiteImportModal.jsx']);
+  // is clear, over a box that draws the same arrow (newImport.css). Settings'
+  // list wears it in the suite's own file.
+  assert.match(readFileSync(join(root, 'src/home/settingsWindow.css'), 'utf8'), /\.kvset \.kvset-pick \{[^}]*var\(--select-arrow[^}]*appearance: none/);
+  const left = new Set(['src/PageAnnotationLayer.jsx', 'src/home/KitsAdminPage.jsx', 'src/components/PageGridSettings.jsx', 'src/home/SuiteImportModal.jsx', 'src/components/settingsRows.jsx']);
   const bare = [];
   for (const file of Object.keys(ALLOWED)) {
     if (left.has(file)) continue;

@@ -18,6 +18,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { sendProfileChangeNote } from '../services/profileChangeNote.js';
 import { accountDisplayName } from '../home/accountName.js';
 import { Avatar } from '../home/HubShell.jsx';
+import { OPEN_SETTINGS_EVENT } from '../home/openSettings.js';
 import { settingsEntries, settingsSectionAsked, settingsSections } from '../home/settingsSections.js';
 import { mountSettings, settingsIcon } from '../home/settingsWindow.js';
 import '../home/settingsWindow.css';
@@ -83,7 +84,7 @@ function AccountPage() {
       </Part>
     );
   }
-  const name = accountDisplayName(user);
+  const name = [saved.first, saved.last].filter(Boolean).join(' ') || accountDisplayName(user);
   // Owner 2026-10-02: only a real change asks to be saved.
   const differs = first.trim() !== saved.first || last.trim() !== saved.last;
   const save = async (event) => {
@@ -134,13 +135,10 @@ function AccountPage() {
           <span className="kvset-person__face"><Avatar initials={name.split(/\s+/).map((word) => word[0]).slice(0, 2).join('').toUpperCase()} id={user.id} size={40} /></span>
           <div className="kvset-words">
             <div className="kvset-person__name">{name}</div>
-            <div className="kvset-person__mail">{user.email}</div>
+            <div className="kvset-person__mail">One Kal Voe account for Survey, Walkthru and Plot</div>
           </div>
           <span className="kvset-person__logo"><Icon name="kalvoe" size={22} /></span>
         </div>
-        <Row name="Kal Voe account" state="Survey, Walkthru and Plot" />
-      </Part>
-      <Part>
         {editing ? (
           <form className="kvset-form" data-setting="name" onSubmit={save} aria-label="Your name">
             <div className="kvset-fields">
@@ -231,6 +229,12 @@ function SettingsDialog({ onClose, onSignIn = null, initialTab = null }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { windowRef.current?.update({ sections, entries }); }, [sections, entries]);
+  // See plans, pressed from a page of this very window (OneDrive is part of Pro).
+  useEffect(() => {
+    const onAsked = (event) => { if (event.detail?.tab) windowRef.current?.show(settingsSectionAsked(event.detail.tab, sections)); };
+    window.addEventListener(OPEN_SETTINGS_EVENT, onAsked);
+    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onAsked);
+  }, [sections]);
 
   // Escape, and Back on a phone: out of a page, out of the search, then closed.
   const stepBack = () => { if (windowRef.current?.back() || windowRef.current?.escape()) return; onClose(); };

@@ -43,21 +43,26 @@
   .layers-row__select[aria-checked='true'] { outline-offset: 1px; }
 
   /* Switches: a line round the track, filled while on, and a knob. */
-  :is(.switch-track, .account-switch-track, .page-grid-settings__knob, .photo-switch) {
+  :is(.switch-track, .page-grid-settings__knob, .photo-switch) {
     background: Canvas !important;
     box-shadow: none !important;
     outline: 1px solid CanvasText;
   }
-  [aria-checked='true'] > :is(.switch-track, .account-switch-track, .page-grid-settings__knob),
+  [aria-checked='true'] > :is(.switch-track, .page-grid-settings__knob),
   .photo-switch[aria-checked='true'] { background: Highlight !important; }
-  :is(.switch-track, .account-switch-track, .page-grid-settings__knob)::after,
+  :is(.switch-track, .page-grid-settings__knob)::after,
   .photo-switch > span { background: CanvasText !important; }
-  [aria-checked='true'] > :is(.switch-track, .account-switch-track, .page-grid-settings__knob)::after,
+  [aria-checked='true'] > :is(.switch-track, .page-grid-settings__knob)::after,
   .photo-switch[aria-checked='true'] > span { background: HighlightText !important; }
 
+  .kvset-switch::before { background: Canvas !important; box-shadow: none !important; outline: 1px solid CanvasText; }
+  .kvset-switch::after { background: CanvasText !important; }
+  .kvset-switch[aria-checked='true']::before { background: Highlight !important; }
+  .kvset-switch[aria-checked='true']::after { background: HighlightText !important; }
+
   /* How full, how far. */
-  [role='progressbar'] { outline: 1px solid CanvasText; }
-  [role='progressbar'] > * { background: Highlight !important; }
+  :is([role='progressbar'], [role='meter']) { outline: 1px solid CanvasText; }
+  :is([role='progressbar'], [role='meter']) > * { background: Highlight !important; }
 
   :focus-visible { outline: 3px solid Highlight !important; }
 }

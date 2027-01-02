@@ -1,4 +1,4 @@
-// Plans in Survey's iPhone app (KAL-1087): Settings > Subscription, as the
+// Plans in Survey's iPhone app (KAL-1087): Settings > Plan and billing, as the
 // store app shows it. The phone's App Store is pretended here, at the same door
 // the app's plugin answers; the offer comes from the real function, and what
 // "Apple" signs is recorded in the local database by the server's own code, with
@@ -179,6 +179,6 @@ test('a purchase with Apple turns Pro on at once, and stays after a restart', as
 
 test('someone who already has Pro is never offered it again', async ({ page }) => {
   await openPlans(page, E2E_ACCOUNTS.pro);
-  await expect(page.getByTestId('native-plan-status')).toContainText('Pro plan');
+  await expect(page.locator('[data-setting="plan-current"]')).toContainText('Pro');
   await expect(page.getByRole('button', { name: /Subscribe/ })).toHaveCount(0);
 });

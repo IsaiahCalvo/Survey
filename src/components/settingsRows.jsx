@@ -69,18 +69,25 @@ export function SwitchRow({ id, on, onChange, disabled = false, name, ...rest })
   );
 }
 
-/** A row whose control is two or three buttons, one of them on. */
+/** Two or three buttons, one of them on. */
+export function Segments({ value, options, onChange, disabled = false, ...rest }) {
+  return (
+    <div className="kvset-seg" role="radiogroup" onKeyDown={moveGroupFocus} {...rest}>
+      {options.map((one) => (
+        <button key={one.value} type="button" role="radio" aria-checked={one.value === value} aria-label={one.says} tabIndex={one.value === value ? 0 : -1} disabled={disabled} onClick={() => { if (one.value !== value) onChange(one.value); }}>
+          {one.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A row whose control is two or three buttons, one of them on. Long words take the card's width on a phone. */
 export function ChoiceRow({ id, value, options, onChange, disabled = false, name, ...rest }) {
   const nameId = useId();
   return (
-    <Row id={id} name={name} nameId={nameId} wide={options.length > 2} {...rest}>
-      <div className="kvset-seg" role="radiogroup" aria-labelledby={nameId} data-pref={id} onKeyDown={moveGroupFocus}>
-        {options.map((one) => (
-          <button key={one.value} type="button" role="radio" aria-checked={one.value === value} aria-label={one.says} tabIndex={one.value === value ? 0 : -1} disabled={disabled} onClick={() => { if (one.value !== value) onChange(one.value); }}>
-            {one.label}
-          </button>
-        ))}
-      </div>
+    <Row id={id} name={name} nameId={nameId} wide={options.length > 2 || options.map((one) => one.label).join('').length > 15} {...rest}>
+      <Segments value={value} options={options} onChange={onChange} disabled={disabled} aria-labelledby={nameId} data-pref={id} />
     </Row>
   );
 }

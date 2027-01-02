@@ -72,11 +72,12 @@ test('approval shows the requested apps and submits that same list', () => {
   assert.match(sql, /link\.last_used_at, link\.allowed_apps/);
 });
 
-test('connected agent rows render approved app badges', () => {
-  const panel = read('src/components/ConnectedAgentsPanel.jsx');
-  assert.match(panel, /agent\.allowed_apps\?\.map/);
-  assert.match(panel, /className="account-agent-app"\>\{AGENT_APP_LABELS\[app\]\}/);
-  assert.match(panel, /onClick=\{\(\) => revoke\(agent\.id\)\}/);
+test('connected agent rows say what each may do and where, and Remove asks first', () => {
+  const page = read('src/components/SettingsConnected.jsx');
+  assert.match(page, /\(agent\.allowed_apps \|\| \[\]\)\.map\(\(app\) => AGENT_APP_LABELS\[app\]\)/);
+  assert.match(page, /agent\.scopes\?\.includes\('write'\) \? 'Can read and change' : 'Can only read'/);
+  assert.match(page, /onClick=\{\(\) => remove\(agent\)\}>Remove</);
+  assert.match(page, /if \(!\(await ask\([^]*?await supabase\.rpc\('revoke_agent_link', \{ p_id: agent\.id \}\)/);
 });
 
 test('work by an agent that was let in by a code shows that agent\'s name, not "Removed agent"', () => {

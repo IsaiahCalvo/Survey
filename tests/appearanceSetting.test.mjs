@@ -194,19 +194,12 @@ test('appearance: the first frame paints the right ground in each mode', () => {
 
 // ---- the setting itself ----
 
-test('appearance: Settings -> General has the Appearance row with Light, Dark and Match system', () => {
-  const src = read('../src/components/AccountSettings.jsx');
-  const general = src.indexOf("activeTab === 'general' && (");
-  const nextTab = src.indexOf("activeTab === 'subscription'", general);
-  const row = src.indexOf('data-pref-row="appearance"');
-  assert.ok(general > 0 && row > general && row < nextTab, 'the row is in the General tab');
-  const block = src.slice(row, src.indexOf('</section>', row));
-  assert.match(block, />Appearance</);
-  assert.match(block, /<ButtonGroup/, 'the segmented control Settings uses elsewhere');
-  assert.match(block, /size="sm"/);
-  assert.match(block, /\{ value: 'light', label: 'Light' \},\s*\{ value: 'dark', label: 'Dark' \},\s*\{ value: 'system', label: 'Match system' \}/);
-  assert.match(block, /onChange=\{\(choice\) => setAppearance\(writeAppearance\(choice\)\)\}/);
-  assert.match(src, /useState\(\(\) => readAppearance\(\)\)/);
+test('appearance: Settings > General has the Appearance row with Light, Dark and Match system', () => {
+  const src = read('../src/components/SettingsPages.jsx');
+  const general = src.slice(src.indexOf('export function GeneralPage'), src.indexOf('export function AnnotationsPage'));
+  assert.match(general, /<ChoiceRow id="appearance" value=\{appearance\} options=\{APPEARANCES\} onChange=\{\(next\) => setAppearance\(writeAppearance\(next\)\)\}/);
+  assert.match(general, /useState\(readAppearance\)/);
+  assert.match(src, /\{ value: 'light', label: 'Light' \},\s*\{ value: 'dark', label: 'Dark' \},\s*\{ value: 'system', label: 'Match system' \}/);
   assert.match(src, /from '\.\.\/appearance\.js'/);
 });
 

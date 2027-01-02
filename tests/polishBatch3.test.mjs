@@ -19,19 +19,13 @@ test('a phone hub header with no work row is one row tall', () => {
   assert.match(css, /\n  \.survey-hub \.header:has\(> \.actions:empty\) \{\s*padding-top: var\(--mobile-header-pad-y\);/);
 });
 
-test('Settings buttons: the plain one rests clear so hover lightens, and Delete account changes under the pointer', () => {
-  const css = read('src/components/AccountSettings.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  const rule = (selector) => new RegExp(`${selector.replace(/[.:()]/g, '\\$&')} \\{([^}]*)\\}`).exec(css)?.[1] || '';
-  assert.match(rule('.account-btn-secondary'), /background: transparent;/);
-  const rest = /background: ([^;]+);/.exec(rule('.account-btn-danger'))[1];
-  const hover = /background: ([^;]+);/.exec(rule('.account-btn-danger:hover:not(:disabled)'))[1];
-  assert.notEqual(hover, rest, 'Delete account repaints its resting fill on hover');
-  // On a touch screen the three kinds are one height.
-  // (Main's rule lists every Settings button in one block; the train kept it.)
-  const coarse = /@media \(pointer: coarse\) \{([^}]*)\{ min-height: 44px; \}/.exec(css)?.[1] || '';
-  for (const kind of ['.account-btn-danger', '.account-btn-primary', '.account-btn-secondary']) {
-    assert.ok(coarse.includes(kind), `${kind} is 44px on touch`);
-  }
+test('Settings buttons: the plain one and Delete account both change under the pointer', () => {
+  const css = read('src/home/settingsWindow.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const fill = (selector) => css.match(new RegExp(`\\n(?:@media \\(hover: hover\\) \\{ )?${selector.replace(/[.:]/g, '\\$&')} \\{[^}]*background: ([^;]+);`))?.[1];
+  const steps = ['.kvset-btn', '.kvset-btn:hover', '.kvset-btn:active'].map(fill);
+  assert.deepEqual(steps, ['var(--kv-raised)', 'var(--kv-raised-2)', 'var(--kv-pressed-2)']);
+  // Delete account is the same button in red words, so it takes the same steps.
+  assert.match(css, /\n\.kvset-btn\.is-danger \{ color: var\(--kv-danger-text\); \}/);
 });
 
 test('Keyboard shortcuts wears the one dialog close button', () => {

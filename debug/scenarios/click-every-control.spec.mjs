@@ -591,18 +591,20 @@ async function walkHome(page, testInfo, phone) {
     await step('account menu', () => press(button(page, 'Open account menu')), () => shown(page, '.profile-menu-popup'));
     const settings = page.locator('.account-settings-modal');
     await step('Settings', () => press(page.getByRole('menuitem', { name: 'Settings / Account', exact: true })), () => settings.isVisible());
-    for (const name of ['Annotations', 'Connected services', 'Subscription', 'Crash reports', 'Privacy', 'General']) {
-      const tab = settings.getByRole('tab', { name, exact: true });
-      await step(`Settings tab: ${name}`, () => press(tab), async () => await tab.getAttribute('aria-selected') === 'true');
+    for (const name of ['Annotations', 'Connected services', 'Plan and billing', 'Help and about', 'Privacy and data', 'General', 'Account']) {
+      const back = settings.locator('.kvset[data-view="page"] .kvset-head__back'); // a phone's way to the next section
+      if (await back.isVisible()) await step('Settings: back to the list', () => press(back), async () => await settings.locator('.kvset[data-view="list"]').count() === 1);
+      const section = settings.locator('.kvset-item').filter({ hasText: name });
+      await step(`Settings section: ${name}`, () => press(section), () => settings.getByRole('heading', { name, exact: true, level: 2 }).isVisible());
       if (name === 'Annotations') {
         // KAL-397: flip Fit text boxes to their text, then restore its default.
-        const fit = settings.locator('.account-switch[data-pref="textbox-auto-fit"]');
+        const fit = settings.locator('.kvset-switch[data-pref="text-fit"]');
         for (const want of ['false', 'true']) {
           await step(`Annotations: Fit text boxes -> ${want}`, () => press(fit), async () => await fit.getAttribute('aria-checked') === want);
         }
       }
     }
-    await step('Settings: Close', () => press(settings.locator('.account-settings-close')), () => settings.isHidden());
+    await step('Settings: Close', () => press(settings.locator('.kvset-head__close')), () => settings.isHidden());
     await step('Open file opens the viewer', () => press(phone ? row(owner) : button(preview, 'Open file')),
       async () => await button(page, 'Pan').isVisible() && await shown(page, '.survey-pdfjs-page-div, [data-pal-root]'), { timeout: 30000 });
   });

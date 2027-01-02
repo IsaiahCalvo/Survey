@@ -17,16 +17,22 @@ test('who has access and the team look at the error and offer another try', () =
 
 test('every panel that says a load failed has a Try again button', () => {
   for (const file of [
-    'src/components/ConnectedAgentsPanel.jsx',
     'src/components/AgentLearnedDialog.jsx',
     'src/components/VersionCompareDialog.jsx',
     'src/components/SheetSyncButton.jsx',
-    'src/components/company/CompanyPanel.jsx',
     'src/components/company/CompanySignOn.jsx',
     'src/guest/GuestLinksSection.jsx',
     'src/projectItems/ProjectWalkthruPanel.jsx',
     'src/projectItems/ProjectActivityPanel.jsx',
   ]) assert.match(read(file), /<button[^]*?Try again\s*<\/button>/, file);
+  // Settings' pages share one row for it, and its button always has something to call.
+  assert.match(read('src/components/settingsRows.jsx'), /export function Failed\(\{ children, onRetry \}\)[^]*?<Button onClick=\{onRetry\}>Try again<\/Button>/);
+  for (const [file, lists] of [['SettingsConnected', 3], ['SettingsPlan', 1], ['SettingsSecurity', 1], ['UsageIndicator', 1], ['company/CompanyPanel', 2]]) {
+    const all = read(`src/components/${file}.jsx`).match(/<Failed\b[^>]*/g) || [];
+    assert.equal(all.length, lists, file);
+    for (const one of all) assert.match(one, /onRetry=\{/, file);
+  }
+  assert.match(read('src/components/SettingsConnected.jsx'), /row\.action === 'retry' && <Button onClick=\{again\}>Try again</);
 });
 
 test('a guest link that only lost its connection can be tried again', () => {

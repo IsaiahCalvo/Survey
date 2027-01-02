@@ -4,7 +4,7 @@
 // keep, and a second Templates toast stacked on the first.
 // Local stack only: helpers' `test` aborts every request outside LOCAL_HOSTS.
 import { E2E_ACCOUNTS } from './accounts.mjs';
-import { adminClient, expect, openSampleDocument, signIn, test } from './helpers.mjs';
+import { adminClient, expect, openSampleDocument, settingsSectionRow, signIn, test } from './helpers.mjs';
 
 const ACCOUNT = E2E_ACCOUNTS.editor;
 const MESSAGE = 'Survey templates are part of Pro. Upgrade to use them.';
@@ -48,7 +48,7 @@ test('Free plan, paid plans off: Survey gives one toast with See plans and stays
   await expect(toasts).toHaveCount(1);
   await expect(surveyTab).toHaveAttribute('aria-expanded', 'false');
 
-  // The one way forward: See plans opens Settings on Subscription.
+  // The one way forward: See plans opens Settings on Plan and billing.
   await toasts.getByRole('button', { name: 'See plans' }).click();
-  await expect(page.getByRole('tab', { name: 'Subscription', selected: true })).toBeVisible();
+  await expect(settingsSectionRow(page, 'Plan and billing')).toHaveAttribute('aria-current', 'page');
 });

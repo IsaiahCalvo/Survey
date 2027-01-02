@@ -34,7 +34,6 @@ test('the dialog corner token exists and the dialog cards use it', () => {
   const tokens = files.find(({ path }) => path.endsWith(join('styles', 'tokens.css'))).text;
   assert.match(tokens, /--radius-dialog:\s*10px;/);
   const users = [
-    'components/AccountSettings.css',
     'components/AuthModal.css',
     'components/PrintPanel.css',
     'components/collab/CleanupResidueReviewPanel.css',
@@ -55,6 +54,10 @@ test('the dialog corner token exists and the dialog cards use it', () => {
     assert.ok(file, rel);
     assert.match(file.text, /var\(--radius-dialog\)/, rel);
   }
+  // Settings' window is the suite's own file, which has no name an app gives:
+  // it writes the same 10px (KAL-1088).
+  const settings = files.find(({ path }) => path.endsWith(join('home', 'settingsWindow.css'))).text;
+  assert.match(settings, /\n\.kvset-dialog \{[^}]*border-radius: 10px;/);
   // The Excel, OneDrive, category, overwrite, duplicate and space-picker
   // dialogs moved onto DialogCard (2026-10-26), and History's "Restore both"
   // question on 2026-12-30: the card carries the token itself.

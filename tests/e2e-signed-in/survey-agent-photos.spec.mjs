@@ -5,7 +5,7 @@
 // a route); the panel, the photo shrink and the staff page are the app's own.
 import { readFileSync } from 'node:fs';
 import { E2E_ACCOUNTS, E2E_SURVEY } from './accounts.mjs';
-import { adminClient, expect, profileChip, signIn, test } from './helpers.mjs';
+import { adminClient, expect, openSettingsSection, signIn, test } from './helpers.mjs';
 
 const call = (id, name, args) => ({ id, type: 'function', function: { name, arguments: JSON.stringify(args) } });
 const PHOTO = readFileSync(new URL('../../public/favicon-64x64.png', import.meta.url));
@@ -111,14 +111,12 @@ test('staff see each account\'s agent cost this month and the take-back rate', a
   await free.auth.signOut();
 });
 
-test('Settings, Privacy shows what is left of the monthly agent allowance', async ({ page }) => {
+test('Settings, Plan and billing shows what is left of the monthly agent allowance', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('survey.flag.survey-agent', '1'));
   await scriptModel(page, []);
   await signIn(page, E2E_ACCOUNTS.owner);
-  await profileChip(page, E2E_ACCOUNTS.owner).click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
-  await page.getByRole('tab', { name: 'Privacy' }).click();
+  await openSettingsSection(page, 'Plan and billing');
   const row = page.locator('[data-agent-allowance]');
-  await expect(row).toContainText('2990 requests and 98% of your monthly allowance');
+  await expect(row).toContainText('2990 requests, 98% left');
   await page.screenshot({ path: 'test-results/agent-settings-allowance.png' });
 });

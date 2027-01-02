@@ -96,7 +96,7 @@ export function signInRows({ identities, hidden = [] }) {
     const mine = (identities || []).filter((one) => one.provider === login.provider);
     if (!mine.length && hidden.includes(login.provider)) return [];
     if (!identities) return [{ ...login, on: false, line: null, action: null, identities: [], why: '' }];
-    if (!mine.length) return [{ ...login, on: false, line: 'Off', action: 'add', identities: [], why: '' }];
+    if (!mine.length) return [{ ...login, on: false, line: 'Not added', action: 'add', identities: [], why: '' }];
     const only = identities.length <= mine.length;
     return [{
       ...login, on: true, line: mine[0].identity_data?.email || 'On', action: 'remove', identities: mine,

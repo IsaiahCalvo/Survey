@@ -238,9 +238,9 @@ test('wiring: both resize commits clear the mark; the editor reads the switch', 
   assert.match(overlay, /autoFit: autoFitRef\.current,\s*maxLineWidth:/);
 });
 
-test('wiring: Settings has an Annotations tab with the switch (desktop and phone share it)', () => {
-  const settings = src('src/components/AccountSettings.jsx');
-  assert.match(settings, /activeTab === 'annotations' && \(/);
-  assert.match(settings, /role="switch"\s*aria-checked=\{textboxAutoFit\}/);
-  assert.match(settings, /writeTextboxAutoFit\(!textboxAutoFit\)/);
+test('wiring: Settings > Annotations has the switch (desktop and phone share it)', () => {
+  const pages = src('src/components/SettingsPages.jsx');
+  const page = pages.slice(pages.indexOf('export function AnnotationsPage'), pages.indexOf('export function MediaPage'));
+  assert.match(page, /\n        <SwitchRow id="text-fit" on=\{now\.fit\}[^>]*?onChange=\{\(on\) => change\(\(\) => writeTextboxAutoFit\(on\)\)\}/);
+  assert.match(src('src/components/settingsRows.jsx'), /role="switch" aria-checked=\{on\}/);
 });

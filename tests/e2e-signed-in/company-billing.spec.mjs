@@ -4,7 +4,7 @@
 // the server, and lose it when the plan ends. Stripe itself is not reached:
 // the checkout call is answered here and the paid state is set directly.
 import { E2E_ACCOUNTS } from './accounts.mjs';
-import { adminClient, apiClientFor, expect, profileChip, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, openSettingsSection, profileChip, signIn, test } from './helpers.mjs';
 
 const flagOn = (page) => page.addInitScript(() => localStorage.setItem('survey.flag.company-admin', '1'));
 
@@ -50,9 +50,7 @@ test('the owner pays for seats; paid seats lift people to Enterprise', async ({ 
   });
   await flagOn(page);
   await signIn(page, owner);
-  await profileChip(page, owner).click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
-  await page.getByRole('tab', { name: 'Company' }).click();
+  await openSettingsSection(page, 'Company');
   await expect(page.getByText('Not paid yet')).toBeVisible();
   await expect(page.getByText('$90 a month, $30 per person.', { exact: false })).toBeVisible();
   await page.getByLabel('Seats', { exact: true }).fill('5');
@@ -74,11 +72,10 @@ test('the owner pays for seats; paid seats lift people to Enterprise', async ({ 
   expect(probe.error).not.toBeNull();
 
   await page.reload();
-  await profileChip(page, owner).click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
-  await page.getByRole('tab', { name: 'Company' }).click();
+  await expect(profileChip(page, owner)).toBeVisible();
+  await openSettingsSection(page, 'Company');
   await expect(page.getByText('Enterprise', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Manage billing' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Manage the company\'s billing' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Pay for/ })).toHaveCount(0);
 
   // The plan ends: back to their own plan.

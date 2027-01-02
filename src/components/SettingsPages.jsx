@@ -119,7 +119,7 @@ export function AnnotationsPage() {
   const change = (write) => { write(); look(); };
   return (
     <>
-      <Part title="Snapping">
+      <Part title="Drawing">
         <SwitchRow id="snapping" on={now.snapping} line={`Lines marks up with the ones beside them.${phone ? '' : ' Shift+S does the same. Hold Alt to skip it once.'}`} onChange={(on) => change(() => writeAnnotationSnapping(on))} />
         {isFeatureOn('snap-content') && <SwitchRow id="snap-drawing" on={now.content} line="Pulls marks onto the lines and corners in the PDF." onChange={(on) => change(() => writeSnapContent(on))} />}
         {!phone && <ChoiceRow id="shift-angle" value={now.angle} line="Hold Shift to keep a line on these steps." options={SNAP_ANGLE_CHOICES.map((deg) => ({ value: deg, label: `${deg}°`, says: `${deg} degrees` }))} onChange={(deg) => change(() => writeSnapAngle(deg))} />}

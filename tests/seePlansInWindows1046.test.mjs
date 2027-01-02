@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { isSettingsSection, settingsSectionAsked, settingsSections } from '../src/home/settingsSections.js';
 import { seePlansAction, showNeedsPro } from '../src/utils/surveyNeedsPro.js';
 
 const web = () => Object.assign(new EventTarget(), {});
@@ -35,8 +36,11 @@ test('both invite windows show it beside the Free plan words', () => {
   }
 });
 
-test('the address Plot sends a Free user to opens Subscription', () => {
+test('the address Plot sends a Free user to opens Plan and billing', () => {
   const hub = read('src/home/SurveyHub.jsx');
-  assert.match(hub, /want !== 'company' && want !== 'subscription'\) return;/);
+  assert.match(hub, /if \(!want \|\| !isSettingsSection\(want\)\) return;/);
+  for (const asked of ['subscription', 'plan', 'company', 'notifications']) assert.equal(isSettingsSection(asked), true, asked);
+  assert.equal(isSettingsSection('constructor'), false);
+  assert.equal(settingsSectionAsked('subscription', settingsSections('survey', { signedIn: true })), 'plan');
   assert.match(hub, /setSettingsTab\(want\);\s*setSettingsOpen\(true\);/);
 });

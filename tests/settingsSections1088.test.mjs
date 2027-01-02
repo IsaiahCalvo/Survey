@@ -1,65 +1,101 @@
 // KAL-1088 (Isaiah 2027-01-01): "I should be able to see all settings tabs at
 // once without scrolling, vertically along the left", the real Kal Voe logo in
-// place of a yellow dot, and the same Settings in all three apps.
+// place of a yellow dot, and the same Settings in all three apps. 2027-01-02:
+// Company in Plot too, Nodes with the annotations, logins apart from files.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { settingsSectionAsked, settingsSectionByKey, settingsSections } from '../src/home/settingsSections.js';
-import { SIGN_OUT_ELSEWHERE, readSignInSecurity, signInSecurityRows, signOutEverywhereElse } from '../src/home/settingsSecurity.js';
+import { isSettingsSection, settingLabel, settingsEntries, settingsSectionAsked, settingsSectionByKey, settingsSections } from '../src/home/settingsSections.js';
+import { SIGN_OUT_ELSEWHERE, readSignInSecurity, signInRows, signInSecurityRows, signOutEverywhereElse } from '../src/home/settingsSecurity.js';
 import { SAVE_BACK_CHOICES, saveBackChoice, saveBackLine, saveBackPatch, syncWords } from '../src/home/settingsSync.js';
-import { linkedAccountRows } from '../src/components/linkedAccountsModel.js';
+import { driveRows } from '../src/home/settingsConnected.js';
 import * as icons from '../src/utils/suiteIcons.js';
 import { logoKalVoe } from '../src/utils/brandLogos.js';
 import { kalVoeOutline } from '../scripts/build-brand-logos.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const ids = (app, who) => settingsSections(app, who).map((one) => one.id);
-const all = { signedIn: true, company: true };
+const all = { signedIn: true };
 
-test('the three apps have the same sections in the same order, each with its own', () => {
-  assert.deepEqual(ids('survey', all), ['general', 'security', 'annotations', 'connected-services', 'sync', 'subscription', 'company', 'privacy']);
-  assert.deepEqual(ids('walkthru', all), ['general', 'security', 'annotations', 'nodes', 'capture', 'connected-services', 'sync', 'subscription', 'company', 'privacy']);
-  assert.deepEqual(ids('plot', all), ['general', 'security', 'annotations', 'connected-services', 'sync', 'company', 'privacy']);
+test('the three apps have the same sections in the same order; only Photos and audio is not for Plot', () => {
+  const twelve = ['account', 'security', 'notifications', 'plan', 'general', 'annotations', 'media', 'connected-services', 'sync', 'company', 'privacy', 'help'];
+  assert.deepEqual(ids('survey', all), twelve);
+  assert.deepEqual(ids('walkthru', all), twelve);
+  assert.deepEqual(ids('plot', all), twelve.filter((id) => id !== 'media'));
+  assert.deepEqual(settingsSections('survey', all), settingsSections('walkthru', all), 'the same names, icons and lines');
+});
+
+test('a Node is an annotation, and a login is not a file link', () => {
+  const where = (app) => Object.fromEntries(settingsEntries(app, all).filter((one) => one.kind === 'setting').map((one) => [one.id, one.section]));
+  assert.equal(where('walkthru')['node-categories'], 'annotations');
+  assert.equal(where('survey')['node-categories'], undefined);
+  for (const app of ['survey', 'walkthru', 'plot']) {
+    const at = where(app);
+    assert.deepEqual([at['sign-in-google'], at['sign-in-microsoft'], at.passkeys, at.onedrive, at['google-drive'], at.agents], ['security', 'security', 'security', 'connected-services', 'connected-services', 'connected-services'], app);
+    assert.equal(at['company-people'], 'company', app);
+  }
+});
+
+test('every setting has a name of its own in a section its app shows', () => {
+  for (const app of ['survey', 'walkthru', 'plot']) {
+    const shown = new Set(ids(app, all));
+    const settings = settingsEntries(app, all).filter((one) => one.kind === 'setting');
+    for (const one of settings) { assert.ok(shown.has(one.section), `${app} ${one.id}`); assert.equal(settingLabel(one.id), one.label); }
+    assert.equal(new Set(settings.map((one) => one.id)).size, settings.length);
+    assert.equal(new Set(settings.map((one) => one.label)).size, settings.length);
+    for (const id of shown) assert.ok(settings.some((one) => one.section === id), `${app} ${id} is not empty`);
+  }
+  assert.throws(() => settingLabel('nothing'));
 });
 
 test('with no account only what this device keeps is there', () => {
-  for (const app of ['survey', 'walkthru', 'plot']) assert.deepEqual(ids(app), ['general', 'annotations', 'connected-services', 'privacy'], app);
-  assert.deepEqual(ids('survey', { company: true }), ids('survey'));
+  for (const app of ['survey', 'walkthru', 'plot']) assert.deepEqual(ids(app), ['account', 'general', 'annotations', 'connected-services', 'privacy', 'help'], app);
+  // The search still knows the rest, and says to sign in.
+  const entries = settingsEntries('survey');
+  assert.equal(entries.find((one) => one.id === 'password').locked, true);
+  assert.ok(!entries.find((one) => one.id === 'appearance').locked);
 });
 
 test('every section has an icon all three apps can draw', () => {
-  for (const { icon, id } of settingsSections('walkthru', all)) {
-    if (id === 'nodes') continue; // Walkthru's own Node
-    assert.ok(icons[`icon${icon[0].toUpperCase()}${icon.slice(1)}`], icon);
-  }
+  for (const { icon } of settingsSections('walkthru', all)) assert.ok(icons[`icon${icon[0].toUpperCase()}${icon.slice(1)}`], icon);
   const names = settingsSections('walkthru', all).map((one) => one.icon);
   assert.equal(new Set(names).size, names.length, 'two things never share an icon');
 });
 
-test('a link to a section opens it, an old name too, and anything else opens General', () => {
-  const here = settingsSections('survey', { signedIn: true });
-  assert.equal(settingsSectionAsked('subscription', here), 'subscription');
-  assert.equal(settingsSectionAsked('crash-reports', here), 'privacy');
-  assert.equal(settingsSectionAsked('connected', here), 'connected-services');
-  assert.equal(settingsSectionAsked('company', here), 'general');
-  assert.equal(settingsSectionAsked(null, here), 'general');
+test('a link to a section opens it, an old name too, and anything else opens the first', () => {
+  const here = settingsSections('survey', all);
+  assert.equal(settingsSectionAsked('plan', here), 'plan');
+  for (const [old, now] of Object.entries({ subscription: 'plan', connected: 'connected-services', nodes: 'annotations', capture: 'media', 'crash-reports': 'help' })) {
+    assert.equal(settingsSectionAsked(old, here), now, old);
+    assert.equal(isSettingsSection(old), true, old);
+  }
+  // A page this person can't see, and nothing at all.
+  assert.equal(settingsSectionAsked('company', settingsSections('survey')), 'account');
+  assert.equal(settingsSectionAsked(null, here), 'account');
+  assert.equal(isSettingsSection('nowhere'), false);
 });
 
 test('the arrow keys walk the sections and go round', () => {
-  const here = settingsSections('plot', { signedIn: true });
-  assert.equal(settingsSectionByKey('ArrowDown', 'general', here), 'security');
-  assert.equal(settingsSectionByKey('ArrowUp', 'general', here), 'privacy');
-  assert.equal(settingsSectionByKey('ArrowDown', 'privacy', here), 'general');
-  assert.equal(settingsSectionByKey('End', 'general', here), 'privacy');
-  assert.equal(settingsSectionByKey('Enter', 'general', here), null);
+  const here = settingsSections('plot', all);
+  assert.equal(settingsSectionByKey('ArrowDown', 'account', here), 'security');
+  assert.equal(settingsSectionByKey('ArrowUp', 'account', here), 'help');
+  assert.equal(settingsSectionByKey('ArrowDown', 'help', here), 'account');
+  assert.equal(settingsSectionByKey('End', 'account', here), 'help');
+  assert.equal(settingsSectionByKey('Enter', 'account', here), null);
 });
 
-test('the rail never scrolls and never fades a section out', () => {
-  const css = read('src/home/settingsRail.css').replace(/\/\*[^]*?\*\//g, '');
-  assert.doesNotMatch(css, /overflow(?:-[xy])?:\s*(?:auto|scroll)|mask-image/);
-  assert.match(css, /\.settings-rail \{[^}]*flex-direction: column/);
-  assert.match(css, /\.settings-rail__item \{[^}]*flex: 0 1 32px;[^}]*min-height: 0;/);
-  assert.doesNotMatch(read('src/components/AccountSettings.css'), /account-tabs-fade|account-sidebar-btn/);
+test('all twelve sections fit at every size, and none is faded out', () => {
+  const css = read('src/home/settingsWindow.css').replace(/\/\*[^]*?\*\//g, '');
+  assert.doesNotMatch(css, /mask-image|overflow-x:\s*(?:auto|scroll)/);
+  const of = (text, selector, name) => Number([...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, names]) => names.trim() === selector).map((m) => m[2].match(new RegExp(`(?:^|[ ;])${name}: (\\d+)px`))?.[1]).filter(Boolean).at(-1));
+  const phone = css.slice(css.indexOf('@media (max-width: 640px), (max-height: 500px)'));
+  // The least room a row takes, and the gaps, against the smallest windows we
+  // check: a laptop 600px tall, a phone 568px tall. 4 groups, 12 rows.
+  assert.ok(12 * of(css, '.kvset-item', 'min-height') + 8 * 2 + 3 * of(css, '.kvset-group + .kvset-group', 'margin-top') <= 600 - 48 - 24 - 32 - 12);
+  assert.ok(12 * of(phone, '.kvset-item', 'min-height') + 3 * of(phone, '.kvset-group + .kvset-group', 'margin-top') + 4 * 2 <= 568 - 52 - 8);
+  // A phone on its side: three columns of four.
+  assert.match(css, /grid-template-rows: repeat\(4, minmax\(0, 52px\)\); grid-auto-flow: column;/);
+  assert.doesNotMatch(read('src/components/AccountSettings.css'), /account-tabs-fade|account-sidebar-btn|account-form-group/);
 });
 
 const server = (answers, asked = []) => ({
@@ -79,7 +115,7 @@ test('sign-in is read from the server, and a failed read is never "none"', async
     '/settings': { passkeys_enabled: true },
     '/passkeys': [{ friendly_name: 'Passkey from iPhone' }, {}],
   }, asked));
-  assert.deepEqual(now, { password: true, twoStep: true, passkeys: ['Passkey from iPhone', 'Passkey'], linked: ['google'], company: false });
+  assert.deepEqual(now, { password: true, twoStep: true, passkeys: ['Passkey from iPhone', 'Passkey'], identities: [{ provider: 'email' }, { provider: 'google' }], company: false });
   assert.deepEqual(asked.map(([method, path, token]) => [method, path, Boolean(token)]), [['GET', '/user', true], ['GET', '/settings', false], ['GET', '/passkeys', true]]);
   await assert.rejects(readSignInSecurity(server({ '/user': 503, '/settings': {} })));
   await assert.rejects(readSignInSecurity(server({ '/user': { identities: [] }, '/settings': { passkeys_enabled: true }, '/passkeys': 500 })));
@@ -87,16 +123,18 @@ test('sign-in is read from the server, and a failed read is never "none"', async
 
 test('each way in says what there is and where it changes', () => {
   const rows = (now) => Object.fromEntries(signInSecurityRows(now).map((row) => [row.key, row]));
-  const some = rows({ password: true, twoStep: false, passkeys: [], linked: [], company: false });
-  assert.deepEqual([some.password.button, some.passkeys.state, some.passkeys.button, some['two-step'].state, some['two-step'].button], ['Change password', 'None', 'Add passkey', 'Off', 'Turn on']);
-  const more = rows({ password: false, twoStep: true, passkeys: ['a', 'b', 'c', 'd'], linked: ['google', 'azure'], company: false });
-  assert.deepEqual([more.password.button, more.passkeys.state, more.passkeys.hint, more['two-step'].state], ['Add password', '4', 'a, b and 2 more.', 'On']);
-  assert.equal(more.companies.hint, 'You can sign in with Google and Microsoft.');
-  // Before the answer every row stands, and none claims a state.
-  assert.deepEqual(signInSecurityRows(null).map((row) => [row.key, row.state]), [['password', ''], ['passkeys', ''], ['two-step', ''], ['companies', '']]);
+  const some = rows({ password: true, twoStep: false, passkeys: [], identities: [], company: false });
+  assert.deepEqual([some.password.button, some.passkeys.state, some.passkeys.button, some['two-step'].state, some['two-step'].button], ['Change', 'None', 'Add', 'Off', 'Turn on']);
+  const more = rows({ password: false, twoStep: true, passkeys: ['a', 'b', 'c', 'd'], identities: [], company: false });
+  assert.deepEqual([more.password.button, more.passkeys.state, more.passkeys.line, more.passkeys.button, more['two-step'].state, more['two-step'].button], ['Add', '4', 'a, b and 2 more', 'Manage', 'On', 'Manage']);
+  // Before the answer every row stands with its button, and none claims a state.
+  assert.deepEqual(signInSecurityRows(null).map((row) => [row.key, row.state || '', Boolean(row.button)]), [['password', '', true], ['passkeys', '', true], ['two-step', '', true]]);
   // Passkeys and two-step sign-in change on the accounts page only.
-  for (const row of signInSecurityRows(null)) assert.equal(row.page, { password: 'password', companies: '' }[row.key] ?? 'security');
-  assert.deepEqual(Object.keys(rows({ password: false, twoStep: false, passkeys: null, linked: [], company: true })), ['company']);
+  for (const row of signInSecurityRows(null)) assert.equal(row.page, row.key === 'password' ? 'password' : 'security');
+  assert.deepEqual(Object.keys(rows({ password: false, twoStep: false, passkeys: null, identities: [], company: true })), ['company']);
+  // Each row's name is the one the search shows.
+  for (const row of signInSecurityRows(null)) assert.ok(settingLabel(row.key));
+  for (const row of signInRows({ identities: [] })) assert.ok(settingLabel(row.key));
 });
 
 test('Sign out everywhere else ends the others and keeps this one', async () => {
@@ -126,18 +164,16 @@ test('the sync state never says up to date while work waits', () => {
 });
 
 test('OneDrive the server keeps wins over a browser sign-in that ran out', () => {
-  const ms = (drives) => linkedAccountRows({ user: {}, identities: [{ provider: 'email' }], ms: { needsReconnect: true }, drives }).find((row) => row.key === 'microsoft');
+  const ms = (drives) => driveRows({ ms: { ranOut: true }, drives }).find((row) => row.key === 'onedrive');
   const linked = ms({ microsoft: { connected: true, email: 'me@corp.test' } });
-  assert.deepEqual([linked.state, linked.action, linked.status], ['linked', 'unlink', 'Linked as me@corp.test · OneDrive']);
+  assert.deepEqual([linked.state, linked.action, linked.line], ['on', 'disconnect', 'me@corp.test']);
   assert.equal(ms({ checking: true }).state, 'checking');
   assert.equal(ms({ failed: true }).state, 'unknown');
   assert.equal(ms({}).state, 'reconnect');
-  const jsx = read('src/components/AccountSettings.jsx');
-  assert.match(jsx, /await connectForDrive\('msgraph'\)/);
 });
 
-test('the Kal Voe row wears the company logo, drawn from its own file', () => {
-  assert.doesNotMatch(read('src/components/AccountSettings.jsx') + read('src/components/AccountSettings.css'), /account-connected-account-mark/);
+test('the Kal Voe account wears the company logo, drawn from its own file', () => {
+  assert.match(read('src/components/AccountSettings.jsx'), /<span className="kvset-person__logo"><Icon name="kalvoe"/);
   assert.match(logoKalVoe.body, /style="fill:var\(--kv-text\)"/);
   assert.ok(logoKalVoe.body.length < 2_000, 'the 23 KB tracing stays out of the app');
   // Every corner of the file's own outline is within a unit of a 720 tile of ours.

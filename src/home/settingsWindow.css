@@ -74,7 +74,7 @@
 }
 .kvset-item > svg { width: 16px; height: 16px; color: var(--kv-text-3); transition: color var(--ks-state); }
 .kvset-item__name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kvset-item__state, .kvset-item__go { display: none; }
+.kvset .kvset-item__state, .kvset .kvset-item__go { display: none; }
 @media (hover: hover) { .kvset-item:hover { background: var(--kv-raised); } }
 .kvset-item:active { background: var(--kv-pressed-2); transition: none; }
 .kvset-item[aria-current] { background: var(--kv-raised-2); color: var(--kv-text); cursor: default; }
@@ -89,7 +89,7 @@
 .kvset-title { color: var(--kv-text); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
 .kvset-title:focus { outline: none; }
 .kvset-about { margin-top: 2px; color: var(--kv-text-3); font-size: 13px; line-height: 18px; }
-.kvset-head__back, .kvset-head__find { display: none; }
+.kvset .kvset-head__back, .kvset .kvset-head__find { display: none; }
 .kvset-icon-btn {
   display: grid; place-items: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--kv-text-3);
   cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--ks-state), color var(--ks-state);
@@ -109,17 +109,17 @@
 .kvset-row {
   position: relative; display: flex; align-items: center; gap: 24px; min-height: 44px; padding: 8px 16px; scroll-margin: 24px; transition: background-color 400ms var(--ease-out);
 }
-.kvset-row + .kvset-row::before, .kvset-row + .kvset-form::before, .kvset-form + .kvset-row::before { content: ''; position: absolute; left: 16px; right: 0; top: 0; height: 1px; background: var(--kv-line); }
+.kvset-row + .kvset-row::before, .kvset-row + .kvset-form::before, .kvset-form + .kvset-row::before, .kvset-person + :is(.kvset-row, .kvset-form)::before { content: ''; position: absolute; left: 16px; right: 0; top: 0; height: 1px; background: var(--kv-line); }
 .kvset-row.has-line { min-height: 56px; }
 .kvset-words { flex: 1 1 auto; min-width: 0; }
 .kvset-name { color: var(--kv-text); font-size: 13px; line-height: 18px; font-weight: 500; overflow-wrap: anywhere; }
-.kvset-line { max-width: 440px; margin-top: 2px !important; color: var(--kv-text-3); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+.kvset-line { max-width: 460px; margin-top: 2px !important; color: var(--kv-text-3); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
 .kvset-line.is-bad { color: var(--kv-danger-text); }
 .kvset-line a, .kvset-link {
-  display: inline; margin: 0; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--ks-accent); font: inherit; text-decoration: none; cursor: pointer;
+  display: inline; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--kv-text-2); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
 }
-@media (hover: hover) { .kvset-line a:hover, .kvset-link:hover { color: var(--ks-accent-hover); text-decoration: underline; } }
-.kvset-line a:active, .kvset-link:active { color: var(--ks-accent-pressed); }
+@media (hover: hover) { .kvset-line a:hover, .kvset-link:hover { color: var(--kv-text); } }
+.kvset-line a:active, .kvset-link:active { color: var(--kv-text-3); }
 .kvset-control { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 12px; max-width: 62%; min-width: 0; }
 .kvset-state { min-width: 0; overflow: hidden; color: var(--kv-text-3); font-size: 13px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .kvset-state.is-ok { color: var(--kv-ok); }
@@ -130,7 +130,7 @@
 
 /* The setting a search found: lit once, then it fades. */
 .kvset-row.is-found { background: var(--ks-wash); transition: none; }
-.kvset .kvset-row.is-found { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 7px; }
+.kvset .kvset-row.is-found { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
 
 /* ---- controls ---- */
 .kvset-btn {
@@ -145,7 +145,8 @@
 @media (hover: hover) { .kvset-btn.is-accent:hover { background: var(--ks-accent-hover); } }
 .kvset-btn.is-accent:active { background: var(--ks-accent-pressed); }
 .kvset :is(.kvset-btn, .kvset-seg button, .kvset-switch):disabled { opacity: 0.45; cursor: not-allowed; }
-.kvset .kvset-btn:disabled { background: var(--kv-raised); }
+.kvset .kvset-btn:not(.is-accent):disabled { background: var(--kv-raised); }
+.kvset .kvset-btn.is-accent:disabled { background: var(--ks-accent); }
 .kvset .kvset-btn[aria-busy='true'] { opacity: 1; cursor: progress; }
 
 .kvset-switch { position: relative; flex: none; width: 44px; height: 28px; margin: 0 -4px 0 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -246,7 +247,7 @@ button.kvset-found:active { background: var(--kv-pressed-2); transition: none; }
 .kvset-found__where { display: block; margin-top: 1px; color: var(--kv-text-3); font-size: 12px; line-height: 16px; }
 .kvset-found__value { flex: 0 1 auto; max-width: 40%; overflow: hidden; color: var(--kv-text-3); text-overflow: ellipsis; white-space: nowrap; }
 div.kvset-found { cursor: default; }
-.kvset .kvset-found:focus-visible { outline-offset: -2px; border-radius: 7px; }
+.kvset .kvset-found:focus-visible { outline-offset: -2px; border-radius: 8px; }
 .kvset-none { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; color: var(--kv-text-2); overflow-wrap: anywhere; }
 
 /* ---- a low window on a computer ---- */
@@ -268,6 +269,8 @@ div.kvset-found { cursor: default; }
   .kvset-row { min-height: 52px; }
   .kvset-row.has-line { min-height: 60px; }
   .kvset-btn, .kvset .kvset-pick, .kvset-seg { height: 36px; }
+  .kvset-btn, .kvset-seg button { position: relative; }
+  .kvset-seg button::after, .kvset-btn::after { content: ''; position: absolute; inset: -5px 0; }
   .kvset .kvset-input { height: 40px; font-size: 16px; }
   .kvset-switch { height: 44px; }
   .kvset-switch::before { top: 12px; }
@@ -312,15 +315,15 @@ div.kvset-found { cursor: default; }
   .kvset-item[aria-current] { background: transparent; color: var(--kv-text); cursor: pointer; }
   .kvset-item[aria-current] > svg { color: var(--kv-text-2); }
   .kvset-item:active { background: var(--kv-pressed-2); }
-  .kvset-item__state { flex: 0 1 auto; display: block; max-width: 45%; overflow: hidden; color: var(--kv-text-3); font-size: 13px; line-height: 18px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+  .kvset .kvset-item__state { flex: 0 1 auto; display: block; max-width: 45%; overflow: hidden; color: var(--kv-text-3); font-size: 13px; line-height: 18px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
   .kvset-item__state.is-bad { color: var(--kv-danger-text); }
-  .kvset-item > .kvset-item__go { display: block; width: 14px; height: 14px; margin-left: -4px; color: var(--kv-text-3); }
+  .kvset .kvset-item > .kvset-item__go { display: block; width: 14px; height: 14px; margin-left: -4px; color: var(--kv-text-3); }
 
   .kvset-head {
     display: grid; grid-template-columns: 44px 1fr 44px 44px; align-items: center; min-height: 52px; border-bottom-color: var(--kv-line); background: var(--kv-panel);
     padding: env(safe-area-inset-top, 0px) calc(4px + env(safe-area-inset-right, 0px)) 0 calc(4px + env(safe-area-inset-left, 0px));
   }
-  .kvset-head__back, .kvset-head__find { display: grid; }
+  .kvset .kvset-head__back, .kvset .kvset-head__find { display: grid; }
   .kvset-head__words { min-width: 0; padding-left: 44px; text-align: center; }
   .kvset-title { overflow: hidden; font-size: 17px; line-height: 24px; letter-spacing: normal; text-overflow: ellipsis; white-space: nowrap; }
   .kvset-about { display: none; }
@@ -345,7 +348,7 @@ div.kvset-found { cursor: default; }
   .kvset-row.is-wide .kvset-seg { width: 100%; }
   .kvset-seg { height: 36px; border-radius: 8px; }
   .kvset-seg button { position: relative; padding: 0 6px; border-radius: 6px; font-size: 14px; line-height: 18px; }
-  .kvset-seg button::after, .kvset-btn::after { content: ''; position: absolute; inset: -5px 0; }
+  .kvset-seg button::after, .kvset-btn::after { content: ''; position: absolute; inset: -6px 0; }
   .kvset-btn { position: relative; min-width: 68px; height: 34px; border-radius: 8px; font-size: 13px; }
   .kvset .kvset-pick { width: auto; max-width: 180px; height: 36px; border-radius: 8px; font-size: 16px; }
   .kvset-switch { height: 44px; }
@@ -390,7 +393,7 @@ div.kvset-found { cursor: default; }
 @media (max-height: 500px) and (max-width: 700px) {
   .kvset-item { gap: 8px; padding: 0 8px; font-size: 13px; line-height: 16px; }
   .kvset-item > svg { width: 16px; height: 16px; }
-  .kvset-item__state, .kvset-item > .kvset-item__go { display: none; }
+  .kvset .kvset-item__state, .kvset .kvset-item > .kvset-item__go { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kvset :is(.kvset-side, .kvset-main, .kvset-row) { transition: none !important; }

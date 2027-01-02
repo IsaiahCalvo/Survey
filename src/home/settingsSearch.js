@@ -187,10 +187,14 @@ export function searchSettings(text, entries) {
     .sort((a, b) => b.score - a.score || a.one.at - b.one.at);
   // Far behind the best is noise, unless it has the very name.
   const top = found[0]?.score || 0;
-  const kept = found.filter(({ score }) => score >= top * 0.72 || score >= 84).map(({ one, by }) => ({ ...one.entry, by }));
+  const kept = found.filter(({ score }) => score >= top * 0.72 || score >= 84);
+  const inside = kept.filter(({ one }) => one.entry.kind !== 'elsewhere');
+  // Something outside Settings shows beside real results only when it fits as well.
+  const outside = kept.filter(({ one, score }) => one.entry.kind === 'elsewhere' && (!inside.length || score >= top * 0.9));
+  const give = ({ one, by }) => ({ ...one.entry, by });
   return {
-    results: kept.filter((one) => one.kind !== 'elsewhere').slice(0, MOST),
-    elsewhere: kept.filter((one) => one.kind === 'elsewhere').slice(0, MOST_ELSEWHERE),
+    results: inside.slice(0, MOST).map(give),
+    elsewhere: outside.slice(0, MOST_ELSEWHERE).map(give),
     typos: lost.size > 0,
   };
 }
@@ -198,8 +202,9 @@ export function searchSettings(text, entries) {
 /** Up to three names near `text`, for when nothing fits. */
 export function nearSettings(text, entries) {
   const typed = words(text).filter((word) => word.length > 2);
+  const near = (a, b) => { const many = slips(a, b, 3); return many > 3 ? 0 : 1 - many / Math.max(a.length, b.length); };
   return ready(entries)
-    .map((one) => ({ one, score: Math.max(0, ...one.names.flatMap((name) => name.words.map((word) => Math.max(0, ...typed.map((t) => 1 - slips(t, word, 3) / Math.max(t.length, word.length)))))) }))
+    .map((one) => ({ one, score: Math.max(0, ...one.names.flatMap((name) => name.words.map((word) => Math.max(0, ...typed.map((t) => near(t, word)))))) }))
     .filter(({ one, score }) => one.entry.kind !== 'elsewhere' && score >= 0.6)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)

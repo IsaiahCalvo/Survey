@@ -30,11 +30,24 @@ test('shared prompt and confirm dialog buttons get 44px touch pads', () => {
 });
 
 test('every Settings button is 44px tall on any touch screen, Delete account included', () => {
-  const css = read('src/components/AccountSettings.css');
-  const rule = css.match(/@media \(pointer: coarse\) \{\s*((?:\.account-btn-[a-z-]+,?\s*)+)\{ min-height: 44px; \}/);
-  assert.ok(rule, 'one touch rule sets the Settings buttons to 44px');
-  for (const name of ['primary', 'secondary', 'danger', 'purple', 'outline-green', 'outline-blue', 'outline-gold']) {
-    assert.match(rule[1], new RegExp(`\\.account-btn-${name}[,\\s]`), `.account-btn-${name} is 44px on touch`);
+  const css = read('src/home/settingsWindow.css');
+  const tall = (block, selector) => {
+    const rules = [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, names]) => names.split(',').some((name) => name.trim().split(' ').at(-1) === selector)).map((m) => m[2]);
+    return rules.map((rule) => Number(rule.match(/(?:^|[ ;])height: (\d+)px/)?.[1])).filter(Boolean).at(-1);
+  };
+  const pad = (block, selector) => {
+    const rule = [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, names]) => names.split(',').some((name) => name.trim() === `${selector}::after`))?.[2] || '';
+    // The pad hangs from inside the button's own border, so a 1px border takes 2 off it.
+    const edge = new RegExp(`^\\${selector} \\{[^}]*border: 1px`, 'm').test(css) ? 2 : 0;
+    const inset = Number(rule.match(/inset: (-\d+)px/)?.[1] || 0);
+    return inset ? -2 * inset - edge : 0;
+  };
+  const tablet = css.slice(css.indexOf('/* ---- a tablet: room for a finger ---- */'), css.indexOf('/* ---- a phone ---- */'));
+  const phone = css.slice(css.indexOf('/* ---- a phone ---- */'));
+  for (const [name, block] of Object.entries({ tablet, phone })) {
+    for (const selector of ['.kvset-btn', '.kvset-switch', '.kvset-icon-btn']) {
+      assert.ok(tall(block, selector) + pad(block, selector) >= 44, `${selector} on a ${name}: ${tall(block, selector)} + ${pad(block, selector)}`);
+    }
   }
 });
 

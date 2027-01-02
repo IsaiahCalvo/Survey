@@ -1,13 +1,13 @@
 // Default units (beta flag 'default-units', Drawboard PDF Pro trial audit
-// 2026-11-09). Settings > Annotations > Units: Metric makes Set page scale
+// 2026-11-09). Settings > General > Units: Metric makes Set page scale
 // start on 1:100 and a new blank document start on A4.
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { seedSheet } from './seedSheet.mjs';
-import { expect, pickMeasureTool, profileChip, signIn, test } from './helpers.mjs';
+import { expect, pickMeasureTool, profileChip, settingsSectionRow, signIn, test } from './helpers.mjs';
 import { openHomeNew } from './homeNewImport.mjs';
 
-async function openAnnotationSettings(page) {
-  const tab = page.getByRole('tab', { name: 'Annotations' });
+async function openGeneralSettings(page) {
+  const section = settingsSectionRow(page, 'General');
   const settings = page.locator('.account-settings-overlay');
   await expect(async () => {
     if (!(await settings.count())) {
@@ -15,9 +15,9 @@ async function openAnnotationSettings(page) {
       if (!(await item.count())) await profileChip(page, E2E_ACCOUNTS.owner).click({ timeout: 2_000 });
       await item.first().click({ timeout: 2_000 });
     }
-    await expect(tab).toBeVisible({ timeout: 15_000 });
+    await expect(section).toBeVisible({ timeout: 15_000 });
   }).toPass({ timeout: 45_000 });
-  await tab.click();
+  await section.click();
 }
 
 test('Metric units start the page scale on 1:100 and a new document on A4', async ({ page }) => {
@@ -29,7 +29,7 @@ test('Metric units start the page scale on 1:100 and a new document on A4', asyn
   const sheet = await seedSheet('Default units', { size: [792, 612] });
   try {
     await signIn(page, E2E_ACCOUNTS.owner);
-    await openAnnotationSettings(page);
+    await openGeneralSettings(page);
     const group = page.getByRole('radiogroup', { name: 'Units' });
     await expect(group.getByRole('radio', { name: 'Imperial' })).toHaveAttribute('aria-checked', 'true');
     await group.getByRole('radio', { name: 'Metric' }).click();
@@ -60,7 +60,7 @@ test('Metric units start the page scale on 1:100 and a new document on A4', asyn
 test('flag off: no Units row', async ({ page }) => {
   test.setTimeout(90_000);
   await signIn(page, E2E_ACCOUNTS.owner);
-  await openAnnotationSettings(page);
-  await expect(page.getByRole('radiogroup', { name: 'Shift snap angle' })).toBeVisible();
+  await openGeneralSettings(page);
+  await expect(page.getByRole('radiogroup', { name: 'Appearance' })).toBeVisible();
   await expect(page.getByRole('radiogroup', { name: 'Units' })).toHaveCount(0);
 });

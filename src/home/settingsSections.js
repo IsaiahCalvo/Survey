@@ -29,7 +29,7 @@ const SECTIONS = [
   {
     id: 'notifications', group: 1, label: 'Notifications', icon: 'bell', account: true,
     line: 'The emails we send you.',
-    words: ['spam', 'inbox', 'too many emails', 'notification settings', 'alerts', 'emails', 'email alerts', 'stop emailing me', 'unsubscribe', 'mute', 'turn off notifications', 'notify', 'notificaciones'],
+    words: ['spam', 'inbox', 'too many emails', 'emails are too much', 'too much email', 'notification settings', 'alerts', 'emails', 'email alerts', 'stop emailing me', 'unsubscribe', 'mute', 'turn off notifications', 'notify', 'notificaciones'],
   },
   {
     id: 'plan', group: 1, label: 'Plan and billing', icon: 'creditCard', account: true,
@@ -131,7 +131,7 @@ const SETTINGS = [
   { id: 'kept-here', section: 'sync', label: 'Kept on this device', account: true, words: ['no wifi', 'basement', 'sin internet', 'offline mode', 'space', 'storage', 'storage full', 'how much space', 'device full', 'what files are on this device', 'memory', 'cache', 'work offline', 'offline', 'offline files', 'available offline', 'no signal', 'no internet', 'free up space', 'free up space on my phone', 'clear cache', 'downloads', 'device storage', 'phone storage'] },
 
   // Company
-  { id: 'company-people', section: 'company', label: 'People', account: true, words: ['invite a sub', 'agregar usuario', 'subcontractor', 'permissions', 'access', 'give access', 'new person needs access', 'crew', 'seat', 'buy more seats', 'invite link', 'person', 'user', 'coworker', 'add a coworker', 'invite', 'invite people', 'invite a coworker', 'add someone', 'add user', 'add member', 'make someone an admin', 'make an admin', 'admin', 'admins', 'roles', 'remove someone', 'remove someone who quit', 'seats', 'employees'] },
+  { id: 'company-people', section: 'company', label: 'People', account: true, words: ['permission', 'invite a sub', 'agregar usuario', 'subcontractor', 'permissions', 'access', 'give access', 'new person needs access', 'crew', 'seat', 'buy more seats', 'invite link', 'person', 'user', 'coworker', 'add a coworker', 'invite', 'invite people', 'invite a coworker', 'add someone', 'add user', 'add member', 'make someone an admin', 'make an admin', 'admin', 'admins', 'roles', 'remove someone', 'remove someone who quit', 'seats', 'employees'] },
   { id: 'company-start', section: 'company', label: 'Start or join a company', account: true, words: ['set up company', 'set up a company', 'open a company', 'make a company', 'create a company', 'new company', 'start a team', 'create a team', 'join my company', 'join a team', 'accept invite', 'invites'] },
   { id: 'company-leave', section: 'company', label: 'Leave or delete the company', account: true, words: ['dont work there anymore', 'changed jobs', 'leave', 'leave company', 'leave this team', 'quit company', 'delete company', 'shut down our company', 'close company'] },
   { id: 'company-activity', section: 'company', label: 'Activity', account: true, words: ['who deleted', 'who moved', 'list of who did what', 'who did what', 'who changed', 'audit', 'audit log', 'activity log', 'who changed what', 'history of changes', 'log'] },

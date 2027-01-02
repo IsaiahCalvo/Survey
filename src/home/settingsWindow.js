@@ -65,6 +65,7 @@ export function mountSettings(root, o) {
   let shown = o.shown;
   let found = { results: [], elsewhere: [] };
   let at = -1;
+  let looking = false; // the results show; off once one is picked
   let landing = null;
   let saidTimer = 0;
 
@@ -121,7 +122,7 @@ export function mountSettings(root, o) {
         const index = sections.indexOf(one);
         return el('button', {
           type: 'button', class: 'kvset-item', 'data-section': one.id, 'aria-current': one.id === shown ? 'page' : null, tabindex: isPhone() || one.id === shown ? '0' : '-1',
-          'data-dim': Boolean(input.value.trim()) && !hits.has(one.id), 'data-col-first': index % COLUMN === 0, 'data-col-last': index % COLUMN === COLUMN - 1 || index === sections.length - 1,
+          'data-dim': looking && !hits.has(one.id), 'data-col-first': index % COLUMN === 0, 'data-col-last': index % COLUMN === COLUMN - 1 || index === sections.length - 1,
           onclick: () => { wipe(); show(one.id); },
         }, o.icon(one.icon, 16), el('span', { class: 'kvset-item__name' }, one.label), state.text ? el('span', { class: `kvset-item__state${state.bad ? ' is-bad' : ''}` }, state.text) : null, mark(o.icon('chevronRight', 14)));
       }));
@@ -131,10 +132,10 @@ export function mountSettings(root, o) {
   function mark(icon) { icon.classList.add('kvset-item__go'); return icon; }
 
   function heading() {
-    const looking = Boolean(input.value.trim()) && !isPhone();
+    const overPage = looking && !isPhone();
     const one = sections.find((each) => each.id === shown);
-    title.textContent = looking ? 'Results' : one?.label || '';
-    about.textContent = looking ? '' : one?.line || '';
+    title.textContent = overPage ? 'Results' : one?.label || '';
+    about.textContent = overPage ? '' : one?.line || '';
     about.hidden = !about.textContent;
   }
 
@@ -194,13 +195,16 @@ export function mountSettings(root, o) {
 
   function pick(one) {
     if (one.locked) { o.signIn?.(); return; }
+    // A computer shows the page in the results' place and keeps the words, so
+    // the next result is one press on the box away.
+    if (!isPhone()) { looking = false; results.hidden = true; page.hidden = false; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
     show(one.section, one.kind === 'setting' ? one.id : '');
     if (one.kind === 'section' && !isPhone()) title.focus({ preventScroll: true });
-    drawResults();
   }
 
   function drawResults() {
     const text = input.value.trim();
+    looking = Boolean(text);
     clear.hidden = !text;
     hint.hidden = Boolean(text);
     input.setAttribute('aria-expanded', String(Boolean(text)));
@@ -271,13 +275,16 @@ export function mountSettings(root, o) {
   }
 
   input.addEventListener('input', () => drawResults());
+  input.addEventListener('click', () => { if (input.value.trim() && !looking) drawResults(); });
   input.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (input.value.trim() && !looking) { event.preventDefault(); drawResults(); return; }
       if (!input.value.trim()) { if (event.key === 'ArrowDown') { event.preventDefault(); list.querySelector('[aria-current], .kvset-item')?.focus(); } return; }
       event.preventDefault();
       if (isPhone()) { if (event.key === 'ArrowDown') results.querySelector('button')?.focus(); } else choose(at + (event.key === 'ArrowDown' ? 1 : -1));
     } else if (event.key === 'Enter') {
       event.preventDefault();
+      if (input.value.trim() && !looking) { drawResults(); return; }
       const one = found.results[Math.max(0, at)];
       if (isPhone()) input.blur();
       if (one) pick(one);
@@ -303,6 +310,7 @@ export function mountSettings(root, o) {
       event.preventDefault();
       event.stopPropagation();
       view('list');
+      if (input.value.trim()) drawResults();
       input.focus();
       input.select();
     } else if (event.key === '/' && root.contains(document.activeElement) && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
@@ -314,7 +322,7 @@ export function mountSettings(root, o) {
   document.addEventListener('keydown', onKey, true);
   scroll.addEventListener('scroll', () => root.toggleAttribute('data-scrolled', scroll.scrollTop > 0), { passive: true });
   results.addEventListener('touchmove', () => { if (document.activeElement === input) input.blur(); }, { passive: true });
-  const onSize = () => { view(root.dataset.view); if (input.value) drawResults(); else { drawList(); heading(); } };
+  const onSize = () => { view(root.dataset.view); if (looking) drawResults(); else { drawList(); heading(); } };
   phoneQuery?.addEventListener?.('change', onSize);
   // The phone keyboard covers the foot of the results: leave room under them.
   const keys = globalThis.visualViewport;
@@ -338,7 +346,7 @@ export function mountSettings(root, o) {
       heading();
     },
     /** The words beside the sections may have changed. */
-    refresh: () => { if (!input.value) drawList(); },
+    refresh: () => { if (!looking) drawList(); },
     back,
     escape,
     /** Where the keyboard starts: the section on screen, never the search, so a phone shows no keyboard. */

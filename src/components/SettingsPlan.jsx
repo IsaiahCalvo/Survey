@@ -7,6 +7,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../supabaseClient';
+import { isFeatureOn } from '../featureFlags.js';
+import { makeSurveyAgentCaller } from '../agent/surveyAgentClient.js';
 import { hasPhoneStore, phoneStore, surveyPlansApi } from '../mobile/phoneStore.js';
 import PhonePlans from '../phonePlans/PhonePlans.jsx';
 import { getMyCompany } from '../services/companyService.js';
@@ -15,10 +17,9 @@ import {
   buildBillingReturnUrl, isPurchaseUiHidden, openDeferredExternalDestination, resolveSubscriptionQuery, SUBSCRIPTION_LOAD_FAILED_TEXT,
 } from '../utils/accountPlatform';
 import Icon from '../Icons';
-import ButtonGroup from './ButtonGroup.jsx';
 import StripeCheckout from './StripeCheckout';
 import UsageIndicator from './UsageIndicator';
-import { Button, Failed, Part, Row, Waiting, useSettings } from './settingsRows.jsx';
+import { Button, Failed, Part, Row, Segments, Waiting, useSettings } from './settingsRows.jsx';
 
 const SUBSCRIPTION_TIMEOUT_MS = 10_000;
 const day = (value) => new Date(value).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -79,6 +80,19 @@ function Plan({ name, price, per = '', note = '', current, recommended = false, 
       </div>
     </div>
   );
+}
+
+/** What is left of this month's AI assistant, from its own status, which holds
+ * the caps (KAL-532). Nothing while that is unknown. */
+function AgentLeft() {
+  const [left, setLeft] = useState(null);
+  useEffect(() => {
+    if (!isFeatureOn('survey-agent')) return undefined;
+    let live = true;
+    makeSurveyAgentCaller(supabase)({ action: 'status' }).then((s) => { if (live) setLeft(s?.usage_left || null); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  return left && <Row name="AI assistant" line="It starts again on the 1st." state={`${left.requests} requests, ${Math.round(Number(left.cost_share || 0) * 100)}% left`} data-agent-allowance />;
 }
 
 /** The plan in one line: what it is, and when it renews, ends or needs a card. */
@@ -215,6 +229,9 @@ export default function SettingsPlan() {
     }
   };
 
+  // The iPhone app's two ways to pay must come into sight together, so there
+  // the plans stand over the usage (KAL-1087, Apple's rule).
+  const used = <Part title="Usage" data-setting="plan-usage"><UsageIndicator /><AgentLeft /></Part>;
   if (loadingSubscription) return <Part><Waiting rows={2} label="Loading your plan…" /></Part>;
   if (subscriptionError) return <Part><Failed onRetry={() => fetchSubscription()}>{subscriptionError}</Failed></Part>;
   return (
@@ -225,15 +242,14 @@ export default function SettingsPlan() {
         </Row>
         {hasPortal && <Row id="plan-billing" line="On our payment page, at Stripe."><Button disabled={portalOpening} aria-label="Open cards and invoices" onClick={openPortal}>Open</Button></Row>}
       </Part>
-      <Part title="Usage" data-setting="plan-usage"><UsageIndicator /></Part>
+      {!phonePlans && used}
       <section className="kvset-part" aria-label="Plans">
         {!isPurchaseUiHidden() && (
           <div className="kvset-heading">
             <h3 style={{ font: 'inherit' }}>Plans</h3>
             {subscription?.tier === 'free' && (
-              <ButtonGroup
-                size="sm"
-                label="Billing period"
+              <Segments
+                aria-label="Billing period"
                 value={billingPeriod}
                 onChange={setBillingPeriod}
                 options={[{ value: 'monthly', label: 'Monthly' }, { value: 'annual', label: 'Annual, save 17%' }]}
@@ -278,6 +294,7 @@ export default function SettingsPlan() {
           </div>
         )}
       </section>
+      {phonePlans && used}
     </>
   );
 }

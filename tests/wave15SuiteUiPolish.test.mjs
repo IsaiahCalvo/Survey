@@ -49,9 +49,8 @@ test('enabled input/textarea placeholders use --text-3 (>= 4.5:1) instead of bro
   assert.match(states, /:is\(input, textarea\):not\(:disabled\):not\(\[aria-disabled='true'\]\)::placeholder\s*\{\s*color:\s*var\(--text-3\);\s*opacity:\s*1;\s*\}/);
   assert.match(states, /\.auth-form-group input:not\(:disabled\)::placeholder,\s*\.survey-hub \.templates-mobile-inline-input:not\(:disabled\)::placeholder\s*\{\s*color:\s*var\(--text-3\);\s*opacity:\s*1;\s*\}/);
 
-  const accountCss = read('src/components/AccountSettings.css');
-  assert.match(accountCss, /\.account-form-group input::placeholder\s*\{\s*color:\s*var\(--text-3\);/);
-  assert.match(accountCss, /\.account-form-group input:disabled::placeholder\s*\{\s*color:\s*var\(--text-disabled\);/);
+  // Settings' search says its own; the fields there take the rule above.
+  assert.match(read('src/home/settingsWindow.css'), /\.kvset-search__input::placeholder \{ color: var\(--kv-text-3\); opacity: 1; \}/);
 
   const templatesCss = read('src/home/TemplatesEditor.css');
   assert.match(templatesCss, /\.ed-scope \.inline-edit::placeholder\s*\{\s*color:\s*var\(--text-3\);/);

@@ -40,9 +40,12 @@ test('Settings reset link is the calm link, not an inline gold colour', () => {
   const jsx = read('src/components/SettingsPasswordForm.jsx');
   const at = jsx.indexOf('Forgot your current password? Email me a reset link');
   const button = jsx.slice(jsx.lastIndexOf('<button', at), at);
-  assert.match(button, /className="account-text-link account-text-button"/);
+  assert.match(button, /className="kvset-link"/);
   assert.doesNotMatch(button, /--accent/);
-  assert.match(rule(read('src/components/AccountSettings.css'), '.account-text-link'), /color:\s*var\(--link\);/);
+  // The suite's own grey names: this file has none that an app gives.
+  const css = read('src/home/settingsWindow.css');
+  assert.match(css.slice(css.indexOf('.kvset-line a, .kvset-link {')), /^[^}]*color: var\(--kv-text-2\);/);
+  assert.match(css, /\.kvset-link:hover \{[^}]*color: var\(--kv-text\);/);
 });
 
 test('Undo toast and storage banner links are the calm link too', () => {

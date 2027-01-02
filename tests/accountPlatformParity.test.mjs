@@ -75,24 +75,28 @@ test('subscription timeout settles stalled requests', async () => {
 test('account settings wires real deletion, unlink, truthful email status, retry, and billing return', () => {
   const auth = read('src/contexts/AuthContext.jsx');
   const settings = read('src/components/AccountSettings.jsx');
+  const security = read('src/components/SettingsSecurity.jsx');
+  const plan = read('src/components/SettingsPlan.jsx');
   const checkout = read('src/components/StripeCheckout.jsx');
   assert.match(auth, /unlinkOAuthProvider\(\{/);
   assert.match(auth, /requestAccountDeletion\(supabase\.functions\)/);
   assert.match(settings, /await deleteAccount\(\)/);
-  assert.match(settings, /await unlinkIdentityAccount\(identity\)/);
-  assert.doesNotMatch(settings, /\? signOut : signInWithGoogle/);
-  assert.match(settings, /notificationSent[\s\S]*A confirmation email has been sent/);
-  assert.match(settings, /subscriptionError[\s\S]*Try again/);
-  assert.match(settings, /buildBillingReturnUrl\(\)/);
+  assert.match(security, /await unlinkIdentityAccount\(identity\)/);
+  assert.doesNotMatch(security, /signInWithGoogle/);
+  // The words claim a mail only when the server took the request.
+  for (const page of [settings, read('src/components/SettingsPasswordForm.jsx')]) assert.match(page, /told \? ' A confirmation email has been sent\.' : ''/);
+  assert.match(plan, /subscriptionError\) return <Part><Failed onRetry=\{\(\) => fetchSubscription\(\)\}>/);
+  assert.match(read('src/components/settingsRows.jsx'), /<Button onClick=\{onRetry\}>Try again<\/Button>/);
+  assert.match(plan, /buildBillingReturnUrl\(\)/);
   assert.match(checkout, /returnUrl: buildBillingReturnUrl\(\)/);
   // 2026-08-20: checkout/portal now claim the tab at click time and steer it
   // when the session URL arrives (popup rules block a late window.open).
   // The invariant is unchanged: the Stripe URL must reach the deferred tab.
   assert.match(checkout, /openDeferredExternalDestination\(\)/);
   assert.match(checkout, /tab\.navigate\(data\.url\)/);
-  assert.match(settings, /openDeferredExternalDestination\(\)/);
-  assert.match(settings, /tab\.navigate\(data\.url\)/);
-  assert.doesNotMatch(settings, /support@yourcompany\.com/);
+  assert.match(plan, /openDeferredExternalDestination\(\)/);
+  assert.match(plan, /tab\.navigate\(data\.url\)/);
+  assert.doesNotMatch(plan, /support@yourcompany\.com/);
 });
 
 test('delete-account function verifies caller and performs retry-safe ordered deletion', () => {

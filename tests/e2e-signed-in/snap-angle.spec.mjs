@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
-import { adminClient, expect, profileChip, signIn, test } from './helpers.mjs';
+import { adminClient, expect, profileChip, settingsSectionRow, signIn, test } from './helpers.mjs';
 
 // Each test gets its own copy of the sample PDF, so lines left by a failed
 // run never sit where the next run presses.
@@ -79,7 +79,7 @@ async function drawShiftLine(page, degrees, row = 0) {
 }
 
 async function openAnnotationSettings(page) {
-  const tab = page.getByRole('tab', { name: 'Annotations' });
+  const section = settingsSectionRow(page, 'Annotations');
   const settings = page.locator('.account-settings-overlay');
   // Open the account menu and pick Settings, again if the menu shut before
   // the pick landed. Never while Settings is already coming up: it loads its
@@ -92,16 +92,16 @@ async function openAnnotationSettings(page) {
       if (!(await item.count())) await profileChip(page, E2E_ACCOUNTS.owner).click({ timeout: 2_000 });
       await item.first().click({ timeout: 2_000 });
     }
-    await expect(tab).toBeVisible({ timeout: 15_000 });
+    await expect(section).toBeVisible({ timeout: 15_000 });
   }).toPass({ timeout: 45_000 });
   await expect(page.locator('.profile-menu-popup:not([data-motion-state="closing"])'), 'no account menu is left open under Settings').toHaveCount(0);
-  await tab.click();
+  await section.click();
 }
 
 async function pickSnapAngle(page, degrees) {
   await page.locator('.tab-bar').getByText('Home', { exact: true }).first().click();
   await openAnnotationSettings(page);
-  const group = page.getByRole('radiogroup', { name: 'Shift snap angle' });
+  const group = page.getByRole('radiogroup', { name: 'Shift angle' });
   await expect(group).toBeVisible();
   await group.getByRole('radio', { name: `${degrees} degrees` }).click();
   await expect(group.getByRole('radio', { name: `${degrees} degrees` })).toHaveAttribute('aria-checked', 'true');
@@ -115,7 +115,7 @@ test('Shift snaps lines to 15° by default, and Settings switches it to 45° or 
     await signIn(page, E2E_ACCOUNTS.owner);
     // Default before any choice: 15°.
     await openAnnotationSettings(page);
-    await expect(page.getByRole('radiogroup', { name: 'Shift snap angle' }).getByRole('radio', { name: '15 degrees' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('radiogroup', { name: 'Shift angle' }).getByRole('radio', { name: '15 degrees' })).toHaveAttribute('aria-checked', 'true');
     await page.keyboard.press('Escape');
 
     await openDocument(page, doc.name);

@@ -24,16 +24,22 @@
   animation: sv-dialog-in var(--motion-dialog) var(--ease-out); /* shared dialog enter (motion.css) */
 }
 
-.kvset .kvset-select.value-select {
+.kvset .kvset-select .chrome-pill {
+  box-sizing: border-box;
   height: 28px;
+  min-height: 0;
+  padding: 0 8px 0 12px;
   border: 1px solid var(--kv-line-strong);
+  box-shadow: none;
   border-radius: 6px;
   background: var(--kv-raised);
   color: var(--kv-text);
   font-size: 12px;
   font-weight: 500;
 }
-@media (pointer: coarse) { .kvset .kvset-select.value-select { height: 36px; } }
+@media (pointer: coarse) { .kvset .kvset-select .chrome-pill { height: 36px; } }
+/* A finger gets 44px on the reset link; the margin gives back the room it adds. */
+@media (pointer: coarse) { .kvset-form > .kvset-link { min-height: 44px; margin: -8px 0; } }
 
 .kvset .crash-reports-list {
   list-style: none;
