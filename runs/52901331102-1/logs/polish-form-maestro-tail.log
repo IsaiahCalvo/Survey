@@ -1,0 +1,319 @@
+04:58:45.812 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: /Users/runner/work/_temp/ios-sim-out/maestro/polish-form/debug
+04:58:45.832 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+04:58:45.832 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.14.0
+04:58:45.837 [ INFO] MAESTRO.logSystemInfo: CI: github
+04:58:45.837 [ INFO] MAESTRO.logSystemInfo: OS Name: Mac OS X
+04:58:45.837 [ INFO] MAESTRO.logSystemInfo: OS Version: 15.8.3
+04:58:45.838 [ INFO] MAESTRO.logSystemInfo: Architecture: aarch64
+04:58:45.838 [ INFO] MAESTRO.logSystemInfo: Java Version: 17
+04:58:46.286 [ INFO] MAESTRO.logSystemInfo: Xcode Version: 16.4
+04:58:46.398 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+04:58:46.451 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+04:58:46.451 [ INFO] MAESTRO.logSystemInfo: ---------------------
+04:59:04.690 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device DB4EC507-E6BE-4837-81FA-50DBDAD31C12 using port 54906 with execution plan ExecutionPlan(flowsToRun=[/Users/runner/work/Survey/Survey/.github/ios-sim/flows/polish-form.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=null), ios=IOSConfiguration(disableAnimations=null, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+04:59:10.251 [TRACE] ios.xctest.XCTestIOSDevice.open: Opening a connection
+04:59:10.251 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: Restarting XCTest Runner (uninstalling, installing and starting)
+04:59:10.253 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:10.260 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:10.260 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: XCTest Runner uninstalled, will install and start it
+04:59:10.261 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: start()
+04:59:10.261 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Start] Install XCUITest runner on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:10.261 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:10.262 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:10.262 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing build products
+04:59:10.426 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing build products
+04:59:10.426 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-iosUITests-Runner app
+04:59:11.018 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-iosUITests-Runner app
+04:59:11.018 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-ios app
+04:59:11.049 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-ios app
+04:59:11.050 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: Installing driver with xcodebuild
+04:59:11.052 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Start] Running XcUITest with `xcodebuild test-without-building` with 54906 and config: IOSDriverConfig(prebuiltRunner=false, sourceDirectory=driver-iPhoneSimulator, context=CLI, snapshotKeyHonorModalViews=null)
+04:59:11.055 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcodebuild, test-without-building, -xctestrun, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/DB4EC507-E6BE-4837-81FA-50DBDAD31C121355014515753668173/maestro-driver-ios-config.xctestrun, -destination, id=DB4EC507-E6BE-4837-81FA-50DBDAD31C12, -derivedDataPath, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/maestro_xctestrunner_xcodebuild_output5105073091946504246] with {TEST_RUNNER_PORT=54906}
+04:59:11.067 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Done] Running XcUITest with `xcodebuild test-without-building`
+04:59:11.068 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Done] Install XCUITest runner on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:11.068 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:11.069 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:11.718 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:11.721 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:12.342 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:12.344 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:12.912 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:12.938 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:13.545 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:13.548 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:14.192 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:14.194 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:14.844 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:14.873 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:15.411 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:15.413 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:16.053 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:16.055 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:16.703 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:16.706 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:17.354 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:17.355 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:17.859 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:17.861 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:18.485 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:18.486 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:19.143 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:19.146 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:19.821 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:19.822 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:20.438 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:20.440 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:21.084 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:21.086 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:21.604 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:21.607 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:22.253 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:22.256 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:22.911 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:22.944 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:23.585 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:23.587 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:24.240 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:24.243 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:24.825 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:24.842 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:25.349 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:25.354 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:25.992 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:25.994 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:26.645 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:26.647 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:27.273 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:27.275 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:27.925 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:27.929 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:28.572 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:28.583 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:29.232 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:29.254 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:29.900 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:29.902 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:30.561 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:30.564 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:31.250 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:31.251 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:31.891 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:31.897 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:32.551 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:32.555 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:33.118 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:33.121 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:33.776 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:33.783 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:34.400 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:34.402 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:35.002 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:35.005 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:35.679 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:35.701 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:36.341 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:36.344 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:36.859 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:36.863 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:37.497 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:37.505 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:38.173 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:38.178 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:38.757 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:38.761 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:39.452 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:39.455 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:39.964 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:39.990 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:40.537 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:40.544 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:41.189 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:41.190 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:41.802 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:41.804 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:42.455 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:42.457 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:43.099 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:43.103 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:43.751 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:43.752 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:44.403 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:44.430 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:45.079 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:45.082 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:45.726 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:45.729 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:46.363 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:46.367 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:47.015 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:47.019 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:47.631 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:47.635 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:48.262 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:48.284 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:48.930 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:48.932 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:49.604 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:49.618 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:50.267 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:50.270 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:50.915 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:50.917 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:51.562 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:51.564 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:52.230 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:52.238 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:52.872 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:52.874 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:53.556 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:53.558 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:54.170 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:54.172 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+04:59:54.931 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+04:59:58.953 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:00.508 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:01.520 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:02.284 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:02.314 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:02.967 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:02.968 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:03.614 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:03.616 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:04.241 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:04.242 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:04.915 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:04.922 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:05.531 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:05.532 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:06.182 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:06.187 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:06.836 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:06.848 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:07.356 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:07.357 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:08.208 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:08.209 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:08.970 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:09.103 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:09.841 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:10.007 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:10.686 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:10.929 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:11.590 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:11.671 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:12.298 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:12.478 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:13.367 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:13.728 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:14.449 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:14.534 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:15.168 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:15.176 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:15.714 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:15.718 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:16.253 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:16.261 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:16.882 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:16.886 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:17.541 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:17.544 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:18.194 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:18.197 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:18.847 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:18.852 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:19.495 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:19.498 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:54906
+05:00:20.042 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:20.097 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Done] Perform XCUITest driver status check on DB4EC507-E6BE-4837-81FA-50DBDAD31C12
+05:00:20.572 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow polish-form
+05:00:20.660 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+05:00:21.314 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=IOS, widthPixels=1179, heightPixels=2556, widthGrid=393, heightGrid=852)
+05:00:21.708 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+05:00:21.718 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+05:00:21.720 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+05:00:21.721 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+05:00:21.722 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open ${HOME_URL} RUNNING
+05:00:25.013 [ INFO] maestro.Maestro.openLink: Opening link http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo for app: com.apple.mobilesafari with autoVerify config as false
+05:00:25.018 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcrun, simctl, openurl, DB4EC507-E6BE-4837-81FA-50DBDAD31C12, http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo] with {}
+05:00:25.922 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+05:00:30.841 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open ${HOME_URL} COMPLETED
+05:00:30.850 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Welcome back" is visible RUNNING
+05:00:50.011 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Welcome back" is visible COMPLETED
+05:00:50.024 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "you@example.com" RUNNING
+05:00:50.399 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Email, title=, value=you@example.com, text=you@example.com, hintText=you@example.com, resource-id=, bounds=[20,162][373,206], enabled=true, focused=false, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=20, y=162, width=353, height=44))
+05:00:50.401 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+05:00:51.192 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via trusted pre-wait hierarchy (null settle, no recent scroll)
+05:00:52.504 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (196, 184) using hierarchy based logic for wait
+05:00:52.623 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+05:00:52.624 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:00:59.045 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+05:01:04.727 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+05:01:04.778 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "you@example.com" COMPLETED
+05:01:04.787 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+05:01:04.830 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 3000
+05:01:04.884 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+05:01:04.995 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:01:13.509 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+05:01:13.838 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:06.335 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+05:02:06.354 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-01-email RUNNING
+05:02:06.408 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:02:06.409 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:07.161 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-01-email COMPLETED
+05:02:07.163 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on Below "Forgot password.*", Index: 0 RUNNING
+05:02:10.147 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Password, title=, value=, text=, hintText=, resource-id=, bounds=[20,223][263,241], enabled=true, focused=false, selected=false, checked=false}, children=[TreeNode(attributes={accessibilityText=Password, title=, value=Password, text=Password, hintText=, resource-id=, bounds=[20,224][77,240], enabled=true, focused=false, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=false, checked=false, selected=false)], clickable=null, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=20, y=223, width=243, height=18))
+05:02:10.162 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+05:02:10.742 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via trusted pre-wait hierarchy (null settle, no recent scroll)
+05:02:10.751 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (141, 232) using hierarchy based logic for wait
+05:02:10.752 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+05:02:10.752 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:11.805 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+05:02:16.256 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+05:02:16.274 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on Below "Forgot password.*", Index: 0 COMPLETED
+05:02:16.275 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+05:02:16.280 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 3000
+05:02:16.280 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+05:02:16.280 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:16.716 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+05:02:16.718 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:20.887 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+05:02:20.888 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-02-password RUNNING
+05:02:20.905 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:02:20.906 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:21.526 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-02-password COMPLETED
+05:02:21.527 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that (Optional) "never shown, a plain wait" is visible RUNNING
+05:02:28.118 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Assertion is false: "never shown, a plain wait" is visible
+05:02:29.719 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:02:29.720 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:30.002 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that (Optional) "never shown, a plain wait" is visible WARNED
+05:02:30.003 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "you@example.com" RUNNING
+05:02:30.390 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Email, title=, value=you@example.com, text=you@example.com, hintText=you@example.com, resource-id=, bounds=[20,162][373,206], enabled=true, focused=false, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=20, y=162, width=353, height=44))
+05:02:30.432 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+05:02:32.673 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via trusted pre-wait hierarchy (null settle, no recent scroll)
+05:02:32.740 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (196, 184) using hierarchy based logic for wait
+05:02:32.793 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+05:02:32.793 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:34.126 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+05:02:35.580 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+05:02:35.584 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "you@example.com" COMPLETED
+05:02:35.584 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that (Optional) "never shown, a plain wait" is visible RUNNING
+05:02:42.832 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Assertion is false: "never shown, a plain wait" is visible
+05:02:43.750 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:02:43.754 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:44.101 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that (Optional) "never shown, a plain wait" is visible WARNED
+05:02:44.103 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on point (24%,57%) RUNNING
+05:02:44.239 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (94, 485) using hierarchy based logic for wait
+05:02:44.802 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+05:02:44.802 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:47.225 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+05:02:47.710 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+05:02:47.713 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on point (24%,57%) COMPLETED
+05:02:47.715 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that (Optional) "never shown, a plain wait" is visible RUNNING
+05:02:55.185 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Assertion is false: "never shown, a plain wait" is visible
+05:02:55.902 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:02:55.904 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:56.175 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that (Optional) "never shown, a plain wait" is visible WARNED
+05:02:56.176 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-02b-next-arrow RUNNING
+05:02:56.177 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+05:02:56.178 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+05:02:56.408 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-02b-next-arrow COMPLETED

@@ -1,0 +1,43 @@
+02:13:44.966 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:44.967 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:45.395 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:46.088 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:46.712 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:47.331 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:47.973 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:48.621 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:49.224 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:49.823 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:50.442 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:51.092 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:51.927 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:52.660 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:53.179 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:53.833 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:54.351 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:54.872 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:55.503 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on C9896DD0-94B3-4B9E-BE4F-B0D56DB002C9, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:53174
+02:13:56.513 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+02:13:56.516 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+02:13:56.518 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+02:13:56.518 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+02:13:56.519 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open ${HOME_URL} RUNNING
+02:14:00.346 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open ${HOME_URL} COMPLETED
+02:14:00.402 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Continue without an account|Try a sample drawing|.*Sample floor plan.*" is visible RUNNING
+02:14:06.840 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Continue without an account|Try a sample drawing|.*Sample floor plan.*" is visible COMPLETED
+02:14:06.843 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Continue without an account" is visible RUNNING
+02:14:08.270 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Continue without an account" is visible SKIPPED
+02:14:08.270 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Try a sample drawing|.*Sample floor plan.*" RUNNING
+02:14:14.961 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Try a sample drawing|.*Sample floor plan.*" COMPLETED
+02:14:14.962 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Insert" is visible RUNNING
+02:14:15.222 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Insert" is visible COMPLETED
+02:14:15.223 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 6000 ms RUNNING
+02:14:16.322 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 6000 ms COMPLETED
+02:14:16.322 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Insert" RUNNING
+02:14:17.984 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Insert" COMPLETED
+02:14:17.985 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Stamp" RUNNING
+02:14:19.452 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Stamp" COMPLETED
+02:14:19.452 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+02:14:20.013 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+02:14:20.016 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-08-stamp-card RUNNING
+02:14:20.133 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-08-stamp-card COMPLETED

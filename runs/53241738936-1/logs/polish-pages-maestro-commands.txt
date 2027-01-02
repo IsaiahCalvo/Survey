@@ -1,0 +1,89 @@
+03:43:59.133 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:43:59.137 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:43:59.690 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:00.334 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:00.977 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:01.622 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:02.277 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:02.923 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:03.583 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:04.229 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:04.880 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:05.523 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:06.178 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:06.847 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:07.502 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:08.155 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:08.729 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:09.381 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:10.037 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:10.649 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:11.286 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:11.939 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:12.563 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:13.182 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:13.850 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:14.450 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:15.104 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:15.735 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:16.741 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:17.442 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:18.091 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:18.713 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:19.362 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:20.013 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:20.686 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:21.340 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:22.032 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:22.686 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:23.364 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:23.988 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:24.636 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:25.273 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:25.987 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:26.656 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:27.316 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:28.032 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:28.667 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on CD108FC7-4807-45DF-BEB1-E438827D258E, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:63769
+03:44:31.195 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+03:44:31.204 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+03:44:31.207 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+03:44:31.209 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+03:44:31.210 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open ${PAGES_URL} RUNNING
+03:44:41.002 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open ${PAGES_URL} COMPLETED
+03:44:41.011 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Continue without an account|Insert" is visible RUNNING
+03:45:18.772 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Continue without an account|Insert" is visible COMPLETED
+03:45:18.785 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Continue without an account" is visible RUNNING
+03:45:19.922 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Continue without an account" is visible SKIPPED
+03:45:19.922 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Insert" is visible RUNNING
+03:45:20.402 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Insert" is visible COMPLETED
+03:45:20.404 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 6000 ms RUNNING
+03:45:59.436 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 6000 ms COMPLETED
+03:45:59.443 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Pan" RUNNING
+03:46:03.625 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Pan" COMPLETED
+03:46:03.654 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Swipe from (60%,70%) to (60%,45%) in 120 ms RUNNING
+03:46:07.417 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Swipe from (60%,70%) to (60%,45%) in 120 ms COMPLETED
+03:46:07.418 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+03:46:10.192 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+03:46:10.196 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-09-flicked RUNNING
+03:46:10.410 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-09-flicked COMPLETED
+03:46:10.410 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Text" RUNNING
+03:46:14.250 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Text" COMPLETED
+03:46:14.251 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Swipe from (35%,72%) to (80%,76%) in 400 ms RUNNING
+03:46:20.414 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Swipe from (35%,72%) to (80%,76%) in 400 ms COMPLETED
+03:46:20.417 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 4000 ms RUNNING
+03:46:23.970 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 4000 ms COMPLETED
+03:46:23.971 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that (Optional) "never shown, a plain wait" is visible RUNNING
+03:46:32.084 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that (Optional) "never shown, a plain wait" is visible WARNED
+03:46:32.084 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-10-keyboard-up RUNNING
+03:46:32.349 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-10-keyboard-up COMPLETED
+03:46:32.379 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Input text Low on the page RUNNING
+03:46:34.400 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Input text Low on the page COMPLETED
+03:46:34.401 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-11-typed RUNNING
+03:46:34.626 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-11-typed COMPLETED
+03:46:34.626 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Pan" RUNNING
+03:46:40.140 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Pan" COMPLETED
+03:46:40.140 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 4000 ms RUNNING
+03:46:42.722 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 4000 ms COMPLETED
+03:46:42.724 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-12-keyboard-down RUNNING
+03:46:42.925 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-12-keyboard-down COMPLETED

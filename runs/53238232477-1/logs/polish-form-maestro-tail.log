@@ -1,0 +1,400 @@
+03:04:09.605 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Start] Install XCUITest runner on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:09.606 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:09.610 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:09.612 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing build products
+03:04:09.819 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing build products
+03:04:09.819 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-iosUITests-Runner app
+03:04:11.037 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-iosUITests-Runner app
+03:04:11.038 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-ios app
+03:04:11.065 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-ios app
+03:04:11.067 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: Installing driver with xcodebuild
+03:04:11.070 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Start] Running XcUITest with `xcodebuild test-without-building` with 52460 and config: IOSDriverConfig(prebuiltRunner=false, sourceDirectory=driver-iPhoneSimulator, context=CLI, snapshotKeyHonorModalViews=null)
+03:04:11.073 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcodebuild, test-without-building, -xctestrun, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/F56F81A1-B1AD-43F6-B4A6-B583E9635C3018106408365383899963/maestro-driver-ios-config.xctestrun, -destination, id=F56F81A1-B1AD-43F6-B4A6-B583E9635C30, -derivedDataPath, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/maestro_xctestrunner_xcodebuild_output10396667052266150677] with {TEST_RUNNER_PORT=52460}
+03:04:11.086 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Done] Running XcUITest with `xcodebuild test-without-building`
+03:04:11.086 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Done] Install XCUITest runner on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:11.086 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:11.087 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:11.721 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:11.724 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:12.366 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:12.390 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:13.031 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:13.034 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:13.667 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:13.684 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:14.332 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:14.334 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:14.976 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:14.978 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:15.564 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:15.567 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:16.204 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:16.208 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:16.853 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:16.856 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:17.486 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:17.488 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:18.102 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:18.107 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:18.773 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:18.783 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:19.360 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:19.362 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:19.984 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:19.994 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:20.639 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:20.643 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:21.270 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:21.272 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:21.903 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:21.905 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:22.515 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:22.517 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:23.159 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:23.163 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:23.805 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:23.835 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:24.482 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:24.484 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:25.133 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:25.136 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:25.766 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:25.769 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:26.407 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:26.409 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:26.980 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:26.982 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:27.656 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:27.659 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:28.160 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:28.161 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:28.782 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:28.785 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:29.482 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:29.485 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:30.116 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:30.123 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:30.863 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:30.924 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:31.522 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:31.523 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:32.172 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:32.197 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:32.705 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:32.708 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:33.354 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:33.357 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:34.006 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:34.007 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:34.619 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:34.621 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:35.268 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:35.295 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:35.992 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:36.052 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:36.704 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:36.709 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:37.297 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:38.172 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:38.811 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:38.813 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:39.400 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:39.417 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:40.047 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:40.050 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:40.697 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:40.701 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:41.361 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:41.363 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:42.002 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:42.009 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:42.658 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:42.668 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:43.378 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:43.400 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:44.083 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:44.147 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:44.845 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:44.850 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:45.513 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:45.515 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:46.108 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:46.114 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:46.751 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:46.760 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:47.451 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:47.452 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:48.092 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:48.103 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:48.751 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:48.758 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:49.383 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:49.387 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:50.030 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:50.041 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:50.689 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:50.695 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:51.271 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:51.274 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:51.947 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:52.386 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:52.960 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:53.123 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:53.859 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:54.275 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:54.930 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:55.010 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:55.830 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:56.161 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:56.812 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:56.813 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:57.449 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:57.453 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:58.097 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:58.099 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:58.761 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:58.765 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:59.271 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:59.303 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:04:59.966 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:04:59.971 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:00.629 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:00.648 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:01.255 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:01.256 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:01.902 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:01.909 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:02.522 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:02.525 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:03.181 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:03.182 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:03.833 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:03.835 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:04.451 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:04.454 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:05.089 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:05.090 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:05.746 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:05.747 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:06.390 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:06.391 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:06.997 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:06.999 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:07.584 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:07.586 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:08.233 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:08.234 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:08.885 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:08.897 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:09.564 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:09.566 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:10.218 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:10.219 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:10.853 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:10.860 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:11.510 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:11.513 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:12.160 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:12.166 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:12.811 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:12.812 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:13.460 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:13.465 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:14.115 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:14.117 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:14.723 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:14.724 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:15.371 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:15.373 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:15.995 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:16.003 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:16.525 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:16.526 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:17.174 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:17.177 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:17.819 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:17.820 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:18.459 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:18.461 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:19.113 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:19.114 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:19.692 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:19.695 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:20.290 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:20.296 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:20.964 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:20.965 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:21.595 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:21.603 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:22.186 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:22.187 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:22.808 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:22.814 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:23.457 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:23.459 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:24.097 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:24.097 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:24.738 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:24.740 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:25.388 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:25.390 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:26.032 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:26.033 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:26.730 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:26.733 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:27.390 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:27.392 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:28.014 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:28.015 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:28.535 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:28.536 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:29.147 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:29.155 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:29.797 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:29.799 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:30.425 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:30.426 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:31.065 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:31.069 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:31.699 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:31.709 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:32.359 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:32.421 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:33.010 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:33.013 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:33.695 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:33.714 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:34.369 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:34.371 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:35.609 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:35.777 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:36.428 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:36.511 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:37.163 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:37.325 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:37.897 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:37.976 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:38.631 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:38.873 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:39.540 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:39.546 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:40.254 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:40.442 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:41.168 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:41.282 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:41.929 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:42.013 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:42.751 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:42.772 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:43.306 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:43.307 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:43.908 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:43.911 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:44.615 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:44.619 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:45.268 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:45.270 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:45.921 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:45.922 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:46.569 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:46.572 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:47.211 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:47.213 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52460
+03:05:47.856 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:48.104 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Done] Perform XCUITest driver status check on F56F81A1-B1AD-43F6-B4A6-B583E9635C30
+03:05:48.933 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow polish-form
+03:05:48.987 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+03:05:49.874 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=IOS, widthPixels=1179, heightPixels=2556, widthGrid=393, heightGrid=852)
+03:05:50.509 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+03:05:50.544 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+03:05:50.547 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+03:05:50.557 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+03:05:50.560 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open ${HOME_URL} RUNNING
+03:05:55.954 [ INFO] maestro.Maestro.openLink: Opening link http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo for app: com.apple.mobilesafari with autoVerify config as false
+03:05:55.958 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcrun, simctl, openurl, F56F81A1-B1AD-43F6-B4A6-B583E9635C30, http://127.0.0.1:5173/mobile?mobileNav=tabs&nativeShell=expo] with {}
+03:06:04.307 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+03:06:05.547 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open ${HOME_URL} COMPLETED
+03:06:05.556 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Welcome back" is visible RUNNING
+03:06:42.616 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Welcome back" is visible COMPLETED
+03:06:42.637 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "you@example.com" RUNNING
+03:06:44.257 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Email, title=, value=you@example.com, text=you@example.com, hintText=you@example.com, resource-id=, bounds=[20,162][373,206], enabled=true, focused=false, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=20, y=162, width=353, height=44))
+03:06:44.361 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+03:06:45.243 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via trusted pre-wait hierarchy (null settle, no recent scroll)
+03:06:45.527 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (196, 184) using hierarchy based logic for wait
+03:06:46.501 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+03:06:46.506 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:08.736 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+03:07:17.711 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+03:07:18.072 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "you@example.com" COMPLETED
+03:07:18.205 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+03:07:18.633 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 3000
+03:07:18.664 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+03:07:18.668 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:21.336 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+03:07:21.336 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:37.754 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+03:07:37.760 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-01-email RUNNING
+03:07:37.780 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+03:07:37.783 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:38.098 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-01-email COMPLETED
+03:07:38.100 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on Below "Forgot password.*", Index: 0 RUNNING
+03:07:39.269 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Password, title=, value=, text=, hintText=, resource-id=, bounds=[20,223][263,241], enabled=true, focused=false, selected=false, checked=false}, children=[TreeNode(attributes={accessibilityText=Password, title=, value=Password, text=Password, hintText=, resource-id=, bounds=[20,224][77,240], enabled=true, focused=false, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=false, checked=false, selected=false)], clickable=null, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=20, y=223, width=243, height=18))
+03:07:39.271 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+03:07:40.576 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via trusted pre-wait hierarchy (null settle, no recent scroll)
+03:07:40.584 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (141, 232) using hierarchy based logic for wait
+03:07:40.588 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+03:07:40.589 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:41.483 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+03:07:42.826 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+03:07:42.920 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on Below "Forgot password.*", Index: 0 COMPLETED
+03:07:42.921 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+03:07:42.949 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 3000
+03:07:42.957 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+03:07:42.985 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:43.407 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+03:07:43.407 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:44.703 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+03:07:44.704 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:44.998 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+03:07:44.998 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:47.059 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+03:07:47.061 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-02-password RUNNING
+03:07:47.065 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+03:07:47.106 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:47.328 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-02-password COMPLETED
+03:07:47.329 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that (Optional) "never shown, a plain wait" is visible RUNNING
+03:07:53.985 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Assertion is false: "never shown, a plain wait" is visible
+03:07:54.658 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+03:07:54.661 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:54.870 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that (Optional) "never shown, a plain wait" is visible WARNED
+03:07:54.871 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "you@example.com" RUNNING
+03:07:55.275 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Email, title=, value=you@example.com, text=you@example.com, hintText=you@example.com, resource-id=, bounds=[20,162][373,206], enabled=true, focused=false, selected=false, checked=false}, children=[], clickable=null, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=20, y=162, width=353, height=44))
+03:07:55.276 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+03:07:56.327 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tap aimed via trusted pre-wait hierarchy (null settle, no recent scroll)
+03:07:56.328 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (196, 184) using hierarchy based logic for wait
+03:07:56.329 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+03:07:56.329 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:07:57.265 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+03:07:57.653 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+03:07:57.655 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "you@example.com" COMPLETED
+03:07:57.656 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that (Optional) "never shown, a plain wait" is visible RUNNING
+03:08:05.165 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Assertion is false: "never shown, a plain wait" is visible
+03:08:05.654 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+03:08:05.655 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:08:05.883 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that (Optional) "never shown, a plain wait" is visible WARNED
+03:08:05.885 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on point (24%,57%) RUNNING
+03:08:05.969 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Try tapping at (94, 485) using hierarchy based logic for wait
+03:08:06.434 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+03:08:06.434 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:08:08.758 [ INFO] device.IOSDevice.invoke-F9mIFpk: Waiting for animation to end with timeout 3000
+03:08:10.338 [ INFO] maestro.Maestro.screenshotBasedTap-ogj28Uc: Something have changed in the UI judging by view hierarchy. Proceed.
+03:08:10.340 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on point (24%,57%) COMPLETED
+03:08:10.340 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that (Optional) "never shown, a plain wait" is visible RUNNING
+03:08:17.555 [ INFO] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandWarned: Assertion is false: "never shown, a plain wait" is visible
+03:08:17.992 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+03:08:17.993 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:08:18.260 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that (Optional) "never shown, a plain wait" is visible WARNED
+03:08:18.336 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Take screenshot polish-02b-next-arrow RUNNING
+03:08:18.341 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+03:08:18.351 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:08:18.512 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Take screenshot polish-02b-next-arrow COMPLETED

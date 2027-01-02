@@ -1,0 +1,49 @@
+05:58:47.275 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: /Users/runner/work/_temp/ios-sim-out/maestro/polish-form/debug
+05:58:47.278 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+05:58:47.278 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.14.0
+05:58:47.279 [ INFO] MAESTRO.logSystemInfo: CI: github
+05:58:47.279 [ INFO] MAESTRO.logSystemInfo: OS Name: Mac OS X
+05:58:47.279 [ INFO] MAESTRO.logSystemInfo: OS Version: 15.8.3
+05:58:47.279 [ INFO] MAESTRO.logSystemInfo: Architecture: aarch64
+05:58:47.280 [ INFO] MAESTRO.logSystemInfo: Java Version: 17
+05:58:47.577 [ INFO] MAESTRO.logSystemInfo: Xcode Version: 16.4
+05:58:47.633 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+05:58:47.673 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+05:58:47.676 [ INFO] MAESTRO.logSystemInfo: ---------------------
+05:59:05.174 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device 587BCFA9-6DF8-4C14-8912-1352B5E467F8 using port 51760 with execution plan ExecutionPlan(flowsToRun=[/Users/runner/work/Survey/Survey/.github/ios-sim/flows/polish-form.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=null), ios=IOSConfiguration(disableAnimations=null, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+05:59:10.452 [TRACE] ios.xctest.XCTestIOSDevice.open: Opening a connection
+05:59:10.452 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: Restarting XCTest Runner (uninstalling, installing and starting)
+05:59:10.455 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:10.464 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:51760
+05:59:10.465 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: XCTest Runner uninstalled, will install and start it
+05:59:10.465 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: start()
+05:59:10.466 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Start] Install XCUITest runner on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:10.466 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:10.468 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:51760
+05:59:10.468 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing build products
+05:59:10.680 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing build products
+05:59:10.680 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-iosUITests-Runner app
+05:59:12.328 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-iosUITests-Runner app
+05:59:12.328 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-ios app
+05:59:12.457 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-ios app
+05:59:12.459 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: Installing driver with xcodebuild
+05:59:12.464 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Start] Running XcUITest with `xcodebuild test-without-building` with 51760 and config: IOSDriverConfig(prebuiltRunner=false, sourceDirectory=driver-iPhoneSimulator, context=CLI, snapshotKeyHonorModalViews=null)
+05:59:12.469 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcodebuild, test-without-building, -xctestrun, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/587BCFA9-6DF8-4C14-8912-1352B5E467F88302085868114011092/maestro-driver-ios-config.xctestrun, -destination, id=587BCFA9-6DF8-4C14-8912-1352B5E467F8, -derivedDataPath, /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/maestro_xctestrunner_xcodebuild_output3541450507510444701] with {TEST_RUNNER_PORT=51760}
+05:59:12.585 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Done] Running XcUITest with `xcodebuild test-without-building`
+05:59:12.586 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Done] Install XCUITest runner on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:12.586 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:12.587 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:51760
+05:59:13.222 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:13.224 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:51760
+05:59:13.834 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:13.835 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:51760
+05:59:14.478 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:14.480 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:51760
+05:59:15.117 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:15.119 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:51760
+05:59:15.762 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:15.767 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:51760
+05:59:16.391 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:16.393 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:51760
+05:59:17.050 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8
+05:59:17.066 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 587BCFA9-6DF8-4C14-8912-1352B5E467F8, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:51760

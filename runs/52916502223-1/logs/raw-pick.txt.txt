@@ -1,0 +1,1 @@
+com.apple.CoreSimulator.SimRuntime.iOS-26-2 iOS_26.2 com.apple.CoreSimulator.SimDeviceType.iPhone-16 iPhone_16
